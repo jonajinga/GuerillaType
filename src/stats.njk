@@ -123,6 +123,31 @@ description: "Lifetime totals, WPM trend, daily contribution grid, keyboard heat
   <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="WPM and accuracy trend per lesson"></svg></div>
 </section>
 
+{# The section id must NOT be "bigram-chord": auto-toc.js slugifies each
+   h2 and assigns it as an id, so an <h2>Bigram chord</h2> already claims
+   that string at runtime. Two elements with one id makes the anchor
+   ambiguous and the page invalid. #}
+<section class="stats-section" id="bigram-chord-section">
+  <div class="stats-section__title">
+    <h2>Bigram chord</h2>
+    <span class="muted">Which letter runs into which — and which trigrams those runs chain into.</span>
+  </div>
+  <p class="stats-section__lede">Every ribbon is one bigram you have actually typed: it leaves the key you
+    pressed first and lands on the key you pressed next, its width is how many samples the adaptive model
+    holds for it, and its colour is how often you got that transition wrong. Click a ribbon to see the
+    trigrams it chains into. Counts are rolling samples, not lifetime totals — the model saturates and
+    decays old evidence so recent typing dominates. The space bar is left out; every word boundary runs
+    through it and one node would swallow the diagram.</p>
+  <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
+  <div class="chord-legend" aria-hidden="true">
+    <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>
+    <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="ok"></span>under 5%</span>
+    <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="warn"></span>5-15%</span>
+    <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="bad"></span>over 15%</span>
+  </div>
+  <div id="bigram-chord-chains" class="chord-chains"></div>
+</section>
+
 <section class="stats-section" id="missed-words-section">
   <div class="stats-section__title">
     <h2>Missed words</h2>
