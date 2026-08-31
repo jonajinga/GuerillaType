@@ -48,7 +48,7 @@ export class TypingEngine {
     this.onTick = opts.onTick || (() => {});
     this.onError = opts.onError || (() => {});
     this.onCorrect = opts.onCorrect || (() => {});
-    this.adaptive = opts.adaptive || null;  // { onChar(prev, ch, correct, ms), nextWords(n) }
+    this.adaptive = opts.adaptive || null;  // { onChar(prev, ch, correct, ms, prev2), nextWords(n) }
 
     this.renderer = new Renderer(this.textEl, opts.caret || "line");
 
@@ -325,7 +325,11 @@ export class TypingEngine {
     // Adaptive learning hook
     if (this.adaptive && this.adaptive.onChar) {
       const prev = this.cursor > 0 ? this.targetArr[this.cursor - 1] : null;
-      this.adaptive.onChar(prev, expected, correct, keyMs);
+      // One more char of lookback so the model can record trigrams as
+      // well as bigrams. Null for the first two positions of a run,
+      // which is why the first two keystrokes contribute no chain.
+      const prev2 = this.cursor > 1 ? this.targetArr[this.cursor - 2] : null;
+      this.adaptive.onChar(prev, expected, correct, keyMs, prev2);
     }
 
     this.typed[this.cursor] = { ch, correct, extras, ts, keyMs };

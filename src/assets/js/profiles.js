@@ -44,6 +44,7 @@ export function newProfile(name = "Default") {
     },
     perKey: {},
     perBigram: {},
+    perTrigram: {},
     perFinger: {},
     perCharDetail: {},
     missedWords: {},

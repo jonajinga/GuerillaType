@@ -48,7 +48,7 @@ The engine has six small modules under [`src/assets/js/engine/`](#):
 
 Everything in [`localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) under `tt:*` keys:
 
-- `tt:profiles` — array of profile objects (name, settings, preferences, sessions, daily, hourly, perKey, perBigram, perFinger, perCharDetail, lessonResults, achievements, challengeBests, **bookProgress**, **corpusProgress**)
+- `tt:profiles` — array of profile objects (name, settings, preferences, sessions, daily, hourly, perKey, perBigram, perTrigram, perFinger, perCharDetail, lessonResults, achievements, challengeBests, **bookProgress**, **corpusProgress**)
 - `tt:active-profile` — currently active profile id
 - `tt:custom-texts` — saved user-uploaded texts (each carries optional `meta: { kind, sourceId, author, year, source, meaning }` so corpus-page click-throughs can report completion back to the right item)
 - `tt:meta` — schema version + migration record
