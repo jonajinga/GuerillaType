@@ -1,9 +1,10 @@
 .stats-grid{display:grid;grid-template-columns:1fr;gap:var(--space-4)}
 @media (min-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1024px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
-.stats-tile{padding:var(--space-4);background:var(--bg-1);border:1px solid var(--rule)}
-.stats-tile__label{font-size:var(--fs-200);color:var(--fg-2);text-transform:uppercase;letter-spacing:.06em}
-.stats-tile__value{font-size:var(--fs-700);font-family:var(--font-sans);color:var(--accent);font-variant-numeric:tabular-nums}
+/* Stat tiles: bordered, no fill; a tracked sans label over a serif numeral. */
+.stats-tile{padding:var(--space-4) var(--space-5);background:transparent;border:1px solid var(--rule);display:flex;flex-direction:column;gap:.35rem}
+.stats-tile__label{display:block;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
+.stats-tile__value{display:block;font-size:var(--fs-800);line-height:1;font-family:var(--font-serif);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-tile__sub{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 
 /* Print button slot in the page header. Hides during print so the
@@ -104,7 +105,7 @@
 }
 .missed-words::-webkit-scrollbar{width:8px}
 .missed-words::-webkit-scrollbar-track{background:var(--bg-1)}
-.missed-words::-webkit-scrollbar-thumb{background:var(--fg-3);border-radius:4px}
+.missed-words::-webkit-scrollbar-thumb{background:var(--fg-3);border-radius:0}
 
 /* D3 missed-words viz + sessions viz + char-table viz share a
    common sort-toolbar / scrollable container pattern. */
@@ -197,7 +198,7 @@
 }
 .chart-table__bar{
   display:inline-block;flex:1;height:6px;
-  background:var(--bg-2);border-radius:3px;overflow:hidden;
+  background:var(--bg-2);border-radius:0;overflow:hidden;
 }
 .chart-table__bar-fill{
   display:block;height:100%;

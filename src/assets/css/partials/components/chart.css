@@ -58,7 +58,7 @@
 }
 .key-strip__legend-item{display:inline-flex;align-items:center;gap:.4rem}
 .key-strip__swatch{
-  display:inline-block;width:14px;height:14px;border-radius:3px;
+  display:inline-block;width:14px;height:14px;border-radius:0;
   border:1px solid var(--rule);
 }
 .key-strip__swatch[data-status="mastered"]{background:color-mix(in oklab, var(--good) 60%, var(--bg-2))}

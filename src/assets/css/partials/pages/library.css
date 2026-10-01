@@ -208,7 +208,7 @@
   position:relative;
 }
 .book-reader__para:hover{background:color-mix(in oklab, var(--accent) 8%, transparent)}
-.book-reader__para:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.book-reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .book-reader__para.is-typed{
   color:var(--fg-2);
   text-decoration:line-through;text-decoration-color:color-mix(in oklab, var(--good) 50%, transparent);
@@ -250,7 +250,7 @@
   background:var(--bg-2);border-color:var(--accent);color:var(--accent);
 }
 .book-reader__para-reset:focus-visible{
-  opacity:1;outline:2px solid var(--accent);outline-offset:2px;
+  opacity:1;outline:2px solid var(--focus);outline-offset:2px;
 }
 .book-reader__para-reset:active{transform:translateY(1px)}
 @media (hover: none){

@@ -82,7 +82,7 @@
 }
 .theme-builder__saved-swatches{display:inline-flex;gap:.15rem;flex-shrink:0}
 .theme-builder__saved-swatches span{
-  width:14px;height:14px;border-radius:3px;border:1px solid var(--rule);
+  width:14px;height:14px;border-radius:0;border:1px solid var(--rule);
 }
 .theme-builder__saved-name{flex:1;font-weight:500;color:var(--fg-0)}
 

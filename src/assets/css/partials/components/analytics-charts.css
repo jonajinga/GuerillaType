@@ -85,7 +85,7 @@
 .ac-donut__legend-row:hover{background:var(--bg-2)}
 .ac-donut__swatch{
   display:inline-block;width:12px;height:12px;
-  border-radius:2px;
+  border-radius:0;
 }
 .ac-donut__label{
   color:var(--fg-1);letter-spacing:.02em;
@@ -116,7 +116,7 @@
 }
 .ac-legend__item{display:inline-flex;align-items:center;gap:.35rem}
 .ac-legend__swatch{
-  display:inline-block;width:14px;height:3px;border-radius:2px;
+  display:inline-block;width:14px;height:3px;border-radius:0;
 }
 .ac-legend__swatch--primary{background:var(--accent)}
 .ac-legend__swatch--secondary{background:var(--fg-2)}

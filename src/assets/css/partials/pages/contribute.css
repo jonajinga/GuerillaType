@@ -154,7 +154,7 @@
 }
 .rating-input label:hover{transform:scale(1.08)}
 .rating-input input:focus-visible + label{
-  outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;
+  outline:2px solid var(--focus);outline-offset:3px;border-radius:0;
 }
 
 .contribute-form__submit{

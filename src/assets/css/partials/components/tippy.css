@@ -36,7 +36,7 @@
 /* ── Tippy core CSS — minimal subset, since we lazy-load only the JS
    from the CDN. Without these rules the box has no positioning /
    transforms / arrow shape. */
-.tippy-box{position:relative;background-color:#333;color:#fff;border-radius:4px;font-size:14px;line-height:1.4;outline:0;transition-property:transform,visibility,opacity}
+.tippy-box{position:relative;background-color:#333;color:#fff;border-radius:0;font-size:14px;line-height:1.4;outline:0;transition-property:transform,visibility,opacity}
 .tippy-box[data-placement^="top"]>.tippy-arrow{bottom:0}
 .tippy-box[data-placement^="top"]>.tippy-arrow:before{bottom:-7px;left:0;border-width:8px 8px 0;border-top-color:initial;transform-origin:center top}
 .tippy-box[data-placement^="bottom"]>.tippy-arrow{top:0}
