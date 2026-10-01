@@ -17,7 +17,7 @@
 .contrib-toggle{display:inline-flex;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
 .contrib-toggle__btn{
   height:30px;padding:0 .8rem;min-height:0;
-  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;
+  font-family:var(--font-sans);font-size:.72rem;letter-spacing:.06em;
   color:var(--fg-2);background:transparent;border:0;cursor:pointer;
   border-right:1px solid var(--rule);
 }
@@ -44,5 +44,5 @@
   padding:.4rem .6rem;background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--radius-sm);
   font-size:var(--fs-200);
 }
-.contrib-detail__time{font-family:var(--font-mono);color:var(--fg-3);font-size:.7rem}
+.contrib-detail__time{font-family:var(--font-sans);color:var(--fg-3);font-size:.7rem}
 .contrib-detail__mode{color:var(--fg-1)}

@@ -19,7 +19,7 @@
 .wordlist-card__title a{color:var(--fg-0);text-decoration:none}
 .wordlist-card__title a:hover{color:var(--accent)}
 .wordlist-card__count{
-  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;
+  font-family:var(--font-sans);font-size:.72rem;letter-spacing:.06em;
   color:var(--fg-2);white-space:nowrap;
 }
 /* Accent badge styling when the count reflects a runtime-tracked
@@ -43,7 +43,7 @@
 }
 .wordlist-card__meta > div{display:flex;gap:.5em;align-items:baseline}
 .wordlist-card__meta dt{
-  font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.1em;
+  font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.1em;
   color:var(--fg-3);font-size:.65rem;min-width:6em;
 }
 .wordlist-card__meta dd{margin:0;color:var(--fg-1)}
@@ -52,7 +52,7 @@
 /* ── Detail page ───────────────────────────────────────────────── */
 .wordlist-detail__meta{
   display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3);
-  color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-mono);
+  color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans);
 }
 .wordlist-detail__meta strong{color:var(--accent);font-family:var(--font-display);font-size:var(--fs-400);font-weight:500}
 .wordlist-detail__actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:var(--space-4)}
@@ -68,12 +68,12 @@
 .wordlist-detail__icon{font-size:1.1rem;color:var(--fg-2)}
 .wordlist-detail__search{
   flex:1;border:0;background:transparent;color:var(--fg-0);
-  font-family:var(--font-mono);font-size:var(--fs-300);
+  font-family:var(--font-sans);font-size:var(--fs-300);
   padding:.25rem 0;min-width:0;
 }
 .wordlist-detail__search:focus{outline:none}
 .wordlist-detail__count{
-  color:var(--fg-2);font-family:var(--font-mono);font-size:.7rem;letter-spacing:.04em;
+  color:var(--fg-2);font-family:var(--font-sans);font-size:.7rem;letter-spacing:.04em;
   white-space:nowrap;
 }
 .wordlist-detail__list{
@@ -81,7 +81,7 @@
   display:flex;flex-wrap:wrap;gap:.4rem;
 }
 .wordlist-detail__word{
-  font-family:var(--font-mono);font-size:.78rem;letter-spacing:.02em;
+  font-family:var(--font-sans);font-size:.78rem;letter-spacing:.02em;
   padding:.25rem .55rem;background:var(--bg-1);
   border:1px solid var(--rule);border-radius:var(--radius-sm);
   color:var(--fg-1);

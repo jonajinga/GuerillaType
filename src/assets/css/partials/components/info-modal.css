@@ -46,7 +46,7 @@
 .info-modal__shortcut-row{
   margin-top:var(--space-3);padding-top:var(--space-3);
   border-top:1px solid var(--rule);
-  font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
   display:flex;flex-wrap:wrap;gap:.4rem;
 }
 .info-modal__shortcut-row kbd{margin-right:.2rem}
@@ -62,7 +62,7 @@
 }
 .info-modal__label{
   display:block;margin-bottom:.4rem;
-  font-family:var(--font-mono);font-size:.7rem;
+  font-family:var(--font-sans);font-size:.7rem;
   text-transform:uppercase;letter-spacing:.1em;color:var(--fg-3);
 }
 .info-modal__input{
@@ -81,7 +81,7 @@
 .info-modal--feedback{width:min(540px, 92vw)}
 .info-modal--feedback select.info-modal__input{appearance:auto}
 .info-modal--feedback textarea.info-modal__input{
-  font-family:var(--font-mono);line-height:1.5;resize:vertical;min-height:5em;
+  font-family:var(--font-sans);line-height:1.5;resize:vertical;min-height:5em;
 }
 .info-modal--feedback .field{margin-bottom:var(--space-3)}
 .info-modal--feedback .field__row{
@@ -92,7 +92,7 @@
   font-family:var(--font-sans);font-size:.85em;
 }
 .feedback-modal__status{
-  margin:.4rem 0 0;font-family:var(--font-mono);
+  margin:.4rem 0 0;font-family:var(--font-sans);
   font-size:var(--fs-200);min-height:1.4em;
 }
 .feedback-modal__status[data-tone="good"]{color:var(--good, #2a8)}
@@ -201,5 +201,5 @@ body.is-embedded .page__head{margin-top:0}
 }
 .add-coll-row:hover{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 10%, var(--bg-2))}
 .add-coll-row__name{font-weight:500}
-.add-coll-row__count{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2)}
+.add-coll-row__count{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .add-coll-new{border-top:1px solid var(--rule);padding-top:var(--space-3)}

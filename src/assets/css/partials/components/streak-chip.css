@@ -6,7 +6,7 @@
      grow horizontally if needed via min-width. */
   width:44px;height:44px;min-width:44px;padding:0 .35rem;
   background:transparent;border:1px solid var(--rule);
-  font-family:var(--font-mono);font-size:.74rem;
+  font-family:var(--font-sans);font-size:.74rem;
   color:var(--fg-2);border-radius:var(--radius);
   transition:border-color var(--t-fast), color var(--t-fast);
   text-decoration:none;

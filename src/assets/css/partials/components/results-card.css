@@ -17,7 +17,7 @@
   .results__achievement-desc{min-width:0}
 }
 .results__intro{margin-bottom:var(--space-4);padding-bottom:var(--space-4);border-bottom:1px solid var(--rule)}
-.results__eyebrow{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--accent);text-transform:uppercase;letter-spacing:.14em;margin:0 0 .35rem;font-weight:500}
+.results__eyebrow{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--accent);text-transform:uppercase;letter-spacing:.14em;margin:0 0 .35rem;font-weight:500}
 .results__heading{font-family:var(--font-display);font-size:var(--fs-700);font-weight:500;color:var(--fg-0);margin:0 0 .35rem;line-height:1.1}
 .results__sub{color:var(--fg-2);font-size:var(--fs-300);max-width:62ch;margin:0;line-height:1.5}
 
@@ -63,7 +63,7 @@
   .results__achievements::before{display:none}
 }
 .results__achievements-eyebrow{
-  margin:0 0 .65rem;font-family:var(--font-mono);
+  margin:0 0 .65rem;font-family:var(--font-sans);
   font-size:var(--fs-200);color:var(--accent);
   text-transform:uppercase;letter-spacing:.14em;font-weight:600;
   display:flex;align-items:center;gap:.5rem;
@@ -113,11 +113,11 @@
 .results__title{font-size:var(--fs-800);color:var(--accent);font-family:var(--font-display);font-weight:500;line-height:1;margin:0}
 .results__title-num{display:inline}
 .results__title-unit{font-size:.45em;color:var(--fg-2);font-weight:400}
-.results__meta{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-mono)}
+.results__meta{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 .results__meta-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}
 .results__pr{
   display:inline-flex;align-items:center;gap:.35rem;
-  padding:.2em .6em;font-family:var(--font-mono);font-size:var(--fs-200);
+  padding:.2em .6em;font-family:var(--font-sans);font-size:var(--fs-200);
   background:var(--accent);color:#fff;letter-spacing:.12em;
   font-weight:600;border-radius:var(--radius);
   animation:pr-pop var(--t-slow) var(--ease-elastic) both;
@@ -133,7 +133,7 @@
 @media (min-width:640px){.results__grid{grid-template-columns:repeat(4,1fr)}}
 .results__metric{display:flex;flex-direction:column;gap:.2rem;border-left:2px solid var(--rule);padding-left:var(--space-3)}
 .results__metric--big{border-left-color:var(--accent)}
-.results__value{font-size:var(--fs-700);font-family:var(--font-mono);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.results__value{font-size:var(--fs-700);font-family:var(--font-sans);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .results__metric--big .results__value{color:var(--accent)}
 .results__label{font-size:var(--fs-200);color:var(--fg-2);text-transform:uppercase;letter-spacing:.06em}
 
@@ -184,7 +184,7 @@
 
 .results__challenge{
   margin-top:var(--space-3);padding:var(--space-3);border-radius:var(--radius);
-  font-family:var(--font-mono);font-size:var(--fs-300);
+  font-family:var(--font-sans);font-size:var(--fs-300);
   border:1px solid var(--rule);
 }
 .results__challenge--pass{border-color:var(--good);background:color-mix(in oklab, var(--good) 12%, var(--bg-1));color:var(--good)}
@@ -199,12 +199,12 @@
   margin:0 auto var(--space-3);max-width:1100px;
 }
 .challenge-hud__label{
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   color:var(--accent);text-transform:uppercase;letter-spacing:.14em;
   font-weight:600;
 }
 .challenge-hud__name{font-family:var(--font-display);font-weight:600;color:var(--fg-0);font-size:var(--fs-500)}
-.challenge-hud__goal{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2)}
+.challenge-hud__goal{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .challenge-hud__blurb{font-family:var(--font-display);font-style:italic;color:var(--fg-1);font-size:var(--fs-300);flex-basis:100%;margin-top:.2rem}
 
 /* Segment position for long custom texts ("Segment 12 of 481"). Sits
@@ -213,7 +213,7 @@
 .results__progress{
   width:100%;
   margin:0 0 var(--space-2);
-  font-family:var(--font-mono);
+  font-family:var(--font-sans);
   font-size:var(--fs-200);
   letter-spacing:.08em;
   text-transform:uppercase;

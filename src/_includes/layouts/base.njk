@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ site.language }}" data-theme="dark">
+<html lang="{{ site.language }}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -61,13 +61,15 @@
 <script>
 (function(){try{
 var saved = localStorage.getItem("tt:theme");
-var sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+var sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 var t = saved && saved !== "system" ? saved : sys;
 document.documentElement.setAttribute("data-theme", t);
 }catch(e){}})();
 </script>
 
-{# Bunny Fonts — privacy-friendly, no cookies. Every typing font in
+{# Bunny Fonts — privacy-friendly, no cookies. EB Garamond carries the
+   prose and headings and Inter the chrome, the same pair as
+   thegreatagnostic.com, whose design this site adopted. Every typing font in
    the Settings picker is served from here EXCEPT Iosevka, which
    Bunny does not carry (its API answers "Please specify a valid icon
    font on the 'family' parameter" for family=iosevka). Iosevka is
@@ -75,7 +77,7 @@ document.documentElement.setAttribute("data-theme", t);
    and assets/fonts/README.md. Everything else, Cascadia Code
    included, comes from Bunny. #}
 <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=lora:400,500,600,700|inter:400,500,600,700|jetbrains-mono:400,500|fira-code:400,500|ibm-plex-mono:400,500|cascadia-code:400|roboto-mono:400,500|source-code-pro:400,500|ubuntu-mono:400|space-mono:400,700|inconsolata:400,500,700|cousine:400,700&display=swap">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=eb-garamond:400,400i,500,600,700|inter:400,500,600,700|jetbrains-mono:400,500|fira-code:400,500|ibm-plex-mono:400,500|cascadia-code:400|roboto-mono:400,500|source-code-pro:400,500|ubuntu-mono:400|space-mono:400,700|inconsolata:400,500,700|cousine:400,700&display=swap">
 
 <link rel="stylesheet" href="/assets/css/global.css?v={{ cssVersion }}">
 

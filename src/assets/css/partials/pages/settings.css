@@ -33,7 +33,7 @@
   border:1px solid var(--rule);border-radius:var(--radius);
   font-size:var(--fs-200);color:var(--fg-1);cursor:pointer;
 }
-.theme-builder__swatch span{flex:1;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;font-size:.7rem;color:var(--fg-2)}
+.theme-builder__swatch span{flex:1;font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.04em;font-size:.7rem;color:var(--fg-2)}
 .theme-builder__swatch input[type="color"]{
   width:32px;height:32px;border:0;padding:0;background:transparent;cursor:pointer;
   border-radius:var(--radius-sm);
@@ -54,7 +54,7 @@
 .theme-builder__pill{
   display:inline-flex;align-items:center;
   padding:.2rem .6rem;border-radius:var(--radius);
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
 }
 .theme-builder__pill--good{background:color-mix(in oklab, var(--good, #5fb878) 18%, transparent);color:var(--good, #5fb878)}
 .theme-builder__pill--bad {background:color-mix(in oklab, var(--bad, #c0392b) 18%, transparent);color:var(--bad, #c0392b)}
@@ -69,7 +69,7 @@
 .theme-builder__import textarea{
   padding:.55rem .7rem;background:var(--bg-2);
   border:1px solid var(--rule);border-radius:var(--radius);
-  color:var(--fg-0);font-family:var(--font-mono);font-size:.82rem;
+  color:var(--fg-0);font-family:var(--font-sans);font-size:.82rem;
   resize:vertical;
 }
 .theme-builder__import button{align-self:flex-start}
@@ -102,7 +102,7 @@
   border-bottom:1px solid var(--rule);
 }
 .settings-card__label{
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   text-transform:uppercase;letter-spacing:.12em;
   color:var(--fg-2);font-weight:500;min-width:8rem;margin:0;
 }
@@ -154,6 +154,6 @@
   transition:width var(--t-med) var(--ease);width:0%;
 }
 .settings-card__quota-text{
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   color:var(--fg-2);margin:0;letter-spacing:.04em;
 }

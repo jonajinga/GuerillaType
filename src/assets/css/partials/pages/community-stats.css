@@ -24,7 +24,7 @@
   .community-hero__cards{grid-template-columns:1fr}
 }
 .community-hero__label{
-  font-family:var(--font-mono);font-size:.6rem;
+  font-family:var(--font-sans);font-size:.6rem;
   letter-spacing:.18em;text-transform:uppercase;
   color:var(--fg-3);font-weight:600;
 }
@@ -36,7 +36,7 @@
   margin:.15rem 0 .1rem;
 }
 .community-hero__sub{
-  font-family:var(--font-mono);font-size:.7rem;
+  font-family:var(--font-sans);font-size:.7rem;
   color:var(--fg-2);letter-spacing:.02em;
 }
 
@@ -55,7 +55,7 @@
   margin:0 0 var(--space-3);flex-wrap:wrap;
 }
 .community-stat__num{
-  font-family:var(--font-mono);font-size:.7rem;
+  font-family:var(--font-sans);font-size:.7rem;
   letter-spacing:.16em;text-transform:uppercase;
   color:var(--fg-3);margin:0;font-weight:600;
 }
@@ -64,7 +64,7 @@
   font-size:var(--fs-500);margin:0;
 }
 .community-stat__total{
-  font-family:var(--font-mono);font-size:.7rem;
+  font-family:var(--font-sans);font-size:.7rem;
   letter-spacing:.04em;margin-left:auto;
   color:var(--fg-3);
 }
@@ -84,7 +84,7 @@
   display:grid;
   grid-template-columns:minmax(6.5rem, 14ch) 1fr minmax(3.5rem, auto);
   align-items:center;gap:.8rem;
-  font-family:var(--font-mono);font-size:.78rem;
+  font-family:var(--font-sans);font-size:.78rem;
 }
 .cs-bar__label{
   color:var(--fg-2);letter-spacing:.02em;
@@ -123,7 +123,7 @@
   max-width:64ch;
 }
 .community-stats__methodology code{
-  font-family:var(--font-mono);font-size:.88em;
+  font-family:var(--font-sans);font-size:.88em;
   padding:.05em .35em;background:var(--bg-2);border-radius:var(--radius-sm);
 }
 

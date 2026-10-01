@@ -14,7 +14,7 @@
   padding:.55rem var(--gutter);
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
   gap:.55rem;list-style:none;
-  font-family:var(--font-mono);
+  font-family:var(--font-sans);
   font-size:.72rem;
   letter-spacing:.14em;line-height:1;
   color:var(--fg-2);
@@ -29,7 +29,7 @@
 .breadcrumbs__link:hover{color:var(--fg-0);border-bottom-color:var(--accent)}
 .breadcrumbs__sep{
   color:var(--fg-3);user-select:none;
-  font-family:var(--font-mono);font-size:1em;line-height:1;
+  font-family:var(--font-sans);font-size:1em;line-height:1;
   font-weight:300;
 }
 .breadcrumbs__item--current{color:var(--fg-0);font-weight:600;line-height:1}

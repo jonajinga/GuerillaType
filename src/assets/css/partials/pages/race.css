@@ -17,7 +17,7 @@
 .race-prompt{
   display:flex;align-items:baseline;justify-content:center;gap:.6em;
   padding:var(--space-3) var(--space-4) 0;
-  font-family:var(--font-mono);font-size:1.1rem;
+  font-family:var(--font-sans);font-size:1.1rem;
   color:var(--fg-2);
   min-height:2em;
 }

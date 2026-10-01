@@ -27,8 +27,8 @@
 .saved-item__head{display:flex;flex-direction:column;gap:.15rem;min-width:0}
 .saved-item__title{font-weight:600;font-size:var(--fs-400);line-height:1.3;margin:0;min-width:0;overflow-wrap:anywhere}
 .saved-item__tags{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0;color:var(--fg-2);font-size:var(--fs-200)}
-.saved-item__size{white-space:nowrap;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.saved-item__meta{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-mono)}
+.saved-item__size{white-space:nowrap;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+.saved-item__meta{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 /* The date is one token. At 375 px the meta line was breaking after
    "Sep 16," and leaving "2026" alone on a line of its own -- the same
    fault as the size, one measurement torn in half by a line break that
@@ -112,16 +112,16 @@
 .seg-picker__filter{flex:1 1 12rem;min-width:0}
 .seg-picker__jump{display:flex;gap:.4rem;align-items:center;color:var(--fg-2);font-size:var(--fs-200)}
 .seg-picker__jumpnum{width:7rem}
-.seg-picker__count{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-mono)}
+.seg-picker__count{margin:0;color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 .seg-picker__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:26rem;overflow-y:auto}
 .seg-picker__item{display:flex;gap:var(--space-2);align-items:baseline;padding:.4rem .5rem;border:1px solid transparent;color:var(--fg-1);text-decoration:none;background:var(--bg-0)}
 .seg-picker__item:hover,.seg-picker__item:focus-visible{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 8%, var(--bg-0));color:var(--fg-0)}
 .seg-picker__item.is-current{border-color:var(--accent)}
 .seg-picker__item.is-current .seg-picker__n{color:var(--accent)}
-.seg-picker__n{flex:0 0 4.5rem;font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);text-align:right}
+.seg-picker__n{flex:0 0 4.5rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:right}
 .seg-picker__preview{flex:1 1 auto;min-width:0;font-size:var(--fs-200);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Pages and per-chapter progress, trailing the chapter title. */
-.seg-picker__meta{color:var(--fg-2);font-family:var(--font-mono)}
+.seg-picker__meta{color:var(--fg-2);font-family:var(--font-sans)}
 .seg-picker__pager{display:flex;gap:var(--space-2);align-items:center;justify-content:space-between;flex-wrap:wrap}
-.seg-picker__page{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-mono)}
+.seg-picker__page{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 .saved-item__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}

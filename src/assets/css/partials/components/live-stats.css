@@ -1,6 +1,6 @@
 .live-stats{
   display:flex;justify-content:center;align-items:flex-end;gap:var(--space-6);
-  font-family:var(--font-mono);color:var(--fg-2);min-height:3.4em;
+  font-family:var(--font-sans);color:var(--fg-2);min-height:3.4em;
 }
 .live-stats__metric{
   display:flex;flex-direction:column;align-items:center;line-height:1;
@@ -24,7 +24,7 @@
 .live-stats__label{
   font-size:var(--fs-200);color:var(--fg-2);
   text-transform:uppercase;letter-spacing:.12em;
-  margin-top:.5em;font-family:var(--font-mono);white-space:nowrap;
+  margin-top:.5em;font-family:var(--font-sans);white-space:nowrap;
 }
 
 @media (max-width:640px){

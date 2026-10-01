@@ -23,7 +23,7 @@
 
 .shortcuts-group + .shortcuts-group{margin-top:var(--space-5)}
 .shortcuts-group__title{
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);
   font-weight:500;margin-bottom:var(--space-3);padding-bottom:.4rem;border-bottom:1px solid var(--rule);
 }
@@ -35,7 +35,7 @@
 .shortcuts-list dt kbd{
   background:var(--bg-2);border:1px solid var(--rule);
   padding:.1em .5em;border-radius:var(--radius-sm);
-  font-family:var(--font-mono);font-size:.8em;color:var(--fg-1);
+  font-family:var(--font-sans);font-size:.8em;color:var(--fg-1);
 }
 .shortcuts__plus{color:var(--fg-3);font-size:.8em}
 .shortcuts-list dd{margin:0;color:var(--fg-1);font-size:var(--fs-300);line-height:1.4}

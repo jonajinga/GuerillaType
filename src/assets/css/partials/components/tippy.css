@@ -17,11 +17,11 @@
 .tippy-box[data-theme~="guerilla"] strong,
 .tippy-box[data-theme~="guerilla"] b{color:var(--fg-0);font-weight:600}
 .tippy-box[data-theme~="guerilla"] code{
-  font-family:var(--font-mono);font-size:.92em;
+  font-family:var(--font-sans);font-size:.92em;
   background:var(--bg-2);padding:.05em .3em;border-radius:var(--radius-sm);
 }
 .tippy-box[data-theme~="guerilla"] kbd{
-  font-family:var(--font-mono);font-size:.85em;
+  font-family:var(--font-sans);font-size:.85em;
   background:var(--bg-2);border:1px solid var(--rule);
   padding:.05em .3em;border-radius:var(--radius-sm);
   margin:0 .15em;

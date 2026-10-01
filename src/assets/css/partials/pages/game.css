@@ -15,7 +15,7 @@
 }
 .game-header__brand p{margin:0;max-width:50ch;color:var(--fg-2)}
 .game-header__stats{
-  display:flex;gap:var(--space-3);font-family:var(--font-mono);
+  display:flex;gap:var(--space-3);font-family:var(--font-sans);
   flex-wrap:wrap;
 }
 .game-stat{
@@ -99,7 +99,7 @@
   border-top:1px solid var(--rule);
 }
 .game-input{
-  width:100%;font-family:var(--font-mono);font-size:1.2rem;
+  width:100%;font-family:var(--font-sans);font-size:1.2rem;
   padding:.6rem .9rem;background:var(--bg-2);color:var(--fg-0);
   border:1px solid var(--rule);border-radius:var(--radius);
   text-align:center;
@@ -121,7 +121,7 @@
   margin-top:.4rem;
 }
 .game-mode-switch__btn{
-  font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;
+  font-family:var(--font-sans);font-size:.78rem;letter-spacing:.04em;
   padding:.4rem .9rem;border:1px solid var(--rule);
   border-radius:var(--radius);background:transparent;
   color:var(--fg-1);cursor:pointer;
@@ -142,14 +142,14 @@
   border:1px solid var(--rule);border-radius:var(--radius);
 }
 .game-speed__label{
-  font-family:var(--font-mono);font-size:.62rem;
+  font-family:var(--font-sans);font-size:.62rem;
   letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);
 }
 .game-speed__range{
   flex:1 1 0;min-width:0;accent-color:var(--accent);
 }
 .game-speed__val{
-  font-family:var(--font-mono);font-size:.85rem;color:var(--accent);
+  font-family:var(--font-sans);font-size:.85rem;color:var(--accent);
   min-width:3em;text-align:right;font-variant-numeric:tabular-nums;
 }
 
@@ -224,7 +224,7 @@
   position:absolute;top:.65rem;left:.75rem;z-index:3;
   display:inline-flex;align-items:center;justify-content:center;
   height:2.2rem;padding:0 .9rem;
-  font-family:var(--font-mono);font-size:.85rem;font-weight:700;
+  font-family:var(--font-sans);font-size:.85rem;font-weight:700;
   font-variant-numeric:tabular-nums;letter-spacing:.1em;
   color:var(--bg-0);background:var(--secondary);
   border:0;border-radius:999px;

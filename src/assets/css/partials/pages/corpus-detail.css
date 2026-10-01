@@ -31,7 +31,7 @@
 .corpus-page__done[hidden]{display:none}
 .corpus-page__done{
   display:inline-block;margin:var(--space-3) 0 0;
-  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;
+  font-family:var(--font-sans);font-size:.7rem;letter-spacing:.1em;
   text-transform:uppercase;color:var(--accent);
   border:1px solid var(--accent);border-radius:var(--radius-sm);
   padding:.2rem .55rem;
@@ -89,7 +89,7 @@
 }
 .corpus-page__moral em,
 .corpus-page__meaning strong{
-  color:var(--accent);font-style:normal;font-family:var(--font-mono);
+  color:var(--accent);font-style:normal;font-family:var(--font-sans);
   font-size:.72em;letter-spacing:.06em;text-transform:uppercase;margin-right:.45em;
 }
 
@@ -103,7 +103,7 @@
   gap:var(--space-3);flex-wrap:wrap;
   margin-top:var(--space-5);padding-top:var(--space-4);
   border-top:1px solid var(--rule);
-  font-family:var(--font-mono);font-size:var(--fs-200);letter-spacing:.04em;
+  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.04em;
 }
 .corpus-page__seq{display:flex;gap:var(--space-4)}
 .corpus-page__nav a{color:var(--fg-2);text-decoration:none}
@@ -113,7 +113,7 @@
    page. Small and quiet: the primary action on a row is still Type. */
 .corpus-table__open,
 .corpus-book__open{
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
   padding:0 .35rem;
 }

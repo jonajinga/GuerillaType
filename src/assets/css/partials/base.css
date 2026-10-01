@@ -1,26 +1,41 @@
-html,body{background:var(--bg-0);color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300)}
-body{display:flex;flex-direction:column;min-height:100svh;line-height:1.55}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:#fff;padding:.5rem .75rem;z-index:100;font-weight:600}
-.skip-link:focus{left:1rem;top:1rem;outline:2px solid var(--fg-0);outline-offset:2px}
-hr{border:0;border-top:1px solid var(--rule);margin:var(--space-5) 0}
-::selection{background:var(--accent);color:#fff}
+/* Theme background lives on <html> so the browser fills the gap
+   between pages with the paper colour: no white flash. */
+html{font-size:100%;-webkit-text-size-adjust:100%;background:var(--bg-0);color:var(--fg-0)}
+body{
+  display:flex;flex-direction:column;min-height:100svh;
+  font-family:var(--font-body);font-size:var(--fs-400);line-height:1.7;
+  color:var(--fg-0);background:var(--bg-0);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;
+}
+/* Single-colour rule: the page reads as one continuous paper. Nothing
+   between <body> and the content paints a different shade; components
+   that need their own surface (drawers, modals, tooltips, key caps)
+   are not page-level wrappers and keep theirs. */
+main,section,article,.site-main,.site-footer{background:transparent}
 
-/* Universal focus-visible — high-contrast 2px ring with offset.
-   Applies to every focusable element so keyboard users always know
-   where they are. Mouse clicks suppress the ring via :focus-visible. */
-:focus-visible{
-  outline:2px solid var(--accent);
-  outline-offset:2px;
-  border-radius:var(--radius);
-}
-/* Form controls and buttons inside dark backgrounds get an extra
-   white halo for double-contrast on accent. */
+/* Inter carries the UI chrome: anything you press, type into, or read
+   as a label. Prose stays in the serif. */
+button,input,select,textarea,label,.btn,.badge,.chip,nav,.eyebrow{font-family:var(--font-sans)}
+button,input,select,textarea{font-size:var(--fs-300)}
+
+a{color:var(--fg-0);text-decoration-thickness:1px;text-underline-offset:3px;transition:color var(--t-fast) var(--ease)}
+a:hover{color:var(--accent-deep)}
+
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--fg-0);color:var(--bg-0);padding:.75rem 1.25rem;z-index:100;font-family:var(--font-sans);font-weight:var(--fw-semibold);text-decoration:none}
+.skip-link:focus{left:1rem;top:1rem;outline:2px solid var(--focus);outline-offset:2px}
+hr{border:0;border-top:1px solid var(--rule);margin:var(--space-7) 0}
+
+/* Selection: blue in light (matches the focus ring), a cream wash in
+   dark so body text never turns invisible under a highlight. */
+::selection{background:var(--focus);color:#fff;text-shadow:none}
+[data-theme="dark"] ::selection{background:rgba(238,232,216,.85);color:#12110E}
+
+/* Universal focus-visible — a 2px blue ring with offset. Blue is the
+   one chromatic colour in the UI, so it cannot be mistaken for a
+   hover state on a monochrome page. */
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:0}
 input:focus-visible, select:focus-visible, textarea:focus-visible,
-button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
-  outline:2px solid var(--accent);
-  outline-offset:2px;
-  box-shadow:0 0 0 4px color-mix(in oklab, var(--accent) 30%, transparent);
-}
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:none}
 
 /* Honour reduced-motion. */
 @media (prefers-reduced-motion: reduce){
@@ -34,13 +49,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
 button, a.btn, [role="button"], summary{min-height:44px}
 button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
 
-/* iOS auto-zoom guard. iOS Safari (and Chrome Android, occasionally)
-   auto-zoom into any focused form control whose font-size resolves
-   below 16 px. The site's root font-size is var(--fs-300), a clamp()
-   that lands at ~14 px on small viewports -- so `1rem` here would
-   compute below the iOS threshold and still trigger zoom. Use a
-   literal 16 px and !important so the rule beats every component
-   stylesheet that sets a smaller size on its own inputs. */
+/* iOS auto-zoom guard: any focused control below 16 px zooms the page. */
 @media (max-width:767px),
        (hover:none) and (pointer:coarse){
   input, select, textarea{font-size:16px !important}
@@ -48,7 +57,7 @@ button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
 
 .muted{color:var(--fg-2)}
 .center{text-align:center}
-.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.visually-hidden,.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* PWA install chip -- pinned bottom-right, dismissable. Hidden by
    default; the pwa.js module sets data-show="true" when the browser
@@ -57,19 +66,18 @@ button[data-touch="compact"], a[data-touch="compact"]{min-height:0}
   position:fixed;right:var(--space-4);bottom:var(--space-4);
   max-width:min(380px, 92vw);
   display:flex;align-items:center;gap:.6rem;
-  padding:.7rem .85rem;background:var(--bg-1);
-  border:1px solid var(--rule);border-radius:var(--radius);
-  box-shadow:var(--shadow-2, 0 10px 30px rgba(0,0,0,.3));
-  font-size:var(--fs-200);color:var(--fg-1);z-index:65;
+  padding:.7rem .85rem;background:var(--bg-0);
+  border:1px solid var(--rule);border-radius:0;
+  box-shadow:var(--shadow-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);z-index:65;
   opacity:0;transform:translateY(8px);
-  transition:opacity .2s var(--ease, ease), transform .2s var(--ease, ease);
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
 }
 .pwa-chip[data-show="true"]{opacity:1;transform:none}
 .pwa-chip__copy{flex:1;line-height:1.4}
 .pwa-chip__close{
   width:28px;height:28px;line-height:1;font-size:1.2rem;min-height:0;
-  background:transparent;border:0;color:var(--fg-2);
-  border-radius:var(--radius);cursor:pointer;
+  background:transparent;border:0;color:var(--fg-2);cursor:pointer;
 }
 .pwa-chip__close:hover{color:var(--fg-0);background:var(--bg-2)}
 sup{font-size:.55em;vertical-align:super;line-height:0;font-weight:inherit;display:inline;position:relative;top:-.3em}

@@ -10,7 +10,7 @@
 .quotes-filter{display:inline-flex;background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius);padding:.2rem}
 .quotes-filter__btn{
   padding:.45rem .85rem;font-size:var(--fs-200);color:var(--fg-2);
-  background:transparent;border:0;font-family:var(--font-mono);font-weight:500;
+  background:transparent;border:0;font-family:var(--font-sans);font-weight:500;
   text-transform:uppercase;letter-spacing:.06em;cursor:pointer;border-radius:var(--radius-sm);
 }
 .quotes-filter__btn:hover{color:var(--fg-0)}
@@ -86,7 +86,7 @@
   display:flex;flex-wrap:wrap;align-items:baseline;gap:.6em;
 }
 .quote-item__meta{
-  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;
+  font-family:var(--font-sans);font-size:.7rem;letter-spacing:.06em;
   color:var(--fg-3);text-transform:uppercase;font-style:normal;
 }
 .quote-item__actions{display:flex;gap:.4rem;flex-shrink:0}
@@ -110,7 +110,7 @@
   display:flex;align-items:center;justify-content:space-between;
   gap:var(--space-3);flex-wrap:wrap;
   max-width:62ch;margin:0 auto var(--space-4);
-  font-family:var(--font-mono);
+  font-family:var(--font-sans);
 }
 .corpus-book__count{margin:0;font-size:var(--fs-200);letter-spacing:.04em;color:var(--fg-2)}
 .corpus-book__entry{
@@ -139,7 +139,7 @@
 .corpus-book__quote::after{content:close-quote;color:var(--accent);margin-left:.1em}
 .corpus-book__cite{
   margin:0 0 var(--space-3);
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   letter-spacing:.06em;color:var(--fg-2);
   text-transform:uppercase;
 }
@@ -154,7 +154,7 @@
 .corpus-book__origin,
 .corpus-book__example{margin:0 0 .4rem;color:var(--fg-2);font-size:var(--fs-300)}
 .corpus-book__origin em,
-.corpus-book__example em{color:var(--accent);font-style:normal;font-family:var(--font-mono);font-size:.75em;letter-spacing:.06em;text-transform:uppercase;margin-right:.4em}
+.corpus-book__example em{color:var(--accent);font-style:normal;font-family:var(--font-sans);font-size:.75em;letter-spacing:.06em;text-transform:uppercase;margin-right:.4em}
 
 /* Parable / poem entries -- title + body + optional moral. */
 .corpus-book__entry--parable,
@@ -173,7 +173,7 @@
   margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-300);
   border-left:2px solid var(--accent);padding-left:.8rem;
 }
-.corpus-book__moral em{color:var(--accent);font-style:normal;font-family:var(--font-mono);font-size:.75em;letter-spacing:.06em;text-transform:uppercase;margin-right:.4em}
+.corpus-book__moral em{color:var(--accent);font-style:normal;font-family:var(--font-sans);font-size:.75em;letter-spacing:.06em;text-transform:uppercase;margin-right:.4em}
 
 .corpus-book__actions{
   display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;
@@ -192,7 +192,7 @@
    corpus-boot.js. Each row is clickable; expanding reveals the full
    text inline. */
 .corpus-table__count{
-  margin:0 0 var(--space-3);font-family:var(--font-mono);
+  margin:0 0 var(--space-3);font-family:var(--font-sans);
   font-size:var(--fs-200);color:var(--fg-2);letter-spacing:.04em;
 }
 .corpus-table__summary{
@@ -217,7 +217,7 @@
 .corpus-table{width:100%;border-collapse:collapse;font-size:var(--fs-300)}
 .corpus-table thead th{
   padding:.65rem .9rem;text-align:left;
-  font-family:var(--font-mono);font-size:.66rem;
+  font-family:var(--font-sans);font-size:.66rem;
   text-transform:uppercase;letter-spacing:.12em;
   color:var(--fg-3);font-weight:500;
   background:var(--bg-2);border-bottom:1px solid var(--rule);
@@ -257,13 +257,13 @@
   max-width:46em;line-height:1.4;
 }
 .corpus-table__second{
-  color:var(--fg-2);font-family:var(--font-mono);font-size:.78rem;
+  color:var(--fg-2);font-family:var(--font-sans);font-size:.78rem;
   letter-spacing:.02em;
   /* Author/meaning column never truncates — wraps onto a second line
      for long names rather than hiding them with ellipsis. */
   word-break:normal;overflow-wrap:break-word;
 }
-.corpus-table__len{font-family:var(--font-mono);font-size:.78rem;color:var(--fg-3)}
+.corpus-table__len{font-family:var(--font-sans);font-size:.78rem;color:var(--fg-3)}
 .corpus-table__actcol .btn{
   /* Equal-size action buttons within the row. */
   height:32px;min-height:32px;padding:0 .8rem;
@@ -285,7 +285,7 @@
   white-space:pre-wrap;word-break:normal;
 }
 .corpus-detail__meta{
-  font-family:var(--font-mono);font-size:.78rem;
+  font-family:var(--font-sans);font-size:.78rem;
   color:var(--fg-2);margin:var(--space-3) 0 0;letter-spacing:.04em;
 }
 .corpus-detail__meta strong{color:var(--accent);font-weight:600}
@@ -338,7 +338,7 @@
   }
   .corpus-table__row > td.corpus-table__len{
     display:inline-block;
-    font-family:var(--font-mono);font-size:.72rem;
+    font-family:var(--font-sans);font-size:.72rem;
     color:var(--fg-3);letter-spacing:.04em;
     margin-bottom:.55rem;
     text-align:left;
@@ -395,7 +395,7 @@
 .quote-card__meaning em{color:var(--accent);font-style:italic;font-weight:600;margin-right:.3em}
 .quote-card__meta{
   display:flex;justify-content:space-between;gap:var(--space-2);
-  font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
 }
 .quote-card__bucket{text-transform:uppercase;letter-spacing:.08em}
 /* Action buttons — equal-width pair so "Type this" and "Save" render
@@ -425,13 +425,13 @@
 }
 .collection__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-3);padding-bottom:var(--space-3);border-bottom:1px solid var(--rule)}
 .collection__name{margin:0;font-size:var(--fs-500)}
-.collection__count{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2)}
+.collection__count{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .collection__list{display:flex;flex-direction:column;gap:.2rem;margin:0;padding:0;list-style:none;flex:1}
 .collection__list li{
   display:flex;align-items:center;gap:.6rem;
   padding:.5rem .6rem;background:var(--bg-2);border-radius:var(--radius-sm);
 }
-.collection__rank{font-family:var(--font-mono);color:var(--fg-3);font-size:var(--fs-200);min-width:1.4em}
+.collection__rank{font-family:var(--font-sans);color:var(--fg-3);font-size:var(--fs-200);min-width:1.4em}
 .collection__text{flex:1;color:var(--fg-1);font-size:var(--fs-200);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .collection__row-actions{display:flex;gap:.2rem}
 .collection__row-actions button{

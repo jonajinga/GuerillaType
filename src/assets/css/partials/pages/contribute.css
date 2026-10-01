@@ -25,7 +25,7 @@
   display:inline-flex;align-items:center;justify-content:center;
   width:36px;height:36px;border-radius:var(--radius);
   background:color-mix(in oklab, var(--accent) 18%, var(--bg-2));
-  color:var(--accent);font-family:var(--font-mono);font-weight:700;
+  color:var(--accent);font-family:var(--font-sans);font-weight:700;
   font-size:var(--fs-300);margin-bottom:.4rem;
 }
 .contribute-card h3{margin:0;font-size:var(--fs-400)}
@@ -108,7 +108,7 @@
   display:flex;justify-content:space-between;align-items:center;gap:.6rem;
 }
 .contribute-form .field__counter{
-  font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-3);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-3);
 }
 .contribute-form .field__counter[data-warn="true"]{color:var(--bad, #c0392b)}
 .contribute-form .field__req{color:var(--accent);font-weight:700}
@@ -239,7 +239,7 @@
 .review-card__quote::before{content:"\201C";color:var(--accent);font-size:1.4em;line-height:0;vertical-align:-0.2em;margin-right:.1em}
 .review-card__quote::after{content:"\201D";color:var(--accent);font-size:1.4em;line-height:0;vertical-align:-0.4em;margin-left:.1em}
 .review-card__byline{
-  margin:auto 0 0;font-family:var(--font-mono);font-size:var(--fs-200);
+  margin:auto 0 0;font-family:var(--font-sans);font-size:var(--fs-200);
   color:var(--fg-2);
 }
 .review-card__byline strong{color:var(--fg-0)}
@@ -253,7 +253,7 @@
   color:var(--accent);
 }
 .reviews-summary__stars{color:#f5a623;font-size:1.2rem}
-.reviews-summary__count{color:var(--fg-3);font-family:var(--font-mono);font-size:var(--fs-200)}
+.reviews-summary__count{color:var(--fg-3);font-family:var(--font-sans);font-size:var(--fs-200)}
 
 .thanks-wall{
   display:grid;gap:var(--space-3);
@@ -267,7 +267,7 @@
   border-top:3px solid var(--accent);
 }
 .thanks-card p{margin:0;color:var(--fg-0);line-height:1.5;font-size:var(--fs-300)}
-.thanks-card__byline{font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-2);margin-top:auto}
+.thanks-card__byline{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);margin-top:auto}
 
 @media (max-width: 640px) {
   .contribute-hub__grid, .reviews-grid, .thanks-wall{grid-template-columns:1fr}

@@ -20,7 +20,7 @@
 
 .mode-bar__legend{
   flex-basis:100%;
-  font-family:var(--font-mono);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:var(--fs-200);
   text-transform:uppercase;letter-spacing:.14em;
   color:var(--fg-2);font-weight:500;padding:0;
   margin-bottom:.85rem;text-align:center;
@@ -37,7 +37,7 @@
   border:1px solid var(--rule);
   margin-right:-1px;
   font-size:var(--fs-200);font-weight:500;cursor:pointer;
-  font-family:var(--font-mono);
+  font-family:var(--font-sans);
   transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
 }
 .mode-bar__btn:hover{color:var(--fg-0);background:var(--bg-2)}

@@ -177,7 +177,7 @@ window.openSettingsModal = function (e) {
 // callers that still call window.toggleTheme. Flips light <-> dark.
 window.toggleTheme = function () {
   const root = document.documentElement;
-  const cur = root.getAttribute("data-theme") || "dark";
+  const cur = root.getAttribute("data-theme") || "light";
   const next = cur === "dark" ? "light" : "dark";
   window.setTheme(next);
 };
@@ -193,7 +193,7 @@ window.setTheme = function (theme) {
 };
 
 function syncThemePickerActive() {
-  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
   document.querySelectorAll(".theme-picker__item[data-theme-set]").forEach((el) => {
     el.setAttribute("aria-checked", el.dataset.themeSet === cur ? "true" : "false");
   });
@@ -268,7 +268,7 @@ const LIGHT_BG_THEMES = new Set([
   "github-light",
 ]);
 function syncBrandMarkTheme() {
-  const theme = document.documentElement.getAttribute("data-theme") || "dark";
+  const theme = document.documentElement.getAttribute("data-theme") || "light";
   const isLightBg = LIGHT_BG_THEMES.has(theme);
   // The "dark" PNG is the dark gorilla figure (for light backgrounds).
   // The "-light" PNG is the light gorilla figure (for dark backgrounds).
