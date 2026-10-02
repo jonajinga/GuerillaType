@@ -469,6 +469,41 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/", "/co
   await ctx.close();
 }
 
+// ── J4. The user guide repeats the heatmap claim; same ramp, same words ─
+/* /guide/ described the same heatmap as "Red keys are weak. Green/muted
+   keys are strong." It is one ink ramp, so that was as false there as it
+   was on /stats/, and a reader who meets it in the guide never sees the
+   corrected line. Both pages now carry the same three claims. */
+{
+  const { ctx, p } = await open("/guide/");
+  const got = await p.evaluate(() => {
+    const heads = [...document.querySelectorAll("h2, h3")];
+    const h = heads.find((e) => e.textContent.trim().replace(/\s*#$/, "") === "Keyboard heatmap");
+    const body = document.querySelector("main") || document.body;
+    return {
+      found: !!h,
+      para: h && h.nextElementSibling ? h.nextElementSibling.textContent.replace(/\s+/g, " ").trim() : null,
+      page: body.textContent.replace(/\s+/g, " "),
+    };
+  });
+  chk(got.found, "J4 /guide/ has a Keyboard heatmap section");
+  chk(!/Red keys are weak/.test(got.page), "J4 the guide no longer says Red keys are weak");
+  chk(!/Green\/muted keys are strong/.test(got.page), "J4 the guide no longer says Green/muted keys are strong");
+  if (got.para !== null) {
+    chk(got.para.includes("Pale keys are clean."),
+        "J4 the guide names the pale end of the ink ramp", got.para.slice(0, 70));
+    chk(got.para.includes("darker a key, the slower or more error-prone it was"),
+        "J4 the guide names the dark end of the ink ramp");
+    chk(got.para.includes("Keys with fewer than two samples are left unfilled"),
+        "J4 the guide says what a key with no data looks like");
+    chk(!got.para.includes("—") && !got.para.includes("–"),
+        "J4 the guide's new sentence carries no em or en dash");
+    chk(got.para.includes("Per-key error rate or speed (toggle), rendered on a layout matrix."),
+        "J4 the sentence that was already true is untouched", got.para.slice(0, 70));
+  }
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
