@@ -10,9 +10,9 @@
   z-index:60;
   display:flex;flex-direction:column;gap:.35rem;
   padding:.45rem .35rem max(.45rem, env(safe-area-inset-bottom));
-  background:color-mix(in oklab, var(--bg-0) 96%, var(--accent));
+  background:var(--bg-0);
   border-top:1px solid var(--rule);
-  box-shadow:0 -4px 16px rgba(0,0,0,.18);
+  box-shadow:var(--shadow-2);
   font-family:var(--font-mono);
   /* Prevent the OS from interpreting taps on the keyboard as text
      selection or context menus. */
@@ -33,10 +33,9 @@
   min-width:0;min-height:44px;
   padding:0 .15rem;
   font-family:inherit;font-size:1.05rem;font-weight:500;
-  color:var(--fg-0);background:var(--bg-1);
+  color:var(--fg-0);background:var(--bg-2);
   border:1px solid var(--rule);
-  border-radius:6px;
-  box-shadow:0 1px 0 rgba(0,0,0,.18);
+  border-radius:0;
   display:inline-flex;align-items:center;justify-content:center;
   transition:background var(--t-fast), color var(--t-fast),
              border-color var(--t-fast), transform 60ms ease-out;
@@ -44,44 +43,43 @@
   /* Prevent iOS double-tap zoom on the keyboard area. */
   touch-action:manipulation;
 }
-.vkbd__key:hover{background:var(--bg-2)}
+.vkbd__key:hover{background:var(--bg-3)}
 .vkbd__key--pressed,
 .vkbd__key:active{
-  background:var(--accent);color:var(--bg-0);
-  border-color:var(--accent);
+  background:var(--fg-0);color:var(--bg-0);
+  border-color:var(--fg-0);
   transform:translateY(1px);
-  box-shadow:none;
 }
 /* The next-expected character glows softly. Doesn't dominate
    visually -- just enough to help a fumbling new user find the
    right tap zone. */
 .vkbd__key--next{
-  border-color:var(--accent);
-  color:var(--accent);
-  background:color-mix(in oklab, var(--accent) 12%, var(--bg-1));
-  box-shadow:0 0 0 1px var(--accent), 0 1px 0 rgba(0,0,0,.18);
+  border-color:var(--fg-0);
+  color:var(--fg-0);
+  background:var(--bg-0);
+  box-shadow:inset 0 0 0 1px var(--fg-0);
 }
 
 /* Modifier keys (shift, backspace, layer toggle, enter) -- visually
    distinct, slightly muted vs. letter keys. */
 .vkbd__key--mod{
   flex:0 0 auto;min-width:44px;padding:0 .5rem;
-  background:color-mix(in oklab, var(--bg-2) 80%, var(--bg-1));
+  background:var(--bg-0);
   color:var(--fg-1);
   font-size:1.1rem;
 }
 .vkbd__key--mod:hover{background:var(--bg-2)}
 .vkbd__key--mod.vkbd__key--armed{
   /* One-shot shift armed. */
-  background:color-mix(in oklab, var(--accent) 22%, var(--bg-1));
-  color:var(--accent);
-  border-color:var(--accent);
+  background:var(--bg-3);
+  color:var(--fg-0);
+  border-color:var(--fg-0);
 }
 .vkbd__key--mod.vkbd__key--locked{
   /* Caps-lock. */
-  background:var(--accent);
+  background:var(--fg-0);
   color:var(--bg-0);
-  border-color:var(--accent);
+  border-color:var(--fg-0);
 }
 
 /* Space bar spans wider than letter keys for the typical thumb

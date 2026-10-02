@@ -1,7 +1,7 @@
 /* /practice/bigrams/ -- Bigram Drill */
 
 .bigrams-stage{
-  background:var(--bg-1);
+  background:transparent;
   border:1px solid var(--rule);
   border-radius:var(--radius);
   padding:var(--space-6) var(--space-4) 0;
@@ -10,7 +10,7 @@
 }
 .bigrams-display{
   font-family:var(--font-sans);
-  font-size:5rem;font-weight:600;color:var(--accent);
+  font-size:5rem;font-weight:600;color:var(--fg-0);
   letter-spacing:.08em;
   min-height:6rem;
   display:flex;align-items:center;justify-content:center;

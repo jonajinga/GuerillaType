@@ -21,12 +21,12 @@
 .game-stat{
   display:flex;flex-direction:column;align-items:center;gap:.2rem;
   padding:.4rem .8rem;border:1px solid var(--rule);
-  border-radius:var(--radius);background:var(--bg-1);
+  border-radius:var(--radius);background:transparent;
   min-width:64px;
 }
 .game-stat__label{
-  font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--fg-3);
+  font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg-2);font-weight:600;
 }
 .game-stat__value{
   font-family:var(--font-display);font-size:var(--fs-500);
@@ -37,8 +37,7 @@
 /* Best chip is visually muted vs Score -- it's reference info, not
    the live number. Border tints it just enough to read as a chip. */
 .game-stat--best{
-  background:color-mix(in oklab, var(--bg-1) 92%, var(--accent));
-  border-color:color-mix(in oklab, var(--rule) 50%, var(--accent));
+  background:var(--bg-2);
 }
 .game-stat--best .game-stat__value{color:var(--fg-1);font-size:var(--fs-400)}
 /* Score pulse -- brief scale + accent glow on every increment.
@@ -48,9 +47,9 @@
   animation:game-score-pulse 360ms cubic-bezier(.2,.7,.3,1);
 }
 @keyframes game-score-pulse{
-  0%   {transform:scale(1);   text-shadow:none}
-  35%  {transform:scale(1.22);text-shadow:0 0 14px color-mix(in oklab, var(--accent) 60%, transparent)}
-  100% {transform:scale(1);   text-shadow:none}
+  0%   {transform:scale(1)}
+  35%  {transform:scale(1.22)}
+  100% {transform:scale(1)}
 }
 /* Combo multiplier badge. Floats inside the game-stage top-right;
    tier color escalates from accent (1.5x) through warn (3x) to bad
@@ -63,16 +62,15 @@
   font-variant-numeric:tabular-nums;
   color:var(--bg-0);background:var(--accent);
   border:0;border-radius:0;
-  box-shadow:0 4px 14px color-mix(in oklab, var(--accent) 40%, transparent);
   pointer-events:none;
   animation:game-mult-pop 280ms cubic-bezier(.2,.8,.3,1.2);
   letter-spacing:.02em;
 }
 .game-mult[hidden]{display:none}
 .game-mult[data-tier="1.5"]{background:var(--accent)}
-.game-mult[data-tier="2"]  {background:#e58060;color:#241208}
-.game-mult[data-tier="3"]  {background:#d4794a;color:#241208;box-shadow:0 0 18px color-mix(in oklab, #d4794a 60%, transparent)}
-.game-mult[data-tier="5"]  {background:var(--bad);color:#fff;box-shadow:0 0 22px color-mix(in oklab, var(--bad) 70%, transparent)}
+.game-mult[data-tier="2"]  {background:var(--accent-deep);color:var(--bg-0)}
+.game-mult[data-tier="3"]  {background:var(--warn);color:var(--bg-0)}
+.game-mult[data-tier="5"]  {background:var(--bad);color:var(--bg-0)}
 @keyframes game-mult-pop{
   0%   {transform:scale(.4);opacity:0}
   60%  {transform:scale(1.18);opacity:1}
@@ -81,21 +79,19 @@
 
 .game-stage{
   position:relative;
-  background:var(--bg-1);
+  background:transparent;
   border:1px solid var(--rule);
   border-radius:var(--radius);
   overflow:hidden;
 }
 .game-svg{
   display:block;width:100%;height:500px;
-  background:linear-gradient(to bottom,
-    color-mix(in oklab, var(--bg-0) 70%, var(--accent)) 0%,
-    var(--bg-1) 100%);
+  background:transparent;
 }
 .game-input-wrap{
   position:absolute;left:0;right:0;bottom:0;
   padding:var(--space-3) var(--space-4);
-  background:color-mix(in oklab, var(--bg-0) 88%, transparent);
+  background:var(--bg-0);
   border-top:1px solid var(--rule);
 }
 .game-input{
@@ -105,8 +101,8 @@
   text-align:center;
 }
 .game-input:focus{
-  outline:none;border-color:var(--accent);
-  box-shadow:0 0 0 3px color-mix(in oklab, var(--accent) 24%, transparent);
+  outline:2px solid var(--focus);outline-offset:2px;
+  border-color:var(--fg-0);
 }
 
 .game-actions{
@@ -128,35 +124,35 @@
   transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
 }
 .game-mode-switch__btn:hover{
-  color:var(--fg-0);background:var(--bg-2);border-color:var(--fg-3);
+  color:var(--fg-0);background:var(--bg-2);border-color:var(--fg-0);
 }
 .game-mode-switch__btn.is-active{
-  color:var(--accent);border-color:var(--accent);
-  background:color-mix(in oklab, var(--accent) 12%, transparent);
+  color:var(--bg-0);border-color:var(--fg-0);
+  background:var(--fg-0);
 }
 
 .game-speed{
   display:flex;align-items:center;gap:var(--space-2);
   max-width:520px;margin:0 auto;
-  padding:.6rem .9rem;background:var(--bg-1);
+  padding:.6rem .9rem;background:transparent;
   border:1px solid var(--rule);border-radius:var(--radius);
 }
 .game-speed__label{
-  font-family:var(--font-sans);font-size:.62rem;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);
+  font-family:var(--font-sans);font-size:.72rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);
 }
 .game-speed__range{
   flex:1 1 0;min-width:0;accent-color:var(--accent);
 }
 .game-speed__val{
-  font-family:var(--font-sans);font-size:.85rem;color:var(--accent);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0);
   min-width:3em;text-align:right;font-variant-numeric:tabular-nums;
 }
 
 .game-howto{
   margin-top:var(--space-3);padding:var(--space-3);
   border:1px solid var(--rule);border-radius:var(--radius);
-  background:var(--bg-1);
+  background:transparent;
 }
 .game-howto h2{
   font-family:var(--font-display);font-weight:500;
@@ -168,10 +164,8 @@
 }
 .game-howto li + li{margin-top:.2rem}
 
-/* Falling-word group animation -- gentle fade-in at the top. */
-.game-svg g.fall text{
-  text-shadow:0 1px 2px rgba(0,0,0,.4);
-}
+/* Falling words sit on paper now, so they need no drop shadow to
+   separate them from the stage. */
 
 @media (max-width:640px){
   .game-header{flex-direction:column;align-items:flex-start}
@@ -228,7 +222,6 @@
   font-variant-numeric:tabular-nums;letter-spacing:.1em;
   color:var(--bg-0);background:var(--secondary);
   border:0;border-radius:0;
-  box-shadow:0 4px 14px color-mix(in oklab, var(--secondary) 40%, transparent);
   pointer-events:none;
 }
 .game-freeze[hidden]{display:none}

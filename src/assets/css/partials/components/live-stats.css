@@ -22,8 +22,8 @@
   text-align:center;
 }
 .live-stats__label{
-  font-size:var(--fs-200);color:var(--fg-2);
-  text-transform:uppercase;letter-spacing:.12em;
+  font-size:var(--fs-200);color:var(--fg-2);font-weight:600;
+  text-transform:uppercase;letter-spacing:.14em;
   margin-top:.5em;font-family:var(--font-sans);white-space:nowrap;
 }
 

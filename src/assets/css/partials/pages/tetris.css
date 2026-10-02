@@ -2,7 +2,7 @@
 
 .tetris-stage{
   position:relative;
-  background:var(--bg-1);
+  background:transparent;
   border:1px solid var(--rule);
   border-radius:var(--radius);
   overflow:hidden;
@@ -10,7 +10,7 @@
 .tetris-svg{display:block;width:100%;height:600px;max-width:400px;margin:0 auto;background:var(--bg-2)}
 .tetris-stage .game-input-wrap{
   padding:var(--space-3) var(--space-4);
-  background:color-mix(in oklab, var(--bg-0) 88%, transparent);
+  background:var(--bg-0);
   border-top:1px solid var(--rule);
 }
 

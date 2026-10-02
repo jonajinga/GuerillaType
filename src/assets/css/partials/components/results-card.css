@@ -17,7 +17,7 @@
   .results__achievement-desc{min-width:0}
 }
 .results__intro{margin-bottom:var(--space-4);padding-bottom:var(--space-4);border-bottom:1px solid var(--rule)}
-.results__eyebrow{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--accent);text-transform:uppercase;letter-spacing:.14em;margin:0 0 .35rem;font-weight:500}
+.results__eyebrow{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em;margin:0 0 .35rem;font-weight:600}
 .results__heading{font-family:var(--font-display);font-size:var(--fs-700);font-weight:500;color:var(--fg-0);margin:0 0 .35rem;line-height:1.1}
 .results__sub{color:var(--fg-2);font-size:var(--fs-300);max-width:62ch;margin:0;line-height:1.5}
 
@@ -32,60 +32,34 @@
   position:relative;overflow:hidden;
   margin-top:var(--space-4);
   padding:var(--space-4) var(--space-4);
-  background:color-mix(in oklab, var(--accent) 12%, var(--bg-1));
-  border:1px solid var(--accent);border-radius:var(--radius);
-  box-shadow:0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
-             0 8px 24px color-mix(in oklab, var(--accent) 18%, transparent);
+  background:transparent;
+  border:1px solid var(--fg-0);border-radius:var(--radius);
   animation:resultsAchPop var(--t-slow) var(--ease-elastic) both;
 }
-.results__achievements::before{
-  /* One-shot sheen sweep -- a diagonal gradient panel that rides
-     across the card from left to right, drawing the eye to the
-     unlock without distracting from the rest of the results. */
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(115deg,
-    transparent 30%,
-    color-mix(in oklab, var(--accent-soft) 35%, transparent) 50%,
-    transparent 70%);
-  transform:translateX(-100%);
-  animation:resultsAchSheen 1.4s var(--ease, ease-out) .15s both;
-}
+/* The sheen sweep is gone: a gradient riding across a paper panel is
+   the one thing this design does not do. The pop-in and the per-chip
+   stagger carry the celebration instead. */
 @keyframes resultsAchPop{
   0%   {opacity:0;transform:scale(.94)}
   100% {opacity:1;transform:scale(1)}
 }
-@keyframes resultsAchSheen{
-  0%   {transform:translateX(-100%)}
-  100% {transform:translateX(100%)}
-}
 @media (prefers-reduced-motion: reduce){
   .results__achievements{animation:none}
-  .results__achievements::before{display:none}
 }
 .results__achievements-eyebrow{
   margin:0 0 .65rem;font-family:var(--font-sans);
-  font-size:var(--fs-200);color:var(--accent);
+  font-size:var(--fs-200);color:var(--fg-2);
   text-transform:uppercase;letter-spacing:.14em;font-weight:600;
   display:flex;align-items:center;gap:.5rem;
 }
-.results__achievements-eyebrow::before{
-  content:"★";font-size:1.4em;color:var(--fg-0);line-height:1;
-  animation:starTwinkle 1.6s ease-in-out infinite alternate;
-  animation-delay:.4s;
-}
-@keyframes starTwinkle{
-  0%   {transform:rotate(-8deg) scale(.95);opacity:.85}
-  100% {transform:rotate(8deg) scale(1.08);opacity:1}
-}
-@media (prefers-reduced-motion: reduce){
-  .results__achievements-eyebrow::before{animation:none}
-}
+/* No ::before star here: practice-boot.js already prints one in the
+   eyebrow text, so the pseudo-element rendered a second one. */
 .results__achievements-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5rem}
 .results__achievement{
   display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .8rem;
-  padding:.65rem .8rem;background:var(--bg-1);
+  padding:.65rem .8rem;background:transparent;
   border:1px solid var(--rule);border-radius:var(--radius);
-  border-left:3px solid var(--accent);
+  border-left:2px solid var(--fg-0);
   animation:resultsAchSlide var(--t-med) var(--ease-elastic) backwards;
 }
 .results__achievement:nth-child(1){animation-delay:.25s}
@@ -117,11 +91,11 @@
 .results__pr{
   display:inline-flex;align-items:center;gap:.35rem;
   padding:.2em .6em;font-family:var(--font-sans);font-size:var(--fs-200);
-  background:var(--accent);color:#fff;letter-spacing:.12em;
+  background:var(--fg-0);color:var(--bg-0);letter-spacing:.12em;
   font-weight:600;border-radius:var(--radius);
   animation:pr-pop var(--t-slow) var(--ease-elastic) both;
 }
-.results__pr--lifetime{background:linear-gradient(90deg, var(--accent) 0%, var(--accent-deep) 100%)}
+.results__pr--lifetime{background:var(--accent-deep)}
 .results__pr::before{content:"★"}
 @keyframes pr-pop{
   0%{opacity:0;transform:scale(.5) translateY(-6px)}
@@ -130,13 +104,13 @@
 
 .results__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4);margin-bottom:var(--space-4)}
 @media (min-width:640px){.results__grid{grid-template-columns:repeat(4,1fr)}}
-.results__metric{display:flex;flex-direction:column;gap:.2rem;border-left:2px solid var(--rule);padding-left:var(--space-3)}
-.results__metric--big{border-left-color:var(--accent)}
-.results__value{font-size:var(--fs-700);font-family:var(--font-sans);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.results__metric{display:flex;flex-direction:column;gap:.2rem;border-left:1px solid var(--rule);padding-left:var(--space-3)}
+.results__metric--big{border-left-width:2px;border-left-color:var(--fg-0)}
+.results__value{font-size:var(--fs-700);font-family:var(--font-display);font-weight:500;color:var(--fg-0);font-variant-numeric:tabular-nums}
 .results__metric--big .results__value{color:var(--accent)}
-.results__label{font-size:var(--fs-200);color:var(--fg-2);text-transform:uppercase;letter-spacing:.06em}
+.results__label{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
 
-.results__chart{margin-block:var(--space-4);background:var(--bg-2);padding:var(--space-3);border:1px solid var(--rule);height:180px}
+.results__chart{margin-block:var(--space-4);background:transparent;padding:var(--space-3);border:1px solid var(--rule);height:180px}
 .results__chart svg{width:100%;height:100%}
 
 .results__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:center;margin-top:var(--space-4)}
@@ -179,27 +153,27 @@
 }
 
 .results__weakkeys{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:var(--space-3)}
-.results__weakkey{display:inline-flex;align-items:center;padding:.2em .6em;font-family:var(--font-mono);background:color-mix(in oklab, var(--bad) 15%, transparent);border:1px solid var(--bad);color:var(--bad);font-size:var(--fs-200);border-radius:var(--radius-sm)}
+.results__weakkey{display:inline-flex;align-items:center;padding:.2em .6em;font-family:var(--font-mono);background:transparent;border:1px solid var(--bad);color:var(--bad);font-size:var(--fs-200);border-radius:0}
 
 .results__challenge{
   margin-top:var(--space-3);padding:var(--space-3);border-radius:var(--radius);
   font-family:var(--font-sans);font-size:var(--fs-300);
   border:1px solid var(--rule);
 }
-.results__challenge--pass{border-color:var(--good);background:color-mix(in oklab, var(--good) 12%, var(--bg-1));color:var(--good)}
-.results__challenge--fail{border-color:var(--bad);background:color-mix(in oklab, var(--bad) 12%, var(--bg-1));color:var(--bad)}
+.results__challenge--pass{border-color:var(--good);background:transparent;color:var(--good)}
+.results__challenge--fail{border-color:var(--bad);background:transparent;color:var(--bad)}
 
 /* Challenge HUD above the typing surface */
 .challenge-hud{
   display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;
   padding:var(--space-3) var(--space-4);
-  background:color-mix(in oklab, var(--accent) 10%, var(--bg-1));
-  border:1px solid var(--accent);border-radius:var(--radius);
+  background:transparent;
+  border:1px solid var(--rule);border-radius:var(--radius);
   margin:0 auto var(--space-3);max-width:1100px;
 }
 .challenge-hud__label{
   font-family:var(--font-sans);font-size:var(--fs-200);
-  color:var(--accent);text-transform:uppercase;letter-spacing:.14em;
+  color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em;
   font-weight:600;
 }
 .challenge-hud__name{font-family:var(--font-display);font-weight:600;color:var(--fg-0);font-size:var(--fs-500)}
