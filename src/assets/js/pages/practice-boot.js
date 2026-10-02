@@ -2124,7 +2124,7 @@ function renderResults(r) {
   };
   resultsEl.innerHTML = `
     <header class="results__intro">
-      <p class="results__eyebrow">— Session complete</p>
+      <p class="results__eyebrow">Session complete</p>
       <h2 class="results__heading">Here's how you did</h2>
       <p class="results__sub">Your keystrokes are saved to this profile. Adaptive mode and stats already reflect this run.</p>
     </header>
@@ -2142,12 +2142,12 @@ function renderResults(r) {
       <div class="results__metric" data-tip="Steadiness of your WPM across the session. Higher means you held a consistent pace; lower means big bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
     </div>
     ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
-    ${weak.length ? `<div><strong style="color:var(--fg-2);font-size:var(--fs-200);text-transform:uppercase;letter-spacing:.06em" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
+    ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
     ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? '✓ Lesson passed — ready for the next one.' : 'Aim for 90% accuracy and 18 wpm to clear this lesson.'}</p>` : ''}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You came up short on this challenge target.'}">${r._challenge.passed ? '✓ Challenge cleared — ' + htmlEscape(r._challenge.name) : '✗ Challenge missed — ' + htmlEscape((r._challenge.reasons || []).join(", "))}</p>` : ''}
     ${(r._earnedAchievements && r._earnedAchievements.length) ? `
       <section class="results__achievements" aria-label="Achievements unlocked this session">
-        <p class="results__achievements-eyebrow" data-tip="Achievements unlocked by this run -- your first time hitting these milestones.">★ Achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked — ${r._earnedAchievements.length} new</p>
+        <p class="results__achievements-eyebrow" data-tip="Achievements unlocked by this run -- your first time hitting these milestones.">${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked</p>
         <ul class="results__achievements-list">
           ${r._earnedAchievements.map((a) => `
             <li class="results__achievement" data-tip="${htmlEscape(a.desc || a.name)}">
