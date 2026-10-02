@@ -152,6 +152,12 @@
   .results__btn{flex:1 1 100%}
 }
 
+/* The weak-keys heading. It used to be an inline style on the <strong>
+   in practice-boot.js with no font-family, so it inherited the card's
+   EB Garamond while every other label on the card was Inter. Matches
+   .results__eyebrow / .results__label deliberately -- same face, size,
+   tracking, weight and colour. */
+.results__weaklabel{display:block;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
 .results__weakkeys{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:var(--space-3)}
 .results__weakkey{display:inline-flex;align-items:center;padding:.2em .6em;font-family:var(--font-mono);background:transparent;border:1px solid var(--bad);color:var(--bad);font-size:var(--fs-200);border-radius:0}
 

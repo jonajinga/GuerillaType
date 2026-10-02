@@ -194,7 +194,7 @@ Last 30 sessions plotted as a line chart. Useful for spotting plateaus.
 
 ### Keyboard heatmap
 
-Per-key error rate or speed (toggle), rendered on a layout matrix. Red keys are weak. Green/muted keys are strong.
+Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are clean. The darker a key, the slower or more error-prone it was, scaled against the worst key on the board. Keys with fewer than two samples are left unfilled, so hover a key to read its sample count.
 
 ### Slowest keys
 
