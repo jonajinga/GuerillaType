@@ -6,14 +6,14 @@
    first read of the active profile, so the boot never reached the typing
    surface: the user opened /practice/ and saw no text at all, with
    nothing on the page to say why. Reported 2026-09-25 (STATE.md) and
-   left open. Section E below reproduces it from a copy of the old two
+   left open. Section F below reproduces it from a copy of the old two
    functions, so the claim is checked and not just asserted.
 
    The fix sanitises inside getProfiles(), which is the one door every
    reader in profiles.js uses. That matters more than the one crash:
    updateActive(), renameProfile() and deleteProfile() all compare `p.id`
    the same way and would each have been the next report. Section C walks
-   every exported reader with a poisoned array; section F is a census of
+   every exported reader with a poisoned array; section G is a census of
    the files that read the raw storage key, so a new raw reader added
    later fails here instead of in a user's browser.
 
@@ -84,6 +84,20 @@ function seed(raw, activeId) {
 }
 const stored = () => localStorage.getItem(KEY_PROFILES);
 const call = (fn) => { try { return { ok: true, v: fn() }; } catch (e) { return { ok: false, e }; } };
+/* Read-back helpers that cannot themselves throw. On a tree where the
+   fix is absent the saved array still holds the junk, and a plain
+   `JSON.parse(stored())[0].name` would take this suite down with the
+   same TypeError it is testing for -- an aborted run with partial counts
+   looks nothing like a reported failure. */
+const savedList = () => {
+  try { const a = JSON.parse(stored() || "null"); return Array.isArray(a) ? a : []; }
+  catch { return []; }
+};
+const savedIds = () => savedList().map((p) => (p && typeof p === "object" ? p.id : JSON.stringify(p)));
+const field = (i, k) => {
+  const e = savedList()[i];
+  return e && typeof e === "object" ? e[k] : undefined;
+};
 
 console.log("\n## A. A null element no longer takes the page down");
 {
@@ -121,14 +135,14 @@ console.log("\n## B. A healthy array is not touched at all");
   b.lifetime.sessions = 4;
   const raw = JSON.stringify([a, b]);
   seed(raw, "p_two");
-  const list = P.getProfiles();
+  const list = call(() => P.getProfiles()).v || [];
   eq(stored(), raw, "the stored JSON is byte-for-byte unchanged");
   eq(writes, 0, "nothing was written");
   eq(list.length, 2, "both profiles come back");
-  eq(list[0].id, "p_one", "in order, first");
-  eq(list[1].id, "p_two", "in order, second");
-  eq(P.getActive().id, "p_two", "getActive() honours the active id");
-  eq(P.getActive().lifetime.sessions, 4, "and returns that profile's data");
+  eq(list[0] && list[0].id, "p_one", "in order, first");
+  eq(list[1] && list[1].id, "p_two", "in order, second");
+  eq(call(() => P.getActive().id).v, "p_two", "getActive() honours the active id");
+  eq(call(() => P.getActive().lifetime.sessions).v, 4, "and returns that profile's data");
 }
 {
   /* Nothing in a valid profile is normalised away: fields this module
@@ -137,9 +151,9 @@ console.log("\n## B. A healthy array is not touched at all");
   a.sessions = [{ wpm: 51, at: "2026-01-01T00:00:00.000Z" }];
   a.weirdFutureField = { deep: [1, 2, 3] };
   seed([a], "p_one");
-  const got = P.getActive();
-  eq(JSON.stringify(got.weirdFutureField), JSON.stringify({ deep: [1, 2, 3] }), "unknown fields survive");
-  eq(got.sessions.length, 1, "session history survives");
+  const got = call(() => P.getActive()).v;
+  eq(JSON.stringify(got && got.weirdFutureField), JSON.stringify({ deep: [1, 2, 3] }), "unknown fields survive");
+  eq(got && got.sessions.length, 1, "session history survives");
   eq(writes, 0, "and still nothing was written");
 }
 
@@ -149,40 +163,37 @@ console.log("\n## C. Every reader in the module, not just getActive()");
   const r = call(() => P.updateActive((p) => { p.name = "Renamed by update"; return p; }));
   chk(r.ok, "updateActive() does not throw", r.ok ? "" : String(r.e));
   eq(r.ok && r.v && r.v.name, "Renamed by update", "it mutated the real profile");
-  const after = JSON.parse(stored());
-  eq(after.length, 1, "the junk is gone from storage");
-  eq(after[0].name, "Renamed by update", "the write kept the mutation");
+  eq(savedList().length, 1, "the junk is gone from storage");
+  eq(field(0, "name"), "Renamed by update", "the write kept the mutation");
 }
 {
   seed([null, valid()], "p_keep");
   const r = call(() => P.renameProfile("p_keep", "Renamed"));
   chk(r.ok, "renameProfile() does not throw", r.ok ? "" : String(r.e));
-  eq(JSON.parse(stored())[0].name, "Renamed", "the rename landed");
+  eq(field(0, "name"), "Renamed", "the rename landed");
 }
 {
   seed([null, valid("p_a", "A"), valid("p_b", "B")], "p_a");
   const r = call(() => P.deleteProfile("p_a"));
   chk(r.ok, "deleteProfile() does not throw", r.ok ? "" : String(r.e));
-  const after = JSON.parse(stored());
-  eq(after.length, 1, "one profile left");
-  eq(after[0].id, "p_b", "the right one");
-  eq(JSON.parse(localStorage.getItem(KEY_ACTIVE)), "p_b", "and the active id moved to it");
+  eq(savedList().length, 1, "one profile left");
+  eq(field(0, "id"), "p_b", "the right one");
+  eq(JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"), "p_b", "and the active id moved to it");
 }
 {
   seed([null, valid()], "p_keep");
   const r = call(() => P.addProfile("Second"));
   chk(r.ok, "addProfile() does not throw", r.ok ? "" : String(r.e));
-  const after = JSON.parse(stored());
-  eq(after.length, 2, "the new profile sits beside the surviving one, with no junk");
-  eq(after[0].id, "p_keep", "the survivor is still first");
+  eq(savedList().length, 2, "the new profile sits beside the surviving one, with no junk");
+  eq(field(0, "id"), "p_keep", "the survivor is still first");
 }
 {
   seed([valid()], "p_keep");
   const file = { text: async () => JSON.stringify({ version: 1, profiles: [null, valid("p_imported", "Imported"), "nope"] }) };
   const r = await P.importJson(file).then(() => ({ ok: true }), (e) => ({ ok: false, e }));
   chk(r.ok, "importJson() does not throw on a file with a null in it", r.ok ? "" : String(r.e));
-  const ids = JSON.parse(stored()).map((p) => p.id);
-  eq(JSON.stringify(ids), JSON.stringify(["p_keep", "p_imported"]), "the good entries merged, the junk was skipped");
+  eq(JSON.stringify(savedIds()), JSON.stringify(["p_keep", "p_imported"]),
+    "the good entries merged, the junk was skipped");
 }
 {
   seed([null, valid()], undefined);
@@ -196,12 +207,12 @@ console.log("\n## D. The repair is written back exactly once");
   seed([null, valid()], "p_keep");
   P.getProfiles();
   eq(writes, 1, "one write on the load that found damage");
-  eq(JSON.parse(stored()).length, 1, "storage now holds only the real profile");
-  eq(JSON.parse(stored())[0].id, "p_keep", "which is the user's profile, not a new one");
+  eq(savedList().length, 1, "storage now holds only the real profile");
+  eq(field(0, "id"), "p_keep", "which is the user's profile, not a new one");
   writes = 0;
-  P.getProfiles();
-  P.getProfiles();
-  P.getActive();
+  call(() => P.getProfiles());
+  call(() => P.getProfiles());
+  call(() => P.getActive());
   eq(writes, 0, "later reads write nothing — the array is clean now");
 }
 
@@ -246,10 +257,10 @@ for (const [junk, label] of JUNK) {
     const ok = r.ok && r.v && typeof r.v.id === "string" && r.v.name === "Default"
       && r.v.lifetime.sessions === 0;
     chk(ok, `${label} yields one fresh Default profile`, r.ok ? JSON.stringify(r.v && r.v.name) : String(r.e));
-    const after = JSON.parse(stored() || "null");
-    chk(Array.isArray(after) && after.length === 1 && after[0].name === "Default",
-      `${label} is replaced in storage by that profile`);
-    eq(JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"), after && after[0] && after[0].id,
+    chk(savedList().length === 1 && field(0, "name") === "Default",
+      `${label} is replaced in storage by that profile`,
+      `stored ${JSON.stringify(stored())}`.slice(0, 80));
+    eq(JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"), field(0, "id"),
       `${label} leaves a usable active id`);
   }
 }
