@@ -285,6 +285,184 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/", "/co
   await ctx.close();
 }
 
+/* ── J. The four pieces of interface copy the CSS sweep could not reach ─
+   All four were real defects left behind by the restyle, not taste:
+
+     1. The results eyebrow read "— Session complete". The design system
+        forbids a dash or mark before an eyebrow, and new interface copy
+        adds no em dashes.
+     2. The achievements eyebrow read "★ Achievements unlocked — N new":
+        a mark before an eyebrow (the CSS ::before star was removed for
+        exactly this reason) plus an em dash.
+     3. "Weak keys in this session" was a <strong> with an inline style
+        that set colour, size, transform and tracking but NO
+        font-family, so it inherited the card's EB Garamond while every
+        other label on the card was Inter. It now carries
+        .results__weaklabel.
+     4. /stats/ told the reader "Green keys are clean. Red keys are slow
+        or error-prone." The heatmap has been a single ink ramp since
+        stats/ink-ramp.js landed: viz-keyboard.js paints every key with
+        colour-mix(var(--fg-0) 6%..78%, var(--bg-2)) and nothing is
+        green or red. The sentence was simply false.
+
+   J2 reads the BUILT module over HTTP rather than src/, so it measures
+   what a browser gets. J3 drives a real 15-second run at 65 ms/key --
+   the engine flags anything over 250 wpm as suspect, and a suspect run
+   is not what a person sees. */
+
+// ── J1. /stats/ describes the ink ramp it actually renders ───────
+{
+  const { ctx, p } = await open("/stats/");
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".kb-help");
+    return e ? e.textContent.replace(/\s+/g, " ").trim() : null;
+  });
+  chk(got !== null, "J1 /stats/ has the heatmap help line");
+  if (got) {
+    chk(!got.includes("Green keys"), "J1 the help line no longer says Green keys", got.slice(0, 90));
+    chk(!got.includes("Red keys"), "J1 the help line no longer says Red keys", got.slice(0, 90));
+    chk(!/Gray keys/.test(got), "J1 the help line no longer says Gray keys");
+    chk(got.includes("Pale keys are clean."),
+        "J1 it names the pale end of the ink ramp", got.slice(0, 60));
+    chk(got.includes("darker a key, the slower or more error-prone it was"),
+        "J1 it names the dark end of the ink ramp");
+    chk(got.includes("Keys with fewer than two samples are left unfilled"),
+        "J1 it says what a key with no data looks like");
+    chk(!got.includes("—") && !got.includes("–"),
+        "J1 the new sentence carries no em or en dash");
+  }
+  await ctx.close();
+}
+
+// ── J2. The built practice-boot module, read over HTTP ───────────
+{
+  const url = B + "/assets/js/pages/practice-boot.js";
+  const res = await fetch(url);
+  chk(res.ok, "J2 the built practice-boot module is served", `${res.status} ${url}`);
+  const js = res.ok ? await res.text() : "";
+  chk(js.length > 50000, "J2 it is the whole module", `${js.length} bytes`);
+
+  /* What must be gone. */
+  chk(!js.includes("— Session complete"),
+      "J2 no em dash before the Session complete eyebrow");
+  chk(!js.includes("★ Achievement"),
+      "J2 no star before the achievements eyebrow");
+  chk(!js.includes("unlocked — "),
+      "J2 no em dash inside the achievements eyebrow");
+
+  /* What must be there instead -- exact strings, so a sweep cannot pass
+     by deleting the eyebrows altogether. */
+  chk(js.includes('<p class="results__eyebrow">Session complete</p>'),
+      "J2 the eyebrow is exactly >Session complete<");
+  chk(js.includes("${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked"),
+      "J2 the achievements eyebrow counts without a mark or a dash");
+  chk(js.includes('data-tip="Achievements unlocked by this run'),
+      "J2 the achievements data-tip survived");
+
+  /* The weak-keys label: a class, no inline style at all, data-tip kept. */
+  const m = js.match(/<strong([^>]*)>Weak keys in this session<\/strong>/);
+  chk(m !== null, "J2 the weak-keys label is still printed");
+  if (m) {
+    const attrs = m[1];
+    chk(/class="results__weaklabel"/.test(attrs),
+        "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
+    chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
+    chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
+    chk(/data-tip="Keys you typed slowly/.test(attrs),
+        "J2 the weak-keys data-tip survived");
+  }
+  const weakClassCount = (js.match(/results__weaklabel/g) || []).length;
+  chk(weakClassCount === 1, "J2 the class is printed exactly once", String(weakClassCount));
+}
+
+// ── J3. A real 15-second run, and what the card renders ──────────
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block", hasTouch: false });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await p.click(".tt-stage").catch(() => {});
+  const target = await p.$$eval(".tt-char", (els) =>
+    els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  /* 65 ms/key is deliberate: faster than ~250 wpm and the engine marks
+     the result suspect. Every ninth letter is typed wrong on purpose so
+     the session produces weak keys and the label under test exists. */
+  let shown = false;
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i];
+    const wrong = i % 9 === 4 && /[a-z]/.test(ch);
+    await p.keyboard.type(wrong ? (ch === "z" ? "q" : "z") : ch, { delay: 65 });
+    if (i % 15 === 14) {
+      shown = await p.$eval("#tt-results", (el) => !el.hidden).catch(() => false);
+      if (shown) break;
+    }
+  }
+  await p.waitForTimeout(1000);
+  const card = await p.evaluate(() => {
+    const vis = (s) => document.querySelector(s);
+    const styleOf = (e) => {
+      if (!e) return null;
+      const c = getComputedStyle(e);
+      return { family: c.fontFamily, size: parseFloat(c.fontSize), tr: c.textTransform,
+               weight: Number(c.fontWeight), ls: parseFloat(c.letterSpacing), color: c.color };
+    };
+    const lbl = vis(".results__weaklabel");
+    const eb = vis(".results__eyebrow");
+    const ach = vis(".results__achievements-eyebrow");
+    return {
+      hidden: vis("#tt-results") ? vis("#tt-results").hidden : null,
+      meta: vis(".results__meta") ? vis(".results__meta").textContent.trim() : "",
+      eyebrow: eb ? eb.textContent.trim() : null,
+      eyebrowStyle: styleOf(eb),
+      weak: lbl ? lbl.textContent.trim() : null,
+      weakStyle: styleOf(lbl),
+      weakInline: lbl ? lbl.getAttribute("style") : "no label",
+      weakKeys: [...document.querySelectorAll(".results__weakkey")].length,
+      ach: ach ? ach.textContent.trim() : null,
+    };
+  });
+  chk(card.hidden === false, "J3 a real 15 s run shows the results card", `hidden=${card.hidden}`);
+  chk(!/flagged/.test(card.meta), "J3 the run was not flagged suspect", card.meta);
+
+  chk(card.eyebrow === "Session complete",
+      "J3 the eyebrow renders exactly Session complete", JSON.stringify(card.eyebrow));
+  chk(card.eyebrow !== null && !/^[—–-]/.test(card.eyebrow),
+      "J3 the eyebrow has no leading dash", JSON.stringify(card.eyebrow));
+
+  chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
+  chk(card.weak === "Weak keys in this session", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
+  if (card.weakStyle) {
+    chk(/^Inter\b/.test(card.weakStyle.family),
+        "J3 the weak-keys label is set in Inter, not the card's serif", card.weakStyle.family.split(",")[0]);
+    chk(card.eyebrowStyle && card.weakStyle.family === card.eyebrowStyle.family,
+        "J3 it uses the same face as the card's other eyebrow",
+        `${card.weakStyle.family.split(",")[0]} vs ${(card.eyebrowStyle || {}).family?.split(",")[0]}`);
+    chk(card.weakStyle.size >= 11, "J3 the weak-keys label is at least 11px", `${card.weakStyle.size}px`);
+    chk(card.weakStyle.tr === "uppercase", "J3 the weak-keys label is uppercase", card.weakStyle.tr);
+    chk(card.weakStyle.weight >= 600, "J3 the weak-keys label is semibold", String(card.weakStyle.weight));
+    chk(card.weakStyle.ls / card.weakStyle.size >= 0.12,
+        "J3 the weak-keys label is tracked at least .12em", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
+    chk(card.weakStyle.color === (card.eyebrowStyle || {}).color,
+        "J3 the weak-keys label is the same muted ink as the eyebrow", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
+    chk(card.weakInline === null, "J3 it carries no inline style attribute", String(card.weakInline));
+  }
+
+  if (card.ach !== null) {
+    chk(!/★/.test(card.ach), "J3 the achievements eyebrow carries no star", JSON.stringify(card.ach));
+    chk(!/[—–]/.test(card.ach), "J3 the achievements eyebrow carries no dash", JSON.stringify(card.ach));
+    chk(/^\d+ new achievements? unlocked$/.test(card.ach),
+        "J3 the achievements eyebrow reads N new achievement(s) unlocked", JSON.stringify(card.ach));
+  } else {
+    console.log("  note  J3 this run unlocked no achievements; the eyebrow was not rendered");
+  }
+  chk(errs.length === 0, "J3 the run threw no page errors", errs.join(" | ").slice(0, 160));
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
