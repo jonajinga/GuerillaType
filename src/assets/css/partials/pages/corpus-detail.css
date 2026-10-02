@@ -31,9 +31,10 @@
 .corpus-page__done[hidden]{display:none}
 .corpus-page__done{
   display:inline-block;margin:var(--space-3) 0 0;
-  font-family:var(--font-sans);font-size:.7rem;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--accent);
-  border:1px solid var(--accent);border-radius:var(--radius-sm);
+  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);
+  letter-spacing:.1em;
+  text-transform:uppercase;color:var(--good);
+  border:1px solid var(--good);border-radius:0;
   padding:.2rem .55rem;
 }
 
@@ -48,7 +49,7 @@
 }
 .corpus-page__text--quote{
   font-style:italic;
-  border-left:3px solid var(--accent);
+  border-left:2px solid var(--fg-0);
   padding-left:var(--space-5);
 }
 /* An idiom is one phrase, so it is centred -- and a centred block
@@ -60,7 +61,7 @@
   border-left:0;padding-left:0;padding-right:0;
 }
 .corpus-page__text--parable{
-  border-left:3px solid var(--rule);
+  border-left:2px solid var(--rule);
   padding-left:var(--space-5);
 }
 
@@ -68,7 +69,7 @@
    rather than a lucky consequence of the column width. A blank source
    line becomes an empty line with the same height -- the stanza
    break. */
-.corpus-page__text--poem{white-space:normal;padding-left:var(--space-5);border-left:3px solid var(--rule)}
+.corpus-page__text--poem{white-space:normal;padding-left:var(--space-5);border-left:2px solid var(--rule)}
 .poem-line{
   margin:0;white-space:pre-wrap;
   font-family:var(--font-display);font-size:var(--fs-500);line-height:1.6;
@@ -89,8 +90,8 @@
 }
 .corpus-page__moral em,
 .corpus-page__meaning strong{
-  color:var(--accent);font-style:normal;font-family:var(--font-sans);
-  font-size:.72em;letter-spacing:.06em;text-transform:uppercase;margin-right:.45em;
+  color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);
+  font-size:.72em;letter-spacing:.14em;text-transform:uppercase;margin-right:.45em;
 }
 
 .corpus-page__actions{
@@ -107,7 +108,7 @@
 }
 .corpus-page__seq{display:flex;gap:var(--space-4)}
 .corpus-page__nav a{color:var(--fg-2);text-decoration:none}
-.corpus-page__nav a:hover{color:var(--accent)}
+.corpus-page__nav a:hover{color:var(--fg-0)}
 
 /* The "Open" link the client-rendered list rows carry to their item
    page. Small and quiet: the primary action on a row is still Type. */
@@ -118,7 +119,7 @@
   padding:0 .35rem;
 }
 .corpus-table__open:hover,
-.corpus-book__open:hover{color:var(--accent);text-decoration:underline}
+.corpus-book__open:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:600px){
   .corpus-page__title{font-size:var(--fs-600)}
