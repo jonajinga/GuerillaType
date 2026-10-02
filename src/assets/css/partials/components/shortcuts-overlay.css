@@ -1,7 +1,8 @@
 .shortcuts-overlay{
   width:min(680px, 92vw);max-height:80svh;overflow:auto;
-  background:var(--bg-1);color:var(--fg-0);
-  border:1px solid var(--rule);border-radius:var(--radius-lg);
+  background:var(--bg-0);color:var(--fg-0);
+  border:1px solid var(--rule);border-top:3px solid var(--fg-0);
+  border-radius:0;
   padding:0;
   box-shadow:var(--shadow-2);
 }
@@ -10,10 +11,10 @@
   display:flex;align-items:center;justify-content:space-between;
   padding:var(--space-4) var(--space-5);
   border-bottom:1px solid var(--rule);
-  position:sticky;top:0;background:var(--bg-1);z-index:1;
+  position:sticky;top:0;background:var(--bg-0);z-index:1;
 }
 .shortcuts-overlay__title{margin:0;font-size:var(--fs-500)}
-.shortcuts-overlay__close{width:36px;height:36px;font-size:1.3rem;line-height:1;border-radius:var(--radius)}
+.shortcuts-overlay__close{width:44px;height:44px;font-size:1.3rem;line-height:1;border-radius:0}
 .shortcuts-overlay__body{padding:var(--space-5)}
 .shortcuts-overlay__foot{
   display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;
@@ -23,9 +24,9 @@
 
 .shortcuts-group + .shortcuts-group{margin-top:var(--space-5)}
 .shortcuts-group__title{
-  font-family:var(--font-sans);font-size:var(--fs-200);
+  font-family:var(--font-sans);font-size:.75rem;
   text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);
-  font-weight:500;margin-bottom:var(--space-3);padding-bottom:.4rem;border-bottom:1px solid var(--rule);
+  font-weight:var(--fw-semibold);margin-bottom:var(--space-3);padding-bottom:.4rem;border-bottom:1px solid var(--rule);
 }
 .shortcuts-list{
   display:grid;grid-template-columns:auto 1fr;gap:.6rem var(--space-4);
@@ -34,8 +35,8 @@
 .shortcuts-list dt{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
 .shortcuts-list dt kbd{
   background:var(--bg-2);border:1px solid var(--rule);
-  padding:.1em .5em;border-radius:var(--radius-sm);
-  font-family:var(--font-sans);font-size:.8em;color:var(--fg-1);
+  padding:.1em .5em;border-radius:0;
+  font-size:.85em;color:var(--fg-0);
 }
-.shortcuts__plus{color:var(--fg-3);font-size:.8em}
-.shortcuts-list dd{margin:0;color:var(--fg-1);font-size:var(--fs-300);line-height:1.4}
+.shortcuts__plus{color:var(--fg-2);font-size:.85em}
+.shortcuts-list dd{margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45}

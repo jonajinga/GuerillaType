@@ -5,8 +5,9 @@
 
 .share-sheet{
   width:min(520px, 94vw);
-  background:var(--bg-1);color:var(--fg-0);
-  border:1px solid var(--rule);border-radius:var(--radius-lg);
+  background:var(--bg-0);color:var(--fg-0);
+  border:1px solid var(--rule);border-top:3px solid var(--fg-0);
+  border-radius:0;
   padding:0;box-shadow:var(--shadow-2);
 }
 .share-sheet::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
@@ -17,17 +18,17 @@
 }
 .share-sheet__title{margin:0;font-size:var(--fs-500)}
 .share-sheet__close{
-  width:32px;height:32px;font-size:1.3rem;line-height:1;
-  border-radius:var(--radius);color:var(--fg-0);
+  width:36px;height:36px;font-size:1.3rem;line-height:1;
+  border-radius:0;color:var(--fg-0);
   background:transparent;border:1px solid transparent;cursor:pointer;
 }
-.share-sheet__close:hover{color:var(--fg-0);background:var(--bg-2);border-color:var(--rule)}
+.share-sheet__close:hover{color:var(--bg-0);background:var(--fg-0);border-color:var(--fg-0)}
 
 .share-sheet__body{padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-4)}
 
 .share-sheet__preview{
   margin:0;padding:var(--space-3);
-  background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius);
+  background:transparent;border:1px solid var(--rule);border-radius:0;
   color:var(--fg-1);font-size:var(--fs-300);line-height:1.5;
   overflow-wrap:anywhere;
 }
@@ -46,14 +47,14 @@
 .share-sheet__target{
   display:flex;flex-direction:column;align-items:center;gap:.35rem;
   padding:var(--space-3) var(--space-2);
-  border:1px solid var(--rule);border-radius:var(--radius);
-  background:var(--bg-0);color:var(--fg-1);
-  text-decoration:none;font-size:var(--fs-200);
+  border:1px solid var(--rule);border-radius:0;
+  background:transparent;color:var(--fg-1);
+  text-decoration:none;font-size:var(--fs-200);min-height:44px;justify-content:center;
   transition:color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
 }
 .share-sheet__target:hover,
 .share-sheet__target:focus-visible{
-  color:var(--accent);border-color:var(--accent);background:var(--bg-2);
+  color:var(--fg-0);border-color:var(--fg-0);background:var(--bg-2);
 }
 .share-sheet__target-icon{display:flex;align-items:center;justify-content:center;height:24px}
 .share-sheet__target-label{text-align:center;line-height:1.2}
@@ -71,7 +72,7 @@
    draws the card in this browser instead of fetching the pre-rendered
    one. hidden is toggled by share.js, so it has to win over the
    display the flex column would otherwise give it. */
-.share-sheet__note--local{color:var(--secondary)}
+.share-sheet__note--local{color:var(--fg-2)}
 .share-sheet__note[hidden]{display:none}
 
 @media (prefers-reduced-motion: reduce){
