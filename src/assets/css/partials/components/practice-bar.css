@@ -177,7 +177,7 @@ body:not(:has(#tt-stage[data-state="running"])) .practice-bar__action--stop:hove
   font-variant-numeric:tabular-nums;font-weight:500;
 }
 .practice-bar .live-stats__label{
-  font-family:var(--font-sans);font-size:.66rem;
+  font-family:var(--font-sans);font-size:.72rem;
   margin:0;letter-spacing:.14em;
   color:var(--fg-2);text-transform:uppercase;font-weight:600;
 }

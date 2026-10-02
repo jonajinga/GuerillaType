@@ -37,7 +37,7 @@
 /* Best chip is visually muted vs Score -- it's reference info, not
    the live number. Border tints it just enough to read as a chip. */
 .game-stat--best{
-  background:var(--bg-2);
+  background:transparent;border-style:dashed;
 }
 .game-stat--best .game-stat__value{color:var(--fg-1);font-size:var(--fs-400)}
 /* Score pulse -- brief scale + accent glow on every increment.
