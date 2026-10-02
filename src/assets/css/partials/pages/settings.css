@@ -60,14 +60,20 @@
 .theme-builder__pill--bad {background:color-mix(in oklab, var(--bad) 18%, transparent);color:var(--bad)}
 .theme-builder__actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .theme-builder__name{
+  /* NOTE: forms.css's input[type="text"] selector outranks this
+     class on specificity, so background/color/border/font here never
+     actually apply -- the input renders from forms.css's rule
+     (transparent, bordered) regardless of what is written below.
+     Kept matching the resolved style rather than deleted, so nothing
+     changes if that ever stops being true. */
   flex:1;min-width:160px;padding:.55rem .7rem;
-  background:var(--bg-2);border:1px solid var(--rule);border-radius:0;
+  background:transparent;border:1px solid var(--rule);border-radius:0;
   color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-300);
 }
 .theme-builder__import{display:flex;flex-direction:column;gap:.4rem;padding-top:var(--space-3);border-top:1px dashed var(--rule)}
 .theme-builder__import label{font-size:var(--fs-200);color:var(--fg-2)}
 .theme-builder__import textarea{
-  padding:.55rem .7rem;background:var(--bg-2);
+  padding:.55rem .7rem;background:transparent;
   border:1px solid var(--rule);border-radius:0;
   color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200);
   resize:vertical;
@@ -108,7 +114,7 @@
 }
 .settings-card__select{
   flex:1;max-width:320px;padding:.55rem .8rem;
-  background:var(--bg-2);color:var(--fg-0);
+  background:transparent;color:var(--fg-0);
   border:1px solid var(--rule);border-radius:0;
   font-family:var(--font-sans);font-size:var(--fs-300);min-height:44px;
 }

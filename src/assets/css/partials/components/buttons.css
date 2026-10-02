@@ -37,7 +37,7 @@ a.btn--primary,a.btn--primary:visited{color:var(--bg-0)}
 .btn--danger:hover{background:var(--bad);border-color:var(--bad);color:#fff}
 
 .btn--big{padding:.9em 1.8em;font-size:1rem}
-.btn--small{padding:.45em .9em;min-height:0;font-size:.85rem}
+.btn--small{padding:.45em .9em;min-height:0;font-size:var(--fs-200)}
 /* A small primary button is a row action (Open, Type this) repeated
    down a list; solid ink forty times over is a wall. Outline at rest,
    solid on hover, like every other button. */

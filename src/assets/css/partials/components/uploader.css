@@ -73,7 +73,7 @@
    phone-first part of the page. */
 .saved-item .btn{min-height:44px}
 .saved-item__actions{display:grid;grid-template-columns:var(--saved-how) minmax(0,1fr);gap:.4rem .5rem;align-items:center;margin-top:.4rem}
-.saved-item__how{color:var(--fg-2);font-size:var(--fs-200);line-height:1.2;align-self:center}
+.saved-item__how{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;align-self:center}
 .saved-item__ways{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;min-width:0}
 .saved-item__actions--chapter{margin-top:.2rem;padding-top:.4rem;border-top:1px dotted var(--rule)}
 /* Why a row cannot do what it offers -- a whole line of its own, since
@@ -99,8 +99,12 @@
 .saved-item__rename[hidden]{display:none}
 .saved-item__renamefield{flex:1 1 9rem;width:auto;min-width:0;min-height:0;padding:.35rem .5rem;font-size:var(--fs-300)}
 
-.saved-item__pin,.saved-item__sample{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--bg-0);background:var(--fg-2)}
-.saved-item__pin{background:var(--fg-0);color:var(--bg-0)}
+.saved-item__pin,.saved-item__sample{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.saved-item__pin{color:var(--bg-0);background:var(--fg-0)}
+/* Borders, not fills: SAMPLE is informational, not an active/pinned
+   state, so it gets the badge treatment (badges.css .badge) instead
+   of the pin's inverted fill. */
+.saved-item__sample{color:var(--fg-1);background:transparent;border:1px solid var(--rule)}
 
 /* Segment picker. A 600-page import is thousands of segments, so the
    open card takes the full grid width and pages through them rather

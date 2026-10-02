@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+/* Five narrow design-rule violations a verifier found in task/tga-restyle
+   (handoffs/tga-restyle-verify.md, findings F5-F9), fixed in
+   task/tga-restyle-fixes. No other gate owns these pages' CSS: the obvious
+   home (check-content-style.mjs) is off-limits here because a sibling
+   branch (task/tga-restyle-copy) is still changing it, so this is a small
+   dedicated gate rather than an edit to that one.
+
+   F5 -- .site-brand__sub (nav.css) was hard-coded to .66rem (10.6px). The
+   brief's floor is 14px, with one named exception: eyebrows at .75rem
+   uppercase. This element already reads as an eyebrow (uppercase, wide
+   tracking, muted colour) so it must match that exception EXACTLY, not
+   just "under 14 but not too under" -- a fix that moved it to, say,
+   .8rem would dodge a bare ">=14 or bust" check while still not being an
+   eyebrow by the codebase's own definition (see .eyebrow in
+   typography.css, which this gate reads to derive the exact numbers
+   rather than hard-coding them a second time).
+
+   F6 -- .btn--small (buttons.css) was hard-coded to .85rem (13.6px),
+   below the floor outright (not an eyebrow). Must be >=14px.
+
+   F7 -- .saved-item__how on /custom/ ("Segments"/"Chapters") had no
+   font-family and inherited the page's serif default. Must be Inter.
+
+   F8 -- .saved-item__sample ("SAMPLE" badge) on /custom/ had a solid
+   --fg-2 fill. "Borders, not fills": must be transparent with a visible
+   border, like badges.css's .badge.
+
+   F9 -- /settings/: #profile-select and #theme-builder-paste carried a
+   --bg-2 fill no sibling control has. Must be transparent, matching
+   #set-language etc.
+
+   Plus the settings hint that named a font no longer served ("Inter /
+   Lora" -> whatever is actually served).
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-restyle-fixes.mjs
+   (needs _site served; OG_SKIP=1 build is fine, this touches no OG code) */
+import { chromium } from "playwright";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
+
+process.on("unhandledRejection", (e) => {
+  console.log(`  FAIL  unhandled rejection — ${e?.message ?? e}`);
+  console.log("\nRUN ABORTED — counts below are partial.");
+  process.exit(1);
+});
+
+const browser = await chromium.launch();
+const THEMES = ["light", "dark"];
+
+// ── A. the eyebrow this codebase already defines, read once ─────────
+console.log("\nA. the reference eyebrow (.eyebrow / .section-label)");
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  await p.goto(B + "/blog/", { waitUntil: "domcontentloaded" });
+  var eyebrow = await p.evaluate(() => {
+    const el = document.querySelector(".eyebrow, .section-label");
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing };
+  });
+  chk(!!eyebrow, "an .eyebrow/.section-label element exists to compare against", JSON.stringify(eyebrow));
+  await ctx.close();
+}
+if (!eyebrow) { console.log("\nRUN ABORTED — no reference eyebrow found."); console.log(`\n${pass} passed, ${fail + 1} failed`); process.exit(1); }
+
+for (const theme of THEMES) {
+  console.log(`\nB. / and /practice/ -- ${theme} theme`);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+
+  for (const path of ["/", "/practice/"]) {
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
+    await p.goto(B + path, { waitUntil: "domcontentloaded" });
+    await p.waitForTimeout(150);
+
+    const sub = await p.evaluate(() => {
+      const el = document.querySelector(".site-brand__sub");
+      if (!el) return null;
+      const cs = getComputedStyle(el);
+      return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing };
+    });
+    chk(!!sub, `${path} [${theme}] .site-brand__sub exists`);
+    if (sub) {
+      chk(sub.fontSize === eyebrow.fontSize, `${path} [${theme}] F5: .site-brand__sub matches the eyebrow font-size exactly`, `${sub.fontSize} vs eyebrow ${eyebrow.fontSize}`);
+      chk(sub.textTransform === "uppercase", `${path} [${theme}] F5: .site-brand__sub is uppercase`, sub.textTransform);
+      chk(parseFloat(sub.fontWeight) >= 600, `${path} [${theme}] F5: .site-brand__sub is at least weight 600`, sub.fontWeight);
+      const ls = parseFloat(sub.letterSpacing) / parseFloat(sub.fontSize);
+      chk(ls >= 0.13 && ls <= 0.17, `${path} [${theme}] F5: .site-brand__sub letter-spacing is in the eyebrow's .14em-.16em band`, `${ls.toFixed(3)}em`);
+    }
+
+    const btnSmall = await p.evaluate(() => {
+      const els = [...document.querySelectorAll(".btn--small")].filter((e) => e.offsetParent !== null);
+      return els.map((e) => ({ fontSize: parseFloat(getComputedStyle(e).fontSize), text: e.textContent.trim().slice(0, 30) }));
+    });
+    if (btnSmall.length === 0) {
+      console.log(`  (skip)  ${path} [${theme}] no visible .btn--small on this page`);
+    }
+    for (const b of btnSmall) {
+      chk(b.fontSize >= 14, `${path} [${theme}] F6: .btn--small "${b.text}" is >=14px`, `${b.fontSize}px`);
+    }
+    await p.close();
+  }
+  await ctx.close();
+}
+
+for (const theme of THEMES) {
+  console.log(`\nC. /custom/ -- ${theme} theme`);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
+  await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(150);
+  // The sample card ships statically in the saved-texts list (no upload
+  // needed): confirm it is there before trusting a null/empty read.
+  const hows = await p.evaluate(() => [...document.querySelectorAll(".saved-item__how")].map((el) => {
+    const cs = getComputedStyle(el);
+    return { family: cs.fontFamily, text: el.textContent.trim() };
+  }));
+  chk(hows.length > 0, `/custom/ [${theme}] at least one .saved-item__how label is on the page (the sample card)`, `${hows.length} found`);
+  for (const h of hows) {
+    const firstFace = h.family.split(",")[0].replace(/["']/g, "").trim();
+    chk(firstFace === "Inter",
+      `/custom/ [${theme}] F7: .saved-item__how "${h.text}" renders in Inter, not serif`, h.family);
+  }
+
+  const samples = await p.evaluate(() => [...document.querySelectorAll(".saved-item__sample")].map((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, borderWidth: cs.borderTopWidth, borderColor: cs.borderTopColor, text: el.textContent.trim() };
+  }));
+  chk(samples.length > 0, `/custom/ [${theme}] at least one .saved-item__sample badge is on the page`, `${samples.length} found`);
+  for (const s of samples) {
+    chk(s.bg === "rgba(0, 0, 0, 0)", `/custom/ [${theme}] F8: .saved-item__sample "${s.text}" has no fill`, s.bg);
+    chk(parseFloat(s.borderWidth) >= 1 && s.borderColor !== "rgba(0, 0, 0, 0)",
+      `/custom/ [${theme}] F8: .saved-item__sample "${s.text}" carries a visible border instead`, `${s.borderWidth} ${s.borderColor}`);
+  }
+  await p.close();
+  await ctx.close();
+}
+
+for (const theme of THEMES) {
+  console.log(`\nD. /settings/ -- ${theme} theme`);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
+  await p.goto(B + "/settings/", { waitUntil: "domcontentloaded" });
+  await p.waitForTimeout(150);
+
+  const bg = await p.evaluate((ids) => Object.fromEntries(ids.map((id) => {
+    const el = document.getElementById(id);
+    return [id, el ? getComputedStyle(el).backgroundColor : "MISSING"];
+  })), ["profile-select", "theme-builder-paste", "set-language", "set-layout", "pref-typingFont", "set-caret"]);
+  chk(bg["set-language"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: an un-fixed control (#set-language) is transparent, so "transparent" is a real signal here`, bg["set-language"]);
+  chk(bg["profile-select"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] F9: #profile-select has no fill, like its siblings`, bg["profile-select"]);
+  chk(bg["theme-builder-paste"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] F9: #theme-builder-paste has no fill, like its siblings`, bg["theme-builder-paste"]);
+
+  const hint = await p.evaluate(() => [...document.querySelectorAll(".field__hint")].map((e) => e.textContent).find((t) => /Other surfaces stay in/i.test(t)) || "");
+  chk(hint.length > 0, `/settings/ [${theme}] the typing-font hint sentence is present`, hint.slice(0, 80));
+  chk(!/Lora/i.test(hint), `/settings/ [${theme}] the hint no longer names a font that isn't served`, hint);
+  chk(/EB Garamond/i.test(hint), `/settings/ [${theme}] the hint names the font actually served`, hint);
+
+  await p.close();
+  await ctx.close();
+}
+
+await browser.close();
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

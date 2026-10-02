@@ -67,9 +67,18 @@ chk(fontBytes > 0 && fontBytes < 600 * 1024, "all faces together are under the 6
 
 const licenses = existsSync(join(ROOT, "src", "assets", "fonts", "licenses"))
   ? readdirSync(join(ROOT, "src", "assets", "fonts", "licenses")) : [];
-for (const lic of ["Lora-OFL.txt", "Inter-OFL.txt", "JetBrainsMono-OFL.txt"]) {
+for (const lic of ["EB-Garamond-OFL.txt", "Inter-OFL.txt", "JetBrainsMono-OFL.txt"]) {
   chk(licenses.includes(lic), `OFL text shipped: ${lic}`);
 }
+/* Not just present -- the SIL text itself, named. A file that exists
+   but is empty or is some other licence would pass a bare existsSync
+   check and ship nothing a user could rely on. */
+const ebGaramondLicenseText = licenses.includes("EB-Garamond-OFL.txt")
+  ? readFileSync(join(ROOT, "src", "assets", "fonts", "licenses", "EB-Garamond-OFL.txt"), "utf8")
+  : "";
+chk(/SIL Open Font License/.test(ebGaramondLicenseText) && /EB Garamond/.test(ebGaramondLicenseText),
+  "EB-Garamond-OFL.txt names the SIL Open Font License for EB Garamond",
+  ebGaramondLicenseText ? `${ebGaramondLicenseText.length} bytes` : "file missing or unreadable");
 
 // ── B. three fixed models render to real PNGs ───────────────────────
 console.log("\nB. rendering");
