@@ -29,7 +29,7 @@
 .share-sheet__preview{
   margin:0;padding:var(--space-3);
   background:transparent;border:1px solid var(--rule);border-radius:0;
-  color:var(--fg-1);font-size:var(--fs-300);line-height:1.5;
+  color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;
   overflow-wrap:anywhere;
 }
 
@@ -49,7 +49,8 @@
   padding:var(--space-3) var(--space-2);
   border:1px solid var(--rule);border-radius:0;
   background:transparent;color:var(--fg-1);
-  text-decoration:none;font-size:var(--fs-200);min-height:44px;justify-content:center;
+  text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-200);
+  min-height:44px;justify-content:center;
   transition:color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
 }
 .share-sheet__target:hover,
@@ -66,7 +67,7 @@
 }
 
 .share-sheet__note{
-  margin:0;color:var(--fg-2);font-size:var(--fs-200);line-height:1.45;
+  margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;
 }
 /* Only on a result typed from a text of your own, where Download PNG
    draws the card in this browser instead of fetching the pre-rendered

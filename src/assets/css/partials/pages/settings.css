@@ -94,7 +94,7 @@
 }
 .settings-card__head{margin-bottom:var(--space-4)}
 .settings-card__head h2{margin-bottom:.3rem}
-.settings-card__sub{color:var(--fg-2);max-width:62ch;margin:0;font-size:var(--fs-200)}
+.settings-card__sub{color:var(--fg-2);max-width:62ch;margin:0;font-family:var(--font-sans);font-size:var(--fs-200)}
 
 .settings-card__field{
   display:flex;align-items:center;gap:var(--space-3);

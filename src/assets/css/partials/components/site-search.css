@@ -10,7 +10,10 @@
    `dialog:not([open]) { display: none }` rule and the modal actually
    disappears (Esc / overlay click). */
 .site-search[open]{display:flex;flex-direction:column}
-.site-search::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(2px)}
+/* Scrim: a 60% black wash dims the page in BOTH themes. TGA mixes its
+   --ink into transparent, which on the dark theme is a cream haze; a
+   token for this belongs in tokens.css (not this worker's file). */
+.site-search::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
 .site-search__head{
   display:flex;align-items:center;gap:.6rem;padding:var(--space-3) var(--space-4);
   border-bottom:1px solid var(--rule);
@@ -58,7 +61,7 @@
   color:var(--fg-2);font-size:var(--fs-200);line-height:1.45;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
 }
-.site-search__empty{padding:var(--space-5);text-align:center;color:var(--fg-2)}
+.site-search__empty{padding:var(--space-5);text-align:center;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-300)}
 .site-search__foot{
   display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);
   padding:var(--space-2) var(--space-4);
