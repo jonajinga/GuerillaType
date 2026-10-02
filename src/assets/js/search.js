@@ -61,6 +61,7 @@ const PAGES = [
   { title: "Per-finger errors", url: "/stats/#perfinger-svg", section: "Insights" },
   { title: "Character report", url: "/stats/#char-table-host", section: "Insights" },
   { title: "Lesson trends", url: "/stats/#lesson-trends-svg", section: "Insights" },
+  { title: "Bigram chord", url: "/stats/#bigram-chord-svg", section: "Insights" },
   { title: "Missed words ranking", url: "/stats/#missed-words-section", section: "Insights" },
   { title: "Daily activity", url: "/stats/#contribution", section: "Insights" },
   { title: "WPM trend", url: "/stats/#trend", section: "Insights" },

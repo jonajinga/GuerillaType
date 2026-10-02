@@ -128,7 +128,7 @@ if (stage && inputEl && textEl && hintEl) {
       physicalKeyboard: () => physicalKeyboardOn(),
       freedom: profile.settings && profile.settings.freedom !== false,
       caret: (profile.preferences && profile.preferences.cursorStyle) || (profile.settings && profile.settings.caret) || "line",
-      adaptive: { onChar: (prev, ch, ok, ms) => model.record(prev, ch, ok, ms) },
+      adaptive: { onChar: (prev, ch, ok, ms, prev2) => model.record(prev, ch, ok, ms, prev2) },
       onFinish: (result) => {
         result.lang = "en-1k";
         result.layout = layout;

@@ -1,8 +1,17 @@
-/* Adaptive model. Holds two stores:
-     perKey   — { ch: {n, errors, sumMs} }
-     perBigram— { ab: {n, errors, sumMs} }
-   Updated each keystroke via record(prev, ch, correct, keyMs).
-   Derives weak() / weakBigram() rates that the wordpicker consumes. */
+/* Adaptive model. Holds three sequence stores:
+     perKey    — { ch:  {n, errors, sumMs} }
+     perBigram — { ab:  {n, errors, sumMs} }
+     perTrigram— { abc: {n, errors, sumMs} }
+   Updated each keystroke via record(prev, ch, correct, keyMs, prev2).
+   Derives weak() / weakBigram() rates that the wordpicker consumes.
+
+   perTrigram is NOT consumed by the picker. It exists because the two
+   aggregate maps above cannot answer "which bigrams chain into which
+   trigrams": n('th')=50 and n('he')=40 says nothing about how many of
+   those were 'the'. That is information the counts destroyed, and no
+   amount of arithmetic on them brings it back — reconstructing it would
+   mean assuming an English trigram distribution and calling the result
+   the user's data. So the chain is recorded directly. */
 
 import { bigramsOf } from "./bigrams.js";
 import { laplaceRate, mean, stdev, clamp } from "../util/stats-math.js";
@@ -10,11 +19,17 @@ import { fingerForKey } from "./layouts.js";
 
 const MAX_KEY_N = 200;
 const MAX_BG_N = 100;
+/* Deliberately below MAX_BG_N. Every trigram keystroke also increments
+   the bigram it ends with, so a saturated trigram can never claim more
+   samples than its own parent bigram and the chord diagram cannot draw
+   a chain wider than the ribbon it hangs off. */
+const MAX_TG_N = 60;
 
 export class AdaptiveModel {
   constructor(state, opts = {}) {
     this.perKey = state?.perKey || {};
     this.perBigram = state?.perBigram || {};
+    this.perTrigram = state?.perTrigram || {};
     // v2 stores — populated as the user types. Carry-forward existing
     // values so per-profile data accrues across sessions.
     this.perFinger = state?.perFinger || {};
@@ -22,7 +37,7 @@ export class AdaptiveModel {
     this.layout = opts.layout || (state?.settings && state.settings.layout) || "qwerty";
   }
 
-  record(prev, ch, correct, keyMs) {
+  record(prev, ch, correct, keyMs, prev2) {
     if (typeof ch !== "string") return;
     if (!ch || ch === "" ) return;
     // Per-key
@@ -71,6 +86,27 @@ export class AdaptiveModel {
         if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) b.sumMs = b.sumMs * 0.95 + keyMs;
       }
       this.perBigram[ab] = b;
+
+      /* Trigram — one more char of context. prev2 is threaded in from
+         the engine's TARGET array rather than remembered here: the
+         engine re-calls record() for a cursor position it has already
+         visited when the user backspaces and retypes, so an
+         internally-kept history would drift out of step with the text
+         while the passed-in one stays correct. */
+      if (prev2 && typeof prev2 === "string" && prev2.length === 1) {
+        const abc = prev2 + ab;
+        const t = this.perTrigram[abc] || { n: 0, errors: 0, sumMs: 0 };
+        if (t.n < MAX_TG_N) {
+          t.n++;
+          if (!correct) t.errors++;
+          if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) t.sumMs += keyMs;
+        } else {
+          t.n = MAX_TG_N;
+          t.errors = t.errors * 0.95 + (correct ? 0 : 1);
+          if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) t.sumMs = t.sumMs * 0.95 + keyMs;
+        }
+        this.perTrigram[abc] = t;
+      }
     }
   }
 
@@ -169,6 +205,7 @@ export class AdaptiveModel {
     return {
       perKey: this.perKey,
       perBigram: this.perBigram,
+      perTrigram: this.perTrigram,
       perFinger: this.perFinger,
       perCharDetail: this.perCharDetail,
     };

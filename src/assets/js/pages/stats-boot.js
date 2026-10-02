@@ -17,6 +17,7 @@ import { renderCharacterTableD3 } from "../stats/viz-character-table-d3.js";
 import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
 import { renderSessionsD3 } from "../stats/viz-sessions-d3.js";
 import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
+import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { renderKeyStrip } from "../stats/viz-key-strip.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
@@ -214,6 +215,18 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   for (const it of listLessonPinned()) labels["custom:" + it.id] = it.title;
   renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels });
 }
+
+// Bigram chord — ribbons are perBigram (recorded since the model
+// existed), chains are perTrigram (recorded only since the chart
+// needed them, because no arithmetic on aggregate bigram counts can
+// recover which trigram they came from). Lazy-loads d3; the legacy
+// hand-rolled chord renders instead if that fails.
+renderBigramChordD3(
+  document.getElementById("bigram-chord-svg"),
+  profile.perBigram || {},
+  profile.perTrigram || {},
+  { chainHost: document.getElementById("bigram-chord-chains") },
+);
 
 // ── Missed-words ranked list ─────────────────────────────────────
 // Render missed-words via the D3 viz; falls back to the legacy

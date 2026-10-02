@@ -907,8 +907,8 @@ function startEngine(target) {
   // Wrap the per-keystroke callback so it also drives the live aids:
   // the model still gets every sample, the ticker pushes a green/red
   // cell, and the live keyboard re-highlights the next expected char.
-  const onCharShared = (prev, ch, ok, ms) => {
-    model.record(prev, ch, ok, ms);
+  const onCharShared = (prev, ch, ok, ms, prev2) => {
+    model.record(prev, ch, ok, ms, prev2);
     recordKeystroke(ok, ms);
     // The last-run strip belongs to the gap between runs; the first
     // keystroke of the new one clears it.

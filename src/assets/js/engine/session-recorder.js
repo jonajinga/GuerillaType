@@ -1,5 +1,5 @@
 /* Session recorder — merges a finished session into the active profile,
-   updating lifetime totals, daily buckets, perKey/perBigram from the
+   updating lifetime totals, daily buckets, perKey/perBigram/perTrigram from the
    model, per-mode personal bests, and achievements. Returns the updated
    profile + a `meta` object with PR + achievement information so the
    results card can celebrate. */
@@ -9,6 +9,16 @@ import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements } from "./achievements.js";
 
 const SESSIONS_CAP = 500;
+/* Distinct trigrams kept per profile. perKey and perBigram are
+   naturally bounded (a keyboard has ~90 keys, so ~8k bigrams at the
+   absolute worst and a few hundred in practice), but the trigram map
+   is not: a few thousand distinct three-char sequences is normal for
+   a book's worth of English, and localStorage holds the WHOLE profile
+   -- sessions, missed words, achievements -- inside one origin quota.
+   An unbounded map here would eventually cost the user their profile,
+   not just their chart. Ranked and trimmed on write, the same way
+   missedWords is. */
+const TRIGRAM_CAP = 600;
 
 /* What a stored run needs to become a share link later, and nothing
    else. The rounded numbers above are for the page that draws them;
@@ -190,6 +200,7 @@ export function recordSession(result, modelSerialized, link) {
     if (modelSerialized) {
       p.perKey = modelSerialized.perKey;
       p.perBigram = modelSerialized.perBigram;
+      if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelSerialized.perTrigram);
       if (modelSerialized.perFinger) p.perFinger = modelSerialized.perFinger;
       if (modelSerialized.perCharDetail) p.perCharDetail = modelSerialized.perCharDetail;
     }
@@ -304,6 +315,22 @@ function bucketLength(s) {
   if (n < 200) return "medium";
   if (n < 500) return "long";
   return "epic";
+}
+
+/* Keep the TRIGRAM_CAP most-sampled trigrams. Ranked by sample count
+   rather than by a recency decay (which is what missedWords uses)
+   because n IS the quantity the chord diagram draws -- ranking by
+   anything else would trim away the very chains the chart is about.
+   The tradeoff is that an established set ossifies slightly: a
+   brand-new trigram at n=1 loses to a settled one at n=60. At 600
+   entries against a chart that shows the busiest dozen keys, that
+   never reaches the drawing. */
+function capTrigrams(map) {
+  const keys = Object.keys(map || {});
+  if (keys.length <= TRIGRAM_CAP) return map;
+  const entries = keys.map((k) => [k, map[k]]);
+  entries.sort((a, b) => (b[1] && b[1].n || 0) - (a[1] && a[1].n || 0));
+  return Object.fromEntries(entries.slice(0, TRIGRAM_CAP));
 }
 
 function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }

@@ -279,13 +279,13 @@ if (fill) fill.style.width = Math.max(1.5, pct) + "%";
 $("#reset-model").addEventListener("click", async () => {
   const ok = await confirmModal({
     title: "Reset adaptive model?",
-    message: "Clears the per-key, bigram, finger, and character data. Your sessions, achievements, and bests stay.",
+    message: "Clears the per-key, bigram, trigram, finger, and character data. Your sessions, achievements, and bests stay.",
     confirmLabel: "Reset model",
     danger: true,
   });
   if (!ok) return;
   updateActive((p) => {
-    p.perKey = {}; p.perBigram = {};
+    p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
     p.perFinger = {}; p.perCharDetail = {};
     return p;
   });
