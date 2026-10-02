@@ -142,22 +142,44 @@ const ITEMS = [
     changelogRenderedDate: "September 16, 2026",
     changelogLead: "The home page's sprint mode was advertised as 15 seconds",
   },
+  {
+    key: "bigram-chord",
+    roadmapLead: "Bigram chord diagram.",
+    changelogTag: "v0.9",
+    changelogRenderedDate: "October 2, 2026",
+    changelogLead: "The bigram chord diagram on Stats shows which bigrams chain into which trigrams",
+  },
 ];
 
-console.log("\nA. /roadmap/ -- each item is under Recently shipped, not Planned");
+console.log("\nA. /roadmap/ -- each item is under Recently shipped, not Planned, not In flight");
 const roadmapHtml = await get("/roadmap/");
 const shipped = sectionSlice(roadmapHtml, "recently-shipped", "in-flight");
+const inFlight = sectionSlice(roadmapHtml, "in-flight", "planned");
 const planned = sectionSlice(roadmapHtml, "planned", "deferred");
 chk(shipped.length > 200, "the Recently shipped section was found and is non-trivial", `${shipped.length} chars`);
+chk(inFlight.length > 0, "the In flight section was found", `${inFlight.length} chars`);
 chk(planned.length > 50, "the Planned section was found and is non-trivial", `${planned.length} chars`);
 const roadmapBlocks = [];
 for (const item of ITEMS) {
   chk(shipped.includes(item.roadmapLead), `${item.key}: exact lead sentence is under Recently shipped`, item.roadmapLead);
   chk(!planned.includes(item.roadmapLead), `${item.key}: lead sentence is NOT under Planned`);
+  chk(!inFlight.includes(item.roadmapLead), `${item.key}: lead sentence is NOT under In flight`);
   const idx = roadmapHtml.indexOf(item.roadmapLead);
   const li = idx === -1 ? null : liBlock(roadmapHtml, idx);
   chk(!!li, `${item.key}: the lead sentence sits inside a single <li> element`);
   if (li) roadmapBlocks.push([`${item.key} (roadmap <li>)`, li]);
+}
+
+// The bigram-chord item must sit FIRST under Recently shipped: its <li>
+// must be the very first <li> that appears in the shipped section.
+{
+  const firstLiInShipped = shipped.indexOf("<li");
+  const bigram = ITEMS.find((i) => i.key === "bigram-chord");
+  const bigramIdxInShipped = shipped.indexOf(bigram.roadmapLead);
+  chk(firstLiInShipped !== -1 && bigramIdxInShipped !== -1 && bigramIdxInShipped > firstLiInShipped
+      && bigramIdxInShipped < firstLiInShipped + 400,
+    "bigram-chord: its <li> is the first item under Recently shipped",
+    `first <li> at ${firstLiInShipped}, bigram lead at ${bigramIdxInShipped}`);
 }
 
 console.log("\nB. /changelog/ -- each item's entry carries the right version tag and date");

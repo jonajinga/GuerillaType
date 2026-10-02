@@ -10,6 +10,7 @@ export default [
       "The stats charts (the contribution grid, per-key bars, the calendar heatmap and more) read from one colour-mix ink ramp against the theme tokens now, instead of seven hard-coded sage-and-amber scales, so they follow light, dark and every saved theme.",
       "The keyboard heatmap uses the same ink ramp: a key reads pale when it is clean and darker the slower or more error-prone it is, relative to the worst key on the board. A key with fewer than two samples stays unfilled, so hovering is still how you read its sample count.",
       "Kept on purpose: theme presets, the typing-font picker, the monospace typing surface, red for a wrong key, and finger-colour key caps.",
+      "The bigram chord diagram on Stats shows which bigrams chain into which trigrams: click a ribbon in the ring and the trigrams it leads into and out of appear below it. The per-trigram data it needs was not recorded before this, so the engine now keeps a rolling per-trigram sample, and the panel says plainly when a profile has none yet. Restyled to the current design system: Inter labels, square swatches, the focus ring, and a 14 px floor so the smallest labels stay readable.",
     ],
   },
   {
@@ -33,7 +34,7 @@ export default [
       "The results card is reachable from the keyboard after a run ends. Tab used to stay captured by the restart chord even once the run was over; it is released once the card appears. A bare Shift keypress used to pull focus back to the typing input, which made every Shift+Tab start back at the input; Shift is no longer treated as a key that restarts a run. Enter and Space now activate the card's Share and Send feedback buttons.",
       "Settings gained a switch: 'this device has a physical keyboard'. Turning it on lets a tablet with an attached keyboard use auto-advance, which the touch check used to disable unconditionally.",
       "Lesson 15, 'Capital letters', declared the key set A-Z but the generator lowercased it for matching and never restored the case in the finished text, so the one lesson about Shift asked for zero capitals in thousands of generated words. The key set decides now: a key set with an uppercase letter capitalises the start of every word in the returned text.",
-      "A null entry in the saved profiles list (tt:profiles) made getActive() throw, which blanked the whole practice page instead of showing any text. The list is sanitised wherever it is read or written, including an imported JSON file with a null entry, and the repaired array is saved back once rather than re-checked on every read.",
+      "A null entry in the saved profiles list made getActive() throw, which blanked the whole practice page instead of showing any text. The list is sanitised wherever it is read or written, including an imported JSON file with a null entry, and the repaired array is saved back once rather than re-checked on every read.",
     ],
   },
   {
