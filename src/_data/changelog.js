@@ -1,5 +1,18 @@
 export default [
   {
+    date: "2026-10-02",
+    title: "A new look: ink on paper, no colour",
+    tag: "v0.9",
+    notes: [
+      "The whole site adopted The Great Agnostic's design system (thegreatagnostic.com): monochrome ink on near-neutral paper, no chromatic accent, EB Garamond for reading and Inter for labels, square corners, borders instead of fills, a light theme by default with a mirrored dark theme, and a blue focus ring on every control that takes one.",
+      "Token names were kept and only their values moved, so --accent now equals the ink, --bg-1 equals --bg-0, and every --radius* is 0; The Great Agnostic's own names (--paper, --ink, --focus, --border, --rule-soft) sit on top as aliases.",
+      "Share cards were repainted to the same palette, with EB Garamond's own TTFs rather than the system serif.",
+      "The stats charts (the contribution grid, per-key bars, the calendar heatmap and more) read from one colour-mix ink ramp against the theme tokens now, instead of seven hard-coded sage-and-amber scales, so they follow light, dark and every saved theme.",
+      "The keyboard heatmap uses the same ink ramp: a key reads pale when it is clean and darker the slower or more error-prone it is, relative to the worst key on the board. A key with fewer than two samples stays unfilled, so hovering is still how you read its sample count.",
+      "Kept on purpose: theme presets, the typing-font picker, the monospace typing surface, red for a wrong key, and finger-colour key caps.",
+    ],
+  },
+  {
     date: "2026-09-16",
     title: "Sharing, auto-advance everywhere, custom books by chapter, and a page that stops jolting",
     tag: "v0.8",
@@ -16,6 +29,11 @@ export default [
       "No more upward jolt at a paragraph break. The character that separates two paragraphs is hidden, so it measures zero by zero, and the caret took that cached position literally: the page yanked toward the top of the document and snapped back on the next keystroke. A zero-size character now inherits the trailing edge of the character before it. Separately, the page used to sit still for about eight lines and then teleport 250 px to re-centre; it now follows the caret a line at a time with a short ease, respects a manual scroll, and goes instant under prefers-reduced-motion.",
       "The Auto-scroll setting does something. It has been in Settings for a while and nothing read it; switching it off now stops the page following the caret at all.",
       "A custom text can be read by chapter as well as by segment. Chapter titles come from the file's own headings (markdown headings, CHAPTER I, roman and numeric heads, all-caps lines), with a table of contents recognised so it does not become five one-line chapters; a text with no headings reads as one chapter. By chapter means six paragraphs to a page in the same reader the bundled library uses -- paging, the page counter, per-paragraph progress and auto-advance are that reader's existing code, with the chapters coming from IndexedDB instead of a file. Texts saved before this work their chapters out the first time you open them.",
+      "The home page's sprint mode was advertised as 15 seconds and actually ran for 30, because the home page passed its duration under a different name than the engine reads. It runs 15 seconds now.",
+      "The results card is reachable from the keyboard after a run ends. Tab used to stay captured by the restart chord even once the run was over; it is released once the card appears. A bare Shift keypress used to pull focus back to the typing input, which made every Shift+Tab start back at the input; Shift is no longer treated as a key that restarts a run. Enter and Space now activate the card's Share and Send feedback buttons.",
+      "Settings gained a switch: 'this device has a physical keyboard'. Turning it on lets a tablet with an attached keyboard use auto-advance, which the touch check used to disable unconditionally.",
+      "Lesson 15, 'Capital letters', declared the key set A-Z but the generator lowercased it for matching and never restored the case in the finished text, so the one lesson about Shift asked for zero capitals in thousands of generated words. The key set decides now: a key set with an uppercase letter capitalises the start of every word in the returned text.",
+      "A null entry in the saved profiles list (tt:profiles) made getActive() throw, which blanked the whole practice page instead of showing any text. The list is sanitised wherever it is read or written, including an imported JSON file with a null entry, and the repaired array is saved back once rather than re-checked on every read.",
     ],
   },
   {
