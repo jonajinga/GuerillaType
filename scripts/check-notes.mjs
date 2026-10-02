@@ -2,9 +2,20 @@
 /* Three things landed on main with no public note (handoffs/notes-2026-10-02.md):
 
      1. 69679c6 -- the restyle onto The Great Agnostic's design system.
+        Its own changelog entry, tag v0.9, dated 2026-10-02.
      2. 3283eee -- lesson 15's capitals, and the null-entry profile fix.
      3. e82fe4d -- the practice follow-ups batch (15s home sprint,
         keyboard access to the results card, the physical-keyboard switch).
+
+   Items 2 and 3 are NOT separate version entries. House practice (set by
+   dd0afb0, "session replay shipped") is to fold a later fix into the
+   existing version it belongs with by appending plain note strings to
+   that entry's notes array -- no per-note date, the entry keeps its
+   original date and tag. Both fixes landed after v0.8 (2026-09-16) and
+   before whatever comes after it, so both are appended there, matching
+   that shape exactly (an earlier version of this gate used v0.10/v0.11
+   for them; that was wrong and is why this gate checks the TAG an entry
+   sits under, not just that an entry with the right date exists).
 
    This gate reads the BUILT /roadmap/ and /changelog/ pages over HTTP and
    proves the note is actually there, not just that an edit happened
@@ -14,9 +25,13 @@
         the "Recently shipped" section, and that same text is absent from
         "Planned" (a note added to the wrong section would still make a
         plain substring check pass).
-     B. /changelog/ carries one entry per item, each with the right
-        rendered date (readableDate turns "2026-10-02" into "October 2,
-        2026"), and the entry's notes contain the item's lead sentence.
+     B. /changelog/ carries each item's lead sentence inside the ONE
+        <article> entry whose version tag and rendered date match what
+        is expected for that item -- the restyle under v0.9 / October 2,
+        2026, and the two fixes under v0.8 / September 16, 2026 (the
+        tag is read from the entry's own <span class=changelog__tag>,
+        not assumed from position, so a note added to the wrong version
+        is caught even if some v0.8-shaped entry still exists).
      C. None of the SIX new blocks of text (three on each page) uses an
         em dash (U+2014) or an en dash (U+2013) -- the published rule
         (src/posts/why-no-emdash.md) is about the corpus, but new
@@ -109,22 +124,22 @@ const ITEMS = [
   {
     key: "restyle",
     roadmapLead: "A new look: ink on paper, no colour.",
-    changelogDate: "2026-10-02",
+    changelogTag: "v0.9",
     changelogRenderedDate: "October 2, 2026",
     changelogLead: "The whole site adopted The Great Agnostic's design system",
   },
   {
     key: "lesson-caps-and-profile-null",
     roadmapLead: "Lesson 15 asks for capitals again, and a damaged profile list stops blanking the page.",
-    changelogDate: "2026-10-02",
-    changelogRenderedDate: "October 2, 2026",
+    changelogTag: "v0.8",
+    changelogRenderedDate: "September 16, 2026",
     changelogLead: "Lesson 15, 'Capital letters', declared the key set A-Z",
   },
   {
     key: "practice-followups",
     roadmapLead: "The home sprint runs 15 seconds like it says, and the results card works from the keyboard.",
-    changelogDate: "2026-09-25",
-    changelogRenderedDate: "September 25, 2026",
+    changelogTag: "v0.8",
+    changelogRenderedDate: "September 16, 2026",
     changelogLead: "The home page's sprint mode was advertised as 15 seconds",
   },
 ];
@@ -145,8 +160,9 @@ for (const item of ITEMS) {
   if (li) roadmapBlocks.push([`${item.key} (roadmap <li>)`, li]);
 }
 
-console.log("\nB. /changelog/ -- one entry per item, right date, right lead sentence");
+console.log("\nB. /changelog/ -- each item's entry carries the right version tag and date");
 const changelogHtml = await get("/changelog/");
+const TAG_RE = /class=["']?changelog__tag["']?>([^<]*)</;
 const changelogBlocks = [];
 for (const item of ITEMS) {
   const leadIdx = changelogHtml.indexOf(item.changelogLead);
@@ -155,14 +171,19 @@ for (const item of ITEMS) {
     const entry = enclosingTag(changelogHtml, leadIdx, "article");
     chk(!!entry, `${item.key}: the lead sentence sits inside a single changelog <article> entry`);
     if (entry) {
+      const tagMatch = entry.match(TAG_RE);
+      const tag = tagMatch ? tagMatch[1] : null;
+      chk(tag === item.changelogTag,
+        `${item.key}: this entry's version tag is exactly "${item.changelogTag}"`,
+        `found ${tag === null ? "no tag" : `"${tag}"`}`);
       const hasRendered = entry.includes(item.changelogRenderedDate);
       chk(hasRendered,
         `${item.key}: this entry's rendered date is "${item.changelogRenderedDate}"`,
-        hasRendered ? "" : (entry.includes(item.changelogDate) ? "found raw ISO date instead -- readableDate did not run" : "no date found in entry at all"));
+        hasRendered ? "" : "date not found in entry");
       changelogBlocks.push([`${item.key} (changelog <article>)`, entry]);
     }
   } else {
-    chk(false, `${item.key}: cannot check date, lead sentence missing`);
+    chk(false, `${item.key}: cannot check tag/date, lead sentence missing`);
   }
 }
 
