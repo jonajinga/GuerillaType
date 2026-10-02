@@ -5,6 +5,7 @@
    speed so the user can scan the worst offenders at a glance. */
 
 import { loadD3 } from "./d3-loader.js";
+import { inkRamp } from "./ink-ramp.js";
 
 let _sortBy = "errorRate";   // errorRate | n | avgMs | char
 
@@ -39,12 +40,9 @@ export async function renderCharacterTableD3(host, perCharDetail, perKey) {
   const maxN = d3.max(rows, (r) => r.n) || 1;
   const maxMs = d3.max(rows, (r) => r.avgMs) || 1;
   const maxErr = Math.max(5, d3.max(rows, (r) => r.errorRate) || 0);
-  const errColor = d3.scaleSequential()
-    .domain([0, maxErr])
-    .interpolator(d3.interpolateRgbBasis(["#8fbf90", "#e3b873", "#d76050"]));
-  const msColor = d3.scaleSequential()
-    .domain([0, maxMs])
-    .interpolator(d3.interpolateRgbBasis(["#6ba9b3", "#e3b873", "#e58060"]));
+  // Ink washes: darker = more errors / slower. See ink-ramp.js.
+  const errColor = inkRamp(0, maxErr, 8, 82);
+  const msColor = inkRamp(0, maxMs, 8, 82);
 
   host.innerHTML = `
     <div class="chart-table__toolbar">

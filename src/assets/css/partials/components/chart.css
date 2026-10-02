@@ -1,16 +1,16 @@
-.chart{width:100%;background:var(--bg-1);border:1px solid var(--rule);padding:var(--space-3)}
-.chart__title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-2);font-size:var(--fs-200);color:var(--fg-2);text-transform:uppercase;letter-spacing:.06em}
+.chart{width:100%;background:transparent;border:1px solid var(--rule);padding:var(--space-3)}
+.chart__title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
 .chart__svg{width:100%;display:block}
 .chart__line{fill:none;stroke:var(--accent);stroke-width:1.5}
 .chart__area{fill:var(--accent);opacity:.12}
 .chart__axis{stroke:var(--rule);stroke-width:1}
-.chart__tick{font-family:var(--font-mono);font-size:10px;fill:var(--fg-3)}
+.chart__tick{font-family:var(--font-sans);font-size:11px;fill:var(--fg-2)}
 .chart__bar{fill:var(--accent)}
 .chart__bar--mute{fill:var(--bg-3)}
 .chart__bar--bad{fill:var(--bad)}
 .chart__bar--warn{fill:color-mix(in oklab, var(--bad) 55%, var(--accent))}
 .chart__bar--ok{fill:var(--good, var(--accent))}
-.chart__bar-label{font-family:var(--font-mono);font-size:10px;fill:var(--fg-2);dominant-baseline:central}
+.chart__bar-label{font-family:var(--font-sans);font-size:11px;fill:var(--fg-2);dominant-baseline:central}
 .chart__dot{fill:var(--accent)}
 /* Lesson-trends small multiples. .chart__line above sets stroke, and a
    CSS property beats an SVG presentation attribute, so a per-series
@@ -36,9 +36,9 @@
 .char-table tbody tr:last-child td{border-bottom:0}
 .char-table tbody tr:hover{background:var(--bg-2)}
 .char-table th{
-  font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.08em;
-  color:var(--fg-3);font-weight:500;cursor:pointer;user-select:none;font-size:.66rem;
-  background:var(--bg-1);position:sticky;top:0;z-index:1;
+  font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.14em;
+  color:var(--fg-2);font-weight:600;cursor:pointer;user-select:none;font-size:.72rem;
+  background:var(--bg-0);position:sticky;top:0;z-index:1;
   border-bottom:2px solid var(--rule);
 }
 .char-table th:hover{color:var(--fg-0);background:var(--bg-2)}
@@ -47,7 +47,7 @@
 .char-table th.is-desc::after{content:" ↓";color:var(--accent)}
 .char-table .tabular{font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:.82rem;color:var(--fg-1)}
 .char-table__char{font-family:var(--font-mono);font-size:1rem;color:var(--accent);font-weight:600;width:3.5em}
-.char-table__when{color:var(--fg-3);font-family:var(--font-mono);font-size:.72rem}
+.char-table__when{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
 
 /* ── Keys at a glance -- mastery strip A-Z ──────────────────── */
 .key-strip{display:flex;flex-direction:column;gap:var(--space-3)}
@@ -62,7 +62,7 @@
   border:1px solid var(--rule);
 }
 .key-strip__swatch[data-status="mastered"]{background:color-mix(in oklab, var(--good) 60%, var(--bg-2))}
-.key-strip__swatch[data-status="learning"]{background:color-mix(in oklab, var(--accent) 50%, var(--bg-2))}
+.key-strip__swatch[data-status="learning"]{background:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2))}
 .key-strip__swatch[data-status="untyped"]{background:var(--bg-2)}
 
 .key-strip__row{
@@ -74,19 +74,19 @@
   aspect-ratio:1;
   display:flex;align-items:center;justify-content:center;
   font-family:var(--font-sans);font-weight:700;font-size:var(--fs-300);
-  border:1px solid var(--rule);border-radius:var(--radius-sm);
+  border:1px solid var(--rule);border-radius:0;
   background:var(--bg-2);color:var(--fg-1);
   cursor:help;min-height:0;padding:0;
   transition:transform var(--t-fast), border-color var(--t-fast);
 }
-.key-strip__tile:hover{transform:translateY(-1px);border-color:var(--accent)}
+.key-strip__tile:hover{transform:translateY(-1px);border-color:var(--fg-0)}
 .key-strip__tile[data-status="mastered"]{
   background:color-mix(in oklab, var(--good) 55%, var(--bg-2));
   color:var(--bg-0);border-color:var(--good);
 }
 .key-strip__tile[data-status="learning"]{
-  background:color-mix(in oklab, var(--accent) 35%, var(--bg-2));
-  color:var(--fg-0);border-color:var(--accent);
+  background:color-mix(in oklab, var(--fg-0) 22%, var(--bg-2));
+  color:var(--fg-0);border-color:var(--fg-0);
 }
 .key-strip__tile[data-status="untyped"]{
   background:var(--bg-2);color:var(--fg-3);

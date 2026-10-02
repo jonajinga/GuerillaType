@@ -3,7 +3,7 @@
 .ac-chart{
   position:relative;
   width:100%;
-  background:var(--bg-2);
+  background:transparent;
   border:1px solid var(--rule);
   border-radius:var(--radius);
   padding:var(--space-3);
@@ -23,7 +23,7 @@
   font-family:var(--font-sans);
 }
 .ac-chart__count{
-  font-size:11px;fill:var(--accent);
+  font-size:11px;fill:var(--fg-0);
   font-variant-numeric:tabular-nums;font-weight:500;
 }
 .ac-chart__count-top{
@@ -45,7 +45,7 @@
   fill:var(--accent);opacity:.14;
 }
 .ac-chart__dot{
-  stroke:var(--bg-1);stroke-width:1.5;
+  stroke:var(--bg-0);stroke-width:1.5;
   cursor:pointer;
   transition:r var(--t-fast);
 }
@@ -79,7 +79,7 @@
   grid-template-columns:14px 1fr auto auto;
   align-items:center;gap:.6rem;
   padding:.3rem .5rem;
-  border-radius:var(--radius-sm);
+  border-radius:0;
   transition:background var(--t-fast);
 }
 .ac-donut__legend-row:hover{background:var(--bg-2)}
@@ -92,7 +92,7 @@
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ac-donut__count{
-  color:var(--accent);font-weight:500;
+  color:var(--fg-0);font-weight:500;
   font-variant-numeric:tabular-nums;
 }
 .ac-donut__pct{
@@ -133,15 +133,15 @@
   grid-template-columns:repeat(4, minmax(0, 1fr));
 }
 .ac-summary__card{
-  background:var(--bg-1);border:1px solid var(--rule);
+  background:transparent;border:1px solid var(--rule);
   border-radius:var(--radius);padding:var(--space-4);
   display:flex;flex-direction:column;gap:.25rem;
   min-height:148px;
 }
 .ac-summary__label{
-  font-family:var(--font-sans);font-size:.62rem;
-  letter-spacing:.18em;text-transform:uppercase;
-  color:var(--fg-3);font-weight:600;
+  font-family:var(--font-sans);font-size:.72rem;
+  letter-spacing:.16em;text-transform:uppercase;
+  color:var(--fg-2);font-weight:600;
 }
 .ac-summary__value{
   font-family:var(--font-display);
@@ -169,7 +169,7 @@
 }
 
 .ac-panel{
-  background:var(--bg-1);border:1px solid var(--rule);
+  background:transparent;border:1px solid var(--rule);
   border-radius:var(--radius);padding:var(--space-5);
   margin:0;
   display:flex;flex-direction:column;gap:var(--space-3);

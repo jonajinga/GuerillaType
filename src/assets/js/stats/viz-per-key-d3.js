@@ -5,6 +5,7 @@
    single dense overview of where time is being lost. */
 
 import { loadD3 } from "./d3-loader.js";
+import { inkRamp } from "./ink-ramp.js";
 
 let _sortBy = "errorRate";
 
@@ -84,10 +85,8 @@ export async function renderPerKeyD3(svg, perKey, perCharDetail) {
     .domain([0, xMax * 1.05])
     .range([M.left, W - M.right]);
 
-  // Color encoding: error rate -> warm; samples -> neutral.
-  const errColor = d3.scaleSequential()
-    .domain([0, d3.max(top, (r) => r.errorRate) || 1])
-    .interpolator(d3.interpolateRgbBasis(["#8fbf90", "#e3b873", "#d76050"]));
+  // Error rate as an ink wash: darker = worse. See ink-ramp.js.
+  const errColor = inkRamp(0, d3.max(top, (r) => r.errorRate) || 1, 12, 88);
 
   const bar = sel.append("g").selectAll("g").data(top).enter().append("g");
   bar.append("rect")

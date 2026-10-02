@@ -5,6 +5,7 @@
    region so every tracked word stays reachable. */
 
 import { loadD3 } from "./d3-loader.js";
+import { inkRamp } from "./ink-ramp.js";
 
 let _sortBy = "score";   // score | n | recent | alpha
 
@@ -47,10 +48,9 @@ export async function renderMissedWordsD3(host, missedWordsMap) {
   const maxN = d3.max(top, (r) => r.n) || 1;
   const maxAge = d3.max(top, (r) => r.ageMs) || 1;
 
-  // Recency color: recent (low age) -> warm red, old -> muted.
-  const ageColor = d3.scaleSequential()
-    .domain([0, maxAge])
-    .interpolator(d3.interpolateRgbBasis(["#d76050", "#e58060", "#a39e8e", "#5e5a4f"]));
+  // Recency: a word missed recently is ink, an old one fades toward
+  // the paper tone. See ink-ramp.js.
+  const ageColor = inkRamp(0, maxAge, 90, 20);
 
   // Build a single SVG sized to fit all rows; the parent host has
   // overflow:auto so the user scrolls through.
