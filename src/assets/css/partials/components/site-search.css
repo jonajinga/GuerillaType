@@ -16,12 +16,13 @@
   border-bottom:1px solid var(--rule);
 }
 .site-search__icon{font-size:1.2rem;color:var(--fg-2)}
-.site-search__input{
+.site-search__head .site-search__input{
   flex:1;border:0;background:transparent;color:var(--fg-0);
   font-size:var(--fs-400);font-family:var(--font-sans);
-  padding:.4rem 0;min-height:0;
+  padding:.4rem 0;min-height:44px;width:auto;
 }
-.site-search__input:focus{outline:none}
+.site-search__head .site-search__input:focus{border:0}
+.site-search__head .site-search__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .site-search__esc{
   font-family:var(--font-mono);font-size:.75rem;color:var(--fg-2);
   background:var(--bg-2);border:1px solid var(--rule);padding:.1em .4em;
@@ -65,7 +66,7 @@
   font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);flex-wrap:wrap;
 }
 .site-search__foot > span{display:inline-flex;align-items:center;gap:.4em}
-.site-search__foot kbd{background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;border-radius:0;margin-right:.25em;color:var(--fg-1)}
+.site-search__foot kbd{background:var(--bg-2);border:1px solid var(--rule);padding:.05em .35em;border-radius:0;margin-right:.25em;font-size:.75rem;color:var(--fg-1)}
 .site-search__see-all{
   margin-left:auto;color:var(--fg-0);
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;
@@ -82,12 +83,13 @@
   position:sticky;top:calc(var(--header-h, 58px) + 8px);z-index:5;
 }
 .search-page__icon{font-size:1.4rem;color:var(--fg-2)}
-.search-page__input{
+.search-page__bar .search-page__input{
   flex:1;border:0;background:transparent;color:var(--fg-0);
   font-size:var(--fs-500);font-family:var(--font-sans);
-  padding:.4rem 0;min-width:0;
+  padding:.4rem 0;min-width:0;width:auto;min-height:44px;
 }
-.search-page__input:focus{outline:none}
+.search-page__bar .search-page__input:focus{border:0}
+.search-page__bar .search-page__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .search-page__hint{
   color:var(--fg-2);font-family:var(--font-sans);font-size:.75rem;
   white-space:nowrap;letter-spacing:.04em;
@@ -150,11 +152,29 @@
   background:transparent;border:1px solid var(--rule);border-radius:0;
 }
 .guide-search__icon{font-size:1.1rem;color:var(--fg-2)}
-.guide-search__input{
+.guide-search .guide-search__input{
   flex:1;border:0;background:transparent;color:var(--fg-0);
   font-size:var(--fs-300);font-family:var(--font-sans);padding:.25rem 0;min-width:0;
+  width:auto;min-height:44px;
 }
-.guide-search__input:focus{outline:none}
+.guide-search .guide-search__input:focus{border:0}
+.guide-search .guide-search__input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* Chromium paints ::-webkit-search-cancel-button in the system accent
+   (bright blue). Repaint it as an ink glyph so the only colour in the
+   overlay stays the focus ring. */
+.site-search__input::-webkit-search-cancel-button,
+.search-page__input::-webkit-search-cancel-button,
+.guide-search__input::-webkit-search-cancel-button{
+  -webkit-appearance:none;appearance:none;
+  width:1em;height:1em;cursor:pointer;
+  background-color:var(--fg-2);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><line x1='6' y1='6' x2='18' y2='18'/><line x1='18' y1='6' x2='6' y2='18'/></svg>") no-repeat center / contain;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><line x1='6' y1='6' x2='18' y2='18'/><line x1='18' y1='6' x2='6' y2='18'/></svg>") no-repeat center / contain;
+}
+.site-search__input::-webkit-search-cancel-button:hover,
+.search-page__input::-webkit-search-cancel-button:hover,
+.guide-search__input::-webkit-search-cancel-button:hover{background-color:var(--fg-0)}
 .guide-search__count{
   color:var(--fg-2);font-family:var(--font-sans);font-size:.75rem;letter-spacing:.04em;
   white-space:nowrap;
