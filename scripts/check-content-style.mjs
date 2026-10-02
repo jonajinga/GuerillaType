@@ -410,10 +410,15 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/", "/co
       return { family: c.fontFamily, size: parseFloat(c.fontSize), tr: c.textTransform,
                weight: Number(c.fontWeight), ls: parseFloat(c.letterSpacing), color: c.color };
     };
-    const lbl = vis(".results__weaklabel");
+    /* Found by its TEXT, not by the new class: the point of the fix is
+       the face this element renders in, and a selector that only
+       matches the fixed markup cannot measure the defect. */
+    const lbl = [...document.querySelectorAll("#tt-results strong, #tt-results .results__weaklabel")]
+      .find((e) => e.textContent.trim() === "Weak keys in this session") || null;
     const eb = vis(".results__eyebrow");
     const ach = vis(".results__achievements-eyebrow");
     return {
+      weakHasClass: lbl ? lbl.classList.contains("results__weaklabel") : null,
       hidden: vis("#tt-results") ? vis("#tt-results").hidden : null,
       meta: vis(".results__meta") ? vis(".results__meta").textContent.trim() : "",
       eyebrow: eb ? eb.textContent.trim() : null,
@@ -435,6 +440,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/", "/co
 
   chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
   chk(card.weak === "Weak keys in this session", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
+  chk(card.weakHasClass === true, "J3 the rendered label carries .results__weaklabel", String(card.weakHasClass));
   if (card.weakStyle) {
     chk(/^Inter\b/.test(card.weakStyle.family),
         "J3 the weak-keys label is set in Inter, not the card's serif", card.weakStyle.family.split(",")[0]);
