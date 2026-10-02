@@ -2,6 +2,7 @@
    error-rate or avg key time. Toggle via the `metric` arg. */
 
 import { LAYOUTS, NUMPAD_KEYS } from "../engine/layouts.js";
+import { inkMix } from "./ink-ramp.js";
 
 const KEY_W = 38;
 const KEY_H = 38;
@@ -125,24 +126,15 @@ function tipFor(label, e) {
 }
 
 function mix(t) {
-  // 0 = clean (sage green), 0.5 = accent (persimmon), 1 = bad (red).
-  // Three-stop gradient so 0-error keys visibly shade green instead of
-  // disappearing into the default gray when the heatmap is otherwise empty.
-  const stops = [
-    [0, [110, 145, 110]],
-    [0.5, [229, 128, 96]],
-    [1, [200, 70, 60]],
-  ];
-  let lo = stops[0], hi = stops[stops.length - 1];
-  for (let i = 0; i < stops.length - 1; i++) {
-    if (t >= stops[i][0] && t <= stops[i + 1][0]) { lo = stops[i]; hi = stops[i + 1]; break; }
-  }
-  const span = hi[0] - lo[0] || 1;
-  const k = (t - lo[0]) / span;
-  const r = Math.round(lo[1][0] + k * (hi[1][0] - lo[1][0]));
-  const g = Math.round(lo[1][1] + k * (hi[1][1] - lo[1][1]));
-  const b = Math.round(lo[1][2] + k * (hi[1][2] - lo[1][2]));
-  return `rgb(${r},${g},${b})`;
+  /* 0 = clean, 1 = the worst key on the board, painted as ink mixed
+     into the inset paper tone. The old three-stop sage -> persimmon ->
+     red gradient was hard-coded RGB, so it ignored the theme and
+     carried the pre-2026-10 palette. The top of the ramp stops at 78%
+     ink: the key's label sits on top of this fill (.kb__keylabel in
+     keyboard.css draws a paper halo behind it) and a 100% fill would
+     swallow it. */
+  const k = Math.max(0, Math.min(1, t));
+  return inkMix(6 + k * 72);
 }
 function el(tag, attrs = {}) {
   const e = document.createElementNS("http://www.w3.org/2000/svg", tag);

@@ -194,7 +194,7 @@ Last 30 sessions plotted as a line chart. Useful for spotting plateaus.
 
 ### Keyboard heatmap
 
-Per-key error rate or speed (toggle), rendered on a layout matrix. Red keys are weak. Green/muted keys are strong.
+Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are clean. The darker a key, the slower or more error-prone it was, scaled against the worst key on the board. Keys with fewer than two samples are left unfilled, so hover a key to read its sample count.
 
 ### Slowest keys
 
@@ -338,12 +338,13 @@ To move profiles between devices: Export JSON on device A → Import JSON on dev
 
 ## Privacy
 
-Nothing leaves your device unless the site operator has enabled optional aggregate analytics, and even those don't carry personal data.
+Nothing leaves your device unless you press Share. The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
 
 - No accounts. No signup. No email collection.
 - No cookies for tracking, sessions, or fingerprinting.
 - No third-party tracking scripts.
-- Optional Umami / Cloudflare Web Analytics (page-views only, no personal data, disabled by default).
+- Umami page-view analytics: cookieless, no personal data, dashboard public at [/analytics/](/analytics/). Cloudflare Web Analytics is wired in and switched off.
+- Share links: numbers and a public content id in the address; a custom text's words, a keystroke replay when a run has one, and the practice settings the run used, only after the `#`, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read it.
 
 See [Analytics](/analytics/) and [Privacy](/privacy/) for the full breakdown.
 

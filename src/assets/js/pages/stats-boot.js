@@ -18,10 +18,24 @@ import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
 import { renderSessionsD3 } from "../stats/viz-sessions-d3.js";
 import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
 import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
+import { listLessonPinned } from "../engine/custom-text.js";
 import { renderKeyStrip } from "../stats/viz-key-strip.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
 import { $, htmlEscape } from "../util/dom.js";
+/* A past run, turned back into the link the results card would have
+   offered for it. Every rule about what may be in one lives there and
+   in share/result-link.js; this page only draws the button. */
+import { shortLinkForSession, linkForSession } from "../share/session-link.js";
+/* Download PNG on a result typed from a text of your own draws the
+   card in this browser, because this site has never seen the words.
+   The results card does the same; these are the two halves of that
+   one feature and they must not drift. */
+import { setLocalCard } from "../share/share.js";
+import { excerptOf } from "../share/result-link.js";
+/* Read directly, and only to answer one question: is a write from a
+   run that has just finished still in the air? See settleReplays(). */
+import { get as getReplay, list as listReplays, idbSupported } from "../engine/replay-store.js";
 
 const profile = getActive();
 const lt = profile.lifetime || {};
@@ -194,7 +208,13 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   const ok = await renderCharacterTableD3(host, profile.perCharDetail || {}, profile.perKey || {});
   if (!ok) renderCharacterTable(host, profile.perCharDetail || {}, profile.perKey || {});
 })();
-renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || []);
+{
+  // Titles for any custom text pinned as a lesson, so its panel reads
+  // as the book rather than as "Lesson custom:c_ab7f".
+  const labels = {};
+  for (const it of listLessonPinned()) labels["custom:" + it.id] = it.title;
+  renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels });
+}
 
 // Bigram chord — ribbons are perBigram (recorded since the model
 // existed), chains are perTrigram (recorded only since the chart
@@ -354,18 +374,217 @@ function formatModeKey(mode, key) {
 // ── Recent sessions (D3 with sparklines) ─────────────────────────
 const sl = $("#sessions-list");
 const sessions = profile.sessions || [];
+
+/* ── Share a past run ─────────────────────────────────────────────
+   The same button the results card carries, on every row that the
+   site can still build a valid link for: a button[data-share] with
+   data-share-* attributes, opening the same sheet through the
+   delegated listener share.js installed once in main.js. Nothing
+   here knows what a link may contain -- share/session-link.js
+   answers that, and answers null for a row with no link, which is
+   the only reason a row has no button.
+
+   Two passes, for the reason wireResultShare() takes two: the
+   query-only link is written as the row is drawn, so a Share clicked
+   in the first second still shares something correct, and the
+   fragment (the text and the keystroke replay, which need a database
+   read and a compressor) upgrades data-share-url a moment later.
+   data-share-ready marks a button whose upgrade has been through. */
+const SHARE_TIP = "Share this run. The numbers travel in the link; the text and replay, if kept, sit after the #.";
+const SHARE_ICON = `<svg class="session-row__share-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
+const sessionsById = new Map();
+for (const s of sessions) if (s && s.id) sessionsById.set(String(s.id), s);
+
+/* The excerpt for the card the browser draws, one entry per button.
+
+   share.js holds ONE local card at a time -- it was written for the
+   results page, where there is one result on screen. A list has sixty
+   rows, so the row that was wired last would otherwise own the slot
+   and row 3's Download PNG would draw row 7's words. The slot is
+   therefore filled at click time, from this map, by a listener in the
+   CAPTURE phase: share.js's own listener is a bubbling one on the
+   document, so capture always runs first.
+
+   A WeakMap and not an attribute, for the reason result-link gives:
+   everything in a button's dataset is one careless template away from
+   an intent url. */
+const localCards = new WeakMap();
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("button[data-share]");
+  if (!btn) return;
+  /* Cleared for every share, so a public row cannot download the
+     previous private row's picture. */
+  setLocalCard(localCards.get(btn) || null);
+}, true);
+
+function shareButtonFor(session) {
+  const short = shortLinkForSession(session);
+  /* No valid link, no button. That is a record with no numbers a
+     card could be drawn from, or one the validator in lib/og refuses
+     for any other reason -- not a judgement made here. */
+  if (!short) return null;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn--small session-row__share";
+  btn.setAttribute("data-share", "");
+  btn.setAttribute("data-share-kind", "result");
+  btn.setAttribute("data-share-surface", "stats");
+  btn.setAttribute("data-share-mode", short.mode || "");
+  btn.setAttribute("data-share-title", short.title);
+  btn.setAttribute("data-share-text", short.text);
+  btn.setAttribute("data-share-short-url", short.shortUrl);
+  btn.setAttribute("data-share-url", short.shortUrl);
+  btn.setAttribute("data-share-image", short.imageUrl);
+  btn.setAttribute("data-tip", SHARE_TIP);
+  /* A real <button>, so Enter and Space work with no key handling of
+     our own. The label is visible text AND the accessible name; the
+     icon is decorative. */
+  btn.setAttribute("aria-label", "Share");
+  btn.innerHTML = `${SHARE_ICON}<span class="session-row__share-label">Share</span>`;
+  return btn;
+}
+
+/* ── the write that may still be in the air ───────────────────────
+   practice-boot awaits the replay write before it draws the results
+   card, so by the time anybody can click "View stats" the record is
+   normally already filed. Normally. That await has a ceiling, a user
+   can open /stats/ in a second tab while the first one is still
+   finishing, and an IndexedDB write on a cold profile is not always
+   instant. In all three cases the symptom is the same and it is
+   silent: the newest row builds its link from a store that does not
+   have the run yet, so it shares numbers only, and looks permanent
+   until the page is loaded again.
+
+   What can be observed from here is cheap: the profile's newest
+   session, and the newest record the store holds. If the session is
+   newer than the record, a write is either in flight or was never
+   going to happen, and the two are indistinguishable from here. So
+   the wait is small and hard-capped, and it only starts when the
+   newest session is FRESH -- a run from yesterday is not a write in
+   flight, and a run with no keystrokes to file (Esc before typing a
+   single character) never writes at all. Without the freshness test a
+   browser with IndexedDB turned off would pay the full cap on every
+   single load, forever. */
+const REPLAY_SETTLE_MS = 1000;   // the cap the whole wait lives under
+const REPLAY_POLL_MS = 60;       // how often to look while waiting
+const RUN_IS_FRESH_MS = 20000;   // older than this is not a pending write
+
+async function settleReplays() {
+  if (!idbSupported()) return "no store";
+  /* The latest run by its stamp, not by its position. recordSession
+     unshifts, so index 0 is normally the newest -- but a record
+     imported or repaired by hand is not obliged to be, and a
+     freshness test that reads the wrong row either waits for nothing
+     or skips a wait it needed. */
+  let newest = null;
+  for (const s of sessions || []) {
+    if (!s || !s.id || !s.at) continue;
+    if (!newest || String(s.at) > String(newest.at)) newest = s;
+  }
+  if (!newest) return "no sessions";
+  /* Read before the freshness test, not after it. list() is also
+     where engine/replay-store.js catches up with records written
+     before its text cap existed, and a /stats/ visit is the one
+     moment a profile that has finished no run since then passes
+     through the store at all. */
+  let rows = [];
+  try { rows = await listReplays(); } catch { return "store unreadable"; }
+  const age = Date.now() - Date.parse(newest.at);
+  if (!(age >= 0 && age < RUN_IS_FRESH_MS)) return "newest run is not fresh";
+  /* list() is newest first. String compare is right for the ISO
+     stamps both sides write, and a record whose stamp is not older
+     than the run is either this run's or newer than it; either way
+     nothing is pending. */
+  if (rows.length && String(rows[0].at) >= String(newest.at)) return "already landed";
+  const until = Date.now() + REPLAY_SETTLE_MS;
+  for (;;) {
+    let rec = null;
+    try { rec = await getReplay(newest.id); } catch { rec = null; }
+    if (rec) return "waited for the write";
+    if (Date.now() >= until) return "gave up waiting";
+    await new Promise((go) => setTimeout(go, REPLAY_POLL_MS));
+  }
+}
+
+/* Once per page load, however many times the rows are redrawn. The
+   verdict is left on window in the same spirit as /r/'s
+   window.__ttReplay: a wait nobody can see is a wait nobody can hold
+   to its cap. */
+let settling = null;
+const replaysSettled = () => (settling || (settling = settleReplays()
+  .catch(() => "failed")
+  .then((why) => { try { window.__ttReplaySettle = why; } catch {} return why; })));
+
+async function wireRowShare(root) {
+  if (!root) return;
+  const pending = [];
+  root.querySelectorAll("[data-session-id]").forEach((row) => {
+    const id = row.getAttribute("data-session-id");
+    if (!id || row.querySelector("button[data-share]")) return;
+    const session = sessionsById.get(id);
+    if (!session) return;
+    const btn = shareButtonFor(session);
+    if (!btn) return;
+    const host = row.querySelector(".session-row__head") || row.querySelector("[data-share-slot]") || row;
+    host.appendChild(btn);
+    pending.push([btn, session]);
+  });
+  if (!pending.length) return;
+  /* Before any link is built: let a write that is still in the air
+     land, or give up on it. Only the second pass waits -- every
+     button already carries its query-only link from the first. */
+  await replaysSettled();
+  /* One row at a time. Sixty rows is sixty reads out of IndexedDB and
+     sixty trips through the compressor; doing them in a queue keeps
+     the page responsive while they land. */
+  for (const [btn, session] of pending) {
+    let link = null;
+    try { link = await linkForSession(session); } catch (err) { console.warn("[stats] share link", err); }
+    if (!document.contains(btn)) continue;
+    if (link) {
+      btn.setAttribute("data-share-url", link.fullUrl);
+      btn.setAttribute("data-share-short-url", link.shortUrl);
+      if (link.dropped && link.dropped.length) btn.setAttribute("data-share-dropped", link.dropped.join(","));
+      /* A text of your own, with no public id: the one kind of result
+         this site can never draw a picture of. data-share-image stays
+         the pre-rendered grid card, which is what a crawler is given
+         and must not show the words; Download PNG renders the real
+         card from the same query instead. The predicate and the
+         excerpt are the ones wireResultShare() uses on the results
+         card -- same rule, same 600 characters, one definition.
+
+         Only when the words are actually in hand: a run whose text
+         this browser no longer has (deleted, or evicted with its
+         replay) keeps the grid card, because there is nothing to draw
+         with. */
+      if (link.private && link.target) {
+        localCards.set(btn, { text: excerptOf({ target: link.target }), stats: link.query });
+        btn.setAttribute("data-share-private", "1");
+      } else {
+        localCards.delete(btn);
+        btn.removeAttribute("data-share-private");
+      }
+    }
+    btn.setAttribute("data-share-ready", "1");
+  }
+}
+
 if (sessions.length) {
   sl.classList.remove("stats-empty");
   (async () => {
-    const ok = await renderSessionsD3(sl, sessions);
+    const ok = await renderSessionsD3(sl, sessions, { onRows: (rows) => { wireRowShare(rows); } });
     if (!ok) {
-      // Legacy fallback if D3 fails to load.
+      /* Legacy fallback if D3 fails to load. The same sixty rows the
+         D3 list draws, and the same number the roadmap and the
+         changelog tell people: a claim that is only true when a CDN
+         answers is not a claim worth publishing. */
       sl.innerHTML = `
         <table class="sessions-table">
-          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">acc</th><th class="r">cons</th></tr></thead>
+          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">acc</th><th class="r">cons</th><th></th></tr></thead>
           <tbody>
-          ${sessions.slice(0, 12).map((s) => `<tr><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(s.mode)} ${s.duration ? `· ${s.duration}s` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td></tr>`).join("")}
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(s.mode)} ${s.duration ? `· ${s.duration}s` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
           </tbody></table>`;
+      await wireRowShare(sl);
     }
   })();
 }

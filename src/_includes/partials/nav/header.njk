@@ -1,8 +1,11 @@
 <header class="site-header" role="banner">
   <div class="site-header__inner">
     <a class="site-brand" href="/" aria-label="{{ site.title }} home">
-      <img class="site-brand__mark" src="/assets/img/icon-192.png" alt="" width="50" height="50" loading="eager" decoding="async" data-brand-mark data-brand-emoji>
-      <span class="site-brand__name" data-brand-greeting>Guerilla<em>Type</em></span>
+      <img class="site-brand__mark" src="/assets/img/icon-192.png" alt="" width="40" height="40" loading="eager" decoding="async" data-brand-mark data-brand-emoji>
+      <span class="site-brand__text">
+        <span class="site-brand__name" data-brand-greeting>Guerilla<em>Type</em></span>
+        <span class="site-brand__sub">A free typing tutor</span>
+      </span>
     </a>
 
     <nav class="site-nav" aria-label="Primary">
@@ -27,7 +30,6 @@
                     {% if sub.chip %}<span class="mega__chip" aria-hidden="true">{{ sub.chip }}</span>{% endif %}
                     <span class="mega__item-body">
                       <span class="mega__label">{{ sub.label }}</span>
-                      <span class="mega__desc">{{ sub.desc }}</span>
                     </span>
                   </a>
                   {% endfor %}
@@ -103,8 +105,8 @@
         <div class="theme-picker__menu" id="theme-picker-menu" role="menu" aria-labelledby="theme-toggle" hidden>
           <p class="theme-picker__eyebrow">Theme</p>
           {% set themes = [
-            { id: "light",           label: "Light",           swatch: "#f7f2e7", accent: "#a23a2a" },
-            { id: "dark",            label: "Dark",            swatch: "#1a1a1a", accent: "#e58060" },
+            { id: "light",           label: "Light",           swatch: "#F6F5F1", accent: "#111111" },
+            { id: "dark",            label: "Dark",            swatch: "#12110E", accent: "#EEE8D8" },
             { id: "solarized-light", label: "Solarized Light", swatch: "#fdf6e3", accent: "#b03a08" },
             { id: "solarized-dark",  label: "Solarized Dark",  swatch: "#002b36", accent: "#cb4b16" },
             { id: "github-light",    label: "GitHub Light",    swatch: "#ffffff", accent: "#0969da" },

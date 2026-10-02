@@ -57,6 +57,7 @@ const CSS_ORDER = [
   "components/tabs.css",
   "components/badges.css",
   "components/dialog.css",
+  "components/share-sheet.css",
   "components/toast.css",
   "components/theme-toggle.css",
   "components/profile-switcher.css",
@@ -85,6 +86,7 @@ const CSS_ORDER = [
   "pages/race.css",
   "pages/boss.css",
   "pages/snake.css",
+  "pages/storm.css",
   "pages/story.css",
   "pages/tetris.css",
   "pages/hangman.css",
@@ -102,6 +104,7 @@ const CSS_ORDER = [
   "pages/legal.css",
   "pages/404.css",
   "pages/quotes.css",
+  "pages/corpus-detail.css",
   "pages/library.css",
   "pages/wordlists.css",
   "pages/contribute.css",
@@ -122,7 +125,21 @@ export default function (eleventyConfig) {
   // fonts), but 11ty ALSO globs it as a Markdown template and would
   // render /assets/fonts/README/index.html. Ignore it as a template.
   eleventyConfig.ignores.add("src/assets/fonts/README.md");
+  eleventyConfig.ignores.add("src/assets/fonts/og/README.md");
   eleventyConfig.addPassthroughCopy("src/assets/js");
+  /* Vendored third-party code the browser needs but npm cannot deliver:
+     the satori bundle and HarfBuzz's wasm, plus their licences. Nothing
+     on a page visit touches any of it -- share/local-card.js imports it
+     on the first Download PNG of a result typed from your own text.
+     Same README-is-not-a-template problem as the fonts directory. */
+  eleventyConfig.addPassthroughCopy("src/assets/vendor");
+  eleventyConfig.ignores.add("src/assets/vendor/README.md");
+  /* lib/og/ itself is NOT copied here. It used to be, as five named
+     files under /assets/vendor/og/, and then main started copying the
+     whole directory to /assets/js/og/ for the /r/ page. Two copies of
+     one directory at two URLs is two module instances of every file,
+     and the browser-drawn card now imports the /assets/js/og/ one --
+     see the passthrough further down, and share/local-card.js. */
   // src/data -> _site/data. The default 11ty passthrough uses
   // @11ty/recursive-copy which races against OneDrive's sync locks
   // and emits cryptic "Benchmark after() without a before()" errors.
@@ -143,6 +160,20 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
   eleventyConfig.addPassthroughCopy({ "src/humans.txt": "humans.txt" });
+  /* Which paths Cloudflare Pages may invoke a Function for. Everything
+     not listed here is served straight from the static bucket, which
+     is what keeps the Free plan's request budget for the one page that
+     needs a server: /r/. */
+  eleventyConfig.addPassthroughCopy({ "src/_routes.json": "_routes.json" });
+  /* lib/og is plain ESM with no Node built-ins, and three of its files
+     -- labels.js, validate.js, resolve.js -- are needed in the browser
+     too: the /r/ landing page validates its own query before drawing
+     anything and resolves a public `src` from /data/. Copying the
+     directory rather than duplicating the files is the point. The
+     label maps and the query schema must have ONE definition, or a
+     link the browser builds stops being a link the card renderer
+     accepts, and the failure is a blank preview nobody notices. */
+  eleventyConfig.addPassthroughCopy({ "lib/og": "assets/js/og" });
 
   // Plugins
   eleventyConfig.addPlugin(pluginRss);
@@ -194,11 +225,33 @@ export default function (eleventyConfig) {
   // hook). The versioner runs as a separate process AFTER 11ty's
   // passthrough copies have settled -- in-eleventy `eleventy.after`
   // fires too early; the JS files aren't on disk yet.
-  eleventyConfig.on("eleventy.after", async () => {
+  eleventyConfig.on("eleventy.after", async (ev = {}) => {
     try {
       const { writeFile } = await import("node:fs/promises");
       await writeFile("_site/.build-version", BUILD_VERSION);
     } catch {}
+    /* Share-preview cards (scripts/gen-og-images.mjs) run HERE, inside
+       the build, for the same reason the import versioner below does:
+       Cloudflare Pages invokes Eleventy directly rather than `npm run
+       build`, so a package.json step never runs there and the first
+       deploy shipped a site whose /og/*.png links were all 404. Skipped
+       under --serve/--watch (3,600 cards on every keystroke is not a dev
+       loop) and with OG_SKIP=1. A generator failure is logged loudly but
+       does not fail the build: a deploy without preview cards beats no
+       deploy at all. */
+    if (ev.runMode === "build" || ev.runMode == null) {
+      if (process.env.OG_SKIP === "1") {
+        console.log("[11ty:og] OG_SKIP=1, no preview cards rendered");
+      } else {
+        try {
+          const { spawnSync } = await import("node:child_process");
+          const r = spawnSync(process.execPath, ["scripts/gen-og-images.mjs"], { stdio: "inherit", env: process.env });
+          if (r.status !== 0) console.warn(`[11ty:og] card generator exited ${r.status}; the site deploys without preview cards`);
+        } catch (e) {
+          console.warn("[11ty:og] card generator failed:", e && e.message);
+        }
+      }
+    }
     // Versioner runs INSIDE the eleventy.after hook so it executes
     // no matter how the build is invoked (npm run build, npx
     // @11ty/eleventy directly, or whatever Cloudflare Pages decides

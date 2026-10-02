@@ -31,9 +31,14 @@ import {
   idbSupported,
   putSegments as idbPut,
   getSegments as idbGet,
+  putChapters as idbPutChapters,
+  getChapters as idbGetChapters,
   deleteSegments as idbDelete,
   clearAll as idbClearAll,
 } from "./custom-store.js";
+import { buildChapters } from "./chapter-detect.js";
+import { customBookSlug } from "./book-structure.js";
+import { updateActive } from "../profiles.js";
 
 /* Limits, in CHARACTERS -- not file bytes. What gets stored is the
    extracted, sanitized text, so a 6 MB PDF full of fonts and images is
@@ -44,6 +49,10 @@ const MAX_TOTAL_CHARS = 60 * 1000 * 1000;  // everything saved, combined
 
 /* The old ceilings. Only reachable now when IndexedDB refuses us. */
 const FALLBACK_TEXT_CHARS = 512 * 1024;
+/* Chapters are inlined into the localStorage index record only up to
+   here, and only when there is no IndexedDB to put them in. See
+   saveText. */
+const FALLBACK_INLINE_CHAPTER_CHARS = 64 * 1024;
 const FALLBACK_TOTAL_CHARS = 1024 * 1024;
 
 /* Whitespace and invisible characters, reduced to what a keyboard can
@@ -72,6 +81,13 @@ const FALLBACK_TOTAL_CHARS = 1024 * 1024;
    repairs the books someone imported before this existed. */
 export function normalizeTypeable(input) {
   let s = String(input || "");
+  /* Compose accents onto their letters. Extraction hands back decomposed
+     text more often than not -- "u" followed by a combining diaeresis
+     rather than a single "u-umlaut" -- and a combining mark is not
+     something a keyboard can send on its own, so the typing surface
+     asked for a character that could not be typed at all. NFC is the
+     form a keyboard actually produces. */
+  s = s.normalize("NFC");
   // Invisible: soft hyphen, zero-width space / non-joiner / joiner,
   // word joiner, BOM. None of these has a key on any keyboard.
   s = s.replace(/[\u00AD\u200B\u200C\u200D\u2060\uFEFF]/g, "");
@@ -79,8 +95,14 @@ export function normalizeTypeable(input) {
   s = s.replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, " ");
   s = s.replace(/\t/g, " ");
   s = s.replace(/\r\n?/g, "\n");
-  // A word broken across a line closes up. No space is invented.
-  s = s.replace(/([A-Za-z0-9])-[ ]*\n[ ]*([A-Za-z0-9])/g, "$1-$2");
+  /* A word broken across a line closes up. No space is invented.
+
+     \p{L}, not [A-Za-z]: with the ASCII class a German "Pru-\nfer" or a
+     French "pre-\ncis" did not match, so the newline survived and the
+     display layer folded it to a space -- "Pru- fer". That is the
+     reported bug, in the reported language, and the English case beside
+     it worked fine, which is why it stayed hidden. */
+  s = s.replace(/(\p{L}|\p{N})-[ ]*\n[ ]*(\p{L}|\p{N})/gu, "$1-$2");
   // Runs of spaces collapse -- but only after a non-space, because
   // leading indentation is load-bearing in verse.
   s = s.replace(/(\S) {2,}/g, "$1 ");
@@ -88,7 +110,306 @@ export function normalizeTypeable(input) {
   return s;
 }
 
-export function sanitize(raw) {
+/* ── Scanner / OCR noise ─────────────────────────────────────────────
+
+   Reported by a user who imported a scanned PDF of "Le Journal d'une
+   femme de chambre": the typing target contained characters they could
+   not type and that were not in the book --
+
+     C'est un peu bete ce que vous me demandez-la, mon gros pere,
+     »Avex?..* 10 LE JOURNAL D'UNE FEMME DE CHAMBRE Il me poussa...
+
+   Three separate things are wrong in that one line, and only two of
+   them are ours. The running head ("10 LE JOURNAL D'UNE FEMME DE
+   CHAMBRE") is a page-furniture problem and is fixed in
+   import-parsers.js. What is fixed here is the rest: the guillemet the
+   scanner left as a bare character, the truncated ellipsis "?..", and
+   the stray "*".
+
+   These rules were written against the real book, not against the
+   screenshot. Running that PDF through parseFile() gives 677,109
+   characters, in which the noise glyphs below occur 1,062 times. What
+   that measurement changed:
+
+     - "^" is the single commonest noise glyph (617), not "*" (152).
+     - "«" and "»" occur 579 times as REAL French dialogue quotes. They
+       are mapped, not dropped.
+     - "<" (41) and ">" (41) are almost all lone misread characters.
+       "<<" appears exactly ONCE in the whole book and ">>" never, so
+       doubled angle brackets are NOT the main source of the "<" and
+       ">" the user saw -- worth knowing, though the mapping is kept
+       because that one occurrence ("des << Ohl »") is a real guillemet.
+     - "™" (25) was not on the original list and is added: every
+       occurrence is a misread superscript ("M™* la comtesse"), and it
+       is not a character any keyboard can send.
+
+   A cleaner that eats real text is far worse than one that misses
+   junk, so a glyph is KEPT in four cases -- see dropStrayGlyphs(). */
+
+/* Look-alikes for quotes a keyboard can produce. Nothing here is
+   deleted: every one of them is standing in for a quotation mark, so
+   every one of them becomes one. */
+const QUOTE_LOOKALIKES = {
+  "„": '"', "‟": '"',   // „ ‟ low / reversed double
+  "‚": "'",                  // ‚ low single
+  "″": '"', "′": "'",   // ″ ′ double / single prime
+};
+
+/* Guillemets carry a space on the INSIDE, and it goes with them.
+
+   French sets a narrow no-break space inside « » -- « marcher » --
+   and that space is part of the punctuation, not part of the
+   sentence. Map the mark on its own and the space is stranded inside
+   an ASCII quote: " marcher ", which is not what anybody types, and
+   which is what a user saw on the typing surface and reported.
+
+   Both spellings of that space have to be handled, because this
+   function runs at two different points in the pipeline. /custom/
+   calls it on the parser's own output, where the space is still
+   U+202F or U+00A0; sanitize() calls it after normalizeTypeable has
+   already turned those into an ordinary one. A file that arrives with
+   either must come out the same.
+
+   At most ONE space is taken. A run of them is verse indentation or
+   the gap before the next word, and eating those would be the
+   "normalizer that passes by deleting things" this suite exists to
+   catch. The single guillemets ‹ › follow the same convention and are
+   mapped the same way, one tier down to an apostrophe.
+
+   Nothing here touches an ASCII quote: `he said "the cat sat"` keeps
+   its spacing exactly, because it never had a guillemet in it. */
+const GSP = "[ \\t\\u00a0\\u202f\\u2009\\u2007]?";
+const OPEN_GUILLEMET = new RegExp("(?:«|<{2,})" + GSP, "g");
+const CLOSE_GUILLEMET = new RegExp(GSP + "(?:»|>{2,})", "g");
+const OPEN_SINGLE_GUILLEMET = new RegExp("‹" + GSP, "g");
+const CLOSE_SINGLE_GUILLEMET = new RegExp(GSP + "›", "g");
+
+/* Glyphs a scanner invents that no book meant to contain. */
+const NOISE_GLYPHS = "*|\\^~§¶†‡°¤¦¬•∗™<>";
+const NOISE_RE = new RegExp("[" + NOISE_GLYPHS.replace(/[\\^\]-]/g, "\\$&") + "]", "g");
+
+const ALNUM = /[\p{L}\p{N}]/u;
+const DIGIT = /\p{N}/u;
+const isSpace = (ch) => ch === " " || ch === "\t";
+
+/* How many alphanumerics run without a break away from position i.
+   "all^r" is 3 to the left and 1 to the right; "x^n" is 1 and 1. */
+function runLen(s, i, step) {
+  let n = 0;
+  for (let j = i + step; j >= 0 && j < s.length && ALNUM.test(s[j]); j += step) n++;
+  return n;
+}
+
+/* Is this glyph welded into a word -- an alphanumeric immediately on
+   both sides? Exported to ocrNoiseReport only so the import preview can
+   name the welded removals in their own row; the decision itself is
+   keepStray's. */
+function isWelded(s, i) {
+  const prev = i > 0 ? s[i - 1] : "";
+  const next = i + 1 < s.length ? s[i + 1] : "";
+  return ALNUM.test(prev) && ALNUM.test(next);
+}
+
+/* The three reasons a noise glyph is left alone. Each one exists
+   because dropping it would have destroyed something real:
+
+     1. repeated -- the nearest non-space character on this line, in
+                    either direction, is the same character. That is
+                    one test for two shapes: "**bold**", "<<" and a
+                    doubled backslash, where the twin is immediately
+                    adjacent; and a "* * * * *" scene break, where it
+                    is a space away. The bundled Alice sample has three
+                    of those and lost its end asterisks until the
+                    spaced form was covered.
+
+                    Written as one test on purpose. It was two, and a
+                    mutation run showed the adjacent-only half could be
+                    deleted with the suite still green -- the scan
+                    below already covers it, because a neighbour that
+                    is not a space stops the walk immediately.
+
+     2. welded   -- letters or digits on both sides, AND the glyph
+                    still looks like notation rather than debris:
+                    either flank is a DIGIT ("x^2", "5*3", "2§1",
+                    "mc^2", "20°C"), or the letter run touching it is
+                    a single character on both sides ("x^n").
+
+                    The digit and single-letter tests are what is left
+                    of a plain "alphanumeric on both sides", which kept
+                    "all^r", "m^me", "don*t" and "pou\ait" -- a caret
+                    welded inside a word, which is what a user
+                    screenshotted and could not type. Measured over the
+                    677,109-character scan: 131 noise glyphs are welded
+                    between alphanumerics, and 110 of them are that
+                    kind of debris. The 21 that stay are 5 with a digit
+                    flank and 16 with single letters on both sides;
+                    those are also junk in this particular book, but
+                    they are the exact shape of "x^2" and "x^n" and a
+                    cleaner that eats real notation is worse than one
+                    that misses junk.
+
+     3. alone    -- a plain space on both sides, on one line: "a < b",
+                    "5 * 3". A symbol standing by itself between two
+                    spaces is being used as a symbol.
+
+   Case 3 is deliberately narrower than "surrounded by whitespace": a
+   glyph alone on its own LINE is page furniture, and a glyph welded to
+   the start or end of a word ("corriger^ d'en", "59* mille",
+   ">vait", "|énéreux") is debris. Both of those still drop -- 832 of
+   the measured book's 1,062 noise glyphs do, 830 of them here and 2
+   as part of a "<<" mapped to a quote.
+
+   Every decision inside one pass is taken against the string as it
+   stood at the START of that pass, so removing one glyph can never
+   change the verdict on its neighbour mid-pass. Across passes it can,
+   which is why the caller loops -- see ocrNoiseReport. */
+function keepStray(s, i) {
+  const c = s[i];
+  const prev = i > 0 ? s[i - 1] : "";
+  const next = i + 1 < s.length ? s[i + 1] : "";
+  let a = i - 1;
+  while (a >= 0 && isSpace(s[a])) a--;
+  let b = i + 1;
+  while (b < s.length && isSpace(s[b])) b++;
+  if ((a >= 0 && s[a] === c) || (b < s.length && s[b] === c)) return true;
+  if (ALNUM.test(prev) && ALNUM.test(next)) {
+    // A digit on either side means notation: "x^2", "5*3", "2§1", "20°C".
+    if (DIGIT.test(prev) || DIGIT.test(next)) return true;
+    // Letters both sides: only a single letter each way is notation
+    // ("x^n"). "all^r" has three letters on the left and is scanner
+    // debris, so it goes.
+    return runLen(s, i, -1) === 1 && runLen(s, i, 1) === 1;
+  }
+  if (isSpace(prev) && isSpace(next)) return true;
+  return false;
+}
+
+/* ocrNoiseReport(input) -> { text, total, changes: [{ id, label, count }] }
+
+   The counts are what the import preview shows the user, so they have
+   to describe what actually happened rather than how many regexes ran.
+   Only rules that fired are listed. */
+export function ocrNoiseReport(input) {
+  let s = String(input || "");
+  const counts = { guillemets: 0, quotes: 0, ellipsis: 0, strays: 0, welded: 0 };
+
+  /* Doubled angle brackets are a scanner reading « or » one character
+     at a time. Rare in the measured book (one occurrence) but
+     unambiguous when it happens, and mapping runs before the stray
+     scan so "<<" is never half-eaten. They are folded into the same
+     two passes as the real guillemets so they lose their inner space
+     too -- "des << Ohl »" is the same typography either way. */
+  s = s.replace(OPEN_GUILLEMET, () => { counts.guillemets++; return '"'; });
+  s = s.replace(CLOSE_GUILLEMET, () => { counts.guillemets++; return '"'; });
+  s = s.replace(OPEN_SINGLE_GUILLEMET, () => { counts.quotes++; return "'"; });
+  s = s.replace(CLOSE_SINGLE_GUILLEMET, () => { counts.quotes++; return "'"; });
+  s = s.replace(/[„‟‚″′]/g, (ch) => {
+    counts.quotes++;
+    return QUOTE_LOOKALIKES[ch];
+  });
+
+  /* Run the stray scan to a FIXED POINT, not once.
+
+     Each pass takes every decision against the string as it stood at
+     the START of that pass, so removing one glyph can never change the
+     verdict on its neighbour mid-pass. That was enough while a verdict
+     only looked at the two characters either side. It is not enough
+     now that the welded test measures how long the word-run touching
+     the glyph is, because a removal can lengthen that run:
+
+       "g^f^neral"  ->  the first "^" has one letter each side and is
+                        kept; the second has five on the right and goes
+       "g^fneral"   ->  the first "^" now has five on the right too
+
+     That is a real line from the measured book. Left at one pass the
+     cleaner is not idempotent, and the practice page re-cleans a saved
+     text on EVERY open -- so a book would go on being rewritten every
+     time its owner sat down to type it. Looping until nothing moves
+     costs one extra scan on almost every input (the second pass finds
+     nothing) and makes the result a fixed point by construction.
+
+     It terminates: a pass either removes at least one character or
+     ends the loop. */
+  for (;;) {
+  const before = s;
+  s = s.replace(NOISE_RE, (m, off) => {
+    if (keepStray(before, off)) return m;
+    /* Counted separately from a free-standing stray. A user who saw
+       "all^r" on the typing surface and then saw it cleaned needs a row
+       in the preview that describes THAT -- "stray scanner marks
+       removed" reads as if it only touched marks standing on their
+       own, and the caret in the middle of a word is the one people
+       ask about. */
+    if (isWelded(before, off)) counts.welded++;
+    else counts.strays++;
+    return "";
+  });
+    if (s === before) break;
+  }
+  /* Only tidy up if something was removed, and only with the two
+     collapses normalizeTypeable already performs -- leading
+     indentation is load-bearing in verse and must not be touched. */
+  if (counts.strays || counts.welded) {
+    s = s.replace(/(\S)[ \t]{2,}/g, "$1 ").replace(/[ \t]+\n/g, "\n");
+  }
+
+  /* Ellipsis repair runs LAST, after the strays, so that a scanner
+     mark sitting between the dots ("?.*.") is gone by the time the
+     dots are counted and one pass is enough. This matters: the
+     practice page runs the whole cleaner again on the way out, and a
+     cleaner whose second pass changes the text would keep rewriting a
+     saved book every time it was opened.
+
+     "?.." and "!.." are an ellipsis the scanner clipped -- the
+     measured book uses "..." 7,600 times and has 19 "?..", 25 "!.."
+     and 100 "word..". The negative lookahead is what keeps a real
+     "?..." and any longer run of dots untouched. */
+  s = s.replace(/([?!])\.\.(?!\.)/g, (_m, p) => { counts.ellipsis++; return p + "..."; });
+  s = s.replace(/([\p{L}\p{N}])\.\.(?!\.)/gu, (_m, p) => { counts.ellipsis++; return p + "..."; });
+
+  const LABELS = {
+    guillemets: 'Guillemets (« », << >>) turned into "',
+    quotes: "Other quote look-alikes turned into \" or '",
+    ellipsis: 'Clipped ellipsis repaired ("?.." became "?...")',
+    strays: "Stray scanner marks removed (* ^ | \\ ~ • ° < >)",
+    welded: 'Scanner marks removed from inside words ("all^r" became "allr")',
+  };
+  const changes = Object.keys(LABELS)
+    .filter((id) => counts[id] > 0)
+    .map((id) => ({ id, label: LABELS[id], count: counts[id] }));
+  const total = changes.reduce((n, c) => n + c.count, 0);
+  return { text: s, total, changes };
+}
+
+export function cleanOcrNoise(input) {
+  return ocrNoiseReport(input).text;
+}
+
+/* The display-side decision, in one place so the practice page and the
+   gate cannot disagree about it.
+
+   Cleanup runs on import AND on display, so a book already sitting in
+   this browser is repaired without being re-imported. That is only
+   safe if the user's "no, leave it alone" survives to the display
+   path -- otherwise switching cleanup off at import time would be
+   silently undone the moment they pressed Type.
+
+   A record saved before this existed has no `clean` field at all, and
+   `undefined` has to mean "clean it": those are exactly the imports
+   that are full of scanner junk right now. Only an explicit
+   `clean: false` opts out. */
+export function cleanForDisplay(text, item) {
+  if (item && item.clean === false) return String(text || "");
+  return cleanOcrNoise(text);
+}
+
+/* sanitize(raw, { clean })
+
+   `clean` defaults to true: the OCR cleanup is part of the normal
+   import path. Pass `{ clean: false }` when the user has switched the
+   import preview's checkbox off, and store that on the record (see
+   saveText) so the display path honours the same choice. */
+export function sanitize(raw, { clean = true } = {}) {
   let s = String(raw || "");
   // Strip script/style blocks entirely
   s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
@@ -109,6 +430,8 @@ export function sanitize(raw) {
   s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
   // Reduce whitespace and invisibles to what a keyboard can produce.
   s = normalizeTypeable(s);
+  // …then the scanner debris, unless the user asked us not to.
+  if (clean) s = cleanOcrNoise(s);
   // Trim only. Truncation used to happen here and silently -- a 900 KB
   // PDF became 200 KB with nothing to tell the user their book had been
   // cut off two thirds of the way through. saveText decides now, and
@@ -126,9 +449,46 @@ export function clipToSentence(text, limit) {
   return (m && m[0].length > limit * 0.8) ? m[0].trim() : head.trim();
 }
 
+/* Scripts written without spaces between words. Korean is deliberately
+   NOT here: Hangul is spaced like a Latin script.
+
+   The range starts at U+3001, not U+3040, so CJK PUNCTUATION counts.
+   The boundary being tested is almost always a full stop, U+3002, and
+   leaving it out put a space after every sentence in a Japanese text --
+   the original complaint in a different alphabet. U+3000, the
+   ideographic space, is excluded deliberately: it is whitespace, and
+   normalizeTypeable has already turned it into an ordinary one. */
+const CJK = /[\u3001-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01-\uff60\uff66-\uff9f]/;
+const endsCJK = (s) => CJK.test(String(s).slice(-1));
+const startsCJK = (s) => CJK.test(String(s).slice(0, 1));
+
+/* A "sentence" longer than the segment size has to be cut, or a text
+   with no recognised sentence ending anywhere becomes one segment
+   holding the entire book. Prefer a space near the limit; a script that
+   has no spaces falls back to a hard cut, which is the honest option
+   without a word-segmentation dictionary. */
+function splitLong(s, maxLen) {
+  if (s.length <= maxLen) return [s];
+  const parts = [];
+  let rest = s;
+  while (rest.length > maxLen) {
+    let cut = rest.lastIndexOf(" ", maxLen);
+    if (cut < maxLen * 0.5) cut = maxLen;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
 export function chunk(text, maxLen = 500) {
   const out = [];
-  const re = /[.!?][”"')\]]?\s+/g;
+  /* Two alternatives. The Latin one needs trailing whitespace, so a
+     decimal point does not end a sentence. The CJK one must NOT: those
+     scripts put no space after a full stop, so requiring one meant no
+     sentence boundary was ever found in Japanese or Chinese and the
+     whole book arrived as a single segment. */
+  const re = /(?:[.!?][\u201d"')\]]?\s+)|(?:[\u3002\uff0e\uff01\uff1f\u2026]+[\u300d\u300f\uff09\u3011\u300b\u201d\u2019]*\s*)/gu;
   let last = 0, m;
   let buf = "";
   const sentences = [];
@@ -138,12 +498,19 @@ export function chunk(text, maxLen = 500) {
   }
   if (last < text.length) sentences.push(text.slice(last).trim());
 
-  for (const s of sentences) {
-    if ((buf + " " + s).trim().length > maxLen && buf) {
+  const pieces = sentences.flatMap((x) => splitLong(x, maxLen));
+
+  for (const s of pieces) {
+    /* Joining with a space is right for a spaced script and wrong for
+       one that has none -- it inserts a space into the middle of a
+       Japanese sentence, which is the same "added spaces" complaint in
+       a different alphabet. */
+    const glue = buf && endsCJK(buf) && startsCJK(s) ? "" : " ";
+    if ((buf + glue + s).trim().length > maxLen && buf) {
       out.push(buf.trim());
       buf = s;
     } else {
-      buf = (buf ? buf + " " : "") + s;
+      buf = buf ? buf + glue + s : s;
     }
   }
   if (buf.trim()) out.push(buf.trim());
@@ -178,8 +545,79 @@ export async function getSegments(id) {
   }
 }
 
-export async function saveText({ title, raw, meta, sample, sampleVersion }) {
-  const content = sanitize(raw);
+/* How many chapters a saved text has. Zero means "not computed yet",
+   not "none" -- getChapters() always comes back with at least one. */
+export function chapCountOf(item) {
+  if (!item) return 0;
+  if (typeof item.chapCount === "number") return item.chapCount;
+  return Array.isArray(item.chapters) ? item.chapters.length : 0;
+}
+
+/* The chapter structure for one saved text, in the library's shape:
+   [{ title, paragraphs: [{ id, text }] }].
+
+   Three sources, in order:
+
+     1. inline on the index record -- the no-IndexedDB fallback path;
+     2. IndexedDB, where every text imported since 2026-09-16 has it;
+     3. computed here, from the segments, for everything imported
+        before that.
+
+   Case 3 is why this is async and why it writes. A text saved last
+   month has segments and nothing else; re-deriving its chapters on
+   every visit to /custom/ would walk a whole book's worth of text each
+   time, so the result is stored once and the index record's chapCount
+   is filled in to match.
+
+   What case 3 can and cannot do: segments are ~500-character sentence
+   chunks joined back with spaces, so most of the document's line
+   breaks are already gone by the time we see them. A heading that sat
+   on its own line usually no longer does, and the honest answer for
+   those texts is one "Full text" chapter read six paragraphs at a
+   time. Re-importing the file gets the real chapters. This is stated
+   in the /custom/ copy rather than hidden.
+
+   Returns [] only when the body itself could not be read back. */
+export async function getChapters(id) {
+  const item = getSaved(id);
+  if (item && Array.isArray(item.chapters) && item.chapters.length) return item.chapters;
+
+  const useIdb = idbSupported();
+  if (useIdb) {
+    try {
+      const stored = await idbGetChapters(id);
+      if (stored && stored.length) return stored;
+    } catch {
+      // Fall through and compute; a read failure is not a reason to
+      // tell the user their text has no chapters.
+    }
+  }
+
+  const segs = await getSegments(id);
+  if (!segs.length) return [];
+  const built = buildChapters(segs.join(" "));
+  if (!built.length) return [];
+
+  if (useIdb) {
+    try { await idbPutChapters(id, built); } catch {}
+  }
+  // Keep the list page's count honest whether or not the write landed.
+  setChapCount(id, built.length);
+  return built;
+}
+
+/* Record the chapter count on the index record, best-effort. Losing it
+   costs a label on /custom/, never the text. */
+function setChapCount(id, n) {
+  const list = listSaved();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0 || list[i].chapCount === n) return;
+  list[i].chapCount = n;
+  write(KEY_CUSTOM, list);
+}
+
+export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null }) {
+  const content = sanitize(raw, { clean });
   if (!content) throw new Error("Empty after sanitization");
 
   const useIdb = idbSupported();
@@ -192,6 +630,39 @@ export async function saveText({ title, raw, meta, sample, sampleVersion }) {
 
   const id = "c_" + Math.random().toString(36).slice(2, 8);
 
+  /* The chapter view, built alongside the segments and from the same
+     characters. Both structures describe ONE document, so they are
+     saved together in one record -- see custom-store.js.
+
+     A parser that already knows where the chapters are hands them over
+     (an EPUB's spine items ARE its chapters; detecting them again from
+     the joined text would be throwing away better information). Each
+     supplied body is put through the same sanitize() the joined text
+     went through, with the same `clean` answer, or the chapter view
+     would ask the user to type characters the segment view had already
+     removed.
+
+     A truncated import ignores the parser's list and detects on what
+     was actually KEPT: chapters covering text that was cut off would
+     send the reader to pages that are not there.
+
+     Never fatal. A text whose chapters cannot be built still saves and
+     still reads by segment. */
+  let structure = [];
+  try {
+    const supplied = (!truncatedFrom && Array.isArray(chapters) && chapters.length)
+      ? chapters
+          .map((c, i) => ({
+            title: String((c && c.title) || "").replace(/\s+/g, " ").trim().slice(0, 120) || `Section ${i + 1}`,
+            body: sanitize((c && c.body) || "", { clean }),
+          }))
+          .filter((c) => c.body)
+      : null;
+    structure = buildChapters(supplied && supplied.length ? supplied : body);
+  } catch {
+    structure = [];
+  }
+
   // Try IndexedDB first. A rejection here is a real event -- quota,
   // private mode, a corrupt database -- so fall back to the old inline
   // path at the old ceiling and let the caller say the text was cut.
@@ -199,7 +670,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion }) {
   let fallbackReason = useIdb ? null : "unavailable";
   if (useIdb) {
     try {
-      await idbPut(id, segments);
+      await idbPut(id, segments, structure);
       storedInIdb = true;
     } catch {
       // The database exists and turned the write down -- almost always
@@ -212,6 +683,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion }) {
     truncatedFrom = content.length;
     body = clipToSentence(body, FALLBACK_TEXT_CHARS);
     segments = chunk(body);
+    try { structure = buildChapters(body); } catch { structure = []; }
   }
 
   const item = {
@@ -228,6 +700,13 @@ export async function saveText({ title, raw, meta, sample, sampleVersion }) {
     // imported corpus items.
     meta: meta || null,
   };
+  /* Only written when it is false. Every record saved before this
+     existed lacks the field, and the display path reads a missing
+     field as "yes, clean it" -- which is what repairs an import that
+     is already sitting in this browser full of scanner junk. Writing
+     `clean: true` would be noise in every index record and would make
+     "old record" and "opted in" indistinguishable. */
+  if (clean === false) item.clean = false;
   // The bundled sample. Marked so the list can label it, so deleting it
   // can be remembered, and so a later build can tell that the copy in
   // this browser is out of date. See engine/custom-sample.js.
@@ -237,6 +716,31 @@ export async function saveText({ title, raw, meta, sample, sampleVersion }) {
   }
   // Only the fallback path keeps bodies in the index record.
   if (!storedInIdb) item.segments = segments;
+
+  /* Where the chapter structure ended up, and therefore whether the
+     count on the index record can be trusted.
+
+     With IndexedDB it is in the record beside the segments. Without it,
+     the index record is localStorage and already holds the whole body
+     once; a second copy of the same words as paragraphs would roughly
+     double that against a 5 MB origin budget shared with the user's
+     entire practice history. So it is inlined only for a short text.
+
+     A long text on the fallback path is NOT left without chapters --
+     getChapters() derives them from the inline segments on demand. It
+     just cannot be counted here, so chapCount is left off rather than
+     guessed, and the first real read fills it in. */
+  const stored = storedInIdb
+    || (structure.length > 0 && body.length <= FALLBACK_INLINE_CHAPTER_CHARS);
+  if (!storedInIdb && stored) item.chapters = structure;
+  if (stored && structure.length) item.chapCount = structure.length;
+  /* Say so when the structure could not be kept. getChapters() will
+     still produce something readable from the segments, but it will be
+     one "Full text" chapter rather than this text's real chapters, and
+     a chapter list that silently disagrees with the document is worse
+     than one that explains itself. /custom/ reads this flag and puts a
+     line on the card. */
+  if (!stored) item.chaptersUnavailable = true;
 
   const previous = listSaved();
   const list = [item, ...previous];
@@ -267,7 +771,7 @@ export async function saveText({ title, raw, meta, sample, sampleVersion }) {
   // The index is committed, so the evicted bodies are now unreachable.
   for (const dead of evictedIds) idbDelete(dead).catch(() => {});
 
-  return { ...item, truncatedFrom, evicted, storedInIdb, fallbackReason };
+  return { ...item, truncatedFrom, evicted, storedInIdb, fallbackReason, chapCount: item.chapCount != null ? item.chapCount : structure.length };
 }
 
 /* Move legacy records -- bodies inline in localStorage -- into
@@ -288,7 +792,11 @@ export async function migrateInlineToIdb() {
   const moved = new Set();
   for (const item of stale) {
     try {
-      await idbPut(item.id, item.segments);
+      // The chapters travel with the segments. A record written on the
+      // no-IndexedDB path can carry an inline chapter structure too,
+      // and leaving that behind would defeat the point of this
+      // function -- the localStorage quota is what it is reclaiming.
+      await idbPut(item.id, item.segments, Array.isArray(item.chapters) ? item.chapters : undefined);
       moved.add(item.id);
     } catch {
       // Leave this one inline; it still works, it just still costs quota.
@@ -300,8 +808,10 @@ export async function migrateInlineToIdb() {
   // have pinned or deleted something while the writes were in flight.
   const fresh = listSaved().map((x) => {
     if (!x || !moved.has(x.id)) return x;
-    const { segments, ...rest } = x;
-    return { ...rest, segCount: rest.segCount != null ? rest.segCount : segments.length };
+    const { segments, chapters, ...rest } = x;
+    const out = { ...rest, segCount: rest.segCount != null ? rest.segCount : segments.length };
+    if (Array.isArray(chapters) && chapters.length && out.chapCount == null) out.chapCount = chapters.length;
+    return out;
   });
   write(KEY_CUSTOM, fresh);
   return moved.size;
@@ -335,6 +845,20 @@ export function deleteSaved(id, { remember = true } = {}) {
   const list = listSaved().filter((x) => x.id !== id);
   write(KEY_CUSTOM, list);
   if (idbSupported()) idbDelete(id).catch(() => {});
+  /* The chapter reader's progress is not on the record. It lives on the
+     PROFILE, under bookProgress["custom:<id>"], because a custom text
+     read by chapter uses the library reader's storage exactly as a book
+     does. Deleting the text without it leaves a map entry nobody can
+     see, reach or clear -- and ids are six random characters, so a
+     future one could in principle collide with it and inherit progress
+     for paragraphs it never had. Best-effort: failing to tidy up must
+     never stop the delete itself. */
+  try {
+    updateActive((p) => {
+      if (p && p.bookProgress) delete p.bookProgress[customBookSlug(id)];
+      return p;
+    });
+  } catch {}
   // Deleting the bundled sample has to stick. Reseeding it on the next
   // visit would mean the Delete button did not work.
   //
@@ -353,6 +877,34 @@ export async function deleteAllSaved() {
 
 export function getSaved(id) {
   return listSaved().find((x) => x.id === id) || null;
+}
+
+/* Change a saved text's title.
+
+   The title lives in exactly one place: the index record in
+   localStorage. The bodies in IndexedDB (custom-store.js) carry
+   segments and chapters and no title, and the practice page reads the
+   title back through getSaved() on every load -- the segment reader at
+   practice-boot's custom branch and the chapter reader's
+   state._book.title both -- so writing here is the whole rename. If a
+   second copy of the title is ever introduced, this function is where
+   it has to be kept in step.
+
+   Trims, ignores an empty result, and holds to the same 80-character
+   ceiling saveText() applies, so a renamed record cannot be shaped
+   differently from a freshly imported one.
+
+   Returns the updated record, or null when the id is unknown or the
+   new title was blank. */
+export function renameSaved(id, title) {
+  const next = String(title == null ? "" : title).replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!next) return null;
+  const list = listSaved();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return null;
+  list[i].title = next;
+  write(KEY_CUSTOM, list);
+  return list[i];
 }
 
 /* Pin a saved custom text as a personal lesson — appears on the

@@ -4,6 +4,7 @@
    shows samples + avg ms + error count for each finger. */
 
 import { loadD3 } from "./d3-loader.js";
+import { inkRamp } from "./ink-ramp.js";
 
 const FINGERS = [
   ["L_pinky",  "Left pinky"],
@@ -65,11 +66,9 @@ export async function renderPerFingerD3(svg, perFinger) {
     .domain([0, maxErrRate])
     .range([M.left, W - M.right]);
 
-  // ms color: cool (fast) -> warm (slow).
+  // Slower fingers are darker ink. See ink-ramp.js.
   const msRange = d3.extent(rows.filter((r) => r.avgMs > 0), (r) => r.avgMs);
-  const color = d3.scaleSequential()
-    .domain([msRange[0] || 0, msRange[1] || 300])
-    .interpolator(d3.interpolateRgbBasis(["#6ba9b3", "#e58060", "#d76050"]));
+  const color = inkRamp(msRange[0] || 0, msRange[1] || 300, 12, 88);
 
   // Y labels.
   sel.append("g")

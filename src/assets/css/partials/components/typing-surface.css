@@ -3,9 +3,24 @@
 
 .tt-stage{position:relative;width:100%;max-width:1100px;margin:var(--space-5) auto;padding:var(--space-4);background:transparent}
 
-.tt-stage__hint{text-align:center;color:var(--fg-2);font-size:var(--fs-200);margin-bottom:var(--space-3);letter-spacing:.04em;text-transform:uppercase}
+.tt-stage__hint{text-align:center;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;margin-bottom:var(--space-3);letter-spacing:.14em;text-transform:uppercase}
 
-.tt-stage__hint[data-state="ready"]{color:var(--accent)}
+.tt-stage__hint[data-state="ready"]{color:var(--fg-0)}
+/* Last-run strip: auto-advance's replacement for the results card.
+   Sits above the text, reads like the hint, fades in, and is hidden
+   by practice-boot on the first keystroke of the new run. */
+.tt-last-run{
+  text-align:center;margin:0 0 var(--space-3);
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fg-2);
+  animation:ttLastRunIn var(--t-med, 200ms) ease-out;
+}
+.tt-last-run[hidden]{display:none}
+.tt-last-run__stat{color:var(--fg-2)}
+.tt-last-run__stat b{color:var(--fg-0);font-weight:500}
+@keyframes ttLastRunIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tt-last-run{animation:none}}
 
 /* Restart-armed indicator: when the user presses Tab on the typing
    surface, this banner appears prompting Enter to confirm. It auto-
@@ -14,9 +29,9 @@
   content:"Press Enter to restart, any other key to cancel";
   display:block;text-align:center;
   margin:0 auto var(--space-3);padding:.5rem 1rem;
-  background:color-mix(in oklab, var(--accent) 18%, var(--bg-1));
-  color:var(--accent);border:1px solid var(--accent);border-radius:var(--radius);
-  font-family:var(--font-mono);font-size:var(--fs-200);letter-spacing:.04em;
+  background:var(--bg-0);
+  color:var(--fg-0);border:1px solid var(--fg-0);border-radius:var(--radius);
+  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.02em;
   max-width:32rem;
 }
 
@@ -84,7 +99,7 @@
   line-height:1.65;
   color:var(--fg-1);
   max-width:780px;margin-inline:auto;
-  background:var(--bg-1);
+  background:transparent;
   border:1px solid var(--rule);border-radius:var(--radius);
   padding:var(--space-6) var(--space-7);
 }
@@ -177,14 +192,14 @@
    in accent. Small, muted, no underline at rest. */
 .tt-back-link{
   display:inline-block;margin:0 0 var(--space-3);
-  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.04em;
-  color:var(--fg-3);opacity:.55;
-  text-decoration:none;
-  transition:opacity var(--t-fast), color var(--t-fast);
+  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.02em;
+  color:var(--fg-2);
+  text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  transition:color var(--t-fast);
 }
 .tt-back-link:hover, .tt-back-link:focus-visible{
-  color:var(--accent);opacity:1;
-  text-decoration:underline;text-underline-offset:.25em;
+  color:var(--fg-0);
 }
 .tt-back-link[hidden]{display:none}
 
@@ -196,8 +211,8 @@
   padding:0 var(--space-3);text-align:center;
 }
 .tt-attribution__eyebrow{
-  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-3);margin:0 0 .35rem;
+  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fg-2);margin:0 0 .35rem;
 }
 .tt-attribution__title{
   font-family:var(--font-display);font-size:var(--fs-500);
@@ -208,7 +223,7 @@
   color:var(--fg-1);font-size:var(--fs-300);margin:0;
 }
 .tt-attribution__source{
-  font-family:var(--font-mono);font-size:.78rem;letter-spacing:.04em;
+  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.01em;
   color:var(--fg-2);margin:.35rem 0 0;
 }
 .tt-attribution__source em{font-family:var(--font-display);font-style:italic;color:var(--fg-1)}
@@ -219,39 +234,68 @@
 }
 .tt-attribution__meaning strong{color:var(--accent);font-weight:600}
 
-/* Book header that sits above the typing surface in book mode. */
-/* Book reader header above the typing surface. Vertical rhythm:
+/* Book reader header above the typing surface.
+
+   The custom-text reader header (.tt-custom-*) is grouped into every
+   rule below rather than given a type scale of its own: an imported
+   text and a library book are the same reading experience, so they
+   share one set of sizes, colours and gaps. .tt-custom-title tracks
+   .tt-book-chapter, .tt-custom-seg tracks .tt-book-page, and so on.
+   .tt-custom-source is the one addition, and it copies its values
+   from .tt-attribution__source, which is where it came from.
+
+   Vertical rhythm:
    eyebrow → title → page indicator, with consistent gaps so a
    long-title chapter (multi-line) doesn't break the layout. The
    title cap is a max-width-by-character so it wraps at a natural
    reading measure, not at the surface's full width. */
-.tt-book-header{
+.tt-book-header,
+.tt-custom-header{
   display:flex;flex-direction:column;align-items:center;
   max-width:780px;margin:0 auto var(--space-5);
   padding:0 var(--space-3);
   text-align:center;
   gap:.5rem;
 }
-.tt-book-eyebrow{
-  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-3);margin:0;
+.tt-book-eyebrow,
+.tt-custom-eyebrow{
+  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fg-2);margin:0;
 }
 /* Author -- always its own line, just below the book title eyebrow,
    in italics so the title|author hierarchy reads at a glance. */
-.tt-book-author{
+.tt-book-author,
+.tt-custom-author{
   font-family:var(--font-display);font-style:italic;
   font-size:var(--fs-300);color:var(--fg-2);
   margin:.15rem 0 0;letter-spacing:0;text-transform:none;
 }
-.tt-book-chapter{
+/* Source line — same treatment the attribution header gives it, so a
+   text that moved from one header to the other looks unchanged. */
+.tt-custom-source{
+  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.01em;
+  color:var(--fg-2);margin:0;
+}
+.tt-custom-source em{font-family:var(--font-display);font-style:italic;color:var(--fg-1)}
+.tt-book-chapter,
+.tt-custom-title{
   font-family:var(--font-display);
   font-size:clamp(1.4rem, 1rem + 1.6vw, 2rem);
   font-weight:500;color:var(--fg-0);margin:0;letter-spacing:-.005em;
   line-height:1.25;max-width:30ch;text-wrap:balance;
 }
-.tt-book-page{
-  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--fg-3);margin:0;
+/* An imported text read by chapter carries TWO display lines: the
+   text's own title and the chapter's. The title steps down here so the
+   chapter -- the thing about to be typed -- stays the largest thing on
+   the page. Scoped to the book header, so the segment reader's header
+   (.tt-custom-header), where the title IS the headline, is untouched. */
+.tt-book-header .tt-custom-title{
+  font-size:clamp(1.05rem, .9rem + .7vw, 1.3rem);color:var(--fg-1);
+}
+.tt-book-page,
+.tt-custom-seg{
+  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fg-2);margin:0;
 }
 
 @media (max-width:768px){
@@ -269,12 +313,12 @@
    character of the word when the cursor lands on the space. */
 .tt-word{display:inline-block;white-space:nowrap}
 
-.tt-char{position:relative;color:var(--fg-3);transition:color 60ms linear}
+.tt-char{position:relative;color:var(--fg-2);transition:color 60ms linear}
 .tt-char--correct{color:var(--fg-0)}
 .tt-char--incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px}
-.tt-char--extra{color:var(--bad);background:rgba(226,92,74,.18)}
+.tt-char--extra{color:var(--bad);background:color-mix(in oklab, var(--bad) 15%, transparent)}
 .tt-char--space{position:relative}
-.tt-char--space.tt-char--incorrect{background:rgba(226,92,74,.18)}
+.tt-char--space.tt-char--incorrect{background:color-mix(in oklab, var(--bad) 15%, transparent)}
 /* Whitespace mark — driven by `data-whitespace` on <html>. The mark
    is rendered as a ::before overlay positioned absolutely so it doesn't
    add width — only the natural space character contributes layout
@@ -329,7 +373,7 @@
   width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;
   top:.1em;
   background:color-mix(in oklab, var(--accent) 50%, transparent);
-  border-radius:1px;
+  border-radius:0;
 }
 
 /* Underline caret -- horizontal bar that sits beneath the char.
@@ -357,7 +401,7 @@
 .tt-stage[data-focused="false"]:not([data-state="running"])::after{
   content:"Click or press a key to focus";
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:var(--bg-2);border:1px solid var(--rule);padding:.45rem .85rem;color:var(--fg-1);font-size:var(--fs-200);
+  background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
   pointer-events:none;border-radius:var(--radius);
 }
 /* Touch devices: force the unfocused state from the very first paint.
@@ -379,13 +423,13 @@ html[data-touch="true"] .tt-stage[data-state="idle"] .tt-caret{display:none}
 html[data-touch="true"] .tt-stage[data-mobile-waiting="true"]::after{
   content:"Tap here to start typing";
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:var(--bg-2);border:1px solid var(--rule);padding:.45rem .85rem;color:var(--fg-1);font-size:var(--fs-200);
+  background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
   pointer-events:none;border-radius:var(--radius);
 }
 html[data-touch="true"] .tt-stage[data-state="idle"]::after{
   content:"Tap here to start typing";
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:var(--bg-2);border:1px solid var(--rule);padding:.45rem .85rem;color:var(--fg-1);font-size:var(--fs-200);
+  background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
   pointer-events:none;border-radius:var(--radius);
 }
 html[data-touch="true"] .tt-stage[data-focused="false"]:not([data-state="running"])::after{

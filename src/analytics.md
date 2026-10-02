@@ -16,6 +16,11 @@ pageSlug: analytics
     Site totals: trailing 365 days. Time-series chart: trailing 30 days (hourly &rarr; daily). Snapshot taken {{ d.updatedAt or "&mdash;" }}.
     Community-facing summary lives at <a href="/community-stats/">/community-stats/</a>.
   </p>
+  {% if communityStatsMeta.stale %}
+  <p class="page__sub muted" data-stale-note>
+    {% if communityStatsMeta.ageDays != null %}This snapshot is {{ communityStatsMeta.ageDays }} days old. The weekly refresh has not run since {{ d.updatedAtDate }}; the numbers below are from that date, not from today.{% else %}This snapshot has no readable date, so treat every number below as old.{% endif %}
+  </p>
+  {% endif %}
 </header>
 
 <section class="ac-summary">
@@ -119,7 +124,7 @@ pageSlug: analytics
 
 ## What is tracked
 
-- **Pageviews** &mdash; every route a visitor lands on.
+- **Pageviews** &mdash; every route a visitor lands on, without the query string and without the part after `#`. The share page loads no analytics at all, so it is not counted here.
 - **Sessions** &mdash; anonymous, hash-based grouping of one visitor's pageviews. No cookies, no persistent identifier.
 - **Events** &mdash; named user actions emitted by the practice surface: session lifecycle, mode picks, library opens, achievements, settings changes, and a few perf timings. Each event carries up to a handful of categorical properties. See [`src/assets/js/analytics.js`](https://github.com/jonajinga/GuerillaType/blob/main/src/assets/js/analytics.js) for the full list.
 - **Geography** &mdash; country from IP, then IP discarded.
@@ -127,7 +132,7 @@ pageSlug: analytics
 
 ## What is NOT tracked
 
-- The character stream you type. None of it leaves your browser.
+- The character stream you type. Analytics never receives it. The only way any of it leaves your browser is a share link you build yourself, and even then the words sit after the `#`, which a browser does not send to this site. They travel with the link, wherever you choose to send it.
 - Cookies. Umami is cookieless.
 - Cross-site activity. Nothing follows you off `guerillatype.com`.
 - Identifiers tied to a real person (name, email, IP).

@@ -1,4 +1,5 @@
-.badge{display:inline-flex;align-items:center;padding:.15rem .55rem;font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:1px solid var(--rule);font-family:var(--font-mono)}
-.badge--accent{color:var(--accent);border-color:var(--accent)}
+/* Badges and tags — bordered, uppercase Inter, no fill. */
+.badge{display:inline-flex;align-items:center;padding:.15rem .5rem;font-family:var(--font-sans);font-size:.7rem;font-weight:var(--fw-semibold);letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--fg-1);border:1px solid var(--rule);border-radius:0}
+.badge--accent{color:var(--fg-0);border-color:var(--fg-0)}
 .badge--good{color:var(--good);border-color:var(--good)}
 .badge--bad{color:var(--bad);border-color:var(--bad)}

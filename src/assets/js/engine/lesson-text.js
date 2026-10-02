@@ -30,6 +30,22 @@
    - source: "short" / "long" / "punctuation" / "numbers" → use the named
               wordlist verbatim, no key restriction (and no key set to
               weight within, so these stay uniform).
+
+   CAPITALS ARE A KEY SET DECISION. A lesson whose `keys` contain an
+   uppercase letter is asking for Shift: lesson 15 "Capital letters"
+   declares "ABCDEFGHIJKLMNOPQRSTUVWXYZ" and, until this was fixed,
+   emitted nothing but lowercase — the one lesson in the curriculum
+   about Shift never asked for Shift. The whole key set is still folded
+   to lowercase for matching and filtering (so the wordlist filter and
+   the adaptive weighting are unchanged, see `lower` below); the only
+   difference is that the finished text is title-cased on the way out.
+
+   Why the key set and not the "capitals" tag: `keys` is the field this
+   generator already consumes and the only field that states what the
+   user must type, while the tag is a card/filter category that lessons
+   25-32 also carry — and those are `source: "literal"`, whose text is
+   verbatim by contract and must not be rewritten. Deciding from `keys`
+   also means a future key-set lesson gets capitals by declaring them.
 */
 
 import { uniformText, buildPicker } from "./wordpicker.js";
@@ -72,6 +88,12 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
   const set = new Set(Array.from(lower));
   const allowed = Array.from(set);
 
+  /* The last step of every key-set path, and nothing else. Applied to
+     the finished string so it cannot disturb what produced it: no draw
+     is added or removed, so a lesson with no uppercase key returns the
+     identical bytes for the identical inputs. */
+  const shape = /[A-Z]/.test(keys) ? titleCase : same;
+
   // One weighting decision for the whole function: is there a model,
   // and has this lesson opted out? Everything below shares it, so the
   // synthetic, mixed and word-list paths all adapt or all don't.
@@ -79,7 +101,7 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
   const keyMap = adapt ? model.keyWeights(allowed) : null;
 
   if (allowed.length <= 3) {
-    return synthetic(allowed, TARGET_WORDS, keyMap);
+    return shape(synthetic(allowed, TARGET_WORDS, keyMap));
   }
 
   // Filter wordlist to words made entirely of allowed keys.
@@ -97,16 +119,34 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
     // usually empty of in-set keys and so weights nothing at all.
     if (adapt) {
       const picker = buildPicker(filtered, model, { allowed });
-      return picker.next(TARGET_WORDS);
+      return shape(picker.next(TARGET_WORDS));
     }
-    return uniformText(filtered, TARGET_WORDS);
+    return shape(uniformText(filtered, TARGET_WORDS));
   }
   // Mix filtered words + synthetic groupings. Every filtered word is
   // used once (there are fewer than 30 of them), so the weighting has
   // to land on the synthetic filler — which is the bulk of the drill.
   const need = TARGET_WORDS - filtered.length;
   const syntheticPart = synthetic(allowed, Math.max(8, need), keyMap);
-  return shuffle(filtered.concat(syntheticPart.split(" "))).join(" ");
+  return shape(shuffle(filtered.concat(syntheticPart.split(" "))).join(" "));
+}
+
+/* Identity, named so the two branches of `shape` read the same way. */
+function same(s) { return s; }
+
+/* One capital per word — the first letter of every word, nothing else.
+   Chosen over sentence-style ("The quick brown fox. She sells...")
+   because sentence starts are one Shift in eight words and lesson 15 is
+   where Shift is introduced; it also cannot produce the '.' that
+   sentence style needs, since '.' is not in the lesson's key set.
+   Lessons 25-32 cover the subtler shapes (sentence starts, title case,
+   acronyms) as literal text.
+
+   Only a letter already lowercase is touched, so a digit-or-symbol
+   drill would pass through unchanged even if it ever declared an
+   uppercase key. */
+function titleCase(text) {
+  return String(text).replace(/(^|\s)([a-z])/g, (_m, pre, c) => pre + c.toUpperCase());
 }
 
 /* Random groupings of the lesson's keys. `keyMap` (from

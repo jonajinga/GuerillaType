@@ -4,6 +4,7 @@
 import { migrate } from "./storage.js";
 import { getActive } from "./profiles.js";
 import { Analytics } from "./analytics.js";
+import { wireShareButtons } from "./share/share.js";
 import "./megamenu.js";
 import "./shortcuts.js";
 import "./prefetch.js";
@@ -14,6 +15,13 @@ import "./debug-overlay.js";
 
 migrate();
 const _profile = getActive(); // ensure default profile exists
+
+/* Share buttons, every page. The listener is delegated from the
+   document, so a button rendered later (the results card is built when
+   a run finishes) is wired without anyone remembering to call this
+   again. Contract: any <button type="button" data-share ...> opens the
+   sheet. See assets/js/share/share.js. */
+wireShareButtons();
 
 /* Site-wide analytics. Umami auto-records pageviews; these add
    GuerillaType layer events (LCP buckets, uncaught errors,
@@ -169,7 +177,7 @@ window.openSettingsModal = function (e) {
 // callers that still call window.toggleTheme. Flips light <-> dark.
 window.toggleTheme = function () {
   const root = document.documentElement;
-  const cur = root.getAttribute("data-theme") || "dark";
+  const cur = root.getAttribute("data-theme") || "light";
   const next = cur === "dark" ? "light" : "dark";
   window.setTheme(next);
 };
@@ -185,7 +193,7 @@ window.setTheme = function (theme) {
 };
 
 function syncThemePickerActive() {
-  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
   document.querySelectorAll(".theme-picker__item[data-theme-set]").forEach((el) => {
     el.setAttribute("aria-checked", el.dataset.themeSet === cur ? "true" : "false");
   });
@@ -260,7 +268,7 @@ const LIGHT_BG_THEMES = new Set([
   "github-light",
 ]);
 function syncBrandMarkTheme() {
-  const theme = document.documentElement.getAttribute("data-theme") || "dark";
+  const theme = document.documentElement.getAttribute("data-theme") || "light";
   const isLightBg = LIGHT_BG_THEMES.has(theme);
   // The "dark" PNG is the dark gorilla figure (for light backgrounds).
   // The "-light" PNG is the light gorilla figure (for dark backgrounds).
@@ -549,6 +557,7 @@ const map = {
   "practice-race": () => import("./pages/race-boot.js" + _v),
   "practice-boss": () => import("./pages/boss-boot.js" + _v),
   "practice-snake": () => import("./pages/snake-boot.js" + _v),
+  "practice-storm": () => import("./pages/storm-boot.js" + _v),
   "practice-story": () => import("./pages/story-boot.js" + _v),
   "practice-tetris": () => import("./pages/tetris-boot.js" + _v),
   "practice-hangman": () => import("./pages/hangman-boot.js" + _v),
@@ -567,5 +576,6 @@ const map = {
   idioms: () => import("./pages/corpus-boot.js" + _v),
   parables: () => import("./pages/corpus-boot.js" + _v),
   poetry: () => import("./pages/corpus-boot.js" + _v),
+  "share-result": () => import("./pages/share-boot.js" + _v),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

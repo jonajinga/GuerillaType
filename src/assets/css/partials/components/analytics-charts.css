@@ -3,7 +3,7 @@
 .ac-chart{
   position:relative;
   width:100%;
-  background:var(--bg-2);
+  background:transparent;
   border:1px solid var(--rule);
   border-radius:var(--radius);
   padding:var(--space-3);
@@ -11,7 +11,7 @@
 }
 .ac-chart__svg{
   display:block;width:100%;height:auto;
-  font-family:var(--font-mono);
+  font-family:var(--font-sans);
 }
 .ac-chart__bar{
   fill:var(--accent);
@@ -20,10 +20,10 @@
 .ac-chart__bar:hover{fill:color-mix(in oklab, var(--accent) 80%, var(--fg-0))}
 .ac-chart__label{
   font-size:11px;fill:var(--fg-1);
-  font-family:var(--font-mono);
+  font-family:var(--font-sans);
 }
 .ac-chart__count{
-  font-size:11px;fill:var(--accent);
+  font-size:11px;fill:var(--fg-0);
   font-variant-numeric:tabular-nums;font-weight:500;
 }
 .ac-chart__count-top{
@@ -45,7 +45,7 @@
   fill:var(--accent);opacity:.14;
 }
 .ac-chart__dot{
-  stroke:var(--bg-1);stroke-width:1.5;
+  stroke:var(--bg-0);stroke-width:1.5;
   cursor:pointer;
   transition:r var(--t-fast);
 }
@@ -57,7 +57,7 @@
   fill:var(--fg-0);font-weight:500;
 }
 .ac-chart__donut-sub{
-  font-family:var(--font-mono);font-size:10px;
+  font-family:var(--font-sans);font-size:10px;
   fill:var(--fg-3);letter-spacing:.16em;text-transform:uppercase;
 }
 
@@ -72,27 +72,27 @@
 .ac-donut__legend{
   list-style:none;margin:0;padding:0;
   display:flex;flex-direction:column;gap:.35rem;
-  font-family:var(--font-mono);font-size:.78rem;
+  font-family:var(--font-sans);font-size:.78rem;
 }
 .ac-donut__legend-row{
   display:grid;
   grid-template-columns:14px 1fr auto auto;
   align-items:center;gap:.6rem;
   padding:.3rem .5rem;
-  border-radius:var(--radius-sm);
+  border-radius:0;
   transition:background var(--t-fast);
 }
 .ac-donut__legend-row:hover{background:var(--bg-2)}
 .ac-donut__swatch{
   display:inline-block;width:12px;height:12px;
-  border-radius:2px;
+  border-radius:0;
 }
 .ac-donut__label{
   color:var(--fg-1);letter-spacing:.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .ac-donut__count{
-  color:var(--accent);font-weight:500;
+  color:var(--fg-0);font-weight:500;
   font-variant-numeric:tabular-nums;
 }
 .ac-donut__pct{
@@ -105,18 +105,18 @@
 }
 .ac-chart__empty{
   color:var(--fg-3);font-size:.85rem;
-  text-align:center;padding:var(--space-4) 0;font-family:var(--font-mono);
+  text-align:center;padding:var(--space-4) 0;font-family:var(--font-sans);
 }
 
 /* Legend used under multi-series line charts. */
 .ac-legend{
   display:flex;gap:var(--space-3);justify-content:center;
-  font-family:var(--font-mono);font-size:.7rem;color:var(--fg-2);
+  font-family:var(--font-sans);font-size:.7rem;color:var(--fg-2);
   margin-top:.5rem;flex-wrap:wrap;
 }
 .ac-legend__item{display:inline-flex;align-items:center;gap:.35rem}
 .ac-legend__swatch{
-  display:inline-block;width:14px;height:3px;border-radius:2px;
+  display:inline-block;width:14px;height:3px;border-radius:0;
 }
 .ac-legend__swatch--primary{background:var(--accent)}
 .ac-legend__swatch--secondary{background:var(--fg-2)}
@@ -133,15 +133,15 @@
   grid-template-columns:repeat(4, minmax(0, 1fr));
 }
 .ac-summary__card{
-  background:var(--bg-1);border:1px solid var(--rule);
+  background:transparent;border:1px solid var(--rule);
   border-radius:var(--radius);padding:var(--space-4);
   display:flex;flex-direction:column;gap:.25rem;
   min-height:148px;
 }
 .ac-summary__label{
-  font-family:var(--font-mono);font-size:.62rem;
-  letter-spacing:.18em;text-transform:uppercase;
-  color:var(--fg-3);font-weight:600;
+  font-family:var(--font-sans);font-size:.72rem;
+  letter-spacing:.16em;text-transform:uppercase;
+  color:var(--fg-2);font-weight:600;
 }
 .ac-summary__value{
   font-family:var(--font-display);
@@ -151,7 +151,7 @@
   margin:.2rem 0 .15rem;
 }
 .ac-summary__sub{
-  font-family:var(--font-mono);font-size:.72rem;
+  font-family:var(--font-sans);font-size:.72rem;
   color:var(--fg-2);letter-spacing:.02em;
   line-height:1.45;margin-top:auto;
 }
@@ -169,7 +169,7 @@
 }
 
 .ac-panel{
-  background:var(--bg-1);border:1px solid var(--rule);
+  background:transparent;border:1px solid var(--rule);
   border-radius:var(--radius);padding:var(--space-5);
   margin:0;
   display:flex;flex-direction:column;gap:var(--space-3);
@@ -189,12 +189,12 @@
   letter-spacing:-.01em;
 }
 .ac-panel__head p.muted{
-  font-family:var(--font-mono);font-size:.74rem;
+  font-family:var(--font-sans);font-size:.74rem;
   color:var(--fg-2);margin:0;line-height:1.6;
   letter-spacing:.01em;max-width:80ch;
 }
 .ac-panel__meta{
-  font-family:var(--font-mono);font-size:.7rem;
+  font-family:var(--font-sans);font-size:.7rem;
   color:var(--fg-3);letter-spacing:.04em;
 }
 .ac-panel__meta strong{

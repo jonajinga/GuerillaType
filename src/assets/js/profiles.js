@@ -28,6 +28,19 @@ const DEFAULT_PREFERENCES = {
   cursorStyle: "line",
   typingFont: "jetbrains-mono",
   customThemes: [],
+  // Per-mode auto-advance switches, keyed by the mode family the
+  // practice page derives (time, words, quote, custom, book, lesson,
+  // drill, challenge, adaptive, idiom, poem, parable). Missing = off.
+  autoAdvance: {},
+  /* "This device has a physical keyboard", the Settings switch under
+     Auto-advance. The browser cannot tell an iPad with a Magic
+     Keyboard from an iPad without one: both report the touch-first
+     media query and a tablet user agent, so isMobileLike() in
+     typing-engine.js says soft keyboard and the site waits for a tap
+     before every run. This is the user overruling that, per device
+     (it lives in the profile, which is per browser). Off by default:
+     the tap-to-start path is the safe direction to be wrong in. */
+  physicalKeyboard: false,
 };
 
 export function newProfile(name = "Default") {
@@ -60,8 +73,42 @@ export function newProfile(name = "Default") {
   };
 }
 
+/* Is this thing a profile at all? The minimum every reader relies on is
+   an object with a string id -- getActive(), updateActive(),
+   renameProfile() and deleteProfile() all compare `p.id`, and `p.id` on
+   a null throws. Arrays are objects to typeof, hence the explicit
+   exclusion. */
+function isProfile(p) {
+  return !!p && typeof p === "object" && !Array.isArray(p)
+    && typeof p.id === "string" && p.id !== "";
+}
+
+/* THE ONE DOOR. Every reader in this module goes through getProfiles(),
+   so the array is cleaned here rather than at a call site.
+
+   A single null element in tt:profiles used to take the practice page
+   down: getActive() does `ps.find((p) => p.id === id)`, which throws a
+   TypeError on the null, the boot never reaches the typing surface and
+   the user sees an empty page with no text. Guarding getActive() alone
+   would have left updateActive(), renameProfile(), deleteProfile() and
+   importJson() holding the same loaded gun.
+
+   The cleaned array is written back, once, when something was actually
+   dropped. Three reasons: the two places that read the raw key without
+   this module (main.js's nav profile card and the pre-paint touch check
+   in typing-shell.njk) are then reading repaired data too; a bad
+   element otherwise comes back on every page load forever, because
+   nothing else rewrites the key until the user finishes a run; and
+   getProfiles() already writes on the empty path below, so writing on
+   read is not a new behaviour here. `dirty` keeps it to the one load
+   that finds damage -- a healthy array is never rewritten. */
 export function getProfiles() {
   let p = read(KEY_PROFILES, null);
+  if (Array.isArray(p) && p.length) {
+    const clean = p.filter(isProfile);
+    if (clean.length !== p.length) write(KEY_PROFILES, clean);
+    p = clean;
+  }
   if (!p || !Array.isArray(p) || !p.length) {
     const init = [newProfile("Default")];
     write(KEY_PROFILES, init);
@@ -85,6 +132,21 @@ export function getActive() {
   const id = getActiveId();
   return ps.find((p) => p.id === id) || ps[0];
 }
+/* "This device has a physical keyboard", the Settings switch under
+   Auto-advance, read fresh from the ACTIVE profile every time.
+
+   It lives here rather than in practice-boot because more than one
+   page builds a TypingEngine and every one of them has to ask the
+   same question: the practice page, and the home page's tape sprint
+   (which was the fifth call site nobody wired, verifier round 1).
+   Fresh on every call on purpose -- a module-level copy read at boot
+   is wrong the moment somebody changes the switch in another tab, and
+   wrong for the whole session if they switch profiles. */
+export function physicalKeyboardOn() {
+  const p = getActive();
+  return !!(p && p.preferences && p.preferences.physicalKeyboard === true);
+}
+
 export function updateActive(mut) {
   const ps = getProfiles();
   const id = getActiveId();
@@ -139,6 +201,10 @@ export async function importJson(file) {
   const cur = getProfiles();
   // Merge by id; new ids get appended.
   const byId = new Map(cur.map((p) => [p.id, p]));
-  for (const p of data.profiles) byId.set(p.id, p);
+  // Same minimum as getProfiles(): a hand-edited or truncated export can
+  // carry a null in its profiles array, and `p.id` on it throws here
+  // too -- before anything is saved, so the import looked like a parse
+  // failure. Entries that are not profiles are skipped, not fatal.
+  for (const p of data.profiles) if (isProfile(p)) byId.set(p.id, p);
   saveProfiles(Array.from(byId.values()));
 }

@@ -187,21 +187,25 @@ description: "Public-domain literature from Project Gutenberg, ready to type. Pe
 </script>
 
 <style>
-  /* Library table: a uppercase mono genre chip on each row, plus
-     simple done/partial accent on the progress cell. */
+  /* Library table: an uppercase Inter genre badge on each row (square,
+     bordered, no fill -- same language as .badge in badges.css), plus
+     simple done/partial marking on the progress cell. */
   .library-row__genre{
-    font-family:var(--font-mono);
-    font-size:.7rem;
+    display:inline-block;
+    font-family:var(--font-sans);
+    font-size:.72rem;
+    font-weight:600;
     text-transform:uppercase;
-    letter-spacing:.08em;
-    color:var(--fg-2);
-    padding:.18rem .5rem;
+    letter-spacing:.1em;
+    color:var(--fg-1);
+    padding:.15rem .5rem;
     border:1px solid var(--rule);
-    border-radius:999px;
+    border-radius:0;
+    background:transparent;
     white-space:nowrap;
   }
   .library-row__progress{font-variant-numeric:tabular-nums}
-  .library-row__progress.is-partial{color:var(--accent)}
+  .library-row__progress.is-partial{color:var(--fg-0)}
   .library-row__progress.is-done{color:var(--good);font-weight:600}
   .library-row[hidden]{display:none}
   /* Hide the genre/year columns on small screens to keep the table

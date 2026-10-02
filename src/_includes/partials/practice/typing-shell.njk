@@ -20,6 +20,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
         <span class="practice-bar__action-label">Stop</span>
       </button>
+      <button type="button" class="practice-bar__action practice-bar__action--auto" id="tt-autoadvance" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" aria-pressed="false" aria-label="Auto-advance to the next segment, page, lesson, or test when this one ends" data-tip="<strong>Auto-advance</strong><br>When on, finishing a run loads the next one in place -- no results card. Your stats are still saved. Press <kbd>Esc</kbd> or Stop to end a run and see the card.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 4v16"/></svg>
+        <span class="practice-bar__action-label">Auto</span>
+      </button>
       <button type="button" class="practice-bar__action practice-bar__action--ghost" onclick="window.openInfoModal && window.openInfoModal('practice')" aria-label="How the practice surface works" data-tip="<strong>How the practice surface works</strong><br>Modes, scoring, and what the live stats mean.">
         <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.7.5-1.5 1-1.5 2"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
         <span class="practice-bar__action-label">How it works</span>
@@ -41,21 +45,56 @@
 
   {# Synchronous flip to data-focused="false" on touch devices. Runs
      before paint so the user never sees the brief "focused with
-     cursor blinking" flash before the engine boots. The same
-     predicate as isMobileLike() in typing-engine.js. #}
+     cursor blinking" flash before the engine boots.
+
+     This is a hand copy of practice-boot.js's isMobileLike(), which is
+     typing-engine.js's isMobileLike() AND the "This device has a
+     physical keyboard" preference. It has to be a copy because it runs
+     before any module loads. Both halves, in order:
+
+       1. the hardware guess: touch-first media query, phone or tablet
+          user agent, iPadOS in desktop-UA mode. Not the window width
+          and not the touch-point count -- a zoomed desktop browser and
+          a desktop with a touch monitor have keyboards, and "Tap here
+          to start typing" is wrong there;
+       2. the preference, read straight out of localStorage because
+          profiles.js is a module and modules are too late. On when the
+          active profile says so, and then this is not a touch-first
+          device at all: the engine will focus the surface and the
+          overlay must not be painted over it for the frame in between.
+
+     Change all three together (here, typing-engine.js,
+     practice-boot.js); check-auto-advance.mjs sections L, O and P fail
+     when they disagree. #}
   <script>
     (function(){
       try{
         var w = window;
         var touch = false;
-        if (w.matchMedia){
-          if (w.matchMedia("(max-width: 767px)").matches) touch = true;
-          else if (w.matchMedia("(hover: none) and (pointer: coarse)").matches) touch = true;
-          else if (w.matchMedia("(pointer: coarse)").matches) touch = true;
+        var ua = (navigator.userAgent || "").toLowerCase();
+        if (w.matchMedia && w.matchMedia("(hover: none) and (pointer: coarse)").matches) touch = true;
+        if (!touch && /iphone|ipad|ipod|android|mobile/.test(ua)) touch = true;
+        if (!touch && /macintosh/.test(ua) && navigator.maxTouchPoints > 1) touch = true;
+        if (touch) {
+          /* The owner's override. The substring test first: the
+             preference is off by default, so in almost every load this
+             answers no without parsing a profile that can carry
+             hundreds of sessions, and we are on the critical path
+             before first paint. When it is present the parse decides,
+             because what matters is the ACTIVE profile, not any
+             profile in the browser. Same fallback as getActive(). */
+          try {
+            var raw = localStorage.getItem("tt:profiles") || "";
+            if (raw.indexOf('"physicalKeyboard":true') !== -1) {
+              var ps = JSON.parse(raw) || [];
+              var id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+              var active = null;
+              for (var i = 0; i < ps.length; i++) { if (ps[i] && ps[i].id === id) active = ps[i]; }
+              if (!active) active = ps[0];
+              if (active && active.preferences && active.preferences.physicalKeyboard === true) touch = false;
+            }
+          } catch (e2) {}
         }
-        if (!touch && "ontouchstart" in w) touch = true;
-        if (!touch && navigator.maxTouchPoints > 0) touch = true;
-        if (!touch && /iphone|ipad|ipod|android/i.test(navigator.userAgent || "")) touch = true;
         if (touch) document.documentElement.setAttribute("data-touch", "true");
       }catch(e){}
     })();
@@ -77,6 +116,10 @@
            inputmode="text" enterkeyhint="done"
            aria-label="Typing input" aria-autocomplete="none"
            data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+    {# One-line summary of the run that just ended, painted by
+       auto-advance in place of the results card. Hidden until the
+       first advance; cleared on the first keystroke of the new run. #}
+    <p id="tt-last-run" class="tt-last-run" aria-live="polite" hidden></p>
     <div id="tt-text" class="tt-text" aria-live="off"></div>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite">Loading&hellip;</p>
   </div>
@@ -93,5 +136,10 @@
     </div>
   </div>
 
-  <div id="tt-results" class="results" hidden></div>
+  {# tabindex="-1" so practice-boot can move focus here the moment the
+     card is drawn. It is not in the tab order (-1, not 0); it is a
+     landing place, so a keyboard user lands at the top of the card and
+     tabs forward through its actions instead of being held inside the
+     typing input, which used to swallow Tab. #}
+  <div id="tt-results" class="results" tabindex="-1" hidden></div>
 </div>
