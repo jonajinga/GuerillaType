@@ -125,6 +125,7 @@ export default function (eleventyConfig) {
   // fonts), but 11ty ALSO globs it as a Markdown template and would
   // render /assets/fonts/README/index.html. Ignore it as a template.
   eleventyConfig.ignores.add("src/assets/fonts/README.md");
+  eleventyConfig.ignores.add("src/assets/fonts/og/README.md");
   eleventyConfig.addPassthroughCopy("src/assets/js");
   /* Vendored third-party code the browser needs but npm cannot deliver:
      the satori bundle and HarfBuzz's wasm, plus their licences. Nothing

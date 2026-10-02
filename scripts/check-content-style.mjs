@@ -1,0 +1,509 @@
+#!/usr/bin/env node
+/* The content and directory pages, measured against The Great Agnostic's
+   design system (adopted 2026-10-01). This gate exists because four of
+   the things it checks were real defects, not preferences:
+
+     1. .notfound__code carried `clamp(4rem,3rem+5vw,7rem)`. A `+` with
+        no spaces around it is not valid inside clamp(), so the whole
+        font-size declaration was dropped and the 404 numeral rendered
+        at body size. Section A measures the rendered size.
+     2. .library-toolbar__chip.is-active painted `color:#fff` over
+        `background:var(--accent)`. In the dark theme --accent is cream
+        (#EEE8D8), so the active genre/era/length filter was white text
+        on a cream fill -- invisible. Section B measures the contrast
+        of the rendered pair IN THE DARK THEME.
+     3. .contribute-card--accent .contribute-card__chip had the same
+        #fff-on-accent pair. Section C.
+     4. The corpus table's header row and row rules. Section D/E.
+
+   It also pins the rules that are easy to undo by accident: square
+   corners, no accent-tinted washes, Inter labels at a readable size,
+   tabular numerals, and row action buttons that are outline at rest
+   rather than forty solid ink blocks down a page.
+
+   Usage: node scripts/check-content-style.mjs   (needs _site served)
+          BASE_URL=http://127.0.0.1:8623 node scripts/check-content-style.mjs */
+import { chromium } from "playwright";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
+
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection — ${err?.message ?? err}`);
+  console.log("\nRUN ABORTED — counts below are partial.");
+  process.exit(1);
+});
+
+/* sRGB relative luminance + WCAG contrast, so "is this readable" is a
+   number rather than an opinion. Takes "rgb(r, g, b)" / "rgba(...)". */
+const rgb = (s) => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+const lum = (c) => {
+  const [r, g, b] = c.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [l1, l2] = [lum(rgb(a)), lum(rgb(b))].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+};
+
+const browser = await chromium.launch();
+
+/* Service workers are blocked: pwa.js reloads on controllerchange and a
+   reload landing mid-measurement rebuilds the page under the probe. */
+const open = async (path, theme = "light", width = 1280) => {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch (e) {} }, theme);
+  const p = await ctx.newPage();
+  await p.goto(B + path, { waitUntil: "domcontentloaded" });
+  await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+  await p.waitForTimeout(350);
+  return { ctx, p };
+};
+
+// ── A. The 404 numeral is actually set ───────────────────────────
+{
+  const { ctx, p } = await open("/404.html");
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".notfound__code");
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    return { size: parseFloat(c.fontSize), family: c.fontFamily, body: parseFloat(getComputedStyle(document.body).fontSize) };
+  });
+  chk(got !== null, "A1 the 404 code element is on the page");
+  if (got) {
+    /* clamp(4rem, 3rem + 5vw, 7rem) at 1280px = min(7rem, 3rem+64px) =
+       7rem = 112px. With the invalid clamp it inherited body size. */
+    chk(got.size >= 96, "A2 the 404 code renders at display size", `${got.size}px (body ${got.body}px)`);
+    chk(/Garamond/i.test(got.family), "A3 the 404 code is set in the serif display face", got.family.split(",")[0]);
+  }
+  await ctx.close();
+}
+
+// ── B. The active library filter chip is legible in BOTH themes ──
+for (const theme of ["light", "dark"]) {
+  const { ctx, p } = await open("/library/", theme);
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".library-toolbar__chip.is-active");
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    return { fg: c.color, bg: c.backgroundColor, radius: c.borderRadius, size: parseFloat(c.fontSize) };
+  });
+  chk(got !== null, `B1 ${theme}: an active filter chip exists`);
+  if (got) {
+    const ratio = contrast(got.fg, got.bg);
+    chk(ratio >= 4.5, `B2 ${theme}: active chip text is readable on its own fill`,
+        `${ratio.toFixed(2)}:1  ${got.fg} on ${got.bg}`);
+    chk(got.radius === "0px", `B3 ${theme}: active chip has square corners`, got.radius);
+    chk(got.size >= 11, `B4 ${theme}: active chip text is at least 11px`, `${got.size}px`);
+  }
+  await ctx.close();
+}
+
+// ── C. The accent contribute-card chip, same pair, both themes ───
+for (const theme of ["light", "dark"]) {
+  const { ctx, p } = await open("/contribute/", theme);
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".contribute-card--accent .contribute-card__chip")
+          || document.querySelector(".contribute-card__chip");
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    const accent = e.closest(".contribute-card--accent") !== null;
+    return { fg: c.color, bg: c.backgroundColor, radius: c.borderRadius, accent };
+  });
+  chk(got !== null, `C1 ${theme}: a contribute card chip exists`);
+  if (got) {
+    /* A transparent chip sits on the page paper; compare against that. */
+    const page = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const bg = /rgba\(0, 0, 0, 0\)/.test(got.bg) ? page : got.bg;
+    const ratio = contrast(got.fg, bg);
+    chk(ratio >= 4.5, `C2 ${theme}: chip glyph is readable on its own ground`,
+        `${ratio.toFixed(2)}:1  ${got.fg} on ${bg}${got.accent ? " (accent card)" : ""}`);
+    chk(got.radius === "0px", `C3 ${theme}: chip has square corners`, got.radius);
+  }
+  await ctx.close();
+}
+
+// ── D. Corpus table header: Inter, uppercase, tracked, hairline ──
+{
+  const { ctx, p } = await open("/quotes/");
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".corpus-table thead th");
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    return {
+      family: c.fontFamily, size: parseFloat(c.fontSize), tr: c.textTransform,
+      ls: parseFloat(c.letterSpacing), weight: Number(c.fontWeight),
+      bg: c.backgroundColor, bb: c.borderBottomWidth, bbc: c.borderBottomColor,
+      color: c.color,
+      rule: getComputedStyle(document.documentElement).getPropertyValue("--rule").trim(),
+    };
+  });
+  chk(got !== null, "D1 the corpus table has a header row");
+  if (got) {
+    chk(/Inter/i.test(got.family), "D2 header is Inter", got.family.split(",")[0]);
+    chk(got.tr === "uppercase", "D3 header is uppercase", got.tr);
+    chk(got.size >= 11 && got.size <= 13, "D4 header sits at .72rem-ish", `${got.size}px`);
+    chk(got.ls / got.size >= 0.12, "D5 header is tracked at least .12em", `${(got.ls / got.size).toFixed(3)}em`);
+    chk(got.weight >= 600, "D6 header is semibold", String(got.weight));
+    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg), "D7 header carries no fill", got.bg);
+    chk(got.bb === "1px", "D8 header has a 1px hairline below", got.bb);
+  }
+  await ctx.close();
+}
+
+// ── E. Rows: soft rules, no fill darker than --bg-2, tabular nums ─
+{
+  const { ctx, p } = await open("/quotes/");
+  const got = await p.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const hex = (n) => cs.getPropertyValue(n).trim();
+    const tds = [...document.querySelectorAll(".corpus-table__row > td")].slice(0, 6);
+    const probe = document.createElement("span");
+    document.body.appendChild(probe);
+    const resolve = (v) => { probe.style.color = v; return getComputedStyle(probe).color; };
+    const soft = resolve(hex("--rule-soft"));
+    const bg2 = resolve(hex("--bg-2"));
+    const out = {
+      soft, bg2,
+      borders: tds.map((td) => getComputedStyle(td).borderBottomColor),
+      rowFills: [...document.querySelectorAll(".corpus-table__row")].slice(0, 12)
+        .map((r) => getComputedStyle(r).backgroundColor),
+      tabular: getComputedStyle(document.querySelector(".corpus-table")).fontVariantNumeric,
+    };
+    probe.remove();
+    return out;
+  });
+  chk(got.borders.length > 0, "E1 the corpus table has rows");
+  chk(got.borders.every((b) => b === got.soft),
+      "E2 rows are separated by --rule-soft", `${[...new Set(got.borders)].join(" / ")} vs ${got.soft}`);
+  const [r2, g2, b2] = rgb(got.bg2);
+  const tooDark = got.rowFills.filter((f) => {
+    if (/rgba\(0, 0, 0, 0\)/.test(f)) return false;
+    return lum(rgb(f)) < lum([r2, g2, b2]) - 0.001;
+  });
+  chk(tooDark.length === 0, "E3 no row fill is darker than --bg-2",
+      tooDark.length ? tooDark.join(" ") : `${got.rowFills.length} rows, all transparent or lighter`);
+  chk(/tabular-nums/.test(got.tabular), "E4 the corpus table uses tabular numerals", got.tabular);
+  await ctx.close();
+}
+
+// ── F. Row actions are outline at rest, solid on hover, both themes ─
+for (const [path, theme] of [["/library/", "light"], ["/library/", "dark"], ["/quotes/", "light"], ["/quotes/", "dark"]]) {
+  const { ctx, p } = await open(path, theme);
+  const sel = path === "/library/"
+    ? "#library-table .corpus-table__actcol .btn--primary"
+    : ".corpus-table__actcol .btn--primary";
+  const got = await p.evaluate((s) => {
+    const e = document.querySelector(s);
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    return { bg: c.backgroundColor, fg: c.color, bc: c.borderTopColor, radius: c.borderRadius,
+             ink: getComputedStyle(document.documentElement).getPropertyValue("--fg-0").trim() };
+  }, sel);
+  chk(got !== null, `F1 ${path} ${theme}: a primary row action exists`);
+  if (got) {
+    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg),
+        `F2 ${path} ${theme}: the row action is outline at rest`, got.bg);
+    chk(contrast(got.fg, got.bc) < 1.2,
+        `F3 ${path} ${theme}: its label and border are the same ink`, `${got.fg} / ${got.bc}`);
+    chk(got.radius === "0px", `F4 ${path} ${theme}: square corners`, got.radius);
+  }
+  await ctx.close();
+}
+
+// ── G. Square corners across the content pages ───────────────────
+for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/", "/community-stats/"]) {
+  const { ctx, p } = await open(path);
+  const round = await p.evaluate(() => {
+    const bad = [];
+    for (const e of document.querySelectorAll("main *")) {
+      const c = getComputedStyle(e);
+      if (c.display === "none") continue;
+      const radii = [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius];
+      /* A true circle (50% on every corner) is allowed: avatars,
+         swatches, the progress ring. Anything else must be square. */
+      if (radii.every((r) => r === "50%")) continue;
+      const px = radii.map((r) => parseFloat(r) || 0);
+      if (px.some((v) => v > 0)) bad.push(`${e.className || e.tagName}:${radii.join("/")}`);
+    }
+    return [...new Set(bad)].slice(0, 6);
+  });
+  chk(round.length === 0, `G ${path}: no rounded corners outside true circles`,
+      round.length ? round.join("  ") : "clean");
+  await ctx.close();
+}
+
+// ── H. The library genre badge is an Inter badge, not a mono pill ─
+{
+  const { ctx, p } = await open("/library/");
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".library-row__genre");
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    return { family: c.fontFamily, radius: c.borderTopLeftRadius, size: parseFloat(c.fontSize),
+             tr: c.textTransform, bg: c.backgroundColor };
+  });
+  chk(got !== null, "H1 the library rows carry a genre badge");
+  if (got) {
+    chk(/Inter/i.test(got.family), "H2 the genre badge is Inter, not mono", got.family.split(",")[0]);
+    chk(got.radius === "0px", "H3 the genre badge is square, not a pill", got.radius);
+    chk(got.size >= 11, "H4 the genre badge is at least 11px", `${got.size}px`);
+    chk(got.tr === "uppercase", "H5 the genre badge is uppercase", got.tr);
+    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg), "H6 the genre badge carries no fill", got.bg);
+  }
+  await ctx.close();
+}
+
+// ── I. Blog post eyebrow is a muted label, not ink ───────────────
+{
+  const { ctx, p } = await open("/blog/why-no-emdash/");
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".post__eyebrow");
+    if (!e) return null;
+    const c = getComputedStyle(e);
+    const cs = getComputedStyle(document.documentElement);
+    const probe = document.createElement("span");
+    document.body.appendChild(probe);
+    probe.style.color = cs.getPropertyValue("--fg-2").trim();
+    const muted = getComputedStyle(probe).color;
+    probe.style.color = cs.getPropertyValue("--fg-0").trim();
+    const ink = getComputedStyle(probe).color;
+    probe.remove();
+    return { color: c.color, muted, ink, family: c.fontFamily, size: parseFloat(c.fontSize), weight: Number(c.fontWeight) };
+  });
+  chk(got !== null, "I1 the blog post has an eyebrow");
+  if (got) {
+    chk(got.color === got.muted, "I2 the eyebrow is --fg-2, not full ink", `${got.color} (ink is ${got.ink})`);
+    chk(/Inter/i.test(got.family), "I3 the eyebrow is Inter", got.family.split(",")[0]);
+    chk(got.size >= 11, "I4 the eyebrow is at least 11px", `${got.size}px`);
+    chk(got.weight >= 600, "I5 the eyebrow is semibold", String(got.weight));
+  }
+  await ctx.close();
+}
+
+/* ── J. The four pieces of interface copy the CSS sweep could not reach ─
+   All four were real defects left behind by the restyle, not taste:
+
+     1. The results eyebrow read "— Session complete". The design system
+        forbids a dash or mark before an eyebrow, and new interface copy
+        adds no em dashes.
+     2. The achievements eyebrow read "★ Achievements unlocked — N new":
+        a mark before an eyebrow (the CSS ::before star was removed for
+        exactly this reason) plus an em dash.
+     3. "Weak keys in this session" was a <strong> with an inline style
+        that set colour, size, transform and tracking but NO
+        font-family, so it inherited the card's EB Garamond while every
+        other label on the card was Inter. It now carries
+        .results__weaklabel.
+     4. /stats/ told the reader "Green keys are clean. Red keys are slow
+        or error-prone." The heatmap has been a single ink ramp since
+        stats/ink-ramp.js landed: viz-keyboard.js paints every key with
+        colour-mix(var(--fg-0) 6%..78%, var(--bg-2)) and nothing is
+        green or red. The sentence was simply false.
+
+   J2 reads the BUILT module over HTTP rather than src/, so it measures
+   what a browser gets. J3 drives a real 15-second run at 65 ms/key --
+   the engine flags anything over 250 wpm as suspect, and a suspect run
+   is not what a person sees. */
+
+// ── J1. /stats/ describes the ink ramp it actually renders ───────
+{
+  const { ctx, p } = await open("/stats/");
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".kb-help");
+    return e ? e.textContent.replace(/\s+/g, " ").trim() : null;
+  });
+  chk(got !== null, "J1 /stats/ has the heatmap help line");
+  if (got) {
+    chk(!got.includes("Green keys"), "J1 the help line no longer says Green keys", got.slice(0, 90));
+    chk(!got.includes("Red keys"), "J1 the help line no longer says Red keys", got.slice(0, 90));
+    chk(!/Gray keys/.test(got), "J1 the help line no longer says Gray keys");
+    chk(got.includes("Pale keys are clean."),
+        "J1 it names the pale end of the ink ramp", got.slice(0, 60));
+    chk(got.includes("darker a key, the slower or more error-prone it was"),
+        "J1 it names the dark end of the ink ramp");
+    chk(got.includes("Keys with fewer than two samples are left unfilled"),
+        "J1 it says what a key with no data looks like");
+    chk(!got.includes("—") && !got.includes("–"),
+        "J1 the new sentence carries no em or en dash");
+  }
+  await ctx.close();
+}
+
+// ── J2. The built practice-boot module, read over HTTP ───────────
+{
+  const url = B + "/assets/js/pages/practice-boot.js";
+  const res = await fetch(url);
+  chk(res.ok, "J2 the built practice-boot module is served", `${res.status} ${url}`);
+  const js = res.ok ? await res.text() : "";
+  chk(js.length > 50000, "J2 it is the whole module", `${js.length} bytes`);
+
+  /* What must be gone. */
+  chk(!js.includes("— Session complete"),
+      "J2 no em dash before the Session complete eyebrow");
+  chk(!js.includes("★ Achievement"),
+      "J2 no star before the achievements eyebrow");
+  chk(!js.includes("unlocked — "),
+      "J2 no em dash inside the achievements eyebrow");
+
+  /* What must be there instead -- exact strings, so a sweep cannot pass
+     by deleting the eyebrows altogether. */
+  chk(js.includes('<p class="results__eyebrow">Session complete</p>'),
+      "J2 the eyebrow is exactly >Session complete<");
+  chk(js.includes("${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked"),
+      "J2 the achievements eyebrow counts without a mark or a dash");
+  chk(js.includes('data-tip="Achievements unlocked by this run'),
+      "J2 the achievements data-tip survived");
+
+  /* The weak-keys label: a class, no inline style at all, data-tip kept. */
+  const m = js.match(/<strong([^>]*)>Weak keys in this session<\/strong>/);
+  chk(m !== null, "J2 the weak-keys label is still printed");
+  if (m) {
+    const attrs = m[1];
+    chk(/class="results__weaklabel"/.test(attrs),
+        "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
+    chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
+    chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
+    chk(/data-tip="Keys you typed slowly/.test(attrs),
+        "J2 the weak-keys data-tip survived");
+  }
+  const weakClassCount = (js.match(/results__weaklabel/g) || []).length;
+  chk(weakClassCount === 1, "J2 the class is printed exactly once", String(weakClassCount));
+}
+
+// ── J3. A real 15-second run, and what the card renders ──────────
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block", hasTouch: false });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
+  await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "domcontentloaded" });
+  await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await p.click(".tt-stage").catch(() => {});
+  const target = await p.$$eval(".tt-char", (els) =>
+    els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  /* 65 ms/key is deliberate: faster than ~250 wpm and the engine marks
+     the result suspect. Every ninth letter is typed wrong on purpose so
+     the session produces weak keys and the label under test exists. */
+  let shown = false;
+  for (let i = 0; i < target.length; i++) {
+    const ch = target[i];
+    const wrong = i % 9 === 4 && /[a-z]/.test(ch);
+    await p.keyboard.type(wrong ? (ch === "z" ? "q" : "z") : ch, { delay: 65 });
+    if (i % 15 === 14) {
+      shown = await p.$eval("#tt-results", (el) => !el.hidden).catch(() => false);
+      if (shown) break;
+    }
+  }
+  await p.waitForTimeout(1000);
+  const card = await p.evaluate(() => {
+    const vis = (s) => document.querySelector(s);
+    const styleOf = (e) => {
+      if (!e) return null;
+      const c = getComputedStyle(e);
+      return { family: c.fontFamily, size: parseFloat(c.fontSize), tr: c.textTransform,
+               weight: Number(c.fontWeight), ls: parseFloat(c.letterSpacing), color: c.color };
+    };
+    /* Found by its TEXT, not by the new class: the point of the fix is
+       the face this element renders in, and a selector that only
+       matches the fixed markup cannot measure the defect. */
+    const lbl = [...document.querySelectorAll("#tt-results strong, #tt-results .results__weaklabel")]
+      .find((e) => e.textContent.trim() === "Weak keys in this session") || null;
+    const eb = vis(".results__eyebrow");
+    const ach = vis(".results__achievements-eyebrow");
+    return {
+      weakHasClass: lbl ? lbl.classList.contains("results__weaklabel") : null,
+      hidden: vis("#tt-results") ? vis("#tt-results").hidden : null,
+      meta: vis(".results__meta") ? vis(".results__meta").textContent.trim() : "",
+      eyebrow: eb ? eb.textContent.trim() : null,
+      eyebrowStyle: styleOf(eb),
+      weak: lbl ? lbl.textContent.trim() : null,
+      weakStyle: styleOf(lbl),
+      weakInline: lbl ? lbl.getAttribute("style") : "no label",
+      weakKeys: [...document.querySelectorAll(".results__weakkey")].length,
+      ach: ach ? ach.textContent.trim() : null,
+    };
+  });
+  chk(card.hidden === false, "J3 a real 15 s run shows the results card", `hidden=${card.hidden}`);
+  chk(!/flagged/.test(card.meta), "J3 the run was not flagged suspect", card.meta);
+
+  chk(card.eyebrow === "Session complete",
+      "J3 the eyebrow renders exactly Session complete", JSON.stringify(card.eyebrow));
+  chk(card.eyebrow !== null && !/^[—–-]/.test(card.eyebrow),
+      "J3 the eyebrow has no leading dash", JSON.stringify(card.eyebrow));
+
+  chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
+  chk(card.weak === "Weak keys in this session", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
+  chk(card.weakHasClass === true, "J3 the rendered label carries .results__weaklabel", String(card.weakHasClass));
+  if (card.weakStyle) {
+    chk(/^Inter\b/.test(card.weakStyle.family),
+        "J3 the weak-keys label is set in Inter, not the card's serif", card.weakStyle.family.split(",")[0]);
+    chk(card.eyebrowStyle && card.weakStyle.family === card.eyebrowStyle.family,
+        "J3 it uses the same face as the card's other eyebrow",
+        `${card.weakStyle.family.split(",")[0]} vs ${(card.eyebrowStyle || {}).family?.split(",")[0]}`);
+    chk(card.weakStyle.size >= 11, "J3 the weak-keys label is at least 11px", `${card.weakStyle.size}px`);
+    chk(card.weakStyle.tr === "uppercase", "J3 the weak-keys label is uppercase", card.weakStyle.tr);
+    chk(card.weakStyle.weight >= 600, "J3 the weak-keys label is semibold", String(card.weakStyle.weight));
+    chk(card.weakStyle.ls / card.weakStyle.size >= 0.12,
+        "J3 the weak-keys label is tracked at least .12em", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
+    chk(card.weakStyle.color === (card.eyebrowStyle || {}).color,
+        "J3 the weak-keys label is the same muted ink as the eyebrow", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
+    chk(card.weakInline === null, "J3 it carries no inline style attribute", String(card.weakInline));
+  }
+
+  if (card.ach !== null) {
+    chk(!/★/.test(card.ach), "J3 the achievements eyebrow carries no star", JSON.stringify(card.ach));
+    chk(!/[—–]/.test(card.ach), "J3 the achievements eyebrow carries no dash", JSON.stringify(card.ach));
+    chk(/^\d+ new achievements? unlocked$/.test(card.ach),
+        "J3 the achievements eyebrow reads N new achievement(s) unlocked", JSON.stringify(card.ach));
+  } else {
+    console.log("  note  J3 this run unlocked no achievements; the eyebrow was not rendered");
+  }
+  chk(errs.length === 0, "J3 the run threw no page errors", errs.join(" | ").slice(0, 160));
+  await ctx.close();
+}
+
+// ── J4. The user guide repeats the heatmap claim; same ramp, same words ─
+/* /guide/ described the same heatmap as "Red keys are weak. Green/muted
+   keys are strong." It is one ink ramp, so that was as false there as it
+   was on /stats/, and a reader who meets it in the guide never sees the
+   corrected line. Both pages now carry the same three claims. */
+{
+  const { ctx, p } = await open("/guide/");
+  const got = await p.evaluate(() => {
+    const heads = [...document.querySelectorAll("h2, h3")];
+    const h = heads.find((e) => e.textContent.trim().replace(/\s*#$/, "") === "Keyboard heatmap");
+    const body = document.querySelector("main") || document.body;
+    return {
+      found: !!h,
+      para: h && h.nextElementSibling ? h.nextElementSibling.textContent.replace(/\s+/g, " ").trim() : null,
+      page: body.textContent.replace(/\s+/g, " "),
+    };
+  });
+  chk(got.found, "J4 /guide/ has a Keyboard heatmap section");
+  chk(!/Red keys are weak/.test(got.page), "J4 the guide no longer says Red keys are weak");
+  chk(!/Green\/muted keys are strong/.test(got.page), "J4 the guide no longer says Green/muted keys are strong");
+  if (got.para !== null) {
+    chk(got.para.includes("Pale keys are clean."),
+        "J4 the guide names the pale end of the ink ramp", got.para.slice(0, 70));
+    chk(got.para.includes("darker a key, the slower or more error-prone it was"),
+        "J4 the guide names the dark end of the ink ramp");
+    chk(got.para.includes("Keys with fewer than two samples are left unfilled"),
+        "J4 the guide says what a key with no data looks like");
+    chk(!got.para.includes("—") && !got.para.includes("–"),
+        "J4 the guide's new sentence carries no em or en dash");
+    chk(got.para.includes("Per-key error rate or speed (toggle), rendered on a layout matrix."),
+        "J4 the sentence that was already true is untouched", got.para.slice(0, 70));
+  }
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

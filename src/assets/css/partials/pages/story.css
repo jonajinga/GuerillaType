@@ -1,14 +1,14 @@
 /* /practice/story/ -- Story Mode */
 
 .story-stage{
-  background:var(--bg-1);
+  background:transparent;
   border:1px solid var(--rule);
   border-radius:var(--radius);
   padding:var(--space-5) var(--space-4) 0;
 }
 .story-source{
-  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--fg-3);
+  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--fg-2);
   margin:0 0 var(--space-3);
 }
 .story-prompt{
@@ -18,11 +18,11 @@
   min-height:9rem;
   text-align:left;
 }
-.story-prompt__prev{color:var(--fg-3);opacity:.65;display:inline}
+.story-prompt__prev{color:var(--fg-2);opacity:.65;display:inline}
 .story-prompt__cur{
-  display:inline;color:var(--accent);font-weight:600;
+  display:inline;color:var(--bg-0);font-weight:600;
   padding:.1em .35em;
-  background:color-mix(in oklab, var(--accent) 14%, transparent);
+  background:var(--fg-0);
   border-radius:var(--radius);
   margin:0 .15em;
 }

@@ -2,16 +2,16 @@
 .umami-embed{
   margin:var(--space-5) 0;
   width:100%;
-  background:var(--bg-1);
+  background:transparent;
   border:1px solid var(--rule);
-  border-radius:var(--radius);
+  border-radius:0;
   overflow:hidden;
 }
 .umami-embed iframe{
   display:block;width:100%;
   height:min(1600px, calc(100vh - 220px));
   min-height:720px;
-  border:0;background:var(--bg-1);
+  border:0;background:var(--bg-0);
 }
 @media (max-width:768px){
   .umami-embed iframe{

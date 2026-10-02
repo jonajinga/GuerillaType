@@ -5,6 +5,7 @@
    day's sessions. Range = last 12 months. */
 
 import { loadD3 } from "./d3-loader.js";
+import { inkRamp } from "./ink-ramp.js";
 
 export async function renderContributionD3(svg, daily, panel, opts = {}) {
   const d3 = await loadD3();
@@ -76,9 +77,11 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
   const sel = d3.select(svg);
 
   const maxChars = d3.max(cells, (c) => c.chars) || 1;
-  const color = d3.scaleSequential()
-    .domain([0, maxChars])
-    .interpolator(d3.interpolateRgbBasis(["#252836", "#f59c80", "#e58060", "#c1413c"]));
+  /* Ink washes, not coral: a day with more keystrokes is a darker
+     square. inkRamp returns a color-mix() string against the theme's
+     own tokens, so the grid and its Less/More legend repaint
+     themselves when the theme changes. */
+  const color = inkRamp(0, maxChars, 16, 92);
 
   // Cell row offset shifts down on Week view so the day-of-week
   // labels above each cell have room.
@@ -92,8 +95,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
     .attr("x", (d, i) => Math.floor(i / ROWS) * (CELL + GAP) + 4)
     .attr("y", (d, i) => (i % ROWS) * (CELL + GAP) + rowOffsetY)
     .attr("width", CELL).attr("height", CELL)
-    .attr("rx", view === "week" ? 6 : (view === "month" ? 3 : 2))
-    .attr("ry", view === "week" ? 6 : (view === "month" ? 3 : 2))
+    .attr("rx", 0).attr("ry", 0)
     .attr("fill", (d) => d.chars > 0 ? color(d.chars) : "var(--bg-2)")
     .attr("opacity", (d) => d.chars > 0 ? 0.95 : 0.5)
     .attr("style", "cursor:pointer");
@@ -156,7 +158,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
         .attr("y", labelY)
         .attr("text-anchor", "middle")
         .attr("class", "chart__tick")
-        .attr("style", "font-size:11px;fill:var(--fg-3);font-family:var(--font-mono);letter-spacing:.04em")
+        .attr("style", "font-size:11px;fill:var(--fg-3);font-family:var(--font-sans);letter-spacing:.04em")
         .text(c.date.toLocaleDateString(undefined, { month: "short" }));
     });
   } else if (view === "week") {
@@ -170,14 +172,14 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
         .attr("x", cx).attr("y", 14)
         .attr("text-anchor", "middle")
         .attr("class", "chart__tick")
-        .attr("style", "font-size:11px;fill:var(--fg-3);font-family:var(--font-mono);letter-spacing:.04em")
+        .attr("style", "font-size:11px;fill:var(--fg-3);font-family:var(--font-sans);letter-spacing:.04em")
         .text(weekdayShort[c.date.getDay()]);
       // Date below the cell.
       sel.append("text")
         .attr("x", cx).attr("y", labelY + 2)
         .attr("text-anchor", "middle")
         .attr("class", "chart__tick")
-        .attr("style", "font-size:11px;fill:var(--fg-2);font-family:var(--font-mono)")
+        .attr("style", "font-size:11px;fill:var(--fg-2);font-family:var(--font-sans)")
         .text(c.date.getDate());
       // Month change marker between Apr 30 and May 1 etc.
       if (i === 0 || c.date.getDate() === 1) {
@@ -185,7 +187,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
           .attr("x", cx).attr("y", labelY + 18)
           .attr("text-anchor", "middle")
           .attr("class", "chart__tick")
-          .attr("style", "font-size:9px;fill:var(--fg-3);font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase")
+          .attr("style", "font-size:9px;fill:var(--fg-3);font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase")
           .text(c.date.toLocaleDateString(undefined, { month: "short" }));
       }
     });
@@ -208,7 +210,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
     legend.append("rect")
       .attr("x", idx * (legendCell + legendGap)).attr("y", 0)
       .attr("width", legendCell).attr("height", legendCell)
-      .attr("rx", 2).attr("ry", 2)
+      .attr("rx", 0).attr("ry", 0)
       .attr("fill", t === 0 ? "var(--bg-2)" : color(t * maxChars));
   });
   legend.append("text")

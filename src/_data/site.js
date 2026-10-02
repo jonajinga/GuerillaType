@@ -7,7 +7,7 @@ export default {
   email: "hello@guerillatype.com",
   language: "en",
   locale: "en_US",
-  themeColor: "#14161e",
+  themeColor: "#F6F5F1",
   // Share card. PNG, not SVG: every major platform (X, Facebook,
   // LinkedIn, Slack, iMessage) refuses an SVG og:image and shows no
   // preview at all. The design is defaultCard() in lib/og/card.js; the

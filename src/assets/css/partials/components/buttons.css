@@ -1,15 +1,18 @@
+/* Buttons — two styles: outline and solid. Ink on paper; hover inverts.
+   Both colours flip with the theme, so contrast holds in light and dark. */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  padding:.7rem 1.2rem;border:1px solid var(--rule);
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  padding:.7em 1.4em;border:1px solid var(--fg-0);
   background:transparent;color:var(--fg-0);
-  text-decoration:none;font-weight:500;font-size:var(--fs-300);
-  min-height:44px;cursor:pointer;white-space:nowrap;border-radius:var(--radius);
-  transition:background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  text-decoration:none;font-weight:var(--fw-semibold);font-size:.9375rem;line-height:1.1;letter-spacing:.02em;
+  min-height:44px;cursor:pointer;white-space:nowrap;border-radius:0;
+  transition:background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
   font-family:var(--font-sans);
   position:relative;
 }
-.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:hover{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
 .btn:active{transform:translateY(1px)}
+.btn svg{width:1em;height:1em;flex-shrink:0}
 /* .btn sets display:inline-flex, which beats the UA sheet's
    [hidden]{display:none}, so every `pauseBtn.hidden = true` on the game
    pages was doing nothing -- Pause sat next to Start before a round had
@@ -18,23 +21,29 @@
    (.vkbd[hidden], .live-kb[hidden], .seg-picker[hidden] ...). */
 .btn[hidden]{display:none}
 
-.btn--primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn--primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
-[data-theme="light"] .btn--primary{color:#fff}
+/* Primary — solid ink. */
+.btn--primary{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.btn--primary:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:var(--bg-0)}
+a.btn--primary,a.btn--primary:visited{color:var(--bg-0)}
 
-.btn--secondary{border-color:var(--secondary);color:var(--secondary)}
-.btn--secondary:hover{background:var(--secondary);color:var(--bg-0);border-color:var(--secondary)}
-
+/* Secondary and ghost — the outline look, slightly quieter border. */
+.btn--secondary{border-color:var(--fg-0);color:var(--fg-0)}
+.btn--secondary:hover{background:var(--fg-0);color:var(--bg-0)}
 .btn--ghost{border-color:var(--rule);color:var(--fg-1);background:transparent}
-.btn--ghost:hover{background:var(--bg-2);border-color:var(--accent);color:var(--accent)}
+.btn--ghost:hover{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
 
-.btn--danger{background:var(--bad, #c0392b);color:#fff;border-color:var(--bad, #c0392b)}
-.btn--danger:hover{background:color-mix(in oklab, var(--bad, #c0392b) 80%, #000);border-color:color-mix(in oklab, var(--bad, #c0392b) 80%, #000);color:#fff}
+/* Danger keeps its functional red: it is the one button that destroys. */
+.btn--danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn--danger:hover{background:var(--bad);border-color:var(--bad);color:#fff}
 
-.btn--big{padding:1rem 1.6rem;font-size:var(--fs-400)}
-.btn--small{padding:.4rem .75rem;min-height:0;font-size:var(--fs-200)}
+.btn--big{padding:.9em 1.8em;font-size:1rem}
+.btn--small{padding:.45em .9em;min-height:0;font-size:var(--fs-200)}
+/* A small primary button is a row action (Open, Type this) repeated
+   down a list; solid ink forty times over is a wall. Outline at rest,
+   solid on hover, like every other button. */
+.btn--small.btn--primary{background:transparent;color:var(--fg-0)}
+.btn--small.btn--primary:hover{background:var(--fg-0);color:var(--bg-0)}
 .btn--block{display:flex;width:100%}
 .btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;pointer-events:none}
 
-/* Footer-link override per CLAUDE.md so the inverted btn--primary inside dark footer doesn't get overridden */
-.site-footer a.btn--primary{color:#fff}
+.site-footer a.btn--primary{color:var(--bg-0)}

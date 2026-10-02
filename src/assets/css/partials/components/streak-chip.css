@@ -6,14 +6,15 @@
      grow horizontally if needed via min-width. */
   width:44px;height:44px;min-width:44px;padding:0 .35rem;
   background:transparent;border:1px solid var(--rule);
-  font-family:var(--font-mono);font-size:.74rem;
-  color:var(--fg-2);border-radius:var(--radius);
+  font-family:var(--font-sans);font-size:.75rem;
+  color:var(--fg-2);border-radius:0;
   transition:border-color var(--t-fast), color var(--t-fast);
   text-decoration:none;
   line-height:1;
 }
-.streak-chip:hover{border-color:var(--accent);color:var(--accent)}
-.streak-chip__icon{color:var(--accent);font-size:1em;line-height:1}
+.streak-chip:hover{border-color:var(--fg-0);color:var(--fg-0)}
+.streak-chip__icon{color:var(--fg-2);font-size:1em;line-height:1}
+.streak-chip:hover .streak-chip__icon{color:var(--fg-0)}
 .streak-chip__num{color:var(--fg-0);font-weight:600;font-variant-numeric:tabular-nums}
 .streak-chip[hidden]{display:none}
 

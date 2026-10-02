@@ -5,6 +5,7 @@
    duration. Scrollable. */
 
 import { loadD3 } from "./d3-loader.js";
+import { inkRamp } from "./ink-ramp.js";
 
 let _sortBy = "date";    // date | wpm | acc | duration
 
@@ -44,10 +45,8 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
 
   // Scale max WPM across all sparklines so they're comparable.
   const globalMaxWpm = d3.max(all, (s) => Math.max(s.wpm, d3.max(s.perWord) || 0)) || 100;
-  const accColor = d3.scaleLinear()
-    .domain([60, 80, 95, 100])
-    .range(["#d76050", "#e3b873", "#8fbf90", "#6ba9b3"])
-    .clamp(true);
+  // Accuracy, as ink: a sloppier session is darker. See ink-ramp.js.
+  const accColor = inkRamp(60, 100, 88, 18);
 
   host.innerHTML = `
     <div class="sessions-d3__toolbar">

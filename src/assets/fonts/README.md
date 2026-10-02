@@ -3,11 +3,11 @@
 Two separate things live here, and they are not used the same way:
 
 1. **`iosevka-*.woff2`** — the only font the *browser* self-hosts.
-   Everything else the page loads (the Lora / Inter chrome, every other
-   typing-surface option, Cascadia Code included) is served from Bunny
-   Fonts via the `<link>` in `src/_includes/layouts/base.njk`.
-2. **`og/*.ttf`** — Lora, Inter and JetBrains Mono, used **only by the
-   Open Graph image renderer** (`lib/og/`, `scripts/gen-og-images.mjs`).
+   Everything else the page loads (the EB Garamond / Inter chrome, every
+   other typing-surface option, Cascadia Code included) is served from
+   Bunny Fonts via the `<link>` in `src/_includes/layouts/base.njk`.
+2. **`og/*.ttf`** — EB Garamond, Inter and JetBrains Mono, used **only by
+   the Open Graph image renderer** (`lib/og/`, `scripts/gen-og-images.mjs`).
    No stylesheet references them, no `@font-face` rule points at them,
    and no browser ever downloads them. satori needs real font bytes in
    the process that draws the card, and it cannot read woff2 — hence
@@ -134,18 +134,20 @@ a Cloudflare Worker later. **Nothing here is ever loaded by a browser.**
 
 | File | Family / face | Bytes |
 |---|---|---|
-| `og/lora-400.ttf` | Lora Regular | 37 960 |
-| `og/lora-600.ttf` | Lora SemiBold | 39 988 |
-| `og/lora-500-italic.ttf` | Lora MediumItalic | 42 952 |
+| `og/eb-garamond-400.ttf` | EB Garamond Regular | see `og/README.md` |
+| `og/eb-garamond-600.ttf` | EB Garamond SemiBold | see `og/README.md` |
+| `og/eb-garamond-500-italic.ttf` | EB Garamond Medium Italic | see `og/README.md` |
 | `og/inter-400.ttf` | Inter Regular | 32 384 |
 | `og/inter-600.ttf` | Inter SemiBold | 33 132 |
 | `og/jetbrains-mono-400.ttf` | JetBrains Mono Regular | 18 784 |
 | `og/jetbrains-mono-500.ttf` | JetBrains Mono Medium | 18 792 |
 
-224 KB in total. All three families are SIL Open Font License 1.1;
-`licenses/Lora-OFL.txt`, `licenses/Inter-OFL.txt` and
+All three families are SIL Open Font License 1.1;
+`licenses/EB-Garamond-OFL.txt`, `licenses/Inter-OFL.txt` and
 `licenses/JetBrainsMono-OFL.txt` ship next to them for the same reason
-Iosevka's does.
+Iosevka's does. (Lora's three faces and `licenses/Lora-OFL.txt` were
+removed 2026-10-01/02 when the site adopted EB Garamond for display and
+prose; see `og/README.md`.)
 
 ### Why TTF and not woff2
 
@@ -158,12 +160,9 @@ is what keeps these small instead.
 
 Downloaded with `curl`, then subset locally. Upstream:
 
-    # Lora — static instances, not the variable font (satori renders a
-    # variable font at its default instance, which would be weight 400).
-    curl -L -o lora.zip https://github.com/cyrealtype/Lora/archive/refs/heads/main.zip
-    #   Lora-Cyrillic-main/fonts/ttf/Lora-Regular.ttf       -> lora-400.ttf
-    #   Lora-Cyrillic-main/fonts/ttf/Lora-SemiBold.ttf      -> lora-600.ttf
-    #   Lora-Cyrillic-main/fonts/ttf/Lora-MediumItalic.ttf  -> lora-500-italic.ttf
+    # EB Garamond — unpacked from Bunny's WOFF 1.0 files rather than
+    # downloaded as TTF (satori reads TrueType, not WOFF); see
+    # og/README.md for the unpack method and exact Bunny URLs.
 
     # Inter v4.1
     curl -L -O https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
@@ -182,15 +181,18 @@ not a project dependency, same as for Iosevka):
     U+2010-2015,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,U+2039-203A,\
     U+2044,U+2052,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+25CF,U+FEFF,U+FFFD'
 
-    pyftsubset raw/Lora-SemiBold.ttf --unicodes="$OG_LATIN" \
+    pyftsubset raw/JetBrainsMono-Medium.ttf --unicodes="$OG_LATIN" \
       --layout-features='kern' --no-hinting --desubroutinize \
-      --drop-tables+=DSIG --name-IDs='*' --output-file=og/lora-600.ttf
+      --drop-tables+=DSIG --name-IDs='*' --output-file=og/jetbrains-mono-500.ttf
 
-2.0 MB of raw TTF becomes 224 KB. The range is Latin-1 plus the
-punctuation the corpus actually uses — curly quotes, en/em dash,
-ellipsis, bullet, the `·` separator the cards are built around. A
-character outside it renders as a blank box in the card, so widen the
-range rather than dropping the character if that ever happens.
+Raw TTF shrinks to a fraction of its size this way (Inter and
+JetBrains Mono go through this step; EB Garamond does not -- it is
+unpacked directly from Bunny's already-Latin-subset WOFF, see
+og/README.md). The range is Latin-1 plus the punctuation the corpus
+actually uses — curly quotes, en/em dash, ellipsis, bullet, the `·`
+separator the cards are built around. A character outside it renders
+as a blank box in the card, so widen the range rather than dropping
+the character if that ever happens.
 
 `--layout-features='kern'` keeps pair kerning (satori applies it) and
 drops everything else; satori does no ligature or contextual shaping, so
