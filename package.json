@@ -34,6 +34,7 @@
     "book-chapters": "node scripts/check-book-chapters.mjs",
     "nav-scroll": "node scripts/check-nav-scroll.mjs",
     "content-style": "node scripts/check-content-style.mjs",
+    "restyle-fixes": "node scripts/check-restyle-fixes.mjs",
     "typing-perf": "node scripts/check-typing-perf.mjs",
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "idioms": "node scripts/check-idioms.mjs",
