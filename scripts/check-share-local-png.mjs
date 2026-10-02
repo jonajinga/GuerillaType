@@ -556,7 +556,7 @@ console.log("\nE. when the renderer cannot run");
 const BLOCKED = [
   ["the wasm", "**/hb.wasm*", null],
   ["the satori bundle", "**/satori.browser.js*", null],
-  ["a font", "**/assets/fonts/og/lora-600.ttf*", null],
+  ["a font", "**/assets/fonts/og/eb-garamond-600.ttf*", null],
   ["a lib/og module", "**/assets/js/og/card.js*", null],
   /* Not blocked: served, with a 200, carrying something that is not
      wasm. A captive portal or a rewritten 404 does this, and it reaches

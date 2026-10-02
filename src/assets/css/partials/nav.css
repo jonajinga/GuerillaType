@@ -44,7 +44,7 @@
 }
 .site-brand__name em{font-style:normal;color:inherit;font-weight:inherit}
 .site-brand__sub{
-  font-family:var(--font-sans);font-size:.66rem;font-weight:var(--fw-medium);
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);
   line-height:1.2;text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);white-space:nowrap;
 }
 
