@@ -1,8 +1,9 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive } from "../profiles.js";
-import { quotaUsed, KEY_PROFILES, KEY_ACTIVE, KEY_SETTINGS, KEY_CUSTOM, KEY_CUSTOM_SAMPLE, KEY_META, remove } from "../storage.js";
+import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
+import { clear as clearReplays } from "../engine/replay-store.js";
 import { $, toast } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
@@ -294,18 +295,25 @@ $("#reset-model").addEventListener("click", async () => {
 $("#reset-all").addEventListener("click", async () => {
   const ok = await confirmModal({
     title: "Wipe all data on this device?",
-    message: "Every profile, session, achievement, and saved text will be erased. This cannot be undone.",
+    message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone.",
     confirmLabel: "Wipe everything",
     danger: true,
   });
   if (!ok) return;
-  remove(KEY_PROFILES); remove(KEY_ACTIVE); remove(KEY_SETTINGS); remove(KEY_CUSTOM); remove(KEY_META);
-  // A wiped browser is a fresh browser, so the sample comes back too.
-  remove(KEY_CUSTOM_SAMPLE);
+  // Every tt:* key, not a named handful. The old list left the theme,
+  // about 500 lesson bests, collections, drafts and flags behind, so a
+  // "wiped" browser still showed mastered lessons. A wiped browser is
+  // a fresh browser, so the sample text comes back too: its dismissed
+  // marker is one of the keys this removes.
+  clearAllAppData();
   // Imported book bodies live in IndexedDB, not localStorage. Clearing
   // only the tt:* keys would leave every uploaded text on disk after a
   // wipe that promised to erase them.
   await deleteAllSaved();
+  // Keystroke replays are the most personal thing the site stores, and
+  // they live in their own IndexedDB database that the old wipe never
+  // touched.
+  await clearReplays();
   location.reload();
 });
 
