@@ -175,6 +175,9 @@
 .settings-card__inline{margin:var(--space-4) 0}
 .settings-card__inline-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
 .settings-card__inline-row input{flex:1 1 16rem;max-width:320px;min-height:44px}
+/* Same height as the input it sits beside, which is also the 44px touch target. */
+.settings-card__inline-row .btn{min-height:44px}
+#account-offline{margin-top:.75rem}
 #account-signed-in .settings-card__sub + .settings-card__actions{margin-top:var(--space-4)}
 /* One line in the menu: who is signed in. */
 .nav-panel__account{margin:0 0 .75rem;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
