@@ -12,6 +12,7 @@ const DEV_Z = "zzzzzzzz-1111-4222-8333-444444444444";
 
 beforeEach(async () => {
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM profile_tombstones"),
     env.DB.prepare("DELETE FROM profile_blobs"),
     env.DB.prepare("DELETE FROM sessions"),
     env.DB.prepare("DELETE FROM identities"),
@@ -67,6 +68,7 @@ describe("sync", () => {
     const m = await (await SELF.fetch("https://api.test/sync", { headers: h })).json<any>();
     expect(m.profiles).toHaveLength(1);
     expect(m.profiles[0].devices.map((d: any) => d.deviceId).sort()).toEqual([DEV_A, DEV_B]);
+    expect(m.deleted).toEqual([]);
 
     // Neither overwrote the other.
     for (const [dev, body] of [[DEV_A, "from-laptop"], [DEV_B, "from-phone"]]) {
@@ -147,6 +149,99 @@ describe("sync", () => {
     }
     const { results } = await env.DB.prepare(
       "SELECT * FROM profile_blobs WHERE user_id = ?").bind(u.id).all();
+    expect(results).toHaveLength(0);
+  });
+
+  it("accepts the short profile ids that browsers minted before accounts existed", async () => {
+    // Those profiles are exactly the ones a returning visitor wants in
+    // their account, so they must be uploadable as they are.
+    const { h } = await signIn();
+    expect((await put("p_ab12cd", DEV_A, "old-profile", h)).status).toBe(200);
+    const got = await SELF.fetch(`https://api.test/sync/p_ab12cd/${DEV_A}`, { headers: h });
+    expect(await got.text()).toBe("old-profile");
+    // The short form is no looser than it needs to be.
+    for (const bad of ["p_", "p_ab", "p_ab.cd", "p_" + "a".repeat(40), "x_ab12cd"]) {
+      expect((await put(bad, DEV_A, "x", h)).status, bad).toBe(400);
+    }
+  });
+
+  it("bytes come back exactly as they went in, whatever they are", async () => {
+    // The client uploads gzip. The server must not touch it.
+    const { h } = await signIn();
+    const bytes = new Uint8Array([0x1f, 0x8b, 0x08, 0x00, 0xff, 0x00, 0x80, 0x7f, 0x0a, 0x0d]);
+    const r = await SELF.fetch(`https://api.test/sync/${PROFILE}?device=${DEV_A}`, {
+      method: "PUT", headers: { ...h, "Content-Type": "application/gzip" }, body: bytes,
+    });
+    expect(r.status).toBe(200);
+    const got = await SELF.fetch(`https://api.test/sync/${PROFILE}/${DEV_A}`, { headers: h });
+    expect(got.headers.get("Content-Encoding")).toBeNull();
+    expect([...new Uint8Array(await got.arrayBuffer())]).toEqual([...bytes]);
+  });
+
+  it("a deleted profile is remembered, and a device that has not heard cannot bring it back by accident", async () => {
+    const { h } = await signIn();
+    await put(PROFILE, DEV_A, "a", h);
+    await put(PROFILE, DEV_B, "b", h);
+    await put(OTHER, DEV_A, "other", h, "Code drills");
+
+    const del = await (await SELF.fetch(`https://api.test/sync/${PROFILE}`, { method: "DELETE", headers: h })).json<any>();
+    expect(typeof del.deletedAt).toBe("string");
+
+    let m = await (await SELF.fetch("https://api.test/sync", { headers: h })).json<any>();
+    expect(m.profiles.map((p: any) => p.id)).toEqual([OTHER]);
+    expect(m.deleted).toEqual([{ id: PROFILE, deletedAt: del.deletedAt }]);
+
+    // The phone finishes a typing test and uploads, as it always does.
+    const stale = await put(PROFILE, DEV_B, "b-again", h);
+    expect(stale.status).toBe(409);
+    const body = await stale.json<any>();
+    expect(body.error).toBe("profile_deleted");
+    expect(body.deletedAt).toBe(del.deletedAt);
+    // Nothing was stored, and the profile is still gone.
+    expect((await SELF.fetch(`https://api.test/sync/${PROFILE}/${DEV_B}`, { headers: h })).status).toBe(404);
+    m = await (await SELF.fetch("https://api.test/sync", { headers: h })).json<any>();
+    expect(m.profiles.map((p: any) => p.id)).toEqual([OTHER]);
+
+    // A device holding work typed AFTER the deletion says so, and that wins.
+    const back = await SELF.fetch(`https://api.test/sync/${PROFILE}?device=${DEV_B}&name=Default&resurrect=1`, {
+      method: "PUT", headers: h, body: "typed-after",
+    });
+    expect(back.status).toBe(200);
+    m = await (await SELF.fetch("https://api.test/sync", { headers: h })).json<any>();
+    expect(m.profiles.map((p: any) => p.id).sort()).toEqual([PROFILE, OTHER].sort());
+    expect(m.deleted).toEqual([]);
+    // And ordinary uploads work again without the flag.
+    expect((await put(PROFILE, DEV_A, "a-again", h)).status).toBe(200);
+  });
+
+  it("deleting twice keeps one record, with the later time; deleting something never synced is recorded too", async () => {
+    const { h, u } = await signIn();
+    await put(PROFILE, DEV_A, "a", h);
+    const first = await (await SELF.fetch(`https://api.test/sync/${PROFILE}`, { method: "DELETE", headers: h })).json<any>();
+    const second = await (await SELF.fetch(`https://api.test/sync/${PROFILE}`, { method: "DELETE", headers: h })).json<any>();
+    expect(second.removed).toBe(0);
+    expect(second.deletedAt >= first.deletedAt).toBe(true);
+    await SELF.fetch(`https://api.test/sync/${OTHER}`, { method: "DELETE", headers: h });
+    const { results } = await env.DB.prepare("SELECT profile_id FROM profile_tombstones WHERE user_id = ?").bind(u.id).all<any>();
+    expect(results.map((r) => r.profile_id).sort()).toEqual([PROFILE, OTHER].sort());
+    // A malformed id is refused before anything is written.
+    expect((await SELF.fetch("https://api.test/sync/not-a-uuid", { method: "DELETE", headers: h })).status).toBe(400);
+  });
+
+  it("one account's deletion says nothing to another account, and goes when the account goes", async () => {
+    const a = await signIn("a@example.com", "1");
+    const b = await signIn("b@example.com", "2");
+    await put(PROFILE, DEV_A, "a", a.h);
+    await put(PROFILE, DEV_A, "b", b.h);
+    await SELF.fetch(`https://api.test/sync/${PROFILE}`, { method: "DELETE", headers: a.h });
+    // B is untouched and can still upload.
+    const mb = await (await SELF.fetch("https://api.test/sync", { headers: b.h })).json<any>();
+    expect(mb.deleted).toEqual([]);
+    expect(mb.profiles).toHaveLength(1);
+    expect((await put(PROFILE, DEV_A, "b2", b.h)).status).toBe(200);
+
+    await SELF.fetch("https://api.test/auth/account", { method: "DELETE", headers: a.h });
+    const { results } = await env.DB.prepare("SELECT * FROM profile_tombstones").all();
     expect(results).toHaveLength(0);
   });
 
