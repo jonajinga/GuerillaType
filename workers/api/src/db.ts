@@ -4,17 +4,25 @@ import type { Env } from "./env.js";
 import type { NormalizedProfile, ProviderName } from "./auth/providers.js";
 import type { SessionUser } from "./auth/session.js";
 
+/* Everything a person can sign in with. "email" is not an OAuth provider
+   (it never reaches providers.ts); it is the emailed-link method in
+   auth/email.ts, recorded in the same identities table so an account
+   lists every way into it. */
+export type IdentityProvider = ProviderName | "email";
+
 /* Account resolution, in strict order:
      1. known identity  -- this provider account has signed in before
      2. known email     -- a DIFFERENT provider already established this
                            address, so link rather than fork the account
      3. new account
 
-   Step 2 is only safe because providers.ts refuses unverified addresses.
-   Without that guarantee, anyone able to set an email at one provider
-   could take over an existing account at another. */
+   Step 2 is only safe because every way in proves the address first:
+   providers.ts refuses unverified addresses, and an emailed link can only
+   be followed by someone who can read that inbox. Without that guarantee,
+   anyone able to set an email at one provider could take over an existing
+   account at another. */
 export async function resolveUser(
-  env: Env, provider: ProviderName, profile: NormalizedProfile,
+  env: Env, provider: IdentityProvider, profile: NormalizedProfile,
 ): Promise<SessionUser> {
   const email = profile.email.toLowerCase();
 
@@ -65,6 +73,24 @@ async function uniqueHandle(env: Env): Promise<string> {
     if (!taken) return h;
   }
   return generateHandle() + "-" + crypto.randomUUID().slice(0, 4);
+}
+
+/* Give a user a fresh generated handle. The check in uniqueHandle() and
+   the write here are two statements, so two rerolls can still race to the
+   same name; the UNIQUE constraint is the real guard, and one retry with
+   a new name settles it. */
+export async function rerollHandle(env: Env, userId: string): Promise<string> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const handle = await uniqueHandle(env);
+    try {
+      await env.DB.prepare(`UPDATE users SET handle = ?, updated_at = ? WHERE id = ?`)
+        .bind(handle, nowIso(), userId).run();
+      return handle;
+    } catch (e) {
+      if (attempt === 1) throw e;
+    }
+  }
+  throw new Error("unreachable");
 }
 
 export const publicUser = (u: any): SessionUser => ({

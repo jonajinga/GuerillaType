@@ -95,6 +95,32 @@ describe("routes", () => {
     expect((await SELF.fetch("https://api.test/nope")).status).toBe(404);
   });
 
+  it("a local dev origin is NOT trusted by a production-configured Worker", async () => {
+    // The origin list used to include the localhost ports unconditionally.
+    for (const origin of ["http://localhost:8765", "http://localhost:8080", "http://127.0.0.1:8765"]) {
+      const r = await SELF.fetch("https://api.test/auth/logout", { method: "POST", headers: { Origin: origin } });
+      expect(r.status, origin).toBe(403);
+      expect(r.headers.get("Access-Control-Allow-Origin"), origin).toBeNull();
+    }
+  });
+
+  it("rerolls the handle to another generated one, and only for the signed-in user", async () => {
+    const { u, token } = await signIn();
+    const h = { Authorization: `Bearer ${token}`, Origin: "https://guerillatype.com" };
+    const r = await SELF.fetch("https://api.test/auth/handle/reroll", { method: "POST", headers: h });
+    expect(r.status).toBe(200);
+    const { handle } = await r.json<any>();
+    expect(handle).toMatch(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/);
+    expect(handle).not.toBe(u.handle);
+    const me = await (await SELF.fetch("https://api.test/auth/me", { headers: h })).json<any>();
+    expect(me.user.handle).toBe(handle);
+
+    const anon = await SELF.fetch("https://api.test/auth/handle/reroll", {
+      method: "POST", headers: { Origin: "https://guerillatype.com" },
+    });
+    expect(anon.status).toBe(401);
+  });
+
   it("state-changing requests from an untrusted origin are refused", async () => {
     const r = await SELF.fetch("https://api.test/auth/logout", {
       method: "POST", headers: { Origin: "https://evil.example" },
