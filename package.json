@@ -79,7 +79,8 @@
     "sync-merge": "node scripts/check-sync-merge.mjs",
     "claim": "node scripts/check-claim.mjs",
     "sync-outbox": "node scripts/check-sync-outbox.mjs",
-    "auth-session": "node scripts/check-auth-session.mjs"
+    "auth-session": "node scripts/check-auth-session.mjs",
+    "account-card": "node scripts/check-account-card.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

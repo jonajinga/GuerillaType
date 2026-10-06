@@ -27,12 +27,22 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") reg.update().catch(() => {});
         });
-        // When a new SW takes over, reload once so the page picks
-        // up the freshly-cached HTML / CSS / JS the new worker
-        // just installed.
+        // When a new SW REPLACES an existing one, reload once so the
+        // page picks up the freshly-cached HTML / CSS / JS it just
+        // installed.
+        //
+        // Only when it replaces one. sw.njk calls skipWaiting() on
+        // install and clients.claim() on activate, so controllerchange
+        // also fires on a first-time visitor's very first page view.
+        // Reloading there is pointless (the page already has the
+        // current assets; it just fetched them) and it races whatever
+        // the page is doing with its own URL: a sign-in comes back as
+        // /settings/?auth=ok or ?auth_error=..., the page reads that
+        // once and strips it, and a reload in the middle loses it.
+        const hadController = !!navigator.serviceWorker.controller;
         let didReload = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (didReload) return;
+          if (!hadController || didReload) return;
           didReload = true;
           location.reload();
         });

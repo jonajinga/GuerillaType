@@ -58,6 +58,9 @@
            autocomplete="off" autocapitalize="off" spellcheck="false">
   </div>
 
+  {% if site.accounts.enabled %}
+  <p class="nav-panel__account" data-account-line hidden>Signed in as <a href="/settings/#account-card"><strong data-account-handle></strong></a></p>
+  {% endif %}
   <div class="nav-panel__profile-card" id="nav-panel-profile" hidden>
     <div class="nav-panel__profile-row">
       <div class="nav-panel__profile-stat">
