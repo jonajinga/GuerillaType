@@ -4,6 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import LANGUAGES from "./languages.js";
 
 const WORDS_DIR = path.resolve("src/data/words");
 
@@ -173,9 +174,68 @@ const META = [
   },
 ];
 
+/* M7b: the twenty non-English languages. Their entries are generated
+   from src/_data/languages.js (one table: alphabet, script, source and
+   licence per language) so a language cannot be registered here without
+   its provenance, and the per-list pages can print it.
+   `lang` is a BCP-47 tag: the list id says "no" (what people look
+   for), the tag says "nb" (what Bokmal is). */
+const BCP47 = { no: "nb" };
+const SIZE = {
+  "1k": { n: "1,000", flavor: "Everyday vocabulary.", bestFor: "Warm-ups · speed runs · learning the keyboard for this language" },
+  "5k": { n: "5,000", flavor: "Wider vocabulary.", bestFor: "Sustained sessions · rarer letters and letter pairs" },
+};
+const LANG_META = LANGUAGES.flatMap((l) => (l.lists || []).map((id) => {
+  const size = id.slice(id.indexOf("-") + 1);
+  const s = SIZE[size] || SIZE["1k"];
+  return {
+    id,
+    name: `${l.name} ${size}`,
+    summary: `The ${s.n} most common ${l.name} words (${l.nativeName}), ranked by how often they occur in everyday sentences. Lowercase, no names, no digits.`,
+    flavor: s.flavor,
+    bestFor: s.bestFor,
+    lang: BCP47[l.code] || l.code,
+    script: l.script,
+    group: "Other languages",
+    source: l.source,
+  };
+}));
+
+const CODE_NEW = [
+  ["code-go", "Go", "Go keywords and idioms: func, chan, defer, :=, err and nil checks, the standard packages."],
+  ["code-c", "C", "C keywords, the preprocessor and the standard library: #include, size_t, malloc, ->, printf."],
+  ["code-java", "Java", "Java keywords, annotations and everyday classes: public static void, @Override, List<String>."],
+  ["code-csharp", "C#", "C# keywords and idioms: namespace, async and await, =>, ?., ??, LINQ names."],
+  ["code-kotlin", "Kotlin", "Kotlin keywords and idioms: fun, val, when, ?:, !!, data classes, coroutines."],
+  ["code-swift", "Swift", "Swift keywords and idioms: let, guard, func, ->, optionals, property wrappers."],
+  ["code-php", "PHP", "PHP keywords and idioms: <?php, $this, ->, =>, ::, array and string functions."],
+  ["code-ruby", "Ruby", "Ruby keywords and idioms: def and end, blocks, symbols, attr_accessor, &."],
+  ["code-lua", "Lua", "Lua keywords and idioms: local, function, then and end, nil, .., ~=, pairs."],
+  ["code-dart", "Dart", "Dart keywords and idioms: final, late, Future, async and await, =>, ??, widgets."],
+  ["code-yaml", "YAML", "YAML keys and markers: trailing colons, list dashes, anchors and aliases, document separators."],
+  ["code-json", "JSON", "JSON pieces: quoted keys, braces and brackets, numbers, true, false and null."],
+].map(([id, lang, summary]) => ({
+  id, name: `Code: ${lang}`, summary, flavor: "Symbols-heavy.", bestFor: `${lang} developers · symbol drilling`,
+}));
+
+/* Which section of /wordlists/, and which group of the two pickers, a
+   list belongs to. Derived from the id so the existing entries above
+   did not need touching. The group ORDER is src/_data/wordlistGroups.js;
+   keep this file to a default export only (see the note there). */
+function groupOf(m) {
+  if (m.group) return m.group;
+  if (m.id.startsWith("en-")) return "English";
+  if (m.id.startsWith("code-")) return "Code";
+  return "Drills and collections";
+}
+const ALL_META = [...META, ...LANG_META, ...CODE_NEW].map((m) => {
+  const group = groupOf(m);
+  return group === "English" ? { lang: "en", script: "Latn", ...m, group } : { ...m, group };
+});
+
 // At build time, attach the actual word array + count to each entry so
 // templates can render the full list without a runtime fetch.
-const lists = META.map((m) => {
+const lists = ALL_META.map((m) => {
   const file = path.join(WORDS_DIR, `${m.id}.json`);
   let words = [];
   try { words = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { words = []; }

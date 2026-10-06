@@ -8,6 +8,22 @@
       {% include "partials/practice/live-stats.njk" %}
     </div>
     <div class="practice-bar__actions" id="tt-bar-actions">
+      {# M7b word-list picker. One native select, grouped, because the
+         registry now carries forty language lists and a row of buttons
+         cannot. practice-boot.js shows it only while the text comes
+         from a word list (time, words, zen, adaptive, tape). #}
+      <label class="practice-bar__pick" id="tt-wordlist-pick" hidden data-tip="<strong>Word list</strong><br>Which list this run draws its words from: English, twenty other languages, code, drills.">
+        <span class="visually-hidden">Word list</span>
+        <select id="tt-wordlist" class="practice-bar__select" aria-label="Word list">
+          {% for g in wordlistGroups %}
+          <optgroup label="{{ g }}">
+            {% for w in wordlists %}{% if w.group == g %}
+            <option value="{{ w.id }}">{{ w.name }}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </label>
       <button type="button" class="practice-bar__action" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart this session" data-tip="<strong>Restart this session</strong><br>Or press <kbd>Tab</kbd> then <kbd>Enter</kbd> on the typing surface.">
         <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         <span class="practice-bar__action-label">Restart</span>
