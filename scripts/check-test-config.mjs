@@ -9,8 +9,9 @@
      A. Defaults: type past a mistake, leave the word, backspace across
         a boundary, Esc ends and SAVES. (The control for B to K.)
      B. Stop on error: "word" refuses the space until the word is
-        right and logs nothing for it; an old profile's boolean true
-        still means "letter".
+        right and logs nothing for it, so its keystroke log replays to
+        the same numbers through an engine without the setting; an old
+        profile's boolean true still means "letter".
      C. Difficulty: expert fails on a word left with an error, master on
         the first wrong key. A failed run shows "Failed: ...", has no
         Share button, and is not a session.
@@ -54,6 +55,11 @@ const chk = (ok, name, extra = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
   ok ? pass++ : fail++;
 };
+process.on("uncaughtException", (err) => {
+  console.log(`  FAIL  uncaught error — ${err && err.message ? String(err.message).split("\n")[0] : err}`);
+  console.log(`\nRUN ABORTED — the counts below are partial.\n${pass} passed, ${fail + 1} failed`);
+  process.exit(1);
+});
 process.on("unhandledRejection", (err) => {
   console.log(`  FAIL  unhandled rejection — ${err && err.message ? err.message : err}`);
   console.log("\nRUN ABORTED — the counts below are partial.");
@@ -130,6 +136,14 @@ const wrongFor = (ch) => (ch === "x" ? "z" : "x");
 const state = () => page.getAttribute("#tt-stage", "data-state");
 const failedReason = () => page.evaluate(() => { const h = document.getElementById("tt-failed"); return h ? h.dataset.reason + "|" + h.textContent : null; });
 
+/* Waits inside the sections give up after a few seconds and return
+   null instead of throwing: when a feature is broken the checks that
+   follow say so as FAIL lines. open() above still throws, because a
+   practice page that never becomes ready is not a result. */
+const seen = (sel, o) => page.waitForSelector(sel, { timeout: 6000, ...(o || {}) }).catch(() => null);
+const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 6000 }).catch(() => null);
+const card = () => seen("#tt-results:not([hidden])");
+
 // ================================================================== A
 console.log("\nA. defaults (the control)");
 await open(WORDS);
@@ -145,7 +159,7 @@ await open(WORDS);
   await page.keyboard.press("Backspace"); await page.keyboard.press("Backspace");
   chk(await eng("e.cursor") === w1.length - 1, "A. backspace crosses back into the previous word");
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   chk(await sessions() === before + 1, "A. Esc ends the run and saves a session");
   chk(await failedReason() === null && !!(await page.$("#tt-share")), "A. the card has no Failed line and has a Share button");
 }
@@ -166,6 +180,31 @@ await open(WORDS, { stopOnError: "word" });
   for (let i = 0; i < w1.length; i++) await page.keyboard.press("Backspace");
   await type(w1 + " ");
   chk(await eng("e.cursor") === w1.length + 1, "B. word: once the word is right the space goes through");
+  /* The claim the share mask rests on: this run's keystroke log, fed
+     to a plain engine that has never heard of "word", lands on the same
+     numbers. If a refused key were ever logged this is where it shows. */
+  await type(t.slice(w1.length + 1));
+  await card();
+  const same = await page.evaluate(async () => {
+    const { TypingEngine } = await import("/assets/js/engine/typing-engine.js");
+    const c = await import("/assets/js/share/codec.js");
+    const live = window.__tt;
+    const host = document.createElement("div"), textEl = document.createElement("div");
+    host.appendChild(textEl); host.style.cssText = "position:absolute;left:-9999px"; document.body.appendChild(host);
+    let clock = 1000;
+    const plain = new TypingEngine({ host, textEl, inputEl: null, capture: false, mode: "words", now: () => clock });
+    plain.start(live.target);
+    for (const [op, dt] of live.keylog) {
+      clock += dt;
+      if (op === c.MARK_BACKSPACE) plain.onBackspace(false);
+      else if (op === c.MARK_WORD_BACKSPACE) plain.onBackspace(true);
+      else if (op !== c.MARK_PAUSE && op !== c.MARK_END) plain.onChar(op);
+    }
+    const out = [[live.correctChars, plain.correctChars], [live.errors, plain.errors], [live.totalKeystrokes, plain.totalKeystrokes], [live.cursor, plain.cursor]];
+    host.remove();
+    return out;
+  });
+  chk(same.every(([a, b]) => a === b) && same[1][0] >= 1, "B. word: the log replays to the same numbers through a plain engine (no mask bit needed)", JSON.stringify(same));
 }
 await open(WORDS, { stopOnError: true });
 {
@@ -185,7 +224,7 @@ await open(WORDS, { difficulty: "expert" });
   await type(wrongFor(w1[0]) + w1.slice(1));
   chk(await state() === "running", "C. expert: a wrong key alone does not fail");
   await type(" ");
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   const fr = await failedReason();
   chk(!!fr && fr.startsWith("expert|Failed:"), "C. expert: leaving the word fails the run and the card says why", String(fr));
   chk(await sessions() === before, "C. a failed run is not recorded as a session");
@@ -198,7 +237,7 @@ await open(WORDS, { difficulty: "master" });
 {
   const t = await target();
   await type(t[0] + wrongFor(t[1]));
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   chk(String(await failedReason()).startsWith("master|"), "C. master: the first wrong key fails the run");
 }
 
@@ -210,14 +249,14 @@ await open(WORDS, { minAcc: 99 });
   await type(wrongFor(ws[0][0]) + ws[0].slice(1) + " " + ws[1] + " ");
   chk(await state() === "running", "D. accuracy: two words of grace");
   await type(ws[2] + " ");
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   chk(String(await failedReason()).startsWith("minAcc|"), "D. accuracy under the minimum fails at the third word", String(await failedReason()));
 }
 await open(WORDS, { minBurst: 390 });
 {
   const ws = (await target()).split(" ");
   await type(ws[0] + " ", 60);
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   chk(String(await failedReason()).startsWith("minBurst|"), "D. burst: one slow word fails the run");
 }
 await open(WORDS, { minWpm: 390 });
@@ -226,7 +265,7 @@ await open(WORDS, { minWpm: 390 });
   await type(ws[0] + " " + ws[1] + " ", 60);
   chk(await state() === "running", "D. speed: not judged before the third word");
   await type(ws[2] + " ", 60);
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   chk(String(await failedReason()).startsWith("minWpm|"), "D. speed under the minimum fails at the third word");
 }
 
@@ -247,7 +286,7 @@ for (const lazy of [false, true]) {
   await setText("café olé fin");
   const before = await sessions();
   await type("cafe ole fin");
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await card();
   const errs = await eng("e.errors");
   chk(lazy ? errs === 0 : errs === 2, lazy ? "F. on: plain e is right for an accented e" : "F. off: plain e against an accented e is a mistake", `errors=${errs}`);
   if (lazy) {
@@ -291,7 +330,7 @@ await open(WORDS, { quickRestart: "esc" });
   const t = await target();
   await type(t.slice(0, 5));
   await page.keyboard.press("Escape");
-  await page.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t);
+  await until((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t);
   chk(await page.isHidden("#tt-results"), "I. esc: the run restarts instead of ending");
   await page.waitForTimeout(300);
   chk(await sessions() === before, "I. esc: and no session is saved for the abandoned run");
@@ -307,19 +346,19 @@ for (const [mode, key] of [["tab", "Tab"], ["enter", "Enter"]]) {
   const t = await target();
   await type(t.slice(0, 3));
   await page.keyboard.press(key);
-  await page.waitForFunction((old) => window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t);
+  await until((old) => window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t);
   chk(await eng("e.cursor") === 0, `I. ${mode}: ${key} alone restarts`);
 }
 await open(WORDS);
 {
   const t = await target();
   await type(t);
-  await page.waitForSelector("#tt-repeat");
+  await seen("#tt-repeat");
   await page.click("#tt-repeat");
-  await page.waitForSelector('#tt-stage[data-state="ready"]');
+  await seen('#tt-stage[data-state="ready"]');
   chk(await target() === t, "I. Repeat test brings back the identical text");
   await page.evaluate(() => window.ttRestart());
-  await page.waitForFunction((old) => window.__tt.target !== old, t);
+  await until((old) => window.__tt.target !== old, t);
   chk(true, "I. while an ordinary restart draws new text");
 }
 
@@ -331,12 +370,12 @@ await open("/practice/?mode=words&words=100");
   chk(/^[a-z ]+$/.test(plain), "J. default: a words test is lower-case words and nothing else");
   chk(await page.isVisible("#tt-punct") && await page.isVisible("#tt-nums"), "J. both toggles are in the practice bar for a words test");
   await page.click("#tt-punct");
-  await page.waitForFunction((old) => window.__tt.target !== old, plain);
+  await until((old) => window.__tt.target !== old, plain);
   const p = await target();
   chk(/^[A-Z"]/.test(p) && /[.?!]$/.test(p) && p.includes(",") && p.split(" ").length === 100,
     "J. punctuation: capitals, commas, a closing mark, and still 100 words", p.slice(0, 60));
   await page.click("#tt-nums");
-  await page.waitForFunction((old) => window.__tt.target !== old, p);
+  await until((old) => window.__tt.target !== old, p);
   chk(/\d/.test(await target()), "J. numbers: digits appear");
   chk(await page.getAttribute("#tt-punct", "aria-pressed") === "true", "J. the toggle shows as on");
 }
@@ -351,9 +390,9 @@ await open(WORDS);
   await type(ws.slice(0, 3).join(" ") + " " + wrongFor(ws[3][0]));
   await page.keyboard.press("Backspace");
   await type(ws.slice(3).join(" "));
-  await page.waitForSelector("#tt-practice-missed");
+  await seen("#tt-practice-missed");
   await page.click("#tt-practice-missed");
-  await page.waitForFunction((old) => window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", ws.join(" "));
+  await until((old) => window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", ws.join(" "));
   const drill = (await target()).split(" ");
   chk(drill.length >= 12 && drill.every((w) => w === ws[3]), "K. the new run is made of the missed word and nothing else", drill.slice(0, 4).join(" "));
 }
@@ -412,11 +451,11 @@ console.log("\nM. custom text word tests");
 }
 await page.goto(BASE + "/custom/");
 {
-  await page.waitForSelector('[data-action="play"]', { timeout: 15000 });
+  await seen('[data-action="play"]', { timeout: 15000 });
   await page.click('[data-action="play"]');
   await page.fill('[data-play="filter"]', "(");
   await page.click('[data-play="start"]');
-  await page.waitForSelector('[data-play="error"]:not([hidden])');
+  await seen('[data-play="error"]:not([hidden])');
   chk(/not a valid regular expression/.test(await page.textContent('[data-play="error"]')) && page.url().includes("/custom/"),
     "M. the form shows the error for an invalid pattern and goes nowhere");
   await page.fill('[data-play="filter"]', "^[A-Za-z]{4,}$");
@@ -424,7 +463,7 @@ await page.goto(BASE + "/custom/");
   await page.fill('[data-play="n"]', "15");
   await page.click('[data-play="start"]');
   await page.waitForURL(/cm=1/);
-  await page.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.split(" ").length === 15);
+  await until(() => window.__tt && window.__tt.target && window.__tt.target.split(" ").length === 15);
   const ws = (await target()).split(" ");
   chk(ws.every((w) => /^[A-Za-z]{4,}$/.test(w)), "M. the run is 15 words of the text, every one matching the filter", ws.slice(0, 5).join(" "));
   chk(!page.url().includes("%5E") && !page.url().includes("^"), "M. the filter is not in the practice URL");
@@ -451,7 +490,7 @@ console.log("\nO. settings");
 await open(WORDS, { stopOnError: true });
 await page.goto(BASE + "/settings/");
 {
-  await page.waitForSelector("#test-behaviour");
+  await seen("#test-behaviour");
   chk(await page.$$eval("#test-behaviour.settings-card h2", (h) => h.length === 1 && h[0].textContent === "Test behaviour"), "O. one Test behaviour card");
   chk(await page.inputValue("#pref-stopOnErrorMode") === "letter" && await page.isChecked("#pref-stopOnError"),
     "O. an old boolean true shows as Letter in the select and as on in the old switch");
