@@ -907,6 +907,101 @@ export function renameSaved(id, title) {
   return list[i];
 }
 
+/* ── Word tests from a saved text ────────────────────────────────
+   Reading a text by segment or by chapter types it as written. A word
+   test treats the same text as a word list instead:
+
+     mode    "repeat"   the words in order, looping when they run out
+             "random"   words drawn at random, repeats allowed
+             "shuffle"  every word once in a shuffled order (and a fresh
+                        shuffle after that if the limit asks for more)
+     limit   { kind: "words", n }     that many words
+             { kind: "time", n }      n seconds; the engine ends the run
+             { kind: "sections", n }  the first n segments of the text
+     filter  optional regular expression; only matching words are used
+
+   The choice is stored on the saved text's own index record (`play`),
+   not in the practice URL: a filter is something the reader typed, and
+   a page address is the one thing analytics always sees. The URL only
+   says "word test" (&cm=1). */
+export const PLAY_MODES = ["repeat", "random", "shuffle"];
+export const PLAY_LIMITS = ["words", "time", "sections"];
+
+/* Compile a word filter without trusting it. Returns { re, error }:
+   re is null for an empty pattern (no filter) and for an invalid one,
+   in which case error is a sentence fit to show beside the field. The
+   pattern is capped at 200 characters and is only ever tested against
+   single words cut to 64, which keeps a pathological pattern from
+   having anything long to backtrack over. */
+export function compileWordFilter(src) {
+  const s = String(src == null ? "" : src).trim();
+  if (!s) return { re: null, error: null };
+  if (s.length > 200) return { re: null, error: "That pattern is too long (200 characters at most)." };
+  try {
+    return { re: new RegExp(s, "u"), error: null };
+  } catch (err) {
+    const why = err && err.message ? String(err.message).replace(/^Invalid regular expression:\s*/i, "") : "";
+    return { re: null, error: "That is not a valid regular expression" + (why ? ": " + why : ".") };
+  }
+}
+
+export function normalizePlay(play) {
+  const p = play || {};
+  const kind = PLAY_LIMITS.indexOf(p.limit && p.limit.kind) !== -1 ? p.limit.kind : "words";
+  const max = kind === "time" ? 3600 : kind === "sections" ? 9999 : 2000;
+  const n = Math.max(1, Math.min(max, parseInt(p.limit && p.limit.n, 10) || (kind === "time" ? 60 : kind === "sections" ? 1 : 50)));
+  return {
+    mode: PLAY_MODES.indexOf(p.mode) !== -1 ? p.mode : "repeat",
+    limit: { kind, n },
+    filter: String(p.filter == null ? "" : p.filter).trim().slice(0, 200),
+  };
+}
+
+export function setPlayConfig(id, play) {
+  const list = listSaved();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return null;
+  list[i].play = normalizePlay(play);
+  write(KEY_CUSTOM, list);
+  return list[i].play;
+}
+
+/* buildPlayText(segments, play, rng) -> { text, words, timeSec, error }
+
+   Pure. `words` is how many words the pool held after the filter (0
+   means nothing matched, and text is ""). timeSec is set for a time
+   limit: the text is then a generous stream (5 words a second, which
+   is 300 wpm) and the engine's clock ends the run. */
+export function buildPlayText(segments, play, rng = Math.random) {
+  const cfg = normalizePlay(play);
+  const { re, error } = compileWordFilter(cfg.filter);
+  if (error) return { text: "", words: 0, timeSec: 0, error };
+  const segs = cfg.limit.kind === "sections" ? (segments || []).slice(0, cfg.limit.n) : (segments || []);
+  let pool = segs.join(" ").split(/\s+/).filter(Boolean);
+  if (re) pool = pool.filter((w) => re.test(w.slice(0, 64)));
+  if (!pool.length) return { text: "", words: 0, timeSec: 0, error: null };
+  const want = cfg.limit.kind === "words" ? cfg.limit.n
+    : cfg.limit.kind === "time" ? Math.min(6000, cfg.limit.n * 5)
+    : Math.min(2000, pool.length);
+  const shuffled = () => {
+    const a = pool.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const out = [];
+  if (cfg.mode === "random") {
+    while (out.length < want) out.push(pool[Math.floor(rng() * pool.length)]);
+  } else if (cfg.mode === "shuffle") {
+    while (out.length < want) out.push(...shuffled().slice(0, want - out.length));
+  } else {
+    for (let i = 0; out.length < want; i++) out.push(pool[i % pool.length]);
+  }
+  return { text: out.join(" "), words: pool.length, timeSec: cfg.limit.kind === "time" ? cfg.limit.n : 0, error: null };
+}
+
 /* Pin a saved custom text as a personal lesson — appears on the
    /lessons/ page in a "Your custom lessons" section. */
 export function togglePinAsLesson(id) {
