@@ -24,6 +24,9 @@ const DEFAULT_PREFERENCES = {
   showTicker: false,
   reportFrequency: "word",
   hideUI: false, hideToolbar: false, autoScroll: true, ignoreCapitalization: false,
+  /* M7b. Type through the selected layout's key map instead of the OS
+     layout. Off by default: existing behaviour is unchanged. */
+  layoutEmulate: false,
   skipPunctuation: false,
   cursorStyle: "line",
   typingFont: "jetbrains-mono",

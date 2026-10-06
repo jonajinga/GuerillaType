@@ -8,6 +8,7 @@
      adaptive — dynamic stream from the adaptive word picker
 */
 import { attachInput } from "./input-capture.js";
+import { sameIgnoringCase } from "./case-fold.js";
 import { Renderer } from "./renderer.js";
 import { netWpm, rawWpm, accuracy, consistency } from "./metrics.js";
 import { toast } from "../util/dom.js";
@@ -132,6 +133,9 @@ export class TypingEngine {
     this.spaceSkipsWords = !!opts.spaceSkipsWords;
     this.forgiveErrors = !!opts.forgiveErrors;
     this.ignoreCapitalization = !!opts.ignoreCapitalization;
+    /* M7b. The locale "ignore capitalization" folds with (Turkish has
+       two i's; see case-fold.js). Undefined means default folding. */
+    this.locale = opts.locale || undefined;
     this.skipPunctuation = !!opts.skipPunctuation;
     this.tickHandle = null;
 
@@ -152,6 +156,10 @@ export class TypingEngine {
       // Pause button or Esc -- nowhere else.
       onImeStart: () => {},
       onImeEnd: () => {},
+      /* M7b layout emulation and the layout-mismatch hint. Both are
+         optional and both are null unless practice-boot passes them. */
+      emulateKey: opts.emulateKey || null,
+      observeKey: opts.observeKey || null,
       onBlur: () => {},
       onFocus: () => {
         // Don't auto-resume when the user explicitly hit Pause.
@@ -322,7 +330,7 @@ export class TypingEngine {
     // ── Preferences-driven equivalence ──────────────────────────
     // ignoreCapitalization: case-insensitive match.
     let correct = this.ignoreCapitalization
-      ? ch.toLowerCase() === (expected || "").toLowerCase()
+      ? sameIgnoringCase(ch, expected || "", this.locale)
       : ch === expected;
     let extras = [];
 
@@ -340,7 +348,7 @@ export class TypingEngine {
       const nextExpected = this.targetArr[this.cursor];
       if (nextExpected !== undefined) {
         correct = this.ignoreCapitalization
-          ? ch.toLowerCase() === (nextExpected || "").toLowerCase()
+          ? sameIgnoringCase(ch, nextExpected || "", this.locale)
           : ch === nextExpected;
       }
     }
@@ -381,7 +389,7 @@ export class TypingEngine {
     if (!correct && this.forgiveErrors && expected !== undefined) {
       const next = this.targetArr[this.cursor + 1];
       const matchAhead = next !== undefined && (this.ignoreCapitalization
-        ? ch.toLowerCase() === next.toLowerCase()
+        ? sameIgnoringCase(ch, next, this.locale)
         : ch === next);
       if (matchAhead) {
         // Mark current as incorrect-skipped but quiet, advance one.
