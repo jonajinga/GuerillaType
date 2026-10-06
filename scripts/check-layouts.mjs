@@ -43,6 +43,8 @@ const L = await import("../src/assets/js/engine/layouts.js");
 const { createEmulator, createMismatchDetector } = await import("../src/assets/js/engine/layout-emulation.js");
 const { sameIgnoringCase, localeForList } = await import("../src/assets/js/engine/case-fold.js");
 const { validate } = await import("../lib/og/validate.js");
+// Resolves its word files off the working directory: run from the repo root.
+const WORDLIST_COUNT = (await import("../src/_data/wordlists.js")).default.length;
 
 const EXPECTED = ["qwerty", "qwerty-uk", "azerty", "qwertz", "spanish", "italian", "abnt2", "nordic", "danish", "norwegian", "polish", "czech", "hungarian", "turkish-q", "russian", "ukrainian", "dvorak", "dvorak-l", "dvorak-r", "dvorak-prog", "colemak", "colemak-dh", "workman", "norman", "halmak", "engram", "graphite", "canary", "gallium", "sturdy", "semimak", "numpad"];
 const WIDTHS = [13, 13, 11, 10];
@@ -233,8 +235,8 @@ try {
   }
   chk(await done(), "and the run can be completed, accents included");
   const picker = await page.$eval("#tt-wordlist", (s) => ({ n: s.options.length, groups: s.querySelectorAll("optgroup").length, value: s.value, hidden: s.closest("label").hidden }));
-  chk(picker.n >= 70 && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
-    "the toolbar word-list picker lists every list in four groups and shows the current one", JSON.stringify(picker));
+  chk(picker.n === WORDLIST_COUNT && picker.n > 60 && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
+    `the toolbar word-list picker lists all ${WORDLIST_COUNT} registered lists in four groups and shows the current one`, JSON.stringify(picker));
 
   // C5. The heatmap draws for an ISO layout and for Russian.
   for (const [id, caps, probeCh] of [["qwertz", 48, "ü"], ["russian", 47, "ж"]]) {

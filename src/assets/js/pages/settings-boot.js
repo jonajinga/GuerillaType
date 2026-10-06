@@ -102,6 +102,7 @@ bindSetting(setSmoothCaret, "smoothCaret");
 const PREF_BOOLS = [
   "stopOnError", "forgiveErrors", "spaceSkipsWords",
   "ignoreCapitalization", "skipPunctuation",
+  "layoutEmulate",   // M7b: type through the selected layout's key map
   "showVirtualKeyboard", "keyboardFingerColors",
   "mobileKeyboard",
   "showTicker", "hideUI", "hideToolbar", "autoScroll",

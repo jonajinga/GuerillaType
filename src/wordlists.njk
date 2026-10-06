@@ -8,8 +8,13 @@ description: "Every word list available in GuerillaType — English 1k / 5k / 10
   <p class="page__subtitle">The pools the engine pulls from in <a href="/practice/?mode=time">time</a>, <a href="/practice/?mode=words">words</a>, and <a href="/practice/?mode=adaptive">adaptive</a> modes. Pick a list to browse the full vocabulary, or start a session straight from a card.</p>
 </header>
 
+{# One section per group (English, Other languages, Code, Drills and
+   collections). The group order and each list's group come from
+   src/_data/wordlists.js. #}
+{% for g in wordlistGroups %}
+<h2 class="wordlist-group__title" id="group-{{ g | slugify }}">{{ g }}</h2>
 <div class="wordlist-grid">
-  {% for list in wordlists %}
+  {% for list in wordlists %}{% if list.group == g %}
   <article class="wordlist-card" data-list-id="{{ list.id }}">
     <header class="wordlist-card__head">
       <h2 class="wordlist-card__title"><a href="{{ list.permalink }}">{{ list.name }}</a></h2>
@@ -25,8 +30,9 @@ description: "Every word list available in GuerillaType — English 1k / 5k / 10
       <a class="btn btn--small" href="{{ list.permalink }}">Browse the list</a>
     </div>
   </article>
-  {% endfor %}
+  {% endif %}{% endfor %}
 </div>
+{% endfor %}
 
 <script type="module">
   /* Live-update the "My missed words" card with the actual tracked

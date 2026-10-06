@@ -136,6 +136,7 @@ const megamenu = [
           { chip: "1k", label: "English 1k", url: "/wordlists/en-1k/", desc: "Most common 1,000 English words." },
           { chip: "5k", label: "English 5k", url: "/wordlists/en-5k/", desc: "Wider vocabulary spread." },
           { chip: "10k", label: "English 10k", url: "/wordlists/en-10k/", desc: "Long-tail vocabulary." },
+          { chip: "Aa", label: "Other languages", url: "/wordlists/#group-other-languages", desc: "Twenty languages, Spanish to Ukrainian." },
           { chip: "Av", label: "Advanced vocab", url: "/wordlists/en-advanced/", desc: "SAT/GRE-level words. Multi-syllable challenge." },
           { chip: "✗", label: "My missed words", url: "/wordlists/missed/", desc: "Words you've struggled with this week." },
           { chip: "Sc", label: "Scrabble trainer", url: "/wordlists/scrabble/", desc: "2-7 letter Scrabble-handy words." },

@@ -19,6 +19,7 @@ eleventyComputed:
     <span>{{ list.flavor }}</span>
     <span>Best for: {{ list.bestFor }}</span>
   </div>
+  {% if list.source %}<p class="wordlist-detail__source">Source: <a href="{{ list.source.licenceUrl or list.source.url }}" rel="noopener">{{ list.source.name }}</a>, {{ list.source.licence }}. Filtered and ranked by GuerillaType; see the <a href="/license/">licence page</a> for third-party notices.</p>{% endif %}
   <div class="wordlist-detail__actions">
     <a class="btn btn--primary" href="{{ list.practiceUrl }}">Start practice with this list</a>
     <a class="btn" href="/wordlists/">All word lists</a>
@@ -40,7 +41,7 @@ eleventyComputed:
     >
     <span class="wordlist-detail__count" id="wordlist-count">{{ list.count }} words</span>
   </div>
-  <ul class="wordlist-detail__list" id="wordlist-words">
+  <ul class="wordlist-detail__list" id="wordlist-words"{% if list.lang %} lang="{{ list.lang }}"{% endif %}>
     {% for w in list.words %}<li class="wordlist-detail__word">{{ w }}</li>{% endfor %}
   </ul>
 </section>

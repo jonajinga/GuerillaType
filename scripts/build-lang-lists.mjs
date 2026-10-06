@@ -1,0 +1,624 @@
+/* Build the per-language frequency word lists (src/data/words/<code>-1k.json
+   and <code>-5k.json) from the Tatoeba sentence exports.
+
+     node scripts/build-lang-lists.mjs            rebuild every language
+     node scripts/build-lang-lists.mjs es fr      rebuild a subset
+     node scripts/build-lang-lists.mjs --inspect  also write a per-word TSV
+                                                  (kept and dropped, with the
+                                                  reason) next to the cache
+
+   WHY TATOEBA
+   The lists ship inside a proprietary product, so the source has to be
+   public domain, CC0, CC BY or permissively licensed, and the licence has
+   to be one we could read for ourselves. Tatoeba states it on its download
+   page: "These files are released under CC BY 2.0 FR."
+   (https://tatoeba.org/en/downloads). The Leipzig Corpora Collection would
+   give larger news corpora, but its site sits behind a bot check, so its
+   terms could not be read first-hand when this was written (2026-10-06),
+   and the CLARIN catalogue lists several of its corpora as CC BY-NC 4.0.
+   Until a person has read and recorded those terms it stays out.
+   Never swap in MonkeyType data (GPL-3.0), or any list under a ShareAlike
+   or NonCommercial licence.
+
+   Tatoeba is short everyday sentences written by volunteers, which suits a
+   typing tutor better than news prose: the top of every list is the
+   conversational core of the language. The price is size. A few languages
+   have under 50,000 sentences, and their 5k tail is made of words seen only
+   a handful of times, so a 5k list is only written when its last word still
+   clears MIN_COUNT_5K.
+
+   The exports are regenerated every Saturday. Downloads are cached in
+   .cache/lang-corpora/ (gitignored, never commit them) and reused, so the
+   output is reproducible for as long as the cache is kept. Delete a cached
+   file to pull a newer export; expect the tail of the lists to move a
+   little when you do.
+
+   WHY WORDS ARE RANKED BY CONTEXTS, NOT RAW COUNTS
+   Tatoeba has contributors who add one sentence pattern tens of thousands
+   of times with a slot changed ("Va a costruire scuole in Marocco", then
+   every building and every country). By raw count that put "costruire" and
+   "nazionalita" in the Italian top 60. So a word scores one point per
+   distinct (previous word, word, next word) triple it appears in: a
+   pattern repeated 40,000 times is worth a few dozen points, while a
+   genuinely common word turns up between thousands of different
+   neighbours and keeps its rank. The counts printed and the MIN_COUNT
+   thresholds below are these context counts.
+
+   WHY EACH FILTER EXISTS
+   - Alphabet. A word must be spelled entirely with the language's own
+     `letters` and `marks` from src/_data/languages.js. This one rule
+     removes digits, other scripts, mis-tagged sentences in other
+     languages, and most foreign names, and it guarantees a learner on
+     that keyboard layout can type every word.
+   - NFC and folding. Contributors type the same letter in several ways
+     (decomposed accents, Romanian cedilla s and t, typographic
+     apostrophes). Without folding, one word is counted as two and the
+     odd-looking twin leaks into the list.
+   - Locale lowercasing. Turkish lowercases I to dotless i and dotted
+     capital I to i. The default mapping would silently turn half the
+     Turkish vocabulary into words that do not exist.
+   - Proper nouns. A word that is capitalised in the middle of a sentence
+     most of the time is a name, a place or a brand. Only mid-sentence
+     occurrences vote, because the first word of every sentence is
+     capitalised whatever it is. German capitalises every noun, so the
+     vote is switched off there and a stoplist does the job instead. Month
+     and weekday names that a language capitalises are kept on purpose
+     (`keep`): they are vocabulary, not names.
+   - Apostrophes. In French and Italian the part before an apostrophe is
+     an elided clitic (l, d, qu, dell): a fragment nobody types on its
+     own, so it is dropped and the word after it is counted. In Ukrainian
+     the apostrophe is a spelling mark and stays. Everywhere else it marks
+     a suffix glued to a name (Turkish), a contraction or a foreign
+     possessive, and the whole token is dropped.
+   - Hyphens. Splitting a hyphenated token is only safe where both halves
+     are words. French inversion (voulez-vous) and Indonesian reduplication
+     (anak-anak) are, so they are split. Portuguese and Romanian clitics,
+     and Russian and Ukrainian particles, leave stems that are not words
+     (faze, intr, nibud), so there the token is dropped. Tagalog spelling
+     needs the hyphen, so it is kept as a mark.
+   - One-letter tokens are initials, list bullets and fragments, except the
+     few real one-letter words listed per language.
+   - Vowel. A token with no vowel is an abbreviation or an interjection
+     (km, hmm, pst). Czech is allowed r and l as syllable nuclei (krk, vlk).
+   - Stoplists. Whatever the rules cannot see: fragments left by
+     elision, English leaking in through quoted titles, names the vote
+     misses, and a short list of slurs that have no place in a drill. They
+     live in this file so the output never depends on hand edits to the
+     JSON. */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import languages from "../src/_data/languages.js";
+
+// ---------------------------------------------------------------------------
+// The one source table: site language code -> corpus id and download URL.
+// ---------------------------------------------------------------------------
+const EXPORTS = "https://downloads.tatoeba.org/exports/per_language";
+const tatoeba = (iso3) => ({ id: `${iso3}_sentences`, url: `${EXPORTS}/${iso3}/${iso3}_sentences.tsv.bz2` });
+const SOURCES = {
+  es: tatoeba("spa"), pt: tatoeba("por"), fr: tatoeba("fra"), de: tatoeba("deu"),
+  it: tatoeba("ita"), nl: tatoeba("nld"), pl: tatoeba("pol"), sv: tatoeba("swe"),
+  da: tatoeba("dan"), no: tatoeba("nob"), fi: tatoeba("fin"), cs: tatoeba("ces"),
+  hu: tatoeba("hun"), ro: tatoeba("ron"), tr: tatoeba("tur"), id: tatoeba("ind"),
+  tl: tatoeba("tgl"), vi: tatoeba("vie"), ru: tatoeba("rus"), uk: tatoeba("ukr"),
+};
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CACHE_DIR = path.join(ROOT, ".cache", "lang-corpora");
+const OUT_DIR = path.join(ROOT, "src", "data", "words");
+
+// A word that is capitalised mid-sentence more often than this is a name.
+const PROPER_RATIO = 0.5;
+// The 1k list is always written; below this many sightings a word in the
+// tail is as likely a typo or a one-off as vocabulary, so the 5k is skipped
+// rather than padded with noise.
+const MIN_COUNT_1K = 3;
+const MIN_COUNT_5K = 5;
+
+// ---------------------------------------------------------------------------
+// Per-language policy. Anything not listed falls back to DEFAULT_POLICY.
+//   apostrophe  "drop" | "elide" | "keep"   (see header)
+//   hyphen      "drop" | "split" | "keep"
+//   proper      false switches the capitalisation vote off
+//   fold        [from, to] character pairs applied before anything else
+//   syllabic    extra letters that can carry a syllable without a vowel
+//   keep        words that survive the capitalisation vote
+//   stop        words removed by inspection of the output
+// ---------------------------------------------------------------------------
+const DEFAULT_POLICY = { apostrophe: "drop", hyphen: "drop", proper: true, fold: [], syllabic: "", keep: [], stop: [] };
+
+const words = (s) => s.split(/\s+/).filter(Boolean);
+
+const POLICY = {
+  es: { stop: words("") },
+  pt: { keep: words("sul mundial"), stop: words("") },
+  // ait: the Kabyle name particle outvotes the subjunctive. hui, week, end
+  // and al are what is left of aujourd'hui, week-end and Al-Something.
+  fr: { apostrophe: "elide", hyphen: "split", keep: words("ait nord"), stop: words("hui al week end") },
+  // No capitalisation vote in German, so names, places and brands are
+  // listed. Found by inspection: words other languages voted proper, words
+  // that keep starting sentences without an article, and the usual exonyms.
+  de: {
+    proper: false,
+    stop: words(
+      "tom toms maria marias mary marys marie johannes johann johanna john elke thomas anna anne hans peter paul karl stefan " +
+      "wilhelm hansen michael david robert george tony julia lisa linda alice kate jane jack jim bob bill mike ken dan mark " +
+      "juan sami layla laila ziri yanni rima markku liisa marika smith jackson tanaka einstein kolumbus jesus müller schmidt " +
+      "boston london paris berlin rom wien tokio tokyo kyoto chicago washington york new algier hawaii fuji köln münchen " +
+      "hamburg moskau peking mailand venedig athen prag warschau zürich bayern " +
+      "deutschland deutschlands frankreich frankreichs österreich schweiz italien spanien portugal england großbritannien " +
+      "irland schottland belgien niederlande holland dänemark schweden norwegen finnland island polen ungarn tschechien " +
+      "russland russlands ukraine griechenland türkei ägypten algerien marokko israel iran irak syrien indien china chinas " +
+      "japan japans korea nordkorea südkorea australien australiens neuseeland kanada mexiko brasilien argentinien kuba " +
+      "amerika amerikas nordamerika südamerika europa europas afrika asien kalifornien texas kabylei usa " +
+      "facebook google twitter youtube toki mars jupiter venus ali"
+    ),
+  },
+  it: { apostrophe: "elide", keep: words("nord"), stop: words("") },
+  nl: { stop: words("") },
+  pl: { stop: words("") },
+  sv: { stop: words("") },
+  da: { stop: words("") },
+  no: { stop: words("") },
+  fi: { stop: words("") },
+  // tom is the locative of ten (o tom, v tom); the name must not take it out.
+  cs: { syllabic: "rl", keep: words("tom"), stop: words("dan petr") },
+  hu: { stop: words("") },
+  // Cedilla s and t (U+015F, U+0163) folded onto the comma-below letters. Written as
+  // code points because the two pairs are indistinguishable on screen. dna is the
+  // abbreviation of doamna.
+  ro: { fold: [[0x15f, 0x219], [0x163, 0x21b], [0x15e, 0x218], [0x162, 0x21a]].map((pair) => pair.map((cp) => String.fromCodePoint(cp))), stop: words("dna") },
+  tr: { stop: words("") },
+  // Anda (formal you) is capitalised by convention. nya, mu, kah and lah
+  // are enclitics split off by the hyphen rule; as is the initialism AS.
+  id: {
+    hyphen: "split",
+    keep: words("anda senin selasa rabu kamis jumat sabtu minggu januari februari maret april mei juni juli agustus september oktober november desember"),
+    stop: words("nya mu kah lah as"),
+  },
+  tl: {
+    hyphen: "keep",
+    keep: words("lunes martes miyerkules huwebes biyernes sabado linggo enero pebrero marso abril mayo hunyo hulyo agosto setyembre oktubre nobyembre disyembre"),
+    stop: words("and city track"),
+  },
+  // These syllables are capitalised inside country names (Việt Nam, Trung
+  // Quốc) but are everyday morphemes in their own right.
+  vi: { keep: words("nam trung bắc pháp đức mỹ"), stop: words("good go sam karl") },
+  // тому and самі are common pronoun forms that the name Tom/Sami outvotes.
+  ru: { keep: words("тому"), stop: words("") },
+  uk: { apostrophe: "keep", keep: words("тому самі"), stop: words("") },
+};
+
+// English that leaks in through quoted titles and mis-tagged sentences,
+// and initialisms that happen to contain a vowel. Only words that are not
+// also everyday words in one of the 20 languages.
+const ENGLISH_LEAK = words("the you that with this what your they there would about tatoeba ok usa ufo vip www http https com pona");
+
+// Tatoeba's stock characters where they only ever open a sentence, so the
+// capitalisation vote has nothing to go on. A blanket "never seen in lower
+// case" rule was tried instead and dropped mostly real words: imperatives,
+// interjections, Finnish -ko questions and Tagalog verbs all start
+// sentences. Only names that are not a word in any of the 20 languages.
+const NAMES = words(
+  "ann antonio betty claudio corvus dmitri fadil felix fjodor fuji gabriel george georges geogre mayuko mennad nancy " +
+  "lukas samis taro tomi vladimir yanni yoko yumi ziri"
+);
+
+// Slurs. Deliberately short: ordinary profanity stays, these do not.
+const SLURS = words(
+  "nigger nigga neger nikker negr neekeri kanake schwuchtel flikker nègre négro pédé bougnoule youpin " +
+  "maricón frocio czarnuch buzerant buzi poponar jidan ibne жид жиды пидор пидорас ниггер чурка хач підор кацап"
+);
+
+// ---------------------------------------------------------------------------
+// bzip2. Tatoeba only publishes .bz2 and Node has no bzip2 in its standard
+// library; a small decoder here is cheaper than taking on a dependency for
+// one build script. Block CRCs are verified so a truncated download or a
+// decoder bug fails loudly instead of producing a plausible-looking list.
+// ---------------------------------------------------------------------------
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i << 24;
+    for (let k = 0; k < 8; k++) c = c & 0x80000000 ? (c << 1) ^ 0x04c11db7 : c << 1;
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function bunzip2(src) {
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  const bits = (n) => {
+    while (bitCnt < n) {
+      if (pos >= src.length) throw new Error("bz2: unexpected end of data");
+      bitBuf = ((bitBuf << 8) | src[pos++]) >>> 0;
+      bitCnt += 8;
+    }
+    const v = (bitBuf >>> (bitCnt - n)) & ((1 << n) - 1);
+    bitCnt -= n;
+    bitBuf &= (1 << bitCnt) - 1;
+    return v;
+  };
+  const bits32 = () => bits(16) * 65536 + bits(16);
+
+  let out = Buffer.allocUnsafe(Math.max(1 << 20, src.length * 5));
+  let outLen = 0;
+  const grow = (need) => {
+    if (outLen + need <= out.length) return;
+    const bigger = Buffer.allocUnsafe(Math.max(out.length * 2, outLen + need));
+    out.copy(bigger, 0, 0, outLen);
+    out = bigger;
+  };
+
+  for (;;) {
+    if (bits(8) !== 0x42 || bits(8) !== 0x5a || bits(8) !== 0x68) throw new Error("bz2: not a bzip2 stream");
+    const level = bits(8) - 0x30;
+    if (level < 1 || level > 9) throw new Error("bz2: bad block size");
+    const blockMax = level * 100000;
+    const ll = new Uint8Array(blockMax);
+    const next = new Uint32Array(blockMax);
+
+    for (;;) {
+      const magicHi = bits(24), magicLo = bits(24);
+      if (magicHi === 0x177245 && magicLo === 0x385090) { bits32(); break; }
+      if (magicHi !== 0x314159 || magicLo !== 0x265359) throw new Error("bz2: bad block header");
+      const wantCrc = bits32();
+      if (bits(1)) throw new Error("bz2: randomised blocks are not supported");
+      const origPtr = bits(24);
+
+      // Which byte values occur in this block.
+      const used16 = bits(16);
+      const mtf = new Uint8Array(256);
+      let nInUse = 0;
+      for (let i = 0; i < 16; i++) {
+        if (!(used16 & (0x8000 >> i))) continue;
+        const row = bits(16);
+        for (let j = 0; j < 16; j++) if (row & (0x8000 >> j)) mtf[nInUse++] = i * 16 + j;
+      }
+      if (!nInUse) throw new Error("bz2: empty symbol map");
+      const alphaSize = nInUse + 2;
+      const eob = nInUse + 1;
+
+      const nGroups = bits(3);
+      const nSelectors = bits(15);
+      if (nGroups < 2 || nGroups > 6 || !nSelectors) throw new Error("bz2: bad table counts");
+      const groupOrder = [0, 1, 2, 3, 4, 5];
+      const selectors = new Uint8Array(nSelectors);
+      for (let i = 0; i < nSelectors; i++) {
+        let j = 0;
+        while (bits(1)) if (++j >= nGroups) throw new Error("bz2: bad selector");
+        const g = groupOrder[j];
+        groupOrder.splice(j, 1);
+        groupOrder.unshift(g);
+        selectors[i] = g;
+      }
+
+      // One canonical Huffman table per group.
+      const tables = [];
+      for (let g = 0; g < nGroups; g++) {
+        const lengths = new Uint8Array(alphaSize);
+        let len = bits(5), minLen = 20, maxLen = 1;
+        for (let s = 0; s < alphaSize; s++) {
+          for (;;) {
+            if (len < 1 || len > 20) throw new Error("bz2: bad code length");
+            if (!bits(1)) break;
+            len += bits(1) ? -1 : 1;
+          }
+          lengths[s] = len;
+          if (len < minLen) minLen = len;
+          if (len > maxLen) maxLen = len;
+        }
+        const perm = new Uint16Array(alphaSize);
+        const limit = new Int32Array(22), base = new Int32Array(22);
+        let code = 0, idx = 0;
+        for (let l = minLen; l <= maxLen; l++) {
+          let count = 0;
+          for (let s = 0; s < alphaSize; s++) if (lengths[s] === l) perm[idx + count++] = s;
+          limit[l] = code + count - 1;
+          base[l] = code - idx;
+          idx += count;
+          code = (code + count) << 1;
+        }
+        tables.push({ perm, limit, base, minLen, maxLen });
+      }
+
+      // Huffman -> run lengths -> move-to-front, straight into the BWT column.
+      const byteCount = new Uint32Array(256);
+      let count = 0, selIdx = 0, left = 0, table = null;
+      let inRun = false, run = 0, runBit = 1;
+      for (;;) {
+        if (!left) {
+          if (selIdx >= nSelectors) throw new Error("bz2: ran out of selectors");
+          table = tables[selectors[selIdx++]];
+          left = 50;
+        }
+        left--;
+        let l = table.minLen, v = bits(l);
+        while (l <= table.maxLen && v > table.limit[l]) { v = (v << 1) | bits(1); l++; }
+        if (l > table.maxLen) throw new Error("bz2: bad Huffman code");
+        const sym = table.perm[v - table.base[l]];
+
+        if (sym < 2) {
+          if (!inRun) { inRun = true; run = 0; runBit = 1; }
+          run += runBit << sym;
+          runBit <<= 1;
+          continue;
+        }
+        if (inRun) {
+          inRun = false;
+          if (count + run > blockMax) throw new Error("bz2: block overflow");
+          const b = mtf[0];
+          ll.fill(b, count, count + run);
+          byteCount[b] += run;
+          count += run;
+        }
+        if (sym === eob) break;
+        if (count >= blockMax) throw new Error("bz2: block overflow");
+        const i = sym - 1;
+        const b = mtf[i];
+        mtf.copyWithin(1, 0, i);
+        mtf[0] = b;
+        ll[count++] = b;
+        byteCount[b]++;
+      }
+      if (origPtr >= count) throw new Error("bz2: bad BWT pointer");
+
+      // Undo the Burrows-Wheeler transform.
+      let sum = 0;
+      for (let i = 0; i < 256; i++) { const c = byteCount[i]; byteCount[i] = sum; sum += c; }
+      for (let i = 0; i < count; i++) next[byteCount[ll[i]]++] = i;
+
+      // Undo the first-stage run-length coding (4 equal bytes + a repeat count).
+      grow(count);
+      let crc = 0xffffffff, p = next[origPtr], prev = -1, same = 0;
+      for (let k = 0; k < count; k++) {
+        const b = ll[p];
+        p = next[p];
+        if (same === 4) {
+          grow(b + count - k);
+          for (let r = 0; r < b; r++) {
+            out[outLen++] = prev;
+            crc = ((crc << 8) ^ CRC_TABLE[(crc >>> 24) ^ prev]) >>> 0;
+          }
+          same = 0;
+          prev = -1;
+          continue;
+        }
+        if (b === prev) same++;
+        else { prev = b; same = 1; }
+        out[outLen++] = b;
+        crc = ((crc << 8) ^ CRC_TABLE[(crc >>> 24) ^ b]) >>> 0;
+      }
+      if ((~crc >>> 0) !== wantCrc) throw new Error("bz2: block CRC mismatch");
+    }
+
+    // A .bz2 file may hold several streams back to back.
+    bitCnt -= bitCnt % 8;
+    bitBuf &= (1 << bitCnt) - 1;
+    if (!bitCnt && pos >= src.length) break;
+  }
+  return out.subarray(0, outLen);
+}
+
+// ---------------------------------------------------------------------------
+// Download (cached).
+// ---------------------------------------------------------------------------
+async function fetchCorpus(source) {
+  const file = path.join(CACHE_DIR, `${source.id}.tsv.bz2`);
+  if (fs.existsSync(file) && fs.statSync(file).size > 0) return file;
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  const res = await fetch(source.url, { headers: { "user-agent": "GuerillaType build-lang-lists (one cached download per language)" } });
+  if (!res.ok) throw new Error(`download failed: ${res.status} ${source.url}`);
+  // Write to a temp name first so an interrupted download is never mistaken for a cached corpus.
+  const tmp = `${file}.part`;
+  fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
+  fs.renameSync(tmp, file);
+  return file;
+}
+
+// ---------------------------------------------------------------------------
+// Counting.
+// ---------------------------------------------------------------------------
+const TOKEN = /[\p{L}\p{M}\p{N}]+(?:['-][\p{L}\p{M}\p{N}]+)*/gu;
+const APOSTROPHES = /[‘’ʼ`´′]/g;
+const HYPHENS = new RegExp("[" + String.fromCodePoint(0x2010, 0x2011) + "]", "g");
+// Characters that may sit between the end of one sentence and the first
+// word of the next without making that word any less sentence-initial.
+const OPENERS = new Set([..." \t\"'«»„“”‚([{—–-¿¡*_"]);
+const ENDERS = new Set([...".!?:…"]);
+
+function isSentenceInitial(text, start) {
+  let i = start - 1;
+  while (i >= 0 && OPENERS.has(text[i])) i--;
+  return i < 0 || ENDERS.has(text[i]);
+}
+
+function countWords(tsv, lang, policy) {
+  const allowed = new Set([...lang.letters, ...lang.marks]);
+  const oneLetter = new Set(lang.oneLetter);
+  const lower = lang.code === "tr" ? (s) => s.toLocaleLowerCase("tr") : (s) => s.toLowerCase();
+  const upper = lang.code === "tr" ? (s) => s.toLocaleUpperCase("tr") : (s) => s.toUpperCase();
+  const stats = new Map();
+  const dropped = { digit: 0, apostrophe: 0, clitic: 0, hyphen: 0, alphabet: 0, oneLetter: 0 };
+  let sentences = 0, tokens = 0;
+
+  // Every (previous word, word, next word) triple seen so far, as a 53-bit
+  // hash: the strings themselves would cost gigabytes on the big corpora,
+  // and a rare collision only shaves one count off one word.
+  const seen = new Set();
+  const isNewContext = (prev, word, next) => {
+    let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+    for (const part of [prev, word, next]) {
+      for (let i = 0; i <= part.length; i++) {
+        const c = i < part.length ? part.charCodeAt(i) : 1;
+        h1 = Math.imul(h1 ^ c, 16777619);
+        h2 = Math.imul(h2 ^ c, 0x5bd1e995) ^ (h2 >>> 13);
+      }
+    }
+    const key = (h1 >>> 0) * 2097152 + (h2 >>> 11);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  };
+
+  const add = (piece, initial, prev, next) => {
+    const word = lower(piece);
+    for (const ch of word) if (!allowed.has(ch)) { dropped.alphabet++; return; }
+    if ([...word].length === 1 && !oneLetter.has(word)) { dropped.oneLetter++; return; }
+    let s = stats.get(word);
+    if (!s) stats.set(word, (s = { n: 0, raw: 0, mid: 0, capMid: 0 }));
+    s.raw++;
+    if (isNewContext(prev, word, next)) s.n++;
+    // An all-caps token is an initialism or shouting wherever it stands, so
+    // it always votes; otherwise only mid-sentence occurrences do.
+    const shout = piece.length > 1 && piece === upper(piece) && piece !== word;
+    if (shout) { s.mid++; s.capMid++; }
+    else if (!initial) { s.mid++; if (piece[0] !== lower(piece[0])) s.capMid++; }
+  };
+
+  let lineStart = 0;
+  while (lineStart < tsv.length) {
+    let lineEnd = tsv.indexOf("\n", lineStart);
+    if (lineEnd < 0) lineEnd = tsv.length;
+    // id <tab> lang <tab> text
+    const textAt = tsv.indexOf("\t", tsv.indexOf("\t", lineStart) + 1) + 1;
+    let text = textAt > lineStart && textAt <= lineEnd ? tsv.slice(textAt, lineEnd) : "";
+    lineStart = lineEnd + 1;
+    if (!text) continue;
+    sentences++;
+    text = text.normalize("NFC").replace(APOSTROPHES, "'").replace(HYPHENS, "-");
+    for (const [from, to] of policy.fold) text = text.replaceAll(from, to);
+
+    const matches = [...text.matchAll(TOKEN)];
+    const folded = matches.map((m) => lower(m[0]));
+    for (let t = 0; t < matches.length; t++) {
+      const m = matches[t];
+      const prev = t ? folded[t - 1] : "", next = t + 1 < matches.length ? folded[t + 1] : "";
+      tokens++;
+      let token = m[0];
+      if (/\p{N}/u.test(token)) { dropped.digit++; continue; }
+      const initial = isSentenceInitial(text, m.index);
+      const elidedAfter = text[m.index + token.length] === "'";
+      let tokenInitial = initial;
+
+      if (policy.apostrophe === "drop") {
+        if (elidedAfter || token.includes("'")) { dropped.apostrophe++; continue; }
+      } else if (policy.apostrophe === "elide") {
+        const cut = token.lastIndexOf("'");
+        if (elidedAfter) { dropped.clitic++; continue; }
+        if (cut >= 0) { dropped.clitic++; token = token.slice(cut + 1); tokenInitial = false; }
+      }
+
+      if (token.includes("-")) {
+        if (policy.hyphen === "drop") { dropped.hyphen++; continue; }
+        if (policy.hyphen === "split") {
+          token.split("-").forEach((part, i) => add(part, tokenInitial && i === 0, prev, next));
+          continue;
+        }
+      }
+      add(token, tokenInitial, prev, next);
+    }
+  }
+  return { stats, dropped, sentences, tokens };
+}
+
+// ---------------------------------------------------------------------------
+// Ranking.
+// ---------------------------------------------------------------------------
+function vowelTest(lang, policy) {
+  // A letter is a vowel if stripping its accents leaves one. This covers
+  // every Latin alphabet in the table without a hand-kept list per language.
+  const latin = new Set([..."aeiouyæœøı"]);
+  const cyrillic = new Set([..."аеёиоуыэюяєії"]);
+  const nucleus = new Set([...policy.syllabic]);
+  for (const ch of lang.letters) {
+    const bare = ch.normalize("NFD")[0];
+    if (latin.has(bare) || latin.has(ch) || cyrillic.has(ch)) nucleus.add(ch);
+  }
+  return (word) => { for (const ch of word) if (nucleus.has(ch)) return true; return false; };
+}
+
+function rankWords(stats, lang, policy) {
+  const hasVowel = vowelTest(lang, policy);
+  const oneLetter = new Set(lang.oneLetter);
+  const keep = new Set(policy.keep);
+  const stop = new Set([...policy.stop, ...SLURS, ...NAMES]);
+  // English is only a leak where the word is not listed as kept vocabulary.
+  for (const w of ENGLISH_LEAK) if (!keep.has(w)) stop.add(w);
+
+  // Count first, then code point order, so ties never depend on Map order or ICU.
+  const ranked = [...stats.entries()].sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const kept = [], rows = [];
+  const dropped = { proper: 0, stop: 0, noVowel: 0, hyphenShape: 0 };
+  for (const [word, s] of ranked) {
+    if (kept.length >= 5000 || s.n < MIN_COUNT_1K) break;
+    let reason = "";
+    if (policy.proper && !keep.has(word) && s.mid > 0 && s.capMid / s.mid > PROPER_RATIO) reason = "proper";
+    else if (stop.has(word)) reason = "stop";
+    else if (!hasVowel(word) && !oneLetter.has(word)) reason = "noVowel";
+    // Where the hyphen is a mark it must join two real halves, not dangle.
+    else if (word.includes("-") && !/^[^-]{2,}(-[^-]{2,})+$/u.test(word)) reason = "hyphenShape";
+    if (reason) dropped[reason]++;
+    else kept.push({ word, n: s.n });
+    rows.push([reason || "kept", word, s.n, s.mid, s.capMid, s.raw].join("\t"));
+  }
+  return { kept, dropped, rows };
+}
+
+// ---------------------------------------------------------------------------
+// Main.
+// ---------------------------------------------------------------------------
+const args = process.argv.slice(2);
+const inspect = args.includes("--inspect");
+const wanted = args.filter((a) => !a.startsWith("--"));
+for (const code of wanted) if (!SOURCES[code]) throw new Error(`unknown language code: ${code}`);
+
+let failed = false;
+for (const lang of languages) {
+  if (wanted.length && !wanted.includes(lang.code)) continue;
+  try {
+    const source = SOURCES[lang.code];
+    const policy = { ...DEFAULT_POLICY, ...POLICY[lang.code] };
+    const file = await fetchCorpus(source);
+    const tsv = bunzip2(fs.readFileSync(file)).toString("utf8");
+    const counted = countWords(tsv, lang, policy);
+    const { kept, dropped, rows } = rankWords(counted.stats, lang, policy);
+
+    if (inspect) {
+      const dir = path.join(CACHE_DIR, "inspect");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, `${lang.code}.tsv`), "verdict\tword\tcontexts\tmid\tcapMid\traw\n" + rows.join("\n") + "\n");
+    }
+
+    const list = kept.map((k) => k.word);
+    const wrote = [];
+    if (list.length >= 1000) {
+      fs.writeFileSync(path.join(OUT_DIR, `${lang.code}-1k.json`), JSON.stringify(list.slice(0, 1000)));
+      wrote.push(`1k (min count ${kept[999].n})`);
+    }
+    const fiveK = path.join(OUT_DIR, `${lang.code}-5k.json`);
+    if (list.length >= 5000 && kept[4999].n >= MIN_COUNT_5K) {
+      fs.writeFileSync(fiveK, JSON.stringify(list.slice(0, 5000)));
+      wrote.push(`5k (min count ${kept[4999].n})`);
+    } else {
+      // A stale 5k from an earlier, larger export must not outlive the decision to skip it.
+      fs.rmSync(fiveK, { force: true });
+      const at = list.length >= 5000 ? `word 5000 seen ${kept[4999].n}x` : `only ${list.length} words seen ${MIN_COUNT_1K}x or more`;
+      wrote.push(`no 5k (${at})`);
+    }
+    if (list.length < 1000) { failed = true; wrote.push("NO 1k: corpus too small"); }
+
+    const d = { ...counted.dropped, ...dropped };
+    console.log(
+      `${lang.code}  ${source.id}  sentences ${counted.sentences}  tokens ${counted.tokens}  types ${counted.stats.size}` +
+      `  dropped tokens: digit ${d.digit} apostrophe ${d.apostrophe} clitic ${d.clitic} hyphen ${d.hyphen} alphabet ${d.alphabet} oneLetter ${d.oneLetter}` +
+      `  dropped words: proper ${d.proper} stop ${d.stop} noVowel ${d.noVowel} hyphenShape ${d.hyphenShape}` +
+      `  wrote ${wrote.join(", ")}`
+    );
+  } catch (err) {
+    failed = true;
+    console.log(`${lang.code}  FAILED: ${err.message}`);
+  }
+}
+if (failed) process.exitCode = 1;
