@@ -173,6 +173,10 @@ export default [
     mode: "words", words: 60,
     source: { type: "wordlist", id: "en-1k", words: 60 },
     stopOnError: true,
+    /* What the blurb promises, as engine options. challengeRules() in
+       engine/challenge-runner.js reads this (and the older boolean
+       above) and the practice page applies it over the profile. */
+    rules: { stopOnError: "letter" },
     goal: { wpm: 45, acc: 96 },
   },
 
@@ -302,6 +306,7 @@ export default [
     mode: "words", words: 100,
     source: { type: "wordlist", id: "en-1k", words: 100 },
     forgiveErrors: false,
+    rules: { confidenceMode: "max", forgiveErrors: false },
     goal: { wpm: 50, acc: 95 },
   },
   {
@@ -310,6 +315,8 @@ export default [
     blurb: "Type for 3 minutes -- but only the second half counts.",
     mode: "time", durationSec: 180,
     source: { type: "wordlist", id: "en-1k", words: 240 },
+    /* Only what is typed after the halfway mark is scored. */
+    rules: { scoreFrom: 0.5 },
     goal: { wpm: 60, acc: 96 },
   },
   {

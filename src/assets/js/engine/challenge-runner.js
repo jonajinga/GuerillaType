@@ -81,10 +81,43 @@ export async function buildSourceText(source, opts = {}) {
   }
 }
 
-export function evaluateGoal(goal, result) {
+/* The rules a challenge declares, as engine options.
+
+   A challenge's blurb can promise a way of typing ("cursor halts on
+   every wrong key", "you can't fix mistakes", "only the second half
+   counts"). Until this existed those were words on a card: the run
+   used whatever the profile had set. The practice page now lays the
+   returned options OVER the profile's when it builds the engine, so a
+   challenge runs under its own rules whatever is in Settings.
+
+   Returns {} for a challenge with no rules. `scoreFrom` becomes the
+   engine's splitAt; evaluateGoal below scores result.afterSplit. */
+export function challengeRules(challenge) {
+  const c = challenge || {};
+  const r = c.rules || {};
+  const out = {};
+  if (r.stopOnError === "letter" || r.stopOnError === "word") out.stopOnError = r.stopOnError;
+  else if (c.stopOnError === true) out.stopOnError = "letter";
+  if (r.confidenceMode === "on" || r.confidenceMode === "max") out.confidenceMode = r.confidenceMode;
+  if (r.forgiveErrors === false) out.forgiveErrors = false;
+  if (r.scoreFrom > 0 && r.scoreFrom < 1) out.splitAt = r.scoreFrom;
+  return out;
+}
+
+export function evaluateGoal(goal, result, rules) {
+  /* A failed run (difficulty, a minimum) clears nothing, goal or no
+     goal. */
+  if (result && result.failed) return { passed: false, reasons: ["run failed"] };
   if (!goal) return { passed: true, reasons: [] };
   const reasons = [];
   let passed = true;
+  /* scoreFrom: judge the part of the run after the split. A run that
+     never reached the split has no second half and cannot pass. */
+  if (rules && rules.scoreFrom) {
+    const s = result.afterSplit;
+    if (!s) return { passed: false, reasons: ["the run ended before the scored part began"] };
+    result = Object.assign({}, result, { wpm: s.wpm, accuracy: s.accuracy });
+  }
   if (goal.wpm != null && result.wpm < goal.wpm) { passed = false; reasons.push(`wpm ${Math.round(result.wpm)} < ${goal.wpm}`); }
   if (goal.acc != null && result.accuracy < goal.acc) { passed = false; reasons.push(`acc ${Math.round(result.accuracy)} < ${goal.acc}`); }
   if (goal.consistency != null && result.consistency < goal.consistency) { passed = false; reasons.push(`cons ${Math.round(result.consistency)} < ${goal.consistency}`); }

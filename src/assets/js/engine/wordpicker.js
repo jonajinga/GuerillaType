@@ -204,3 +204,69 @@ export function drillText(words, model, allowed, target) {
 export function uniformText(words, n) {
   return shuffle(words).slice(0, n).join(" ");
 }
+
+/* decorate(words, { punctuation, numbers }, rng) -> words
+
+   The punctuation and numbers toggles of a plain word test. Takes the
+   list of words a test would have shown and returns a list of the same
+   length (so a 25-word test stays 25 words) dressed as prose:
+
+   numbers      about one word in nine becomes a number of one to four
+                digits.
+   punctuation  the stream is cut into sentences of 4 to 12 words. Each
+                opens with a capital and closes with a full stop (most
+                of the time), a question mark or an exclamation mark.
+                Inside a sentence a word now and then takes a comma, is
+                wrapped in double quotes, or is joined to the next one
+                with a hyphen. The very last word always closes its
+                sentence, so a test never ends mid-thought.
+
+   Rates are deliberately modest: the point is to bring the shift key
+   and the punctuation row into an ordinary test, not to turn it into a
+   symbols drill (there is a challenge for that). `rng` is injectable
+   (a function returning [0, 1)) so a gate can ask for the same output
+   twice; it defaults to Math.random. Pure: no DOM, no storage. */
+export function decorate(words, opts = {}, rng = Math.random) {
+  const src = (words || []).filter(Boolean);
+  const { punctuation, numbers } = opts;
+  if (!punctuation && !numbers) return src.slice();
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  let out = src.slice();
+  if (numbers) {
+    out = out.map((w) => {
+      if (rng() >= 0.11) return w;
+      const digits = int(1, 4);
+      let s = String(int(1, 9));
+      for (let i = 1; i < digits; i++) s += String(int(0, 9));
+      return s;
+    });
+  }
+  if (!punctuation) return out;
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  let left = 0;          // words left in the current sentence
+  let start = true;      // the next word opens a sentence
+  for (let i = 0; i < out.length; i++) {
+    let w = out[i];
+    if (start) { w = cap(w); left = int(4, 12); start = false; }
+    left--;
+    const last = i === out.length - 1;
+    if (left <= 0 || last) {
+      const r = rng();
+      w += r < 0.75 ? "." : r < 0.9 ? "?" : "!";
+      start = true;
+    } else {
+      const r = rng();
+      if (r < 0.12) w += ",";
+      else if (r < 0.15) w = '"' + w + '"';
+      else if (r < 0.18 && left >= 1 && /^[a-z]+$/i.test(w) && /^[a-z]+$/i.test(out[i + 1] || "")) {
+        /* A hyphen joins this word to the next: one token fewer, so
+           borrow the join without changing the count by leaving the
+           next slot to be filled from the front of the list. */
+        w = w + "-" + out[i + 1];
+        out[i + 1] = src[(i * 7 + 3) % src.length];
+      }
+    }
+    out[i] = w;
+  }
+  return out;
+}
