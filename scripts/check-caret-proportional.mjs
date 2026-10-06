@@ -34,7 +34,15 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
 await p.goto(`${B}/practice/?book=alice-in-wonderland&ch=0`, { waitUntil: "domcontentloaded" });
 const rendered = await p.waitForSelector(".tt-char", { timeout: 25000 }).then(() => true).catch(() => false);
 chk(rendered, "reader passage renders");
-await p.waitForTimeout(1200);   // let the webfont settle before measuring
+/* Let the webfonts arrive before measuring. A fixed pause is not enough:
+   the faces come from a CDN, and on a slow day the last one lands four
+   seconds in, mid-run, re-wrapping the passage under the caret (measured
+   2026-10-06: worst drift 448px with a 1.2 s pause, 1.0px waiting for
+   the fonts). The renderer re-measures when the fonts are ready, so that
+   is the moment to wait for. Bounded, so a blocked CDN still lets the
+   check run against the fallback face. */
+await Promise.race([p.evaluate(() => document.fonts.ready.then(() => true)), p.waitForTimeout(15000)]);
+await p.waitForTimeout(400);
 
 /* If the surface were monospace this whole check would be vacuous, so
    assert the precondition rather than assume it. */

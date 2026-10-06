@@ -106,6 +106,24 @@ Words drift across the screen from left to right. Type each to shoot it down bef
 
 Same falling-word mechanic as Catch, but no 3-miss cap. Spawn rate ramps faster. Stops when you stop. Personal high score saved per device.
 
+## Test behaviour
+
+[Settings → Test behaviour](/settings/#test-behaviour) decides how strict a run is. Nothing here is on unless you turn it on.
+
+- **Stop on error** has two strengths. *Letter* holds the caret until you hit the right key. *Word* lets you keep typing but will not let you leave the word until it is right.
+- **Difficulty.** *Expert* fails a run when you leave a word with a mistake in it; *master* fails it on the first wrong key.
+- **Minimum speed, accuracy, burst.** A run that drops under the number ends there. Speed and accuracy are judged from the third word on, so the first second of a run cannot fail it; burst is the speed of each single word.
+- **Confidence mode** takes backspace away: *on* stops it at the start of the current word, *max* removes it.
+- **Lazy mode** lets you type `e` for `é`. **Strict space** makes a stray space always a mistake, even with Space skips words or Forgive errors switched on. **Blind mode** hides right-and-wrong colouring until the results card.
+- **Indicate typos** chooses whether a wrong key replaces the letter on screen, appears beneath it, or is not shown.
+- **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use Stop for that.
+
+A failed run shows its results card with the reason, and is then forgotten: it is not saved, sets no best, clears no lesson or challenge, and cannot be shared.
+
+On time and words tests the practice bar has **Punctuation** and **Numbers** toggles, which add sentence punctuation and numbers to whatever word list you chose. The results card offers **Repeat** (the same text again), **Practice missed words**, and **Practice slow words**.
+
+On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
+
 ## Mobile
 
 On phones, the practice toolbar shrinks to two rows: live stats on top, a single "current mode" summary chip below (e.g. `time · 30s · en-1k`). Tap the chip to open a full bottom sheet with every mode, variant, and source on tap-friendly 44 px chips. Tap the chevron next to time / words / quote in the sheet to expand its options inline.

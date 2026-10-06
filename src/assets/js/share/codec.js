@@ -58,23 +58,53 @@ export const VERSION = 1;
 export const QUANTA = [1, 2, 4, 8];
 
 /* -- preference bitmask -------------------------------------------
-   The five settings that change what a keystroke MEANS. Replaying a
+   The seven settings that change what a keystroke MEANS. Replaying a
    run recorded with stopOnError through an engine without it produces
    a different screen from the same keys, so the mask travels with the
    replay (in the fragment, as "o"). Nothing here identifies a person;
-   it is five booleans about how the engine was configured. */
+   it is seven booleans about how the engine was configured.
+
+   The first five bits are the original mask and keep their values, so
+   a link minted before lazy mode and strict space existed decodes to
+   exactly what it always did: its two new bits are absent, which reads
+   as "off", which is what that run was typed with. New settings are
+   only ever appended.
+
+   What is NOT here, and why. A setting belongs in the mask only if the
+   same LOGGED keys would paint a different screen without it:
+     - stop on error "word", confidence mode: both work by refusing a
+       key, and a refused key is never logged (see typing-engine.js), so
+       the log replays identically through a plain engine;
+     - difficulty and the three minimums: they can only fail a run, and
+       a failed run is never recorded or shared;
+     - blind mode, indicate typos, quick restart: display and page
+       behaviour, not interpretation. */
 export const PREF_BITS = [
   ["stopOnError", 1],
   ["spaceSkipsWords", 2],
   ["forgiveErrors", 4],
   ["ignoreCapitalization", 8],
   ["skipPunctuation", 16],
+  ["lazyMode", 32],
+  ["strictSpace", 64],
 ];
+
+/* Every bit set: the largest mask a well-formed link can carry. */
+export const PREF_MASK_MAX = PREF_BITS.reduce((m, [, bit]) => m | bit, 0);
+
+/* stopOnError used to be a boolean and is now "off" | "word" |
+   "letter". Only "letter" (the old true) stops the caret, and only
+   that is the bit: "off" and "word" are non-empty strings and must not
+   read as on. */
+function prefOn(key, v) {
+  if (key === "stopOnError") return v === true || v === "letter";
+  return !!v;
+}
 
 export function prefsMask(prefs) {
   const p = prefs || {};
   let m = 0;
-  for (const [key, bit] of PREF_BITS) if (p[key]) m |= bit;
+  for (const [key, bit] of PREF_BITS) if (prefOn(key, p[key])) m |= bit;
   return m;
 }
 

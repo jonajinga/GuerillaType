@@ -16,8 +16,8 @@ cta:
 
 Pick one from the toolbar above the typing surface, or land directly via deep-link from anywhere on the site. On mobile, tap the "current mode" summary chip to open the full picker as a bottom sheet.
 
-- **Time** — type for 15, 30, 60, 120, or 300 seconds. The most common test format.
-- **Words** — type a fixed count of 10, 25, 50, or 100 words.
+- **Time** — type for 15, 30, 60, 120, or 300 seconds. The most common test format. Punctuation and Numbers toggles in the practice bar work on any word list.
+- **Words** — type a fixed count of 10, 25, 50, or 100 words, with the same two toggles.
 - **Quote** — type a curated literary quote in short, medium, or long length buckets, or let it pick at random.
 - **Tape** — single horizontal line of words that scrolls left as the caret advances. 15-second sprint by default; reads like a ticker.
 - **Idiom** — random English idiom with attribution.
@@ -25,6 +25,19 @@ Pick one from the toolbar above the typing surface, or land directly via deep-li
 - **Zen** — untimed, endless. Stop when you stop. Good for warm-ups.
 - **Adaptive** — generates words biased toward the keys and bigrams you struggle with most.
 - **Custom** — type your own text. Drop a `.txt`, `.md`, `.epub` or `.pdf`, or paste a chapter.
+
+## Test behaviour
+
+Make a run as strict as you like, from one card in [Settings](/settings/#test-behaviour). Every default is the forgiving behaviour the site started with.
+
+- **Stop on error** — Letter holds the caret until you press the right key. Word lets you keep typing but will not let you leave the word until it is right.
+- **Difficulty** — Expert fails a run when you leave a word with a mistake in it. Master fails it on the first wrong key.
+- **Minimums** — set a minimum speed, accuracy, or per-word burst, and a run that drops under it ends there.
+- **Confidence mode** — takes backspace away, either past the current word or entirely.
+- **Lazy mode, strict space, blind mode** — type e for é; make a stray space always count as a mistake; hide right-and-wrong colouring until the results card.
+- **Quick restart** — choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works.
+
+A run that breaks a rule you set is shown as failed and then forgotten: not saved, no personal best, nothing cleared, nothing shared. The results card can repeat the same text, or start a short run of the words you missed or typed slowest.
 
 ## Games
 
@@ -71,7 +84,7 @@ Cold start (no data yet)? Falls back to uniform sampling.
 
 ## Custom text
 
-Drop a `.txt`, `.md`, `.epub` or `.pdf` file, or paste any text into the textarea. Sanitized (HTML and scripts stripped, smart punctuation normalised, OCR artefacts cleaned on request), split by chapter where headings can be found, and otherwise chunked into ~500-character segments at sentence boundaries. Up to 12 million characters per text and 60 million in total, held in IndexedDB.
+Drop a `.txt`, `.md`, `.epub` or `.pdf` file, or paste any text into the textarea. Sanitized (HTML and scripts stripped, smart punctuation normalised, OCR artefacts cleaned on request), split by chapter where headings can be found, and otherwise chunked into ~500-character segments at sentence boundaries. Up to 12 million characters per text and 60 million in total, held in IndexedDB. Any saved text can also be used as a word test: in order, random, or shuffled; limited by words, seconds, or sections; with an optional filter on which words are drawn.
 
 ## Stats dashboard
 

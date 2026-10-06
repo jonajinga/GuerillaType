@@ -24,6 +24,15 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 4v16"/></svg>
         <span class="practice-bar__action-label">Auto</span>
       </button>
+      {# Punctuation / numbers for plain time and words tests. Hidden until practice-boot.js (syncDecorButtons) decides the mode has a use for them. #}
+      <button type="button" class="practice-bar__action practice-bar__action--auto" id="tt-punct" hidden onclick="window.ttToggleDecor && window.ttToggleDecor('punctuation')" aria-pressed="false" aria-label="Punctuation in word tests" data-tip="<strong>Punctuation</strong><br>Capitals, commas, full stops, question marks, quotes and hyphens in time and words tests.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6v6"/><path d="M7 17v1"/><path d="M15 7a2.5 2.5 0 1 1 3.5 2.3c-.9.5-1 1.200-1 2.200"/><path d="M17.500 17v1"/></svg>
+        <span class="practice-bar__action-label">Punctuation</span>
+      </button>
+      <button type="button" class="practice-bar__action practice-bar__action--auto" id="tt-nums" hidden onclick="window.ttToggleDecor && window.ttToggleDecor('numbers')" aria-pressed="false" aria-label="Numbers in word tests" data-tip="<strong>Numbers</strong><br>Sprinkles numbers into time and words tests.">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14"/><path d="M5 15h14"/><path d="M10 4L8 20"/><path d="M16 4l-2 16"/></svg>
+        <span class="practice-bar__action-label">Numbers</span>
+      </button>
       <button type="button" class="practice-bar__action practice-bar__action--ghost" onclick="window.openInfoModal && window.openInfoModal('practice')" aria-label="How the practice surface works" data-tip="<strong>How the practice surface works</strong><br>Modes, scoring, and what the live stats mean.">
         <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.7.5-1.5 1-1.5 2"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
         <span class="practice-bar__action-label">How it works</span>

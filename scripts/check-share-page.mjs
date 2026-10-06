@@ -220,6 +220,15 @@ chk(dflt.fragment.length <= 8192, "A. the default budget is 8 KB and is honoured
   chk(mask === 1 + 4 + 16 && back.stopOnError && back.forgiveErrors && back.skipPunctuation
     && !back.spaceSkipsWords && !back.ignoreCapitalization,
     "A. the preference bitmask round-trips", `mask=${mask}`);
+  /* The two settings added after the first five sit above them, so a
+     mask minted before they existed (anything under 32) still decodes
+     to the same five answers and reads the new two as off. */
+  const old = M.prefsFromMask(21);
+  chk(old.stopOnError && old.forgiveErrors && old.skipPunctuation && old.lazyMode === false && old.strictSpace === false,
+    "A. a five-setting mask from an old link decodes unchanged, with the new settings off", JSON.stringify(old));
+  const wide = M.prefsMask({ stopOnError: "letter", lazyMode: true, strictSpace: true });
+  chk(wide === 1 + 32 + 64 && M.prefsMask({ stopOnError: "word" }) === 0 && M.prefsMask({ stopOnError: "off" }) === 0,
+    "A. lazy mode and strict space travel; stop on error is the bit only for \"letter\"", `mask=${wide}`);
 }
 
 // =============================================================== E
