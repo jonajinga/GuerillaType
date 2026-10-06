@@ -41,7 +41,57 @@ const DEFAULT_PREFERENCES = {
      (it lives in the profile, which is per browser). Off by default:
      the tap-to-start path is the safe direction to be wrong in. */
   physicalKeyboard: false,
+  /* Test behaviour (Settings -> "Test behaviour"). Every default is
+     "what the site did before the setting existed". Profiles written
+     before these keys were added simply lack them, and every reader
+     goes through testConfig() below, which fills the gaps, so no
+     migration and no schema bump is needed.
+     stopOnError (declared above as false) is now "off" | "word" |
+     "letter"; an old profile's true reads as "letter", false as "off". */
+  difficulty: "normal",       // normal | expert | master
+  minWpm: 0, minAcc: 0, minBurst: 0,   // 0 = off
+  confidenceMode: "off",      // off | on | max
+  lazyMode: false,
+  strictSpace: false,
+  blindMode: false,
+  indicateTypos: "replace",   // replace | below | off
+  quickRestart: "off",        // off | tab | esc | enter
 };
+
+/* stopOnError, whatever shape the profile holds it in. */
+export function stopOnErrorMode(v) {
+  if (v === true || v === "letter") return "letter";
+  return v === "word" ? "word" : "off";
+}
+
+/* One tolerant read of every test-behaviour setting, for the practice
+   page and anything else that builds an engine. Takes a profile (or
+   nothing, for the active one). Unknown values fall back to the
+   default rather than reaching the engine. blindMode also honours the
+   old, never-wired settings.blindMode flag so a profile that somehow
+   has it set is not silently ignored. */
+export function testConfig(profile) {
+  const p = profile || getActive() || {};
+  const prefs = p.preferences || {};
+  const settings = p.settings || {};
+  const oneOf = (v, list, dflt) => (list.indexOf(v) !== -1 ? v : dflt);
+  const num = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(max, n) : 0; };
+  return {
+    stopOnError: stopOnErrorMode(prefs.stopOnError),
+    difficulty: oneOf(prefs.difficulty, ["normal", "expert", "master"], "normal"),
+    minWpm: num(prefs.minWpm, 400),
+    minAcc: num(prefs.minAcc, 100),
+    minBurst: num(prefs.minBurst, 400),
+    confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
+    lazyMode: !!prefs.lazyMode,
+    strictSpace: !!prefs.strictSpace,
+    blindMode: !!(prefs.blindMode || settings.blindMode),
+    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "replace"),
+    quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
+    punctuation: !!settings.punctuation,
+    numbers: !!settings.numbers,
+  };
+}
 
 export function newProfile(name = "Default") {
   return {

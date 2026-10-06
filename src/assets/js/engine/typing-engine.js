@@ -96,7 +96,13 @@ export class TypingEngine {
     this.keylog = [];
     this._keylogTs = 0;
 
-    this.renderer = new Renderer(this.textEl, opts.caret || "line", { autoScroll: opts.autoScroll !== false });
+    this.renderer = new Renderer(this.textEl, opts.caret || "line", {
+      autoScroll: opts.autoScroll !== false,
+      /* Display only, both of them: the engine counts an error the same
+         way whatever the surface shows. See Renderer.setIncorrect. */
+      blind: !!opts.blindMode,
+      typos: opts.indicateTypos,
+    });
 
     this.target = "";       // chars (string)
     this.targetArr = [];
@@ -133,6 +139,61 @@ export class TypingEngine {
     this.forgiveErrors = !!opts.forgiveErrors;
     this.ignoreCapitalization = !!opts.ignoreCapitalization;
     this.skipPunctuation = !!opts.skipPunctuation;
+
+    /* ── Test behaviour ──────────────────────────────────────────
+       Every one of these defaults to "today": an engine built without
+       them behaves exactly as it did before they existed, which is
+       what keeps the replay player, the home sprint and the games
+       unchanged.
+
+       stopOnError  "off" | "word" | "letter". "letter" is the old
+                    boolean (the caret will not advance until the right
+                    key) and is simply freedom=false, so both spellings
+                    work. "word" lets you type past wrong letters but
+                    refuses the space that would leave the word until
+                    the word is right.
+       difficulty   "normal" | "expert" | "master". Expert fails the run
+                    when a word is left with an error still in it;
+                    master fails it on the first wrong key.
+       minWpm / minAcc / minBurst
+                    0 = off. Below the number, the run fails. Speed and
+                    accuracy are judged at the end of each word from the
+                    third word on (two words of grace, because wpm over
+                    the first second of a run is noise) and once more at
+                    the finish; burst is the wpm of the single word just
+                    completed and is judged on every word.
+       confidenceMode "off" | "on" | "max". "on": backspace stops at the
+                    start of the current word. "max": no backspace.
+       lazyMode     accents are optional: e matches é. Comparison only;
+                    the text on screen keeps its accents.
+       strictSpace  a space is only ever right where a space is
+                    expected. See the two places it is read in onChar.
+       splitAt      0..1. Snapshot the counters at that fraction of the
+                    run so finish() can also report the part after it
+                    (the "comeback" challenge scores its second half). */
+    if (opts.stopOnError === "letter" || opts.stopOnError === true) this.freedom = false;
+    this.stopOnWord = opts.stopOnError === "word";
+    this.difficulty = opts.difficulty === "expert" || opts.difficulty === "master" ? opts.difficulty : "normal";
+    const floor = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+    this.minWpm = floor(opts.minWpm);
+    this.minAcc = floor(opts.minAcc);
+    this.minBurst = floor(opts.minBurst);
+    this.confidenceMode = opts.confidenceMode === "on" || opts.confidenceMode === "max" ? opts.confidenceMode : "off";
+    this.lazyMode = !!opts.lazyMode;
+    this.strictSpace = !!opts.strictSpace;
+    this.splitAt = floor(opts.splitAt) < 1 ? floor(opts.splitAt) : 0;
+    /* timeLimitSec: end a text-bounded mode at a deadline as well
+       (a custom word test "limited by time"). The mode keeps its name,
+       which is what every privacy and recording rule keys on; only the
+       clock is borrowed from time mode. */
+    this.timed = floor(opts.timeLimitSec) > 0;
+    if (this.timed) this.duration = floor(opts.timeLimitSec) * 1000;
+    /* null while a run is alive or ended normally; { reason, ... } once
+       it has failed. A failed run still reaches onFinish (the page
+       shows the card) but carries this, and nothing records it. */
+    this.failed = null;
+    this._wordsDone = 0;
+    this._split = null;
     this.tickHandle = null;
 
     this.host.dataset.mode = this.mode;
@@ -144,6 +205,9 @@ export class TypingEngine {
       onBackspace: (word) => this.onBackspace(word),
       onRestart: () => this.restart(),
       onEscape: () => this.escape(),
+      /* "off" | "tab" | "esc" | "enter": which single key restarts.
+         A value or a function; the engine reads no storage itself. */
+      quickRestart: () => (typeof opts.quickRestart === "function" ? opts.quickRestart() : opts.quickRestart) || "off",
       onPaste: () => toast("Paste disabled — practice the keys.", "bad"),
       // IME + blur paths no longer auto-pause. Mobile browsers
       // fire compositionstart on programmatic input.value writes
@@ -258,6 +322,10 @@ export class TypingEngine {
     this._pauseAt = 0;
     this._userPaused = false;
     this._erroredCursorSet = new Set();
+    this.failed = null;
+    this._wordsDone = 0;
+    this._split = null;
+    delete this.host.dataset.failed;
     this.host.dataset.state = "ready";
     this.renderer.setText(this._paragraphs || this.target);
     this.updateLive(0, 100);
@@ -300,6 +368,21 @@ export class TypingEngine {
     this._lastTypedAt = ts;
     if (!this.running && !this.finished) this.beginRunning(ts);
     if (this.finished) return;
+    /* Stop on error, "word": the space that would LEAVE a word with an
+       error still in it is refused. Refused means inert: it is not
+       logged, not counted as a keystroke and not counted as an error
+       (the wrong letters already were). That is deliberate. Because
+       the refused key never enters the keystroke log, a shared replay
+       of this run goes through an ordinary engine and paints the same
+       screen, so "word" needs no bit in the share mask. */
+    if (this.stopOnWord && ch === " " && this._spaceBlocked()) {
+      this.host.dataset.refused = "true";
+      return;
+    }
+    if (this.host.dataset.refused) delete this.host.dataset.refused;
+    if (this.splitAt && !this._split && this._pastSplit(ts)) {
+      this._split = { correctChars: this.correctChars, keys: this.totalKeystrokes, ms: ts - this.startTs };
+    }
     /* Logged here, next to totalKeystrokes++, so the log and the
        keystroke count stay one-to-one: every key that counts is in the
        log, and a key dropped by the _ignoreUntil guard above is in
@@ -321,10 +404,12 @@ export class TypingEngine {
 
     // ── Preferences-driven equivalence ──────────────────────────
     // ignoreCapitalization: case-insensitive match.
-    let correct = this.ignoreCapitalization
-      ? ch.toLowerCase() === (expected || "").toLowerCase()
-      : ch === expected;
+    let correct = this._same(ch, expected);
     let extras = [];
+    /* Set when forgiveErrors swallowed a dropped letter. The keystroke
+       itself is then "correct", but a letter was still missed, and
+       master difficulty judges the miss. */
+    let forgave = false;
 
     // skipPunctuation: any expected punctuation char auto-clears, no
     // matter what the user types. We mark each skipped position correct
@@ -339,9 +424,7 @@ export class TypingEngine {
       // Re-evaluate against the new expected char.
       const nextExpected = this.targetArr[this.cursor];
       if (nextExpected !== undefined) {
-        correct = this.ignoreCapitalization
-          ? ch.toLowerCase() === (nextExpected || "").toLowerCase()
-          : ch === nextExpected;
+        correct = this._same(ch, nextExpected);
       }
     }
 
@@ -349,7 +432,18 @@ export class TypingEngine {
     // the next word. We mark unfilled positions in the current word
     // incorrect-skipped (correct=false) but advance the cursor past
     // the upcoming space.
-    if (this.spaceSkipsWords && ch === " " && expected !== " ") {
+    /* strictSpace, first of two: a space inside a word is an error on
+       THAT letter and nothing kinder. Today's engine is already that
+       strict when no assist is on (see "Pressed space mid-word" just
+       below), so what strict space actually removes is the two lenient
+       readings an assist adds: this jump to the next word, and the
+       forgiveErrors look-ahead further down that reads a space typed
+       on a word's last letter as "dropped one letter, carried on". It
+       outranks both switches. */
+    if (this.spaceSkipsWords && !this.strictSpace && ch === " " && expected !== " ") {
+      /* Leaving a word with holes in it is an uncorrected error by
+         definition, which is all expert needs to know. */
+      const skipFails = this.difficulty !== "normal";
       while (this.cursor < this.targetArr.length && this.targetArr[this.cursor] !== " ") {
         if (!this.typed[this.cursor]) {
           this.renderer.setIncorrect(this.cursor, "·");
@@ -366,6 +460,7 @@ export class TypingEngine {
       this.renderer.moveCaretTo(this.cursor);
       this.lastKeyTs = ts;
       this.lastWordStartTs = ts;
+      if (skipFails) this.fail(this.difficulty);
       return;
     }
 
@@ -378,16 +473,16 @@ export class TypingEngine {
     // EXPECTED char one position ahead, treat as a "skipped char" —
     // the user dropped one and continued. Auto-insert a synthetic
     // wrong on the missed position and advance.
-    if (!correct && this.forgiveErrors && expected !== undefined) {
+    /* strictSpace, second of two: a space is never the forgiven key. */
+    if (!correct && this.forgiveErrors && expected !== undefined && !(this.strictSpace && ch === " ")) {
       const next = this.targetArr[this.cursor + 1];
-      const matchAhead = next !== undefined && (this.ignoreCapitalization
-        ? ch.toLowerCase() === next.toLowerCase()
-        : ch === next);
+      const matchAhead = next !== undefined && this._same(ch, next);
       if (matchAhead) {
         // Mark current as incorrect-skipped but quiet, advance one.
         this.renderer.setIncorrect(this.cursor, "·");
         this.errors++;
         this.cursor++;
+        forgave = true;
         correct = true; // the keystroke is correct for the next slot
       }
     }
@@ -419,6 +514,7 @@ export class TypingEngine {
     this.typed[this.cursor] = { ch, correct, extras, ts, keyMs };
 
     // Word-WPM bookkeeping: when finishing a word boundary, snapshot.
+    let wordWpm = -1;
     if (expected === " " && correct) {
       const wordMs = ts - this.lastWordStartTs;
       // assume 5-char standard word: chars in this word = positions since last space
@@ -426,6 +522,10 @@ export class TypingEngine {
       const wpm = (wordChars / 5) / (wordMs / 60000 || 1);
       if (wpm > 0 && wpm < 400) this.perWordWpm.push(wpm);
       this.lastWordStartTs = ts;
+      this._wordsDone++;
+      /* A word that took no measurable time (a replay fed in one
+         tick) has no burst to judge; Infinity passes every minimum. */
+      wordWpm = wordMs > 0 ? wpm : Infinity;
     }
 
     // Advance cursor if freedom-allowed or correct.
@@ -433,6 +533,10 @@ export class TypingEngine {
       this.cursor++;
       this.renderer.moveCaretTo(this.cursor);
     }
+
+    /* Difficulty and the minimums, judged after the key is painted so
+       the card that follows shows the keystroke that ended the run. */
+    if (this._judge(correct && !forgave, wordWpm, ts)) return;
 
     // Check end conditions. Adaptive mode is bounded (a 60-word session
     // generated from your weak keys); zen mode is endless and only ends
@@ -462,9 +566,109 @@ export class TypingEngine {
     return n;
   }
 
+  /* Is `ch` the key for `expected`, under the settings in force?
+     One comparison for every place that asks, so lazy mode and ignore
+     capitalization cannot be honoured in one branch and forgotten in
+     another. Lazy mode folds accents on BOTH sides (NFD, then drop the
+     combining marks U+0300..U+036F) for the comparison only; the fold
+     is skipped for plain ASCII pairs, which is every keystroke of an
+     English run, so the hot path pays one comparison and no more. */
+  _same(ch, expected) {
+    if (expected === undefined || expected === null) return false;
+    if (ch === expected) return true;
+    let a = ch, b = expected;
+    if (this.lazyMode && (a.charCodeAt(0) > 127 || b.charCodeAt(0) > 127)) {
+      a = a.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      b = b.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (a === b) return true;
+    }
+    return this.ignoreCapitalization ? a.toLowerCase() === b.toLowerCase() : false;
+  }
+
+  /* Every position of the word the caret is in (or has just reached
+     the end of) holds a correct keystroke. A hole counts as wrong: the
+     forgiveErrors skip leaves one. */
+  _wordClean() {
+    for (let i = this.cursor - 1; i >= 0; i--) {
+      if (this.targetArr[i] === " ") break;
+      const t = this.typed[i];
+      if (!t || !t.correct) return false;
+    }
+    return true;
+  }
+
+  /* Stop on error, "word": would this space leave the word, and is the
+     word not right yet? Three ways a space leaves a word: it is the
+     expected space; space-skips-words jumps out mid-word; forgiveErrors
+     reads a space on the last letter as a dropped letter. The last two
+     leave the word incomplete by definition. */
+  _spaceBlocked() {
+    const expected = this.targetArr[this.cursor];
+    if (expected === undefined) return false;
+    if (expected === " ") return !this._wordClean();
+    if (this.strictSpace) return false;
+    if (this.spaceSkipsWords) return true;
+    return this.forgiveErrors && this.targetArr[this.cursor + 1] === " ";
+  }
+
+  _pastSplit(ts) {
+    if (this.mode === "time" || this.mode === "tape") return (ts - this.startTs) >= this.duration * this.splitAt;
+    return this.cursor >= this.targetArr.length * this.splitAt;
+  }
+
+  /* Decide whether the keystroke just handled ends the run in failure.
+     Returns true when it did (the caller stops there). `ok` is false
+     for a wrong key and for a forgiven dropped letter; `wordWpm` is the
+     burst of the word just completed, or -1 when no word ended. */
+  _judge(ok, wordWpm, ts) {
+    if (this.finished) return true;
+    if (!ok && this.difficulty === "master") return this.fail("master");
+    if (wordWpm < 0) return false;
+    /* A word has just been submitted: the caret sits one past its
+       space, so step back over the space to look at the word. */
+    if (this.difficulty !== "normal") {
+      this.cursor--;
+      const clean = this._wordClean();
+      this.cursor++;
+      if (!clean) return this.fail("expert");
+    }
+    if (this.minBurst && wordWpm < this.minBurst) {
+      return this.fail("minBurst", { value: Math.round(wordWpm), min: this.minBurst });
+    }
+    if (this._wordsDone >= 3) {
+      const ms = ts - this.startTs;
+      const w = netWpm(this.correctChars, ms);
+      if (this.minWpm && w < this.minWpm) return this.fail("minWpm", { value: Math.round(w), min: this.minWpm });
+      const a = accuracy(this.correctChars, this.totalKeystrokes);
+      if (this.minAcc && a < this.minAcc) return this.fail("minAcc", { value: Math.round(a), min: this.minAcc });
+    }
+    return false;
+  }
+
+  /* End the run as failed. Always returns true so a caller can write
+     `return this.fail(...)`. finish() does the rest: the same payload
+     as any run, plus `failed`, so the page can show the card. What the
+     page must NOT do with it (record it, count it, share it) is the
+     page's side of the contract; see handleFinish in practice-boot. */
+  fail(reason, detail) {
+    if (this.finished) return true;
+    this.failed = Object.assign({ reason }, detail || {});
+    this.finish();
+    return true;
+  }
+
   onBackspace(wholeWord = false) {
     if (this.finished) return;
     if (this.cursor === 0) return;
+    /* Confidence mode. Checked before the log on purpose: a refused
+       backspace never happened as far as the keystroke log is
+       concerned, so a replay of the run needs no setting to agree with
+       it. "max" has no backspace at all; "on" treats the start of the
+       current word as a wall (the space before it is not yours to take
+       back, and Ctrl+Backspace stops at the same wall because it
+       starts on a letter and walks to the word's first one). */
+    if (this.confidenceMode === "max") return;
+    if (this.confidenceMode === "on" && this.targetArr[this.cursor - 1] === " ") return;
     const ts = this.now();
     this.lastKeyTs = ts;
     this._klog(wholeWord ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
@@ -500,7 +704,7 @@ export class TypingEngine {
       if (!this.running) return;
       this.tickLive();
       // Don't tick the deadline while paused.
-      if (!this._pauseAt && (this.mode === "time" || this.mode === "tape") && this.now() - this.startTs >= this.duration) {
+      if (!this._pauseAt && (this.mode === "time" || this.mode === "tape" || this.timed) && this.now() - this.startTs >= this.duration) {
         this.finish();
         return;
       }
@@ -562,7 +766,7 @@ export class TypingEngine {
       if (wel) wel.textContent = String(Math.round(wpm));
       if (ael) ael.textContent = String(Math.round(acc));
       if (tel) {
-        if (this.mode === "time" || this.mode === "tape") {
+        if (this.mode === "time" || this.mode === "tape" || this.timed) {
           const remain = Math.max(0, this.duration - (ms || 0));
           tel.textContent = String(Math.ceil(remain / 1000));
           if (tlb) tlb.textContent = "seconds left";
@@ -603,6 +807,33 @@ export class TypingEngine {
     const r = rawWpm(this.totalKeystrokes, ms);
     const acc = accuracy(this.correctChars, this.totalKeystrokes);
     const cons = consistency(this.perWordWpm);
+    /* The last word of a text has no space after it, so nothing above
+       ever submitted it, and a timed run can drift under a minimum
+       after its last word boundary. Judge both here. A run with no
+       keystrokes in it (Esc on a fresh surface) has nothing to fail. */
+    if (!this.failed && this.totalKeystrokes > 0) {
+      if (this.difficulty !== "normal" && this.cursor >= this.targetArr.length && !this._wordClean()) {
+        this.failed = { reason: "expert" };
+      } else if (this.minWpm && w < this.minWpm) {
+        this.failed = { reason: "minWpm", value: Math.round(w), min: this.minWpm };
+      } else if (this.minAcc && acc < this.minAcc) {
+        this.failed = { reason: "minAcc", value: Math.round(acc), min: this.minAcc };
+      }
+    }
+    if (this.failed) this.host.dataset.failed = this.failed.reason;
+    /* The part of the run after the split, for a challenge that scores
+       only that part. Null when no split was asked for or the run ended
+       before reaching it (then there is no second half to score). */
+    let afterSplit = null;
+    if (this._split) {
+      const sMs = ms - this._split.ms;
+      const sCorrect = this.correctChars - this._split.correctChars;
+      afterSplit = {
+        wpm: netWpm(sCorrect, sMs),
+        accuracy: accuracy(sCorrect, this.totalKeystrokes - this._split.keys),
+        ms: sMs,
+      };
+    }
     // Paint the FINAL live stats once before stopping the loop so the
     // user actually sees 100% / final wpm in the toolbar -- otherwise
     // the last paint reflects the state before the closing keystroke
@@ -635,6 +866,11 @@ export class TypingEngine {
       // hitting Esc after only typing a few characters).
       endCursor: this.cursor,
       targetLen: this.targetArr.length,
+      /* null, or { reason: "expert" | "master" | "minWpm" | "minAcc" |
+         "minBurst", value?, min? }. A failed run is shown and then
+         dropped: never recorded, never a best, never shared. */
+      failed: this.failed,
+      afterSplit,
     });
   }
 

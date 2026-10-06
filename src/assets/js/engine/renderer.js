@@ -13,6 +13,27 @@ export class Renderer {
        lines inside their own box either way -- there is nothing else
        to look at there. */
     this.autoScroll = options.autoScroll !== false;
+    /* Two display-only settings (Settings -> Test behaviour).
+
+       blind: a wrong key paints exactly like a right one. The engine
+       still counts it; the results card is where you find out.
+
+       typos: what a wrong key shows.
+         "replace"  the typed character takes the place of the target
+                    glyph. This is what the surface has always done, so
+                    it is the default.
+         "off"      the target glyph stays; only the colour changes.
+         "below"    the target glyph stays and the typed character is
+                    drawn under it by CSS (an absolutely positioned
+                    ::after reading data-typed), which takes no room in
+                    the line. Neither "off" nor "below" ever changes a
+                    glyph, so neither can move a character and neither
+                    touches the position cache below: they are, if
+                    anything, cheaper per keystroke than "replace". */
+    this.blind = !!options.blind;
+    this.typos = options.typos === "off" || options.typos === "below" ? options.typos : "replace";
+    if (this.typos === "replace") delete container.dataset.typos;
+    else container.dataset.typos = this.typos;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the
        rAF loop in _startFollowAnim is the only thing that writes
        window.scrollY, and every keystroke does its band arithmetic
@@ -447,11 +468,16 @@ export class Renderer {
     }
   }
   setIncorrect(i, typedCh) {
+    if (this.blind) { this.setCorrect(i); return; }
     const c = this.chars[i]; if (!c) return;
     c.el.classList.remove("tt-char--correct", "tt-char--extra");
     c.el.classList.add("tt-char--incorrect");
     if (c.isSpace) {
       c.el.dataset.typed = typedCh || "";
+    } else if (this.typos !== "replace") {
+      /* No glyph swap: record what was typed and let CSS decide whether
+         to show it. A whitespace typo has nothing to draw. */
+      c.el.dataset.typed = typedCh && /\S/.test(typedCh) ? typedCh : "";
     } else if (typedCh && /\S/.test(typedCh)) {
       // Only swap visible content for printable, non-whitespace
       // chars. Whitespace typed against a letter target would

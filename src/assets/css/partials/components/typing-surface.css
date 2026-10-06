@@ -319,6 +319,12 @@
 .tt-char--extra{color:var(--bad);background:color-mix(in oklab, var(--bad) 15%, transparent)}
 .tt-char--space{position:relative}
 .tt-char--space.tt-char--incorrect{background:color-mix(in oklab, var(--bad) 15%, transparent)}
+/* Indicate typos: "below" (Settings -> Test behaviour). The target glyph
+   stays put and what was typed hangs under it. Absolutely positioned,
+   so it takes no room in the line and cannot move a character: the
+   renderer's position cache stays valid. */
+.tt-text[data-typos="below"] .tt-char{position:relative}
+.tt-text[data-typos="below"] .tt-char--incorrect[data-typed]:not([data-typed=""])::after{content:attr(data-typed);position:absolute;left:0;right:0;top:92%;font-size:.55em;line-height:1;text-align:center;color:var(--bad);text-decoration:none;pointer-events:none}
 /* Whitespace mark — driven by `data-whitespace` on <html>. The mark
    is rendered as a ::before overlay positioned absolutely so it doesn't
    add width — only the natural space character contributes layout
