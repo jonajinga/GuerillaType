@@ -1,0 +1,360 @@
+#!/usr/bin/env node
+/* The storage schema and the data layer sync is built on.
+
+   No browser: a localStorage stand-in, and the real storage.js,
+   profiles.js, adaptive.js and session-recorder.js.
+
+   What this gate is for, in the order the trouble was found:
+
+   A. THE SILENT SKIP. migrate() used to read a missing version marker as
+      "already current", and the marker was only ever written at the end
+      of a migration. So a browser that first visited on schema N had no
+      marker, was called current at N+1, and never ran a migration
+      again. Harmless while migrations only added fields; not harmless
+      for schema 6, which MOVES lesson bests out of their own keys. A
+      browser that skipped the move would show every lesson as never
+      cleared. Section A is that browser.
+
+   B. The move itself: lesson bests and quote collections go into every
+      profile, the old keys go only after the profiles are safely
+      written, and a full disk loses nothing.
+
+   C. updateActive() stamps the time a setting changed, per field, and
+      stamps nothing when no setting changed.
+
+   D. Resets leave a note, and "Reset adaptive model" starts an epoch.
+
+   E. Import merges a backup instead of replacing the profile, and
+      Export leaves this browser's sync bookkeeping out of the file.
+
+   F. TWO TABS. The per-finger and per-character counts are sums, and
+      the recorder used to write them back wholesale from whatever the
+      page had in memory, so the second tab to finish a run erased the
+      first tab's counts. They are saved as deltas now.
+
+   Usage: node scripts/check-storage-migrations.mjs
+          npm run storage-migrations */
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`);
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* ---- a localStorage that counts writes and can be made to refuse ---- */
+const store = {
+  _d: new Map(),
+  writes: 0,
+  refuse: null,          // (key) => true to throw a quota error
+  getItem(k) { return this._d.has(k) ? this._d.get(k) : null; },
+  setItem(k, v) {
+    if (this.refuse && this.refuse(k)) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+    this.writes++; this._d.set(k, String(v));
+  },
+  removeItem(k) { this._d.delete(k); },
+  key(i) { return [...this._d.keys()][i] ?? null; },
+  get length() { return this._d.size; },
+  clear() { this._d.clear(); },
+};
+globalThis.localStorage = store;
+/* Seed values are stored the way the app stores them: as JSON. That
+   includes plain strings -- tt:active-profile holds a JSON-QUOTED id, and
+   seeding it bare makes the app fail to parse it and quietly fall back to
+   the first profile, which is exactly what the first draft of this gate
+   did. The few keys that really hold raw text are wrapped in raw(). */
+const raw = (text) => ({ __raw: text });
+function reset(seed = {}) {
+  store._d.clear(); store.writes = 0; store.refuse = null;
+  for (const [k, v] of Object.entries(seed)) store._d.set(k, v && v.__raw !== undefined ? v.__raw : JSON.stringify(v));
+}
+const get = (k) => { const v = store.getItem(k); try { return v === null ? null : JSON.parse(v); } catch { return v; } };
+const keys = () => [...store._d.keys()].sort();
+
+const storage = await mod("src/assets/js/storage.js");
+const profiles = await mod("src/assets/js/profiles.js");
+const { AdaptiveModel } = await mod("src/assets/js/engine/adaptive.js");
+const { recordSession } = await mod("src/assets/js/engine/session-recorder.js");
+const { SCHEMA_VERSION, migrate } = storage;
+
+/* A profile as schema 4 wrote it: no modeBests, no gameStats, no
+   lessonBests, the short id, and the hard-coded `version: 2` that
+   newProfile() stamped for months regardless of the real schema. */
+function v4Profile(id, name, over = {}) {
+  return {
+    version: 2, id, name, createdAt: "2026-06-01T00:00:00.000Z",
+    settings: { layout: "qwerty", language: "en-1k" },
+    preferences: { showVirtualKeyboard: false, keyboardFingerColors: false, whitespaceMark: "bullet" },
+    lifetime: { sessions: 3, chars: 300, correctChars: 290, totalMs: 90000, bestWpm: 50, bestAccuracy: 97, streakDays: 1, lastDay: "2026-06-01" },
+    perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {},
+    missedWords: { the: { n: 2, last: 1 } }, sessions: [], daily: {}, hourly: {}, achievements: [],
+    challengeBests: {}, lessonResults: [], sessionsByLesson: {}, bookProgress: {}, corpusProgress: {},
+    ...over,
+  };
+}
+const BEST = (wpm) => ({ wpm, acc: 95, at: "2026-06-02T00:00:00.000Z" });
+
+chk(SCHEMA_VERSION === 6, "this gate was written for schema 6 (extend it with the schema)", SCHEMA_VERSION);
+
+/* ------------------------------------------------------------------ */
+console.log("\n## A. The silent skip: a browser with data and no version marker");
+reset({
+  "tt:profiles": [v4Profile("p_aaaaaa", "Default"), v4Profile("p_bbbbbb", "Work")],
+  "tt:active-profile": "p_aaaaaa",
+  "tt:lesson-best-1": BEST(30), "tt:lesson-best-2": BEST(31), "tt:lesson-best-custom:c_x1": BEST(44),
+});
+chk(get("tt:meta") === null, "the browser has profiles and no marker (the case that used to be called current)");
+migrate();
+{
+  const ps = get("tt:profiles");
+  chk(get("tt:meta") && get("tt:meta").version === 6, "it is migrated, and the marker is written", JSON.stringify(get("tt:meta")));
+  chk(ps.every((p) => p.version === 6), "both profiles are at schema 6");
+  chk(ps.every((p) => p.lessonBests && p.lessonBests["1"] && p.lessonBests["2"] && p.lessonBests["custom:c_x1"]),
+    "the lesson bests are in the profiles: nothing reads as never cleared", Object.keys(ps[0].lessonBests).join(","));
+  chk(ps.every((p) => p.modeBests && p.gameStats && typeof p.missedWordsPeak === "number"), "the schema 5 step ran too (it was being skipped the same way)");
+  chk(typeof store.getItem("tt:device-id") === "string", "a device id was minted");
+  chk(ps.every((p) => p.preferences.showVirtualKeyboard === false && p.preferences.whitespaceMark === "bullet"),
+    "the steps before schema 5 were NOT run: settings this browser has had for months are untouched",
+    JSON.stringify(ps[0].preferences));
+}
+{
+  reset();
+  migrate();
+  chk(get("tt:meta") && get("tt:meta").version === 6, "a brand-new browser gets a marker straight away, so the question cannot come up again");
+  chk(store.getItem("tt:profiles") === null && store.getItem("tt:device-id") === null, "and nothing else: there was nothing to migrate", keys().join(","));
+}
+{
+  reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: 6 } });
+  const before = store.getItem("tt:profiles");
+  store.writes = 0;
+  migrate(); migrate();
+  chk(store.writes === 0 && store.getItem("tt:profiles") === before, "a browser already at 6 is not written to at all", `${store.writes} writes`);
+}
+{
+  // The old marker-present path still runs every step it always did.
+  reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: 3 } });
+  migrate();
+  const p = get("tt:profiles")[0];
+  chk(p.preferences.showVirtualKeyboard === true && p.version === 6, "a browser marked at 3 still gets the 3 -> 4 step, then 5 and 6");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## B. Schema 6 moves lesson bests and quote collections into the profile");
+{
+  const colls = [{ id: "c_one", name: "Stoics", ids: ["q1", "q2"], createdAt: "2026-06-01T00:00:00.000Z" }];
+  reset({
+    "tt:meta": { version: 5 },
+    "tt:profiles": [
+      { ...v4Profile("p_aaaaaa", "Default"), version: 5, lessonBests: { "1": BEST(60) } },   // already better than the key
+      { ...v4Profile("p_bbbbbb", "Work"), version: 5 },
+      null,
+    ],
+    "tt:active-profile": "p_bbbbbb",
+    "tt:lesson-best-1": BEST(30), "tt:lesson-best-7": BEST(40), "tt:lesson-best-9": raw("{not json"),
+    "tt:collections": colls,
+    "tt:active-collection": "c_one", "tt:active-collection-index": 1,
+    "tt:custom-texts": [{ id: "c_txt" }], "tt:theme": raw("dark"),
+  });
+  migrate();
+  const ps = get("tt:profiles");
+  chk(ps.length === 3 && ps[2] === null, "a null entry in the list is stepped over, not thrown on");
+  chk(ps[0].lessonBests["1"].wpm === 60, "a profile that already has a better best keeps it", ps[0].lessonBests["1"].wpm);
+  chk(ps[1].lessonBests["1"].wpm === 30 && ps[0].lessonBests["7"].wpm === 40 && ps[1].lessonBests["7"].wpm === 40,
+    "every profile gets the bests: they were shared, so each has been looking at the same list");
+  chk(!("9" in ps[0].lessonBests), "an unreadable best is skipped");
+  chk(same(ps[0].collections, colls) && same(ps[1].collections, colls), "every profile gets the collections");
+  chk(ps[0].collectionsAt && ps[1].collectionsAt, "stamped, so sync knows when the list was last touched");
+  chk(!keys().some((k) => /^tt:lesson-best-/.test(k)) && store.getItem("tt:collections") === null,
+    "the old keys are gone", keys().join(","));
+  chk(get("tt:active-collection") === "c_one" && get("tt:active-collection-index") === 1 && get("tt:theme") === "dark" && !!get("tt:custom-texts"),
+    "what belongs to the browser stays where it was: the playing collection, the theme, custom texts");
+  chk(get("tt:active-profile") === "p_bbbbbb", "the open profile is still the open profile");
+
+  // Their own copy each.
+  profiles.saveCollections([]);
+  const after = get("tt:profiles");
+  chk(after[1].collections.length === 0 && after[0].collections.length === 1, "each profile has its own copy: emptying one leaves the other");
+}
+{
+  reset({ "tt:meta": { version: 5 }, "tt:profiles": [{ ...v4Profile("p_aaaaaa", "Default"), version: 5 }] });
+  migrate();
+  const p = get("tt:profiles")[0];
+  chk(same(p.lessonBests, {}) && same(p.collections, []) && !p.collectionsAt, "with nothing to move, the fields are declared empty and unstamped");
+}
+{
+  // A full disk.
+  const seed = {
+    "tt:meta": { version: 5 },
+    "tt:profiles": [{ ...v4Profile("p_aaaaaa", "Default"), version: 5 }],
+    "tt:lesson-best-3": BEST(33), "tt:collections": [{ id: "c_one", name: "x", ids: [] }],
+  };
+  reset(seed);
+  store.refuse = (k) => k === "tt:profiles";
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(threw, "when the profiles cannot be written, the migration says so instead of carrying on");
+  chk(store.getItem("tt:lesson-best-3") !== null && store.getItem("tt:collections") !== null,
+    "and the old keys are still there: a full disk costs nobody their lesson history");
+  chk(get("tt:meta").version === 5, "the marker is not advanced past a step that did not happen");
+  store.refuse = null;
+  migrate();
+  chk(get("tt:meta").version === 6 && get("tt:profiles")[0].lessonBests["3"].wpm === 33 && store.getItem("tt:lesson-best-3") === null,
+    "the next page load finishes the job");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## C. A changed setting is stamped, per field; an unchanged write stamps nothing");
+reset();
+migrate();
+{
+  const p0 = profiles.getActive();
+  chk(p0.version === 6 && same(p0.lessonBests, {}) && same(p0.collections, []) && /^[0-9a-f-]{36}$/.test(p0.id), "a new profile is born at schema 6 with both new fields");
+  const a = profiles.updateActive((p) => { p.lifetime.sessions += 1; return p; });
+  chk(!a.settingsAt && !a.preferencesAt && !a.collectionsAt && !a.nameAt, "a write that changes no setting stamps nothing");
+  const b = profiles.updateActive((p) => { p.preferences.soundTheme = "typewriter"; p.settings.language = "en-5k"; return p; });
+  chk(same(Object.keys(b.preferencesAt), ["soundTheme"]) && same(Object.keys(b.settingsAt), ["language"]),
+    "changing two settings stamps exactly those two", JSON.stringify({ p: b.preferencesAt, s: b.settingsAt }));
+  const t1 = b.preferencesAt.soundTheme;
+  const c = profiles.updateActive((p) => { p.preferences.caret = "block"; return p; });
+  chk(c.preferencesAt.soundTheme === t1 && !!c.preferencesAt.caret, "a later change to another setting leaves the first stamp alone");
+  const d = profiles.updateActive((p) => { p.preferences.soundTheme = "typewriter"; return p; });
+  chk(d.preferencesAt.soundTheme === t1, "writing the SAME value back is not a change");
+  const e = profiles.updateActive((p) => { p.preferences.customThemes = [{ id: "t1", tokens: { "--bg-0": "#000000" } }]; return p; });
+  chk(!!e.preferencesAt.customThemes, "a setting that is a list is stamped when the list changes");
+  profiles.renameProfile(e.id, "Night shift");
+  chk(!!profiles.getActive().nameAt && profiles.getActive().name === "Night shift", "renaming a profile stamps the name");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## D. Resets are remembered");
+{
+  profiles.setLessonBest(4, BEST(40)); profiles.setLessonBest("custom:c_x", BEST(41));
+  chk(profiles.getLessonBest(4).wpm === 40 && profiles.getLessonBest("custom:c_x").wpm === 41 && profiles.getLessonBest(5) === null, "lesson bests read and write through the profile");
+  profiles.updateActive((p) => { p.missedWords = {}; return profiles.markReset(p, "missed"); });
+  profiles.updateActive((p) => profiles.markReset(p, "corpus:quote:q1"));
+  const r = profiles.getActive().resets;
+  chk(r && /^\d{4}-/.test(r.missed) && /^\d{4}-/.test(r["corpus:quote:q1"]), "a reset leaves a dated note against its path", JSON.stringify(r));
+
+  profiles.updateActive((p) => {
+    p.perKey = { a: { n: 9, errors: 1, sumMs: 900 } }; p.perFinger = { "L-index": { n: 9, errors: 1, sumMs: 900 } };
+    p.perCharDetail = { a: { n: 9, errors: 1, sumMs: 900, lastSeen: 5, lastError: 4 } };
+    p.modelAt = "2026-06-01T00:00:00.000Z";
+    p.sync = { mode: "account", base: { perFinger: { "L-index": { n: 4, errors: 0, sumMs: 400 } }, perCharDetail: { a: { n: 4 } }, daily: { "2026-06-01": { sessions: 2 } } } };
+    return p;
+  });
+  const m = profiles.resetAdaptiveModel();
+  chk(same([m.perKey, m.perBigram, m.perTrigram, m.perFinger, m.perCharDetail], [{}, {}, {}, {}, {}]), "Reset adaptive model clears all five stores");
+  chk(/^\d{4}-/.test(m.modelEpoch) && m.modelAt === null, "and starts an epoch, which is what other devices will hear about");
+  chk(same(m.sync.base.perFinger, {}) && same(m.sync.base.perCharDetail, {}) && m.sync.base.daily["2026-06-01"].sessions === 2,
+    "what was folded in from other devices is forgotten for the model, and kept for activity");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## E. Import merges; Export leaves bookkeeping out");
+{
+  reset();
+  migrate();
+  const id = profiles.getActive().id;
+  const sess = (n, at) => ({ id: "s" + n, at, mode: "time", wpm: 50 + n, acc: 95, chars: 100, correctChars: 97, ms: 30000 });
+  profiles.updateActive((p) => {
+    p.sessions = [sess(2, "2026-06-02T00:00:00.000Z"), sess(1, "2026-06-01T00:00:00.000Z")];
+    p.lifetime = { ...p.lifetime, sessions: 2, chars: 200, bestWpm: 52 };
+    p.daily = { "2026-06-01": { sessions: 1, timeMs: 30000, chars: 100 }, "2026-06-02": { sessions: 1, timeMs: 30000, chars: 100 } };
+    p.sync = { mode: "local", base: {} };
+    return p;
+  });
+
+  // Export, through the same function the Settings button calls.
+  let exported = null;
+  const realCreate = URL.createObjectURL, realRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = (blob) => { exported = blob; return "blob:test"; };
+  URL.revokeObjectURL = () => {};
+  globalThis.document = { createElement: () => ({ click() {} }) };
+  profiles.exportJson();
+  URL.createObjectURL = realCreate; URL.revokeObjectURL = realRevoke;
+  const file = JSON.parse(await exported.text());
+  chk(file.version === 6 && file.profiles.length === 1 && file.profiles[0].sessions.length === 2, "the file holds the profile at the current schema");
+  chk(!("sync" in file.profiles[0]), "and not this browser's sync bookkeeping");
+
+  // Type more, then import the older file over it.
+  profiles.updateActive((p) => {
+    p.sessions.unshift(sess(3, "2026-06-03T00:00:00.000Z"));
+    p.lifetime.sessions = 3; p.lifetime.chars = 300; p.lifetime.bestWpm = 53;
+    p.daily["2026-06-03"] = { sessions: 1, timeMs: 30000, chars: 100 };
+    return p;
+  });
+  const asFile = (obj) => ({ text: async () => JSON.stringify(obj) });
+  const rep1 = await profiles.importJson(asFile(file));
+  const me = profiles.getProfiles().find((p) => p.id === id);
+  chk(same(rep1, { added: 0, merged: 1, skipped: 0 }), "importing a backup of a profile that is here MERGES it", JSON.stringify(rep1));
+  chk(me.sessions.length === 3 && me.sessions[0].id === "s3", "the run typed after the export is still there (import used to replace the profile and lose it)");
+  chk(me.lifetime.sessions === 3 && me.lifetime.chars === 300 && me.daily["2026-06-01"].chars === 100, "and nothing is doubled", JSON.stringify(me.lifetime));
+  chk(me.sync && me.sync.mode === "local", "this browser's own bookkeeping survives an import");
+
+  // A file with a stranger, a null, and bookkeeping that must not be trusted.
+  const other = { ...file.profiles[0], id: "11111111-2222-4333-8444-555555555555", name: "From the laptop", sync: { mode: "account", account: "someone-else", base: { daily: { x: { sessions: 99 } } } } };
+  delete other.lessonBests; delete other.collections; delete other.gameStats;      // written by an older version
+  const rep2 = await profiles.importJson(asFile({ version: 4, profiles: [other, null, { name: "no id" }] }));
+  const added = profiles.getProfiles().find((p) => p.id === other.id);
+  chk(same(rep2, { added: 1, merged: 0, skipped: 2 }), "a profile that is not here is added; things that are not profiles are skipped", JSON.stringify(rep2));
+  chk(added && !("sync" in added), "sync bookkeeping found in a file is never taken");
+  chk(added && same(added.lessonBests, {}) && Array.isArray(added.collections) && added.gameStats && added.version === 6, "a file from an older version is filled out to the current shape");
+  let bad = false;
+  try { await profiles.importJson(asFile({ nope: true })); } catch { bad = true; }
+  chk(bad, "a file that is not a backup is refused");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## F. Two tabs no longer erase each other's counts");
+{
+  reset();
+  migrate();
+  const result = (over = {}) => ({ mode: "time", duration: 30, wpm: 60, raw: 62, accuracy: 97, consistency: 80, chars: 50, correctChars: 48, errors: 2, ms: 30000, target: "the quick", ...over });
+  // Two pages open on the same profile, each with its own model in memory.
+  const tabA = new AdaptiveModel(profiles.getActive(), { layout: "qwerty" });
+  const tabB = new AdaptiveModel(profiles.getActive(), { layout: "qwerty" });
+  for (let i = 0; i < 3; i++) tabA.record(null, "f", true, 100, null);
+  for (let i = 0; i < 2; i++) tabB.record(null, "f", true, 100, null);
+  recordSession(result(), tabA.serializeForSave());
+  recordSession(result(), tabB.serializeForSave());
+  let p = profiles.getActive();
+  chk(p.perCharDetail.f.n === 5, "per-character counts from both tabs are kept (the second save used to leave 2)", p.perCharDetail.f.n);
+  const fingerTotal = Object.values(p.perFinger).reduce((n, e) => n + e.n, 0);
+  chk(fingerTotal === 5, "per-finger counts too", fingerTotal);
+  chk(p.perKey.f.n === 2, "the capped per-key model is still simply the last writer's, as before", p.perKey.f.n);
+  chk(p.lifetime.sessions === 2 && /^\d{4}-/.test(p.modelAt), "both runs are recorded, and the profile notes when keystrokes were last recorded");
+
+  // A second run on the same page saves only what is new.
+  tabA.record(null, "f", false, 120, null);
+  recordSession(result(), tabA.serializeForSave());
+  p = profiles.getActive();
+  chk(p.perCharDetail.f.n === 6 && p.perCharDetail.f.errors === 1, "a later run on the same page adds only what it counted since its last save", JSON.stringify(p.perCharDetail.f));
+
+  // serialize() is a snapshot and must not move the mark.
+  tabA.record(null, "f", true, 100, null);
+  tabA.serialize(); tabA.serialize();
+  recordSession(result(), tabA.serializeForSave());
+  chk(profiles.getActive().perCharDetail.f.n === 7, "taking a snapshot with serialize() does not swallow the counts");
+
+  // A model built before a reset must not undo the reset.
+  const stale = new AdaptiveModel(profiles.getActive(), { layout: "qwerty" });
+  stale.record(null, "j", true, 100, null);
+  profiles.resetAdaptiveModel();
+  recordSession(result(), stale.serializeForSave());
+  p = profiles.getActive();
+  chk(same(p.perKey, {}) && same(p.perCharDetail, {}), "a page that was open across a Reset adaptive model does not write the old model back");
+  chk(p.lifetime.sessions === 5, "its run is still recorded");
+
+  // A failed run records nothing (the recorder's own backstop).
+  const before = JSON.stringify(profiles.getActive());
+  recordSession(result({ failed: { reason: "master" } }), new AdaptiveModel(profiles.getActive()).serializeForSave());
+  chk(JSON.stringify(profiles.getActive()) === before, "a failed run changes nothing");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

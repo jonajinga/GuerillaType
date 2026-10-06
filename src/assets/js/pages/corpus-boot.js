@@ -7,7 +7,7 @@
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { saveText } from "../engine/custom-text.js";
-import { getActive, updateActive } from "../profiles.js";
+import { getActive, updateActive, markReset } from "../profiles.js";
 
 function getCorpusProgress(kind) {
   const p = getActive();
@@ -21,7 +21,8 @@ function resetItem(kind, id) {
     if (p.corpusProgress && p.corpusProgress[kind] && p.corpusProgress[kind][id]) {
       delete p.corpusProgress[kind][id];
     }
-    return p;
+    // So it stays un-marked on the person's other devices too.
+    return markReset(p, `corpus:${kind}:${id}`);
   });
 }
 function resetAll(kind) {
@@ -29,7 +30,7 @@ function resetAll(kind) {
     if (p.corpusProgress && p.corpusProgress[kind]) {
       p.corpusProgress[kind] = {};
     }
-    return p;
+    return markReset(p, `corpus:${kind}`);
   });
 }
 

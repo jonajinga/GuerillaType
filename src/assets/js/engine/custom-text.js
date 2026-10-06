@@ -38,7 +38,7 @@ import {
 } from "./custom-store.js";
 import { buildChapters } from "./chapter-detect.js";
 import { customBookSlug } from "./book-structure.js";
-import { updateActive } from "../profiles.js";
+import { updateActive, markReset } from "../profiles.js";
 
 /* Limits, in CHARACTERS -- not file bytes. What gets stored is the
    extracted, sanitized text, so a 6 MB PDF full of fonts and images is
@@ -855,7 +855,10 @@ export function deleteSaved(id, { remember = true } = {}) {
      never stop the delete itself. */
   try {
     updateActive((p) => {
-      if (p && p.bookProgress) delete p.bookProgress[customBookSlug(id)];
+      if (p && p.bookProgress && p.bookProgress[customBookSlug(id)]) {
+        delete p.bookProgress[customBookSlug(id)];
+        markReset(p, `book:${customBookSlug(id)}`);
+      }
       return p;
     });
   } catch {}

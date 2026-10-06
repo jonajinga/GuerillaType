@@ -128,8 +128,9 @@ async function populateLearn(p) {
   }
   const total = lessons.length;
   try {
+    const bests = (getActive() || {}).lessonBests || {};
     for (const l of lessons) {
-      if (!localStorage.getItem(`tt:lesson-best-${l.id}`)) { nextId = l.id; break; }
+      if (!bests[l.id]) { nextId = l.id; break; }
       nextId = l.id + 1;
     }
   } catch {}

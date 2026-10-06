@@ -321,7 +321,7 @@ console.log("\n## G. Census: who reads the raw storage key");
     "settings-boot.js never reads the raw key; it wipes through clearAllAppData() and reads profiles through getProfiles()");
   const storage = readFileSync(join(ROOT, "src/assets/js/storage.js"), "utf8");
   const guards = (storage.match(/if \(!p \|\| typeof p !== "object"\) continue;/g) || []).length;
-  eq(guards, 4, "all four storage.js migrations skip non-object entries");
+  eq(guards, 5, "all five storage.js migrations skip non-object entries");
 }
 
 function execList(root) {

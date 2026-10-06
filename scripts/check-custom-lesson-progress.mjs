@@ -14,7 +14,7 @@
        lesson history with every book anyone reads. Section C types an
        UNPINNED text and requires nothing to be recorded.
      - The namespacing is load-bearing, not cosmetic. achievements.js
-       counts tt:lesson-best-<n> for numeric n only, over 1..500, and
+       counts lessonBests[<n>] for numeric n only, over 1..500, and
        megamenu.js scans the same range for the next unstarted lesson.
        If a custom text landed on a numeric key it would count toward
        "finish every lesson". Section D checks the numeric range is
@@ -149,10 +149,25 @@ chk(entries[0] && entries[0].wpm > 0 && entries[0].acc > 0,
   entries[0] ? `wpm=${entries[0].wpm} acc=${entries[0].acc}` : "no entry");
 
 console.log("\n## B. It shows as mastery on the lessons page and by name on stats");
-const best = await p.evaluate((k) => {
-  try { return JSON.parse(localStorage.getItem(`tt:lesson-best-${k}`) || "null"); } catch { return null; }
-}, key);
-chk(!!best && best.wpm > 0, "a best run was stored under the namespaced key", JSON.stringify(best));
+/* Lesson bests are in the ACTIVE PROFILE since schema 6
+   (profile.lessonBests). They were one localStorage key each,
+   tt:lesson-best-<key>, shared by every profile on the device. */
+const lessonBests = () => p.evaluate(() => {
+  try {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+    const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+    const me = ps.find((x) => x && x.id === id) || ps[0];
+    return (me && me.lessonBests) || {};
+  } catch { return {}; }
+});
+const best = (await lessonBests())[key] || null;
+chk(!!best && best.wpm > 0, "a best run was stored in the profile under the namespaced key", JSON.stringify(best));
+const strayKeys = await p.evaluate(() => {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tt:lesson-best-/.test(k)) out.push(k); }
+  return out;
+});
+chk(strayKeys.length === 0, "and nothing was written to the old per-lesson localStorage keys", strayKeys.join(",") || "(none)");
 
 await p.goto(B + "/lessons/", { waitUntil: "domcontentloaded" });
 await p.waitForSelector("#user-lessons-grid .lesson-card", { timeout: 30000 });
@@ -189,27 +204,14 @@ chk(!afterUnpinned.sessionsByLesson["custom:" + looseId],
 chk((await readProfile()).sessions > 0, "…while the session itself was still recorded normally");
 
 console.log("\n## D. The curriculum is not polluted");
-/* achievements.js counts tt:lesson-best-<n> for numeric n over 1..500,
+/* achievements.js counts lessonBests[<n>] for numeric n over 1..500,
    and megamenu.js scans the same range. A custom text landing on one of
    those keys would count toward "finish every lesson". */
-const numericKeys = await p.evaluate(() => {
-  const out = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (/^tt:lesson-best-\d+$/.test(k)) out.push(k);
-  }
-  return out;
-});
+const allBestKeys = Object.keys(await lessonBests());
+const numericKeys = allBestKeys.filter((k) => /^\d+$/.test(k));
 chk(numericKeys.length === 0, "no numeric lesson-best key was written by a custom text",
   numericKeys.join(",") || "(none)");
-const customKeys = await p.evaluate(() => {
-  const out = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (/^tt:lesson-best-custom:/.test(k)) out.push(k);
-  }
-  return out;
-});
+const customKeys = allBestKeys.filter((k) => /^custom:/.test(k));
 chk(customKeys.length === 1, "exactly one namespaced key exists — the pinned text",
   customKeys.join(","));
 

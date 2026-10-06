@@ -16,71 +16,25 @@ export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
-/* ---------------------------------------------------------------
-   Key classification.
+/* What follows a person and what stays with a browser.
 
-   Sync needs to know which of these belong to the *person* and which
-   belong to the *browser they happen to be sitting at*. Getting this
-   wrong is how "sync" starts yanking the active profile out from under
-   someone on a second device, or uploads a half-typed contact-form
-   draft to a server.
+   Everything that belongs to the PERSON lives inside a profile, in
+   tt:profiles: settings, sessions, bests, the adaptive model, lesson
+   bests, quote collections. That is the unit sync uploads, one profile
+   at a time (sync/merge.js), and the unit Export writes.
 
-   SYNCABLE   — the user's work. Follows them everywhere.
-   DEVICE     — deliberately stays put. Which profile is open, where you
-                are in a playlist, dismissed prompts, debug toggles.
+   Everything else under tt:* belongs to the BROWSER and never leaves
+   it: which profile is open, the device id, imported custom texts and
+   their bookmarks, the light/dark choice, form drafts, dismissed
+   prompts, and sync's own queue below. A new key is device-local
+   unless it is put inside the profile on purpose. */
 
-   Anything matching neither is treated as DEVICE (fail closed): a key
-   we forgot to classify must never be uploaded by default.
-   --------------------------------------------------------------- */
-export const SYNCABLE_KEYS = [KEY_PROFILES, KEY_CUSTOM, KEY_THEME, NS + "collections"];
-export const SYNCABLE_PREFIXES = [NS + "lesson-best-"];
-
-const DEVICE_PREFIXES = [NS + "contribute-draft-", NS + "toc-collapsed:"];
-const DEVICE_KEYS = [
-  KEY_ACTIVE, KEY_META, KEY_DEVICE,
-  // Cached sign-in state. Device-local by definition, and holds no token
-  // -- the session itself is an HttpOnly cookie JS cannot read.
-  NS + "session.v1",
-  NS + "active-collection", NS + "active-collection-index",
-  NS + "feedback-draft", NS + "testimonial-prompt-dismissed",
-  NS + "pwa-install-dismissed", NS + "pwa-installed",
-  NS + "debug", NS + "analytics-debug",
-];
-
-export function isSyncable(key) {
-  if (SYNCABLE_KEYS.includes(key)) return true;
-  return SYNCABLE_PREFIXES.some((p) => key.startsWith(p));
-}
-
-export function isKnownDeviceKey(key) {
-  if (DEVICE_KEYS.includes(key)) return true;
-  return DEVICE_PREFIXES.some((p) => key.startsWith(p));
-}
-
-/* Keys nobody has classified. isSyncable fails closed, so an unclassified
-   key silently becomes device-local -- which is the safe default but also
-   a silent one: ship a feature with a new tt:* key and its data quietly
-   stops following the user, with nothing to notice. Surface them instead. */
-export function unclassifiedKeys() {
-  return enumerateAppKeys().device.filter((k) => !isKnownDeviceKey(k));
-}
-
-/* Every tt:* key currently present, split by destination. Sync must
-   enumerate rather than hardcode -- lesson bests alone are ~500 discrete
-   keys, and the drafts/flags tail grows whenever a feature lands. */
-export function enumerateAppKeys() {
-  const sync = [], device = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (!k || !k.startsWith(NS)) continue;
-      (isSyncable(k) ? sync : device).push(k);
-    }
-  } catch {}
-  return { sync, device };
-}
+// Profile ids with changes sync has not uploaded yet. Kept in storage,
+// not in memory, so a page that is closed before the upload still has
+// its work queued when the next page opens.
+export const KEY_SYNC_DIRTY = NS + "sync-dirty";
 
 /* A stable per-browser id. Needed because the adaptive model merges as
    a per-device counter (see sync/merge.js) -- two devices each keep
@@ -135,19 +89,117 @@ export function write(key, val) {
 }
 export function remove(key) { try { localStorage.removeItem(key); } catch {} }
 
+/* The schema version this browser's data is at, or null when it has
+   never been written down. */
 export function getMeta() {
-  return read(KEY_META, { version: SCHEMA_VERSION });
+  const m = read(KEY_META, null);
+  return m && typeof m.version === "number" ? m : null;
 }
 export function setMeta(m) { write(KEY_META, m); }
 
+/* The version to migrate FROM when there is no marker.
+
+   The marker used to be written only at the end of a migration, and a
+   missing one was read as "already current". Those two together meant
+   that a browser which first visited on schema N never had a marker,
+   was called current at N+1, and so never ran a migration at all: not
+   that one, and not any later one. That was harmless while every
+   migration only added fields the code also created lazily. It stops
+   being harmless the moment a migration MOVES data, which v6 does:
+   lesson bests leave their own keys for the profile, and a browser
+   that skipped the move would show every lesson as never cleared.
+
+   So: no marker and no profiles is a brand-new browser, with nothing
+   to migrate. No marker WITH profiles is a browser that has been
+   silently treated as current through schema 4, and it is taken at
+   exactly that: version 4. Running the older steps on it now would
+   change settings it has had for months (v3 -> v4 switches the
+   on-screen keyboard back on for anyone who turned it off). From here
+   the marker is always written, so the question cannot come up twice. */
+function versionWithoutMarker() {
+  let hasProfiles = false;
+  try { hasProfiles = !!localStorage.getItem(KEY_PROFILES); } catch {}
+  return hasProfiles ? Math.min(4, SCHEMA_VERSION) : SCHEMA_VERSION;
+}
+
 export function migrate() {
   const meta = getMeta();
-  if (meta.version === SCHEMA_VERSION) return;
-  if (meta.version < 2) migrateV1ToV2();
-  if (meta.version < 3) migrateV2ToV3();
-  if (meta.version < 4) migrateV3ToV4();
-  if (meta.version < 5) migrateV4ToV5();
+  const from = meta ? meta.version : versionWithoutMarker();
+  if (meta && from === SCHEMA_VERSION) return;
+  if (from < 2) migrateV1ToV2();
+  if (from < 3) migrateV2ToV3();
+  if (from < 4) migrateV3ToV4();
+  if (from < 5) migrateV4ToV5();
+  if (from < 6) migrateV5ToV6();
   setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+}
+
+/* v5 -> v6: what belongs to the person moves into the profile.
+
+   Lesson bests lived in one localStorage key per lesson
+   (tt:lesson-best-<n>) and quote collections in tt:collections. Both
+   were shared by every profile on the device, neither was in an export,
+   and neither could be synced, because sync and export work a profile
+   at a time.
+
+   Every profile gets them. They were shared, so each profile has been
+   looking at the same list all along; giving it to one and not the
+   others would take lessons away from whoever was not picked. Each
+   profile then keeps its own copy and they diverge from here, which is
+   what "per profile" means everywhere else.
+
+   The old keys are removed only after the profiles have been written
+   back successfully. A full disk must not cost anyone their lesson
+   history, so if the write fails the old keys stay and the next page
+   load tries again (the marker is not advanced past a failed step: see
+   the throw). */
+function migrateV5ToV6() {
+  const BEST = NS + "lesson-best-";
+  const COLLS = NS + "collections";
+  const raw = localStorage.getItem(KEY_PROFILES);
+  if (!raw) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+
+  const bests = {};
+  const oldKeys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith(BEST)) continue;
+    oldKeys.push(k);
+    try {
+      const v = JSON.parse(localStorage.getItem(k));
+      if (v && typeof v === "object") bests[k.slice(BEST.length)] = v;
+    } catch { /* an unreadable best is not worth stopping for */ }
+  }
+  let colls = [];
+  try {
+    const c = JSON.parse(localStorage.getItem(COLLS) || "[]");
+    if (Array.isArray(c)) colls = c;
+  } catch {}
+
+  const now = new Date().toISOString();
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    if (!p.lessonBests || typeof p.lessonBests !== "object" || Array.isArray(p.lessonBests)) p.lessonBests = {};
+    for (const k of Object.keys(bests)) {
+      const cur = p.lessonBests[k];
+      if (!cur || (bests[k].wpm || 0) > (cur.wpm || 0)) p.lessonBests[k] = bests[k];
+    }
+    if (!Array.isArray(p.collections)) {
+      // A copy each: two profiles must not share one array.
+      p.collections = JSON.parse(JSON.stringify(colls));
+      if (p.collections.length) p.collectionsAt = now;
+    }
+    p.version = 6;
+  }
+
+  // Not write(): that helper swallows a quota error, and this step must
+  // know whether the profiles were saved before it deletes anything.
+  localStorage.setItem(KEY_PROFILES, JSON.stringify(ps));
+  for (const k of oldKeys) localStorage.removeItem(k);
+  localStorage.removeItem(COLLS);
 }
 
 /* v4 → v5: prepare the local shape for cross-device sync.

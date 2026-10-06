@@ -75,7 +75,7 @@ eleventyComputed:
 </div>
 
 <script type="module">
-  import { getActive, updateActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
   import { bookStructureSig } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
 
@@ -213,7 +213,8 @@ eleventyComputed:
       if (p.bookProgress && p.bookProgress[slug] && p.bookProgress[slug].typed) {
         delete p.bookProgress[slug].typed[key];
       }
-      return p;
+      // So the paragraph stays un-marked on the person's other devices.
+      return markReset(p, `book:${slug}:${key}`);
     });
     if (prog.typed) delete prog.typed[key];
     paint();
@@ -236,6 +237,7 @@ eleventyComputed:
       if (p.bookProgress && p.bookProgress[slug] && p.bookProgress[slug].typed) {
         for (const k of keys) delete p.bookProgress[slug].typed[k];
       }
+      for (const k of keys) markReset(p, `book:${slug}:${k}`);
       return p;
     });
     for (const k of keys) delete prog.typed[k];
@@ -309,7 +311,7 @@ eleventyComputed:
         if (p.bookProgress && p.bookProgress[slug]) {
           p.bookProgress[slug] = { typed: {}, lastChapter: 0, lastParagraphId: null };
         }
-        return p;
+        return markReset(p, `book:${slug}`);
       });
       // Wipe the in-memory copy so the next paint reflects the cleared state.
       prog.typed = {};

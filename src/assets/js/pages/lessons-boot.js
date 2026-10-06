@@ -10,14 +10,11 @@ for (const s of sessions) {
   if (s.acc >= 80 && s.chars >= 30) completed.add(s.id);
 }
 
-// Highlight cards based on a separate localStorage key per lesson if used in future.
+// A lesson is mastered when the active profile holds a best for it.
 const cards = document.querySelectorAll(".lesson-card");
 cards.forEach((card) => {
   const id = card.dataset.lesson;
-  const key = `tt:lesson-best-${id}`;
-  let raw = null;
-  try { raw = localStorage.getItem(key); } catch {}
-  if (raw) {
+  if ((profile.lessonBests || {})[id]) {
     card.dataset.mastered = "true";
   }
 });

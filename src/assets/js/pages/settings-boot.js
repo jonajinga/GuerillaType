@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -336,11 +336,9 @@ $("#reset-model").addEventListener("click", async () => {
     danger: true,
   });
   if (!ok) return;
-  updateActive((p) => {
-    p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
-    p.perFinger = {}; p.perCharDetail = {};
-    return p;
-  });
+  // In profiles.js because a reset has to be remembered, not just done:
+  // see resetAdaptiveModel().
+  resetAdaptiveModel();
   toast("Model reset.");
 });
 $("#reset-all").addEventListener("click", async () => {

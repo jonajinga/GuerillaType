@@ -8,7 +8,7 @@ import {
 } from "../engine/collections.js";
 import { $, $$, htmlEscape, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
-import { getActive, updateActive } from "../profiles.js";
+import { getActive, updateActive, markReset } from "../profiles.js";
 
 function getQuoteProgress() {
   const p = getActive();
@@ -22,13 +22,13 @@ function resetQuote(id) {
     if (p.corpusProgress && p.corpusProgress.quote && p.corpusProgress.quote[id]) {
       delete p.corpusProgress.quote[id];
     }
-    return p;
+    return markReset(p, `corpus:quote:${id}`);
   });
 }
 function resetAllQuotes() {
   updateActive((p) => {
     if (p.corpusProgress && p.corpusProgress.quote) p.corpusProgress.quote = {};
-    return p;
+    return markReset(p, "corpus:quote");
   });
 }
 
