@@ -74,12 +74,14 @@ function linkRecord(result, link) {
   put("sourceId", str(l.sourceId, 80));
   put("challengeId", str(l.challengeId, 80));
   if (l.challengeId && l.challengeOk != null) out.challengeOk = !!l.challengeOk;
-  /* The five settings that change what a keystroke MEANS, as the
+  /* The seven settings that change what a keystroke MEANS, as the
      bitmask share/codec.js defines. Stored beside the run rather than
      read off today's preferences, because a run typed a month ago with
      stopOnError on is not replayable under whatever is set now. */
   const prefs = intOrNull(l.prefs);
-  if (prefs != null) out.prefs = Math.max(0, Math.min(31, prefs));
+  /* 127 = every bit of PREF_BITS in share/codec.js (it was 31 when
+     there were five). */
+  if (prefs != null) out.prefs = Math.max(0, Math.min(127, prefs));
   /* A fingerprint of the target, so a text looked up later can be
      checked against the one that was actually typed. Not the text. */
   put("th", str(l.textHash, 60));
@@ -113,6 +115,12 @@ function intOrNull(n) {
 /* `link` is optional and additive: every caller that does not pass it
    keeps exactly the record it had before, minus the `link` key. */
 export function recordSession(result, modelSerialized, link) {
+  /* A failed run (difficulty, or a minimum it fell under) is not a
+     session. It is not listed, sets no best, earns no achievement,
+     feeds no streak and does not persist the adaptive model it was
+     typed against. The practice page does not call this for one; the
+     guard is here so no other caller can record one by accident. */
+  if (result && result.failed) return { meta: {}, id: null, profile: null };
   const id = "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const entry = {
     id,

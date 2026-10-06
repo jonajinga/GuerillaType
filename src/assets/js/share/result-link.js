@@ -235,6 +235,8 @@ export async function build(ctx) {
       forgiveErrors: !!state.forgiveErrors,
       ignoreCapitalization: !!state.ignoreCapitalization,
       skipPunctuation: !!state.skipPunctuation,
+      lazyMode: !!state.lazyMode,
+      strictSpace: !!state.strictSpace,
     };
 
   const frag = await buildFragment({
