@@ -90,7 +90,7 @@ const html = `<!doctype html>
 <div id="stage">
   <div id="tile"><div id="tile-inner"></div></div>
   <div class="t" id="g" data-baseline="214"><span class="strut"></span>G</div>
-  <div class="t" id="eyebrow" data-baseline="210"><span class="strut"></span>ISSUE NO. 01 &middot; OPEN SOURCE</div>
+  <div class="t" id="eyebrow" data-baseline="210"><span class="strut"></span>ISSUE NO. 01 &middot; NO ADS</div>
   <div class="t" id="headline" data-baseline="370"><span class="strut"></span>Guerilla <span class="accent">Type</span>.</div>
   <div class="t" id="sub" data-baseline="470"><span class="strut"></span>A free typing tutor for everyone.</div>
   <div class="t" id="footer" data-baseline="560"><span class="strut"></span>guerillatype.com &middot; localStorage only &middot; No accounts</div>

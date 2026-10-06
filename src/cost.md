@@ -6,10 +6,10 @@ lede: "What it costs to run a free typing tutor for everyone, every day. Spoiler
 description: "What GuerillaType costs to host and operate. Cloudflare Pages + Bunny Fonts on the free tier — total monthly bill is near zero."
 cta:
   title: "Help keep it free"
-  body: "Star the repo, file good bugs, contribute a feature. That's the whole funding model."
+  body: "File good bugs, suggest content, tell a friend. That's the whole funding model for now."
   actions:
-    - { label: "Star on GitHub", url: "https://github.com/jonajinga/GuerillaType", primary: true }
-    - { label: "Contribute", url: "https://github.com/jonajinga/GuerillaType/blob/main/CONTRIBUTING.md" }
+    - { label: "Contribute hub", url: "/contribute/", primary: true }
+    - { label: "Contact", url: "/contact/" }
 ---
 
 ## Monthly running costs
@@ -54,7 +54,7 @@ Every share card is drawn at build time, not per visitor: one per quote, idiom, 
 
 ### Privacy-friendly analytics
 
-This site runs Umami's hosted service for page-view analytics, and the dashboard is public at [/analytics/](/analytics/). Cloudflare Web Analytics is wired in, switched off, and free if you turn it on. Self-hosting Umami runs about $5/month on a VPS, which is the route a fork would take.
+This site runs Umami's hosted service for page-view analytics, and the dashboard is public at [/analytics/](/analytics/). Cloudflare Web Analytics is wired in, switched off, and free if you turn it on. Self-hosting Umami would run about $5/month on a VPS.
 
 ## What does cost something
 
@@ -62,7 +62,7 @@ This site runs Umami's hosted service for page-view analytics, and the dashboard
 
 The expensive resource is human attention. A typing tutor with this level of polish and stats — done well — takes weeks of focused engineering and design work. That's the actual investment.
 
-The maintainers' time is donated. Contributors' time is donated. If you find this site useful, the most useful thing you can do is contribute back: file a thoughtful bug report, submit a PR, suggest a feature with a clear use case.
+My time is donated. If you find this site useful, the most useful thing you can do is contribute back: file a thoughtful bug report, suggest content, or describe a feature with a clear use case.
 
 ### Domain renewals
 
@@ -84,10 +84,8 @@ The site is free because the cost of running it is genuinely zero. Not because I
 In rough order of usefulness:
 
 1. Use it. Tell a friend who can't type.
-2. Star the repo on GitHub. The metric isn't vanity — it's what helps new visitors trust the project.
-3. File a precise bug report when something breaks.
-4. Open a PR for a feature, fix, or improvement.
-5. Sponsor a contributor directly via [GitHub Sponsors](https://github.com/sponsors) once that's set up.
+2. File a precise bug report when something breaks.
+3. Suggest a quote, a book, a poem, or a drill through the [contribute hub](/contribute/).
 
 ## Cost transparency
 

@@ -15,8 +15,8 @@ cta:
 
 ## What happens next
 
-If your message is a bug report, I'll triage it and either fix it or open a tracking issue on [GitHub](https://github.com/jonajinga/GuerillaType/issues) so the conversation is public.
+If your message is a bug report, I'll triage it and either fix it or write back with what I found. Fixes land in the [changelog](/changelog/).
 
-If it's a feature request, I'll consider it against the "free, open source, no accounts, runs in the browser" framing and reply with whether it fits.
+If it's a feature request, I'll consider it against the "free, no accounts, runs in the browser" framing and reply with whether it fits.
 
 If it's just hello — thank you, and welcome.

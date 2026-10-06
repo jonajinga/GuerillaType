@@ -3,6 +3,6 @@ Built by: Pikes Peak Web Designs
 Site: https://pikespeakwebdesigns.com
 
 /* SITE */
-License: MIT
+License: Proprietary. Copyright Pikes Peak Web Designs. Content is public domain.
 Standards: HTML5, CSS3, ES2018+, WCAG 2.2 AA
 Stack: Eleventy v3, Nunjucks, vanilla CSS, vanilla JS, Cloudflare Pages

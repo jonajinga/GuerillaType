@@ -6,9 +6,9 @@ lede: "Bug reports, feature requests, or just typing notes. The form below sends
 description: "Contact form for GuerillaType. Sends to hello@guerillatype.com via Web3Forms."
 cta:
   title: "Other ways to reach me"
-  body: "Code-related discussion is best on GitHub Issues so the conversation is searchable."
+  body: "Bugs and ideas are welcome here. For content suggestions, the contribute hub has a form for each kind."
   actions:
-    - { label: "GitHub issues", url: "https://github.com/jonajinga/GuerillaType/issues", primary: true }
+    - { label: "Contribute hub", url: "/contribute/", primary: true }
     - { label: "FAQ", url: "/faq/" }
 ---
 
@@ -67,7 +67,7 @@ I read everything and reply when I can — usually within a few days. Bug report
 
 - **Bug reports** — what you did, what happened, what you expected. Browser + OS helps.
 - **Feature requests** — describe the user goal, not the implementation. "I want X so I can Y."
-- **Curated content** — public-domain texts, additional quotes, language word-lists. PRs welcome.
+- **Curated content** — public-domain texts, additional quotes, language word-lists. The [contribute hub](/contribute/) has a form for each.
 - **Translation help** — if you'd like to add a non-English typing language, send a 1k common-words list.
 
 ## What I'm not doing
@@ -76,4 +76,4 @@ I read everything and reply when I can — usually within a few days. Bug report
 - Multiplayer / leaderboards.
 - Paid tiers.
 
-If your idea fits within "free, open source, runs in the browser, no accounts" — it's probably welcome.
+If your idea fits within "free, runs in the browser, no accounts" — it's probably welcome.

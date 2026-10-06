@@ -18,7 +18,7 @@ This is good for privacy. It is bad for portability. If you want the same profil
 
 ## Export
 
-Open [Settings → Backup](/settings/). Click Export JSON. A file downloads. The filename is `guerillatype-profile-<date>.json`.
+Open [Settings → Backup](/settings/). Click Export JSON. A file downloads. The filename is `typing-tutor-profiles-<date>.json`.
 
 The file is small -- usually under 100 KB even after months of use. Save it where you save other backups. Email it to yourself. Whatever fits your habits.
 
@@ -26,13 +26,13 @@ The file is small -- usually under 100 KB even after months of use. Save it wher
 
 On another browser, or after clearing data, open Settings and click Import JSON. Select the file. The profile loads.
 
-Importing replaces the current profile. There is no merge. If you imported once and have since done more sessions, importing the same file again will lose those new sessions. Export before importing.
+Importing merges by profile: a profile with the same id as one already on the device replaces it wholesale, and new ids are added alongside. So if you imported once and have since done more sessions in that profile, importing the same file again will lose those new sessions. Export before importing.
 
 ## What is in the file
 
-The export is plain JSON. You can open it in any text editor. The schema is documented at the top of [src/assets/js/storage.js](https://github.com/jonajinga/GuerillaType/blob/main/src/assets/js/storage.js) if you are curious. The relevant fields:
+The export is plain JSON. You can open it in any text editor. The relevant fields:
 
-- `sessions` -- every session, with timestamp, mode, wpm, accuracy, and the original target text.
+- `sessions` -- the last 500 sessions, with timestamp, mode, wpm, accuracy, and consistency. The text you typed is not stored.
 - `lifetime` -- aggregate counters.
 - `daily`, `hourly` -- date-keyed activity maps.
 - `perKey`, `perFinger`, `perCharDetail` -- the data that drives the heatmap and per-character report.

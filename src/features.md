@@ -18,44 +18,42 @@ Pick one from the toolbar above the typing surface, or land directly via deep-li
 
 - **Time** — type for 15, 30, 60, 120, or 300 seconds. The most common test format.
 - **Words** — type a fixed count of 10, 25, 50, or 100 words.
-- **Quote** — type a curated literary quote in short, medium, long, or "epic" length buckets.
+- **Quote** — type a curated literary quote in short, medium, or long length buckets, or let it pick at random.
 - **Tape** — single horizontal line of words that scrolls left as the caret advances. 15-second sprint by default; reads like a ticker.
 - **Idiom** — random English idiom with attribution.
 - **Poem** — random public-domain poem.
 - **Zen** — untimed, endless. Stop when you stop. Good for warm-ups.
 - **Adaptive** — generates words biased toward the keys and bigrams you struggle with most.
-- **Custom** — type your own text. Drop a `.txt`, paste a chapter, or save a URL.
+- **Custom** — type your own text. Drop a `.txt`, `.md`, `.epub` or `.pdf`, or paste a chapter.
 
 ## Games
 
-Mini-games built on your missed-words list — sustained engagement when deliberate practice feels like a chore. Per-mode high scores saved locally.
+Seventeen mini-games built on your practice data — sustained engagement when deliberate practice feels like a chore. Per-mode high scores saved locally.
 
-- **Catch the Word** — words fall from the top, type each one before it hits the bottom. Three misses ends the round.
-- **Word Shooter** — words drift across the screen horizontally; type each to shoot it down before it leaves the frame. Plane-crash explosion on catch.
-- **Endless** — no 3-miss cap, spawn rate ramps faster. Personal high score tracked.
+- **Catch the Word family** — classic, endless, shooter, asteroids, bomb, tower, combo sprint, and stroop. Words fall or drift; type each before it gets away. Power-ups: type `freeze` to stop time, `clear` to wipe the screen.
+- **Race** — beat a ghost typist at 40, 60, 80, or 100 wpm.
+- **Boss Battle** — every word deals damage, every miss heals the boss.
+- **Hangman Speedrun**, **Word Snake**, **Word Tetris**, **Memory Type**, **Story Mode**, **Punctuation Storm**, **Bigram Drill**.
 
 Visible combo multiplier (1.5x at 5 caught, 2x at 10, 3x at 20, 5x at 40) and score-pulse animation on every catch. "New best!" overlay at round end when you beat your record.
 
 ## Lessons
 
-Twenty-four progressive lessons taking you from the home-row anchors through the full keyboard, common bigrams, and finally adaptive review. Each lesson restricts the typing surface to a focused key cluster and generates synthetic drills or filtered words from those keys only. Clear 90% accuracy at 18 wpm to unlock the next.
+Five hundred lessons in twenty-eight stages, from the home-row anchors through the full keyboard, numbers and symbols, common bigrams and trigrams, then code in thirty languages, prose, poetry, speeches, and specialised formats. Early lessons restrict the typing surface to a focused key cluster and generate drills or filtered words from those keys only, weighted toward the ones you miss. Clear 90% accuracy at 18 wpm to mark a lesson done; nothing is locked.
 
 ## Drills
 
-Quick finger-row practice — home row, top row, bottom row, vowels, left hand, right hand. Targeted muscle-memory exercises in 30 seconds.
+Seventy-one drills: finger rows, alphabet runs, single-finger and bigram drills, numpad, code micro-drills, Shift work, real-world text (emails, URLs, file paths), and speed bursts. Each adds extra repetitions of your weakest characters. Targeted muscle-memory exercises in 30 seconds.
 
-## Eleven challenges
+## Thirty-eight challenges
 
-- **Sprint** — 60 s at 60 wpm, 95% accuracy.
-- **Marathon** — 5 min at 50 wpm, 96%.
-- **100 Words / 500 Words** — endurance tests.
-- **Quote Chase** — type a literary quote at speed.
-- **Mountain Climb** — words get progressively harder as you climb.
-- **Pangram Run** — every letter, every time.
-- **Numbers Gauntlet** — numbers only.
-- **Punctuation Gauntlet** — apostrophes, hyphens, periods.
-- **Code Mode** — function, const, return.
-- **Zen** — no goal, no end, no judgment.
+- **Sprint / Marathon** — 60 s at 60 wpm, 95%; 5 min at 50 wpm, 96%.
+- **50 / 100 / 200 / 500 / 1000 Words** — endurance tests.
+- **Lightning 15, Blitz 30, Two Minutes, Ten Minutes, Hour of Power** — timed runs.
+- **Perfect 100, Precision Run, Stop on Error, No Backspace, The Comeback** — accuracy under constraint.
+- **Bronze to Diamond speed tiers** — 40 to 130 wpm.
+- **Quote Chase, Long Quote, Poetry Run, Famous Speech, Pangram Run, Mountain Climb** — curated text.
+- **Numbers Gauntlet, 100 Numbers, Punctuation Gauntlet, Symbols Only, Code Mode, Code Marathon, Uppercase Sprint, Alphabet Sprint, Numbers + Alphabet, Zen** — the specialist set.
 
 Bests are tracked per profile.
 
@@ -73,7 +71,7 @@ Cold start (no data yet)? Falls back to uniform sampling.
 
 ## Custom text
 
-Drop a `.txt` or `.md` file, paste any text into the textarea, or fetch a URL. Sanitized (HTML and scripts stripped, entities decoded), normalized (line endings, blank-line runs collapsed), and chunked into ~500-character segments at sentence boundaries. Cap of 200 KB per profile.
+Drop a `.txt`, `.md`, `.epub` or `.pdf` file, or paste any text into the textarea. Sanitized (HTML and scripts stripped, smart punctuation normalised, OCR artefacts cleaned on request), split by chapter where headings can be found, and otherwise chunked into ~500-character segments at sentence boundaries. Up to 12 million characters per text and 60 million in total, held in IndexedDB.
 
 ## Stats dashboard
 
@@ -89,16 +87,16 @@ D3-driven visualizations, lazy-loaded; hand-rolled SVG fallback if D3 fails to f
 - **Lesson trends** — WPM line per lesson across attempts.
 - **Missed words** — top 20 words you struggle with most. "Practice these" CTA routes to the adaptive picker over missed-only.
 - **Recent sessions** — last 30 with mode, wpm, accuracy, sparklines.
-- **Achievements grid** — ~120 unlocks across speed, accuracy, streaks, volume, endurance, variety, mastery, time-of-day, easter eggs.
+- **Achievements grid** — 249 unlocks across speed, accuracy, streaks, volume, endurance, variety, mastery, time-of-day, easter eggs.
 - **Mode bests** — personal best wpm/accuracy per mode + duration.
 
 ## Profiles
 
-Multi-profile per device. Each profile has its own settings, stats, model, and custom texts. Switch via the settings page; export the full dataset to JSON; import on another device.
+Multi-profile per device. Each profile has its own settings, stats, model, and progress; custom texts are shared by every profile on the device. Switch via the settings page; export the full dataset to JSON; import on another device.
 
 ## Themes &amp; layouts
 
-Light + dark + system preference, with a no-flash inline script in `<head>`. Four keyboard layouts for the heatmap visualization (QWERTY, Dvorak, Colemak, Workman) — input handling always uses `KeyboardEvent.key`, so OS-level layout choice is what governs actual typing.
+Light + dark + system preference, with a no-flash inline script in `<head>`, eleven colour presets, and a custom theme builder with a contrast check. Five keyboard layouts for the heatmap and on-screen keyboard (QWERTY, Dvorak, Colemak, Workman, Numpad) — input handling always uses `KeyboardEvent.key`, so OS-level layout choice is what governs actual typing.
 
 ## Privacy by default
 

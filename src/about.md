@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 title: "About"
 eyebrow: "What this is"
-lede: "A free, open-source typing tutor for the rest of us. No accounts, no cookies, no premium tier — just a clean place to practice typing."
+lede: "A free typing tutor for the rest of us. No accounts, no cookies, no premium tier — just a clean place to practice typing."
 description: "About GuerillaType: what it is, why it exists, who built it, how it's made."
 cta:
   title: "Start typing"
@@ -46,9 +46,9 @@ A share link carries numbers and a public content id where a server can see them
 
 See [Analytics](/analytics/) for what the dashboard shows.
 
-## Open source
+## Built in public view
 
-[MIT licensed on GitHub](https://github.com/jonajinga/GuerillaType). Fork it, host your own copy, contribute a feature. Every line is readable, every decision is documented, every word list is replaceable.
+The code is proprietary, but nothing about how the site treats you is hidden: every decision is written up on the [blog](/blog/) and in the [changelog](/changelog/), the [analytics dashboard](/analytics/) is public, every text is public domain with its source named, and your profile exports as plain JSON whenever you like.
 
 ## Made by
 
@@ -62,4 +62,4 @@ See [Analytics](/analytics/) for what the dashboard shows.
   </div>
 </div>
 
-If you find a bug, [file an issue](https://github.com/jonajinga/GuerillaType/issues). If you want to suggest a quote or a book or a drill, [the contribute hub is the place](/contribute/). If you just want to say something, the [contact form](/contact/) sends to my inbox.
+If you find a bug, [tell me through the contact form](/contact/). If you want to suggest a quote or a book or a drill, [the contribute hub is the place](/contribute/). If you just want to say something, the [contact form](/contact/) sends to my inbox.

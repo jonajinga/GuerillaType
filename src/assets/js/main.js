@@ -395,7 +395,12 @@ function paintNavProfileCard() {
     if (!raw) return;
     const ps = JSON.parse(raw);
     if (!Array.isArray(ps) || !ps.length) return;
-    const activeId = localStorage.getItem("tt:active") || (ps[0] && ps[0].id);
+    // tt:active-profile holds a JSON-quoted id (storage.js write()). The
+    // old read of a nonexistent "tt:active" key meant this card always
+    // showed the FIRST profile, whichever one was active.
+    let activeId = null;
+    try { activeId = JSON.parse(localStorage.getItem("tt:active-profile")); } catch {}
+    if (typeof activeId !== "string" || !activeId) activeId = ps[0] && ps[0].id;
     const p = ps.find((x) => x && x.id === activeId) || ps[0];
     lt = p && p.lifetime;
   } catch { return; }

@@ -24,6 +24,7 @@
 import { createServer } from "node:http";
 import { readFile, stat, readdir } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const TASK = "menu-subtext";
@@ -97,7 +98,7 @@ page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160))
 await page.goto(`${B}/`, { waitUntil: "networkidle" });
 
 // E. labels and hrefs match the navigation data, in order
-const nav = (await import(resolve("src/_data/megamenu.js"))).default; // navigation.js is the top bar, megamenu.js the panels
+const nav = (await import(pathToFileURL(resolve("src/_data/megamenu.js")).href)).default; // navigation.js is the top bar, megamenu.js the panels
 const navData = typeof nav === "function" ? await nav() : nav;
 const navItems = Array.isArray(navData) ? navData : (navData.megamenu || []);
 const expected = [];
@@ -183,15 +184,10 @@ const HANDWRITTEN = {
     "subscribe",
     "blog"
   ],
-  "GitHub repo \u2197": [
-    "source",
-    "mit",
-    "licensed"
-  ],
-  "Report a bug \u2197": [
+  "Report a bug": [
     "file",
     "issue",
-    "github"
+    "contact"
   ],
   "Privacy": [
     "privacy-first",
@@ -205,7 +201,7 @@ const HANDWRITTEN = {
     "use"
   ],
   "License": [
-    "mit",
+    "proprietary",
     "code",
     "public",
     "domain",

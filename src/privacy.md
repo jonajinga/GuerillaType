@@ -58,7 +58,7 @@ This site runs **[Umami](https://umami.is/)** — a privacy-friendly, cookieless
 - IP address (discarded after country lookup).
 - Name, email, account, or any persistent identifier.
 - Cross-site tracking. Nothing follows you off this domain.
-- Keystroke content or accuracy of individual characters.
+- Keystroke content. For public texts only, a finished session reports its single most-missed character and word and per-finger accuracy buckets, so the community stats can show which keys are hardest. For your own custom texts, nothing about the content is sent.
 
 Umami can be blocked by any privacy extension or by adding `umami.is` to a host blocklist; doing so does not affect the typing experience.
 

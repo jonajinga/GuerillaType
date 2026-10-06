@@ -309,9 +309,8 @@ const megamenu = [
         ],
       },
       {
-        title: "Open the source",
+        title: "Behind the scenes",
         items: [
-          { chip: "G", label: "GitHub repo", url: "https://github.com/jonajinga/GuerillaType", desc: "Browse the code, file an issue, open a PR. MIT licensed." },
           { chip: "📜", label: "Changelog", url: "/changelog/", desc: "Every notable change, in chronological order." },
           { chip: "📚", label: "Guide", url: "/guide/", desc: "How the engine, modes, and stats work under the hood." },
           { chip: "🔭", label: "Roadmap", url: "/roadmap/", desc: "What's coming next and what's been deferred." },

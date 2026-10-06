@@ -91,7 +91,7 @@ Two reasons: (1) leaderboards require accounts, which require a backend, which b
 
 ## Can I contribute?
 
-Yes — [open an issue or PR](https://github.com/jonajinga/GuerillaType). Especially welcome:
+Yes — through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
 
 - Better word lists (current ones are placeholder — looking for properly curated 1k/5k/10k common English).
 - Additional keyboard layouts (BÉPO, Norman, etc.).

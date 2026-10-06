@@ -300,7 +300,6 @@ console.log("\n## G. Census: who reads the raw storage key");
   const EXPECTED = [
     "src/_includes/partials/practice/typing-shell.njk",
     "src/assets/js/main.js",
-    "src/assets/js/pages/settings-boot.js",
     "src/assets/js/profiles.js",
     "src/assets/js/storage.js",
   ];
@@ -319,10 +318,10 @@ console.log("\n## G. Census: who reads the raw storage key");
   chk(main.includes("lt = p && p.lifetime"), "and null-checks the profile it settles on");
   const settings = readFileSync(join(ROOT, "src/assets/js/pages/settings-boot.js"), "utf8");
   chk(!/localStorage\.getItem\(\s*KEY_PROFILES/.test(settings) && !settings.includes('getItem("tt:profiles")'),
-    "settings-boot.js only ever removes the key; it reads profiles through getProfiles()");
+    "settings-boot.js never reads the raw key; it wipes through clearAllAppData() and reads profiles through getProfiles()");
   const storage = readFileSync(join(ROOT, "src/assets/js/storage.js"), "utf8");
   const guards = (storage.match(/if \(!p \|\| typeof p !== "object"\) continue;/g) || []).length;
-  eq(guards, 3, "all three storage.js migrations skip non-object entries");
+  eq(guards, 4, "all four storage.js migrations skip non-object entries");
 }
 
 function execList(root) {

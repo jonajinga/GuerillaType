@@ -56,7 +56,7 @@ Use this mode when you want a defined finish line rather than a clock.
 
 ### Quote
 
-Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (under 500), epic (over 500). One quote rotates per day across all visitors on the home page.
+Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote rotates per day across all visitors on the home page.
 
 Use this mode when you want a more rewarding text than random words.
 
@@ -68,7 +68,7 @@ Use this for warm-ups, recovery sessions, or just typing for its own sake.
 
 ### Custom
 
-Type your own text. Drop a `.txt` or `.md`, paste a chapter into the textarea, or save a URL. Sanitized and chunked into ~500-character segments at sentence boundaries. Cap of 200 KB per profile.
+Type your own text. Drop a `.txt`, `.md`, `.epub` or `.pdf`, or paste a chapter into the textarea. Sanitized, split by chapter where headings can be found, and otherwise chunked into ~500-character segments at sentence boundaries. Up to 12 million characters per text and 60 million in total.
 
 Use this when you want to practice on something you actually want to read.
 
@@ -114,31 +114,35 @@ Typing uses the OS soft keyboard (`inputmode="text"` on the input). Sessions nev
 
 ## Lessons
 
-Twenty-four progressive lessons take you from two-key home-row drills to fluent typing across the full keyboard, common bigrams, numbers, punctuation, and capitals.
+Five hundred lessons in twenty-eight stages take you from two-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, code, prose, poetry, and speeches.
 
-Each lesson restricts the typing surface to its declared key set. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, synthetic random groupings. To clear a lesson and unlock the next, hit at least 90% accuracy at 18 wpm.
+Early lessons restrict the typing surface to a declared key set. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, synthetic random groupings, weighted toward the keys you miss. Later lessons are fixed text. A lesson counts as cleared at 90% accuracy and 18 wpm. Nothing is locked: every lesson opens whenever you like.
 
-The five stages:
+How the curriculum runs:
 
 1. **Home row** — the foundation. Lessons 1–7.
-2. **Top + bottom rows** — adding the rest of the alphabet. Lessons 8–9.
-3. **Numbers, punctuation, capitals** — Lessons 10–15.
-4. **Common bigrams** — `th`, `er`, `ed`, `qu`, etc. Lessons 16–19.
-5. **Review &amp; speed** — adaptive review and speed builders. Lessons 20–24.
+2. **Top and bottom rows** — the rest of the alphabet. Lessons 8–9.
+3. **Reach, single-key and confusable-letter drills** — one key at a time, then the pairs fingers mix up.
+4. **Bigrams, trigrams, common words and phrases** — the building blocks of real text, then speed builders.
+5. **Capitals, punctuation, numbers and symbols.**
+6. **Code** — more than thirty languages and tools.
+7. **Prose, poetry, speeches, historical documents and specialised formats**, ending in a mastery stage.
 
 Open the [lessons page](/lessons/) to see the whole curriculum at once.
 
 ## Drills
 
-Drills are short, repetitive, focused practice on a single key cluster. The seven drills are:
+Drills are short, repetitive, focused practice on a single key cluster or skill. There are seventy-one, in these families:
 
-- **Home row** — `asdfjkl;`
-- **Top row** — `qwertyuiop`
-- **Bottom row** — `zxcvbnm,./`
-- **Left hand** — `qwertasdfgzxcvb`
-- **Right hand** — `yuiopjklhnm`
-- **Vowels** — `aeiou`
-- **Alpha mix** — full alphabet, common-word emphasis
+- **Rows and hands** — home, top, bottom, left hand, right hand, vowels
+- **Alphabet** — mixed, A to Z, Z to A
+- **Code micro-drills** — brackets, operators, keywords, arrows, decorators, HTML tags, Tailwind, strings, imports, comments, shell prompts
+- **Numpad** — rows, mixed, decimals, phone numbers, math, operators
+- **Single fingers, bigrams, trigrams** — one finger at a time, then the pairs and triples that make up most English
+- **Shift and real-world text** — acronyms, proper nouns, camelCase, emails, URLs, hashtags, file paths
+- **Specialty and speed** — Roman numerals, Greek letters, palindromes, tongue twisters, years, prices, speed bursts
+
+Every drill adds extra repetitions of your weakest characters while still showing every word.
 
 Use drills as warm-ups (30 seconds each) or to recover muscle memory after a slump.
 
@@ -360,7 +364,7 @@ Paste is intentionally blocked. Pasting would let you "type" thousands of words 
 
 ### My session was flagged as "suspect"
 
-Sessions over 250 wpm are flagged and excluded from "best" totals. If you're genuinely that fast, [open a GitHub issue](https://github.com/jonajinga/GuerillaType/issues).
+Sessions over 250 wpm are flagged and excluded from "best" totals. If you're genuinely that fast, [tell me](/contact/).
 
 ### The heatmap shows the wrong keys
 
@@ -372,7 +376,7 @@ Browser data clears can wipe localStorage. Always Export JSON if you want a back
 
 ### The site won't load
 
-Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check for errors, and [file a bug](https://github.com/jonajinga/GuerillaType/issues) with the error text and your browser version.
+Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check for errors, and [file a bug](/contact/) with the error text and your browser version.
 
 ## Where to go next
 
@@ -380,4 +384,4 @@ Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check f
 - Looking for a quick warm-up? [30-second test](/practice/?mode=time&duration=30).
 - Curious how it's built? [Tech stack](/tech-stack/).
 - Concerned about privacy? [Analytics](/analytics/).
-- Found a bug? [GitHub issues](https://github.com/jonajinga/GuerillaType/issues).
+- Found a bug? [Contact form](/contact/).

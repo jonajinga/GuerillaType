@@ -1,52 +1,39 @@
 ---
 layout: layouts/article.njk
 title: "License"
-eyebrow: "MIT"
-lede: "GuerillaType is MIT licensed. Fork it, host your own copy, ship a derivative — attribution appreciated but not required."
-description: "Full MIT license text for GuerillaType."
+eyebrow: "All rights reserved"
+lede: "GuerillaType is free to use. The code behind it is proprietary, not open source."
+description: "GuerillaType licence: proprietary code that is free to use, public-domain content, and third-party credits."
 cta:
-  title: "Source on GitHub"
-  body: "Read the same text in the repo, plus all the source code under the same license."
+  title: "Questions about the licence?"
+  body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
   actions:
-    - { label: "Open repo", url: "https://github.com/jonajinga/GuerillaType", primary: true }
+    - { label: "Contact", url: "/contact/", primary: true }
     - { label: "Read terms", url: "/terms/" }
 ---
 
-## MIT License
+## Copyright
 
-Copyright (c) 2026 Pikes Peak Web Designs
+Copyright (c) 2026 Pikes Peak Web Designs. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The GuerillaType website, its source code, its design, and the way its features fit together are proprietary. You may use the site, free of charge, under the [terms of use](/terms/). You may not copy, redistribute, modify, reverse-engineer, or host your own copy of the code, in whole or in part, without written permission.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+## Releases before 6 October 2026
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Earlier versions of GuerillaType were published under the MIT licence. Anyone who received a copy under that licence keeps the rights it granted for that copy. Versions released from 6 October 2026 onward are not covered by it.
 
-## What that means in plain English
+## What stays free and open
 
-You can:
-
-- Use the software for any purpose, including commercial use.
-- Copy and distribute it.
-- Modify it and ship a derivative work.
-- Use it without paying anything.
-
-You must:
-
-- Include the above copyright notice and the license text in any copies or substantial portions you distribute.
-
-You don't get:
-
-- A warranty. The software is provided as-is.
-- Liability protection from us. If something goes wrong, that's on you.
+- **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, sessions, stats and progress) as plain JSON whenever you like.
+- **The content is public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page.
+- **The analytics are public.** The aggregate dashboard at [/analytics/](/analytics/) shows exactly what the site measures.
 
 ## Third-party assets
 
-- **Bunny Fonts** — EB Garamond, Inter, JetBrains Mono. SIL Open Font License 1.1.
-- **satori** (MPL-2.0) and **HarfBuzz** via harfbuzzjs (MIT). Vendored into `/assets/vendor/satori/` so a result typed from your own text can be turned into a picture in your browser, which is the only place that text exists. Loaded only when you press Download PNG. Full licences for those and the fifteen other packages in that bundle: [`/assets/vendor/licenses/satori-bundle-LICENSES.txt`](/assets/vendor/licenses/satori-bundle-LICENSES.txt).
+- **Fonts** — EB Garamond, Inter, JetBrains Mono and the typing fonts via Bunny Fonts, plus Iosevka, self-hosted. SIL Open Font License 1.1. Licence texts live under `/assets/fonts/licenses/`.
+- **satori** (MPL-2.0) and **HarfBuzz** via harfbuzzjs (MIT), vendored unmodified into `/assets/vendor/satori/` so a result typed from your own text can be turned into a picture in your browser, which is the only place that text exists. Loaded only when you press Download PNG. Full licences for those and the fifteen other packages in that bundle: [`/assets/vendor/licenses/satori-bundle-LICENSES.txt`](/assets/vendor/licenses/satori-bundle-LICENSES.txt).
+- **D3, tippy.js, fflate and pdf.js** — loaded on demand from esm.sh under their own ISC, MIT and Apache-2.0 licences.
 - **Public-domain quote text** — sourced from established public-domain attributions or marked as paraphrase where the original wording can't be verified.
 - **Public-domain library texts** — sourced from [Project Gutenberg](https://www.gutenberg.org/) and other public-domain repositories, all out of copyright in the United States.
-
-## Questions
-
-Open an issue on [GitHub](https://github.com/jonajinga/GuerillaType/issues).
+- **Umami** — the analytics script is loaded from Umami's hosted service under its own terms.
+- The Scrabble word list carries its own trademark note on its [list page](/wordlists/scrabble/).
