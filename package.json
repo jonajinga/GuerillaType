@@ -1,18 +1,12 @@
 {
   "name": "guerillatype",
   "version": "0.1.0",
-  "description": "A free, open-source, adaptive typing tutor. localStorage only, no accounts.",
+  "private": true,
+  "description": "GuerillaType: an adaptive typing tutor. Local-first; optional accounts are on the roadmap.",
   "homepage": "https://guerillatype.com",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/jonajinga/GuerillaType.git"
-  },
-  "bugs": {
-    "url": "https://github.com/jonajinga/GuerillaType/issues"
-  },
   "author": "Jon Ajinga",
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "scripts": {
     "start": "eleventy --serve",
     "dev": "eleventy --serve",
@@ -78,7 +72,14 @@
     "stats-share": "node scripts/check-stats-share.mjs",
     "community-stats": "node scripts/check-community-stats.mjs",
     "menu-subtext": "node scripts/check-menu-subtext.mjs",
-    "practice-followups": "node scripts/check-practice-followups.mjs"
+    "practice-followups": "node scripts/check-practice-followups.mjs",
+    "api:test": "npm --prefix workers/api test",
+    "api:dev": "npm --prefix workers/api run dev",
+    "api:typecheck": "npm --prefix workers/api run typecheck",
+    "sync-merge": "node scripts/check-sync-merge.mjs",
+    "claim": "node scripts/check-claim.mjs",
+    "sync-outbox": "node scripts/check-sync-outbox.mjs",
+    "auth-session": "node scripts/check-auth-session.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

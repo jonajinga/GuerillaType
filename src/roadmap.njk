@@ -19,6 +19,7 @@ pageSlug: roadmap
 <h2 id="recently-shipped">Recently shipped</h2>
 <ul>
   <li><strong>Bigram chord diagram.</strong> A ring on <a href="/stats/">Stats</a> showing which letter follows which, with each ribbon coloured by how often that bigram comes out wrong. Click a ribbon and it opens the trigrams that bigram chains into. The open question when this was in flight was whether the per-trigram data it needs was recorded anywhere; it was not, so the engine now records rolling per-trigram samples, and the panel says plainly when a profile has none recorded yet.</li>
+  <li><strong>A licence change and a corrections pass.</strong> The code is proprietary from 6 October 2026; the site stays free, with every feature for every visitor. Wipe everything now clears the theme, lesson bests, collections and replays too, the menu's profile card shows the active profile, the Uppercase Sprint challenge loads, and the feature counts across the site match what is actually built.</li>
   <li><strong>A new look: ink on paper, no colour.</strong> The whole site now follows The Great Agnostic's design system (thegreatagnostic.com) -- monochrome ink on near-neutral paper, EB Garamond for reading and Inter for labels, square corners, borders instead of fills, a light theme by default with a mirrored dark theme, and a blue focus ring wherever a control gets one. Share cards were repainted to the same palette, the stats charts read from one ink ramp through the theme, and the keyboard heatmap is a single ink ramp too: pale is clean, darker is slower or more error-prone, not green and red. Kept on purpose: theme presets, the typing-font picker, the mono typing surface, red for a wrong key, and finger-colour key caps.</li>
   <li><strong>Lesson 15 asks for capitals again, and a damaged profile list stops blanking the page.</strong> "Capital letters" generated text with no capitals at all, because the key set was lowercased for matching and never restored; it now capitalises the start of every word. A null entry in a saved profiles list used to throw and blank the whole practice page; the list is now repaired wherever it is read.</li>
   <li><strong>The home sprint runs 15 seconds like it says, and the results card works from the keyboard.</strong> The home page's sprint was advertised as 15 seconds and ran for 30; it now matches. Once a run finishes, Tab reaches the results card's buttons instead of being captured, a bare Shift no longer pulls focus back to the typing input, and Enter works on the card's buttons. Settings also gained a "this device has a physical keyboard" switch, so a tablet with a keyboard attached can still use auto-advance.</li>
@@ -58,7 +59,7 @@ pageSlug: roadmap
   <li><strong>D3 across the stats page.</strong> WPM trend, per-finger viz, per-key sortable bars, calendar heatmap with day-detail drill-down, missed-words bar chart, recent-sessions list, character report. All lazy-loaded; legacy fallback if D3 fails.</li>
   <li><strong>Catch the Word game.</strong> Falling-word mini-game driven by your missed-words list. Per-char prefix coloring, streak multiplier, pixel-disintegration animation on catch.</li>
   <li><strong>Achievements expansion.</strong> 56 → ~120 unlocks.</li>
-  <li><strong>Content expansion.</strong> Quotes 452 → 874. Idioms 449 → 717. Poems 148 → 177. Books in library reached 290.</li>
+  <li><strong>Content expansion.</strong> The corpus now stands at 441 quotes, 715 idioms, 269 parables, 122 poems and 271 books, after a public-domain audit trimmed the quotes and poems.</li>
 </ul>
 
 <h2 id="in-flight">In flight</h2>
@@ -82,7 +83,7 @@ pageSlug: roadmap
 </ul>
 
 <h2 id="suggest">Suggest an addition</h2>
-<p>Have something you want to see? <a href="/contribute/">Send a suggestion</a> or open an issue on <a href="https://github.com/jonajinga/GuerillaType">GitHub</a>. The roadmap moves with the people who use the project.</p>
+<p>Have something you want to see? <a href="/contribute/">Send a suggestion</a> or use the <a href="/contact/">contact form</a>. The roadmap moves with the people who use the project.</p>
 
 </article>
 </div>

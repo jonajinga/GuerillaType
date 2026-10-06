@@ -2,14 +2,14 @@
 layout: layouts/article.njk
 title: "Tech stack"
 eyebrow: "Under the hood"
-lede: "How GuerillaType is built. A static site, vanilla JavaScript, no frameworks, no database, no application server. The only code that runs outside your browser is at Cloudflare's edge, on the share page. Open source under MIT."
+lede: "How GuerillaType is built. A static site, vanilla JavaScript, no frameworks, no database, no application server. The only code that runs outside your browser is at Cloudflare's edge, on the share page."
 description: "Tech stack: Eleventy v3, Nunjucks, vanilla CSS, vanilla JS, Cloudflare Pages, Bunny Fonts. No frameworks, no build tooling beyond Eleventy itself."
 cta:
-  title: "Source on GitHub"
-  body: "Fork it, host your own copy, contribute back. MIT licensed."
+  title: "Follow the changes"
+  body: "Every shipped change lands in the changelog; what comes next is on the roadmap."
   actions:
-    - { label: "Open repo", url: "https://github.com/jonajinga/GuerillaType", primary: true }
-    - { label: "Read the changelog", url: "/changelog/" }
+    - { label: "Read the changelog", url: "/changelog/", primary: true }
+    - { label: "See the roadmap", url: "/roadmap/" }
 ---
 
 ## Site generator
@@ -57,9 +57,9 @@ Everything in [`localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/
 - `tt:testimonial-prompt-dismissed` — single flag, set when user dismisses the post-session "leave a testimonial" prompt
 - `tt:lesson-best-<id>` — per-lesson personal bests (one key per cleared lesson)
 
-Schema is versioned (currently v4) with forward-only migrations: v1→v2 adds `perFinger`, `perCharDetail`, `lessonResults`, `sessionsByLesson`, `hourly`, `bookProgress`, and a `preferences` subtree; v2→v3 resets `whitespaceMark` to `none` (the v2 default was too noisy); v3→v4 flips `showVirtualKeyboard` and `keyboardFingerColors` to `true` by default. `corpusProgress` is added lazily on read so existing profiles need no further migration.
+Schema is versioned (currently v5) with forward-only migrations: v1→v2 adds `perFinger`, `perCharDetail`, `lessonResults`, `sessionsByLesson`, `hourly`, `bookProgress`, and a `preferences` subtree; v2→v3 resets `whitespaceMark` to `none` (the v2 default was too noisy); v3→v4 flips `showVirtualKeyboard` and `keyboardFingerColors` to `true` by default; v4→v5 mints a per-browser device id and declares `modeBests`, `missedWordsPeak` and `gameStats` on every profile, which used to be created lazily at their write sites. `corpusProgress` is still added lazily on read.
 
-Sessions are capped at 500 per profile (oldest dropped). Custom texts cap at 200 KB total per profile.
+Sessions are capped at 500 per profile (oldest dropped). Custom texts are shared across profiles and live in IndexedDB: up to 12 million characters per text and 60 million in total, with a 512 KB localStorage fallback where IndexedDB is unavailable.
 
 ## Visualizations
 
@@ -103,4 +103,4 @@ Target: 95–100 PageSpeed across all four categories on `/`, `/practice/`, and 
 
 ## License
 
-MIT. See [GitHub](https://github.com/jonajinga/GuerillaType) for the full text. Fork freely; attribution appreciated but not required.
+Proprietary. The site is free to use; the code is not open source. See [License](/license/) for the copyright notice and third-party credits.

@@ -2,14 +2,14 @@
 layout: layouts/article.njk
 title: "Terms"
 eyebrow: "Fine print"
-lede: "GuerillaType is provided as-is, MIT-licensed, with no warranty. Use it however you like."
+lede: "GuerillaType is provided as-is, with no warranty. Use the site freely; the code behind it stays ours."
 description: "Terms of use for GuerillaType."
 ---
 
 ## What you get
 
 - Full access to the typing tutor in your browser.
-- Source code under the MIT license — fork, modify, host your own copy.
+- Your profile data, exportable as plain JSON at any time from Settings.
 
 ## What you agree to
 
@@ -23,4 +23,4 @@ GuerillaType is a hobby project. The maintainers are not liable for any data los
 
 ## License
 
-MIT. The full text is in [the GitHub repository](https://github.com/jonajinga/GuerillaType).
+The site and its code are proprietary, copyright Pikes Peak Web Designs. Versions released before 6 October 2026 were MIT licensed and remain so for anyone who received them. See [License](/license/).

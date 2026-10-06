@@ -1,5 +1,20 @@
 export default [
   {
+    date: "2026-10-06",
+    title: "A licence change, a wipe that really wipes, and a round of corrections",
+    tag: "v0.10",
+    notes: [
+      "GuerillaType is now proprietary software. The site stays free to use, with every feature for every visitor; the code is no longer open source. Versions released before 6 October 2026 were MIT licensed and stay that way for anyone who has a copy. The licence page has the details and the third-party credits.",
+      "Bug reports and suggestions go through the contact form and the contribute hub now. The links to the code repository are gone from the footer, the menus and the pages that pointed at it.",
+      "Wipe everything, in Settings, erases everything. It used to remove five named keys and the imported texts, and left behind the theme, every lesson best, quote collections, form drafts and the keystroke replays. It now clears every key the site owns and the replay database.",
+      "The profile card in the menu shows the active profile. It read a storage key that never existed, so it always showed the first profile on the device.",
+      "New profiles get a globally unique id, and every profile declares its personal bests, game scores and missed-word peak up front instead of creating them on first use. Existing profiles are migrated in place and lose nothing.",
+      "The Uppercase Sprint challenge loads. It asked for a word list that was never shipped; the list exists now.",
+      "The feature list, the guide and the home page had fallen behind the site. They said 24 lessons, 7 drills, 11 challenges and about 120 achievements where there are 500, 71, 38 and 249, described custom text as capped at 200 KB and able to save a URL, and listed an epic quote length that cannot be picked. All corrected.",
+      "The privacy page said analytics never receives the accuracy of individual characters. For public texts a finished session does report its most-missed character and word and per-finger accuracy, which is what the community stats page is built from, and the page says so now. Your own texts still send nothing about their content.",
+    ],
+  },
+  {
     date: "2026-10-02",
     title: "A new look: ink on paper, no colour",
     tag: "v0.9",
