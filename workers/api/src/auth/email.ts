@@ -174,11 +174,21 @@ export function confirmPage(request: Request, env: Env): Response {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
-      "Referrer-Policy": "no-referrer",
+      // The address of this page contains the token, so it must never
+      // be sent to another site as a referrer. NOT `no-referrer`: under
+      // that policy a browser sends `Origin: null` on this page's own
+      // form post, and verify() below would refuse every real submit.
+      // `same-origin` withholds the referrer from every other origin and
+      // still lets this API see its own origin on its own form.
+      "Referrer-Policy": "same-origin",
       "X-Frame-Options": "DENY",
       "X-Content-Type-Options": "nosniff",
-      // No scripts at all, and the form may only post back here.
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      // No scripts at all. The form posts back here, and form-action also
+      // has to name the app: Chromium applies it to the redirect that
+      // FOLLOWS a form post, and a successful sign-in redirects there.
+      // With only 'self' the browser cancels that hop and the button
+      // appears to do nothing.
+      "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${env.APP_ORIGIN}; base-uri 'none'; frame-ancestors 'none'`,
     },
   });
 }

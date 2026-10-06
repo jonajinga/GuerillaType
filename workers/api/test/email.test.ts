@@ -139,8 +139,15 @@ describe("following the link", () => {
     expect(r.status).toBe(200);
     expect(r.headers.get("Content-Type")).toContain("text/html");
     expect(r.headers.getSetCookie()).toHaveLength(0);
-    expect(r.headers.get("Content-Security-Policy")).toContain("form-action 'self'");
+    // 'self' for the post, and the app's origin for the redirect that
+    // follows it: Chromium checks form-action on both.
+    expect(r.headers.get("Content-Security-Policy")).toContain(`form-action 'self' ${APP};`);
+    expect(r.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
     expect(r.headers.get("X-Frame-Options")).toBe("DENY");
+    // Not no-referrer: that makes a browser send `Origin: null` on the
+    // page's own form post, which the same-origin check then refuses.
+    // Only a real browser shows this; scripts/check-account-card.mjs does.
+    expect(r.headers.get("Referrer-Policy")).toBe("same-origin");
     const html = await r.text();
     expect(html).toContain('action="/auth/email/verify"');
     expect(html).not.toContain("<script");
@@ -207,6 +214,7 @@ describe("following the link", () => {
     // Not even the app's origin: the form lives on the API's page.
     expect((await submit(outbox[0]!.link, APP)).status).toBe(403);
     expect((await submit(outbox[0]!.link, null)).status).toBe(403);
+    expect((await submit(outbox[0]!.link, "null")).status).toBe(403);
     // And none of those attempts spent the link.
     expect((await submit(outbox[0]!.link)).status).toBe(303);
   });

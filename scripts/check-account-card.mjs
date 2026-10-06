@@ -58,10 +58,18 @@ function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
 const SETTINGS = join(ROOT, "_site", "settings", "index.html");
 if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first: OG_SKIP=1 npm run build");
 
-/* The minifier may drop attribute quotes, so match both spellings. */
+/* Read the API origin out of the built page. The minifier rewrites the tag
+   freely -- it drops attribute quotes and puts `content` before `name`
+   (<meta content=http://localhost:8791 name=gt-api>) -- so find the tag
+   by its name and then read `content` from wherever it sits. An earlier
+   version assumed the source order, matched nothing, and ran the OFF half
+   against an ON build. */
 const apiOf = (html) => {
-  const m = html.match(/<meta\s+name="?gt-api"?\s+content="?([^"\s>]+)"?/i);
-  return m ? m[1].replace(/\/$/, "") : null;
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
 };
 const settingsHtml = readFileSync(SETTINGS, "utf8");
 const API = apiOf(settingsHtml);
@@ -353,7 +361,15 @@ try {
   chk(otherStatus === 401, "and ends the session in the other browser too", String(otherStatus));
   await other.close();
 
-  const fourth = await askForLink(EMAIL);
+  // That address has now been sent three links in a few minutes, which
+  // is the limit. A fourth is not sent, and nothing on the page says so:
+  // the reply is the one every address gets.
+  const throttled = await askForLink(EMAIL);
+  chk(throttled.ok === true && !("devLink" in throttled), "a fourth link for one address in fifteen minutes is not sent", JSON.stringify(throttled));
+  chk(/on its way/.test((await cardState()).status), "and the page says exactly what it says when one is", (await cardState()).status);
+
+  const EMAIL_B = "gate-b-" + Date.now() + "@example.com";
+  const fourth = await askForLink(EMAIL_B);
   await follow(fourth.devLink);
   const idBefore = await page.evaluate(async (api) => (await (await fetch(api + "/auth/me", { credentials: "include" })).json()).user.id, API);
   await page.click("#account-delete");
@@ -364,7 +380,7 @@ try {
   await page.waitForTimeout(900);
   st = await cardState();
   chk(st.signedOut && /has been deleted/.test(st.status) && (await sessionCache()) === null, "the account is deleted and the page says so", st.status);
-  const fifth = await askForLink(EMAIL);
+  const fifth = await askForLink(EMAIL_B);
   await follow(fifth.devLink);
   const idAfter = await page.evaluate(async (api) => (await (await fetch(api + "/auth/me", { credentials: "include" })).json()).user.id, API);
   chk(idBefore && idAfter && idBefore !== idAfter, "signing in afterwards makes a NEW account: the old one is really gone", `${idBefore} -> ${idAfter}`);
@@ -377,7 +393,10 @@ try {
   await ctx.close();
 } catch (e) {
   chk(false, "the run completed without throwing", String((e && e.stack) || e).split("\n").slice(0, 3).join(" | "));
-  if (apiLog) console.log("     last Worker output: " + apiLog.slice(-600).replace(/\s+/g, " "));
+  // The request lines are what say where it stopped: which call the
+  // page made last, and what the Worker answered.
+  const reqs = apiLog.split(/\r?\n/).filter((l) => /\[wrangler:info\]\s+(GET|POST|PUT|DELETE|OPTIONS)\s/.test(l)).slice(-12);
+  for (const l of reqs) console.log("     " + l.replace(/\x1b\[[0-9;]*m/g, "").trim());
 } finally {
   await browser.close();
   stopApi();
