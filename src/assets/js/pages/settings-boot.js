@@ -319,3 +319,7 @@ $("#reset-all").addEventListener("click", async () => {
 
 syncProfileSelect();
 syncSettings();
+
+/* The Account card is only in builds with accounts switched on, and its
+   code is only fetched when the card is on the page. */
+if (document.getElementById("account-card")) import("./account-panel.js").catch(() => {});

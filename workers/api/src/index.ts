@@ -1,5 +1,6 @@
 import { errorResponse, json, preflight, HttpError } from "./http.js";
 import * as auth from "./auth/routes.js";
+import * as email from "./auth/email.js";
 import * as sync from "./sync/routes.js";
 import type { Env } from "./env.js";
 
@@ -27,7 +28,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/auth/me") return auth.me(request, env, ctx);
   if (m === "POST" && pathname === "/auth/logout") return auth.logout(request, env);
   if (m === "POST" && pathname === "/auth/logout-all") return auth.logoutAll(request, env, ctx);
+  if (m === "POST" && pathname === "/auth/handle/reroll") return auth.rerollHandle(request, env, ctx);
   if (m === "DELETE" && pathname === "/auth/account") return auth.deleteAccount(request, env, ctx);
+
+  // Email sign-in. These sit ABOVE the generic /auth/callback/:provider
+  // match on purpose: "email" is not an OAuth provider and must never
+  // reach the OAuth callback.
+  if (m === "POST" && pathname === "/auth/email") return email.requestLink(request, env, ctx);
+  if (m === "GET" && pathname === "/auth/callback/email") return email.confirmPage(request, env);
+  if (m === "POST" && pathname === "/auth/email/verify") return email.verify(request, env);
 
   const cb = match(pathname, "/auth/callback/:provider");
   if (cb && m === "GET") return auth.callback(request, env, cb.provider!);

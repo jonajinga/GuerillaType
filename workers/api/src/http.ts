@@ -1,4 +1,4 @@
-import type { Env } from "./env.js";
+import { isDev, type Env } from "./env.js";
 
 export class HttpError extends Error {
   constructor(readonly status: number, readonly code: string, message?: string) {
@@ -6,11 +6,23 @@ export class HttpError extends Error {
   }
 }
 
+/* Where a local build of the site is served: the gates use 8765, the
+   Eleventy dev server 8080. Trusted ONLY when the Worker itself is running
+   against an http:// app origin, which production never is. They used to
+   be on the list unconditionally, which meant the production API would
+   have honoured a credentialed request from whatever happened to be
+   listening on a visitor's own localhost. */
+const DEV_ORIGINS = [
+  "http://localhost:8765", "http://127.0.0.1:8765",
+  "http://localhost:8080", "http://127.0.0.1:8080",
+];
+
 /* Exact-origin allowlist. Doubles as the CSRF allowlist below -- one list,
    so the two can never disagree. Never "*": that is forbidden with
    credentials, and a wildcard here would also silently widen CSRF. */
-function credentialedOrigins(env: Env): string[] {
-  return [env.APP_ORIGIN, "http://localhost:8765", "http://127.0.0.1:8765", "http://localhost:8080"];
+export function credentialedOrigins(env: Env): string[] {
+  const extra = (env.EXTRA_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return isDev(env) ? [env.APP_ORIGIN, ...DEV_ORIGINS, ...extra] : [env.APP_ORIGIN, ...extra];
 }
 
 export function corsHeaders(request: Request, env: Env): Record<string, string> {

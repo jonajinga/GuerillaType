@@ -15,7 +15,8 @@
 
   "vars": {
     "APP_ORIGIN": "https://guerillatype.com",
-    "SESSION_TTL_DAYS": "30"
+    "SESSION_TTL_DAYS": "30",
+    "EMAIL_FROM": "GuerillaType <signin@guerillatype.com>"
   },
 
   "d1_databases": [
@@ -28,15 +29,15 @@
     { "binding": "SYNC", "bucket_name": "guerillatype-sync", "preview_bucket_name": "guerillatype-sync-preview" }
   ],
 
-  "kv_namespaces": [
-    // Short-lived OAuth `state` only. NOT user data -- the KV free tier
-    // allows just 1k writes/day, which a sync workload would exhaust.
-    { "binding": "OAUTH_STATE", "id": "TBD" }
-  ],
 
-  // The original this is ported from had no rate limiting anywhere, and
-  // /auth/login is unauthenticated AND writes a KV key per call. On a free
-  // tier that is the one thing standing between us and a bill.
+  // There is deliberately NO KV namespace. The OAuth `state` used to live
+  // in one, and KV's free tier allows 1,000 writes a day, which capped
+  // sign-in starts and was the cheapest thing here to exhaust on purpose.
+  // The state is signed and carries itself now (src/auth/state.ts).
+
+  // /auth/* is unauthenticated, and asking for an emailed link costs a
+  // database write and an outbound mail. The limiter is what stands
+  // between that and a bill.
   "ratelimits": [
     { "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
   ]
@@ -45,6 +46,8 @@
   // "routes": [{ "pattern": "api.guerillatype.com", "custom_domain": true }]
 
   // Secrets (never in this file -- `wrangler secret put <NAME>`):
+  //   STATE_SECRET      any long random string; signs the OAuth state
   //   GOOGLE_CLIENT_ID  GOOGLE_CLIENT_SECRET
   //   GITHUB_CLIENT_ID  GITHUB_CLIENT_SECRET
+  //   RESEND_API_KEY    sends the emailed sign-in links
 }

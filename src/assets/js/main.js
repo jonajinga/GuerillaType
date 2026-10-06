@@ -16,6 +16,15 @@ import "./debug-overlay.js";
 migrate();
 const _profile = getActive(); // ensure default profile exists
 
+/* Optional accounts. The tag is only in builds that were given an API
+   origin, so without it nothing is imported and nothing is requested.
+   Not awaited: sign-in state must never hold up the page. With the tag
+   present, an anonymous visitor still makes no request -- see promise 1
+   at the top of account.js. */
+if (document.querySelector('meta[name="gt-api"]')) {
+  import("./account.js").then((m) => m.bootAccount()).catch(() => {});
+}
+
 /* Share buttons, every page. The listener is delegated from the
    document, so a button rendered later (the results card is built when
    a run finishes) is wired without anyone remembering to call this

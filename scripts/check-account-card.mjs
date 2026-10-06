@@ -1,0 +1,406 @@
+#!/usr/bin/env node
+/* Optional accounts, end to end, in whichever mode the site was BUILT.
+
+   Accounts are behind a build flag (src/_data/site.js: GT_ACCOUNTS=1).
+   The flag exists so the site can be deployed before the account API is
+   live, which makes the OFF build the one visitors actually get first --
+   so it is checked as hard as the ON build, not treated as "nothing to
+   test".
+
+   This gate reads the built settings page to see which build it is
+   looking at, says so, and runs the matching half:
+
+   OFF (the default build):
+     A. No page carries the API tag, the Account card or the menu line.
+     B. A browsing session requests no account code and nothing that
+        looks like the API. "Accounts are off" has to mean the bytes are
+        not there, not merely hidden.
+
+   ON (built with GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791):
+     This half starts the real Worker (`wrangler dev`, local D1 and R2 in
+     a throwaway directory) and drives the real pages against it.
+     C. An anonymous visitor's browser makes NO request to the API, on
+        any page, with the account code loaded. This is the privacy
+        promise the whole design hangs on.
+     D. The provider buttons go to the API's /auth/login with a
+        same-origin return path.
+     E. Email sign-in: asking does not sign in; opening the link does not
+        sign in (mail scanners open links); pressing the button does.
+        The page then shows a generated handle, no token is readable by
+        script, and the session survives a reload.
+     F. The link works once, and the failure is explained on the page.
+     G. New handle, sign out, sign out everywhere, delete account.
+     H. None of it touches the profile data in the browser.
+
+   OAuth with Google and GitHub cannot be driven from here without their
+   consent screens; the state handling and the callback are covered by
+   workers/api/test/state.test.ts.
+
+   Usage: node scripts/check-account-card.mjs   (needs _site served on 8765)
+          npm run account-card */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail ? "  " + String(detail).slice(0, 300) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first: OG_SKIP=1 npm run build");
+
+/* Read the API origin out of the built page. The minifier rewrites the tag
+   freely -- it drops attribute quotes and puts `content` before `name`
+   (<meta content=http://localhost:8791 name=gt-api>) -- so find the tag
+   by its name and then read `content` from wherever it sits. An earlier
+   version assumed the source order, matched nothing, and ran the OFF half
+   against an ON build. */
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const settingsHtml = readFileSync(SETTINGS, "utf8");
+const API = apiOf(settingsHtml);
+const PAGES = ["/", "/practice/", "/settings/", "/stats/", "/lessons/", "/r/"];
+
+/* Is this URL the account API, or shaped like a call to it? */
+const looksLikeApi = (u) => {
+  try {
+    const x = new URL(u);
+    if (API && x.origin === new URL(API).origin) return true;
+    return x.origin !== new URL(B).origin && /^\/(auth|sync)(\/|$)/.test(x.pathname);
+  } catch { return false; }
+};
+
+const browser = await chromium.launch();
+
+async function fetchText(path) {
+  const r = await fetch(B + path);
+  return r.ok ? r.text() : "";
+}
+
+/* ------------------------------------------------------------------ */
+if (!API) {
+  console.log(`\nThis build has accounts OFF (no gt-api tag on ${B}/settings/). Checking that off means absent.`);
+
+  console.log("\n## A. No account markup in the built pages");
+  for (const p of PAGES) {
+    const html = await fetchText(p);
+    chk(html.length > 500, `${p} was fetched`, `${html.length} bytes`);
+    chk(!/gt-api/i.test(html), `${p} carries no API tag`);
+    chk(!/account-card|data-account-line|signin-google|account-panel/i.test(html), `${p} carries no account markup`);
+  }
+
+  console.log("\n## B. A browsing session loads no account code and calls nothing API-shaped");
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const seen = [];
+  page.on("request", (r) => seen.push(r.url()));
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  for (const p of PAGES) {
+    await page.goto(B + p, { waitUntil: "load" });
+    await page.waitForTimeout(700);
+  }
+  chk(seen.length > 20, "the session really loaded pages (so an empty list below means something)", `${seen.length} requests`);
+  const accountCode = seen.filter((u) => /\/assets\/js\/(account\.js|pages\/account-panel\.js|net\/api\.js|auth\/session\.js)/.test(u));
+  chk(accountCode.length === 0, "no account module was requested", accountCode.slice(0, 3).join(" "));
+  const apiCalls = seen.filter(looksLikeApi);
+  chk(apiCalls.length === 0, "no request went to anything shaped like the account API", apiCalls.slice(0, 3).join(" "));
+  chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 2).join(" | "));
+  await ctx.close();
+
+  await browser.close();
+  console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
+  process.exit(fail ? 1 : 0);
+}
+
+/* ------------------------------------------------------------------ */
+console.log(`\nThis build has accounts ON, with the API at ${API}.`);
+
+let apiUrl;
+try { apiUrl = new URL(API); } catch { die(`The gt-api tag is not a URL: ${API}`); }
+if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") {
+  die(`This build points at ${API}. The ON half of this gate drives a LOCAL Worker and will not run against a\n` +
+      `real API. Rebuild with: GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build`);
+}
+const PORT = apiUrl.port || "80";
+
+const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
+
+const stateDir = mkdtempSync(join(tmpdir(), "gt-api-"));
+const wr = (args, opts = {}) => spawnSync(process.execPath, [WRANGLER, ...args], {
+  cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" }, ...opts,
+});
+
+const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
+if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+
+let apiLog = "";
+const api = spawn(process.execPath, [
+  WRANGLER, "dev", "--port", PORT, "--persist-to", stateDir,
+  "--var", `APP_ORIGIN:${B}`,
+  "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  "--show-interactive-dev-session=false",
+], { cwd: join(ROOT, "workers", "api"), env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
+api.stdout.on("data", (d) => { apiLog += d; });
+api.stderr.on("data", (d) => { apiLog += d; });
+
+/* wrangler dev runs workerd as a child. Killing only the parent leaves
+   workerd holding the port on Windows, so take the whole tree. */
+function stopApi() {
+  try {
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(api.pid), "/T", "/F"]);
+    else api.kill("SIGTERM");
+  } catch {}
+  try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+}
+process.on("exit", stopApi);
+process.on("SIGINT", () => { stopApi(); process.exit(130); });
+
+async function waitForApi() {
+  for (let i = 0; i < 120; i++) {
+    try { const r = await fetch(`${API}/health`); if (r.ok) return true; } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+if (!(await waitForApi())) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
+
+const HANDLE = /^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/;
+
+try {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  let apiRequests = [];
+  page.on("request", (r) => { if (looksLikeApi(r.url())) apiRequests.push(`${r.method()} ${new URL(r.url()).pathname}`); });
+
+  const profilesNow = () => page.evaluate(() => localStorage.getItem("tt:profiles"));
+  const sessionCache = () => page.evaluate(() => localStorage.getItem("tt:session.v1"));
+  const cardState = () => page.evaluate(() => ({
+    signedIn: !document.getElementById("account-signed-in").hidden,
+    signedOut: !document.getElementById("account-signed-out").hidden,
+    handle: document.getElementById("account-handle").textContent,
+    email: document.getElementById("account-email").textContent,
+    providers: document.getElementById("account-providers").textContent,
+    error: document.getElementById("account-error").hidden ? "" : document.getElementById("account-error").textContent,
+    status: document.getElementById("account-status").hidden ? "" : document.getElementById("account-status").textContent,
+  }));
+  const openSettings = async () => {
+    await page.goto(B + "/settings/", { waitUntil: "load" });
+    await page.waitForSelector("#account-card");
+    await page.waitForTimeout(600);
+  };
+
+  /* ---- C ---- */
+  console.log("\n## C. An anonymous visitor's browser never contacts the API");
+  let moduleLoaded = false;
+  page.on("request", (r) => { if (/\/assets\/js\/account\.js/.test(r.url())) moduleLoaded = true; });
+  for (const p of PAGES) {
+    await page.goto(B + p, { waitUntil: "load" });
+    await page.waitForTimeout(700);
+  }
+  chk(moduleLoaded, "the account code IS loaded in this build (so silence below is a decision, not an absence)");
+  chk(apiRequests.length === 0, "and no request went to the API from any page", apiRequests.join(", "));
+  // A marker somebody typed by hand costs exactly one request, which is refused.
+  apiRequests = [];
+  await page.goto(B + "/settings/?auth=ok", { waitUntil: "load" });
+  await page.waitForTimeout(900);
+  chk(apiRequests.length === 1 && apiRequests[0] === "GET /auth/me", "a hand-typed ?auth=ok costs one refused request and nothing else", apiRequests.join(", "));
+  chk(!(new URL(page.url()).searchParams.has("auth")), "and the marker is stripped from the address", page.url());
+  chk((await cardState()).signedOut, "the card still shows signed out");
+  chk((await sessionCache()) === null, "and nothing was cached");
+  const profilesBefore = await profilesNow();
+
+  /* ---- D ---- */
+  console.log("\n## D. The provider buttons go to the API with a same-origin return path");
+  for (const provider of ["google", "github"]) {
+    await openSettings();
+    let target = null;
+    await page.route("**/auth/login**", (route) => { target = route.request().url(); route.abort(); });
+    await page.click(`#signin-${provider}`);
+    await page.waitForTimeout(500);
+    await page.unroute("**/auth/login**");
+    const u = target ? new URL(target) : null;
+    chk(!!u && u.origin === apiUrl.origin && u.pathname === "/auth/login" && u.searchParams.get("provider") === provider && u.searchParams.get("redirect") === "/settings/",
+      `${provider}: /auth/login?provider=${provider}&redirect=/settings/ on the API`, target || "no navigation");
+  }
+
+  /* ---- E ---- */
+  console.log("\n## E. Email sign-in");
+  const EMAIL = "gate-" + Date.now() + "@example.com";
+  async function askForLink(email) {
+    await openSettings();
+    await page.fill("#signin-email", email);
+    const [res] = await Promise.all([
+      page.waitForResponse((r) => r.url() === `${API}/auth/email` && r.request().method() === "POST"),
+      page.click("#signin-email-send"),
+    ]);
+    const body = await res.json();
+    await page.waitForTimeout(300);
+    return body;
+  }
+  async function follow(link) {
+    await page.goto(link, { waitUntil: "load" });
+    await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
+    await page.waitForSelector("#account-card");
+    await page.waitForTimeout(900);
+  }
+
+  // An empty box is refused on the page, without a request.
+  await openSettings();
+  apiRequests = [];
+  await page.click("#signin-email-send");
+  await page.waitForTimeout(300);
+  chk(apiRequests.length === 0 && /email address/.test((await cardState()).error), "an empty address is refused on the page, with no request", (await cardState()).error);
+
+  const asked = await askForLink(EMAIL);
+  chk(asked.ok === true && typeof asked.devLink === "string", "the local Worker hands the link back (it only does on an http origin)", JSON.stringify(asked).slice(0, 120));
+  let st = await cardState();
+  chk(st.signedOut && /on its way/.test(st.status), "asking does not sign in; the page says a link is on its way", st.status);
+  chk(!/account|exists|registered|no user/i.test(st.status.replace(EMAIL, "")), "and the message does not say whether the address has an account");
+
+  await page.goto(asked.devLink, { waitUntil: "load" });
+  chk(new URL(page.url()).origin === apiUrl.origin && (await page.locator("button[type=submit]").count()) === 1, "the link opens a page with one button");
+  chk((await page.locator("script").count()) === 0, "that page runs no script");
+  await openSettings();
+  chk((await cardState()).signedOut, "opening the link did not sign in (a mail scanner opening it spends nothing)");
+
+  await follow(asked.devLink);
+  st = await cardState();
+  chk(st.signedIn && HANDLE.test(st.handle), "pressing the button signs in, and the name shown is a generated handle", st.handle);
+  chk(st.email === EMAIL, "the card shows the address", st.email);
+  chk(/emailed link/.test(st.providers), "and how this account signs in", st.providers);
+  chk(/signed in/i.test(st.status), "the page says so", st.status);
+  chk(!new URL(page.url()).search, "the address bar carries no marker", page.url());
+  const firstHandle = st.handle;
+
+  const cache = JSON.parse(await sessionCache());
+  chk(cache && cache.user && cache.user.handle === firstHandle && Object.keys(cache).sort().join() === "expiresAt,lastVerifiedAt,user",
+    "the cache holds a display profile and two timestamps", Object.keys(cache || {}).join());
+  chk(!/token|secret|bearer/i.test(JSON.stringify(cache)), "and nothing token-shaped");
+  chk(!/gt_session/.test(await page.evaluate(() => document.cookie)), "the session cookie is not readable by script");
+  const cookies = await ctx.cookies(API);
+  const sess = cookies.find((c) => c.name === "gt_session");
+  chk(!!sess && sess.httpOnly && sess.sameSite === "Lax", "it is an HttpOnly, SameSite=Lax cookie on the API", sess ? `${sess.httpOnly} ${sess.sameSite}` : "missing");
+
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.waitForTimeout(700);
+  const navLine = await page.evaluate(() => {
+    window.openNavPanel();
+    const l = document.querySelector("[data-account-line]");
+    return l ? { hidden: l.hidden, text: l.textContent.trim() } : null;
+  });
+  chk(navLine && !navLine.hidden && navLine.text.includes(firstHandle), "the menu says who is signed in", JSON.stringify(navLine));
+
+  await openSettings();
+  st = await cardState();
+  chk(st.signedIn && st.handle === firstHandle, "the session survives a reload");
+
+  /* ---- F ---- */
+  console.log("\n## F. A link works once");
+  await page.goto(asked.devLink, { waitUntil: "load" });
+  await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
+  await page.waitForSelector("#account-card");
+  await page.waitForTimeout(700);
+  st = await cardState();
+  chk(/expired or was already used/.test(st.error), "the second use is refused, and the page explains", st.error);
+  chk(!new URL(page.url()).search, "the reason is stripped from the address so a refresh does not replay it", page.url());
+  chk(st.signedIn && st.handle === firstHandle, "the existing session is not disturbed");
+
+  /* ---- G ---- */
+  console.log("\n## G. New handle, sign out, sign out everywhere, delete");
+  await page.click("#account-reroll");
+  await page.waitForFunction((old) => document.getElementById("account-handle").textContent !== old, firstHandle, { timeout: 10000 }).catch(() => {});
+  st = await cardState();
+  chk(HANDLE.test(st.handle) && st.handle !== firstHandle, "New handle gives another generated one", `${firstHandle} -> ${st.handle}`);
+  const secondHandle = st.handle;
+  await openSettings();
+  chk((await cardState()).handle === secondHandle, "and it sticks across a reload");
+
+  await page.click("#signout");
+  await page.waitForTimeout(500);
+  st = await cardState();
+  chk(st.signedOut && (await sessionCache()) === null, "Sign out ends the session here and clears the cache");
+  apiRequests = [];
+  await openSettings();
+  chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
+  const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
+  chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));
+
+  // Two sessions for the same account, then end them all from one.
+  const other = await browser.newContext({ serviceWorkers: "block" });
+  const otherPage = await other.newPage();
+  const second = await askForLink(EMAIL);
+  await otherPage.goto(second.devLink, { waitUntil: "load" });
+  await Promise.all([otherPage.waitForURL((u) => u.origin === new URL(B).origin), otherPage.click("button[type=submit]")]);
+  const third = await askForLink(EMAIL);
+  await follow(third.devLink);
+  chk((await cardState()).handle === secondHandle, "signing in again reaches the same account", (await cardState()).handle);
+  await page.click("#signout-all");
+  await page.waitForSelector("dialog[open] [data-ok]", { timeout: 10000 });
+  await page.click("dialog[open] [data-ok]");
+  await page.waitForTimeout(700);
+  chk((await cardState()).signedOut, "Sign out everywhere signs this browser out");
+  const otherStatus = await otherPage.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
+  chk(otherStatus === 401, "and ends the session in the other browser too", String(otherStatus));
+  await other.close();
+
+  // That address has now been sent three links in a few minutes, which
+  // is the limit. A fourth is not sent, and nothing on the page says so:
+  // the reply is the one every address gets.
+  const throttled = await askForLink(EMAIL);
+  chk(throttled.ok === true && !("devLink" in throttled), "a fourth link for one address in fifteen minutes is not sent", JSON.stringify(throttled));
+  chk(/on its way/.test((await cardState()).status), "and the page says exactly what it says when one is", (await cardState()).status);
+
+  const EMAIL_B = "gate-b-" + Date.now() + "@example.com";
+  const fourth = await askForLink(EMAIL_B);
+  await follow(fourth.devLink);
+  const idBefore = await page.evaluate(async (api) => (await (await fetch(api + "/auth/me", { credentials: "include" })).json()).user.id, API);
+  await page.click("#account-delete");
+  await page.waitForSelector("dialog[open] [data-ok]", { timeout: 10000 });
+  const warning = await page.evaluate(() => document.querySelector("dialog[open]").textContent);
+  chk(/cannot be undone/.test(warning) && /this browser is not touched/.test(warning), "Delete account warns that it is permanent and leaves the browser copy alone");
+  await page.click("dialog[open] [data-ok]");
+  await page.waitForTimeout(900);
+  st = await cardState();
+  chk(st.signedOut && /has been deleted/.test(st.status) && (await sessionCache()) === null, "the account is deleted and the page says so", st.status);
+  const fifth = await askForLink(EMAIL_B);
+  await follow(fifth.devLink);
+  const idAfter = await page.evaluate(async (api) => (await (await fetch(api + "/auth/me", { credentials: "include" })).json()).user.id, API);
+  chk(idBefore && idAfter && idBefore !== idAfter, "signing in afterwards makes a NEW account: the old one is really gone", `${idBefore} -> ${idAfter}`);
+
+  /* ---- H ---- */
+  console.log("\n## H. None of it touched the profile data in this browser");
+  chk((await profilesNow()) === profilesBefore && !!profilesBefore, "tt:profiles is byte-for-byte what it was before the first sign-in");
+  chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 2).join(" | "));
+
+  await ctx.close();
+} catch (e) {
+  chk(false, "the run completed without throwing", String((e && e.stack) || e).split("\n").slice(0, 3).join(" | "));
+  // The request lines are what say where it stopped: which call the
+  // page made last, and what the Worker answered.
+  const reqs = apiLog.split(/\r?\n/).filter((l) => /\[wrangler:info\]\s+(GET|POST|PUT|DELETE|OPTIONS)\s/.test(l)).slice(-12);
+  for (const l of reqs) console.log("     " + l.replace(/\x1b\[[0-9;]*m/g, "").trim());
+} finally {
+  await browser.close();
+  stopApi();
+}
+
+console.log(`\n${pass} passed, ${fail} failed   (accounts ON build)`);
+process.exit(fail ? 1 : 0);

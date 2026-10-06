@@ -1,18 +1,24 @@
-/* The ONLY place in the client that talks to the network.
+/* The ONLY place in the client that talks to the account API.
 
    The project has never had scattered fetch calls and should not start
    now: one chokepoint means one place that knows about credentials, one
    place that decides what a 401 means, and one place to look when
    something is talking to the wrong host. */
 
-// Same-origin by default so a Pages preview deployment talks to its own
-// API. Overridden by <meta name="gt-api" content="..."> for local dev
-// against `wrangler dev --port 8791`.
+/* Where the API lives. The build writes it into <meta name="gt-api">, and
+   only when accounts are switched on (src/_data/site.js); a build without
+   accounts has no such tag, never loads this module, and makes none of
+   these requests. In production it is https://api.guerillatype.com, a
+   sibling of the site's own host, which is what lets a first-party
+   SameSite cookie carry the session. Locally it is a `wrangler dev` port. */
 function base() {
   const meta = document.querySelector('meta[name="gt-api"]');
   const v = meta && meta.getAttribute("content");
   return (v || "").replace(/\/$/, "");
 }
+
+/* True when this build was given an API origin. */
+export const apiConfigured = () => !!base();
 
 export class ApiError extends Error {
   constructor(status, code, message) {
@@ -62,11 +68,19 @@ export async function apiFetch(path, init = {}) {
 }
 
 export const getMe = (opts = {}) => apiFetch("/auth/me", { ...opts });
-export const logout = () => apiFetch("/auth/logout", { method: "POST" });
-export const logoutAll = () => apiFetch("/auth/logout-all", { method: "POST" });
+export const logout = () => apiFetch("/auth/logout", { method: "POST", quiet: true });
+export const logoutAll = () => apiFetch("/auth/logout-all", { method: "POST", quiet: true });
+export const rerollHandle = () => apiFetch("/auth/handle/reroll", { method: "POST" });
+export const deleteAccount = () => apiFetch("/auth/account", { method: "DELETE" });
 
-/* Sign-in is a full-page navigation, not a fetch -- the OAuth dance needs
-   real redirects. */
+/* Ask for a sign-in link by email. The API answers the same way whether
+   or not the address has an account, so there is nothing to learn from
+   the reply beyond "the request was accepted". */
+export const requestEmailLink = (email, redirect) =>
+  apiFetch("/auth/email", { method: "POST", quiet: true, body: JSON.stringify({ email, redirect: redirect || location.pathname }) });
+
+/* Provider sign-in is a full-page navigation, not a fetch -- the OAuth
+   dance needs real redirects. */
 export function beginLogin(provider, returnPath) {
   const p = new URLSearchParams({ provider, redirect: returnPath || location.pathname });
   location.assign(`${base()}/auth/login?${p}`);
