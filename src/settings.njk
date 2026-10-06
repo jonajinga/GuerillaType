@@ -147,6 +147,103 @@ description: "Tune the typing experience, manage profiles, export or import your
     </div>
   </div>
 
+  {# ── Test behaviour (M6). One card; every control here is new. ── #}
+  <div class="settings__group settings-card" id="test-behaviour">
+    <header class="settings-card__head">
+      <h2>Test behaviour</h2>
+      <p class="settings-card__sub">How strict a test is, what fails it, and what the surface shows while you type. The defaults leave everything as it has always been.</p>
+    </header>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-stopOnErrorMode">Stop on error</label>
+        <select id="pref-stopOnErrorMode">
+          <option value="off" selected>Off: type past mistakes</option>
+          <option value="word">Word: fix the word before you can leave it</option>
+          <option value="letter">Letter: the caret waits for the right key</option>
+        </select>
+        <span class="field__hint">Letter is the same setting as "Stop cursor on error" above. In Word, the space that would leave a word with a mistake in it does nothing until the word is right.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-difficulty">Difficulty</label>
+        <select id="pref-difficulty">
+          <option value="normal" selected>Normal</option>
+          <option value="expert">Expert: fail on a word left with an error</option>
+          <option value="master">Master: fail on the first wrong key</option>
+        </select>
+        <span class="field__hint">A failed run shows its results and is then dropped: no session, no best, nothing cleared.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minWpm">Minimum speed (wpm)</label>
+        <input type="number" id="pref-minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
+        <span class="field__hint">Fail the run if your speed drops under this. Checked at the end of each word from the third word on. 0 or empty is off.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minAcc">Minimum accuracy (%)</label>
+        <input type="number" id="pref-minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off">
+        <span class="field__hint">Fail the run if your accuracy drops under this. Same timing as minimum speed.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-minBurst">Minimum burst (wpm)</label>
+        <input type="number" id="pref-minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
+        <span class="field__hint">Fail the run if any single word is typed slower than this.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-confidenceMode">Confidence mode</label>
+        <select id="pref-confidenceMode">
+          <option value="off" selected>Off</option>
+          <option value="on">On: backspace stops at the start of the word</option>
+          <option value="max">Max: no backspace at all</option>
+        </select>
+        <span class="field__hint">Commit to what you typed.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span>Lazy mode<span class="field__hint">Accents are optional: typing <code>e</code> counts for <code>é</code>. The text keeps its accents.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-lazyMode"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span>Strict space<span class="field__hint">A space inside a word is always a mistake on that letter. Overrides "Space skips words", and "Forgive errors" will not forgive a space.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-strictSpace"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span>Blind mode<span class="field__hint">No right-or-wrong colouring while you type. Mistakes are still counted and shown on the results card.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-blindMode"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-indicateTypos">Indicate typos</label>
+        <select id="pref-indicateTypos">
+          <option value="replace" selected>Replace: show what you typed in place of the letter</option>
+          <option value="below">Below: keep the letter, show what you typed under it</option>
+          <option value="off">Off: colour only</option>
+        </select>
+        <span class="field__hint">What a wrong key looks like on the surface.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-quickRestart">Quick restart</label>
+        <select id="pref-quickRestart">
+          <option value="off" selected>Off: Tab then Enter</option>
+          <option value="tab">Tab</option>
+          <option value="esc">Esc (Esc no longer ends and saves the run)</option>
+          <option value="enter">Enter</option>
+        </select>
+        <span class="field__hint">One key to restart a test. Tab then Enter keeps working whichever you pick.</span>
+      </div>
+    </div>
+  </div>
+
   <div class="settings__group">
     <h2>Auto-advance</h2>
     <p class="muted" style="margin:0 0 var(--space-3)">Skip the results card and flow straight into the next run. Off by default. Your stats are saved either way; pressing <kbd>Esc</kbd> or Stop always shows the card. The <strong>Auto</strong> button in the practice toolbar flips the switch for whichever mode you are in. On phones and tablets the card still shows, since the next run needs a tap to start, unless you turn on the switch just below. Zen and tape zen are endless and only end when you stop them, so they always show the card.</p>

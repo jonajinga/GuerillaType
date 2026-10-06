@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -99,8 +99,13 @@ bindSetting(setSmoothCaret, "smoothCaret");
    profile.preferences instead of profile.settings. Mirrored to the
    #pref-<key> inputs from the new "Typing assists" / "Visual aids" /
    "Reporting cadence" / "Sound" sections. */
+/* stopOnError is no longer in this list: it stopped being a boolean
+   ("off" | "word" | "letter") and has its own two-control wiring
+   further down, bindStopOnError(). */
 const PREF_BOOLS = [
-  "stopOnError", "forgiveErrors", "spaceSkipsWords",
+  "forgiveErrors", "spaceSkipsWords",
+  /* Test behaviour card. */
+  "lazyMode", "strictSpace", "blindMode",
   "ignoreCapitalization", "skipPunctuation",
   "showVirtualKeyboard", "keyboardFingerColors",
   "mobileKeyboard",
@@ -110,7 +115,11 @@ const PREF_BOOLS = [
      reads it beside isMobileLike() rather than per mode. */
   "physicalKeyboard",
 ];
-const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont"];
+const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
+  /* Test behaviour card. */
+  "difficulty", "confidenceMode", "indicateTypos", "quickRestart"];
+/* The three minimums: number inputs where empty or 0 means off. */
+const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
 function syncPreferences() {
   const p = getActive();
@@ -133,6 +142,20 @@ function syncPreferences() {
   });
   const vol = document.getElementById("pref-soundVolume");
   if (vol) vol.value = Math.round((prefs.soundVolume || 0.5) * 100);
+  const tc = testConfig(p);
+  /* blindMode can also arrive from the old settings.blindMode flag. */
+  const blind = document.getElementById("pref-blindMode");
+  if (blind) blind.checked = tc.blindMode;
+  Object.keys(PREF_FLOORS).forEach((k) => {
+    const el = document.getElementById(`pref-${k}`);
+    if (el && document.activeElement !== el) el.value = tc[k] ? String(tc[k]) : "";
+  });
+  /* One preference, two controls: the old switch under Typing assists
+     (on = "letter") and the three-way select in Test behaviour. */
+  const soeBox = document.getElementById("pref-stopOnError");
+  if (soeBox) soeBox.checked = tc.stopOnError === "letter";
+  const soeSel = document.getElementById("pref-stopOnErrorMode");
+  if (soeSel) soeSel.value = tc.stopOnError;
 }
 function bindPreference(el, key, parse = (v) => v) {
   if (!el) return;
@@ -168,6 +191,34 @@ function bindPreference(el, key, parse = (v) => v) {
 PREF_BOOLS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
 PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
 bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
+Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) && n > 0 ? Math.min(PREF_FLOORS[k], n) : 0;
+}));
+/* stopOnError: written as a string by both controls from now on (an
+   old profile's boolean is only ever read, by testConfig). Each
+   control re-syncs the other after it saves. */
+(function bindStopOnError() {
+  const box = document.getElementById("pref-stopOnError");
+  const sel = document.getElementById("pref-stopOnErrorMode");
+  const save = (mode) => {
+    if (testConfig(getActive()).stopOnError === mode) return;
+    updateActive((p) => {
+      p.preferences = p.preferences || {};
+      p.preferences.stopOnError = mode;
+      return p;
+    });
+    Analytics.prefToggled({ key: "stopOnError", value: mode });
+    syncPreferences();
+  };
+  if (box) {
+    const fromBox = () => save(box.checked ? "letter" : "off");
+    box.addEventListener("change", fromBox);
+    const wrap = box.closest("label");
+    if (wrap) wrap.addEventListener("click", () => setTimeout(fromBox, 0));
+  }
+  if (sel) sel.addEventListener("change", () => save(sel.value));
+})();
 syncPreferences();
 
 /* Auto-advance is one preference holding a per-mode map, not a flat
