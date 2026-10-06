@@ -18,6 +18,7 @@ export function attachInput(inputEl, host, handlers) {
   // to restart" hint via handlers.onRestartArmed; if Enter follows
   // within 2 seconds, the test restarts. Any other keystroke disarms.
   let restartArmed = false;
+  const quickKey = () => (typeof handlers.quickRestart === "function" ? handlers.quickRestart() : "off") || "off";
   let restartTimer = null;
   function armRestart() {
     restartArmed = true;
@@ -165,12 +166,30 @@ export function attachInput(inputEl, host, handlers) {
          the chord changes: during a run Tab still arms it. */
       if (host.dataset.state === "done") return;
       e.preventDefault();
+      /* Quick restart (Settings -> Test behaviour): one key instead of
+         the chord. "off" leaves everything in this handler exactly as
+         it was. Read per keypress through a function so a change in
+         Settings needs no new engine. */
+      if (quickKey() === "tab") { disarmRestart(); handlers.onRestart && handlers.onRestart(); return; }
       armRestart();
       return;
     }
-    if (e.key === "Escape") { disarmRestart(); handlers.onEscape && handlers.onEscape(); return; }
+    if (e.key === "Escape") {
+      disarmRestart();
+      if (quickKey() === "esc") {
+        /* Restart INSTEAD of ending. stopPropagation matters: the
+           practice page also listens for Esc on the document and ends
+           the run there, and ending a run is what saves it. */
+        e.preventDefault();
+        e.stopPropagation();
+        handlers.onRestart && handlers.onRestart();
+        return;
+      }
+      handlers.onEscape && handlers.onEscape();
+      return;
+    }
     if (e.key === "Enter") {
-      if (restartArmed) {
+      if (restartArmed || quickKey() === "enter") {
         e.preventDefault();
         // Disarm BEFORE firing the restart so the "press Enter to
         // restart" banner clears as part of the same frame -- the

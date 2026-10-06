@@ -126,7 +126,7 @@ export class ReplayPlayer {
        root     the container on /r/ (#tt-replay-root)
        entries  the decoded [char-or-marker, deltaMs] pairs
        text     the target the run was typed against
-       prefs    the five booleans from the "o" bitmask
+       prefs    the seven booleans from the "o" bitmask
        model    the validated query -- the shared numbers to check against
        button   the existing Play button, reused so the page's own
                 markup (and the D2 gate's selector) stays meaningful */
@@ -362,7 +362,7 @@ export class ReplayPlayer {
       mode,
       durationSec: deadlineMs / 1000,
       words: words || 1,
-      /* The five booleans that change what a keystroke MEANS. Without
+      /* The seven booleans that change what a keystroke MEANS. Without
          them the same keys against the same text paint a different
          screen -- which is the whole reason the bitmask travels. */
       freedom: !this.prefs.stopOnError,
@@ -370,6 +370,8 @@ export class ReplayPlayer {
       forgiveErrors: !!this.prefs.forgiveErrors,
       ignoreCapitalization: !!this.prefs.ignoreCapitalization,
       skipPunctuation: !!this.prefs.skipPunctuation,
+      lazyMode: !!this.prefs.lazyMode,
+      strictSpace: !!this.prefs.strictSpace,
       caret: "line",
       /* Never scroll the reader's page. The typist's own page followed
          their caret; doing that to somebody who is reading a shared

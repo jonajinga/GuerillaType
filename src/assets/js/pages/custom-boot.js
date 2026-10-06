@@ -10,6 +10,7 @@ import {
   saveText, listSaved, deleteSaved, togglePinAsLesson,
   getSegments, segCountOf, migrateInlineToIdb, ocrNoiseReport,
   getChapters, chapCountOf, renameSaved,
+  getSaved, normalizePlay, compileWordFilter, buildPlayText, setPlayConfig,
 } from "../engine/custom-text.js";
 import { ensureSample } from "../engine/custom-sample.js";
 import { parseFile, cleanFilenameTitle } from "../engine/import-parsers.js";
@@ -735,11 +736,66 @@ function savedItemHtml(it) {
         <button class="btn btn--small" data-id="${it.id}" data-action="pin">${it.forLesson ? "Unpin" : "Save as lesson"}</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="rename">Rename</button>
         <button class="btn btn--small" data-id="${it.id}" data-action="delete">Delete</button>
+        <button class="btn btn--small" data-id="${it.id}" data-action="play" aria-expanded="false" aria-controls="play-${it.id}">Word test</button>
       </div>
+      <div class="seg-picker" id="play-${it.id}" hidden></div>
       <div class="seg-picker" id="pick-${it.id}" hidden></div>
       <div class="seg-picker" id="chapters-${it.id}" hidden></div>
     </article>
   `;
+}
+
+/* The word-test form: use a saved text as a word list (repeat, random
+   or shuffle), with a limit and an optional filter. Reading by segment
+   and by chapter is untouched; this is a third way in. The settings
+   are remembered on the saved text itself (setPlayConfig), and the
+   practice link carries only "&cm=1". */
+function togglePlayForm(id, btn) {
+  const host = document.getElementById("play-" + id);
+  if (!host) return;
+  if (!host.hidden) { host.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+  const cur = normalizePlay((getSaved(id) || {}).play);
+  const opt = (v, label, sel) => `<option value="${v}"${v === sel ? " selected" : ""}>${label}</option>`;
+  host.innerHTML = `
+    <form class="play-form" data-play-form novalidate>
+      <div class="field"><label for="play-mode-${id}">Order</label>
+        <select id="play-mode-${id}" data-play="mode">
+          ${opt("repeat", "Repeat: in order, looping", cur.mode)}
+          ${opt("random", "Random: words drawn at random", cur.mode)}
+          ${opt("shuffle", "Shuffle: every word once, shuffled", cur.mode)}
+        </select></div>
+      <div class="field"><label for="play-kind-${id}">Limit by</label>
+        <select id="play-kind-${id}" data-play="kind">
+          ${opt("words", "Words", cur.limit.kind)}
+          ${opt("time", "Time (seconds)", cur.limit.kind)}
+          ${opt("sections", "Sections (segments of this text)", cur.limit.kind)}
+        </select></div>
+      <div class="field"><label for="play-n-${id}">How many</label>
+        <input id="play-n-${id}" data-play="n" type="number" min="1" max="9999" step="1" inputmode="numeric" value="${cur.limit.n}"></div>
+      <div class="field"><label for="play-filter-${id}">Word filter (optional)</label>
+        <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="e.g. ^th or ing$">
+        <span class="field__hint">A regular expression. Only the words it matches are used.</span></div>
+      <p class="saved-item__hint" data-play="error" role="alert" hidden></p>
+      <button class="btn btn--small btn--primary" type="submit" data-play="start">Start word test</button>
+    </form>`;
+  host.hidden = false;
+  btn.setAttribute("aria-expanded", "true");
+  const form = host.querySelector("form");
+  const q = (k) => form.querySelector(`[data-play="${k}"]`);
+  const errEl = q("error");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const play = normalizePlay({ mode: q("mode").value, limit: { kind: q("kind").value, n: q("n").value }, filter: q("filter").value });
+    let problem = compileWordFilter(play.filter).error;
+    if (!problem) {
+      const built = buildPlayText(await getSegments(id), play);
+      if (!built.words) problem = play.filter ? "No words in this text match that pattern." : "This text has no words to draw from.";
+    }
+    if (problem) { errEl.textContent = problem; errEl.hidden = false; return; }
+    errEl.hidden = true;
+    setPlayConfig(id, play);
+    location.href = `/practice/?mode=custom&custom=${encodeURIComponent(id)}&cm=1`;
+  });
 }
 
 function render() {
@@ -778,6 +834,9 @@ function render() {
       const id = b.dataset.id;
       togglePicker(id, document.getElementById("pick-" + id), b);
     });
+  });
+  list.querySelectorAll('[data-action="play"]').forEach((b) => {
+    b.addEventListener("click", () => togglePlayForm(b.dataset.id, b));
   });
   list.querySelectorAll('[data-action="chapters"]').forEach((b) => {
     b.addEventListener("click", () => {

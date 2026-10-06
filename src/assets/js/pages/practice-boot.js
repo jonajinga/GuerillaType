@@ -9,18 +9,18 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { TypingEngine, isMobileLike as isTouchFirstDevice } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
-import { buildPicker, uniformText, drillText } from "../engine/wordpicker.js";
+import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
 import { recordSession } from "../engine/session-recorder.js";
-import { setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
+import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
-import { getActive, updateActive, physicalKeyboardOn } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText } from "../engine/lesson-text.js";
-import { buildSourceText, evaluateGoal } from "../engine/challenge-runner.js";
+import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar } from "../viz/live-keyboard.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
@@ -71,7 +71,7 @@ function linkRecordFor(result, challengeOutcome) {
     sourceId: cm.sourceId || null,
     challengeId: (activeChallenge && activeChallenge.id) || null,
     challengeOk: challengeOutcome ? !!challengeOutcome.passed : null,
-    prefs: prefsMask(prefs),
+    prefs: prefsMask(runPrefs),
     textHash: textHash(result.target),
   };
 }
@@ -216,7 +216,11 @@ const state = {
   layout: settings.layout || "qwerty",
   // stopOnError preference overrides freedom: when on, freedom is false
   // (cursor refuses to advance until you hit the right key).
-  freedom: prefs.stopOnError ? false : settings.freedom !== false,
+  // (stopOnError is "off" | "word" | "letter" now; testConfig reads an
+  // old profile's boolean as "letter" / "off". Only "letter" stops the
+  // caret. startEngine() re-derives this per run, because a challenge
+  // can impose its own rule.)
+  freedom: testConfig(profile).stopOnError === "letter" ? false : settings.freedom !== false,
   spaceSkipsWords: !!prefs.spaceSkipsWords,
   forgiveErrors: !!prefs.forgiveErrors,
   ignoreCapitalization: !!prefs.ignoreCapitalization,
@@ -335,7 +339,54 @@ function isOwnText() {
 
 let engine = null;
 
+/* The settings the CURRENT run is actually typed under, in the shape
+   share/codec.js turns into the link's bitmask. Not the profile's
+   preferences: a challenge can impose its own rules over them (see
+   runConfig), and a link has to describe the run that happened.
+   startEngine() replaces this for every run. */
+let runPrefs = prefs;
+
+/* Everything the engine needs to know about test behaviour for the
+   run about to start: the profile's settings, read fresh so a change
+   made in Settings applies to the next run without a reload, with the
+   active challenge's declared rules laid over them. */
+function runConfig() {
+  const cfg = testConfig(getActive() || profile);
+  const rules = activeChallenge ? challengeRules(activeChallenge) : {};
+  const out = Object.assign({}, cfg, {
+    spaceSkipsWords: state.spaceSkipsWords,
+    forgiveErrors: state.forgiveErrors,
+    ignoreCapitalization: state.ignoreCapitalization,
+    skipPunctuation: state.skipPunctuation,
+    splitAt: 0,
+  }, rules);
+  out.freedom = settings.freedom !== false && out.stopOnError !== "letter";
+  /* A run that can fail is the only kind that needs undoing. */
+  out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
+  return out;
+}
+
+/* The adaptive model as it stood when a run that can fail began, so a
+   failed run can be taken back out of it (see handleFailed). Null for
+   every ordinary run: nobody pays for a snapshot they cannot need. */
+let modelBeforeRun = null;
+
+/* Punctuation and numbers for the two plain word tests. */
+function decorated(text) {
+  const cfg = testConfig(getActive() || profile);
+  if (!cfg.punctuation && !cfg.numbers) return text;
+  return decorate(String(text).split(" "), { punctuation: cfg.punctuation, numbers: cfg.numbers }).join(" ");
+}
+
 async function buildText() {
+  /* "Repeat test": the identical text again, with everything that
+     describes it (title, page, segment) left exactly as it is, which
+     is why this sits above the resets below. One use only. */
+  if (state._repeatTarget != null) {
+    const again = state._repeatTarget;
+    state._repeatTarget = null;
+    return again;
+  }
   // Clear stale per-source metadata before resolving a fresh target.
   // _customMeta + _customTitle are only repopulated inside the
   // corpus-mode branches (quote/custom/idiom/parable/poem/book);
@@ -359,6 +410,16 @@ async function buildText() {
   state._totalPages = null;
   state._bookTitle = null;
   state._bookAuthor = null;
+
+  /* "Practice missed words" / "Practice slow words": a short run built
+     from the last result, handed over by startWordPractice(). Below the
+     resets, so it carries no title or source from the text it came
+     out of. One use only. */
+  if (state._oneShotText) {
+    const text = state._oneShotText;
+    state._oneShotText = null;
+    return text;
+  }
 
   // Resolve the challenge first — it overrides mode + source.
   if (challengeId && !activeChallenge) {
@@ -640,6 +701,21 @@ async function buildText() {
     // author/year/source above the typing surface.
     state._customTitle = item.title;
     state._customMeta = item.meta || null;
+    /* A word test built from this text (repeat / random / shuffle, with
+       a limit and an optional filter; see buildPlayText). Returned
+       before anything below so it is not a segment read: it moves no
+       bookmark, is not counted toward a pinned lesson, and leaves
+       _customSegCount empty, so the results card offers "Next test" (a
+       fresh draw) instead of "Next segment". state.mode stays "custom",
+       which is what keeps every word of it out of analytics. */
+    state._timeLimitSec = 0;
+    if (params.get("cm") === "1" && item.play) {
+      const built = buildPlayText(segments, item.play);
+      if (built.error) return "This text's word filter is not valid. Fix it on the /custom/ page.";
+      if (!built.text) return "No words in this text match its filter. Change it on the /custom/ page.";
+      state._timeLimitSec = built.timeSec;
+      return built.text;
+    }
     /* A text pinned as a lesson is tracked like one: its sessions are
        recorded against a lesson id, so it gets a WPM history, a mastery
        state and its own panel on the stats page. Pinning and resuming
@@ -831,7 +907,7 @@ async function buildText() {
     const picker = buildPicker(list, model);
     return picker.next(60);
   }
-  if (state.mode === "words") return uniformText(list, state.words);
+  if (state.mode === "words") return decorated(uniformText(list, state.words));
   if (state.mode === "zen") return uniformText(list, 50);
   // Tape mode: same word stream as time mode but rendered as a
   // horizontal scrolling ticker. Default to 15s only if duration
@@ -848,7 +924,7 @@ async function buildText() {
     return uniformText(list, 200);
   }
   // time mode — give a long stream that we'll extend if needed
-  return uniformText(list, 80);
+  return decorated(uniformText(list, 80));
 }
 
 function startEngine(target) {
@@ -940,6 +1016,23 @@ function startEngine(target) {
     onChar: onCharShared,
   };
 
+  const rc = runConfig();
+  state.freedom = rc.freedom;
+  state.lazyMode = rc.lazyMode;
+  state.strictSpace = rc.strictSpace;
+  runPrefs = {
+    stopOnError: rc.freedom ? "off" : "letter",
+    spaceSkipsWords: rc.spaceSkipsWords,
+    forgiveErrors: rc.forgiveErrors,
+    ignoreCapitalization: rc.ignoreCapitalization,
+    skipPunctuation: rc.skipPunctuation,
+    lazyMode: rc.lazyMode,
+    strictSpace: rc.strictSpace,
+  };
+  modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
+  /* What "Repeat test" types again. */
+  state._lastTarget = target;
+
   engine = new TypingEngine({
     host: stage,
     inputEl,
@@ -950,10 +1043,26 @@ function startEngine(target) {
     mode: state.mode,
     durationSec: state.duration,
     words: state.words,
-    freedom: state.freedom,
+    freedom: rc.freedom,
+    stopOnError: rc.stopOnError,
+    difficulty: rc.difficulty,
+    minWpm: rc.minWpm,
+    minAcc: rc.minAcc,
+    minBurst: rc.minBurst,
+    confidenceMode: rc.confidenceMode,
+    lazyMode: rc.lazyMode,
+    strictSpace: rc.strictSpace,
+    blindMode: rc.blindMode,
+    indicateTypos: rc.indicateTypos,
+    splitAt: rc.splitAt,
+    /* A custom word test limited by time: still mode "custom", ended
+       by the clock. 0 everywhere else. */
+    timeLimitSec: state.mode === "custom" ? (state._timeLimitSec || 0) : 0,
+    /* A function: read at the keypress, so the choice follows Settings. */
+    quickRestart: () => testConfig(getActive() || profile).quickRestart,
     caret: settings.caret || "line",
-    spaceSkipsWords: state.spaceSkipsWords,
-    forgiveErrors: state.forgiveErrors,
+    spaceSkipsWords: rc.spaceSkipsWords,
+    forgiveErrors: rc.forgiveErrors,
     // Read fresh so the Settings switch applies on the next boot without a reload.
     autoScroll: ((getActive() || {}).preferences || {}).autoScroll !== false,
     /* A function, not a boolean: the engine outlives a trip to
@@ -1003,6 +1112,7 @@ function startEngine(target) {
   // corpus piece vs. a plain custom text), so sync it here, not at
   // module load.
   syncAutoAdvanceButton();
+  syncDecorButtons();
   hideLastRun();
 
   // Live aids — driven by per-profile preferences. Re-read profile
@@ -1079,7 +1189,43 @@ function renderChallengeHud() {
   }
 }
 
+/* Why a run failed, as a sentence fragment for the results card. */
+function failReasonText(f) {
+  const r = f || {};
+  if (r.reason === "master") return "a wrong key, on master difficulty";
+  if (r.reason === "expert") return "a word left with an error in it, on expert difficulty";
+  if (r.reason === "minWpm") return `speed fell to ${r.value} wpm, under your ${r.min} wpm minimum`;
+  if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
+  if (r.reason === "minBurst") return `a word typed at ${r.value} wpm, under your ${r.min} wpm burst minimum`;
+  return "the run did not meet its rules";
+}
+
+/* A failed run: shown, then forgotten.
+
+   It gets the results card, with the reason, because the numbers are
+   still worth a look. It gets nothing else. recordSession is not
+   called, so there is no session row, no personal best, no streak
+   day, no achievement and no missed-word entry; the challenge, lesson,
+   book and corpus blocks of handleFinish are never reached, so it
+   clears nothing; no replay is stored and the card has no Share button
+   (a link says "this is a run I did", and this one does not count);
+   it never auto-advances; and the keystrokes it fed the in-memory
+   adaptive model are taken back out, so the next run that IS recorded
+   does not carry them into the profile. No analytics event either:
+   the finish events describe completed sessions. */
+function handleFailed(result) {
+  result.lang = state.language;
+  result.layout = state.layout;
+  result._meta = {};
+  result._earnedAchievements = [];
+  if (modelBeforeRun) {
+    try { Object.assign(model, JSON.parse(modelBeforeRun)); } catch {}
+  }
+  renderResults(result);
+}
+
 function handleFinish(result) {
+  if (result.failed) { handleFailed(result); return; }
   result.lang = state.language;
   result.layout = state.layout;
   const wpm = Math.round(result.wpm || 0);
@@ -1258,10 +1404,9 @@ function handleFinish(result) {
     else Analytics.lessonFailed({ lesson: state.lessonId, wpm, acc });
   }
   if (activeChallenge && activeChallenge.id) {
-    const passed = (!activeChallenge.goal || (
-      (!activeChallenge.goal.wpm || wpm >= activeChallenge.goal.wpm) &&
-      (!activeChallenge.goal.acc || acc >= activeChallenge.goal.acc)
-    ));
+    /* One verdict, the same one the card and the bests use below, so a
+       challenge that scores only part of the run reports that part. */
+    const passed = evaluateGoal(activeChallenge.goal, result, activeChallenge.rules).passed;
     if (passed) Analytics.challengeCompleted({ challenge: activeChallenge.id, wpm, acc });
     else Analytics.challengeFailed({ challenge: activeChallenge.id, wpm, acc });
   }
@@ -1348,7 +1493,7 @@ function handleFinish(result) {
      the record is written first and a link says whether the challenge
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
-  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result) : null;
+  const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
   const { meta, id: sessionId } = recordSession(result, model.serialize(), linkRecordFor(result, challengeOutcome));
   result._meta = meta || {};
   /* File the keystroke log against this session, on this device only.
@@ -1357,10 +1502,10 @@ function handleFinish(result) {
      inside is swallowed: a browser with no IndexedDB, or a full one,
      must cost somebody a replay and never the session that earned
      it. */
-  const replayWrite = saveRunReplay({ id: sessionId, state, result, prefs });
+  const replayWrite = saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
   // Challenge: evaluate goal and update bests.
   if (activeChallenge) {
-    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result);
+    const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
     result._challenge = { id: activeChallenge.id, name: activeChallenge.name, goal: activeChallenge.goal, passed: evalRes.passed, reasons: evalRes.reasons };
     updateActive((p) => {
       p.challengeBests = p.challengeBests || {};
@@ -2124,9 +2269,13 @@ function renderResults(r) {
   };
   resultsEl.innerHTML = `
     <header class="results__intro">
+      ${r.failed ? `
+      <p class="results__eyebrow">Run failed</p>
+      <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
+      <p class="results__sub">This run was not saved. It is not in your sessions, sets no best and counts toward nothing.</p>` : `
       <p class="results__eyebrow">Session complete</p>
       <h2 class="results__heading">Here's how you did</h2>
-      <p class="results__sub">Your keystrokes are saved to this profile. Adaptive mode and stats already reflect this run.</p>
+      <p class="results__sub">Your keystrokes are saved to this profile. Adaptive mode and stats already reflect this run.</p>`}
     </header>
     <div class="results__head">
       <p class="results__title" data-tip="Net WPM: correct characters / 5 / minutes elapsed. The standard typing speed measure."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
@@ -2252,7 +2401,11 @@ function renderResults(r) {
   /* The results-card Share button gets its three URLs from one call.
      Fire and forget: the short link is written synchronously inside,
      the fragment-bearing one a promise later. */
-  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile });
+  /* A failed run is not shareable: the button comes off the card and
+     wireResultShare(null) only clears the previous run's local card. */
+  if (r.failed) { const sb = document.getElementById("tt-share"); if (sb) sb.remove(); }
+  addPracticeButtons(r);
+  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
   // Wire the testimonial-prompt dismiss button if rendered.
   const dismissBtn = document.getElementById("tt-testimonial-dismiss");
   if (dismissBtn) {
@@ -2288,6 +2441,158 @@ function renderResults(r) {
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   });
 }
+
+/* The words of a finished run that are worth another go.
+     missed  every word with at least one position in erroredCursors
+             (a wrong key there at some point, corrected or not);
+     slow    the slowest quarter of the words that have a per-word wpm,
+             and only those under the run's own average.
+   perWordWpm has one entry per word completed with a correct space, so
+   its index lines up with the word order in all but the rare run where
+   an entry was dropped as implausible; close enough to pick a drill. */
+function wordsWorthPractising(r) {
+  const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
+  const words = [];
+  let start = 0;
+  for (let i = 0; i <= target.length; i++) {
+    if (i === target.length || target[i] === " ") {
+      if (i > start) words.push({ w: target.slice(start, i), a: start, b: i });
+      start = i + 1;
+    }
+  }
+  const uniq = (list) => [...new Set(list.filter((w) => w.length >= 2))];
+  const errs = r.erroredCursors || [];
+  const missed = uniq(words.filter((x) => errs.some((c) => c >= x.a && c < x.b)).map((x) => x.w));
+  const per = (r.perWordWpm || []).map((wpm, i) => ({ wpm, w: words[i] && words[i].w })).filter((x) => x.w);
+  let slow = [];
+  if (per.length >= 4) {
+    const avg = per.reduce((s, x) => s + x.wpm, 0) / per.length;
+    const ranked = per.filter((x) => x.wpm < avg).sort((a, b) => a.wpm - b.wpm);
+    slow = uniq(ranked.slice(0, Math.max(1, Math.ceil(per.length / 4))).map((x) => x.w));
+  }
+  return { missed, slow };
+}
+
+/* Lay a handful of words out as a short run: each word three times
+   (at least 12 words, at most 40), shuffled, no word twice in a row
+   when there is more than one. Same idea as the "missed" word source
+   near the top of this file, which weights by repetition too. */
+function practiceTextFrom(list) {
+  const reps = Math.max(3, Math.ceil(12 / list.length));
+  let bag = [];
+  for (let k = 0; k < reps; k++) bag = bag.concat(list);
+  bag = bag.slice(0, 40);
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  for (let i = 1; i < bag.length; i++) {
+    if (bag[i] !== bag[i - 1]) continue;
+    const j = bag.findIndex((w, k) => k > i && w !== bag[i]);
+    if (j !== -1) [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  return bag.join(" ");
+}
+
+function startWordPractice(list) {
+  if (!list || !list.length) return;
+  const text = practiceTextFrom(list);
+  activeChallenge = null;
+  state.mode = "words";
+  state.words = text.split(" ").length;
+  state._oneShotText = text;
+  window.ttRestart();
+}
+
+window.ttRepeat = () => {
+  if (state._lastTarget == null) return;
+  state._repeatTarget = state._lastTarget;
+  window.ttRestart();
+};
+
+/* "Repeat test", "Practice missed words", "Practice slow words".
+
+   Added to the card after it is drawn rather than threaded through the
+   template above: three buttons, each present only when it has
+   something to do. The two practice buttons are for plain tests (time,
+   words, quote and the like). A lesson, drill, challenge, book page or
+   text of your own keeps its identity in `state` for the whole page,
+   and a word drill started from there would be recorded against it. A
+   failed run always gets Repeat: trying the same text again is the
+   point of failing it. */
+function addPracticeButtons(r) {
+  const row = resultsEl.querySelector(".results__actions");
+  if (!row) return;
+  const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
+    && !state.customId && state.mode !== "custom" && !state._customLessonId;
+  const svg = (d) => `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const make = (id, label, tip, icon, onClick) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn results__btn";
+    b.id = id;
+    b.dataset.tip = tip;
+    b.setAttribute("aria-label", label);
+    b.innerHTML = `${svg(icon)}<span class="results__btn-label">${label}</span>`;
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const added = [];
+  if (plain || r.failed) {
+    added.push(make("tt-repeat", "Repeat test", "Type exactly the same text again.",
+      `<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>`,
+      () => window.ttRepeat()));
+  }
+  if (plain) {
+    const { missed, slow } = wordsWorthPractising(r);
+    if (missed.length) {
+      added.push(make("tt-practice-missed", "Practice missed words", "A short run made of the words you hit a wrong key in.",
+        `<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/>`,
+        () => startWordPractice(missed)));
+    }
+    if (slow.length) {
+      added.push(make("tt-practice-slow", "Practice slow words", "A short run made of the words you typed slowest.",
+        `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
+        () => startWordPractice(slow)));
+    }
+  }
+  /* After the card's first (primary) action, ahead of Share and the
+     feedback links. */
+  const anchor = row.children[1] || null;
+  for (const b of added) row.insertBefore(b, anchor);
+}
+
+/* The two word-test toggles in the practice bar. They show only where
+   they do something: a plain time or words test (a challenge builds
+   its own text). Stored in profile.settings.punctuation / .numbers,
+   which existed long before anything read them. */
+function decorApplies() {
+  return !activeChallenge && (state.mode === "time" || state.mode === "words");
+}
+function syncDecorButtons() {
+  const cfg = testConfig(getActive() || profile);
+  for (const [id, on] of [["tt-punct", cfg.punctuation], ["tt-nums", cfg.numbers]]) {
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    btn.hidden = !decorApplies();
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.classList.toggle("is-active", !!on);
+  }
+}
+window.ttToggleDecor = (key) => {
+  if (key !== "punctuation" && key !== "numbers") return;
+  if (!decorApplies()) return;
+  const next = !testConfig(getActive() || profile)[key];
+  updateActive((p) => {
+    p.settings = p.settings || {};
+    p.settings[key] = next;
+    return p;
+  });
+  Analytics.prefToggled({ key, value: next });
+  syncDecorButtons();
+  // New text for the new setting.
+  boot();
+};
 
 function drawSessionChart(svg, samples) {
   if (!svg || !samples || samples.length < 2) return;
@@ -2654,6 +2959,20 @@ document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!engine) return;
   const st = stage.dataset.state;
+  /* Quick restart on Esc. Esc then RESTARTS and must not also end the
+     run: ending is what saves a session. The typing input handles its
+     own Esc and stops it from reaching here (input-capture.js); this
+     is the same answer for an Esc pressed while focus is elsewhere.
+     On the results card it restarts too, but only from the card or
+     the bare page, so an Esc that closes a dialog stays just that. */
+  if (testConfig(getActive() || profile).quickRestart === "esc") {
+    const onCard = st === "done" && (resultsEl.contains(document.activeElement) || document.activeElement === document.body);
+    if (st === "running" || st === "ready" || onCard) {
+      e.preventDefault();
+      window.ttRestart();
+    }
+    return;
+  }
   if (st !== "running" && st !== "ready") return;
   e.preventDefault();
   if (engine.startTs === 0) engine.startTs = performance.now();

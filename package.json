@@ -73,6 +73,7 @@
     "community-stats": "node scripts/check-community-stats.mjs",
     "menu-subtext": "node scripts/check-menu-subtext.mjs",
     "practice-followups": "node scripts/check-practice-followups.mjs",
+    "test-config": "node scripts/check-test-config.mjs",
     "api:test": "npm --prefix workers/api test",
     "api:dev": "npm --prefix workers/api run dev",
     "api:typecheck": "npm --prefix workers/api run typecheck",
