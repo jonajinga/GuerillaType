@@ -7,18 +7,10 @@
 import { updateActive } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements } from "./achievements.js";
+import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "./limits.js";
 
-const SESSIONS_CAP = 500;
-/* Distinct trigrams kept per profile. perKey and perBigram are
-   naturally bounded (a keyboard has ~90 keys, so ~8k bigrams at the
-   absolute worst and a few hundred in practice), but the trigram map
-   is not: a few thousand distinct three-char sequences is normal for
-   a book's worth of English, and localStorage holds the WHOLE profile
-   -- sessions, missed words, achievements -- inside one origin quota.
-   An unbounded map here would eventually cost the user their profile,
-   not just their chart. Ranked and trimmed on write, the same way
-   missedWords is. */
-const TRIGRAM_CAP = 600;
+/* How many of each list a profile keeps is in limits.js, because the
+   sync fold has to trim to the same numbers this file does. */
 
 /* What a stored run needs to become a share link later, and nothing
    else. The rounded numbers above are for the page that draws them;
@@ -205,12 +197,29 @@ export function recordSession(result, modelSerialized, link) {
     }
     p.lifetime.lastDay = today;
 
-    if (modelSerialized) {
+    /* The model in memory was built before this run, possibly long
+       before. If "Reset adaptive model" has happened since -- in
+       another tab, or on another device and synced in -- what is in
+       memory is the data that was reset, and writing it back would
+       undo the reset. The run itself is still recorded. */
+    const modelIsCurrent = !modelSerialized || !("epoch" in modelSerialized)
+      || (modelSerialized.epoch || null) === (p.modelEpoch || null);
+    if (modelSerialized && modelIsCurrent) {
       p.perKey = modelSerialized.perKey;
       p.perBigram = modelSerialized.perBigram;
       if (modelSerialized.perTrigram) p.perTrigram = capTrigrams(modelSerialized.perTrigram);
-      if (modelSerialized.perFinger) p.perFinger = modelSerialized.perFinger;
-      if (modelSerialized.perCharDetail) p.perCharDetail = modelSerialized.perCharDetail;
+      if (modelSerialized.additive) {
+        /* Sums, so ADD what this run counted to what is stored now
+           rather than replace it: see serializeForSave() in adaptive.js. */
+        p.perFinger = addCounts(p.perFinger, modelSerialized.additive.perFinger);
+        p.perCharDetail = addCounts(p.perCharDetail, modelSerialized.additive.perCharDetail);
+      } else {
+        if (modelSerialized.perFinger) p.perFinger = modelSerialized.perFinger;
+        if (modelSerialized.perCharDetail) p.perCharDetail = modelSerialized.perCharDetail;
+      }
+      // When this device last recorded keystrokes. Sync uses it to
+      // decide which device's model is the fresher one.
+      p.modelAt = entry.at;
     }
 
     // Per-word miss tracking. Prefer the engine's erroredCursors set
@@ -236,9 +245,9 @@ export function recordSession(result, modelSerialized, link) {
         // Cap at the top 500 most-missed (by recency-weighted count) so
         // the map doesn't grow unbounded across thousands of sessions.
         const entries = Object.entries(p.missedWords);
-        if (entries.length > 500) {
+        if (entries.length > MISSED_WORDS_CAP) {
           entries.sort((a, b) => weightedMissScore(b[1], now) - weightedMissScore(a[1], now));
-          p.missedWords = Object.fromEntries(entries.slice(0, 500));
+          p.missedWords = Object.fromEntries(entries.slice(0, MISSED_WORDS_CAP));
         }
       }
     }
@@ -270,11 +279,11 @@ export function recordSession(result, modelSerialized, link) {
       };
       p.lessonResults = p.lessonResults || [];
       p.lessonResults.unshift(lr);
-      if (p.lessonResults.length > 1000) p.lessonResults.length = 1000;
+      if (p.lessonResults.length > LESSON_RESULTS_CAP) p.lessonResults.length = LESSON_RESULTS_CAP;
       p.sessionsByLesson = p.sessionsByLesson || {};
       const ix = p.sessionsByLesson[result.lessonId] || [];
       ix.unshift(entry.id);
-      if (ix.length > 200) ix.length = 200;
+      if (ix.length > SESSIONS_BY_LESSON_CAP) ix.length = SESSIONS_BY_LESSON_CAP;
       p.sessionsByLesson[result.lessonId] = ix;
     }
 
@@ -304,6 +313,21 @@ export function recordSession(result, modelSerialized, link) {
      engine/replay-store.js, and digging it back out of p.sessions[0]
      would be guessing. */
   return { profile, meta, id };
+}
+
+/* stored + counted, per key. The three counters add; the two times, where
+   present, keep the later. Never mutates `stored`'s entries in place for
+   keys that did not move. */
+function addCounts(stored, counted) {
+  const out = { ...(stored || {}) };
+  for (const k of Object.keys(counted || {})) {
+    const d = counted[k] || {}, was = out[k] || {};
+    const e = { ...was, n: (was.n || 0) + (d.n || 0), errors: (was.errors || 0) + (d.errors || 0), sumMs: (was.sumMs || 0) + (d.sumMs || 0) };
+    if ("lastSeen" in d || "lastSeen" in was) e.lastSeen = Math.max(d.lastSeen || 0, was.lastSeen || 0) || null;
+    if ("lastError" in d || "lastError" in was) e.lastError = Math.max(d.lastError || 0, was.lastError || 0) || null;
+    out[k] = e;
+  }
+  return out;
 }
 
 function bestKey(result) {

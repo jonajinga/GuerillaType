@@ -69,10 +69,10 @@ for a sign-in redirect, so that matters.
 | POST | `/auth/logout` | optional | revoke this session; idempotent |
 | POST | `/auth/logout-all` | yes | revoke every session for the user |
 | DELETE | `/auth/account` | yes | erase the account and everything stored for it |
-| GET | `/sync` | yes | which profile blobs the account has |
-| PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob |
+| GET | `/sync` | yes | which profile blobs the account has, and which profiles were deleted |
+| PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob; 409 if the profile was deleted, unless `resurrect=1` |
 | GET | `/sync/:profileId/:deviceId` | yes | read one device's blob |
-| DELETE | `/sync/:profileId` | yes | forget a profile on every device |
+| DELETE | `/sync/:profileId` | yes | forget a profile on every device, and remember that it was forgotten |
 
 ## Local development
 

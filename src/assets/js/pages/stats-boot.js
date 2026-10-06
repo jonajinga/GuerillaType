@@ -309,8 +309,8 @@ if (resetMissedBtn) {
     } catch {
       if (!window.confirm("Clear your missed-words history?")) return;
     }
-    const { updateActive } = await import("../profiles.js?v=1");
-    updateActive((p) => { p.missedWords = {}; return p; });
+    const { updateActive, markReset } = await import("../profiles.js?v=1");
+    updateActive((p) => { p.missedWords = {}; return markReset(p, "missed"); });
     profile.missedWords = {};
     renderMissedWords();
   });

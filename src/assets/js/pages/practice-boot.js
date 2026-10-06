@@ -19,7 +19,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText } from "../engine/lesson-text.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -724,7 +724,7 @@ async function buildText() {
        already worked; being counted as a lesson did not.
 
        Namespaced so it can never collide with the curriculum.
-       achievements.js counts tt:lesson-best-<n> for numeric n only and
+       achievements.js counts lessonBests[<n>] for numeric n only and
        must not start counting someone's imported novel toward "finish
        every lesson". megamenu.js scans the same numeric range for the
        next unstarted lesson. */
@@ -1497,7 +1497,7 @@ function handleFinish(result) {
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
   const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
-  const { meta, id: sessionId } = recordSession(result, model.serialize(), linkRecordFor(result, challengeOutcome));
+  const { meta, id: sessionId } = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   result._meta = meta || {};
   /* File the keystroke log against this session, on this device only.
      Started here so it overlaps the bookkeeping below, and AWAITED
@@ -1521,12 +1521,12 @@ function handleFinish(result) {
   }
   const lessonKey = lessonKeyOf();
   if (lessonKey) {
-    const key = `tt:lesson-best-${lessonKey}`;
-    let best = null;
-    try { best = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
+    // In the profile since schema 6 (profiles.js), so a lesson cleared
+    // here is cleared in an export and on the person's other devices.
+    const best = getLessonBest(lessonKey);
     const passed = result.accuracy >= 90 && result.wpm >= 18;
     if (passed && (!best || result.wpm > best.wpm)) {
-      try { localStorage.setItem(key, JSON.stringify({ wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() })); } catch {}
+      setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
     }
     result.lessonPassed = passed;
   }
