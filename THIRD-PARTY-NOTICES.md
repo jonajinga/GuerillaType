@@ -84,6 +84,23 @@ Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the 
 | GitHub colour palette | https://github.com/primer/github-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/primer/github-vscode-theme/main/LICENSE |
 | Everforest colour palette | https://github.com/sainnhe/everforest | MIT | 2026-10-06 | https://raw.githubusercontent.com/sainnhe/everforest/master/LICENSE |
 | Kanagawa colour palette | https://github.com/rebelot/kanagawa.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/rebelot/kanagawa.nvim/master/LICENSE |
+| Ayu colour palette | https://github.com/ayu-theme/ayu-colors | MIT | 2026-10-06 | https://raw.githubusercontent.com/ayu-theme/ayu-colors/master/license |
+| Material colour palette | https://github.com/kaicataldo/material.vim | MIT | 2026-10-06 | https://raw.githubusercontent.com/kaicataldo/material.vim/main/LICENSE |
+| Nightfox colour palette | https://github.com/EdenEast/nightfox.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/EdenEast/nightfox.nvim/main/LICENSE |
+| Oxocarbon colour palette | https://github.com/nyoom-engineering/oxocarbon.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/nyoom-engineering/oxocarbon.nvim/main/LICENSE |
+| Monokai colour palette | https://github.com/tanvirtin/monokai.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/tanvirtin/monokai.nvim/master/LICENSE |
+| Night Owl colour palette | https://github.com/sdras/night-owl-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/sdras/night-owl-vscode-theme/main/LICENSE.md |
+| Poimandres colour palette | https://github.com/drcmda/poimandres-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/drcmda/poimandres-theme/main/LICENSE |
+| Vesper colour palette | https://github.com/raunofreiberg/vesper | MIT | 2026-10-06 | https://raw.githubusercontent.com/raunofreiberg/vesper/main/LICENSE.md |
+| Zenburn colour palette | https://github.com/tinted-theming/schemes | MIT | 2026-10-06 | https://raw.githubusercontent.com/tinted-theming/schemes/spec-0.11/LICENSE |
+| Melange colour palette | https://github.com/savq/melange-nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/savq/melange-nvim/master/LICENSE |
+| Flexoki colour palette | https://github.com/kepano/flexoki | MIT | 2026-10-06 | https://raw.githubusercontent.com/kepano/flexoki/main/LICENSE |
+| Moonlight colour palette | https://github.com/atomiks/moonlight-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/atomiks/moonlight-vscode-theme/master/LICENSE |
+| SynthWave colour palette | https://github.com/robb0wen/synthwave-vscode | MIT | 2026-10-06 | https://raw.githubusercontent.com/robb0wen/synthwave-vscode/master/LICENSE |
+| Cobalt2 colour palette | https://github.com/wesbos/cobalt2-vscode | MIT | 2026-10-06 | https://raw.githubusercontent.com/wesbos/cobalt2-vscode/master/LICENSE |
+| Horizon colour palette | https://github.com/jolaleye/horizon-theme-vscode | MIT | 2026-10-06 | https://raw.githubusercontent.com/jolaleye/horizon-theme-vscode/master/LICENSE |
+| Andromeda colour palette | https://github.com/EliverLara/Andromeda | MIT | 2026-10-06 | https://raw.githubusercontent.com/EliverLara/Andromeda/master/LICENSE.md |
+| Iceberg colour palette | https://github.com/cocopon/iceberg.vim | MIT | 2026-10-06 | https://raw.githubusercontent.com/cocopon/iceberg.vim/master/LICENSE.txt |
 
 Typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net) under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`; there are no audio files.
 
