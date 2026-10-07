@@ -7,7 +7,8 @@ import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
-import { themesCss } from "./src/_data/themes.js";
+import themesData from "./src/_data/themes.js";
+const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
    project sitting inside a OneDrive-synced folder, OneDrive

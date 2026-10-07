@@ -27,7 +27,8 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
-const { themes, expand, TOKEN_NAMES } = await import(path.resolve(root, "src/_data/themes.js").replace(/\\/g, "/").replace(/^([A-Za-z]):/, "file:///$1:"));
+const themesData = (await import(path.resolve(root, "src/_data/themes.js").replace(/\\/g, "/").replace(/^([A-Za-z]):/, "file:///$1:"))).default;
+const { rows: themes, expand, TOKEN_NAMES } = themesData;
 
 let pass = 0, fail = 0;
 const ok = (cond, msg) => { if (cond) pass++; else { fail++; console.log("  FAIL " + msg); } };

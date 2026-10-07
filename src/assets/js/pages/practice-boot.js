@@ -190,11 +190,11 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
 /* Script coverage for the active word list (look.js): a font without
    Cyrillic or Vietnamese glyphs is swapped for one that has them, and
    the swap is announced under the surface. */
-(function reconcileFont() {
+function reconcileFont() {
   const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
   const el = document.getElementById("tt-font-notice");
   if (el) { el.textContent = note || ""; el.hidden = !note; }
-})();
+}
 let paceCaret = null;
 /* Live burst: the speed of the last two seconds. Samples of
    (ms, correct chars) arrive from onTick at frame rate; the queue is
@@ -2897,6 +2897,7 @@ function bindModeDropdowns() {
 
 async function boot() {
   syncModeBar();
+  reconcileFont();
   // Refresh sound preferences from the live profile each boot so
   // a change made in Settings is picked up without a page reload.
   setSoundPrefs({

@@ -56,12 +56,12 @@
 
 /* ---------- colour arithmetic (sRGB, WCAG 2.x) ---------- */
 
-export function hexToRgb(hex) {
+function hexToRgb(hex) {
   const h = hex.replace("#", "");
   const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-export function rgbToHex([r, g, b]) {
+function rgbToHex([r, g, b]) {
   const c = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
   return "#" + c(r) + c(g) + c(b);
 }
@@ -69,18 +69,18 @@ function chan(v) {
   const s = v / 255;
   return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
 }
-export function luminance(hex) {
+function luminance(hex) {
   const [r, g, b] = hexToRgb(hex);
   return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b);
 }
-export function contrast(a, b) {
+function contrast(a, b) {
   const la = luminance(a), lb = luminance(b);
   const hi = Math.max(la, lb), lo = Math.min(la, lb);
   return (hi + 0.05) / (lo + 0.05);
 }
 /* mix(a, b, t): t of the way from a to b, in sRGB. Crude but
    predictable, and the results only feed surfaces and rules. */
-export function mix(a, b, t) {
+function mix(a, b, t) {
   const x = hexToRgb(a), y = hexToRgb(b);
   return rgbToHex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]);
 }
@@ -89,7 +89,7 @@ export function mix(a, b, t) {
    4% keep the hue recognisable; 25 steps reach the text colour
    itself, which by construction passes 4.5, so the loop always
    terminates with a passing colour. */
-export function ensureContrast(colour, bg, target, toward) {
+function ensureContrast(colour, bg, target, toward) {
   let c = colour;
   for (let i = 0; i < 25 && contrast(c, bg) < target; i++) c = mix(c, toward, 0.04 * (i + 1));
   return c;
@@ -109,7 +109,7 @@ export function ensureContrast(colour, bg, target, toward) {
    Anything the palette does not supply is derived in expand(). */
 const T = (row) => row;
 
-export const themes = [
+const themes = [
   /* -- the two originals, unchanged from tokens.css -- */
   T({ id: "light", name: "Light", mode: "light", family: "GuerillaType",
     bg: "#F6F5F1", bgAlt: "#F6F5F1", bgInset: "#ECEAE4", bgDeep: "#DEDBD2",
@@ -312,9 +312,8 @@ const TOKEN_NAMES = [
   "accent", "accent-soft", "accent-deep", "secondary", "secondary-soft",
   "good", "bad", "warn", "focus",
 ];
-export { TOKEN_NAMES };
 
-export function expand(t) {
+function expand(t) {
   const dark = t.mode === "dark";
   const away = dark ? "#FFFFFF" : "#000000";   // further from the paper
   const bg = t.bg;
@@ -358,7 +357,7 @@ export function expand(t) {
    shadow and colour-scheme declarations in tokens.css; every theme
    gets them here so a dark preset also darkens shadows and tells
    the browser which scrollbar and form-control colours to use. */
-export function themeCss(t) {
+function themeCss(t) {
   const tok = expand(t);
   const decls = TOKEN_NAMES.map((k) => `--${k}:${tok[k]}`).join(";");
   const shadows = t.mode === "dark"
@@ -373,12 +372,17 @@ export function themeCss(t) {
   return `[data-theme="${t.id}"]{color-scheme:${t.mode};${decls};${shadows}}${icon}`;
 }
 
-export function themesCss() {
+function themesCss() {
   return "/* generated from src/_data/themes.js -- do not edit by hand */\n" + themes.map(themeCss).join("\n") + "\n";
 }
 
 /* Nunjucks gets the rows with the expanded tokens attached, so a
    picker can draw a swatch without re-deriving anything. */
-export default function () {
-  return themes.map((t) => ({ ...t, tokens: expand(t) }));
-}
+/* Eleventy hands Nunjucks the module namespace when a data file has
+   named exports beside the default, which made `for t in themes`
+   iterate nothing. So this file has ONE export: the expanded rows, with
+   the generator and the helpers hung on the array as properties for
+   eleventy.config.js and scripts/check-themes.mjs. */
+const out = themes.map((t) => ({ ...t, tokens: expand(t) }));
+Object.assign(out, { rows: themes, expand, themesCss, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
+export default out;
