@@ -43,7 +43,16 @@
    Engram, Graphite, Canary, Gallium, Sturdy, Semimak, Halmak), and the
    national standards as documented on Wikipedia and in the XKB
    documentation. No data file from another project was copied; see
-   THIRD-PARTY-NOTICES.md for the rule. */
+   THIRD-PARTY-NOTICES.md for the rule.
+
+   VERIFIED 2026-10-06, key by key, against two independent references:
+   the xkeyboard-config 2.45 release (symbols files, MIT licence) and
+   Microsoft's own layout tables (KBDxx, via kbdlayout.info) for every
+   national layout and the Dvoraks, and the authors' pages for the
+   alternative layouts. THIRD-PARTY-NOTICES.md lists the source per
+   layout and scripts/check-layouts.mjs pins each corrected key. Where
+   the two references disagree the comment on the entry says which one
+   it follows and why. */
 
 const US_SHIFT = {
   "`": "~", "1": "!", "2": "@", "3": "#", "4": "$", "5": "%", "6": "^",
@@ -76,15 +85,23 @@ export const REGISTRY = [
     ["¬!\"£$%^&*()_+", "QWERTYUIOP{}~", "ASDFGHJKL:@", "ZXCVBNM<>?"],
     { intl: ["\\", "|"] }),
   /* "Polish (programmers)" is US QWERTY in its first two layers; every
-     Polish letter is on AltGr, which is outside these tables. */
+     Polish letter is on AltGr, which is outside these tables. On
+     Windows Shift+` is also a dead tilde that spells Polish letters
+     (~ then a is ą); it is NOT listed in `dead` because the emulator
+     composes accents with Unicode, which would turn ~a into ã. */
   def("polish", "Polish (programmers)", "QWERTY",
     ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"],
     null, { note: "Polish letters are on AltGr" }),
 
   // ---- National -----------------------------------------------------
+  /* Shift+² is the one key the two references disagree on: Windows
+     (KBDFR) produces nothing there and xkb's fr(basic) produces "~".
+     The registry needs a character on every cap, so it follows xkb; it
+     used to say "³", which neither source has (that is the AFNOR
+     layout, a different board). */
   def("azerty", "AZERTY (France)", "National",
     ["²&é\"'(-è_çà)=", "azertyuiop^$*", "qsdfghjklmù", "wxcvbn,;:!"],
-    ["³1234567890°+", "AZERTYUIOP¨£µ", "QSDFGHJKLM%", "WXCVBN?./§"],
+    ["~1234567890°+", "AZERTYUIOP¨£µ", "QSDFGHJKLM%", "WXCVBN?./§"],
     { intl: ["<", ">"], dead: "^¨" }),
   def("qwertz", "QWERTZ (Germany)", "National",
     ["^1234567890ß´", "qwertzuiopü+#", "asdfghjklöä", "yxcvbnm,.-"],
@@ -116,10 +133,12 @@ export const REGISTRY = [
     ["|1234567890+\\", "qwertyuiopå¨'", "asdfghjkløæ", "zxcvbnm,.-"],
     ["§!\"#¤%&/()=?`", "QWERTYUIOPÅ^*", "ASDFGHJKLØÆ", "ZXCVBNM;:_"],
     { intl: ["<", ">"], dead: "`¨^" }),
+  /* The ring (°, Shift+;) is a dead key too: ° then u is ů, as on
+     Windows and xkb alike. */
   def("czech", "Czech (QWERTZ)", "National",
     [";+ěščřžýáíé=´", "qwertzuiopú)¨", "asdfghjklů§", "yxcvbnm,.-"],
     ["°1234567890%ˇ", "QWERTZUIOP/('", "ASDFGHJKL\"!", "YXCVBNM?:_"],
-    { intl: ["\\", "|"], dead: "´ˇ¨" }),
+    { intl: ["\\", "|"], dead: "´ˇ¨°" }),
   def("hungarian", "Hungarian (QWERTZ)", "National",
     ["0123456789öüó", "qwertzuiopőúű", "asdfghjkléá", "yxcvbnm,.-"],
     ["§'\"+!%/=()ÖÜÓ", "QWERTZUIOPŐÚŰ", "ASDFGHJKLÉÁ", "YXCVBNM?:_"],
@@ -127,21 +146,36 @@ export const REGISTRY = [
   /* Turkish is why the shift layer is written out rather than computed
      with toUpperCase(): the I key gives dotless "ı" and capital "I",
      and a separate key gives dotted "i" and capital "İ". */
+  /* Shift+3 (^) is a dead key on Windows (KBDTUQ: ^ then a is â, which
+     Turkish spelling uses) and a plain character on xkb. The registry
+     follows Windows, the far more common host; ^ on its own is dead
+     key then Space, as on every other dead key here. */
   def("turkish-q", "Turkish Q", "National",
     ["\"1234567890*-", "qwertyuıopğü,", "asdfghjklşi", "zxcvbnmöç."],
     ["é!'^+%&/()=?_", "QWERTYUIOPĞÜ;", "ASDFGHJKLŞİ", "ZXCVBNMÖÇ:"],
-    { intl: ["<", ">"] }),
+    { intl: ["<", ">"], dead: "^" }),
 
   // ---- Cyrillic -----------------------------------------------------
+  /* Drawn as the 104-key board sold in Russia (backslash at the end of
+     the top row). A 102-key board has one more key beside left Shift;
+     Windows (KBDRU) puts "\" and "/" on it, so emulation honours it
+     through `extra` without changing the drawing. xkb gives that key
+     "/" and "|" instead; Windows is the commoner host. */
   def("russian", "Russian (ЙЦУКЕН)", "Cyrillic",
     ["ё1234567890-=", "йцукенгшщзхъ\\", "фывапролджэ", "ячсмитьбю."],
-    ["Ё!\"№;%:?*()_+", "ЙЦУКЕНГШЩЗХЪ/", "ФЫВАПРОЛДЖЭ", "ЯЧСМИТЬБЮ,"]),
-  /* The enhanced Ukrainian arrangement: apostrophe on the top-left key
-     and "ґ" beside "ї", so every letter of the alphabet is reachable
-     without AltGr. */
+    ["Ё!\"№;%:?*()_+", "ЙЦУКЕНГШЩЗХЪ/", "ФЫВАПРОЛДЖЭ", "ЯЧСМИТЬБЮ,"],
+    { extra: { IntlBackslash: ["\\", "/"] } }),
+  /* Ukrainian: apostrophe on the top-left key and "ґ" beside "ї", so
+     every letter of the alphabet is reachable without AltGr. That is
+     xkb's default ua layout key for key, except Shift+' which follows
+     Windows "Ukrainian (Enhanced)" (₴; xkb has the modifier letter ʼ).
+     Windows Enhanced itself keeps "\" and "/" on the ґ key and puts ґ
+     on the 102-key board's extra key, so that key is honoured through
+     `extra` for anyone emulating on such a board. */
   def("ukrainian", "Ukrainian", "Cyrillic",
     ["'1234567890-=", "йцукенгшщзхїґ", "фівапролджє", "ячсмитьбю."],
-    ["₴!\"№;%:?*()_+", "ЙЦУКЕНГШЩЗХЇҐ", "ФІВАПРОЛДЖЄ", "ЯЧСМИТЬБЮ,"]),
+    ["₴!\"№;%:?*()_+", "ЙЦУКЕНГШЩЗХЇҐ", "ФІВАПРОЛДЖЄ", "ЯЧСМИТЬБЮ,"],
+    { extra: { IntlBackslash: ["ґ", "Ґ"] } }),
 
   // ---- Dvorak -------------------------------------------------------
   def("dvorak", "Dvorak", "Dvorak",
@@ -161,8 +195,11 @@ export const REGISTRY = [
   // ---- Colemak ------------------------------------------------------
   def("colemak", "Colemak", "Colemak",
     ["`1234567890-=", "qwfpgjluy;[]\\", "arstdhneio'", "zxcvbkm,./"]),
-  // The ANSI arrangement: Z moves to the old B position.
-  def("colemak-dh", "Colemak-DH", "Colemak",
+  /* The ANSI arrangement, which the authors call "Colemak-DH ANSI": Z
+     moves to the old B position. On an ISO board the DH authors keep Z
+     on the extra key beside left Shift and leave the B key alone; that
+     variant is not registered, so the name says which one this is. */
+  def("colemak-dh", "Colemak-DH (ANSI)", "Colemak",
     ["`1234567890-=", "qwfpbjluy;[]\\", "arstgmneio'", "xcdvzkh,./"]),
 
   // ---- Alternative --------------------------------------------------
@@ -182,8 +219,12 @@ export const REGISTRY = [
     ["~!@#$%^&*(){}", "BLDWZ_FOUJ:+|", "NRTSGYHAEI?", "QXMCVKP>\"<"]),
   def("canary", "Canary", "Alternative",
     ["`1234567890-=", "wlypkzxou;[]\\", "crstbfneia'", "jvdgqmh/,."]),
+  /* Gallium "Rowstag", the author's arrangement for row-staggered
+     boards (previously called Gallium v2): j f o u on the top row and
+     y h a e i on the home row. The first registry had the original
+     column-stagger arrangement (j y o u / p h a e i / k f) by mistake. */
   def("gallium", "Gallium", "Alternative",
-    ["`1234567890-=", "bldcvjyou,[]\\", "nrtsgphaei/", "xqmwzkf';."]),
+    ["`1234567890-=", "bldcvjfou,[]\\", "nrtsgyhaei/", "xqmwzkp';."]),
   def("sturdy", "Sturdy", "Alternative",
     ["`1234567890-=", "vmlcpxfouj[]\\", "strdy.naei/", "zkqgwbh';,"]),
   def("semimak", "Semimak", "Alternative",

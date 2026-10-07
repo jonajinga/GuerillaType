@@ -108,6 +108,34 @@ chk(es.translate(key("Quote")) === "" && es.translate(key("KeyT")) === "´t" && 
   "a dead key followed by a consonant types both, followed by Space types the accent");
 chk(L.translateCode("turkish-q", "KeyI", false) === "ı" && L.translateCode("turkish-q", "KeyI", true) === "I" && L.translateCode("turkish-q", "Quote", true) === "İ",
   "Turkish Q keeps its two i's apart in both layers");
+
+/* Keys corrected by the 2026-10-06 verification against xkeyboard-config
+   2.45, Microsoft's KBDxx tables and the layout authors' pages. Each
+   line pins one correction so it cannot drift back. */
+const T = (id, code, shift) => L.translateCode(id, code, shift);
+chk(T("gallium", "KeyU", false) === "f" && T("gallium", "KeyH", false) === "y" && T("gallium", "KeyM", false) === "p"
+  && T("gallium", "KeyY", false) === "j" && T("gallium", "KeyU", true) === "F" && T("gallium", "KeyN", false) === "k",
+  "Gallium is the row-stagger arrangement: KeyU f, KeyH y, KeyM p (author diagram)");
+chk(T("azerty", "Backquote", false) === "²" && T("azerty", "Backquote", true) === "~",
+  "AZERTY Shift+² is ~ as in xkb fr(basic), not ³ (Windows has nothing there)");
+const cz = emu("czech");
+chk(cz.translate(key("Backquote", { shift: true })) === "" && cz.translate(key("KeyU")) === "ů" && T("czech", "Backquote", true) === "°",
+  "Czech: the ring on Shift+; is a dead key, ° then u types ů");
+const tr = emu("turkish-q");
+chk(tr.translate(key("Digit3", { shift: true })) === "" && tr.translate(key("KeyA")) === "â"
+  && tr.translate(key("Digit3", { shift: true })) === "" && tr.translate(key("Space", { key: " " })) === "^",
+  "Turkish Q: Shift+3 is a dead circumflex (Windows), ^ then a is â, ^ then Space is ^");
+chk(T("russian", "IntlBackslash", false) === "\\" && T("russian", "IntlBackslash", true) === "/" && L.getLayout("russian").form === "ansi",
+  "Russian honours the 102-key board's extra key (\\ and /, Windows KBDRU) without turning the drawing ISO");
+chk(T("ukrainian", "IntlBackslash", false) === "ґ" && T("ukrainian", "Backslash", false) === "ґ" && T("ukrainian", "Backquote", true) === "₴",
+  "Ukrainian: ґ on the Backslash key (xkb) and on the 102-key extra key (Windows Enhanced), ₴ on Shift+'");
+chk(L.LAYOUT_LIST.find((l) => l.id === "colemak-dh").name === "Colemak-DH (ANSI)" && T("colemak-dh", "KeyB", false) === "z" && T("colemak-dh", "KeyZ", false) === "x",
+  "Colemak-DH is labelled as the ANSI variant it is (z on the B key)");
+const esDead = emu("spanish");
+chk(esDead.translate(key("Quote")) === "" && esDead.translate(key("Backspace", { key: "Backspace" })) === "" && esDead.translate(key("KeyA")) === "a"
+  && esDead.translate(key("Quote")) === "" && esDead.translate(key("Escape", { key: "Escape" })) === null && esDead.translate(key("KeyA")) === "a"
+  && esDead.translate(key("Backspace", { key: "Backspace" })) === null,
+  "Backspace or Escape after a dead key cancels the accent; Backspace with nothing pending is not the emulator's");
 chk(localeForList("tr-1k") === "tr" && localeForList("en-1k") === undefined && localeForList("code-js") === undefined,
   "only a Turkish list asks for Turkish case rules");
 chk(sameIgnoringCase("I", "ı", "tr") && sameIgnoringCase("İ", "i", "tr") && !sameIgnoringCase("I", "i", "tr") && sameIgnoringCase("I", "i") && !sameIgnoringCase("a", "b"),

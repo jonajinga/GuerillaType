@@ -147,6 +147,11 @@ export function attachInput(inputEl, host, handlers) {
     // backspace (rewind whole word) is captured properly.
     if (e.key === "Backspace") {
       e.preventDefault();
+      /* With layout emulation on, a dead key may be waiting for its
+         letter. Backspace then cancels the accent and nothing else:
+         the emulator answers "" (consumed) in that one case and null
+         otherwise, so ordinary Backspace is untouched. */
+      if (handlers.emulateKey && handlers.emulateKey(e) === "") return;
       handlers.onBackspace && handlers.onBackspace(e.ctrlKey || e.altKey || e.metaKey);
       return;
     }
@@ -176,6 +181,8 @@ export function attachInput(inputEl, host, handlers) {
     }
     if (e.key === "Escape") {
       disarmRestart();
+      // Drops a pending emulated dead key; always answers null here.
+      if (handlers.emulateKey) handlers.emulateKey(e);
       if (quickKey() === "esc") {
         /* Restart INSTEAD of ending. stopPropagation matters: the
            practice page also listens for Esc on the document and ends
