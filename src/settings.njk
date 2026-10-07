@@ -51,6 +51,18 @@ description: "Tune the typing experience, manage profiles, export or import your
         <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
       </div>
       <p class="settings-card__sub" id="account-offline" hidden></p>
+
+      <hr class="settings-card__rule">
+
+      <div class="settings-card__field" id="account-sync">
+        <span class="settings-card__label">Sync</span>
+        <p class="settings-card__sub" id="sync-status" role="status">Checking your account&hellip;</p>
+        <ul class="settings-card__asks" id="sync-asks" hidden></ul>
+        <div class="settings-card__actions" role="group" aria-label="Sync actions">
+          <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+        </div>
+        <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
+      </div>
     </div>
   </div>
   {% endif %}

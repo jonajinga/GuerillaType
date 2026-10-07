@@ -45,9 +45,14 @@ $("#profile-rename").addEventListener("click", async () => {
   syncProfileSelect();
 });
 $("#profile-delete").addEventListener("click", async () => {
+  // A profile in an account is deleted everywhere, and the confirmation
+  // has to say so before, not after.
+  const synced = !!((getActive().sync || {}).mode === "account");
   const ok = await confirmModal({
     title: "Delete this profile?",
-    message: "All sessions, achievements, and per-key data on this profile will be removed. This cannot be undone.",
+    message: synced
+      ? "This profile is in your account. Deleting it removes it from your account and from every device you sign in on, the next time each one syncs. This cannot be undone."
+      : "All sessions, achievements, and per-key data on this profile will be removed. This cannot be undone.",
     confirmLabel: "Delete profile",
     danger: true,
   });
@@ -343,9 +348,11 @@ $("#reset-model").addEventListener("click", async () => {
   toast("Model reset.");
 });
 $("#reset-all").addEventListener("click", async () => {
+  const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
   const ok = await confirmModal({
     title: "Wipe all data on this device?",
-    message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone.",
+    message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone."
+      + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : ""),
     confirmLabel: "Wipe everything",
     danger: true,
   });

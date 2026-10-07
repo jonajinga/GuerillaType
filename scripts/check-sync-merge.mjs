@@ -479,6 +479,52 @@ test("a backup imported into a SYNCING profile joins its history and leaves the 
   assert.equal(merged.lifetime.bestWpm, 99);
 });
 
+test("a restored backup that JOINS its own account doubles nothing", () => {
+  // The laptop has typed and uploaded. Its backup file is restored on a new
+  // machine, which then signs in. The new machine has the laptop's totals
+  // already, and has contributed none of them.
+  const a = type(type(device("devA"), { day: "2026-03-01", chars: 100, keys: { a: 10 } }), { day: "2026-03-02", chars: 50, keys: { a: 5 } });
+  const { sync, ...backup } = clone(a.p);
+  const b = device("devB", backup);
+  b.p = mergeRemote(b.p, [upload(a)], { deviceId: "devB", joining: true });
+  assert.equal(b.p.lifetime.chars, 150);
+  assert.equal(b.p.lifetime.sessions, 2);
+  eq(b.p.daily, a.p.daily);
+  assert.equal(b.p.perCharDetail.a.n, 15);
+  // Nothing of it is the new machine's own, so it uploads nothing as its own...
+  eq(ownOf(b.p).lifetime, { sessions: 0, chars: 0, correctChars: 0, totalMs: 0 });
+  eq(ownOf(b.p).daily, {});
+  // ...and the laptop, catching up, sees no change.
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 150);
+  // From here it is an ordinary device: what it types is its own, once.
+  type(b, { day: "2026-03-03", chars: 7, keys: { a: 1 } });
+  catchUp(b, [upload(a)]);
+  catchUp(a, [upload(b)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.lifetime.chars, 157, d.id);
+    assert.equal(d.p.lifetime.sessions, 3, d.id);
+    assert.equal(d.p.perCharDetail.a.n, 16, d.id);
+  }
+});
+
+test("a joining copy that holds work the account has not seen keeps it", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  const { sync, ...backup } = clone(a.p);
+  // Restored, then used for a day before signing in.
+  const b = type(device("devB", backup), { day: "2026-03-05", chars: 30 });
+  b.p = mergeRemote(b.p, [upload(a)], { deviceId: "devB", joining: true });
+  assert.equal(b.p.lifetime.chars, 130);
+  eq(ownOf(b.p).daily, { "2026-03-05": { sessions: 1, timeMs: 30000, chars: 30 } });
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 130);
+  assert.equal(a.p.lifetime.sessions, 2);
+  // Joining once is enough: the same fold again, as an ordinary device, changes nothing.
+  const again = clone(b.p);
+  catchUp(b, [upload(a)]);
+  eq(comparable(b.p), comparable(again));
+});
+
 test("unionById keeps the later record on a collision, and its order never depends on argument order", () => {
   const x = [{ id: "s", at: "2026-01-01T00:00:00Z", wpm: 10 }];
   const y = [{ id: "s", at: "2026-06-01T00:00:00Z", wpm: 99 }];

@@ -376,9 +376,8 @@ export function mergeRemote(local, blobs, opts = {}) {
   const current = (r) => str(r.modelEpoch) === epoch;
 
   /* ---- 1. additive ---- */
-  const own = ownOf(L);
+  // What everyone else contributed, from scratch.
   const base = {};
-  const P = { ...L };
   for (const f of Object.keys(ADDITIVE)) {
     const bound = EPOCH_BOUND.includes(f);
     let folded = {};
@@ -387,14 +386,31 @@ export function mergeRemote(local, blobs, opts = {}) {
       folded = addMaps(folded, obj(obj(r.own)[f]), ADDITIVE[f]);
     }
     base[f] = folded;
-    P[f] = addMaps(bound && localStale ? {} : own[f], folded, ADDITIVE[f]);
   }
   base.lifetime = {};
-  const lifetime = { ...obj(L.lifetime) };
-  for (const k of LIFETIME_SUMS) {
-    base.lifetime[k] = remotes.reduce((n, r) => n + num(obj(obj(r.own).lifetime)[k]), 0);
-    lifetime[k] = own.lifetime[k] + base.lifetime[k];
+  for (const k of LIFETIME_SUMS) base.lifetime[k] = remotes.reduce((n, r) => n + num(obj(obj(r.own).lifetime)[k]), 0);
+
+  /* What this device contributed. Normally: what it shows, minus what it
+     folded in last time (the stored base).
+
+     `joining` is for a local copy that is the same profile but has never
+     synced with these devices -- a backup restored on a new machine,
+     which then signs in. It has no stored base, and its totals are not
+     this device's work: they are a snapshot that already holds most of
+     what the others uploaded. Counted as a contribution, they would
+     double the account. So a joining profile contributes only what it
+     shows BEYOND what the others have, counter by counter, which makes
+     each total the larger of the two sides -- the rule a backup import
+     uses (mergeSnapshot), for the same reason. From then on it has a
+     base like any other device and syncs normally. */
+  const own = ownOf(opts.joining ? { ...L, sync: { base } } : L);
+  const P = { ...L };
+  for (const f of Object.keys(ADDITIVE)) {
+    const bound = EPOCH_BOUND.includes(f);
+    P[f] = addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]);
   }
+  const lifetime = { ...obj(L.lifetime) };
+  for (const k of LIFETIME_SUMS) lifetime[k] = own.lifetime[k] + base.lifetime[k];
   P.lifetime = lifetime;
 
   const out = foldShared(P, L, remotes, { deviceId, now: opts.now, epoch, localStale });

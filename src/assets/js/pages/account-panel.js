@@ -12,7 +12,8 @@
    keep an account and a page view from ever being joined up is for the
    account code to emit no events at all. */
 
-import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally } from "../account.js";
+import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSync } from "../account.js";
+import { getProfiles } from "../profiles.js";
 import {
   beginLogin, logout as apiLogout, logoutAll as apiLogoutAll,
   requestEmailLink, rerollHandle, deleteAccount,
@@ -84,8 +85,97 @@ if (card) {
     return (e && e.message) || fallback;
   }
 
+  /* ---- sync ----
+     The engine is loaded by account.js the moment somebody is signed in;
+     this card only reflects what it says and relays two buttons. The
+     question it can ask -- "this profile has progress that is not in
+     your account" -- is answered here and nowhere else, because
+     uploading somebody's practice history is not something to decide
+     for them (sync/reconcile.js). */
+  const syncStatus = $("#sync-status");
+  const syncAsks = $("#sync-asks");
+  const syncNowBtn = $("#sync-now");
+  let engine = null;
+
+  function timeOf(iso) {
+    try { return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); } catch { return ""; }
+  }
+  function paintSync(st) {
+    if (!st) return;
+    syncNowBtn.disabled = st.status === "syncing";
+    const lines = {
+      idle: "Checking your account\u2026",
+      syncing: "Syncing\u2026",
+      ok: st.at ? `Synced at ${timeOf(st.at)}. ${st.message}` : st.message,
+      partial: st.message,
+      offline: st.message,
+      error: st.message,
+      off: "",
+    };
+    syncStatus.textContent = lines[st.status] || st.message || "";
+    paintAsks(st.pending || []);
+  }
+  /* The pending questions, and the profiles kept local on an earlier
+     answer, which can change their mind here. */
+  function paintAsks(pending) {
+    const kept = getProfiles().filter((p) => p && p.sync && p.sync.mode === "local");
+    syncAsks.textContent = "";
+    syncAsks.hidden = !pending.length && !kept.length;
+    const row = (name, text, buttons) => {
+      const li = document.createElement("li");
+      const p = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = name || "Default";
+      p.append(strong, document.createTextNode(text));
+      const acts = document.createElement("div");
+      acts.className = "settings-card__actions";
+      for (const [label, fn] of buttons) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn--small"; b.textContent = label;
+        b.addEventListener("click", () => { b.disabled = true; fn(); });
+        acts.append(b);
+      }
+      li.append(p, acts);
+      syncAsks.append(li);
+    };
+    for (const q of pending) {
+      row(q.name, " on this device has progress that is not in your account.", [
+        ["Add it to my account", () => engine && engine.decide(q.id, "account")],
+        ["Keep it on this device only", () => engine && engine.decide(q.id, "local")],
+      ]);
+    }
+    for (const p of kept) {
+      row(p.name, " is kept on this device only.", [
+        ["Add it to my account", () => engine && engine.decide(p.id, "account")],
+      ]);
+    }
+  }
+  function followSync(session) {
+    if (!session) { engine = null; paintSync({ status: "off", pending: [] }); return; }
+    loadSync().then((e) => {
+      if (!e || engine === e) return;
+      engine = e;
+      /* Opening this page is a reason to look: the questions above are
+         only ever found by looking. account.js starts the engine from
+         its own import of the same module, and which of the two gets
+         there first depends on module load order, so the look happens
+         as soon as the engine reports it is running, whenever that is. */
+      let looked = false;
+      const look = () => {
+        if (looked || e.getSyncState().status === "off") return;
+        looked = true;
+        e.syncNow();
+      };
+      e.onSyncState((st) => { paintSync(st); look(); });
+      paintSync(e.getSyncState());
+      look();
+    });
+  }
+  syncNowBtn.addEventListener("click", () => { if (engine) engine.syncNow(); });
+
   paint(getAccount());
-  onAccountChange((s) => paint(s));
+  followSync(getAccount());
+  onAccountChange((s) => { paint(s); followSync(s); });
   bootAccount().then((r) => {
     offline = !!(r && r.offline && r.state === "signed-in");
     paint(getAccount());
@@ -180,7 +270,11 @@ if (card) {
       showError(explain(e, "Your account could not be deleted. Please try again."));
       return;
     }
+    const gone = getAccount();
     forgetLocally();
+    // The profiles here are nobody's now: drop the bookkeeping that says
+    // they belong to an account that no longer exists.
+    if (gone && gone.user) loadSync().then((e) => { if (e) e.forgetAccount(gone.user.id); });
     showStatus("Your account has been deleted. Your progress is still in this browser.");
   });
 }

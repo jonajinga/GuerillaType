@@ -1,4 +1,4 @@
-import { read, write, KEY_PROFILES, KEY_ACTIVE, SCHEMA_VERSION } from "./storage.js";
+import { read, write, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 
 const DEFAULT_SETTINGS = {
   layout: "qwerty",
@@ -356,12 +356,28 @@ export function resetAdaptiveModel() {
   });
 }
 
+/* Announce something to whoever is listening. Sync is the listener, and
+   it is only loaded for somebody signed in; see saveProfiles(). */
+function announce(type, detail) {
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent(type, { detail }));
+    }
+  } catch { /* an announcement must never cost the write */ }
+}
+
 export function addProfile(name) {
   const ps = getProfiles();
   const np = newProfile(name);
+  // Somebody made this one on purpose, and the stamp says so. It is what
+  // tells it apart from the Default every browser makes for itself, which
+  // sync may replace with the account's own profile if it was never used
+  // (sync/reconcile.js, isEmptyProfile).
+  np.nameAt = new Date().toISOString();
   ps.push(np);
-  saveProfiles(ps);
+  saveProfiles(ps, np.id);
   setActiveId(np.id);
+  announce("gt:profile-added", { id: np.id });
   return np;
 }
 
@@ -376,23 +392,29 @@ export function renameProfile(id, name) {
 
 export function deleteProfile(id) {
   let ps = getProfiles();
+  const gone = ps.find((p) => p.id === id);
   ps = ps.filter((p) => p.id !== id);
   if (!ps.length) ps = [newProfile("Default")];
-  saveProfiles(ps);
+  saveProfiles(ps, id);
   if (getActiveId() === id) setActiveId(ps[0].id);
-  // Deleting a profile that is in an account has to reach the account,
-  // or the next sync would bring it straight back. Sync listens.
-  try {
-    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
-      window.dispatchEvent(new CustomEvent("gt:profile-deleted", { detail: { id } }));
-    }
-  } catch {}
+  /* Deleting a profile that is in an account has to reach the account,
+     or the next sync would bring it straight back. The deletion is
+     queued HERE, in storage, not handed to the sync code: that code is
+     only loaded while signed in, and a profile can be deleted while
+     signed out or offline. The queue waits for the next sign-in to the
+     same account. */
+  const s = gone && gone.sync;
+  if (s && s.mode === "account" && typeof s.account === "string" && s.account) {
+    const queued = read(KEY_SYNC_DELETES, []);
+    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account }]);
+  }
+  announce("gt:profile-deleted", { id });
 }
 
 /* Fill in whatever a profile written by an older version lacks, so the
    rest of the app can read an imported one without defending against
    every field. Values the profile has are never replaced. */
-function upgradeProfile(p) {
+export function upgradeProfile(p) {
   const fresh = newProfile(p.name);
   const out = { ...fresh, ...p };
   out.settings = { ...fresh.settings, ...(p.settings || {}) };
