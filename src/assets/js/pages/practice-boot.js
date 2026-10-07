@@ -18,7 +18,8 @@ import { fingerForKey } from "../engine/layouts.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
-import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText } from "../engine/lesson-text.js";
@@ -165,6 +166,57 @@ const prefs = profile.preferences || {};
 // Hide UI implies hiding the toolbar (it's the broader option).
 document.body.classList.toggle("is-hide-toolbar", !!(prefs.hideToolbar || prefs.hideUI));
 document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
+/* M7a look preferences that CSS applies by attribute. Set once at
+   boot, before the first paint of the surface, so turning a readout
+   on or off never moves anything mid-run. The live-stats markup
+   (partials/practice/live-stats.njk) carries one metric per readout
+   and live-stats.css hides by these attributes. */
+(function applyLookPrefs() {
+  const body = document.body;
+  const live = document.getElementById("tt-live");
+  if (live) {
+    live.setAttribute("data-show-wpm", settings.showLiveWPM !== false ? "true" : "false");
+    live.setAttribute("data-show-acc", prefs.showLiveAccuracy !== false ? "true" : "false");
+    live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
+  }
+  body.setAttribute("data-timer-style", prefs.timerStyle || "both");
+  /* Caret glide: settings.smoothCaret is the switch the Settings page
+     has shown for a long time without anything reading it; the speed
+     is a separate preference so the switch keeps meaning on/off. */
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
+  if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
+  else document.documentElement.setAttribute("data-caret-smooth", smooth);
+})();
+/* Script coverage for the active word list (look.js): a font without
+   Cyrillic or Vietnamese glyphs is swapped for one that has them, and
+   the swap is announced under the surface. */
+(function reconcileFont() {
+  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
+  const el = document.getElementById("tt-font-notice");
+  if (el) { el.textContent = note || ""; el.hidden = !note; }
+})();
+let paceCaret = null;
+/* Live burst: the speed of the last two seconds. Samples of
+   (ms, correct chars) arrive from onTick at frame rate; the queue is
+   trimmed to the window, so the cost per tick is constant. */
+const burstQ = [];
+let warned = false;
+function onEngineTick({ wpm, ms }) {
+  updateTickerWpm(wpm);
+  if (!engine) return;
+  const burstEl = liveEl && liveEl.querySelector("[data-live='burst']");
+  if (burstEl && prefs.showLiveBurst) {
+    burstQ.push({ ms, chars: engine.correctChars });
+    while (burstQ.length > 1 && ms - burstQ[0].ms > 2000) burstQ.shift();
+    const first = burstQ[0];
+    const dt = ms - first.ms;
+    if (dt >= 400) burstEl.textContent = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
+  }
+  const warnAt = Number(prefs.timeWarning) || 0;
+  if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
+    if (engine.duration - ms <= warnAt * 1000) { warned = true; playTimeWarning(); }
+  }
+}
 const bookSlug = params.get("book") || null;
 const bookCh = params.get("ch") != null ? parseInt(params.get("ch"), 10) : null;
 const bookParaId = params.get("p") || null;
@@ -1035,6 +1087,9 @@ function startEngine(target) {
   /* What "Repeat test" types again. */
   state._lastTarget = target;
 
+  if (paceCaret) { paceCaret.destroy(); paceCaret = null; }
+  burstQ.length = 0;
+  warned = false;
   engine = new TypingEngine({
     host: stage,
     inputEl,
@@ -1075,7 +1130,7 @@ function startEngine(target) {
     skipPunctuation: state.skipPunctuation,
     ...layoutInputOptions(),
     adaptive: adaptiveStream,
-    onTick: ({ wpm }) => updateTickerWpm(wpm),
+    onTick: onEngineTick,
     onFinish: handleFinish,
     onRestart: () => boot(),
     onEscape: () => {
@@ -1094,6 +1149,15 @@ function startEngine(target) {
       engine.finish();
     },
   });
+  /* M7a pace caret: a ghost at the target speed, drawn from the
+     renderer cache and never recorded. Off unless the preference says
+     otherwise; blind mode keeps it, since it reveals nothing about
+     correctness. */
+  {
+    const target = paceTargetWpm(getActive() || profile, prefs, state.mode);
+    if (target > 0 && engine.renderer) paceCaret = new PaceCaret(engine, target);
+    window.__ttPaceCaret = paceCaret;
+  }
   engine.start(target);
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
@@ -2837,6 +2901,7 @@ async function boot() {
   // a change made in Settings is picked up without a page reload.
   setSoundPrefs({
     theme: (prefs && prefs.soundTheme) || "off",
+    errorSound: (prefs && prefs.errorSound) || "thud",
     volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
   });
   hintEl.textContent = "Loading…";

@@ -1,0 +1,101 @@
+/* Pace caret -- a second caret that moves at a target speed.
+ *
+ * It is a ghost to race: it starts when the run starts, advances at
+ * `wpm` (five characters per word, the same convention as the live
+ * WPM), freezes while the run is paused and stops at the end of the
+ * text. It is not an input of any kind: the engine never reads it, the
+ * recorder never sees it, and the share codec does not know it exists.
+ *
+ * Positioning comes from the renderer's position cache (renderer.js
+ * explains why that cache exists: a keystroke must not force layout).
+ * Each frame this reads the cached rect of the character the ghost
+ * has reached, interpolates inside it by the fractional progress and
+ * writes ONE transform on ONE element. If the cache is stale (the
+ * renderer marks it dirty on reflow and re-measures on its own next
+ * keystroke or frame) the frame is skipped rather than forcing the
+ * measurement here, so the ghost can lag by a frame after a resize
+ * but never adds layout work. Scroll and tape offsets are the
+ * renderer's own fields, read, never written.
+ *
+ * Time is the engine's: `engine.startTs` and `engine._pauseAt` are
+ * what tickLive uses for the live readouts, so the ghost and the WPM
+ * number agree about how much time has passed, pauses included. */
+
+export class PaceCaret {
+  constructor(engine, wpm) {
+    this.engine = engine;
+    this.renderer = engine.renderer;
+    this.wpm = Math.max(1, Number(wpm) || 40);
+    this.el = document.createElement("span");
+    this.el.className = "tt-pace-caret";
+    this.el.setAttribute("aria-hidden", "true");
+    this.renderer.container.appendChild(this.el);
+    this._handle = null;
+    this._shown = false;
+    this._loop = this._loop.bind(this);
+    this._handle = requestAnimationFrame(this._loop);
+  }
+
+  setWpm(wpm) { this.wpm = Math.max(1, Number(wpm) || this.wpm); }
+
+  /* Progress in characters, for the gate and for anyone curious. */
+  progressChars() {
+    const e = this.engine;
+    if (!e || !e.running || !e.startTs) return 0;
+    const now = e._pauseAt || e.now();
+    return (this.wpm * 5) * ((now - e.startTs) / 60000);
+  }
+
+  _loop() {
+    this._handle = requestAnimationFrame(this._loop);
+    const e = this.engine, r = this.renderer;
+    if (!e || !r || !r._pos || e.finished || !e.running || !e.startTs) {
+      if (this._shown) { this._shown = false; this.el.removeAttribute("data-on"); }
+      return;
+    }
+    const n = r.chars.length;
+    if (!n) return;
+    const chars = this.progressChars();
+    let i = Math.floor(chars);
+    let frac = chars - i;
+    if (i >= n) { i = n - 1; frac = 1; }
+    // Skip the frame when the cache does not yet cover this character;
+    // the renderer will measure on its own schedule.
+    if (r._dirty || i >= r._posCount) return;
+    const k = i * 4;
+    const x = r._pos[k] + r._pos[k + 2] * frac;
+    const y = r._pos[k + 1];
+    let left = (r._innerOffX || 0) + x;
+    let top = (r._innerOffY || 0) + y;
+    if (r.container.classList.contains("tt-text--tape")) left -= (r._tapeShift || 0);
+    else top -= (r.scrollPx || 0);
+    this.el.style.transform = `translate(${left}px, ${top}px)`;
+    if (!this._shown) { this._shown = true; this.el.setAttribute("data-on", "true"); }
+  }
+
+  destroy() {
+    if (this._handle) cancelAnimationFrame(this._handle);
+    this._handle = null;
+    if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
+    this.engine = null;
+    this.renderer = null;
+  }
+}
+
+/* Target speed for the preference. "average" and "best" look at the
+   profile's recorded sessions for the same mode, which is the only
+   fair comparison (a quote and a 15-second burst are different
+   races); with nothing recorded yet they fall back to 40 wpm, a
+   beginner-friendly ghost. The session shape is the recorder's
+   (`wpm`, `mode`); only two fields are read. */
+export function paceTargetWpm(profile, prefs, mode) {
+  const kind = (prefs && prefs.paceCaret) || "off";
+  if (kind === "off") return 0;
+  if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
+  const sessions = (profile && Array.isArray(profile.sessions) ? profile.sessions : [])
+    .filter((s) => s && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
+  if (!sessions.length) return 40;
+  if (kind === "best") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
+  const recent = sessions.slice(-20);
+  return Math.round(recent.reduce((a, s) => a + s.wpm, 0) / recent.length);
+}

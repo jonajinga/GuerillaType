@@ -7,9 +7,14 @@
     <span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span>
     <span class="live-stats__label">accuracy</span>
   </div>
-  <div class="live-stats__metric" data-tip="<strong>Time / progress</strong><br>Seconds remaining in time mode, words remaining in words/quote mode.">
+  <div class="live-stats__metric live-stats__metric--burst" data-tip="<strong>Burst</strong><br>Your speed over the last two seconds. Shows what you can hit in a sprint, as opposed to the run average.">
+    <span class="live-stats__value tabular" data-live="burst">0</span>
+    <span class="live-stats__label">burst</span>
+  </div>
+  <div class="live-stats__metric live-stats__metric--time" data-tip="<strong>Time / progress</strong><br>Seconds remaining in time mode, words remaining in words/quote mode.">
     <span class="live-stats__value tabular" data-live="time">30</span>
     <span class="live-stats__label" data-live-label="time">seconds left</span>
   </div>
 </div>
 <div class="timer-bar" aria-hidden="true"><div id="tt-timer-fill" class="timer-bar__fill"></div></div>
+<p class="tt-font-notice" id="tt-font-notice" hidden></p>

@@ -42,6 +42,10 @@
   position:relative;
   font-family:var(--font-typing, var(--font-mono));
   font-size:var(--fs-typing);
+  /* Settings -> Line width. Unset by default; look.js sets it in ch
+     from preferences.maxLineWidth. The stage's own max-width (1100px)
+     still caps it. */
+  max-width:var(--typing-max-width, none);margin-inline:auto;
   line-height:1.55;
   color:var(--fg-2);
   letter-spacing:0;
@@ -394,6 +398,42 @@
   background:var(--accent);
 }
 
+/* M7a caret shapes. All of them are the same absolutely positioned
+   span the renderer moves with left/top; only the box differs, so
+   none of them costs anything per keystroke. */
+.tt-caret--thin{width:1px;height:1.2em;top:.18em}
+.tt-caret--thick{width:4px;height:1.2em;top:.18em}
+.tt-caret--outline{
+  width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;top:.1em;
+  background:transparent;border:2px solid var(--accent);box-sizing:border-box;
+}
+.tt-caret--box{
+  width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;top:.1em;
+  background:color-mix(in oklab, var(--accent) 22%, transparent);
+  border-bottom:2px solid var(--accent);box-sizing:border-box;
+}
+.tt-caret--dot{
+  width:.35em;height:.35em;top:auto;transform:translateY(1.35em) translateX(calc(var(--typing-advance, .6em) / 2 - .175em));
+  border-radius:50%;
+}
+/* Smooth caret. The renderer sets left/top; a transition on them
+   makes the move glide. Three speeds, and "off" (no attribute) keeps
+   the instant jump. The transition is on the compositor-unfriendly
+   left/top rather than transform because the renderer owns transform
+   for the tape slide; at one element the cost is nil. */
+html[data-caret-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
+html[data-caret-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
+html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
+/* Pace caret: a second, fainter caret driven by pace-caret.js from the
+   renderer position cache. It uses transform only, so a frame is a
+   compositor update and nothing more. Hidden until the run starts. */
+.tt-pace-caret{
+  position:absolute;left:0;top:0;width:2px;height:1.2em;
+  background:color-mix(in oklab, var(--fg-2) 55%, transparent);
+  pointer-events:none;z-index:0;opacity:0;will-change:transform;
+}
+.tt-pace-caret[data-on="true"]{opacity:1}
+.tt-stage[data-focused="false"] .tt-pace-caret{opacity:0}
 .tt-caret[data-state="active"]{animation:none;opacity:1}
 @keyframes tt-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 

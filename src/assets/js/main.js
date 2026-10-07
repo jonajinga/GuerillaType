@@ -12,6 +12,7 @@ import "./info-modal.js";
 import "./search.js";
 import "./pwa.js";
 import "./debug-overlay.js";
+import { applyLook } from "./look.js";
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
@@ -87,9 +88,10 @@ wireShareButtons();
   const root = document.documentElement;
   if (prefs.whitespaceMark) root.setAttribute("data-whitespace", prefs.whitespaceMark);
   if (prefs.cursorStyle) root.setAttribute("data-cursor", prefs.cursorStyle);
-  if (prefs.typingFont && prefs.typingFont !== "jetbrains-mono") {
-    root.setAttribute("data-typing-font", prefs.typingFont);
-  }
+  /* Typing font, local font, font size and line width: look.js
+     turns them into CSS variables on <html> and fetches the one
+     webfont the person chose. */
+  applyLook(prefs);
   // Theme preset: only override the no-flash script's choice if the
   // user explicitly picked one.
   if (prefs.themePreset) root.setAttribute("data-theme", prefs.themePreset);
@@ -160,8 +162,7 @@ window.addEventListener("message", (e) => {
   if (data.type !== "tt:pref") return;
   const root = document.documentElement;
   if (data.name === "typingFont") {
-    if (data.value && data.value !== "jetbrains-mono") root.setAttribute("data-typing-font", data.value);
-    else root.removeAttribute("data-typing-font");
+    window.applyTypingFont(data.value || "jetbrains-mono", "");
   } else if (data.name === "themePreset") {
     if (data.value) root.setAttribute("data-theme", data.value);
     else root.removeAttribute("data-theme");
@@ -274,14 +275,12 @@ syncThemePickerActive();
 // Themes whose `--bg-0` is a light color. Every other registered
 // theme has a dark background. Keep this list in sync with the
 // presets in tokens.css.
-const LIGHT_BG_THEMES = new Set([
-  "light",
-  "solarized-light",
-  "github-light",
-]);
+/* Whether the paper is light is no longer a hand-kept list: every
+   theme block generated from src/_data/themes.js declares
+   color-scheme, so the computed value answers for all sixty. A style
+   read, not a layout read. */
 function syncBrandMarkTheme() {
-  const theme = document.documentElement.getAttribute("data-theme") || "light";
-  const isLightBg = LIGHT_BG_THEMES.has(theme);
+  const isLightBg = getComputedStyle(document.documentElement).colorScheme !== "dark";
   // The "dark" PNG is the dark gorilla figure (for light backgrounds).
   // The "-light" PNG is the light gorilla figure (for dark backgrounds).
   const dark = "/assets/img/icon-192.png";
