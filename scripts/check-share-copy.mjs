@@ -171,14 +171,14 @@ const BANNED = [
   "Nothing is sent to a server",
   "None of it leaves your browser",
 ];
-if (ACCOUNTS) {
-  /* True with accounts off, false with them on. There is no qualified
-     form of "no accounts". */
-  BANNED.push("No accounts.", "There are no accounts", "has no accounts", "no accounts, no cookies", "localStorage only", "There is no database.", "No application server", "no application server to provision");
-}
-for (const phrase of BANNED) {
+/* True with accounts off, false with them on. There is no qualified form
+   of "no accounts". The changelog is exempt: its older entries describe
+   the site as it was, and history is not retracted. */
+const BANNED_WITH_ACCOUNTS = ["No accounts.", "There are no accounts", "has no accounts", "no accounts, no cookies", "localStorage only", "There is no database.", "No application server", "no application server to provision"];
+for (const phrase of [...BANNED, ...(ACCOUNTS ? BANNED_WITH_ACCOUNTS : [])]) {
   const hits = [];
   for (const f of files) {
+    if (ACCOUNTS && BANNED_WITH_ACCOUNTS.includes(phrase) && /[\\/]changelog[\\/]/.test(f)) continue;
     const t = visibleText(readFileSync(f, "utf8"));
     if (t.toLowerCase().includes(phrase.toLowerCase())) hits.push(f.slice(SITE.length));
   }

@@ -29,7 +29,7 @@ The total cash cost to keep this site running is the price of a `.com` domain re
 
 ### Static hosting
 
-The site is pre-rendered to plain HTML at build time. Cloudflare Pages serves the resulting files from edge nodes. {% if site.accounts.enabled %}The site itself needs no application server to provision, scale, or pay for; the optional account service is a separate Worker, described below.{% else %}There's no application server to provision, scale, or pay for.{% endif %} Cloudflare Pages' free tier includes:
+The site is pre-rendered to plain HTML at build time. Cloudflare Pages serves the resulting files from edge nodes. {% if site.accounts.enabled %}The site itself is static files: nothing to provision, scale, or pay for. The optional account service is a separate Worker, described below.{% else %}There's no application server to provision, scale, or pay for.{% endif %} Cloudflare Pages' free tier includes:
 
 - Unlimited bandwidth
 - Unlimited requests
