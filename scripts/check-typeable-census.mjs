@@ -309,5 +309,56 @@ chk(sabotage.chars.size >= 3,
   "a string of exactly the characters that were reported three times is caught",
   [...sabotage.chars.keys()].map(U).join(" ") || "(nothing flagged)");
 
+/* ── E. Word lists, by language ────────────────────────────────────
+   Added with the twenty non-English lists (M7b). The rule at the top of
+   this file allows any Unicode letter, which is right for a book -- a
+   French novel may quote Greek -- and far too loose for a word list: a
+   Cyrillic "а" inside a Spanish list passes \p{L} and cannot be typed
+   on a Spanish keyboard. A typist who picks "Spanish 1k" has one
+   keyboard in front of them.
+
+   So a list that declares a language is held to THAT language's
+   alphabet (src/_data/languages.js: letters, plus the apostrophe or
+   hyphen where the language writes them inside words), and every other
+   list -- English, code, drills -- to the general rule above. Nothing
+   is exempt; the new lists get the stricter check, not a pass. */
+console.log("\n## E. Word lists — each language held to its own alphabet");
+{
+  const LANGUAGES = (await import("../src/_data/languages.js")).default;
+  const byList = new Map();
+  for (const l of LANGUAGES) for (const id of l.lists || []) byList.set(id, l);
+  const WORDS = R("src/data/words");
+  const general = newCensus();
+  const offenders = [];
+  let langLists = 0, otherLists = 0;
+  for (const f of readdirSync(WORDS).filter((x) => x.endsWith(".json")).sort()) {
+    const id = f.replace(/\.json$/, "");
+    const words = everyString(readJson(WORDS + "/" + f));
+    const l = byList.get(id);
+    if (!l) {
+      otherLists++;
+      for (const w of words) count(general, "words/" + id, w);
+      continue;
+    }
+    langLists++;
+    const allowed = new Set(Array.from(l.letters + (l.marks || "")));
+    const bad = new Map();
+    for (const w of words) for (const ch of Array.from(w)) if (!allowed.has(ch)) bad.set(ch, (bad.get(ch) || 0) + 1);
+    if (bad.size) offenders.push(`${id}: ` + [...bad].map(([c, n]) => `${JSON.stringify(c)} U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")} x${n}`).join(", "));
+  }
+  chk(langLists >= 20, "the language lists were censused", `${langLists} lists across ${LANGUAGES.length} languages`);
+  chk(offenders.length === 0, "every language list stays inside its language's alphabet",
+    offenders.length ? "\n          " + offenders.join("\n          ") : "");
+  chk(otherLists >= 20 && general.chars.size === 0,
+    `English, code and drill lists hold nothing untypeable (${otherLists} lists)`,
+    general.chars.size === 0 ? "" : "\n          " + report(general).join("\n          "));
+  /* Able to fail: a Cyrillic letter is a letter, so the general rule
+     waves it through, and only the per-language rule stops it. */
+  const es = LANGUAGES.find((l) => l.code === "es");
+  const esAllowed = new Set(Array.from(es.letters + (es.marks || "")));
+  chk(typeable("\u0430") && !esAllowed.has("\u0430") && esAllowed.has("\u00F1"),
+    "the per-language rule is stricter than the general one (Cyrillic а is refused in Spanish, ñ is not)");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

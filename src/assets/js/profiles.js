@@ -1,4 +1,4 @@
-import { read, write, KEY_PROFILES, KEY_ACTIVE, SCHEMA_VERSION } from "./storage.js";
+import { read, write, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 
 const DEFAULT_SETTINGS = {
   layout: "qwerty",
@@ -24,6 +24,9 @@ const DEFAULT_PREFERENCES = {
   showTicker: false,
   reportFrequency: "word",
   hideUI: false, hideToolbar: false, autoScroll: true, ignoreCapitalization: false,
+  /* M7b. Type through the selected layout's key map instead of the OS
+     layout. Off by default: existing behaviour is unchanged. */
+  layoutEmulate: false,
   skipPunctuation: false,
   cursorStyle: "line",
   typingFont: "jetbrains-mono",
@@ -133,6 +136,10 @@ export function newProfile(name = "Default") {
     modeBests: {},
     missedWordsPeak: 0,
     gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
+    // Schema 6. Both used to be device-wide localStorage keys shared by
+    // every profile: tt:lesson-best-<n> and tt:collections.
+    lessonBests: {},
+    collections: [],
   };
 }
 
@@ -188,7 +195,22 @@ export function getProfiles() {
   }
   return p;
 }
-export function saveProfiles(p) { write(KEY_PROFILES, p); }
+/* Every write of the profiles goes through here, and announces itself.
+
+   Sync listens for the announcement to learn that there is something to
+   upload. An event rather than a call, because this module is loaded on
+   every page and the sync code only when somebody is signed in: the
+   core must not import it, and a signed-out page has no listener and
+   pays nothing. `changedId` names the profile that changed when the
+   caller knows; without it the listener assumes any of them did. */
+export function saveProfiles(p, changedId) {
+  write(KEY_PROFILES, p);
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: changedId || null } }));
+    }
+  } catch { /* an announcement must never cost the write */ }
+}
 export function getActiveId() {
   const id = read(KEY_ACTIVE, null);
   if (id) return id;
@@ -218,23 +240,144 @@ export function physicalKeyboardOn() {
   return !!(p && p.preferences && p.preferences.physicalKeyboard === true);
 }
 
+/* When each setting was last changed.
+
+   Two devices that sync have to settle settings one FIELD at a time:
+   change the theme on a laptop and the sound on a phone and both must
+   survive, which a whole-object "newest wins" would not allow. That
+   needs a time per field, and there are forty-odd places that write a
+   setting. Rather than teach each of them to stamp one, the stamping
+   happens here, where every one of them already passes: compare the
+   settings before and after the caller's change and stamp what moved.
+   A write that changes no setting stamps nothing. */
+function fieldJson(o) {
+  const out = {};
+  if (o && typeof o === "object") for (const k of Object.keys(o)) out[k] = JSON.stringify(o[k]);
+  return out;
+}
+function snapshotForStamps(p) {
+  return {
+    settings: fieldJson(p.settings),
+    preferences: fieldJson(p.preferences),
+    collections: JSON.stringify(p.collections || []),
+    name: p.name,
+  };
+}
+function stampChanges(next, before) {
+  const now = new Date().toISOString();
+  for (const [field, tsField] of [["settings", "settingsAt"], ["preferences", "preferencesAt"]]) {
+    const after = fieldJson(next[field]);
+    let ts = null;
+    for (const k of new Set([...Object.keys(after), ...Object.keys(before[field])])) {
+      if (after[k] === before[field][k]) continue;
+      ts = ts || { ...(next[tsField] || {}) };
+      ts[k] = now;
+    }
+    if (ts) next[tsField] = ts;
+  }
+  if (JSON.stringify(next.collections || []) !== before.collections) next.collectionsAt = now;
+  if (next.name !== before.name) next.nameAt = now;
+}
+
 export function updateActive(mut) {
   const ps = getProfiles();
   const id = getActiveId();
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return null;
+  const before = snapshotForStamps(ps[i]);
   const next = mut(ps[i]) || ps[i];
+  stampChanges(next, before);
   ps[i] = next;
-  saveProfiles(ps);
+  saveProfiles(ps, next.id);
   return next;
+}
+
+/* ── Lesson bests ───────────────────────────────────────────────
+   { "<lesson key>": { wpm, acc, at } }, where the key is a lesson
+   number or "custom:<id>" for a custom text pinned as a lesson. In
+   the profile since schema 6; before that, one localStorage key per
+   lesson, shared by every profile and absent from every export. */
+export function lessonBestsOf(profile) {
+  const p = profile || getActive();
+  return (p && p.lessonBests && typeof p.lessonBests === "object") ? p.lessonBests : {};
+}
+export function getLessonBest(key, profile) {
+  return lessonBestsOf(profile)[String(key)] || null;
+}
+export function setLessonBest(key, record) {
+  return updateActive((p) => {
+    p.lessonBests = lessonBestsOf(p);
+    p.lessonBests[String(key)] = record;
+    return p;
+  });
+}
+
+/* ── Quote collections ───────────────────────────────────────── */
+export function getCollections() {
+  const p = getActive();
+  return (p && Array.isArray(p.collections)) ? p.collections : [];
+}
+export function saveCollections(list) {
+  return updateActive((p) => { p.collections = Array.isArray(list) ? list : []; return p; });
+}
+
+/* ── Resets that travel ──────────────────────────────────────────
+   Clearing something on this device has to clear it on the person's
+   other devices too, or the next sync quietly brings it back: the fold
+   that joins two devices' progress keeps anything either one has. So a
+   reset leaves a note -- a path and the time -- and the fold drops any
+   record older than a note that covers it (sync/merge.js).
+
+   Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
+   "book:<slug>" and "book:<slug>:<chapter>:<paragraph>". Call it
+   inside the same updateActive() that does the clearing. Harmless for
+   someone who never signs in: the notes are a few bytes each. */
+export function markReset(p, path) {
+  if (!p || typeof path !== "string" || !path) return p;
+  p.resets = { ...(p.resets || {}), [path]: new Date().toISOString() };
+  return p;
+}
+
+/* "Reset adaptive model". The model's reset is an EPOCH rather than a
+   note, because the model is not a list of dated records: everything
+   any device gathered before this moment is ignored from now on, by
+   every device, including by this one about its own older data. The
+   per-finger and per-character counts are sums across devices, so what
+   was folded in from the others is forgotten here as well. */
+export function resetAdaptiveModel() {
+  const at = new Date().toISOString();
+  return updateActive((p) => {
+    p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
+    p.perFinger = {}; p.perCharDetail = {};
+    p.modelEpoch = at;
+    p.modelAt = null;
+    if (p.sync && p.sync.base) p.sync = { ...p.sync, base: { ...p.sync.base, perFinger: {}, perCharDetail: {} } };
+    return p;
+  });
+}
+
+/* Announce something to whoever is listening. Sync is the listener, and
+   it is only loaded for somebody signed in; see saveProfiles(). */
+function announce(type, detail) {
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent(type, { detail }));
+    }
+  } catch { /* an announcement must never cost the write */ }
 }
 
 export function addProfile(name) {
   const ps = getProfiles();
   const np = newProfile(name);
+  // Somebody made this one on purpose, and the stamp says so. It is what
+  // tells it apart from the Default every browser makes for itself, which
+  // sync may replace with the account's own profile if it was never used
+  // (sync/reconcile.js, isEmptyProfile).
+  np.nameAt = new Date().toISOString();
   ps.push(np);
-  saveProfiles(ps);
+  saveProfiles(ps, np.id);
   setActiveId(np.id);
+  announce("gt:profile-added", { id: np.id });
   return np;
 }
 
@@ -242,20 +385,54 @@ export function renameProfile(id, name) {
   const ps = getProfiles();
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return;
+  if (ps[i].name !== name) ps[i].nameAt = new Date().toISOString();
   ps[i].name = name;
-  saveProfiles(ps);
+  saveProfiles(ps, id);
 }
 
 export function deleteProfile(id) {
   let ps = getProfiles();
+  const gone = ps.find((p) => p.id === id);
   ps = ps.filter((p) => p.id !== id);
   if (!ps.length) ps = [newProfile("Default")];
-  saveProfiles(ps);
+  saveProfiles(ps, id);
   if (getActiveId() === id) setActiveId(ps[0].id);
+  /* Deleting a profile that is in an account has to reach the account,
+     or the next sync would bring it straight back. The deletion is
+     queued HERE, in storage, not handed to the sync code: that code is
+     only loaded while signed in, and a profile can be deleted while
+     signed out or offline. The queue waits for the next sign-in to the
+     same account. */
+  const s = gone && gone.sync;
+  if (s && s.mode === "account" && typeof s.account === "string" && s.account) {
+    const queued = read(KEY_SYNC_DELETES, []);
+    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account }]);
+  }
+  announce("gt:profile-deleted", { id });
 }
 
+/* Fill in whatever a profile written by an older version lacks, so the
+   rest of the app can read an imported one without defending against
+   every field. Values the profile has are never replaced. */
+export function upgradeProfile(p) {
+  const fresh = newProfile(p.name);
+  const out = { ...fresh, ...p };
+  out.settings = { ...fresh.settings, ...(p.settings || {}) };
+  out.preferences = { ...fresh.preferences, ...(p.preferences || {}) };
+  out.lifetime = { ...fresh.lifetime, ...(p.lifetime || {}) };
+  out.gameStats = { ...fresh.gameStats, ...(p.gameStats || {}) };
+  out.version = SCHEMA_VERSION;
+  return out;
+}
+
+/* The backup file: every profile, in full.
+
+   Not in it: `sync`, which is this browser's bookkeeping about what it
+   has uploaded and would be wrong anywhere else; imported custom texts,
+   which are too large for a JSON file (they live in IndexedDB); and
+   keystroke replays, which never leave the device they were typed on. */
 export function exportJson() {
-  const ps = getProfiles();
+  const ps = getProfiles().map((p) => { const { sync, ...rest } = p; return rest; });
   const blob = new Blob([JSON.stringify({ version: SCHEMA_VERSION, profiles: ps }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -265,17 +442,42 @@ export function exportJson() {
   URL.revokeObjectURL(url);
 }
 
+/* Import a backup. Resolves to { added, merged, skipped }.
+
+   A profile the browser does not have is added. A profile it DOES have
+   is merged, not replaced: import used to overwrite it wholesale, so
+   importing last month's backup threw away this month's sessions. The
+   file is a snapshot of the same profile at another moment, and
+   sync/merge.js folds it in as exactly that -- history and bests
+   join, and each total takes the larger side rather than the sum.
+
+   A profile that is syncing keeps its totals: they are the sum of
+   what its devices have uploaded, and a file must not change that.
+
+   merge.js is fetched only when somebody imports. */
 export async function importJson(file) {
   const text = await file.text();
   const data = JSON.parse(text);
   if (!data || !Array.isArray(data.profiles)) throw new Error("Invalid file");
+  const { mergeSnapshot } = await import("./sync/merge.js");
   const cur = getProfiles();
-  // Merge by id; new ids get appended.
   const byId = new Map(cur.map((p) => [p.id, p]));
-  // Same minimum as getProfiles(): a hand-edited or truncated export can
-  // carry a null in its profiles array, and `p.id` on it throws here
-  // too -- before anything is saved, so the import looked like a parse
-  // failure. Entries that are not profiles are skipped, not fatal.
-  for (const p of data.profiles) if (isProfile(p)) byId.set(p.id, p);
+  const report = { added: 0, merged: 0, skipped: 0 };
+  for (const raw of data.profiles) {
+    // Same minimum as getProfiles(): a hand-edited or truncated export
+    // can carry a null in its profiles array, and `p.id` on it throws
+    // -- before anything is saved, so the import looked like a parse
+    // failure. Entries that are not profiles are skipped, not fatal.
+    if (!isProfile(raw)) { report.skipped++; continue; }
+    const incoming = upgradeProfile(raw);
+    // Never take another browser's upload bookkeeping from a file.
+    delete incoming.sync;
+    const mine = byId.get(incoming.id);
+    if (!mine) { byId.set(incoming.id, incoming); report.added++; continue; }
+    const syncing = !!(mine.sync && mine.sync.mode === "account");
+    byId.set(incoming.id, mergeSnapshot(mine, incoming, { keepTotals: syncing }));
+    report.merged++;
+  }
   saveProfiles(Array.from(byId.values()));
+  return report;
 }

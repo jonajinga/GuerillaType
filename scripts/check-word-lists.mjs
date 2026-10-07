@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+/* Every registered word list is what the registry says it is.
+
+   Written with the twenty non-English languages (M7b). Until then the
+   lists were English and hand-curated, and nothing checked them. Forty
+   generated lists in alphabets nobody on the project reads fluently
+   need a machine to hold the line, and the failures worth catching are
+   quiet ones:
+
+     - a list registered in src/_data/wordlists.js whose JSON file is
+       missing or empty renders a card with "0 words" and a practice
+       link that types nothing;
+     - a word in NFD looks identical on screen and can never be typed
+       correctly, because the keyboard sends NFC;
+     - one Cyrillic or Greek look-alike inside a Latin list is
+       untypeable on that language's keyboard;
+     - a list without a recorded source and licence is a legal problem,
+       not a typing one: this project is proprietary and may only ship
+       third-party data under public-domain, CC0, CC-BY or permissive
+       terms, each recorded in THIRD-PARTY-NOTICES.md;
+     - a list whose id is not in lib/og/labels.js produces share links
+       the edge function drops the language from.
+
+   Usage: node scripts/check-word-lists.mjs
+          (no browser, no server; reads the repo, not _site) */
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+process.chdir(ROOT);   // src/_data/wordlists.js resolves its paths off cwd
+
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
+  ok ? pass++ : fail++;
+};
+const few = (arr, n = 6) => arr.slice(0, n).join(", ") + (arr.length > n ? ` … (+${arr.length - n})` : "");
+
+const wordlists = (await import("../src/_data/wordlists.js")).default;
+const LANGUAGES = (await import("../src/_data/languages.js")).default;
+const { validate } = await import("../lib/og/validate.js");
+const NOTICES = readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
+
+const EXPECTED_LANGS = ["es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk"];
+const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
+/* Licences this project may ship data under. Share-alike, NonCommercial
+   and NoDerivatives are refused by name so a careless edit to the
+   language table fails here rather than in a lawyer's inbox. */
+const LICENCE_OK = /^(CC BY \d\.\d|CC0( \d\.\d)?|Public domain|MIT|BSD|Apache-2\.0)/i;
+const LICENCE_BAD = /\b(SA|NC|ND|GPL|AGPL)\b/;
+
+console.log("## A. The registry and the files agree");
+const byId = new Map(wordlists.map((l) => [l.id, l]));
+chk(byId.size === wordlists.length, "no list id is registered twice", `${wordlists.length} lists`);
+const missing = wordlists.filter((l) => !existsSync(join("src/data/words", l.id + ".json"))).map((l) => l.id);
+chk(missing.length === 0, "every registered list has its JSON file", few(missing));
+const empty = wordlists.filter((l) => !l.runtime && l.count < 10).map((l) => l.id);
+chk(empty.length === 0, "no registered list is empty", few(empty));
+const shape = wordlists.filter((l) => !Array.isArray(l.words) || l.words.some((w) => typeof w !== "string" || !w.length)).map((l) => l.id);
+chk(shape.length === 0, "every list is a flat array of non-empty strings", few(shape));
+const nfc = wordlists.filter((l) => l.words.some((w) => w !== w.normalize("NFC"))).map((l) => l.id);
+chk(nfc.length === 0, "every word in every list is NFC-normalised", few(nfc));
+/* Five lists that predate this gate repeat entries (a token listed
+   twice in a hand-written code list, a digit group in the numbers
+   drill). Whether a repeat there is a slip or deliberate weighting is
+   an editorial question, so they are pinned rather than rewritten:
+   any OTHER list with a repeat fails, and so does a pin that has gone
+   stale. */
+const KNOWN_REPEATS = new Set(["code-py", "code-html", "code-ts", "numbers", "scrabble"]);
+const dupes = wordlists.filter((l) => new Set(l.words).size !== l.words.length).map((l) => l.id);
+const newDupes = dupes.filter((id) => !KNOWN_REPEATS.has(id));
+chk(newDupes.length === 0, "no list repeats a word (five older lists are pinned)", few(newDupes));
+const stale = [...KNOWN_REPEATS].filter((id) => !dupes.includes(id));
+chk(stale.length === 0, "and every pinned list still needs its pin", few(stale));
+const ungrouped = wordlists.filter((l) => !l.group).map((l) => l.id);
+chk(ungrouped.length === 0, "every list has a group for /wordlists/ and the pickers", few(ungrouped));
+
+console.log("\n## B. The twenty languages");
+const codes = LANGUAGES.map((l) => l.code);
+const absent = EXPECTED_LANGS.filter((c) => !codes.includes(c));
+chk(absent.length === 0, "all twenty languages are in src/_data/languages.js", few(absent));
+for (const l of LANGUAGES) {
+  const allowed = new Set(Array.from(l.letters + (l.marks || "")));
+  const problems = [];
+  if (!["Latn", "Cyrl"].includes(l.script)) problems.push(`script ${l.script}`);
+  if (l.letters !== l.letters.normalize("NFC")) problems.push("alphabet not NFC");
+  if (new Set(Array.from(l.letters)).size !== Array.from(l.letters).length) problems.push("alphabet repeats a letter");
+  if (!/^['-]*$/.test(l.marks || "")) problems.push("marks beyond apostrophe and hyphen");
+  if (!(l.lists || []).includes(`${l.code}-1k`)) problems.push("no 1k list");
+  for (const id of l.lists || []) {
+    const reg = byId.get(id);
+    if (!reg) { problems.push(`${id} not registered`); continue; }
+    const want = id.endsWith("-1k") ? 1000 : id.endsWith("-5k") ? 5000 : null;
+    if (want && reg.count !== want) problems.push(`${id} has ${reg.count} words, expected ${want}`);
+    if (!reg.lang || reg.script !== l.script) problems.push(`${id} lacks lang/script`);
+    const lower = (w) => (l.code === "tr" ? w.toLocaleLowerCase("tr") : w.toLowerCase());
+    const notLower = reg.words.filter((w) => w !== lower(w));
+    if (notLower.length) problems.push(`${id} not lowercase: ${few(notLower, 3)}`);
+    const off = reg.words.filter((w) => Array.from(w).some((ch) => !allowed.has(ch)));
+    if (off.length) problems.push(`${id} outside the alphabet: ${few(off, 3)}`);
+    const short = reg.words.filter((w) => Array.from(w).length === 1 && !(l.oneLetter || []).includes(w));
+    if (short.length) problems.push(`${id} stray one-letter tokens: ${few(short, 5)}`);
+    const edge = reg.words.filter((w) => /^['-]|['-]$/.test(w));
+    if (edge.length) problems.push(`${id} words starting or ending in a mark: ${few(edge, 3)}`);
+  }
+  // The 1k is the head of the 5k, so the two never disagree on rank.
+  const k1 = byId.get(`${l.code}-1k`), k5 = byId.get(`${l.code}-5k`);
+  if (k1 && k5 && k1.words.some((w, i) => k5.words[i] !== w)) problems.push("1k is not the first 1,000 of the 5k");
+  chk(problems.length === 0, `${l.name} (${l.code}): ${(l.lists || []).join(", ")}`, problems.join("; "));
+}
+
+console.log("\n## C. Provenance: a source and an allowed licence, recorded");
+chk(/^## Word lists/m.test(NOTICES), "THIRD-PARTY-NOTICES.md has a Word lists section");
+for (const l of LANGUAGES) {
+  const s = l.source || {};
+  const problems = [];
+  if (!/^https:\/\//.test(s.url || "")) problems.push("no source URL");
+  if (!LICENCE_OK.test(s.licence || "") || LICENCE_BAD.test(s.licence || "")) problems.push(`licence "${s.licence}" is not on the allowed list`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.retrieved || "")) problems.push("no retrieval date");
+  if (s.url && !NOTICES.includes(s.url)) problems.push("source URL not in THIRD-PARTY-NOTICES.md");
+  if (!NOTICES.includes(`${l.code}-1k`)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
+  chk(problems.length === 0, `${l.name}: ${s.licence || "?"}`, problems.join("; "));
+}
+
+console.log("\n## D. Code lists");
+const codeMissing = EXPECTED_CODE.filter((c) => !byId.has(`code-${c}`));
+chk(codeMissing.length === 0, "the twelve new code lists are registered", few(codeMissing));
+const nonAscii = wordlists.filter((l) => l.id.startsWith("code-") && l.words.some((w) => /[^\x20-\x7E]/.test(w))).map((l) => l.id);
+chk(nonAscii.length === 0, "code lists are printable ASCII", few(nonAscii));
+
+console.log("\n## E. Share links accept every list id");
+const rejected = wordlists.filter((l) => {
+  const v = validate(new URLSearchParams({ v: "1", mode: "time", lang: l.id, wpm: "60", acc: "97" }));
+  return !v || v.lang !== l.id || !v.langLabel;
+}).map((l) => l.id);
+chk(rejected.length === 0, "lib/og/validate.js keeps the lang of every registered list", few(rejected));
+const bogus = validate(new URLSearchParams({ v: "1", mode: "time", lang: "xx-1k", wpm: "60", acc: "97" }));
+chk(!bogus || !bogus.lang, "and still drops an id that is not registered (the check can fail)");
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

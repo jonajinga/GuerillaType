@@ -387,7 +387,10 @@ try {
 
   /* ---- H ---- */
   console.log("\n## H. None of it touched the profile data in this browser");
-  chk((await profilesNow()) === profilesBefore && !!profilesBefore, "tt:profiles is byte-for-byte what it was before the first sign-in");
+  // Sync adds its bookkeeping (`sync`) to a profile that joins an account;
+  // the data a person typed is what must be untouched.
+  const data = (json) => JSON.stringify(JSON.parse(json || "[]").map(({ sync, ...rest }) => rest));
+  chk(data(await profilesNow()) === data(profilesBefore) && !!profilesBefore, "the profile data is byte-for-byte what it was before the first sign-in");
   chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 2).join(" | "));
 
   await ctx.close();

@@ -8,6 +8,7 @@
      adaptive — dynamic stream from the adaptive word picker
 */
 import { attachInput } from "./input-capture.js";
+import { sameIgnoringCase } from "./case-fold.js";
 import { Renderer } from "./renderer.js";
 import { netWpm, rawWpm, accuracy, consistency } from "./metrics.js";
 import { toast } from "../util/dom.js";
@@ -138,6 +139,9 @@ export class TypingEngine {
     this.spaceSkipsWords = !!opts.spaceSkipsWords;
     this.forgiveErrors = !!opts.forgiveErrors;
     this.ignoreCapitalization = !!opts.ignoreCapitalization;
+    /* M7b. The locale "ignore capitalization" folds with (Turkish has
+       two i's; see case-fold.js). Undefined means default folding. */
+    this.locale = opts.locale || undefined;
     this.skipPunctuation = !!opts.skipPunctuation;
 
     /* ── Test behaviour ──────────────────────────────────────────
@@ -216,6 +220,10 @@ export class TypingEngine {
       // Pause button or Esc -- nowhere else.
       onImeStart: () => {},
       onImeEnd: () => {},
+      /* M7b layout emulation and the layout-mismatch hint. Both are
+         optional and both are null unless practice-boot passes them. */
+      emulateKey: opts.emulateKey || null,
+      observeKey: opts.observeKey || null,
       onBlur: () => {},
       onFocus: () => {
         // Don't auto-resume when the user explicitly hit Pause.
@@ -582,7 +590,10 @@ export class TypingEngine {
       b = b.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       if (a === b) return true;
     }
-    return this.ignoreCapitalization ? a.toLowerCase() === b.toLowerCase() : false;
+    // Folded with the list locale when it has one: Turkish has two
+    // lowercase i and two capitals, and default folding pairs them
+    // wrongly (case-fold.js).
+    return this.ignoreCapitalization ? sameIgnoringCase(a, b, this.locale) : false;
   }
 
   /* Every position of the word the caret is in (or has just reached

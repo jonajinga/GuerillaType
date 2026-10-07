@@ -32,11 +32,8 @@ export async function resolveUser(
   ).bind(provider, profile.providerUserId).first<any>();
 
   if (known) {
-    // Refresh the cached display fields without clobbering them with null.
-    await env.DB.prepare(
-      `UPDATE users SET name = COALESCE(?, name), avatar_url = COALESCE(?, avatar_url), updated_at = ? WHERE id = ?`,
-    ).bind(profile.name, profile.avatarUrl, nowIso(), known.id).run();
-    return publicUser({ ...known, name: profile.name ?? known.name, avatar_url: profile.avatarUrl ?? known.avatar_url });
+    await env.DB.prepare(`UPDATE users SET updated_at = ? WHERE id = ?`).bind(nowIso(), known.id).run();
+    return publicUser(known);
   }
 
   const byEmail = await env.DB.prepare(`SELECT * FROM users WHERE email = ?`).bind(email).first<any>();
@@ -51,17 +48,21 @@ export async function resolveUser(
   const id = crypto.randomUUID();
   const handle = await uniqueHandle(env);
   const ts = nowIso();
+  /* The provider also offers a display name and an avatar. Neither is
+     stored: the site shows a generated handle and nothing else, so
+     holding somebody's real name and photo would be data kept for no
+     purpose. The columns stay in the schema, empty. */
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO users (id, email, handle, name, avatar_url, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(id, email, handle, profile.name, profile.avatarUrl, ts, ts),
+       VALUES (?, ?, ?, NULL, NULL, ?, ?)`,
+    ).bind(id, email, handle, ts, ts),
     env.DB.prepare(
       `INSERT INTO identities (provider, provider_user_id, user_id, email, created_at)
        VALUES (?, ?, ?, ?, ?)`,
     ).bind(provider, profile.providerUserId, id, email, ts),
   ]);
-  return { id, email, handle, name: profile.name, avatarUrl: profile.avatarUrl };
+  return { id, email, handle };
 }
 
 /* handle is UNIQUE, so retry on collision. Bounded, then fall back to a
@@ -93,9 +94,7 @@ export async function rerollHandle(env: Env, userId: string): Promise<string> {
   throw new Error("unreachable");
 }
 
-export const publicUser = (u: any): SessionUser => ({
-  id: u.id, email: u.email, handle: u.handle, name: u.name ?? null, avatarUrl: u.avatar_url ?? null,
-});
+export const publicUser = (u: any): SessionUser => ({ id: u.id, email: u.email, handle: u.handle });
 
 export async function listIdentities(env: Env, userId: string): Promise<string[]> {
   const r = await env.DB.prepare(`SELECT provider FROM identities WHERE user_id = ? ORDER BY provider`)

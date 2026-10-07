@@ -1,168 +1,280 @@
-/* Profile merge — the rule that makes multi-device work.
+/* Profile merge -- the rules that make more than one device work.
 
-   Typing data is append-mostly and commutative, so merging two devices
-   is not a conflict to resolve; it's an arithmetic problem. Every field
-   declares HOW it combines, and one table drives the whole thing.
+   Each device keeps the whole profile in its own browser and uploads one
+   blob: what THIS device knows. Nothing on the server merges anything.
+   A device that wants to catch up downloads the other devices' blobs and
+   folds them into its local profile with the rules in this file.
 
-   Three laws every field must satisfy, and the tests enforce all three:
+   Four kinds of data, four rules. Every field of a profile is exactly one
+   of them, and the tests in scripts/check-sync-merge.mjs hold each rule to
+   the same three laws:
 
-     commutative   merge(a, b)      === merge(b, a)
-     associative   merge(merge(a,b), c) === merge(a, merge(b,c))
-     idempotent    merge(a, a)      === a
+     idempotent    folding the same blobs in twice changes nothing
+     commutative   the order the blobs arrive in does not matter
+     convergent    devices that have all seen each other agree
 
-   Idempotence is the one that bites. A flush can be retried — the tab
-   closed mid-request, the network dropped, the user has two tabs open —
-   so a merge that isn't idempotent silently inflates someone's lifetime
-   stats every time a payload is replayed.
+   1. ADDITIVE  (daily and hourly activity, lifetime totals, per-finger and
+      per-character counts). These are sums, and the total a person sees
+      must be the sum over every device. The trap is counting something
+      twice: once a device has folded another device's numbers into its
+      own totals, uploading those totals as "mine" would hand the other
+      device's work back as new work, and every round trip would inflate
+      the account. So a device never uploads its totals. It uploads only
+      its OWN contribution, which is (what it shows) minus (what it last
+      folded in from everyone else). That second number is `sync.base`,
+      kept beside the totals in the same stored object so the two can never
+      be saved out of step. On a pull the base is recomputed from scratch
+      from the other devices' contributions, and the totals become
+      own + base.
 
-   That is exactly why the adaptive model is NOT summed directly. Its
-   counters are capped (n<=200 per key, 100 per bigram) and past the cap
-   the model switches to exponential decay, so plain addition would both
-   double-count on replay and blow past the cap. Instead each device owns
-   a slot, a push REPLACES that device's slot, and the value is the sum
-   across slots. Replacing is idempotent; summing across independent
-   slots is commutative and associative. See mergeCounterSlots.
-*/
+   2. MODEL  (per-key, per-bigram and per-trigram timing). These are not
+      sums. adaptive.js caps each at a few hundred samples and then lets
+      old samples decay, so "add two devices together" has no meaning:
+      it would exceed the cap and describe no keyboard that exists. For
+      each key the fold takes ONE entry -- the one with the most samples
+      behind it, and between equals the one typed most recently. A new
+      device adopts the established model; two mature devices follow
+      whichever was used last. Adopting and re-uploading cannot inflate
+      anything, because nothing is added.
 
-/* ---------------- primitive merge functions ---------------- */
+   3. BEST / UNION  (sessions, personal bests, achievements, lesson and
+      book progress). A union by id, or the better of two records. Taking
+      the whole better RECORD, never the better of each field: 80 wpm at
+      97% and 70 wpm at 99% must not become a run that never happened.
+
+   4. LAST WRITER, PER FIELD  (settings and preferences, the profile name,
+      quote collections). Each field carries the time it was last changed.
+      Changing the theme on a laptop and the sound on a phone keeps both.
+
+   And one cross-cutting rule: RESETS TRAVEL. Clearing a list on one
+   device has to clear it on the others, or the next pull quietly brings
+   it all back. A reset is recorded as a time against a path; on every
+   fold, a record older than a reset that covers it is dropped. The
+   adaptive model uses the same idea as an epoch: contributions from
+   before the latest reset are ignored by everyone. */
+
+import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "../engine/limits.js";
+
+/* ---------------- small helpers ---------------- */
+
+const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
+const str = (v) => (typeof v === "string" ? v : "");
+const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const arr = (v) => (Array.isArray(v) ? v : []);
+const keysOf = (...maps) => { const s = new Set(); for (const m of maps) for (const k of Object.keys(obj(m))) s.add(k); return s; };
+const laterStr = (a, b) => (str(a) >= str(b) ? str(a) : str(b));
+const ms = (v) => (typeof v === "number" ? v : (Date.parse(str(v)) || 0));
 
 export const max = (a, b) => (num(a) >= num(b) ? num(a) : num(b));
-const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
 
-/* Union of two arrays of records keyed by id. Later `at` wins on
-   collision so an edited record can still be corrected. */
-export function unionById(a = [], b = [], idKey = "id", cap = Infinity, sortKey = "at") {
+/* ---------------- which field is which ---------------- */
+
+/* Additive families: a map of buckets, each bucket a few counters.
+   `sum` fields add across devices; `max` fields take the latest. */
+export const ADDITIVE = {
+  daily:         { sum: ["sessions", "timeMs", "chars"], max: [] },
+  hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
+  perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
+  perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
+};
+/* Additive, but part of what "Reset adaptive model" clears, so they are
+   only summed across devices that share the current model epoch. */
+export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
+export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs"];
+export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
+
+/* Settings that describe the machine, not the person: a keyboard layout,
+   whether a keyboard is attached. They stay on the device and are never
+   uploaded or overwritten. */
+export const DEVICE_SETTINGS = ["layout"];
+export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layoutEmulate"];
+
+/* ---------------- rule 1: additive ---------------- */
+
+function addBucket(a, b, spec) {
+  const out = {};
+  for (const f of spec.sum) out[f] = num(a && a[f]) + num(b && b[f]);
+  for (const f of spec.max) {
+    const v = Math.max(num(a && a[f]), num(b && b[f]));
+    // 0 means "never"; these fields are null until the first time.
+    out[f] = v > 0 ? v : null;
+  }
+  return out;
+}
+function subBucket(a, b, spec) {
+  const out = {};
+  // Clamped: a contribution cannot be negative. It could only go below
+  // zero if the totals were edited by hand, and a negative count uploaded
+  // as "mine" would subtract from everybody else.
+  for (const f of spec.sum) out[f] = Math.max(0, num(a && a[f]) - num(b && b[f]));
+  for (const f of spec.max) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
+  return out;
+}
+function maxBucket(a, b, spec) {
+  const out = {};
+  for (const f of [...spec.sum, ...spec.max]) {
+    const v = Math.max(num(a && a[f]), num(b && b[f]));
+    out[f] = spec.max.includes(f) && v <= 0 ? null : v;
+  }
+  return out;
+}
+const emptyBucket = (e, spec) => spec.sum.every((f) => num(e[f]) === 0);
+
+export function addMaps(a, b, spec) {
+  const out = {};
+  for (const k of keysOf(a, b)) out[k] = addBucket(obj(a)[k], obj(b)[k], spec);
+  return out;
+}
+export function subMaps(a, b, spec) {
+  const out = {};
+  for (const k of Object.keys(obj(a))) {
+    const e = subBucket(a[k], obj(b)[k], spec);
+    // A bucket this device added nothing to is not part of its
+    // contribution. Leaving it in would be harmless to the sums and would
+    // make every device's blob carry every other device's keys.
+    if (!emptyBucket(e, spec)) out[k] = e;
+  }
+  return out;
+}
+function maxMaps(a, b, spec) {
+  const out = {};
+  for (const k of keysOf(a, b)) out[k] = maxBucket(obj(a)[k], obj(b)[k], spec);
+  return out;
+}
+
+/* What THIS device has contributed: its totals minus what it folded in
+   from everyone else. This, never the totals, is what gets uploaded. */
+export function ownOf(profile) {
+  const p = obj(profile);
+  const base = obj(p.sync && p.sync.base);
+  const own = {};
+  for (const f of Object.keys(ADDITIVE)) own[f] = subMaps(obj(p[f]), obj(base[f]), ADDITIVE[f]);
+  own.lifetime = {};
+  for (const k of LIFETIME_SUMS) {
+    own.lifetime[k] = Math.max(0, num(p.lifetime && p.lifetime[k]) - num(base.lifetime && base.lifetime[k]));
+  }
+  return own;
+}
+
+/* ---------------- rule 2: model ---------------- */
+
+/* sources: [{ id, at, maps: { perKey, perBigram, perTrigram } }]
+   For each key, the entry with the most samples; between equals the one
+   from the device that typed most recently; between those, the lower
+   device id, so the answer never depends on the order blobs arrived in. */
+function bestEvidence(sources, family) {
+  const pick = {};
+  for (const s of sources) {
+    const map = obj(s.maps && s.maps[family]);
+    for (const k of Object.keys(map)) {
+      const e = map[k];
+      if (!e || typeof e !== "object") continue;
+      const cur = pick[k];
+      if (!cur || better(e, s, cur.e, cur.s)) pick[k] = { e, s };
+    }
+  }
+  const out = {};
+  for (const k of Object.keys(pick)) out[k] = { n: num(pick[k].e.n), errors: num(pick[k].e.errors), sumMs: num(pick[k].e.sumMs) };
+  return out;
+}
+function better(e, s, curE, curS) {
+  if (num(e.n) !== num(curE.n)) return num(e.n) > num(curE.n);
+  if (str(s.at) !== str(curS.at)) return str(s.at) > str(curS.at);
+  return str(s.id) < str(curS.id);
+}
+
+function capTrigrams(map) {
+  const ks = Object.keys(map);
+  if (ks.length <= TRIGRAM_CAP) return map;
+  // Same ranking session-recorder.js uses: by sample count, with the key
+  // as a tiebreak so two devices trim to the same set.
+  ks.sort((a, b) => (num(map[b].n) - num(map[a].n)) || (a < b ? -1 : 1));
+  const out = {};
+  for (const k of ks.slice(0, TRIGRAM_CAP)) out[k] = map[k];
+  return out;
+}
+
+/* ---------------- rule 3: best / union ---------------- */
+
+/* Union of records keyed by id. On a collision the later `at` wins, so a
+   corrected record replaces the one it corrects. Newest first, capped. */
+export function unionById(a, b, idKey = "id", cap = Infinity, sortKey = "at") {
   const byId = new Map();
-  for (const r of [...toArr(a), ...toArr(b)]) {
-    if (!r || r[idKey] == null) continue;
+  for (const r of [...arr(a), ...arr(b)]) {
+    if (!r || typeof r !== "object" || r[idKey] == null) continue;
     const prev = byId.get(r[idKey]);
-    if (!prev || String(r[sortKey] || "") > String(prev[sortKey] || "")) byId.set(r[idKey], r);
+    if (!prev || str(r[sortKey]) > str(prev[sortKey])) byId.set(r[idKey], r);
   }
   const out = [...byId.values()];
-  // Newest first, matching how the app stores these (unshift).
-  out.sort((x, y) => String(y[sortKey] || "").localeCompare(String(x[sortKey] || "")));
+  // The id is the tiebreak for records stamped in the same millisecond, so
+  // the order (and therefore what a cap cuts off) is the same everywhere.
+  out.sort((x, y) => str(y[sortKey]).localeCompare(str(x[sortKey])) || String(x[idKey]).localeCompare(String(y[idKey])));
   return cap === Infinity ? out : out.slice(0, cap);
 }
 
-/* Per-key max, for records like {wpm, acc, at} where "best" is the
-   whole record, not each field independently — taking max per field
-   would invent a personal best that never happened. */
-export function maxByField(a = {}, b = {}, field = "wpm") {
+/* The better whole record per key. Ties go to the earlier run (the one
+   that set the best first), then to a stable comparison of the record,
+   so the choice cannot depend on argument order. */
+export function maxByField(a, b, field = "wpm") {
   const out = {};
-  for (const k of keys(a, b)) {
-    const x = a && a[k], y = b && b[k];
-    if (!x) { out[k] = y; continue; }
-    if (!y) { out[k] = x; continue; }
-    out[k] = num(y[field]) > num(x[field]) ? y : x;
+  for (const k of keysOf(a, b)) {
+    const x = obj(a)[k], y = obj(b)[k];
+    const xOk = x && typeof x === "object", yOk = y && typeof y === "object";
+    if (!xOk) { if (yOk) out[k] = y; continue; }
+    if (!yOk) { out[k] = x; continue; }
+    out[k] = betterRecord(y, x, field) ? y : x;
   }
   return out;
 }
-
-/* ---------------- the slot rule ----------------
-
-   EVERY accumulating counter is stored per device:
-
-       { itemKey: { deviceId: {...counters} } }
-
-   A push REPLACES that device's slot and never touches another's, so
-   replaying a payload is a no-op. The displayed value is the fold across
-   slots. Replace-within + fold-across is idempotent, commutative and
-   associative — which plain addition is not.
-
-   This was found the hard way: an earlier draft summed `daily` buckets
-   and `missedWords` counts directly, and the idempotence test caught it
-   turning one session into two and a miss count of 5 into 7 on replay.
-   Anything that accumulates goes through here. */
-export function mergeSlots(a = {}, b = {}) {
-  const out = {};
-  for (const k of keys(a, b)) out[k] = { ...(a[k] || {}), ...(b[k] || {}) };
-  return out;
+function betterRecord(y, x, field) {
+  if (num(y[field]) !== num(x[field])) return num(y[field]) > num(x[field]);
+  if (str(y.at) !== str(x.at)) return !!str(y.at) && (!str(x.at) || str(y.at) < str(x.at));
+  return JSON.stringify(y) < JSON.stringify(x);
 }
 
-/* Fold slots back to the flat shape the app reads. `spec` maps each
-   field to how it combines across devices: "sum" or "max". */
-export function flattenSlots(slotted = {}, spec) {
-  const fields = Object.keys(spec);
-  const out = {};
-  for (const k of Object.keys(slotted)) {
-    const acc = {};
-    for (const f of fields) acc[f] = 0;
-    for (const dev of Object.keys(slotted[k] || {})) {
-      const s = slotted[k][dev] || {};
-      for (const f of fields) acc[f] = spec[f] === "max" ? max(acc[f], s[f]) : acc[f] + num(s[f]);
+export const unionSet = (a, b) => [...new Set([...arr(a), ...arr(b)])];
+
+/* ---------------- rule 4: last writer, per field ---------------- */
+
+/* `ts` maps field -> ISO time it was last changed. A field with no time
+   on either side keeps the local value: with nothing to go on, the device
+   the person is sitting at is the better guess. `skip` lists fields that
+   never leave the device. Returns the values and the times together. */
+export function lwwFields(a, b, tsA, tsB, skip = []) {
+  const out = { ...obj(a) };
+  const ts = { ...obj(tsA) };
+  for (const k of keysOf(a, b)) {
+    if (skip.includes(k)) continue;
+    const ta = str(obj(tsA)[k]), tb = str(obj(tsB)[k]);
+    const inA = k in obj(a), inB = k in obj(b);
+    if (inB && (tb > ta || (!inA && tb >= ta))) {
+      out[k] = b[k];
+      if (tb) ts[k] = tb;
     }
-    out[k] = acc;
   }
-  return out;
+  return { values: out, ts };
 }
 
-/* Lift a flat map into this device's slot, for pushing. */
-export function toSlots(flat = {}, deviceId) {
+/* ---------------- resets ---------------- */
+
+const mergeResets = (...maps) => {
   const out = {};
-  for (const k of Object.keys(flat || {})) out[k] = { [deviceId]: flat[k] };
+  for (const m of maps) for (const k of Object.keys(obj(m))) out[k] = laterStr(out[k], m[k]);
   return out;
-}
-
-/* Field specs for the three slotted shapes. */
-export const MODEL_SPEC  = { n: "sum", errors: "sum", sumMs: "sum" };
-export const BUCKET_SPEC = { sessions: "sum", timeMs: "sum", chars: "sum" };
-export const MISS_SPEC   = { n: "sum", last: "max" };
-
-// The adaptive model is just the model-shaped slot; keep the old names.
-export const mergeCounterSlots = mergeSlots;
-export const toCounterSlots = toSlots;
-export const flattenCounterSlots = (x) => flattenSlots(x, MODEL_SPEC);
-
-/* Last-write-wins per FIELD, not per blob. Changing the theme on a
-   laptop and the sound on a phone must not clobber each other, which a
-   whole-object LWW would do. `ts` maps field -> ISO timestamp; without
-   one we keep the local value rather than guess. */
-export function lwwFields(a = {}, b = {}, tsA = {}, tsB = {}) {
-  const out = { ...a };
-  for (const k of keys(a, b)) {
-    const ta = String(tsA[k] || ""), tb = String(tsB[k] || "");
-    if (k in b && tb > ta) out[k] = b[k];
-    else if (k in a) out[k] = a[k];
-    else out[k] = b[k];
-  }
-  return out;
-}
-
-export const unionSet = (a = [], b = []) => [...new Set([...toArr(a), ...toArr(b)])];
-
-const toArr = (v) => (Array.isArray(v) ? v : []);
-const keys = (a, b) => new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
-
-/* ---------------- caps, mirrored from the writers ---------------- */
-export const CAPS = { sessions: 500, lessonResults: 1000, sessionsByLesson: 200, missedWords: 500 };
-
-/* Same recency-weighted ranking session-recorder.js uses, so a merged
-   profile trims to the same 500 words a local one would. */
-function weightedMissScore(entry, nowMs) {
-  const ageMs = Math.max(0, nowMs - (entry.last || 0));
-  return (entry.n || 0) * Math.pow(0.5, ageMs / (14 * 24 * 60 * 60 * 1000));
-}
-/* Rank on the folded view but prune the SLOTTED map, so trimming can't
-   quietly resurrect a word by dropping only one device's contribution. */
-function capMissedWordSlots(slotted, nowMs) {
-  const kx = Object.keys(slotted);
-  if (kx.length <= CAPS.missedWords) return slotted;
-  const flat = flattenSlots(slotted, MISS_SPEC);
-  kx.sort((x, y) => weightedMissScore(flat[y], nowMs) - weightedMissScore(flat[x], nowMs));
-  const out = {};
-  for (const k of kx.slice(0, CAPS.missedWords)) out[k] = slotted[k];
-  return out;
-}
+};
+/* Is a record stamped `at` wiped out by a reset on any of these paths? */
+const resetCovers = (resets, at, ...paths) => paths.some((p) => resets[p] && ms(at) <= ms(resets[p]));
 
 /* ---------------- derived state ---------------- */
 
-/* Streak is RECOMPUTED, never merged. The live writer increments from
-   lifetime.lastDay, which diverges the moment a second device is in
-   play — practise on a laptop Monday and a phone Tuesday and the streak
-   resets instead of reaching 2. Derived from the union of active days,
-   it is simply correct. */
-export function recomputeStreak(daily = {}) {
-  const days = Object.keys(daily).filter((d) => daily[d] && (daily[d].sessions || 0) > 0).sort();
+/* The streak is RECOMPUTED, never merged. The live writer increments it
+   from lifetime.lastDay, which diverges the moment a second device is in
+   play: practise on a laptop Monday and a phone Tuesday and each device
+   alone thinks the streak is one day. From the union of active days it is
+   simply correct. */
+export function recomputeStreak(daily) {
+  const d = obj(daily);
+  const days = Object.keys(d).filter((k) => d[k] && num(d[k].sessions) > 0).sort();
   if (!days.length) return { streakDays: 0, lastDay: null };
   let streak = 1;
   for (let i = days.length - 1; i > 0; i--) {
@@ -173,127 +285,407 @@ export function recomputeStreak(daily = {}) {
 }
 function dayBefore(iso) {
   const d = new Date(iso + "T00:00:00Z");
+  if (isNaN(d)) return "";
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
 }
 
-/* Lifetime totals are DERIVED from the session union, not summed.
-   Summing double-counts every session both devices already knew about;
-   the union counts each session exactly once, which is also what makes
-   the whole merge idempotent. */
-export function deriveLifetime(sessions = [], prev = {}) {
-  const lt = { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestWpm: 0, bestAccuracy: 0 };
-  for (const s of sessions) {
-    lt.sessions++;
-    lt.chars += num(s.chars);
-    lt.correctChars += num(s.correctChars);
-    lt.totalMs += num(s.ms || s.durMs);
-    if (!s.suspect) lt.bestWpm = max(lt.bestWpm, s.wpm);
-    lt.bestAccuracy = max(lt.bestAccuracy, s.acc);
-  }
-  // The local session list is capped at 500, so a long-lived account's
-  // true totals live on the server. Never let a derived total go
-  // BACKWARDS past what we already recorded.
-  lt.bestWpm = max(lt.bestWpm, prev.bestWpm);
-  lt.bestAccuracy = max(lt.bestAccuracy, prev.bestAccuracy);
-  lt.sessions = max(lt.sessions, prev.sessions);
-  lt.chars = max(lt.chars, prev.chars);
-  lt.correctChars = max(lt.correctChars, prev.correctChars);
-  lt.totalMs = max(lt.totalMs, prev.totalMs);
-  return lt;
+/* Same recency-weighted ranking session-recorder.js uses, so a merged
+   list trims to the same words a local one would. */
+function weightedMissScore(entry, nowMs) {
+  const ageMs = Math.max(0, nowMs - num(entry.last));
+  return num(entry.n) * Math.pow(0.5, ageMs / (14 * 24 * 60 * 60 * 1000));
 }
 
-/* ---------------- the whole profile ---------------- */
+/* ---------------- the blob a device uploads ---------------- */
 
-export function mergeProfiles(a, b, { now = 0 } = {}) {
-  if (!a) return b;
-  if (!b) return a;
+const without = (o, skip) => { const out = {}; for (const k of Object.keys(obj(o))) if (!skip.includes(k)) out[k] = o[k]; return out; };
 
-  const sessions = unionById(a.sessions, b.sessions, "id", CAPS.sessions);
-  const daily = mergeSlots(a.daily, b.daily);
-  // Streak reads the folded day totals, not the raw slots.
-  const streak = recomputeStreak(flattenSlots(daily, BUCKET_SPEC));
+/* Missed words that came from a text of the person's own are marked
+   `c` by session-recorder.js and never leave the device: an imported
+   text stays where it was imported, and so do its words. */
+function publicMissed(map) {
+  const out = {};
+  for (const [w, e] of Object.entries(obj(map))) if (e && typeof e === "object" && !e.c) out[w] = e;
+  return out;
+}
 
+/* Everything this device knows about one profile, in the shape the fold
+   below reads. `sync` (this device's bookkeeping), the device-only
+   settings and the words of the person's own texts never leave. */
+export function toBlob(profile, deviceId, nowIso) {
+  const p = obj(profile);
   return {
-    ...a,
-    version: max(a.version, b.version),
-    // Earliest creation wins — the account is as old as its oldest device.
-    createdAt: (a.createdAt || "") < (b.createdAt || "") ? a.createdAt : b.createdAt,
+    v: 2,
+    deviceId,
+    pushedAt: nowIso || new Date().toISOString(),
 
-    sessions,
-    daily,
-    hourly: mergeSlots(a.hourly, b.hourly),
+    id: p.id,
+    name: p.name,
+    nameAt: p.nameAt || null,
+    createdAt: p.createdAt || null,
+    version: p.version || 0,
 
-    lifetime: { ...deriveLifetime(sessions, { ...a.lifetime, ...pickMax(a.lifetime, b.lifetime) }), ...streak },
+    settings: without(p.settings, DEVICE_SETTINGS),
+    settingsAt: without(p.settingsAt, DEVICE_SETTINGS),
+    preferences: without(p.preferences, DEVICE_PREFERENCES),
+    preferencesAt: without(p.preferencesAt, DEVICE_PREFERENCES),
 
-    perKey:        mergeSlots(a.perKey, b.perKey),
-    perBigram:     mergeSlots(a.perBigram, b.perBigram),
-    perFinger:     mergeSlots(a.perFinger, b.perFinger),
-    perCharDetail: mergeSlots(a.perCharDetail, b.perCharDetail),
+    own: ownOf(p),
+    best: { bestWpm: num(p.lifetime && p.lifetime.bestWpm), bestAccuracy: num(p.lifetime && p.lifetime.bestAccuracy) },
 
-    missedWords: capMissedWordSlots(mergeSlots(a.missedWords, b.missedWords), now),
-    missedWordsPeak: max(a.missedWordsPeak, b.missedWordsPeak),
+    modelEpoch: p.modelEpoch || null,
+    modelAt: p.modelAt || null,
+    model: { perKey: obj(p.perKey), perBigram: obj(p.perBigram), perTrigram: obj(p.perTrigram) },
 
-    achievements:   unionSet(a.achievements, b.achievements).sort(),
-    modeBests:      maxByField(a.modeBests, b.modeBests, "wpm"),
-    challengeBests: maxByField(a.challengeBests, b.challengeBests, "wpm"),
+    missedWords: publicMissed(p.missedWords),
+    missedWordsPeak: num(p.missedWordsPeak),
 
-    lessonResults:    unionById(a.lessonResults, b.lessonResults, "sessionId", CAPS.lessonResults),
-    sessionsByLesson: mergeIdLists(a.sessionsByLesson, b.sessionsByLesson, CAPS.sessionsByLesson),
+    sessions: arr(p.sessions),
+    modeBests: obj(p.modeBests),
+    challengeBests: obj(p.challengeBests),
+    lessonBests: obj(p.lessonBests),
+    achievements: arr(p.achievements),
+    lessonResults: arr(p.lessonResults),
+    bookProgress: obj(p.bookProgress),
+    corpusProgress: obj(p.corpusProgress),
+    gameStats: obj(p.gameStats),
 
-    bookProgress:   mergeBookProgress(a.bookProgress, b.bookProgress),
-    corpusProgress: mergeNested(a.corpusProgress, b.corpusProgress, "wpm"),
-    gameStats:      mergeGameStats(a.gameStats, b.gameStats),
+    collections: arr(p.collections),
+    collectionsAt: p.collectionsAt || null,
 
-    settings:    lwwFields(a.settings, b.settings, a.settingsAt, b.settingsAt),
-    preferences: lwwFields(a.preferences, b.preferences, a.preferencesAt, b.preferencesAt),
+    resets: obj(p.resets),
   };
 }
 
-function pickMax(a = {}, b = {}) {
-  const o = {};
-  for (const k of ["sessions", "chars", "correctChars", "totalMs", "bestWpm", "bestAccuracy"]) {
-    o[k] = max(a[k], b[k]);
+/* ---------------- the fold ---------------- */
+
+/* Blobs worth folding: objects with a device id that is not ours, in a
+   fixed order so nothing below can depend on arrival order. */
+function usable(blobs, deviceId) {
+  return arr(blobs)
+    .filter((b) => b && typeof b === "object" && !Array.isArray(b) && typeof b.deviceId === "string" && b.deviceId && b.deviceId !== deviceId)
+    .sort((a, b) => a.deviceId.localeCompare(b.deviceId));
+}
+
+/* Fold other devices' blobs into the local profile and return the new
+   local profile. Pure: nothing is read or written here.
+
+   `blobs` is every OTHER device's current blob for this profile -- all of
+   them, not just the ones that changed, because the base is recomputed
+   from scratch each time (that is what makes it idempotent and lets a
+   device that disappeared drop out). Our own blob is ignored if it is in
+   the list. */
+export function mergeRemote(local, blobs, opts = {}) {
+  const deviceId = opts.deviceId || "";
+  const remotes = usable(blobs, deviceId);
+  const L = obj(local);
+  const epoch = latestEpoch(L, remotes);
+  const localStale = str(L.modelEpoch) < epoch;
+  const current = (r) => str(r.modelEpoch) === epoch;
+
+  /* ---- 1. additive ---- */
+  // What everyone else contributed, from scratch.
+  const base = {};
+  for (const f of Object.keys(ADDITIVE)) {
+    const bound = EPOCH_BOUND.includes(f);
+    let folded = {};
+    for (const r of remotes) {
+      if (bound && !current(r)) continue;
+      folded = addMaps(folded, obj(obj(r.own)[f]), ADDITIVE[f]);
+    }
+    base[f] = folded;
   }
-  return o;
-}
-function mergeIdLists(a = {}, b = {}, cap) {
-  const out = {};
-  for (const k of keys(a, b)) out[k] = unionSet(a[k], b[k]).slice(0, cap);
+  base.lifetime = {};
+  for (const k of LIFETIME_SUMS) base.lifetime[k] = remotes.reduce((n, r) => n + num(obj(obj(r.own).lifetime)[k]), 0);
+
+  /* What this device contributed. Normally: what it shows, minus what it
+     folded in last time (the stored base).
+
+     `joining` is for a local copy that is the same profile but has never
+     synced with these devices -- a backup restored on a new machine,
+     which then signs in. It has no stored base, and its totals are not
+     this device's work: they are a snapshot that already holds most of
+     what the others uploaded. Counted as a contribution, they would
+     double the account. So a joining profile contributes only what it
+     shows BEYOND what the others have, counter by counter, which makes
+     each total the larger of the two sides -- the rule a backup import
+     uses (mergeSnapshot), for the same reason. From then on it has a
+     base like any other device and syncs normally. */
+  const own = ownOf(opts.joining ? { ...L, sync: { base } } : L);
+  const P = { ...L };
+  for (const f of Object.keys(ADDITIVE)) {
+    const bound = EPOCH_BOUND.includes(f);
+    P[f] = addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]);
+  }
+  const lifetime = { ...obj(L.lifetime) };
+  for (const k of LIFETIME_SUMS) lifetime[k] = own.lifetime[k] + base.lifetime[k];
+  P.lifetime = lifetime;
+
+  const out = foldShared(P, L, remotes, { deviceId, now: opts.now, epoch, localStale });
+  out.sync = { ...obj(L.sync), base };
   return out;
 }
-function mergeNested(a = {}, b = {}, field) {
-  const out = {};
-  for (const k of keys(a, b)) out[k] = maxByField(a[k], b[k], field);
+
+/* Fold a BACKUP FILE of the same profile into the local profile.
+
+   A backup is not another device. It is a snapshot of this same profile
+   at some other moment, so its totals overlap the local ones almost
+   entirely, and adding them would double everything. Each additive
+   counter therefore takes the larger of the two sides: for two snapshots
+   of one history, the larger is the later.
+
+   `keepTotals` is for a profile that is syncing. Its totals are the sum
+   of what its devices have uploaded, and raising them here would make
+   this device upload the difference as new work of its own. */
+export function mergeSnapshot(local, imported, opts = {}) {
+  const L = obj(local), I = obj(imported);
+  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), best: { bestWpm: num(obj(I.lifetime).bestWpm), bestAccuracy: num(obj(I.lifetime).bestAccuracy) } };
+  const remotes = [snapshot];
+  const epoch = latestEpoch(L, remotes);
+  const localStale = str(L.modelEpoch) < epoch;
+
+  const P = { ...L };
+  if (!opts.keepTotals) {
+    for (const f of Object.keys(ADDITIVE)) {
+      const mine = EPOCH_BOUND.includes(f) && localStale ? {} : obj(L[f]);
+      const theirs = EPOCH_BOUND.includes(f) && str(I.modelEpoch) !== epoch ? {} : obj(I[f]);
+      P[f] = maxMaps(mine, theirs, ADDITIVE[f]);
+    }
+    const lifetime = { ...obj(L.lifetime) };
+    for (const k of LIFETIME_SUMS) lifetime[k] = Math.max(num(lifetime[k]), num(obj(I.lifetime)[k]));
+    P.lifetime = lifetime;
+  }
+  const out = foldShared(P, L, remotes, { deviceId: "", now: opts.now, epoch, localStale });
+  if (L.sync) out.sync = L.sync; else delete out.sync;
   return out;
 }
-function mergeBookProgress(a = {}, b = {}) {
+
+function latestEpoch(L, remotes) {
+  let epoch = str(L.modelEpoch);
+  for (const r of remotes) epoch = laterStr(epoch, r.modelEpoch);
+  return epoch;
+}
+
+/* Rules 2, 3 and 4, and the resets. `P` already has its additive fields
+   and lifetime sums settled by the caller; `L` is the untouched local
+   profile the other rules read from. */
+function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
+  const nowMs = num(now) || Date.now();
+  const resets = mergeResets(L.resets, ...remotes.map((r) => r.resets));
+  const current = (r) => str(r.modelEpoch) === epoch;
+
+  /* lifetime: bests are the best anywhere; the streak is recomputed. */
+  const lifetime = { ...obj(P.lifetime) };
+  for (const r of remotes) {
+    lifetime.bestWpm = max(lifetime.bestWpm, obj(r.best).bestWpm);
+    lifetime.bestAccuracy = max(lifetime.bestAccuracy, obj(r.best).bestAccuracy);
+  }
+  lifetime.bestWpm = num(lifetime.bestWpm);
+  lifetime.bestAccuracy = num(lifetime.bestAccuracy);
+  Object.assign(lifetime, recomputeStreak(P.daily));
+  P.lifetime = lifetime;
+
+  /* ---- 2. model ---- */
+  const sources = [];
+  if (!localStale) {
+    sources.push({ id: deviceId, at: L.modelAt, maps: { perKey: L.perKey, perBigram: L.perBigram, perTrigram: L.perTrigram } });
+  }
+  for (const r of remotes) if (current(r)) sources.push({ id: r.deviceId, at: r.modelAt, maps: obj(r.model) });
+  P.perKey = bestEvidence(sources, "perKey");
+  P.perBigram = bestEvidence(sources, "perBigram");
+  P.perTrigram = capTrigrams(bestEvidence(sources, "perTrigram"));
+  P.modelEpoch = epoch || null;
+  // Adopting somebody else's entries is not typing: modelAt stays the
+  // time THIS device last recorded keystrokes (or nothing, if its own
+  // data was wiped by a reset it has only now heard about).
+  P.modelAt = localStale ? null : (L.modelAt || null);
+
+  /* Missed words: a rolling list of what is currently hard, so the same
+     reasoning as the model -- the highest count and the latest sighting,
+     never a sum. A "clear the list" on any device removes everything
+     last missed before it. */
+  {
+    const out = {};
+    for (const src of [obj(L.missedWords), ...remotes.map((r) => obj(r.missedWords))]) {
+      for (const w of Object.keys(src)) {
+        const e = src[w];
+        if (!e || typeof e !== "object") continue;
+        if (resetCovers(resets, num(e.last), "missed")) continue;
+        const cur = out[w];
+        out[w] = cur ? { n: max(cur.n, e.n), last: max(cur.last, e.last) } : { n: num(e.n), last: num(e.last) };
+        // The mark that keeps a word of one's own text off the wire
+        // survives the fold; only a public sighting removes it, and
+        // that happens in the recorder, not here.
+        if (e.c || (cur && cur.c)) out[w].c = 1;
+      }
+    }
+    const ws = Object.keys(out);
+    if (ws.length > MISSED_WORDS_CAP) {
+      ws.sort((a, b) => (weightedMissScore(out[b], nowMs) - weightedMissScore(out[a], nowMs)) || (a < b ? -1 : 1));
+      P.missedWords = Object.fromEntries(ws.slice(0, MISSED_WORDS_CAP).map((w) => [w, out[w]]));
+    } else {
+      P.missedWords = out;
+    }
+    P.missedWordsPeak = remotes.reduce((n, r) => max(n, r.missedWordsPeak), num(L.missedWordsPeak));
+  }
+
+  /* ---- 3. best / union ---- */
+  let sessions = arr(L.sessions);
+  let lessonResults = arr(L.lessonResults);
+  let modeBests = obj(L.modeBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
+  let achievements = arr(L.achievements);
+  let corpus = obj(L.corpusProgress), books = obj(L.bookProgress), games = obj(L.gameStats);
+  let createdAt = str(L.createdAt), version = num(L.version);
+  for (const r of remotes) {
+    sessions = unionById(sessions, r.sessions, "id", Infinity);
+    lessonResults = unionById(lessonResults, r.lessonResults, "sessionId", Infinity);
+    modeBests = maxByField(modeBests, r.modeBests);
+    challengeBests = maxByField(challengeBests, r.challengeBests);
+    lessonBests = maxByField(lessonBests, r.lessonBests);
+    achievements = unionSet(achievements, r.achievements);
+    corpus = mergeCorpus(corpus, obj(r.corpusProgress));
+    books = mergeBooks(books, obj(r.bookProgress));
+    games = mergeGameStats(games, obj(r.gameStats));
+    if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
+    version = max(version, r.version);
+  }
+  P.sessions = unionById(sessions, [], "id", SESSIONS_CAP);
+  P.lessonResults = unionById(lessonResults, [], "sessionId", LESSON_RESULTS_CAP);
+  P.sessionsByLesson = indexByLesson(P.lessonResults);
+  P.modeBests = modeBests;
+  P.challengeBests = challengeBests;
+  P.lessonBests = lessonBests;
+  P.achievements = achievements.filter((a) => typeof a === "string").sort();
+  P.corpusProgress = dropResetCorpus(corpus, resets);
+  P.bookProgress = dropResetBooks(books, resets);
+  P.gameStats = games;
+  // The account is as old as its oldest device.
+  if (createdAt) P.createdAt = createdAt;
+  P.version = version;
+
+  /* ---- 4. last writer, per field ---- */
+  let settings = { values: obj(L.settings), ts: obj(L.settingsAt) };
+  let prefs = { values: obj(L.preferences), ts: obj(L.preferencesAt) };
+  let name = L.name, nameAt = str(L.nameAt);
+  let collections = arr(L.collections), collectionsAt = str(L.collectionsAt);
+  for (const r of remotes) {
+    settings = lwwFields(settings.values, r.settings, settings.ts, r.settingsAt, DEVICE_SETTINGS);
+    prefs = lwwFields(prefs.values, r.preferences, prefs.ts, r.preferencesAt, DEVICE_PREFERENCES);
+    if (str(r.nameAt) > nameAt && typeof r.name === "string" && r.name) { name = r.name; nameAt = str(r.nameAt); }
+    // A quote collection is one small list; the whole list goes to
+    // whoever changed it last, which is also how a deleted collection
+    // stays deleted.
+    if (str(r.collectionsAt) > collectionsAt) { collections = arr(r.collections); collectionsAt = str(r.collectionsAt); }
+  }
+  P.settings = settings.values;
+  P.settingsAt = settings.ts;
+  P.preferences = prefs.values;
+  P.preferencesAt = prefs.ts;
+  P.name = name;
+  P.nameAt = nameAt || null;
+  P.collections = collections;
+  P.collectionsAt = collectionsAt || null;
+
+  P.resets = resets;
+  return P;
+}
+
+/* sessionsByLesson is an index into lessonResults, so it is rebuilt from
+   the merged list rather than merged: newest first, capped per lesson. */
+function indexByLesson(lessonResults) {
   const out = {};
-  for (const slug of keys(a, b)) {
-    const x = a[slug] || {}, y = b[slug] || {};
-    out[slug] = {
-      typed: maxByField(x.typed, y.typed, "wpm"),
-      // Furthest read position wins; a device that fell behind must not
-      // drag the reader back to an earlier chapter.
-      lastChapter: max(x.lastChapter, y.lastChapter),
-      lastParagraphId: max(x.lastParagraphId, y.lastParagraphId),
+  for (const r of lessonResults) {
+    if (!r || r.lessonId == null || r.sessionId == null) continue;
+    const list = out[r.lessonId] || (out[r.lessonId] = []);
+    if (list.length < SESSIONS_BY_LESSON_CAP) list.push(r.sessionId);
+  }
+  return out;
+}
+
+function mergeCorpus(a, b) {
+  const out = {};
+  for (const kind of keysOf(a, b)) out[kind] = maxByField(obj(a[kind]), obj(b[kind]));
+  return out;
+}
+function dropResetCorpus(corpus, resets) {
+  const out = {};
+  for (const kind of Object.keys(corpus)) {
+    out[kind] = {};
+    for (const id of Object.keys(obj(corpus[kind]))) {
+      const e = corpus[kind][id];
+      if (e && resetCovers(resets, e.at, "corpus:" + kind, "corpus:" + kind + ":" + id)) continue;
+      out[kind][id] = e;
+    }
+  }
+  return out;
+}
+
+/* A book's marks are only meaningful against the chapter structure they
+   were made for (`sig`, see engine/book-structure.js). If the two sides
+   disagree, one of them is on an older build of the site; keep the local
+   marks whole rather than mixing marks that point at different text. The
+   bookmark comes from whichever side typed in the book most recently, not
+   from the larger numbers: somebody who went back to re-read chapter 2
+   is in chapter 2. */
+function mergeBooks(a, b) {
+  const out = {};
+  for (const slug of keysOf(a, b)) {
+    const x = a[slug], y = b[slug];
+    const xOk = x && typeof x === "object", yOk = y && typeof y === "object";
+    if (!xOk) { if (yOk) out[slug] = y; continue; }
+    if (!yOk) { out[slug] = x; continue; }
+    if (x.sig && y.sig && x.sig !== y.sig) { out[slug] = x; continue; }
+    const typed = maxByField(obj(x.typed), obj(y.typed));
+    const lead = latestMark(y) > latestMark(x) ? y : x;
+    const merged = {
+      ...x,
+      typed,
+      lastChapter: lead.lastChapter ?? x.lastChapter ?? 0,
+      lastParagraphId: lead.lastParagraphId ?? x.lastParagraphId ?? null,
     };
+    if ("lastPage" in lead) merged.lastPage = lead.lastPage;
+    if (x.sig || y.sig) merged.sig = x.sig || y.sig;
+    out[slug] = merged;
   }
   return out;
 }
-function mergeGameStats(a = {}, b = {}) {
+const latestMark = (bp) => Object.values(obj(bp.typed)).reduce((t, e) => laterStr(t, e && e.at), "");
+function dropResetBooks(books, resets) {
+  const out = {};
+  for (const slug of Object.keys(books)) {
+    const bp = books[slug];
+    if (!bp || typeof bp !== "object") continue;
+    const typed = {};
+    for (const k of Object.keys(obj(bp.typed))) {
+      const e = bp.typed[k];
+      if (e && resetCovers(resets, e.at, "book:" + slug, "book:" + slug + ":" + k)) continue;
+      typed[k] = e;
+    }
+    out[slug] = { ...bp, typed };
+  }
+  return out;
+}
+
+/* Game tallies are kept as the largest any one device has seen rather
+   than a sum. Rounds and catches are counts and a sum would be truer, but
+   they are written wholesale by nine different game pages; treating them
+   as high-water marks costs a little under-counting and can never
+   inflate. */
+function mergeGameStats(a, b) {
   const byMode = {};
-  for (const m of keys(a.byMode, b.byMode)) {
-    const x = (a.byMode && a.byMode[m]) || {}, y = (b.byMode && b.byMode[m]) || {};
-    byMode[m] = {
+  for (const m of keysOf(a.byMode, b.byMode)) {
+    const x = obj(obj(a.byMode)[m]), y = obj(obj(b.byMode)[m]);
+    const e = {
+      ...x, ...y,
       highScore: max(x.highScore, y.highScore),
       bestStreak: max(x.bestStreak, y.bestStreak),
-      // Rounds/caught are lifetime tallies, so max (not sum) — summing
-      // would double-count every round both devices already knew about.
       rounds: max(x.rounds, y.rounds),
       totalCaught: max(x.totalCaught, y.totalCaught),
-      lastPlayedAt: max(x.lastPlayedAt, y.lastPlayedAt),
     };
+    const lp = laterStr(x.lastPlayedAt, y.lastPlayedAt);
+    if (lp) e.lastPlayedAt = lp; else delete e.lastPlayedAt;
+    byMode[m] = e;
   }
   return {
     rounds: max(a.rounds, b.rounds),
@@ -302,4 +694,20 @@ function mergeGameStats(a = {}, b = {}) {
     bestStreak: max(a.bestStreak, b.bestStreak),
     byMode,
   };
+}
+
+/* What a person would call "their profile": everything except this
+   device's own bookkeeping and the settings that never leave it. Two
+   devices that have seen each other must agree on this, and the tests
+   compare it. */
+export function comparable(profile) {
+  const p = { ...obj(profile) };
+  delete p.sync;
+  // Not shared by design: when THIS device last recorded keystrokes.
+  delete p.modelAt;
+  p.settings = without(p.settings, DEVICE_SETTINGS);
+  p.settingsAt = without(p.settingsAt, DEVICE_SETTINGS);
+  p.preferences = without(p.preferences, DEVICE_PREFERENCES);
+  p.preferencesAt = without(p.preferencesAt, DEVICE_PREFERENCES);
+  return p;
 }

@@ -41,6 +41,10 @@ for a sign-in redirect, so that matters.
   for every address, and is throttled per address and per client.
 - **Handles are generated, never typed.** `src/auth/handle.ts`. No username
   to moderate, no impersonation vector, no uniqueness UX. Users can reroll.
+- **Nothing from the provider but the address and its id.** Google and
+  GitHub also offer a display name and an avatar; neither is stored
+  (`src/db.ts`). The site shows a generated handle and nothing else, so a
+  real name and a photo would be personal data held for no purpose.
 - **A completed sign-in returns with `?auth=ok`.** The site never contacts
   this API for an anonymous visitor, and the cookie is HttpOnly, so the
   marker is how a page learns to ask who it is. Forged, it costs one
@@ -69,10 +73,10 @@ for a sign-in redirect, so that matters.
 | POST | `/auth/logout` | optional | revoke this session; idempotent |
 | POST | `/auth/logout-all` | yes | revoke every session for the user |
 | DELETE | `/auth/account` | yes | erase the account and everything stored for it |
-| GET | `/sync` | yes | which profile blobs the account has |
-| PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob |
+| GET | `/sync` | yes | which profile blobs the account has, and which profiles were deleted |
+| PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob; 409 if the profile was deleted, unless `resurrect=1` |
 | GET | `/sync/:profileId/:deviceId` | yes | read one device's blob |
-| DELETE | `/sync/:profileId` | yes | forget a profile on every device |
+| DELETE | `/sync/:profileId` | yes | forget a profile on every device, and remember that it was forgotten |
 
 ## Local development
 

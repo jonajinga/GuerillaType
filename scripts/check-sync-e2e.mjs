@@ -1,0 +1,391 @@
+#!/usr/bin/env node
+/* Sync, end to end: two browsers, one account, the real Worker.
+
+   Two Playwright contexts play a laptop and a phone. Each has its own
+   localStorage and its own session cookie; they share one account on a
+   local `wrangler dev` (D1 and R2 in a throwaway directory). The pages
+   are the real built pages and the code paths are the real ones: a run
+   is typed on the practice page, the Account card asks its question,
+   the engine uploads, the other browser folds it in.
+
+   What it holds the whole thing to, section by section:
+
+     A. Practice already on a device is NOT uploaded when its owner signs
+        in; it is asked about, and uploaded only on a yes.
+     B. A fresh browser signing in gets the account's profile and loses
+        its untouched Default, so there is one profile, not two.
+     C. A run typed on one device reaches the other, and going round
+        again inflates nothing (the round-trip law, in the browser).
+     D. Settings follow the last change, field by field; a device-only
+        setting stays put.
+     E. A profile deleted on one device goes on the other, and stays
+        gone.
+     F. Signing out stops sync and touches no data; nothing is sent
+        afterwards.
+     G. Deleting the account leaves the browser's copy, now nobody's.
+
+   Needs a build with accounts ON pointing at a local Worker:
+     GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build
+   Usage: node scripts/check-sync-e2e.mjs   (needs _site served on 8765)
+          npm run sync-e2e */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail ? "  " + String(detail).slice(0, 300) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first (see the header of this file).");
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const API = apiOf(readFileSync(SETTINGS, "utf8"));
+if (!API) {
+  console.log("\nThis build has accounts OFF: there is nothing to sync. check-account-card covers the OFF build.");
+  console.log("\n0 passed, 0 failed   (accounts OFF build; skipped)");
+  process.exit(0);
+}
+let apiUrl;
+try { apiUrl = new URL(API); } catch { die(`The gt-api tag is not a URL: ${API}`); }
+if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") {
+  die(`This build points at ${API}. This gate drives a LOCAL Worker only.\nRebuild with: GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build`);
+}
+const PORT = apiUrl.port || "80";
+
+/* ---------------- the Worker ---------------- */
+const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
+const stateDir = mkdtempSync(join(tmpdir(), "gt-sync-"));
+const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], {
+  cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
+});
+const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
+if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+
+let apiLog = "";
+const api = spawn(process.execPath, [
+  WRANGLER, "dev", "--port", PORT, "--persist-to", stateDir,
+  "--var", `APP_ORIGIN:${B}`,
+  "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  "--show-interactive-dev-session=false",
+], { cwd: join(ROOT, "workers", "api"), env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
+api.stdout.on("data", (d) => { apiLog += d; });
+api.stderr.on("data", (d) => { apiLog += d; });
+function stopApi() {
+  try {
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(api.pid), "/T", "/F"]);
+    else api.kill("SIGTERM");
+  } catch {}
+  try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+}
+process.on("exit", stopApi);
+process.on("SIGINT", () => { stopApi(); process.exit(130); });
+async function waitForApi() {
+  for (let i = 0; i < 120; i++) {
+    try { const r = await fetch(`${API}/health`); if (r.ok) return true; } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+if (!(await waitForApi())) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
+
+/* ---------------- two devices ---------------- */
+const browser = await chromium.launch();
+const errors = { laptop: [], phone: [] };
+const apiCalls = { laptop: [], phone: [] };
+
+async function device(name) {
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors[name].push(String(e)));
+  page.on("request", (r) => {
+    try { const u = new URL(r.url()); if (u.origin === apiUrl.origin) apiCalls[name].push(`${r.method()} ${u.pathname}`); } catch {}
+  });
+  return { name, ctx, page };
+}
+const laptop = await device("laptop");
+const phone = await device("phone");
+
+const isoDay = new Date().toISOString().slice(0, 10);
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* Everything a test wants to know about the browser's copy. */
+const profiles = (d) => d.page.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]"));
+const activeId = (d) => d.page.evaluate(() => JSON.parse(localStorage.getItem("tt:active-profile") || "null"));
+const dirty = (d) => d.page.evaluate(() => JSON.parse(localStorage.getItem("tt:sync-dirty") || "null"));
+/* The account, as the server lists it, asked from the page so the
+   cookie goes along. */
+const manifest = (d) => d.page.evaluate(async (api) => {
+  const r = await fetch(api + "/sync", { credentials: "include" });
+  return r.ok ? r.json() : { status: r.status };
+}, API);
+
+/* The card's sync line starts every page as "Checking your account" and
+   ends in a settled sentence once the cycle the card runs on opening
+   has finished (or at once, signed out). Waiting for THAT is how the
+   tests below avoid racing the engine's own cycle. */
+const waitSettled = (d, ms = 25000) => d.page.waitForFunction(() => {
+  const signedIn = !document.getElementById("account-signed-in").hidden;
+  const signedOut = !document.getElementById("account-signed-out").hidden;
+  if (!signedIn && signedOut) return true;
+  const text = document.getElementById("sync-status").textContent;
+  return !document.getElementById("sync-now").disabled && /Synced at|up to date|could not|did not/.test(text);
+}, null, { timeout: ms });
+const openSettings = async (d) => {
+  await d.page.goto(B + "/settings/", { waitUntil: "load" });
+  await d.page.waitForSelector("#account-card");
+  await waitSettled(d);
+  await settle(150);
+};
+const cardState = (d) => d.page.evaluate(() => ({
+  signedIn: !document.getElementById("account-signed-in").hidden,
+  status: document.getElementById("sync-status").textContent,
+  asks: [...document.querySelectorAll("#sync-asks li")].map((li) => li.textContent.trim()),
+}));
+
+/* A sync cycle, to completion: once the page's own cycle has settled,
+   press the button and wait for the event the engine fires at the end
+   of a cycle. The listener is registered before the click, so it
+   cannot miss the event. */
+async function syncNow(d) {
+  await waitSettled(d);
+  const done = d.page.evaluate(() => new Promise((res) => {
+    window.addEventListener("gt:synced", (e) => res(e.detail), { once: true });
+    setTimeout(() => res(null), 20000);
+  }));
+  await d.page.click("#sync-now");
+  const detail = await done;
+  await settle(200);
+  return detail;
+}
+
+/* Sign in by email: ask for the link, open it, press the button. */
+async function signIn(d, email) {
+  await openSettings(d);
+  await d.page.fill("#signin-email", email);
+  const [res] = await Promise.all([
+    d.page.waitForResponse((r) => r.url() === `${API}/auth/email` && r.request().method() === "POST"),
+    d.page.click("#signin-email-send"),
+  ]);
+  const { devLink } = await res.json();
+  await d.page.goto(devLink, { waitUntil: "load" });
+  await Promise.all([
+    d.page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }),
+    d.page.click("button[type=submit]"),
+  ]);
+  await d.page.waitForSelector("#account-card");
+  await waitSettled(d);
+  await settle(150);
+}
+
+/* Type one real run on the practice page. Ten words, every key right. */
+async function typeRun(d) {
+  await d.page.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+  await d.page.waitForSelector('#tt-stage[data-state="ready"]');
+  await d.page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+  const target = await d.page.evaluate(() => window.__tt.target);
+  await d.page.click(".tt-stage").catch(() => {});
+  await d.page.keyboard.type(target, { delay: 8 });
+  await d.page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await settle(400);
+  return target;
+}
+
+/* Change settings the way the settings page does: through profiles.js,
+   which stamps each changed field with the time. */
+const change = (d, patch) => d.page.evaluate(async (ch) => {
+  const m = await import("/assets/js/profiles.js");
+  m.updateActive((p) => {
+    p.settings = { ...(p.settings || {}), ...(ch.settings || {}) };
+    p.preferences = { ...(p.preferences || {}), ...(ch.preferences || {}) };
+    return p;
+  });
+}, patch);
+
+const EMAIL = "sync-" + Date.now() + "@example.com";
+const sum = (a) => a.reduce((n, x) => n + x, 0);
+
+try {
+  /* ================================================================ A */
+  console.log("\n## A. Practice already on the laptop is asked about, not uploaded");
+  const first = await typeRun(laptop);
+  let L = await profiles(laptop);
+  chk(L.length === 1 && L[0].lifetime.sessions === 1 && L[0].sessions.length === 1, "the laptop has one profile with one run in it", `${L.length} profiles, ${L[0] && L[0].lifetime.sessions} sessions`);
+  const laptopId = L[0].id;
+  const runChars = first.length;
+
+  await signIn(laptop, EMAIL);
+  chk(apiCalls.laptop.includes("GET /sync"), "signing in looks at the account straight away", apiCalls.laptop.filter((c) => /sync/.test(c)).join(", "));
+  let st = await cardState(laptop);
+  chk(st.signedIn, "the laptop is signed in");
+  chk(st.asks.length === 1 && /Default on this device has progress that is not in your account/.test(st.asks[0]), "the card asks about the profile instead of uploading it", st.asks.join(" | "));
+  chk(!apiCalls.laptop.some((c) => c.startsWith("PUT /sync")), "nothing has been uploaded", apiCalls.laptop.filter((c) => /sync/.test(c)).join(", "));
+  let m = await manifest(laptop);
+  chk(Array.isArray(m.profiles) && m.profiles.length === 0, "and the account is empty", JSON.stringify(m).slice(0, 120));
+
+  {
+    const done = laptop.page.evaluate(() => new Promise((res) => {
+      window.addEventListener("gt:synced", (e) => res(e.detail), { once: true });
+      setTimeout(() => res(null), 20000);
+    }));
+    await laptop.page.click("#sync-asks li:first-child button:first-of-type");   // Add it to my account
+    const r = await done;
+    chk(!!r && r.result && r.result.uploaded === 1, "saying yes uploads it", JSON.stringify(r && r.result));
+  }
+  m = await manifest(laptop);
+  chk(m.profiles.length === 1 && m.profiles[0].id === laptopId && m.profiles[0].devices.length === 1, "the account now holds that profile from one device", JSON.stringify(m.profiles).slice(0, 160));
+  L = await profiles(laptop);
+  chk(L[0].sync && L[0].sync.mode === "account" && typeof L[0].sync.account === "string", "the browser's copy knows it is in the account", JSON.stringify(L[0].sync).slice(0, 100));
+  chk((await dirty(laptop)) === null, "and nothing is left waiting to upload");
+  st = await cardState(laptop);
+  chk(st.asks.length === 0 && /Synced at .*1 uploaded/.test(st.status), "the card says so", st.status);
+
+  /* ================================================================ B */
+  console.log("\n## B. The phone signs in: the profile arrives, its untouched Default gives way");
+  await openSettings(phone);
+  let P = await profiles(phone);
+  chk(P.length === 1 && P[0].lifetime.sessions === 0 && P[0].id !== laptopId, "the phone starts with its own empty Default");
+  const phoneDefaultId = P[0].id;
+  await signIn(phone, EMAIL);
+  P = await profiles(phone);
+  chk(P.length === 1 && P[0].id === laptopId, "the phone has ONE profile, and it is the laptop's", P.map((p) => p.id).join(","));
+  chk(P[0].lifetime.sessions === 1 && P[0].sessions.length === 1 && P[0].sessions[0].id === L[0].sessions[0].id, "with the run that was typed on the laptop", `${P[0].lifetime.sessions} sessions`);
+  chk(P[0].lifetime.chars === L[0].lifetime.chars && (P[0].daily[isoDay] || {}).sessions === 1, "and the same totals", `${P[0].lifetime.chars} vs ${L[0].lifetime.chars}`);
+  chk((await activeId(phone)) === laptopId, "it is the open profile");
+  chk(!P.some((p) => p.id === phoneDefaultId), "the empty Default is gone");
+  chk(Object.keys(P[0].perKey || {}).length > 0, "the adaptive model came too", Object.keys(P[0].perKey || {}).length + " keys");
+  st = await cardState(phone);
+  chk(/brought to this device/.test(st.status) || /up to date/.test(st.status), "the card explains", st.status);
+
+  /* ================================================================ C */
+  console.log("\n## C. A run on the phone reaches the laptop; going round again counts nothing twice");
+  const second = await typeRun(phone);
+  P = await profiles(phone);
+  chk(P[0].lifetime.sessions === 2, "the phone has two runs");
+  chk((await dirty(phone)) !== null, "and knows it has something to upload");
+  await openSettings(phone);
+  let r = await syncNow(phone);
+  chk((await dirty(phone)) === null, "opening the card, or Sync now, uploads it", JSON.stringify(r && r.result));
+  m = await manifest(phone);
+  chk(m.profiles.length === 1 && m.profiles[0].devices.length === 2, "the account holds a blob from each device", JSON.stringify(m.profiles).slice(0, 160));
+
+  await openSettings(laptop);
+  r = await syncNow(laptop);
+  L = await profiles(laptop);
+  chk(Object.keys(L[0].sync.seen || {}).length === 1, "the laptop folded the phone's blob in", JSON.stringify(L[0].sync.seen));
+  chk(L[0].lifetime.sessions === 2 && L[0].sessions.length === 2, "and shows two runs", `${L[0].lifetime.sessions}`);
+  chk(L[0].lifetime.chars === first.length + second.length, "with the characters of both", `${L[0].lifetime.chars} = ${first.length} + ${second.length}`);
+  chk((L[0].daily[isoDay] || {}).sessions === 2, "on one day");
+
+  // Round trips. Nothing may grow.
+  for (let i = 0; i < 2; i++) { await syncNow(laptop); await openSettings(phone); await syncNow(phone); await openSettings(laptop); }
+  L = await profiles(laptop); P = await profiles(phone);
+  chk(L[0].lifetime.sessions === 2 && P[0].lifetime.sessions === 2, "after two round trips both still say two runs", `${L[0].lifetime.sessions} / ${P[0].lifetime.sessions}`);
+  chk(L[0].lifetime.chars === P[0].lifetime.chars && L[0].lifetime.chars === first.length + second.length, "and the same characters", `${L[0].lifetime.chars} / ${P[0].lifetime.chars}`);
+  chk((L[0].daily[isoDay] || {}).sessions === 2 && (P[0].daily[isoDay] || {}).sessions === 2, "the day bucket did not inflate");
+  const finger = (p) => sum(Object.values(p.perFinger || {}).map((f) => f.n || 0));
+  chk(finger(L[0]) === finger(P[0]) && finger(L[0]) > 0, "per-finger counts agree", `${finger(L[0])} / ${finger(P[0])}`);
+
+  /* ================================================================ D */
+  console.log("\n## D. Settings follow the last change, field by field");
+  await change(phone, { settings: { caret: "block", layout: "dvorak" } });
+  await change(laptop, { preferences: { soundTheme: "mechanical" } });
+  await openSettings(phone); await syncNow(phone);
+  await openSettings(laptop); await syncNow(laptop);
+  L = await profiles(laptop);
+  chk(L[0].settings.caret === "block", "the laptop got the caret the phone chose", L[0].settings.caret);
+  chk(L[0].preferences.soundTheme === "mechanical", "and kept the sound it chose itself", L[0].preferences.soundTheme);
+  chk(L[0].settings.layout !== "dvorak", "the keyboard layout stayed the laptop's own: it describes the machine", L[0].settings.layout);
+  await openSettings(phone); await syncNow(phone);
+  P = await profiles(phone);
+  chk(P[0].preferences.soundTheme === "mechanical" && P[0].settings.caret === "block" && P[0].settings.layout === "dvorak", "the phone has both changes and its own layout", `${P[0].preferences.soundTheme} ${P[0].settings.caret} ${P[0].settings.layout}`);
+
+  /* ================================================================ E */
+  console.log("\n## E. Deleting the profile on the phone deletes it on the laptop, and it stays deleted");
+  await openSettings(phone);
+  const deleted = phone.page.waitForResponse((res) => res.request().method() === "DELETE" && /\/sync\//.test(res.url()), { timeout: 20000 }).catch(() => null);
+  await phone.page.click("#profile-delete");
+  await phone.page.waitForSelector("[data-ok]:visible");
+  const warning = await phone.page.evaluate(() => document.querySelector("[data-message]").textContent);
+  chk(/in your account/.test(warning) && /every device/.test(warning), "the confirmation says it is in the account and goes everywhere", warning.slice(0, 120));
+  await phone.page.click("[data-ok]:visible");
+  const delRes = await deleted;
+  chk(!!delRes && delRes.status() === 200, "the deletion reaches the account", delRes ? delRes.status() : "no DELETE request");
+  m = await manifest(phone);
+  chk(m.profiles.length === 0 && m.deleted.length === 1 && m.deleted[0].id === laptopId, "the account lists it as deleted", JSON.stringify(m).slice(0, 160));
+
+  await openSettings(laptop);
+  L = await profiles(laptop);
+  chk(!L.some((p) => p.id === laptopId) && L.length === 1 && L[0].lifetime.sessions === 0, "and is left with a fresh Default", L.map((p) => p.name + ":" + p.lifetime.sessions).join(","));
+  st = await cardState(laptop);
+  chk(/removed because it was deleted on another device/.test(st.status), "the card says why", st.status);
+  const laptopDefault = L[0].id;
+  // A second look changes nothing: the deletion is not re-applied, the
+  // new Default is not a twin of anything.
+  r = await syncNow(laptop);
+  L = await profiles(laptop);
+  chk(L.length === 1 && L[0].id === laptopDefault, "a second look leaves the new Default alone", L.length);
+
+  /* ================================================================ F */
+  console.log("\n## F. Signing out stops sync and touches nothing");
+  const before = JSON.stringify(await profiles(laptop));
+  await openSettings(laptop);
+  await laptop.page.click("#signout");
+  await settle(600);
+  apiCalls.laptop = [];
+  await typeRun(laptop);
+  await laptop.page.goto(B + "/stats/", { waitUntil: "load" });
+  await settle(1500);
+  await laptop.page.goto(B + "/settings/", { waitUntil: "load" });
+  await settle(1500);
+  chk(apiCalls.laptop.length === 0, "no request goes to the API after signing out", apiCalls.laptop.join(", "));
+  const after = await profiles(laptop);
+  chk(after.length === 1 && after[0].id === laptopDefault && after[0].lifetime.sessions === 1, "the run typed signed out is in the browser, where it was always going to be", after.map((p) => p.lifetime.sessions).join(","));
+  chk(JSON.parse(before)[0].id === after[0].id, "and signing out deleted nothing");
+  chk((await dirty(laptop)) === null, "nothing is queued for an account that is not signed in");
+
+  /* ================================================================ G */
+  console.log("\n## G. Deleting the account leaves the phone's copy, now nobody's");
+  await openSettings(phone);
+  P = await profiles(phone);
+  const phoneCount = P.length;
+  await phone.page.click("#account-delete");
+  await phone.page.waitForSelector("[data-ok]:visible");
+  await phone.page.click("[data-ok]:visible");
+  await settle(1200);
+  st = await cardState(phone);
+  chk(!st.signedIn, "the phone is signed out");
+  P = await profiles(phone);
+  chk(P.length === phoneCount, "its profiles are still there", `${P.length}`);
+  chk(!P.some((p) => p.sync && p.sync.account), "and none of them claims to be in an account any more", JSON.stringify(P.map((p) => p.sync)));
+  chk((await phone.page.evaluate(() => localStorage.getItem("tt:sync-deletes"))) === null, "no deletion is queued for an account that no longer exists");
+  m = await manifest(phone);
+  chk(m.status === 401, "the account is really gone", JSON.stringify(m));
+
+  console.log("\n## Errors");
+  chk(errors.laptop.length === 0, "no uncaught errors on the laptop", errors.laptop.slice(0, 2).join(" | "));
+  chk(errors.phone.length === 0, "no uncaught errors on the phone", errors.phone.slice(0, 2).join(" | "));
+} catch (e) {
+  chk(false, "the run completed", (e && e.stack) || String(e));
+} finally {
+  await browser.close();
+  stopApi();
+}
+
+console.log(`\n${pass} passed, ${fail} failed   (accounts ON build, local Worker)`);
+process.exit(fail ? 1 : 0);

@@ -2,7 +2,7 @@
    typing surface and highlights the next-expected key in the accent
    color. Below the keyboard, names the finger that should press it. */
 
-import { keyMap, fingerForKey, bucketLabel, LAYOUTS, NUMPAD_KEYS } from "../engine/layouts.js";
+import { keyMap, fingerForKey, bucketLabel, LAYOUTS, NUMPAD_KEYS, layoutRows, keyCellFor } from "../engine/layouts.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -38,7 +38,15 @@ export function highlightChar(ch) {
   // Space and Enter have no printable glyph, so their caps carry token
   // ids instead of the raw character.
   const target = ch === " " ? "_space" : ch === "\n" ? "_enter" : ch.toLowerCase();
-  const keyEl = svg.querySelector(`[data-key="${cssEscape(target)}"]`);
+  /* Find the cap by physical key first. That lights the right cap for
+     a shifted character ("!" is the 1 key), for a capital whose lower
+     case is not a simple toLowerCase() (Turkish dotted capital I), and
+     for an accented letter the layout only reaches through its base
+     letter. The data-key lookup stays as the fallback and for the two
+     token caps. */
+  const cell = (ch === " " || ch === "\n") ? null : keyCellFor(ch, currentLayout);
+  const keyEl = (cell && cell.code && svg.querySelector(`[data-code="${cell.code}"]`))
+    || svg.querySelector(`[data-key="${cssEscape(target)}"]`);
   if (keyEl) keyEl.classList.add("is-next");
   if (fingerEl) {
     const f = fingerForKey(ch, currentLayout);
@@ -55,22 +63,25 @@ function buildSvg(layoutName) {
   if (layoutName === "numpad") {
     return buildNumpad();
   }
-  const rows = LAYOUTS[layoutName] || LAYOUTS.qwerty;
+  const rows = layoutRows(LAYOUTS[layoutName] ? layoutName : "qwerty");
   const map = keyMap(layoutName);
   keyMapByChar = map;
 
   const cellW = 64, cellH = 56, gap = 6;
-  const rowOffsets = [0, 26, 42, 84]; // visual stagger
-  const W = 14 * (cellW + gap) + 40;
+  // Each cell carries its x in key widths (see layoutRows), which is
+  // what lets an ISO board draw its extra bottom-row cap.
+  const widest = Math.max(...rows.map((r) => r[r.length - 1].x + 1));
+  const W = widest * (cellW + gap);
   const H = rows.length * (cellH + gap) + cellH + 24;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
   rows.forEach((row, ri) => {
-    Array.from(row).forEach((ch, ci) => {
-      const x = (rowOffsets[ri] || 0) + ci * (cellW + gap);
+    row.forEach((cell) => {
+      const ch = cell.ch;
+      const x = cell.x * (cellW + gap);
       const y = ri * (cellH + gap);
-      const finger = fingerForKey(ch, layoutName);
-      const g = el("g", { class: "live-kb__key", "data-key": ch, "data-finger": finger || "" });
+      const finger = cell.finger;
+      const g = el("g", { class: "live-kb__key", "data-key": ch, "data-code": cell.code, "data-finger": finger || "" });
       g.appendChild(el("rect", { x, y, width: cellW, height: cellH, rx: 3, ry: 3, class: "live-kb__cap" }));
       const t = el("text", { x: x + cellW / 2, y: y + cellH / 2 + 5, "text-anchor": "middle", class: "live-kb__lbl" });
       t.textContent = ch;
@@ -80,7 +91,7 @@ function buildSvg(layoutName) {
   });
 
   // Spacebar
-  const sx = rowOffsets[3] + 4 * (cellW + gap);
+  const sx = 4.25 * (cellW + gap);
   const sy = rows.length * (cellH + gap) + 6;
   const sg = el("g", { class: "live-kb__key", "data-key": "_space", "data-finger": "R_thumb" });
   sg.appendChild(el("rect", { x: sx, y: sy, width: cellW * 5, height: cellH - 6, rx: 3, ry: 3, class: "live-kb__cap" }));

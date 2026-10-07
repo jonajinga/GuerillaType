@@ -206,6 +206,28 @@ export function attachInput(inputEl, host, handlers) {
     // Any other keystroke disarms the restart prompt so a stray Tab
     // doesn't linger across normal typing.
     if (restartArmed) disarmRestart();
+    /* M7b: layout emulation. By this point the press is not a
+       shortcut (Ctrl / Alt / Meta returned above), not Backspace, Tab,
+       Escape or Enter, so the restart chord, Ctrl+Backspace and every
+       global shortcut have already had their turn. emulateKey answers
+       null for anything it does not own (IME composition, a soft
+       keyboard with no event.code, Space, the numpad) and the normal
+       path below runs untouched. A string -- possibly empty, for a dead
+       key waiting on its letter -- replaces e.key. The stamp is set for
+       the same reason as below: the `input` event must not type the
+       OS's character on top of ours. observeKey only watches; it feeds
+       the "layout setting looks wrong" hint. */
+    if (handlers.observeKey) handlers.observeKey(e);
+    if (handlers.emulateKey) {
+      const out = handlers.emulateKey(e);
+      if (out !== null && out !== undefined) {
+        e.preventDefault();
+        lastKeydownCharAt = performance.now();
+        const ts = e.timeStamp || performance.now();
+        for (const c of out) handlers.onChar && handlers.onChar(c, ts);
+        return;
+      }
+    }
     // Printable characters: e.key length 1 = single character; ' ' = space.
     if (e.key.length === 1) {
       e.preventDefault();

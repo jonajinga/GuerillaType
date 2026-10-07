@@ -43,6 +43,7 @@ description: "Five hundred progressive lessons: home row drills, bigrams, speed 
 
 <script type="module">
   import { listLessonPinned, segCountOf } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
+  import { getLessonBest } from "/assets/js/profiles.js?v={{ cssVersion }}";
   const stage = document.getElementById("user-lessons-stage");
   const grid = document.getElementById("user-lessons-grid");
   const pinned = listLessonPinned();
@@ -60,8 +61,7 @@ description: "Five hundred progressive lessons: home row drills, bigrams, speed 
          from a pinned text are recorded under "custom:<id>", so the
          best-run key is the same shape lessons-boot.js reads — this is
          the tracking the roadmap claimed and did not have. */
-      let best = null;
-      try { best = JSON.parse(localStorage.getItem(`tt:lesson-best-custom:${it.id}`) || "null"); } catch {}
+      const best = getLessonBest(`custom:${it.id}`);
       return `
       <a class="lesson-card" href="/practice/?mode=custom&custom=${encodeURIComponent(it.id)}&seg=${seg}"${
         best ? ' data-mastered="true"' : ""

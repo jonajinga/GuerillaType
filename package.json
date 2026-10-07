@@ -25,6 +25,7 @@
     "custom-chapters": "node scripts/check-custom-chapters.mjs",
     "prebuild": "node scripts/build-custom-sample.mjs",
     "custom-sample-data": "node scripts/build-custom-sample.mjs",
+    "build-lang-lists": "node scripts/build-lang-lists.mjs",
     "book-chapters": "node scripts/check-book-chapters.mjs",
     "nav-scroll": "node scripts/check-nav-scroll.mjs",
     "content-style": "node scripts/check-content-style.mjs",
@@ -51,6 +52,8 @@
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
+    "word-lists": "node scripts/check-word-lists.mjs",
+    "layouts": "node scripts/check-layouts.mjs",
     "custom-header": "node scripts/check-custom-header.mjs",
     "custom-card": "node scripts/check-custom-card.mjs",
     "running-heads": "node scripts/check-running-heads.mjs",
@@ -78,10 +81,11 @@
     "api:dev": "npm --prefix workers/api run dev",
     "api:typecheck": "npm --prefix workers/api run typecheck",
     "sync-merge": "node scripts/check-sync-merge.mjs",
-    "claim": "node scripts/check-claim.mjs",
-    "sync-outbox": "node scripts/check-sync-outbox.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
-    "account-card": "node scripts/check-account-card.mjs"
+    "account-card": "node scripts/check-account-card.mjs",
+    "storage-migrations": "node scripts/check-storage-migrations.mjs",
+    "sync-reconcile": "node scripts/check-sync-reconcile.mjs",
+    "sync-e2e": "node scripts/check-sync-e2e.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

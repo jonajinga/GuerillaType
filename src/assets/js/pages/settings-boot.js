@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -45,9 +45,14 @@ $("#profile-rename").addEventListener("click", async () => {
   syncProfileSelect();
 });
 $("#profile-delete").addEventListener("click", async () => {
+  // A profile in an account is deleted everywhere, and the confirmation
+  // has to say so before, not after.
+  const synced = !!((getActive().sync || {}).mode === "account");
   const ok = await confirmModal({
     title: "Delete this profile?",
-    message: "All sessions, achievements, and per-key data on this profile will be removed. This cannot be undone.",
+    message: synced
+      ? "This profile is in your account. Deleting it removes it from your account and from every device you sign in on, the next time each one syncs. This cannot be undone."
+      : "All sessions, achievements, and per-key data on this profile will be removed. This cannot be undone.",
     confirmLabel: "Delete profile",
     danger: true,
   });
@@ -107,6 +112,7 @@ const PREF_BOOLS = [
   /* Test behaviour card. */
   "lazyMode", "strictSpace", "blindMode",
   "ignoreCapitalization", "skipPunctuation",
+  "layoutEmulate",   // M7b: type through the selected layout's key map
   "showVirtualKeyboard", "keyboardFingerColors",
   "mobileKeyboard",
   "showTicker", "hideUI", "hideToolbar", "autoScroll",
@@ -336,17 +342,17 @@ $("#reset-model").addEventListener("click", async () => {
     danger: true,
   });
   if (!ok) return;
-  updateActive((p) => {
-    p.perKey = {}; p.perBigram = {}; p.perTrigram = {};
-    p.perFinger = {}; p.perCharDetail = {};
-    return p;
-  });
+  // In profiles.js because a reset has to be remembered, not just done:
+  // see resetAdaptiveModel().
+  resetAdaptiveModel();
   toast("Model reset.");
 });
 $("#reset-all").addEventListener("click", async () => {
+  const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
   const ok = await confirmModal({
     title: "Wipe all data on this device?",
-    message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone.",
+    message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone."
+      + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : ""),
     confirmLabel: "Wipe everything",
     danger: true,
   });

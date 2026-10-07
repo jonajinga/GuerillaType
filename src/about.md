@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 title: "About"
 eyebrow: "What this is"
-lede: "A free typing tutor for the rest of us. No accounts, no cookies, no premium tier — just a clean place to practice typing."
+lede: "A free typing tutor for the rest of us. No account needed, no tracking, no premium tier — just a clean place to practice typing."
 description: "About GuerillaType: what it is, why it exists, who built it, how it's made."
 cta:
   title: "Start typing"
@@ -38,7 +38,7 @@ GuerillaType is the typing tutor I wanted to use: instant practice, structured l
 
 ## Privacy
 
-Nothing leaves your device unless you press Share. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. There are no accounts. There are no cookies.
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, and there are no cookies. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. Signing in is optional; it keeps the profiles you choose the same on every device, and locks nothing.{% else %}Nothing leaves your device unless you press Share. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. There are no accounts. There are no cookies.{% endif %}
 
 The site runs Umami for cookieless page-view analytics, and the dashboard is public, no login. Cloudflare Web Analytics is wired in and switched off.
 

@@ -15,9 +15,11 @@ import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
 import { fingerForKey } from "../engine/layouts.js";
+import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
+import { localeForList } from "../engine/case-fold.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText } from "../engine/lesson-text.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -722,7 +724,7 @@ async function buildText() {
        already worked; being counted as a lesson did not.
 
        Namespaced so it can never collide with the curriculum.
-       achievements.js counts tt:lesson-best-<n> for numeric n only and
+       achievements.js counts lessonBests[<n>] for numeric n only and
        must not start counting someone's imported novel toward "finish
        every lesson". megamenu.js scans the same numeric range for the
        next unstarted lesson. */
@@ -1071,6 +1073,7 @@ function startEngine(target) {
     physicalKeyboard: () => physicalKeyboardOn(),
     ignoreCapitalization: state.ignoreCapitalization,
     skipPunctuation: state.skipPunctuation,
+    ...layoutInputOptions(),
     adaptive: adaptiveStream,
     onTick: ({ wpm }) => updateTickerWpm(wpm),
     onFinish: handleFinish,
@@ -1494,7 +1497,7 @@ function handleFinish(result) {
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
   const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
-  const { meta, id: sessionId } = recordSession(result, model.serialize(), linkRecordFor(result, challengeOutcome));
+  const { meta, id: sessionId } = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   result._meta = meta || {};
   /* File the keystroke log against this session, on this device only.
      Started here so it overlaps the bookkeeping below, and AWAITED
@@ -1518,12 +1521,12 @@ function handleFinish(result) {
   }
   const lessonKey = lessonKeyOf();
   if (lessonKey) {
-    const key = `tt:lesson-best-${lessonKey}`;
-    let best = null;
-    try { best = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
+    // In the profile since schema 6 (profiles.js), so a lesson cleared
+    // here is cleared in an export and on the person's other devices.
+    const best = getLessonBest(lessonKey);
     const passed = result.accuracy >= 90 && result.wpm >= 18;
     if (passed && (!best || result.wpm > best.wpm)) {
-      try { localStorage.setItem(key, JSON.stringify({ wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() })); } catch {}
+      setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
     }
     result.lessonPassed = passed;
   }
@@ -2627,7 +2630,70 @@ function drawSessionChart(svg, samples) {
   svg.appendChild(lab);
 }
 
+/* ── M7b: layout emulation, mismatch hint, list locale ─────────────
+   Engine options that depend on the layout setting, built fresh for
+   every engine so a change in Settings applies on the next run.
+
+   emulateKey is only handed over when the preference is on, and
+   observeKey only when it is off: with emulation on the OS layout is
+   ignored, so there is nothing to disagree with. Both are decided HERE
+   rather than per key press because reading the profile parses
+   localStorage, and nothing on the keystroke path may do that. */
+const WORD_STREAM_MODES = new Set(["time", "words", "zen", "adaptive", "tape"]);
+function layoutInputOptions() {
+  const fresh = (getActive() || {}).preferences || {};
+  const layoutId = state.layout || "qwerty";
+  const out = {
+    // Case rules follow the word list's language, and only while the
+    // text on screen actually comes from that list.
+    locale: WORD_STREAM_MODES.has(state.mode) ? localeForList(state.language) : undefined,
+  };
+  if (fresh.layoutEmulate) {
+    out.emulateKey = createEmulator({ getLayoutId: () => layoutId, isEnabled: () => true }).translate;
+    return out;
+  }
+  let hinted = false;
+  try { hinted = sessionStorage.getItem("tt:layoutHint") === "1"; } catch {}
+  if (!hinted && layoutId !== "numpad") {
+    out.observeKey = createMismatchDetector({
+      getLayoutId: () => layoutId,
+      onMismatch: () => {
+        try { sessionStorage.setItem("tt:layoutHint", "1"); } catch {}
+        toast("These keys do not match the keyboard layout chosen in Settings, so the heatmap and finger stats will land on the wrong keys. Change the layout in Settings.");
+      },
+    });
+  }
+  return out;
+}
+
+/* The word-list picker in the practice bar (typing-shell.njk). One
+   native select with a group per kind, so forty language lists cost
+   one control. It only shows while the text comes from a word list. */
+function syncWordlistPicker() {
+  const wrap = document.getElementById("tt-wordlist-pick");
+  const sel = document.getElementById("tt-wordlist");
+  if (!wrap || !sel) return;
+  const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge;
+  wrap.hidden = !show;
+  if (show && sel.value !== state.language) sel.value = state.language;
+}
+function wireWordlistPicker() {
+  const sel = document.getElementById("tt-wordlist");
+  if (!sel || sel.dataset.wired) return;
+  sel.dataset.wired = "1";
+  sel.addEventListener("change", () => {
+    if (!sel.value) return;
+    state.language = sel.value;
+    Analytics.sourceSelected({ lang: state.language, mode: state.mode });
+    sel.blur();   // hand the keyboard back to the typing surface
+    boot();
+  });
+}
+/* ── end M7b ─────────────────────────────────────────────────────── */
+
 function syncModeBar() {
+  wireWordlistPicker();
+  syncWordlistPicker();
   const presetDurations = new Set([15, 30, 60, 120, 300]);
   const presetWords = new Set([10, 25, 50, 100]);
   document.querySelectorAll('.mode-bar__btn[data-mode]').forEach((b) => {

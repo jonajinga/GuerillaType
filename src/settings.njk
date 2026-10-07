@@ -51,6 +51,18 @@ description: "Tune the typing experience, manage profiles, export or import your
         <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
       </div>
       <p class="settings-card__sub" id="account-offline" hidden></p>
+
+      <hr class="settings-card__rule">
+
+      <div class="settings-card__field" id="account-sync">
+        <span class="settings-card__label">Sync</span>
+        <p class="settings-card__sub" id="sync-status" role="status">Checking your account&hellip;</p>
+        <ul class="settings-card__asks" id="sync-asks" hidden></ul>
+        <div class="settings-card__actions" role="group" aria-label="Sync actions">
+          <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+        </div>
+        <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
+      </div>
     </div>
   </div>
   {% endif %}
@@ -101,25 +113,39 @@ description: "Tune the typing experience, manage profiles, export or import your
           {# Auto-populated from the wordlists registry so every list
              registered in src/_data/wordlists.js shows up here without
              a second source-of-truth. #}
-          {% for w in wordlists %}
-          <option value="{{ w.id }}">{{ w.name }}{% if w.flavor %} — {{ w.flavor }}{% endif %}</option>
+          {% for g in wordlistGroups %}
+          <optgroup label="{{ g }}">
+            {% for w in wordlists %}{% if w.group == g %}
+            <option value="{{ w.id }}">{{ w.name }}{% if w.flavor %} — {{ w.flavor }}{% endif %}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
           {% endfor %}
         </select>
         <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
       </div>
     </div>
-    <div class="settings__row">
+    <div class="settings__row" id="settings-layout-row">
       <div class="field">
-        <label for="set-layout">Keyboard layout (key visuals only)</label>
+        <label for="set-layout">Keyboard layout</label>
         {# Options come from src/_data/layouts.js so this list can't drift
            out of sync with the LAYOUTS table the visualisations read. #}
         <select id="set-layout">
-          {% for l in layouts %}
-          <option value="{{ l.id }}">{{ l.name }}{% if l.note %} — {{ l.note }}{% endif %}</option>
+          {% for fam in layoutFamilies %}
+          <optgroup label="{{ fam }}">
+            {% for l in layouts %}{% if l.family == fam %}
+            <option value="{{ l.id }}">{{ l.name }}{% if l.note %} — {{ l.note }}{% endif %}</option>
+            {% endif %}{% endfor %}
+          </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">Only changes the key visuals: the heatmap on the stats page and the live keyboard under the typing surface. The engine reads <code>KeyboardEvent.key</code> directly from your OS, so typing already uses your real layout — no need to tell it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.</span>
+        <span class="field__hint">Tells the heatmap, the live keyboard and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.</span>
       </div>
+    </div>
+    {# M7b layout emulation. Lives beside the layout picker because it
+       changes what that picker means. #}
+    <div class="settings__row" id="settings-emulate-row">
+      <span>Emulate this layout<span class="field__hint">Type as if the keyboard above were installed: each physical key produces that layout's character, whatever your operating system is set to. Practise Dvorak on a QWERTY machine. Covers the unshifted and Shift layers only; AltGr characters, phone keyboards, input methods and the games keep using your system layout.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-layoutEmulate"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">

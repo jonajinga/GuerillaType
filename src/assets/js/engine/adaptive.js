@@ -35,6 +35,15 @@ export class AdaptiveModel {
     this.perFinger = state?.perFinger || {};
     this.perCharDetail = state?.perCharDetail || {};
     this.layout = opts.layout || (state?.settings && state.settings.layout) || "qwerty";
+    /* What the two uncapped stores held the last time they were saved.
+       See serializeForSave(). */
+    this._savedFinger = cloneCounts(this.perFinger);
+    this._savedChar = cloneCounts(this.perCharDetail);
+    /* The model epoch this instance was built in: the time of the last
+       "Reset adaptive model". If the stored profile has moved to a
+       later one by the time this is saved, what is in memory here is
+       data from before a reset and must not be written back. */
+    this.epoch = (state && state.modelEpoch) || null;
   }
 
   record(prev, ch, correct, keyMs, prev2) {
@@ -210,6 +219,55 @@ export class AdaptiveModel {
       perCharDetail: this.perCharDetail,
     };
   }
+
+  /* What session-recorder.js needs to save a finished run.
+
+     perKey, perBigram and perTrigram are capped and decaying, so the
+     profile simply takes this instance's copy. perFinger and
+     perCharDetail are not: they only ever count up, which makes them
+     SUMS, and a sum written back wholesale is wrong as soon as anything
+     else has added to the stored copy since this instance read it. Two
+     tabs did that to each other (the second to finish erased the
+     first's counts), and a sync that folds another device's counts in
+     while a run is in progress would be erased the same way.
+
+     So for those two, this hands over only what was counted SINCE THE
+     LAST SAVE, and the recorder adds it to whatever is stored now. Call
+     it once per recorded run: it moves the mark. serialize() above does
+     not, and stays safe to call for a snapshot. */
+  serializeForSave() {
+    const additive = {
+      perFinger: countsSince(this.perFinger, this._savedFinger),
+      perCharDetail: countsSince(this.perCharDetail, this._savedChar),
+    };
+    this._savedFinger = cloneCounts(this.perFinger);
+    this._savedChar = cloneCounts(this.perCharDetail);
+    return { ...this.serialize(), additive, epoch: this.epoch };
+  }
+}
+
+function cloneCounts(map) {
+  const out = {};
+  for (const k of Object.keys(map || {})) {
+    const e = map[k] || {};
+    out[k] = { n: e.n || 0, errors: e.errors || 0, sumMs: e.sumMs || 0 };
+  }
+  return out;
+}
+/* now - then, per key. lastSeen / lastError ride along where the store
+   has them (perCharDetail): they are times, not counts, and the recorder
+   keeps the later one. Keys that did not move are left out. */
+function countsSince(now, then) {
+  const out = {};
+  for (const k of Object.keys(now || {})) {
+    const e = now[k] || {}, was = (then && then[k]) || {};
+    const d = { n: (e.n || 0) - (was.n || 0), errors: (e.errors || 0) - (was.errors || 0), sumMs: (e.sumMs || 0) - (was.sumMs || 0) };
+    if (d.n <= 0 && d.errors <= 0 && d.sumMs <= 0) continue;
+    if ("lastSeen" in e) d.lastSeen = e.lastSeen || null;
+    if ("lastError" in e) d.lastError = e.lastError || null;
+    out[k] = d;
+  }
+  return out;
 }
 
 /* weight(c) = 1 + WEIGHT_GAIN * weak(c).

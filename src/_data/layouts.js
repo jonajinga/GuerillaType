@@ -1,7 +1,6 @@
-export default [
-  { id: "qwerty", name: "QWERTY", default: true },
-  { id: "dvorak", name: "Dvorak" },
-  { id: "colemak", name: "Colemak" },
-  { id: "workman", name: "Workman" },
-  { id: "numpad", name: "Numpad", note: "10-key calculator pad" },
-];
+/* Keyboard layouts for templates (the Settings picker). Derived from the
+   registry the engine and the drawings read, so the picker cannot list
+   a layout the keyboard code does not know, or miss one it does. */
+import { LAYOUT_LIST } from "../assets/js/engine/layouts.js";
+
+export default LAYOUT_LIST.map((l) => ({ ...l, default: l.id === "qwerty" }));

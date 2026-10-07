@@ -1,7 +1,7 @@
 /* Keyboard heatmap — renders an SVG keyboard and colors each key by
    error-rate or avg key time. Toggle via the `metric` arg. */
 
-import { LAYOUTS, NUMPAD_KEYS } from "../engine/layouts.js";
+import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
 
 const KEY_W = 38;
@@ -11,12 +11,17 @@ const GAP = 4;
 export function renderKeyboard(svg, perKey, opts = {}) {
   const layout = opts.layout || "qwerty";
   const metric = opts.metric || "errorRate"; // errorRate | avgMs
-  const rows = LAYOUTS[layout] || LAYOUTS.qwerty;
+  /* Rows come from the layout registry as cells with an x position in
+     key widths, so an ISO board (one more cap in the bottom row, the
+     Backslash cap moved down beside Enter) draws from the same loop as
+     an ANSI one. An unknown id falls back to QWERTY inside layoutRows. */
+  const rows = layoutRows(LAYOUTS[layout] ? layout : "qwerty");
+  const widest = Math.max(...rows.map((r) => r[r.length - 1].x + 1));
 
   const isNumpad = layout === "numpad";
   const W = isNumpad
     ? 4 * (KEY_W + GAP) - GAP + 2 * GAP
-    : Math.max(...rows.map((r) => r.length)) * (KEY_W + GAP) + 2 * KEY_W + GAP;
+    : widest * (KEY_W + GAP) + GAP;
   const H = isNumpad
     ? 5 * (KEY_H + GAP) - GAP + 2 * GAP
     : rows.length * (KEY_H + GAP) + (KEY_H + GAP) /* space row */ + GAP;
@@ -72,9 +77,9 @@ export function renderKeyboard(svg, perKey, opts = {}) {
   }
 
   rows.forEach((row, ri) => {
-    const indent = ri * (KEY_W * 0.4);
-    Array.from(row).forEach((ch, ci) => {
-      const x = ci * (KEY_W + GAP) + indent + GAP;
+    row.forEach((cell) => {
+      const ch = cell.ch;
+      const x = cell.x * (KEY_W + GAP) + GAP;
       const y = ri * (KEY_H + GAP) + GAP;
       const v = scores[ch];
       let fill = null;
@@ -89,6 +94,7 @@ export function renderKeyboard(svg, perKey, opts = {}) {
         x, y, width: KEY_W, height: KEY_H,
         class: "kb__key",
         "data-ch": ch,
+        "data-code": cell.code,
       });
       // Inline style beats the .kb__key CSS rule's fill, which would
       // otherwise override an SVG fill attribute.

@@ -1,17 +1,23 @@
 /* Quote collections — user-named ordered playlists of quote IDs.
-   Persisted in localStorage as tt:collections. Each collection is
-   { id, name, ids: [quoteId,...], createdAt }. The active collection
-   pointer is tt:active-collection — when set, /practice/?mode=quote
-   will iterate through that collection in order. */
+   Each collection is { id, name, ids: [quoteId,...], createdAt }.
 
-const KEY_COLLS = "tt:collections";
+   The LIST is part of the profile (profile.collections, since schema
+   6): it is something a person made, so it is in an export and it
+   syncs. It used to be the localStorage key tt:collections, shared by
+   every profile on the device and in neither.
+
+   Which collection is playing, and how far through, stays with the
+   browser: tt:active-collection. When set, /practice/?mode=quote
+   iterates through that collection in order. */
+
+import { getCollections, saveCollections } from "../profiles.js";
 const KEY_ACTIVE_COLL = "tt:active-collection";
 const KEY_ACTIVE_COLL_IDX = "tt:active-collection-index";
 
 function read(k, fb) { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } }
 function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn(e); } }
 
-export function listCollections() { return read(KEY_COLLS, []) || []; }
+export function listCollections() { return getCollections(); }
 export function getCollection(id) { return listCollections().find((c) => c.id === id) || null; }
 
 export function createCollection(name) {
@@ -23,7 +29,7 @@ export function createCollection(name) {
     createdAt: new Date().toISOString(),
   };
   list.unshift(c);
-  write(KEY_COLLS, list);
+  saveCollections(list);
   return c;
 }
 
@@ -32,12 +38,12 @@ export function renameCollection(id, name) {
   const c = list.find((x) => x.id === id);
   if (!c) return;
   c.name = name.slice(0, 80);
-  write(KEY_COLLS, list);
+  saveCollections(list);
 }
 
 export function deleteCollection(id) {
   const list = listCollections().filter((c) => c.id !== id);
-  write(KEY_COLLS, list);
+  saveCollections(list);
   if (getActiveCollectionId() === id) clearActive();
 }
 
@@ -46,7 +52,7 @@ export function addToCollection(collId, quoteId) {
   const c = list.find((x) => x.id === collId);
   if (!c) return;
   if (!c.ids.includes(quoteId)) c.ids.push(quoteId);
-  write(KEY_COLLS, list);
+  saveCollections(list);
 }
 
 export function removeFromCollection(collId, quoteId) {
@@ -54,7 +60,7 @@ export function removeFromCollection(collId, quoteId) {
   const c = list.find((x) => x.id === collId);
   if (!c) return;
   c.ids = c.ids.filter((x) => x !== quoteId);
-  write(KEY_COLLS, list);
+  saveCollections(list);
 }
 
 export function reorderCollection(collId, fromIdx, toIdx) {
@@ -65,7 +71,7 @@ export function reorderCollection(collId, fromIdx, toIdx) {
   const moved = c.ids.splice(fromIdx, 1)[0];
   const insertAt = Math.max(0, Math.min(c.ids.length, toIdx));
   c.ids.splice(insertAt, 0, moved);
-  write(KEY_COLLS, list);
+  saveCollections(list);
 }
 
 export function setActiveCollection(id) {

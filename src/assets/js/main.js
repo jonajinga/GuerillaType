@@ -13,7 +13,10 @@ import "./search.js";
 import "./pwa.js";
 import "./debug-overlay.js";
 
-migrate();
+/* A migration that cannot finish (a full disk, mostly) throws rather
+   than advance the version marker past work it did not do, so the next
+   page load tries again. The page still has to boot. */
+try { migrate(); } catch (e) { console.warn("[storage] migration did not complete:", e); }
 const _profile = getActive(); // ensure default profile exists
 
 /* Optional accounts. The tag is only in builds that were given an API

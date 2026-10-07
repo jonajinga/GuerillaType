@@ -144,7 +144,7 @@ if (stage && inputEl && textEl && hintEl) {
         const sprintState = { mode: "tape", language: "en-1k", layout };
         const sprintPrefs = (profile && profile.preferences) || {};
         try {
-          const rec = recordSession(result, model.serialize(), {
+          const rec = recordSession(result, model.serializeForSave(), {
             mode: "tape",
             language: "en-1k",
             layout,

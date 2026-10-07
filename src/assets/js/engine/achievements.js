@@ -15,9 +15,17 @@ const streak = (p) => p.lifetime?.streakDays || 0;
 const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean));
 const modeBests = (p) => p.modeBests || {};
 const challengesWon = (p) => Object.keys(p.challengeBests || {}).length;
-const lessonClears = () => {
+/* Lesson bests are in the profile since schema 6. They used to be one
+   localStorage key per lesson, which every test below read directly --
+   so an achievement was decided by whichever browser you were in, not
+   by the profile being evaluated. */
+const hasLesson = (p, i) => !!(p && p.lessonBests && p.lessonBests[i]);
+/* How many numbered lessons are cleared. This counted lessons 1 to 24
+   only, from when the curriculum was 24 long, which made "clear 80
+   lessons" impossible to earn. */
+const lessonClears = (p) => {
   let n = 0;
-  try { for (let i = 1; i <= 24; i++) if (localStorage.getItem(`tt:lesson-best-${i}`)) n++; } catch {}
+  for (let i = 1; i <= 500; i++) if (hasLesson(p, i)) n++;
   return n;
 };
 
@@ -138,22 +146,22 @@ export const ACHIEVEMENTS = [
 
   // ── Lessons ────────────────────────────────────────────────
   { id: "lesson-first", name: "First lesson", desc: "Clear lesson 1.", group: "Lessons",
-    test: () => { try { return !!localStorage.getItem("tt:lesson-best-1"); } catch { return false; } } },
+    test: (p) => { try { return !!hasLesson(p, 1); } catch { return false; } } },
   { id: "lesson-stage-1", name: "Home row complete", desc: "Clear all home-row lessons (1–7).", group: "Lessons",
-    test: () => {
-      try { for (let i = 1; i <= 7; i++) if (!localStorage.getItem(`tt:lesson-best-${i}`)) return false; return true; }
+    test: (p) => {
+      try { for (let i = 1; i <= 7; i++) if (!hasLesson(p, i)) return false; return true; }
       catch { return false; }
     } },
   { id: "lesson-half", name: "Halfway through", desc: "Clear 12 lessons.", group: "Lessons",
-    test: () => lessonClears() >= 12 },
+    test: (p) => lessonClears(p) >= 12 },
   { id: "lesson-graduate", name: "Lesson graduate", desc: "Clear a final-stage lesson (20+).", group: "Lessons",
-    test: () => {
-      try { for (let i = 20; i <= 24; i++) if (localStorage.getItem(`tt:lesson-best-${i}`)) return true; }
+    test: (p) => {
+      try { for (let i = 20; i <= 24; i++) if (hasLesson(p, i)) return true; }
       catch {}
       return false;
     } },
-  { id: "lesson-all", name: "Curriculum complete", desc: "Clear all 80 lessons.", group: "Lessons",
-    test: () => lessonClears() >= 80 },
+  { id: "lesson-all", name: "Curriculum complete", desc: "Clear 80 lessons.", group: "Lessons",
+    test: (p) => lessonClears(p) >= 80 },
 
   // ── Modes & languages ──────────────────────────────────────
   { id: "polyglot", name: "Polyglot", desc: "Practice in three or more languages.", group: "Modes",
@@ -222,7 +230,7 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
   { id: "quote-collector", name: "Quote collector", desc: "Build a collection with at least 5 quotes.", group: "Special",
-    test: () => { try { return (JSON.parse(localStorage.getItem("tt:collections") || "[]")).some((c) => (c.ids || []).length >= 5); } catch { return false; } } },
+    test: (p) => (Array.isArray(p.collections) ? p.collections : []).some((c) => c && (c.ids || []).length >= 5) },
 
   // ── Phase 4.3 — additional achievement set ─────────────────────
   // Speed milestones (every 5 wpm)
@@ -537,15 +545,15 @@ export const ACHIEVEMENTS = [
 
   // ── Lesson-progress milestones (lesson IDs 1..500)
   { id: "lesson-foundation", name: "Foundation cleared",   desc: "Clear the home-row foundation lessons (1-9).", group: "Lessons",
-    test: () => { try { for (let i = 1; i <= 9; i++) if (!localStorage.getItem(`tt:lesson-best-${i}`)) return false; return true; } catch { return false; } } },
+    test: (p) => { try { for (let i = 1; i <= 9; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
   { id: "lesson-50",  name: "First fifty",   desc: "Clear 50 lessons.",  group: "Lessons",
-    test: () => { try { let n=0; for (let i=1; i<=500; i++) if (localStorage.getItem(`tt:lesson-best-${i}`)) n++; return n>=50; } catch { return false; } } },
+    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } } },
   { id: "lesson-100", name: "First hundred", desc: "Clear 100 lessons.", group: "Lessons",
-    test: () => { try { let n=0; for (let i=1; i<=500; i++) if (localStorage.getItem(`tt:lesson-best-${i}`)) n++; return n>=100; } catch { return false; } } },
+    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=100; } catch { return false; } } },
   { id: "lesson-250", name: "Halfway there", desc: "Clear 250 lessons.", group: "Lessons",
-    test: () => { try { let n=0; for (let i=1; i<=500; i++) if (localStorage.getItem(`tt:lesson-best-${i}`)) n++; return n>=250; } catch { return false; } } },
+    test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=250; } catch { return false; } } },
   { id: "lesson-500", name: "Curriculum master", desc: "Clear all 500 lessons.", group: "Lessons",
-    test: () => { try { for (let i=1; i<=500; i++) if (!localStorage.getItem(`tt:lesson-best-${i}`)) return false; return true; } catch { return false; } } },
+    test: (p) => { try { for (let i=1; i<=500; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
 
   // ── Variety / coverage
   { id: "variety-langs-3",    name: "Multi-list", desc: "Practice from 3 different word lists.",  group: "Variety",
