@@ -38,12 +38,23 @@
 
 /* M7a readouts. Each metric is hidden by an attribute the practice
    page sets at boot from the profile, so the row never changes shape
-   mid-run. The burst metric is off by default. */
-.live-stats[data-show-wpm="false"] .live-stats__metric:nth-child(1){display:none}
-.live-stats[data-show-acc="false"] .live-stats__metric:nth-child(2){display:none}
-.live-stats[data-show-burst="false"] .live-stats__metric--burst{display:none}
+   mid-run.
+   The burst metric is off by default, so it is hidden UNLESS the
+   attribute says "true". Hiding it only on "false" showed it from
+   first paint until practice-boot.js ran (a dynamic import from
+   main.js, so always after first paint) and then pulled the row in:
+   a layout shift on every load, for everyone who never asked for it.
+   !important because the toolbar (practice-bar.css) forces
+   display:inline-flex !important on every metric to hold its one-row
+   layout, and an ordinary declaration loses to that whatever its
+   selector. Between two !important declarations specificity decides
+   again, and each selector here outranks `.practice-bar
+   .live-stats__metric`. */
+.live-stats[data-show-wpm="false"] .live-stats__metric:nth-child(1){display:none !important}
+.live-stats[data-show-acc="false"] .live-stats__metric:nth-child(2){display:none !important}
+.live-stats:not([data-show-burst="true"]) .live-stats__metric--burst{display:none !important}
 body[data-timer-style="bar"] .live-stats__metric--time,
-body[data-timer-style="off"] .live-stats__metric--time{display:none}
+body[data-timer-style="off"] .live-stats__metric--time{display:none !important}
 body[data-timer-style="text"] .timer-bar,
 body[data-timer-style="off"] .timer-bar,
 body[data-timer-style="text"] .practice-bar__progress,

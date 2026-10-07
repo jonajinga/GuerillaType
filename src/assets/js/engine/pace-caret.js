@@ -87,15 +87,26 @@ export class PaceCaret {
    fair comparison (a quote and a 15-second burst are different
    races); with nothing recorded yet they fall back to 40 wpm, a
    beginner-friendly ghost. The session shape is the recorder's
-   (`wpm`, `mode`); only two fields are read. */
+   (`wpm`, `mode`, `suspect`); only those three fields are read.
+
+   The list is NEWEST FIRST: session-recorder.js unshifts each run and
+   trims the cap from the end, and the sync merge (unionById) sorts
+   the same way. So "my last 20 runs" is the head of the list, not the
+   tail; the tail is the oldest runs the cap has kept, which for a
+   regular would be a ghost from months ago.
+
+   A run the engine flagged as suspect (over 250 wpm; see finish() in
+   typing-engine.js) is left out of both, for the same reason it never
+   becomes lifetime.bestWpm: one such run would set a ghost nobody
+   can catch. */
 export function paceTargetWpm(profile, prefs, mode) {
   const kind = (prefs && prefs.paceCaret) || "off";
   if (kind === "off") return 0;
   if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
   const sessions = (profile && Array.isArray(profile.sessions) ? profile.sessions : [])
-    .filter((s) => s && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
+    .filter((s) => s && !s.suspect && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
   if (!sessions.length) return 40;
   if (kind === "best") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
-  const recent = sessions.slice(-20);
+  const recent = sessions.slice(0, 20);
   return Math.round(recent.reduce((a, s) => a + s.wpm, 0) / recent.length);
 }

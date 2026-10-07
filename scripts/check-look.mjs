@@ -92,7 +92,10 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(/Geist Mono/.test(await css("#tt-text", "font-family")), "font survives reload");
   await setPrefs({ typingFontLocal: "Consolas" });
   await openPractice();
-  chk(/^"Consolas"/.test(await css("#tt-text", "font-family")), "local font name wins over the picker");
+  /* Chromium serialises a one-word family name without the quotes
+     look.js wrote ("Consolas" comes back as Consolas), so the quotes
+     are optional here; what matters is that it leads the stack. */
+  chk(/^"?Consolas"?,/.test(await css("#tt-text", "font-family")), "local font name wins over the picker", await css("#tt-text", "font-family"));
   // Script fallback: a Cyrillic list with a Latin-only font.
   await setPrefs({ typingFontLocal: "", typingFont: "dm-mono" }, { language: "ru-1k" });
   await openPractice("/practice/?mode=words&words=20&lang=ru-1k");
@@ -186,6 +189,13 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(r.threw === null, "sound functions do not throw before a gesture", r.threw || "");
   await setPrefs({ soundTheme: "thock", errorSound: "tick", timeWarning: 5 });
   await page.goto(BASE + "/settings/");
+  /* settings-boot.js arrives by a dynamic import from main.js, which
+     can settle after the load event that goto() waits for; read the
+     selects too early and they still show the markup defaults. The
+     line-width readout is empty in the markup and filled by
+     settings-boot.js after it has set every select, so it is the
+     signal that the page has been populated. */
+  await page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
   const sel = await page.evaluate(() => [document.getElementById("pref-soundTheme").value, document.getElementById("pref-errorSound").value, document.getElementById("pref-timeWarning").value]);
   chk(sel.join(",") === "thock,tick,5", "sound preferences survive reload on the settings page", sel.join(","));
   await setPrefs({ soundTheme: "off", errorSound: "thud", timeWarning: 0 });

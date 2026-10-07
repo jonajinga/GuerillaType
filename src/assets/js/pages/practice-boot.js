@@ -1152,10 +1152,19 @@ function startEngine(target) {
   /* M7a pace caret: a ghost at the target speed, drawn from the
      renderer cache and never recorded. Off unless the preference says
      otherwise; blind mode keeps it, since it reveals nothing about
-     correctness. */
+     correctness.
+     The profile is read fresh here, and under its own names, for two
+     reasons. Fresh, because "average" and "best" are computed from the
+     sessions recorded so far, which include the run that has just
+     finished when Repeat or Next calls this again. Its own names,
+     because this function declares `const prefs` further down (the
+     live aids read it), and a bare `prefs` here would resolve to that
+     binding while it is still uninitialised: a ReferenceError that left
+     every practice page on "Could not load". */
   {
-    const target = paceTargetWpm(getActive() || profile, prefs, state.mode);
-    if (target > 0 && engine.renderer) paceCaret = new PaceCaret(engine, target);
+    const paceProfile = getActive() || profile;
+    const paceWpm = paceTargetWpm(paceProfile, paceProfile.preferences || {}, state.mode);
+    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
     window.__ttPaceCaret = paceCaret;
   }
   engine.start(target);
