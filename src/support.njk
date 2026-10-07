@@ -1,0 +1,76 @@
+---
+layout: layouts/base.njk
+title: "Support GuerillaType"
+description: "The site is free, with every feature for every visitor. If it has been useful and you want to say thanks with money, this is how, and this is what it pays for."
+permalink: /support/
+pageSlug: support
+---
+{# Every way to give is a plain link to the processor's own page. No
+   widget, no script, no iframe: the privacy page promises that nothing
+   from a payment processor runs here, and this page is what keeps the
+   promise. The links come from src/_data/support.js, and a way whose
+   link is still empty is not offered. #}
+{% set offered = [] %}
+{% for w in support.ways %}{% if support.links[w.kind] %}{% set offered = (offered.push(w), offered) %}{% endif %}{% endfor %}
+
+<div class="contribute-hub">
+  <header class="contribute-hub__head">
+    <p class="eyebrow">Donations</p>
+    <h1>Support GuerillaType</h1>
+    <p class="article-lede">The site is free, with every feature for every visitor, and stays that way. If it has been useful to you and you want to say thanks with money, here is how, and here is what it pays for.</p>
+  </header>
+
+  <section class="contribute-hub__section" id="ways">
+    <h2>Ways to give</h2>
+    {% if offered.length %}
+    <p class="muted">Each of these leaves for the processor's own page. Nothing from them runs on this site, and this site never sees your card.</p>
+    <div class="contribute-hub__grid">
+      {% for w in offered %}
+      <a class="contribute-card contribute-card--accent" href="{{ support.links[w.kind] }}" rel="noopener" data-support-kind="{{ w.kind }}">
+        <span class="contribute-card__chip">{{ w.chip }}</span>
+        <h3>{{ w.label }}</h3>
+        <p>{{ w.body }}</p>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted" data-support-pending>The ways to give are being set up. Until the links are live, the free kinds of help below are the ones that count, and they always will.</p>
+    {% endif %}
+  </section>
+
+  <section class="contribute-hub__section" id="what-it-funds">
+    <h2>What a donation pays for</h2>
+    <p class="muted">In the order it would be spent. The running costs are public, with numbers, on the <a href="/cost/">cost page</a>.</p>
+    <ul class="contribute-hub__list">
+      {% for f in support.funds %}
+      <li><strong>{{ f.item }}.</strong> {{ f.cost | capitalize }}, {{ f.when }}.</li>
+      {% endfor %}
+    </ul>
+    <p>Whatever is left over stays in the project. Nothing is spent on advertising, because there is none.</p>
+  </section>
+
+  <section class="contribute-hub__section" id="what-it-does-not-buy">
+    <h2>What it does not buy</h2>
+    <ul class="contribute-hub__list">
+      <li><strong>Nothing is unlocked.</strong> There is no premium tier, no early access, no feature kept back for people who paid. A donation changes what the site can afford, not what you can use.</li>
+      <li><strong>No subscription unless you want one.</strong> A tip is one-time. Where a processor offers a monthly option, it is yours to start and yours to stop, on that processor's page.</li>
+      <li><strong>No receipts for tax.</strong> This is a gift to a person, not a charity.</li>
+      <li><strong>No refunds, with one exception.</strong> A payment made by mistake is refunded if you <a href="/contact/">write</a> within fourteen days.</li>
+    </ul>
+  </section>
+
+  <section class="contribute-hub__section" id="wall">
+    <h2>The supporters wall</h2>
+    <p>If you want to be thanked by name, there is a box for it on the payment page. Names, and nothing else, go on the <a href="/supporters/">supporters wall</a>. Leave the box empty and nothing is published.</p>
+  </section>
+
+  <section class="contribute-hub__section" id="free-ways">
+    <h2>Free ways to help</h2>
+    <ul class="contribute-hub__list">
+      <li><strong>Use it,</strong> and tell someone who cannot type yet.</li>
+      <li><strong>Report a bug</strong> through the <a href="/contact/">contact form</a>, with the steps that make it happen.</li>
+      <li><strong>Suggest a quote, a book, a poem, a drill</strong> through the <a href="/contribute/">contribute hub</a>.</li>
+      <li><strong>Send a thanks note.</strong> It goes on the <a href="/thanks-wall/">thanks wall</a> if you say so.</li>
+    </ul>
+  </section>
+</div>

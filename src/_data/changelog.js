@@ -2,12 +2,16 @@
    announces them belongs only in a build that has them, or the page
    would describe a Settings card that is not there. */
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+/* The day the switch was thrown, set beside the flag in the Pages build
+   (GT_ACCOUNTS_SINCE=YYYY-MM-DD). The entry is dated by that, not by
+   the day the code was written, because that is when it reached anyone. */
+const ACCOUNTS_SINCE = /^\d{4}-\d{2}-\d{2}$/.test(process.env.GT_ACCOUNTS_SINCE || "") ? process.env.GT_ACCOUNTS_SINCE : "2026-10-07";
 
 export default [
   ...(ACCOUNTS ? [{
-    date: "2026-10-07",
+    date: ACCOUNTS_SINCE,
     title: "Optional accounts, and profiles that follow you between devices",
-    tag: "v0.12",
+    tag: "v0.13",
     notes: [
       "Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.",
       "Add a profile to your account and it is kept the same on every device you sign in on: settings, results, personal bests, achievements, lesson and book progress, the adaptive model and your missed words. A new device that has never been used takes the account's profile in place of its empty one, so you do not end up with two.",
@@ -19,6 +23,18 @@ export default [
       "The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.",
     ],
   }] : []),
+  {
+    date: "2026-10-07",
+    title: "A support page, for people who want to say thanks with money",
+    tag: "v0.12",
+    notes: [
+      "The site has a support page (/support/) with one-time tips by card, Ko-fi and GitHub Sponsors, as plain links to each processor's own page. Nothing from any of them runs on this site: no script, no widget, no pixel.",
+      "What a donation pays for is listed in the order it would be spent: the domain, then the Cloudflare Workers plan if sign-ins ever outgrow the free one, then emailed sign-in links if those outgrow theirs. What it does not buy is listed too: nothing is unlocked, there is no premium tier and no perk, and every feature stays free for every visitor.",
+      "A supporters wall (/supporters/) names the people who gave and asked to be named, and shows nothing else: no amounts. A box on the payment page is where the name goes; leave it empty and nothing is published.",
+      "The terms say a donation is a gift, not a purchase, refundable only when made by mistake, within fourteen days. The privacy page says what a processor tells the maintainer (a name, an address, an amount, a date) and that it goes nowhere else.",
+      "The cost page, the contribute hub, why-contribute, the footer and the menu lead to the support page. Why-contribute no longer invites a pull request, which has not been possible since the licence changed.",
+    ],
+  },
   {
     date: "2026-10-06",
     title: "Test behaviour: stricter runs, failed runs, and tests built from your own words",
