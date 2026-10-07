@@ -42,6 +42,9 @@ const page = (route) => {
 const text = (html) => (html || "")
   .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
   .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+  // Inline tags join their words to what follows: "the <a>support page</a>."
+  // reads "the support page.", not "the support page ."
+  .replace(/<\/?(?:a|strong|em|b|i|code|span|abbr|time|small|mark)\b[^>]*>/gi, "")
   .replace(/<[^>]+>/g, " ")
   .replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;|&rsquo;|&lsquo;/g, "'").replace(/&hellip;/g, "...")
   .replace(/\s+/g, " ");
@@ -74,6 +77,7 @@ if (sp) {
   else chk(/data-support-pending/.test(sp) && /being set up/.test(t), "says the ways are being set up while no link is filled in");
   chk(!/<(script|iframe|img)\b[^>]*(stripe|ko-fi|kofi|github\.com\/sponsors)/i.test(sp), "loads no script, frame or image from a payment processor");
   for (const f of support.funds) chk(t.includes(f.item), `says what a donation pays for: ${f.item}`);
+  if (offered.length) chk(t.includes("this site never sees your card"), "says the site never sees a card, beside the ways to give");
   for (const s of [
     "Nothing is unlocked.",
     "no premium tier, no early access, no feature kept back for people who paid",
@@ -81,7 +85,6 @@ if (sp) {
     "No receipts for tax.",
     "A payment made by mistake is refunded if you write within fourteen days.",
     "Names, and nothing else, go on the supporters wall",
-    "this site never sees your card",
   ]) chk(t.includes(s), `says "${s.slice(0, 60)}"`);
 }
 
