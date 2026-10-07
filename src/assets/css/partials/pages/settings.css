@@ -19,6 +19,11 @@
   .settings-card{padding:var(--space-3)}
   .settings-card__actions{gap:.4rem}
   .settings-card__actions .btn{flex:1 1 auto;min-width:0}
+  /* A label beside its value takes half a phone's width and breaks an
+     email address mid-word; on a phone the label goes on top. */
+  .settings-card__field{flex-direction:column;align-items:flex-start;gap:.35rem}
+  .settings-card__field > *{max-width:100%}
+  .settings-card__field #account-email{overflow-wrap:anywhere}
 }
 
 /* ── Theme builder ───────────────────────────────────────────── */
