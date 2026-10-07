@@ -1,0 +1,18 @@
+---
+permalink: /data/search-pages.json
+eleventyExcludeFromCollections: true
+---
+{#- Pages that site search should know about but that are too many, and
+    change too often, to keep by hand in search.js's PAGES array: every
+    registered word list (forty-odd language lists landed with M7b) and
+    every keyboard layout. search.js fetches this beside the other
+    corpora and merges it into its page index, skipping any URL the
+    hand-written list already has. Same shape as a PAGES entry. -#}
+{%- set entries = [] -%}
+{%- for list in wordlists -%}
+  {%- set entries = (entries.push({ title: list.name + " word list", url: list.permalink, section: list.group }), entries) -%}
+{%- endfor -%}
+{%- for l in layouts -%}
+  {%- set entries = (entries.push({ title: l.name + " keyboard layout", url: "/settings/#set-layout", section: "Settings" }), entries) -%}
+{%- endfor -%}
+{{ entries | dump | safe }}

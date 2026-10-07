@@ -123,16 +123,27 @@ function build() {
   return el;
 }
 
+/* Pages generated at build time (every word list and keyboard layout,
+   from /data/search-pages.json, see src/search-pages.njk). They sit
+   behind the hand-written PAGES so the curated entries keep their
+   order in the empty-query lists, and a URL PAGES already has is not
+   added twice. */
+let extraPages = [];
+const allPages = () => PAGES.concat(extraPages);
+
 async function loadCorpus() {
   if (corpus) return corpus;
   try {
-    const [quotes, library, idioms, parables, poetry] = await Promise.all([
+    const [quotes, library, idioms, parables, poetry, generated] = await Promise.all([
       fetch("/data/quotes.json").then((r) => r.json()).catch(() => []),
       fetch("/data/library.json").then((r) => r.json()).catch(() => []),
       fetch("/data/idioms.json").then((r) => r.json()).catch(() => []),
       fetch("/data/parables.json").then((r) => r.json()).catch(() => []),
       fetch("/data/poetry.json").then((r) => r.json()).catch(() => []),
+      fetch("/data/search-pages.json").then((r) => r.json()).catch(() => []),
     ]);
+    const known = new Set(PAGES.map((p) => p.url));
+    extraPages = (Array.isArray(generated) ? generated : []).filter((p) => p && p.title && p.url && !known.has(p.url));
     corpus = { quotes, library, idioms, parables, poetry };
   } catch { corpus = { quotes: [], library: [], idioms: [], parables: [], poetry: [] }; }
   return corpus;
@@ -153,7 +164,7 @@ function score(needle, hay) {
 
 function search(q) {
   const out = [];
-  for (const p of PAGES) {
+  for (const p of allPages()) {
     const s = score(q, p.title) + 0.5 * score(q, p.section);
     if (s > 0) out.push({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: s });
   }
@@ -263,7 +274,7 @@ if (pageInput && pageOut) {
 
   const renderPage = () => {
     const q = pageInput.value.trim();
-    const hits = q ? search(q) : PAGES.map((p) => ({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: 1 }));
+    const hits = q ? search(q) : allPages().map((p) => ({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: 1 }));
     if (pageSummary) {
       pageSummary.textContent = q
         ? `${hits.length} match${hits.length === 1 ? "" : "es"} for "${q}"`

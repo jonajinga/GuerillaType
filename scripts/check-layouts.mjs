@@ -280,6 +280,26 @@ try {
   })();
   chk(settingsOpts.n === EXPECTED.length && settingsOpts.groups === L.LAYOUT_FAMILIES.length && settingsOpts.value === "russian" && settingsOpts.emu,
     "Settings offers every layout in family groups, shows the saved one, and has the emulation switch", JSON.stringify(settingsOpts));
+  /* C6. Discoverability: every layout and every word list is in the
+     generated search index, the search page finds them, and the human
+     sitemap lists the language lists and names every layout. */
+  const index = await page.evaluate(async (base) => (await fetch(base + "/data/search-pages.json")).json(), BASE);
+  const urls = new Set(index.map((p) => p.url));
+  const titles = index.map((p) => p.title).join("\n");
+  const listsMissing = (await import("../src/_data/wordlists.js")).default.filter((l) => !urls.has(l.permalink)).map((l) => l.id);
+  const layoutsMissing = L.LAYOUT_LIST.filter((l) => !titles.includes(l.name + " keyboard layout")).map((l) => l.id);
+  chk(listsMissing.length === 0 && layoutsMissing.length === 0, `the search index carries all ${WORDLIST_COUNT} word lists and ${L.LAYOUT_LIST.length} layouts`, [...listsMissing, ...layoutsMissing].slice(0, 5).join(", "));
+  await page.goto(`${BASE}/search/?q=Gallium`);
+  await page.waitForFunction(() => /Gallium keyboard layout/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
+  const found = await page.evaluate(() => /Gallium keyboard layout/.test(document.body.innerText));
+  await page.goto(`${BASE}/search/?q=Ukrainian 5k`);
+  await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
+  const foundList = await page.evaluate(() => /Ukrainian 5k word list/.test(document.body.innerText));
+  chk(found && foundList, "the search page finds a layout and a language list by name", `Gallium ${found}, Ukrainian 5k ${foundList}`);
+  await page.goto(`${BASE}/sitemap/`);
+  const sitemap = await page.evaluate(() => document.body.innerText);
+  const sitemapMissing = L.LAYOUT_LIST.filter((l) => !sitemap.includes(l.name)).map((l) => l.id);
+  chk(sitemapMissing.length === 0 && /Spanish 1k/.test(sitemap) && /Ukrainian 5k/.test(sitemap), "the human sitemap names every layout and lists the language lists", sitemapMissing.slice(0, 4).join(", "));
   chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 2).join(" | "));
 } catch (e) {
   chk(false, "the browser half ran to the end", String(e && e.message || e).split("\n")[0]);

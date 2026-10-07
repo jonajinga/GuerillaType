@@ -107,6 +107,15 @@ description: "Comprehensive human-readable sitemap of every page on GuerillaType
       <li><a href="/wordlists/numbers/">Numbers</a></li>
       <li><a href="/wordlists/scrabble/">Scrabble</a></li>
     </ul>
+    {# The language lists come from the registry (src/_data/wordlists.js)
+       so a new language shows up here without anyone remembering this
+       page. Twenty languages, a 1k each and a 5k for most. #}
+    <h3>Word lists in other languages</h3>
+    <ul>
+      {% for list in wordlists %}{% if list.group == "Other languages" %}
+      <li><a href="{{ list.permalink }}">{{ list.name }}</a> -- {{ list.count }} words.</li>
+      {% endif %}{% endfor %}
+    </ul>
   </details>
 
   <details class="sitemap-section" open>
@@ -119,6 +128,10 @@ description: "Comprehensive human-readable sitemap of every page on GuerillaType
       <li><a href="/stats/#contribution">Daily activity</a> -- contribution-style grid.</li>
       <li><a href="/custom/">Custom texts</a> -- manage your saved practice texts.</li>
       <li><a href="/settings/">Settings</a> -- profiles, theme, layout, JSON export.</li>
+      {# Every keyboard layout, from src/_data/layouts.js, with the
+         setting that selects it: the only page that names them all. #}
+      <li><a href="/settings/#set-layout">Keyboard layouts</a> ({{ layouts | length }}, drawn and emulated) --
+        {% for l in layouts %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
       <li><a href="/guide/">User guide</a> -- complete walkthrough of every feature.</li>
     </ul>
   </details>
