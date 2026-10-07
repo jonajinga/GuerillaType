@@ -377,3 +377,32 @@
 .sessions-table tbody td{padding:.55em .7em;border-bottom:1px solid var(--rule);vertical-align:top}
 .sessions-table tbody tr:last-child td{border-bottom:0}
 .sessions-table .r{text-align:right}
+
+/* History table (stats/history.js). The filter row and the preset row
+   are flex rows of small labelled fields that wrap at phone width;
+   the table scrolls sideways inside its wrap rather than squeezing
+   eleven columns into 390px. Everything is in the theme tokens. */
+.history{margin-top:var(--space-2)}
+.history__filters,.history__presets{display:flex;flex-wrap:wrap;gap:.6rem .9rem;align-items:flex-end;margin-bottom:var(--space-3)}
+.history__presets{padding-top:var(--space-2);border-top:1px solid var(--rule-soft)}
+.history__field{display:flex;flex-direction:column;gap:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.history__field>span{text-transform:uppercase;letter-spacing:.1em;font-size:.68rem;font-weight:600}
+.history__field select,.history__field input[type="date"],.history__field input[type="text"]{font:inherit;font-size:var(--fs-200);color:var(--fg-0);background:var(--bg-0);border:1px solid var(--rule);padding:.3em .5em;min-width:7.5em;border-radius:0}
+.history__field--check{flex-direction:row;align-items:center;gap:.45rem;padding-bottom:.35em}
+.history__field--check>span{text-transform:none;letter-spacing:0;font-size:var(--fs-200);font-weight:400;color:var(--fg-1)}
+.history__summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.history__histogram{margin:0 0 var(--space-3);border:1px solid var(--rule);padding:var(--space-3)}
+.history__histogram .chart__svg{height:160px}
+.history__table-wrap{overflow-x:auto;border:1px solid var(--rule)}
+.history__table{min-width:760px}
+.history__table thead th{white-space:nowrap;padding:0}
+.history__sort{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;background:none;border:0;padding:.5em .7em;width:100%;text-align:inherit;cursor:pointer}
+.history__sort:hover,.history__sort:focus-visible{color:var(--fg-0);outline:none;text-decoration:underline}
+.history__table th[aria-sort="ascending"] .history__sort::after{content:" \25B2";font-size:.7em}
+.history__table th[aria-sort="descending"] .history__sort::after{content:" \25BC";font-size:.7em}
+.history__table tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.history__wpm{color:var(--accent);font-weight:600}
+.history__cs{font-family:var(--font-mono);color:var(--fg-2)}
+.history__pb{display:inline-block;font-family:var(--font-sans);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.1em .45em;border:1px solid var(--good, var(--accent));color:var(--good, var(--accent))}
+.history__table tr[data-pb] td:first-child{box-shadow:inset 3px 0 0 var(--good, var(--accent))}
+.history__pager{display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}

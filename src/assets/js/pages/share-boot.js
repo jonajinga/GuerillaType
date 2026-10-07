@@ -29,6 +29,7 @@ import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
 import { unpackLog, prefsFromMask } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay } from "../share/replay.js";
+import { mountRunDetail } from "../stats/run-detail.js";
 
 const $ = (sel) => document.querySelector(sel);
 const byRole = (name) => document.querySelector(`[data-r="${name}"]`);
@@ -281,6 +282,26 @@ async function boot() {
     player = null;
   }
   if (!player && root) root.hidden = true;
+
+  /* The per-second chart, the character counts and the word strip,
+     read off the same log the player replays, against the same text
+     and under the same seven settings. Drawn at once rather than
+     after the replay has played, because most people never press
+     Play. `dur` in the query is the run's whole seconds; the log
+     itself knows when the last key fell, and analyseRun takes the
+     later of the two. */
+  try {
+    if (log && log.entries && replayText) {
+      mountRunDetail($("#tt-run-detail"), {
+        keylog: log.entries,
+        target: replayText,
+        ms: (Number(model.dur) || 0) * 1000,
+        prefs,
+      });
+    }
+  } catch (err) {
+    console.warn("[share] run detail", err);
+  }
 
   /* The namespace the /r/ gate drives, and the shape D2 reserved.
      Every method is safe to call when there is no player: a link with

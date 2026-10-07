@@ -42,6 +42,8 @@
     "theme-persistence": "node scripts/check-theme-persistence.mjs",
     "lesson-resume": "node scripts/check-lesson-resume.mjs",
     "lesson-trends": "node scripts/check-lesson-trends.mjs",
+    "stats-history": "node scripts/check-stats-history.mjs",
+    "metrics": "node scripts/check-metrics.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",
     "lesson-caps": "node scripts/check-lesson-caps.mjs",
