@@ -19,8 +19,14 @@ import { analyseRun } from "../engine/metrics.js";
 import { loadD3 } from "./d3-loader.js";
 import { htmlEscape } from "../util/dom.js";
 
-const W = 640, H = 200;
+/* The chart is drawn at the width its box actually has, measured at
+   draw time, rather than stretched from a fixed viewBox: stretching
+   squeezes the tick labels at phone width. A resize redraws it. */
 const PAD = { l: 40, r: 40, t: 14, b: 26 };
+function sizeOf(svg) {
+  const r = svg.getBoundingClientRect();
+  return { W: Math.max(300, Math.round(r.width) || 640), H: Math.max(120, Math.round(r.height) || 200) };
+}
 
 export function mountRunDetail(host, input) {
   if (!host) return null;
@@ -40,7 +46,7 @@ export function mountRunDetail(host, input) {
     </p>
     <figure class="run-detail__figure" data-run-chart>
       <div class="run-detail__chart" tabindex="0" role="img" aria-label="${htmlEscape(chartLabel(run))}" data-tip="Speed second by second. The solid line is net wpm so far, the dashed line is the raw pace of each second, and a cross marks a second with a wrong key. Hover, or focus and use the arrow keys, to read a second.">
-        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg aria-hidden="true"></svg>
         <output class="run-detail__readout" aria-live="polite"></output>
       </div>
       <figcaption class="run-detail__legend">
@@ -52,7 +58,18 @@ export function mountRunDetail(host, input) {
     ${run.words.length ? `<ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed">${run.words.map(wordHtml).join("")}</ol>` : ""}
   `;
   const chartEl = host.querySelector("[data-run-chart] .run-detail__chart");
-  drawChart(chartEl, run.series);
+  /* /r/ promises to run no script from any host but its own, because
+     its URL fragment holds what somebody typed (see tooltips.js for
+     the same rule). base.njk marks such a page on <body>; on it, and
+     for any caller that says d3: false, the chart is drawn by hand.
+     It is the same chart. */
+  const useD3 = input.d3 !== false && !(document.body && document.body.dataset.noThirdParty !== undefined);
+  drawChart(chartEl, run.series, useD3);
+  let timer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (host.isConnected) drawChart(chartEl, run.series, useD3); }, 150);
+  });
   return run;
 }
 
@@ -82,11 +99,13 @@ function wordHtml(w, i, all) {
   return `<li><button type="button" class="${cls.join(" ")}" style="--t:${t.toFixed(3)}" data-tip="${htmlEscape(detail)}" aria-label="${htmlEscape(w.word + ": " + detail)}">${htmlEscape(w.word)}</button></li>`;
 }
 
-async function drawChart(el, series) {
+async function drawChart(el, series, useD3) {
   if (!el) return;
-  const d3 = await loadD3();
+  const d3 = useD3 ? await loadD3() : null;
   const svg = el.querySelector("svg");
   if (!svg) return;
+  const { W, H } = sizeOf(svg);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const n = series.seconds;
   const yMax = Math.max(10, ...series.wpm, ...series.raw) * 1.08;
   const x = d3 ? d3.scaleLinear().domain([0, n]).range([PAD.l, W - PAD.r]) : linear([0, n], [PAD.l, W - PAD.r]);
@@ -117,29 +136,34 @@ async function drawChart(el, series) {
   });
   parts.push(`<line class="run-chart__cursor" x1="0" x2="0" y1="${PAD.t}" y2="${H - PAD.b}" hidden></line>`);
   svg.innerHTML = parts.join("");
-  wireReadout(el, svg, series, x);
+  el._runChart = { x, W, n };
+  if (!el._runWired) { el._runWired = true; wireReadout(el, svg, series); }
 }
 
 /* Reading a second off the chart: the pointer picks the nearest
    second, and once the chart has focus the arrow keys walk them. Home
    and End jump. The readout is a live region, so a screen reader
    hears the same sentence a sighted reader sees. */
-function wireReadout(el, svg, series, x) {
+function wireReadout(el, svg, series) {
   const out = el.querySelector(".run-detail__readout");
-  const cursor = svg.querySelector(".run-chart__cursor");
   const n = series.seconds;
+  const cursorEl = () => svg.querySelector(".run-chart__cursor");
   let at = -1;
   const show = (i) => {
-    if (i < 0 || i >= n) { at = -1; out.textContent = ""; cursor.setAttribute("hidden", ""); return; }
+    const cursor = cursorEl();
+    const x = el._runChart.x;
+    if (i < 0 || i >= n) { at = -1; out.textContent = ""; if (cursor) cursor.setAttribute("hidden", ""); return; }
     at = i;
     const e = series.errors[i];
     out.textContent = `${i + 1}s: ${Math.round(series.wpm[i])} wpm, ${Math.round(series.burst[i])} raw${e ? `, ${e} wrong ${e === 1 ? "key" : "keys"}` : ""}`;
+    if (!cursor) return;
     cursor.removeAttribute("hidden");
     cursor.setAttribute("x1", x(i + 1));
     cursor.setAttribute("x2", x(i + 1));
   };
   el.addEventListener("pointermove", (ev) => {
     const r = svg.getBoundingClientRect();
+    const W = el._runChart.W;
     const px = ((ev.clientX - r.left) / r.width) * W;
     const sec = Math.round(((px - PAD.l) / (W - PAD.l - PAD.r)) * n);
     show(Math.max(0, Math.min(n - 1, sec - 1)));
@@ -155,6 +179,11 @@ function wireReadout(el, svg, series, x) {
     else if (k === "Escape") next = -1;
     if (next === null) return;
     ev.preventDefault();
+    /* The practice page sends any unclaimed key to the typing input
+       (engine/input-capture.js, so that typing anywhere starts a run)
+       and that would blur the chart on the first arrow. A key the
+       chart has used stops here. */
+    ev.stopPropagation();
     show(next);
   });
   el.addEventListener("focus", () => { if (at < 0) show(n - 1); });

@@ -159,8 +159,16 @@ export function histogram(rows) {
   for (const r of rows) { if (r.wpm < lo) lo = r.wpm; if (r.wpm > hi) hi = r.wpm; }
   const span = Math.max(1, hi - lo);
   const width = span <= 40 ? 5 : span <= 150 ? 10 : 20;
-  const start = Math.floor(lo / width) * width;
-  const end = Math.floor(hi / width) * width;
+  let start = Math.floor(lo / width) * width;
+  let end = Math.floor(hi / width) * width;
+  /* A profile with one run, or a filter that leaves a tight cluster,
+     would otherwise be one bar the full width of the chart. Six bars
+     at least, the data in the middle, so a single run reads as a
+     single run. */
+  while ((end - start) / width + 1 < 6) {
+    if (start >= width) start -= width;
+    if ((end - start) / width + 1 < 6) end += width;
+  }
   const bins = [];
   for (let b = start; b <= end; b += width) bins.push({ from: b, to: b + width, n: 0 });
   for (const r of rows) {
@@ -207,7 +215,7 @@ export function mountHistory(root, sessions, opts = {}) {
     </div>
     <figure class="history__histogram">
       <figcaption class="chart__title"><span>wpm distribution</span><span data-histogram-note></span></figcaption>
-      <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of wpm across the filtered sessions" viewBox="0 0 640 160" preserveAspectRatio="none"></svg>
+      <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of wpm across the filtered sessions"></svg>
     </figure>
     <div class="history__table-wrap">
       <table class="sessions-table history__table" data-history-table>
@@ -398,17 +406,20 @@ function lenOrder(a, b) {
 }
 
 /* The histogram. d3 when it is there, for the scales and the ticks;
-   the same bars from a two-line scale when it is not. The svg is
-   stretched to its box (preserveAspectRatio none) so the bars fill
-   whatever width the section has, and text inside it is drawn at a
-   size that survives that stretch at phone width. */
+   the same bars from a two-line scale when it is not. Drawn at the
+   width the box has when it is drawn, so the labels are never
+   stretched; a filter change redraws it anyway, and a resize is rare
+   enough on this page to leave alone. */
 async function drawHistogram(svg, noteEl, rows) {
   if (!svg) return;
   const { width, bins } = histogram(rows);
   if (noteEl) noteEl.textContent = bins.length ? `${width} wpm per bar` : "";
   if (!bins.length) { svg.innerHTML = ""; return; }
   const d3 = await loadD3();
-  const W = 640, H = 160, PL = 34, PR = 10, PT = 10, PB = 24;
+  const box = svg.getBoundingClientRect();
+  const W = Math.max(300, Math.round(box.width) || 640), H = Math.max(120, Math.round(box.height) || 160);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const PL = 34, PR = 10, PT = 10, PB = 24;
   const maxN = Math.max(1, ...bins.map((b) => b.n));
   const y = d3 ? d3.scaleLinear().domain([0, maxN]).range([H - PB, PT]) : (v) => (H - PB) - (v / maxN) * (H - PB - PT);
   const ticks = d3 ? y.ticks(3).filter(Number.isInteger) : [0, Math.ceil(maxN / 2), maxN];
@@ -422,7 +433,7 @@ async function drawHistogram(svg, noteEl, rows) {
     const x0 = PL + i * slot + 2;
     const h = (H - PB) - y(b.n);
     parts.push(`<rect class="chart__bar" x="${x0}" y="${y(b.n)}" width="${Math.max(1, slot - 4)}" height="${h}"><title>${b.from}–${b.to} wpm: ${b.n}</title></rect>`);
-    if (bins.length <= 16 || i % 2 === 0) parts.push(`<text class="chart__tick" x="${x0 + (slot - 4) / 2}" y="${H - 8}" text-anchor="middle">${b.from}</text>`);
+    if (slot >= 34 || i % 2 === 0) parts.push(`<text class="chart__tick" x="${x0 + (slot - 4) / 2}" y="${H - 8}" text-anchor="middle">${b.from}</text>`);
   });
   parts.push(`<line class="chart__axis" x1="${PL}" x2="${W - PR}" y1="${H - PB}" y2="${H - PB}"></line>`);
   svg.innerHTML = parts.join("");

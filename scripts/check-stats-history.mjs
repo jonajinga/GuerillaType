@@ -270,6 +270,68 @@ await p.waitForTimeout(700);
 const empty = await p.$eval("#history-root", (el) => ({ cls: el.className, text: el.textContent.trim() }));
 chk(/stats-empty/.test(empty.cls) && /No sessions yet/.test(empty.text), "with no sessions the section keeps its empty state", empty.text.slice(0, 40));
 
+console.log("\n## The results card and the /r/ page carry the run detail");
+{
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.waitForSelector(".tt-char", { timeout: 8000 });
+  await p.click(".tt-stage").catch(() => {});
+  const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  let i = 0;
+  for (const ch of text) {
+    /* One wrong key, corrected, in the second word: the strip must
+       mark the word and the chart must carry one cross. */
+    if (i === 5) { await p.keyboard.type("x", { delay: 60 }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(ch, { delay: 60 });
+    i++;
+  }
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+  const drawn = await p.waitForSelector("#results-detail path.run-chart__wpm", { timeout: 25000 }).then(() => true).catch(() => false);
+  chk(drawn, "the per-second chart is drawn on the card");
+  const d = await p.evaluate(async () => {
+    const host = document.getElementById("results-detail");
+    const prof = await import("/assets/js/profiles.js");
+    const s = (prof.getActive().sessions || [])[0];
+    const errWord = host.querySelector(".run-words__word--err");
+    return {
+      chars: ((host.querySelector("[data-run-chars]") || {}).textContent || "").split(/\s+/).join(" ").trim(),
+      vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)),
+      errs: host.querySelectorAll(".run-chart__err").length,
+      words: host.querySelectorAll(".run-words__word").length,
+      errWords: host.querySelectorAll(".run-words__word--err").length,
+      label: errWord ? errWord.getAttribute("aria-label") : "",
+      cs: s && s.cs,
+      perWord: !!document.getElementById("results-wpm-chart"),
+    };
+  });
+  chk(/correct.*incorrect.*extra.*missed/.test(d.chars), "the character line names all four counts", d.chars.slice(0, 60));
+  chk(d.words === 10 && d.errWords === 1, "ten words in the strip, one marked with an error", `${d.words} ${d.errWords}`);
+  chk(/wrong key/.test(d.label) && /typed/.test(d.label), "the marked word says what was typed", d.label);
+  chk(d.errs === 1, "one error cross on the chart", String(d.errs));
+  chk(Array.isArray(d.cs) && d.cs.length === 4 && d.cs.join() === d.vals.join(), "the recorded cs matches the card", JSON.stringify([d.cs, d.vals]));
+  chk(d.perWord, "the per-word chart is still there");
+  await p.focus("#results-detail .run-detail__chart");
+  await p.keyboard.press("ArrowLeft");
+  const readout = await p.$eval("#results-detail .run-detail__readout", (el) => el.textContent);
+  chk(/^\d+s: \d+ wpm, \d+ raw/.test(readout), "focus plus an arrow key reads a second aloud", readout);
+  const share = await p.evaluate(async () => {
+    const btn = document.querySelector("#tt-share");
+    for (let k = 0; k < 40 && btn && !btn.dataset.shareReady; k++) await new Promise((r) => setTimeout(r, 200));
+    return btn ? btn.dataset.shareUrl : null;
+  });
+  chk(!!share && share.includes("#"), "the share link carries a replay");
+  if (share) {
+    const u = new URL(share);
+    await p.goto(B + u.pathname + u.search + u.hash, { waitUntil: "networkidle" });
+    const rDrawn = await p.waitForSelector("#tt-run-detail path.run-chart__wpm", { timeout: 25000 }).then(() => true).catch(() => false);
+    chk(rDrawn, "/r/ draws the same chart from the link");
+    const r = await p.evaluate(() => {
+      const host = document.getElementById("tt-run-detail");
+      return { vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)), words: host.querySelectorAll(".run-words__word").length };
+    });
+    chk(r.vals.join() === d.vals.join() && r.words === d.words, "/r/ reads the same counts and words off the log", JSON.stringify(r));
+  }
+}
+
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
