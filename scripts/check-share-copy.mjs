@@ -146,6 +146,16 @@ chk(!/share/i.test(sentenceAround(fx2, fx2.indexOf("leaves your device"))),
   "sentenceAround does NOT reach into the next sentence for its qualifier", JSON.stringify(sentenceAround(fx2, fx2.indexOf("leaves your device"))));
 
 const files = htmlFiles(SITE);
+
+/* Accounts are a build flag (src/_data/site.js). With them on, the
+   device-only promises are qualified ("signed out, ...") and new pages
+   owe new sentences; with them off, the old promises stand unqualified.
+   The build says which it is through the API tag on the settings page,
+   so the lists below carry a third element where the two builds differ:
+   "on" or "off". */
+const ACCOUNTS = /<meta\b[^>]*\bname=["']?gt-api["']?/i.test(readFileSync(join(SITE, "settings", "index.html"), "utf8"));
+console.log(`\nThis build has accounts ${ACCOUNTS ? "ON" : "OFF"}. Sentences owed only by the other build are skipped.`);
+const forThisBuild = (list) => list.filter((row) => !row[2] || (row[2] === "on") === ACCOUNTS);
 chk(files.length > 200, "html pages scanned", `${files.length} files`);
 
 // ── B. phrases that are now simply false, anywhere on the site ──────
@@ -161,6 +171,11 @@ const BANNED = [
   "Nothing is sent to a server",
   "None of it leaves your browser",
 ];
+if (ACCOUNTS) {
+  /* True with accounts off, false with them on. There is no qualified
+     form of "no accounts". */
+  BANNED.push("No accounts.", "There are no accounts", "has no accounts", "no accounts, no cookies", "localStorage only", "There is no database.", "No application server", "no application server to provision");
+}
 for (const phrase of BANNED) {
   const hits = [];
   for (const f of files) {
@@ -229,7 +244,26 @@ console.log("\nD. what the pages now say");
 
 const MUST = [
   ["/privacy/", "Sharing a result or a page"],
-  ["/privacy/", "Nothing leaves your device unless you press Share."],
+  ["/privacy/", "Nothing leaves your device unless you press Share.", "off"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share.", "on"],
+  ["/privacy/", "Signed in, your profiles also go to your own account", "on"],
+  ["/privacy/", "If you sign in", "on"],
+  ["/privacy/", "Google and GitHub also offer your name and your picture. Neither is stored.", "on"],
+  ["/privacy/", "What sync never stores.", "on"],
+  ["/privacy/", "The text you typed. Keystroke replays. The texts you import, their titles, and the words you mistype in them.", "on"],
+  ["/privacy/", "The copies are merged in your browser, never on the server, which only holds them.", "on"],
+  ["/privacy/", "Signed in, one first-party cookie holds your session", "on"],
+  ["/privacy/", "Delete account", "on"],
+  ["/faq/", "Sign in on both devices", "on"],
+  ["/faq/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
+  ["/settings/", "Sync now", "on"],
+  ["/settings/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
+  ["/roadmap/", "Optional accounts and sync.", "on"],
+  ["/roadmap/", "The switch is thrown once the account service is live.", "off"],
+  ["/changelog/", "Optional accounts, and profiles that follow you between devices", "on"],
+  ["/cost/", "A small database, for the people who sign in", "on"],
+  ["/cost/", "One small application server", "on"],
+  ["/blog/backup-your-profile/", "That is a convenience, not a backup", "on"],
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id"],
   ["/privacy/", "That is everything the site puts before the #."],
@@ -245,7 +279,8 @@ const MUST = [
   ["/privacy/", "The tracker is loaded with data-exclude-search and data-exclude-hash, so /practice/?book=custom:c_9f3a1b is recorded as /practice/."],
   ["/privacy/", "The pre-built preview image can never show a custom text"],
   ["/privacy/", "Umami is the only analytics this site runs."],
-  ["/about/", "Nothing leaves your device unless you press Share."],
+  ["/about/", "Nothing leaves your device unless you press Share.", "off"],
+  ["/about/", "Signed out, nothing leaves your device unless you press Share", "on"],
   ["/about/", "Cloudflare Web Analytics is wired in and switched off."],
   ["/about/", "The site runs Umami for cookieless page-view analytics"],
   ["/about/", "ride after the #, which browsers never send to this site. They travel with the link, so they go where you send it."],
@@ -256,13 +291,14 @@ const MUST = [
   ["/faq/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
   ["/faq/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
   ["/features/", "unless you press Share"],
-  ["/guide/", "Nothing leaves your device unless you press Share."],
+  ["/guide/", "Nothing leaves your device unless you press Share.", "off"],
+  ["/guide/", "Signed out, nothing leaves your device unless you press Share.", "on"],
   ["/guide/", "Cloudflare Web Analytics is wired in and switched off."],
   ["/tech-stack/", "it never sees the part of the link after #"],
   ["/cost/", "Share preview images"],
   ["/cost/", "roughly 140 MB added to each deploy"],
   ["/cost/", "every whole number of wpm up to 200, one card for anything faster"],
-  ["/cost/", "No application server"],
+  ["/cost/", "No application server", "off"],
   ["/", "The keys you press never leave your device unless you press Share."],
   ["/blog/custom-text/", "The one way the words travel is a share link you build yourself"],
   ["/blog/custom-text/", "The text stays on your device unless you share a run of it"],
@@ -279,7 +315,7 @@ const MUST = [
   ["/changelog/", "A shared result plays back."],
   ["/changelog/", "at 0.5x, 1x, 2x or 4x"],
 ];
-for (const [route, sentence] of MUST) {
+for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
   if (t === null) { chk(false, `${route} was built`, "missing"); continue; }
   chk(t.includes(sentence), `${route} says "${sentence.slice(0, 58)}${sentence.length > 58 ? "…" : ""}"`);
@@ -490,23 +526,27 @@ chk(!/Umami and Cloudflare Web Analytics are wired in/i.test(about), "about page
 console.log("\nE. the copy that must not have been deleted to pass");
 
 const SURVIVE = [
-  ["/privacy/", "No accounts. No signup. No email collection."],
-  ["/privacy/", "This site uses no cookies."],
+  ["/privacy/", "No accounts. No signup. No email collection.", "off"],
+  ["/privacy/", "Accounts are optional.", "on"],
+  ["/privacy/", "This site uses no cookies.", "off"],
+  ["/privacy/", "Signed out, this site uses no cookies.", "on"],
   ["/privacy/", "None of these include user-typed text"],
   ["/privacy/", "Export — Settings → Export JSON gives you your full profile."],
   ["/about/", "Profiles, sessions, daily activity, custom texts"],
   ["/faq/", "Where is my data stored?"],
   ["/faq/", "Why is paste disabled?"],
   ["/faq/", "Can I sync between devices?"],
-  ["/cost/", "No database"],
+  ["/cost/", "No database", "off"],
+  ["/cost/", "Signed out, there is no database entry for you", "on"],
   ["/tech-stack/", "Cloudflare Pages"],
-  ["/features/", "Everything lives in your browser's localStorage on this device."],
+  ["/features/", "Everything lives in your browser's localStorage on this device.", "off"],
+  ["/features/", "everything lives in your browser's localStorage on this device.", "on"],
   ["/guide/", "No cookies for tracking, sessions, or fingerprinting."],
   ["/blog/custom-text/", "There is no upload, no sync, no telemetry."],
   ["/roadmap/", "Scanned books come out clean."],
   ["/changelog/", "Tape (ticker) mode"],
 ];
-for (const [route, sentence] of SURVIVE) {
+for (const [route, sentence] of forThisBuild(SURVIVE)) {
   const t = pageText(route);
   if (t === null) { chk(false, `${route} was built`, "missing"); continue; }
   chk(t.includes(sentence), `${route} still says "${sentence.slice(0, 48)}${sentence.length > 48 ? "…" : ""}"`);

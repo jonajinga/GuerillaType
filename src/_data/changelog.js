@@ -1,4 +1,24 @@
+/* Accounts are behind a build flag (src/_data/site.js). The entry that
+   announces them belongs only in a build that has them, or the page
+   would describe a Settings card that is not there. */
+const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+
 export default [
+  ...(ACCOUNTS ? [{
+    date: "2026-10-07",
+    title: "Optional accounts, and profiles that follow you between devices",
+    tag: "v0.12",
+    notes: [
+      "Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.",
+      "Add a profile to your account and it is kept the same on every device you sign in on: settings, results, personal bests, achievements, lesson and book progress, the adaptive model and your missed words. A new device that has never been used takes the account's profile in place of its empty one, so you do not end up with two.",
+      "Practice already on a device is never uploaded without asking. The Account card asks, once per profile: add it to your account, or keep it on this device only.",
+      "Typing never waits on the network. A run is saved in the browser as it always was and uploaded afterwards, on a quiet moment, or when you leave the page. Offline, it waits; nothing is lost.",
+      "Two devices typing on the same day add up once. Each device uploads only what it did itself, and the totals are put together in the browser, never on the server, which holds the copies and merges nothing. Settings follow the last change, field by field, so a theme chosen on the laptop and a sound chosen on the phone both keep.",
+      "Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.",
+      "Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.",
+      "The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.",
+    ],
+  }] : []),
   {
     date: "2026-10-06",
     title: "Test behaviour: stricter runs, failed runs, and tests built from your own words",

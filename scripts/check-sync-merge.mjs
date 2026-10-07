@@ -479,6 +479,22 @@ test("a backup imported into a SYNCING profile joins its history and leaves the 
   assert.equal(merged.lifetime.bestWpm, 99);
 });
 
+test("a word missed in a text of your own never leaves the device", () => {
+  // session-recorder.js marks such a word with c:1. The blob must not
+  // carry it; the fold must not drop it; the mark must survive a fold.
+  const a = type(device("devA"), { day: "2026-03-01", miss: ["the"] });
+  a.p.missedWords.heirloom = { n: 2, last: Date.parse("2026-03-01T10:00:00Z"), c: 1 };
+  const blob = upload(a);
+  eq(Object.keys(blob.missedWords), ["the"]);
+  const b = type(device("devB"), { day: "2026-03-02", miss: ["the", "quick"] });
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.missedWords).sort(), ["heirloom", "quick", "the"]);
+  assert.equal(a.p.missedWords.heirloom.c, 1, "the mark survives the fold");
+  eq(Object.keys(upload(a).missedWords).sort(), ["quick", "the"], "and still keeps the word off the wire");
+  catchUp(b, [upload(a)]);
+  assert.equal("heirloom" in b.p.missedWords, false, "the other device never sees it");
+});
+
 test("a restored backup that JOINS its own account doubles nothing", () => {
   // The laptop has typed and uploaded. Its backup file is restored on a new
   // machine, which then signs in. The new machine has the laptop's totals

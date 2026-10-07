@@ -356,13 +356,13 @@ Multiple profiles per device. Each profile has its own:
 
 Switch profiles in Settings. The active profile is what the typing surface reads from and writes to.
 
-To move profiles between devices: Export JSON on device A → Import JSON on device B. Profiles merge by id; new ones get appended.
+To move profiles between devices: Export JSON on device A → Import JSON on device B. Profiles merge by id; new ones get appended.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each.{% endif %}
 
 ## Privacy
 
-Nothing leaves your device unless you press Share. The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share.{% endif %} The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
 
-- No accounts. No signup. No email collection.
+- {% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email.{% else %}No accounts. No signup. No email collection.{% endif %}
 - No cookies for tracking, sessions, or fingerprinting.
 - No third-party tracking scripts.
 - Umami page-view analytics: cookieless, no personal data, dashboard public at [/analytics/](/analytics/). Cloudflare Web Analytics is wired in and switched off.

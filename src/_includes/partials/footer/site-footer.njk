@@ -13,7 +13,7 @@
       <img class="site-footer__brand-mark" src="/assets/img/icon-192.png" alt="" width="75" height="75" loading="lazy" decoding="async" data-brand-mark data-brand-emoji>
       <span class="site-footer__brand-name" data-brand-greeting>Guerilla<em>Type</em></span>
     </div>
-    <p class="site-footer__tagline">A free typing tutor for everyone. No accounts. No cookies. Type better, every day.</p>
+    <p class="site-footer__tagline">A free typing tutor for everyone. {% if site.accounts.enabled %}No account needed. No tracking.{% else %}No accounts. No cookies.{% endif %} Type better, every day.</p>
     <div class="site-footer__social" role="group" aria-label="Follow + connect">
       <a class="site-footer__social-pill" href="/feed.xml" data-tip="Subscribe to the blog via RSS">
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="6.18" cy="17.82" r="2.18"/><path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83C19.56 11.43 12.57 4.44 4 4.44z"/><path d="M4 10.1v2.83c3.93 0 7.13 3.2 7.13 7.13h2.83c0-5.5-4.46-9.96-9.96-9.96z"/></svg>

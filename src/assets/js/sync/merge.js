@@ -301,9 +301,18 @@ function weightedMissScore(entry, nowMs) {
 
 const without = (o, skip) => { const out = {}; for (const k of Object.keys(obj(o))) if (!skip.includes(k)) out[k] = o[k]; return out; };
 
+/* Missed words that came from a text of the person's own are marked
+   `c` by session-recorder.js and never leave the device: an imported
+   text stays where it was imported, and so do its words. */
+function publicMissed(map) {
+  const out = {};
+  for (const [w, e] of Object.entries(obj(map))) if (e && typeof e === "object" && !e.c) out[w] = e;
+  return out;
+}
+
 /* Everything this device knows about one profile, in the shape the fold
-   below reads. `sync` (this device's bookkeeping) and the device-only
-   settings never leave. */
+   below reads. `sync` (this device's bookkeeping), the device-only
+   settings and the words of the person's own texts never leave. */
 export function toBlob(profile, deviceId, nowIso) {
   const p = obj(profile);
   return {
@@ -329,7 +338,7 @@ export function toBlob(profile, deviceId, nowIso) {
     modelAt: p.modelAt || null,
     model: { perKey: obj(p.perKey), perBigram: obj(p.perBigram), perTrigram: obj(p.perTrigram) },
 
-    missedWords: obj(p.missedWords),
+    missedWords: publicMissed(p.missedWords),
     missedWordsPeak: num(p.missedWordsPeak),
 
     sessions: arr(p.sessions),
@@ -505,6 +514,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
         if (resetCovers(resets, num(e.last), "missed")) continue;
         const cur = out[w];
         out[w] = cur ? { n: max(cur.n, e.n), last: max(cur.last, e.last) } : { n: num(e.n), last: num(e.last) };
+        // The mark that keeps a word of one's own text off the wire
+        // survives the fold; only a public sighting removes it, and
+        // that happens in the recorder, not here.
+        if (e.c || (cur && cur.c)) out[w].c = 1;
       }
     }
     const ws = Object.keys(out);

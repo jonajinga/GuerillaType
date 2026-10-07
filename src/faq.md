@@ -29,7 +29,7 @@ Use the [Contribute hub](/contribute/). Eight forms cover quotes, books, parable
 
 ## Where is my data stored?
 
-In your browser's `localStorage` on this device only. Nothing goes anywhere unless you press Share, and then a server sees numbers and a public content id, never what you typed. Clearing browser storage clears your data — export to JSON first if you want a backup. See the [Analytics page](/analytics/) for the full data story.
+In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share{% if site.accounts.enabled %} or sign in{% endif %}, and then a server sees numbers and a public content id, never what you typed. Clearing browser storage clears your data — export to JSON first if you want a backup. See the [Analytics page](/analytics/) for the full data story.
 
 ## What is in a share link?
 
@@ -55,7 +55,7 @@ Pasting would let you "type" thousands of words instantly and skew your stats. T
 
 ## Can I sync between devices?
 
-No, by design. Use Settings → Export JSON, then Import JSON on the other device.
+{% if site.accounts.enabled %}Yes. Sign in on both devices (Settings → Account) and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.{% else %}No, by design. Use Settings → Export JSON, then Import JSON on the other device.{% endif %}
 
 ## What's the maximum custom text size?
 

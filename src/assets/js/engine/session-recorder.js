@@ -236,10 +236,18 @@ export function recordSession(result, modelSerialized, link) {
       if (missed.length) {
         p.missedWords = p.missedWords || {};
         const now = Date.now();
+        /* A word missed in a text of the person's own is a word of that
+           text. It is remembered here, for practice, and marked so that
+           sync never uploads it (sync/merge.js, toBlob): the promise
+           that an imported text stays on the device covers its words.
+           Missed later in a public text, the same word is public
+           evidence and the mark comes off. */
+        const own = !!(link && link.customId);
         for (const word of missed) {
           const cur = p.missedWords[word] || { n: 0, last: 0 };
           cur.n += 1;
           cur.last = now;
+          if (own) cur.c = 1; else delete cur.c;
           p.missedWords[word] = cur;
         }
         // Cap at the top 500 most-missed (by recency-weighted count) so
