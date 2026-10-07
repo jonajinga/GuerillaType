@@ -15,6 +15,9 @@
 /* Light theme: surface is day, button shows the MOON — clicking goes to night. */
 [data-theme="light"] .theme-toggle__sun{display:none}
 [data-theme="light"] .theme-toggle__moon{display:block}
+/* Every other theme: the generated block in global.css (from
+   src/_data/themes.js) sets the same two rules per theme id, so a
+   dark preset shows the sun and a light one the moon. */
 
 /* Header icon buttons (search, etc.) — same metrics as theme-toggle. */
 .header-icon-btn{
@@ -50,6 +53,25 @@
   0%   {opacity:0;transform:translateY(-4px)}
   100% {opacity:1;transform:translateY(0)}
 }
+/* Filter box and the Light / Dark group headings (M7a). The box is
+   sticky so it stays reachable while the sixty-row list scrolls. */
+.theme-picker__filter{
+  position:sticky;top:0;z-index:1;
+  width:100%;margin:0 0 .25rem;padding:.4rem .55rem;
+  font-family:var(--font-sans);font-size:.8rem;
+  color:var(--fg-0);background:var(--bg-0);
+  border:1px solid var(--rule);border-radius:0;
+}
+.theme-picker__filter:focus{outline:2px solid var(--focus);outline-offset:1px}
+.theme-picker__group{
+  font-family:var(--font-sans);font-size:.6rem;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--fg-2);font-weight:600;
+  margin:.45rem .5rem .2rem;padding-top:.35rem;
+  border-top:1px solid var(--rule-soft);
+}
+.theme-picker__group[hidden],.theme-picker__item[hidden]{display:none}
+.theme-picker__item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .theme-picker__eyebrow{
   font-family:var(--font-sans);font-size:.6rem;
   letter-spacing:.18em;text-transform:uppercase;

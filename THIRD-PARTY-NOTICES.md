@@ -66,6 +66,27 @@ Attribution: sentences by the contributors of Tatoeba, https://tatoeba.org, CC B
 | Russian | `ru-1k`, `ru-5k` | https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 
+## Colour themes
+
+Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. MonkeyType's themes were not consulted (GPL-3.0).
+
+| Palette | Source | Licence | Retrieved | Licence seen at |
+|---|---|---|---|---|
+| Catppuccin colour palette | https://github.com/catppuccin/catppuccin | MIT | 2026-10-06 | https://raw.githubusercontent.com/catppuccin/catppuccin/main/LICENSE |
+| Dracula colour palette | https://github.com/dracula/dracula-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/dracula/dracula-theme/master/LICENSE |
+| Nord colour palette | https://github.com/nordtheme/nord | MIT | 2026-10-06 | https://api.github.com/repos/nordtheme/nord/license |
+| Gruvbox colour palette | https://github.com/morhetz/gruvbox | MIT/X11 (stated in README; repo has no LICENSE file) | 2026-10-06 | https://github.com/morhetz/gruvbox |
+| Solarized colour palette | https://github.com/altercation/solarized | MIT | 2026-10-06 | https://raw.githubusercontent.com/altercation/solarized/master/LICENSE |
+| Tokyo Night colour palette | https://github.com/folke/tokyonight.nvim | Apache-2.0 | 2026-10-06 | https://raw.githubusercontent.com/folke/tokyonight.nvim/main/LICENSE |
+| Rose Pine colour palette | https://github.com/rose-pine/rose-pine-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/rose-pine/rose-pine-theme/main/LICENSE |
+| One colour palette | https://github.com/atom/one-dark-syntax | MIT | 2026-10-06 | https://raw.githubusercontent.com/atom/one-dark-syntax/master/LICENSE.md |
+| One colour palette | https://github.com/atom/one-light-syntax | MIT | 2026-10-06 | https://raw.githubusercontent.com/atom/one-light-syntax/master/LICENSE.md |
+| GitHub colour palette | https://github.com/primer/github-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/primer/github-vscode-theme/main/LICENSE |
+| Everforest colour palette | https://github.com/sainnhe/everforest | MIT | 2026-10-06 | https://raw.githubusercontent.com/sainnhe/everforest/master/LICENSE |
+| Kanagawa colour palette | https://github.com/rebelot/kanagawa.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/rebelot/kanagawa.nvim/master/LICENSE |
+
+Typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net) under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`; there are no audio files.
+
 ## Keyboard layouts
 
 The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts. Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from MonkeyType.

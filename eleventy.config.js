@@ -5,6 +5,9 @@ import pluginRss from "@11ty/eleventy-plugin-rss";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
+/* Theme token blocks are generated from one data file; see the long
+   comment at the top of src/_data/themes.js. */
+import { themesCss } from "./src/_data/themes.js";
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
    project sitting inside a OneDrive-synced folder, OneDrive
@@ -192,7 +195,11 @@ export default function (eleventyConfig) {
         const concatenated = CSS_ORDER.map((partial) => {
           const full = path.join(CSS_DIR, partial);
           if (!fs.existsSync(full)) return "";
-          return `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n`;
+          const text = `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n`;
+          /* The theme presets follow the base tokens so they cascade over
+             them, and precede every component partial so components see
+             the preset values. */
+          return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() : text;
         }).join("\n");
         if (process.env.NODE_ENV === "development") return concatenated;
         try {
