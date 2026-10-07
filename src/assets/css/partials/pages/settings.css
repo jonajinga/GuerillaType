@@ -178,8 +178,13 @@
 /* Same height as the input it sits beside, which is also the 44px touch target. */
 .settings-card__inline-row .btn{min-height:44px}
 #account-offline{margin-top:.75rem}
+/* The sync block: one column beside its label, top-aligned. */
+#account-sync{align-items:flex-start}
+.settings-card__sync{display:flex;flex-direction:column;gap:.75rem;flex:1 1 auto;min-width:0}
+.settings-card__sync > p{margin:0}
+.settings-card__sync .settings-card__actions{margin:0}
 /* The questions sync asks: one profile per line, two answers each. */
-.settings-card__asks{list-style:none;margin:0 0 var(--space-4);padding:0;display:flex;flex-direction:column;gap:.6rem}
+.settings-card__asks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
 .settings-card__asks li{padding:.6rem .8rem;border:1px solid var(--rule);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0)}
 .settings-card__asks li p{margin:0 0 .5rem}
 .settings-card__asks .settings-card__actions{margin:0}
