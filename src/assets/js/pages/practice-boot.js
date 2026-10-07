@@ -11,6 +11,8 @@ import { TypingEngine, isMobileLike as isTouchFirstDevice } from "../engine/typi
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
 import { recordSession } from "../engine/session-recorder.js";
+import { charStats } from "../engine/metrics.js";
+import { mountRunDetail } from "../stats/run-detail.js";
 import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
@@ -1497,6 +1499,11 @@ function handleFinish(result) {
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
   const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
+  /* The four character counts the history table shows, read off the
+     keystroke log the same way the card below reads it, so the row
+     and the card cannot disagree. Four small integers, which is all
+     a stored session has room for. */
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: localeForList(state.language) }); } catch {}
   const { meta, id: sessionId } = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   result._meta = meta || {};
   /* File the keystroke log against this session, on this device only.
@@ -2294,6 +2301,7 @@ function renderResults(r) {
       <div class="results__metric" data-tip="Steadiness of your WPM across the session. Higher means you held a consistent pace; lower means big bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
     </div>
     ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+    <div id="results-detail" hidden></div>
     ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
     ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? '✓ Lesson passed — ready for the next one.' : 'Aim for 90% accuracy and 18 wpm to clear this lesson.'}</p>` : ''}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You came up short on this challenge target.'}">${r._challenge.passed ? '✓ Challenge cleared — ' + htmlEscape(r._challenge.name) : '✗ Challenge missed — ' + htmlEscape((r._challenge.reasons || []).join(", "))}</p>` : ''}
@@ -2433,6 +2441,12 @@ function renderResults(r) {
   if (r.perWordWpm && r.perWordWpm.length >= 2) {
     drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
   }
+  /* The per-second chart, the character counts and the word strip,
+     from the keystroke log. A failed run gets them too: the card is
+     the one place its numbers are ever seen. */
+  try {
+    mountRunDetail(document.getElementById("results-detail"), { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: localeForList(state.language) });
+  } catch (e) { console.warn("[results] run detail failed", e); }
   // Scroll the results card to the top of the viewport, accounting for
   // the sticky site header + practice toolbar so the card's heading isn't
   // hidden underneath them.

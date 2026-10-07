@@ -135,6 +135,18 @@ export function recordSession(result, modelSerialized, link) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* Character counts as the text stood at the end: correct,
+     incorrect, extra, missed, in that order (engine/metrics.js
+     charStats). Four small integers in an array rather than four
+     named fields, because a session record is uploaded whole by sync
+     and every byte of it is paid for a thousand times over. A record
+     written before this existed has no `cs`, and the history table
+     shows a dash for it. */
+  const cs = result.charStats;
+  if (cs && typeof cs === "object") {
+    const four = [cs.correct, cs.incorrect, cs.extra, cs.missed].map((n) => Math.max(0, Math.round(Number(n) || 0)));
+    if (four.some((n) => n > 0)) entry.cs = four;
+  }
   if (link) entry.link = linkRecord(result, link);
 
   const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [] };

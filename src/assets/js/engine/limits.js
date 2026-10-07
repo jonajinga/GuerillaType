@@ -10,8 +10,12 @@
    The whole profile lives in one localStorage value inside an origin-wide
    quota of about 5 MB, which is what these are sized against. */
 
-/* Finished runs, newest first. About 410 bytes each. */
-export const SESSIONS_CAP = 500;
+/* Finished runs, newest first. About 430 bytes each (the four
+   character counts added for the history table cost about twenty).
+   A thousand is roughly 430 KB of the quota, which is what the history
+   table on the stats page is built to page through without strain;
+   it was 500 before that table existed. */
+export const SESSIONS_CAP = 1000;
 
 /* One row per finished lesson run, for the per-lesson trend panels. */
 export const LESSON_RESULTS_CAP = 1000;
