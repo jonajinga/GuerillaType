@@ -47,7 +47,7 @@ Yes, and the words travel in the part of the link after the `#`. The site keeps 
 
 ## Why does the heatmap show wrong keys for Dvorak / Colemak?
 
-Input handling uses `KeyboardEvent.key`, which is whatever character your OS produces. The layout selector in Settings only controls how the heatmap visually arranges the keys. If you're typing in Dvorak with the OS, set the layout to Dvorak so the heatmap matches.
+Because the layout in Settings does not match the one your system types with. Typing uses whatever character your operating system produces; the layout setting decides where the heatmap and the on-screen keyboard draw each key. If your system is set to Dvorak, set the layout to Dvorak too. Or leave your system on QWERTY and switch on **Emulate this layout**: then the site types Dvorak, or any of thirty-one layouts, from your physical keys, and the heatmap matches by construction.
 
 ## Why is paste disabled?
 
@@ -87,13 +87,13 @@ Once loaded, mostly yes — the engine, all stats, and saved custom texts work w
 
 ## Why no leaderboards?
 
-Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.
+{% if site.accounts.enabled %}Not yet. They are planned, and built so that a run reaches a board only when you press Submit, after the server has replayed its keystrokes to check them. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.{% else %}Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.{% endif %}
 
 ## Can I contribute?
 
 Yes — through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
 
-- Better word lists (current ones are placeholder — looking for properly curated 1k/5k/10k common English).
-- Additional keyboard layouts (BÉPO, Norman, etc.).
-- Translations for non-English typing practice.
+- A native speaker's eye on the word lists. The twenty non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
+- Keyboard layouts that are still missing, such as BÉPO or Neo.
+- Word lists for languages not covered yet.
 - Bug reports with reproducer steps.

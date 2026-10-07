@@ -107,9 +107,15 @@ D3-driven visualizations, lazy-loaded; hand-rolled SVG fallback if D3 fails to f
 
 Multi-profile per device. Each profile has its own settings, stats, model, and progress; custom texts are shared by every profile on the device. Switch via the settings page; export the full dataset to JSON; import on another device.
 
+## Languages
+
+Word lists in twenty languages besides English: Spanish, Portuguese, French, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Vietnamese, Russian and Ukrainian. Each has its 1,000 most common words, and fourteen have 5,000, counted from sentences written by the contributors of [Tatoeba](https://tatoeba.org) and shared under CC BY 2.0 FR; each list's page credits them. Twenty code lists sit beside them, from JavaScript, TypeScript and Python to YAML and JSON. Ignore capitalization folds case the way each language does, so Turkish keeps its dotted and dotless i apart.
+
 ## Themes &amp; layouts
 
-Light + dark + system preference, with a no-flash inline script in `<head>`, eleven colour presets, and a custom theme builder with a contrast check. Five keyboard layouts for the heatmap and on-screen keyboard (QWERTY, Dvorak, Colemak, Workman, Numpad) — input handling always uses `KeyboardEvent.key`, so OS-level layout choice is what governs actual typing.
+Light + dark + system preference, with a no-flash inline script in `<head>`, eleven colour presets, and a custom theme builder with a contrast check.
+
+Thirty-one keyboard layouts and a numpad: QWERTY and its national variants (UK, AZERTY, QWERTZ, Spanish, Italian, Brazilian ABNT2, Nordic, Danish, Norwegian, Polish, Czech, Hungarian, Turkish Q), Russian and Ukrainian, Dvorak with its left-handed, right-handed and programmer variants, Colemak and Colemak-DH, Workman, Norman, and the newer alternatives: Halmak, Engram, Graphite, Canary, Gallium, Sturdy and Semimak. The heatmap, the on-screen keyboard and the finger report follow the layout you choose, and fingers are counted by physical key, so on Dvorak an o counts for the left ring finger. Typing uses whatever your system produces, unless you switch on **Emulate this layout**: then each physical key types the chosen layout's character, so you can practise Dvorak on a QWERTY machine. Emulation covers the plain and Shift layers and the layout's dead keys; AltGr characters, phone keyboards and input methods keep your system layout.
 
 ## Privacy by default
 
