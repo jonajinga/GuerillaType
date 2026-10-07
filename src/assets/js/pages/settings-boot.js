@@ -115,8 +115,12 @@ const PREF_BOOLS = [
      below: it is one answer about this device, and the practice page
      reads it beside isMobileLike() rather than per mode. */
   "physicalKeyboard",
+  /* M7a live readouts. Accuracy defaults on (it always showed); burst is opt-in. */
+  "showLiveAccuracy", "showLiveBurst",
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
+  /* M7a look and feel. */
+  "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
   /* Test behaviour card. */
   "difficulty", "confidenceMode", "indicateTypos", "quickRestart"];
 /* The three minimums: number inputs where empty or 0 means off. */
@@ -127,7 +131,7 @@ function syncPreferences() {
   const prefs = p.preferences || {};
   // Preferences that default to ON instead of OFF when undefined.
   // Each is true unless explicitly set to false in the profile.
-  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll"]);
+  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll", "showLiveAccuracy"]);
   PREF_BOOLS.forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (!el) return;
@@ -301,11 +305,93 @@ const fontPicker = document.getElementById("pref-typingFont");
 if (fontPicker) {
   fontPicker.addEventListener("change", () => {
     const v = fontPicker.value || "jetbrains-mono";
-    if (v === "jetbrains-mono") document.documentElement.removeAttribute("data-typing-font");
-    else document.documentElement.setAttribute("data-typing-font", v);
+    const local = (document.getElementById("pref-typingFontLocal") || {}).value || "";
+    if (window.applyTypingFont) window.applyTypingFont(v, local);
     broadcastPref("typingFont", v);
   });
 }
+/* M7a: the rest of the look preferences, with live preview where it
+   is cheap (every one of these is a CSS variable or attribute on
+   <html>, applied by look.js, so the preview is the real thing). */
+(function bindLook() {
+  const prefs = () => (getActive().preferences || {});
+  const local = document.getElementById("pref-typingFontLocal");
+  if (local) {
+    local.value = prefs().typingFontLocal || "";
+    const save = () => {
+      const v = local.value.trim().slice(0, 60);
+      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.typingFontLocal = v; return p; });
+      if (window.applyTypingFont) window.applyTypingFont(fontPicker ? fontPicker.value : "jetbrains-mono", v);
+    };
+    local.addEventListener("change", save);
+    local.addEventListener("input", save);
+  }
+  const ranges = [["fontSize", (v) => v.toFixed(1) + " rem", 1.8], ["maxLineWidth", (v) => v + " ch", 120]];
+  ranges.forEach(([key, fmt, dflt]) => {
+    const el = document.getElementById("pref-" + key);
+    const out = document.getElementById("pref-" + key + "-out");
+    if (!el) return;
+    const cur = Number(prefs()[key]);
+    el.value = cur ? String(cur) : String(dflt);
+    const show = () => { if (out) out.textContent = prefs()[key] ? fmt(Number(el.value)) : "auto"; };
+    show();
+    const save = () => {
+      const v = Number(el.value);
+      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = v; return p; });
+      if (window.applyTypingSizing) window.applyTypingSizing(getActive().preferences);
+      show();
+    };
+    el.addEventListener("input", save);
+    el.addEventListener("change", save);
+  });
+  /* Pace caret: the custom speed row only matters for "custom". */
+  const pace = document.getElementById("pref-paceCaret");
+  const paceRow = document.getElementById("pref-paceCaretWpm-row");
+  const paceWpm = document.getElementById("pref-paceCaretWpm");
+  if (pace && paceRow && paceWpm) {
+    const sync = () => { paceRow.hidden = pace.value !== "custom"; };
+    paceWpm.value = String(prefs().paceCaretWpm || 60);
+    sync();
+    pace.addEventListener("change", sync);
+    const saveWpm = () => {
+      const v = Math.max(5, Math.min(300, parseInt(paceWpm.value, 10) || 60));
+      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.paceCaretWpm = v; return p; });
+    };
+    paceWpm.addEventListener("change", saveWpm);
+    paceWpm.addEventListener("input", saveWpm);
+  }
+  /* Caret glide preview on this page's own caret-less surface is
+     meaningless, but the attribute must still follow the choice so
+     /practice/ picks it up without a reload. */
+  const speed = document.getElementById("pref-caretSmoothSpeed");
+  if (speed) {
+    speed.value = prefs().caretSmoothSpeed || "medium";
+  }
+  /* Sound preview box: every key typed in it plays the theme as it
+     is currently chosen; Backspace plays the error sound. Keystrokes
+     are user gestures, so the AudioContext may start here. */
+  const box = document.getElementById("sound-preview");
+  if (box) {
+    import("../engine/sounds.js").then((S) => {
+      const apply = () => S.setSoundPrefs({
+        theme: (document.getElementById("pref-soundTheme") || {}).value || "off",
+        errorSound: (document.getElementById("pref-errorSound") || {}).value || "thud",
+        volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
+      });
+      apply();
+      ["pref-soundTheme", "pref-errorSound", "pref-soundVolume"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
+      });
+      const themeSel = document.getElementById("pref-soundTheme");
+      if (themeSel) themeSel.addEventListener("change", () => S.playKey());
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace") S.playMistake();
+        else if (e.key.length === 1) S.playKey();
+      });
+    }).catch(() => {});
+  }
+})();
 // Theme preset: same pattern. When the user picks a preset inside
 // the modal iframe, both iframe and parent update.
 const themePicker = document.getElementById("pref-themePreset");
