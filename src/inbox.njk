@@ -1,0 +1,38 @@
+---
+layout: layouts/base.njk
+title: "Inbox"
+description: "Announcements about GuerillaType: new features, changes, and anything the site needs to tell everyone."
+permalink: /inbox/
+---
+{#- The inbox (M9). Every announcement is in src/_data/announcements.js
+    and printed here at build time, so the page needs nothing from any
+    server. pages/inbox-boot.js marks the ones newer than the profile's
+    read mark as new, then moves the mark to now. -#}
+<div class="inbox">
+  <header class="page__head">
+    <p class="eyebrow">Inbox</p>
+    <h1>Announcements</h1>
+    <p class="page__subtitle">News about the site, from the person who runs it. Nobody else can post here, and nothing you do here is sent anywhere.</p>
+  </header>
+
+  <p class="inbox__status" id="inbox-status" role="status"></p>
+
+  {% if announcements.length %}
+  <ol class="inbox__list" id="inbox-list">
+    {% for a in announcements %}
+    <li class="inbox__item" id="{{ a.id }}" data-announcement-at="{{ a.at }}">
+      <article>
+        <header class="inbox__head">
+          <h2 class="inbox__title">{{ a.title }}</h2>
+          <p class="inbox__meta"><time datetime="{{ a.at }}">{{ a.at | readableDate }}</time> <span class="inbox__new" hidden>New</span></p>
+        </header>
+        {% for para in a.body %}<p>{{ para }}</p>{% endfor %}
+      </article>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="stats-empty">Nothing here yet.</p>
+  {% endif %}
+</div>
+<script type="module" src="/assets/js/pages/inbox-boot.js?v={{ cssVersion }}"></script>

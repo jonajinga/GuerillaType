@@ -93,6 +93,40 @@ description: "Tune the typing experience, manage profiles, export or import your
           </div>
         </div>
       </div>
+
+      <hr class="settings-card__rule">
+
+      {# Friends (M9). A friend is a mutual follow. Handles are found
+         only by typing one exactly: there is no search and no list of
+         anybody's handles to browse. The three lists are asked for
+         only when this card is shown signed in; nothing here runs for a
+         visitor who is signed out. Wired by account-panel.js. #}
+      <div class="settings-card__field" id="account-friends">
+        <span class="settings-card__label">Friends</span>
+        <div class="settings-card__sync">
+          <p class="settings-card__sub">Follow someone by typing their handle exactly. When they follow you back you are friends, and the leaderboards&rsquo; friends filter shows you both. Nobody is told when you follow or block them, and only you see these lists.</p>
+          <form class="settings-card__inline-row" id="friends-add-form" novalidate>
+            <label for="friends-add-handle" class="visually-hidden">Handle to follow</label>
+            <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="e.g. BrassKestrel482">
+            <button type="submit" class="btn btn--small" id="friends-add">Follow</button>
+          </form>
+          <p class="settings-card__sub" id="friends-status" role="status" hidden></p>
+          <div class="friends__lists">
+            <section class="friends__list" aria-labelledby="friends-following-h">
+              <h3 id="friends-following-h" class="friends__heading">Following <span class="friends__count" id="friends-following-count"></span></h3>
+              <ul id="friends-following"></ul>
+            </section>
+            <section class="friends__list" aria-labelledby="friends-followers-h">
+              <h3 id="friends-followers-h" class="friends__heading">Follow you <span class="friends__count" id="friends-followers-count"></span></h3>
+              <ul id="friends-followers"></ul>
+            </section>
+            <section class="friends__list" aria-labelledby="friends-blocked-h">
+              <h3 id="friends-blocked-h" class="friends__heading">Blocked <span class="friends__count" id="friends-blocked-count"></span></h3>
+              <ul id="friends-blocked"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   {% endif %}
@@ -414,6 +448,56 @@ description: "Tune the typing experience, manage profiles, export or import your
         <span class="field__hint">One key to restart a test. Tab then Enter keeps working whichever you pick.</span>
       </div>
     </div>
+  </div>
+
+  {# ── Presets (M9). Wired by pages/settings-personal.js. A preset has
+     no name anybody types: it is called by its slot letter, or after
+     the test it is for, both from fixed lists (engine/social.js). ── #}
+  <div class="settings__group settings-card" id="presets">
+    <header class="settings-card__head">
+      <h2>Presets</h2>
+      <p class="settings-card__sub">Save the Practice, Typing assists and Test behaviour settings as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
+    </header>
+    <div class="presets__save" role="group" aria-label="Save a preset">
+      <label class="presets__field"><span>Slot</span>
+        <select id="preset-slot">{% for s in ["A","B","C","D","E","F","G","H"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+      </label>
+      <label class="presets__field"><span>For</span>
+        <select id="preset-practice">
+          <option value="time-15">time 15s</option>
+          <option value="time-30" selected>time 30s</option>
+          <option value="time-60">time 60s</option>
+          <option value="time-120">time 120s</option>
+          <option value="words-10">10 words</option>
+          <option value="words-25">25 words</option>
+          <option value="words-50">50 words</option>
+          <option value="words-100">100 words</option>
+          <option value="quote">quote</option>
+          <option value="adaptive">adaptive</option>
+          <option value="zen">zen</option>
+        </select>
+      </label>
+      <label class="presets__field"><span>Call it</span>
+        <select id="preset-naming">
+          <option value="letter">by its letter (Preset A)</option>
+          <option value="auto">after its test (time 30s)</option>
+        </select>
+      </label>
+      <button type="button" class="btn btn--small btn--primary" id="preset-save">Save preset</button>
+    </div>
+    <ul class="presets__list" id="preset-list" aria-label="Saved presets"></ul>
+    <p class="settings-card__sub" id="preset-status" role="status"></p>
+  </div>
+
+  {# ── Result tags (M9). The words come from a fixed list of 24
+     (engine/social.js TAGS); pages/settings-personal.js draws them. ── #}
+  <div class="settings__group settings-card" id="result-tags">
+    <header class="settings-card__head">
+      <h2>Result tags</h2>
+      <p class="settings-card__sub">Words you can put on a finished run from its results card, and filter your history by on the stats page. Choose up to 16 to offer.</p>
+    </header>
+    <div class="tag-chips" id="tag-picker" role="group" aria-label="Tags offered on the results card"></div>
+    <p class="settings-card__sub" id="tag-picker-status" role="status"></p>
   </div>
 
   <div class="settings__group">

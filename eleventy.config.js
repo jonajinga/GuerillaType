@@ -119,6 +119,7 @@ const CSS_ORDER = [
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
+  "components/social.css",
   "components/analytics-charts.css",
   "print.css",
 ];

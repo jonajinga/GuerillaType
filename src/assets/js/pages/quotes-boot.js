@@ -9,6 +9,7 @@ import {
 import { $, $$, htmlEscape, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
+import { favoriteIds, ratingOf } from "../engine/social.js";
 
 function getQuoteProgress() {
   const p = getActive();
@@ -84,8 +85,13 @@ filterBtns.forEach((b) => b.addEventListener("click", () => {
 
 search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); render(); });
 
+/* "Favourites" (M9) is a filter beside the lengths rather than a length:
+   the quotes this profile has favourited, read fresh on each render so a
+   favourite added on a quote's page shows up when you come back. */
+let favSet = new Set();
 function quoteMatches(qt) {
-  if (bucketFilter !== "all" && bucket(qt) !== bucketFilter) return false;
+  if (bucketFilter === "favorites") { if (!favSet.has(qt.id)) return false; }
+  else if (bucketFilter !== "all" && bucket(qt) !== bucketFilter) return false;
   if (!q) return true;
   const hay = `${qt.text} ${qt.author || ""} ${(qt.tags || []).join(" ")}`.toLowerCase();
   return hay.includes(q);
@@ -94,9 +100,12 @@ function quoteMatches(qt) {
 const expanded = new Set();
 
 function render() {
+  favSet = new Set(favoriteIds(getActive()));
   const filtered = allQuotes.filter(quoteMatches);
   if (!filtered.length) {
-    list.innerHTML = `<p class="muted" style="padding:var(--space-5);text-align:center">No quotes match your search.</p>`;
+    list.innerHTML = bucketFilter === "favorites" && !favSet.size
+      ? `<p class="muted" style="padding:var(--space-5);text-align:center">No favourites yet. Open a quote and press Add to favourites, or do it from a quote's results card.</p>`
+      : `<p class="muted" style="padding:var(--space-5);text-align:center">No quotes match your search.</p>`;
     return;
   }
   const inColl = collectingFor ? new Set((getCollection(collectingFor)?.ids) || []) : null;
@@ -160,7 +169,7 @@ function quoteRow(qt, inColl) {
   return `
     <tr class="corpus-table__row${isOpen ? " is-open" : ""}${done ? " is-done" : ""}" data-id="${htmlEscape(qt.id)}" tabindex="0" role="button" aria-expanded="${isOpen}">
       <td class="corpus-table__chevcol"><span class="corpus-table__chev" aria-hidden="true">${isOpen ? "▾" : "▸"}</span></td>
-      <td class="corpus-table__title">${done ? `<span class="corpus-table__check" aria-label="Completed" data-tip="You typed this">✓</span> ` : ""}${htmlEscape(preview)}</td>
+      <td class="corpus-table__title">${done ? `<span class="corpus-table__check" aria-label="Completed" data-tip="You typed this">✓</span> ` : ""}${favSet.has(qt.id) ? `<span class="corpus-table__fav" aria-label="Favourite" data-tip="In your favourites${ratingOf(getActive(), qt.id) ? `, rated ${ratingOf(getActive(), qt.id)} of 5` : ""}">♥</span> ` : ""}${htmlEscape(preview)}</td>
       <td class="corpus-table__second">${htmlEscape(qt.author || "—")}${qt.source ? `<br><span class="corpus-table__source">${htmlEscape(qt.source)}</span>` : ""}</td>
       <td class="num corpus-table__len">${len}</td>
       <td class="corpus-table__actcol">${actions}</td>

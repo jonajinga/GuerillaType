@@ -510,6 +510,33 @@ $("#reset-all").addEventListener("click", async () => {
 syncProfileSelect();
 syncSettings();
 
+/* Presets and result tags (M9). Applying a preset changes a couple of
+   dozen settings at once, so the cards get a way to repaint every
+   control from the profile: the same sync functions the page runs at
+   load, plus the few controls that only read the profile once (the
+   two sliders, the pace speed, the typing font), each re-read here and
+   applied live the way their own handlers apply them. */
+function refreshAll() {
+  syncSettings();
+  syncPreferences();
+  syncAutoAdvance();
+  const prefs = getActive().preferences || {};
+  for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {
+    const el = document.getElementById("pref-" + key);
+    const out = document.getElementById("pref-" + key + "-out");
+    if (el) el.value = String(Number(prefs[key]) || dflt);
+    if (out) out.textContent = prefs[key] ? fmt(Number(prefs[key])) : "auto";
+  }
+  const paceWpm = document.getElementById("pref-paceCaretWpm");
+  if (paceWpm) paceWpm.value = String(prefs.paceCaretWpm || 60);
+  const pace = document.getElementById("pref-paceCaret");
+  const paceRow = document.getElementById("pref-paceCaretWpm-row");
+  if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
+  if (window.applyTypingSizing) window.applyTypingSizing(prefs);
+  if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+}
+import("./settings-personal.js").then((m) => m.mountPersonal({ refresh: refreshAll })).catch((e) => console.warn("[settings] presets and tags", e));
+
 /* The Account card is only in builds with accounts switched on, and its
    code is only fetched when the card is on the page. */
 if (document.getElementById("account-card")) import("./account-panel.js").catch(() => {});

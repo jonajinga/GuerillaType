@@ -198,6 +198,10 @@ What happens to your text:
 
 To type a saved text: click the "Type" button on its card. Each segment is one practice round.
 
+## Tags, presets and favourites
+
+On a results card, press a tag to put it on that run and press it again to take it off; Settings → Result tags chooses which tags are offered (up to 16). Settings → Presets saves what you have set now into a slot for a test; Apply puts it back, and Apply and open starts that test. On a quote's page or its results card, ♡ adds it to your favourites and the stars rate it; press the same star again to clear it. The quotes page's Favourites filter lists them, and Type my favourites practises only those.
+
 ## XP and levels
 
 XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 2x at a 100-day streak), plus 50 for the first run of the day. Flagged and failed runs earn nothing. Level L needs 49 × (L − 1) + 100 XP to reach the next.

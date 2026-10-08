@@ -1,0 +1,149 @@
+/* The small controls social-lite (M9) puts on other pages' cards:
+
+     mountRunTags(el, sessionId)    the tag chips on a results card
+     mountQuoteMarks(el, quoteId)   the favourite switch and the 1-to-5
+                                    rating, on a quote's results card and
+                                    on its page at /quotes/<id>/
+
+   Both draw from the profile each time they are mounted and write
+   through personal.js, so the card, the quote page, the stats page and
+   another device (after a sync) always agree. Neither ever asks the
+   network for anything: they are part of the profile, which is in this
+   browser. Built with DOM calls only; every word on them comes from the
+   fixed lists in engine/social.js. */
+
+import { getActive } from "./profiles.js";
+import { setSessionTags, setFavorite, setRating } from "./personal.js";
+import { enabledTags, tagLabel, cleanTags, TAGS_PER_RUN, isFavorite, ratingOf, isQuoteId } from "./engine/social.js";
+
+const NOT_SAVED = "Not saved: this browser has no room left.";
+
+function note(el, cls) {
+  const p = document.createElement("p");
+  p.className = cls;
+  p.setAttribute("role", "status");
+  el.append(p);
+  return (msg) => { p.textContent = msg || ""; };
+}
+
+/* ---------------- a run's tags ---------------- */
+
+export function mountRunTags(el, sessionId) {
+  if (!el || typeof sessionId !== "string" || !sessionId) return;
+  const run = () => (getActive().sessions || []).find((s) => s && s.id === sessionId) || null;
+  if (!run()) return;
+  el.textContent = "";
+  el.classList.add("run-tags");
+  const label = document.createElement("span");
+  label.className = "run-tags__label";
+  label.id = "run-tags-label-" + sessionId;
+  label.textContent = "Tag this run";
+  const box = document.createElement("div");
+  box.className = "tag-chips";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-labelledby", label.id);
+  el.append(label, box);
+  const say = note(el, "run-tags__note");
+
+  function paint() {
+    const r = run();
+    const have = new Set(cleanTags(r && r.tags));
+    // A tag the run carries stays on its card even if it is no longer
+    // offered in Settings, so it can still be taken off.
+    const offer = [...new Set([...enabledTags(getActive()), ...have])];
+    box.textContent = "";
+    for (const id of offer) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tag-chip";
+      b.dataset.tag = id;
+      b.setAttribute("aria-pressed", have.has(id) ? "true" : "false");
+      b.textContent = tagLabel(id);
+      b.addEventListener("click", () => {
+        const cur = new Set(cleanTags((run() || {}).tags));
+        if (cur.has(id)) cur.delete(id);
+        else if (cur.size >= TAGS_PER_RUN) { say(`A run can carry up to ${TAGS_PER_RUN} tags.`); return; }
+        else cur.add(id);
+        if (!setSessionTags(sessionId, [...cur])) { say(NOT_SAVED); return; }
+        say("");
+        paint();
+      });
+      box.append(b);
+    }
+    if (!offer.length) say("No tags are offered. Choose some under Settings, Result tags.");
+  }
+  paint();
+}
+
+/* ---------------- a quote's favourite and rating ---------------- */
+
+export function mountQuoteMarks(el, quoteId) {
+  if (!el || !isQuoteId(quoteId)) return;
+  el.textContent = "";
+  el.classList.add("quote-marks");
+  el.dataset.quoteId = quoteId;
+
+  const fav = document.createElement("button");
+  fav.type = "button";
+  fav.className = "btn btn--small quote-marks__fav";
+  fav.dataset.quoteFav = "";
+
+  const stars = document.createElement("span");
+  stars.className = "quote-marks__stars";
+  stars.setAttribute("role", "radiogroup");
+  stars.setAttribute("aria-label", "Your rating of this quote");
+  const starBtns = [1, 2, 3, 4, 5].map((n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "quote-marks__star";
+    b.setAttribute("role", "radio");
+    b.dataset.rate = String(n);
+    b.setAttribute("aria-label", `${n} ${n === 1 ? "star" : "stars"}`);
+    b.textContent = "★";
+    stars.append(b);
+    return b;
+  });
+  el.append(fav, stars);
+  const say = note(el, "quote-marks__note");
+
+  function paint() {
+    const p = getActive();
+    const on = isFavorite(p, quoteId);
+    fav.setAttribute("aria-pressed", on ? "true" : "false");
+    fav.textContent = on ? "♥ Favourite" : "♡ Add to favourites";
+    const r = ratingOf(p, quoteId);
+    for (const b of starBtns) {
+      const n = Number(b.dataset.rate);
+      b.setAttribute("aria-checked", n === r ? "true" : "false");
+      b.classList.toggle("is-lit", n <= r);
+      // One star in the tab order: the chosen one, or the first.
+      b.tabIndex = (r ? n === r : n === 1) ? 0 : -1;
+    }
+    stars.title = r ? `You rated this ${r} of 5. Press it again to clear.` : "Rate this quote from 1 to 5.";
+  }
+
+  fav.addEventListener("click", () => {
+    const on = fav.getAttribute("aria-pressed") !== "true";
+    if (!setFavorite(quoteId, on)) { say(NOT_SAVED); return; }
+    say(on ? "Added to your favourites." : "Taken off your favourites.");
+    paint();
+  });
+  const rate = (n) => {
+    const next = ratingOf(getActive(), quoteId) === n ? 0 : n;
+    if (!setRating(quoteId, next)) { say(NOT_SAVED); return; }
+    say(next ? `Rated ${next} of 5.` : "Rating cleared.");
+    paint();
+  };
+  for (const b of starBtns) {
+    b.addEventListener("click", () => rate(Number(b.dataset.rate)));
+    // A radio group moves with the arrow keys.
+    b.addEventListener("keydown", (e) => {
+      const n = Number(b.dataset.rate);
+      const to = e.key === "ArrowRight" || e.key === "ArrowUp" ? Math.min(5, n + 1) : e.key === "ArrowLeft" || e.key === "ArrowDown" ? Math.max(1, n - 1) : 0;
+      if (!to) return;
+      e.preventDefault();
+      starBtns[to - 1].focus();
+    });
+  }
+  paint();
+}

@@ -17,6 +17,10 @@ import { mountRunDetail } from "../stats/run-detail.js";
    draws the line (stats/xp-view.js), so the card and the stats page
    cannot word it differently. */
 import { xpResultHtml } from "../stats/xp-view.js";
+/* Social-lite (M9): the tag chips and a quote's favourite and rating on
+   the results card, and "My favourite quotes" as a quote source. */
+import { mountRunTags, mountQuoteMarks } from "../marks-ui.js";
+import { favoriteIds } from "../engine/social.js";
 import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
@@ -559,6 +563,16 @@ async function buildText() {
         // Pre-advance for next session.
         advanceActiveIndex();
       }
+    } else if (state.quote === "favorites") {
+      /* "My favourite quotes" (M9): a random one of the quotes this
+         profile has favourited, never the one just typed when there is
+         another. With none favourited yet, any quote, and the person is
+         told why, rather than an empty surface. */
+      const ids = new Set(favoriteIds(getActive()));
+      const pool = all.filter((x) => ids.has(x.id));
+      const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
+      q = pool.length ? pickQuote(pool, "random", "", lastId) : null;
+      if (!pool.length) toast("You have no favourite quotes yet, so this one is picked at random. Add favourites from a quote's page or its results card.");
     } else {
       // Non-daily quote mode (length bucket / tag): re-pick on every
       // restart and ALSO skip the previously-served quote so Next
@@ -1595,6 +1609,9 @@ function handleFinish(result) {
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
+  /* The run's id, for the tag chips on its card (marks-ui.js): a tag is
+     filed against the session the recorder just wrote. */
+  result._sessionId = rec.saved === false ? null : (sessionId || null);
   /* The browser had no room for the run even after the recorder trimmed
      old history to make some (engine/session-recorder.js makeRoom).
      The card says so at the top, in place of "saved to this profile",
@@ -2345,6 +2362,14 @@ function nextBookUrl() {
     : `/library/${encodeURIComponent(state.bookSlug)}/`;
 }
 
+/* The quote this run typed, when it typed one of the site's quotes (from
+   quote mode, or a quote saved to My texts, which keeps its id), so its
+   card can offer the favourite switch and the rating. */
+function resultQuoteId() {
+  const cm = state._customMeta;
+  return cm && cm.kind === "quote" && typeof cm.sourceId === "string" ? cm.sourceId : null;
+}
+
 function renderResults(r) {
   // Restrict the weak-keys callout to characters that actually appeared
   // in this session's target. The lifetime perKey store would otherwise
@@ -2401,6 +2426,8 @@ function renderResults(r) {
       <div class="results__metric" data-tip="Steadiness of your WPM across the session. Higher means you held a consistent pace; lower means big bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
     </div>
     ${r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect })}
+    ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags"></div>`}
+    ${resultQuoteId() ? `<div id="tt-quote-marks"></div>` : ""}
     ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
     <div id="results-detail" hidden></div>
     ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
@@ -2518,6 +2545,10 @@ function renderResults(r) {
   if (r.failed) { const sb = document.getElementById("tt-share"); if (sb) sb.remove(); }
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else addPracticeButtons(r);
+  /* Tags and the quote's marks. Mounted after the card is in the DOM;
+     each draws from the profile and writes back through personal.js. */
+  mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
+  mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
   // Wire the testimonial-prompt dismiss button if rendered.
   const dismissBtn = document.getElementById("tt-testimonial-dismiss");

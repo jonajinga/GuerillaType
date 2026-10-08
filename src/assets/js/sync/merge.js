@@ -54,6 +54,7 @@
    before the latest reset are ignored by everyone. */
 
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "../engine/limits.js";
+import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP } from "../engine/social.js";
 
 /* ---------------- small helpers ---------------- */
 
@@ -407,6 +408,15 @@ export function toBlob(profile, deviceId, nowIso) {
     collections: arr(p.collections),
     collectionsAt: p.collectionsAt || null,
 
+    /* Social-lite (M9). Every one is a choice the person made, never
+       words they typed (engine/social.js), and each carries its own
+       times, so they travel as they are. */
+    tagDefs: obj(p.tagDefs),
+    presets: obj(p.presets),
+    favorites: arr(p.favorites),
+    ratings: obj(p.ratings),
+    inboxReadAt: str(p.inboxReadAt) || null,
+
     resets: obj(p.resets),
   };
 }
@@ -648,8 +658,118 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.collections = collections;
   P.collectionsAt = collectionsAt || null;
 
+  /* ---- social-lite (M9) ---- */
+  foldSocial(P, L, remotes, resets);
+
   P.resets = resets;
   return P;
+}
+
+/* ---------------- social-lite (M9) ----------------
+
+   Five small things a person chooses, each settled by the rule that
+   fits it. None of them is a sum and none of them is free text: every
+   value is checked against engine/social.js before it is folded, so an
+   old build, a hand-edited backup or a damaged blob cannot put words
+   (or garbage) into somebody's profile through sync.
+
+     tagDefs      which result tags are switched on. LAST WRITER PER TAG:
+                  { id: { on, at } }, the later `at` wins. Switching a
+                  tag off is a write like switching it on, so it travels.
+     presets      settings presets in slots A..H. LAST WRITER PER SLOT.
+                  Deleting writes { at, deleted: true } into the slot,
+                  which beats the older preset on every device that has
+                  it; the stamp is the deletion that travels.
+     ratings      a quote's 1..5. LAST WRITER PER QUOTE. Clearing writes
+                  r: 0 with a time, for the same reason.
+     favorites    UNION BY QUOTE with resets: un-favouriting leaves a
+                  reset note "fav:<id>" (profiles.js markReset), and a
+                  favourite made at or before a note that covers it is
+                  dropped here, on each side, before the union. Newest
+                  first, capped at FAVORITES_CAP, the id breaking ties so
+                  every device cuts the same ones.
+     inboxReadAt  the MAX: the inbox has been read up to the latest time
+                  any device read it.
+
+   And one that rides on a record of its own: a run's tags. A session is
+   unioned by id (rule 3) and the copies of one run are the same run, so
+   which copy unionById keeps does not matter except for its tags, which
+   a person may have changed on either device after the run. Each copy's
+   tags carry `tagsAt`; the latest wins, and its tags are put on the
+   kept copy. Taking a tag off is a write with a time, so it travels.
+
+   A field that comes out empty is left out of the profile rather than
+   written as {} or []. Profiles from before M9 have none of these, and
+   a fold must not make two devices disagree about a profile only
+   because one of them wrote an empty field and the other never had it. */
+
+/* Later `at` wins; between equals, the larger record as JSON, so the
+   answer never depends on which side is which. */
+const laterRecord = (x, y) => (!x ? y : !y ? x : str(y.at) > str(x.at) ? y : str(y.at) < str(x.at) ? x : JSON.stringify(y) > JSON.stringify(x) ? y : x);
+
+function lwwById(maps, keyOk, clean) {
+  const out = {};
+  for (const m of maps) {
+    for (const k of Object.keys(obj(m))) {
+      if (!keyOk(k)) continue;
+      const v = clean(m[k]);
+      if (v) out[k] = laterRecord(out[k], v);
+    }
+  }
+  return out;
+}
+const cleanTagDef = (d) => (d && typeof d === "object" && str(d.at) ? { on: d.on === true, at: str(d.at) } : null);
+const cleanRating = (e) => (e && typeof e === "object" && str(e.at) && isRating(e.r) ? { r: e.r, at: str(e.at) } : null);
+const cleanFavorite = (f) => (f && typeof f === "object" && isQuoteId(f.id) && str(f.at) ? { id: f.id, at: str(f.at) } : null);
+
+function foldSocial(P, L, remotes, resets) {
+  const all = [L, ...remotes];
+  const put = (key, value, empty) => { if (empty) delete P[key]; else P[key] = value; };
+
+  const tagDefs = lwwById(all.map((s) => s.tagDefs), isTagId, cleanTagDef);
+  put("tagDefs", tagDefs, !Object.keys(tagDefs).length);
+
+  const presets = lwwById(all.map((s) => s.presets), isPresetSlot, cleanPreset);
+  put("presets", presets, !Object.keys(presets).length);
+
+  const ratings = lwwById(all.map((s) => s.ratings), isQuoteId, cleanRating);
+  put("ratings", ratings, !Object.keys(ratings).length);
+
+  /* Favourites: resets applied to each side first, as for corpus marks
+     above, then one record per quote (the later), newest first. */
+  const favs = new Map();
+  for (const s of all) {
+    for (const raw of arr(s.favorites)) {
+      const f = cleanFavorite(raw);
+      if (!f || resetCovers(resets, f.at, "fav:" + f.id)) continue;
+      favs.set(f.id, laterRecord(favs.get(f.id), f));
+    }
+  }
+  const favorites = [...favs.values()]
+    .sort((x, y) => y.at.localeCompare(x.at) || x.id.localeCompare(y.id))
+    .slice(0, FAVORITES_CAP);
+  put("favorites", favorites, !favorites.length);
+
+  const readAt = all.reduce((t, s) => laterStr(t, s.inboxReadAt), "");
+  put("inboxReadAt", readAt, !readAt);
+
+  /* A run's tags: the latest stamped copy anywhere. */
+  const tagged = new Map();
+  for (const s of all) {
+    for (const r of arr(s.sessions)) {
+      if (!r || typeof r !== "object" || r.id == null || !str(r.tagsAt)) continue;
+      const t = { tags: cleanTags(r.tags), at: str(r.tagsAt) };
+      tagged.set(r.id, laterRecord(tagged.get(r.id), t));
+    }
+  }
+  if (tagged.size) {
+    P.sessions = P.sessions.map((r) => {
+      const t = r && tagged.get(r.id);
+      if (!t) return r;
+      if (r.tagsAt === t.at && JSON.stringify(r.tags) === JSON.stringify(t.tags)) return r;
+      return { ...r, tags: t.tags, tagsAt: t.at };
+    });
+  }
 }
 
 /* sessionsByLesson is an index into lessonResults, so it is rebuilt from

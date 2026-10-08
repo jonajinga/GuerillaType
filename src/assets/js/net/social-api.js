@@ -1,0 +1,40 @@
+/* The follow and block routes of the account API, as functions
+   (workers/api/src/social/routes.ts; the contract is in the design under
+   "Unit 1 as built").
+
+   Same arrangement as net/lb-api.js: a file of its own, but every call
+   goes through apiFetch in net/api.js, which is the one place that knows
+   the API origin, the credentials and what a 401 means. Only the Account
+   card imports this, and the card is only in builds with accounts and
+   only asks while somebody is signed in, so a signed-out visitor never
+   loads it and never sends any of these. */
+
+import { apiFetch } from "./api.js";
+
+const enc = encodeURIComponent;
+
+/* GET /friends -> { following: [{ handle, mutual, public }], followers: [handle] }.
+   `followers` are the people who follow you and whom you do not follow
+   back (and have not blocked); the ones you follow back are in
+   `following` with mutual: true. `quiet` because this is a read made
+   when the card is drawn: a 401 here must not sign anybody out from a
+   page that was only looking. */
+export const getFriends = () => apiFetch("/friends", { quiet: true });
+
+/* POST /friends/:handle -> { handle, mutual }. 404 for a handle that is
+   not an account (or one either of you has blocked: the two look the
+   same on purpose), 400 for your own, 409 too_many past 100. */
+export const followHandle = (handle) => apiFetch(`/friends/${enc(handle)}`, { method: "POST" });
+
+/* DELETE /friends/:handle -> { ok }. Idempotent. */
+export const unfollowHandle = (handle) => apiFetch(`/friends/${enc(handle)}`, { method: "DELETE" });
+
+/* GET /blocks -> { blocked: [handle] }. */
+export const getBlocks = () => apiFetch("/blocks", { quiet: true });
+
+/* POST /blocks/:handle -> { ok }. Ends any follow between you, both ways. */
+export const blockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "POST" });
+
+/* DELETE /blocks/:handle -> { ok }. Does not restore the follows the
+   block ended: following again is a separate, deliberate act. */
+export const unblockHandle = (handle) => apiFetch(`/blocks/${enc(handle)}`, { method: "DELETE" });

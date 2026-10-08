@@ -21,17 +21,25 @@
     data-share-image="{{ site.url }}/og/{{ ITEM.kind }}/{{ ITEM.id }}.png"
     data-share-kind="{{ ITEM.kind }}">Share</button>
 </div>
+{% if ITEM.kind == "quote" %}
+{# Favourite and rating (M9), drawn by marks-ui.js from the profile in
+   this browser. Quotes only: the favourites list is a quote source on
+   the practice page, and ratings are kept per quote. #}
+<div class="corpus-page__marks" id="corpus-quote-marks"></div>
+{% endif %}
 
 <script type="module">
   import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
   import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
 
   /* The item as JSON rather than data- attributes: a poem's text is
      multi-line and the HTML minifier is free to collapse whitespace
      inside an attribute value, which would quietly change what gets
      saved and typed. */
   const ITEM = {{ ITEM | dump | safe }};
+  {% if ITEM.kind == "quote" %}mountQuoteMarks(document.getElementById("corpus-quote-marks"), ITEM.id);{% endif %}
 
   /* Completion tick. corpusProgress[kind][id] is written by
      practice-boot's handleFinish when a run reaches the end of the
