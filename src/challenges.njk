@@ -5,7 +5,7 @@ description: "Sprint, marathon, mountain climb, code mode, numbers gauntlet, pan
 ---
 <header class="page__head">
   <h1>Challenges</h1>
-  <p class="page__subtitle">Practice tests with concrete goals. Each challenge has a target wpm and accuracy — clear both and your local best is saved. No leaderboards, no online scoring; just you against your own bar.</p>
+  <p class="page__subtitle">Practice tests with concrete goals. Each challenge has a target wpm and accuracy — clear both and your local best is saved. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on <a href="/leaderboards/">Leaderboards</a>.{% else %}No leaderboards, no online scoring; just you against your own bar.{% endif %}</p>
   <p class="page__hint">{{ challenges.length }} challenges total: short sprints, long endurance, accuracy gauntlets, code mode, mountain climb. Bests are kept per profile.</p>
 </header>
 

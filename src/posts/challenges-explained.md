@@ -42,4 +42,4 @@ Do not chase every challenge. There are nearly forty, and most of them you will 
 
 Do not retake a challenge ten times in a row trying for the goal. Two attempts is plenty. If you miss twice, your fingers need rest or your technique needs work -- not another rep on tired hands.
 
-Do not treat the challenges page as a leaderboard. There is no leaderboard. The badges are local; nobody else can see them. The goal is yours.
+Do not treat the challenges page as a leaderboard. {% if site.accounts.enabled %}Challenges are not on the leaderboards, which have ranked runs of their own.{% else %}There is no leaderboard.{% endif %} The badges are local; nobody else can see them. The goal is yours.

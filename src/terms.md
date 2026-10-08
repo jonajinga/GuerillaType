@@ -28,6 +28,13 @@ A donation is a gift to the site's maintainer, not a purchase. It buys no featur
 - You can end every session, or delete the account and everything stored for it, from Settings at any time. Deletion is immediate and cannot be undone.
 - Sessions may be ended, and accounts removed, where needed to keep the service running or to stop abuse.
 
+## Leaderboards
+
+- A ranked run is typed by you, at your keyboard, in one go: no scripts, macros, autotypers, replayed recordings or someone else's hands. One account per person on the boards.
+- The server replays every submission and refuses runs that fail its checks. Passing them does not guarantee an entry stays.
+- Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules. Reports go to the site's owner, who decides. If you think an entry of yours was removed by mistake, write through the [contact form](/contact/).
+- Everything on a board is public: your handle, your numbers, the date, and a replay of your keystrokes. Remove my entries on the leaderboards page takes all of it down at any time.
+
 {% endif %}## Liability
 
 GuerillaType is a hobby project. The maintainers are not liable for any data loss, missed deadlines from over-practicing, or hand strain. Take regular breaks; the WCAG 2.2 universe and your wrists will thank you.
