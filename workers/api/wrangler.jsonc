@@ -7,7 +7,11 @@
   // A later date makes the test pool fail to start and vitest hang
   // with no output. Raise it together with that package.
   "compatibility_date": "2026-08-20",
-  "observability": { "enabled": true },
+  /* Errors are logged; ordinary requests are not. A request log would
+     record every upload address, and the address carries the profile
+     name a person typed, for days, outliving a deleted account. The
+     privacy page says only failed requests leave a record. */
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
 
   // Deliberately NO nodejs_compat. Everything here runs on Web Crypto +
   // fetch. Keep it that way -- it keeps cold starts cheap, and cold start
