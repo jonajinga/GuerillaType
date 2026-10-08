@@ -36,6 +36,10 @@ Added 2026-10-08. Visitors should not see how the project is run: its analytics,
 - [ ] The search index (`src/assets/js/search.js` PAGES, `src/search-pages.njk`), `src/sitemap-human.njk`, `src/sitemap.njk`, the megamenu and hamburger panel, and the guide and FAQ sentences that send people to these pages.
 - [ ] Afterwards: run the full gate suite; several gates (`check-share-copy`, `check-notes`, `check-og-meta`, `check-item-pages`, `check-menu-subtext`) check these pages exist or carry certain sentences, and must be changed with them.
 
+## Make the footer minimal
+
+Added 2026-10-08. The footer (`src/_includes/partials/footer/site-footer.njk`) carries a tagline, three icon pills (RSS, contact, contribute), several columns of links, an Ingersoll quote, five badges (licence, cloudflare, build date, no tracking, cost) and two credit lines. Reduce it to the few links a visitor needs (for example privacy, terms, contact, support) and the copyright line. Do it together with the behind-the-scenes removal above, since several footer links and badges go anyway; then check the mobile layout and run `check-menu-subtext`, `check-share-copy` and `check-nav-scroll`, which read the footer.
+
 ## Account service follow-ups
 
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
