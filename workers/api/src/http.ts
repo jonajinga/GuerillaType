@@ -1,4 +1,4 @@
-import { isDev, type Env } from "./env.js";
+import { isDev, isLoopbackRequest, type Env } from "./env.js";
 
 export class HttpError extends Error {
   constructor(readonly status: number, readonly code: string, message?: string) {
@@ -72,6 +72,56 @@ export function assertTrustedOrigin(request: Request, env: Env): void {
   if (!origin || !credentialedOrigins(env).includes(origin)) {
     throw new HttpError(403, "forbidden_origin", "Request origin is not allowed.");
   }
+}
+
+/* The local-mode switch (isDev) relaxes cookies and CORS. That is right
+   for `wrangler dev` and wrong anywhere else, and the only thing that
+   turned it on was one config string. A Worker that believes it is local
+   but is being reached on a real hostname has been deployed with a local
+   config, so it refuses everything rather than run with those relaxations,
+   in the same way secretOf() in auth/state.ts refuses to sign with a
+   missing secret. Called once, in index.ts, before any route runs. */
+export function assertDevIsLocal(request: Request, env: Env): void {
+  if (isDev(env) && !isLoopbackRequest(request)) {
+    console.error("[guerillatype-api] APP_ORIGIN is http:// but this request did not arrive on a loopback address");
+    throw new HttpError(500, "server_misconfigured", "This server is not configured correctly.");
+  }
+}
+
+/* Read a request body, refusing it as soon as it passes `max` bytes.
+
+   Checking Content-Length alone is not enough. A chunked HTTP/1.1 body,
+   or an HTTP/2 body sent without the header, has no declared length, and
+   request.arrayBuffer() would then pull the whole thing into memory, up
+   to the platform's 100 MB request limit, before any check could run.
+   An isolate has 128 MB and serves other requests at the same time. So
+   the stream is read here with a running count and cancelled the moment
+   it goes over. A declared length that is already too large is refused
+   before a single byte is read; a declared length that lies is harmless,
+   because HTTP framing stops the body at the declared length. */
+export async function readBodyCapped(request: Request, max: number, message: string): Promise<Uint8Array> {
+  const tooLarge = () => new HttpError(413, "too_large", message);
+  const declared = request.headers.get("Content-Length");
+  if (declared !== null && Number(declared) > max) throw tooLarge();
+  if (!request.body) return new Uint8Array(0);
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      throw tooLarge();
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.byteLength; }
+  return out;
 }
 
 export function errorResponse(error: unknown, request: Request, env: Env): Response {

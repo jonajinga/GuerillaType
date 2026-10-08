@@ -4,6 +4,8 @@ import { SELF, createExecutionContext, env, waitOnExecutionContext } from "cloud
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveUser } from "../src/db.js";
 import { requestLink } from "../src/auth/email.js";
+import { sha256Hex } from "../src/crypto.js";
+import worker from "../src/index.js";
 
 const APP = "https://guerillatype.com";
 const API = "https://api.test";
@@ -24,6 +26,7 @@ beforeEach(async () => {
   outbox = [];
   mailStatus = 200;
   await env.DB.batch([
+    env.DB.prepare("DELETE FROM mail_budget"),
     env.DB.prepare("DELETE FROM magic_links"),
     env.DB.prepare("DELETE FROM sessions"),
     env.DB.prepare("DELETE FROM identities"),
@@ -34,7 +37,7 @@ beforeEach(async () => {
     if (u !== "https://api.resend.com/emails") throw new Error("unexpected outbound fetch: " + u);
     if (mailStatus !== 200) return new Response("no", { status: mailStatus });
     const body = JSON.parse(String(init!.body));
-    const link = /https:\/\/api\.test\/auth\/callback\/email\?token=[A-Za-z0-9_%-]+/.exec(body.text)![0];
+    const link = /https?:\/\/[^\s/]+\/auth\/callback\/email\?token=[A-Za-z0-9_%-]+/.exec(body.text)![0];
     outbox.push({ to: body.to[0], link, subject: body.subject, auth: new Headers(init!.headers).get("Authorization") });
     return Response.json({ id: "mail_1" });
   });
@@ -129,6 +132,162 @@ describe("asking for a link", () => {
     });
     const row = await env.DB.prepare("SELECT redirect FROM magic_links").first<any>();
     expect(row.redirect).toBe("/");
+  });
+
+  it("a return path with a tab, LF or CR is stored as / and the button lands on the app", async () => {
+    // Asked from curl, where Origin is only a header, then followed by the
+    // victim from a genuine mail.
+    for (const [i, evil] of ["/\t/evil.example/phish", "/\n/evil.example/phish", "/\r/evil.example/phish"].entries()) {
+      await SELF.fetch(`${API}/auth/email`, {
+        method: "POST", headers: { "Content-Type": "application/json", Origin: APP, "CF-Connecting-IP": ip() },
+        body: JSON.stringify({ email: `victim${i}@example.com`, redirect: evil }),
+      });
+      const row = await env.DB.prepare("SELECT redirect FROM magic_links WHERE email = ?").bind(`victim${i}@example.com`).first<any>();
+      expect(row.redirect, JSON.stringify(evil)).toBe("/");
+      const r = await submit(outbox[i]!.link);
+      expect(r.status).toBe(303);
+      expect(new URL(r.headers.get("Location")!).origin, JSON.stringify(evil)).toBe(APP);
+    }
+  });
+
+  it("a link stored before the fix with an off-site path still lands on the app", async () => {
+    for (const evil of ["/\t/evil.example/phish", "/\n/evil.example/phish", "/\r/evil.example/phish", "//evil.example/"]) {
+      const token = `legacy-token-${evil.charCodeAt(1)}-abcdefghijklmnop`;
+      await env.DB.prepare(
+        "INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+      ).bind(await sha256Hex(token), "victim@example.com", evil, new Date().toISOString(),
+        new Date(Date.now() + 600_000).toISOString()).run();
+      const r = await submit(`${API}/auth/callback/email?token=${token}`);
+      expect(r.status).toBe(303);
+      expect(new URL(r.headers.get("Location")!).origin, JSON.stringify(evil)).toBe(APP);
+    }
+  });
+
+  it("refuses an oversized body before parsing it, declared or not", async () => {
+    const big = JSON.stringify({ email: "a@example.com", redirect: "/" + "x".repeat(8000) });
+    const r = await SELF.fetch(`${API}/auth/email`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: APP, "CF-Connecting-IP": ip() }, body: big,
+    });
+    expect(r.status).toBe(413);
+    // No Content-Length: a stream that would go on for a megabyte is cut
+    // off a few kilobytes in, not read to the end.
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(c) { if (pulled >= 256) { c.close(); return; } pulled++; c.enqueue(new Uint8Array(4096).fill(32)); },
+    }, { highWaterMark: 0 });
+    const s = await SELF.fetch(`${API}/auth/email`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: APP, "CF-Connecting-IP": ip() },
+      body: stream, duplex: "half",
+    } as any);
+    expect(s.status).toBe(413);
+    expect(pulled).toBeLessThan(16);
+    const v = await SELF.fetch(`${API}/auth/email/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: API, "CF-Connecting-IP": ip() },
+      body: "token=" + "x".repeat(8000),
+    });
+    expect(v.status).toBe(413);
+    expect(outbox).toHaveLength(0);
+  });
+});
+
+describe("what asking for links can cost", () => {
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+  const seedLink = (email: string, createdHoursAgo: number) => env.DB.prepare(
+    "INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, '/', ?, ?)",
+  ).bind(crypto.randomUUID(), email, hoursAgo(createdHoursAgo), hoursAgo(createdHoursAgo - 0.25)).run();
+
+  it("one address gets at most five unused links a day, and the sixth answers as if sent", async () => {
+    for (let i = 0; i < 5; i++) await seedLink("a@example.com", 2 + i);
+    const r = await ask("a@example.com");
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true });
+    expect(outbox).toHaveLength(0);
+    // Somebody else is unaffected.
+    await ask("b@example.com");
+    expect(outbox).toHaveLength(1);
+  });
+
+  it("links that were followed do not count against the daily limit", async () => {
+    // Someone who signed in on five devices today can still sign in on a
+    // sixth: only unanswered links look like a flood.
+    for (let i = 0; i < 5; i++) {
+      await env.DB.prepare(
+        "INSERT INTO magic_links (id, email, redirect, created_at, expires_at, used_at) VALUES (?, 'a@example.com', '/', ?, ?, ?)",
+      ).bind(crypto.randomUUID(), hoursAgo(2 + i), hoursAgo(1.75 + i), hoursAgo(1.9 + i)).run();
+    }
+    await ask("a@example.com");
+    expect(outbox).toHaveLength(1);
+  });
+
+  it("once the day's mail budget is spent, asking answers 503 and sends nothing", async () => {
+    await env.DB.prepare("INSERT INTO mail_budget (day, sent) VALUES (?, 90)").bind(new Date().toISOString().slice(0, 10)).run();
+    const r = await ask("a@example.com");
+    expect(r.status).toBe(503);
+    expect((await r.json<any>()).error).toBe("email_unavailable");
+    expect(outbox).toHaveLength(0);
+    const { results } = await env.DB.prepare("SELECT id FROM magic_links").all();
+    expect(results).toHaveLength(0);
+  });
+
+  it("the budget counts every mail and is configurable", async () => {
+    const small = { ...env, MAIL_DAILY_LIMIT: "2" };
+    const statuses: number[] = [];
+    for (const who of ["a", "b", "c"]) {
+      const ctx = createExecutionContext();
+      try {
+        const r = await requestLink(new Request(`${API}/auth/email`, {
+          method: "POST", headers: { "Content-Type": "application/json", Origin: APP, "CF-Connecting-IP": ip() },
+          body: JSON.stringify({ email: `${who}@example.com` }),
+        }), small, ctx);
+        statuses.push(r.status);
+      } catch (e: any) { statuses.push(e.status); }
+      await waitOnExecutionContext(ctx);
+    }
+    expect(statuses).toEqual([200, 200, 503]);
+    expect(outbox).toHaveLength(2);
+  });
+
+  it("an IPv6 client is limited by its /64, not by each address in it", async () => {
+    const net = `2001:db8:${testNo.toString(16)}:7`;
+    const statuses: number[] = [];
+    for (let i = 0; i < 22; i++) {
+      const r = await ask(`v6person${i}@example.com`, { Origin: APP, "CF-Connecting-IP": `${net}::${(i + 1).toString(16)}` });
+      statuses.push(r.status);
+    }
+    expect(statuses.slice(0, 20).every((s) => s === 200)).toBe(true);
+    expect(statuses.slice(20)).toEqual([429, 429]);
+  });
+
+  it("asking sweeps old links through an index, in a bounded batch, and only when it adds one", async () => {
+    await seedLink("old@example.com", 30);      // expired a day and more ago
+    await seedLink("recent@example.com", 3);    // expired, but within the day
+    const plan = await env.DB.prepare(
+      `EXPLAIN QUERY PLAN DELETE FROM magic_links WHERE id IN (
+         SELECT id FROM magic_links WHERE expires_at < ? AND (used_at IS NOT NULL OR expires_at < ?) LIMIT ?)`,
+    ).bind(new Date().toISOString(), hoursAgo(24), 200).all<any>();
+    expect(JSON.stringify(plan.results)).toContain("idx_magic_links_expires");
+
+    // A throttled request adds nothing and sweeps nothing.
+    for (let i = 0; i < 3; i++) await seedLink("t@example.com", 0.1);
+    let ctx = createExecutionContext();
+    await requestLink(new Request(`${API}/auth/email`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: APP, "CF-Connecting-IP": ip() },
+      body: JSON.stringify({ email: "t@example.com" }),
+    }), env, ctx);
+    await waitOnExecutionContext(ctx);
+    expect(await env.DB.prepare("SELECT id FROM magic_links WHERE email = 'old@example.com'").first()).not.toBeNull();
+
+    ctx = createExecutionContext();
+    await requestLink(new Request(`${API}/auth/email`, {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: APP, "CF-Connecting-IP": ip() },
+      body: JSON.stringify({ email: "new@example.com" }),
+    }), env, ctx);
+    await waitOnExecutionContext(ctx);
+    const left = (await env.DB.prepare("SELECT email FROM magic_links ORDER BY email").all<any>()).results.map((r) => r.email);
+    expect(left).not.toContain("old@example.com");
+    expect(left).toContain("recent@example.com");
+    expect(left).toContain("new@example.com");
   });
 });
 
@@ -248,7 +407,7 @@ describe("account deletion", () => {
 
 describe("on a local http origin", () => {
   it("returns the link to the caller and sends no mail, so sign-in can be tested without a mail provider", async () => {
-    const dev = { ...env, APP_ORIGIN: "http://localhost:8765", RESEND_API_KEY: undefined };
+    const dev = { ...env, APP_ORIGIN: "http://localhost:8765", DEV_LINKS: "1", RESEND_API_KEY: undefined };
     const ctx = createExecutionContext();
     const r = await requestLink(new Request("http://localhost:8791/auth/email", {
       method: "POST",
@@ -260,6 +419,56 @@ describe("on a local http origin", () => {
     expect(body.ok).toBe(true);
     expect(body.devLink).toMatch(/^http:\/\/localhost:8791\/auth\/callback\/email\?token=/);
     expect(outbox).toHaveLength(0);
+  });
+
+  /* The link goes back to the caller only when all three hold: an http://
+     app origin, DEV_LINKS=1, and a request that reached a loopback host.
+     Any one alone used to be enough (the first), and that turned a
+     deployed Worker with a staging config into one that signs anyone in. */
+  const devAsk = (e: any, url = "http://localhost:8791/auth/email") => {
+    const ctx = createExecutionContext();
+    return requestLink(new Request(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "http://localhost:8765", "CF-Connecting-IP": ip() },
+      body: JSON.stringify({ email: "someone-else@example.com", redirect: "/settings/" }),
+    }), e, ctx).then(async (r) => { await waitOnExecutionContext(ctx); return r; });
+  };
+
+  it("an http origin WITHOUT DEV_LINKS=1 mails the link and never returns it", async () => {
+    const r = await devAsk({ ...env, APP_ORIGIN: "http://localhost:8765" });
+    expect(await r.json()).toEqual({ ok: true });
+    expect(outbox).toHaveLength(1);
+    // And with no mail key, it is not logged either: it is refused.
+    await expect(devAsk({ ...env, APP_ORIGIN: "http://localhost:8765", RESEND_API_KEY: undefined }))
+      .rejects.toMatchObject({ status: 503, code: "email_unavailable" });
+  });
+
+  it("DEV_LINKS=1 on a request to a real hostname does not return the link", async () => {
+    const staging = { ...env, APP_ORIGIN: "http://staging.guerillatype.com", DEV_LINKS: "1" };
+    const r = await devAsk(staging, "https://api.guerillatype.com/auth/email");
+    expect(await r.json()).toEqual({ ok: true });
+  });
+
+  it("a Worker with an http origin refuses every request that did not arrive on localhost", async () => {
+    // This is the deployed-with-a-local-config case end to end: nothing
+    // runs at all, so the relaxed cookies and CORS list cannot either.
+    const staging = { ...env, APP_ORIGIN: "http://staging.guerillatype.com", DEV_LINKS: "1" };
+    for (const [method, path] of [["POST", "/auth/email"], ["GET", "/health"], ["OPTIONS", "/sync"]]) {
+      const ctx = createExecutionContext();
+      const r = await worker.fetch(new Request(`https://api.guerillatype.com${path}`, {
+        method,
+        headers: { "Content-Type": "application/json", Origin: "http://staging.guerillatype.com" },
+        ...(method === "POST" ? { body: JSON.stringify({ email: "victim@example.com" }) } : {}),
+      }), staging, ctx);
+      await waitOnExecutionContext(ctx);
+      expect(r.status, path).toBe(500);
+      expect((await r.json<any>()).error, path).toBe("server_misconfigured");
+    }
+    expect(outbox).toHaveLength(0);
+    // The same config on localhost is fine.
+    const ctx = createExecutionContext();
+    const ok = await worker.fetch(new Request("http://localhost:8791/health"), { ...env, APP_ORIGIN: "http://localhost:8765" }, ctx);
+    expect(ok.status).toBe(200);
   });
 
   it("production with no mail key answers 503 instead of pretending", async () => {

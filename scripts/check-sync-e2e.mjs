@@ -82,6 +82,9 @@ const api = spawn(process.execPath, [
   WRANGLER, "dev", "--port", PORT, "--persist-to", stateDir,
   "--var", `APP_ORIGIN:${B}`,
   "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  // Emailed links come back to the page (the Worker also checks that the
+  // origin is http:// and that the request arrived on localhost).
+  "--var", "DEV_LINKS:1",
   "--show-interactive-dev-session=false",
 ], { cwd: join(ROOT, "workers", "api"), env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
 api.stdout.on("data", (d) => { apiLog += d; });
