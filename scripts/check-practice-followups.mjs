@@ -332,7 +332,11 @@ const readSession = (pg) => pg.evaluate(() => {
   const landed = await active();
   chk(landed.id === "tt-results", "B. the results card takes focus when it appears", JSON.stringify(landed.key));
 
-  const cardOrder = await page.$$eval("#tt-results a[href], #tt-results button, #tt-results [tabindex]:not([tabindex='-1'])",
+  /* An element with tabindex=-1 is not a tab stop. The run detail's
+     word strip is one stop with the arrow keys inside it (the first
+     word takes the tab, the rest are -1), so its other words are not
+     in the Tab order and must not be expected there. */
+  const cardOrder = await page.$$eval("#tt-results a[href]:not([tabindex='-1']), #tt-results button:not([tabindex='-1']), #tt-results [tabindex]:not([tabindex='-1'])",
     (els) => els.map((el) => "card/" + (el.id || (el.tagName + ":" + (el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 24))))));
   chk(cardOrder.length >= 3, "B. the card has actions to reach", JSON.stringify(cardOrder));
   const walked = [];

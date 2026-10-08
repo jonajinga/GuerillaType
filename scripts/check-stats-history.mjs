@@ -457,6 +457,40 @@ for (const kind of ["poem", "parable"]) {
   chk(Math.abs(fin - Math.round(link.wpm)) <= 1, `the chart finishes at the card's ${Math.round(link.wpm)} wpm`, got.sum);
 }
 
+/* A browser with no room left: the profiles write is refused. The run
+   used to be celebrated and lost; now the card says it was not saved. */
+console.log("\n## A run the browser has no room for is reported on the card, not celebrated");
+{
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.evaluate(() => { localStorage.clear(); });
+  await p.reload({ waitUntil: "networkidle" });
+  await p.waitForSelector(".tt-char", { timeout: 8000 });
+  await p.evaluate(() => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === "tt:profiles" && window.__refuseProfiles) { const e = new Error("full"); e.name = "QuotaExceededError"; throw e; }
+      return real.call(this, k, v);
+    };
+    window.__refuseProfiles = true;
+  });
+  await p.click(".tt-stage").catch(() => {});
+  const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  for (const ch of text) await p.keyboard.type(ch, { delay: 60 });
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+  const card = await p.evaluate(async () => {
+    const prof = await import("/assets/js/profiles.js");
+    const note = document.getElementById("tt-not-saved");
+    return {
+      note: note ? note.textContent : "",
+      best: !!document.querySelector("#tt-results .results__pr"),
+      stored: (prof.getActive().sessions || []).length,
+    };
+  });
+  chk(/no room left/i.test(card.note), "the card says the run was not saved", card.note.slice(0, 80));
+  chk(!card.best && card.stored === 0, "and claims no best for a run that is not stored", JSON.stringify(card));
+  await p.evaluate(() => { window.__refuseProfiles = false; });
+}
+
 await b.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

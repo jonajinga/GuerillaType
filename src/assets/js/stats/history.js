@@ -349,10 +349,15 @@ export function mountHistory(root, sessions, opts = {}) {
     drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown, $("[data-histogram-list]"));
   }
 
+  /* `data-history-id`, not `data-session-id`: the second is the hook
+     the Recent sessions list on the same page hangs its Share buttons
+     on, and anything that looks for every row with a session id (the
+     share gate does) found these too and counted them as rows that
+     had lost their Share button. */
   function rowHtml(r) {
     const when = new Date(r.at);
     const csText = r.cs ? r.cs.join(" / ") : "—";
-    return `<tr data-session-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
+    return `<tr data-history-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
       <td>${htmlEscape(r.mode)}</td>
       <td>${htmlEscape(r.lang) || "—"}</td>
