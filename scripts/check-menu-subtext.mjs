@@ -9,10 +9,8 @@
      B. Every hamburger item still carries a haystack with more words
         than its label, and filtering by a description word still finds
         the page (search did not lose the descriptions with the text).
-     C. A megamenu item is one row: no taller than its 32 px chip (or
-        its line) plus padding, the label does not wrap, and the chip
-        is vertically centred on the label rather than hanging above a
-        missing second line.
+     C. A megamenu item is one row: no taller than its line plus
+        padding, and the label does not wrap. No item carries an icon.
      D. Hamburger links keep their 44 px touch height at 375 px.
      E. Nothing else in the menus changed: the same labels and hrefs as
         the navigation data, in the same order.
