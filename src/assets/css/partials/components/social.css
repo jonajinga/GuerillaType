@@ -1,0 +1,117 @@
+/* Social-lite (M9): tag chips (Settings and the results card), the
+   favourite switch and star rating (a quote's results card and its
+   page), presets in Settings, the friends lists on the Account card,
+   the inbox page, and the unread count on the menu.
+
+   Same square, monochrome language as the rest of the site: a pressed
+   chip is filled with the text colour, the way a pressed quotes filter
+   is, and the accent is kept for the one number that matters (the
+   unread count) and the stars that are lit. */
+
+/* ---- tag chips ---- */
+.tag-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.25rem 0}
+.tag-chip{
+  min-height:36px;padding:.3rem .7rem;
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);
+  background:transparent;border:1px solid var(--rule);border-radius:0;cursor:pointer;
+  transition:background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.tag-chip:hover{border-color:var(--fg-0);color:var(--fg-0)}
+.tag-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tag-chip[aria-pressed="true"]{background:var(--fg-0);border-color:var(--fg-0);color:var(--bg-0)}
+
+/* On the results card. */
+.run-tags{margin:var(--space-4) 0 0;display:flex;flex-direction:column;gap:.35rem}
+.run-tags__label{
+  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);
+  text-transform:uppercase;letter-spacing:.14em;
+}
+.run-tags__note,.quote-marks__note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.run-tags__note:empty,.quote-marks__note:empty{display:none}
+
+/* ---- favourite and rating ---- */
+.quote-marks{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:var(--space-3) 0 0}
+.quote-marks__fav[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.quote-marks__stars{display:inline-flex;gap:.1rem}
+.quote-marks__star{
+  width:36px;height:36px;padding:0;
+  font-size:1.25rem;line-height:1;color:var(--fg-3);
+  background:transparent;border:0;cursor:pointer;
+}
+.quote-marks__star.is-lit{color:var(--accent)}
+.quote-marks__star:hover{color:var(--fg-0)}
+.quote-marks__star:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.quote-marks .quote-marks__note{flex-basis:100%}
+.corpus-page__marks{padding-top:var(--space-3)}
+.corpus-table__fav{color:var(--accent)}
+
+/* ---- presets (Settings) ---- */
+.presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}
+.presets__field{display:flex;flex-direction:column;gap:.25rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.presets__field select{min-height:44px}
+.presets__save .btn{min-height:44px}
+.presets__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.presets__item{
+  display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:.25rem 1rem;align-items:center;
+  padding:.6rem .8rem;border:1px solid var(--rule);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0);
+}
+.presets__name strong{display:inline-block;min-width:1.4em}
+.presets__what{grid-column:1;color:var(--fg-2)}
+.presets__acts{grid-column:2;grid-row:1 / span 2;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end}
+.presets__empty{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+@media (max-width:600px){
+  .presets__item{grid-template-columns:1fr}
+  .presets__acts{grid-column:1;grid-row:auto;justify-content:flex-start}
+}
+
+/* ---- friends (Account card) ---- */
+.friends__lists{display:grid;grid-template-columns:repeat(auto-fit, minmax(14rem, 1fr));gap:var(--space-4)}
+.friends__heading{margin:0 0 .4rem;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
+.friends__count{text-transform:none;letter-spacing:0;font-weight:400}
+.friends__list ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.friends__row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-0)}
+.friends__handle{font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.friends__mutual{padding:0 .4rem;border:1px solid var(--fg-0);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
+.friends__acts{display:inline-flex;gap:.3rem;margin-left:auto}
+.friends__empty{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+#account-friends{align-items:flex-start}
+
+/* ---- history (stats) ---- */
+.history__tags{white-space:normal}
+.history__tag{display:inline-block;padding:0 .35rem;border:1px solid var(--rule);font-size:.75rem;color:var(--fg-1);margin:0 .15rem .15rem 0}
+
+/* ---- inbox ---- */
+.inbox{max-width:760px;margin:0 auto;padding:0 var(--space-4) var(--space-7)}
+.inbox__status{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);margin:0 0 var(--space-4)}
+.inbox__status:empty{display:none}
+.inbox__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-5)}
+.inbox__item{padding:var(--space-4) var(--space-5);border:1px solid var(--rule)}
+.inbox__item.is-new{border-color:var(--fg-0)}
+.inbox__title{margin:0;font-size:var(--fs-500)}
+.inbox__meta{margin:.25rem 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+.inbox__new{margin-left:.5rem;padding:0 .4rem;background:var(--accent);color:var(--bg-0);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
+
+/* ---- the unread count on the menu ---- */
+.nav-panel__inbox{
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  margin:0 var(--space-4) var(--space-3);padding:.55rem .9rem;
+  border:1px solid var(--fg-0);color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
+}
+.nav-panel__inbox[hidden]{display:none}
+.nav-panel__badge{
+  display:inline-block;padding:0 .4rem;background:var(--accent);color:var(--bg-0);
+  font-family:var(--font-sans);font-size:.7rem;font-weight:var(--fw-semibold);line-height:1.5;
+}
+.nav-panel__badge[hidden],.nav-panel__badge:empty{display:none}
+/* Beside the Inbox link under Site, over the right end of its row. */
+.nav-panel__item--inbox{position:relative}
+.nav-panel__item--inbox > .nav-panel__badge{position:absolute;right:var(--space-4);top:50%;transform:translateY(-50%);pointer-events:none}
+.hamburger__badge{
+  position:absolute;top:3px;right:3px;min-width:14px;height:14px;padding:0 3px;
+  background:var(--accent);color:var(--bg-0);
+  font-family:var(--font-sans);font-size:9px;font-weight:var(--fw-semibold);line-height:14px;text-align:center;
+  pointer-events:none;
+}
+.hamburger__badge[hidden]{display:none}

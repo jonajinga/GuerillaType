@@ -417,6 +417,44 @@ if (panel) {
 /* Profile card -- show streak / sessions / best-wpm if the user has any
    data. Reads localStorage directly to avoid loading the full profiles
    module here; the schema is stable enough to inspect inline. */
+/* The inbox's unread count (M9): on the menu button, on a line at the
+   top of the menu, and beside the Inbox link under Site. The
+   announcements' times are in the page (data-inbox-dates, written by
+   the build from src/_data/announcements.js) and the read mark is
+   profile.inboxReadAt, so this is a comparison of strings in the
+   browser and nothing else: no request, signed in or not.
+
+   Read straight from storage, like the profile card below, rather than
+   through profiles.js: this runs on every page, and reading must not
+   create a profile for a visitor who has never typed. The comparison is
+   engine/social.js unreadCount, written out here so every page does not
+   fetch that module for three lines. Repainted whenever the profile is
+   saved, which is how opening /inbox/ clears the count on the page it
+   is opened on. */
+function paintInboxCount() {
+  const line = document.querySelector("[data-inbox-line]");
+  if (!line) return;
+  const dates = (line.getAttribute("data-inbox-dates") || "").split(" ").filter(Boolean);
+  let readAt = "";
+  try {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "null");
+    let activeId = null;
+    try { activeId = JSON.parse(localStorage.getItem("tt:active-profile")); } catch {}
+    const p = Array.isArray(ps) ? (ps.find((x) => x && x.id === activeId) || ps[0]) : null;
+    if (p && typeof p.inboxReadAt === "string") readAt = p.inboxReadAt;
+  } catch { /* unreadable storage: everything counts as unread */ }
+  const n = dates.filter((d) => d > readAt).length;
+  const text = n ? `${n} new` : "";
+  line.hidden = !n;
+  document.querySelectorAll("[data-inbox-count]").forEach((el) => { el.textContent = text; el.hidden = !n; });
+  const dot = document.querySelector("[data-inbox-dot]");
+  if (dot) { dot.textContent = n > 9 ? "9+" : n ? String(n) : ""; dot.hidden = !n; }
+  const ham = document.getElementById("hamburger-btn");
+  if (ham) ham.setAttribute("aria-label", n ? `Open menu (${n} unread ${n === 1 ? "announcement" : "announcements"})` : "Open menu");
+}
+paintInboxCount();
+window.addEventListener("gt:profiles-saved", paintInboxCount);
+
 function paintNavProfileCard() {
   const card = document.getElementById("nav-panel-profile");
   if (!card) return;

@@ -282,6 +282,12 @@ const MUST = [
   ["/privacy/", "That request carries no cookie and nothing about you, and it is the only request a signed-out visit makes to the account service.", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
+  /* Social-lite (M9): what the profile holds besides runs, and that none
+     of it is words; and that following is by exact handle, with no
+     directory. */
+  ["/privacy/", "Tags come from a fixed list of words, presets are named by a letter or by their test, and favourites and ratings are a quote's id and a number, so none of them holds words you typed.", "on"],
+  ["/privacy/", "by typing a handle exactly: there is no search and no list of anyone's handles to browse.", "on"],
+  ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],

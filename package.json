@@ -46,6 +46,7 @@
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",
     "leaderboards": "node scripts/check-leaderboards.mjs",
+    "social": "node scripts/check-social.mjs",
     "ranked-words": "node scripts/build-ranked-words.mjs",
     "bigram-chord": "node scripts/check-bigram-chord.mjs",
     "adaptive-drills": "node scripts/check-adaptive-drills.mjs",

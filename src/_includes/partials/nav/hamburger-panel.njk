@@ -58,6 +58,15 @@
            autocomplete="off" autocapitalize="off" spellcheck="false">
   </div>
 
+  {#- The inbox's unread count (M9). The build writes every
+      announcement's time here (src/_data/announcements.js) and main.js
+      compares them with the profile's read mark, in this browser: the
+      count costs no request. The line shows only when there is
+      something unread; the Inbox link under Site is always there. -#}
+  <a class="nav-panel__inbox" href="/inbox/" id="nav-inbox" data-inbox-line data-inbox-dates="{% for a in announcements %}{{ a.at }}{% if not loop.last %} {% endif %}{% endfor %}" hidden>
+    <span class="nav-panel__inbox-label">Inbox</span>
+    <span class="nav-panel__badge" data-inbox-count></span>
+  </a>
   {% if site.accounts.enabled %}
   <p class="nav-panel__account" data-account-line hidden>Signed in as <a href="/settings/#account-card"><strong data-account-handle></strong></a></p>
   {% endif %}
@@ -143,6 +152,8 @@
         </span>
       </summary>
       <ul class="nav-panel__list">
+        {#- The count sits beside the link, not in it: a menu link holds its label alone (check-menu-subtext D). -#}
+        <li class="nav-panel__item nav-panel__item--inbox" data-haystack="inbox announcements news notices updates unread messages site"><a href="/inbox/"><span class="nav-panel__item-label">Inbox</span></a><span class="nav-panel__badge" data-inbox-count hidden></span></li>
         <li class="nav-panel__item" data-haystack="search find ctrl k any page site"><a href="/search/"><span class="nav-panel__item-label">Search</span></a></li>
         <li class="nav-panel__item" data-haystack="sitemap full index pages every page one list"><a href="/sitemap/"><span class="nav-panel__item-label">Site index</span></a></li>
         <li class="nav-panel__item" data-haystack="rss feed subscribe blog"><a href="/feed.xml"><span class="nav-panel__item-label">RSS feed</span></a></li>

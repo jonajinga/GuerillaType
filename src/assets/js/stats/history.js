@@ -24,11 +24,15 @@
 import { htmlEscape } from "../util/dom.js";
 import { localDayIso } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
+import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 
 export const PAGE_SIZE = 50;
 export const PRESETS_MAX = 8;
 
-const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false };
+/* `tag` (M9): one of the fixed result tags (engine/social.js), put on a
+   run from its results card. A saved preset made before tags existed
+   has no `tag` and reads as "any". */
+const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false, tag: "" };
 
 const COLUMNS = [
   ["at", "When", "l"],
@@ -75,6 +79,7 @@ export function buildRows(sessions) {
       ms: Number(s.ms) || 0,
       cs,
       suspect: !!s.suspect,
+      tags: cleanTags(s.tags),
       pb: false,
     };
   });
@@ -126,6 +131,7 @@ export function applyFilter(rows, f) {
     if (q.from && r.day < q.from) return false;
     if (q.to && r.day > q.to) return false;
     if (q.pb && !r.pb) return false;
+    if (q.tag && !(r.tags || []).includes(q.tag)) return false;
     return true;
   });
 }
@@ -175,7 +181,7 @@ export function sortRows(rows, key, dir) {
    =HYPERLINK that sends the row to somebody's server. Numbers are
    left alone, so a negative number stays a number. */
 export function toCsv(rows) {
-  const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", "wpm", "raw", "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged"];
+  const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", "wpm", "raw", "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged", "tags"];
   const cell = (v) => {
     if (v === null || v === undefined) return "";
     let s = String(v);
@@ -189,6 +195,8 @@ export function toCsv(rows) {
       r.wpm, r.raw, r.acc, r.cons, r.chars, r.correctChars, r.errors,
       r.cs ? r.cs[0] : "", r.cs ? r.cs[1] : "", r.cs ? r.cs[2] : "", r.cs ? r.cs[3] : "",
       r.pb ? 1 : 0, r.suspect ? 1 : 0,
+      // Tag ids, space-separated: slugs from a fixed list, so no quoting.
+      (r.tags || []).join(" "),
     ].map(cell).join(","));
   }
   return lines.join("\r\n") + "\r\n";
@@ -246,6 +254,9 @@ export function mountHistory(root, sessions, opts = {}) {
   const modes = distinct("mode");
   const langs = distinct("lang");
   const lens = [...new Set(rows.map((r) => r.len).filter(Boolean))].sort(lenOrder);
+  // The tags any kept run carries, in the fixed list's order.
+  const usedTags = new Set(rows.flatMap((r) => r.tags));
+  const tags = TAG_IDS.filter((id) => usedTags.has(id));
 
   root.innerHTML = `
     <form class="history__filters" data-history-filters aria-label="Filter history">
@@ -254,6 +265,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <label class="history__field"><span>Length</span><select name="len" data-filter="len"><option value="">any</option>${lens.map((l) => `<option value="${htmlEscape(l)}">${htmlEscape(lenLabel(l))}</option>`).join("")}</select></label>
       <label class="history__field"><span>From</span><input type="date" name="from" data-filter="from"></label>
       <label class="history__field"><span>To</span><input type="date" name="to" data-filter="to"></label>
+      <label class="history__field"><span>Tag</span><select name="tag" data-filter="tag"><option value="">any</option>${tags.map((t) => `<option value="${htmlEscape(t)}">${htmlEscape(tagLabel(t))}</option>`).join("")}</select></label>
       <label class="history__field history__field--check" data-tip="The fastest clean run of each mode, length and list among the runs kept here. A best set more than a thousand runs ago is in the mode-bests panel above, not in this table."><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
       <button type="button" class="btn btn--small btn--ghost" data-history-clear>Clear</button>
     </form>
@@ -275,7 +287,7 @@ export function mountHistory(root, sessions, opts = {}) {
     </figure>
     <div class="history__table-wrap">
       <table class="sessions-table history__table" data-history-table>
-        <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(label)}</button></th>`).join("")}</tr></thead>
+        <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(label)}</button></th>`).join("")}<th class="l history__tags-col" scope="col">Tags</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -334,7 +346,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const page = shown.slice(start, start + PAGE_SIZE);
     tbody.innerHTML = page.length
       ? page.map(rowHtml).join("")
-      : `<tr><td colspan="${COLUMNS.length}" class="muted">No sessions match this filter.</td></tr>`;
+      : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">No sessions match this filter.</td></tr>`;
     $("[data-history-count]").textContent = shown.length === rows.length
       ? `${rows.length} ${rows.length === 1 ? "session" : "sessions"}`
       : `${shown.length} of ${rows.length} sessions`;
@@ -369,6 +381,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="r">${r.chars}</td>
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A dash means the run was recorded before these were kept.">${csText}</td>
       <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest clean run of this mode, length and list among the runs kept here.">best</span>' : ""}</td>
+      <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
     </tr>`;
   }
 

@@ -318,12 +318,189 @@ if (card) {
     paintPublic(getAccount());
   });
 
+  /* ---- friends (M9) ----
+     Follows and blocks are the only social things the server keeps
+     (workers/api/src/social/routes.ts); tags, presets, favourites and
+     the inbox are in the profile. A friend is a mutual follow, which is
+     what the leaderboards' friends filter shows.
+
+     The three lists are asked for when this card is shown signed in,
+     and again after every change made here, because the server is the
+     only one who knows whether someone followed back. Nothing is asked
+     signed out: the module that knows these routes (net/social-api.js)
+     is not even loaded until there is a session.
+
+     Handles are typed exactly. The input is a lookup and nothing more:
+     it is sent once, to the route for that handle, and never stored or
+     shown to anybody else. Anything that cannot be a handle (the
+     Worker's HANDLE_RE) is refused here, before a request. */
+  const fr = {
+    form: $("#friends-add-form"),
+    input: $("#friends-add-handle"),
+    addBtn: $("#friends-add"),
+    status: $("#friends-status"),
+    following: $("#friends-following"),
+    followers: $("#friends-followers"),
+    blocked: $("#friends-blocked"),
+    counts: { following: $("#friends-following-count"), followers: $("#friends-followers-count"), blocked: $("#friends-blocked-count") },
+  };
+  const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
+  let frSeq = 0;
+  let social = null;
+  const loadSocial = () => (social ||= import("../net/social-api.js"));
+  const frSay = (msg) => { fr.status.textContent = msg; fr.status.hidden = !msg; };
+
+  const FR_ERRORS = {
+    not_found: "No account has that handle. Handles are matched exactly, capitals included.",
+    self: "That is your own handle.",
+    too_many: "You already follow 100 people, which is the most. Unfollow someone first.",
+  };
+  const frExplain = (e, fallback) => (e && FR_ERRORS[e.code]) || explain(e, fallback);
+
+  /* One row: the handle (a link to their public page when they have
+     one), a "friend" mark for a mutual follow, and its buttons. Built
+     with DOM calls, never innerHTML: a handle is generated and safe,
+     but this card should not have to rely on that. */
+  function frRow(handle, { mutual = false, pub = false } = {}, buttons = []) {
+    const li = document.createElement("li");
+    li.className = "friends__row";
+    li.dataset.handle = handle;
+    let name;
+    if (pub) {
+      name = document.createElement("a");
+      name.href = "/u/" + encodeURIComponent(handle);
+    } else {
+      name = document.createElement("span");
+    }
+    name.className = "friends__handle";
+    name.textContent = handle;
+    li.append(name);
+    if (mutual) {
+      const tag = document.createElement("span");
+      tag.className = "friends__mutual";
+      tag.textContent = "friend";
+      tag.title = "You follow each other.";
+      li.append(tag);
+    }
+    const acts = document.createElement("span");
+    acts.className = "friends__acts";
+    for (const [label, fn, kind] of buttons) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn--small" + (kind ? " " + kind : "");
+      b.textContent = label;
+      b.dataset.action = label.toLowerCase().replace(/\s+/g, "-");
+      b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } finally { b.disabled = false; } });
+      acts.append(b);
+    }
+    li.append(acts);
+    return li;
+  }
+  function frEmpty(ul, text) {
+    const li = document.createElement("li");
+    li.className = "friends__empty";
+    li.textContent = text;
+    ul.append(li);
+  }
+
+  async function act(fn, done, fallback) {
+    try {
+      const api = await loadSocial();
+      await fn(api);
+      frSay(done);
+    } catch (e) {
+      frSay(frExplain(e, fallback));
+    }
+    await followFriends(getAccount(), { keepStatus: true });
+  }
+  const unfollow = (h) => act((api) => api.unfollowHandle(h), `You no longer follow ${h}.`, "That could not be changed. Please try again.");
+  const follow = (h) => act((api) => api.followHandle(h), `You follow ${h}.`, "That could not be changed. Please try again.");
+  const unblock = (h) => act((api) => api.unblockHandle(h), `${h} is unblocked. Following again is up to each of you.`, "That could not be changed. Please try again.");
+  async function block(h) {
+    const ok = await confirmModal({
+      title: `Block ${h}?`,
+      message: "Their leaderboard entries are hidden from you, any follow between you ends, both ways, and neither of you can follow the other while the block stands. They are not told.",
+      confirmLabel: "Block",
+      danger: true,
+    });
+    if (!ok) return;
+    await act((api) => api.blockHandle(h), `${h} is blocked.`, "That could not be changed. Please try again.");
+  }
+
+  async function followFriends(session, { keepStatus = false } = {}) {
+    const seq = ++frSeq;
+    if (!keepStatus) frSay("");
+    for (const ul of [fr.following, fr.followers, fr.blocked]) ul.textContent = "";
+    for (const c of Object.values(fr.counts)) c.textContent = "";
+    if (!session) return;
+    let friends, blocks;
+    try {
+      const api = await loadSocial();
+      [friends, blocks] = await Promise.all([api.getFriends(), api.getBlocks()]);
+    } catch (e) {
+      if (seq !== frSeq) return;
+      frSay(e && e.offline ? "Your friends could not be listed: the server could not be reached." : "Your friends could not be listed. Try again later.");
+      return;
+    }
+    if (seq !== frSeq) return;
+    const following = Array.isArray(friends && friends.following) ? friends.following : [];
+    const followers = Array.isArray(friends && friends.followers) ? friends.followers : [];
+    const blocked = Array.isArray(blocks && blocks.blocked) ? blocks.blocked : [];
+    for (const ul of [fr.following, fr.followers, fr.blocked]) ul.textContent = "";
+    // Friends first, then the rest, each in the order they were followed.
+    const sorted = [...following.filter((f) => f.mutual), ...following.filter((f) => !f.mutual)];
+    for (const f of sorted) {
+      fr.following.append(frRow(f.handle, { mutual: !!f.mutual, pub: !!f.public }, [
+        ["Unfollow", () => unfollow(f.handle)],
+        ["Block", () => block(f.handle), "btn--ghost"],
+      ]));
+    }
+    for (const h of followers) {
+      fr.followers.append(frRow(h, {}, [
+        ["Follow back", () => follow(h)],
+        ["Block", () => block(h), "btn--ghost"],
+      ]));
+    }
+    for (const h of blocked) fr.blocked.append(frRow(h, {}, [["Unblock", () => unblock(h)]]));
+    if (!sorted.length) frEmpty(fr.following, "Nobody yet.");
+    if (!followers.length) frEmpty(fr.followers, "Nobody you do not already follow.");
+    if (!blocked.length) frEmpty(fr.blocked, "Nobody.");
+    const mutual = sorted.filter((f) => f.mutual).length;
+    fr.counts.following.textContent = sorted.length ? `(${sorted.length}${mutual ? `, ${mutual} ${mutual === 1 ? "friend" : "friends"}` : ""})` : "";
+    fr.counts.followers.textContent = followers.length ? `(${followers.length})` : "";
+    fr.counts.blocked.textContent = blocked.length ? `(${blocked.length})` : "";
+  }
+
+  fr.form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const handle = fr.input.value.trim();
+    if (!HANDLE_RE.test(handle)) {
+      frSay("A handle is letters, digits and hyphens, like BrassKestrel482. Type it exactly as it is shown.");
+      fr.input.focus();
+      return;
+    }
+    fr.addBtn.disabled = true;
+    try {
+      const api = await loadSocial();
+      const res = await api.followHandle(handle);
+      fr.input.value = "";
+      frSay(res && res.mutual ? `You and ${res.handle} follow each other: you are friends.` : `You follow ${handle}. You become friends when they follow you back.`);
+    } catch (e) {
+      frSay(frExplain(e, "That handle could not be followed. Please try again."));
+    } finally {
+      fr.addBtn.disabled = false;
+    }
+    await followFriends(getAccount(), { keepStatus: true });
+  });
+
   paint(getAccount());
   followSync(getAccount());
   followPublic(getAccount());
+  followFriends(getAccount());
   onAccountChange((s) => {
     paint(s);
     followSync(s);
+    followFriends(s);
     // A new handle is the same account: repaint the link, do not ask again.
     if (s && pubFor && pubFor.user && s.user.id === pubFor.user.id) { pubFor = s; paintPublic(s); }
     else followPublic(s);
