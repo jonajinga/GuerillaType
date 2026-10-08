@@ -40,6 +40,16 @@ Added 2026-10-08. Visitors should not see how the project is run: its analytics,
 
 Added 2026-10-08. The footer (`src/_includes/partials/footer/site-footer.njk`) carries a tagline, three icon pills (RSS, contact, contribute), several columns of links, an Ingersoll quote, five badges (licence, cloudflare, build date, no tracking, cost) and two credit lines. Reduce it to the few links a visitor needs (for example privacy, terms, contact, support) and the copyright line. Do it together with the behind-the-scenes removal above, since several footer links and badges go anyway; then check the mobile layout and run `check-menu-subtext`, `check-share-copy` and `check-nav-scroll`, which read the footer.
 
+## Remove the icons from the megamenu links
+
+Added 2026-10-08. They look tacky. Each megamenu link shows a small icon from the `chip` field of its entry in `src/_data/megamenu.js`, rendered as `<span class="mega__chip">` in `src/_includes/partials/nav/header.njk` and styled by `.mega__chip` in `src/assets/css/partials/nav.css`. Remove the `chip` fields, the `{% if sub.chip %}` span and the styles; check the hamburger panel and the contribute hub cards for the same pattern, and check the menu still aligns once the icon column is gone. Run `check-menu-subtext` and `check-nav-scroll` afterwards.
+
+## Every mode, challenge and page reachable from the megamenu
+
+Added 2026-10-08. Make sure everything a visitor can use is one or two clicks from a megamenu: every practice mode (time, words, quote, adaptive, zen, tape, custom, books, idioms, poems, parables, ranked runs), every lesson stage, drill and challenge, every game, the word lists and layouts, stats and history, the inbox, settings, support and the contribute forms. Long lists (71 drills, 38 challenges, 500 lessons, 16 games) can link to their index pages, with the most-used items shown directly. Write a gate that lists every built page and every practice mode and fails when one is not reachable from the megamenu data in `src/_data/megamenu.js`. Do it after the behind-the-scenes removal, so removed pages are not added back.
+
+## Account service follow-ups
+
 ## Account service follow-ups
 
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
