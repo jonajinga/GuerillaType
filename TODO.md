@@ -1,0 +1,65 @@
+# To do
+
+Work that is decided and waiting to be done. Ideas that are not decided yet live in [IDEAS.md](IDEAS.md); how GuerillaType compares with other typing sites is in [PARITY.md](PARITY.md).
+
+Last gathered 2026-10-08, from the project plan, the design document for profiles and leaderboards, the review findings, and the reports of the agents that built M6 to M9. Tick items off by deleting them; add the date when you add one.
+
+## Before launch (the owner)
+
+These need accounts, money or decisions only the owner can provide.
+
+- [ ] Make the GitHub repository private. Confirm Cloudflare Pages still builds afterwards.
+- [ ] Cloudflare: `wrangler login`; create the D1 database `guerillatype` and the R2 bucket `guerillatype-sync`; add DNS for `api.guerillatype.com` and uncomment the route in `workers/api/wrangler.jsonc`; `wrangler secret put STATE_SECRET`.
+- [ ] Google Cloud OAuth client and GitHub OAuth app, with callbacks `https://api.guerillatype.com/auth/callback/<provider>`; put their ids and secrets with `wrangler secret put`.
+- [ ] Resend: verify the `guerillatype.com` sending domain (SPF and DKIM records in Cloudflare DNS), create a key, `wrangler secret put RESEND_API_KEY`.
+- [ ] `wrangler deploy` the account service. It carries migrations 0005 to 0008, the `SYNC_LIMIT` and `SOCIAL_LIMIT` rate-limit bindings and the hourly cron (`17 * * * *`). Never set `DEV_LINKS` in production.
+- [ ] Choose the Early adopter badge cutoff (`EARLY_ADOPTER_BEFORE` in `wrangler.jsonc`, now 2027-01-01).
+- [ ] Donation links in `src/_data/support.js`: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile.
+- [ ] Switch accounts on in Cloudflare Pages only after the account service is live: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
+- [ ] After the switch: move the accounts changelog entry from `ACCOUNTS_ENTRY` into `ENTRIES` in `src/_data/changelog.js` with its date and tag written in.
+- [ ] Push main (100+ local commits). Pushing deploys to Cloudflare Pages.
+- [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost on /cost/, before boards grow beyond English.
+
+## Account service follow-ups
+
+- [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
+- [ ] A per-account revision stamp, so an unchanged sync manifest costs one database read. One account hammering at the rate limit all day could still read more than D1 Free allows.
+- [ ] A proof stays fetchable from caches for up to a minute after Remove my entries (the Worker caches public reads for 60 s). Decide whether to purge on removal.
+- [ ] Reports about a person's entries are kept after they remove the entries. Decide a retention rule.
+
+## Sync: review findings not yet fixed
+
+From the adversarial sync review. The critical and high ones are fixed; these remain.
+
+- [ ] Three review dimensions never finished because of a usage limit: the Account card's UX, the schema 6 migration, and engine concurrency. Run them again.
+- [ ] A restored backup that joins its account keeps only the larger side of each counter when both copies were used after the backup (the joining rule takes the maximum).
+- [ ] Book marks saved before chapter fingerprints existed are merged into fingerprinted progress.
+- [ ] After Reset book, the old bookmark can come back from another device; a deleted custom text's entry can be restored.
+- [ ] Importing a backup into an existing profile drops the file's words from one's own texts.
+- [ ] Importing a backup that carries a newer model reset into a syncing profile brings pre-reset per-key counts back.
+- [ ] After Clear missed words, a device that has not heard yet keeps a word's whole pre-reset count.
+- [ ] A deletion made offline is dated when it is delivered, not when it was made; deletion decisions compare device clocks with the server's.
+- [ ] Restoring a backup on the same device never reads that device's own copy on the server before overwriting it.
+- [ ] apply() can change the active profile while a run is in progress on another tab.
+- [ ] The other sync save sites (decide, join, forget) ignore a write the browser refused for lack of room.
+
+## Site follow-ups
+
+- [ ] The four gates that fail on main, all from before this work: `check-custom-card` and `check-punctuation-storm` (one colour assertion each since the monochrome restyle), `check-ocr-cleanup` and `check-running-heads` (their fixtures are CRLF on Windows and the readers split on LF).
+- [ ] `check-share-local-png` fails now and then under machine load and passes on its own.
+- [ ] On phones, some wrapped lines start one space in (renderer, on main before M7a).
+- [ ] With a custom built theme active, the header picker's preview shows no change.
+- [ ] Tabbing out of the theme picker does not close it (Escape and a click outside do).
+- [ ] Native fragment jumps land under the sticky header: add a global `:target { scroll-margin-top }`.
+- [ ] Credit terms of the Norman, Colemak, Colemak-DH, Engram, Gallium, Sturdy and Semimak authors were not re-read (Workman's were, and are honoured).
+- [ ] Gruvbox's palette licence rests on its README and package.json; there is no LICENSE file upstream.
+- [ ] History cannot say a quote's length bucket or an old words run's word count (the session never kept them).
+- [ ] History filter presets and quote collection names are text a person types, and they sync. They are private, but check them against the no-free-text rule.
+- [ ] The home page creates a Default profile for a visitor who only loaded it.
+- [ ] Public profiles: no per-profile preview image; verified rows have no proof link yet.
+- [ ] `fontSize` and `maxLineWidth` sync between devices; reconsider whether they describe the person or the screen.
+
+## Tooling notes
+
+- Eleventy does not delete stale output: delete `_site` before building without accounts after a build with them.
+- `check-menu-subtext` must run with the same `GT_ACCOUNTS` as the build it checks.
