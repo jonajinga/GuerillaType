@@ -672,3 +672,198 @@ test("unionById keeps the later record on a collision, and its order never depen
   const same = [{ id: "b", at: "2026-01-01T00:00:00Z" }, { id: "a", at: "2026-01-01T00:00:00Z" }];
   eq(unionById(same, []).map((r) => r.id), unionById(same.slice().reverse(), []).map((r) => r.id));
 });
+
+/* ---------------- social-lite (M9) ----------------
+
+   Five new things in a profile, all chosen by the person and none of
+   them typed: which result tags are on (tagDefs), a run's tags
+   (session.tags), settings presets (presets), favourite quotes
+   (favorites) and their ratings (ratings), and how far the inbox has
+   been read (inboxReadAt). Each has its own rule in sync/merge.js
+   foldSocial; each is held here to the three laws, and every one that
+   can be taken back is held to "the taking back travels and stays". */
+
+const T = (d, h = "10") => `2026-07-${String(d).padStart(2, "0")}T${h}:00:00.000Z`;
+
+test("M9 tags: a tag switched on one device and off on another is settled per tag, the later choice winning", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.tagDefs = { tired: { on: true, at: T(1) }, coffee: { on: true, at: T(5) } };
+  b.p.tagDefs = { tired: { on: false, at: T(3) }, music: { on: true, at: T(2) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    eq(d.p.tagDefs, { tired: { on: false, at: T(3) }, coffee: { on: true, at: T(5) }, music: { on: true, at: T(2) } }, d.id);
+  }
+  eq(comparable(a.p), comparable(b.p));
+});
+
+test("M9 tags: only the fixed words travel; anything else in a blob is dropped, never folded in", () => {
+  const a = device("devA"), b = device("devB");
+  b.p.tagDefs = { "my secret words": { on: true, at: T(1) }, focused: { on: "yes", at: T(1) }, standing: { on: true } };
+  const blob = upload(b);
+  blob.sessions = [{ id: "s1", at: T(1), wpm: 50, tags: ["focused", "a sentence of my own", 7], tagsAt: T(2) }];
+  catchUp(a, [blob]);
+  eq(a.p.tagDefs, { focused: { on: false, at: T(1) } }, "unknown ids and stampless entries are gone; a non-boolean reads as off");
+  eq(a.p.sessions[0].tags, ["focused"]);
+});
+
+test("M9 a run's tags: a tag added on the phone after both had the run reaches the laptop, and so does taking it off", () => {
+  const laptop = type(device("devL"), { day: "2026-07-01" });
+  const phone = catchUp(device("devP"), [upload(laptop)]);
+  const id = laptop.p.sessions[0].id;
+  phone.p.sessions = phone.p.sessions.map((s) => (s.id === id ? { ...s, tags: ["tired", "travel"], tagsAt: T(2) } : s));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].tags, ["tired", "travel"], "the laptop has the phone's tags");
+  // Untagged on the laptop later; the phone's older tags must not come back.
+  laptop.p.sessions = laptop.p.sessions.map((s) => ({ ...s, tags: [], tagsAt: T(3) }));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].tags, [], "the phone's older tags do not come back");
+  catchUp(phone, [upload(laptop)]);
+  eq(phone.p.sessions[0].tags, [], "and the phone hears that they were taken off");
+  eq(comparable(phone.p), comparable(laptop.p));
+  assert.equal(phone.p.lifetime.sessions, 1, "tagging a run never makes it a second run");
+});
+
+test("M9 presets: last writer per slot, a deletion travels, and a slot saved again after it wins", () => {
+  const a = device("devA"), b = device("devB");
+  const preset = (at, practice, extra = {}) => ({ at, practice, auto: false, settings: { language: "en-1k", ...extra }, preferences: { difficulty: "expert" } });
+  a.p.presets = { A: preset(T(1), "time-60"), B: preset(T(4), "words-50") };
+  b.p.presets = { A: preset(T(2), "time-30"), C: preset(T(1), "quote") };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.presets.A.practice, "time-30", d.id + ": the later save of slot A");
+    assert.equal(d.p.presets.B.practice, "words-50", d.id);
+    assert.equal(d.p.presets.C.practice, "quote", d.id);
+  }
+  // A deletes C. B, still holding C, folds A in: C stays deleted.
+  a.p.presets = { ...a.p.presets, C: { at: T(6), deleted: true } };
+  const stale = upload(b);
+  catchUp(a, [stale]);
+  assert.equal(a.p.presets.C.deleted, true, "B's older copy does not bring C back");
+  catchUp(b, [upload(a)]);
+  assert.equal(b.p.presets.C.deleted, true, "and B hears about the deletion");
+  // Saved again in slot C after the deletion: that is new.
+  b.p.presets = { ...b.p.presets, C: preset(T(8), "zen") };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.presets.C.practice, "zen");
+  eq(comparable(a.p), comparable(catchUp(b, [upload(a)]).p));
+});
+
+test("M9 presets: only slots A to H, only known practices, and only values a control can produce", () => {
+  const a = device("devA"), b = device("devB");
+  b.p.presets = {
+    A: { at: T(1), practice: "time-60", settings: { language: "en-1k", caret: "a whole sentence here" }, preferences: { minWpm: 40, stopOnError: "word", note: "hi" } },
+    Z: { at: T(1), practice: "time-60", settings: {}, preferences: {} },
+    B: { at: T(1), practice: "custom-text", settings: {}, preferences: {} },
+  };
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.presets), ["A"]);
+  eq(a.p.presets.A.settings, { language: "en-1k" }, "a sentence is not a setting");
+  eq(a.p.presets.A.preferences, { stopOnError: "word", minWpm: 40 }, "an unknown preference is not kept");
+});
+
+test("M9 favourites: a union, an un-favourite travels and stays, and favouriting again after it counts", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.favorites = [{ id: "q-do-love", at: T(1) }];
+  b.p.favorites = [{ id: "q-thousand-miles", at: T(2) }, { id: "q-do-love", at: T(1) }];
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  eq(a.p.favorites.map((f) => f.id), ["q-thousand-miles", "q-do-love"], "newest first");
+  eq(b.p.favorites, a.p.favorites);
+  // Un-favourited on A, as personal.js does it: removed, and a reset note.
+  a.p.favorites = a.p.favorites.filter((f) => f.id !== "q-do-love");
+  a.p.resets = { ...(a.p.resets || {}), "fav:q-do-love": T(3) };
+  catchUp(a, [upload(b)]);
+  eq(a.p.favorites.map((f) => f.id), ["q-thousand-miles"], "B's copy does not bring it back");
+  catchUp(b, [upload(a)]);
+  eq(b.p.favorites.map((f) => f.id), ["q-thousand-miles"], "B drops it too");
+  // Favourited again on B, after the note: new, and it stays.
+  b.p.favorites = [{ id: "q-do-love", at: T(4) }, ...b.p.favorites];
+  catchUp(a, [upload(b)]);
+  eq(a.p.favorites.map((f) => f.id), ["q-do-love", "q-thousand-miles"]);
+  eq(comparable(a.p), comparable(catchUp(b, [upload(a)]).p));
+});
+
+test("M9 favourites: capped at 500 on every device, the same 500, and nothing that is not a quote id", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.favorites = Array.from({ length: 400 }, (_, i) => ({ id: `q-a${i}`, at: new Date(Date.parse(T(1)) + i * 1000).toISOString() }));
+  b.p.favorites = Array.from({ length: 300 }, (_, i) => ({ id: `q-b${i}`, at: new Date(Date.parse(T(2)) + i * 1000).toISOString() }));
+  b.p.favorites.push({ id: "Not A Quote Id!", at: T(9) }, { id: "q-x" });
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  assert.equal(a.p.favorites.length, 500);
+  eq(a.p.favorites, b.p.favorites, "both devices keep the same 500");
+  assert.ok(a.p.favorites.every((f) => /^q-[ab]\d+$/.test(f.id)), "the bad entries are gone");
+  assert.equal(a.p.favorites[0].id, "q-b299", "the newest favourites are the ones kept");
+});
+
+test("M9 ratings: last writer per quote, and clearing a rating travels", () => {
+  const a = device("devA"), b = device("devB");
+  a.p.ratings = { "q-do-love": { r: 5, at: T(1) }, "q-roads-diverged": { r: 2, at: T(4) } };
+  b.p.ratings = { "q-do-love": { r: 3, at: T(2) }, "q-roads-diverged": { r: 4, at: T(3) }, "q-bad": { r: 9, at: T(5) }, "q-worse": { r: 2.5, at: T(5) } };
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]);
+  for (const d of [a, b]) eq(d.p.ratings, { "q-do-love": { r: 3, at: T(2) }, "q-roads-diverged": { r: 2, at: T(4) } }, d.id);
+  a.p.ratings = { ...a.p.ratings, "q-do-love": { r: 0, at: T(6) } };
+  catchUp(b, [upload(a)]);
+  assert.equal(b.p.ratings["q-do-love"].r, 0, "the cleared rating wins over the older 3");
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.ratings["q-do-love"].r, 0);
+});
+
+test("M9 inbox: read up to the latest time any device read it", () => {
+  const a = device("devA"), b = device("devB"), c = device("devC");
+  a.p.inboxReadAt = T(3); b.p.inboxReadAt = T(5);
+  catchUp(a, [upload(b), upload(c)]); catchUp(b, [upload(a), upload(c)]); catchUp(c, [upload(a), upload(b)]);
+  for (const d of [a, b, c]) assert.equal(d.p.inboxReadAt, T(5), d.id);
+});
+
+test("M9 laws together: idempotent, commutative and convergent with every new field in play", () => {
+  const mk = (id, n) => {
+    const d = type(device(id), { day: `2026-07-0${n}` });
+    d.p.sessions[0] = { ...d.p.sessions[0], tags: ["focused"], tagsAt: T(n, "11") };
+    d.p.tagDefs = { focused: { on: n % 2 === 1, at: T(n) }, music: { on: true, at: T(9 - n) } };
+    d.p.presets = { A: { at: T(n), practice: n % 2 ? "time-60" : "words-25", auto: n === 2, settings: { language: "en-1k" }, preferences: {} } };
+    d.p.favorites = [{ id: `q-fav${n}`, at: T(n) }, { id: "q-shared", at: T(1) }];
+    d.p.ratings = { "q-shared": { r: n, at: T(n) } };
+    d.p.inboxReadAt = T(n + 1);
+    return d;
+  };
+  const a = mk("devA", 1), b = mk("devB", 2), c = mk("devC", 3);
+  c.p.resets = { "fav:q-shared": T(2) };
+  const [ba, bb, bc] = [upload(a), upload(b), upload(c)];
+  catchUp(a, [bb, bc]); catchUp(b, [ba, bc]); catchUp(c, [ba, bb]);
+  eq(comparable(a.p), comparable(b.p), "convergent (a, b)");
+  eq(comparable(b.p), comparable(c.p), "convergent (b, c)");
+  eq(a.p.favorites.map((f) => f.id).sort(), ["q-fav1", "q-fav2", "q-fav3"], "the reset on C took q-shared off every device");
+  assert.equal(a.p.ratings["q-shared"].r, 3);
+  assert.equal(a.p.presets.A.practice, "time-60");
+  const once = clone(a.p);
+  catchUp(a, [bb, bc]); catchUp(a, [bc, bb]);
+  eq(a.p, once, "idempotent, and the order does not matter");
+  const start = mk("devA", 1);
+  const first = catchUp(device("devA", start.p), [bb, bc]).p;
+  eq(catchUp(device("devA", start.p), [bc, bb]).p, first, "commutative");
+});
+
+test("M9 a profile from before M9 keeps its shape through a fold, and a blob carries the new fields", () => {
+  const a = type(device("devA"), { day: "2026-07-01" });
+  const b = type(device("devB"), { day: "2026-07-02" });
+  catchUp(a, [upload(b)]);
+  for (const k of ["tagDefs", "presets", "favorites", "ratings", "inboxReadAt"]) assert.ok(!(k in a.p), k + " is not written into a profile that has none");
+  assert.ok(!("tags" in a.p.sessions[0]) && !("tagsAt" in a.p.sessions[0]), "and a run nobody tagged gets no tags field");
+  b.p.favorites = [{ id: "q-do-love", at: T(1) }]; b.p.inboxReadAt = T(2);
+  const blob = upload(b);
+  eq(blob.favorites, [{ id: "q-do-love", at: T(1) }]);
+  assert.equal(blob.inboxReadAt, T(2));
+  for (const k of ["tagDefs", "presets", "ratings"]) eq(blob[k], {}, k);
+});
+
+test("M9 a backup imported after an un-favourite does not bring the favourite back", () => {
+  const a = device("devA");
+  a.p.favorites = [{ id: "q-do-love", at: T(1) }];
+  a.p.presets = { B: { at: T(1), practice: "quote", auto: true, settings: {}, preferences: {} } };
+  const backup = clone(a.p);
+  a.p.favorites = [];
+  a.p.resets = { "fav:q-do-love": T(2) };
+  a.p.presets = { B: { at: T(2), deleted: true } };
+  const merged = mergeSnapshot(a.p, backup, { now: Date.parse("2026-08-01T00:00:00Z") });
+  assert.ok(!("favorites" in merged) || merged.favorites.length === 0, "the favourite stays off");
+  assert.equal(merged.presets.B.deleted, true, "and the deleted preset stays deleted");
+});

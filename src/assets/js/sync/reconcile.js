@@ -49,6 +49,11 @@ export function isEmptyProfile(p) {
   if (Object.keys(obj(p.modeBests)).length || Object.keys(obj(p.challengeBests)).length) return false;
   if (Object.keys(obj(p.missedWords)).length || Object.keys(obj(p.perKey)).length) return false;
   if (arr(p.collections).length || arr(obj(p.preferences).customThemes).length) return false;
+  /* Social-lite (M9): a favourite quote, a rating, a saved preset or a
+     choice of result tags is something a person did. (Reading the inbox
+     is not: a Default whose only history is having opened /inbox/ is
+     still empty.) */
+  if (arr(p.favorites).length || Object.keys(obj(p.ratings)).length || Object.keys(obj(p.presets)).length || Object.keys(obj(p.tagDefs)).length) return false;
   for (const bp of Object.values(obj(p.bookProgress))) if (bp && Object.keys(obj(bp.typed)).length) return false;
   for (const kind of Object.values(obj(p.corpusProgress))) if (Object.keys(obj(kind)).length) return false;
   /* Games. game-boot.js writes the top-level counters; the other nine
@@ -89,6 +94,10 @@ export function lastActivity(p) {
   // A game played after a deletion is newer work too.
   for (const m of Object.values(obj(obj(p && p.gameStats).byMode))) later(m && m.lastPlayedAt);
   for (const r of arr(p && p.lessonResults)) later(r && r.at);
+  // Social-lite (M9): each of these carries the time it was chosen.
+  for (const s of arr(p && p.sessions)) later(s && s.tagsAt);
+  for (const f of arr(p && p.favorites)) later(f && f.at);
+  for (const m of [obj(p && p.ratings), obj(p && p.presets), obj(p && p.tagDefs)]) for (const v of Object.values(m)) later(v && v.at);
   return t || str(p && p.createdAt);
 }
 
