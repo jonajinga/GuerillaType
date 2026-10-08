@@ -29,6 +29,21 @@ const ACCOUNTS_ENTRY = {
 const ENTRIES = [
   {
     date: "2026-10-08",
+    title: "Sixty themes, twenty-nine fonts, a pace caret, and sounds",
+    tag: "v0.15",
+    notes: [
+      "Sixty colour themes, up from eleven: fifty-five published palettes (Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Rosé Pine and more) and five of the site's own. Every one is checked at build time for readable contrast, and some upstream colours were adjusted to pass. The header's picker can be filtered by typing, groups light and dark themes, and previews with the arrow keys.",
+      "Twenty-nine typing fonts, loaded only when picked; the picker says which have Cyrillic and Vietnamese letters. When a Russian, Ukrainian or Vietnamese list needs letters the chosen font lacks, the surface switches to Noto Sans Mono and says so. You can also name a font installed on your computer, which stays on that device.",
+      "A font size and a line width, each with an Automatic setting that scales with the window.",
+      "Eight caret shapes (line, hairline, thick, block, outline, box, underline, dot) and a glide speed for smooth caret motion, which now really glides. On phones every shape used to draw as a thin bar; each now draws as itself.",
+      "A pace caret: a fainter second caret that moves at your recent average, your best for the mode, or a speed you set. It is never recorded and never changes a result.",
+      "Live readouts: speed, accuracy and a burst figure (the last two seconds), each switchable, and a choice of timer style. They are set before the run starts, so the bar never shifts mid-run.",
+      "Ten synthesised key sounds, three error sounds and an optional warning a few seconds before a timed test ends. No audio files are downloaded, and nothing plays before you have pressed a key.",
+      "The palettes' copyright notices are published with the site, and the licence page lists them.",
+    ],
+  },
+  {
+    date: "2026-10-08",
     title: "Corrected layouts, one engine at a time, and credits where the lists are typed",
     tag: "v0.14",
     notes: [
