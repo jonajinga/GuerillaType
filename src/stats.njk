@@ -43,6 +43,20 @@ description: "Lifetime totals, WPM trend, daily contribution grid, keyboard heat
   <div class="stats-tile"><span class="stats-tile__label">Streak</span><span class="stats-tile__value" data-tile="streak">0d</span></div>
 </div>
 
+{# Level and XP (engine/xp.js). A strip under the tiles rather than a
+   fifth tile: the tiles are a row of four at every width that has a
+   row, and the level needs a bar and a sentence that a tile has no
+   room for. Filled by stats-boot.js; hidden until there is a run. #}
+<div class="stats-level" id="stats-level" hidden>
+  <span class="stats-level__label">Level</span>
+  <span class="stats-level__value" data-xp="level">1</span>
+  <span class="stats-level__body">
+    <span class="stats-level__line" data-xp="line"></span>
+    <span data-xp="meter"></span>
+    <span class="stats-level__sub" data-xp="sub"></span>
+  </span>
+</div>
+
 <section class="stats-section" id="contribution">
   <div class="stats-section__title">
     <h2>Daily activity</h2>

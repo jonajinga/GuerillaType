@@ -105,6 +105,8 @@ const CSS_ORDER = [
   "pages/drills.css",
   "pages/custom.css",
   "pages/stats.css",
+  "components/xp.css",
+  "pages/public-profile.css",
   "pages/settings.css",
   "pages/legal.css",
   "pages/404.css",

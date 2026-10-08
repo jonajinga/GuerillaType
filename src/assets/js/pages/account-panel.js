@@ -12,11 +12,12 @@
    keep an account and a page view from ever being joined up is for the
    account code to emit no events at all. */
 
-import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSync } from "../account.js";
-import { getProfiles } from "../profiles.js";
+import { bootAccount, getAccount, onAccountChange, adopt, forgetLocally, loadSync, loadPublisher } from "../account.js";
+import { getProfiles, getActiveId } from "../profiles.js";
+import { KEY_PUBLIC } from "../storage.js";
 import {
   beginLogin, logout as apiLogout, logoutAll as apiLogoutAll,
-  requestEmailLink, rerollHandle, deleteAccount,
+  requestEmailLink, rerollHandle, deleteAccount, getMyPublic,
 } from "../net/api.js";
 import { $, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
@@ -173,9 +174,160 @@ if (card) {
   }
   syncNowBtn.addEventListener("click", () => { if (engine) engine.syncNow(); });
 
+  /* ---- public profile (M4) ----
+     Off unless the person turns it on, here. The switch shows what the
+     SERVER says (GET /me/public, asked each time this card is shown
+     signed in), not what this browser last remembered: it may have been
+     turned off on another device. Until the server has answered, the
+     switch is disabled rather than guessed.
+
+     Turning it on publishes the profile that is open now; the
+     publisher (sync/publish.js, loaded only once it is on) then
+     republishes it after each sync cycle when it changed. Turning it
+     off deletes the page on the server. Both wait for the server before
+     the switch moves, so it never shows a state that is not true. */
+  const pub = {
+    toggle: $("#account-public-toggle"),
+    status: $("#account-public-status"),
+    link: $("#account-public-link"),
+    href: $("#account-public-href"),
+    actions: $("#account-public-actions"),
+    switchBtn: $("#account-public-switch"),
+  };
+  let pubServer = null;      // the last answer from GET /me/public, or null
+  let pubFor = null;         // the session that answer belongs to
+  let pubSeq = 0;            // which call to followPublic is the latest
+  const pubSay = (msg) => { pub.status.textContent = msg; pub.status.hidden = !msg; };
+  const profileName = (id) => {
+    const p = getProfiles().find((x) => x && x.id === id);
+    return p ? (p.name || "Default") : null;
+  };
+
+  function paintPublic(session) {
+    const on = !!(pubServer && pubServer.public);
+    pub.toggle.checked = on;
+    pub.toggle.disabled = !session || !pubServer;
+    const handle = (session && session.user && session.user.handle) || (pubServer && pubServer.handle) || "";
+    if (on && handle) {
+      const path = "/u/" + encodeURIComponent(handle);
+      pub.href.href = path;
+      pub.href.textContent = location.origin + path;
+      pub.link.hidden = false;
+    } else {
+      pub.link.hidden = true;
+    }
+    const active = getActiveId();
+    const shown = on ? pubServer.profileId : null;
+    pub.actions.hidden = !(on && shown !== active && profileName(active));
+    if (!pub.actions.hidden) pub.switchBtn.textContent = `Show “${profileName(active)}” instead`;
+    if (on) {
+      const name = profileName(shown);
+      pubSay(name
+        ? `Showing the profile “${name}”. It is republished after each sync when it changes.`
+        : "Showing a profile that is not in this browser. The device that holds it keeps it up to date.");
+    } else if (pubServer) {
+      pubSay("");
+    }
+  }
+
+  /* The server says it is off (perhaps turned off on another device):
+     drop this browser's note that it was on, so no page loads the
+     publisher for it. The same record sync/publish.js writePublic()
+     keeps, written here so that learning "off" costs no download. */
+  function clearPublicHint(accountId) {
+    try {
+      const cur = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
+      if (cur && cur.account === accountId && cur.on) {
+        localStorage.setItem(KEY_PUBLIC, JSON.stringify({ account: accountId, on: false, profileId: null, sent: null, at: Date.now() }));
+        return true;
+      }
+    } catch { /* a hint, nothing more */ }
+    return false;
+  }
+
+  async function followPublic(session) {
+    pubServer = null;
+    pubFor = session || null;
+    const seq = ++pubSeq;
+    paintPublic(session);
+    if (!session) { pubSay(""); return; }
+    try {
+      const server = await getMyPublic();
+      if (seq !== pubSeq) return;
+      pubServer = server;
+      /* On: fetch the publisher, record what the server said, and keep
+         the summary current. Off: record it without fetching anything,
+         so somebody who has never turned it on never downloads the
+         publisher (the promise at the top of sync/publish.js). */
+      if (server.public) {
+        const m = await loadPublisher();
+        if (m) { m.adoptServerState(session.user, server); m.startPublisher(session.user); }
+      } else {
+        // It was on here, so account.js has the publisher running on
+        // this page already: stop it. (Loading it again costs nothing.)
+        if (clearPublicHint(session.user.id)) loadPublisher().then((m) => { if (m) m.stopPublisher(); });
+      }
+    } catch (e) {
+      if (seq !== pubSeq) return;
+      pubSay(e && e.offline ? "Whether your public profile is on could not be checked: the server could not be reached." : "Whether your public profile is on could not be checked. Try again later.");
+    }
+    paintPublic(pubFor);
+  }
+
+  pub.toggle.addEventListener("change", async () => {
+    const session = getAccount();
+    if (!session) return;
+    const want = pub.toggle.checked;
+    pub.toggle.disabled = true;
+    pubSay(want ? "Publishing…" : "Removing your public page…");
+    try {
+      const m = await loadPublisher();
+      if (!m) throw new Error("The page could not load what it needs. Reload and try again.");
+      if (want) {
+        const active = getActiveId();
+        const res = await m.turnOn(session.user, active);
+        pubServer = { public: true, handle: res && res.handle, profileId: active };
+        showStatus("Your public profile is on.");
+      } else {
+        await m.turnOff(session.user);
+        pubServer = { public: false, handle: pubServer && pubServer.handle };
+        showStatus("Your public profile is off. Its page is gone.");
+      }
+    } catch (e) {
+      pub.toggle.checked = !want;
+      showError(explain(e, want ? "Your public profile could not be turned on. Please try again." : "Your public profile could not be turned off. Please try again."));
+    }
+    paintPublic(getAccount());
+  });
+
+  pub.switchBtn.addEventListener("click", async () => {
+    const session = getAccount();
+    if (!session) return;
+    pub.switchBtn.disabled = true;
+    try {
+      const m = await loadPublisher();
+      const active = getActiveId();
+      await m.turnOn(session.user, active);
+      pubServer = { ...(pubServer || {}), public: true, profileId: active };
+      showStatus("Your public profile now shows this profile.");
+    } catch (e) {
+      showError(explain(e, "The public profile could not be changed. Please try again."));
+    } finally {
+      pub.switchBtn.disabled = false;
+    }
+    paintPublic(getAccount());
+  });
+
   paint(getAccount());
   followSync(getAccount());
-  onAccountChange((s) => { paint(s); followSync(s); });
+  followPublic(getAccount());
+  onAccountChange((s) => {
+    paint(s);
+    followSync(s);
+    // A new handle is the same account: repaint the link, do not ask again.
+    if (s && pubFor && pubFor.user && s.user.id === pubFor.user.id) { pubFor = s; paintPublic(s); }
+    else followPublic(s);
+  });
   bootAccount().then((r) => {
     offline = !!(r && r.offline && r.state === "signed-in");
     paint(getAccount());
@@ -301,6 +453,10 @@ if (card) {
     // The profiles here are nobody's now: drop the bookkeeping that says
     // they belong to an account that no longer exists.
     if (gone && gone.user) loadSync().then((e) => { if (e) e.forgetAccount(gone.user.id); });
+    // The server deleted the public page with the account; the hint that
+    // it was on goes too, so nothing tries to publish to an account that
+    // is gone.
+    loadPublisher().then((m) => { if (m) { m.stopPublisher(); m.writePublic(null); } });
     showStatus("Your account has been deleted. Your progress is still in this browser.");
   });
 }

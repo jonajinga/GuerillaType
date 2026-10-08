@@ -23,6 +23,8 @@ import { listLessonPinned } from "../engine/custom-text.js";
 import { renderKeyStrip } from "../stats/viz-key-strip.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
+import { levelFor } from "../engine/xp.js";
+import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
 import { $, htmlEscape } from "../util/dom.js";
 /* A past run, turned back into the link the results card would have
    offered for it. Every rule about what may be in one lives there and
@@ -60,6 +62,26 @@ $('[data-tile="sessions"]').textContent = sessionCount;
 $('[data-tile="bestWpm"]').textContent = Math.round(lt.bestWpm || 0);
 $('[data-tile="bestAcc"]').textContent = Math.round(lt.bestAccuracy || 0) + "%";
 $('[data-tile="streak"]').textContent = (lt.streakDays || 0) + "d";
+
+/* Level and XP. XP counts from the release that introduced it, so a
+   profile with years of runs and no XP yet is told why the number is
+   small rather than left to wonder. */
+{
+  const strip = document.getElementById("stats-level");
+  if (strip && sessionCount > 0) {
+    const total = Number(lt.xp) || 0;
+    const { level } = levelFor(total);
+    strip.querySelector('[data-xp="level"]').textContent = level.toLocaleString();
+    strip.querySelector('[data-xp="line"]').textContent = `${Math.round(total).toLocaleString()} XP · ${progressLine(total)}`;
+    strip.querySelector('[data-xp="meter"]').innerHTML = xpMeterHtml(total);
+    const today = (profile.daily || {})[localDayIso(new Date())];
+    const earnedToday = Number(today && today.xp) || 0;
+    strip.querySelector('[data-xp="sub"]').textContent = earnedToday
+      ? `${earnedToday.toLocaleString()} XP earned today.`
+      : total ? "No XP yet today. The first run of the day earns 50 extra." : "XP is counted from the first run after it was introduced. Every saved run earns some.";
+    strip.hidden = false;
+  }
+}
 
 const summary = $("#stats-summary");
 if (sessionCount === 0) {

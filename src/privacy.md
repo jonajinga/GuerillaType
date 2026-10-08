@@ -72,9 +72,19 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 **What is stored about you.** Your email address; which provider you signed in with (Google, GitHub, or an emailed link) and the id that provider uses for you; a handle this site generates for you, which you can change for another generated one; and, per session, when it started, when it was last used and the browser it came from. Google and GitHub also offer your name and your picture. Neither is stored.
 
-**What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, lesson and challenge progress, book and quote bookmarks, daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
+**What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, XP, lesson and challenge progress, book and quote bookmarks, daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
 
 **What sync never stores.** The text you typed. Keystroke replays. The texts you import, their titles, and the words you mistype in them. The keyboard layout and keyboard settings of a device, which describe the machine and stay with it.
+
+<h3 id="public-profile">A public profile, if you turn one on</h3>
+
+A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that. When it is on, your browser publishes a short summary of the profile that was open when you turned it on, and sends it again after a sync when it has changed. The server does not work it out from your synced profiles; it shows what your browser sent and nothing more.
+
+**What a public profile publishes.** Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days. Every one of those is a number. The page at /u/ followed by your handle shows them with your handle, the date your account was made, any badge the account holds (such as Donor, which is given by hand), and any leaderboard run the server replayed and accepted itself. It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words. The numbers from your browser are labelled as recorded there, because nothing checked them; only replayed leaderboard runs are labelled verified.
+
+**Who can see it.** Anyone with the address. It is not listed anywhere on this site, there is no search for handles, and the page asks search engines not to index it. It has no analytics on it, so who looks at whose profile is not recorded.
+
+**How to withdraw it.** Turn the switch off. The summary is deleted from the server at once, not hidden, and the address stops working; a copy a link preview already fetched can live for a minute in a cache. Choosing a new handle changes the address, and the old one stops working at the same moment. Deleting your account deletes the public profile with everything else.
 
 **Where it lives.** On Cloudflare's network, in a database and an object store under this site's account. The emailed sign-in link is sent through Resend, which sees your address and the message and nothing else.
 

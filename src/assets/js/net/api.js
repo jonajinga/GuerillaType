@@ -39,13 +39,15 @@ export function setUnauthenticatedHandler(fn) { onUnauthenticated = fn; }
 /* One request, with the session and with every failure turned into an
    ApiError. Returns the Response of a request that succeeded. */
 async function request(path, init, headers) {
-  const { quiet, ...rest } = init;
+  const { quiet, anonymous, ...rest } = init;
   let res;
   try {
     res = await fetch(base() + path, {
       ...rest,
       // Cookie auth: the session rides here, never in JS-readable storage.
-      credentials: "include",
+      // `anonymous` is for the public reads (a profile page) that do not
+      // need to know who is asking and so are not told.
+      credentials: anonymous ? "omit" : "include",
       headers,
     });
   } catch (e) {
@@ -88,6 +90,21 @@ export const logout = () => apiFetch("/auth/logout", { method: "POST", quiet: tr
 export const logoutAll = () => apiFetch("/auth/logout-all", { method: "POST", quiet: true });
 export const rerollHandle = () => apiFetch("/auth/handle/reroll", { method: "POST" });
 export const deleteAccount = () => apiFetch("/auth/account", { method: "DELETE" });
+
+/* Public profile (M4). The three /me/public calls are the owner's, and
+   only ever made from a signed-in page; GET /u/:handle is anybody's,
+   made without credentials, and is only made by the /u/ page itself
+   when the Pages Function did not already put the answer in the page
+   (functions/u/[[handle]].js). A 401 from the owner's calls is passed
+   on quietly: the publisher runs in the background on every page, and
+   a background job must not be what signs somebody out. */
+export const getMyPublic = () => apiFetch("/me/public", { quiet: true });
+export const putMyPublic = (profileId, summary) =>
+  apiFetch("/me/public", { method: "PUT", quiet: true, body: JSON.stringify({ profileId, summary }) });
+export const deleteMyPublic = () => apiFetch("/me/public", { method: "DELETE", quiet: true });
+export const getMyBadges = () => apiFetch("/me/badges", { quiet: true });
+export const getPublicProfile = (handle) =>
+  apiFetch("/u/" + encodeURIComponent(handle), { quiet: true, anonymous: true });
 
 /* Ask for a sign-in link by email. The API answers the same way whether
    or not the address has an account, so there is nothing to learn from
