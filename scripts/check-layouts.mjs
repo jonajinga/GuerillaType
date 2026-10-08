@@ -136,6 +136,28 @@ chk(esDead.translate(key("Quote")) === "" && esDead.translate(key("Backspace", {
   && esDead.translate(key("Quote")) === "" && esDead.translate(key("Escape", { key: "Escape" })) === null && esDead.translate(key("KeyA")) === "a"
   && esDead.translate(key("Backspace", { key: "Backspace" })) === null,
   "Backspace or Escape after a dead key cancels the accent; Backspace with nothing pending is not the emulator's");
+/* Review findings, 2026-10-08. A word rewind (Ctrl, Alt or Cmd with
+   Backspace) used to leave the accent pending because the modifier
+   check returned first, and a Backspace that lives on another key
+   (Caps Lock under Colemak or caps:backspace: key "Backspace", code
+   "CapsLock") was missed because the cancel tested the code. The
+   rewind must still happen (null), the remapped Backspace must cancel
+   only (""), and in every case the next KeyQ types a plain q. */
+const kmod = (code, o = {}) => ({ ...key(code, o), altKey: !!o.alt, metaKey: !!o.meta });
+for (const [label, mod] of [["Ctrl", { ctrl: true }], ["Alt", { alt: true }], ["Cmd", { meta: true }]]) {
+  const e1 = emu("spanish");
+  const a = e1.translate(key("Quote"));
+  const b = e1.translate(kmod("Backspace", { key: "Backspace", ...mod }));
+  const c = e1.translate(key("KeyQ"));
+  chk(a === "" && b === null && c === "q", `${label}+Backspace after a dead key drops the accent and still rewinds the word`, JSON.stringify([a, b, c]));
+}
+{
+  const e2 = emu("spanish");
+  const a = e2.translate(key("Quote"));
+  const b = e2.translate(key("CapsLock", { key: "Backspace" }));
+  const c = e2.translate(key("KeyA"));
+  chk(a === "" && b === "" && c === "a", "a Backspace on the Caps Lock key cancels a pending accent like the real one", JSON.stringify([a, b, c]));
+}
 chk(localeForList("tr-1k") === "tr" && localeForList("en-1k") === undefined && localeForList("code-js") === undefined,
   "only a Turkish list asks for Turkish case rules");
 chk(sameIgnoringCase("I", "ı", "tr") && sameIgnoringCase("İ", "i", "tr") && !sameIgnoringCase("I", "i", "tr") && sameIgnoringCase("I", "i") && !sameIgnoringCase("a", "b"),
@@ -232,6 +254,39 @@ try {
   const off = await probe(false);
   chk(off === "sS", "emulation off: the same key types what the OS reports", JSON.stringify(off));
 
+  /* C2b. The dead-key cancel through input-capture.js itself, which is
+     where a word rewind is decided, and detach(): a capture that has
+     been detached hears nothing. The second is what stops a replaced
+     typing engine from typing alongside its successor (see
+     scripts/check-engine-restart.mjs for the page-level version). */
+  const rewind = await page.evaluate(async () => {
+    const cap = await import("/assets/js/engine/input-capture.js");
+    const emuMod = await import("/assets/js/engine/layout-emulation.js");
+    document.getElementById("m7b-probe")?.remove();
+    const host = document.createElement("div");
+    const input = document.createElement("input");
+    host.id = "m7b-probe"; host.appendChild(input); document.body.appendChild(host);
+    window.__typed = [];
+    window.__cap = cap.attachInput(input, host, {
+      onChar: (c) => window.__typed.push(c),
+      onBackspace: (word) => window.__typed.push(word ? "<WORD-BS>" : "<BS>"),
+      emulateKey: emuMod.createEmulator({ getLayoutId: () => "spanish", isEnabled: () => true }).translate,
+    });
+    input.focus();
+    return typeof window.__cap.detach;
+  });
+  await page.keyboard.press("Quote");
+  await page.keyboard.press("Control+Backspace");
+  await page.keyboard.press("KeyQ");
+  const rewound = await page.evaluate(() => window.__typed.slice());
+  chk(JSON.stringify(rewound) === JSON.stringify(["<WORD-BS>", "q"]), "through input-capture: dead key, Ctrl+Backspace, q rewinds the word and types a plain q", JSON.stringify(rewound));
+  await page.evaluate(() => { window.__typed = []; window.__cap.detach(); document.querySelector("#m7b-probe input").focus(); });
+  await page.keyboard.press("KeyQ");
+  await page.keyboard.press("Backspace");
+  const afterDetach = await page.evaluate(() => window.__typed.length);
+  chk(rewind === "function" && afterDetach === 0, "a detached capture hears no key at all", `detach ${rewind}, ${afterDetach} events after detach`);
+  await page.evaluate(() => document.getElementById("m7b-probe")?.remove());
+
   // C3. Ctrl+K still opens search while emulating, and types nothing.
   text = await openRun("mode=words&words=10");
   await page.evaluate(() => { window.__opened = 0; const o = window.openSearch; window.openSearch = () => { window.__opened++; return o && o(); }; });
@@ -265,6 +320,21 @@ try {
   const picker = await page.$eval("#tt-wordlist", (s) => ({ n: s.options.length, groups: s.querySelectorAll("optgroup").length, value: s.value, hidden: s.closest("label").hidden }));
   chk(picker.n === WORDLIST_COUNT && picker.n > 60 && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
     `the toolbar word-list picker lists all ${WORDLIST_COUNT} registered lists in four groups and shows the current one`, JSON.stringify(picker));
+  /* The Tatoeba credit is on the page where the list is typed, visibly
+     (CC BY 2.0 FR asks for it where the work is used), points at the
+     list's own page, and is absent for a list that needs none. */
+  const creditOf = () => page.evaluate(() => {
+    const p = document.getElementById("tt-list-credit");
+    if (!p) return null;
+    const r = p.getBoundingClientRect();
+    return { shown: !p.hidden && r.height > 0 && r.width > 0, text: p.textContent, more: (document.getElementById("tt-list-credit-more") || {}).getAttribute?.("href") || "",
+      deed: !!p.querySelector('a[href="https://creativecommons.org/licenses/by/2.0/fr/"]:not([rel~="license"])') };
+  });
+  const esCredit = await creditOf();
+  await openRun("mode=words&words=10&lang=en-1k");
+  const enCredit = await creditOf();
+  chk(!!esCredit && esCredit.shown && /Tatoeba/.test(esCredit.text) && esCredit.deed && esCredit.more === "/wordlists/es-1k/" && enCredit && !enCredit.shown,
+    "practice credits Tatoeba (CC BY 2.0 FR deed, link to the list page) while a Spanish list is typed, and not for English", JSON.stringify({ es: esCredit && { ...esCredit, text: undefined }, en: enCredit && enCredit.shown }));
 
   // C5. The heatmap draws for an ISO layout and for Russian.
   for (const [id, caps, probeCh] of [["qwertz", 48, "ü"], ["russian", 47, "ж"]]) {
@@ -285,10 +355,26 @@ try {
      sitemap lists the language lists and names every layout. */
   const index = await page.evaluate(async (base) => (await fetch(base + "/data/search-pages.json")).json(), BASE);
   const urls = new Set(index.map((p) => p.url));
-  const titles = index.map((p) => p.title).join("\n");
+  /* Exact titles, not a substring of all titles joined: "Programmer
+     Dvorak keyboard layout" contains "Dvorak keyboard layout", so a
+     missing Dvorak entry used to pass (review, 2026-10-08). */
+  const titles = new Set(index.map((p) => p.title));
   const listsMissing = (await import("../src/_data/wordlists.js")).default.filter((l) => !urls.has(l.permalink)).map((l) => l.id);
-  const layoutsMissing = L.LAYOUT_LIST.filter((l) => !titles.includes(l.name + " keyboard layout")).map((l) => l.id);
+  const layoutsMissing = L.LAYOUT_LIST.filter((l) => !titles.has(l.name + " keyboard layout")).map((l) => l.id);
   chk(listsMissing.length === 0 && layoutsMissing.length === 0, `the search index carries all ${WORDLIST_COUNT} word lists and ${L.LAYOUT_LIST.length} layouts`, [...listsMissing, ...layoutsMissing].slice(0, 5).join(", "));
+  /* The ranking rules from the same review. Word lists share the
+     hand-written entries' section, so "code" still opens with the
+     curated code lists and Code mode instead of only the twelve newer
+     ones; layouts are "Keyboard layout", not "Settings", so a query for
+     settings is not thirty-two rows that open one select; and every
+     per-layout entry but one is an alias, so browsing /search/ lists
+     that destination once. */
+  const gen = index.filter((p) => p.url !== "/settings/#set-layout");
+  const lay = index.filter((p) => p.url === "/settings/#set-layout");
+  chk(gen.every((p) => p.section === "Library") && lay.every((p) => p.section === "Keyboard layout")
+    && lay.filter((p) => !p.alias).length === 1,
+    "generated word lists rank with the hand-written ones (Library); layouts are one page plus aliases, not Settings",
+    JSON.stringify({ sections: [...new Set(index.map((p) => p.section))], nonAlias: lay.filter((p) => !p.alias).map((p) => p.title) }));
   await page.goto(`${BASE}/search/?q=Gallium`);
   await page.waitForFunction(() => /Gallium keyboard layout/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
   const found = await page.evaluate(() => /Gallium keyboard layout/.test(document.body.innerText));
@@ -296,10 +382,68 @@ try {
   await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
   const foundList = await page.evaluate(() => /Ukrainian 5k word list/.test(document.body.innerText));
   chk(found && foundList, "the search page finds a layout and a language list by name", `Gallium ${found}, Ukrainian 5k ${foundList}`);
+  /* Browsing /search/ counts each destination once (the per-layout
+     aliases share one URL). */
+  await page.goto(`${BASE}/search/`);
+  await page.waitForFunction(() => /Showing all \d+ pages/.test(document.getElementById("search-page-summary").textContent), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(800);
+  const browse = await page.evaluate(() => ({
+    said: Number((document.getElementById("search-page-summary").textContent.match(/Showing all (\d+) pages/) || [])[1]),
+    cards: Array.from(document.querySelectorAll(".search-result")).map((a) => a.getAttribute("href")),
+  }));
+  chk(browse.said === browse.cards.length && browse.said === new Set(browse.cards).size,
+    "browsing /search/ lists each destination once, and the count says so", JSON.stringify({ said: browse.said, cards: browse.cards.length, distinct: new Set(browse.cards).size }));
+  /* A same-page result from the palette (any layout, while on
+     /settings/) closes the palette, lands the picker below the sticky
+     header and puts focus on it. It used to leave the dialog open with
+     the picker hidden under the header behind it. */
+  const fromPalette = async (how) => {
+    await page.goto(`${BASE}/settings/`, { waitUntil: "networkidle" });
+    await page.evaluate(() => window.openSearch());
+    await page.fill(".site-search__input", "colemak");
+    await page.waitForFunction(() => /Colemak keyboard layout/.test(document.querySelector(".site-search__results").innerText), null, { timeout: 15000 });
+    if (how === "enter") await page.keyboard.press("Enter");
+    else await page.click(".site-search__row >> text=Colemak keyboard layout");
+    await page.waitForTimeout(300);
+    return page.evaluate(() => ({
+      open: document.getElementById("site-search").open,
+      focused: document.activeElement && document.activeElement.id,
+      below: document.getElementById("set-layout").getBoundingClientRect().top >= document.querySelector(".site-header").getBoundingClientRect().bottom,
+    }));
+  };
+  for (const how of ["enter", "click"]) {
+    const r = await fromPalette(how);
+    chk(!r.open && r.focused === "set-layout" && r.below, `a layout result picked by ${how} on /settings/ closes the palette and lands on the picker, clear of the header`, JSON.stringify(r));
+  }
+  /* "code" still opens with the hand-written code lists and Code mode;
+     the generated ones follow instead of displacing them. */
+  await page.evaluate(() => window.openSearch());
+  await page.fill(".site-search__input", "code");
+  await page.waitForTimeout(800);
+  await page.fill(".site-search__input", "cod");
+  await page.fill(".site-search__input", "code");
+  const codeRows = await page.$$eval(".site-search__row .site-search__title", (els) => els.map((e) => e.textContent));
+  chk(["Code: JavaScript", "Code: Python", "Code: HTML", "Code mode"].every((t) => codeRows.indexOf(t) !== -1 && codeRows.indexOf(t) < 9),
+    "\"code\" in the palette still shows JavaScript, Python, HTML and Code mode first", JSON.stringify(codeRows.slice(0, 10)));
+  await page.keyboard.press("Escape");
   await page.goto(`${BASE}/sitemap/`);
-  const sitemap = await page.evaluate(() => document.body.innerText);
-  const sitemapMissing = L.LAYOUT_LIST.filter((l) => !sitemap.includes(l.name)).map((l) => l.id);
-  chk(sitemapMissing.length === 0 && /Spanish 1k/.test(sitemap) && /Ukrainian 5k/.test(sitemap), "the human sitemap names every layout and lists the language lists", sitemapMissing.slice(0, 4).join(", "));
+  /* Read only the layouts item, and compare names exactly. The whole
+     page's text already contains "Italian", "Danish", "Ukrainian" and
+     "Numpad" from the word lists and drills, so a substring test of the
+     page could not see a layout dropped from the item. */
+  const sm = await page.evaluate(() => {
+    const a = document.querySelector('main a[href="/settings/#set-layout"]');
+    const li = a && a.closest("li");
+    const tail = li ? li.textContent.replace(/\s+/g, " ").split("--").slice(1).join("--").trim().replace(/\.$/, "") : "";
+    const links = Array.from(document.querySelectorAll("main a[href^='/wordlists/']")).map((x) => x.getAttribute("href"));
+    return { names: tail ? tail.split(", ").map((n) => n.trim()) : [], links };
+  });
+  const smNames = new Set(sm.names);
+  const sitemapMissing = L.LAYOUT_LIST.filter((l) => !smNames.has(l.name)).map((l) => l.id);
+  chk(sitemapMissing.length === 0 && sm.names.length === L.LAYOUT_LIST.length, "the human sitemap's layouts item names every layout, exactly", `${sm.names.length} names; missing ${sitemapMissing.slice(0, 4).join(", ")}`);
+  const smLinks = new Set(sm.links);
+  const smListsMissing = (await import("../src/_data/wordlists.js")).default.filter((l) => !smLinks.has(l.permalink)).map((l) => l.id);
+  chk(smListsMissing.length === 0, `the human sitemap links all ${WORDLIST_COUNT} word-list pages`, smListsMissing.slice(0, 6).join(", "));
   chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 2).join(" | "));
 } catch (e) {
   chk(false, "the browser half ran to the end", String(e && e.message || e).split("\n")[0]);

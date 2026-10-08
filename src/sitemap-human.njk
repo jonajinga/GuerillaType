@@ -94,28 +94,27 @@ description: "Comprehensive human-readable sitemap of every page on GuerillaType
       <li><a href="/library/{{ book.slug }}/">{{ book.title }}</a> by {{ book.author }}{% if book.year %} ({{ book.year }}){% endif %}</li>
       {% endfor %}
     </ul>
+    {# Every word list, from the registry (src/_data/wordlists.js), in
+       the same groups and order as /wordlists/ and the two pickers. It
+       used to be nine hand-written entries plus a generated loop for
+       the other languages only, so the page that promises every public
+       URL was missing seventeen list pages (English 20k and 50k, CSS,
+       Pangrams, the twelve newer code lists...) and would have missed
+       every list added after it. Now a list cannot exist without being
+       here; scripts/check-layouts.mjs compares the links with the
+       registry. #}
     <h3>Word lists</h3>
     <ul>
       <li><a href="/wordlists/">All word lists</a> -- browse every list and its size.</li>
-      <li><a href="/wordlists/en-1k/">English 1k</a> -- most common 1,000 words.</li>
-      <li><a href="/wordlists/en-5k/">English 5k</a> -- broader vocabulary.</li>
-      <li><a href="/wordlists/en-10k/">English 10k</a> -- long-tail vocabulary.</li>
-      <li><a href="/wordlists/code-js/">Code: JavaScript</a></li>
-      <li><a href="/wordlists/code-py/">Code: Python</a></li>
-      <li><a href="/wordlists/code-html/">Code: HTML</a></li>
-      <li><a href="/wordlists/punctuation/">Punctuation</a></li>
-      <li><a href="/wordlists/numbers/">Numbers</a></li>
-      <li><a href="/wordlists/scrabble/">Scrabble</a></li>
     </ul>
-    {# The language lists come from the registry (src/_data/wordlists.js)
-       so a new language shows up here without anyone remembering this
-       page. Twenty languages, a 1k each and a 5k for most. #}
-    <h3>Word lists in other languages</h3>
+    {% for g in wordlistGroups %}
+    <h3>Word lists: {{ g }}</h3>
     <ul>
-      {% for list in wordlists %}{% if list.group == "Other languages" %}
+      {% for list in wordlists %}{% if list.group == g %}
       <li><a href="{{ list.permalink }}">{{ list.name }}</a> -- {{ list.count }} words.</li>
       {% endif %}{% endfor %}
     </ul>
+    {% endfor %}
   </details>
 
   <details class="sitemap-section" open>

@@ -63,6 +63,34 @@ export function createEmulator({ getLayoutId, isEnabled }) {
   function translate(e) {
     if (!isEnabled()) return null;
     if (e.isComposing || e.keyCode === 229 || e.key === "Process" || e.key === "Unidentified") return null;
+    /* Backspace or Escape after a dead key cancels the accent, as a
+       real board does. A plain Backspace is consumed (nothing was typed
+       yet, so there is nothing to delete and deleting the previous
+       letter would surprise); Escape is handed back so the caller still
+       ends or restarts the run. input-capture.js asks before its own
+       Backspace handling precisely so this can answer.
+
+       This test sits ABOVE the code, modifier and AltGr checks below,
+       and reads the logical key rather than the physical code, for two
+       reasons found in review. First, Ctrl, Alt or Cmd+Backspace (the
+       word rewind) used to return at the modifier check before reaching
+       here, so the word was rewound but the accent stayed pending, and
+       the next letter typed "´h": two characters and two errors from
+       one key press. Second, input-capture.js decides that a press is a
+       Backspace from e.key, and a Backspace can live on another key:
+       Caps Lock under Colemak and the Linux caps:backspace option
+       reports key "Backspace" with code "CapsLock". Testing the code
+       here meant that press deleted a letter AND kept the accent. Both
+       sides now ask the same question.
+
+       A modified Backspace answers null after clearing the accent, so
+       the rewind the person asked for still happens; a plain one
+       answers "" and only cancels the accent, as before. */
+    if (pendingDead && (e.key === "Backspace" || e.key === "Escape")) {
+      pendingDead = "";
+      if (e.key === "Escape") return null;
+      return (e.ctrlKey || e.metaKey || e.altKey) ? null : "";
+    }
     const code = e.code;
     if (!code || code === "Unidentified") return null;
     if (e.ctrlKey || e.metaKey || e.altKey) return null;
@@ -76,16 +104,6 @@ export function createEmulator({ getLayoutId, isEnabled }) {
       const out = pendingDead;
       pendingDead = "";
       return out;
-    }
-    /* Backspace or Escape after a dead key cancels the accent, as a
-       real board does. Backspace is consumed (nothing was typed yet,
-       so there is nothing to delete and deleting the previous letter
-       would surprise); Escape is handed back so the caller still ends
-       or restarts the run. input-capture.js asks before its own
-       Backspace handling precisely so this can answer. */
-    if (pendingDead && (code === "Backspace" || code === "Escape")) {
-      pendingDead = "";
-      return code === "Backspace" ? "" : null;
     }
 
     let shift = !!e.shiftKey;
