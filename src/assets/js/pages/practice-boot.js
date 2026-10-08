@@ -933,9 +933,13 @@ async function buildText() {
 }
 
 function startEngine(target) {
-  if (engine) {
-    if (engine.tickHandle) cancelAnimationFrame(engine.tickHandle);
-  }
+  /* Retire the previous engine completely, not just its clock. It
+     shares #tt-input, the stage and the text element with the one
+     about to be built, and until destroy() existed it kept its
+     keyboard listeners: after any restart two engines typed, and the
+     stale one saved a junk session when its old text or timer ran
+     out. scripts/check-engine-restart.mjs holds this. */
+  if (engine) engine.destroy();
   resultsEl.hidden = true;
   resultsEl.innerHTML = "";
   resetTicker();

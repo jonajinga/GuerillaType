@@ -888,6 +888,32 @@ export class TypingEngine {
   restart() {
     if (this.opts.onRestart) this.opts.onRestart();
   }
+
+  /* The page is about to build another engine on the same surface.
+     Take this one off the keyboard (input-capture's detach removes
+     every listener it added), stop its clock, and mark it finished so
+     nothing that still holds a reference can start it or make it call
+     onFinish. Before this existed a replaced engine went on hearing
+     every keystroke, ran against its old text and saved a second,
+     nonsense session when that text or its timer ran out.
+
+     The renderer goes too: it owns a ResizeObserver and animation
+     frames on the shared text element, and a fresh engine builds a
+     fresh renderer there (its constructor clears the element anyway,
+     so emptying it here changes nothing a person can see). No
+     onFinish, no hint, no change to host.dataset.state: the next
+     engine's start() sets all of that. Safe to call twice. */
+  destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
+    this.running = false;
+    this.finished = true;
+    if (this.tickHandle) { cancelAnimationFrame(this.tickHandle); this.tickHandle = null; }
+    if (this.capture && this.capture.detach) this.capture.detach();
+    if (this.renderer && this.renderer.destroy) {
+      try { this.renderer.destroy(); } catch {}
+    }
+  }
   escape() {
     // Always end the session if it's running — gives users a way to
     // commit a partial session for stats. The host can still override.
