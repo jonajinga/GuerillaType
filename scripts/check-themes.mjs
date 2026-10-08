@@ -45,6 +45,9 @@ const TEXT = [["fg-0", 4.5], ["fg-2", 4.5], ["fg-1", 4.5]];
 const UI = [["bad", 3], ["accent", 3], ["good", 3], ["warn", 3], ["focus", 3], ["rule", 3], ["secondary", 3]];
 
 const notices = fs.readFileSync(path.join(root, "THIRD-PARTY-NOTICES.md"), "utf8");
+/* The copyright lines themselves ship with the site (MIT asks for the
+   notice to accompany the work); see THIRD-PARTY-NOTICES.md. */
+const shippedNotices = fs.readFileSync(path.join(root, "src/assets/vendor/licenses/colour-themes-LICENSES.txt"), "utf8");
 const seen = new Set();
 console.log(`themes: ${themes.length} rows`);
 ok(themes.length >= 50, `at least 50 themes (have ${themes.length})`);
@@ -67,6 +70,7 @@ for (const t of themes) {
   if (t.source) {
     ok(typeof t.licence === "string" && /MIT|Apache|BSD|ISC|CC0|Unlicense|X11/i.test(t.licence), `${where}: permissive licence (${t.licence})`);
     ok(notices.includes(t.source), `${where}: THIRD-PARTY-NOTICES.md has a row for ${t.source}`);
+    ok(shippedNotices.includes("Source:  " + t.source), `${where}: colour-themes-LICENSES.txt carries the notice for ${t.source}`);
   }
 }
 for (const id of LEGACY_IDS) ok(seen.has(id), `legacy id ${id} still exists`);
@@ -81,5 +85,7 @@ ok(settings.includes('<select id="pref-themePreset">') && settings.includes("{% 
 const tokensCss = fs.readFileSync(path.join(root, "src/assets/css/partials/tokens.css"), "utf8");
 ok(!/\[data-theme="(dracula|nord|solarized-dark)"\]/.test(tokensCss), "tokens.css carries no hand-written presets");
 
-console.log(`${pass} passed, ${fail} failed`);
+ok(/Apache License\s+Version 2\.0/.test(shippedNotices) && /Permission is hereby granted/.test(shippedNotices), "colour-themes-LICENSES.txt carries the MIT and Apache-2.0 texts");
+ok(/^\/\*! .*\/assets\/vendor\/licenses\/colour-themes-LICENSES\.txt \*\/$/.test(themesData.notice || "")
+  && fs.readFileSync(path.join(root, "eleventy.config.js"), "utf8").includes("themesData.notice"), "global.css opens with a pointer to the shipped notices");console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

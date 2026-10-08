@@ -384,5 +384,10 @@ function themesCss() {
    the generator and the helpers hung on the array as properties for
    eleventy.config.js and scripts/check-themes.mjs. */
 const out = themes.map((t) => ({ ...t, tokens: expand(t) }));
-Object.assign(out, { rows: themes, expand, themesCss, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
+/* The first line of the shipped global.css (eleventy.config.js puts it
+   there, after minification, which drops every comment that is not at
+   the top). The MIT and Apache palettes ask for their copyright notices
+   to travel with the work; this line points at them. */
+const notice = "/*! Colour themes include third-party palettes; notices: /assets/vendor/licenses/colour-themes-LICENSES.txt */";
+Object.assign(out, { rows: themes, expand, themesCss, notice, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
 export default out;

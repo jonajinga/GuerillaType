@@ -202,7 +202,10 @@ export default function (eleventyConfig) {
              the preset values. */
           return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() : text;
         }).join("\n");
-        if (process.env.NODE_ENV === "development") return concatenated;
+        /* Prepended after minification, which keeps no comment that is
+           not at the very top; see `notice` in src/_data/themes.js. */
+        const notice = themesData.notice + "\n";
+        if (process.env.NODE_ENV === "development") return notice + concatenated;
         try {
           const result = lightningcss.transform({
             filename: "global.css",
@@ -210,10 +213,10 @@ export default function (eleventyConfig) {
             minify: true,
             sourceMap: false,
           });
-          return result.code.toString("utf8");
+          return notice + result.code.toString("utf8");
         } catch (err) {
           console.warn("[lightningcss] minify failed:", err?.message || err);
-          return concatenated;
+          return notice + concatenated;
         }
       };
     },
