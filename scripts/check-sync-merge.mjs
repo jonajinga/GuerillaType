@@ -479,6 +479,51 @@ test("a backup imported into a SYNCING profile joins its history and leaves the 
   assert.equal(merged.lifetime.bestWpm, 99);
 });
 
+test("a quote re-typed after a reset survives a faster record from before it on another device", () => {
+  // The phone typed q1 at 80 wpm. The laptop un-marks q1 (a reset), then
+  // re-types it at 55. The phone has not heard of the reset yet.
+  const phone = device("devP"), laptop = device("devL");
+  phone.p.corpusProgress = { quote: { q1: { wpm: 80, acc: 99, at: "2026-03-01T10:00:00.000Z" } } };
+  laptop.p.corpusProgress = { quote: { q1: { wpm: 80, acc: 99, at: "2026-03-01T10:00:00.000Z" } } };
+  laptop.p.resets = { "corpus:quote:q1": "2026-03-02T10:00:00.000Z" };
+  laptop.p.corpusProgress = { quote: { q1: { wpm: 55, acc: 97, at: "2026-03-03T10:00:00.000Z" } } };
+  catchUp(laptop, [upload(phone)]);
+  assert.equal(laptop.p.corpusProgress.quote.q1 && laptop.p.corpusProgress.quote.q1.wpm, 55, "the laptop keeps its new record");
+  catchUp(phone, [upload(laptop)]);
+  assert.equal(phone.p.corpusProgress.quote.q1 && phone.p.corpusProgress.quote.q1.wpm, 55, "and the phone takes it, dropping its old one");
+  // The same for a book paragraph.
+  const a = device("devA"), b = device("devB");
+  b.p.bookProgress = { alice: { typed: { "0:p1": { wpm: 90, at: "2026-03-01T00:00:00.000Z" } }, lastChapter: 0 } };
+  a.p.resets = { "book:alice": "2026-03-02T00:00:00.000Z" };
+  a.p.bookProgress = { alice: { typed: { "0:p1": { wpm: 40, at: "2026-03-03T00:00:00.000Z" } }, lastChapter: 0 } };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.bookProgress.alice.typed["0:p1"] && a.p.bookProgress.alice.typed["0:p1"].wpm, 40);
+});
+
+test("auto-advance switched on for two different modes on two devices keeps both", () => {
+  const phone = device("devP"), laptop = device("devL");
+  for (const d of [phone, laptop]) { d.p.preferences.autoAdvance = { book: false, lesson: false }; d.p.preferencesAt = {}; }
+  phone.p.preferences.autoAdvance = { book: true, lesson: false };
+  phone.p.preferencesAt = { autoAdvance: "2026-03-01T10:00:00.000Z", "autoAdvance.book": "2026-03-01T10:00:00.000Z" };
+  laptop.p.preferences.autoAdvance = { book: false, lesson: true };
+  laptop.p.preferencesAt = { autoAdvance: "2026-03-01T10:05:00.000Z", "autoAdvance.lesson": "2026-03-01T10:05:00.000Z" };
+  catchUp(phone, [upload(laptop)]);
+  catchUp(laptop, [upload(phone)]);
+  eq(phone.p.preferences.autoAdvance, { book: true, lesson: true });
+  eq(laptop.p.preferences.autoAdvance, { book: true, lesson: true });
+  // The same switch changed on both: the later change wins, both ways.
+  laptop.p.preferences.autoAdvance = { ...laptop.p.preferences.autoAdvance, book: false };
+  laptop.p.preferencesAt = { ...laptop.p.preferencesAt, autoAdvance: "2026-03-02T00:00:00.000Z", "autoAdvance.book": "2026-03-02T00:00:00.000Z" };
+  catchUp(phone, [upload(laptop)]);
+  eq(phone.p.preferences.autoAdvance, { book: false, lesson: true });
+  // A device without part stamps is read by the whole value's stamp.
+  const old = device("devO");
+  old.p.preferences.autoAdvance = { book: true, lesson: false };
+  old.p.preferencesAt = { autoAdvance: "2026-03-03T00:00:00.000Z" };
+  catchUp(phone, [upload(laptop), upload(old)]);
+  eq(phone.p.preferences.autoAdvance, { book: true, lesson: false });
+});
+
 test("a word missed in a text of your own never leaves the device", () => {
   // session-recorder.js marks such a word with c:1. The blob must not
   // carry it; the fold must not drop it; the mark must survive a fold.

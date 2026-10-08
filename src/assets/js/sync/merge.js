@@ -247,6 +247,32 @@ export function lwwFields(a, b, tsA, tsB, skip = []) {
     if (skip.includes(k)) continue;
     const ta = str(obj(tsA)[k]), tb = str(obj(tsB)[k]);
     const inA = k in obj(a), inB = k in obj(b);
+    /* A map of switches (auto-advance per mode) whose parts are stamped
+       (profiles.js stampChanges) is settled part by part: the same rule,
+       one level down. A part with no stamp of its own falls back to the
+       whole value's stamp, which is how a device that predates part
+       stamps is read. */
+    const va = obj(a)[k], vb = obj(b)[k];
+    const isMap = (v) => v && typeof v === "object" && !Array.isArray(v);
+    const hasParts = (t) => Object.keys(obj(t)).some((x) => x.startsWith(k + "."));
+    if (inA && inB && isMap(va) && isMap(vb) && (hasParts(tsA) || hasParts(tsB))) {
+      const merged = { ...va };
+      // A side that stamps parts but has no stamp for this one never
+      // changed it: it is older than any stamped change.
+      const partsA = hasParts(tsA), partsB = hasParts(tsB);
+      for (const sub of keysOf(va, vb)) {
+        const pa = str(obj(tsA)[k + "." + sub]) || (partsA ? "" : ta);
+        const pb = str(obj(tsB)[k + "." + sub]) || (partsB ? "" : tb);
+        const sa = sub in va, sb = sub in vb;
+        if (sb && (pb > pa || (!sa && pb >= pa))) {
+          merged[sub] = vb[sub];
+          if (str(obj(tsB)[k + "." + sub])) ts[k + "." + sub] = str(obj(tsB)[k + "." + sub]);
+        }
+      }
+      out[k] = merged;
+      if (tb > ta) ts[k] = tb;
+      continue;
+    }
     if (inB && (tb > ta || (!inA && tb >= ta))) {
       out[k] = b[k];
       if (tb) ts[k] = tb;
@@ -535,7 +561,14 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let lessonResults = arr(L.lessonResults);
   let modeBests = obj(L.modeBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
   let achievements = arr(L.achievements);
-  let corpus = obj(L.corpusProgress), books = obj(L.bookProgress), games = obj(L.gameStats);
+  /* Resets are applied to EACH side before the better record is chosen,
+     not to the winner afterwards. Otherwise a faster record from before
+     a reset, still on a device that has not heard of it, beat the
+     slower one typed after the reset, and was then dropped as older
+     than the reset: the run typed after the reset vanished. */
+  let corpus = dropResetCorpus(obj(L.corpusProgress), resets);
+  let books = dropResetBooks(obj(L.bookProgress), resets);
+  let games = obj(L.gameStats);
   let createdAt = str(L.createdAt), version = num(L.version);
   for (const r of remotes) {
     sessions = unionById(sessions, r.sessions, "id", Infinity);
@@ -544,8 +577,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     challengeBests = maxByField(challengeBests, r.challengeBests);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
-    corpus = mergeCorpus(corpus, obj(r.corpusProgress));
-    books = mergeBooks(books, obj(r.bookProgress));
+    corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
+    books = mergeBooks(books, dropResetBooks(obj(r.bookProgress), resets));
     games = mergeGameStats(games, obj(r.gameStats));
     if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
     version = max(version, r.version);
