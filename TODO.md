@@ -29,7 +29,7 @@ Added 2026-10-08. Visitors should not see how the project is run: its analytics,
 - [ ] `/cost/` (`src/cost.md`): running costs. The support page, why-contribute, the footer badge ("~$1 / month") and the supporters copy point at it; the support page's "What a donation pays for" list names providers and prices, so decide whether that goes too.
 - [ ] `/tech-stack/` (`src/tech-stack.md`): how the site is built.
 - [ ] `/style-guide/` (`src/style-guide.md`): the design system page.
-- [ ] `/roadmap/` (`src/roadmap.njk`) and `/changelog/` (`src/changelog.njk`): decide whether release notes and plans stay public. `check-notes` and `check-share-copy` pin sentences on both.
+- [ ] `/roadmap/` (`src/roadmap.njk`) and `/changelog/` (`src/changelog.njk`): remove both (owner decision, 2026-10-08). Keep the release notes privately (for example in a CHANGELOG.md at the repository root, outside `src/`). `check-notes` and `check-share-copy` pin sentences on both and must change with them; the accounts-entry logic in `src/_data/changelog.js` goes with the page.
 - [ ] Links to GitHub anywhere left in pages, data files and scripts (search `github.com` under `src/`), including the credits that link to upstream projects (keep the credits the licences require, without pointing at this project's own repository).
 - [ ] `src/humans.txt`: names the tools and people behind the site.
 - [ ] Footer badges ("cloudflare", "~$1 / month", the build date) and the about page's description of the stack and analytics.
