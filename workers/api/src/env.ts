@@ -2,6 +2,8 @@ export interface Env {
   DB: D1Database;
   SYNC: R2Bucket;
   AUTH_LIMIT?: RateLimit;
+  /* Per-account limiter for /sync, keyed by user id (sync/routes.ts). */
+  SYNC_LIMIT?: RateLimit;
 
   APP_ORIGIN: string;
   SESSION_TTL_DAYS?: string;
@@ -22,14 +24,44 @@ export interface Env {
      and a local http:// origin logs the link instead of sending it. */
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
+  /* How many sign-in mails may go out in one UTC day, across everyone.
+     Kept below the mail provider's own daily quota; see auth/email.ts. */
+  MAIL_DAILY_LIMIT?: string;
+
+  /* "1" lets a LOCAL Worker hand an emailed sign-in link back to the page
+     that asked for it. Only the local gates and .dev.vars set it. See
+     devLinksAllowed() below for the other two conditions it needs. */
+  DEV_LINKS?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");
 
-/* One switch drives the `Secure` cookie attribute, the __Host- prefix,
-   the localhost CORS origins and whether an emailed sign-in link is also
-   returned to the caller, so localhost sign-in is actually testable
+/* One switch drives the `Secure` cookie attribute, the __Host- prefix and
+   the localhost CORS origins, so localhost sign-in is actually testable
    without a second code path that could drift from production. It is true
    only when the app itself is served over plain http, which production
-   never is. */
+   never is.
+
+   On its own that was one config value away from disaster: a staging copy
+   deployed with an http APP_ORIGIN would have dropped Secure, trusted
+   localhost for credentialed CORS, and (see devLinksAllowed) handed out
+   sign-in links for any address. So the switch is only honoured by a
+   Worker that is actually being reached on a loopback address; index.ts
+   refuses every request otherwise (assertDevIsLocal). */
 export const isDev = (env: Env) => env.APP_ORIGIN.startsWith("http://");
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/* Was this request addressed to the machine it is running on? A deployed
+   Worker is reached on its own hostname (api.guerillatype.com or a
+   workers.dev name); only `wrangler dev` and the test pool see these. */
+export const isLoopbackRequest = (request: Request) => LOOPBACK_HOSTS.has(new URL(request.url).hostname);
+
+/* Returning a sign-in link to whoever asked for it is the single most
+   dangerous thing this Worker can do: it lets anyone sign in as anyone.
+   So it takes three independent things, any one of which is false in
+   production: an http:// app origin, the explicit DEV_LINKS=1 variable
+   that only the local gates and .dev.vars set, and a request that
+   actually arrived on a loopback address. */
+export const devLinksAllowed = (env: Env, request: Request) =>
+  isDev(env) && env.DEV_LINKS === "1" && isLoopbackRequest(request);

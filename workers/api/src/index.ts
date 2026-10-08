@@ -1,4 +1,5 @@
-import { errorResponse, json, preflight, HttpError } from "./http.js";
+import { assertDevIsLocal, errorResponse, json, preflight, HttpError } from "./http.js";
+import { runSweep } from "./sweep.js";
 import * as auth from "./auth/routes.js";
 import * as email from "./auth/email.js";
 import * as sync from "./sync/routes.js";
@@ -55,13 +56,22 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    if (request.method === "OPTIONS") return preflight(request, env);
     try {
+      // Before anything else, preflights included: a Worker configured
+      // for local use must not serve a real hostname at all (http.ts).
+      assertDevIsLocal(request, env);
+      if (request.method === "OPTIONS") return preflight(request, env);
       return await route(request, env, ctx);
     } catch (error) {
       // Single funnel: no handler ever builds an error response or has to
       // remember to attach CORS headers.
       return errorResponse(error, request, env);
     }
+  },
+
+  /* Hourly (wrangler.jsonc, "triggers"). Deletes what has outlived its
+     purpose; see src/sweep.ts for what and when. */
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(runSweep(env));
   },
 } satisfies ExportedHandler<Env>;
