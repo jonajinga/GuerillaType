@@ -41,6 +41,10 @@ for a sign-in redirect, so that matters.
   for every address, and is throttled per address and per client.
 - **Handles are generated, never typed.** `src/auth/handle.ts`. No username
   to moderate, no impersonation vector, no uniqueness UX. Users can reroll.
+- **Nothing from the provider but the address and its id.** Google and
+  GitHub also offer a display name and an avatar; neither is stored
+  (`src/db.ts`). The site shows a generated handle and nothing else, so a
+  real name and a photo would be personal data held for no purpose.
 - **A completed sign-in returns with `?auth=ok`.** The site never contacts
   this API for an anonymous visitor, and the cookie is HttpOnly, so the
   marker is how a page learns to ask who it is. Forged, it costs one

@@ -21,10 +21,12 @@ function base() {
 export const apiConfigured = () => !!base();
 
 export class ApiError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, body) {
     super(message || code);
     this.status = status;
     this.code = code;
+    // Whatever else the server said, for the callers that need it.
+    this.body = body || null;
   }
   /* "The network is gone" and "the server said no" demand completely
      different handling -- one is a retry, the other is a sign-out. */
@@ -34,14 +36,17 @@ export class ApiError extends Error {
 let onUnauthenticated = null;
 export function setUnauthenticatedHandler(fn) { onUnauthenticated = fn; }
 
-export async function apiFetch(path, init = {}) {
+/* One request, with the session and with every failure turned into an
+   ApiError. Returns the Response of a request that succeeded. */
+async function request(path, init, headers) {
+  const { quiet, ...rest } = init;
   let res;
   try {
     res = await fetch(base() + path, {
-      ...init,
+      ...rest,
       // Cookie auth: the session rides here, never in JS-readable storage.
       credentials: "include",
-      headers: { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers || {}) },
+      headers,
     });
   } catch (e) {
     throw new ApiError(0, "network_error", "Could not reach the server.");
@@ -50,21 +55,32 @@ export async function apiFetch(path, init = {}) {
   if (res.status === 401) {
     // `quiet` exists so the startup probe can interpret its own 401
     // without triggering a redirect loop.
-    if (!init.quiet && onUnauthenticated) onUnauthenticated();
+    if (!quiet && onUnauthenticated) onUnauthenticated();
     throw new ApiError(401, "unauthenticated", "Sign in to continue.");
   }
 
   if (!res.ok) {
-    let code = "http_" + res.status, message = res.statusText;
+    let code = "http_" + res.status, message = res.statusText, body = null;
     try {
-      const body = await res.json();
+      body = await res.json();
       code = body.error || code;
       message = body.message || message;
     } catch {}
-    throw new ApiError(res.status, code, message);
+    throw new ApiError(res.status, code, message, body);
   }
+  return res;
+}
 
+/* JSON in, JSON out. */
+export async function apiFetch(path, init = {}) {
+  const res = await request(path, init, { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers || {}) });
   return res.status === 204 ? null : res.json();
+}
+
+/* The same door for bodies that are not JSON. Sync uploads and downloads
+   bytes; the caller says what they are and reads the Response itself. */
+export function apiRaw(path, init = {}) {
+  return request(path, init, { ...(init.headers || {}) });
 }
 
 export const getMe = (opts = {}) => apiFetch("/auth/me", { ...opts });

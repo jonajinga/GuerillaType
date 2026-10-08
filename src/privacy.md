@@ -3,15 +3,15 @@ layout: layouts/article.njk
 title: "Privacy"
 eyebrow: "Your data"
 lede: "What I collect (almost nothing), what stays on your device (everything else), what a share link carries, what your rights are."
-description: "Privacy policy for GuerillaType — privacy-first by design, no accounts, no cookies, no third-party tracking."
+description: "Privacy policy for GuerillaType — privacy-first by design, no account needed, no tracking cookies, no third-party tracking."
 ---
 
 ## Privacy at a glance
 
-- No accounts. No signup. No email collection.
-- No cookies for tracking, sessions, or anything else.
+- {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection and nothing stored about you anywhere. Signing in stores an email address, a generated handle and the profiles you choose to keep in your account; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
+- {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
-- Nothing leaves your device unless you press Share. The one thing running in the background is cookieless page-view analytics, and it never carries what you typed.
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share. Signed in, your profiles also go to your own account, so your other devices can have them.{% else %}Nothing leaves your device unless you press Share.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed.
 
 ## What stays on your device
 
@@ -23,9 +23,11 @@ All of it:
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
 
+{% if site.accounts.enabled %}Signed in, a copy of each profile you add to your account is kept there too, so that another device you sign in on can have it. Three things never go: keystroke replays, the texts you import, and the words you mistype in a text of your own. They stay on the device they were made on.{% endif %}
+
 <h2 id="sharing-a-result-or-a-page">Sharing a result or a page</h2>
 
-Pressing Share is the only way anything about your typing leaves this device. Nothing is shared until you press it, and what gets built is a link.
+{% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device. Signed in, sync is the other way, and it goes only to your own account.{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
 **What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration and character counts. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That is everything the site puts before the `#`. It never carries the text you typed, the title of a custom text, or your keystrokes.
 
@@ -64,12 +66,31 @@ Umami can be blocked by any privacy extension or by adding `umami.is` to a host 
 
 Cloudflare Web Analytics is wired in and switched off. Umami is the only analytics this site runs.
 
-## Cookies
+{% if site.accounts.enabled %}<h2 id="if-you-sign-in">If you sign in</h2>
 
-This site uses no cookies. Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
+Signing in is optional, and nothing on this site is locked behind it. It exists for one reason: to keep your profiles the same on every device you use.
+
+**What is stored about you.** Your email address; which provider you signed in with (Google, GitHub, or an emailed link) and the id that provider uses for you; a handle this site generates for you, which you can change for another generated one; and, per session, when it started, when it was last used and the browser it came from. Google and GitHub also offer your name and your picture. Neither is stored.
+
+**What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, lesson and challenge progress, book and quote bookmarks, daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
+
+**What sync never stores.** The text you typed. Keystroke replays. The texts you import, their titles, and the words you mistype in them. The keyboard layout and keyboard settings of a device, which describe the machine and stay with it.
+
+**Where it lives.** On Cloudflare's network, in a database and an object store under this site's account. The emailed sign-in link is sent through Resend, which sees your address and the message and nothing else.
+
+**How long.** A session lasts 30 days, or until you sign out; Sign out everywhere ends every session at once. An unused sign-in link expires after 15 minutes. Your account and everything stored for it stay until you delete the account, which is immediate and complete: every profile copy, every session, every link. The copy of your progress in your browser is not touched by any of this.
+
+{% endif %}## Cookies
+
+{% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. Starting a Google or GitHub sign-in sets one more, short-lived cookie that ties the provider's answer to this browser; it lasts at most ten minutes and is removed when the sign-in completes. There is no other cookie, and nothing in either is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
+
+## Donations
+
+Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy. Nothing from any of them runs on this site: no script, no widget, no pixel. The processor tells me who paid (a name and an email address), the amount and the date, and I keep that in the processor's own dashboard and nowhere else, except the [supporters wall](/supporters/) if you asked to be on it, which shows the name you typed and nothing more.
 
 ## Your data, your call
 
 - **Export** — Settings → Export JSON gives you your full profile.
 - **Import** — Settings → Import JSON brings it back on another device.
 - **Delete** — Settings → Clear all data wipes everything from this device.
+{% if site.accounts.enabled %}- **Delete account** — Settings → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}

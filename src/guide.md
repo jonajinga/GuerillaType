@@ -246,9 +246,11 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 - **English 1k** — the 1,000 most common English words. The default. Best for warm-ups and pure speed.
 - **English 5k** — top 5,000. Adds vocabulary like *infrastructure*, *paragraph*, *generally*. More variety, slightly slower.
 - **English 10k** — top 10,000. Includes rarer words. Realistic prose-like distribution; harder for raw wpm but better for sustained reading-speed typing.
+- **Other languages** — twenty of them: Spanish, Portuguese, French, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Vietnamese, Russian and Ukrainian. Each list holds that language's 1,000 most common words, and fourteen also come as 5,000. The words were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR).
 - **Code: JavaScript** — real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python** — `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
 - **Code: HTML** — tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
+- **Code: seventeen more** — TypeScript, CSS, SQL, Bash, Rust, Go, C, Java, C#, Kotlin, Swift, PHP, Ruby, Lua, Dart, YAML and JSON.
 - **Punctuation** — focused drill on `. , ; : ? ! ' " ( ) [ ] { } - —`. Use this if your error rate spikes on quotes / parens.
 - **Numbers** — focused drill on the digit row. Phone numbers, mixed integers, decimals.
 
@@ -256,7 +258,11 @@ Quote, custom-text, lesson, drill, and challenge modes ignore this setting — t
 
 #### Keyboard layout
 
-QWERTY, Dvorak, Colemak, Workman. **Heatmap visualization only.** The typing engine reads `KeyboardEvent.key` directly from your OS, so it always knows what you actually pressed regardless of this setting. Set it to whatever layout you physically use so the heatmap key positions match your fingers.
+Thirty-one layouts and a numpad, grouped as QWERTY, national, Cyrillic, Dvorak, Colemak and alternative layouts. The layout decides how the heatmap, the on-screen keyboard and the finger report are drawn, and which finger each key belongs to.
+
+**Emulate this layout** (off by default) goes further: each physical key types the chosen layout's character, whatever your operating system is set to, so you can learn Dvorak or Colemak on a QWERTY machine without installing anything. It covers the plain and Shift layers and composes the layout's dead keys. AltGr characters, phone keyboards, input methods and the games keep using your system layout.
+
+With emulation off, typing uses whatever your system produces, so set this to the layout your system uses and the heatmap will match your fingers.
 
 #### Other
 
@@ -356,14 +362,14 @@ Multiple profiles per device. Each profile has its own:
 
 Switch profiles in Settings. The active profile is what the typing surface reads from and writes to.
 
-To move profiles between devices: Export JSON on device A → Import JSON on device B. Profiles merge by id; new ones get appended.
+To move profiles between devices: Export JSON on device A → Import JSON on device B. Profiles merge by id; new ones get appended.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each.{% endif %}
 
 ## Privacy
 
-Nothing leaves your device unless you press Share. The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share. Signed in, your profiles also go to your own account.{% else %}Nothing leaves your device unless you press Share.{% endif %} The one thing running in the background is aggregate page-view analytics, which carries no personal data and nothing you typed.
 
-- No accounts. No signup. No email collection.
-- No cookies for tracking, sessions, or fingerprinting.
+- {% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email.{% else %}No accounts. No signup. No email collection.{% endif %}
+- {% if site.accounts.enabled %}No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No cookies for tracking, sessions, or fingerprinting.{% endif %}
 - No third-party tracking scripts.
 - Umami page-view analytics: cookieless, no personal data, dashboard public at [/analytics/](/analytics/). Cloudflare Web Analytics is wired in and switched off.
 - Share links: numbers and a public content id in the address; a custom text's words, a keystroke replay when a run has one, and the practice settings the run used, only after the `#`, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read it.
@@ -386,7 +392,7 @@ Sessions over 250 wpm are flagged and excluded from "best" totals. If you're gen
 
 ### The heatmap shows the wrong keys
 
-Set Settings → Keyboard layout to match your actual OS layout (Dvorak, Colemak, Workman). Input always uses what your OS produces; the layout setting only positions the heatmap visually.
+Set Settings → Keyboard layout to the layout your operating system uses. With emulation off, what you type is whatever your system produces, and the layout setting only decides where the heatmap and the on-screen keyboard draw each key. With **Emulate this layout** on, the setting also decides what each key types.
 
 ### My data disappeared
 
