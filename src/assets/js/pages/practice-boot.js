@@ -312,6 +312,33 @@ document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
 const challengeId = params.get("challenge");
 let activeChallenge = null;
 
+/* Ranked mode (M5 leaderboards): /practice/?ranked=<board>.
+
+   Everything about it lives in pages/ranked-run.js, which is imported
+   only when the address asks for it, so an ordinary practice page loads
+   none of it. `ranked` is that module's controller once boot() has
+   loaded it, and null on every other page. The hooks in this file are
+   few and each is one line: boot() asks the controller for the text
+   instead of buildText(), runConfig() takes the controller's fixed
+   settings, Pause and auto-advance are off, and the results card gets
+   the Submit block in place of the word-practice buttons. */
+const rankedParam = params.get("ranked");
+let ranked = null;
+let rankedTried = false;
+async function loadRanked() {
+  if (rankedTried) return ranked;
+  rankedTried = true;
+  try {
+    const m = await import("./ranked-run.js");
+    ranked = m.createRankedRun({ board: rankedParam, stage, hintEl });
+    if (ranked) ranked.applyState(state);
+  } catch (err) {
+    console.warn("[ranked]", err);
+    ranked = null;
+  }
+  return ranked;
+}
+
 const wordlistCache = {};
 async function loadWordlist(id) {
   // Special case: the "missed" list is sourced from the user's own
@@ -426,6 +453,7 @@ function runConfig() {
     skipPunctuation: state.skipPunctuation,
     splitAt: 0,
   }, rules);
+  if (ranked) return Object.assign(out, ranked.engineConfig());
   out.freedom = settings.freedom !== false && out.stopOnError !== "letter";
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
@@ -1533,7 +1561,7 @@ function handleFinish(result) {
   // that; they have keyboards, and the switch works there. The old
   // 10 s countdown is gone: when it fires, the next run loads in place
   // and waits for a keystroke.
-  result._autoAdvance = !stopped && !result.suspect && !isMobileLike() && autoAdvanceOn();
+  result._autoAdvance = !ranked && !stopped && !result.suspect && !isMobileLike() && autoAdvanceOn();
   // Corpus item completion (quotes / idioms / parables / poetry).
   // Recorded only when the user typed all the way through AND
   // accuracy was at least 80% — same threshold as book auto-advance.
@@ -2483,7 +2511,8 @@ function renderResults(r) {
   /* A failed run is not shareable: the button comes off the card and
      wireResultShare(null) only clears the previous run's local card. */
   if (r.failed) { const sb = document.getElementById("tt-share"); if (sb) sb.remove(); }
-  addPracticeButtons(r);
+  if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
+  else addPracticeButtons(r);
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
   // Wire the testimonial-prompt dismiss button if rendered.
   const dismissBtn = document.getElementById("tt-testimonial-dismiss");
@@ -2652,7 +2681,7 @@ function addPracticeButtons(r) {
    its own text). Stored in profile.settings.punctuation / .numbers,
    which existed long before anything read them. */
 function decorApplies() {
-  return !activeChallenge && (state.mode === "time" || state.mode === "words");
+  return !ranked && !activeChallenge && (state.mode === "time" || state.mode === "words");
 }
 function syncDecorButtons() {
   const cfg = testConfig(getActive() || profile);
@@ -2766,7 +2795,7 @@ function syncWordlistPicker() {
   const wrap = document.getElementById("tt-wordlist-pick");
   const sel = document.getElementById("tt-wordlist");
   if (!wrap || !sel) return;
-  const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge;
+  const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge && !ranked;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
   syncListCredit(sel);
@@ -2945,6 +2974,7 @@ function bindModeDropdowns() {
 }
 
 async function boot() {
+  if (rankedParam) await loadRanked();
   syncModeBar();
   reconcileFont();
   // Refresh sound preferences from the live profile each boot so
@@ -2956,8 +2986,13 @@ async function boot() {
   });
   hintEl.textContent = "Loading…";
   try {
-    const target = await buildText();
+    /* A ranked run waits for its Start button and a ticket; until
+       then the previous run must not keep typing on a hidden surface. */
+    if (ranked && engine) engine.destroy();
+    const target = ranked ? await ranked.nextText() : await buildText();
+    if (target == null) { hintEl.textContent = ""; return; }
     startEngine(target);
+    if (ranked) ranked.started(engine);
     Analytics.sessionStart({
       mode: state.mode,
       lang: state.language,
@@ -2997,6 +3032,8 @@ async function boot() {
 window.ttPause = () => {
   const eng = window.__tt || engine;
   if (!eng) return;
+  // A ranked run cannot pause: the server refuses a paused run.
+  if (ranked) return;
   // Pre-session guard: if the engine hasn't received a first
   // keystroke yet (running === false), Pause is meaningless --
   // there's nothing to pause. Reject so a soft-keyboard tap that
