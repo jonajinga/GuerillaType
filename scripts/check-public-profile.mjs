@@ -75,6 +75,9 @@ function chk(ok, label, detail = "") {
 }
 function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* A status, with the body read: a response left unread keeps a handle
+   open, and Node on Windows aborts at exit over it. */
+const statusOf = async (url) => { const r = await fetch(url); await r.text(); return r.status; };
 
 const SETTINGS = join(ROOT, "_site", "settings", "index.html");
 if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first: OG_SKIP=1 npm run build");
@@ -155,7 +158,14 @@ const fn = await mod("functions/u/[[handle]].js");
    ASSETS and the real API for the profile. */
 async function runFunction(path) {
   const env = {
-    ASSETS: { fetch: (req) => fetch(B + new URL(req.url).pathname) },
+    // Buffered, so a response the Function decides not to read (a 404
+    // shell) does not leave a socket open for Node to trip over at exit.
+    ASSETS: {
+      fetch: async (req) => {
+        const r = await fetch(B + new URL(req.url).pathname);
+        return new Response(await r.arrayBuffer(), { status: r.status, headers: r.headers });
+      },
+    },
   };
   const res = await fn.onRequestGet({ request: new Request(B + path), env, params: {} });
   return { status: res.status, headers: res.headers, html: await res.text() };
@@ -214,6 +224,7 @@ if (!API) {
   console.log("\n## OFF. No /u/ page, and the Function answers with the site's 404");
   chk(!existsSync(join(ROOT, "_site", "u", "index.html")), "no /u/ shell was built");
   const r = await fetch(B + "/u/");
+  await r.text();
   chk(r.status === 404, "the static host has nothing at /u/", r.status);
   const out = await runFunction("/u/SomeHandle123");
   chk(out.status === 404, "the Function answers a profile address with 404", out.status);
@@ -223,8 +234,11 @@ if (!API) {
   const settings = readFileSync(SETTINGS, "utf8");
   chk(!/account-public|Show a public profile/.test(settings), "the settings page has no public-profile switch");
   console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
-  process.exit(fail ? 1 : 0);
-}
+  /* exitCode, not process.exit(): Node on Windows can abort with a libuv
+     assertion when it exits with fetch sockets still closing. The rest of
+     the file is the else branch, left unindented to keep its diff readable. */
+  process.exitCode = fail ? 1 : 0;
+} else {
 
 console.log(`\nThis build has accounts ON, with the API at ${API}.`);
 const apiUrl = new URL(API);
@@ -263,7 +277,7 @@ process.on("exit", stopApi);
 process.on("SIGINT", () => { stopApi(); process.exit(130); });
 let up = false;
 for (let i = 0; i < 120 && !up; i++) {
-  try { const r = await fetch(`${API}/health`); up = r.ok; } catch {}
+  try { const r = await fetch(`${API}/health`); up = r.ok; await r.text(); } catch {}
   if (!up) await sleep(500);
 }
 if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
@@ -381,6 +395,7 @@ try {
   chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
   chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   const pre = await fetch(`${API}/u/${handle}`);
+  await pre.text();
   chk(pre.status === 404, "GET /u/<handle> is a 404 before it is turned on", pre.status);
   chk(!jsSeen.includes("/assets/js/sync/publish.js"), "the publisher has not even been downloaded", jsSeen.join(" "));
 
@@ -573,6 +588,7 @@ try {
   st = await pubState();
   chk(!st.checked && !st.linkShown, "the switch is off and the link is gone");
   const gone = await fetch(`${API}/u/${handle}`);
+  await gone.text();
   chk(gone.status === 404, "GET /u/<handle> is a 404 at once", gone.status);
   const fnGone = await runFunction(`/u/${handle}`);
   chk(fnGone.status === 404 && titleOf(fnGone.html) === "No such profile on GuerillaType", "the page answers 404, and says there is no such profile", `${fnGone.status} ${titleOf(fnGone.html)}`);
@@ -595,14 +611,14 @@ try {
     page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
     page.click("label.toggle:has(#account-public-toggle)"),
   ]);
-  chk((await fetch(`${API}/u/${handle}`)).status === 200, "turned on again, the page is back");
+  chk((await statusOf(`${API}/u/${handle}`)) === 200, "turned on again, the page is back");
   await page.click("#account-reroll");
   await page.waitForFunction((old) => document.getElementById("account-handle").textContent !== old, handle, { timeout: 10000 }).catch(() => {});
   await page.waitForTimeout(400);
   st = await pubState();
   chk(st.handle !== handle && st.href === `/u/${st.handle}` && st.checked, "the card links to the new address", `${handle} -> ${st.href}`);
-  chk((await fetch(`${API}/u/${handle}`)).status === 404, "the old address is a 404");
-  chk((await fetch(`${API}/u/${st.handle}`)).status === 200, "the new one works");
+  chk((await statusOf(`${API}/u/${handle}`)) === 404, "the old address is a 404");
+  chk((await statusOf(`${API}/u/${st.handle}`)) === 200, "the new one works");
 
   chk(errors.length === 0 && vErrors.length === 0, "no uncaught page errors", [...errors, ...vErrors].slice(0, 2).join(" | "));
   await visitor.close();
@@ -618,4 +634,5 @@ try {
 }
 
 console.log(`\n${pass} passed, ${fail} failed   (accounts ON build)`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
+}
