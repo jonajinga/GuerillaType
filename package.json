@@ -86,7 +86,8 @@
     "storage-migrations": "node scripts/check-storage-migrations.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",
     "sync-e2e": "node scripts/check-sync-e2e.mjs",
-    "support-copy": "node scripts/check-support-copy.mjs"
+    "support-copy": "node scripts/check-support-copy.mjs",
+    "own-text-words": "node scripts/check-own-text-words.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",
