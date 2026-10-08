@@ -85,7 +85,12 @@
     "sync-merge": "node scripts/check-sync-merge.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
-    "storage-migrations": "node scripts/check-storage-migrations.mjs"
+    "storage-migrations": "node scripts/check-storage-migrations.mjs",
+    "sync-reconcile": "node scripts/check-sync-reconcile.mjs",
+    "sync-e2e": "node scripts/check-sync-e2e.mjs",
+    "support-copy": "node scripts/check-support-copy.mjs",
+    "own-text-words": "node scripts/check-own-text-words.mjs",
+    "sync-engine": "node scripts/check-sync-engine.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

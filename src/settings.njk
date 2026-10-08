@@ -7,7 +7,7 @@ description: "Tune the typing experience, manage profiles, export or import your
 {% include "partials/page-toc.njk" %}
 <header class="page__head">
   <h1>Settings</h1>
-  <p class="page__subtitle">All settings persist in localStorage on this device.</p>
+  <p class="page__subtitle">{% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}All settings persist in localStorage on this device.{% endif %}</p>
 </header>
 
 <section class="settings">
@@ -35,6 +35,7 @@ description: "Tune the typing experience, manage profiles, export or import your
           <button type="submit" class="btn btn--small" id="signin-email-send">Email me a link</button>
         </div>
       </form>
+      <p class="settings-card__notice" id="account-devlink" hidden></p>
       <p class="settings-card__sub">There is no password to choose or forget. Your name on this site is a generated handle, not something you type.</p>
     </div>
 
@@ -51,6 +52,23 @@ description: "Tune the typing experience, manage profiles, export or import your
         <button type="button" class="btn btn--small btn--danger" id="account-delete">Delete account</button>
       </div>
       <p class="settings-card__sub" id="account-offline" hidden></p>
+
+      <hr class="settings-card__rule">
+
+      <div class="settings-card__field" id="account-sync">
+        <span class="settings-card__label">Sync</span>
+        {# One column beside the label: the field row is a flex row built
+           for a label and one value, and four loose children were laid
+           out side by side, squeezing the status into a sliver. #}
+        <div class="settings-card__sync">
+          <p class="settings-card__sub" id="sync-status" role="status">Checking your account&hellip;</p>
+          <ul class="settings-card__asks" id="sync-asks" hidden></ul>
+          <div class="settings-card__actions" role="group" aria-label="Sync actions">
+            <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+          </div>
+          <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
+        </div>
+      </div>
     </div>
   </div>
   {% endif %}
@@ -77,7 +95,7 @@ description: "Tune the typing experience, manage profiles, export or import your
     <div class="settings-card__backup">
       <div class="settings-card__backup-text">
         <h3>Backup &amp; transfer</h3>
-        <p class="settings-card__sub">Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.</p>
+        <p class="settings-card__sub">Move your stats and profiles between devices. Everything stays on your device until you export it, or share a result{% if site.accounts.enabled %}, or add a profile to your account{% endif %}. <a href="/privacy/#sharing-a-result-or-a-page">What a share link carries</a>.</p>
       </div>
       <div class="settings-card__backup-actions">
         <button type="button" class="btn btn--primary btn--small" id="profile-export">Export JSON</button>

@@ -247,6 +247,32 @@ export function lwwFields(a, b, tsA, tsB, skip = []) {
     if (skip.includes(k)) continue;
     const ta = str(obj(tsA)[k]), tb = str(obj(tsB)[k]);
     const inA = k in obj(a), inB = k in obj(b);
+    /* A map of switches (auto-advance per mode) whose parts are stamped
+       (profiles.js stampChanges) is settled part by part: the same rule,
+       one level down. A part with no stamp of its own falls back to the
+       whole value's stamp, which is how a device that predates part
+       stamps is read. */
+    const va = obj(a)[k], vb = obj(b)[k];
+    const isMap = (v) => v && typeof v === "object" && !Array.isArray(v);
+    const hasParts = (t) => Object.keys(obj(t)).some((x) => x.startsWith(k + "."));
+    if (inA && inB && isMap(va) && isMap(vb) && (hasParts(tsA) || hasParts(tsB))) {
+      const merged = { ...va };
+      // A side that stamps parts but has no stamp for this one never
+      // changed it: it is older than any stamped change.
+      const partsA = hasParts(tsA), partsB = hasParts(tsB);
+      for (const sub of keysOf(va, vb)) {
+        const pa = str(obj(tsA)[k + "." + sub]) || (partsA ? "" : ta);
+        const pb = str(obj(tsB)[k + "." + sub]) || (partsB ? "" : tb);
+        const sa = sub in va, sb = sub in vb;
+        if (sb && (pb > pa || (!sa && pb >= pa))) {
+          merged[sub] = vb[sub];
+          if (str(obj(tsB)[k + "." + sub])) ts[k + "." + sub] = str(obj(tsB)[k + "." + sub]);
+        }
+      }
+      out[k] = merged;
+      if (tb > ta) ts[k] = tb;
+      continue;
+    }
     if (inB && (tb > ta || (!inA && tb >= ta))) {
       out[k] = b[k];
       if (tb) ts[k] = tb;
@@ -301,9 +327,18 @@ function weightedMissScore(entry, nowMs) {
 
 const without = (o, skip) => { const out = {}; for (const k of Object.keys(obj(o))) if (!skip.includes(k)) out[k] = o[k]; return out; };
 
+/* Missed words that came from a text of the person's own are marked
+   `c` by session-recorder.js and never leave the device: an imported
+   text stays where it was imported, and so do its words. */
+function publicMissed(map) {
+  const out = {};
+  for (const [w, e] of Object.entries(obj(map))) if (e && typeof e === "object" && !e.c) out[w] = e;
+  return out;
+}
+
 /* Everything this device knows about one profile, in the shape the fold
-   below reads. `sync` (this device's bookkeeping) and the device-only
-   settings never leave. */
+   below reads. `sync` (this device's bookkeeping), the device-only
+   settings and the words of the person's own texts never leave. */
 export function toBlob(profile, deviceId, nowIso) {
   const p = obj(profile);
   return {
@@ -329,7 +364,7 @@ export function toBlob(profile, deviceId, nowIso) {
     modelAt: p.modelAt || null,
     model: { perKey: obj(p.perKey), perBigram: obj(p.perBigram), perTrigram: obj(p.perTrigram) },
 
-    missedWords: obj(p.missedWords),
+    missedWords: publicMissed(p.missedWords),
     missedWordsPeak: num(p.missedWordsPeak),
 
     sessions: arr(p.sessions),
@@ -376,9 +411,8 @@ export function mergeRemote(local, blobs, opts = {}) {
   const current = (r) => str(r.modelEpoch) === epoch;
 
   /* ---- 1. additive ---- */
-  const own = ownOf(L);
+  // What everyone else contributed, from scratch.
   const base = {};
-  const P = { ...L };
   for (const f of Object.keys(ADDITIVE)) {
     const bound = EPOCH_BOUND.includes(f);
     let folded = {};
@@ -387,14 +421,31 @@ export function mergeRemote(local, blobs, opts = {}) {
       folded = addMaps(folded, obj(obj(r.own)[f]), ADDITIVE[f]);
     }
     base[f] = folded;
-    P[f] = addMaps(bound && localStale ? {} : own[f], folded, ADDITIVE[f]);
   }
   base.lifetime = {};
-  const lifetime = { ...obj(L.lifetime) };
-  for (const k of LIFETIME_SUMS) {
-    base.lifetime[k] = remotes.reduce((n, r) => n + num(obj(obj(r.own).lifetime)[k]), 0);
-    lifetime[k] = own.lifetime[k] + base.lifetime[k];
+  for (const k of LIFETIME_SUMS) base.lifetime[k] = remotes.reduce((n, r) => n + num(obj(obj(r.own).lifetime)[k]), 0);
+
+  /* What this device contributed. Normally: what it shows, minus what it
+     folded in last time (the stored base).
+
+     `joining` is for a local copy that is the same profile but has never
+     synced with these devices -- a backup restored on a new machine,
+     which then signs in. It has no stored base, and its totals are not
+     this device's work: they are a snapshot that already holds most of
+     what the others uploaded. Counted as a contribution, they would
+     double the account. So a joining profile contributes only what it
+     shows BEYOND what the others have, counter by counter, which makes
+     each total the larger of the two sides -- the rule a backup import
+     uses (mergeSnapshot), for the same reason. From then on it has a
+     base like any other device and syncs normally. */
+  const own = ownOf(opts.joining ? { ...L, sync: { base } } : L);
+  const P = { ...L };
+  for (const f of Object.keys(ADDITIVE)) {
+    const bound = EPOCH_BOUND.includes(f);
+    P[f] = addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]);
   }
+  const lifetime = { ...obj(L.lifetime) };
+  for (const k of LIFETIME_SUMS) lifetime[k] = own.lifetime[k] + base.lifetime[k];
   P.lifetime = lifetime;
 
   const out = foldShared(P, L, remotes, { deviceId, now: opts.now, epoch, localStale });
@@ -489,6 +540,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
         if (resetCovers(resets, num(e.last), "missed")) continue;
         const cur = out[w];
         out[w] = cur ? { n: max(cur.n, e.n), last: max(cur.last, e.last) } : { n: num(e.n), last: num(e.last) };
+        // The mark that keeps a word of one's own text off the wire
+        // survives the fold; only a public sighting removes it, and
+        // that happens in the recorder, not here.
+        if (e.c || (cur && cur.c)) out[w].c = 1;
       }
     }
     const ws = Object.keys(out);
@@ -506,7 +561,14 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let lessonResults = arr(L.lessonResults);
   let modeBests = obj(L.modeBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
   let achievements = arr(L.achievements);
-  let corpus = obj(L.corpusProgress), books = obj(L.bookProgress), games = obj(L.gameStats);
+  /* Resets are applied to EACH side before the better record is chosen,
+     not to the winner afterwards. Otherwise a faster record from before
+     a reset, still on a device that has not heard of it, beat the
+     slower one typed after the reset, and was then dropped as older
+     than the reset: the run typed after the reset vanished. */
+  let corpus = dropResetCorpus(obj(L.corpusProgress), resets);
+  let books = dropResetBooks(obj(L.bookProgress), resets);
+  let games = obj(L.gameStats);
   let createdAt = str(L.createdAt), version = num(L.version);
   for (const r of remotes) {
     sessions = unionById(sessions, r.sessions, "id", Infinity);
@@ -515,8 +577,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     challengeBests = maxByField(challengeBests, r.challengeBests);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
-    corpus = mergeCorpus(corpus, obj(r.corpusProgress));
-    books = mergeBooks(books, obj(r.bookProgress));
+    corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
+    books = mergeBooks(books, dropResetBooks(obj(r.bookProgress), resets));
     games = mergeGameStats(games, obj(r.gameStats));
     if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
     version = max(version, r.version);

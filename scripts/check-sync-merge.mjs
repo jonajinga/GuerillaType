@@ -479,6 +479,113 @@ test("a backup imported into a SYNCING profile joins its history and leaves the 
   assert.equal(merged.lifetime.bestWpm, 99);
 });
 
+test("a quote re-typed after a reset survives a faster record from before it on another device", () => {
+  // The phone typed q1 at 80 wpm. The laptop un-marks q1 (a reset), then
+  // re-types it at 55. The phone has not heard of the reset yet.
+  const phone = device("devP"), laptop = device("devL");
+  phone.p.corpusProgress = { quote: { q1: { wpm: 80, acc: 99, at: "2026-03-01T10:00:00.000Z" } } };
+  laptop.p.corpusProgress = { quote: { q1: { wpm: 80, acc: 99, at: "2026-03-01T10:00:00.000Z" } } };
+  laptop.p.resets = { "corpus:quote:q1": "2026-03-02T10:00:00.000Z" };
+  laptop.p.corpusProgress = { quote: { q1: { wpm: 55, acc: 97, at: "2026-03-03T10:00:00.000Z" } } };
+  catchUp(laptop, [upload(phone)]);
+  assert.equal(laptop.p.corpusProgress.quote.q1 && laptop.p.corpusProgress.quote.q1.wpm, 55, "the laptop keeps its new record");
+  catchUp(phone, [upload(laptop)]);
+  assert.equal(phone.p.corpusProgress.quote.q1 && phone.p.corpusProgress.quote.q1.wpm, 55, "and the phone takes it, dropping its old one");
+  // The same for a book paragraph.
+  const a = device("devA"), b = device("devB");
+  b.p.bookProgress = { alice: { typed: { "0:p1": { wpm: 90, at: "2026-03-01T00:00:00.000Z" } }, lastChapter: 0 } };
+  a.p.resets = { "book:alice": "2026-03-02T00:00:00.000Z" };
+  a.p.bookProgress = { alice: { typed: { "0:p1": { wpm: 40, at: "2026-03-03T00:00:00.000Z" } }, lastChapter: 0 } };
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.bookProgress.alice.typed["0:p1"] && a.p.bookProgress.alice.typed["0:p1"].wpm, 40);
+});
+
+test("auto-advance switched on for two different modes on two devices keeps both", () => {
+  const phone = device("devP"), laptop = device("devL");
+  for (const d of [phone, laptop]) { d.p.preferences.autoAdvance = { book: false, lesson: false }; d.p.preferencesAt = {}; }
+  phone.p.preferences.autoAdvance = { book: true, lesson: false };
+  phone.p.preferencesAt = { autoAdvance: "2026-03-01T10:00:00.000Z", "autoAdvance.book": "2026-03-01T10:00:00.000Z" };
+  laptop.p.preferences.autoAdvance = { book: false, lesson: true };
+  laptop.p.preferencesAt = { autoAdvance: "2026-03-01T10:05:00.000Z", "autoAdvance.lesson": "2026-03-01T10:05:00.000Z" };
+  catchUp(phone, [upload(laptop)]);
+  catchUp(laptop, [upload(phone)]);
+  eq(phone.p.preferences.autoAdvance, { book: true, lesson: true });
+  eq(laptop.p.preferences.autoAdvance, { book: true, lesson: true });
+  // The same switch changed on both: the later change wins, both ways.
+  laptop.p.preferences.autoAdvance = { ...laptop.p.preferences.autoAdvance, book: false };
+  laptop.p.preferencesAt = { ...laptop.p.preferencesAt, autoAdvance: "2026-03-02T00:00:00.000Z", "autoAdvance.book": "2026-03-02T00:00:00.000Z" };
+  catchUp(phone, [upload(laptop)]);
+  eq(phone.p.preferences.autoAdvance, { book: false, lesson: true });
+  // A device without part stamps is read by the whole value's stamp.
+  const old = device("devO");
+  old.p.preferences.autoAdvance = { book: true, lesson: false };
+  old.p.preferencesAt = { autoAdvance: "2026-03-03T00:00:00.000Z" };
+  catchUp(phone, [upload(laptop), upload(old)]);
+  eq(phone.p.preferences.autoAdvance, { book: true, lesson: false });
+});
+
+test("a word missed in a text of your own never leaves the device", () => {
+  // session-recorder.js marks such a word with c:1. The blob must not
+  // carry it; the fold must not drop it; the mark must survive a fold.
+  const a = type(device("devA"), { day: "2026-03-01", miss: ["the"] });
+  a.p.missedWords.heirloom = { n: 2, last: Date.parse("2026-03-01T10:00:00Z"), c: 1 };
+  const blob = upload(a);
+  eq(Object.keys(blob.missedWords), ["the"]);
+  const b = type(device("devB"), { day: "2026-03-02", miss: ["the", "quick"] });
+  catchUp(a, [upload(b)]);
+  eq(Object.keys(a.p.missedWords).sort(), ["heirloom", "quick", "the"]);
+  assert.equal(a.p.missedWords.heirloom.c, 1, "the mark survives the fold");
+  eq(Object.keys(upload(a).missedWords).sort(), ["quick", "the"], "and still keeps the word off the wire");
+  catchUp(b, [upload(a)]);
+  assert.equal("heirloom" in b.p.missedWords, false, "the other device never sees it");
+});
+
+test("a restored backup that JOINS its own account doubles nothing", () => {
+  // The laptop has typed and uploaded. Its backup file is restored on a new
+  // machine, which then signs in. The new machine has the laptop's totals
+  // already, and has contributed none of them.
+  const a = type(type(device("devA"), { day: "2026-03-01", chars: 100, keys: { a: 10 } }), { day: "2026-03-02", chars: 50, keys: { a: 5 } });
+  const { sync, ...backup } = clone(a.p);
+  const b = device("devB", backup);
+  b.p = mergeRemote(b.p, [upload(a)], { deviceId: "devB", joining: true });
+  assert.equal(b.p.lifetime.chars, 150);
+  assert.equal(b.p.lifetime.sessions, 2);
+  eq(b.p.daily, a.p.daily);
+  assert.equal(b.p.perCharDetail.a.n, 15);
+  // Nothing of it is the new machine's own, so it uploads nothing as its own...
+  eq(ownOf(b.p).lifetime, { sessions: 0, chars: 0, correctChars: 0, totalMs: 0 });
+  eq(ownOf(b.p).daily, {});
+  // ...and the laptop, catching up, sees no change.
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 150);
+  // From here it is an ordinary device: what it types is its own, once.
+  type(b, { day: "2026-03-03", chars: 7, keys: { a: 1 } });
+  catchUp(b, [upload(a)]);
+  catchUp(a, [upload(b)]);
+  for (const d of [a, b]) {
+    assert.equal(d.p.lifetime.chars, 157, d.id);
+    assert.equal(d.p.lifetime.sessions, 3, d.id);
+    assert.equal(d.p.perCharDetail.a.n, 16, d.id);
+  }
+});
+
+test("a joining copy that holds work the account has not seen keeps it", () => {
+  const a = type(device("devA"), { day: "2026-03-01", chars: 100 });
+  const { sync, ...backup } = clone(a.p);
+  // Restored, then used for a day before signing in.
+  const b = type(device("devB", backup), { day: "2026-03-05", chars: 30 });
+  b.p = mergeRemote(b.p, [upload(a)], { deviceId: "devB", joining: true });
+  assert.equal(b.p.lifetime.chars, 130);
+  eq(ownOf(b.p).daily, { "2026-03-05": { sessions: 1, timeMs: 30000, chars: 30 } });
+  catchUp(a, [upload(b)]);
+  assert.equal(a.p.lifetime.chars, 130);
+  assert.equal(a.p.lifetime.sessions, 2);
+  // Joining once is enough: the same fold again, as an ordinary device, changes nothing.
+  const again = clone(b.p);
+  catchUp(b, [upload(a)]);
+  eq(comparable(b.p), comparable(again));
+});
+
 test("unionById keeps the later record on a collision, and its order never depends on argument order", () => {
   const x = [{ id: "s", at: "2026-01-01T00:00:00Z", wpm: 10 }];
   const y = [{ id: "s", at: "2026-06-01T00:00:00Z", wpm: 99 }];

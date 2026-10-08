@@ -71,6 +71,9 @@ function linkRecordFor(result, challengeOutcome) {
     lessonId: state.lessonId,
     drillId: state.drillId || null,
     customId: state.customId || null,
+    // The recorder's privacy decision, made by the same rule sharing
+    // and analytics use. Not stored with the run.
+    own: isOwnText(),
     kind: cm.kind || null,
     sourceId: cm.sourceId || null,
     challengeId: (activeChallenge && activeChallenge.id) || null,
@@ -1336,7 +1339,10 @@ function handleFinish(result) {
          own import it is a piece of their document, so it does not go.
          finger_acc / worst_finger stay either way -- a finger name comes
          from the keyboard layout, not from the text. */
-      const ownText = isOwnText();
+      /* The "my missed words" drill is made of words from this list,
+         and some of them are words of the person's own texts. It is
+         treated as own text here for that reason. */
+      const ownText = isOwnText() || state.language === "missed";
       if (worstCh && !ownText) emit("worstChar", { char: worstCh, missCount: worstChCount });
 
       // Per-finger totals + misses.
