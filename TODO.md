@@ -20,6 +20,22 @@ These need accounts, money or decisions only the owner can provide.
 - [ ] Push main (100+ local commits). Pushing deploys to Cloudflare Pages.
 - [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost on /cost/, before boards grow beyond English.
 
+## Take the behind-the-scenes pages off the public site
+
+Added 2026-10-08. Visitors should not see how the project is run: its analytics, its code repository, its costs, its tooling. Remove these pages (or keep them out of the build), and every link, menu entry, sitemap line, search entry and sentence that points at them, then update the copy gates that require their sentences.
+
+- [ ] `/analytics/` (`src/analytics.md`): the public Umami dashboard. The privacy page and FAQ link to it as proof of what is measured; replace that with a plain description.
+- [ ] `/community-stats/` (`src/community-stats.njk`): aggregate analytics data.
+- [ ] `/cost/` (`src/cost.md`): running costs. The support page, why-contribute, the footer badge ("~$1 / month") and the supporters copy point at it; the support page's "What a donation pays for" list names providers and prices, so decide whether that goes too.
+- [ ] `/tech-stack/` (`src/tech-stack.md`): how the site is built.
+- [ ] `/style-guide/` (`src/style-guide.md`): the design system page.
+- [ ] `/roadmap/` (`src/roadmap.njk`) and `/changelog/` (`src/changelog.njk`): decide whether release notes and plans stay public. `check-notes` and `check-share-copy` pin sentences on both.
+- [ ] Links to GitHub anywhere left in pages, data files and scripts (search `github.com` under `src/`), including the credits that link to upstream projects (keep the credits the licences require, without pointing at this project's own repository).
+- [ ] `src/humans.txt`: names the tools and people behind the site.
+- [ ] Footer badges ("cloudflare", "~$1 / month", the build date) and the about page's description of the stack and analytics.
+- [ ] The search index (`src/assets/js/search.js` PAGES, `src/search-pages.njk`), `src/sitemap-human.njk`, `src/sitemap.njk`, the megamenu and hamburger panel, and the guide and FAQ sentences that send people to these pages.
+- [ ] Afterwards: run the full gate suite; several gates (`check-share-copy`, `check-notes`, `check-og-meta`, `check-item-pages`, `check-menu-subtext`) check these pages exist or carry certain sentences, and must be changed with them.
+
 ## Account service follow-ups
 
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
