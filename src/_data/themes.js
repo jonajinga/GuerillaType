@@ -321,7 +321,6 @@ function expand(t) {
   const fgSoft = ensureContrast(t.fgSoft || mix(fg, bg, 0.15), bg, 4.5, fg);
   const muted = ensureContrast(t.muted || mix(fg, bg, 0.45), bg, 4.5, fg);
   const accent = ensureContrast(t.accent, bg, 3, fg);
-  const secondary = ensureContrast(t.secondary || t.focus, bg, 3, fg);
   /* Surfaces carry text too (cards, code, kbd), so an upstream
      "selection" colour that is really a mid-tone is replaced by a
      light tint of the paper rather than shipped as-is. */
@@ -329,6 +328,14 @@ function expand(t) {
   const surface = (c, fallback) => (c && contrast(fg, c) >= 4.5 ? c : fallback);
   const bg1 = surface(t.bgAlt, bg);
   const bg2 = surface(t.bgInset, tint(bg, [0.08, 0.05, 0.03]));
+  /* Secondary and good are also used as FILLS with page-coloured text
+     on them (the game's bonus-word capsules: freeze and clear), and
+     those fills sit on the panel surface. So they must reach 4:1
+     against the page, for the text on them, and 3:1 against bg-1, for
+     the shape. The ordinary 3:1 for an outline or icon was not enough,
+     and a dozen of the upstream palettes failed the game's gate. */
+  const fillable = (c) => ensureContrast(ensureContrast(c, bg, 4, fg), bg1, 3, fg);
+  const secondary = fillable(t.secondary || t.focus);
   const tokens = {
     "bg-0": bg,
     "bg-1": bg1,
@@ -345,7 +352,7 @@ function expand(t) {
     "accent-deep": t.accentDeep || mix(accent, away, 0.25),
     "secondary": secondary,
     "secondary-soft": t.secondarySoft || mix(secondary, fg, 0.3),
-    "good": ensureContrast(t.good, bg, 3, fg),
+    "good": fillable(t.good),
     "bad": ensureContrast(t.bad, bg, 3, fg),
     "warn": ensureContrast(t.warn, bg, 3, fg),
     "focus": ensureContrast(t.focus, bg, 3, fg),
