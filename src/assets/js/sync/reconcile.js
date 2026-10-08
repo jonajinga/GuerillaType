@@ -51,8 +51,22 @@ export function isEmptyProfile(p) {
   if (arr(p.collections).length || arr(obj(p.preferences).customThemes).length) return false;
   for (const bp of Object.values(obj(p.bookProgress))) if (bp && Object.keys(obj(bp.typed)).length) return false;
   for (const kind of Object.values(obj(p.corpusProgress))) if (Object.keys(obj(kind)).length) return false;
+  /* Games. game-boot.js writes the top-level counters; the other nine
+     game pages (snake, tetris, hangman, memory, race, storm, boss,
+     bigrams, story) write only gameStats.byMode[mode]. Reading only
+     the top level called a profile with a Snake high score 'empty',
+     and sign-in on a second device threw it away. */
   const gs = obj(p.gameStats);
-  if ((gs.rounds || 0) > 0 || (gs.highScore || 0) > 0) return false;
+  if ((gs.rounds || 0) > 0 || (gs.highScore || 0) > 0 || (gs.totalCaught || 0) > 0 || (gs.bestStreak || 0) > 0) return false;
+  for (const m of Object.values(obj(gs.byMode))) {
+    if (m && ((m.rounds || 0) > 0 || (m.highScore || 0) > 0 || (m.totalCaught || 0) > 0 || m.lastPlayedAt)) return false;
+  }
+  // Anything recorded at all: achievements, and the activity and
+  // timing maps a run or a game leaves behind.
+  if (arr(p.achievements).length) return false;
+  for (const f of ["daily", "hourly", "perBigram", "perTrigram", "perFinger", "perCharDetail"]) {
+    if (Object.keys(obj(p[f])).length) return false;
+  }
   // Renaming it or changing a setting is something a person did.
   if (p.nameAt || Object.keys(obj(p.settingsAt)).length || Object.keys(obj(p.preferencesAt)).length) return false;
   return true;
@@ -72,6 +86,9 @@ export function lastActivity(p) {
   for (const m of [obj(p && p.lessonBests), obj(p && p.modeBests), obj(p && p.challengeBests)]) for (const v of Object.values(m)) later(v && v.at);
   for (const bp of Object.values(obj(p && p.bookProgress))) for (const v of Object.values(obj(bp && bp.typed))) later(v && v.at);
   for (const kind of Object.values(obj(p && p.corpusProgress))) for (const v of Object.values(obj(kind))) later(v && v.at);
+  // A game played after a deletion is newer work too.
+  for (const m of Object.values(obj(obj(p && p.gameStats).byMode))) later(m && m.lastPlayedAt);
+  for (const r of arr(p && p.lessonResults)) later(r && r.at);
   return t || str(p && p.createdAt);
 }
 
@@ -101,6 +118,7 @@ function othersChanged(local, remote, deviceId) {
      { action: "keep-local",    id }                  the person said to keep it on this device
      { action: "discard-empty", id }                  an untouched Default giving way
      { action: "drop-deleted",  id, deletedAt }       deleted elsewhere, nothing newer here
+     { action: "other-account", id }                  bound to another account: left alone
 */
 export function planSync(locals, manifest, ctx) {
   const userId = ctx.userId, deviceId = ctx.deviceId;
@@ -119,6 +137,17 @@ export function planSync(locals, manifest, ctx) {
     const remote = remoteById.get(p.id);
 
     if (mode === "local") { steps.push({ action: "keep-local", id: p.id }); continue; }
+
+    /* Bound to a different account: another person's profile on a
+       shared browser. It is never uploaded here, never folded, never
+       rebound, never offered and never discarded, even if this account
+       happens to list the same id. Treating it as unbound let two
+       accounts swap it back and forth, each upload carrying the other
+       person's runs. */
+    if (mode === "account" && typeof obj(p.sync).account === "string" && obj(p.sync).account !== userId) {
+      steps.push({ action: "other-account", id: p.id });
+      continue;
+    }
 
     if (remote) {
       const ownListed = arr(remote.devices).some((d) => d && d.deviceId === deviceId);
@@ -152,7 +181,12 @@ export function planSync(locals, manifest, ctx) {
     }
 
     if (isEmptyProfile(p)) {
-      if (adoptable.length) steps.push({ action: "discard-empty", id: p.id });
+      /* Gives way when the account has profiles this browser is about to
+         adopt, or already holds. Without the second case, a Default made
+         after the account's profiles had arrived (the last profile
+         deleted, say) lingered as an extra empty profile on the device. */
+      const accountHere = arr(locals).some((q) => q && q !== p && inThisAccount(q, userId) && remoteById.has(q.id));
+      if (adoptable.length || accountHere) steps.push({ action: "discard-empty", id: p.id });
       // An empty profile and an empty account: it becomes the account's
       // first profile, so the next device has something to adopt.
       else steps.push({ action: "upload", id: p.id, ...(tomb ? { resurrect: true } : {}) });

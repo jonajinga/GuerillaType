@@ -1,0 +1,282 @@
+#!/usr/bin/env node
+/* The sync engine, in node, across several browsers and accounts.
+   Run: npm run sync-engine. No browser, no network, no Worker.
+
+   check-sync-e2e drives two real browsers against the real Worker, which
+   is the truth but slow, and covers the ordinary day. This file covers
+   the awkward days a review found, each of which once lost or misfiled
+   somebody's practice. It runs the real engine.js, reconcile.js,
+   merge.js, profiles.js and session-recorder.js; several "browsers"
+   share one process, each with its own localStorage swapped in before
+   it acts; and fetch goes to an in-memory imitation of the Worker's sync
+   routes (workers/api/src/sync/routes.ts), which answers per cookie.
+
+     A. A backup restored on two devices, "add it to my account" pressed
+        on both: the runs are counted once.
+     B. Two accounts on one family computer: neither account ever
+        receives the other's runs, and the profile stays with its owner.
+     C. A tab that missed a sign-out, and then another person signing
+        in: it sends nothing, and moves nothing between accounts.
+     D. A Default holding only game scores is not thrown away at
+        sign-in.
+     E. Deleting one account leaves another account's pending uploads.
+
+   (The harness grew out of the reviewers' scripts.) */
+
+/* ---------------- browser globals ---------------- */
+class MemStorage {
+  constructor() { this.m = new Map(); }
+  get length() { return this.m.size; }
+  key(i) { return [...this.m.keys()][i] ?? null; }
+  getItem(k) { return this.m.has(k) ? this.m.get(k) : null; }
+  setItem(k, v) { this.m.set(k, String(v)); }
+  removeItem(k) { this.m.delete(k); }
+  clear() { this.m.clear(); }
+}
+const win = new EventTarget();
+win.matchMedia = () => ({ matches: false });
+globalThis.window = win;
+globalThis.document = {
+  visibilityState: "visible",
+  addEventListener() {}, removeEventListener() {},
+  querySelector: (sel) => (String(sel).includes("gt-api") ? { getAttribute: () => "http://api.test" } : null),
+  documentElement: { setAttribute() {}, removeAttribute() {} },
+};
+globalThis.localStorage = new MemStorage();
+// The engine's timers (upload delay, boot delay) are recorded, never run:
+// every cycle here is started on purpose.
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = () => 0;
+globalThis.clearTimeout = () => {};
+
+/* ---------------- the Worker's sync routes, in memory ---------------- */
+const accounts = new Map();
+const acct = (id) => { if (!accounts.has(id)) accounts.set(id, { blobs: new Map(), tombs: new Map() }); return accounts.get(id); };
+const requests = [];
+let cookie = null;    // whose session cookie the current browser carries
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+globalThis.fetch = async (url, init = {}) => {
+  const method = (init.method || "GET").toUpperCase();
+  const u = new URL(url);
+  const parts = u.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  requests.push({ who: cookie, method, path: u.pathname, keepalive: !!init.keepalive });
+  if (!cookie) return json({ error: "unauthenticated" }, 401);
+  const A = acct(cookie);
+  if (method === "GET" && parts.length === 1) {
+    const profiles = new Map();
+    for (const r of A.blobs.values()) {
+      if (!profiles.has(r.profileId)) profiles.set(r.profileId, { id: r.profileId, name: r.name, devices: [] });
+      profiles.get(r.profileId).devices.push({ deviceId: r.deviceId, updatedAt: r.updatedAt });
+    }
+    return json({ profiles: [...profiles.values()], deleted: [...A.tombs].map(([id, deletedAt]) => ({ id, deletedAt })) });
+  }
+  if (method === "GET" && parts.length === 3) {
+    const r = A.blobs.get(parts[1] + "/" + parts[2]);
+    return r ? new Response(r.bytes.slice()) : json({ error: "not_found" }, 404);
+  }
+  if (method === "PUT" && parts.length === 2) {
+    const tomb = A.tombs.get(parts[1]);
+    if (tomb && u.searchParams.get("resurrect") !== "1") return json({ error: "profile_deleted", deletedAt: tomb }, 409);
+    let body = init.body;
+    const bytes = body instanceof Uint8Array ? body.slice() : new TextEncoder().encode(String(body));
+    A.blobs.set(parts[1] + "/" + u.searchParams.get("device"), { profileId: parts[1], deviceId: u.searchParams.get("device"), name: u.searchParams.get("name") || "", updatedAt: new Date(Date.now() + requests.length).toISOString(), bytes });
+    A.tombs.delete(parts[1]);
+    return json({ ok: true });
+  }
+  if (method === "DELETE" && parts.length === 2) {
+    for (const k of [...A.blobs.keys()]) if (k.startsWith(parts[1] + "/")) A.blobs.delete(k);
+    A.tombs.set(parts[1], new Date().toISOString());
+    return json({ ok: true });
+  }
+  return json({ error: "not_found" }, 404);
+};
+async function blobOf(accountId, profileId, deviceId) {
+  const r = acct(accountId).blobs.get(profileId + "/" + deviceId);
+  if (!r) return null;
+  const b = r.bytes;
+  if (b[0] === 0x1f && b[1] === 0x8b) return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  return JSON.parse(new TextDecoder().decode(b));
+}
+/* Every run any device has uploaded for this profile, by session id. */
+async function runsIn(accountId, profileId) {
+  const ids = new Set(); let own = 0;
+  for (const r of acct(accountId).blobs.values()) {
+    if (r.profileId !== profileId) continue;
+    const b = await blobOf(accountId, profileId, r.deviceId);
+    for (const s of b.sessions || []) ids.add(s.id);
+    own += (b.own && b.own.lifetime && b.own.lifetime.sessions) || 0;
+  }
+  return { ids: [...ids], own };
+}
+
+/* ---------------- the modules ---------------- */
+const profiles = await import("../src/assets/js/profiles.js");
+const engine = await import("../src/assets/js/sync/engine.js");
+const recorder = await import("../src/assets/js/engine/session-recorder.js");
+const session = await import("../src/assets/js/auth/session.js");
+
+/* ---------------- browsers ---------------- */
+let current = null;
+const browser = (name) => ({ name, ls: new MemStorage(), user: null });
+function use(b) {
+  if (current !== b) engine.stopSync();
+  current = b;
+  globalThis.localStorage = b.ls;
+  cookie = b.user;
+}
+async function signIn(b, userId) {
+  use(b);
+  engine.stopSync();
+  b.user = userId; cookie = userId;
+  session.writeSession({ id: userId, handle: "H" + userId }, new Date(Date.now() + 86400000).toISOString());
+  engine.startSync({ id: userId, handle: "H" + userId });
+  await engine.syncNow();
+  return engine.getSyncState();
+}
+function signOut(b) { use(b); engine.stopSync(); session.clearSession(); b.user = null; cookie = null; }
+async function sync(b) {
+  use(b);
+  engine.stopSync();
+  engine.startSync({ id: b.user, handle: "H" + b.user });
+  await engine.syncNow();
+  return engine.getSyncState();
+}
+const all = (b) => { use(b); return profiles.getProfiles(); };
+let seq = 0;
+function typeRun(b, wpm = 50, opts = {}) {
+  use(b);
+  if (b.user && !opts.keepEngine) engine.startSync({ id: b.user, handle: "H" + b.user });
+  recorder.recordSession({
+    mode: "words", duration: null, wordCount: 10, wpm, raw: wpm + 2, accuracy: 97, consistency: 80,
+    chars: 100, correctChars: 97, errors: 3, ms: 24000 + (seq++), lang: "en-1k", layout: "qwerty",
+  }, { perKey: { a: { n: 10, errors: 1, sumMs: 1500 } }, perBigram: {}, perTrigram: {}, additive: { perFinger: { L4: { n: 100, errors: 3, sumMs: 9000 } }, perCharDetail: {} } });
+}
+function playSnake(b, score) {
+  use(b);
+  profiles.updateActive((p) => {
+    p.gameStats = p.gameStats || { rounds: 0, totalCaught: 0 };
+    p.gameStats.byMode = p.gameStats.byMode || {};
+    const m = p.gameStats.byMode.snake || { highScore: 0, bestStreak: 0, rounds: 0, totalCaught: 0 };
+    if (score > m.highScore) m.highScore = score;
+    m.rounds += 1; m.totalCaught += 3; m.lastPlayedAt = new Date().toISOString();
+    p.gameStats.byMode.snake = m;
+    return p;
+  });
+}
+
+let pass = 0, fail = 0;
+const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 220) : ""}`); };
+
+try {
+  /* ============================================================ A */
+  console.log("\nA. A backup restored on two devices, and yes pressed on both");
+  {
+    const phone = browser("phone"), laptop = browser("laptop");
+    for (let i = 0; i < 4; i++) typeRun(phone);
+    const X = all(phone)[0].id;
+    use(phone);
+    const backup = JSON.parse(JSON.stringify({ version: 6, profiles: profiles.getProfiles().map(({ sync, ...rest }) => rest) }));
+    all(laptop);
+    use(laptop);
+    await profiles.importJson({ text: async () => JSON.stringify(backup) });
+    await signIn(phone, "A");
+    await signIn(laptop, "A");
+    use(phone); engine.startSync({ id: "A" }); await engine.decide(X, "account");
+    use(laptop); engine.startSync({ id: "A" }); await engine.decide(X, "account");
+    await sync(laptop); await sync(phone); await sync(laptop);
+    const l = all(laptop).find((p) => p.id === X), p = all(phone).find((q) => q.id === X);
+    chk(l && l.lifetime.sessions === 4, "the laptop shows the four runs once", l && l.lifetime.sessions);
+    chk(p && p.lifetime.sessions === 4, "so does the phone", p && p.lifetime.sessions);
+    const inA = await runsIn("A", X);
+    chk(inA.ids.length === 4 && inA.own === 4, "and the account holds four runs, counted once", JSON.stringify(inA));
+    chk(!l.sync.joining && !p.sync.joining, "neither copy is left marked as joining");
+  }
+
+  /* ============================================================ B */
+  console.log("\nB. Two accounts on one family computer");
+  {
+    const pc = browser("family-pc");
+    all(pc);                                  // first visit: an untouched Default
+    await signIn(pc, "mum");                  // it becomes mum's first profile
+    const X = all(pc)[0].id;
+    chk(all(pc)[0].sync && all(pc)[0].sync.account === "mum", "the empty Default became mum's first profile");
+    signOut(pc);
+    let st = await signIn(pc, "kid");
+    chk(!(await runsIn("kid", X)).ids.length && !acct("kid").blobs.size, "the kid's account receives nothing of mum's", JSON.stringify([...acct("kid").blobs.keys()]));
+    chk(all(pc).find((p) => p.id === X).sync.account === "mum", "mum's profile stays bound to mum");
+    chk(!st.pending.some((q) => q.id === X), "and the kid is not asked to add it");
+    signOut(pc);
+    await signIn(pc, "mum");
+    typeRun(pc); typeRun(pc); typeRun(pc);
+    await sync(pc);
+    const mumRuns = (await runsIn("mum", X)).ids.length;
+    signOut(pc);
+    await signIn(pc, "kid");
+    chk(mumRuns === 3, "mum's three runs are in mum's account", mumRuns);
+    chk((await runsIn("kid", X)).ids.length === 0, "and none of them in the kid's");
+    chk(all(pc).find((p) => p.id === X).sync.account === "mum", "the profile is still mum's after the kid signs in again");
+  }
+
+  /* ============================================================ C */
+  console.log("\nC. A tab that missed a sign-out, then somebody else signing in");
+  {
+    const pc = browser("shared");
+    typeRun(pc);
+    await signIn(pc, "dad");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "dad" }); await engine.decide(X, "account");
+    // Another tab signs dad out and mia in. This tab's engine still thinks
+    // it is dad's; only localStorage and the cookie have changed.
+    use(pc);
+    engine.startSync({ id: "dad", handle: "Hdad" });
+    session.clearSession();
+    session.writeSession({ id: "mia", handle: "Hmia" }, new Date(Date.now() + 86400000).toISOString());
+    cookie = "mia"; pc.user = "mia";
+    typeRun(pc, 50, { keepEngine: true });     // dad finishes a run in the stale tab
+    const before = requests.length;
+    globalThis.document.visibilityState = "hidden";
+    globalThis.document.dispatchEvent && globalThis.document.dispatchEvent(new Event("visibilitychange"));
+    await engine.syncNow();
+    globalThis.document.visibilityState = "visible";
+    const sent = requests.slice(before);
+    chk(sent.length === 0, "the stale tab sends nothing at all, not even a look", JSON.stringify(sent.map((r) => r.who + " " + r.method + " " + r.path)));
+    chk(!acct("mia").blobs.size, "and mia's account holds none of dad's profiles");
+  }
+
+  /* ============================================================ D */
+  console.log("\nD. A Default with only game scores, signing in where the account has a profile");
+  {
+    const phone = browser("phone-d"), laptop = browser("laptop-d");
+    typeRun(phone);
+    await signIn(phone, "gamer");
+    use(phone); engine.startSync({ id: "gamer" }); await engine.decide(all(phone)[0].id, "account");
+    playSnake(laptop, 120);
+    const st = await signIn(laptop, "gamer");
+    const kept = all(laptop).some((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake && p.gameStats.byMode.snake.highScore === 120);
+    chk(kept, "the Snake high score is still on the laptop");
+    chk(st.pending.length === 1, "and the laptop asks about it instead of throwing it away", JSON.stringify(st.pending));
+  }
+
+  /* ============================================================ E */
+  console.log("\nE. Deleting one account leaves another account's pending work");
+  {
+    const pc = browser("shared-e");
+    typeRun(pc);
+    await signIn(pc, "ann");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "ann" }); await engine.decide(X, "account");
+    typeRun(pc); typeRun(pc);                 // waiting to upload when ann signs out
+    signOut(pc);
+    await signIn(pc, "bob");
+    use(pc); engine.forgetAccount("bob");
+    const dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    chk(X in dirty, "ann's pending upload is still queued after bob's account goes", JSON.stringify(dirty));
+    await signIn(pc, "ann");
+    chk((await runsIn("ann", X)).ids.length === 3, "and reaches ann's account at her next sign-in", (await runsIn("ann", X)).ids.length);
+  }
+} catch (e) {
+  chk(false, "the run completed", (e && e.stack) || String(e));
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+realSetTimeout(() => process.exit(fail ? 1 : 0), 0);

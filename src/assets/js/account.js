@@ -107,6 +107,26 @@ let booted = null;
    they all get the same promise. Resolves to
      { state: "signed-in" | "signed-out", fresh?, offline?, reason? }
    and never rejects. */
+/* Another tab signed out, or signed in as somebody else.
+
+   Sign-in state is resolved once per page load, and a tab that missed
+   the change would go on syncing with whatever cookie the browser now
+   holds: uploading after a sign-out, or, once another person signed
+   in, moving profiles between the two accounts. The session cache is
+   in localStorage, so a change to it in one tab reaches every other
+   tab as a storage event, and this follows it. (The engine also
+   re-reads the cache before it sends anything; see sync/engine.js.) */
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (ev) => {
+    if (ev.key !== null && ev.key !== "tt:session.v1") return;
+    const s = readSession();
+    const was = current && current.user && current.user.id;
+    const now = s && s.user && s.user.id;
+    if (was === now) { if (s) set(s); return; }
+    set(now ? s : null);
+  });
+}
+
 export function bootAccount() {
   if (!booted) booted = run().catch(() => ({ state: current ? "signed-in" : "signed-out", offline: true }));
   return booted;
