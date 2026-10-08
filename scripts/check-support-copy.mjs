@@ -78,10 +78,10 @@ if (sp) {
   if (offered.length) chk(!/data-support-pending/.test(sp), "does not say the ways are being set up when some are live");
   else chk(/data-support-pending/.test(sp) && /being set up/.test(t), "says the ways are being set up while no link is filled in");
   chk(!/<(script|iframe|img)\b[^>]*(stripe|ko-fi|kofi|github\.com\/sponsors)/i.test(sp), "loads no script, frame or image from a payment processor");
-  for (const f of support.funds) {
-    if (f.accounts && !ACCOUNTS) chk(!t.includes(f.item), `does not ask money for something this build does not have: ${f.item}`);
-    else chk(t.includes(f.item), `says what a donation pays for: ${f.item}`);
-  }
+  // What a donation pays for is said in general words: no providers,
+  // no prices (owner decision 2026-10-08: costs are not public).
+  chk(/Keeping the site online, free and without ads/.test(t), "says what a donation pays for, in general words");
+  chk(!/\$\d/.test(t), "and names no price");
   if (offered.length) chk(t.includes("this site never sees your card"), "says the site never sees a card, beside the ways to give");
   for (const s of [
     "Nothing is unlocked.",
@@ -120,14 +120,11 @@ say("/terms/", "Gifts are not refundable, with one exception");
 say("/terms/", "Payments are handled by Stripe, Ko-fi or GitHub Sponsors under their own terms; this site never sees your card.");
 say("/privacy/", "Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy.");
 say("/privacy/", "Nothing from any of them runs on this site: no script, no widget, no pixel.");
-say("/cost/", "No perks for donors.");
-say("/cost/", "donations cover what it does cost");
-say("/cost/", "Send a tip through the support page.");
 say("/why-contribute/", "Chip in.");
 say("/contribute/", "Support the site");
 
 console.log("\nD. the roads to the support page");
-for (const route of ["/", "/cost/", "/contribute/", "/why-contribute/", "/supporters/", "/privacy/", "/terms/"]) {
+for (const route of ["/", "/contribute/", "/why-contribute/", "/supporters/", "/privacy/", "/terms/"]) {
   const html = page(route);
   chk(!!html && /href=["']?\/support\/["'\s>]/.test(html), `${route} links to /support/`);
 }

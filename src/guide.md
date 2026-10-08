@@ -394,10 +394,10 @@ To move profiles between devices: Export JSON on device A → Import JSON on dev
 - {% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email.{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No cookies for tracking, sessions, or fingerprinting.{% endif %}
 - No third-party tracking scripts.
-- Umami page-view analytics: cookieless, no personal data, dashboard public at [/analytics/](/analytics/). Cloudflare Web Analytics is wired in and switched off.
+- Umami page-view analytics: cookieless, no personal data.
 - Share links: numbers and a public content id in the address; a custom text's words, a keystroke replay when a run has one, and the practice settings the run used, only after the `#`, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read it.
 
-See [Analytics](/analytics/) and [Privacy](/privacy/) for the full breakdown.
+See [Privacy](/privacy/) for the full breakdown.
 
 ## Troubleshooting
 
@@ -429,6 +429,5 @@ Try a hard refresh (Ctrl+Shift+R). If that doesn't help, open dev tools, check f
 
 - New here? Open [Lesson 1](/practice/?lesson=1).
 - Looking for a quick warm-up? [30-second test](/practice/?mode=time&duration=30).
-- Curious how it's built? [Tech stack](/tech-stack/).
-- Concerned about privacy? [Analytics](/analytics/).
+- Concerned about privacy? [Privacy](/privacy/).
 - Found a bug? [Contact form](/contact/).

@@ -40,13 +40,7 @@ pageSlug: support
 
   <section class="contribute-hub__section" id="what-it-funds">
     <h2>What a donation pays for</h2>
-    <p class="muted">In the order it would be spent. The running costs are public, with numbers, on the <a href="/cost/">cost page</a>.</p>
-    <ul class="contribute-hub__list">
-      {% for f in support.funds %}{% if not f.accounts or site.accounts.enabled %}
-      <li><strong>{{ f.item }}.</strong> {{ f.cost | capitalize }}, {{ f.when }}.</li>
-      {% endif %}{% endfor %}
-    </ul>
-    <p>Whatever is left over stays in the project. Nothing is spent on advertising, because there is none.</p>
+    <p>Keeping the site online, free and without ads for everyone, and the time that goes into it. Whatever is left over stays in the project. Nothing is spent on advertising, because there is none.</p>
   </section>
 
   <section class="contribute-hub__section" id="what-it-does-not-buy">

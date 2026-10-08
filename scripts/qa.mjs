@@ -52,9 +52,9 @@ const PAGES = [
   "/quotes/", "/library/", "/idioms/", "/poetry/", "/parables/",
   "/wordlists/", "/wordlists/en-1k/", "/wordlists/code-js/",
   "/stats/", "/settings/", "/custom/",
-  "/about/", "/features/", "/cost/", "/analytics/", "/changelog/",
+  "/about/", "/features/",
   "/license/", "/privacy/", "/terms/", "/contact/", "/faq/", "/guide/",
-  "/style-guide/", "/tech-stack/", "/sitemap/", "/search/",
+  "/sitemap/", "/search/",
 ];
 for (const p of PAGES) {
   const errs = await visit(p);

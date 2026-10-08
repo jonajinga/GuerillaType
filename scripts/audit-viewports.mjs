@@ -16,7 +16,7 @@ const VIEWPORTS = [
 ];
 const URLS = [
   "/", "/practice/", "/lessons/", "/challenges/", "/drills/", "/custom/",
-  "/stats/", "/settings/", "/about/", "/faq/", "/changelog/", "/privacy/", "/terms/",
+  "/stats/", "/settings/", "/about/", "/faq/", "/privacy/", "/terms/",
 ];
 
 const OUT = "audit";

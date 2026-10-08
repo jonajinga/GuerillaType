@@ -129,7 +129,7 @@ Tag runs from a fixed list of words and filter your history by them. Save up to 
 
 ## Privacy by default
 
-{% if site.accounts.enabled %}No account needed, and nothing is locked behind one. Signed out there is no database entry for you and no cookie: everything lives in your browser's localStorage on this device. Signed in, the profiles you choose are kept in your account as well, so they follow you between devices.{% else %}No accounts. No database. No cookies. Everything lives in your browser's localStorage on this device.{% endif %} The site runs [Umami](https://umami.is/) for cookieless aggregate analytics -- the full dashboard is public at [/analytics/](/analytics/). What you type never leaves your browser unless you press Share, and a share link carries numbers and a public content id where a server can see them; a custom text's words ride after the `#`, which browsers never send to this site. [Privacy](/privacy/) spells it out.
+{% if site.accounts.enabled %}No account needed, and nothing is locked behind one. Signed out there is no database entry for you and no cookie: everything lives in your browser's localStorage on this device. Signed in, the profiles you choose are kept in your account as well, so they follow you between devices.{% else %}No accounts. No database. No cookies. Everything lives in your browser's localStorage on this device.{% endif %} The site runs [Umami](https://umami.is/) for cookieless aggregate analytics. What you type never leaves your browser unless you press Share, and a share link carries numbers and a public content id where a server can see them; a custom text's words ride after the `#`, which browsers never send to this site. [Privacy](/privacy/) spells it out.
 
 ## Mobile
 

@@ -105,18 +105,6 @@ check("practice: backspace recovery — wpm accumulates", parseInt(wpm, 10) > 0,
 check("practice: backspace recovery — chars marked", correctClass >= 6, `correct=${correctClass}`);
 check("practice: stage state 'running' after backspace", stageState === "running", `state=${stageState}`);
 
-// 4. Sticky TOC populates on a long page
-await page.goto(BASE + "/tech-stack/");
-await page.waitForTimeout(700);
-const tocLinks = await page.$$eval(".article-toc__list a", (els) => els.length);
-check("tech-stack: sticky TOC populated", tocLinks >= 5, `got ${tocLinks}`);
-
-await page.goto(BASE + "/cost/");
-await page.waitForTimeout(500);
-const costTocLinks = await page.$$eval(".article-toc__list a", (els) => els.length);
-const statRows = await page.$$eval(".stat-row__cell", (els) => els.length);
-check("cost: TOC populated", costTocLinks >= 4, `got ${costTocLinks}`);
-check("cost: stat row cells render", statRows >= 5, `got ${statRows}`);
 
 // 5. Features + analytics pages render
 await page.goto(BASE + "/features/");
@@ -124,13 +112,6 @@ await page.waitForTimeout(400);
 const featuresHeads = await page.$$eval(".article-body h2", (els) => els.length);
 check("features: sections present", featuresHeads >= 8, `got ${featuresHeads}`);
 
-await page.goto(BASE + "/analytics/");
-await page.waitForTimeout(400);
-// This page wraps its copy in .ac-prose, not .article-body, and 8 of
-// its 20 heads sit outside that wrapper in the chart sections -- the old
-// selector matched nothing and reported 0. Count them where they are.
-const analyticsHeads = await countOf(page, "main h2");
-check("analytics: sections present", analyticsHeads >= 4, `got ${analyticsHeads}`);
 
 // 6. Lessons page links to lesson runner
 await page.goto(BASE + "/lessons/");

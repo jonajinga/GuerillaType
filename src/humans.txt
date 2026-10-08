@@ -1,12 +1,6 @@
-/* TEAM */
-Built by: Pikes Peak Web Designs
-Site: https://pikespeakwebdesigns.com
-
 /* THANKS */
 Word lists in other languages: word frequencies counted from sentences by the contributors of Tatoeba (https://tatoeba.org), licensed CC BY 2.0 FR (https://creativecommons.org/licenses/by/2.0/fr/). GuerillaType counted, filtered and ranked the words; see /wordlists/ and /license/.
 Workman layout: The Workman Keyboard Layout created by OJ Bucao. https://workmanlayout.org
 
 /* SITE */
-License: Proprietary. Copyright Pikes Peak Web Designs. The books, poems, quotes, idioms and parables are public domain; the word lists in other languages are not (see THANKS).
-Standards: HTML5, CSS3, ES2018+, WCAG 2.2 AA
-Stack: Eleventy v3, Nunjucks, vanilla CSS, vanilla JS, Cloudflare Pages
+The books, poems, quotes, idioms and parables are public domain; the word lists in other languages are not (see THANKS). See /license/.

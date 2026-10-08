@@ -20,7 +20,7 @@ const TOPICS_DESKTOP = {
         <li>Live stats sit at the top of the card: seconds remaining, WPM, accuracy %. When the timer runs out, a results popup shows your numbers and a row of next-action buttons (run again, longer tape, tape zen, switch to a 30s test, today's quote).</li>
         <li>The two CTAs above the card are direct deep-links: <strong>15-second tape sprint</strong> opens the same sprint full-screen, <strong>Today's quote</strong> jumps to the curated daily quote.</li>
         <li>For everything else, the megamenu and footer have direct links to every mode and variant: time tests, word counts, quotes, idioms, poems, books, lessons, drills, challenges, custom text. The hamburger panel also lists Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts.</li>
-        <li>Every finished session feeds your private profile — lifetime stats live at <a href="/stats/">/stats/</a>, aggregate community data at <a href="/community-stats/">/community-stats/</a>.</li>
+        <li>Every finished session feeds your private profile — lifetime stats live at <a href="/stats/">/stats/</a>.</li>
       </ul>
       <p class="info-modal__shortcut-row">
         <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts ·
@@ -57,7 +57,7 @@ const TOPICS_MOBILE = {
         <li>Live stats sit at the top of the card: seconds remaining, WPM, accuracy %. When the timer runs out a results popup appears with your numbers and next-action buttons (run again, longer tape, tape zen, switch to a 30s test, today's quote).</li>
         <li>The two big CTAs above the card are direct links: <strong>15-second tape sprint</strong> opens the same sprint full-screen, <strong>Today's quote</strong> jumps to the curated daily quote.</li>
         <li>For every other mode use the hamburger menu — it has Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts, plus the full megamenu underneath for everything else.</li>
-        <li>Lifetime stats live at <a href="/stats/">/stats/</a>; aggregate community numbers at <a href="/community-stats/">/community-stats/</a>.</li>
+        <li>Lifetime stats live at <a href="/stats/">/stats/</a>.</li>
       </ul>
       <p class="info-modal__shortcut-row">
         Tap the surface to focus · tap <strong>Restart</strong> to retry · the toolbar's compact action row sits on the right of the live stats.
