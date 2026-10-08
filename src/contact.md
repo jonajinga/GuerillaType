@@ -72,8 +72,8 @@ I read everything and reply when I can — usually within a few days. Bug report
 
 ## What I'm not doing
 
-- Account systems, cloud sync, or anything that requires a backend.
-- Multiplayer / leaderboards.
+{% if site.accounts.enabled %}- Multiplayer.{% else %}- Account systems, cloud sync, or anything that requires a backend.
+- Multiplayer / leaderboards.{% endif %}
 - Paid tiers.
 
 If your idea fits within "free, runs in the browser, no account needed" — it's probably welcome.

@@ -85,9 +85,9 @@ Yes — type a few sessions and check `/stats/`. The keyboard heatmap will visib
 
 Once loaded, mostly yes — the engine, all stats, and saved custom texts work without a network connection. Loading a fresh quote needs network, but everything else (practice, adaptive, custom, drills) runs locally.
 
-## Why no leaderboards?
+## {% if site.accounts.enabled %}How do the leaderboards work?{% else %}Why no leaderboards?{% endif %}
 
-{% if site.accounts.enabled %}Not yet. They are planned, and built so that a run reaches a board only when you press Submit, after the server has replayed its keystrokes to check them. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.{% else %}Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.{% endif %}
+{% if site.accounts.enabled %}Sign in, open [Leaderboards](/leaderboards/) and press Play ranked. A ranked run is typed against a text the server picks, with the default settings and no pause, and an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board: the server replays your keystrokes, and if they pass its checks, its own numbers go on the board with your handle and a replay anyone can watch. Only your fastest run per board stays, and Remove my entries takes them all down. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.{% else %}Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.{% endif %}
 
 ## Can I contribute?
 

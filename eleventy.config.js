@@ -118,6 +118,7 @@ const CSS_ORDER = [
   "pages/blog.css",
   "pages/analytics.css",
   "pages/community-stats.css",
+  "pages/leaderboards.css",
   "components/analytics-charts.css",
   "print.css",
 ];
