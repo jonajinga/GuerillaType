@@ -26,10 +26,12 @@ import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
 import { resolveSrc } from "../og/resolve.js";
 import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
-import { unpackLog, prefsFromMask } from "../share/codec.js";
+import { unpackLog, prefsFromMask, MARK_END } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
+import { poemToLines, parableParts, asTypedString } from "../engine/piece-target.js";
+import { localeForList } from "../engine/case-fold.js";
 
 const $ = (sel) => document.querySelector(sel);
 const byRole = (name) => document.querySelector(`[data-r="${name}"]`);
@@ -137,10 +139,43 @@ function paintNumbers(model) {
    rather than played against the wrong target. */
 const REPLAYABLE_KINDS = new Set(["quote", "idiom", "parable", "poem", "book"]);
 
-function targetFromPiece(piece) {
+/* The string the ENGINE typed for this piece, to the character, which
+   is not the string painted above it. A poem was typed as its non-blank
+   lines joined by single spaces, and a parable as its body and then its
+   moral; engine/piece-target.js holds both rules for the practice page
+   and this one. Painting the poem's raw lines here (newlines, blank
+   stanza lines and all) made a perfect run read as a hundred errors. */
+export function targetFromPiece(piece) {
   if (!piece || !REPLAYABLE_KINDS.has(piece.kind)) return "";
-  if (piece.kind === "poem") return (piece.lines || []).join("\n");
+  if (piece.kind === "poem") return asTypedString(poemToLines((piece.lines || []).join("\n")));
+  if (piece.kind === "parable") return asTypedString(parableParts(piece.text, piece.moral));
   return piece.text || "";
+}
+
+/* How long the run lasted, for reading it back. `dur` in the query is
+   whole seconds, round(ms / 1000), so on its own it can be up to half
+   a second longer than the run was, and every rate over it comes out
+   low: a 7.5 s run shared as dur=8 drew a chart ending at 65 wpm under
+   a 69 wpm headline. The log knows better. Its deltas add up to when
+   the last thing happened, and that is the end of every run that was
+   not ended by the clock: the last key of a finished text, or the Esc
+   marker. A run the clock ended keeps going after its last key, to the
+   bell, and only the query knows when that was; a timed test (time,
+   tape) always is one unless the log says it was stopped, and a custom
+   test with a time limit shows itself by running well past its log. */
+export function runMsFor(model, entries) {
+  const dur = (Number(model && model.dur) || 0) * 1000;
+  let logEnd = 0;
+  let stopped = false;
+  for (const e of entries || []) {
+    if (!Array.isArray(e)) continue;
+    logEnd += Math.max(0, Number(e[1]) || 0);
+    if (e[0] === MARK_END) { stopped = true; break; }
+  }
+  if (stopped) return logEnd;
+  const mode = model && model.mode;
+  if (mode === "time" || mode === "tape") return Math.max(dur, logEnd);
+  return dur - logEnd >= 500 ? dur : logEnd;
 }
 
 /* The words on screen. Three possible sources, in this order:
@@ -287,16 +322,18 @@ async function boot() {
      read off the same log the player replays, against the same text
      and under the same seven settings. Drawn at once rather than
      after the replay has played, because most people never press
-     Play. `dur` in the query is the run's whole seconds; the log
-     itself knows when the last key fell, and analyseRun takes the
-     later of the two. */
+     Play. The length is the log's own unless the clock ended the run
+     (runMsFor above). The case-folding locale is the word list's, as
+     the engine had it: the query names a list only for the word-stream
+     modes, which are exactly the modes the engine folded by it. */
   try {
     if (log && log.entries && replayText) {
       mountRunDetail($("#tt-run-detail"), {
         keylog: log.entries,
         target: replayText,
-        ms: (Number(model.dur) || 0) * 1000,
+        ms: runMsFor(model, log.entries),
         prefs,
+        locale: localeForList(model.lang),
       });
     }
   } catch (err) {

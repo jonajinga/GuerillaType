@@ -20,6 +20,8 @@
 .results__eyebrow{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em;margin:0 0 .35rem;font-weight:600}
 .results__heading{font-family:var(--font-display);font-size:var(--fs-700);font-weight:500;color:var(--fg-0);margin:0 0 .35rem;line-height:1.1}
 .results__sub{color:var(--fg-2);font-size:var(--fs-300);max-width:62ch;margin:0;line-height:1.5}
+/* A run the browser had no room to save. The text stays in the body colour for contrast; the bar is what marks it. */
+.results__sub--warn{color:var(--fg-0);border-left:3px solid var(--bad);padding-left:.6em}
 
 /* Inline achievement announcements — appear inside the results card
    instead of as ephemeral toasts. Triple-layered celebration:

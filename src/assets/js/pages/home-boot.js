@@ -20,7 +20,8 @@ import { saveRunReplay } from "../share/session-link.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { textHash } from "../engine/replay-store.js";
 import { prefsMask } from "../share/codec.js";
-import { getActive, physicalKeyboardOn } from "../profiles.js";
+import { charStats } from "../engine/metrics.js";
+import { getActive, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 
 /* ── Hero animation ──────────────────────────────────────────────
@@ -95,6 +96,24 @@ if (stage && inputEl && textEl && hintEl) {
     setVal("wpm", wpm);
     setVal("acc", acc + "%");
     setVal("chars", chars);
+    /* The page markup has no slot for this, and needs none on every
+       ordinary run: the line is added only when the browser refused to
+       store the sprint (profiles.js NO_ROOM_MESSAGE), and removed again
+       on the next one that saves. */
+    let note = resultsEl.querySelector("[data-not-saved]");
+    if (result._notSaved) {
+      if (!note) {
+        note = document.createElement("p");
+        note.className = "home-results__note";
+        note.dataset.notSaved = "";
+        note.setAttribute("role", "alert");
+        const metrics = resultsEl.querySelector(".home-results__metrics");
+        if (metrics) metrics.after(note); else resultsEl.appendChild(note);
+      }
+      note.textContent = NO_ROOM_MESSAGE;
+    } else if (note) {
+      note.remove();
+    }
     resultsEl.hidden = false;
     requestAnimationFrame(() => resultsEl.classList.add("home-results--open"));
   }
@@ -111,6 +130,7 @@ if (stage && inputEl && textEl && hintEl) {
       try { engine.start(target); } catch {}
       return;
     }
+    const engineFreedom = !!(profile.settings && profile.settings.freedom !== false);
     engine = new TypingEngine({
       host: stage,
       inputEl,
@@ -126,7 +146,7 @@ if (stage && inputEl && textEl && hintEl) {
          so the home sprint sat behind "Tap here to start typing" while
          /practice/ did not (verifier round 1: a fifth call site). */
       physicalKeyboard: () => physicalKeyboardOn(),
-      freedom: profile.settings && profile.settings.freedom !== false,
+      freedom: engineFreedom,
       caret: (profile.preferences && profile.preferences.cursorStyle) || (profile.settings && profile.settings.caret) || "line",
       adaptive: { onChar: (prev, ch, ok, ms, prev2) => model.record(prev, ch, ok, ms, prev2) },
       onFinish: (result) => {
@@ -142,7 +162,22 @@ if (stage && inputEl && textEl && hintEl) {
            target it generated is kept on this device and travels after
            the "#"; there is no public id to name it by. */
         const sprintState = { mode: "tape", language: "en-1k", layout };
-        const sprintPrefs = (profile && profile.preferences) || {};
+        /* The settings that change what a key MEANS, as THIS engine ran
+           them, which is not the profile's preferences: the sprint is
+           built above with the profile's freedom switch and none of the
+           assists (space skip, forgive, skip punctuation and the rest).
+           The link's bitmask and the replay used to take the
+           preferences instead, so a person with "forgive errors" on had
+           a sprint scored without it and replayed with it. Stopping on
+           a wrong letter is what freedom off means. */
+        const sprintPrefs = { stopOnError: !engineFreedom };
+        /* The four character counts the history table shows, read off
+           the keystroke log by the same walk the practice page uses
+           (engine/metrics.js). Without them every sprint showed a dash,
+           and the dash's tooltip says the run is older than the counts,
+           which a sprint typed today is not. en-1k folds case the
+           ordinary way, so no locale. */
+        try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: sprintPrefs }); } catch {}
         try {
           const rec = recordSession(result, model.serializeForSave(), {
             mode: "tape",
@@ -151,7 +186,10 @@ if (stage && inputEl && textEl && hintEl) {
             prefs: prefsMask(sprintPrefs),
             textHash: textHash(result.target),
           });
-          saveRunReplay({ id: rec && rec.id, state: sprintState, result, prefs: sprintPrefs });
+          /* Refused by a full browser: no session, so no replay to file
+             under it, and the card says the run was not kept. */
+          if (rec && rec.saved === false) result._notSaved = true;
+          else saveRunReplay({ id: rec && rec.id, state: sprintState, result, prefs: sprintPrefs });
         } catch (e) { console.warn(e); }
         try {
           Analytics.sessionFinish({

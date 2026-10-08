@@ -204,6 +204,12 @@
   display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));
   gap:var(--space-3);margin-bottom:var(--space-3);
 }
+/* Shown only when the browser had no room to store the sprint
+   (home-boot.js showResults); the same mark as the practice card's. */
+.home-results__note{
+  margin:0 0 var(--space-3);color:var(--fg-0);font-size:var(--fs-200);
+  border-left:3px solid var(--bad);padding-left:.6em;line-height:1.45;
+}
 .home-results__metric{
   display:flex;flex-direction:column;align-items:center;text-align:center;
   padding:.5rem 0;border:1px solid var(--rule);

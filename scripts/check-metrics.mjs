@@ -31,7 +31,9 @@ console.log("\n## A clean run");
   chk(r.series.seconds === 2 && r.series.ends[1] === 2400, "2.4 s is two buckets, the last running to 2400 ms", JSON.stringify(r.series.ends));
   chk(near(r.series.wpm[r.series.seconds - 1], r.wpm), "the last wpm point is the figure on the card");
   chk(r.series.errors.every((e) => e === 0), "no error marks");
-  chk(r.words.length === 4 && r.words[3].partial && r.words[3].burst === null, "four words, the last unfinished with no burst");
+  chk(r.words.length === 4 && !r.words[3].partial && near(r.words[3].burst, 100, 0.5), "four words, and the last one, typed to the end of the text, is finished with its own burst", JSON.stringify(r.words[3]));
+  const cut = analyseRun(keys("the quick bro", 120), target, { ms: 2400 });
+  chk(cut.words.length === 3 && cut.words[2].partial && cut.words[2].burst === null, "a run that ends inside a word leaves that word unfinished, with no burst", JSON.stringify(cut.words[2]));
   chk(r.words[1].word === "quick" && near(r.words[1].burst, 100, 0.5), "a word burst is chars-plus-space over the time since the last space", String(r.words[1].burst));
   chk(r.words.every((w) => w.clean && w.errors === 0), "every word clean");
 }
@@ -100,6 +102,40 @@ console.log("\n## Markers and time");
   chk(sliver.series.seconds === 1 && sliver.series.ends[0] === 1040, "a 40 ms sliver folds into the previous second", JSON.stringify(sliver.series.ends));
 }
 
+console.log("\n## The word strip after corrections");
+{
+  // "teh " then three backspaces and "he ": the commonest fix there is.
+  const log = [["t", 0], ["e", 100], ["h", 100], [" ", 100], [MARK_BACKSPACE, 100], [MARK_BACKSPACE, 100], [MARK_BACKSPACE, 100], ["h", 100], ["e", 100], [" ", 100], ["c", 100], ["a", 100], ["t", 100]];
+  const r = analyseRun(log, "the cat", { ms: 1300 });
+  chk(r.words.map((w) => w.word).join("|") === "the|cat", "a word whose closing space was taken back is listed once, not twice", r.words.map((w) => w.word).join("|"));
+  chk(near(r.words[0].burst, 4 / 5 / (900 / 60000), 0.5), "and it is timed from its first letter, not from the space it lost", String(r.words[0].burst));
+  const sp = analyseRun([["a", 0], ["b", 100], [" ", 100], [MARK_BACKSPACE, 100], [" ", 100], ["c", 100], ["d", 100]], "ab cd", { ms: 700 });
+  chk(sp.words.map((w) => w.word).join("|") === "ab|cd", "taking back only the space and typing it again lists the word once", sp.words.map((w) => w.word).join("|"));
+  // Forgive errors, and the space between two words forgotten.
+  const fg = analyseRun(keys("abcd ef", 100), "ab cd ef", { ms: 800, prefs: { forgiveErrors: true } });
+  chk(fg.words.map((w) => w.word).join("|") === "ab|cd|ef", "a forgiven missing space still ends a word", fg.words.map((w) => w.word + ":" + w.typed).join("|"));
+  const fg2 = analyseRun(keys("abcd", 100), "ab cd", { ms: 400, prefs: { forgiveErrors: true } });
+  chk(fg2.words.map((w) => w.word).join("|") === "ab|cd", "and the word after it is not lost when the run ends there", fg2.words.map((w) => w.word).join("|"));
+}
+
+console.log("\n## The chart's last point is the card's number, whatever a key credited");
+{
+  const cases = [
+    ["forgive errors", keys("ac def", 150), "abc def", { forgiveErrors: true }],
+    ["space skips words", keys("a def", 150), "abc def", { spaceSkipsWords: true }],
+    ["skip punctuation", keys("abcd ef", 150), "ab,cd ef", { skipPunctuation: true }],
+    ["skip punctuation over a quote", keys("dont stop", 150), "don't stop", { skipPunctuation: true }],
+  ];
+  for (const [name, log, target, prefs] of cases) {
+    const r = analyseRun(log, target, { prefs });
+    chk(near(r.series.wpm[r.series.wpm.length - 1], r.wpm), `${name}: the last point is net wpm`, `${r.series.wpm.at(-1)} vs ${r.wpm}`);
+  }
+  const past = analyseRun([...keys("ab", 100), ["x", 100], ["y", 100]], "ab", { ms: 1000 });
+  chk(near(past.series.wpm.at(-1), past.wpm), "keys typed past the end of the text credit nothing on the chart either", `${past.series.wpm.at(-1)} vs ${past.wpm}`);
+  const one = analyseRun([["a", 0]], "a", { ms: 0 });
+  chk(one.series.wpm.at(-1) === 0 && one.series.burst[0] === 0 && one.wpm === 0, "a run of no measurable length is 0 everywhere, as on the card", JSON.stringify(one.series));
+}
+
 console.log("\n## Wrappers and helpers");
 {
   const target = "the quick brown fox";
@@ -114,6 +150,186 @@ console.log("\n## Wrappers and helpers");
   chk(e.series.seconds === 1 && e.chars.correct === 0 && e.words.length === 0, "an empty log is a quiet run, not a crash");
   const g = analyseRun(null, null, {});
   chk(g.totalKeys === 0, "nulls are tolerated");
+}
+
+/* ── The real engine against the walk ─────────────────────────────
+
+   analyseRun is a re-telling of TypingEngine.onChar, and a re-telling
+   drifts: a review found the two disagreeing on skip punctuation, on
+   the chart's last point, and on keys typed during a pause, while every
+   hand-built case above passed, because the cases encoded the walk's
+   answer rather than the engine's. So this section drives the REAL
+   engine (typing-engine.js, with no DOM: capture off, a virtual clock,
+   a renderer that only records what it would paint) over random runs
+   under every combination of the seven settings that change what a key
+   means, reads each run back with analyseRun, and requires the same
+   numbers: wpm, raw, accuracy, wrong keys, keystrokes, the caret, the
+   four character counts against what the engine painted, and the
+   chart's last point against the card's wpm. A fixed seed, so a failure
+   is the same failure on every machine. */
+console.log("\n## The real engine and analyseRun agree on random runs (every settings mask)");
+{
+  const fakeEl = () => ({
+    dataset: {}, style: {}, className: "", innerHTML: "", textContent: "",
+    appendChild() {}, removeChild() {}, setAttribute() {}, removeAttribute() {}, after() {},
+    querySelector() { return null; }, querySelectorAll() { return []; },
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {}, removeEventListener() {},
+    getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; },
+  });
+  globalThis.document = globalThis.document || { createElement: () => fakeEl(), activeElement: null, contains: () => true, getElementById: () => null };
+  globalThis.requestAnimationFrame = globalThis.requestAnimationFrame || (() => 1);
+  globalThis.cancelAnimationFrame = globalThis.cancelAnimationFrame || (() => {});
+  const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
+
+  let seed = 20261008;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const POOL = ["the", "cat", "Dog", "café", "naïve", "über", "I", "it's", "well-known", "end.", "yes,", "why?", "go!", "İstanbul", "kız", "niño", "a", "to", "and", "Hello,", "x;", "say:", "\"quote\"", "12", "ok", "Ama", "Été", "no", "be", "Is"];
+  const PUNCT = /[.,;:'"!?\-]/;
+  const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
+  const strip = (c) => c.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const NAMES = ["stopOnError", "spaceSkipsWords", "forgiveErrors", "ignoreCapitalization", "skipPunctuation", "lazyMode", "strictSpace"];
+
+  function drive(prefs, locale, mode) {
+    const n = 4 + Math.floor(rnd() * 18);
+    const target = Array.from({ length: n }, () => pick(POOL)).join(" ");
+    let clock = 50000;
+    let result = null;
+    const painted = [];
+    const eng = new TypingEngine({
+      host: fakeEl(), inputEl: null, textEl: fakeEl(), capture: false, mode, durationSec: 5 + Math.floor(rnd() * 30),
+      now: () => clock, freedom: !prefs.stopOnError, stopOnError: prefs.stopOnError ? "letter" : "off",
+      spaceSkipsWords: prefs.spaceSkipsWords, forgiveErrors: prefs.forgiveErrors, ignoreCapitalization: prefs.ignoreCapitalization,
+      skipPunctuation: prefs.skipPunctuation, lazyMode: prefs.lazyMode, strictSpace: prefs.strictSpace, locale,
+      onFinish: (r) => { result = r; },
+    });
+    eng.renderer = {
+      setText() { painted.length = 0; }, appendText() {}, moveCaretTo() {},
+      setCorrect(i) { painted[i] = { ok: true }; },
+      setIncorrect(i, ch) { painted[i] = { ok: false, ch }; },
+      setUntyped(i) { delete painted[i]; },
+    };
+    eng.start(target);
+    const timed = mode === "time";
+    let pausedUntil = 0;
+    for (let step = 0; step < 260 && !eng.finished; step++) {
+      clock += rnd() < 0.03 ? 1500 + Math.floor(rnd() * 4000) : 30 + Math.floor(rnd() * 320);
+      if (pausedUntil && clock >= pausedUntil) { eng._userPaused = false; eng.resumeTimer(); pausedUntil = 0; }
+      /* Most pauses are sat out; some are typed through, which must
+         end the pause (typing-engine.js _resumeOnKey). */
+      if (pausedUntil && rnd() < 0.85) continue;
+      if (pausedUntil) pausedUntil = 0;
+      if (timed && eng.running && !eng._pauseAt && clock - eng.startTs >= eng.duration) { clock = eng.startTs + eng.duration + Math.floor(rnd() * 16); eng.finish(); break; }
+      /* Pause, half a second after the last key (the engine refuses a
+         pause inside 450 ms of one), and never past a timed run's
+         bell: in the page the frame loop ends the run at the bell, so
+         nobody can pause after it. */
+      if (eng.running && rnd() < 0.01 && (!timed || clock + 500 - eng.startTs < eng.duration)) {
+        clock += 500;
+        eng.pauseTimer("user-pause");
+        if (eng._pauseAt) { eng._userPaused = true; pausedUntil = clock + 2000 + Math.floor(rnd() * 20000); continue; }
+      }
+      if (rnd() < 0.004) break;
+      const arr = eng.targetArr, cur = eng.cursor, exp = arr[cur];
+      if (exp === undefined && !timed) break;
+      const r = rnd();
+      let k;
+      if (r < 0.70) {
+        k = exp === undefined ? pick(LETTERS) : exp;
+        if (exp !== undefined && PUNCT.test(exp) && rnd() < 0.6) { let j = cur; while (j < arr.length && PUNCT.test(arr[j])) j++; k = arr[j] === undefined ? " " : arr[j]; }
+        if (rnd() < 0.25) k = rnd() < 0.5 ? k.toLowerCase() : k.toUpperCase();
+        if (rnd() < 0.4) k = strip(k);
+        k = Array.from(k)[0] || "a";
+      } else if (r < 0.76) k = pick(LETTERS);
+      else if (r < 0.80) k = arr[cur + 1] === undefined ? "z" : arr[cur + 1];
+      else if (r < 0.84) k = " ";
+      else if (r < 0.90) { eng.onBackspace(false); continue; }
+      else if (r < 0.92) { eng.onBackspace(true); continue; }
+      else k = exp === undefined ? "q" : exp;
+      eng.onChar(k, clock);
+    }
+    if (!eng.finished) {
+      if (eng._pauseAt) { clock += 10; eng._userPaused = false; eng.resumeTimer(); }
+      if (timed && eng.running) { clock = Math.max(clock, eng.startTs + eng.duration); eng.finish(); }
+      else { if (eng.startTs === 0) eng.startTs = clock; eng._stopped = true; eng.finish(); }
+    }
+    return { result, painted, target };
+  }
+  function paintedClasses(target, painted, cursor) {
+    const arr = Array.from(target);
+    const out = { correct: 0, incorrect: 0, extra: 0, missed: 0 };
+    for (let i = 0; i < Math.min(cursor, arr.length); i++) {
+      const s = painted[i];
+      if (!s) { out.missed++; continue; }
+      if (s.ok) { out.correct++; continue; }
+      if (s.ch === "·") { out.missed++; continue; }
+      if (arr[i] === " ") { out.extra++; continue; }
+      if (s.ch === " ") { out.missed++; continue; }
+      out.incorrect++;
+    }
+    return out;
+  }
+
+  const PER_MASK = 4;
+  const tally = {};
+  let runs = 0, bad = 0, first = null;
+  for (let mask = 0; mask < 128; mask++) {
+    const prefs = {};
+    NAMES.forEach((k, i) => { prefs[k] = !!(mask & (1 << i)); });
+    for (let rep = 0; rep < PER_MASK; rep++) {
+      const locale = rnd() < 0.3 ? "tr" : undefined;
+      const mode = rnd() < 0.5 ? "quote" : "time";
+      const d = drive(prefs, locale, mode);
+      if (!d.result) continue;
+      runs++;
+      const r = d.result;
+      const a = analyseRun(r.keylog, r.target, { ms: r.ms, prefs: { ...prefs, stopOnError: prefs.stopOnError ? "letter" : "off" }, locale });
+      const diffs = [];
+      const close = (x, y) => Math.abs(x - y) <= 0.05;
+      if (!close(a.wpm, r.wpm)) diffs.push("wpm");
+      if (!close(a.raw, r.raw)) diffs.push("raw");
+      if (!close(a.accuracy, r.accuracy)) diffs.push("accuracy");
+      if (a.totalKeys !== r.chars) diffs.push("keystrokes");
+      if (a.wrongKeys !== r.errors) diffs.push("wrongKeys");
+      if (a.cursor !== r.endCursor) diffs.push("caret");
+      if (JSON.stringify(a.chars) !== JSON.stringify(paintedClasses(r.target, d.painted, r.endCursor))) diffs.push("chars");
+      if (!close(a.series.wpm[a.series.wpm.length - 1], r.wpm)) diffs.push("seriesLast");
+      if (diffs.length) {
+        bad++;
+        for (const k of diffs) tally[k] = (tally[k] || 0) + 1;
+        if (!first) first = { mask, mode, locale, diffs, target: d.target, ms: r.ms, readMs: a.ms, wpm: r.wpm, readWpm: a.wpm, keys: r.keylog.map((e) => e[0]).join("") };
+      }
+    }
+  }
+  chk(runs >= 400, `${runs} random runs were driven through the real engine`, runs);
+  chk(bad === 0, "the engine and analyseRun agree on every one of them", bad ? `${bad} disagree: ${JSON.stringify(tally)}; first ${JSON.stringify(first).slice(0, 400)}` : "");
+}
+
+/* The engine's own verdicts on the cases the review raised, so that a
+   change to either side shows up by name and not only as a fuzz count. */
+console.log("\n## The engine on the reviewed cases");
+{
+  const { TypingEngine } = await import("../src/assets/js/engine/typing-engine.js");
+  const fakeHost = () => ({ dataset: {}, style: {}, innerHTML: "", appendChild() {}, setAttribute() {}, removeAttribute() {}, querySelector() { return null; }, classList: { add() {}, remove() {}, toggle() {} } });
+  const run = (target, typed, opts = {}) => {
+    let clock = 1000, result = null;
+    const eng = new TypingEngine({ host: fakeHost(), inputEl: null, textEl: fakeHost(), capture: false, mode: "quote", now: () => clock, freedom: true, onFinish: (r) => { result = r; }, ...opts });
+    eng.renderer = { setText() {}, appendText() {}, moveCaretTo() {}, setCorrect() {}, setIncorrect() {}, setUntyped() {} };
+    eng.start(target);
+    for (const step of typed) {
+      if (step === "PAUSE") { clock += 500; eng.pauseTimer("user-pause"); continue; }
+      clock += step.wait || 150;
+      eng.onChar(step.k || step);
+    }
+    if (!eng.finished) { eng._stopped = true; eng.finish(); }
+    return { eng, result };
+  };
+  const sp = run("ab, c", ["a", "b", " ", "c"], { skipPunctuation: true });
+  chk(sp.result.errors === 0 && sp.result.correctChars === 5, "skip punctuation: the space typed where the comma stood is not a slip", `${sp.result.errors} errors, ${sp.result.correctChars} correct`);
+  const pz = run("abcd ef", ["a", "b", "c", "PAUSE", { k: "d", wait: 2000 }, " ", "e", "f"]);
+  const back = analyseRun(pz.result.keylog, pz.result.target, { ms: pz.result.ms });
+  chk(!pz.eng._pauseAt && near(back.wpm, pz.result.wpm, 0.05), "a key typed while paused ends the pause, and the log and the card agree on the time", `${back.wpm} vs ${pz.result.wpm}`);
 }
 
 console.log("\n## History rows, filters, CSV, histogram (node side)");
