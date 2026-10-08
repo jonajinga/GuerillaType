@@ -149,6 +149,20 @@ page.on("response", (r) => {
   if (u.pathname.startsWith("/assets/js/") || u.pathname.startsWith("/data/")) used.push({ url: u.pathname + u.search, fromCache: r.fromServiceWorker() ? "sw" : (r.status() === 200 && r.request().timing().responseStart <= 0 ? "http" : "net"), status: r.status() });
 });
 
+/* page.evaluate, retried when the service worker handover reloads the
+   page under it (pwa.js, controllerchange). */
+const ev = async (fn, arg) => {
+  for (let i = 0; i < 6; i++) {
+    try { return await page.evaluate(fn, arg); }
+    catch (e) {
+      if (!/context was destroyed|navigation/i.test(String(e && e.message))) throw e;
+      await page.waitForLoadState("load").catch(() => {});
+      await page.waitForTimeout(500);
+    }
+  }
+  return page.evaluate(fn, arg);
+};
+
 async function menuWorks() {
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(1200);
@@ -168,14 +182,14 @@ async function runWorks() {
   await page.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
   const loaded = await page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test((document.getElementById("tt-hint") || {}).textContent || ""), null, { timeout: 20000 }).then(() => true).catch(() => false);
   if (!loaded) return { loaded, finished: false };
-  const target = await page.evaluate(() => window.__tt.target);
+  const target = await ev(() => window.__tt.target);
   await page.click(".tt-stage").catch(() => {});
   await page.keyboard.type(target, { delay: 6 });
   const finished = await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).then(() => true).catch(() => false);
   await page.waitForTimeout(800);
   return { loaded, finished };
 }
-const sessionCount = () => page.evaluate(() => {
+const sessionCount = () => ev(() => {
   let n = 0;
   const walk = (v) => {
     if (!v || typeof v !== "object") return;
@@ -194,20 +208,34 @@ await page.goto(B + "/stats/", { waitUntil: "load" });
 await page.goto(B + "/settings/", { waitUntil: "load" });
 await page.waitForTimeout(1500); // let the old service worker settle and fill its caches
 const oldSessions = await sessionCount();
-const oldVersion = await page.evaluate(() => (document.querySelector("script[src*='main.js']") || {}).src || "").then((s) => (s.match(/v=(\d+)/) || [])[1] || "");
+const oldVersion = await ev(() => (document.querySelector("script[src*='main.js']") || {}).src || "").then((s) => (s.match(/v=(\d+)/) || [])[1] || "");
 chk(oldMenu.opens && oldMenu.navigates && oldRun.finished && oldSessions > 0, "A. the old site worked in this browser (sanity)",
   `build ${oldVersion}; menu ${JSON.stringify(oldMenu)}; run ${JSON.stringify(oldRun)}; ${oldSessions} sessions saved`);
 if (oldVersion && oldVersion === NEW_VERSION) console.log("  ....  note: the live site is this same build, so nothing changes at the switch");
-const oldSwCaches = await page.evaluate(async () => (await caches.keys()).join(" ")).catch(() => "");
+const oldSwCaches = await ev(async () => (await caches.keys()).join(" ")).catch(() => "");
 
 // ----------------------------------------------------- phase new: this build
 phase = "new";
 errors = [];
 used = [];
-await page.goto(B + "/", { waitUntil: "load" });
-await page.waitForTimeout(1500);
-const firstVersion = await page.evaluate(() => (document.querySelector("script[src*='main.js']") || {}).src || "").then((s) => (s.match(/v=(\d+)/) || [])[1] || "");
+const firstResp = await page.goto(B + "/", { waitUntil: "load" });
+const firstHtml = firstResp ? await firstResp.text().catch(() => "") : "";
+const firstVersion = (firstHtml.match(/main\.js\?v=(\d+)/) || [])[1] || "";
 chk(firstVersion === NEW_VERSION, "B. the first page view after the deploy is this build's page", `page build ${firstVersion}, this build ${NEW_VERSION}`);
+/* pwa.js reloads the page once when the new service worker takes over
+   (controllerchange), which is how a returning tab gets onto the new
+   build. Wait for that handover before testing, or a check lands in the
+   middle of the reload. */
+for (let i = 0; i < 40; i++) {
+  const s = await ev(async (v) => {
+    const keys = await caches.keys();
+    return !!navigator.serviceWorker.controller && keys.length > 0 && keys.every((k) => k.endsWith(v));
+  }, NEW_VERSION).catch(() => false);
+  if (s) break;
+  await page.waitForTimeout(500);
+}
+await page.waitForLoadState("load").catch(() => {});
+await page.waitForTimeout(800);
 
 const newMenu = await menuWorks();
 chk(newMenu.opens, "C. the megamenu opens");
@@ -223,7 +251,7 @@ const swDataFromOld = [];
 for (const u of swData) {
   /* A data file the service worker answered: fine if it is the same
      bytes this build ships, stale if it is not. */
-  const served = await page.evaluate(async (x) => { try { return await (await fetch(x)).text(); } catch { return null; } }, u);
+  const served = await ev(async (x) => { try { return await (await fetch(x)).text(); } catch { return null; } }, u);
   const ours = await readFile(join(ROOT, u.split("?")[0])).then((b) => b.toString("utf8")).catch(() => null);
   /* Compared as data, not bytes: a build on Windows and one on Linux
      differ by the final newline. */
@@ -234,7 +262,7 @@ chk(swDataFromOld.length === 0, "E. no data file the new pages read was the old 
 
 await page.goto(B + "/", { waitUntil: "load" });
 await page.waitForTimeout(1500);
-const sw = await page.evaluate(async () => {
+const sw = await ev(async () => {
   const reg = await navigator.serviceWorker.getRegistration();
   return { controlled: !!navigator.serviceWorker.controller, caches: (await caches.keys()).join(" "), active: reg && reg.active ? reg.active.scriptURL : null };
 }).catch((e) => ({ error: String(e) }));

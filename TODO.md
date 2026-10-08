@@ -6,30 +6,17 @@ Gathered 2026-10-08 from the project plan, the design document for profiles and 
 
 **How it is ranked.** What is exposed to the public right now comes first; then what breaks or misleads visitors on the live site; then what must be safe before accounts are switched on; then the account launch itself; then polish.
 
-## 1. Make the GitHub repository private (owner, a few minutes)
+## 1. After the next push: Pages still builds, and the old roadmap page is gone
 
-The code, the commit history, the plans and these files are public today, which is the biggest view behind the scenes there is. Settings → General → Danger Zone → Change visibility. Then confirm Cloudflare Pages still builds (it keeps its GitHub App grant).
+Added 2026-10-08. The repository went private that day; the next push is the first since, so confirm Cloudflare Pages still builds it (it keeps its GitHub App grant). `https://guerillatype.com/roadmap/` still answers with a copy of the page from a 2 October build, stored by Cloudflare on 7 October for a week. Neither a URL purge nor Purge Everything reached it, and pages.dev already answers 404, so the copy sits somewhere the zone purge does not touch. The next push adds 301 redirects for every page taken off the site (`src/_redirects`), which Pages reads before it looks for a file. After that push, check that `/roadmap/` redirects to the home page; if it still answers 200, it expires by itself around 22:11 UTC on 14 October.
 
-## 2. Stop a deploy from breaking returning visitors' browsers
-
-Added 2026-10-08. After that day's push, the owner's browser showed no working links and no working modes; a fresh browser had everything working, and no test (fresh browser, a returning visitor's saved data, old cached scripts, phone) could reproduce it. So something a browser keeps between visits outlives a deploy. Suspects, in order:
-
-- [ ] Scripts are kept for 4 hours (`max-age=14400`), not the 5 minutes `src/_headers` sets for `/assets/js/*`: a Cloudflare setting overrides it (Caching → Configuration → Browser Cache TTL; set it to "Respect existing headers").
-- [ ] `main.js` imports seven modules without the build's `?v=` stamp (`megamenu.js`, `shortcuts.js`, `prefetch.js`, `info-modal.js`, `search.js`, `pwa.js`, `debug-overlay.js`), so old and new copies can mix. Stamp every import, side-effect imports included.
-- [ ] The service worker caches whatever a navigation returns, including the 503s Cloudflare's link prefetching (Speed Brain) answers with. Cache only good responses.
-- [ ] Before each push, test an upgrade: a browser that used the live site, then the new build, with nothing cleared.
-
-## 3. Purge the old roadmap page from Cloudflare's cache (owner, a minute)
-
-Added 2026-10-08. `https://guerillatype.com/roadmap/` still answers with the old page from Cloudflare's edge cache, which keeps HTML for a week; the deploy itself has no such page. Caching → Configuration → Custom Purge → that URL.
-
-## 4. Donation links (owner)
+## 2. Donation links (owner)
 
 Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.
 
-## 5. Make accounts safe to switch on
+## 3. Make accounts safe to switch on
 
-Everything here must be done before 6.
+Everything here must be done before 4.
 
 - [ ] Run the three sync review dimensions that a usage limit cut short: the Account card's UX, the schema 6 migration, and engine concurrency. Fix what they confirm.
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
@@ -37,7 +24,7 @@ Everything here must be done before 6.
 - [ ] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed).
 - [ ] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute).
 
-## 6. Launch accounts (owner)
+## 4. Launch accounts (owner)
 
 These need accounts, money or decisions only the owner can provide. In this order.
 
@@ -49,7 +36,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
 - [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost before leaderboards grow beyond English.
 
-## 7. Sync: the remaining review findings
+## 5. Sync: the remaining review findings
 
 From the adversarial sync review. The critical and high ones are fixed; these are medium or low. Ordered by how likely a person is to hit them.
 
@@ -64,7 +51,7 @@ From the adversarial sync review. The critical and high ones are fixed; these ar
 - [ ] Importing a backup that carries a newer model reset into a syncing profile brings pre-reset per-key counts back.
 - [ ] After Clear missed words, a device that has not heard yet keeps a word's whole pre-reset count.
 
-## 8. Polish and housekeeping
+## 6. Polish and housekeeping
 
 Ordered by what a visitor would notice first.
 
@@ -84,6 +71,8 @@ Ordered by what a visitor would notice first.
 
 ## Tooling notes
 
+- Before every push, run `npm run upgrade` (`check-upgrade`): one browser uses the live site, then this build, with nothing cleared, and must keep working. Added 2026-10-08, after a push left returning browsers with no working links or modes.
+- Cloudflare's Browser Cache TTL must stay on "Respect existing headers" (set 2026-10-08); its 4-hour default overrode the 5 minutes `src/_headers` gives scripts and data.
 - Eleventy does not delete stale output: delete `_site` before building without accounts after a build with them.
 - `check-menu-subtext` and `check-menu-coverage` must run with the same `GT_ACCOUNTS` as the build they check.
 - The pages taken off the site and their two gates are kept in `notes/` (outside the build); the release notes are in `CHANGELOG.md`.
