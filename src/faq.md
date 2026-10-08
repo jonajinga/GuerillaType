@@ -53,7 +53,11 @@ Because the layout in Settings does not match the one your system types with. Ty
 
 Pasting would let you "type" thousands of words instantly and skew your stats. The keys you actually press are what builds the adaptive model. I block `paste` events and reject `inputType === "insertFromPaste"` — both belt and suspenders.
 
-## Can I sync between devices?
+{% if site.accounts.enabled %}## What does my public profile show?
+
+Only if you turn it on: your level, XP, current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days, with your handle, the month you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labelled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labelled verified. Turn the switch off and the page is deleted at once.
+
+{% endif %}## Can I sync between devices?
 
 {% if site.accounts.enabled %}Yes. Sign in on both devices (Settings → Account) and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.{% else %}No, by design. Use Settings → Export JSON, then Import JSON on the other device.{% endif %}
 
