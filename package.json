@@ -89,6 +89,8 @@
     "look": "node scripts/check-look.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
+    "xp": "node scripts/check-xp.mjs",
+    "public-profile": "node scripts/check-public-profile.mjs",
     "storage-migrations": "node scripts/check-storage-migrations.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",
     "sync-e2e": "node scripts/check-sync-e2e.mjs",

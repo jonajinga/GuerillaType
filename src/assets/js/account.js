@@ -23,6 +23,7 @@
 
 import { getMe } from "./net/api.js";
 import { readSession, writeSession, clearSession, resolveStartup } from "./auth/session.js";
+import { KEY_PUBLIC } from "./storage.js";
 
 let current = null;           // the cached session object, or null
 const listeners = new Set();
@@ -39,6 +40,7 @@ function set(session, opts) {
   current = session && session.user ? session : null;
   paintNav();
   followWithSync(opts);
+  followWithPublisher();
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
 }
 
@@ -69,6 +71,35 @@ function followWithSync(opts) {
     });
   } else if (syncEngine) {
     syncEngine.then((engine) => { if (engine && !current) engine.stopSync(); });
+  }
+}
+
+/* The public profile publisher follows sign-in state the same way, with
+   one more condition: it is fetched only when this browser last knew
+   the person's "Show a public profile" switch to be ON (a hint kept in
+   localStorage under KEY_PUBLIC; the Account card corrects it from the
+   server). Somebody who never turned it on downloads none of it and
+   sends none of its requests. See sync/publish.js. */
+let publisher = null;
+export function loadPublisher() {
+  if (!publisher) publisher = import("./sync/publish.js").catch(() => { publisher = null; return null; });
+  return publisher;
+}
+function publicHintOn(userId) {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY_PUBLIC) || "null");
+    return !!(v && v.account === userId && v.on);
+  } catch { return false; }
+}
+function followWithPublisher() {
+  const session = current;
+  if (session && publicHintOn(session.user.id)) {
+    loadPublisher().then((m) => { if (m && current === session) m.startPublisher(session.user); });
+  } else if (publisher) {
+    // Signed out, or somebody else signed in whose switch is not on:
+    // either way the publisher stops, so it can never send one
+    // account's choice with another account's session.
+    publisher.then((m) => { if (m && (!current || !publicHintOn(current.user.id))) m.stopPublisher(); });
   }
 }
 

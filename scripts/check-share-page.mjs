@@ -279,10 +279,13 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
   const { readdir, readFile: rf } = await import("node:fs/promises");
   const { dirname, join: j, relative, resolve: r } = await import("node:path");
   const REPO = r(".");
+  /* u-meta.js is the public profile's (functions/u/[[handle]].js): pure,
+     no imports of its own, held to the same rule as the other three. */
   const ALLOW = [
     "lib/og/validate.js",
     "lib/og/labels.js",
     "lib/og/r-meta.js",
+    "lib/og/u-meta.js",
   ].map((p) => r(REPO, p));
 
   const walk = async (dir) => {
@@ -370,7 +373,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta}.js and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta}.js and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that

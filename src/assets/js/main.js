@@ -13,6 +13,10 @@ import "./search.js";
 import "./pwa.js";
 import "./debug-overlay.js";
 import { applyLook } from "./look.js";
+/* For the level on the menu's profile card. Pure and a few lines long;
+   the XP itself is read straight from storage like the rest of that
+   card. */
+import { levelFor } from "./engine/xp.js";
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
@@ -440,6 +444,20 @@ function paintNavProfileCard() {
   set("streak", `${lt.streakDays || 0}`);
   set("sessions", lt.sessions || 0);
   set("bestWpm", Math.round(lt.bestWpm || 0));
+  /* Level and XP, under the three numbers. Left hidden until the
+     profile has earned some, so a profile from before XP existed does
+     not open the menu on "Level 1, 0 XP" as if it had done nothing. */
+  const xp = Number(lt.xp) || 0;
+  const xpRow = card.querySelector('[data-pf="xp"]');
+  if (xpRow && xp > 0) {
+    const { level, into, needed } = levelFor(xp);
+    set("level", `Level ${level.toLocaleString()}`);
+    set("xpTotal", `${Math.round(xp).toLocaleString()} XP`);
+    const fill = card.querySelector('[data-pf="xpFill"]');
+    if (fill) fill.style.width = `${Math.min(100, (into / needed) * 100).toFixed(1)}%`;
+    xpRow.title = `${into.toLocaleString()} of ${needed.toLocaleString()} XP to level ${(level + 1).toLocaleString()}`;
+    xpRow.hidden = false;
+  }
 }
 
 /* Live filter -- typing in the search box hides items that don't match
@@ -609,5 +627,6 @@ const map = {
   parables: () => import("./pages/corpus-boot.js" + _v),
   poetry: () => import("./pages/corpus-boot.js" + _v),
   "share-result": () => import("./pages/share-boot.js" + _v),
+  "public-profile": () => import("./pages/u-boot.js" + _v),
 };
 if (map[page]) map[page]().catch((err) => console.warn("[boot]", page, err));

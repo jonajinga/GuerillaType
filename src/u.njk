@@ -1,0 +1,108 @@
+---js
+{
+  layout: "layouts/base.njk",
+  title: "A public profile",
+  description: "A typing profile somebody chose to make public on GuerillaType.",
+  pageSlug: "public-profile",
+  noindex: true,
+  noThirdPartyScripts: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+  /* Built only when accounts are on. A public profile is published by
+     a signed-in browser to the account API; a build with no API has
+     nothing to publish to and nothing to show, so it has no /u/ page
+     at all, and functions/u/[[handle]].js answers every /u/ address on
+     such a deploy with the site's 404. "Profiles are not available
+     here" would be a page about a feature that does not exist. */
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/u/" : false),
+  },
+}
+---
+
+{#
+  The shell of a public profile (M4). Everything here is painted by
+  pages/u-boot.js from one JSON object: GET /u/<handle> on the account
+  API, which functions/u/[[handle]].js normally puts straight into the
+  page (a <script id="gt-u-data"> in the head) so the visitor's browser
+  never has to ask. The handle comes from the path, /u/<handle>.
+
+  Why there are no analytics on this page (noThirdPartyScripts): the
+  address IS the person's handle, and a page view would send it to the
+  analytics service with every visit. The handle is public, but a log
+  of who looked at whose profile is not something this site keeps.
+
+  Two kinds of number, never mixed and always labelled:
+    - "Verified": leaderboard runs the server replayed keystroke by
+      keystroke before it accepted them (M5).
+    - "Recorded in the owner's browser": everything else. The server
+      never reads a person's synced data, so these are what their
+      browser chose to publish. Honest, probably, but not checked.
+
+  Every block starts hidden; nothing here says anything until the data
+  has been read and checked.
+#}
+
+<div class="u-profile">
+
+  <p class="muted u-profile__loading" id="u-loading">Loading this profile&hellip;</p>
+
+  {# Unknown handle, a profile that is not public, or no handle at all.
+     The API does not say which, and neither does this. #}
+  <div id="u-missing" class="u-profile__missing" hidden>
+    <p class="eyebrow">Public profile</p>
+    <h1>No such profile</h1>
+    <p class="article-lede" id="u-missing-text">There is no public profile at this address. It may never have existed, its owner may have turned it off, or they may have picked a new handle, which changes the address.</p>
+    <p><a class="btn btn--primary" href="/practice/">Type something yourself</a></p>
+  </div>
+
+  <div id="u-error" class="u-profile__missing" hidden>
+    <p class="eyebrow">Public profile</p>
+    <h1>This profile could not be loaded</h1>
+    <p class="article-lede">The server could not be reached. Try again in a minute.</p>
+  </div>
+
+  <article id="u-card" hidden aria-labelledby="u-handle">
+    <header class="u-profile__head">
+      <p class="eyebrow">Public profile</p>
+      <h1 id="u-handle" class="u-profile__handle"></h1>
+      <p class="u-profile__sub" id="u-since"></p>
+      <ul class="u-profile__badges" id="u-badges" aria-label="Badges" hidden></ul>
+    </header>
+
+    <div class="stats-grid u-profile__tiles">
+      <div class="stats-tile">
+        <span class="stats-tile__label">Level</span>
+        <span class="stats-tile__value" data-u="level">1</span>
+        <span class="xp-meter" aria-hidden="true"><span class="xp-meter__fill" data-u="meter"></span></span>
+        <span class="stats-tile__sub" data-u="into"></span>
+      </div>
+      <div class="stats-tile"><span class="stats-tile__label">XP</span><span class="stats-tile__value" data-u="xp">0</span></div>
+      <div class="stats-tile"><span class="stats-tile__label">Current streak</span><span class="stats-tile__value" data-u="streak">0d</span></div>
+      <div class="stats-tile"><span class="stats-tile__label">Achievements</span><span class="stats-tile__value" data-u="achievements">0</span></div>
+    </div>
+    <p class="u-profile__label" data-u="self-label">Level, XP, streak and achievements: <span class="u-tag u-tag--self">As recorded in the owner&rsquo;s browser</span></p>
+
+    <section class="stats-section" aria-labelledby="u-bests-h">
+      <div class="stats-section__title"><h2 id="u-bests-h">Best runs</h2></div>
+      <p class="muted" id="u-bests-empty" hidden>No timed or word-count bests published yet.</p>
+      <table class="u-bests" id="u-bests" hidden>
+        <thead><tr><th scope="col">Test</th><th scope="col">wpm</th><th scope="col">Accuracy</th><th scope="col">Source</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="stats-section" aria-labelledby="u-activity-h">
+      <div class="stats-section__title"><h2 id="u-activity-h">Activity, last 12 months</h2></div>
+      <div class="contrib"><svg id="u-activity" class="contrib__svg" aria-label="Sessions per day over the last year"></svg></div>
+      <p class="muted" id="u-activity-sum"></p>
+    </section>
+
+    <p class="muted u-profile__foot">
+      <span class="u-tag u-tag--verified">Verified</span> means the server replayed the run keystroke by keystroke before accepting it to a leaderboard.
+      <span class="u-tag u-tag--self">As recorded in the owner&rsquo;s browser</span> means the owner&rsquo;s browser published the number and nothing checked it.
+      A profile holds numbers only, published by its owner, who can turn it off at any time.
+    </p>
+  </article>
+</div>

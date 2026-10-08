@@ -185,6 +185,13 @@
 #account-offline{margin-top:.75rem}
 /* The sync block: one column beside its label, top-aligned. */
 #account-sync{align-items:flex-start}
+/* The public-profile block has the same shape, with the switch as the
+   first line of its column. The row is the ordinary settings row,
+   minus the padding a full-width row needs, so the switch lines up
+   with the sentence under it. */
+#account-public{align-items:flex-start;border-bottom:0;margin-bottom:0;padding-bottom:0}
+.settings-card__switch{padding:0;max-width:62ch;align-items:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0)}
+#account-public-href{overflow-wrap:anywhere}
 .settings-card__sync{display:flex;flex-direction:column;gap:.75rem;flex:1 1 auto;min-width:0}
 .settings-card__sync > p{margin:0}
 .settings-card__sync .settings-card__actions{margin:0}

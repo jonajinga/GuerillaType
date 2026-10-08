@@ -70,9 +70,19 @@ export const max = (a, b) => (num(a) >= num(b) ? num(a) : num(b));
 /* ---------------- which field is which ---------------- */
 
 /* Additive families: a map of buckets, each bucket a few counters.
-   `sum` fields add across devices; `max` fields take the latest. */
+   `sum` fields add across devices; `max` fields take the latest.
+
+   `sparse` lists sum fields that are left out of a bucket while they
+   are zero. XP (engine/xp.js) is the one so far: it arrived long after
+   the daily buckets did, most days in most profiles have none, and a
+   bucket that never earned any keeps exactly the shape it had before XP
+   existed. Without this every day in every profile would grow an
+   `xp: 0` the first time it went through a fold, which costs bytes on
+   every upload and makes a profile that has merged look different from
+   one that has not when nothing about it differs. The arithmetic is the
+   same as any other sum field; only the zero is not written. */
 export const ADDITIVE = {
-  daily:         { sum: ["sessions", "timeMs", "chars"], max: [] },
+  daily:         { sum: ["sessions", "timeMs", "chars", "xp"], max: [], sparse: ["xp"] },
   hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
@@ -80,7 +90,15 @@ export const ADDITIVE = {
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
 export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
-export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs"];
+/* `xp` is a sum like `chars`: each device uploads the XP it earned
+   itself (its own contribution, rule 1), so a run's points are counted
+   once however many devices fold them in and however often. */
+export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs", "xp"];
+/* Lifetime sums left out while zero, for the reason `sparse` gives in
+   ADDITIVE: a profile that has never earned XP keeps the lifetime
+   object it always had, in the totals, in the base and in the blob. */
+export const LIFETIME_SPARSE = ["xp"];
+const sparseLifetime = (lt) => { for (const k of LIFETIME_SPARSE) if (lt[k] === 0) delete lt[k]; return lt; };
 export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
 
 /* Settings that describe the machine, not the person: a keyboard layout,
@@ -94,6 +112,11 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
 
 /* ---------------- rule 1: additive ---------------- */
 
+/* A sparse field (see ADDITIVE) that came out zero is not written. */
+function dropSparseZeros(out, spec) {
+  for (const f of spec.sparse || []) if (out[f] === 0) delete out[f];
+  return out;
+}
 function addBucket(a, b, spec) {
   const out = {};
   for (const f of spec.sum) out[f] = num(a && a[f]) + num(b && b[f]);
@@ -102,7 +125,7 @@ function addBucket(a, b, spec) {
     // 0 means "never"; these fields are null until the first time.
     out[f] = v > 0 ? v : null;
   }
-  return out;
+  return dropSparseZeros(out, spec);
 }
 function subBucket(a, b, spec) {
   const out = {};
@@ -111,7 +134,7 @@ function subBucket(a, b, spec) {
   // as "mine" would subtract from everybody else.
   for (const f of spec.sum) out[f] = Math.max(0, num(a && a[f]) - num(b && b[f]));
   for (const f of spec.max) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
-  return out;
+  return dropSparseZeros(out, spec);
 }
 function maxBucket(a, b, spec) {
   const out = {};
@@ -119,7 +142,7 @@ function maxBucket(a, b, spec) {
     const v = Math.max(num(a && a[f]), num(b && b[f]));
     out[f] = spec.max.includes(f) && v <= 0 ? null : v;
   }
-  return out;
+  return dropSparseZeros(out, spec);
 }
 const emptyBucket = (e, spec) => spec.sum.every((f) => num(e[f]) === 0);
 
@@ -156,6 +179,7 @@ export function ownOf(profile) {
   for (const k of LIFETIME_SUMS) {
     own.lifetime[k] = Math.max(0, num(p.lifetime && p.lifetime[k]) - num(base.lifetime && base.lifetime[k]));
   }
+  sparseLifetime(own.lifetime);
   return own;
 }
 
@@ -427,6 +451,7 @@ export function mergeRemote(local, blobs, opts = {}) {
   }
   base.lifetime = {};
   for (const k of LIFETIME_SUMS) base.lifetime[k] = remotes.reduce((n, r) => n + num(obj(obj(r.own).lifetime)[k]), 0);
+  sparseLifetime(base.lifetime);
 
   /* What this device contributed. Normally: what it shows, minus what it
      folded in last time (the stored base).
@@ -448,8 +473,8 @@ export function mergeRemote(local, blobs, opts = {}) {
     P[f] = addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]);
   }
   const lifetime = { ...obj(L.lifetime) };
-  for (const k of LIFETIME_SUMS) lifetime[k] = own.lifetime[k] + base.lifetime[k];
-  P.lifetime = lifetime;
+  for (const k of LIFETIME_SUMS) lifetime[k] = num(own.lifetime[k]) + num(base.lifetime[k]);
+  P.lifetime = sparseLifetime(lifetime);
 
   const out = foldShared(P, L, remotes, { deviceId, now: opts.now, epoch, localStale });
   out.sync = { ...obj(L.sync), base };
@@ -483,7 +508,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
     }
     const lifetime = { ...obj(L.lifetime) };
     for (const k of LIFETIME_SUMS) lifetime[k] = Math.max(num(lifetime[k]), num(obj(I.lifetime)[k]));
-    P.lifetime = lifetime;
+    P.lifetime = sparseLifetime(lifetime);
   }
   const out = foldShared(P, L, remotes, { deviceId: "", now: opts.now, epoch, localStale });
   if (L.sync) out.sync = L.sync; else delete out.sync;

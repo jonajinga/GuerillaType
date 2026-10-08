@@ -13,6 +13,10 @@ import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpic
 import { recordSession } from "../engine/session-recorder.js";
 import { charStats } from "../engine/metrics.js";
 import { mountRunDetail } from "../stats/run-detail.js";
+/* "+37 XP" on the results card: the recorder works it out, this only
+   draws the line (stats/xp-view.js), so the card and the stats page
+   cannot word it differently. */
+import { xpResultHtml } from "../stats/xp-view.js";
 import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
@@ -2368,6 +2372,7 @@ function renderResults(r) {
       <div class="results__metric" data-tip="Percentage of keystrokes that hit the correct key on the first try."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
       <div class="results__metric" data-tip="Steadiness of your WPM across the session. Higher means you held a consistent pace; lower means big bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
     </div>
+    ${r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect })}
     ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
     <div id="results-detail" hidden></div>
     ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}

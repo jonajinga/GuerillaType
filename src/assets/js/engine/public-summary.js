@@ -1,0 +1,105 @@
+/* What a public profile publishes, built from one profile (M4).
+
+   The server never reads sync blobs. So a public profile page cannot be
+   worked out on the server from what this browser uploads for sync; it
+   is published on purpose, by this browser, as this small object, and
+   only after the person turns "Show a public profile" on (the Account
+   card; sync/publish.js sends it).
+
+   This file decides what is in it, and it is the list the design gives
+   and nothing more:
+
+     { xp, level, streakDays,
+       bests: { "time:60": { wpm, acc }, "words:50": ... },
+       achievements: <a count>,
+       activity: { "YYYY-MM-DD": <sessions that day> } }
+
+   No free text of any kind. Not the profile's name, not a list or text
+   name, not a word typed: every value is a number, and every key is a
+   date or a "mode:length" pair. The Worker validates the same shape
+   again (workers/api/src/profile/routes.ts, cleanSummary), drops what it
+   does not know and clamps what it does, so this file is the first of
+   two fences, not the only one. The settings page says the same list
+   in words, and the two must move together.
+
+   Pure: a profile and a clock in, an object out. scripts/check-xp.mjs
+   and scripts/check-public-profile.mjs both read it. */
+
+import { levelFor } from "./xp.js";
+import { localDayIso } from "../util/format.js";
+
+/* How many bests the Worker keeps (MAX_BESTS there), and which come
+   first when a profile has more: the standard lengths, in the order a
+   reader looks for them, then anything else in key order. */
+export const MAX_BESTS = 16;
+const PREFERRED = ["time:15", "time:30", "time:60", "time:120", "words:10", "words:25", "words:50", "words:100"];
+const BEST_KEY = /^(time|words):\d{1,4}$/;
+
+/* The server keeps the last 365 days; this sends the last 365 local
+   days, today included. */
+export const ACTIVITY_DAYS = 365;
+
+const int = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
+const two = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(n * 100) / 100 : null; };
+
+/* The streak as of `now`, not as of the last run. lifetime.streakDays is
+   only rewritten when a run is recorded, so somebody who stopped a week
+   ago still carries the streak they had then; published as it stands it
+   would be a number that is no longer true. A streak is alive if the
+   last active day is today or yesterday (the recorder's own rule for
+   "extends"), and 0 otherwise. */
+export function currentStreak(profile, now = new Date()) {
+  const lt = (profile && profile.lifetime) || {};
+  if (!lt.lastDay) return 0;
+  const today = localDayIso(now);
+  const yesterday = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  return lt.lastDay === today || lt.lastDay === yesterday ? int(lt.streakDays) : 0;
+}
+
+export function buildSummary(profile, now = new Date()) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  const lt = p.lifetime || {};
+  const xp = int(lt.xp);
+
+  /* Bests: only timed and word-count tests, the two whose "best" means
+     the same thing on everybody's profile. Quote, lesson and custom
+     bests are about a text, and a text is not something this object
+     ever names. A suspect run never set a best (session-recorder.js). */
+  const bests = {};
+  const mb = p.modeBests && typeof p.modeBests === "object" ? p.modeBests : {};
+  const keys = Object.keys(mb).filter((k) => BEST_KEY.test(k) && mb[k] && typeof mb[k] === "object");
+  keys.sort((a, b) => {
+    const ia = PREFERRED.indexOf(a), ib = PREFERRED.indexOf(b);
+    if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  for (const k of keys) {
+    if (Object.keys(bests).length >= MAX_BESTS) break;
+    const wpm = two(mb[k].wpm), acc = two(mb[k].acc);
+    if (wpm == null || acc == null) continue;
+    bests[k] = { wpm, acc };
+  }
+
+  /* Activity: the number of sessions on each of the last 365 local
+     days, and only days that had any. Time typed and characters stay
+     home; how often somebody practises is the thing the calendar on the
+     public page draws, and it needs nothing more. */
+  const activity = {};
+  const daily = p.daily && typeof p.daily === "object" ? p.daily : {};
+  const from = localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (ACTIVITY_DAYS - 1)));
+  const today = localDayIso(now);
+  for (const day of Object.keys(daily).sort()) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < from || day > today) continue;
+    const n = int(daily[day] && daily[day].sessions);
+    if (n) activity[day] = n;
+  }
+
+  return {
+    xp,
+    level: levelFor(xp).level,
+    streakDays: currentStreak(p, now),
+    bests,
+    achievements: Array.isArray(p.achievements) ? p.achievements.filter((a) => typeof a === "string").length : 0,
+    activity,
+  };
+}

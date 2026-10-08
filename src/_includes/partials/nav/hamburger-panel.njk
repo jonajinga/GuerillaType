@@ -76,6 +76,12 @@
         <span class="nav-panel__profile-lbl">best wpm</span>
       </div>
     </div>
+    {# Level and XP (engine/xp.js), filled by main.js. Hidden for a
+       profile that has not earned any yet. #}
+    <div class="nav-panel__profile-xp" data-pf="xp" hidden>
+      <span class="nav-panel__profile-xp-line"><strong data-pf="level">Level 1</strong> <span data-pf="xpTotal">0 XP</span></span>
+      <span class="xp-meter" aria-hidden="true"><span class="xp-meter__fill" data-pf="xpFill"></span></span>
+    </div>
     <a class="nav-panel__profile-link" href="/stats/">View full stats →</a>
   </div>
 

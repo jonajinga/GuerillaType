@@ -9,6 +9,7 @@ import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
+import { xpBreakdown, levelFor } from "./xp.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -150,7 +151,8 @@ export function recordSession(result, modelSerialized, link) {
   }
   if (link) entry.link = linkRecord(result, link);
 
-  const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [] };
+  const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [], xp: null };
+  const now = new Date();
 
   const profile = updateActive((p) => {
     p.sessions = p.sessions || [];
@@ -190,6 +192,25 @@ export function recordSession(result, modelSerialized, link) {
       if (pb) entry.link.pb = pb;
     }
 
+    /* XP (engine/xp.js). Worked out here, from the profile as it was
+       before this run touched the day bucket and the streak, because
+       both the daily bonus ("first run today") and the streak
+       multiplier are questions about what came BEFORE this run. And
+       added here, inside this callback, for the same reason the `pb`
+       mark above is: updateActive saves what the callback returns, so
+       a run the browser has no room for adds no XP either, and the
+       card is never told about points that were not kept.
+
+       A suspect run is recorded (it is listed, flagged) but earns
+       nothing; xpBreakdown says 0 for it. Nothing is written for a run
+       that earns 0, so a day with no XP has no `xp` key at all, which
+       is the shape every day had before XP existed and the shape the
+       sync fold keeps for it (sync/merge.js, `sparse`). */
+    const xp = xpBreakdown(result, p, now);
+    if (xp.xp > 0) p.lifetime.xp = (Number(p.lifetime.xp) || 0) + xp.xp;
+    const xpTotal = Number(p.lifetime.xp) || 0;
+    meta.xp = { ...xp, total: xpTotal, level: levelFor(xpTotal), levelBefore: levelFor(xpTotal - xp.xp) };
+
     // Daily bucket
     const today = todayIso();
     p.daily = p.daily || {};
@@ -197,6 +218,7 @@ export function recordSession(result, modelSerialized, link) {
     day.sessions++;
     day.timeMs += result.ms || 0;
     day.chars += entry.chars;
+    if (xp.xp > 0) day.xp = (Number(day.xp) || 0) + xp.xp;
     p.daily[today] = day;
 
     // Streak
@@ -347,7 +369,7 @@ export function recordSession(result, modelSerialized, link) {
      than hand back a profile and a celebration for a write that never
      landed. The caller tells the person, and files no replay under an
      id that no profile holds. */
-  if (!profile) return { profile: null, meta: { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [] }, id: null, saved: false };
+  if (!profile) return { profile: null, meta: { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [], xp: null }, id: null, saved: false };
 
   /* `id` is returned as well as stored on the entry: the caller needs
      it to file the keystroke log against this session in

@@ -259,6 +259,18 @@ const MUST = [
   ["/privacy/", "The copies are merged in your browser, never on the server, which only holds them.", "on"],
   ["/privacy/", "Signed in, one first-party cookie holds your session", "on"],
   ["/privacy/", "Delete account", "on"],
+  /* Public profiles (M4): what is published, that it is off until
+     turned on, and how it is withdrawn. The settings page says the same
+     list in its own words, next to the switch. */
+  ["/privacy/", "A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that.", "on"],
+  ["/privacy/", "Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days.", "on"],
+  ["/privacy/", "It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words.", "on"],
+  ["/privacy/", "The numbers from your browser are labelled as recorded there, because nothing checked them; only replayed leaderboard runs are labelled verified.", "on"],
+  ["/privacy/", "Turn the switch off. The summary is deleted from the server at once, not hidden, and the address stops working", "on"],
+  ["/privacy/", "Deleting your account deletes the public profile with everything else.", "on"],
+  ["/settings/", "Show a public profile", "on"],
+  ["/settings/", "Nothing else: no profile name, no email, no text you typed.", "on"],
+  ["/settings/", "Turning it off deletes the page at once.", "on"],
   ["/faq/", "Sign in on both devices", "on"],
   ["/faq/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/settings/", "Sync now", "on"],
