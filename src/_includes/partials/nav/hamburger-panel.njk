@@ -95,6 +95,11 @@
   </div>
 
   <nav class="nav-panel__nav" aria-label="Site sections">
+    {#- The Project and Site sections below carry these pages with their
+        own keywords (and the Inbox its unread count), so the sections
+        built from the megamenu data leave them out rather than list
+        them twice. -#}
+    {% set panelOwn = ["/about/", "/features/", "/blog/", "/faq/", "/contact/", "/support/", "/inbox/", "/search/", "/sitemap/", "/privacy/", "/terms/", "/license/"] %}
     {% for item in megamenu %}
     <details class="nav-panel__group" data-group="{{ item.label | slugify }}">
       <summary class="nav-panel__group-summary">
@@ -107,7 +112,7 @@
       <ul class="nav-panel__list">
         {% set seenInGroup = [] %}
         {% for group in item.groups %}{% for sub in group.items %}
-        {%- if seenInGroup.indexOf(sub.url) === -1 -%}
+        {%- if seenInGroup.indexOf(sub.url) === -1 and panelOwn.indexOf(sub.url) === -1 -%}
         <li class="nav-panel__item" data-haystack="{{ sub.label | lower }} {{ sub.desc | lower }}">
           <a href="{{ sub.url }}" {% if page.url == sub.url %}aria-current="page"{% endif %}>
             <span class="nav-panel__item-label">{{ sub.label }}</span>

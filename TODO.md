@@ -4,21 +4,32 @@ Work that is decided and waiting to be done, in priority order: do 1 first. Idea
 
 Gathered 2026-10-08 from the project plan, the design document for profiles and leaderboards, the review findings, and the reports of the agents that built M6 to M9. Ranked the same day. Tick items off by deleting them; add the date when you add one.
 
-**How it is ranked.** What is exposed to the public right now comes first; then what changes what visitors see when main is next pushed; then what must be safe before accounts are switched on; then the account launch itself; then polish.
+**How it is ranked.** What is exposed to the public right now comes first; then what breaks or misleads visitors on the live site; then what must be safe before accounts are switched on; then the account launch itself; then polish.
 
 ## 1. Make the GitHub repository private (owner, a few minutes)
 
 The code, the commit history, the plans and these files are public today, which is the biggest view behind the scenes there is. Settings → General → Danger Zone → Change visibility. Then confirm Cloudflare Pages still builds (it keeps its GitHub App grant).
 
-## 2. Push main (owner's go-ahead)
+## 2. Stop a deploy from breaking returning visitors' browsers
 
-Main is 100+ commits ahead of GitHub, and pushing deploys to Cloudflare Pages. The behind-the-scenes pages are gone from the site, the footer is minimal and the menu reaches every page (done 2026-10-08), so the next deploy carries all of that. Accounts stay off in this deploy (no `GT_ACCOUNTS`), so it ships everything except sign-in, sync, profiles, leaderboards and friends.
+Added 2026-10-08. After that day's push, the owner's browser showed no working links and no working modes; a fresh browser had everything working, and no test (fresh browser, a returning visitor's saved data, old cached scripts, phone) could reproduce it. So something a browser keeps between visits outlives a deploy. Suspects, in order:
 
-- [ ] Fill in the donation links in `src/_data/support.js` first, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile.
+- [ ] Scripts are kept for 4 hours (`max-age=14400`), not the 5 minutes `src/_headers` sets for `/assets/js/*`: a Cloudflare setting overrides it (Caching → Configuration → Browser Cache TTL; set it to "Respect existing headers").
+- [ ] `main.js` imports seven modules without the build's `?v=` stamp (`megamenu.js`, `shortcuts.js`, `prefetch.js`, `info-modal.js`, `search.js`, `pwa.js`, `debug-overlay.js`), so old and new copies can mix. Stamp every import, side-effect imports included.
+- [ ] The service worker caches whatever a navigation returns, including the 503s Cloudflare's link prefetching (Speed Brain) answers with. Cache only good responses.
+- [ ] Before each push, test an upgrade: a browser that used the live site, then the new build, with nothing cleared.
 
-## 3. Make accounts safe to switch on
+## 3. Purge the old roadmap page from Cloudflare's cache (owner, a minute)
 
-Everything here must be done before 4.
+Added 2026-10-08. `https://guerillatype.com/roadmap/` still answers with the old page from Cloudflare's edge cache, which keeps HTML for a week; the deploy itself has no such page. Caching → Configuration → Custom Purge → that URL.
+
+## 4. Donation links (owner)
+
+Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.
+
+## 7. Make accounts safe to switch on
+
+Everything here must be done before 6.
 
 - [ ] Run the three sync review dimensions that a usage limit cut short: the Account card's UX, the schema 6 migration, and engine concurrency. Fix what they confirm.
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
@@ -26,7 +37,7 @@ Everything here must be done before 4.
 - [ ] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed).
 - [ ] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute).
 
-## 4. Launch accounts (owner)
+## 8. Launch accounts (owner)
 
 These need accounts, money or decisions only the owner can provide. In this order.
 

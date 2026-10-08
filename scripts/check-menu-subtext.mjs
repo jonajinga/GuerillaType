@@ -130,11 +130,6 @@ const HANDWRITTEN = {
     "can",
     "do"
   ],
-  "Changelog": [
-    "recent",
-    "additions",
-    "fixes"
-  ],
   "Blog": [
     "notes",
     "maker"
@@ -148,23 +143,6 @@ const HANDWRITTEN = {
     "bug",
     "feature",
     "hello"
-  ],
-  "Cost to run": [
-    "how",
-    "site",
-    "stays",
-    "free"
-  ],
-  "Analytics": [
-    "tracked"
-  ],
-  "Tech stack": [
-    "built"
-  ],
-  "Style guide": [
-    "design",
-    "tokens",
-    "components"
   ],
   "Search": [
     "find",
@@ -265,10 +243,10 @@ if (opener) {
   const search = await phone.$("#nav-panel-search");
   chk(!!search, "B. the panel has its search box");
   if (search) {
-    await search.fill("hosting");
+    await search.fill("proprietary");
     await phone.waitForTimeout(250);
     const visible = await phone.$$eval(".nav-panel__item", (els) => els.filter((li) => li.offsetParent !== null && !li.hidden).map((li) => li.querySelector(".nav-panel__item-label").textContent.trim()));
-    chk(visible.includes("Cost to run") && visible.length <= 3, "B. typing a description word (hosting) still finds the page by its label", JSON.stringify(visible));
+    chk(visible.includes("License") && visible.length <= 3, "B. typing a description word (proprietary) still finds the page by its label", JSON.stringify(visible));
     for (const [word, label] of [["cookies", "Privacy"], ["maker", "Blog"], ["answered", "FAQ"]]) {
       await search.fill(word);
       await phone.waitForTimeout(250);
