@@ -7,7 +7,7 @@ description: "Tune the typing experience, manage profiles, export or import your
 {% include "partials/page-toc.njk" %}
 <header class="page__head">
   <h1>Settings</h1>
-  <p class="page__subtitle">All settings persist in localStorage on this device.</p>
+  <p class="page__subtitle">{% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}All settings persist in localStorage on this device.{% endif %}</p>
 </header>
 
 <section class="settings">
@@ -57,12 +57,17 @@ description: "Tune the typing experience, manage profiles, export or import your
 
       <div class="settings-card__field" id="account-sync">
         <span class="settings-card__label">Sync</span>
-        <p class="settings-card__sub" id="sync-status" role="status">Checking your account&hellip;</p>
-        <ul class="settings-card__asks" id="sync-asks" hidden></ul>
-        <div class="settings-card__actions" role="group" aria-label="Sync actions">
-          <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+        {# One column beside the label: the field row is a flex row built
+           for a label and one value, and four loose children were laid
+           out side by side, squeezing the status into a sliver. #}
+        <div class="settings-card__sync">
+          <p class="settings-card__sub" id="sync-status" role="status">Checking your account&hellip;</p>
+          <ul class="settings-card__asks" id="sync-asks" hidden></ul>
+          <div class="settings-card__actions" role="group" aria-label="Sync actions">
+            <button type="button" class="btn btn--small" id="sync-now">Sync now</button>
+          </div>
+          <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
         </div>
-        <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
       </div>
     </div>
   </div>
