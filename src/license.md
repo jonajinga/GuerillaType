@@ -26,7 +26,6 @@ Earlier versions of GuerillaType were published under the MIT licence. Anyone wh
 
 - **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, sessions, stats and progress) as plain JSON whenever you like.
 - **The texts are public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page. The word lists in other languages are not: they are derived from Tatoeba under CC BY 2.0 FR (see Third-party assets below).
-- **The analytics are public.** The aggregate dashboard at [/analytics/](/analytics/) shows exactly what the site measures.
 
 ## Third-party assets
 

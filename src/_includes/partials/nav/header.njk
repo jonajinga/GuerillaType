@@ -27,7 +27,6 @@
                 <div class="mega__list">
                   {% for sub in group.items %}
                   <a class="mega__item" href="{{ sub.url }}" role="menuitem">
-                    {% if sub.chip %}<span class="mega__chip" aria-hidden="true">{{ sub.chip }}</span>{% endif %}
                     <span class="mega__item-body">
                       <span class="mega__label">{{ sub.label }}</span>
                     </span>

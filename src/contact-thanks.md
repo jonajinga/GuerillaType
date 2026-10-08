@@ -15,7 +15,7 @@ cta:
 
 ## What happens next
 
-If your message is a bug report, I'll triage it and either fix it or write back with what I found. Fixes land in the [changelog](/changelog/).
+If your message is a bug report, I'll triage it and either fix it or write back with what I found.
 
 If it's a feature request, I'll consider it against the "free, no account needed, runs in the browser" framing and reply with whether it fits.
 

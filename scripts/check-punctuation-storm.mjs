@@ -551,19 +551,6 @@ console.log("\n## 9. Linked from the games hub and the megamenu");
       (a) => !a.closest(".game-card")).length);
   chk(inMenu >= 1, "the megamenu links /practice/storm/ outside the hub cards", `${inMenu} link(s)`);
 
-  await p.goto(B + "/roadmap/", { waitUntil: "domcontentloaded" });
-  const road = await p.evaluate(() => {
-    const heads = Array.prototype.slice.call(document.querySelectorAll("h2"));
-    const out = {};
-    for (const h of heads) {
-      let n = h.nextElementSibling, txt = "";
-      while (n && n.tagName !== "H2") { txt += " " + n.innerText; n = n.nextElementSibling; }
-      out[h.id] = txt;
-    }
-    return out;
-  });
-  chk(/Punctuation Storm/.test(road["recently-shipped"] || ""), "the roadmap moved it to Recently shipped");
-  chk(!/Punctuation Storm/.test(road["in-flight"] || ""), "…and it no longer sits in In flight");
   await p.close();
 }
 

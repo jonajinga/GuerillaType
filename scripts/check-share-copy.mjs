@@ -117,10 +117,10 @@ if (!existsSync(join(SITE, "index.html"))) die("_site/index.html is missing — 
 
 const SOURCES = [
   "src/privacy.md", "src/about.md", "src/faq.md", "src/features.md", "src/guide.md",
-  "src/tech-stack.md", "src/cost.md", "src/index.njk", "src/analytics.md",
-  "src/posts/custom-text.md", "src/posts/contribute-system.md", "src/roadmap.njk",
+  "src/index.njk",
+  "src/posts/custom-text.md", "src/posts/contribute-system.md",
   "src/why-contribute.njk", "src/posts/modes-explained.md",
-  "src/_data/changelog.js", "src/_data/site.js",
+  "src/_data/site.js",
 ];
 const builtAt = statSync(join(SITE, "index.html")).mtimeMs;
 const newestSrc = Math.max(...SOURCES.map((f) => statSync(resolve(ROOT, f)).mtimeMs));
@@ -302,11 +302,6 @@ const MUST = [
   ["/faq/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/settings/", "Sync now", "on"],
   ["/settings/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
-  ["/roadmap/", "Optional accounts and sync.", "on"],
-  ["/roadmap/", "The switch is thrown once the account service is live.", "off"],
-  ["/changelog/", "Optional accounts, and profiles that follow you between devices", "on"],
-  ["/cost/", "A small database, for the people who sign in", "on"],
-  ["/cost/", "One small application server", "on"],
   ["/blog/backup-your-profile/", "That is a convenience, not a backup", "on"],
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id"],
@@ -325,8 +320,7 @@ const MUST = [
   ["/privacy/", "Umami is the only analytics this site runs."],
   ["/about/", "Nothing leaves your device unless you press Share.", "off"],
   ["/about/", "Signed out, nothing leaves your device unless you press Share", "on"],
-  ["/about/", "Cloudflare Web Analytics is wired in and switched off."],
-  ["/about/", "The site runs Umami for cookieless page-view analytics"],
+  ["/about/", "The site counts page views with Umami, cookieless and without personal data"],
   ["/about/", "ride after the #, which browsers never send to this site. They travel with the link, so they go where you send it."],
   ["/faq/", "What is in a share link?"],
   ["/faq/", "Can I share a custom text?"],
@@ -337,29 +331,14 @@ const MUST = [
   ["/features/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share.", "off"],
   ["/guide/", "Signed out, nothing leaves your device unless you press Share.", "on"],
-  ["/guide/", "Cloudflare Web Analytics is wired in and switched off."],
-  ["/tech-stack/", "it never sees the part of the link after #"],
-  ["/cost/", "Share preview images"],
-  ["/cost/", "roughly 140 MB added to each deploy"],
-  ["/cost/", "every whole number of wpm up to 200, one card for anything faster"],
-  ["/cost/", "No application server", "off"],
   ["/", "The keys you press never leave your device unless you press Share.", "off"],
   ["/", "The keys you press never leave your device unless you press Share, or Submit on a ranked run.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/blog/custom-text/", "The one way the words travel is a share link you build yourself"],
   ["/blog/custom-text/", "The text stays on your device unless you share a run of it"],
   ["/settings/", "until you export it, or share a result"],
-  ["/analytics/", "Analytics never receives it."],
-  ["/analytics/", "every route a visitor lands on, without the query string and without the part after #"],
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share"],
   ["/blog/modes-explained/", "the words ride in the part of the link after the #"],
-  ["/roadmap/", "Share your result, or share any page."],
-  ["/roadmap/", "the word list, the keyboard layout, whether it was a personal best or a cleared challenge"],
-  ["/roadmap/", "Session replay."],
-  ["/changelog/", "Sharing, auto-advance everywhere, custom books by chapter, and a page that stops jolting"],
-  ["/changelog/", "What a share link carries, exactly"],
-  ["/changelog/", "A shared result plays back."],
-  ["/changelog/", "at 0.5x, 1x, 2x or 4x"],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
@@ -484,24 +463,6 @@ const missingBits = prefBits.map((k) => PREF_PHRASES[k]).filter(Boolean)
 chk(missingBits.length === 0,
   "the fragment paragraph names every practice setting that travels after the #", missingBits.join(", "));
 
-/* The roadmap is where this project says what exists and what does
-   not, so a feature that has shipped must not still sit under "In
-   flight". Searching the whole page for "Session replay" proves
-   nothing: the item is on the page in BOTH states, which is exactly
-   how a stale roadmap survives a grep. Slice the sections apart and
-   ask which one holds it. */
-const road = pageText("/roadmap/") || "";
-const iShipped = road.indexOf("Recently shipped");
-const iFlight = road.indexOf("In flight");
-const iPlanned = road.indexOf("Planned");
-const shippedSec = iShipped === -1 || iFlight === -1 ? "" : road.slice(iShipped, iFlight);
-const inFlightSec = iFlight === -1 || iPlanned === -1 ? "" : road.slice(iFlight, iPlanned);
-chk(shippedSec.length > 2000 && inFlightSec.length > 80,
-  "the roadmap's sections are sliced apart and neither is empty (an empty section would pass the next two checks for the wrong reason)",
-  `shipped ${shippedSec.length} chars / in flight ${inFlightSec.length} chars`);
-chk(shippedSec.includes("Session replay"), "the roadmap lists session replay under Recently shipped");
-chk(!inFlightSec.includes("Session replay") && !/being built/i.test(inFlightSec),
-  "the roadmap no longer lists session replay as being built", inFlightSec.slice(0, 140));
 
 const faqFrag = (pageText("/faq/") || "");
 const faqStart = faqFrag.indexOf("After the # comes anything the site cannot look up for itself");
@@ -582,16 +543,11 @@ const SURVIVE = [
   ["/faq/", "Where is my data stored?"],
   ["/faq/", "Why is paste disabled?"],
   ["/faq/", "Can I sync between devices?"],
-  ["/cost/", "No database", "off"],
-  ["/cost/", "Signed out, there is no database entry for you", "on"],
-  ["/tech-stack/", "Cloudflare Pages"],
   ["/features/", "Everything lives in your browser's localStorage on this device.", "off"],
   ["/features/", "everything lives in your browser's localStorage on this device.", "on"],
   ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
   ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
   ["/blog/custom-text/", "There is no upload, no sync, no telemetry."],
-  ["/roadmap/", "Scanned books come out clean."],
-  ["/changelog/", "Tape (ticker) mode"],
 ];
 for (const [route, sentence] of forThisBuild(SURVIVE)) {
   const t = pageText(route);

@@ -43,7 +43,7 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 
 ## Optional aggregate analytics — currently active
 
-This site runs **[Umami](https://umami.is/)** — a privacy-friendly, cookieless aggregate analytics platform. The full dashboard is public: see [/analytics/](/analytics/) for the live view, no login required.
+This site runs **[Umami](https://umami.is/)** — a privacy-friendly, cookieless aggregate analytics platform.
 
 **What Umami records:**
 
@@ -64,7 +64,7 @@ This site runs **[Umami](https://umami.is/)** — a privacy-friendly, cookieless
 
 Umami can be blocked by any privacy extension or by adding `umami.is` to a host blocklist; doing so does not affect the typing experience.
 
-Cloudflare Web Analytics is wired in and switched off. Umami is the only analytics this site runs.
+Umami is the only analytics this site runs.
 
 {% if site.accounts.enabled %}<h2 id="if-you-sign-in">If you sign in</h2>
 

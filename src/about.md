@@ -40,15 +40,13 @@ GuerillaType is the typing tutor I wanted to use: instant practice, structured l
 
 {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, and there are no cookies. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. Signing in is optional; it keeps the profiles you choose the same on every device, and locks nothing.{% else %}Nothing leaves your device unless you press Share. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. There are no accounts. There are no cookies.{% endif %}
 
-The site runs Umami for cookieless page-view analytics, and the dashboard is public, no login. Cloudflare Web Analytics is wired in and switched off.
+The site counts page views with Umami, cookieless and without personal data; the [privacy page](/privacy/) says exactly what it records.
 
 A share link carries numbers and a public content id where a server can see them. A custom text's words, a keystroke replay when a run has one, and the seven practice settings the run used ride after the `#`, which browsers never send to this site. They travel with the link, so they go where you send it. [Privacy](/privacy/) has the full account.
 
-See [Analytics](/analytics/) for what the dashboard shows.
+## Nothing hidden from you
 
-## Built in public view
-
-The code is proprietary, but nothing about how the site treats you is hidden: every decision is written up on the [blog](/blog/) and in the [changelog](/changelog/), the [analytics dashboard](/analytics/) is public, every text is public domain with its source named, and your profile exports as plain JSON whenever you like.
+The code is proprietary, but nothing about how the site treats you is hidden: the [privacy page](/privacy/) says exactly what is recorded, every text is public domain with its source named, and your profile exports as plain JSON whenever you like.
 
 ## Made by
 

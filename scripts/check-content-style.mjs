@@ -216,7 +216,7 @@ for (const [path, theme] of [["/library/", "light"], ["/library/", "dark"], ["/q
 }
 
 // ── G. Square corners across the content pages ───────────────────
-for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/", "/community-stats/"]) {
+for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open(path);
   const round = await p.evaluate(() => {
     const bad = [];

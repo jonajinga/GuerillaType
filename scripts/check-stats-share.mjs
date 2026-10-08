@@ -1176,36 +1176,6 @@ console.log("\nJ2. two private rows, one renderer slot");
     a && z ? `${a.length} vs ${z.length} bytes` : "one of them is missing");
 }
 
-// =============================================================== K
-console.log("\nK. the roadmap and the changelog say what this does");
-{
-  const roadmap = await fetch(B + "/roadmap/").then((r) => r.text()).catch(() => "");
-  const changelog = await fetch(B + "/changelog/").then((r) => r.text()).catch(() => "");
-  const flat = (h) => h.replace(/<[^>]+>/g, " ").replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
-  const road = flat(roadmap), chan = flat(changelog);
-  chk(road.length > 2000 && chan.length > 2000, "K. both pages were fetched",
-    `${road.length} and ${chan.length} characters`);
-  for (const [where, hay] of [["roadmap", road], ["changelog", chan]]) {
-    chk(/Share a run from your stats/.test(hay), `K. ${where}: the item is there`);
-    chk(/sixty newest sessions/.test(hay), `K. ${where}: it says how many sessions are listed`);
-    chk(/only while this browser still has them/.test(hay),
-      `K. ${where}: and that the text and the replay travel only while this browser has them`);
-    chk(/carries no button|carries no button at all/.test(hay),
-      `K. ${where}: and that a row with no valid link carries no button`);
-    const mine = (hay.match(/Share a run from your stats[^]*?(?:carries no button at all\.|carries no button\.)/) || [""])[0];
-    chk(mine.length > 400, `K. ${where}: the whole paragraph, not a fragment of it`, `${mine.length} chars`);
-    chk(!/[\u2014\u2013]/.test(mine), `K. ${where}: and no em-dash or en-dash in it`,
-      (mine.match(/[\u2014\u2013][^]{0,30}/) || [""])[0]);
-  }
-  /* The claim about sixty is a claim about the list, so read the list --
-     BOTH lists. A number that is only true while a CDN answers is not a
-     number worth publishing. */
-  const sixty = await readFile(resolve("src/assets/js/stats/viz-sessions-d3.js"), "utf8").catch(() => "");
-  chk(/sessions\.slice\(0,\s*60\)/.test(sixty), "K. and the list really does take the newest sixty");
-  const boot = await readFile(resolve("src/assets/js/pages/stats-boot.js"), "utf8").catch(() => "");
-  chk(/sessions\.slice\(0,\s*60\)/.test(boot),
-    "K. and so does the plain table drawn when d3 cannot be fetched");
-}
 
 // =============================================================== L
 console.log("\nL. /stats/ opened in the same breath as the finish");

@@ -50,15 +50,4 @@ export default {
     },
   ],
 
-  /* What a donation pays for, in the order it would be spent. Numbers are
-     the providers' published prices on 2026-10-07; the cost page carries
-     the running total. */
-  funds: [
-    { item: "The domain", cost: "about $12 a year", when: "every year" },
-    // `accounts`: only in a build with accounts, which is the only build
-    // that has an account service to pay for.
-    { item: "Cloudflare Workers paid plan, for the account service", cost: "$5 a month", when: "once sign-ins outgrow the free plan", accounts: true },
-    { item: "Resend, for emailed sign-in links", cost: "$20 a month", when: "once more than 100 people a day ask for a link", accounts: true },
-    { item: "Development time", cost: "donated", when: "always" },
-  ],
 };

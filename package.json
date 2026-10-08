@@ -81,6 +81,7 @@
     "stats-share": "node scripts/check-stats-share.mjs",
     "community-stats": "node scripts/check-community-stats.mjs",
     "menu-subtext": "node scripts/check-menu-subtext.mjs",
+    "menu-coverage": "node scripts/check-menu-coverage.mjs",
     "practice-followups": "node scripts/check-practice-followups.mjs",
     "test-config": "node scripts/check-test-config.mjs",
     "api:test": "npm --prefix workers/api test",
