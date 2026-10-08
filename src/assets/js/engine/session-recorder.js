@@ -7,7 +7,7 @@
 import { updateActive } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements } from "./achievements.js";
-import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "./limits.js";
+import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
@@ -136,6 +136,18 @@ export function recordSession(result, modelSerialized, link) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* Character counts as the text stood at the end: correct,
+     incorrect, extra, missed, in that order (engine/metrics.js
+     charStats). Four small integers in an array rather than four
+     named fields, because a session record is uploaded whole by sync
+     and every byte of it is paid for a thousand times over. A record
+     written before this existed has no `cs`, and the history table
+     shows a dash for it. */
+  const cs = result.charStats;
+  if (cs && typeof cs === "object") {
+    const four = [cs.correct, cs.incorrect, cs.extra, cs.missed].map((n) => Math.max(0, Math.round(Number(n) || 0)));
+    if (four.some((n) => n > 0)) entry.cs = four;
+  }
   if (link) entry.link = linkRecord(result, link);
 
   const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [] };
@@ -327,13 +339,57 @@ export function recordSession(result, modelSerialized, link) {
     meta.achievementsEarned = ach.earned;
 
     return p;
-  });
+  }, { shrink: makeRoom });
+
+  /* The browser refused the save even after makeRoom gave up what it
+     could. Nothing above happened as far as storage is concerned: no
+     run, no best, no achievement. Say so, with `saved: false`, rather
+     than hand back a profile and a celebration for a write that never
+     landed. The caller tells the person, and files no replay under an
+     id that no profile holds. */
+  if (!profile) return { profile: null, meta: { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [] }, id: null, saved: false };
 
   /* `id` is returned as well as stored on the entry: the caller needs
      it to file the keystroke log against this session in
      engine/replay-store.js, and digging it back out of p.sessions[0]
      would be guessing. */
-  return { profile, meta, id };
+  return { profile, meta, id, saved: true };
+}
+
+/* Making room for a finished run (profiles.js updateActive calls this).
+
+   Step 0 comes before the save, when the stored profiles together are
+   over PROFILES_SOFT_LIMIT, and later steps come after the browser has
+   refused it. Each step trims every profile in this browser to the
+   step's number of runs, oldest first: 500, the cap every profile
+   lived with until the history table, then 250, then 100. The run just
+   recorded is at the front of the active profile's list and is never
+   the one trimmed, and a profile's bests, totals, streak and
+   achievements are kept whole; what goes is the oldest rows of the
+   history table and their lesson-trend rows.
+
+   Why every profile and not only the one being typed in: the quota is
+   the browser's, and on a shared browser the room is usually being
+   taken by profiles nobody is using today. Trimming the old runs of
+   all of them a little is fairer than refusing the newest run of one.
+   Returns whether anything was removed, so the caller knows whether a
+   retry can help. */
+function makeRoom(list, activeIndex, step) {
+  const keep = SESSIONS_SHRINK_STEPS[step];
+  if (!keep) return false;
+  let removed = false;
+  for (const p of list) {
+    if (!p || typeof p !== "object") continue;
+    if (Array.isArray(p.sessions) && p.sessions.length > keep) {
+      p.sessions.length = keep;
+      removed = true;
+    }
+    if (Array.isArray(p.lessonResults) && p.lessonResults.length > keep) {
+      p.lessonResults.length = keep;
+      removed = true;
+    }
+  }
+  return removed;
 }
 
 /* stored + counted, per key. The three counters add; the two times, where

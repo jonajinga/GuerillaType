@@ -119,6 +119,21 @@
      stays legible when a table runs longer than one page. */
   .char-table thead, .corpus-table thead{display:table-header-group}
   .char-table tfoot, .corpus-table tfoot{display:table-footer-group}
+  /* The History table (stats/history.js). Its filters, presets, Export
+     CSV button and pager are things to click, not things to read, and
+     printed as widgets above and below the table. The table itself
+     sits in a sideways-scrolling box with a 760px minimum width, wider
+     than the printable column, so its right-hand columns were cut
+     off. Release both, as for the tables above, and shrink the cells
+     to fit. What prints is the page of rows on screen, under the
+     filter in force. */
+  .history__filters, .history__presets, [data-history-csv], .history__pager{display:none !important}
+  .history__table-wrap{overflow:visible !important;border:0 !important}
+  .history__table{min-width:0 !important;width:100% !important;font-size:8pt}
+  .history__table thead{display:table-header-group}
+  .history__table tr{page-break-inside:avoid}
+  .history__table tbody td, .history__table thead th{white-space:normal !important}
+  .history__sort{padding:.3em .35em !important}
   /* Achievements grid widens to fit more across the column. */
   .achievements-grid{
     grid-template-columns:repeat(3, 1fr) !important;gap:6pt !important;

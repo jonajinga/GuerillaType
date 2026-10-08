@@ -106,7 +106,18 @@ function bindAll(root = document) {
   if (!_tippy) {
     targets.forEach((el) => _bindQueue.push(el));
     loadTippy().then((mod) => {
-      if (!mod) return;
+      /* No Tippy (refused on this page, or the CDN failed). The one
+         nativeFallback() pass ran when the load settled, so it only
+         ever saw the elements that existed then; anything drawn later
+         (the run detail on /r/, a results card painted after an
+         offline load) would have had no tooltip at all. Give those
+         the native title now. */
+      if (!mod) {
+        _bindQueue.splice(0).forEach((el) => {
+          if (el.isConnected && el.dataset.tip && !el.hasAttribute("title")) el.setAttribute("title", stripTags(el.dataset.tip));
+        });
+        return;
+      }
       _bindQueue.splice(0).forEach(bindElement);
     });
     return;

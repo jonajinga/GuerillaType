@@ -75,6 +75,12 @@ hidePageHeader: true
       <button type="button" id="tt-replay-play" class="btn" hidden>Play this run</button>
     </div>
 
+    {# The run second by second, its character counts and its words,
+       read off the keystroke log by stats/run-detail.js. Only a link
+       that carries a replay and its text can fill this; it stays
+       hidden for every other link. #}
+    <div id="tt-run-detail" class="run-detail" hidden></div>
+
     <div class="results__actions">
       <a class="btn results__btn btn--primary" id="tt-try" href="/practice/">
         <span class="results__btn-label">Try this yourself</span>

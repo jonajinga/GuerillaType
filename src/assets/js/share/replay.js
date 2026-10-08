@@ -38,6 +38,7 @@
  * on this device.
  */
 import { TypingEngine } from "../engine/typing-engine.js";
+import { localeForList } from "../engine/case-fold.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "./codec.js";
 
 /* The four speeds with buttons. play() takes any number -- the gate
@@ -372,6 +373,11 @@ export class ReplayPlayer {
       skipPunctuation: !!this.prefs.skipPunctuation,
       lazyMode: !!this.prefs.lazyMode,
       strictSpace: !!this.prefs.strictSpace,
+      /* The word list's case-folding locale (Turkish has two i's), as
+         the typist's engine had it. The query names a list only for
+         the word-stream modes, which are the only ones the practice
+         page folds by it, so the same rule falls out here. */
+      locale: localeForList(this.model && this.model.lang),
       caret: "line",
       /* Never scroll the reader's page. The typist's own page followed
          their caret; doing that to somebody who is reading a shared

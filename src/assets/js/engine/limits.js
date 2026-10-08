@@ -10,8 +10,39 @@
    The whole profile lives in one localStorage value inside an origin-wide
    quota of about 5 MB, which is what these are sized against. */
 
-/* Finished runs, newest first. About 410 bytes each. */
-export const SESSIONS_CAP = 500;
+/* Finished runs, newest first. About 440 characters each, of which the
+   link record is about 175 and the four character counts added for the
+   history table about 17. A thousand is roughly 440K characters, and
+   browsers charge localStorage at two bytes a character, so that is
+   about 880 KB of quota: about a sixth of WebKit's 5 MB (Safari, and
+   every browser on an iPhone or iPad), for one profile, before its
+   models and activity maps, which bring a well-used profile to nearer
+   600K characters. It was 500 before the history table on the stats
+   page existed; a thousand is what that table is built to page
+   through without strain.
+
+   The cap is per profile and the quota is per browser, so a cap alone
+   cannot promise room: five well-used profiles at a thousand runs each
+   do not fit in WebKit's quota. The two numbers below are the rest of
+   the promise. */
+export const SESSIONS_CAP = 1000;
+
+/* Characters of profile data (every profile, as stored) above which
+   the recorder stops keeping a thousand runs per profile and trims
+   each profile back to the old 500 before it saves. Two million
+   characters is about 3.8 MiB at two bytes each: it leaves WebKit's
+   quota a fifth of itself for everything else the site keeps in
+   localStorage, and is far below Chromium's. One profile, however
+   heavy, never reaches it. */
+export const PROFILES_SOFT_LIMIT = 2000000;
+
+/* When the browser refuses the save of a finished run anyway (other
+   data took the room, or a browser with a smaller quota), the recorder
+   trims every profile's oldest runs to each of these in turn and tries
+   again, before it gives up and tells the person the run was not
+   saved. The run just typed is always the newest and is never the one
+   trimmed. See engine/session-recorder.js makeRoom. */
+export const SESSIONS_SHRINK_STEPS = [500, 250, 100];
 
 /* One row per finished lesson run, for the per-lesson trend panels. */
 export const LESSON_RESULTS_CAP = 1000;

@@ -59,7 +59,7 @@ Everything in [`localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/
 
 Schema is versioned (currently v5) with forward-only migrations: v1→v2 adds `perFinger`, `perCharDetail`, `lessonResults`, `sessionsByLesson`, `hourly`, `bookProgress`, and a `preferences` subtree; v2→v3 resets `whitespaceMark` to `none` (the v2 default was too noisy); v3→v4 flips `showVirtualKeyboard` and `keyboardFingerColors` to `true` by default; v4→v5 mints a per-browser device id and declares `modeBests`, `missedWordsPeak` and `gameStats` on every profile, which used to be created lazily at their write sites. `corpusProgress` is still added lazily on read.
 
-Sessions are capped at 500 per profile (oldest dropped). Custom texts are shared across profiles and live in IndexedDB: up to 12 million characters per text and 60 million in total, with a 512 KB localStorage fallback where IndexedDB is unavailable.
+Sessions are capped at 1000 per profile (oldest dropped). Custom texts are shared across profiles and live in IndexedDB: up to 12 million characters per text and 60 million in total, with a 512 KB localStorage fallback where IndexedDB is unavailable.
 
 ## Visualizations
 

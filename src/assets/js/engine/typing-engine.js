@@ -376,6 +376,7 @@ export class TypingEngine {
     this._lastTypedAt = ts;
     if (!this.running && !this.finished) this.beginRunning(ts);
     if (this.finished) return;
+    this._resumeOnKey();
     /* Stop on error, "word": the space that would LEAVE a word with an
        error still in it is refused. Refused means inert: it is not
        logged, not counted as a keystroke and not counted as an error
@@ -398,7 +399,9 @@ export class TypingEngine {
     this._klog(ch, ts);
     this.totalKeystrokes++;
 
-    const expected = this.targetArr[this.cursor];
+    /* `let`, because skip punctuation below moves the caret and the
+       key is then judged against where it landed. */
+    let expected = this.targetArr[this.cursor];
     const lastTs = this.lastKeyTs || this.startTs;
     const keyMs = ts - lastTs;
     this.lastKeyTs = ts;
@@ -430,8 +433,20 @@ export class TypingEngine {
       }
       this.renderer.moveCaretTo(this.cursor);
       // Re-evaluate against the new expected char.
+      /* And carry on judging against it. This used to re-check only
+         `correct` and leave `expected` on the punctuation just
+         cleared, so every test below still saw the comma: "Pressed
+         space mid-word" fired on the space after it, and "ab, c"
+         typed "ab c" -- the very thing this setting exists for --
+         painted that space red and counted a slip. With the space
+         skip on, the same key took the other branch and was credited,
+         so the two settings disagreed about one keystroke. The word
+         that ends at that space is now counted as finished, too.
+         engine/metrics.js analyseRun walks the same rule, and
+         scripts/check-metrics.mjs drives this engine against it. */
       const nextExpected = this.targetArr[this.cursor];
       if (nextExpected !== undefined) {
+        expected = nextExpected;
         correct = this._same(ch, nextExpected);
       }
     }
@@ -680,6 +695,7 @@ export class TypingEngine {
        starts on a letter and walks to the word's first one). */
     if (this.confidenceMode === "max") return;
     if (this.confidenceMode === "on" && this.targetArr[this.cursor - 1] === " ") return;
+    this._resumeOnKey();
     const ts = this.now();
     this.lastKeyTs = ts;
     this._klog(wholeWord ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
@@ -753,6 +769,26 @@ export class TypingEngine {
       }
       this.startTs += delta;
       this._pauseAt = 0;
+    }
+  }
+
+  /* A key typed while the run is paused ends the pause.
+
+     Pause stops the clock; it never stopped the keyboard, and keys
+     typed while paused were scored and logged all the same. The card's
+     time then left out the whole pause, keys included, while the log
+     put the keys back in (the pause marker is stamped where the pause
+     began, before them), so the run read back from the log on the
+     results card and on /r/ came out slower than the run on the card.
+     Typing is as plain a "carry on" as pressing Resume, so a key
+     resumes first and is then timed like any other. `onResume` lets
+     the page put its Pause button back. */
+  _resumeOnKey() {
+    if (!this._pauseAt) return;
+    this._userPaused = false;
+    this.resumeTimer();
+    if (typeof this.opts.onResume === "function") {
+      try { this.opts.onResume(); } catch {}
     }
   }
 

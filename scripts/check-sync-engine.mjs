@@ -274,6 +274,35 @@ try {
     await signIn(pc, "ann");
     chk((await runsIn("ann", X)).ids.length === 3, "and reaches ann's account at her next sign-in", (await runsIn("ann", X)).ids.length);
   }
+
+  /* ============================================================ F */
+  console.log("\nF. Signing in on a browser with no room for the account's profiles");
+  {
+    const laptop = browser("laptop-f"), tablet = browser("tablet-f");
+    for (let i = 0; i < 3; i++) typeRun(laptop);
+    await signIn(laptop, "zoe");
+    use(laptop); engine.startSync({ id: "zoe" }); await engine.decide(all(laptop)[0].id, "account");
+    await sync(laptop);
+    const X = all(laptop)[0].id;
+    // The tablet: an untouched Default, and a quota just big enough for it.
+    all(tablet);
+    const defId = all(tablet)[0].id;
+    const room = tablet.ls.getItem("tt:profiles").length + 50;
+    const realSet = tablet.ls.setItem.bind(tablet.ls);
+    tablet.ls.setItem = (k, v) => {
+      if (k === "tt:profiles" && String(v).length > room) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+      return realSet(k, v);
+    };
+    const st = await signIn(tablet, "zoe");
+    chk(st.status === "error" && /no room/i.test(st.message), "the sync says the browser has no room, rather than 'brought to this device'", `${st.status}: ${st.message}`);
+    chk(all(tablet).length === 1 && all(tablet)[0].id === defId, "the stored profiles are untouched");
+    use(tablet);
+    chk(JSON.parse(tablet.ls.getItem("tt:active-profile")) === defId, "and the open profile is still the one that is stored, not the account's", tablet.ls.getItem("tt:active-profile"));
+    tablet.ls.setItem = realSet;
+    typeRun(tablet);
+    chk(all(tablet)[0].lifetime && all(tablet)[0].lifetime.sessions >= 1, "so a run typed afterwards is recorded, not dropped");
+    chk(X !== defId, "(the account's profile was a different one)");
+  }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));
 }

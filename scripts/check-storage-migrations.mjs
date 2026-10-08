@@ -356,5 +356,92 @@ console.log("\n## F. Two tabs no longer erase each other's counts");
   chk(JSON.stringify(profiles.getActive()) === before, "a failed run changes nothing");
 }
 
+/* ------------------------------------------------------------------ */
+/* G. A FULL BROWSER. Every profile is one localStorage value, the quota
+   is per browser, and WebKit allows about 5 MB at two bytes a
+   character. When the profiles no longer fit, the write of a finished
+   run is refused. It used to be refused silently: the recorder handed
+   back the profile and a "new best" as if the save had landed, the
+   card celebrated, and the run was gone. Now the recorder trims old
+   history to make room (500, then 250, then 100 runs a profile), and
+   when even that is not enough it says the run was not saved. */
+console.log("\n## G. A full browser: a run is saved after trimming, or reported unsaved, never celebrated and lost");
+{
+  const { SESSIONS_CAP, PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } = await mod("src/assets/js/engine/limits.js");
+  const result = (over = {}) => ({ mode: "time", duration: 30, wpm: 99, raw: 100, accuracy: 98, consistency: 80, chars: 500, correctChars: 495, errors: 5, ms: 30000, target: "the quick", ...over });
+  const old = (i) => ({ id: `s_old${i}`, at: new Date(Date.UTC(2026, 0, 1) + i * 60000).toISOString(), mode: "time", duration: 30, wpm: 50, raw: 52, acc: 96, cons: 70, chars: 250, correctChars: 240, errors: 10, lang: "en-1k", layout: "qwerty", suspect: false, ms: 30000 });
+  const heavy = (id, name, n) => ({ ...v4Profile(id, name), version: 6, sessions: Array.from({ length: n }, (_, i) => old(n - i)), lifetime: { sessions: n, chars: 0, correctChars: 0, totalMs: 0, bestWpm: 60, bestAccuracy: 96, streakDays: 1, lastDay: "2026-01-01" } });
+  const sizeOf = () => (store.getItem("tt:profiles") || "").length;
+
+  // 1. A quota just above what is stored: the save is refused until the
+  //    recorder trims, then it lands, with the run at the front.
+  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", SESSIONS_CAP), heavy("p_bbbbbb", "Work", SESSIONS_CAP)], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 6 } });
+  const quota = sizeOf() + 200;
+  store.refuse = (k) => false;
+  const realSet = store.setItem.bind(store);
+  store.setItem = (k, v) => {
+    if (k === "tt:profiles" && String(v).length > quota) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+    return realSet(k, v);
+  };
+  let announced = 0;
+  const onSaved = () => { announced++; };
+  globalThis.window = globalThis.window || globalThis;
+  if (typeof globalThis.CustomEvent !== "function") globalThis.CustomEvent = class extends Event { constructor(t, o) { super(t); this.detail = o && o.detail; } };
+  globalThis.addEventListener?.("gt:profiles-saved", onSaved);
+  const r1 = recordSession(result(), null);
+  const p1 = profiles.getActive();
+  chk(r1.saved === true && r1.id && p1.sessions[0].id === r1.id, "a run that only fits after trimming is saved, and it is the newest run", `${r1.saved} ${r1.id} ${p1.sessions[0] && p1.sessions[0].id}`);
+  chk(p1.sessions.length === SESSIONS_SHRINK_STEPS[0], "the active profile was trimmed to the first step, oldest runs first", p1.sessions.length);
+  chk(profiles.getProfiles().find((p) => p.id === "p_bbbbbb").sessions.length === SESSIONS_SHRINK_STEPS[0], "so was the other profile on this browser", profiles.getProfiles().find((p) => p.id === "p_bbbbbb").sessions.length);
+  chk(p1.lifetime.sessions === SESSIONS_CAP + 1 && p1.lifetime.bestWpm === 99, "totals and bests are whole: only old history rows went", JSON.stringify(p1.lifetime));
+
+  // 2. A quota nothing can meet: the run is reported unsaved, with no
+  //    best and no achievement, and storage is exactly as it was.
+  const before = store.getItem("tt:profiles");
+  store.setItem = (k, v) => {
+    if (k === "tt:profiles") { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+    return realSet(k, v);
+  };
+  announced = 0;
+  const r2 = recordSession(result({ wpm: 150 }), null);
+  chk(r2.saved === false && r2.id === null && r2.profile === null, "a run that cannot be stored is reported as not saved", JSON.stringify({ saved: r2.saved, id: r2.id }));
+  chk(r2.meta && r2.meta.newOverallBest === false && r2.meta.newModeBest === false && r2.meta.achievementsEarned.length === 0, "and it claims no best and no achievement", JSON.stringify(r2.meta));
+  chk(store.getItem("tt:profiles") === before, "storage is untouched");
+  chk(announced === 0, "and sync is not told there is something new to upload", announced);
+  chk(profiles.updateActive((p) => { p.name = "X"; return p; }) === null, "updateActive itself returns null for a refused write");
+  store.setItem = realSet;
+
+  // 3. Over the soft limit, a run trims to the old 500 BEFORE the save
+  //    is ever refused, so a shared browser keeps its headroom.
+  const many = Math.ceil(PROFILES_SOFT_LIMIT / (JSON.stringify(old(1)).length * SESSIONS_CAP)) + 1;
+  const list = Array.from({ length: many }, (_, i) => heavy(`p_${String(i).padStart(6, "0")}`, `P${i}`, SESSIONS_CAP));
+  reset({ "tt:profiles": list, "tt:active-profile": list[0].id, "tt:meta": { version: 6 } });
+  chk(sizeOf() > PROFILES_SOFT_LIMIT, `${many} profiles at the cap are over the soft limit`, sizeOf());
+  const r3 = recordSession(result(), null);
+  chk(r3.saved === true && sizeOf() < PROFILES_SOFT_LIMIT, "the save trims every profile to the old cap first", sizeOf());
+  chk(profiles.getProfiles().every((p) => p.sessions.length <= SESSIONS_SHRINK_STEPS[0]), "no profile keeps more than 500");
+
+  // 4. An import that does not fit fails out loud.
+  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", 3)], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 6 } });
+  store.setItem = (k, v) => {
+    if (k === "tt:profiles") { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+    return realSet(k, v);
+  };
+  let threw = null;
+  try {
+    await profiles.importJson({ text: async () => JSON.stringify({ profiles: [heavy("p_cccccc", "Imported", 3)] }) });
+  } catch (e) { threw = e; }
+  chk(threw && /no room/i.test(threw.message), "an import the browser refuses throws a sentence saying so", threw && threw.message);
+  store.setItem = realSet;
+
+  // 5. An active id that names no stored profile (a refused list write
+  //    after a successful active-id write) falls back and is repaired.
+  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", 3)], "tt:active-profile": "p_zzzzzz", "tt:meta": { version: 6 } });
+  chk(profiles.getActiveId() === "p_aaaaaa" && get("tt:active-profile") === "p_aaaaaa", "a dangling active id falls back to the first profile and is rewritten", get("tt:active-profile"));
+  const r5 = recordSession(result(), null);
+  chk(r5.saved === true && profiles.getActive().sessions[0].id === r5.id, "so runs are recorded again instead of dropped");
+  globalThis.removeEventListener?.("gt:profiles-saved", onSaved);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

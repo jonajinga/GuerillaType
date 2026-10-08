@@ -90,6 +90,8 @@ Drop a `.txt`, `.md`, `.epub` or `.pdf` file, or paste any text into the textare
 
 D3-driven visualizations, lazy-loaded; hand-rolled SVG fallback if D3 fails to fetch.
 
+Every results card, and every shared run with a replay, draws the run second by second (net speed, raw pace and the seconds with a wrong key), counts the characters as correct, incorrect, extra and missed, and tints each word by how fast it was typed. History, on the stats page, holds every run kept on the device, up to a thousand, in a sortable table with filters, up to eight saved filters, a speed histogram and a CSV export made in your browser.
+
 - **Lifetime totals** — sessions, characters typed, total practice time, best wpm, best accuracy, daily streak.
 - **WPM trend** — last 30 sessions as a line + area chart with rolling-mean overlay.
 - **Daily activity** — Year / Month / Week toggle. Click any day cell to drill into that day's session list with hourly breakdown.

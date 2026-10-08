@@ -1,4 +1,7 @@
-import { read, write, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { read, write, writeText, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
+
+const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
 const DEFAULT_SETTINGS = {
   layout: "qwerty",
@@ -203,26 +206,52 @@ export function getProfiles() {
    core must not import it, and a signed-out page has no listener and
    pays nothing. `changedId` names the profile that changed when the
    caller knows; without it the listener assumes any of them did. */
+/* Returns whether the browser took the write. It can refuse: every
+   profile lives in one localStorage value, and the origin's quota is
+   about 5 MB, which WebKit (Safari, and every browser on an iPhone or
+   iPad) counts at two bytes a character. A refused write used to be a
+   console warning and nothing else, while the caller carried on as if
+   it had landed and sync was told there was something new to upload.
+   Now the announcement goes out only for a write that happened, and
+   the caller is told. */
 export function saveProfiles(p, changedId) {
-  write(KEY_PROFILES, p);
+  return persistProfiles(JSON.stringify(p), changedId);
+}
+function persistProfiles(json, changedId) {
+  if (!writeText(KEY_PROFILES, json)) return false;
   try {
     if (typeof window !== "undefined" && typeof CustomEvent === "function") {
       window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: changedId || null } }));
     }
   } catch { /* an announcement must never cost the write */ }
+  return true;
 }
-export function getActiveId() {
+/* What a person is told when the browser has no room left for the
+   profiles. One sentence for every place that has to say it. */
+export const NO_ROOM_MESSAGE = "This browser has no room left for GuerillaType's data, so this was not saved. Export a backup in Settings, then delete a profile you no longer need.";
+
+/* The active profile's id. An id that names no stored profile is
+   treated like no id at all: the first profile becomes active and the
+   key is rewritten. That can happen when a write of the profile list
+   was refused but the (much smaller) write of the active id was not,
+   which is exactly what a sync that adopted an account's profiles on a
+   full browser used to do; with a dangling id, updateActive found no
+   profile and quietly dropped every run and every setting from then
+   on, while the page still showed the first profile. */
+export function getActiveId(list) {
   const id = read(KEY_ACTIVE, null);
-  if (id) return id;
-  const ps = getProfiles();
+  /* A caller that has just read the list passes it, so the (large)
+     profiles value is parsed once rather than twice. */
+  const ps = Array.isArray(list) ? list : getProfiles();
+  if (id && ps.some((p) => p.id === id)) return id;
   if (ps[0]) { write(KEY_ACTIVE, ps[0].id); return ps[0].id; }
-  return null;
+  return id || null;
 }
 export function setActiveId(id) { write(KEY_ACTIVE, id); }
 
 export function getActive() {
   const ps = getProfiles();
-  const id = getActiveId();
+  const id = getActiveId(ps);
   return ps.find((p) => p.id === id) || ps[0];
 }
 /* "This device has a physical keyboard", the Settings switch under
@@ -294,17 +323,36 @@ function stampChanges(next, before) {
   if (next.name !== before.name) next.nameAt = now;
 }
 
-export function updateActive(mut) {
+/* Change the active profile and save. Returns the saved profile, or
+   null when there was nothing to change or the browser refused the
+   write: a caller that goes on to celebrate, file or show what it just
+   wrote must check, because a refused write leaves storage as it was.
+
+   `opts.shrink(list, activeIndex, step)` lets a caller whose write
+   matters more than old history make room. It is asked once before
+   the save when the profiles are over PROFILES_SOFT_LIMIT (step 0),
+   and again after each refusal with a growing step until it says it
+   has nothing left to give; it trims `list` in place and returns
+   whether it removed anything. Only the session recorder passes one
+   (engine/session-recorder.js says what it trims and why). */
+export function updateActive(mut, opts = {}) {
   const ps = getProfiles();
-  const id = getActiveId();
+  const id = getActiveId(ps);
   const i = ps.findIndex((p) => p.id === id);
   if (i < 0) return null;
   const before = snapshotForStamps(ps[i]);
   const next = mut(ps[i]) || ps[i];
   stampChanges(next, before);
   ps[i] = next;
-  saveProfiles(ps, next.id);
-  return next;
+  const shrink = typeof opts.shrink === "function" ? opts.shrink : null;
+  let json = JSON.stringify(ps);
+  if (shrink && json.length > PROFILES_SOFT_LIMIT && shrink(ps, i, 0)) json = JSON.stringify(ps);
+  let saved = persistProfiles(json, next.id);
+  for (let step = 0; !saved && shrink && step < SHRINK_STEPS; step++) {
+    if (!shrink(ps, i, step)) continue;
+    saved = persistProfiles(JSON.stringify(ps), next.id);
+  }
+  return saved ? ps[i] : null;
 }
 
 /* ── Lesson bests ───────────────────────────────────────────────
@@ -493,6 +541,9 @@ export async function importJson(file) {
     byId.set(incoming.id, mergeSnapshot(mine, incoming, { keepTotals: syncing }));
     report.merged++;
   }
-  saveProfiles(Array.from(byId.values()));
+  /* A refused write is a failed import, said as one. It used to report
+     its counts as if every profile had landed, and the page reloaded
+     onto the old data with "Imported." still on screen. */
+  if (!saveProfiles(Array.from(byId.values()))) throw new Error(NO_ROOM_MESSAGE);
   return report;
 }

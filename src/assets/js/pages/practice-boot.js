@@ -11,16 +11,19 @@ import { TypingEngine, isMobileLike as isTouchFirstDevice } from "../engine/typi
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
 import { recordSession } from "../engine/session-recorder.js";
+import { charStats } from "../engine/metrics.js";
+import { mountRunDetail } from "../stats/run-detail.js";
 import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
+import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText } from "../engine/lesson-text.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -567,43 +570,9 @@ async function buildText() {
   // pickFresh excludes the previously-shown item (state._lastCorpusId)
   // when the pool has more than one entry, so "Next test" actually
   // shows a different one instead of a repeat by Math.random() coincidence.
-  /* Convert a multi-line poem source string into an array of
-     non-empty lines. Empty lines (stanza breaks) collapse to a
-     single visual gap in the rendered output, NOT extra blank
-     paragraphs the engine would try to make the user type. Lines
-     are trimmed of trailing whitespace but leading indentation is
-     preserved -- many poems indent every other line (Keats, Frost)
-     and that visual indent is part of the intended formatting. */
-  function poemToLines(text) {
-    if (!text) return [];
-    const lines = String(text)
-      .replace(/\r\n?/g, "\n")
-      .split("\n")
-      .map((l) => l.replace(/[ \t]+$/, ""));
-    // Drop pure-whitespace lines so the renderer doesn't try to
-    // make the user type them. A blank line in the source becomes
-    // a stanza break carried via the previous line's trailing
-    // visual gap; preserved indentation handles the rest.
-    const out = [];
-    let prevWasBlank = false;
-    for (const l of lines) {
-      if (!l.trim()) {
-        // Mark the previous line as "stanza-end" so the renderer
-        // can add a bigger margin after it. We piggy-back this on
-        // a trailing marker -- but for now, just collapse blanks.
-        prevWasBlank = true;
-        continue;
-      }
-      // Tag stanza-start lines with a non-breaking marker that the
-      // renderer strips when displaying. Simpler approach: just
-      // emit the line. Stanza breaks remain implicit (one extra
-      // empty line between paragraph blocks isn't a visual win,
-      // but at least line breaks within stanzas are correct).
-      out.push(l);
-      prevWasBlank = false;
-    }
-    return out;
-  }
+  /* poemToLines lives in engine/piece-target.js now, because the /r/
+     page has to rebuild the same string from the same poem to read a
+     shared run back against it. */
 
 
   /* Split an imported text into paragraph blocks.
@@ -742,12 +711,11 @@ async function buildText() {
           moral: item.moral || null,
         };
         state._customTitle = item.title;
-        const body = String(item.text || "").trim();
         // Two paragraphs when there is a moral -- the renderer turns
         // an array into paragraph blocks and the engine joins them
         // with one typed space, exactly as the custom-text route did.
         // 198 of the 269 parables have no moral and stay one block.
-        return item.moral ? [body, String(item.moral).trim()] : body;
+        return parableParts(item.text, item.moral);
       }
     } catch {}
     return "The hare, deeming her assertion to be impossible, agreed to the proposal.";
@@ -1145,6 +1113,7 @@ function startEngine(target) {
     adaptive: adaptiveStream,
     onTick: onEngineTick,
     onFinish: handleFinish,
+    onResume: () => paintPauseButton(engine),
     onRestart: () => boot(),
     onEscape: () => {
       // Esc commits a session and pops the results modal, even if
@@ -1586,15 +1555,29 @@ function handleFinish(result) {
      was cleared. evaluateGoal is pure -- goal plus numbers in, a
      verdict out -- so reading it early changes nothing. */
   const challengeOutcome = activeChallenge ? evaluateGoal(activeChallenge.goal, result, activeChallenge.rules) : null;
-  const { meta, id: sessionId } = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
+  /* The four character counts the history table shows, read off the
+     keystroke log the same way the card below reads it, so the row
+     and the card cannot disagree. Four small integers, which is all
+     a stored session has room for. */
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
+  const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
+  const { meta, id: sessionId } = rec;
   result._meta = meta || {};
+  /* The browser had no room for the run even after the recorder trimmed
+     old history to make some (engine/session-recorder.js makeRoom).
+     The card says so at the top, in place of "saved to this profile",
+     and claims no best and no achievement (the recorder hands back
+     none). It is never skipped by auto-advance, because this is the
+     one place the person can learn that the run is gone. */
+  result._notSaved = rec.saved === false;
+  if (result._notSaved) result._autoAdvance = false;
   /* File the keystroke log against this session, on this device only.
      Started here so it overlaps the bookkeeping below, and AWAITED
      before the card is drawn (see presentResults). Every failure
      inside is swallowed: a browser with no IndexedDB, or a full one,
      must cost somebody a replay and never the session that earned
-     it. */
-  const replayWrite = saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
+     it. A run that was not saved has no session to file it under. */
+  const replayWrite = result._notSaved ? Promise.resolve() : saveRunReplay({ id: sessionId, state, result, prefs: runPrefs });
   // Challenge: evaluate goal and update bests.
   if (activeChallenge) {
     const evalRes = challengeOutcome || evaluateGoal(activeChallenge.goal, result, activeChallenge.rules);
@@ -2364,7 +2347,10 @@ function renderResults(r) {
       ${r.failed ? `
       <p class="results__eyebrow">Run failed</p>
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run was not saved. It is not in your sessions, sets no best and counts toward nothing.</p>` : `
+      <p class="results__sub">This run was not saved. It is not in your sessions, sets no best and counts toward nothing.</p>` : r._notSaved ? `
+      <p class="results__eyebrow">Session complete</p>
+      <h2 class="results__heading">Here's how you did</h2>
+      <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
       <p class="results__eyebrow">Session complete</p>
       <h2 class="results__heading">Here's how you did</h2>
       <p class="results__sub">Your keystrokes are saved to this profile. Adaptive mode and stats already reflect this run.</p>`}
@@ -2383,6 +2369,7 @@ function renderResults(r) {
       <div class="results__metric" data-tip="Steadiness of your WPM across the session. Higher means you held a consistent pace; lower means big bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
     </div>
     ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+    <div id="results-detail" hidden></div>
     ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
     ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? '✓ Lesson passed — ready for the next one.' : 'Aim for 90% accuracy and 18 wpm to clear this lesson.'}</p>` : ''}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You came up short on this challenge target.'}">${r._challenge.passed ? '✓ Challenge cleared — ' + htmlEscape(r._challenge.name) : '✗ Challenge missed — ' + htmlEscape((r._challenge.reasons || []).join(", "))}</p>` : ''}
@@ -2522,6 +2509,12 @@ function renderResults(r) {
   if (r.perWordWpm && r.perWordWpm.length >= 2) {
     drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
   }
+  /* The per-second chart, the character counts and the word strip,
+     from the keystroke log. A failed run gets them too: the card is
+     the one place its numbers are ever seen. */
+  try {
+    mountRunDetail(document.getElementById("results-detail"), { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale() });
+  } catch (e) { console.warn("[results] run detail failed", e); }
   // Scroll the results card to the top of the viewport, accounting for
   // the sticky site header + practice toolbar so the card's heading isn't
   // hidden underneath them.
@@ -2729,13 +2722,24 @@ function drawSessionChart(svg, samples) {
    rather than per key press because reading the profile parses
    localStorage, and nothing on the keystroke path may do that. */
 const WORD_STREAM_MODES = new Set(["time", "words", "zen", "adaptive", "tape"]);
+/* The locale "ignore capitalization" folds case with, for this run.
+   One function, because three things must agree on it: the engine
+   that scores the keys, the character counts stored with the session
+   (charStats in handleFinish) and the run detail on the card. They
+   used to differ outside the word-stream modes: a quote typed with a
+   Turkish list still selected was scored by the engine with ordinary
+   folding and read back by the other two with Turkish folding, so an
+   "i" typed for "I" was right on the card and wrong in its counts. */
+function runLocale() {
+  return WORD_STREAM_MODES.has(state.mode) ? localeForList(state.language) : undefined;
+}
 function layoutInputOptions() {
   const fresh = (getActive() || {}).preferences || {};
   const layoutId = state.layout || "qwerty";
   const out = {
     // Case rules follow the word list's language, and only while the
     // text on screen actually comes from that list.
-    locale: WORD_STREAM_MODES.has(state.mode) ? localeForList(state.language) : undefined,
+    locale: runLocale(),
   };
   if (fresh.layoutEmulate) {
     out.emulateKey = createEmulator({ getLayoutId: () => layoutId, isEnabled: () => true }).translate;
@@ -3027,15 +3031,22 @@ window.ttPause = () => {
     eng.pauseTimer("user-pause");
     Analytics.sessionPaused({ mode: state.mode });
   }
-  const btn = document.getElementById("tt-pause");
-  if (btn) {
-    btn.setAttribute("aria-pressed", eng._userPaused ? "true" : "false");
-    const label = btn.querySelector(".practice-bar__action-label, .tt-actions__label");
-    if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";
-    btn.classList.toggle("is-paused", !!eng._userPaused);
-    btn.classList.toggle("is-active", !!eng._userPaused);
-  }
+  paintPauseButton(eng);
 };
+/* The Pause button says what pressing it will do. Painted from the
+   engine's own flag, by ttPause above and by the engine's onResume
+   when a key typed during a pause ends it (typing-engine.js
+   _resumeOnKey), so the button never offers "Resume" on a run that is
+   already running. */
+function paintPauseButton(eng) {
+  const btn = document.getElementById("tt-pause");
+  if (!btn || !eng) return;
+  btn.setAttribute("aria-pressed", eng._userPaused ? "true" : "false");
+  const label = btn.querySelector(".practice-bar__action-label, .tt-actions__label");
+  if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";
+  btn.classList.toggle("is-paused", !!eng._userPaused);
+  btn.classList.toggle("is-active", !!eng._userPaused);
+}
 
 window.ttFinish = () => {
   const e = window.__tt || engine;
