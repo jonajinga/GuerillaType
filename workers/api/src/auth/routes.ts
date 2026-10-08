@@ -196,9 +196,13 @@ export async function logout(request: Request, env: Env): Promise<Response> {
 
    The privacy page promises this, so it has to actually be complete: the
    user row, whose ON DELETE CASCADE takes identities, sessions, the sync
-   index and the tombstones with it; unused sign-in links for the address,
-   which are keyed by email, not by user, so no cascade reaches them; and
-   every R2 object under the account's prefix, which no foreign key covers.
+   index and the tombstones with it, and also the public profile, badges,
+   leaderboard entries and tickets, reports made by or about the account,
+   and follows and blocks in either direction (migrations 0006-0008);
+   unused sign-in links for the address, which are keyed by email, not by
+   user, so no cascade reaches them; and every R2 object under the
+   account's prefix, which no foreign key covers: the sync blobs and the
+   leaderboard proofs (u/<id>/lb/...).
 
    The order matters because another device may be in the middle of an
    upload. That request authenticated before the deletion and may still

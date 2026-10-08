@@ -3,6 +3,9 @@ import { runSweep } from "./sweep.js";
 import * as auth from "./auth/routes.js";
 import * as email from "./auth/email.js";
 import * as sync from "./sync/routes.js";
+import * as profile from "./profile/routes.js";
+import * as lb from "./lb/routes.js";
+import * as social from "./social/routes.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -14,7 +17,10 @@ function match(path: string, pattern: string): Record<string, string> | null {
   const params: Record<string, string> = {};
   for (let i = 0; i < q.length; i++) {
     const seg = q[i]!;
-    if (seg.startsWith(":")) params[seg.slice(1)] = decodeURIComponent(p[i]!);
+    if (seg.startsWith(":")) {
+      // A malformed escape is a path that matches nothing, not a 500.
+      try { params[seg.slice(1)] = decodeURIComponent(p[i]!); } catch { return null; }
+    }
     else if (seg !== p[i]) return null;
   }
   return params;
@@ -50,6 +56,36 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   const blob = match(pathname, "/sync/:profileId/:deviceId");
   if (blob && m === "GET") return sync.pull(request, env, ctx, blob.profileId!, blob.deviceId!);
+
+  // Public profiles (M4). See src/profile/routes.ts.
+  if (pathname === "/me/public") {
+    if (m === "GET") return profile.getMyPublic(request, env, ctx);
+    if (m === "PUT") return profile.putPublic(request, env, ctx);
+    if (m === "DELETE") return profile.deletePublic(request, env, ctx);
+  }
+  if (m === "GET" && pathname === "/me/badges") return profile.myBadges(request, env, ctx);
+  const u = match(pathname, "/u/:handle");
+  if (u && m === "GET") return profile.getPublicProfile(request, env, u.handle!);
+
+  // Leaderboards (M5). The fixed paths sit above /lb/:board on purpose.
+  if (m === "POST" && pathname === "/lb/ticket") return lb.ticket(request, env, ctx);
+  if (m === "POST" && pathname === "/lb/submit") return lb.submit(request, env, ctx);
+  if (m === "POST" && pathname === "/lb/report") return lb.report(request, env, ctx);
+  if (m === "DELETE" && pathname === "/lb/me") return lb.deleteMine(request, env, ctx);
+  const board = match(pathname, "/lb/:board");
+  if (board && m === "GET") return lb.board(request, env, ctx, board.board!);
+  const proof = match(pathname, "/lb/:board/proof/:handle");
+  if (proof && m === "GET") return lb.proof(request, env, proof.board!, proof.handle!);
+
+  // Social-lite (M9). See src/social/routes.ts.
+  if (m === "GET" && pathname === "/friends") return social.list(request, env, ctx);
+  const friend = match(pathname, "/friends/:handle");
+  if (friend && m === "POST") return social.follow(request, env, ctx, friend.handle!);
+  if (friend && m === "DELETE") return social.unfollow(request, env, ctx, friend.handle!);
+  if (m === "GET" && pathname === "/blocks") return social.listBlocks(request, env, ctx);
+  const blocked = match(pathname, "/blocks/:handle");
+  if (blocked && m === "POST") return social.block(request, env, ctx, blocked.handle!);
+  if (blocked && m === "DELETE") return social.unblock(request, env, ctx, blocked.handle!);
 
   throw new HttpError(404, "not_found", "No such endpoint.");
 }

@@ -44,7 +44,7 @@ export const stateCookieName = (env: Env) => (isDev(env) ? "gt_oauth" : "__Host-
 
 /* A missing secret must never degrade into an unsigned or guessable
    state. Fail closed and say so in the log, not to the client. */
-function secretOf(env: Env): string {
+export function secretOf(env: Env): string {
   if (!env.STATE_SECRET || env.STATE_SECRET.length < 16) {
     console.error("[guerillatype-api] STATE_SECRET is missing or too short");
     throw new HttpError(500, "server_misconfigured", "Sign-in is not configured.");

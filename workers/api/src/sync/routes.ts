@@ -53,7 +53,7 @@ const MAX_TOMBSTONES = 200;
    older short form, "p_" and a few base36 characters, and those profiles
    are exactly the ones a returning visitor wants in their account. Both
    are accepted; nothing else is. */
-const PROFILE_RE = /^(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|p_[a-z0-9]{4,32})$/i;
+export const PROFILE_RE = /^(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|p_[a-z0-9]{4,32})$/i;
 const DEVICE_RE = /^[a-zA-Z0-9_-]{8,64}$/;
 
 function assertProfileId(profileId: string): void {
