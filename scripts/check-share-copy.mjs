@@ -174,11 +174,16 @@ const BANNED = [
 /* True with accounts off, false with them on. There is no qualified form
    of "no accounts". The changelog is exempt: its older entries describe
    the site as it was, and history is not retracted. */
-const BANNED_WITH_ACCOUNTS = ["No accounts.", "There are no accounts", "has no accounts", "no accounts, no cookies", "localStorage only", "There is no database.", "No application server", "no application server to provision"];
-for (const phrase of [...BANNED, ...(ACCOUNTS ? BANNED_WITH_ACCOUNTS : [])]) {
+const BANNED_WITH_ACCOUNTS = ["No accounts.", "There are no accounts", "has no accounts", "no accounts, no cookies", "localStorage only", "There is no database.", "No application server", "no application server to provision", "Bests stay on this device", "No cookies for tracking, sessions", "without adding accounts", "There's no data to sell"];
+/* And the other way round: a build without accounts must not talk about
+   an account service it does not have (the changelog and roadmap, which
+   describe what is coming, excepted). */
+const BANNED_WITHOUT_ACCOUNTS = ["account service", "sign-in link"];
+for (const phrase of [...BANNED, ...(ACCOUNTS ? BANNED_WITH_ACCOUNTS : BANNED_WITHOUT_ACCOUNTS)]) {
   const hits = [];
   for (const f of files) {
     if (ACCOUNTS && BANNED_WITH_ACCOUNTS.includes(phrase) && /[\\/]changelog[\\/]/.test(f)) continue;
+    if (!ACCOUNTS && BANNED_WITHOUT_ACCOUNTS.includes(phrase) && /[\\/](changelog|roadmap)[\\/]/.test(f)) continue;
     const t = visibleText(readFileSync(f, "utf8"));
     if (t.toLowerCase().includes(phrase.toLowerCase())) hits.push(f.slice(SITE.length));
   }
@@ -541,7 +546,8 @@ const SURVIVE = [
   ["/tech-stack/", "Cloudflare Pages"],
   ["/features/", "Everything lives in your browser's localStorage on this device.", "off"],
   ["/features/", "everything lives in your browser's localStorage on this device.", "on"],
-  ["/guide/", "No cookies for tracking, sessions, or fingerprinting."],
+  ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
+  ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
   ["/blog/custom-text/", "There is no upload, no sync, no telemetry."],
   ["/roadmap/", "Scanned books come out clean."],
   ["/changelog/", "Tape (ticker) mode"],

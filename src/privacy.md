@@ -9,7 +9,7 @@ description: "Privacy policy for GuerillaType — privacy-first by design, no ac
 ## Privacy at a glance
 
 - {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection and nothing stored about you anywhere. Signing in stores an email address, a generated handle and the profiles you choose to keep in your account; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
-- {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
+- {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
 - {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share. Signed in, your profiles also go to your own account, so your other devices can have them.{% else %}Nothing leaves your device unless you press Share.{% endif %} The one thing running in the background is cookieless page-view analytics, and it never carries what you typed.
 
@@ -82,7 +82,7 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 {% endif %}## Cookies
 
-{% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. There is no other cookie, and nothing in it is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
+{% if site.accounts.enabled %}Signed out, this site uses no cookies. Signed in, one first-party cookie holds your session: it is HttpOnly, not readable by scripts, and sent only to this site's account service. Starting a Google or GitHub sign-in sets one more, short-lived cookie that ties the provider's answer to this browser; it lasts at most ten minutes and is removed when the sign-in completes. There is no other cookie, and nothing in either is used for tracking.{% else %}This site uses no cookies.{% endif %} Your settings live in `localStorage`, which is functionally similar but stays on your device and is not sent with HTTP requests.
 
 ## Donations
 

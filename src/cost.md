@@ -82,7 +82,7 @@ My time is donated. If you find this site useful, the most useful thing you can 
 - No premium tier. Every feature is available to every visitor.
 - No "freemium" gating of stats, modes, or features.
 - No perks for donors. A donation changes what the site can afford, not what anyone can use.
-- No selling data. There's no data to sell — see the [Analytics page](/analytics/).
+- {% if site.accounts.enabled %}No selling data, ever. What the site measures is public — see the [Analytics page](/analytics/).{% else %}No selling data. There's no data to sell — see the [Analytics page](/analytics/).{% endif %}
 - No newsletter signup walls.
 - No "donate" guilt-trip popups. The [support page](/support/) is a page you go to; nothing on the site asks.
 
@@ -95,7 +95,7 @@ In rough order of usefulness:
 1. Use it. Tell a friend who can't type.
 2. File a precise bug report when something breaks.
 3. Suggest a quote, a book, a poem, or a drill through the [contribute hub](/contribute/).
-4. Send a tip through the [support page](/support/). It pays for the domain first, and for the account service if sign-ins outgrow the free plan.
+4. Send a tip through the [support page](/support/). It pays for the domain first{% if site.accounts.enabled %}, and for the account service if sign-ins outgrow the free plan{% endif %}.
 
 ## Cost transparency
 

@@ -24,7 +24,7 @@ The site doesn't ask who you are or what you're working toward. Pick a mode, typ
 
 Typing is one of the most-used skills in modern life and one of the least-taught. Most of the free tools that exist are either dated and unloved or tied to platforms that collect data they do not need.
 
-GuerillaType is the typing tutor I wanted to use: instant practice, structured lessons, a real adaptive engine, and the ability to type through any text I bring in. It is calm, it is fast, and nothing leaves the device unless you press Share.
+GuerillaType is the typing tutor I wanted to use: instant practice, structured lessons, a real adaptive engine, and the ability to type through any text I bring in. It is calm, it is fast, and {% if site.accounts.enabled %}signed out, {% endif %}nothing leaves the device unless you press Share.
 
 ## How it works
 
