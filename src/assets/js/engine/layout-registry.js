@@ -203,8 +203,15 @@ export const REGISTRY = [
     ["`1234567890-=", "qwfpbjluy;[]\\", "arstgmneio'", "xcdvzkh,./"]),
 
   // ---- Alternative --------------------------------------------------
+  /* Workman's licence (github.com/workman-layout/Workman, LICENSE)
+     needs no permission to implement the arrangement but asks for a
+     credit to its creator with a link back, and reserves the name for
+     the unmodified arrangement, which this is. `credit` carries the
+     wording the author suggests; settings.njk prints it under the
+     layout picker, the one page that presents the layouts. */
   def("workman", "Workman", "Alternative",
-    ["`1234567890-=", "qdrwbjfup;[]\\", "ashtgyneoi'", "zxmcvkl,./"]),
+    ["`1234567890-=", "qdrwbjfup;[]\\", "ashtgyneoi'", "zxmcvkl,./"],
+    null, { credit: { text: "The Workman Keyboard Layout created by OJ Bucao", url: "https://workmanlayout.org" } }),
   def("norman", "Norman", "Alternative",
     ["`1234567890-=", "qwdfkjurl;[]\\", "asetgynioh'", "zxcvbpm,./"]),
   def("halmak", "Halmak", "Alternative",

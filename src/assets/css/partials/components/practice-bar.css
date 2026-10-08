@@ -444,6 +444,15 @@ body:not(:has(#tt-stage[data-state="running"])) .practice-bar__action--stop:hove
   font-family:var(--font-sans);font-size:.85em;
 }
 .tt-actions__hint-group kbd{margin:0}
+/* The source credit under the typing surface (typing-shell.njk). Muted
+   and small: it has to be there, not to compete with the text. */
+.tt-list-credit{
+  margin:var(--space-2) auto 0;max-width:60rem;padding:0 var(--space-3);
+  text-align:center;color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);
+}
+.tt-list-credit[hidden]{display:none}
+.tt-list-credit a{color:inherit}
 .tt-actions__hint kbd{margin-right:.15em}
 /* Hide keyboard hints on touch devices. */
 @media (max-width:767px),

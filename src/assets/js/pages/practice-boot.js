@@ -2686,6 +2686,26 @@ function syncWordlistPicker() {
   const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
+  syncListCredit(sel);
+}
+/* The source credit under the surface (typing-shell.njk explains why it
+   exists). Shown whenever this run's words come from a list whose
+   option carries data-credit, which the template sets from the
+   registry for the Tatoeba-derived language lists. Keyed on the mode
+   and the list, not on whether the picker is visible: a challenge
+   hides the picker but still draws its words from state.language, and
+   the credit follows the words. "About this list" goes to that list's
+   own page, which carries the export name and the full statement. */
+function syncListCredit(sel) {
+  const credit = document.getElementById("tt-list-credit");
+  if (!credit) return;
+  let opt = null;
+  try { opt = sel.querySelector(`option[value="${CSS.escape(state.language || "")}"]`); } catch {}
+  const href = opt && opt.dataset.credit;
+  const on = WORD_STREAM_MODES.has(state.mode) && !!href;
+  credit.hidden = !on;
+  const more = document.getElementById("tt-list-credit-more");
+  if (on && more) more.setAttribute("href", href);
 }
 function wireWordlistPicker() {
   const sel = document.getElementById("tt-wordlist");

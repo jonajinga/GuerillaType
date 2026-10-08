@@ -125,7 +125,9 @@ for (const e of REGISTRY) BUILT[e.id] = build(e);
 /* Every selectable layout, in menu order. Numpad is a partial layout
    with its own geometry, so it has no code table. */
 export const LAYOUT_LIST = [
-  ...REGISTRY.map((e) => ({ id: e.id, name: e.name, family: e.family, note: e.note || "" })),
+  /* credit: a layout whose author asks to be named (Workman). Absent
+     on every other entry. */
+  ...REGISTRY.map((e) => ({ id: e.id, name: e.name, family: e.family, note: e.note || "", ...(e.credit ? { credit: e.credit } : {}) })),
   { id: "numpad", name: "Numpad", family: "Pad", note: "10-key calculator pad" },
 ];
 

@@ -50,7 +50,7 @@ Licence review of 2026-10-06, from Tatoeba's own pages:
 - Licensing FAQ (https://en.wiki.tatoeba.org/articles/show/faq), "How do I give proper attribution?": "Basically you just need to write somewhere that some/all of your sentences are from Tatoeba, with a link to https://tatoeba.org, and mention that Tatoeba's data is released under CC-BY 2.0 FR."
 - The deed (https://creativecommons.org/licenses/by/2.0/fr/) permits reproduction, distribution, adaptation and commercial use on the condition of attribution: credit the authors, name the licence and link it, and say that the work was changed.
 
-Conclusion: a word-frequency list derived from the exports is an adaptation CC BY 2.0 FR allows, in a closed-source, commercial product too; the only obligation is attribution that a visitor of the public site can see, since this repository is private. The site gives it on every language list page (`src/wordlist-detail.njk`: authors, link to tatoeba.org, the export file, a link to the deed, and the statement that the words were counted, filtered and ranked) and above the "Other languages" group on `/wordlists/`; the public licence page should carry the same paragraph.
+Conclusion: a word-frequency list derived from the exports is an adaptation CC BY 2.0 FR allows, in a closed-source, commercial product too; the only obligation is attribution that a visitor of the public site can see, since this repository is private. The site gives it on every language list page (`src/wordlist-detail.njk`: authors, link to tatoeba.org, the export file, a link to the deed, and the statement that the words were counted, filtered and ranked) and above the "Other languages" group on `/wordlists/`, on `/license/` under Third-party assets, in `/humans.txt`, and as one line under the typing surface on `/practice/` whenever the run's words come from one of these lists (`src/_includes/partials/practice/typing-shell.njk`, shown by `syncListCredit` in `practice-boot.js`), because the practice page is where most people use the lists. The deed links are `rel="noopener"`, not `rel="license"`: the licence covers Tatoeba's sentences, not GuerillaType's pages. `scripts/check-word-lists.mjs` checks the licence page and the practice line.
 
 | Language | Lists | Source (Tatoeba weekly export of 2026-10-03) | Licence | Retrieved |
 |---|---|---|---|---|
@@ -107,7 +107,7 @@ Every entry was compared key by key (base and Shift layers, the ISO extra key, d
 | dvorak-prog | xkb us(dvp) | verified |
 | colemak | xkb us(colemak) | verified |
 | colemak-dh | xkb us(colemak_dh), us(colemak_dh_iso) | verified; renamed "Colemak-DH (ANSI)" because it is the ANSI arrangement |
-| workman | xkb us(workman) | verified |
+| workman | xkb us(workman) | verified; terms below |
 | norman | xkb us(norman) | verified |
 | halmak | author's repository screenshot, https://github.com/MadRabbit/halmak (screenshot.png; MIT) | verified |
 | engram | author's README, https://github.com/binarybottle/engram (Engram v2.0 row) | verified |
@@ -117,6 +117,8 @@ Every entry was compared key by key (base and Shift layers, the ISO extra key, d
 | sturdy | author's page https://oxey.dev/sturdy/index.html as archived by the Wayback Machine in 2024 (the live page returned 404 on the day) | verified |
 | semimak | author's post https://semilin.github.io/blog/semimak and its image https://semilin.dev/static/semimak.avif | verified |
 | numpad | geometry only (`NUMPAD_KEYS` in layouts.js), no registry row | not applicable |
+
+Workman's terms (https://github.com/workman-layout/Workman, LICENSE, read 2026-10-08): the layout is public and free to implement without permission or fees; attribution is requested, with the suggested wording "The Workman Keyboard Layout created by OJ Bucao. https://workmanlayout.org"; the name "Workman" is reserved for the unmodified alphabetic arrangement. The registry's arrangement is the unmodified one, so the name stands. The credit is given in that wording under the layout picker in Settings (`credit` on the registry entry, printed by `src/settings.njk`) and in `/humans.txt`. The terms of the other alternative layouts (Norman, Colemak, Colemak-DH, Engram, Gallium, Sturdy, Semimak) were not re-read for this note; none of them is known to ask for a public credit, and key positions are facts rather than copied files either way.
 
 Not verifiable from the named sources: nothing. The eleventh home-row key and the number row of Sturdy, Semimak and Gallium are not shown by their authors (their diagrams stop at 3x10 letters); those caps keep the US QWERTY characters, a choice of this registry rather than something the authors specify.
 

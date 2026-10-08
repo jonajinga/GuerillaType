@@ -14,8 +14,14 @@ description: "Every word list available in GuerillaType — English 1k / 5k / 10
 {% for g in wordlistGroups %}
 <h2 class="wordlist-group__title" id="group-{{ g | slugify }}">{{ g }}</h2>
 {# The language lists are derived from Tatoeba under CC BY 2.0 FR, which
-   wants the credit where the lists are offered, not only in the repo. #}
-{% if g == "Other languages" %}<p class="wordlist-group__note">Word frequencies counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="license noopener">CC BY 2.0 FR</a>; each list page names its export.</p>{% endif %}
+   wants the credit where the lists are offered, not only in the repo.
+   The deed link is rel="noopener", NOT rel="license": that keyword
+   declares the linked licence to cover the main content of THIS page,
+   which here is GuerillaType's own work (the derived list, the
+   summaries, every other card), and would tell any crawler the page is
+   CC BY. It is a credit for a third-party source, not this page's
+   licence. #}
+{% if g == "Other languages" %}<p class="wordlist-group__note">Word frequencies counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; each list page names its export.</p>{% endif %}
 <div class="wordlist-grid">
   {% for list in wordlists %}{% if list.group == g %}
   <article class="wordlist-card" data-list-id="{{ list.id }}">

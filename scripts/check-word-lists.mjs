@@ -129,6 +129,25 @@ for (const l of LANGUAGES) {
   chk(problems.length === 0, `${l.name}: ${s.licence || "?"}`, problems.join("; "));
 }
 chk(NOTICES.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "THIRD-PARTY-NOTICES.md links the licence deed");
+/* The places a visitor can actually see, since this repository is
+   private and the notices file above credits nobody in public
+   (layouts review, 2026-10-08). /license/ is where every footer and
+   every list page sends people for third-party notices, so it must
+   name Tatoeba and link the deed; the practice page is where the lists
+   are typed, so it must carry the credit line; /humans.txt must not
+   call everything public domain. And no deed link may be
+   rel="license", which would declare GuerillaType's own page CC BY. */
+const src = (p) => readFileSync(join(ROOT, p), "utf8");
+const LIC = src("src/license.md");
+chk(LIC.includes("https://tatoeba.org") && LIC.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "/license/ credits Tatoeba and links the CC BY 2.0 FR deed");
+const SHELL = src("src/_includes/partials/practice/typing-shell.njk");
+const creditLine = (SHELL.match(/<p id="tt-list-credit"[\s\S]*?<\/p>/) || [""])[0];
+chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
+  && /function syncListCredit/.test(src("src/assets/js/pages/practice-boot.js")),
+  "the practice page carries the credit line, and the picker marks the lists that need it");
+chk(/tatoeba/i.test(src("src/humans.txt")) && !/Content is public domain\./.test(src("src/humans.txt")), "/humans.txt credits Tatoeba and no longer calls all content public domain");
+const relLicence = ["src/wordlists.njk", "src/wordlist-detail.njk", "src/_includes/partials/practice/typing-shell.njk"].filter((p) => /rel="[^"]*license/.test(src(p)));
+chk(relLicence.length === 0, "no deed link is rel=license (the licence covers Tatoeba's sentences, not our pages)", few(relLicence));
 
 /* Tatoeba's regulars (Tom, Mary and friends) star in a large share of its
    sentences. The build drops names by a capitalisation vote; this pins
