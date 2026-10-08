@@ -4,6 +4,9 @@ export interface Env {
   AUTH_LIMIT?: RateLimit;
   /* Per-account limiter for /sync, keyed by user id (sync/routes.ts). */
   SYNC_LIMIT?: RateLimit;
+  /* Limiter for public profiles, leaderboards, follows and blocks: keyed by
+     account when signed in, by client address for the public reads. */
+  SOCIAL_LIMIT?: RateLimit;
 
   APP_ORIGIN: string;
   SESSION_TTL_DAYS?: string;
@@ -32,6 +35,10 @@ export interface Env {
      that asked for it. Only the local gates and .dev.vars set it. See
      devLinksAllowed() below for the other two conditions it needs. */
   DEV_LINKS?: string;
+
+  /* Accounts created before this instant (ISO 8601) carry the Early
+     adopter badge. Unset: nobody does. */
+  EARLY_ADOPTER_BEFORE?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");

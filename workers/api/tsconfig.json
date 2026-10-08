@@ -10,7 +10,11 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    /* engine/verify.js and engine/ranked.js are plain ES modules shared
+       with the site; their types are inferred, never checked here. */
+    "allowJs": true,
+    "checkJs": false
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]
 }
