@@ -35,16 +35,47 @@ export function onAccountChange(fn) {
   return () => listeners.delete(fn);
 }
 
-function set(session) {
+function set(session, opts) {
   current = session && session.user ? session : null;
   paintNav();
+  followWithSync(opts);
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
 }
 
+/* Sync follows sign-in state, and is not part of this file: the engine
+   is a separate module that is fetched the first time somebody is
+   actually signed in, so a signed-out visitor in a build with accounts
+   still downloads none of it. `syncEngine` is a promise so that a
+   sign-out arriving before the import settles is still delivered, in
+   order. A failed import is forgotten and tried again next time; it
+   costs syncing on this page and nothing else. */
+let syncEngine = null;
+export function loadSync() {
+  if (!syncEngine) syncEngine = import("./sync/engine.js").catch(() => { syncEngine = null; return null; });
+  return syncEngine;
+}
+function followWithSync(opts) {
+  const session = current;
+  if (session) {
+    loadSync().then((engine) => {
+      // Only if this is still who is signed in.
+      if (!engine || current !== session) return;
+      engine.startSync(session.user, {
+        now: !!(opts && opts.fresh),
+        // The server said the session is over while syncing: the same
+        // thing a 401 on the startup check means.
+        onSignedOut: () => { if (current === session) forgetLocally(); },
+      });
+    });
+  } else if (syncEngine) {
+    syncEngine.then((engine) => { if (engine && !current) engine.stopSync(); });
+  }
+}
+
 /* The server confirmed (or changed) who this is. */
-export function adopt(user, expiresAt) {
+export function adopt(user, expiresAt, opts) {
   writeSession(user, expiresAt);
-  set(readSession());
+  set(readSession(), opts);
 }
 
 /* Forget the session on this device. The caller has already asked the
@@ -76,6 +107,26 @@ let booted = null;
    they all get the same promise. Resolves to
      { state: "signed-in" | "signed-out", fresh?, offline?, reason? }
    and never rejects. */
+/* Another tab signed out, or signed in as somebody else.
+
+   Sign-in state is resolved once per page load, and a tab that missed
+   the change would go on syncing with whatever cookie the browser now
+   holds: uploading after a sign-out, or, once another person signed
+   in, moving profiles between the two accounts. The session cache is
+   in localStorage, so a change to it in one tab reaches every other
+   tab as a storage event, and this follows it. (The engine also
+   re-reads the cache before it sends anything; see sync/engine.js.) */
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (ev) => {
+    if (ev.key !== null && ev.key !== "tt:session.v1") return;
+    const s = readSession();
+    const was = current && current.user && current.user.id;
+    const now = s && s.user && s.user.id;
+    if (was === now) { if (s) set(s); return; }
+    set(now ? s : null);
+  });
+}
+
 export function bootAccount() {
   if (!booted) booted = run().catch(() => ({ state: current ? "signed-in" : "signed-out", offline: true }));
   return booted;
@@ -102,7 +153,9 @@ async function run() {
 
   try {
     const me = await getMe({ quiet: true });
-    adopt(me.user, me.expiresAt);
+    // `fresh`: somebody has just signed in, so look at the account now
+    // instead of waiting for the usual quiet moment.
+    adopt(me.user, me.expiresAt, { fresh: returned });
     return { state: "signed-in", fresh: returned };
   } catch (e) {
     if (e && e.status === 401) {

@@ -1,0 +1,217 @@
+/* Deciding what should happen to each profile, before anything happens.
+
+   Sync has a browser's profiles on one side and an account's on the
+   other, and most of the ways it could go wrong are decisions rather than
+   arithmetic: uploading somebody's practice history into the wrong
+   account, quietly fusing two people's work, bringing back a profile that
+   was deleted on purpose, or deleting one that was not. So the decisions
+   are made here, as a plan, by a pure function that touches nothing. The
+   engine carries the plan out; the tests in scripts/check-sync-reconcile
+   read it.
+
+   The rules, and the reason for each:
+
+   - NOTHING WITH WORK IN IT IS UPLOADED WITHOUT BEING ASKED. Somebody
+     signing in on a shared computer must not sweep whatever was already
+     practised there into their own account. A profile that has never been
+     in this account, and has work in it, is a question ("ask"), not an
+     upload.
+
+   - NOTHING IS DESTROYED BY INFERENCE. A profile that used to be in the
+     account and is no longer listed is uploaded again, not removed: the
+     server might have lost it. The only thing that removes a local
+     profile is an explicit record that it was DELETED (a tombstone) that
+     is newer than everything in the local copy.
+
+   - AN UNTOUCHED DEFAULT GIVES WAY. Every browser makes a "Default"
+     profile on its first visit. On a second device that profile is empty
+     and the account already has the person's real one; keeping both would
+     leave them with two profiles and their first session in the wrong
+     one. An empty local profile that was never in the account is
+     discarded when the account has profiles to offer. Empty is checked
+     against everything a person could have done, not just sessions.
+
+   - THE SAME ID IS THE SAME PROFILE. Ids are UUIDs minted once. A local
+     profile whose id is in the account is that profile, however it got
+     here (a restored backup, a second sign-in), and it syncs. */
+
+const arr = (v) => (Array.isArray(v) ? v : []);
+const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const str = (v) => (typeof v === "string" ? v : "");
+
+/* Has anyone done anything in this profile? Deliberately broad: it is
+   what decides whether a profile may be thrown away. */
+export function isEmptyProfile(p) {
+  if (!p || typeof p !== "object") return true;
+  const lt = obj(p.lifetime);
+  if ((lt.sessions || 0) > 0 || arr(p.sessions).length) return false;
+  if (Object.keys(obj(p.lessonBests)).length || arr(p.lessonResults).length) return false;
+  if (Object.keys(obj(p.modeBests)).length || Object.keys(obj(p.challengeBests)).length) return false;
+  if (Object.keys(obj(p.missedWords)).length || Object.keys(obj(p.perKey)).length) return false;
+  if (arr(p.collections).length || arr(obj(p.preferences).customThemes).length) return false;
+  for (const bp of Object.values(obj(p.bookProgress))) if (bp && Object.keys(obj(bp.typed)).length) return false;
+  for (const kind of Object.values(obj(p.corpusProgress))) if (Object.keys(obj(kind)).length) return false;
+  /* Games. game-boot.js writes the top-level counters; the other nine
+     game pages (snake, tetris, hangman, memory, race, storm, boss,
+     bigrams, story) write only gameStats.byMode[mode]. Reading only
+     the top level called a profile with a Snake high score 'empty',
+     and sign-in on a second device threw it away. */
+  const gs = obj(p.gameStats);
+  if ((gs.rounds || 0) > 0 || (gs.highScore || 0) > 0 || (gs.totalCaught || 0) > 0 || (gs.bestStreak || 0) > 0) return false;
+  for (const m of Object.values(obj(gs.byMode))) {
+    if (m && ((m.rounds || 0) > 0 || (m.highScore || 0) > 0 || (m.totalCaught || 0) > 0 || m.lastPlayedAt)) return false;
+  }
+  // Anything recorded at all: achievements, and the activity and
+  // timing maps a run or a game leaves behind.
+  if (arr(p.achievements).length) return false;
+  for (const f of ["daily", "hourly", "perBigram", "perTrigram", "perFinger", "perCharDetail"]) {
+    if (Object.keys(obj(p[f])).length) return false;
+  }
+  // Renaming it or changing a setting is something a person did.
+  if (p.nameAt || Object.keys(obj(p.settingsAt)).length || Object.keys(obj(p.preferencesAt)).length) return false;
+  return true;
+}
+
+/* The latest moment anything happened in this profile, as an ISO time.
+   Compared against a deletion to decide whether the local copy holds
+   work the deletion did not know about. */
+export function lastActivity(p) {
+  let t = "";
+  const later = (v) => { if (str(v) > t) t = str(v); };
+  for (const s of arr(p && p.sessions)) later(s && s.at);
+  later(p && p.modelAt);
+  later(p && p.nameAt);
+  later(p && p.collectionsAt);
+  for (const m of [obj(p && p.settingsAt), obj(p && p.preferencesAt), obj(p && p.resets)]) for (const v of Object.values(m)) later(v);
+  for (const m of [obj(p && p.lessonBests), obj(p && p.modeBests), obj(p && p.challengeBests)]) for (const v of Object.values(m)) later(v && v.at);
+  for (const bp of Object.values(obj(p && p.bookProgress))) for (const v of Object.values(obj(bp && bp.typed))) later(v && v.at);
+  for (const kind of Object.values(obj(p && p.corpusProgress))) for (const v of Object.values(obj(kind))) later(v && v.at);
+  // A game played after a deletion is newer work too.
+  for (const m of Object.values(obj(obj(p && p.gameStats).byMode))) later(m && m.lastPlayedAt);
+  for (const r of arr(p && p.lessonResults)) later(r && r.at);
+  return t || str(p && p.createdAt);
+}
+
+/* Does this local profile belong to THIS account already? */
+const inThisAccount = (p, userId) => {
+  const s = obj(p && p.sync);
+  return s.mode === "account" && s.account === userId;
+};
+
+/* Has another device changed since this device last folded it in? */
+function othersChanged(local, remote, deviceId) {
+  const seen = obj(obj(local.sync).seen);
+  const others = arr(remote.devices).filter((d) => d && d.deviceId !== deviceId);
+  if (others.length !== Object.keys(seen).length) return true;
+  return others.some((d) => seen[d.deviceId] !== d.updatedAt);
+}
+
+/* locals:   the browser's profiles
+   manifest: { profiles: [{ id, name, devices: [{ deviceId, updatedAt }] }], deleted: [{ id, deletedAt }] }
+   ctx:      { userId, deviceId, dirty: [profile ids with changes not uploaded] }
+
+   Returns one step per profile:
+     { action: "sync",          id, pull, push }      in the account and here
+     { action: "adopt",         id, name }            in the account, not here
+     { action: "upload",        id, resurrect? }      here, belongs in the account, not there yet
+     { action: "ask",           id, name }            here with work, never in this account
+     { action: "keep-local",    id }                  the person said to keep it on this device
+     { action: "discard-empty", id }                  an untouched Default giving way
+     { action: "drop-deleted",  id, deletedAt }       deleted elsewhere, nothing newer here
+     { action: "other-account", id }                  bound to another account: left alone
+*/
+export function planSync(locals, manifest, ctx) {
+  const userId = ctx.userId, deviceId = ctx.deviceId;
+  const dirty = new Set(arr(ctx.dirty));
+  const remoteById = new Map(arr(manifest && manifest.profiles).filter((r) => r && r.id).map((r) => [r.id, r]));
+  const deletedAt = new Map(arr(manifest && manifest.deleted).filter((d) => d && d.id).map((d) => [d.id, str(d.deletedAt)]));
+  const localIds = new Set(arr(locals).filter((p) => p && p.id).map((p) => p.id));
+  // What the account can offer this browser that it does not have.
+  const adoptable = [...remoteById.values()].filter((r) => !localIds.has(r.id));
+
+  const steps = [];
+  for (const p of arr(locals)) {
+    if (!p || typeof p !== "object" || !p.id) continue;
+    const mode = obj(p.sync).mode;
+    const mine = inThisAccount(p, userId);
+    const remote = remoteById.get(p.id);
+
+    if (mode === "local") { steps.push({ action: "keep-local", id: p.id }); continue; }
+
+    /* Bound to a different account: another person's profile on a
+       shared browser. It is never uploaded here, never folded, never
+       rebound, never offered and never discarded, even if this account
+       happens to list the same id. Treating it as unbound let two
+       accounts swap it back and forth, each upload carrying the other
+       person's runs. */
+    if (mode === "account" && typeof obj(p.sync).account === "string" && obj(p.sync).account !== userId) {
+      steps.push({ action: "other-account", id: p.id });
+      continue;
+    }
+
+    if (remote) {
+      const ownListed = arr(remote.devices).some((d) => d && d.deviceId === deviceId);
+      steps.push({
+        action: "sync", id: p.id,
+        pull: othersChanged(p, remote, deviceId),
+        push: dirty.has(p.id) || !ownListed || !mine,
+      });
+      continue;
+    }
+
+    const tomb = deletedAt.get(p.id);
+    if (tomb && mine) {
+      // Deleted on another device. Whatever was typed here AFTER that is
+      // newer than the decision to delete, so it wins; otherwise the
+      // deletion does. Being ADDED to the account after the deletion is
+      // newer too: somebody restored a backup of a profile they once
+      // deleted and said yes to adding it, and that yes must not be
+      // answered by deleting it again.
+      const joinedAt = str(obj(p.sync).joinedAt);
+      if (lastActivity(p) > tomb || joinedAt > tomb) steps.push({ action: "upload", id: p.id, resurrect: true });
+      else steps.push({ action: "drop-deleted", id: p.id, deletedAt: tomb });
+      continue;
+    }
+
+    if (mine) {
+      // Was in the account, is not listed, and nobody deleted it. Put it
+      // back: an account that lost a profile must not cost the copy here.
+      steps.push({ action: "upload", id: p.id });
+      continue;
+    }
+
+    if (isEmptyProfile(p)) {
+      /* Gives way when the account has profiles this browser is about to
+         adopt, or already holds. Without the second case, a Default made
+         after the account's profiles had arrived (the last profile
+         deleted, say) lingered as an extra empty profile on the device. */
+      const accountHere = arr(locals).some((q) => q && q !== p && inThisAccount(q, userId) && remoteById.has(q.id));
+      if (adoptable.length || accountHere) steps.push({ action: "discard-empty", id: p.id });
+      // An empty profile and an empty account: it becomes the account's
+      // first profile, so the next device has something to adopt.
+      else steps.push({ action: "upload", id: p.id, ...(tomb ? { resurrect: true } : {}) });
+      continue;
+    }
+
+    steps.push({ action: "ask", id: p.id, name: str(p.name) });
+  }
+
+  for (const r of adoptable) steps.push({ action: "adopt", id: r.id, name: str(r.name) });
+  return steps;
+}
+
+/* A sentence for the Account card. Says what did NOT happen when
+   something failed, because "synced" with one profile silently left
+   behind is worse than no message. */
+export function describeSync(result) {
+  const r = obj(result);
+  const parts = [];
+  if (r.adopted) parts.push(`${r.adopted} profile${r.adopted === 1 ? "" : "s"} brought to this device`);
+  if (r.uploaded) parts.push(`${r.uploaded} uploaded`);
+  if (r.merged) parts.push(`${r.merged} updated from your other devices`);
+  if (r.dropped) parts.push(`${r.dropped} removed because ${r.dropped === 1 ? "it was" : "they were"} deleted on another device`);
+  let msg = parts.length ? parts.join(", ") + "." : "Everything is up to date.";
+  msg = msg.charAt(0).toUpperCase() + msg.slice(1);
+  if (arr(r.failed).length) msg += ` ${r.failed.length} could not be synced and will be tried again; nothing was lost.`;
+  return msg;
+}

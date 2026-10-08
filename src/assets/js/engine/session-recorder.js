@@ -8,6 +8,7 @@ import { updateActive } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "./limits.js";
+import { isCustomBookSlug } from "./book-structure.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -236,10 +237,30 @@ export function recordSession(result, modelSerialized, link) {
       if (missed.length) {
         p.missedWords = p.missedWords || {};
         const now = Date.now();
+        /* A word missed in a text of the person's own is a word of that
+           text. It is remembered here, for practice, and marked so that
+           sync never uploads it (sync/merge.js, toBlob): the promise
+           that an imported text stays on the device covers its words.
+
+           "Own" is decided the way sharing and analytics decide it
+           (share/result-link.js isOwnText): custom mode, or a custom
+           book read by chapter. Checking only for a custom-text id, as
+           this did, missed the chapter reader (?book=custom:<id>) and
+           the bare ?mode=custom the share page's Try it opens, and
+           those words went into the sync blob. The caller may also say
+           so outright with `own`.
+
+           Missed later in a public text, the same word is public
+           evidence and the mark comes off -- but not in the "my missed
+           words" drill, whose words come from this very list: a word
+           drawn from it is no more public for being typed again. */
+        const own = !!(link && (link.own || link.customId || link.mode === "custom" || isCustomBookSlug(link.bookSlug)));
+        const fromMissedList = !!(link && link.language === "missed");
         for (const word of missed) {
           const cur = p.missedWords[word] || { n: 0, last: 0 };
           cur.n += 1;
           cur.last = now;
+          if (own) cur.c = 1; else if (!fromMissedList) delete cur.c;
           p.missedWords[word] = cur;
         }
         // Cap at the top 500 most-missed (by recency-weighted count) so

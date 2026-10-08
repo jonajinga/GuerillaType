@@ -1,0 +1,643 @@
+/* Sync: the part that talks to the network.
+
+   Loaded only for somebody who is signed in (account.js imports it then,
+   and never otherwise), so a signed-out visitor downloads none of this
+   and makes none of these requests.
+
+   The rules it keeps, and the files that keep the rest:
+
+   - TYPING NEVER WAITS. Nothing here is on the keystroke path or the
+     save path. A finished run is written to this browser exactly as it
+     always was; this module finds out afterwards, from an event, and
+     uploads on a quiet moment.
+
+   - THE BROWSER IS THE WORKING COPY. The server holds one object per
+     device per profile and never merges anything. Catching up means
+     downloading the other devices' objects and folding them in here
+     (merge.js). Uploading means sending what THIS device contributed.
+
+   - DECISIONS ARE MADE BEFORE ANYTHING IS DONE. Each cycle asks
+     reconcile.js for a plan and then carries it out. Work that was never
+     in this account is not uploaded until the person says so; it waits
+     as a question the Account card shows.
+
+   - NOTHING IS WRITTEN ACROSS AN AWAIT. Downloading takes seconds, and
+     somebody can finish a typing test in those seconds. If a cycle read
+     the profiles, waited for the network, and then saved what it had
+     read, that test would be overwritten. So a cycle downloads first and
+     touches nothing; then, in one uninterrupted step, it reads the
+     profiles as they are NOW, folds the downloads in, and saves. The
+     upload afterwards reads them fresh again.
+
+   - A FAILURE COSTS A RETRY, NOT DATA. What needs uploading is kept in
+     localStorage, not in memory, so closing the tab mid-upload loses
+     nothing: the next page picks the list up. An upload that is sent
+     twice is harmless, because a device only ever replaces its own
+     object. A download that fails leaves the local profile exactly as it
+     was -- in particular, one unreadable device aborts that profile for
+     this cycle instead of being left out of the fold, because leaving a
+     device out would subtract its work from the totals. */
+
+import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT } from "../storage.js";
+import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile } from "../profiles.js";
+import { apiFetch, apiRaw, ApiError } from "../net/api.js";
+import { mergeRemote, toBlob } from "./merge.js";
+import { planSync, describeSync, lastActivity } from "./reconcile.js";
+import { readSession } from "../auth/session.js";
+
+/* After a change, upload this much later, with whatever else has changed
+   by then. Long enough that a run of quick restarts is one upload and
+   not ten; the upload is not what keeps the work safe (the browser
+   already has it), so nothing is at risk while it waits. Leaving the
+   page sends it at once: see flushOnHide. */
+const UPLOAD_DELAY_MS = 20000;
+// A page load looks at the account again once the last look is this old.
+const STALE_MS = 5 * 60 * 1000;
+// Browsers cap the body of a request that is allowed to outlive its page.
+const KEEPALIVE_MAX = 60 * 1024;
+// One cycle at a time across every tab of this browser.
+const LOCK_NAME = "gt-sync";
+
+let user = null;          // the signed-in user while sync is running
+let onSignedOut = null;   // told when the server says the session is gone
+let inFlight = null;      // the cycle in progress in this tab, if any
+let runAgain = false;     // something changed while a cycle was in progress
+let timer = null;
+let selfSaving = false;   // true while THIS module writes the profiles
+let wired = false;
+
+let state = { status: "off", at: null, message: "", pending: [], failed: [] };
+const listeners = new Set();
+
+export const getSyncState = () => state;
+export function onSyncState(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+function setState(patch) {
+  state = { ...state, ...patch };
+  for (const fn of listeners) { try { fn(state); } catch {} }
+}
+
+/* ---------------- what is waiting, kept in storage ---------------- */
+
+function readJson(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? fallback : v; }
+  catch { return fallback; }
+}
+function writeJson(key, v, empty) {
+  try { if (empty) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch {}
+}
+
+/* Profiles with changes not uploaded yet: { profileId: stamp }.
+
+   The stamp is what makes clearing it safe. An upload takes a moment,
+   and a change can land during that moment, in this tab or another one.
+   Whoever finishes an upload clears the mark only if the stamp is still
+   the one it saw when it read the profile; a newer stamp means there is
+   newer work, and the mark stays for the next upload. */
+const ANY = Symbol("any stamp");
+function readDirty() {
+  const v = readJson(KEY_SYNC_DIRTY, {});
+  return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+}
+function markDirty(ids) {
+  if (!ids.length) return;
+  const m = readDirty();
+  const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  for (const id of ids) m[id] = stamp;
+  writeJson(KEY_SYNC_DIRTY, m, false);
+}
+function clearDirty(id, seenStamp) {
+  const m = readDirty();
+  if (!(id in m)) return;
+  if (seenStamp !== ANY && m[id] !== seenStamp) return;
+  delete m[id];
+  writeJson(KEY_SYNC_DIRTY, m, !Object.keys(m).length);
+}
+
+/* Deletions that have not reached the account yet: [{ id, account }].
+   Written by profiles.js at the moment a synced profile is deleted, so a
+   deletion made while signed out, or offline, is still delivered. */
+function readDeletes() {
+  const v = readJson(KEY_SYNC_DELETES, []);
+  return Array.isArray(v) ? v.filter((d) => d && typeof d.id === "string" && typeof d.account === "string") : [];
+}
+const myDeletes = () => (user ? readDeletes().filter((d) => d.account === user.id) : []);
+function dropDelete(id, account) {
+  const rest = readDeletes().filter((d) => !(d.id === id && d.account === account));
+  writeJson(KEY_SYNC_DELETES, rest, !rest.length);
+}
+
+/* When this browser last looked at this account, so that not every page
+   load has to. */
+function lastLook() {
+  const v = readJson(KEY_SYNC_AT, null);
+  return v && user && v.account === user.id && typeof v.at === "number" ? v.at : 0;
+}
+const hasWork = () => Object.keys(readDirty()).length > 0 || myDeletes().length > 0;
+
+/* ---------------- bytes ---------------- */
+
+/* Blobs travel gzipped: a profile is mostly repetitive JSON and shrinks
+   to about a fifth. A browser without CompressionStream sends plain
+   JSON instead, and every reader tells the two apart by the gzip magic
+   number, so old and new browsers can share an account. */
+async function pack(text) {
+  if (typeof CompressionStream !== "function") return new TextEncoder().encode(text);
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unpack(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream !== "function") throw new Error("this browser cannot read a compressed sync blob");
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).text();
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+const enc = encodeURIComponent;
+
+/* The current blob of each listed device for one profile.
+
+   All or nothing. If any one of them cannot be fetched or read, this
+   throws and the caller leaves the profile alone for this cycle: the
+   fold recomputes "what everyone else contributed" from the list it is
+   given, so a device missing from the list would have its work
+   subtracted from the totals until the next successful pull. The one
+   exception is a 404 -- that blob is really gone (the profile was
+   deleted between the manifest and now), and gone is the truth. */
+async function fetchBlobs(profileId, devices) {
+  const blobs = [];
+  for (const d of devices) {
+    let res;
+    try {
+      res = await apiRaw(`/sync/${enc(profileId)}/${enc(d.deviceId)}`, { quiet: true });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) continue;
+      throw e;
+    }
+    const blob = JSON.parse(await unpack(await res.arrayBuffer()));
+    if (!blob || typeof blob !== "object" || Array.isArray(blob)) throw new Error("unreadable sync blob");
+    // The address is the authority on whose blob this is, not the body.
+    blob.deviceId = d.deviceId;
+    blobs.push(blob);
+  }
+  return blobs;
+}
+
+async function upload(profile, deviceId, resurrect, keepalive) {
+  const body = await pack(JSON.stringify(toBlob(profile, deviceId)));
+  if (keepalive && body.byteLength > KEEPALIVE_MAX) return false;
+  const q = new URLSearchParams({ device: deviceId, name: String(profile.name || "").slice(0, 120) });
+  if (resurrect) q.set("resurrect", "1");
+  await apiRaw(`/sync/${enc(profile.id)}?${q}`, {
+    method: "PUT", body, quiet: true, keepalive: !!keepalive,
+    headers: { "Content-Type": "application/gzip" },
+  });
+  return true;
+}
+
+/* ---------------- one cycle ---------------- */
+
+/* Is the session this browser holds still the one sync is running for?
+   A tab can miss a sign-out, or a different person signing in, made in
+   another tab; account.js hears of it through a storage event, but
+   nothing is sent on the strength of that alone. Every cycle and every
+   send on page hide checks first. */
+const sessionIsStill = (id) => {
+  try { const s = readSession(); return !!(s && s.user && s.user.id === id); } catch { return false; }
+};
+
+const seenOf = (devices) => Object.fromEntries(devices.map((d) => [d.deviceId, d.updatedAt]));
+const isMine = (p) => !!(user && p && p.sync && p.sync.mode === "account" && p.sync.account === user.id);
+/* The bookkeeping of a profile that has just become part of this
+   account. `joinedAt` is read by reconcile.js: a profile added after a
+   deletion of the same id is newer than that deletion. */
+/* `joining` marks a profile that the person has just added to the
+   account and that this device has not yet folded against the
+   account's other copies. If the account turns out to hold the same id
+   already (a backup restored on two devices, both answering yes), the
+   first fold must use the joining rule, or this device's totals would
+   be counted on top of theirs. It is cleared by that fold, or as soon
+   as an upload shows that no other device holds the id. */
+const joinedSync = (joining) => ({ mode: "account", account: user.id, base: {}, seen: {}, joinedAt: new Date().toISOString(), ...(joining ? { joining: true } : {}) });
+const isJoining = (p) => !!(p && p.sync && p.sync.joining);
+const errText = (e) => String((e && e.message) || e);
+
+async function cycle() {
+  const deviceId = getDeviceId();
+  const account = user.id;
+  const result = { adopted: 0, uploaded: 0, merged: 0, dropped: 0, failed: [] };
+  if (!sessionIsStill(account)) { stopSync(); return result; }
+  setState({ status: "syncing" });
+
+  // 1. Deletions made on this device, first, so the manifest reflects them.
+  for (const d of myDeletes()) {
+    try {
+      await apiFetch(`/sync/${enc(d.id)}`, { method: "DELETE", quiet: true });
+      dropDelete(d.id, d.account);
+    } catch (e) {
+      if (stopsEverything(e)) return give(e, result);
+      // A malformed id will never succeed; do not carry it forever.
+      if (e instanceof ApiError && e.status === 400) dropDelete(d.id, d.account);
+    }
+  }
+
+  // 2. What the account has.
+  let manifest;
+  try { manifest = await apiFetch("/sync", { quiet: true }); }
+  catch (e) { return give(e, result); }
+  const remote = new Map((manifest.profiles || []).filter((r) => r && r.id).map((r) => [r.id, r]));
+  const devicesOf = (id) => ((remote.get(id) || {}).devices || []).filter((d) => d && d.deviceId);
+
+  // 3. Download what a first look says is needed. Nothing local is touched.
+  const fetched = new Map();
+  const failedIds = new Set();
+  const firstLook = planSync(getProfiles(), manifest, { userId: account, deviceId, dirty: Object.keys(readDirty()) });
+  for (const step of firstLook) {
+    if (!(step.action === "adopt" || (step.action === "sync" && step.pull))) continue;
+    try {
+      const all = devicesOf(step.id);
+      const others = all.filter((d) => d.deviceId !== deviceId);
+      const blobs = await fetchBlobs(step.id, others);
+      /* This device has a blob in the account for a profile it no longer
+         holds (its copy was damaged and dropped, say). That blob is this
+         device's own earlier work, and the next upload will replace it,
+         so it has to be brought back in as OURS or it is lost for every
+         device. */
+      let own = null;
+      if (step.action === "adopt") own = (await fetchBlobs(step.id, all.filter((d) => d.deviceId === deviceId)))[0] || null;
+      fetched.set(step.id, { blobs, own, seen: seenOf(others) });
+    } catch (e) {
+      if (stopsEverything(e)) return give(e, result);
+      failedIds.add(step.id);
+      result.failed.push({ id: step.id, error: errText(e) });
+    }
+  }
+  // Signed out while downloading, here or in another tab.
+  if (!user || user.id !== account || !sessionIsStill(account)) return result;
+
+  // 4. Fold in and save: one step, no awaits. See the note at the top.
+  const applied = apply(manifest, fetched, failedIds, deviceId, result);
+
+  // 5. Upload this device's contribution, read fresh.
+  for (const u of applied.uploads) {
+    if (!user || user.id !== account) return result;
+    const p = getProfiles().find((x) => x.id === u.id);
+    if (!p || !isMine(p)) continue;
+    const stamp = readDirty()[u.id];
+    try {
+      await upload(p, deviceId, u.resurrect, false);
+      clearDirty(u.id, stamp);
+      result.uploaded++;
+    } catch (e) {
+      if (stopsEverything(e)) return give(e, result);
+      // Deleted on another device since the manifest was read. The next
+      // cycle sees the record of that and decides properly.
+      if (e instanceof ApiError && e.status === 409) { runAgain = true; continue; }
+      result.failed.push({ id: u.id, error: errText(e) });
+    }
+  }
+
+  writeJson(KEY_SYNC_AT, { at: Date.now(), account }, false);
+  setState({
+    status: result.failed.length ? "partial" : "ok",
+    at: new Date().toISOString(),
+    message: describeSync(result),
+    pending: applied.pending,
+    failed: result.failed,
+  });
+  try { window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: applied.changed, result } })); } catch {}
+  return result;
+}
+
+/* Step 4. Synchronous on purpose: between the read at the top and the
+   save at the bottom nothing else can run, so nothing can be lost. The
+   plan is made again here, from the profiles as they are now, because
+   the first one was made before the downloads and may be seconds old. */
+function apply(manifest, fetched, failedIds, deviceId, result) {
+  const before = getProfiles();
+  const activeBefore = before.find((p) => p.id === getActiveId()) || null;
+  const plan = planSync(before, manifest, { userId: user.id, deviceId, dirty: Object.keys(readDirty()) });
+  const byId = new Map(before.map((p) => [p.id, p]));
+  const order = before.map((p) => p.id);
+  const pending = [], uploads = [];
+  let changed = false;
+  // A step that needs a download this cycle did not make: next time.
+  const later = (id) => { if (!failedIds.has(id)) runAgain = true; };
+
+  for (const step of plan) {
+    const got = fetched.get(step.id);
+
+    if (step.action === "keep-local") continue;
+    if (step.action === "ask") { pending.push({ id: step.id, name: step.name }); continue; }
+
+    if (step.action === "discard-empty" || step.action === "drop-deleted") {
+      byId.delete(step.id);
+      clearDirty(step.id, ANY);
+      changed = true;
+      if (step.action === "drop-deleted") result.dropped++;
+      continue;
+    }
+
+    if (step.action === "adopt") {
+      if (!got) { later(step.id); continue; }
+      if (!got.blobs.length && !got.own) continue;   // listed a moment ago, gone now
+      /* Fold into a profile with NO settings of its own, then fill the
+         gaps with defaults. Folding into a fresh default profile would
+         let its defaults beat any setting the other device never
+         stamped with a time, and a new laptop would come up in factory
+         settings. */
+      let seed = { id: step.id, name: step.name || "Default", settings: {}, preferences: {} };
+      if (got.own) {
+        seed = mergeRemote(seed, [{ ...got.own, deviceId: "(this device, earlier)" }], { deviceId });
+        // With no base, everything it now shows counts as this device's.
+        seed.sync = {};
+      }
+      const folded = mergeRemote(seed, got.blobs, { deviceId });
+      const fresh = upgradeProfile(folded);
+      fresh.sync = { ...folded.sync, mode: "account", account: user.id, seen: got.seen };
+      byId.set(step.id, fresh);
+      order.push(step.id);
+      changed = true; result.adopted++;
+      continue;
+    }
+
+    if (step.action === "sync") {
+      let p = byId.get(step.id);
+      /* JOINING: this copy has the same id as a profile in the account
+         but has never synced with it -- a restored backup, usually. Its
+         totals are a snapshot that already contains most of what the
+         other devices uploaded, so it must not be counted as new work
+         on top of theirs. merge.js takes the larger of the two for each
+         counter instead. And it must not upload before that has
+         happened. */
+      const joining = !isMine(p) || isJoining(p);
+      let ready = !joining;
+      if (step.pull) {
+        if (got) {
+          p = mergeRemote(joining ? { ...p, sync: undefined } : p, got.blobs, { deviceId, joining });
+          p.sync = { ...p.sync, mode: "account", account: user.id, seen: got.seen };
+          byId.set(step.id, p);
+          changed = true; ready = true; result.merged++;
+        } else {
+          later(step.id);
+        }
+      } else if (joining) {
+        // In the account, and no other device has anything to fold in.
+        p = { ...p, sync: joinedSync() };
+        byId.set(step.id, p);
+        changed = true; ready = true;
+      }
+      if (step.push && ready) uploads.push({ id: step.id });
+      continue;
+    }
+
+    if (step.action === "upload") {
+      const p = byId.get(step.id);
+      // Not listed anywhere in the account: nobody else holds it, so
+      // everything it shows is this device's own, and joining is over.
+      if (!isMine(p) || isJoining(p)) { byId.set(step.id, { ...p, sync: joinedSync() }); changed = true; }
+      uploads.push({ id: step.id, resurrect: !!step.resurrect });
+      continue;
+    }
+  }
+
+  if (changed) {
+    let list = order.filter((id) => byId.has(id)).map((id) => byId.get(id));
+    // A browser always has a profile to type into.
+    if (!list.length) list = [newProfile("Default")];
+    selfSaving = true;
+    try { saveProfiles(list); } finally { selfSaving = false; }
+    if (!list.some((p) => p.id === getActiveId())) {
+      // The open profile is gone (an untouched Default gave way, or it
+      // was deleted elsewhere). Open the one used most recently.
+      const next = list.slice().sort((a, b) => (lastActivity(a) < lastActivity(b) ? 1 : -1))[0];
+      setActiveId(next.id);
+    }
+    refreshTheme(activeBefore, list.find((p) => p.id === getActiveId()));
+  }
+  return { uploads, pending, changed };
+}
+
+/* Errors after which there is no point trying the next profile: the
+   network is gone, the server is down or busy, or the session ended. */
+function stopsEverything(e) {
+  return e instanceof ApiError && (e.offline || e.status === 401 || e.status === 429 || e.status >= 500);
+}
+function give(e, result) {
+  if (e instanceof ApiError && e.status === 401) {
+    // Not a failure of sync: the session is over. Say so to whoever
+    // owns the sign-in state, and stop.
+    const tell = onSignedOut;
+    stopSync();
+    if (tell) { try { tell(); } catch {} }
+    return result;
+  }
+  const offline = !!(e && e.offline);
+  setState({
+    status: offline ? "offline" : "error",
+    message: offline
+      ? "The server could not be reached. Your work is saved on this device and will sync when it can."
+      : "Sync did not finish. Your work is saved on this device and will be tried again.",
+    failed: result.failed,
+  });
+  return result;
+}
+
+/* The theme is read before first paint from its own key, so a theme that
+   arrived from another device has to be copied there or the next page
+   would flash the old one. Only a named preset travels; the plain
+   light/dark choice belongs to the device. */
+function refreshTheme(before, after) {
+  const was = (before && before.preferences && before.preferences.themePreset) || "";
+  const now = (after && after.preferences && after.preferences.themePreset) || "";
+  if (now === was) return;
+  try {
+    if (now) {
+      if (typeof window.setTheme === "function") window.setTheme(now);
+      else { localStorage.setItem("tt:theme", now); document.documentElement.setAttribute("data-theme", now); }
+    } else {
+      localStorage.removeItem("tt:theme");
+      const sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", sys);
+    }
+  } catch {}
+}
+
+/* ---------------- running it ---------------- */
+
+/* One cycle at a time in this browser, not just in this tab: two tabs
+   folding and saving at once would each be working from a copy the
+   other is about to replace. Web Locks queues the second behind the
+   first; a browser without it runs unguarded, which is still correct
+   (every step is safe to repeat), only less tidy. */
+function exclusive(fn) {
+  try {
+    if (navigator.locks && typeof navigator.locks.request === "function") return navigator.locks.request(LOCK_NAME, fn);
+  } catch {}
+  return fn();
+}
+
+/* Run a cycle now, or join the one in progress. Never rejects. */
+export function syncNow() {
+  if (!user) return Promise.resolve(null);
+  if (inFlight) { runAgain = true; return inFlight; }
+  if (timer) { clearTimeout(timer); timer = null; }
+  inFlight = Promise.resolve()
+    .then(() => exclusive(() => (user ? cycle() : null)))
+    .catch(() => {
+      setState({ status: "error", message: "Sync did not finish. Your work is saved on this device and will be tried again." });
+      return null;
+    })
+    .finally(() => {
+      inFlight = null;
+      if (runAgain && user) { runAgain = false; schedule(true); }
+    });
+  return inFlight;
+}
+
+/* `must` is for a cycle that has to happen whatever the queue says by
+   then; otherwise the timer only acts if something is still waiting
+   (leaving the page may already have sent it). */
+let mustRun = false;
+function schedule(must) {
+  if (!user) return;
+  if (must) mustRun = true;
+  if (timer) return;
+  timer = setTimeout(() => {
+    timer = null;
+    const go = mustRun || hasWork();
+    mustRun = false;
+    if (go) void syncNow();
+  }, UPLOAD_DELAY_MS);
+}
+
+/* The answer to "this device has progress that is not in your account".
+   "account" adds it; "local" keeps it on this device, and it is not
+   asked about again. */
+export function decide(profileId, choice) {
+  if (!user || (choice !== "account" && choice !== "local")) return Promise.resolve(null);
+  const list = getProfiles();
+  const i = list.findIndex((p) => p.id === profileId);
+  if (i < 0) return Promise.resolve(null);
+  list[i] = { ...list[i], sync: choice === "account" ? joinedSync(true) : { mode: "local" } };
+  selfSaving = true;
+  try { saveProfiles(list); } finally { selfSaving = false; }
+  if (choice === "account") markDirty([profileId]);
+  setState({ pending: state.pending.filter((x) => x.id !== profileId) });
+  return syncNow();
+}
+
+function onProfilesSaved(ev) {
+  if (!user || selfSaving) return;
+  const id = ev && ev.detail && ev.detail.id;
+  const mine = getProfiles().filter(isMine).map((p) => p.id);
+  markDirty(id ? mine.filter((x) => x === id) : mine);
+  schedule(false);
+}
+
+/* A profile made while signed in belongs to the account from the start;
+   asking "add it to your account?" about something the person created a
+   second ago, signed in, would be a silly question. */
+function onProfileAdded(ev) {
+  const id = ev && ev.detail && ev.detail.id;
+  if (!user || !id) return;
+  const list = getProfiles();
+  const i = list.findIndex((p) => p.id === id);
+  if (i < 0 || list[i].sync) return;
+  list[i] = { ...list[i], sync: joinedSync() };
+  selfSaving = true;
+  try { saveProfiles(list); } finally { selfSaving = false; }
+  markDirty([id]);
+  schedule(false);
+}
+
+function onProfileDeleted() {
+  if (user && myDeletes().length) void syncNow();
+}
+
+/* The tab is going away. The ordinary upload may not get to finish, so
+   send what is waiting in requests the browser is allowed to complete
+   after the page is gone. Those have a small size limit; a profile over
+   it simply stays queued and goes on the next page load. */
+function flushOnHide() {
+  if (!user || document.visibilityState !== "hidden" || inFlight) return;
+  if (!sessionIsStill(user.id)) return;
+  const dirty = readDirty();
+  const ids = Object.keys(dirty);
+  if (!ids.length) return;
+  const deviceId = getDeviceId();
+  const list = getProfiles();
+  for (const id of ids) {
+    const p = list.find((x) => x.id === id);
+    if (!p || !isMine(p)) continue;
+    const stamp = dirty[id];
+    upload(p, deviceId, false, true).then((sent) => { if (sent) clearDirty(id, stamp); }, () => {});
+  }
+}
+function lookOnReturn() {
+  if (!user || document.visibilityState !== "visible") return;
+  if (hasWork() || Date.now() - lastLook() > STALE_MS) void syncNow();
+}
+
+/* Start syncing for this user. Safe to call again with the same user.
+   opts.now: look at the account straight away (somebody just signed in).
+   opts.onSignedOut: called if the server says the session has ended. */
+export function startSync(account, opts = {}) {
+  if (!account || !account.id) return;
+  const same = !!user && user.id === account.id;
+  user = account;
+  if (opts.onSignedOut) onSignedOut = opts.onSignedOut;
+  if (!wired) {
+    wired = true;
+    window.addEventListener("gt:profiles-saved", onProfilesSaved);
+    window.addEventListener("gt:profile-added", onProfileAdded);
+    window.addEventListener("gt:profile-deleted", onProfileDeleted);
+    window.addEventListener("online", () => { if (user) void syncNow(); });
+    document.addEventListener("visibilitychange", () => { flushOnHide(); lookOnReturn(); });
+  }
+  if (same && !opts.now) return;
+  if (!same) setState({ status: "idle", at: null, message: "", pending: [], failed: [] });
+  /* Not every page load asks the server. One does when there is
+     something to send, when somebody has just signed in, or when the
+     last look is old enough that another device may have been busy. */
+  if (opts.now) { void syncNow(); return; }
+  if (hasWork() || Date.now() - lastLook() > STALE_MS) {
+    // Off the first-paint path: the page is already usable before this runs.
+    setTimeout(() => { void syncNow(); }, 1200);
+  }
+}
+
+/* Signed out. The profiles stay exactly as they are: signing out is not
+   leaving, and signing back in resumes where it stopped. */
+export function stopSync() {
+  user = null;
+  if (timer) { clearTimeout(timer); timer = null; }
+  runAgain = false;
+  mustRun = false;
+  setState({ status: "off", at: null, message: "", pending: [], failed: [] });
+}
+
+/* The account was deleted. Nothing on this device is in an account any
+   more, so the bookkeeping that says otherwise goes. The base goes with
+   it, which makes every total this device shows its own: if the person
+   signs up again, all of it is there to add. */
+export function forgetAccount(accountId) {
+  const list = getProfiles();
+  const gone = new Set();
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i] && list[i].sync;
+    if (s && s.account === accountId) { gone.add(list[i].id); const { sync, ...rest } = list[i]; list[i] = rest; }
+  }
+  if (gone.size) { selfSaving = true; try { saveProfiles(list); } finally { selfSaving = false; } }
+  // Only this account's pending uploads go; another account signed in
+  // on this browser keeps its own.
+  const dirty = readDirty();
+  for (const id of Object.keys(dirty)) if (gone.has(id)) delete dirty[id];
+  writeJson(KEY_SYNC_DIRTY, dirty, !Object.keys(dirty).length);
+  const rest = readDeletes().filter((d) => d.account !== accountId);
+  writeJson(KEY_SYNC_DELETES, rest, !rest.length);
+  writeJson(KEY_SYNC_AT, null, true);
+  stopSync();
+}

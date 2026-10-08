@@ -3,7 +3,7 @@ import { HttpError } from "../http.js";
 import { isDev, sessionTtlDays, type Env } from "../env.js";
 
 export interface SessionUser {
-  id: string; email: string; handle: string; name: string | null; avatarUrl: string | null;
+  id: string; email: string; handle: string;
 }
 
 export const cookieName = (env: Env) => (isDev(env) ? "gt_session" : "__Host-gt_session");
@@ -61,7 +61,7 @@ export async function authenticate(
 
   const row = await env.DB.prepare(
     `SELECT s.id AS sid, s.expires_at, s.revoked_at,
-            u.id, u.email, u.handle, u.name, u.avatar_url
+            u.id, u.email, u.handle
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id = ?`,
   ).bind(await sha256Hex(token)).first<any>();
@@ -76,7 +76,7 @@ export async function authenticate(
   if (ctx) ctx.waitUntil(touch);
 
   return {
-    user: { id: row.id, email: row.email, handle: row.handle, name: row.name, avatarUrl: row.avatar_url },
+    user: { id: row.id, email: row.email, handle: row.handle },
     expiresAt: row.expires_at,
   };
 }

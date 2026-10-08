@@ -49,8 +49,12 @@ If you practice every day, export once a week. If you practice a few times a mon
 
 The risk is not high. Most browsers do not clear local storage unless you ask them to. But people accidentally clear data, switch browsers, change machines, or run cleanup tools. The export takes ten seconds. Do it before you need it.
 
-## Why no cloud
+{% if site.accounts.enabled %}## Why a backup still matters
+
+When this was written there was no way to sign in, and the site stored nothing on its servers. It now has optional accounts (Settings → Account), and a profile you add to one is kept the same on every device you sign in on. That is a convenience, not a backup: a profile you delete is deleted everywhere, on purpose, and your account can be deleted in one press. The export file is the copy nothing else can touch. Keep making one.
+{% else %}## Why no cloud
 
 The site has no accounts and stores nothing on its servers. This is a deliberate design choice. The trade-off is yours: you keep full control of your data, but you have to handle backups yourself.
 
 If you want cloud-synced profiles, the site is not for you. There are paid typing tutors that offer that. This is the one that does not.
+{% endif %}

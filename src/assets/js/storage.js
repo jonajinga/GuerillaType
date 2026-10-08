@@ -31,10 +31,20 @@ export const SCHEMA_VERSION = 6;
    prompts, and sync's own queue below. A new key is device-local
    unless it is put inside the profile on purpose. */
 
-// Profile ids with changes sync has not uploaded yet. Kept in storage,
-// not in memory, so a page that is closed before the upload still has
-// its work queued when the next page opens.
+// Profiles with changes sync has not uploaded yet, as { id: stamp }.
+// Kept in storage, not in memory, so a page that is closed before the
+// upload still has its work queued when the next page opens. The stamp
+// is how an upload that has just finished can tell whether the profile
+// changed again while it was in flight (sync/engine.js).
 export const KEY_SYNC_DIRTY = NS + "sync-dirty";
+// Synced profiles deleted on this device whose deletion has not reached
+// the account yet: [{ id, account }]. Written by profiles.js, which is
+// on every page, because a profile can be deleted while signed out and
+// the account still has to hear about it at the next sign-in.
+export const KEY_SYNC_DELETES = NS + "sync-deletes";
+// When this browser last compared itself with the account, so that not
+// every page load has to ask.
+export const KEY_SYNC_AT = NS + "sync-at";
 
 /* A stable per-browser id. Needed because the adaptive model merges as
    a per-device counter (see sync/merge.js) -- two devices each keep

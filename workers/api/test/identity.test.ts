@@ -50,11 +50,19 @@ describe("account resolution", () => {
     expect(b.id).toBe(a.id);
   });
 
-  it("refreshes display fields without creating an account", async () => {
-    const a = await resolveUser(env, "google", profile());
+  it("keeps neither the provider's display name nor its avatar", async () => {
+    // The site shows a generated handle and nothing else, so a real name
+    // and a photo would be personal data held for no purpose.
+    const a = await resolveUser(env, "google", profile({ name: "Real Name", avatarUrl: "https://img.example/me.png" }));
+    expect("name" in a).toBe(false);
+    expect("avatarUrl" in a).toBe(false);
+    const row = await env.DB.prepare("SELECT name, avatar_url FROM users WHERE id = ?").bind(a.id).first<any>();
+    expect(row.name).toBeNull();
+    expect(row.avatar_url).toBeNull();
     const b = await resolveUser(env, "google", profile({ name: "New Name" }));
     expect(b.id).toBe(a.id);
-    expect(b.name).toBe("New Name");
+    const again = await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(a.id).first<any>();
+    expect(again.name).toBeNull();
   });
 
   it("keeps the handle stable across sign-ins", async () => {

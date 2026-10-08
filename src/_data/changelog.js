@@ -1,4 +1,58 @@
-export default [
+/* Accounts are behind a build flag (src/_data/site.js). The entry that
+   announces them belongs only in a build that has them, or the page
+   would describe a Settings card that is not there. */
+const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+/* The day the switch was thrown, set beside the flag in the Pages build
+   (GT_ACCOUNTS_SINCE=YYYY-MM-DD). The entry is dated by that, not by
+   the day the code was written, because that is when it reached anyone. */
+const ACCOUNTS_SINCE = /^\d{4}-\d{2}-\d{2}$/.test(process.env.GT_ACCOUNTS_SINCE || "") ? process.env.GT_ACCOUNTS_SINCE : "2026-10-07";
+
+/* The accounts entry, shown only in a build with accounts. Its version
+   is the one after the newest entry below, so the numbers never repeat
+   or skip whenever the switch is thrown. Once it is thrown for good,
+   move this entry into ENTRIES with its date and tag written in. */
+const ACCOUNTS_ENTRY = {
+    date: ACCOUNTS_SINCE,
+    title: "Optional accounts, and profiles that follow you between devices",
+    notes: [
+      "Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.",
+      "Add a profile to your account and it is kept the same on every device you sign in on: settings, results, personal bests, achievements, lesson and book progress, the adaptive model and your missed words. A new device that has never been used takes the account's profile in place of its empty one, so you do not end up with two.",
+      "Practice already on a device is never uploaded without asking. The Account card asks, once per profile: add it to your account, or keep it on this device only.",
+      "Typing never waits on the network. A run is saved in the browser as it always was and uploaded afterwards, on a quiet moment, or when you leave the page. Offline, it waits; nothing is lost.",
+      "Two devices typing on the same day add up once. Each device uploads only what it did itself, and the totals are put together in the browser, never on the server, which holds the copies and merges nothing. Settings follow the last change, field by field, so a theme chosen on the laptop and a sound chosen on the phone both keep.",
+      "Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.",
+      "Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.",
+      "The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.",
+    ],
+};
+
+const ENTRIES = [
+  {
+    date: "2026-10-07",
+    title: "Twenty languages, twenty code lists, and keyboard layouts that type",
+    tag: "v0.13",
+    notes: [
+      "Word lists in twenty more languages: Spanish, Portuguese, French, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Vietnamese, Russian and Ukrainian. Each has its 1,000 most common words and fourteen have 5,000, counted from sentences written by the contributors of Tatoeba (tatoeba.org, CC BY 2.0 FR). Each list's page credits them, and so does the licence page.",
+      "Twelve more code lists: Go, C, Java, C#, Kotlin, Swift, PHP, Ruby, Lua, Dart, YAML and JSON. There are twenty in all.",
+      "Thirty-one keyboard layouts and a numpad, up from five: national QWERTY layouts, Russian and Ukrainian, the Dvorak family, Colemak and Colemak-DH, Workman, Norman, Halmak, Engram, Graphite, Canary, Gallium, Sturdy and Semimak. The heatmap, the on-screen keyboard and the finger report follow the layout you choose.",
+      "Fingers are counted by physical key, not by letter: on Dvorak an o belongs to the left ring finger. Before, every layout but QWERTY reported the wrong finger for most keys.",
+      "Emulate this layout, in Settings: each physical key types the chosen layout's character whatever your system is set to, dead keys included, so you can learn a layout without installing it. AltGr characters, phone keyboards and input methods keep your system layout.",
+      "Ignore capitalization folds case the way each language does, so Turkish keeps its dotted and dotless i apart.",
+      "Russian, Ukrainian and Vietnamese lists are shown in your system's monospace font for now, because not every typing font on offer has their letters.",
+    ],
+  },
+  {
+    date: "2026-10-07",
+    title: "A support page, for people who want to say thanks with money",
+    tag: "v0.12",
+    notes: [
+      "The site has a support page (/support/) with one-time tips by card, Ko-fi and GitHub Sponsors, as plain links to each processor's own page. Nothing from any of them runs on this site: no script, no widget, no pixel.",
+      "What a donation pays for is listed in the order it would be spent: the domain, then the Cloudflare Workers plan if sign-ins ever outgrow the free one, then emailed sign-in links if those outgrow theirs. What it does not buy is listed too: nothing is unlocked, there is no premium tier and no perk, and every feature stays free for every visitor.",
+      "A supporters wall (/supporters/) names the people who gave and asked to be named, and shows nothing else: no amounts. A box on the payment page is where the name goes; leave it empty and nothing is published.",
+      "The terms say a donation is a gift, not a purchase, refundable only when made by mistake, within fourteen days. The privacy page says what a processor tells the maintainer (a name, an address, an amount, a date) and that it goes nowhere else.",
+      "The cost page, the contribute hub, why-contribute, the footer and the menu lead to the support page. Why-contribute no longer invites a pull request, which has not been possible since the licence changed.",
+    ],
+  },
   {
     date: "2026-10-06",
     title: "Test behaviour: stricter runs, failed runs, and tests built from your own words",
@@ -214,3 +268,16 @@ export default [
     ],
   },
 ];
+
+const nextTag = (() => {
+  let major = 0, minor = 0;
+  for (const e of ENTRIES) {
+    const m = /^v(\d+)\.(\d+)$/.exec(e.tag || "");
+    if (!m) continue;
+    const a = Number(m[1]), b = Number(m[2]);
+    if (a > major || (a === major && b > minor)) { major = a; minor = b; }
+  }
+  return `v${major}.${minor + 1}`;
+})();
+
+export default ACCOUNTS ? [{ ...ACCOUNTS_ENTRY, tag: nextTag }, ...ENTRIES] : ENTRIES;
