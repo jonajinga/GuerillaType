@@ -216,6 +216,65 @@ await seed(THREE, [{ name: "Timed", f: { mode: "time" } }]);
 g = await read();
 chk(g.presetOptions.includes("Timed"), "a preset seeded in the profile is offered", g.presetOptions.join());
 
+console.log("\n## Picking \"none\" is no preset at all (it used to apply, and arm Delete against, the first one)");
+await seed(THREE, [{ name: "German only", f: { lang: "de-1k" } }, { name: "Timed", f: { mode: "time" } }, { name: "Old zen", f: { mode: "zen" } }]);
+await p.selectOption("#history-root [data-preset-pick]", "1");
+g = await read();
+chk(/^75 of 300 sessions$/.test(g.count), "the second preset applies", g.count);
+await p.selectOption("#history-root [data-preset-pick]", "");
+g = await read();
+const noneState = await p.evaluate(() => ({
+  del: document.querySelector("#history-root [data-preset-delete]").disabled,
+  lang: document.querySelector("#history-root [data-filter=\"lang\"]").value,
+}));
+chk(/^75 of 300 sessions$/.test(g.count) && noneState.lang === "", "picking none leaves the table as it was, not filtered to the first preset", `${g.count} lang=${noneState.lang}`);
+chk(noneState.del === true, "and Delete is disabled");
+await p.click("#history-root [data-preset-delete]", { force: true }).catch(() => {});
+stored = await p.evaluate(async () => {
+  const prof = await import("/assets/js/profiles.js");
+  return ((prof.getActive().preferences || {}).historyPresets || []).map((x) => x.name);
+});
+chk(stored.join() === "German only,Timed,Old zen", "and nothing is deleted", stored.join());
+/* Another tab saves a preset; this page then saves its own. */
+await p.evaluate(async () => {
+  const prof = await import("/assets/js/profiles.js");
+  prof.updateActive((x) => { x.preferences.historyPresets = [...x.preferences.historyPresets, { name: "From tab B", f: { mode: "quote" } }]; return x; });
+});
+await p.fill("#history-root [data-preset-name]", "Mine");
+await p.click("#history-root [data-preset-save]");
+stored = await p.evaluate(async () => {
+  const prof = await import("/assets/js/profiles.js");
+  return ((prof.getActive().preferences || {}).historyPresets || []).map((x) => x.name);
+});
+chk(stored.includes("From tab B") && stored.includes("Mine"), "saving keeps a preset another tab saved meanwhile", stored.join());
+/* A preset naming a mode no kept run has. */
+await p.selectOption("#history-root [data-preset-pick]", "2");
+let zen = await p.evaluate(() => {
+  const sel = document.querySelector("#history-root [data-filter=\"mode\"]");
+  return { value: sel.value, label: sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "", count: document.querySelector("#history-root [data-history-count]").textContent };
+});
+chk(zen.value === "zen" && /no sessions/.test(zen.label) && /^0 of 300/.test(zen.count), "a preset for a mode with no kept runs shows that mode in its dropdown, marked as having none", JSON.stringify(zen));
+await p.selectOption("#history-root [data-filter=\"len\"]", "d:30");
+zen = await p.evaluate(() => ({ value: document.querySelector("#history-root [data-filter=\"mode\"]").value, count: document.querySelector("#history-root [data-history-count]").textContent }));
+chk(zen.value === "zen" && /^0 of 300/.test(zen.count), "and changing another filter keeps that condition rather than dropping it", JSON.stringify(zen));
+await p.click("#history-root [data-history-clear]");
+
+console.log("\n## Keyboard: the pager keeps the focus, and the Save as field is named by its label");
+await p.focus("#history-root [data-page-next]");
+for (let i = 0; i < 5; i++) await p.keyboard.press("Enter");
+const pager = await p.evaluate(() => ({
+  info: document.querySelector("#history-root [data-page-info]").textContent,
+  role: document.querySelector("#history-root [data-page-info]").getAttribute("role"),
+  focused: document.activeElement && document.activeElement.matches("#history-root [data-page-prev]"),
+  nameAttr: document.querySelector("#history-root [data-preset-name]").getAttribute("aria-label"),
+  histLabel: document.querySelector("#history-root [data-histogram]").getAttribute("aria-label"),
+  histItems: document.querySelectorAll("#history-root [data-histogram-list] li").length,
+}));
+chk(pager.info === "251–300 of 300" && pager.focused, "pressing Next to the last page moves the focus to Previous instead of dropping it", JSON.stringify(pager));
+chk(pager.role === "status", "the page range is announced");
+chk(pager.nameAttr === null, "the Save as field takes its name from its visible label");
+chk(/sessions/.test(pager.histLabel) && pager.histItems > 0, "the histogram's bars are listed for a screen reader", `${pager.histLabel} / ${pager.histItems}`);
+
 console.log("\n## CSV export");
 await p.selectOption("#history-root [data-filter=\"mode\"]", "time");
 const [download] = await Promise.all([
@@ -277,10 +336,14 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   await p.click(".tt-stage").catch(() => {});
   const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   let i = 0;
+  /* The slip lands on the first letter of the second word, wherever
+     the first word ends: a fixed index fell on the space after a
+     five-letter first word, where no word owns it. */
+  const slip = text.indexOf(" ") + 1;
   for (const ch of text) {
     /* One wrong key, corrected, in the second word: the strip must
        mark the word and the chart must carry one cross. */
-    if (i === 5) { await p.keyboard.type("x", { delay: 60 }); await p.keyboard.press("Backspace"); }
+    if (i === slip) { await p.keyboard.type(ch === "x" ? "q" : "x", { delay: 60 }); await p.keyboard.press("Backspace"); }
     await p.keyboard.type(ch, { delay: 60 });
     i++;
   }
@@ -313,6 +376,21 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   await p.keyboard.press("ArrowLeft");
   const readout = await p.$eval("#results-detail .run-detail__readout", (el) => el.textContent);
   chk(/^\d+s: \d+ wpm, \d+ raw/.test(readout), "focus plus an arrow key reads a second aloud", readout);
+  const sl = await p.$eval("#results-detail .run-detail__chart", (el) => ({ role: el.getAttribute("role"), text: el.getAttribute("aria-valuetext"), now: el.getAttribute("aria-valuenow") }));
+  chk(sl.role === "slider" && sl.text === readout && Number(sl.now) >= 1, "the chart is a slider whose value text is the readout, so a screen reader hears it", JSON.stringify(sl));
+  const strip = await p.evaluate(() => {
+    const ws = [...document.querySelectorAll("#results-detail .run-words__word")];
+    return { stops: ws.filter((w) => w.tabIndex === 0).length };
+  });
+  chk(strip.stops === 1, "the word strip is one tab stop, not one per word", String(strip.stops));
+  await p.focus("#results-detail .run-words__word");
+  await p.keyboard.press("ArrowRight");
+  const wd = await p.evaluate(() => ({
+    focused: document.activeElement && document.activeElement.textContent,
+    second: document.querySelectorAll("#results-detail .run-words__word")[1].textContent,
+    detail: document.querySelector("#results-detail [data-run-word-detail]").textContent,
+  }));
+  chk(wd.focused === wd.second && wd.detail.startsWith(wd.second + ":") && /wpm/.test(wd.detail), "an arrow key moves along the words, and the line under them says the word's speed", JSON.stringify(wd));
   const share = await p.evaluate(async () => {
     const btn = document.querySelector("#tt-share");
     for (let k = 0; k < 40 && btn && !btn.dataset.shareReady; k++) await new Promise((r) => setTimeout(r, 200));
@@ -330,6 +408,53 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     });
     chk(r.vals.join() === d.vals.join() && r.words === d.words, "/r/ reads the same counts and words off the log", JSON.stringify(r));
   }
+}
+
+/* A poem or a parable is shared by its public id, so the link carries
+   the keystrokes and not the text, and /r/ has to rebuild the very
+   string the engine typed. It used to rebuild something else (the
+   poem's raw lines joined by newlines, blank stanza lines kept; the
+   parable without its moral), and a perfect run read as a hundred
+   errors. Each is typed perfectly here, shared, and read back. */
+console.log("\n## /r/ reads a shared poem and parable against the text the engine typed");
+for (const kind of ["poem", "parable"]) {
+  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  const link = await p.evaluate(async (kind) => {
+    const { poemToLines, parableParts, asTypedString } = await import("/assets/js/engine/piece-target.js");
+    const { build } = await import("/assets/js/share/result-link.js");
+    const all = await (await fetch(kind === "poem" ? "/data/poetry.json" : "/data/parables.json")).json();
+    const item = kind === "poem"
+      ? all.find((x) => /\n\s*\n/.test(x.text || "") && (x.text || "").length < 900) || all[0]
+      : all.find((x) => x.moral && (x.text || "").length < 700) || all[0];
+    const target = asTypedString(kind === "poem" ? poemToLines(item.text) : parableParts(item.text, item.moral));
+    const keylog = Array.from(target).map((ch, i) => [ch, i ? 150 : 0]);
+    const ms = (keylog.length - 1) * 150;
+    const wpm = (target.length / 5) / (ms / 60000);
+    const res = await build({
+      result: { wpm, raw: wpm, accuracy: 100, consistency: 90, ms, chars: keylog.length, errors: 0, keylog, target, mode: kind },
+      state: { mode: kind, _customMeta: { kind, sourceId: item.id } },
+      prefs: {},
+    });
+    return { url: res.fullUrl, src: res.src, len: Array.from(target).length, words: target.split(" ").filter(Boolean).length, wpm };
+  }, kind);
+  chk(/^p[oa]:/.test(link.src || ""), `the ${kind} is shared by its public id, without its text`, link.src);
+  const u = new URL(link.url);
+  await p.goto(B + u.pathname + u.search + u.hash, { waitUntil: "networkidle" });
+  await p.waitForSelector("#tt-run-detail [data-chars]", { timeout: 20000 }).catch(() => {});
+  const got = await p.evaluate(() => {
+    const host = document.getElementById("tt-run-detail");
+    const label = host.querySelector(".run-detail__summary, [id$='-sum']");
+    return {
+      vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)),
+      words: host.querySelectorAll(".run-words__word").length,
+      partial: host.querySelectorAll(".run-words__word--partial").length,
+      sum: label ? label.textContent : "",
+    };
+  });
+  chk(got.vals.join() === `${link.len},0,0,0`, `a perfect ${kind} reads as ${link.len} correct and nothing else`, JSON.stringify(got.vals));
+  chk(got.words === link.words && got.partial === 0, `every word of the ${kind} is in the strip, the last one finished`, `${got.words} of ${link.words}, ${got.partial} partial`);
+  const fin = Number((got.sum.match(/finished at (\d+) wpm/) || [])[1]);
+  chk(Math.abs(fin - Math.round(link.wpm)) <= 1, `the chart finishes at the card's ${Math.round(link.wpm)} wpm`, got.sum);
 }
 
 await b.close();

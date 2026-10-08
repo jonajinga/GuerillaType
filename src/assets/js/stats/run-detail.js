@@ -9,11 +9,14 @@
    page makes before it draws this, so a card and its history row
    cannot disagree.
 
-   d3 draws the chart when it loads (stats/d3-loader.js, one lazy
-   import shared by every chart on the site); when it does not, which
-   is the offline case for an installed copy, the same chart is drawn
-   with straight segments and hand-made ticks rather than not at all.
-   The scales are tiny and the shape is the same either way. */
+   The chart is drawn by hand the moment the card is, with straight
+   segments and hand-made ticks, so it is there and can be read at once
+   even when the network is slow or gone. When d3 loads
+   (stats/d3-loader.js, one lazy import shared by every chart on the
+   site) the same chart is drawn again with its smoother curve. A d3
+   request that hangs used to leave an empty box that ignored the
+   keyboard until the request gave up. The scales are tiny and the
+   shape is the same either way. */
 
 import { analyseRun } from "../engine/metrics.js";
 import { loadD3 } from "./d3-loader.js";
@@ -28,14 +31,26 @@ function sizeOf(svg) {
   return { W: Math.max(300, Math.round(r.width) || 640), H: Math.max(120, Math.round(r.height) || 200) };
 }
 
+let mounts = 0;
+
 export function mountRunDetail(host, input) {
   if (!host) return null;
   const keylog = input && input.keylog;
   const target = input && input.target;
   if (!Array.isArray(keylog) || !keylog.length || !target) { host.hidden = true; return null; }
   const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, smooth: 3 });
+  const uid = `run-detail-${++mounts}`;
+  const n = run.series.seconds;
   host.hidden = false;
   host.classList.add("run-detail");
+  /* The chart is a slider over the seconds of the run. A focused
+     role="img" never put a screen reader into focus mode, so its arrow
+     keys moved the reader's own cursor and never reached the chart, and
+     a live region inside an img is not reliably read at all. A slider
+     is entered on focus, and its aria-valuetext is read on every move.
+     The sentence that sums the run up is its description. The visible
+     readout is the same sentence for sighted readers, hidden from
+     assistive technology so nothing is said twice. */
   host.innerHTML = `
     <p class="run-detail__chars" data-run-chars data-tip="How the text stood when the run ended: right, wrong, letters that ran past the end of a word, and letters the caret skipped. A letter you fixed counts as correct here; accuracy is where it shows.">
       <span class="run-detail__chars-label">characters</span>
@@ -45,33 +60,54 @@ export function mountRunDetail(host, input) {
       <span class="run-detail__stat run-detail__stat--missed"><strong data-chars="missed">${run.chars.missed}</strong> missed</span>
     </p>
     <figure class="run-detail__figure" data-run-chart>
-      <div class="run-detail__chart" tabindex="0" role="img" aria-label="${htmlEscape(chartLabel(run))}" data-tip="Speed second by second. The solid line is net wpm so far, the dashed line is the raw pace of each second, and a cross marks a second with a wrong key. Hover, or focus and use the arrow keys, to read a second.">
+      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second. The solid line is net wpm so far, the dashed line is the raw pace, averaged over three seconds, and a cross marks a second with a wrong key. Hover, tap, or focus and use the arrow keys, to read a second.">
         <svg aria-hidden="true"></svg>
-        <output class="run-detail__readout" aria-live="polite"></output>
+        <output class="run-detail__readout" aria-hidden="true"></output>
       </div>
+      <p class="visually-hidden" id="${uid}-sum">${htmlEscape(chartLabel(run))}</p>
       <figcaption class="run-detail__legend">
         <span class="run-detail__key run-detail__key--wpm">wpm</span>
         <span class="run-detail__key run-detail__key--raw">raw</span>
         <span class="run-detail__key run-detail__key--err">errors</span>
       </figcaption>
     </figure>
-    ${run.words.length ? `<ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed">${run.words.map(wordHtml).join("")}</ol>` : ""}
+    ${run.words.length ? `
+    <ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed. Use the arrow keys to move between words.">${run.words.map(wordHtml).join("")}</ol>
+    <p class="run-words__detail" data-run-word-detail aria-live="polite">${htmlEscape(WORD_HINT)}</p>` : ""}
   `;
   const chartEl = host.querySelector("[data-run-chart] .run-detail__chart");
   /* /r/ promises to run no script from any host but its own, because
      its URL fragment holds what somebody typed (see tooltips.js for
      the same rule). base.njk marks such a page on <body>; on it, and
-     for any caller that says d3: false, the chart is drawn by hand.
+     for any caller that says d3: false, the chart stays hand-drawn.
      It is the same chart. */
   const useD3 = input.d3 !== false && !(document.body && document.body.dataset.noThirdParty !== undefined);
-  drawChart(chartEl, run.series, useD3);
+  let d3 = null;
+  drawChart(chartEl, run.series, null);
+  wireReadout(chartEl, run.series);
+  if (useD3) {
+    loadD3().then((mod) => {
+      if (!mod || !host.isConnected) return;
+      d3 = mod;
+      drawChart(chartEl, run.series, d3);
+    }).catch(() => {});
+  }
+  wireWords(host);
+  /* One listener per mount, and it takes itself off once its card has
+     left the page: practice draws a fresh card for every run, and a
+     listener that stayed held the old card and its run in memory and
+     set a timer for every one of them on every resize. */
   let timer = 0;
-  window.addEventListener("resize", () => {
+  const onResize = () => {
+    if (!host.isConnected) { window.removeEventListener("resize", onResize); return; }
     clearTimeout(timer);
-    timer = setTimeout(() => { if (host.isConnected) drawChart(chartEl, run.series, useD3); }, 150);
-  });
+    timer = setTimeout(() => { if (host.isConnected) drawChart(chartEl, run.series, d3); }, 150);
+  };
+  window.addEventListener("resize", onResize);
   return run;
 }
+
+const WORD_HINT = "Point at a word, or tab to the words and use the arrow keys, to see how fast it was typed.";
 
 function chartLabel(run) {
   const s = run.series;
@@ -83,25 +119,70 @@ function chartLabel(run) {
 /* One word of the strip. The tint is a 0..1 share of the fastest word
    in the run, handed to CSS as a custom property so every theme mixes
    its own accent into it; a word with no burst (the one the run ended
-   inside) sits at zero. The tooltip is the only place the typed
-   characters appear, and only for a word that had an error, because
-   "the" typed as "the" needs no explanation. */
+   inside) sits at zero. What the word's tint means, and what was typed
+   when it had an error, is said in the line under the strip
+   (wireWords) and in the word's own name: a tooltip was the only place
+   it appeared, and on /r/ no tooltip was ever drawn.
+
+   Each word is a button whose action is to show that detail, and the
+   strip is ONE tab stop: the first word takes the tab, the arrow keys
+   move along the rest. Seventy words used to be seventy tab stops in
+   front of the card's own buttons. */
 function wordHtml(w, i, all) {
   const max = all.reduce((m, x) => Math.max(m, x.burst || 0), 0);
   const t = w.burst && max ? Math.max(0.08, w.burst / max) : 0;
   const cls = ["run-words__word"];
   if (w.errors) cls.push("run-words__word--err");
   if (w.partial) cls.push("run-words__word--partial");
+  const detail = wordDetail(w);
+  return `<li><button type="button" class="${cls.join(" ")}" style="--t:${t.toFixed(3)}" tabindex="${i === 0 ? 0 : -1}" data-detail="${htmlEscape(w.word + ": " + detail)}" aria-label="${htmlEscape(w.word + ": " + detail)}">${htmlEscape(w.word)}</button></li>`;
+}
+function wordDetail(w) {
   const speed = w.burst ? `${Math.round(w.burst)} wpm` : "not finished";
-  const detail = w.errors
+  return w.errors
     ? `${speed} · ${w.errors} wrong ${w.errors === 1 ? "key" : "keys"} · typed ${JSON.stringify(w.typed)}`
     : speed;
-  return `<li><button type="button" class="${cls.join(" ")}" style="--t:${t.toFixed(3)}" data-tip="${htmlEscape(detail)}" aria-label="${htmlEscape(w.word + ": " + detail)}">${htmlEscape(w.word)}</button></li>`;
 }
 
-async function drawChart(el, series, useD3) {
+function wireWords(host) {
+  const list = host.querySelector("[data-run-words]");
+  const out = host.querySelector("[data-run-word-detail]");
+  if (!list || !out) return;
+  const words = () => [...list.querySelectorAll(".run-words__word")];
+  const say = (btn) => { out.textContent = btn ? btn.dataset.detail : WORD_HINT; };
+  const moveTo = (btn) => {
+    if (!btn) return;
+    for (const b of words()) b.tabIndex = b === btn ? 0 : -1;
+    btn.focus();
+  };
+  list.addEventListener("pointerover", (ev) => { const b = ev.target.closest(".run-words__word"); if (b) say(b); });
+  list.addEventListener("focusin", (ev) => { const b = ev.target.closest(".run-words__word"); if (b) say(b); });
+  list.addEventListener("click", (ev) => { const b = ev.target.closest(".run-words__word"); if (b) { say(b); moveTo(b); } });
+  list.addEventListener("keydown", (ev) => {
+    const all = words();
+    const i = all.indexOf(document.activeElement);
+    if (i < 0) return;
+    let j = null;
+    if (ev.key === "ArrowRight" || ev.key === "ArrowDown") j = Math.min(all.length - 1, i + 1);
+    else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") j = Math.max(0, i - 1);
+    else if (ev.key === "Home") j = 0;
+    else if (ev.key === "End") j = all.length - 1;
+    if (j === null) return;
+    ev.preventDefault();
+    /* As on the chart: the practice page sends unclaimed keys to the
+       typing input (engine/input-capture.js), which would take the
+       focus away on the first arrow. */
+    ev.stopPropagation();
+    moveTo(all[j]);
+  });
+}
+
+/* Draw (or redraw) the chart. `d3` is the module or null; null draws
+   the same chart with straight segments and hand-made ticks. Always
+   synchronous, so the chart is never an empty box waiting on the
+   network. */
+function drawChart(el, series, d3) {
   if (!el) return;
-  const d3 = useD3 ? await loadD3() : null;
   const svg = el.querySelector("svg");
   if (!svg) return;
   const { W, H } = sizeOf(svg);
@@ -111,7 +192,7 @@ async function drawChart(el, series, useD3) {
   const x = d3 ? d3.scaleLinear().domain([0, n]).range([PAD.l, W - PAD.r]) : linear([0, n], [PAD.l, W - PAD.r]);
   const y = d3 ? d3.scaleLinear().domain([0, yMax]).range([H - PAD.b, PAD.t]) : linear([0, yMax], [H - PAD.b, PAD.t]);
   const ticksY = d3 ? y.ticks(4) : niceTicks(yMax, 4);
-  const ticksX = tickSeconds(n);
+  const ticksX = tickSeconds(n, W - PAD.l - PAD.r);
   const pts = (arr) => arr.map((v, i) => [x(i + 1), y(v)]);
   const path = d3
     ? d3.line().curve(d3.curveMonotoneX)
@@ -124,7 +205,7 @@ async function drawChart(el, series, useD3) {
     parts.push(`<text class="chart__tick" x="${PAD.l - 6}" y="${ty + 3}" text-anchor="end">${tv}</text>`);
   }
   for (const tv of ticksX) {
-    parts.push(`<text class="chart__tick" x="${x(tv)}" y="${H - PAD.b + 16}" text-anchor="middle">${tv}s</text>`);
+    parts.push(`<text class="chart__tick" x="${x(tv)}" y="${H - PAD.b + 16}" text-anchor="middle">${secondsLabel(tv)}</text>`);
   }
   parts.push(`<line class="chart__axis" x1="${PAD.l}" x2="${W - PAD.r}" y1="${H - PAD.b}" y2="${H - PAD.b}"></line>`);
   parts.push(`<path class="run-chart__raw" d="${path(pts(series.raw))}"></path>`);
@@ -134,49 +215,78 @@ async function drawChart(el, series, useD3) {
     const cx = x(i + 1), cy = y(series.raw[i]);
     parts.push(`<g class="run-chart__err" transform="translate(${cx} ${cy})"><line x1="-4" y1="-4" x2="4" y2="4"></line><line x1="-4" y1="4" x2="4" y2="-4"></line></g>`);
   });
-  parts.push(`<line class="run-chart__cursor" x1="0" x2="0" y1="${PAD.t}" y2="${H - PAD.b}" hidden></line>`);
+  const at = el._runAt >= 0 ? el._runAt : -1;
+  parts.push(`<line class="run-chart__cursor" x1="${at >= 0 ? x(at + 1) : 0}" x2="${at >= 0 ? x(at + 1) : 0}" y1="${PAD.t}" y2="${H - PAD.b}"${at >= 0 ? "" : " hidden"}></line>`);
   svg.innerHTML = parts.join("");
   el._runChart = { x, W, n };
-  if (!el._runWired) { el._runWired = true; wireReadout(el, svg, series); }
 }
 
-/* Reading a second off the chart: the pointer picks the nearest
-   second, and once the chart has focus the arrow keys walk them. Home
-   and End jump. The readout is a live region, so a screen reader
-   hears the same sentence a sighted reader sees. */
-function wireReadout(el, svg, series) {
+/* Reading a second off the chart. The pointer picks the nearest
+   second, on a press as well as a move, so a tap on a phone reads the
+   second under the finger (a tap fires no move, and the old focus
+   handler then jumped to the last second whatever was tapped). The
+   chart takes horizontal drags itself (touch-action in the CSS) and
+   leaves vertical ones to the page. Once the chart has keyboard
+   focus, the arrow keys walk the seconds and Home and End jump.
+
+   The readout is the slider's aria-valuetext, so a screen reader says
+   the same sentence a sighted reader sees. */
+function wireReadout(el, series) {
+  const svg = el.querySelector("svg");
   const out = el.querySelector(".run-detail__readout");
   const n = series.seconds;
   const cursorEl = () => svg.querySelector(".run-chart__cursor");
-  let at = -1;
+  el._runAt = -1;
+  let fromPointer = false;
   const show = (i) => {
     const cursor = cursorEl();
     const x = el._runChart.x;
-    if (i < 0 || i >= n) { at = -1; out.textContent = ""; if (cursor) cursor.setAttribute("hidden", ""); return; }
-    at = i;
+    if (i < 0 || i >= n) {
+      el._runAt = -1;
+      out.textContent = "";
+      if (cursor) cursor.setAttribute("hidden", "");
+      return;
+    }
+    el._runAt = i;
     const e = series.errors[i];
-    out.textContent = `${i + 1}s: ${Math.round(series.wpm[i])} wpm, ${Math.round(series.burst[i])} raw${e ? `, ${e} wrong ${e === 1 ? "key" : "keys"}` : ""}`;
+    /* "raw" here is the dashed line at this second, which is the raw
+       pace averaged over three seconds; reading the unsmoothed figure
+       gave a number that was not where the line was drawn. */
+    const text = `${i + 1}s: ${Math.round(series.wpm[i])} wpm, ${Math.round(series.raw[i])} raw${e ? `, ${e} wrong ${e === 1 ? "key" : "keys"}` : ""}`;
+    out.textContent = text;
+    el.setAttribute("aria-valuenow", String(i + 1));
+    el.setAttribute("aria-valuetext", text);
     if (!cursor) return;
     cursor.removeAttribute("hidden");
     cursor.setAttribute("x1", x(i + 1));
     cursor.setAttribute("x2", x(i + 1));
   };
-  el.addEventListener("pointermove", (ev) => {
+  const nearest = (ev) => {
     const r = svg.getBoundingClientRect();
     const W = el._runChart.W;
-    const px = ((ev.clientX - r.left) / r.width) * W;
+    const px = ((ev.clientX - r.left) / (r.width || 1)) * W;
     const sec = Math.round(((px - PAD.l) / (W - PAD.l - PAD.r)) * n);
-    show(Math.max(0, Math.min(n - 1, sec - 1)));
+    return Math.max(0, Math.min(n - 1, sec - 1));
+  };
+  el.addEventListener("pointerdown", (ev) => { fromPointer = true; show(nearest(ev)); });
+  el.addEventListener("pointermove", (ev) => show(nearest(ev)));
+  el.addEventListener("pointerleave", (ev) => {
+    if (ev.pointerType === "mouse" && document.activeElement !== el) show(-1);
   });
-  el.addEventListener("pointerleave", () => { if (document.activeElement !== el) show(-1); });
   el.addEventListener("keydown", (ev) => {
     const k = ev.key;
+    const at = el._runAt;
     let next = null;
     if (k === "ArrowRight" || k === "ArrowUp") next = Math.min(n - 1, at + 1);
-    else if (k === "ArrowLeft" || k === "ArrowDown") next = Math.max(0, at - 1);
+    else if (k === "ArrowLeft" || k === "ArrowDown") next = at < 0 ? n - 1 : Math.max(0, at - 1);
+    else if (k === "PageUp") next = Math.min(n - 1, Math.max(0, at) + 10);
+    else if (k === "PageDown") next = Math.max(0, (at < 0 ? n - 1 : at) - 10);
     else if (k === "Home") next = 0;
     else if (k === "End") next = n - 1;
-    else if (k === "Escape") next = -1;
+    /* Escape is claimed only when there is a reading to clear. With
+       nothing showing it belongs to the page, where it may be the
+       quick-restart key, and the chart used to swallow it. */
+    else if (k === "Escape" && at >= 0) next = -1;
     if (next === null) return;
     ev.preventDefault();
     /* The practice page sends any unclaimed key to the typing input
@@ -186,8 +296,13 @@ function wireReadout(el, svg, series) {
     ev.stopPropagation();
     show(next);
   });
-  el.addEventListener("focus", () => { if (at < 0) show(n - 1); });
-  el.addEventListener("blur", () => show(-1));
+  /* Keyboard focus starts on the last second, the run's end. Focus
+     that came with a press has already been placed by pointerdown. */
+  el.addEventListener("focus", () => {
+    if (!fromPointer && el._runAt < 0) show(n - 1);
+    fromPointer = false;
+  });
+  el.addEventListener("blur", () => { fromPointer = false; show(-1); });
 }
 
 function linear(domain, range) {
@@ -205,10 +320,21 @@ function niceTicks(max, count) {
   return out;
 }
 
-function tickSeconds(n) {
-  const step = n <= 12 ? 1 : n <= 30 ? 5 : n <= 60 ? 10 : n <= 180 ? 30 : 60;
+/* Second ticks at a step chosen from the run's length AND the width
+   the plot really has: the smallest step that leaves about 36 px per
+   label. Choosing from the length alone put ten labels in 220 px for a
+   ten-minute run on a phone, each on top of the next. */
+const TICK_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600];
+export function tickSeconds(n, plotWidth = 600) {
+  const perSecond = Math.max(1, plotWidth) / Math.max(1, n);
+  const step = TICK_STEPS.find((s) => s * perSecond >= 36) || TICK_STEPS[TICK_STEPS.length - 1];
   const out = [];
   for (let v = step; v <= n; v += step) out.push(v);
   if (!out.length) out.push(n);
   return out;
+}
+/* 45s, then 1:30 from a minute up. */
+function secondsLabel(v) {
+  if (v < 60) return `${v}s`;
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
 }

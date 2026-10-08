@@ -14,7 +14,10 @@
 .run-detail__stat--incorrect strong{color:var(--bad)}
 .run-detail__stat--extra strong,.run-detail__stat--missed strong{color:var(--warn)}
 .run-detail__figure{margin:0 0 var(--space-3)}
-.run-detail__chart{position:relative;height:200px;border:1px solid var(--rule);padding:var(--space-2);background:transparent}
+/* pan-y: a sideways drag on the chart reads the seconds under the
+   finger, and an up-or-down one still scrolls the page. Left at auto,
+   the browser took every drag for itself after two moves. */
+.run-detail__chart{position:relative;height:200px;border:1px solid var(--rule);padding:var(--space-2);background:transparent;touch-action:pan-y}
 .run-detail__chart:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .run-detail__chart svg{width:100%;height:100%;display:block}
 .run-detail__readout{position:absolute;top:var(--space-2);right:var(--space-2);font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);background:var(--bg-0);padding:.1em .4em;border:1px solid var(--rule-soft);pointer-events:none}
@@ -29,11 +32,24 @@
 .run-detail__key--raw::before{border-top:2px dashed var(--fg-2)}
 .run-detail__key--err::before{width:.6em;height:.6em;border:0;background:var(--bad);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
 .run-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.3em .35em}
-.run-words__word{font:inherit;font-family:var(--font-mono);font-size:var(--fs-200);line-height:1.4;padding:.05em .4em;border:1px solid transparent;border-radius:0;color:var(--fg-0);cursor:default;
-  background:color-mix(in oklab, var(--accent) calc(var(--t, 0) * 45%), var(--bg-2))}
+/* A long word (a URL, a 45-letter word in a custom text) wraps inside
+   its chip instead of running past the card edge, where it was cut. */
+.run-words>li{max-width:100%;min-width:0}
+/* The tint mixes at most a quarter of the accent into the chip. At
+   45% the fastest words put body text under 4.5:1 in seven of the
+   bundled themes (Catppuccin fell to 3.2:1); at 25% the worst bundled
+   theme is about 5:1. */
+.run-words__word{font:inherit;font-family:var(--font-mono);font-size:var(--fs-200);line-height:1.4;padding:.05em .4em;border:1px solid transparent;border-radius:0;color:var(--fg-0);cursor:default;max-width:100%;overflow-wrap:anywhere;text-align:start;
+  background:color-mix(in oklab, var(--accent) calc(var(--t, 0) * 25%), var(--bg-2))}
 .run-words__word:hover,.run-words__word:focus-visible{border-color:var(--accent);outline:none}
 .run-words__word--err{text-decoration:underline wavy var(--bad);text-decoration-skip-ink:none;text-underline-offset:.15em}
-.run-words__word--partial{opacity:.6;border-style:dashed;border-color:var(--rule)}
+/* The word the run ended inside. Marked by its dashed border and a
+   quieter text colour rather than by fading the whole chip, which took
+   its text under 4.5:1 in nine themes. */
+.run-words__word--partial{border-style:dashed;border-color:var(--rule);color:var(--fg-1)}
+/* What the word under the pointer or the focus was: its speed, and
+   what was typed when it had an error. */
+.run-words__detail{margin:.5em 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);min-height:1.5em;overflow-wrap:anywhere}
 @media (max-width:640px){
   .run-detail__chart{height:160px}
   .run-detail__chars{gap:.3em .8em}

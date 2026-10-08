@@ -82,17 +82,37 @@ export function buildRows(sessions) {
   return rows;
 }
 
-/* A personal best is the fastest clean run of its kind, where "kind"
-   is mode, length and word list together: a 30-second English test
-   and a 60-second one are different records, as they are in the
-   mode-bests panel. A flagged run (over 250 wpm) never holds one. */
+/* The modes whose words come from the word list. Every other mode
+   (quote, lesson, drill, book, custom, idiom, poem, parable) types a
+   text of its own, and the list that happened to be selected at the
+   time is recorded with the run but had nothing to do with it. */
+const LIST_MODES = new Set(["time", "words", "zen", "adaptive", "tape", "tape-zen"]);
+
+/* A best is the fastest clean run of its kind among the runs kept
+   here, where "kind" is mode, length and word list together: a
+   30-second English test and a 60-second one are different records,
+   as they are in the mode-bests panel. The list counts only for the
+   modes that type from it; a quote typed with German selected is the
+   same kind of run as one typed with English selected, and keying it
+   by list split one quote best into two. A flagged run (over 250 wpm)
+   never holds one. A tie goes to the earlier run, as it does
+   everywhere else a best is decided (session-recorder.js replaces a
+   best only on a faster run, and sync/merge.js says the same): the
+   rows arrive newest first, so the order alone would have given it
+   to the later one.
+
+   "Among the runs kept here" is the honest limit. A profile keeps its
+   last thousand runs and its bests separately (profile.modeBests), so
+   a record set further back than that is in the mode-bests panel and
+   not in this table, and the fastest kept run of that kind is marked
+   instead. The badge and the filter say so. */
 function markBests(rows) {
   const best = new Map();
   for (const r of rows) {
     if (r.suspect) continue;
-    const key = `${r.mode}|${r.len}|${r.lang}`;
+    const key = `${r.mode}|${r.len}|${LIST_MODES.has(r.mode) ? r.lang : ""}`;
     const cur = best.get(key);
-    if (!cur || r.wpm > cur.wpm) best.set(key, r);
+    if (!cur || r.wpm > cur.wpm || (r.wpm === cur.wpm && r.ts < cur.ts)) best.set(key, r);
   }
   for (const r of best.values()) r.pb = true;
 }
@@ -110,32 +130,56 @@ export function applyFilter(rows, f) {
   });
 }
 
+/* Sorting. Two columns need more than a plain comparison:
+
+     Length holds keys like "d:120" and "w:25". Compared as text, 120
+     seconds came before 15 and 100 words before 25, and the dropdown
+     above the table (which uses lenOrder) disagreed with the column.
+     It sorts as the dropdown does: seconds before words, by number.
+     c / i / e / m sums the three kinds of mistake. A run recorded
+     before the counts were kept has none, and sorting those as -1 put
+     every old run first, ahead of the cleanest real ones.
+
+   A row with no value for the column (no length, no counts) goes last
+   whichever way the column is sorted, because "nothing" is not
+   smaller or larger than a number; it is just not a candidate. */
 export function sortRows(rows, key, dir) {
   const sign = dir === "asc" ? 1 : -1;
   const k = key === "at" ? "ts" : key === "cs" ? "csSum" : key;
   const val = (r) => {
-    if (k === "csSum") return r.cs ? r.cs[1] + r.cs[2] + r.cs[3] : -1;
+    if (k === "csSum") return r.cs ? r.cs[1] + r.cs[2] + r.cs[3] : null;
     if (k === "pb") return r.pb ? 1 : 0;
-    if (k === "len") return r.len;
+    if (k === "len") return r.len || null;
     return r[k];
   };
   return rows.slice().sort((a, b) => {
     const x = val(a), y = val(b);
     if (x === y) return (b.ts - a.ts);
+    if (x === null || y === null) return x === null ? 1 : -1;
+    if (k === "len") return sign * lenOrder(x, y) || (b.ts - a.ts);
     if (typeof x === "string" || typeof y === "string") return sign * String(x).localeCompare(String(y));
     return sign * (x - y);
   });
 }
 
 /* RFC 4180, by hand: a field with a comma, a quote or a line break is
-   quoted, and a quote inside it is doubled. There is nothing in a
-   session that is not a number, a date or a short id, but the word
-   list name is a string and a rule is cheaper than an assumption. */
+   quoted, and a quote inside it is doubled.
+
+   And one rule RFC 4180 does not have: a TEXT cell that starts with
+   =, +, -, @, a tab or a carriage return gets a leading apostrophe,
+   because Excel, LibreOffice and Sheets read such a cell as a formula
+   and run it, quoted or not. The strings here are not all ours: a
+   word list or mode arrives from a link's query (practice-boot allows
+   a leading hyphen, so "-a1" became the formula =-A1), and a backup
+   file imported in Settings can carry any string at all, including a
+   =HYPERLINK that sends the row to somebody's server. Numbers are
+   left alone, so a negative number stays a number. */
 export function toCsv(rows) {
   const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", "wpm", "raw", "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged"];
   const cell = (v) => {
     if (v === null || v === undefined) return "";
-    const s = String(v);
+    let s = String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, "\"\"")}"` : s;
   };
   const lines = [head.join(",")];
@@ -152,13 +196,24 @@ export function toCsv(rows) {
 
 /* Buckets of a width that gives the histogram between six and
    fifteen bars: 5 wpm for a narrow spread, 10 for most people, 20 for
-   a profile that ranges from 20 to 200. */
-export function histogram(rows) {
-  if (!rows.length) return { width: 10, bins: [] };
+   a profile that ranges from 20 to 200, and wider still (50, 100, ...)
+   when that would be more than fifteen.
+
+   Flagged runs (over 250 wpm) are left out and counted in `flagged`,
+   the same way they never hold a best. One of them, and a very short
+   run can report thousands, stretched the axis to fifty bars with the
+   real runs squeezed into two at the left. */
+const BAR_WIDTHS = [5, 10, 20, 50, 100, 200, 500, 1000];
+export function histogram(allRows) {
+  const rows = allRows.filter((r) => !r.suspect);
+  const flagged = allRows.length - rows.length;
+  if (!rows.length) return { width: 10, bins: [], flagged };
   let lo = Infinity, hi = -Infinity;
   for (const r of rows) { if (r.wpm < lo) lo = r.wpm; if (r.wpm > hi) hi = r.wpm; }
   const span = Math.max(1, hi - lo);
-  const width = span <= 40 ? 5 : span <= 150 ? 10 : 20;
+  let width = span <= 40 ? 5 : span <= 150 ? 10 : 20;
+  const barsAt = (w) => Math.floor(hi / w) - Math.floor(lo / w) + 1;
+  for (const w of BAR_WIDTHS) { if (w >= width && barsAt(w) <= 15) { width = w; break; } }
   let start = Math.floor(lo / width) * width;
   let end = Math.floor(hi / width) * width;
   /* A profile with one run, or a filter that leaves a tight cluster,
@@ -175,7 +230,7 @@ export function histogram(rows) {
     const i = Math.min(bins.length - 1, Math.floor((r.wpm - start) / width));
     bins[i].n++;
   }
-  return { width, bins };
+  return { width, bins, flagged };
 }
 
 export function mountHistory(root, sessions, opts = {}) {
@@ -199,12 +254,12 @@ export function mountHistory(root, sessions, opts = {}) {
       <label class="history__field"><span>Length</span><select name="len" data-filter="len"><option value="">any</option>${lens.map((l) => `<option value="${htmlEscape(l)}">${htmlEscape(lenLabel(l))}</option>`).join("")}</select></label>
       <label class="history__field"><span>From</span><input type="date" name="from" data-filter="from"></label>
       <label class="history__field"><span>To</span><input type="date" name="to" data-filter="to"></label>
-      <label class="history__field history__field--check"><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
+      <label class="history__field history__field--check" data-tip="The fastest clean run of each mode, length and list among the runs kept here. A best set more than a thousand runs ago is in the mode-bests panel above, not in this table."><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
       <button type="button" class="btn btn--small btn--ghost" data-history-clear>Clear</button>
     </form>
     <div class="history__presets" data-history-presets>
       <label class="history__field"><span>Preset</span><select data-preset-pick aria-label="Saved filter presets"><option value="">none</option></select></label>
-      <label class="history__field"><span>Save as</span><input type="text" data-preset-name maxlength="40" placeholder="name this filter" aria-label="Name for the new preset"></label>
+      <label class="history__field"><span>Save as</span><input type="text" data-preset-name maxlength="40" placeholder="name this filter"></label>
       <button type="button" class="btn btn--small" data-preset-save>Save preset</button>
       <button type="button" class="btn btn--small btn--ghost" data-preset-delete disabled>Delete preset</button>
       <span class="muted" data-preset-note></span>
@@ -216,6 +271,7 @@ export function mountHistory(root, sessions, opts = {}) {
     <figure class="history__histogram">
       <figcaption class="chart__title"><span>wpm distribution</span><span data-histogram-note></span></figcaption>
       <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of wpm across the filtered sessions"></svg>
+      <ul class="visually-hidden" data-histogram-list></ul>
     </figure>
     <div class="history__table-wrap">
       <table class="sessions-table history__table" data-history-table>
@@ -225,7 +281,7 @@ export function mountHistory(root, sessions, opts = {}) {
     </div>
     <nav class="history__pager" aria-label="History pages">
       <button type="button" class="btn btn--small" data-page-prev>Previous</button>
-      <span data-page-info></span>
+      <span data-page-info role="status"></span>
       <button type="button" class="btn btn--small" data-page-next>Next</button>
     </nav>
   `;
@@ -242,11 +298,30 @@ export function mountHistory(root, sessions, opts = {}) {
     }
     return f;
   };
+  /* A saved preset can name a mode, list or length that no kept run has
+     any more (its runs aged out of the thousand, or the preset synced
+     in from a device that has them). Setting a select to a value it has
+     no option for leaves it blank, which reads as "all" while the table
+     is filtered to nothing, and the next change of any other filter
+     then read the blank back and dropped the condition without a word.
+     So such a value gets an option of its own, marked as having no
+     sessions; it goes again when the select is set to something else. */
   const writeFilter = (f) => {
     for (const el of root.querySelectorAll("[data-filter]")) {
       const k = el.dataset.filter;
-      if (el.type === "checkbox") el.checked = !!f[k];
-      else el.value = f[k] || "";
+      if (el.type === "checkbox") { el.checked = !!f[k]; continue; }
+      const v = f[k] || "";
+      if (el.tagName === "SELECT") {
+        for (const o of [...el.querySelectorAll("option[data-missing]")]) if (o.value !== v) o.remove();
+        if (v && ![...el.options].some((o) => o.value === v)) {
+          const o = document.createElement("option");
+          o.value = v;
+          o.dataset.missing = "";
+          o.textContent = `${k === "len" ? lenLabel(v) : v} (no sessions)`;
+          el.appendChild(o);
+        }
+      }
+      el.value = v;
     }
   };
 
@@ -271,7 +346,7 @@ export function mountHistory(root, sessions, opts = {}) {
     for (const th of root.querySelectorAll("th[data-col]")) {
       th.setAttribute("aria-sort", th.dataset.col === state.sort.key ? (state.sort.dir === "asc" ? "ascending" : "descending") : "none");
     }
-    drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown);
+    drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown, $("[data-histogram-list]"));
   }
 
   function rowHtml(r) {
@@ -288,7 +363,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="r">${Math.round(r.cons)}%</td>
       <td class="r">${r.chars}</td>
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A dash means the run was recorded before these were kept.">${csText}</td>
-      <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest clean run of this mode, length and list.">best</span>' : ""}</td>
+      <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest clean run of this mode, length and list among the runs kept here.">best</span>' : ""}</td>
     </tr>`;
   }
 
@@ -319,9 +394,20 @@ export function mountHistory(root, sessions, opts = {}) {
     render();
   });
 
-  // Paging
-  $("[data-page-prev]").addEventListener("click", () => { state.page--; render(); });
-  $("[data-page-next]").addEventListener("click", () => { state.page++; render(); });
+  /* Paging. The button that was pressed is disabled by render() when
+     it reaches the first or last page, and a disabled button drops the
+     keyboard focus to the page body, so a keyboard or screen-reader
+     user lost their place on the last press. Focus moves to the other
+     button instead. The page range is a status region, so the new range
+     is read out. */
+  const prevBtn = $("[data-page-prev]"), nextBtn = $("[data-page-next]");
+  const turn = (delta, pressed, other) => () => {
+    state.page += delta;
+    render();
+    if (pressed.disabled && !other.disabled) other.focus();
+  };
+  prevBtn.addEventListener("click", turn(-1, prevBtn, nextBtn));
+  nextBtn.addEventListener("click", turn(1, nextBtn, prevBtn));
 
   // CSV
   $("[data-history-csv]").addEventListener("click", () => {
@@ -345,11 +431,29 @@ export function mountHistory(root, sessions, opts = {}) {
     pick.innerHTML = `<option value="">none</option>` + state.presets.map((p, i) => `<option value="${i}">${htmlEscape(p.name)}</option>`).join("");
     note.textContent = state.presets.length ? `${state.presets.length} of ${PRESETS_MAX} saved` : "";
   }
-  function persist() {
-    if (typeof opts.onPresets === "function") opts.onPresets(state.presets.map((p) => ({ name: p.name, f: { ...p.f } })));
+  /* Saving and deleting send the CHANGE, not the list. The list in
+     `state` was read when the page loaded; writing it back whole
+     overwrote a preset saved since in another tab (or brought in by an
+     import or a sync), and its fresh timestamp then won the sync merge
+     too. `opts.onPresetChange(op)` applies { type: "save", name, f } or
+     { type: "delete", name } to the list as it is stored now and
+     returns the list it saved, which is what is painted. Without that
+     callback (a page that keeps no presets) the change applies here
+     only. */
+  function apply(op) {
+    if (typeof opts.onPresetChange === "function") {
+      const saved = opts.onPresetChange(op);
+      if (Array.isArray(saved)) { state.presets = normalisePresets(saved); return true; }
+      if (saved === null) return false;
+    }
+    state.presets = applyPresetChange(state.presets, op);
+    return true;
   }
+  /* "none" is the empty value, and Number("") is 0: picking it used to
+     apply the FIRST preset and arm Delete against it. */
+  const picked = () => (pick.value === "" ? null : state.presets[Number(pick.value)] || null);
   pick.addEventListener("change", () => {
-    const p = state.presets[Number(pick.value)];
+    const p = picked();
     delBtn.disabled = !p;
     if (!p) return;
     state.filter = { ...EMPTY_FILTER, ...p.f };
@@ -362,24 +466,22 @@ export function mountHistory(root, sessions, opts = {}) {
     const name = String(input.value || "").trim().slice(0, 40);
     if (!name) { input.focus(); return; }
     const f = readFilter();
-    const existing = state.presets.findIndex((p) => p.name === name);
-    if (existing >= 0) state.presets[existing] = { name, f };
-    else if (state.presets.length >= PRESETS_MAX) { note.textContent = `Up to ${PRESETS_MAX} presets; delete one first.`; return; }
-    else state.presets.push({ name, f });
+    if (!state.presets.some((p) => p.name === name) && state.presets.length >= PRESETS_MAX) { note.textContent = `Up to ${PRESETS_MAX} presets; delete one first.`; return; }
+    if (!apply({ type: "save", name, f })) { note.textContent = "Not saved: this browser has no room left for it."; return; }
     input.value = "";
     paintPresets();
-    pick.value = String(state.presets.findIndex((p) => p.name === name));
-    delBtn.disabled = false;
-    persist();
+    const i = state.presets.findIndex((p) => p.name === name);
+    pick.value = i >= 0 ? String(i) : "";
+    delBtn.disabled = i < 0;
   });
   delBtn.addEventListener("click", () => {
-    const i = Number(pick.value);
-    if (!state.presets[i]) return;
-    state.presets.splice(i, 1);
+    const p = picked();
+    if (!p) return;
+    if (!apply({ type: "delete", name: p.name })) { note.textContent = "Not deleted: this browser has no room left to save the change."; return; }
     paintPresets();
     pick.value = "";
     delBtn.disabled = true;
-    persist();
+    pick.focus();
   });
 
   paintPresets();
@@ -387,12 +489,29 @@ export function mountHistory(root, sessions, opts = {}) {
   return { rows, render, state };
 }
 
-function normalisePresets(list) {
+export function normalisePresets(list) {
   if (!Array.isArray(list)) return [];
   return list
     .filter((p) => p && typeof p.name === "string" && p.name.trim())
     .slice(0, PRESETS_MAX)
     .map((p) => ({ name: p.name.trim().slice(0, 40), f: { ...EMPTY_FILTER, ...(p.f && typeof p.f === "object" ? p.f : {}) } }));
+}
+
+/* One preset change applied to a list: save replaces a preset of the
+   same name or adds one (never past PRESETS_MAX), delete removes by
+   name. Pure, so the stats page can apply it to the list as stored at
+   the moment of saving (stats-boot.js) and a node test can check it. */
+export function applyPresetChange(list, op) {
+  const cur = normalisePresets(list);
+  if (!op || typeof op.name !== "string") return cur;
+  const name = op.name.trim().slice(0, 40);
+  if (op.type === "delete") return cur.filter((p) => p.name !== name);
+  if (op.type !== "save" || !name) return cur;
+  const f = { ...EMPTY_FILTER, ...(op.f && typeof op.f === "object" ? op.f : {}) };
+  const i = cur.findIndex((p) => p.name === name);
+  if (i >= 0) { cur[i] = { name, f }; return cur; }
+  if (cur.length >= PRESETS_MAX) return cur;
+  return [...cur, { name, f }];
 }
 
 function lenLabel(l) {
@@ -410,10 +529,23 @@ function lenOrder(a, b) {
    width the box has when it is drawn, so the labels are never
    stretched; a filter change redraws it anyway, and a resize is rare
    enough on this page to leave alone. */
-async function drawHistogram(svg, noteEl, rows) {
+async function drawHistogram(svg, noteEl, rows, listEl) {
   if (!svg) return;
-  const { width, bins } = histogram(rows);
-  if (noteEl) noteEl.textContent = bins.length ? `${width} wpm per bar` : "";
+  const { width, bins, flagged } = histogram(rows);
+  if (noteEl) {
+    const bits = bins.length ? [`${width} wpm per bar`] : [];
+    if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} left out`);
+    noteEl.textContent = bits.join(" · ");
+  }
+  /* The bars as words, for anybody who cannot see them: the figure's
+     name says what it shows for the rows on screen, and a visually
+     hidden list beside it gives every bar. A bar's <title> only ever
+     reached somebody hovering with a mouse. */
+  const counted = bins.reduce((n, b) => n + b.n, 0);
+  svg.setAttribute("aria-label", bins.length
+    ? `wpm distribution of ${counted} ${counted === 1 ? "session" : "sessions"}, ${width} wpm per bar, listed below.`
+    : "wpm distribution: no sessions to show.");
+  if (listEl) listEl.innerHTML = bins.filter((b) => b.n).map((b) => `<li>${b.from} to ${b.to} wpm: ${b.n}</li>`).join("");
   if (!bins.length) { svg.innerHTML = ""; return; }
   const d3 = await loadD3();
   const box = svg.getBoundingClientRect();
@@ -424,6 +556,9 @@ async function drawHistogram(svg, noteEl, rows) {
   const y = d3 ? d3.scaleLinear().domain([0, maxN]).range([H - PB, PT]) : (v) => (H - PB) - (v / maxN) * (H - PB - PT);
   const ticks = d3 ? y.ticks(3).filter(Number.isInteger) : [0, Math.ceil(maxN / 2), maxN];
   const slot = (W - PL - PR) / bins.length;
+  /* Label every bar that has room for a three-digit number (about 30
+     px), else every second, third, ... so labels never touch. */
+  const every = Math.max(1, Math.ceil(30 / Math.max(1, slot)));
   const parts = [];
   for (const t of ticks) {
     parts.push(`<line class="chart__axis" x1="${PL}" x2="${W - PR}" y1="${y(t)}" y2="${y(t)}" stroke-dasharray="2,4" stroke-opacity=".3"></line>`);
@@ -433,7 +568,7 @@ async function drawHistogram(svg, noteEl, rows) {
     const x0 = PL + i * slot + 2;
     const h = (H - PB) - y(b.n);
     parts.push(`<rect class="chart__bar" x="${x0}" y="${y(b.n)}" width="${Math.max(1, slot - 4)}" height="${h}"><title>${b.from}–${b.to} wpm: ${b.n}</title></rect>`);
-    if (slot >= 34 || i % 2 === 0) parts.push(`<text class="chart__tick" x="${x0 + (slot - 4) / 2}" y="${H - 8}" text-anchor="middle">${b.from}</text>`);
+    if (i % every === 0) parts.push(`<text class="chart__tick" x="${x0 + (slot - 4) / 2}" y="${H - 8}" text-anchor="middle">${b.from}</text>`);
   });
   parts.push(`<line class="chart__axis" x1="${PL}" x2="${W - PR}" y1="${H - PB}" y2="${H - PB}"></line>`);
   svg.innerHTML = parts.join("");

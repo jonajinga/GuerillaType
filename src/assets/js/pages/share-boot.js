@@ -175,7 +175,7 @@ export function runMsFor(model, entries) {
   if (stopped) return logEnd;
   const mode = model && model.mode;
   if (mode === "time" || mode === "tape") return Math.max(dur, logEnd);
-  return dur - logEnd >= 500 ? dur : logEnd;
+  return dur - logEnd > 500 ? dur : logEnd;
 }
 
 /* The words on screen. Three possible sources, in this order:

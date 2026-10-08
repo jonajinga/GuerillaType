@@ -16,7 +16,7 @@ import { renderCharacterTable } from "../stats/viz-character-table.js";
 import { renderCharacterTableD3 } from "../stats/viz-character-table-d3.js";
 import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
 import { renderSessionsD3 } from "../stats/viz-sessions-d3.js";
-import { mountHistory } from "../stats/history.js";
+import { mountHistory, applyPresetChange } from "../stats/history.js";
 import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
 import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
@@ -385,11 +385,18 @@ function formatModeKey(mode, key) {
     try {
       mountHistory(historyRoot, all, {
         presets: (profile.preferences || {}).historyPresets,
-        onPresets: (list) => updateActive((p) => {
-          p.preferences = p.preferences || {};
-          p.preferences.historyPresets = list;
-          return p;
-        }),
+        /* The change is applied to the presets as they are stored at
+           this moment, not to the list this page read when it loaded,
+           so a preset saved in another tab since is kept. Returns the
+           list that was saved, or null when the browser refused it. */
+        onPresetChange: (op) => {
+          const saved = updateActive((p) => {
+            p.preferences = p.preferences || {};
+            p.preferences.historyPresets = applyPresetChange(p.preferences.historyPresets, op);
+            return p;
+          });
+          return saved ? (saved.preferences || {}).historyPresets || [] : null;
+        },
       });
     } catch (err) {
       console.warn("[stats] history", err);
