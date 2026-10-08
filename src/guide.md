@@ -222,6 +222,14 @@ Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are
 
 Top-12 horizontal bar chart sorted by avg key-down time. The keys to focus on next.
 
+### Run detail
+
+Below the per-word chart, the results card draws your speed second by second. The solid line is net wpm so far, the dashed line is the raw pace of each second, and a cross marks a second with a wrong key. Hover, touch, or focus the chart and use the arrow keys to read a second. Under it each word is tinted by its speed; a wavy underline means a wrong key landed in it, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended, so a letter you backspaced and fixed counts once, as correct; accuracy is where the wrong key shows.
+
+### History
+
+Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. Failed runs are never saved, so they are not in History.
+
 ### Recent sessions
 
 Last 12 with mode, wpm, accuracy, and consistency.
@@ -356,7 +364,7 @@ Multiple profiles per device. Each profile has its own:
 - Settings (theme, layout, language, freedom, caret style)
 - Lifetime totals (sessions, chars, time, best wpm, streaks)
 - Per-key and per-bigram timing model
-- Session history (last 500)
+- Session history (last 1,000)
 - Daily activity buckets
 - Achievements
 - Saved custom texts

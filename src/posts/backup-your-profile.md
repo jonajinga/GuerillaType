@@ -32,7 +32,7 @@ Importing merges by profile: a profile with the same id as one already on the de
 
 The export is plain JSON. You can open it in any text editor. The relevant fields:
 
-- `sessions` -- the last 500 sessions, with timestamp, mode, wpm, accuracy, and consistency. The text you typed is not stored.
+- `sessions` -- the last 1,000 sessions, with timestamp, mode, wpm, accuracy, and consistency. The text you typed is not stored.
 - `lifetime` -- aggregate counters.
 - `daily`, `hourly` -- date-keyed activity maps.
 - `perKey`, `perFinger`, `perCharDetail` -- the data that drives the heatmap and per-character report.

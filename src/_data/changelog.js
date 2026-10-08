@@ -29,6 +29,19 @@ const ACCOUNTS_ENTRY = {
 const ENTRIES = [
   {
     date: "2026-10-08",
+    title: "Every second of a run, and a history of a thousand",
+    tag: "v0.16",
+    notes: [
+      "The results card draws the run second by second: net speed so far, the raw pace of each second, and a mark on each second with a wrong key. Read any second by hovering, touching, or with the arrow keys; a screen reader hears the reading.",
+      "Characters are counted as correct, incorrect, extra and missed, and every word of the run is shown tinted by its speed, with what you typed for the ones you got wrong. Shared runs that carry a replay show the same detail.",
+      "History on the stats page: every run kept on the device, now up to 1,000 instead of 500. Sort any column, filter by mode, list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows as CSV, made in your browser.",
+      "When the browser has no room left, older runs are trimmed to make space, and if even that fails the results card says the run was not saved. Before, such a run vanished while the card celebrated it.",
+      "With skip punctuation on, the space typed after a skipped comma or full stop no longer counts as an error, and typing during a pause now resumes the run.",
+      "Shared poems and parables replay against the text that was actually typed.",
+    ],
+  },
+  {
+    date: "2026-10-08",
     title: "Sixty themes, twenty-nine fonts, a pace caret, and sounds",
     tag: "v0.15",
     notes: [
