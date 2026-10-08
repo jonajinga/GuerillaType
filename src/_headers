@@ -40,8 +40,12 @@
 /assets/vendor/*
   Cache-Control: public, max-age=86400
 
+# Data the scripts fetch (lessons, challenges, drills, word lists,
+# corpora). Same rule as the scripts: the fetches carry no ?v=, so a day
+# here let a returning browser run a new build's code on the old build's
+# data. A revalidation is a cheap 304 when nothing changed.
 /data/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=300, must-revalidate
 
 # Shared results. A /r/ link is one person's run, not a page of this
 # site: it must never turn up in a search result. Note that _headers

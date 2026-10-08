@@ -69,14 +69,19 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req);
-        const cache = await caches.open(RUNTIME_CACHE);
-        cache.put(req, fresh.clone());
+        /* Keep only a good page. Cloudflare answers a link prefetch it
+           will not serve with a 503, and a kept 503 (or a 404, or a
+           redirect) would be what an offline visitor gets for that URL. */
+        if (fresh.ok && fresh.type === "basic") {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
         return fresh;
       } catch (err) {
         const cached = await caches.match(req);
         if (cached) return cached;
         // Last resort: the offline placeholder.
-        return caches.match("/offline/") || new Response("Offline", { status: 503 });
+        return (await caches.match("/offline/")) || new Response("Offline", { status: 503 });
       }
     })());
     return;
@@ -114,6 +119,25 @@ self.addEventListener("fetch", (event) => {
   // /assets/js/og/ and are already covered by the /assets/js/ rule
   // above, which is what puts the build's ?v= on them.)
   if (url.pathname.startsWith("/assets/vendor/")) {
+    return;
+  }
+
+  // Data the scripts fetch (/data/*.json): network-first, the cached
+  // copy for offline only. The fetches carry no ?v=, so cache-first
+  // handed a new build's code the old build's data after a deploy.
+  if (url.pathname.startsWith("/data/")) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch {
+        return (await caches.match(req)) || new Response("", { status: 504 });
+      }
+    })());
     return;
   }
 

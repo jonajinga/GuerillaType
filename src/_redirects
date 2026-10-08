@@ -5,3 +5,21 @@
 /custom /custom/ 301
 /stats /stats/ 301
 /settings /settings/ 301
+
+# Pages taken off the public site (owner decision, 2026-10-08). A rule
+# here is read before Pages looks for a file, which also gets past the
+# stale copy of /roadmap/ that Cloudflare kept serving after the deploy.
+/roadmap / 301
+/roadmap/ / 301
+/changelog / 301
+/changelog/ / 301
+/cost /support/ 301
+/cost/ /support/ 301
+/analytics /privacy/ 301
+/analytics/ /privacy/ 301
+/community-stats / 301
+/community-stats/ / 301
+/tech-stack /about/ 301
+/tech-stack/ /about/ 301
+/style-guide / 301
+/style-guide/ / 301

@@ -280,6 +280,11 @@ export default function (eleventyConfig) {
       const ROOT = resolve(process.cwd(), "_site", "assets", "js");
       const STATIC_IMPORT = /(\bfrom\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/g;
       const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])(\.\.?\/[^"'?]+\.js)(["']\s*\))/g;
+      /* `import "./megamenu.js";` -- a module loaded for its side effects.
+         Left unstamped, a browser kept last build's copy beside this
+         build's modules, and on 2026-10-08 a returning browser lost
+         every menu and mode after a deploy until it was replaced. */
+      const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/gm;
       let touched = 0, rewritten = 0;
       async function walk(dir) {
         let entries;
@@ -293,6 +298,7 @@ export default function (eleventyConfig) {
             let out = src, n = 0;
             out = out.replace(STATIC_IMPORT, (m, a, b, c) => { n++; return `${a}${b}?v=${BUILD_VERSION}${c}`; });
             out = out.replace(DYNAMIC_IMPORT, (m, a, b, c) => { n++; return `${a}${b}?v=${BUILD_VERSION}${c}`; });
+            out = out.replace(SIDE_EFFECT_IMPORT, (m, a, b, c) => { n++; return `${a}${b}?v=${BUILD_VERSION}${c}`; });
             if (n > 0) { await writeFile(full, out); rewritten += n; touched++; }
           }
         }

@@ -1,0 +1,281 @@
+/* A returning visitor survives a deploy.
+
+   Jon, 2026-10-08: after a push, a browser that had used the site had
+   no working links and no working modes; a fresh browser had everything.
+   Whatever a browser keeps between visits -- the HTTP cache, the service
+   worker and its caches, localStorage -- outlived the deploy. A fresh
+   browser cannot see that, so this gate is one browser that uses the
+   site as it is deployed now and then meets this build, with nothing
+   cleared in between.
+
+   How: one local origin. Phase "old" proxies every request to the live
+   site (UPGRADE_FROM, default https://guerillatype.com), headers and all,
+   so the browser caches exactly what production tells it to. Phase "new"
+   serves this build's _site with the Cache-Control that src/_headers
+   gives it on Cloudflare Pages. The browser profile, HTTP cache and
+   service worker carry over, because the origin does not change.
+
+   What must hold, in the same browser, after the switch:
+     A. The old site worked in it (sanity: menus and a typing run).
+     B. The first page view is this build's page.
+     C. The megamenu opens and one of its links navigates.
+     D. A typing run starts and finishes with the results card.
+     E. Every script and data file the new pages used is this build's:
+        scripts carry this build's ?v=, and no data file came from a
+        cache that predates the switch.
+     F. After one more page view the service worker in control is this
+        build's, and it kept no cache from the old one.
+     G. The run typed on the old site is still in the profile.
+     H. No page error or console error on the new site (Cloudflare's
+        refused link prefetches, 503s, are not errors).
+
+   Needs the network (it reads the live site). Usage:
+     npm run build            # or OG_SKIP=1 npm run build
+     node scripts/check-upgrade.mjs
+     UPGRADE_FROM=https://<deploy>.guerillatype.pages.dev node scripts/check-upgrade.mjs
+*/
+import { createServer } from "node:http";
+import { readFile, stat, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { extname, join, normalize, resolve } from "node:path";
+import { chromium } from "playwright";
+
+const TASK = "upgrade";
+const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);
+const ROOT = resolve("_site");
+const FROM = (process.env.UPGRADE_FROM || "https://guerillatype.com").replace(/\/$/, "");
+
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
+  ok ? pass++ : fail++;
+};
+const finish = () => { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); };
+process.on("unhandledRejection", (err) => {
+  console.log(`  FAIL  unhandled rejection: ${err && err.message ? err.message : err}`);
+  console.log("\nRUN ABORTED, the counts below are partial.");
+  finish();
+});
+
+try { await stat(join(ROOT, "index.html")); } catch {
+  console.log("  FAIL  _site/index.html is missing: build first");
+  fail++; finish();
+}
+const NEW_VERSION = (await readFile(join(ROOT, ".build-version"), "utf8").catch(() => "")).trim();
+
+// ------------------------------------------------ _headers, as Pages applies it
+/* Each block is a path pattern (* matches anything) and its headers;
+   every matching block applies, a later one winning on the same header.
+   HTML with no rule gets Pages' default. */
+const RULES = [];
+{
+  const txt = await readFile(join(ROOT, "_headers"), "utf8").catch(() => "");
+  let cur = null;
+  for (const raw of txt.split(/\r?\n/)) {
+    if (!raw.trim() || raw.trim().startsWith("#")) continue;
+    if (!/^\s/.test(raw)) {
+      const pat = raw.trim();
+      cur = { re: new RegExp("^" + pat.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$"), headers: {} };
+      RULES.push(cur);
+    } else if (cur) {
+      const i = raw.indexOf(":");
+      if (i > 0) cur.headers[raw.slice(0, i).trim().toLowerCase()] = raw.slice(i + 1).trim();
+    }
+  }
+}
+const headersFor = (pathname) => {
+  const h = { "cache-control": "public, max-age=0, must-revalidate" };
+  for (const r of RULES) if (r.re.test(pathname)) Object.assign(h, r.headers);
+  return h;
+};
+
+// ----------------------------------------------------------------- server
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
+  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
+  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
+};
+let phase = "old";
+const DROP = new Set(["content-encoding", "content-length", "transfer-encoding", "connection", "alt-svc", "nel", "report-to", "strict-transport-security", "set-cookie"]);
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  if (phase === "old") {
+    try {
+      const up = await fetch(FROM + url.pathname + url.search, {
+        redirect: "manual",
+        headers: { accept: req.headers.accept || "*/*", "user-agent": req.headers["user-agent"] || "check-upgrade" },
+      });
+      const h = {};
+      up.headers.forEach((v, k) => { if (!DROP.has(k)) h[k] = v; });
+      if (h.location) h.location = h.location.replace(FROM, "");
+      res.writeHead(up.status, h);
+      res.end(Buffer.from(await up.arrayBuffer()));
+    } catch (e) { res.writeHead(502); res.end(String(e)); }
+    return;
+  }
+  let p = decodeURIComponent(url.pathname);
+  if (!p.endsWith("/") && !extname(p)) { res.writeHead(308, { location: p + "/" + url.search }); return res.end(); }
+  if (p.endsWith("/")) p += "index.html";
+  const file = normalize(join(ROOT, p));
+  if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", ...headersFor(url.pathname) });
+    res.end(body);
+  } catch {
+    const body = await readFile(join(ROOT, "404.html")).catch(() => "not found");
+    res.writeHead(404, { "content-type": "text/html; charset=utf-8" });
+    res.end(body);
+  }
+});
+await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
+const B = `http://127.0.0.1:${PORT}`;
+
+// ------------------------------------------------------------------ browser
+const dir = await mkdtemp(join(tmpdir(), "gt-upgrade-"));
+const ctx = await chromium.launchPersistentContext(dir, { viewport: { width: 1280, height: 900 } });
+const page = ctx.pages()[0] || await ctx.newPage();
+let errors = [];
+const isPrefetch = (r) => /prefetch/.test(r.headers()["sec-purpose"] || r.headers()["purpose"] || "");
+page.on("pageerror", (e) => errors.push(`${page.url().replace(B, "")} :: ${String(e.message || e).slice(0, 240)}`));
+page.on("console", (m) => { if (m.type() === "error" && !/status of 503/.test(m.text())) errors.push(`${page.url().replace(B, "")} :: console: ${m.text().slice(0, 240)}`); });
+let used = [];
+page.on("response", (r) => {
+  const u = new URL(r.url());
+  if (u.origin !== B || isPrefetch(r.request())) return;
+  if (u.pathname.startsWith("/assets/js/") || u.pathname.startsWith("/data/")) used.push({ url: u.pathname + u.search, fromCache: r.fromServiceWorker() ? "sw" : (r.status() === 200 && r.request().timing().responseStart <= 0 ? "http" : "net"), status: r.status() });
+});
+
+/* page.evaluate, retried when the service worker handover reloads the
+   page under it (pwa.js, controllerchange). */
+const ev = async (fn, arg) => {
+  for (let i = 0; i < 6; i++) {
+    try { return await page.evaluate(fn, arg); }
+    catch (e) {
+      if (!/context was destroyed|navigation/i.test(String(e && e.message))) throw e;
+      await page.waitForLoadState("load").catch(() => {});
+      await page.waitForTimeout(500);
+    }
+  }
+  return page.evaluate(fn, arg);
+};
+
+async function menuWorks() {
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.waitForTimeout(1200);
+  const trig = page.locator(".mega__trigger, [aria-controls^='mega'], button, a").filter({ hasText: /^Learn/ }).first();
+  await trig.click().catch(() => {});
+  await page.waitForTimeout(500);
+  const link = page.locator(".mega__item[href='/lessons/']").first();
+  const opens = await link.isVisible().catch(() => false);
+  let navigates = false;
+  if (opens) {
+    await link.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForURL(/\/lessons\/$/, { timeout: 8000 }).then(() => { navigates = true; }).catch(() => {});
+  }
+  return { opens, navigates };
+}
+async function runWorks() {
+  await page.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+  const loaded = await page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test((document.getElementById("tt-hint") || {}).textContent || ""), null, { timeout: 20000 }).then(() => true).catch(() => false);
+  if (!loaded) return { loaded, finished: false };
+  const target = await ev(() => window.__tt.target);
+  await page.click(".tt-stage").catch(() => {});
+  await page.keyboard.type(target, { delay: 6 });
+  const finished = await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).then(() => true).catch(() => false);
+  await page.waitForTimeout(800);
+  return { loaded, finished };
+}
+const sessionCount = () => ev(() => {
+  let n = 0;
+  const walk = (v) => {
+    if (!v || typeof v !== "object") return;
+    if (Array.isArray(v.sessions)) n = Math.max(n, v.sessions.length);
+    for (const k of Object.keys(v)) if (k !== "sessions") walk(v[k]);
+  };
+  try { walk(JSON.parse(localStorage.getItem("tt:profiles") || "null")); } catch {}
+  return n;
+});
+
+// ----------------------------------------------------- phase old: live site
+console.log(`  ....  old: ${FROM}; new: _site (build ${NEW_VERSION || "unknown"})`);
+const oldMenu = await menuWorks();
+const oldRun = await runWorks();
+await page.goto(B + "/stats/", { waitUntil: "load" });
+await page.goto(B + "/settings/", { waitUntil: "load" });
+await page.waitForTimeout(1500); // let the old service worker settle and fill its caches
+const oldSessions = await sessionCount();
+const oldVersion = await ev(() => (document.querySelector("script[src*='main.js']") || {}).src || "").then((s) => (s.match(/v=(\d+)/) || [])[1] || "");
+chk(oldMenu.opens && oldMenu.navigates && oldRun.finished && oldSessions > 0, "A. the old site worked in this browser (sanity)",
+  `build ${oldVersion}; menu ${JSON.stringify(oldMenu)}; run ${JSON.stringify(oldRun)}; ${oldSessions} sessions saved`);
+if (oldVersion && oldVersion === NEW_VERSION) console.log("  ....  note: the live site is this same build, so nothing changes at the switch");
+const oldSwCaches = await ev(async () => (await caches.keys()).join(" ")).catch(() => "");
+
+// ----------------------------------------------------- phase new: this build
+phase = "new";
+errors = [];
+used = [];
+const firstResp = await page.goto(B + "/", { waitUntil: "load" });
+const firstHtml = firstResp ? await firstResp.text().catch(() => "") : "";
+const firstVersion = (firstHtml.match(/main\.js\?v=(\d+)/) || [])[1] || "";
+chk(firstVersion === NEW_VERSION, "B. the first page view after the deploy is this build's page", `page build ${firstVersion}, this build ${NEW_VERSION}`);
+/* pwa.js reloads the page once when the new service worker takes over
+   (controllerchange), which is how a returning tab gets onto the new
+   build. Wait for that handover before testing, or a check lands in the
+   middle of the reload. */
+for (let i = 0; i < 40; i++) {
+  const s = await ev(async (v) => {
+    const keys = await caches.keys();
+    return !!navigator.serviceWorker.controller && keys.length > 0 && keys.every((k) => k.endsWith(v));
+  }, NEW_VERSION).catch(() => false);
+  if (s) break;
+  await page.waitForTimeout(500);
+}
+await page.waitForLoadState("load").catch(() => {});
+await page.waitForTimeout(800);
+
+const newMenu = await menuWorks();
+chk(newMenu.opens, "C. the megamenu opens");
+chk(newMenu.navigates, "C. a megamenu link navigates", JSON.stringify(newMenu));
+const newRun = await runWorks();
+chk(newRun.loaded, "D. a practice text loads");
+chk(newRun.finished, "D. typing it to the end shows the results card");
+
+const staleJs = [...new Set(used.filter((u) => u.url.startsWith("/assets/js/") && !u.url.includes(`v=${NEW_VERSION}`)).map((u) => u.url))];
+chk(staleJs.length === 0, "E. every script the new pages ran carries this build's version", staleJs.slice(0, 6).join(" "));
+const swData = [...new Set(used.filter((u) => u.url.startsWith("/data/") && u.fromCache === "sw").map((u) => u.url))];
+const swDataFromOld = [];
+for (const u of swData) {
+  /* A data file the service worker answered: fine if it is the same
+     bytes this build ships, stale if it is not. */
+  const served = await ev(async (x) => { try { return await (await fetch(x)).text(); } catch { return null; } }, u);
+  const ours = await readFile(join(ROOT, u.split("?")[0])).then((b) => b.toString("utf8")).catch(() => null);
+  /* Compared as data, not bytes: a build on Windows and one on Linux
+     differ by the final newline. */
+  const same = (a, b) => { try { return JSON.stringify(JSON.parse(a)) === JSON.stringify(JSON.parse(b)); } catch { return a.trim() === b.trim(); } };
+  if (served !== null && ours !== null && !same(served, ours)) swDataFromOld.push(u);
+}
+chk(swDataFromOld.length === 0, "E. no data file the new pages read was the old build's copy", swDataFromOld.slice(0, 6).join(" "));
+
+await page.goto(B + "/", { waitUntil: "load" });
+await page.waitForTimeout(1500);
+const sw = await ev(async () => {
+  const reg = await navigator.serviceWorker.getRegistration();
+  return { controlled: !!navigator.serviceWorker.controller, caches: (await caches.keys()).join(" "), active: reg && reg.active ? reg.active.scriptURL : null };
+}).catch((e) => ({ error: String(e) }));
+const newKeys = (sw.caches || "").split(" ").filter(Boolean);
+chk(sw.controlled && newKeys.length > 0 && newKeys.every((k) => k.endsWith(NEW_VERSION)), "F. the service worker in control is this build's and kept no old cache",
+  `caches now: ${sw.caches || "none"}; before the switch: ${oldSwCaches || "none"}`);
+
+const newSessions = await sessionCount();
+chk(newSessions >= oldSessions && newSessions > 0, "G. the run typed on the old site is still in the profile", `${oldSessions} before, ${newSessions} after (one more run typed since)`);
+
+chk(errors.length === 0, "H. no page errors or console errors on the new site", errors.slice(0, 4).join(" || "));
+
+await ctx.close();
+server.close();
+await rm(dir, { recursive: true, force: true }).catch(() => {});
+finish();
