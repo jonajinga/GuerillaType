@@ -28,6 +28,18 @@ const ACCOUNTS_ENTRY = {
 
 const ENTRIES = [
   {
+    date: "2026-10-08",
+    title: "Corrected layouts, one engine at a time, and credits where the lists are typed",
+    tag: "v0.14",
+    notes: [
+      "Every keyboard layout was checked key by key against the xkeyboard-config tables and Microsoft's own layout tables, and six were corrected: Gallium had the column-stagger arrangement instead of the row-stagger one, AZERTY's Shift with the ² key, Czech's ring accent, Turkish Q's circumflex, and the extra 102-key key on Russian and Ukrainian. Colemak-DH is labelled as the ANSI arrangement.",
+      "With emulation on, Backspace or Escape cancels an accent that is waiting for its letter, including Ctrl, Alt or Cmd with Backspace. Before, the accent stayed pending and landed on the next letter.",
+      "Restarting a run (Tab then Enter, or picking another mode) left the old typing engine listening, so two engines received every key and a finished run could save a second, junk session. A replaced engine now stops listening.",
+      "A run on a word list derived from Tatoeba shows a short credit under the typing surface, linking to the list's page. Settings credits the Workman layout's author, as he asks.",
+      "Search finds every word list and keyboard layout, and choosing a result on the page you are already on now closes the search and scrolls to it. The site index lists all 69 word lists.",
+    ],
+  },
+  {
     date: "2026-10-07",
     title: "Twenty languages, twenty code lists, and keyboard layouts that type",
     tag: "v0.13",

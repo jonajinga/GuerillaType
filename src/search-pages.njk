@@ -1,0 +1,37 @@
+---
+permalink: /data/search-pages.json
+eleventyExcludeFromCollections: true
+---
+{#- Pages that site search should know about but that are too many, and
+    change too often, to keep by hand in search.js's PAGES array: every
+    registered word list (forty-odd language lists landed with M7b) and
+    every keyboard layout. search.js fetches this beside the other
+    corpora and merges it into its page index, skipping any URL the
+    hand-written list already has. Same shape as a PAGES entry.
+
+    SECTIONS. search.js scores a page as title + half its section, so a
+    section is not just a label: whatever it says, a query for that word
+    pulls in every entry carrying it. Two rules follow, both from review.
+    Word lists say "Library", the section the hand-written word-list
+    entries in PAGES use. They used to carry their registry group, so
+    "code" gave the twelve generated code lists a 50-point bonus the
+    hand-written JavaScript, Python and HTML entries did not get, and
+    those, with Code mode, fell out of the twelve-row palette. Layouts
+    say "Keyboard layout", which is what they are, rather than
+    "Settings", the page they open: with "Settings" every query for
+    settings came back as eleven rows that all opened one select.
+
+    ALIASES. All the layouts open the same control, /settings/#set-layout.
+    One entry, "Keyboard layouts", is the page; the per-layout entries
+    exist so a name ("Colemak") can be searched, and carry alias: true
+    so the browse-everything list on /search/ and its page count show
+    that destination once instead of thirty-two times. -#}
+{%- set entries = [] -%}
+{%- for list in wordlists -%}
+  {%- set entries = (entries.push({ title: list.name + " word list", url: list.permalink, section: "Library" }), entries) -%}
+{%- endfor -%}
+{%- set entries = (entries.push({ title: "Keyboard layouts", url: "/settings/#set-layout", section: "Keyboard layout" }), entries) -%}
+{%- for l in layouts -%}
+  {%- set entries = (entries.push({ title: l.name + " keyboard layout", url: "/settings/#set-layout", section: "Keyboard layout", alias: true }), entries) -%}
+{%- endfor -%}
+{{ entries | dump | safe }}

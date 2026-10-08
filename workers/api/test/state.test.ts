@@ -4,6 +4,7 @@ import { SELF, env } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mintState, verifyState, stateCookieName } from "../src/auth/state.js";
 import { b64urlText, hmacSha256, textFromB64url } from "../src/crypto.js";
+import { landing, safeRedirectPath } from "../src/auth/routes.js";
 
 const SECRET = env.STATE_SECRET;
 
@@ -17,6 +18,17 @@ async function sign(payload: object, secret = SECRET): Promise<string> {
   return `${body}.${await hmacSha256(secret, body)}`;
 }
 const payloadOf = (state: string) => JSON.parse(textFromB64url(state.slice(0, state.lastIndexOf("."))));
+
+/* Return paths that must never leave the site. The tab, LF and CR ones
+   are the reason safeRedirectPath parses instead of matching strings: the
+   URL parser deletes those characters before it parses, so "/<TAB>/evil"
+   becomes "//evil", which is another host. The dot-segment ones normalise
+   to a path that itself starts with "//". */
+const OFF_SITE = [
+  "https://evil.example/", "//evil.example/", "/\\evil.example",
+  "/\t/evil.example/phish", "/\n/evil.example/phish", "/\r/evil.example/phish",
+  "/.//evil.example/phish", "/%2e//evil.example/phish", "/..//evil.example/phish",
+];
 
 beforeEach(async () => {
   await env.DB.batch([
@@ -110,11 +122,18 @@ describe("GET /auth/login", () => {
   });
 
   it("never signs an off-site return path", async () => {
-    for (const evil of ["https://evil.example/", "//evil.example/", "/\\evil.example"]) {
+    for (const evil of OFF_SITE) {
       const r = await SELF.fetch(`https://api.test/auth/login?provider=google&redirect=${encodeURIComponent(evil)}`, { redirect: "manual" });
       const state = new URL(r.headers.get("Location")!).searchParams.get("state")!;
-      expect(payloadOf(state).r, evil).toBe("/");
+      expect(payloadOf(state).r, JSON.stringify(evil)).toBe("/");
     }
+  });
+
+  it("keeps an ordinary path, normalised, with its query and fragment", () => {
+    expect(safeRedirectPath("/settings/")).toBe("/settings/");
+    expect(safeRedirectPath("/./stats/?tab=keys#top")).toBe("/stats/?tab=keys#top");
+    expect(safeRedirectPath(null)).toBe("/");
+    expect(safeRedirectPath("settings/")).toBe("/");
   });
 });
 
@@ -172,6 +191,47 @@ describe("GET /auth/callback/:provider", () => {
     expect(r.headers.get("Location")).toBe("https://guerillatype.com/settings/?auth_error=state_mismatch");
     const { results } = await env.DB.prepare("SELECT id FROM sessions").all();
     expect(results).toHaveLength(0);
+  });
+
+  it("a return path with a tab, LF or CR lands on the app, not on another host", async () => {
+    // The whole flow, as an attacker would send it: a login link with the
+    // character percent-encoded in redirect, then the real callback.
+    for (const ch of ["%09", "%0A", "%0D"]) {
+      stubGoogle();
+      // Its own client address: /auth/* is rate limited and the limiter
+      // outlives a single test.
+      const ip = { "CF-Connecting-IP": `192.0.2.1${ch.slice(1)}` };
+      const login = await SELF.fetch(`https://api.test/auth/login?provider=google&redirect=%2F${ch}%2Fevil.example%2Fphish`, { headers: ip, redirect: "manual" });
+      const state = new URL(login.headers.get("Location")!).searchParams.get("state")!;
+      const cookie = pair(login.headers.getSetCookie()[0]!);
+      const r = await SELF.fetch(`https://api.test/auth/callback/google?code=abc&state=${encodeURIComponent(state)}`,
+        { headers: { Cookie: cookie, ...ip }, redirect: "manual" });
+      expect(r.status, ch).toBe(302);
+      expect(r.headers.getSetCookie().some((c) => c.startsWith("__Host-gt_session=")), ch).toBe(true);
+      expect(new URL(r.headers.get("Location")!).origin, ch).toBe("https://guerillatype.com");
+    }
+  });
+
+  it("a state signed before the fix, carrying an off-site path, still lands on the app", async () => {
+    // States live ten minutes and some were signed under the older, weaker
+    // check, so landing() has to hold the line on its own.
+    for (const evil of ["/\t/evil.example/phish", "/\n/evil.example/phish", "/\r/evil.example/phish", "//evil.example/"]) {
+      stubGoogle();
+      const nonce = "legacy-nonce-0123456789";
+      const state = await sign({ p: "google", r: evil, n: nonce, e: Math.floor(Date.now() / 1000) + 300 });
+      const r = await SELF.fetch(`https://api.test/auth/callback/google?code=abc&state=${encodeURIComponent(state)}`,
+        { headers: { Cookie: `__Host-gt_oauth=${nonce}`, "CF-Connecting-IP": "192.0.2.50" }, redirect: "manual" });
+      expect(r.status, JSON.stringify(evil)).toBe(302);
+      expect(new URL(r.headers.get("Location")!).origin, JSON.stringify(evil)).toBe("https://guerillatype.com");
+    }
+  });
+
+  it("landing() never builds a URL on another origin, whatever it is given", () => {
+    for (const evil of OFF_SITE) {
+      const u = new URL(landing(env, evil));
+      expect(u.origin, JSON.stringify(evil)).toBe("https://guerillatype.com");
+      expect(u.searchParams.get("auth")).toBe("ok");
+    }
   });
 
   it("a missing code or state is reported, not thrown", async () => {

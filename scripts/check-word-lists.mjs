@@ -120,7 +120,53 @@ for (const l of LANGUAGES) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.retrieved || "")) problems.push("no retrieval date");
   if (s.url && !NOTICES.includes(s.url)) problems.push("source URL not in THIRD-PARTY-NOTICES.md");
   if (!NOTICES.includes(`${l.code}-1k`)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
+  /* CC BY wants the credit where the work is offered, and the repo is
+     private: the list pages print these three fields (2026-10-06
+     licence review), so they must be there. */
+  if (!/^https:\/\/creativecommons\.org\/licenses\/by\/2\.0\/fr\/?$/.test(s.licenceTextUrl || "")) problems.push("no link to the CC BY 2.0 FR deed");
+  if (s.homeUrl !== "https://tatoeba.org") problems.push("no link to tatoeba.org");
+  if (!/contributors of Tatoeba/.test(s.attribution || "")) problems.push("no attribution line");
   chk(problems.length === 0, `${l.name}: ${s.licence || "?"}`, problems.join("; "));
+}
+chk(NOTICES.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "THIRD-PARTY-NOTICES.md links the licence deed");
+/* The places a visitor can actually see, since this repository is
+   private and the notices file above credits nobody in public
+   (layouts review, 2026-10-08). /license/ is where every footer and
+   every list page sends people for third-party notices, so it must
+   name Tatoeba and link the deed; the practice page is where the lists
+   are typed, so it must carry the credit line; /humans.txt must not
+   call everything public domain. And no deed link may be
+   rel="license", which would declare GuerillaType's own page CC BY. */
+const src = (p) => readFileSync(join(ROOT, p), "utf8");
+const LIC = src("src/license.md");
+chk(LIC.includes("https://tatoeba.org") && LIC.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "/license/ credits Tatoeba and links the CC BY 2.0 FR deed");
+const SHELL = src("src/_includes/partials/practice/typing-shell.njk");
+const creditLine = (SHELL.match(/<p id="tt-list-credit"[\s\S]*?<\/p>/) || [""])[0];
+chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
+  && /function syncListCredit/.test(src("src/assets/js/pages/practice-boot.js")),
+  "the practice page carries the credit line, and the picker marks the lists that need it");
+chk(/tatoeba/i.test(src("src/humans.txt")) && !/Content is public domain\./.test(src("src/humans.txt")), "/humans.txt credits Tatoeba and no longer calls all content public domain");
+const relLicence = ["src/wordlists.njk", "src/wordlist-detail.njk", "src/_includes/partials/practice/typing-shell.njk"].filter((p) => /rel="[^"]*license/.test(src(p)));
+chk(relLicence.length === 0, "no deed link is rel=license (the licence covers Tatoeba's sentences, not our pages)", few(relLicence));
+
+/* Tatoeba's regulars (Tom, Mary and friends) star in a large share of its
+   sentences. The build drops names by a capitalisation vote; this pins
+   that none of them ranks in any list's first hundred. Czech "tom" is the
+   locative of "ten" and Russian/Ukrainian "тому" is a pronoun form, both
+   documented in build-lang-lists.mjs, so they are allowed through. */
+console.log("\n## C2. Tatoeba regulars stay out of the head of every list");
+const REGULARS = new Set(["mary", "marie", "maria", "john", "ken", "mike", "jack", "boston", "том", "мэри", "мері", "мері", "tomas", "tomás", "tomek"]);
+const HOMOGRAPHS = new Set(["cs:tom", "ru:тому", "uk:тому"]);
+for (const l of LANGUAGES) {
+  const hits = [];
+  for (const id of l.lists || []) {
+    const reg = byId.get(id);
+    if (!reg) continue;
+    reg.words.slice(0, 100).forEach((w, i) => {
+      if ((REGULARS.has(w) || w === "tom") && !HOMOGRAPHS.has(`${l.code}:${w}`)) hits.push(`${id}: ${w}@${i}`);
+    });
+  }
+  chk(hits.length === 0, `${l.name}: no Tatoeba regular in the first 100`, few(hits));
 }
 
 console.log("\n## D. Code lists");

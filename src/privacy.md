@@ -78,7 +78,9 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 **Where it lives.** On Cloudflare's network, in a database and an object store under this site's account. The emailed sign-in link is sent through Resend, which sees your address and the message and nothing else.
 
-**How long.** A session lasts 30 days, or until you sign out; Sign out everywhere ends every session at once. An unused sign-in link expires after 15 minutes. Your account and everything stored for it stay until you delete the account, which is immediate and complete: every profile copy, every session, every link. The copy of your progress in your browser is not touched by any of this.
+**How long.** A session lasts 30 days at most. Signing out deletes its record at once, and Sign out everywhere deletes every one; an expired session's record is deleted within the hour. A sign-in link works for 15 minutes. The record of a link that was used is deleted within about an hour and a half of sending; the record of one that was never used is kept for about a day, because it is what limits how many links one address can be sent in a day. A record that a profile was deleted (its id and the time, nothing else) is kept for up to a year, so a device that has not heard about the deletion cannot bring the profile back. Your account and everything stored for it stay until you delete the account, which is immediate: every profile copy, every session, every link. The account's random id alone is kept for about a day afterwards, so its storage can be checked once more for anything an upload in flight left behind. The copy of your progress in your browser is not touched by any of this.
+
+**Logs.** The account service keeps no log of ordinary requests. When a request fails with an error, Cloudflare keeps a record of that error for a few days so it can be fixed.
 
 {% endif %}## Cookies
 

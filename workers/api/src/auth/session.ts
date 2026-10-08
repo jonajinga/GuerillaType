@@ -32,10 +32,18 @@ export async function mintSession(env: Env, userId: string, userAgent: string | 
   const token = randomToken(32);                 // 256 bits
   const id = await sha256Hex(token);             // the PK *is* the hash
   const expiresAt = isoIn(sessionTtlDays(env) * DAY_MS);
-  await env.DB.prepare(
-    `INSERT INTO sessions (id, user_id, created_at, expires_at, last_seen_at, user_agent)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-  ).bind(id, userId, nowIso(), expiresAt, nowIso(), (userAgent ?? "").slice(0, 255)).run();
+  // A session row records which browser signed in and when. Once it has
+  // expired it can never be used again (authenticate() refuses it), so
+  // keeping it would be a growing history of someone's browsers held for
+  // no purpose. Signing in is the natural moment to drop this person's
+  // dead ones; the hourly sweep (src/sweep.ts) gets everyone else's.
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?`).bind(userId, nowIso()),
+    env.DB.prepare(
+      `INSERT INTO sessions (id, user_id, created_at, expires_at, last_seen_at, user_agent)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).bind(id, userId, nowIso(), expiresAt, nowIso(), (userAgent ?? "").slice(0, 255)),
+  ]);
   // The raw token is returned once and never persisted anywhere.
   return { token, expiresAt };
 }
@@ -88,15 +96,20 @@ export async function requireUser(request: Request, env: Env, ctx?: ExecutionCon
 }
 
 /* Instant revocation is the whole reason sessions are opaque rows rather
-   than JWTs: "sign out everywhere" has to actually work. */
+   than JWTs: "sign out everywhere" has to actually work.
+
+   Revoking DELETES the row. It used to set revoked_at and keep the row,
+   which kept the browser and the times of every session anyone had ever
+   ended until the whole account was deleted. Revocation does not need the
+   row: authenticate() refuses a missing row exactly as it refused a
+   revoked one. (The revoked_at column stays in the schema, always empty,
+   because dropping a column is a table rebuild in SQLite for no gain.) */
 export async function revokeSession(env: Env, token: string): Promise<void> {
-  await env.DB.prepare(`UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL`)
-    .bind(nowIso(), await sha256Hex(token)).run();
+  await env.DB.prepare(`DELETE FROM sessions WHERE id = ?`).bind(await sha256Hex(token)).run();
 }
 
 export async function revokeAllForUser(env: Env, userId: string): Promise<void> {
-  await env.DB.prepare(`UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`)
-    .bind(nowIso(), userId).run();
+  await env.DB.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(userId).run();
 }
 
 export const readSessionToken = (request: Request, env: Env) =>

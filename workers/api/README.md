@@ -49,14 +49,35 @@ for a sign-in redirect, so that matters.
   this API for an anonymous visitor, and the cookie is HttpOnly, so the
   marker is how a page learns to ask who it is. Forged, it costs one
   request that answers 401.
+- **Return paths are checked by the URL parser, not by string tests.**
+  `safeRedirectPath` resolves the path and keeps it only if it stays on the
+  same origin, and `landing()` checks the final URL's origin again. String
+  tests let `"/<TAB>/evil.example"` through, which the parser reads as
+  `//evil.example`.
 - **Localhost origins are trusted only by a local Worker.** `isDev()` is
   true when `APP_ORIGIN` is `http://`. It drops `Secure` and `__Host-` from
-  the cookies, adds the localhost ports to the CORS list, and returns an
-  emailed link to the caller so sign-in can be tested with no mail
-  provider. None of that is reachable with an `https://` `APP_ORIGIN`.
-- **Rate limiting is on `/auth/*`.** 20 requests a minute per client
-  address. Those endpoints are unauthenticated, and asking for a link costs
-  a database write and an outbound mail.
+  the cookies and adds the localhost ports to the CORS list. A Worker in
+  that mode answers 500 to any request that did not arrive on a loopback
+  host, so a deployed Worker with a local config serves nothing. Returning
+  an emailed link to the caller (so sign-in can be tested with no mail
+  provider) needs `DEV_LINKS=1` as well, on top of both.
+- **Rate limiting.** `/auth/*`: 20 requests a minute per client network (the
+  address for IPv4, the /64 for IPv6). `/sync`: 60 a minute per account.
+- **Sign-in mail is budgeted.** 3 unused links per address per 15 minutes,
+  5 per day, and `MAIL_DAILY_LIMIT` (90) mails a day in total, below the
+  mail provider's free quota; past that, asking answers 503.
+- **One account's storage is bounded.** 50 profiles, 20 browsers per
+  profile, 200 synced copies, 32 MB in all, 8 MB per upload, 200 deletion
+  records. Past a bound, an upload is refused with 413 and a message the
+  site shows. Bodies are counted as they arrive, never buffered whole first.
+- **A deletion cannot lose a race with an upload.** An upload writes its
+  bytes, then records them with a statement that only succeeds if the
+  account exists and the profile has no deletion record; if it fails, the
+  upload removes its own bytes. See `push` in `src/sync/routes.ts`.
+- **Retention is enforced, hourly.** `src/sweep.ts`, on a Cron Trigger.
+  Signed-out sessions are deleted at once, expired ones within the hour; a
+  used sign-in link once it expires, an unused one about a day after it
+  expired; deletion records after a year.
 
 ## Routes
 
@@ -70,8 +91,8 @@ for a sign-in redirect, so that matters.
 | POST | `/auth/email/verify` | — | that page's button: claim the link, set the session cookie, 303 to the app |
 | GET | `/auth/me` | yes | `{ user: {…, providers}, expiresAt }` |
 | POST | `/auth/handle/reroll` | yes | a new generated handle |
-| POST | `/auth/logout` | optional | revoke this session; idempotent |
-| POST | `/auth/logout-all` | yes | revoke every session for the user |
+| POST | `/auth/logout` | optional | delete this session; idempotent |
+| POST | `/auth/logout-all` | yes | delete every session for the user |
 | DELETE | `/auth/account` | yes | erase the account and everything stored for it |
 | GET | `/sync` | yes | which profile blobs the account has, and which profiles were deleted |
 | PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob; 409 if the profile was deleted, unless `resurrect=1` |
@@ -100,7 +121,8 @@ GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8791 OG_SKIP=1 npm run build
 ```
 
 Email sign-in then works with no mail provider: the link is logged and
-returned to the page. Provider sign-in needs real OAuth apps with a
+returned to the page (that takes `DEV_LINKS=1` from `.dev.vars`, and a
+request to `localhost`). Provider sign-in needs real OAuth apps with a
 `http://localhost:8791/auth/callback/<provider>` redirect.
 
 `npm run account-card` in the repo root drives all of this end to end

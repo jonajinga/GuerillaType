@@ -123,16 +123,27 @@ function build() {
   return el;
 }
 
+/* Pages generated at build time (every word list and keyboard layout,
+   from /data/search-pages.json, see src/search-pages.njk). They sit
+   behind the hand-written PAGES so the curated entries keep their
+   order in the empty-query lists, and a URL PAGES already has is not
+   added twice. */
+let extraPages = [];
+const allPages = () => PAGES.concat(extraPages);
+
 async function loadCorpus() {
   if (corpus) return corpus;
   try {
-    const [quotes, library, idioms, parables, poetry] = await Promise.all([
+    const [quotes, library, idioms, parables, poetry, generated] = await Promise.all([
       fetch("/data/quotes.json").then((r) => r.json()).catch(() => []),
       fetch("/data/library.json").then((r) => r.json()).catch(() => []),
       fetch("/data/idioms.json").then((r) => r.json()).catch(() => []),
       fetch("/data/parables.json").then((r) => r.json()).catch(() => []),
       fetch("/data/poetry.json").then((r) => r.json()).catch(() => []),
+      fetch("/data/search-pages.json").then((r) => r.json()).catch(() => []),
     ]);
+    const known = new Set(PAGES.map((p) => p.url));
+    extraPages = (Array.isArray(generated) ? generated : []).filter((p) => p && p.title && p.url && !known.has(p.url));
     corpus = { quotes, library, idioms, parables, poetry };
   } catch { corpus = { quotes: [], library: [], idioms: [], parables: [], poetry: [] }; }
   return corpus;
@@ -153,7 +164,7 @@ function score(needle, hay) {
 
 function search(q) {
   const out = [];
-  for (const p of PAGES) {
+  for (const p of allPages()) {
     const s = score(q, p.title) + 0.5 * score(q, p.section);
     if (s > 0) out.push({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: s });
   }
@@ -209,6 +220,11 @@ function render() {
   `).join("");
   resultsEl.querySelectorAll(".site-search__row").forEach((row, i) => {
     row.addEventListener("mouseenter", () => setActive(i));
+    row.addEventListener("click", (e) => {
+      // A new tab or window is the browser's business; leave it alone.
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (goTo(row.getAttribute("href"))) e.preventDefault();
+    });
   });
 }
 
@@ -230,7 +246,7 @@ function onInputKey(e) {
       if (q) { window.location.href = `/search/?q=${encodeURIComponent(q)}`; return; }
     }
     const r = allResults[activeIdx];
-    if (r) window.location.href = r.url;
+    if (r && !goTo(r.url)) window.location.href = r.url;
   } else if (e.key === "Escape") {
     e.preventDefault();
     modal && modal.close();
@@ -238,6 +254,41 @@ function onInputKey(e) {
 }
 
 function escapeHtml(s){return String(s == null ? "" : s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+
+/* Where a picked result goes. Closes the palette first, every time.
+   For a result on ANOTHER page that is housekeeping (the page is about
+   to unload) and the caller navigates as before; goTo answers false.
+
+   For a result on THIS page -- same path and query, only a fragment
+   different, such as any of the keyboard-layout entries while on
+   /settings/, or Achievements while on /stats/ -- the browser does a
+   same-document jump: no load, so nothing ever closed the dialog and
+   the click seemed to do nothing until Esc. Behind the backdrop the
+   native jump had also parked the target at the very top of the
+   viewport, under the sticky header, because auto-toc.js only applies
+   its header offset on load. So a same-page result is handled here:
+   a history entry for the fragment (Back returns, as with a native
+   jump), a scroll that clears the header, and focus on the target if
+   it is a control, so a keyboard user who searched for "Colemak" is
+   standing on the layout picker. goTo answers true and the caller
+   does nothing more. */
+function goTo(url) {
+  if (modal && modal.open) modal.close();
+  let u;
+  try { u = new URL(url, location.href); } catch { return false; }
+  if (!u.hash || u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search) return false;
+  let el = null;
+  try { el = document.getElementById(decodeURIComponent(u.hash.slice(1))); } catch {}
+  if (!el) return false;
+  if (location.hash !== u.hash) history.pushState(null, "", u.hash);
+  const header = document.querySelector(".site-header");
+  const headerH = header ? header.getBoundingClientRect().height : 0;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - 24) });
+  if (el.matches("a[href], button, input, select, textarea, [tabindex]")) {
+    try { el.focus({ preventScroll: true }); } catch {}
+  }
+  return true;
+}
 
 window.openSearch = async function () {
   const el = build();
@@ -263,7 +314,12 @@ if (pageInput && pageOut) {
 
   const renderPage = () => {
     const q = pageInput.value.trim();
-    const hits = q ? search(q) : PAGES.map((p) => ({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: 1 }));
+    /* Browsing everything lists each destination once: the per-layout
+       aliases (search-pages.njk) all open the one layout picker, which
+       the "Keyboard layouts" entry already lists, and counting them
+       made the summary claim 32 more pages than there are. A query
+       still searches the aliases, so a layout is found by its name. */
+    const hits = q ? search(q) : allPages().filter((p) => !p.alias).map((p) => ({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: 1 }));
     if (pageSummary) {
       pageSummary.textContent = q
         ? `${hits.length} match${hits.length === 1 ? "" : "es"} for "${q}"`

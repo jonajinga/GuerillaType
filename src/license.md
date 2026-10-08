@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "License"
 eyebrow: "All rights reserved"
 lede: "GuerillaType is free to use. The code behind it is proprietary, not open source."
-description: "GuerillaType licence: proprietary code that is free to use, public-domain content, and third-party credits."
+description: "GuerillaType licence: proprietary code that is free to use, public-domain texts, word lists credited to their sources, and third-party credits."
 cta:
   title: "Questions about the licence?"
   body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
@@ -25,7 +25,7 @@ Earlier versions of GuerillaType were published under the MIT licence. Anyone wh
 ## What stays free and open
 
 - **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, sessions, stats and progress) as plain JSON whenever you like.
-- **The content is public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page.
+- **The texts are public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page. The word lists in other languages are not: they are derived from Tatoeba under CC BY 2.0 FR (see Third-party assets below).
 - **The analytics are public.** The aggregate dashboard at [/analytics/](/analytics/) shows exactly what the site measures.
 
 ## Third-party assets
