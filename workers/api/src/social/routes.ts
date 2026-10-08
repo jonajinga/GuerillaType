@@ -1,0 +1,137 @@
+import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { requireUser } from "../auth/session.js";
+import { nowIso } from "../crypto.js";
+import { limitUser, userIdByHandle } from "./common.js";
+import type { Env } from "../env.js";
+
+/* Social-lite (M9): follows and blocks. Server side only; everything
+   else social (tags, presets, favourites, the inbox) lives in the
+   browser's profile and syncs with it.
+
+   A follow is one-way and a friend is a mutual follow. Handles are found
+   only by typing one exactly: there is no search, no directory, and no
+   list of who follows whom anywhere public. A block hides the blocked
+   person's board entries from the blocker, removes any follow between the
+   two either way, and stops either following the other while it stands.
+   To the blocked person a blocked handle looks like an unknown one. */
+
+const MAX_FOLLOWS = 100;
+const MAX_BLOCKS = 1000;
+
+const notFound = () => new HttpError(404, "not_found", "No account has that handle.");
+
+async function blockedEitherWay(env: Env, a: string, b: string): Promise<boolean> {
+  const r = await env.DB.prepare(
+    `SELECT 1 FROM blocks WHERE (user_id = ? AND blocked_id = ?) OR (user_id = ? AND blocked_id = ?)`,
+  ).bind(a, b, b, a).first();
+  return !!r;
+}
+
+async function isMutual(env: Env, me: string, them: string): Promise<boolean> {
+  const r = await env.DB.prepare(`SELECT 1 FROM follows WHERE user_id = ? AND follows_id = ?`).bind(them, me).first();
+  return !!r;
+}
+
+/* POST /friends/:handle -> { handle, mutual } */
+export async function follow(request: Request, env: Env, ctx: ExecutionContext, handle: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const target = await userIdByHandle(env, handle);
+  if (!target) throw notFound();
+  if (target === user.id) throw new HttpError(400, "self", "You cannot follow yourself.");
+  if (await blockedEitherWay(env, user.id, target)) throw notFound();
+
+  const already = await env.DB.prepare(`SELECT 1 FROM follows WHERE user_id = ? AND follows_id = ?`).bind(user.id, target).first();
+  if (!already) {
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM follows WHERE user_id = ?`).bind(user.id).first<{ n: number }>();
+    if ((n?.n ?? 0) >= MAX_FOLLOWS) throw new HttpError(409, "too_many", `You can follow up to ${MAX_FOLLOWS} people.`);
+    await env.DB.prepare(`INSERT INTO follows (user_id, follows_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`)
+      .bind(user.id, target, nowIso()).run();
+  }
+  return json({ handle, mutual: await isMutual(env, user.id, target) }, request, env);
+}
+
+/* DELETE /friends/:handle -> { ok } (idempotent) */
+export async function unfollow(request: Request, env: Env, ctx: ExecutionContext, handle: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const target = await userIdByHandle(env, handle);
+  if (target) {
+    await env.DB.prepare(`DELETE FROM follows WHERE user_id = ? AND follows_id = ?`).bind(user.id, target).run();
+  }
+  return json({ ok: true }, request, env);
+}
+
+/* GET /friends -> { following: [{ handle, mutual, public }], followers: [handle] }
+   `following` is everyone I follow, with whether they follow me back (a
+   friend) and whether they have a public profile. `followers` is people
+   who follow me whom I do not follow, so I can follow back. */
+export async function list(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const [following, followers] = await env.DB.batch<any>([
+    env.DB.prepare(
+      `SELECT u.handle,
+              EXISTS (SELECT 1 FROM follows b WHERE b.user_id = f.follows_id AND b.follows_id = f.user_id) AS mutual,
+              EXISTS (SELECT 1 FROM public_profiles p WHERE p.user_id = f.follows_id) AS pub
+         FROM follows f JOIN users u ON u.id = f.follows_id
+        WHERE f.user_id = ? ORDER BY f.at`,
+    ).bind(user.id),
+    env.DB.prepare(
+      `SELECT u.handle FROM follows f JOIN users u ON u.id = f.user_id
+        WHERE f.follows_id = ?
+          AND NOT EXISTS (SELECT 1 FROM follows b WHERE b.user_id = f.follows_id AND b.follows_id = f.user_id)
+          AND NOT EXISTS (SELECT 1 FROM blocks k WHERE k.user_id = f.follows_id AND k.blocked_id = f.user_id)
+        ORDER BY f.at LIMIT 200`,
+    ).bind(user.id),
+  ]);
+  return json({
+    following: (following?.results ?? []).map((r: any) => ({ handle: r.handle, mutual: !!r.mutual, public: !!r.pub })),
+    followers: (followers?.results ?? []).map((r: any) => r.handle),
+  }, request, env);
+}
+
+/* POST /blocks/:handle -> { ok } */
+export async function block(request: Request, env: Env, ctx: ExecutionContext, handle: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const target = await userIdByHandle(env, handle);
+  if (!target) throw notFound();
+  if (target === user.id) throw new HttpError(400, "self", "You cannot block yourself.");
+  const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM blocks WHERE user_id = ?`).bind(user.id).first<{ n: number }>();
+  const exists = await env.DB.prepare(`SELECT 1 FROM blocks WHERE user_id = ? AND blocked_id = ?`).bind(user.id, target).first();
+  if (!exists && (n?.n ?? 0) >= MAX_BLOCKS) throw new HttpError(409, "too_many", `You can block up to ${MAX_BLOCKS} people.`);
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO blocks (user_id, blocked_id, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`)
+      .bind(user.id, target, nowIso()),
+    env.DB.prepare(`DELETE FROM follows WHERE (user_id = ? AND follows_id = ?) OR (user_id = ? AND follows_id = ?)`)
+      .bind(user.id, target, target, user.id),
+  ]);
+  return json({ ok: true }, request, env);
+}
+
+/* DELETE /blocks/:handle -> { ok } (idempotent). Follows removed by the
+   block do not come back. */
+export async function unblock(request: Request, env: Env, ctx: ExecutionContext, handle: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const target = await userIdByHandle(env, handle);
+  if (target) {
+    await env.DB.prepare(`DELETE FROM blocks WHERE user_id = ? AND blocked_id = ?`).bind(user.id, target).run();
+  }
+  return json({ ok: true }, request, env);
+}
+
+/* GET /blocks -> { blocked: [handle] } */
+export async function listBlocks(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const { results } = await env.DB.prepare(
+    `SELECT u.handle FROM blocks b JOIN users u ON u.id = b.blocked_id WHERE b.user_id = ? ORDER BY b.at`,
+  ).bind(user.id).all<{ handle: string }>();
+  return json({ blocked: (results ?? []).map((r) => r.handle) }, request, env);
+}

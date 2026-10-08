@@ -1,0 +1,279 @@
+/* Leaderboards, the browser's half: what a board is called, what a
+   refusal means in plain words, whether a finished ranked run may be
+   offered for submission, and how a stored proof becomes a /r/ link.
+
+   Pure on purpose: no DOM, no fetch, no account state. The practice page
+   (pages/ranked-run.js) and the leaderboards page
+   (pages/leaderboards-boot.js) both import it, and scripts/
+   check-leaderboards.mjs imports it in Node to check the /r/ link it
+   builds against the one the page opened. Everything that talks to the
+   server is in net/lb-api.js.
+
+   The numbers on a board are always the server's. This file never
+   decides what goes on a board; it only decides whether it is worth
+   ASKING, by running the same verifier the Worker runs
+   (engine/verify.js) before the Submit button is shown. A run that the
+   server would refuse is never sent, so a ticket is never spent on it,
+   and the person is told why on their own results card. */
+
+import { BOARDS, boardSpec, RANKED_PREFS, utcDay } from "../engine/ranked.js";
+import { verifyRun } from "../engine/verify.js";
+import {
+  buildFragment, decodeLog, fromBase64Url, encodeLog, toBase64Url,
+  MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
+} from "../share/codec.js";
+
+/* The order the tabs and the menus list the boards in. */
+export const BOARD_ORDER = ["time-15", "time-60", "words-50", "daily"];
+
+/* Names a person reads. Short ones for tabs, long ones for headings. */
+const NAMES = {
+  "time-15": { short: "15 seconds", long: "15-second test" },
+  "time-60": { short: "60 seconds", long: "60-second test" },
+  "words-50": { short: "50 words", long: "50-word test" },
+  "daily": { short: "Daily", long: "Daily 50 words" },
+};
+
+export function boardName(board, form = "long") {
+  const n = NAMES[board];
+  return n ? n[form] || n.long : String(board || "");
+}
+
+export const isBoard = (b) => !!boardSpec(b);
+
+/* "YYYY-MM-DD" today, in UTC: the daily board's period. Every person on
+   earth types the same daily text for the same 24 hours, so the day has
+   to be one clock, and UTC is the one the server uses. */
+export const todayUtc = (now = Date.now()) => utcDay(now);
+
+/* The first daily board there can be (the Worker refuses earlier ones). */
+export const FIRST_DAY = "2026-01-01";
+
+/* ── Why a run was refused, in words ───────────────────────────────
+   The server answers with a reason code (routes.ts submit) and the
+   browser's own pre-check uses the verifier's flag names. One table for
+   both, so the card says the same thing whichever side noticed. The bot
+   checks share one sentence on purpose: the server does not say which
+   threshold a script crossed, and neither does the page. */
+const REASONS = {
+  settings: "it was typed with a setting that changes what a key means. Ranked runs use the default settings.",
+  bad_log: "its keystroke record could not be read.",
+  bot: "the timing between keys did not look like a person typing.",
+  bot_median: "the timing between keys did not look like a person typing.",
+  bot_burst: "the timing between keys did not look like a person typing.",
+  bot_even: "the timing between keys did not look like a person typing.",
+  short: "it did not reach the end. A words board needs every word, a time board the whole time.",
+  mismatch: "the numbers on this card and the server's replay of the keystrokes did not agree.",
+  too_quick: "it took longer than the time since the run was started, which cannot happen.",
+  paused: "it was paused. Ranked runs cannot pause.",
+  stopped: "it was stopped before the end.",
+  overrun: "keys were typed after the run was over.",
+  overtime: "keys were typed after the bell.",
+  accuracy: "accuracy was under 75%.",
+  speed: "it was faster than 250 wpm, which the boards do not accept.",
+  empty: "nothing was typed.",
+  too_long: "its keystroke record is longer than any real run of this board.",
+  board: "the board it was typed for does not exist.",
+};
+
+export function reasonText(code) {
+  return REASONS[code] || "the server would not accept it.";
+}
+
+/* An ApiError from net/api.js, as a sentence. Covers what every
+   leaderboard route can answer (429 everywhere, the ticket errors at
+   submit, account_too_new at ticket and submit). */
+export function errorText(err) {
+  const code = err && err.code;
+  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
+  switch (code) {
+    case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
+    case "account_too_new": return "Ranked runs open 24 hours after an account is created, so nobody can make an account to post one run. Come back tomorrow.";
+    case "ticket_expired": return "This run was started more than ten minutes ago, which is as long as a ranked run's ticket lasts. Start a new ranked run.";
+    case "ticket_used": return "This run has already been submitted.";
+    case "bad_ticket": case "wrong_ticket": case "wrong_board": return "This run's ticket was not accepted. Start a new ranked run.";
+    case "unauthenticated": return "You are signed out. Sign in again to use the leaderboards.";
+    case "not_found": return "That entry is no longer on the board.";
+    case "self": return "That is your own entry.";
+    default: return (err && err.message) || "Something went wrong. Try again.";
+  }
+}
+
+/* ── Before Submit is offered ──────────────────────────────────────
+   preflight({ board, text, result, stopped, expiresAt, now })
+     -> { ok: true, claimed, log, computed } or { ok: false, reason, text }
+
+   `result` is the engine's result (typing-engine.js finish): wpm, raw,
+   accuracy, ms and keylog. `text` is the ranked text the run was typed
+   against, as rankedText built it from the ticket's seed.
+
+   The checks are the server's, in the server's order where it matters:
+   a stopped run is refused outright (the "stopped" marker would be
+   flagged anyway, but the card should say "stopped", not something the
+   verifier noticed second); then the verifier's flags; then the claimed
+   numbers against the replay, with the server's tolerances (1 wpm, 1
+   raw, 1 point of accuracy; a time run's length within its duration
+   -250 ms / +1 s; a words run's within 1 s of the replay); then the
+   ticket's age. */
+export const CLAIM_TOLERANCE = 1;
+export const TIME_SHORT_MS = 250;
+export const OVERTIME_MS = 1000;
+export const WORDS_MS_TOLERANCE = 1000;
+
+export function preflight({ board, text, result, stopped, expiresAt, now = Date.now() } = {}) {
+  const spec = boardSpec(board);
+  const no = (reason, extra = {}) => ({ ok: false, reason, text: reasonText(reason), ...extra });
+  if (!spec) return no("board");
+  if (stopped) return no("stopped");
+  const r = result || {};
+  const keylog = Array.isArray(r.keylog) ? r.keylog : [];
+  const v = verifyRun({ target: text, log: keylog, board });
+  if (v.flags.length) {
+    const first = v.flags.find((f) => f.startsWith("bot_")) ? "bot" : v.flags[0];
+    return no(first, { flags: v.flags, computed: v });
+  }
+  const claimed = {
+    wpm: Number(r.wpm) || 0,
+    raw: Number(r.raw) || 0,
+    acc: Number(r.accuracy) || 0,
+    ms: Math.round(Number(r.ms) || 0),
+  };
+  if (spec.mode === "time") {
+    const d = spec.duration * 1000;
+    if (claimed.ms < d - TIME_SHORT_MS) return no("short", { computed: v });
+    if (claimed.ms > d + OVERTIME_MS) return no("mismatch", { computed: v });
+  } else if (Math.abs(claimed.ms - v.ms) > WORDS_MS_TOLERANCE) {
+    return no("mismatch", { computed: v });
+  }
+  if (Math.abs(claimed.wpm - v.wpm) > CLAIM_TOLERANCE
+    || Math.abs(claimed.raw - v.raw) > CLAIM_TOLERANCE
+    || Math.abs(claimed.acc - v.acc) > CLAIM_TOLERANCE) {
+    return no("mismatch", { computed: v });
+  }
+  if (expiresAt && now > Date.parse(expiresAt)) {
+    return { ok: false, reason: "ticket_expired", text: errorText({ code: "ticket_expired" }), computed: v };
+  }
+  return {
+    ok: true,
+    claimed,
+    log: toBase64Url(encodeLog(keylog, { quantum: 1 })),
+    computed: v,
+  };
+}
+
+/* ── A proof, as a /r/ link ────────────────────────────────────────
+   The furthest the caret got. A time board's text is 400 words and a
+   run uses a fraction of them; the proof route returns all 400, and a
+   link carrying the rest would be several kilobytes of words nobody
+   typed. The walk is the verifier's (engine/verify.js engineWordWpm):
+   with ranked settings every key moves the caret one place, a
+   backspace one back, a word backspace back over the word. */
+export function furthestCursor(entries, text) {
+  const arr = Array.from(String(text || ""));
+  let cursor = 0, max = 0;
+  for (const e of entries || []) {
+    const op = e && e[0];
+    if (op === MARK_PAUSE) continue;
+    if (op === MARK_END) break;
+    if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
+      let steps = 1;
+      if (op === MARK_WORD_BACKSPACE) {
+        steps = 0;
+        let i = cursor - 1;
+        while (i >= 0 && arr[i] === " ") { steps++; i--; }
+        while (i >= 0 && arr[i] !== " ") { steps++; i--; }
+        if (steps === 0) steps = 1;
+      }
+      cursor = Math.max(0, cursor - steps);
+      continue;
+    }
+    if (cursor < arr.length) cursor++;
+    if (cursor > max) max = cursor;
+  }
+  return max;
+}
+
+/* The text cut after the word the caret reached, plus one more word, so
+   the replay's last frame shows the word that was coming next, as the
+   practice page did. Never cut inside a word. */
+export function trimToRun(text, entries) {
+  const arr = Array.from(String(text || ""));
+  const reach = furthestCursor(entries, text);
+  let end = reach;
+  for (let words = 0; end < arr.length && words < 2; end++) {
+    if (arr[end] === " " && end > reach) words++;
+    if (words === 2) break;
+  }
+  return arr.slice(0, end).join("").replace(/\s+$/, "");
+}
+
+/* yyyy-mm-dd in local time, as share/result-link.js todayStamp writes
+   it, so a board entry's link carries the date its typist would call
+   it. */
+function localDay(at) {
+  const d = new Date(at);
+  if (Number.isNaN(d.getTime())) return null;
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+const clampInt = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
+
+/* proof (GET /lb/:board/proof/:handle) -> the /r/ address that plays it.
+
+   Built the way share/result-link.js builds a run's own link, so the /r/
+   page reads it with nothing new: the numbers in the query (only keys
+   lib/og/validate.js accepts, so the card renders and the preview image
+   exists), and the text and the keystrokes in the fragment through
+   share/codec.js buildFragment, with its size ladder. The fragment is
+   never sent to any server by a browser; the proof itself is public
+   already, which is why it may travel in a link at all.
+
+   The query carries no handle and no board: a /r/ card shows a run, and
+   the person who typed it is named on the board, not in a link that
+   gets pasted around. */
+export async function watchUrl(proof, origin = "") {
+  const p = proof || {};
+  const spec = boardSpec(p.board);
+  if (!spec) throw new Error("unknown board");
+  const entries = decodeLog(fromBase64Url(p.log)).entries;
+  const text = spec.mode === "time" ? trimToRun(p.text, entries) : String(p.text || "");
+  const q = new URLSearchParams();
+  q.set("v", "1");
+  q.set("wpm", String(clampInt(p.wpm, 0, 400)));
+  q.set("raw", String(clampInt(p.raw, 0, 600)));
+  q.set("acc", String(clampInt(p.acc, 0, 100)));
+  q.set("con", String(clampInt(p.consistency, 0, 100)));
+  q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));
+  q.set("mode", spec.mode);
+  q.set("lang", "en-1k");
+  const day = localDay(p.at);
+  if (day) q.set("d", day);
+  const frag = await buildFragment({ keylog: entries, text, prefs: 0 });
+  return `${origin}/r/?${q.toString()}${frag.fragment ? "#" + frag.fragment : ""}`;
+}
+
+/* The settings a ranked run is typed with, in the engine's own terms
+   (runConfig in practice-boot.js). RANKED_PREFS names the seven that
+   change what a key means; these are the rest of what could fail a run
+   or refuse a key, all at their defaults, so a ranked run is the plain
+   test every board is measured on. */
+export const RANKED_ENGINE = Object.freeze({
+  stopOnError: "off",
+  freedom: true,
+  difficulty: "normal",
+  minWpm: 0,
+  minAcc: 0,
+  minBurst: 0,
+  confidenceMode: "off",
+  lazyMode: RANKED_PREFS.lazyMode,
+  strictSpace: RANKED_PREFS.strictSpace,
+  spaceSkipsWords: RANKED_PREFS.spaceSkipsWords,
+  forgiveErrors: RANKED_PREFS.forgiveErrors,
+  ignoreCapitalization: RANKED_PREFS.ignoreCapitalization,
+  skipPunctuation: RANKED_PREFS.skipPunctuation,
+  splitAt: 0,
+  canFail: false,
+});
+
+export { BOARDS };

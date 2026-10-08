@@ -1,4 +1,5 @@
 import { DAY_MS, isoIn, nowIso } from "./crypto.js";
+import { TICKET_TTL_MS } from "./lb/ticket.js";
 import type { Env } from "./env.js";
 
 /* Retention, in one place.
@@ -18,6 +19,8 @@ import type { Env } from "./env.js";
      deleted on the spot, in auth/session.ts);
    - profile tombstones, a year after the deletion they record;
    - the daily mail counters, after a week;
+   - leaderboard tickets that were never spent, once they have expired
+     (a spent ticket is deleted when it is spent, in lb/routes.ts);
    - the R2 objects of deleted accounts, which are swept once more each
      hour for a day after the deletion and then the id is forgotten.
 
@@ -90,6 +93,10 @@ export async function runSweep(env: Env): Promise<void> {
     `DELETE FROM profile_tombstones WHERE rowid IN
        (SELECT rowid FROM profile_tombstones WHERE deleted_at < ? LIMIT ?)`,
   ).bind(isoIn(-TOMBSTONE_TTL_DAYS * DAY_MS), BATCH).run()).meta.changes ?? 0);
+
+  await inRounds(async () => (await env.DB.prepare(
+    `DELETE FROM lb_tickets WHERE nonce IN (SELECT nonce FROM lb_tickets WHERE issued_at < ? LIMIT ?)`,
+  ).bind(isoIn(-TICKET_TTL_MS), BATCH).run()).meta.changes ?? 0);
 
   await env.DB.prepare(`DELETE FROM mail_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();

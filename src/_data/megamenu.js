@@ -10,6 +10,7 @@ import lessons from "./lessons.js";
 import drills from "./drills.js";
 import challenges from "./challenges.js";
 import { ACHIEVEMENTS } from "../assets/js/engine/achievements.js";
+import site from "./site.js";
 
 const N_LESSONS = lessons.length;
 const N_DRILLS = drills.length;
@@ -17,6 +18,17 @@ const N_CHALLENGES = challenges.length;
 const N_ACHIEVEMENTS = ACHIEVEMENTS.length;
 const N_ACH_GROUPS = new Set(ACHIEVEMENTS.map((a) => a.group)).size;
 const MID_LESSON = Math.max(1, Math.floor(N_LESSONS / 2));
+
+/* The leaderboards exist only in builds with accounts (src/
+   leaderboards.11tydata.js), so their links are only in those menus.
+   The hamburger panel and the footer iterate this same data, which is
+   why one test here is enough for all three. The menu gate
+   (scripts/check-menu-subtext.mjs) imports this file, so it must be run
+   with the same GT_ACCOUNTS as the build it checks. */
+const LEADERBOARD_ITEMS = site.accounts.enabled ? [
+  { chip: "LB", label: "Leaderboards", url: "/leaderboards/", desc: "Ranked runs, replayed and measured by the server. Submit only if you want to." },
+  { chip: "D", label: "Daily ranked run", url: "/practice/?ranked=daily", desc: "The same 50 words for everyone today. Needs an account." },
+] : [];
 
 const megamenu = [
   {
@@ -188,6 +200,7 @@ const megamenu = [
       {
         title: "Track + measure",
         items: [
+          ...LEADERBOARD_ITEMS,
           { chip: "PB", label: "Personal bests", url: "/stats/#mode-bests", desc: "Your top WPM by mode + duration." },
           { chip: "★", label: "Achievements", url: "/stats/#achievements-grid", desc: `${N_ACHIEVEMENTS} badges across ${N_ACH_GROUPS} categories.` },
           { chip: "📊", label: "WPM trend", url: "/stats/#trend", desc: "Last 30 sessions plotted as a line chart." },

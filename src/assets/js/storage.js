@@ -45,6 +45,13 @@ export const KEY_SYNC_DELETES = NS + "sync-deletes";
 // When this browser last compared itself with the account, so that not
 // every page load has to ask.
 export const KEY_SYNC_AT = NS + "sync-at";
+// The public profile switch as this browser last knew it, per account:
+// { account, on, profileId, sent }. A hint for the publisher
+// (sync/publish.js), which runs on every page while somebody is signed
+// in; the server's answer to GET /me/public, read by the Account card,
+// always overrides it. `sent` is the last summary this browser
+// published, so an unchanged one is not sent again.
+export const KEY_PUBLIC = NS + "public-profile";
 
 /* A stable per-browser id. Needed because the adaptive model merges as
    a per-device counter (see sync/merge.js) -- two devices each keep

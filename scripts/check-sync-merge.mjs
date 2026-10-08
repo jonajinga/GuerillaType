@@ -45,13 +45,16 @@ function device(id, profile = blank()) {
 }
 /* One finished run, written the way session-recorder.js writes it: the
    totals go up, the day and hour buckets go up, the model is replaced. */
-function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 30000, keys = { a: 5 }, miss = [], at } = {}) {
+function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 30000, keys = { a: 5 }, miss = [], at, xp = 0 } = {}) {
   const p = dev.p;
   const stamp = at || `${day}T${hour}:00:${String(seq++ % 60).padStart(2, "0")}.000Z`;
   p.sessions.unshift({ id: `s_${dev.id}_${seq}`, at: stamp, mode: "time", wpm, acc, chars, correctChars: chars - 3, ms, suspect: false });
   p.lifetime.sessions += 1; p.lifetime.chars += chars; p.lifetime.correctChars += chars - 3; p.lifetime.totalMs += ms;
   p.lifetime.bestWpm = Math.max(p.lifetime.bestWpm, wpm); p.lifetime.bestAccuracy = Math.max(p.lifetime.bestAccuracy, acc);
   const d = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 }; d.sessions++; d.timeMs += ms; d.chars += chars; p.daily[day] = d;
+  // XP the way session-recorder.js adds it: only when there is some, so
+  // a day and a lifetime that never earned any have no `xp` key at all.
+  if (xp > 0) { p.lifetime.xp = (p.lifetime.xp || 0) + xp; d.xp = (d.xp || 0) + xp; }
   const hk = `${day}T${hour}`;
   const h = p.hourly[hk] || { sessions: 0, timeMs: 0, chars: 0 }; h.sessions++; h.timeMs += ms; h.chars += chars; p.hourly[hk] = h;
   for (const [k, n] of Object.entries(keys)) {
@@ -186,6 +189,81 @@ test("lifetime bests are the best anywhere; the streak is recomputed across devi
   assert.equal(laptop.p.lifetime.bestAccuracy, 99);
   eq(recomputeStreak({ "2026-03-01": { sessions: 1 }, "2026-03-02": { sessions: 1 }, "2026-03-05": { sessions: 1 }, "2026-03-06": { sessions: 1 } }),
     { streakDays: 2, lastDay: "2026-03-06" });
+});
+
+/* ---------------- XP (M4): an own-contribution sum ----------------
+
+   XP is earned in the browser (engine/xp.js) and kept as lifetime.xp and
+   daily[day].xp. It is public the moment somebody turns a public profile
+   on, so the two ways a sum can go wrong across devices -- counted twice
+   when a device folds another in, or inflated a little on every round
+   trip -- would both end up on a page other people read. These are the
+   same laws the other sums are held to, for this one. */
+
+test("XP: each run's points are counted once, however many devices fold them in", () => {
+  const a = type(device("devA"), { day: "2026-05-01", xp: 120 });
+  const b = type(type(device("devB"), { day: "2026-05-01", xp: 80 }), { day: "2026-05-02", xp: 30 });
+  const c = device("devC");
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); catchUp(c, [upload(a), upload(b)]);
+  for (const d of [a, b, c]) {
+    assert.equal(d.p.lifetime.xp, 230, d.id);
+    assert.equal(d.p.daily["2026-05-01"].xp, 200, d.id);
+    assert.equal(d.p.daily["2026-05-02"].xp, 30, d.id);
+  }
+  // What each would upload is still only what it earned itself.
+  assert.equal(ownOf(a.p).lifetime.xp, 120);
+  assert.equal(ownOf(b.p).lifetime.xp, 110);
+  assert.equal(ownOf(c.p).lifetime.xp, undefined, "a device that earned nothing contributes no XP (and no xp key)");
+});
+
+test("XP: THE ROUND TRIP does not inflate it", () => {
+  const a = type(device("devA"), { day: "2026-05-01", xp: 100 });
+  const b = type(device("devB"), { day: "2026-05-02", xp: 40 });
+  catchUp(a, [upload(b)]);
+  type(a, { day: "2026-05-03", xp: 7 });
+  catchUp(b, [upload(a)]);
+  for (let i = 0; i < 3; i++) { catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); }
+  const c = catchUp(device("devC"), [upload(a), upload(b)]);
+  for (const d of [a, b, c]) {
+    assert.equal(d.p.lifetime.xp, 147, d.id);
+    eq([d.p.daily["2026-05-01"].xp, d.p.daily["2026-05-02"].xp, d.p.daily["2026-05-03"].xp], [100, 40, 7], d.id);
+  }
+  eq(comparable(a.p), comparable(b.p));
+  // Folding the same blobs in again changes nothing.
+  const once = clone(a.p);
+  catchUp(a, [upload(b)]); catchUp(a, [upload(b)]);
+  eq(a.p, once);
+});
+
+test("XP: a day and a lifetime that never earned any keep their old shape", () => {
+  const a = type(device("devA"), { day: "2026-05-01" });
+  const b = type(device("devB"), { day: "2026-05-01", xp: 9 });
+  type(b, { day: "2026-05-02" });
+  catchUp(a, [upload(b)]);
+  eq(a.p.daily["2026-05-02"], { sessions: 1, timeMs: 30000, chars: 100 }, "no xp: 0 written into a day without XP");
+  eq(a.p.daily["2026-05-01"], { sessions: 2, timeMs: 60000, chars: 200, xp: 9 });
+  const quiet = catchUp(device("devQ"), [upload(type(device("devR"), { day: "2026-05-04" }))]);
+  assert.equal("xp" in quiet.p.lifetime, false, "a profile that never earned XP has no lifetime.xp after a fold");
+  assert.equal("xp" in ownOf(quiet.p).lifetime, false, "and uploads none");
+});
+
+test("XP: a blob from a device that predates XP takes nothing away", () => {
+  const a = type(device("devA"), { day: "2026-05-01", xp: 60 });
+  const old = upload(type(device("devOld"), { day: "2026-05-01" }));
+  delete old.own.lifetime.xp;                  // an older build never wrote one
+  catchUp(a, [old]);
+  assert.equal(a.p.lifetime.xp, 60);
+  assert.equal(a.p.daily["2026-05-01"].xp, 60);
+  assert.equal(a.p.daily["2026-05-01"].sessions, 2);
+});
+
+test("XP: a backup of the same profile takes the larger total, never the sum", () => {
+  const a = type(type(device("devA"), { day: "2026-05-01", xp: 50 }), { day: "2026-05-02", xp: 25 });
+  const backup = clone(a.p);
+  type(a, { day: "2026-05-03", xp: 5 });
+  const merged = mergeSnapshot(a.p, backup, { now: Date.parse("2026-06-01T00:00:00Z") });
+  assert.equal(merged.lifetime.xp, 80);
+  assert.equal(merged.daily["2026-05-01"].xp, 50);
 });
 
 /* ---------------- rule 2: model ---------------- */

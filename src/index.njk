@@ -114,12 +114,12 @@ pageSlug: "home"
     </article>
     <article class="inside-card">
       <h3 class="inside-card__title">{{ challenges.length }} challenges</h3>
-      <p class="inside-card__desc">Sprint, marathon, code mode, numbers gauntlet, pangram run. Concrete goals, local bests, no leaderboards.</p>
+      <p class="inside-card__desc">Sprint, marathon, code mode, numbers gauntlet, pangram run. Concrete goals, local bests{% if site.accounts.enabled %}, scored on your device{% else %}, no leaderboards{% endif %}.</p>
       <a class="inside-card__cta" href="/challenges/">See all →</a>
     </article>
     <article class="inside-card">
       <h3 class="inside-card__title">Privacy first</h3>
-      <p class="inside-card__desc">{% if site.accounts.enabled %}No account needed. No tracking cookies. Your progress lives in your browser, and in your account only if you want it to.{% else %}No accounts. No cookies. localStorage only.{% endif %} The keys you press never leave your device unless you press Share.</p>
+      <p class="inside-card__desc">{% if site.accounts.enabled %}No account needed. No tracking cookies. Your progress lives in your browser, and in your account only if you want it to.{% else %}No accounts. No cookies. localStorage only.{% endif %} The keys you press never leave your device unless you press Share{% if site.accounts.enabled %}, or Submit on a ranked run{% endif %}.</p>
       <a class="inside-card__cta" href="/analytics/">What I track →</a>
     </article>
     <article class="inside-card">

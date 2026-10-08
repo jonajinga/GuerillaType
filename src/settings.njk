@@ -69,6 +69,30 @@ description: "Tune the typing experience, manage profiles, export or import your
           <p class="settings-card__sub">Profiles in your account are kept up to date on every device you sign in on. Keystroke replays and imported texts stay on the device they were made on.</p>
         </div>
       </div>
+
+      <hr class="settings-card__rule">
+
+      {# Public profile (M4). Off until the person turns it on, and the
+         sentence under the switch is the whole list of what is
+         published: it is the same list the Worker accepts (anything
+         else is dropped on the server), so the page cannot promise
+         less than is sent. Wired by account-panel.js; the publishing
+         itself is sync/publish.js. #}
+      <div class="settings-card__field" id="account-public">
+        <span class="settings-card__label">Public profile</span>
+        <div class="settings-card__sync">
+          <div class="settings__row settings-card__switch">
+            <span>Show a public profile</span>
+            <label class="toggle"><input type="checkbox" id="account-public-toggle" disabled><span class="toggle__track"></span></label>
+          </div>
+          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labelled as recorded here, not verified. Turning it off deletes the page at once.</p>
+          <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
+          <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
+          <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
+            <button type="button" class="btn btn--small" id="account-public-switch">Show this profile instead</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   {% endif %}

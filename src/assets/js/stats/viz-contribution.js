@@ -28,10 +28,10 @@ export function renderContribution(svg, dailyMap, opts = {}) {
     : new Date();
   const onSelect = opts.onSelect || null;
 
-  if (view === "year") return renderYear(svg, dailyMap, onSelect, anchor);
+  if (view === "year") return renderYear(svg, dailyMap, onSelect, anchor, opts);
   if (view === "month") return renderMonth(svg, dailyMap, onSelect, anchor);
   if (view === "week") return renderWeek(svg, dailyMap, onSelect, anchor);
-  return renderYear(svg, dailyMap, onSelect, anchor);
+  return renderYear(svg, dailyMap, onSelect, anchor, opts);
 }
 
 const bucket = (ms) => {
@@ -42,7 +42,14 @@ const bucket = (ms) => {
   return 4;
 };
 
-function renderYear(svg, dailyMap, onSelect, today) {
+/* `opts.levelOf(day)` and `opts.tipOf(iso, day)` let a caller whose day
+   buckets hold less than the profile's own draw the same grid. The
+   public profile page (pages/u-boot.js) is that caller: what a person
+   publishes is sessions per day and nothing else, so the shade there
+   comes from the session count, where the stats page shades by time. */
+function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
+  const levelOf = typeof opts.levelOf === "function" ? opts.levelOf : (day) => bucket(day?.timeMs);
+  const tipOf = typeof opts.tipOf === "function" ? opts.tipOf : null;
   const cell = 11, gap = 2;
   const cols = 53, rows = 7;
   const W = cols * (cell + gap) + 30;
@@ -65,11 +72,11 @@ function renderYear(svg, dailyMap, onSelect, today) {
       if (d > today) continue;
       const iso = ymdLocal(d);
       const day = dailyMap[iso];
-      const lvl = bucket(day?.timeMs);
+      const lvl = levelOf(day);
       const x = c * (cell + gap) + 18;
       const y = r * (cell + gap);
       const rect = el("rect", { x, y, width: cell, height: cell, class: "contrib__cell", "data-level": String(lvl), "data-iso": iso, role: "button", tabindex: 0 });
-      rect.setAttribute("data-tip", day
+      rect.setAttribute("data-tip", tipOf ? tipOf(iso, day) : day
         ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
         : `<strong>${iso}</strong><br>No activity`);
       if (onSelect) {

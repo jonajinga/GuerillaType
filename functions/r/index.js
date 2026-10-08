@@ -1,8 +1,9 @@
 /* GET /r/ -- a shared run, with a preview card a scraper can read.
  *
  * Cloudflare Pages runs this file for /r and /r/ (and only those: see
- * src/_routes.json, which is copied to the deploy root). Everything
- * else on the site is served straight from the static bucket.
+ * src/_routes.json, which is copied to the deploy root; the only other
+ * routes there are /u and /u/*, for functions/u/[[handle]].js).
+ * Everything else on the site is served straight from the static bucket.
  *
  * What it does is small on purpose, because the Workers Free plan
  * allows 10 ms of CPU per request: fetch the static /r/index.html

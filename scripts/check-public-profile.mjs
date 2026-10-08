@@ -1,0 +1,638 @@
+#!/usr/bin/env node
+/* Public profiles (M4), end to end, in whichever mode the site was BUILT.
+
+   The promises this gate holds, in the order they matter:
+
+     - NOTHING IS PUBLIC BY DEFAULT. A signed-in person's browser sends
+       no summary until they turn "Show a public profile" on, and the
+       switch starts off.
+     - WHAT IS PUBLISHED IS EXACTLY THE LIST. Numbers only: level, XP,
+       streak, timed and word-count bests, an achievement count, sessions
+       per day. Never the profile's name, never a word.
+     - EVERY NUMBER IS LABELLED. What the server replayed itself is
+       "Verified"; everything else is "As recorded in the owner's
+       browser". The two never look alike.
+     - TURNING IT OFF REMOVES IT. The page 404s at once, and so does an
+       old handle after a new one is picked.
+     - A VISITOR IS NOBODY'S BUSINESS. Someone reading a profile loads
+       none of the code that acts for a signed-in person (sync engine,
+       publisher, Account card) and, when the Pages Function has put the
+       profile in the page, makes no request to the API at all.
+
+   Both builds:
+     A. lib/og/u-meta.js in Node (the preview strings and the path rule),
+        and src/_routes.json (the Function is routed, and Cloudflare will
+        accept the file).
+
+   OFF (the default build): there is no /u/ page, and the Pages Function
+   answers a profile address with the site's own 404.
+
+   ON (GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:<port>): this starts
+   the real Worker (`wrangler dev`, local D1 and R2 in a throwaway
+   directory), signs in by email with the local Worker's dev link, and
+   drives the real pages against it:
+     B. The Account card: off by default, the sentence, nothing sent.
+     C. Turning it on: one PUT, carrying only the listed keys; the link.
+     D. The API's GET /u/<handle> holds the numbers the profile has.
+     E. The page, served the way production serves it: the real
+        functions/u/[[handle]].js run in Node (see the HTMLRewriter note
+        below), its output handed to a browser with no session. Right
+        numbers, right labels, a verified leaderboard row, the calendar,
+        and no account code and no API request.
+     F. The same page from a plain static host (no Function): one
+        anonymous request to the API, and the same page.
+     G. Republishing: after a sync cycle, only when something changed,
+        and from any page.
+     H. Off: DELETE, the page 404s, the publisher is no longer loaded.
+     I. A new handle moves the page; the old address 404s.
+
+   About the HTMLRewriter used in E: Cloudflare's is lol-html in the
+   Worker runtime, which Node does not have. The stand-in below supports
+   exactly what the Function uses (a selector by tag and by one attribute,
+   setAttribute, setInnerContent, after) on the tags the Function touches,
+   and, like lol-html, it only ever matches tags that are really in the
+   source. That last point is not academic: the minified page has no
+   <head> tag at all, and an earlier draft of the Function that appended
+   to <head> would have done nothing in production.
+
+   Usage: node scripts/check-public-profile.mjs   (needs _site served; BASE_URL)
+          npm run public-profile */
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
+const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" && detail != null ? "  " + String(detail).slice(0, 300) : ""}`);
+}
+function die(msg) { console.error("\n" + msg + "\n"); process.exit(2); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/* A status, with the body read: a response left unread keeps a handle
+   open, and Node on Windows aborts at exit over it. */
+const statusOf = async (url) => { const r = await fetch(url); await r.text(); return r.status; };
+
+const SETTINGS = join(ROOT, "_site", "settings", "index.html");
+if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first: OG_SKIP=1 npm run build");
+const apiOf = (html) => {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const v = m && (m[1] ?? m[2] ?? m[3]);
+  return v ? v.replace(/\/$/, "") : null;
+};
+const API = apiOf(readFileSync(SETTINGS, "utf8"));
+
+/* ---------------- an HTMLRewriter for Node (see the note above) ---------------- */
+class NodeHTMLRewriter {
+  constructor() { this.rules = []; }
+  on(selector, handlers) {
+    const m = /^([a-z][a-z0-9-]*)(?:\[([a-z:-]+)="([^"]*)"\])?$/i.exec(selector);
+    if (!m) throw new Error("NodeHTMLRewriter: unsupported selector " + selector);
+    this.rules.push({ tag: m[1].toLowerCase(), attr: m[2] ? m[2].toLowerCase() : null, value: m[3], handlers });
+    return this;
+  }
+  transform(res) {
+    const rules = this.rules;
+    const body = new ReadableStream({
+      async start(c) {
+        const html = await res.text();
+        c.enqueue(new TextEncoder().encode(rewrite(html, rules)));
+        c.close();
+      },
+    });
+    return new Response(body, { headers: res.headers });
+  }
+}
+const ATTR_RE = /([^\s=>/]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+function elementFor(tag, attrText) {
+  const attrs = new Map();
+  let m;
+  ATTR_RE.lastIndex = 0;
+  while ((m = ATTR_RE.exec(attrText))) attrs.set(m[1].toLowerCase(), m[2] ?? m[3] ?? m[4] ?? "");
+  return {
+    tag, attrs, inner: null, after: "",
+    getAttribute(n) { return attrs.has(n) ? attrs.get(n) : null; },
+    setAttribute(n, v) { attrs.set(n.toLowerCase(), String(v)); },
+    setInnerContent(html) { this.inner = String(html); },
+    after(html) { this.after += String(html); },
+  };
+}
+const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const serialise = (el) => `<${el.tag}${[...el.attrs].map(([k, v]) => ` ${k}="${escAttr(v)}"`).join("")}>`;
+function rewrite(html, rules) {
+  const apply = (el) => {
+    let hit = false;
+    for (const r of rules) {
+      if (r.tag !== el.tag) continue;
+      if (r.attr && el.getAttribute(r.attr) !== r.value) continue;
+      hit = true;
+      r.handlers.element(el);
+    }
+    return hit;
+  };
+  // <title>…</title>: the one element with content the Function touches.
+  html = html.replace(/<title\b([^>]*)>([\s\S]*?)<\/title>/i, (all, attrText, inner) => {
+    const el = elementFor("title", attrText);
+    el.inner = inner;
+    if (!apply(el)) return all;
+    return `${serialise(el)}${el.inner}</title>${el.after}`;
+  });
+  // Void elements (meta, link): attributes only.
+  return html.replace(/<(meta|link)\b([^>]*?)\/?>/gi, (all, tag, attrText) => {
+    const el = elementFor(tag.toLowerCase(), attrText);
+    return apply(el) ? serialise(el) + el.after : all;
+  });
+}
+globalThis.HTMLRewriter = NodeHTMLRewriter;
+const fn = await mod("functions/u/[[handle]].js");
+
+/* Run the Pages Function for one path, against the static server for
+   ASSETS and the real API for the profile. */
+async function runFunction(path) {
+  const env = {
+    // Buffered, so a response the Function decides not to read (a 404
+    // shell) does not leave a socket open for Node to trip over at exit.
+    ASSETS: {
+      fetch: async (req) => {
+        const r = await fetch(B + new URL(req.url).pathname);
+        return new Response(await r.arrayBuffer(), { status: r.status, headers: r.headers });
+      },
+    },
+  };
+  const res = await fn.onRequestGet({ request: new Request(B + path), env, params: {} });
+  return { status: res.status, headers: res.headers, html: await res.text() };
+}
+const metaContent = (html, attr, name) => {
+  const tag = (html.match(new RegExp(`<meta\\b[^>]*\\b${attr}=["']?${name.replace(/[:]/g, "\\:")}["']?[^>]*>`, "i")) || [])[0];
+  if (!tag) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  return m ? (m[1] ?? m[2] ?? m[3]).replace(/&quot;/g, '"').replace(/&amp;/g, "&") : null;
+};
+const titleOf = (html) => ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").replace(/&amp;/g, "&");
+
+/* ---- A ---- */
+console.log("\n## A. lib/og/u-meta.js");
+const um = await mod("lib/og/u-meta.js");
+{
+  chk(um.handleFromPath("/u/AmberFox123") === "AmberFox123" && um.handleFromPath("/u/AmberFox123/") === "AmberFox123", "a handle is read from /u/<handle>, with or without the slash");
+  chk([ "/u/", "/u", "/u/a/b", "/u/x", "/u/%3Cscript%3E", "/u/a%20b", "/r/AmberFox123"].every((p) => um.handleFromPath(p) === null), "anything else is no handle at all");
+  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { xp: 1234, level: 6, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
+  const m = um.uMeta(sample, { origin: "https://example.test" });
+  chk(m.ok && m.title === "AmberFox123 on GuerillaType", "the title is the handle", m.title);
+  chk(/Level 6 · 1,234 XP · 3-day streak · best 81 wpm \(60 s\) · Early adopter/.test(m.description), "the description is the numbers, and only known badges", m.description);
+  chk(m.url === "https://example.test/u/AmberFox123" && m.image === "https://example.test/assets/img/og-default.png", "absolute url and image");
+  const v = um.uMeta({ ...sample, verified: { "time-60": { wpm: 90.4 } } }, {});
+  chk(/best 90 wpm \(60 s, verified\)/.test(v.description), "a verified 60-second run is the headline, and says so", v.description);
+  const bad = um.uMeta({ ...sample, handle: "<b>Evil</b>" }, { handle: "AmberFox123" });
+  chk(!bad.ok && !/Evil/.test(JSON.stringify(bad)), "an answer whose handle is not a handle is shown as no profile", bad.title);
+  const evil = um.pageData({ handle: "x", summary: { note: "</script><script>alert(1)</script>" } }, true);
+  chk(!/<\/script/i.test(evil) && JSON.parse(evil).summary.note.includes("</script>"), "the page data cannot close its <script>, and still says what it said");
+  chk(um.pageData(null, false) === '{"notFound":true}', "a missing profile is handed to the page as notFound");
+  const unk = um.uMeta(null, { handle: "AmberFox123", unknown: true });
+  chk(unk.title === "AmberFox123 on GuerillaType" && !/not exist|not made it public/.test(unk.description), "when the API could not be asked, the preview claims neither way", unk.description);
+
+  /* The Function's routes. Cloudflare refuses the WHOLE _routes.json
+     (every Function, /r/ included) when a rule overlaps a splat rule:
+     the first draft listed "/u/" beside "/u/*", and `wrangler pages
+     dev` said so. The same rule, checked here without wrangler. */
+  const routes = JSON.parse(readFileSync(join(ROOT, "src", "_routes.json"), "utf8"));
+  const inc = routes.include || [];
+  chk(inc.includes("/u") && inc.includes("/u/*") && inc.includes("/r") && inc.includes("/r/"), "src/_routes.json routes /u and /u/* to the Function, beside /r", inc.join(" "));
+  const overlaps = [];
+  for (const list of [inc, routes.exclude || []]) {
+    for (const a of list) {
+      if (!a.endsWith("/*")) continue;
+      const stem = a.slice(0, -1);
+      for (const b of list) if (b !== a && b.startsWith(stem)) overlaps.push(`${b} under ${a}`);
+    }
+  }
+  chk(overlaps.length === 0, "and no rule overlaps a splat rule (Cloudflare rejects the file if one does)", overlaps.join(", "));
+}
+
+
+/* ------------------------------------------------------------------ */
+if (!API) {
+  console.log(`\nThis build has accounts OFF (no gt-api tag on ${B}/settings/). Checking that profiles are absent.`);
+  console.log("\n## OFF. No /u/ page, and the Function answers with the site's 404");
+  chk(!existsSync(join(ROOT, "_site", "u", "index.html")), "no /u/ shell was built");
+  const r = await fetch(B + "/u/");
+  await r.text();
+  chk(r.status === 404, "the static host has nothing at /u/", r.status);
+  const out = await runFunction("/u/SomeHandle123");
+  chk(out.status === 404, "the Function answers a profile address with 404", out.status);
+  const site404 = readFileSync(join(ROOT, "_site", "404.html"), "utf8");
+  chk(out.html === site404, "with the site's own 404 page, not a page about profiles");
+  chk(!/gt-u-data|Public profile/.test(out.html), "and nothing about profiles in it");
+  const settings = readFileSync(SETTINGS, "utf8");
+  chk(!/account-public|Show a public profile/.test(settings), "the settings page has no public-profile switch");
+  console.log(`\n${pass} passed, ${fail} failed   (accounts OFF build)`);
+  /* exitCode, not process.exit(): Node on Windows can abort with a libuv
+     assertion when it exits with fetch sockets still closing. The rest of
+     the file is the else branch, left unindented to keep its diff readable. */
+  process.exitCode = fail ? 1 : 0;
+} else {
+
+console.log(`\nThis build has accounts ON, with the API at ${API}.`);
+const apiUrl = new URL(API);
+if (!/^(localhost|127\.0\.0\.1)$/.test(apiUrl.hostname) || apiUrl.protocol !== "http:") {
+  die(`This build points at ${API}. This gate drives a LOCAL Worker only. Rebuild with GT_ACCOUNTS=1 GT_API_ORIGIN=http://localhost:8795`);
+}
+if (!existsSync(join(ROOT, "_site", "u", "index.html"))) die("_site/u/index.html is missing from an accounts-on build.");
+
+/* ---- the Worker ---- */
+const PORT = apiUrl.port || "80";
+const WRANGLER = join(ROOT, "workers", "api", "node_modules", "wrangler", "bin", "wrangler.js");
+if (!existsSync(WRANGLER)) die("workers/api/node_modules is missing. Run: npm --prefix workers/api ci");
+const stateDir = mkdtempSync(join(tmpdir(), "gt-api-"));
+const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
+const wr = (args) => spawnSync(process.execPath, [WRANGLER, ...args], { cwd: join(ROOT, "workers", "api"), encoding: "utf8", env: wrEnv });
+const mig = wr(["d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir]);
+if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
+let apiLog = "";
+const api = spawn(process.execPath, [
+  WRANGLER, "dev", "--port", PORT, "--persist-to", stateDir,
+  "--var", `APP_ORIGIN:${B}`,
+  "--var", "STATE_SECRET:local-gate-state-secret-0123456789",
+  "--var", "DEV_LINKS:1",
+  "--show-interactive-dev-session=false",
+], { cwd: join(ROOT, "workers", "api"), env: wrEnv });
+api.stdout.on("data", (d) => { apiLog += d; });
+api.stderr.on("data", (d) => { apiLog += d; });
+function stopApi() {
+  try {
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(api.pid), "/T", "/F"]);
+    else api.kill("SIGTERM");
+  } catch {}
+  try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
+}
+process.on("exit", stopApi);
+process.on("SIGINT", () => { stopApi(); process.exit(130); });
+let up = false;
+for (let i = 0; i < 120 && !up; i++) {
+  try { const r = await fetch(`${API}/health`); up = r.ok; await r.text(); } catch {}
+  if (!up) await sleep(500);
+}
+if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" + apiLog.slice(-1500)); }
+
+const { buildSummary } = await mod("src/assets/js/engine/public-summary.js");
+const { localDayIso } = await mod("src/assets/js/util/format.js");
+const { levelFor } = await mod("src/assets/js/engine/xp.js");
+
+/* The profile this browser holds: known numbers, a name that must never
+   be published, and things that must be left out (a quote best, a day
+   more than a year ago). */
+const now = new Date();
+const day = (n) => localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
+const PROFILE_ID = "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b";
+const SECRET_NAME = "Zebra Quartz Secret";
+function seededProfile() {
+  return {
+    version: 6, id: PROFILE_ID, name: SECRET_NAME, createdAt: "2026-01-01T00:00:00.000Z",
+    settings: { language: "en-1k", layout: "qwerty" }, preferences: {},
+    lifetime: { sessions: 12, chars: 6000, correctChars: 5800, totalMs: 600000, bestWpm: 81.3, bestAccuracy: 99, streakDays: 3, lastDay: day(0), xp: 1234 },
+    perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {}, missedWords: {}, missedWordsPeak: 0,
+    sessions: [], hourly: {},
+    daily: {
+      [day(0)]: { sessions: 2, timeMs: 60000, chars: 500, xp: 60 },
+      [day(-1)]: { sessions: 1, timeMs: 30000, chars: 250 },
+      [day(-2)]: { sessions: 7, timeMs: 30000, chars: 250 },
+      [day(-400)]: { sessions: 5, timeMs: 30000, chars: 250 },
+    },
+    achievements: ["first-session", "ten-sessions", "streak-3"],
+    modeBests: {
+      "time:60": { wpm: 81.25, acc: 97.4, at: "2026-09-01T00:00:00.000Z" },
+      "words:50": { wpm: 77, acc: 99, at: "2026-09-02T00:00:00.000Z" },
+      "time:15": { wpm: 92.5, acc: 95, at: "2026-09-03T00:00:00.000Z" },
+      "quote:short": { wpm: 70, acc: 96, at: "2026-09-04T00:00:00.000Z" },
+    },
+    challengeBests: {}, lessonBests: {}, lessonResults: [], sessionsByLesson: {}, bookProgress: {}, corpusProgress: {},
+    gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} }, collections: [],
+  };
+}
+
+const looksLikeApi = (u) => { try { return new URL(u).origin === apiUrl.origin; } catch { return false; } };
+const ACCOUNT_CODE = /\/assets\/js\/(sync\/engine\.js|sync\/publish\.js|pages\/account-panel\.js)/;
+/* Pages in E, G and H are handed to the browser with route.fulfill (the
+   Function's output), and Chrome counts a fulfilled document as public
+   and would refuse its requests to the Worker on localhost (Local
+   Network Access). In production the API is a public host and the
+   question never arises, so the check is switched off for this gate. */
+const browser = await chromium.launch({
+  args: ["--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"],
+});
+// The visitor page's errors, printed if the run stops part way.
+let vErrorsOut = [];
+
+try {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  let apiCalls = [];
+  page.on("request", (r) => {
+    if (looksLikeApi(r.url())) apiCalls.push({ method: r.method(), path: new URL(r.url()).pathname, body: r.postData() });
+  });
+  let jsSeen = [];
+  page.on("request", (r) => { if (ACCOUNT_CODE.test(r.url())) jsSeen.push(new URL(r.url()).pathname); });
+
+  // Seed the profile, then sign in.
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.evaluate(([p]) => {
+    localStorage.setItem("tt:profiles", JSON.stringify([p]));
+    localStorage.setItem("tt:active-profile", JSON.stringify(p.id));
+    localStorage.setItem("tt:meta", JSON.stringify({ version: 6 }));
+  }, [seededProfile()]);
+  const expected = buildSummary(seededProfile(), now);
+
+  const openSettings = async () => {
+    await page.goto(B + "/settings/", { waitUntil: "load" });
+    await page.waitForSelector("#account-card");
+    await page.waitForTimeout(500);
+  };
+  async function signIn(email) {
+    await openSettings();
+    await page.fill("#signin-email", email);
+    const [res] = await Promise.all([
+      page.waitForResponse((r) => r.url() === `${API}/auth/email` && r.request().method() === "POST"),
+      page.click("#signin-email-send"),
+    ]);
+    const body = await res.json();
+    await page.goto(body.devLink, { waitUntil: "load" });
+    await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin, { timeout: 20000 }), page.click("button[type=submit]")]);
+    await page.waitForSelector("#account-card");
+  }
+  const pubState = () => page.evaluate(() => ({
+    checked: document.getElementById("account-public-toggle").checked,
+    disabled: document.getElementById("account-public-toggle").disabled,
+    linkShown: !document.getElementById("account-public-link").hidden,
+    href: document.getElementById("account-public-href").getAttribute("href"),
+    text: document.getElementById("account-public-what").textContent,
+    status: document.getElementById("account-public-status").hidden ? "" : document.getElementById("account-public-status").textContent,
+    handle: document.getElementById("account-handle").textContent,
+  }));
+  const waitEnabled = () => page.waitForFunction(() => !document.getElementById("account-public-toggle").disabled, null, { timeout: 15000 });
+
+  /* ---- B ---- */
+  console.log("\n## B. The switch starts off, and nothing is sent");
+  apiCalls = [];
+  await signIn("gate-pub-" + Date.now() + "@example.com");
+  await waitEnabled();
+  await page.waitForTimeout(800);
+  let st = await pubState();
+  const handle = st.handle;
+  chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
+  chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
+  chk(/level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days/.test(st.text)
+    && /no profile name, no email, no text you typed/.test(st.text), "the sentence beside it says exactly what would be published");
+  chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
+  chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+  const pre = await fetch(`${API}/u/${handle}`);
+  await pre.text();
+  chk(pre.status === 404, "GET /u/<handle> is a 404 before it is turned on", pre.status);
+  chk(!jsSeen.includes("/assets/js/sync/publish.js"), "the publisher has not even been downloaded", jsSeen.join(" "));
+
+  /* ---- C ---- */
+  console.log("\n## C. Turning it on");
+  apiCalls = [];
+  const [putRes] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.click("label.toggle:has(#account-public-toggle)"),
+  ]);
+  chk(putRes.status() === 200, "one PUT /me/public, accepted", putRes.status());
+  const putBody = JSON.parse(putRes.request().postData() || "{}");
+  chk(JSON.stringify(Object.keys(putBody).sort()) === '["profileId","summary"]' && putBody.profileId === PROFILE_ID, "it carries the profile id and the summary, nothing else", Object.keys(putBody).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","level","streakDays","xp"]', "the summary has exactly the six listed keys", Object.keys(putBody.summary || {}).join(","));
+  chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
+  chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
+  await page.waitForTimeout(400);
+  st = await pubState();
+  chk(st.checked && st.linkShown && st.href === `/u/${handle}`, "the switch is on, and the card links to /u/<handle>", JSON.stringify({ checked: st.checked, href: st.href }));
+  chk(/Zebra Quartz Secret/.test(st.status), "the card tells its owner (only) which profile is shown", st.status);
+  chk(apiCalls.filter((c) => c.method === "PUT").length === 1, "exactly one PUT", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+
+  /* ---- D ---- */
+  console.log("\n## D. What the API now serves");
+  const pubRes = await fetch(`${API}/u/${handle}`);
+  const pub = await pubRes.json();
+  chk(pubRes.status === 200 && pub.handle === handle, "GET /u/<handle> answers", pubRes.status);
+  chk(/max-age=60/.test(pubRes.headers.get("cache-control") || ""), "cached for a minute", pubRes.headers.get("cache-control"));
+  chk(pub.summary.xp === 1234 && pub.summary.level === levelFor(1234).level && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "xp, level, streak and achievements are the profile's", JSON.stringify({ xp: pub.summary.xp, level: pub.summary.level, streak: pub.summary.streakDays, ach: pub.summary.achievements }));
+  chk(JSON.stringify(pub.summary.bests) === JSON.stringify({ "time:15": { wpm: 92.5, acc: 95 }, "time:60": { wpm: 81.25, acc: 97.4 }, "words:50": { wpm: 77, acc: 99 } }), "the bests are the timed and word-count ones", JSON.stringify(pub.summary.bests));
+  chk(JSON.stringify(pub.summary.activity) === JSON.stringify({ [day(-2)]: 7, [day(-1)]: 1, [day(0)]: 2 }), "the activity is the last year's sessions per day", JSON.stringify(pub.summary.activity));
+  chk(Array.isArray(pub.badges) && pub.badges.some((b) => b.id === "early-adopter"), "the account's badges come from the server", JSON.stringify(pub.badges));
+  chk(!JSON.stringify(pub).includes(SECRET_NAME) && !/@example\.com/.test(JSON.stringify(pub)), "the public answer holds no name and no email address");
+
+  // A verified leaderboard entry, written straight into the local D1 as
+  // the Worker would after replaying a run. (Submitting a real ranked run
+  // is the leaderboards gate's job; this one needs only the label.)
+  const userId = await page.evaluate(async (a) => (await (await fetch(a + "/auth/me", { credentials: "include" })).json()).user.id, API);
+  const ins = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+    `INSERT INTO lb_entries (board, period, user_id, wpm, raw, acc, consistency, ms, at, proof_key, seed) VALUES ('time-60', 'all', '${userId}', 88.5, 90.1, 98.2, 80, 60000, '2026-10-01T00:00:00.000Z', NULL, 12345)`]);
+  chk(ins.status === 0, "a verified time-60 entry is in the local database", (ins.stderr || "").slice(-200));
+  await sleep(300);
+  const withV = await (await fetch(`${API}/u/${handle}`)).json();
+  chk(withV.verified && withV.verified["time-60"] && withV.verified["time-60"].wpm === 88.5, "and the API reports it as verified", JSON.stringify(withV.verified));
+
+  /* ---- E ---- */
+  console.log("\n## E. The page, as production serves it, to a visitor with no session");
+  const fnOut = await runFunction(`/u/${handle}`);
+  chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
+  chk(titleOf(fnOut.html) === `${handle} on GuerillaType`, "the title is rewritten to the handle", titleOf(fnOut.html));
+  chk(metaContent(fnOut.html, "property", "og:title") === `${handle} on GuerillaType` && /Level 6 · 1,234 XP · 3-day streak · best 89 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
+    "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
+  chk(metaContent(fnOut.html, "property", "og:url") === `${B}/u/${handle}`, "og:url is the profile's address", metaContent(fnOut.html, "property", "og:url"));
+  chk(/noindex/.test(fnOut.headers.get("x-robots-tag") || "") && /max-age=60/.test(fnOut.headers.get("cache-control") || ""), "noindex, and a minute of cache", `${fnOut.headers.get("x-robots-tag")} ${fnOut.headers.get("cache-control")}`);
+  chk(/<script type="application\/json" id="gt-u-data">/.test(fnOut.html), "the profile is in the page");
+
+  const visitor = await browser.newContext({ serviceWorkers: "block" });
+  const vpage = await visitor.newPage();
+  const vErrors = [];
+  vpage.on("pageerror", (e) => vErrors.push(String(e)));
+  // A page served with a 404 status (section H, on purpose) logs one
+  // "Failed to load resource" for itself; that is the point, not an error.
+  vpage.on("console", (m) => { if (m.type() === "error" && !/status of 404/.test(m.text())) vErrors.push("console: " + m.text()); });
+  vErrorsOut = vErrors;
+  let vApi = [], vJs = [], vThird = [];
+  vpage.on("request", (r) => {
+    const u = r.url();
+    if (looksLikeApi(u)) vApi.push({ path: new URL(u).pathname, cookie: r.headers()["cookie"] || "" });
+    if (ACCOUNT_CODE.test(u)) vJs.push(new URL(u).pathname);
+    if (/umami|instant\.page|cloudflareinsights/.test(u)) vThird.push(u);
+  });
+  await vpage.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fnOut.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fnOut.html }));
+  await vpage.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await vpage.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+  await vpage.waitForTimeout(500);
+  const view = () => vpage.evaluate(() => {
+    const q = (s) => document.querySelector(s);
+    const rows = [...document.querySelectorAll("#u-bests tbody tr")].map((tr) => ({
+      kind: tr.dataset.kind, key: tr.dataset.key,
+      wpm: tr.querySelector('[data-col="wpm"]').textContent, acc: tr.querySelector('[data-col="acc"]').textContent,
+      label: tr.querySelector("td:last-child .u-tag").textContent,
+    }));
+    return {
+      handle: q("#u-handle").textContent,
+      level: q('[data-u="level"]').textContent, xp: q('[data-u="xp"]').textContent,
+      streak: q('[data-u="streak"]').textContent, achievements: q('[data-u="achievements"]').textContent,
+      into: q('[data-u="into"]').textContent,
+      selfLabel: q('[data-u="self-label"]').textContent,
+      badges: [...document.querySelectorAll("#u-badges li")].map((li) => li.textContent),
+      rows,
+      cells: [...document.querySelectorAll("#u-activity .contrib__cell")].filter((c) => c.getAttribute("data-level") !== "0").map((c) => c.getAttribute("data-iso") + ":" + c.getAttribute("data-level")),
+      sum: q("#u-activity-sum").textContent,
+      text: document.body.innerText,
+      title: document.title,
+    };
+  });
+  let v = await view();
+  chk(v.handle === handle, "the handle", v.handle);
+  chk(v.level === "6" && v.xp === "1,234" && v.streak === "3d" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
+  chk(/244 of 345 XP to level 7/.test(v.into), "how far into the level", v.into);
+  chk(/As recorded in the owner.s browser/.test(v.selfLabel), "and those four are labelled as recorded in the owner's browser", v.selfLabel);
+  chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
+  const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
+  chk(row("verified", "time-60") && row("verified", "time-60").wpm === "89" && /Verified: replayed by the server/.test(row("verified", "time-60").label), "the verified 60-second run, labelled verified", JSON.stringify(row("verified", "time-60")));
+  chk(row("self", "time:60") && row("self", "time:60").wpm === "81" && row("self", "time:60").acc === "97.4%" && /As recorded in the owner.s browser/.test(row("self", "time:60").label), "the browser's own 60-second best, labelled as recorded in the browser", JSON.stringify(row("self", "time:60")));
+  chk(v.rows.findIndex((r) => r.key === "time-60") === v.rows.findIndex((r) => r.key === "time:60") - 1, "verified first, then the browser's own for the same test");
+  chk(row("self", "time:15") && row("self", "words:50") && v.rows.length === 4, "every published best has a row, and nothing else does", v.rows.map((r) => r.kind + ":" + r.key).join(" "));
+  chk(v.rows.filter((r) => r.kind === "self").every((r) => !/Verified/.test(r.label)) && v.rows.filter((r) => r.kind === "verified").every((r) => !/browser/.test(r.label)), "the two labels are never mixed up");
+  chk(JSON.stringify(v.cells.sort()) === JSON.stringify([`${day(-2)}:4`, `${day(-1)}:1`, `${day(0)}:2`].sort()), "the calendar shades exactly the published days, by session count", v.cells.join(" "));
+  chk(/10 sessions on 3 days in the last year/.test(v.sum), "and sums them", v.sum);
+  chk(!v.text.includes(SECRET_NAME) && !/@example\.com/.test(v.text), "the page shows no profile name and no email");
+  chk(vApi.length === 0, "the visitor's browser made NO request to the API: the profile came in the page", vApi.map((c) => c.path).join(" "));
+  chk(vJs.length === 0, "and loaded no sync engine, publisher or Account card", vJs.join(" "));
+  chk(vThird.length === 0, "and no analytics or third-party script (the address is somebody's handle)", vThird.join(" "));
+
+  /* ---- F ---- */
+  console.log("\n## F. The same page from a plain static host");
+  /* The shell is fetched from the static server itself (the request is
+     redirected to /u/, the address bar keeps /u/<handle>), not handed
+     over with route.fulfill: Chrome treats a fulfilled document as
+     coming from the public internet, and then refuses its request to a
+     Worker on localhost as a public-to-loopback request. Production has
+     no such question: the API is a public host. */
+  await vpage.unroute(`${B}/u/${handle}`);
+  await vpage.route(`${B}/u/${handle}`, (route) => route.continue({ url: `${B}/u/` }));
+  vApi = [];
+  await vpage.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await vpage.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+  await vpage.waitForTimeout(300);
+  v = await view();
+  chk(vApi.length === 1 && vApi[0].path === `/u/${handle}`, "without the Function, the page asks the API once, for this profile", vApi.map((c) => c.path).join(" "));
+  chk(vApi.every((c) => !c.cookie), "with no cookie: a public read is not told who is asking");
+  chk(v.level === "6" && v.xp === "1,234" && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xp} ${v.rows.length}`);
+  // A signed-in visitor: still nothing sent but the read.
+  const signedPage = await ctx.newPage();
+  const sApi = [];
+  signedPage.on("request", (r) => { if (looksLikeApi(r.url())) sApi.push(r.method() + " " + new URL(r.url()).pathname); });
+  signedPage.on("console", (m) => { if (m.type() === "error") errors.push("owner page: " + m.text()); });
+  await signedPage.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 200, headers: { "content-type": "text/html; charset=utf-8" }, body: fnOut.html }));
+  await signedPage.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await signedPage.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+  await signedPage.waitForTimeout(800);
+  chk(!sApi.some((x) => /^(PUT|DELETE|POST) /.test(x)), "the owner reading their own page writes nothing", sApi.join(", "));
+  await signedPage.close();
+
+  /* ---- G ---- */
+  console.log("\n## G. Republished after a sync, only when it changed, from any page");
+  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  jsSeen = [];
+  apiCalls = [];
+  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.waitForTimeout(1200);
+  chk(jsSeen.includes("/assets/js/sync/publish.js"), "with the switch on, the publisher runs on other pages too", jsSeen.join(" "));
+  chk(!apiCalls.some((c) => c.method === "PUT"), "and sends nothing when nothing changed", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+  apiCalls = [];
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: [] } })));
+  await page.waitForTimeout(2500);
+  chk(!apiCalls.some((c) => c.method === "PUT"), "a sync cycle that changed nothing sends nothing", apiCalls.map((c) => c.method + " " + c.path).join(", "));
+  // A run's worth of change, as a sync would leave it.
+  await page.evaluate(([d]) => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+    ps[0].lifetime.xp = 1500;
+    ps[0].daily[d] = { ...(ps[0].daily[d] || {}), sessions: (ps[0].daily[d] ? ps[0].daily[d].sessions : 0) + 1, xp: 326 };
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+  }, [day(0)]);
+  apiCalls = [];
+  const [rePut] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.evaluate(() => window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: [] } }))),
+  ]);
+  chk(rePut.status() === 200, "a sync cycle after a change republishes", rePut.status());
+  await sleep(1200);
+  const after = await (await fetch(`${API}/u/${handle}`)).json();
+  chk(after.summary.xp === 1500 && after.summary.activity[day(0)] === 3, "and the public page has the new numbers", `${after.summary.xp} ${after.summary.activity[day(0)]}`);
+  chk(apiCalls.filter((c) => c.method === "PUT").length === 1, "with one request", apiCalls.filter((c) => c.method === "PUT").length);
+
+  /* ---- H ---- */
+  console.log("\n## H. Turning it off");
+  await openSettings();
+  await waitEnabled();
+  await page.waitForTimeout(500);
+  chk((await pubState()).checked, "on a fresh visit the card reads the switch from the server: on");
+  const [delRes] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "DELETE", { timeout: 15000 }),
+    page.click("label.toggle:has(#account-public-toggle)"),
+  ]);
+  chk(delRes.status() === 200, "one DELETE /me/public", delRes.status());
+  await page.waitForTimeout(400);
+  st = await pubState();
+  chk(!st.checked && !st.linkShown, "the switch is off and the link is gone");
+  const gone = await fetch(`${API}/u/${handle}`);
+  await gone.text();
+  chk(gone.status === 404, "GET /u/<handle> is a 404 at once", gone.status);
+  const fnGone = await runFunction(`/u/${handle}`);
+  chk(fnGone.status === 404 && titleOf(fnGone.html) === "No such profile on GuerillaType", "the page answers 404, and says there is no such profile", `${fnGone.status} ${titleOf(fnGone.html)}`);
+  await vpage.unroute(`${B}/u/${handle}`);
+  await vpage.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: 404, headers: { "content-type": "text/html; charset=utf-8" }, body: fnGone.html }));
+  await vpage.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+  await vpage.waitForSelector("#u-missing:not([hidden])", { timeout: 15000 });
+  chk(await vpage.evaluate(() => document.getElementById("u-card").hidden && !document.body.innerText.includes("1,234")), "the visitor sees no numbers");
+  jsSeen = [];
+  apiCalls = [];
+  await page.goto(B + "/stats/", { waitUntil: "load" });
+  await page.waitForTimeout(1200);
+  chk(!jsSeen.includes("/assets/js/sync/publish.js"), "the publisher is no longer loaded", jsSeen.join(" "));
+
+  /* ---- I ---- */
+  console.log("\n## I. A new handle moves the page");
+  await openSettings();
+  await waitEnabled();
+  await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/me/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.click("label.toggle:has(#account-public-toggle)"),
+  ]);
+  chk((await statusOf(`${API}/u/${handle}`)) === 200, "turned on again, the page is back");
+  await page.click("#account-reroll");
+  await page.waitForFunction((old) => document.getElementById("account-handle").textContent !== old, handle, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  st = await pubState();
+  chk(st.handle !== handle && st.href === `/u/${st.handle}` && st.checked, "the card links to the new address", `${handle} -> ${st.href}`);
+  chk((await statusOf(`${API}/u/${handle}`)) === 404, "the old address is a 404");
+  chk((await statusOf(`${API}/u/${st.handle}`)) === 200, "the new one works");
+
+  chk(errors.length === 0 && vErrors.length === 0, "no uncaught page errors", [...errors, ...vErrors].slice(0, 2).join(" | "));
+  await visitor.close();
+  await ctx.close();
+} catch (e) {
+  chk(false, "the run completed without throwing", String((e && e.stack) || e).split("\n").slice(0, 4).join(" | "));
+  for (const x of vErrorsOut.slice(0, 6)) console.log("     visitor: " + x);
+  const reqs = apiLog.split(/\r?\n/).filter((l) => /\[wrangler:info\]\s+(GET|POST|PUT|DELETE|OPTIONS)\s/.test(l)).slice(-12);
+  for (const l of reqs) console.log("     " + l.replace(/\x1b\[[0-9;]*m/g, "").trim());
+} finally {
+  await browser.close();
+  stopApi();
+}
+
+console.log(`\n${pass} passed, ${fail} failed   (accounts ON build)`);
+process.exitCode = fail ? 1 : 0;
+}

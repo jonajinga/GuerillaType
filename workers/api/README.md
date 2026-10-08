@@ -77,7 +77,13 @@ for a sign-in redirect, so that matters.
 - **Retention is enforced, hourly.** `src/sweep.ts`, on a Cron Trigger.
   Signed-out sessions are deleted at once, expired ones within the hour; a
   used sign-in link once it expires, an unused one about a day after it
-  expired; deletion records after a year.
+  expired; deletion records after a year; unspent leaderboard tickets once
+  they expire.
+- **Leaderboard numbers are the server's own.** A ranked run starts with a
+  signed, single-use ticket that fixes its text; the submitted keystroke
+  log is replayed with the same verifier the site uses
+  (`src/assets/js/engine/verify.js`, bundled by relative import) and the
+  claimed numbers are only compared with the replay. See `src/lb/routes.ts`.
 
 ## Routes
 
@@ -98,6 +104,23 @@ for a sign-in redirect, so that matters.
 | PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob; 409 if the profile was deleted, unless `resurrect=1` |
 | GET | `/sync/:profileId/:deviceId` | yes | read one device's blob |
 | DELETE | `/sync/:profileId` | yes | forget a profile on every device, and remember that it was forgotten |
+| GET | `/me/public` | yes | `{ public, handle, profileId?, updatedAt? }`: is my public profile on |
+| PUT | `/me/public` | yes | `{ profileId, summary }` (16 KB max): publish; the summary is validated and clamped, unknown keys dropped |
+| DELETE | `/me/public` | yes | withdraw it; the row is deleted |
+| GET | `/me/badges` | yes | `{ badges: [{ id, grantedAt }] }` |
+| GET | `/u/:handle` | — | `{ handle, since, updatedAt, summary, verified, badges }`; 404 unless public; cached 60 s |
+| POST | `/lb/ticket` | yes | `{ board }` -> `{ ticket, seed, board, period, issuedAt, expiresAt }`; single use, ten minutes |
+| POST | `/lb/submit` | yes | `{ ticket, log, claimed: { wpm, raw, acc, ms }, board?, prefs? }` (64 KB max): replay and rank |
+| GET | `/lb/:board?period=&friends=1` | optional | top 100, plus `me` when signed in; public and cached 60 s when signed out |
+| GET | `/lb/:board/proof/:handle?period=` | — | an entry's stored keystroke log, seed and text; cached 60 s |
+| DELETE | `/lb/me` | yes | remove all my entries and proofs |
+| POST | `/lb/report` | yes | `{ board, period, handle, reason }`; ten a day |
+| GET | `/friends` | yes | `{ following: [{ handle, mutual, public }], followers: [handle] }` |
+| POST | `/friends/:handle` | yes | follow (100 max) -> `{ handle, mutual }` |
+| DELETE | `/friends/:handle` | yes | unfollow |
+| GET | `/blocks` | yes | `{ blocked: [handle] }` |
+| POST | `/blocks/:handle` | yes | block: hides their entries from me and removes follows both ways |
+| DELETE | `/blocks/:handle` | yes | unblock |
 
 ## Local development
 

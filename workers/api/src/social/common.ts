@@ -1,0 +1,67 @@
+import { HttpError, readBodyCapped } from "../http.js";
+import { clientKey } from "../auth/routes.js";
+import type { Env } from "../env.js";
+
+/* Helpers shared by the public profile, leaderboard and follow routes. */
+
+/* Generated handles (auth/handle.ts): two capitalised words and three
+   digits, sometimes with a "-xxxx" discriminator. Anything outside this
+   shape cannot be a handle, so it is refused before it reaches a query. */
+export const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
+
+/* One limiter (SOCIAL_LIMIT in wrangler.jsonc) for the whole surface.
+   Signed-in requests are keyed by account, as /sync is; the public reads
+   (a profile page, a board) by client address, as /auth is. */
+async function limitKey(env: Env, key: string): Promise<void> {
+  if (!env.SOCIAL_LIMIT) return;
+  const { success } = await env.SOCIAL_LIMIT.limit({ key });
+  if (!success) throw new HttpError(429, "rate_limited", "Too many requests. Try again shortly.");
+}
+export const limitUser = (env: Env, userId: string) => limitKey(env, "u:" + userId);
+export const limitClient = (env: Env, request: Request) =>
+  limitKey(env, "ip:" + clientKey(request.headers.get("CF-Connecting-IP")));
+
+/* A handle to an account id, or null. Exact match: handles are typed
+   exactly (there is no search), and the UNIQUE index on users.handle is
+   case-sensitive, so a case-folded lookup would scan the table. */
+export async function userIdByHandle(env: Env, handle: string): Promise<string | null> {
+  if (!HANDLE_RE.test(handle)) return null;
+  const row = await env.DB.prepare(`SELECT id FROM users WHERE handle = ?`).bind(handle).first<{ id: string }>();
+  return row ? row.id : null;
+}
+
+/* Public reads are cached for a minute by whoever may cache them. A
+   response that depends on who is asking (a board with "me", a friends
+   filter, hidden blocked entries) must never be: it is private and not
+   stored. Vary covers the credentials too, so a browser cannot hand a
+   signed-in response to a signed-out request or the other way round. */
+export function cacheHeaders(personal: boolean): Record<string, string> {
+  return {
+    "Cache-Control": personal ? "private, no-store" : "public, max-age=60",
+    "Vary": "Origin, Cookie, Authorization",
+  };
+}
+
+/* A JSON body, refused past `max` bytes (413) or when it does not parse
+   to an object (400). */
+export async function readJsonObject(request: Request, max: number, tooLarge: string): Promise<Record<string, unknown>> {
+  const bytes = await readBodyCapped(request, max, tooLarge);
+  let value: unknown;
+  try {
+    value = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw new HttpError(400, "bad_json", "The request body is not valid JSON.");
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new HttpError(400, "bad_json", "The request body must be a JSON object.");
+  }
+  return value as Record<string, unknown>;
+}
+
+export const round2 = (x: number) => Math.round(x * 100) / 100;
+
+export const isDay = (s: unknown): s is string => {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const t = Date.parse(s + "T00:00:00Z");
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === s;
+};

@@ -1,0 +1,215 @@
+/* The ranked-run verifier: a keystroke log and the text it was typed
+   against go in, the numbers the server will put on a board come out,
+   with a list of reasons the run cannot go on one.
+
+   Shared, unchanged, by the API Worker (workers/api bundles it by
+   relative import, and POST /lb/submit runs it on every submission) and
+   the browser (which can run it before offering "Submit to leaderboard",
+   so a run the server would refuse is never sent). It must stay pure:
+   no DOM, no fetch, no globals.
+
+   It is built on engine/metrics.js analyseRun, the same walk the results
+   card and the /r/ replay use, and scripts/check-verify.mjs drives the
+   real typing engine over random ranked runs and requires this to agree
+   with it. A ranked run is typed with every setting that changes what a
+   key means switched off (ranked.js RANKED_PREFS), so there is one way
+   to read a log, and a log typed with a forgiving setting reads back as
+   the slower, less accurate run it would have been without it.
+
+   What it checks, beyond reading the numbers back:
+   - the run is whole: no pause marker, no "stopped" marker; a words
+     board reached the last character and nothing was typed after it; a
+     time board has no key long after the bell;
+   - accuracy at least 75 %, net speed at most 250 wpm;
+   - the timing looks like a person: the median gap between keys is not
+     under 30 ms, there is no stretch of more than ten gaps under 15 ms,
+     and over 50 keys or more the gaps are not all within a few ms of
+     each other (a script replaying keys at a fixed rate).
+
+   What it does NOT check, because it cannot know: the ticket, the time
+   since the ticket, the account's age, and the numbers the browser
+   claimed. Those are the Worker's (workers/api/src/lb/routes.ts). */
+
+import { analyseRun, consistency as consistencyOf } from "./metrics.js";
+import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
+import { boardSpec, RANKED_PREFS } from "./ranked.js";
+
+export const VERIFY_LIMITS = Object.freeze({
+  minAcc: 75,
+  maxWpm: 250,
+  /* Median gap between keys under this is not a person. */
+  medianMs: 30,
+  /* More than `burstRun` consecutive gaps under `burstMs`. */
+  burstMs: 15,
+  burstRun: 10,
+  /* Standard deviation of the gaps under this, over at least
+     `evenMinKeys` keys: a metronome, not a hand. */
+  evenStdMs: 4,
+  evenMinKeys: 50,
+  /* A time board's engine ends the run on the first frame after the
+     bell; a key in that frame is logged. Anything this far past the
+     bell was not typed during the run. */
+  overtimeMs: 1000,
+  /* Far more entries than any human run of the longest board. Keeps the
+     replay's cost bounded whatever arrives. */
+  maxEntries: 6000,
+});
+
+function median(sorted) {
+  const n = sorted.length;
+  if (!n) return 0;
+  const m = n >> 1;
+  return n % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+}
+
+function stdev(a) {
+  if (a.length < 2) return 0;
+  let s = 0;
+  for (const x of a) s += x;
+  const m = s / a.length;
+  let v = 0;
+  for (const x of a) v += (x - m) * (x - m);
+  return Math.sqrt(v / (a.length - 1));
+}
+
+/* A log entry as decodeLog (share/codec.js) produces it: a one-code-
+   point string and a finite, non-negative delta in ms. */
+function wellFormed(entry) {
+  if (!Array.isArray(entry) || entry.length < 2) return false;
+  const op = entry[0];
+  const d = entry[1];
+  if (typeof op !== "string" || op.length < 1 || op.length > 2) return false;
+  if (op.length === 2 && Array.from(op).length !== 1) return false;
+  return typeof d === "number" && Number.isFinite(d) && d >= 0;
+}
+
+/* The timing checks, on the gaps between consecutive log entries (the
+   first entry's delta is the time from the start of the run to the
+   first key, which is 0, and is not a gap). */
+export function timingFlags(entries) {
+  const L = VERIFY_LIMITS;
+  const gaps = [];
+  for (let i = 1; i < entries.length; i++) gaps.push(entries[i][1]);
+  const flags = [];
+  if (!gaps.length) return flags;
+  const sorted = gaps.slice().sort((a, b) => a - b);
+  if (median(sorted) < L.medianMs) flags.push("bot_median");
+  let run = 0, longest = 0;
+  for (const g of gaps) {
+    run = g < L.burstMs ? run + 1 : 0;
+    if (run > longest) longest = run;
+  }
+  if (longest > L.burstRun) flags.push("bot_burst");
+  if (entries.length >= L.evenMinKeys && stdev(gaps) < L.evenStdMs) flags.push("bot_even");
+  return flags;
+}
+
+/* The per-word speeds the engine's consistency figure is made of
+   (typing-engine.js onChar, perWordWpm), for a run typed with ranked
+   settings: free typing, nothing folded or skipped. A word is scored on
+   the correct space that ends it, as its letters over the time since the
+   previous correct space; the last word of a text has no space after it
+   and is never scored. analyseRun's word bursts are a different figure
+   (they count the space and rewind the clock on a correction), which is
+   why this short walk exists rather than reusing them. */
+function engineWordWpm(entries, text) {
+  const arr = Array.from(text);
+  const out = [];
+  let cursor = 0, t = 0, wordStart = 0;
+  for (const [op, d] of entries) {
+    t += d;
+    if (op === MARK_PAUSE) continue;
+    if (op === MARK_END) break;
+    if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
+      let steps = 1;
+      if (op === MARK_WORD_BACKSPACE) {
+        steps = 0;
+        let i = cursor - 1;
+        while (i >= 0 && arr[i] === " ") { steps++; i--; }
+        while (i >= 0 && arr[i] !== " ") { steps++; i--; }
+        if (steps === 0) steps = 1;
+      }
+      cursor = Math.max(0, cursor - steps);
+      continue;
+    }
+    const expected = arr[cursor];
+    if (expected === undefined) continue;
+    if (expected === " " && op === " ") {
+      let n = 0;
+      for (let i = cursor - 1; i >= 0 && arr[i] !== " "; i--) n++;
+      const wordMs = t - wordStart;
+      const wpm = (n / 5) / (wordMs / 60000 || 1);
+      if (wpm > 0 && wpm < 400) out.push(wpm);
+      wordStart = t;
+    }
+    cursor++;
+  }
+  return out;
+}
+
+/* verifyRun({ target, log, board })
+     target  the text, as rankedText(board, seed) builds it
+     log     the keystroke log: [[op, deltaMs], ...] as the engine keeps
+             it and share/codec.js decodeLog returns it
+     board   a board id from ranked.js BOARDS
+   -> { wpm, raw, acc, consistency, ms, chars, correctChars, cursor,
+        lastKeyAt, flags }
+   `chars` is keystrokes, as in the engine's result. `flags` is empty for
+   a run that may go on the board. */
+export function verifyRun({ target, log, board } = {}) {
+  const L = VERIFY_LIMITS;
+  const flags = [];
+  const spec = boardSpec(board);
+  const zero = (extra) => ({
+    wpm: 0, raw: 0, acc: 0, consistency: 0, ms: 0, chars: 0, correctChars: 0, cursor: 0, lastKeyAt: 0,
+    flags: [...flags, ...extra],
+  });
+  if (!spec) return zero(["board"]);
+  const entries = Array.isArray(log) ? log : [];
+  if (!entries.length) return zero(["empty"]);
+  if (entries.length > L.maxEntries) return zero(["too_long"]);
+  if (!entries.every(wellFormed)) return zero(["bad_log"]);
+
+  const text = String(target || "");
+  const length = Array.from(text).length;
+  for (const e of entries) {
+    if (e[0] === MARK_PAUSE && !flags.includes("paused")) flags.push("paused");
+    if (e[0] === MARK_END && !flags.includes("stopped")) flags.push("stopped");
+  }
+
+  const timed = spec.mode === "time";
+  const durationMs = spec.duration * 1000;
+  const a = analyseRun(entries, text, { prefs: RANKED_PREFS, ms: timed ? durationMs : 0 });
+
+  if (timed) {
+    if (a.lastKeyAt > durationMs + L.overtimeMs) flags.push("overtime");
+  } else {
+    if (a.cursor < length) flags.push("short");
+    /* The engine ends a words run on the key that reaches the end of the
+       text, so that key is the last one in the log. If the log without
+       its last entry had already reached the end, keys were typed after
+       the run was over. */
+    else if (entries.length > 1 && analyseRun(entries.slice(0, -1), text, { prefs: RANKED_PREFS }).cursor >= length) {
+      flags.push("overrun");
+    }
+  }
+
+  if (a.accuracy < L.minAcc) flags.push("accuracy");
+  if (a.wpm > L.maxWpm) flags.push("speed");
+  flags.push(...timingFlags(entries));
+
+  return {
+    wpm: a.wpm,
+    raw: a.raw,
+    acc: a.accuracy,
+    consistency: consistencyOf(engineWordWpm(entries, text)),
+    ms: a.ms,
+    chars: a.totalKeys,
+    correctChars: a.correctKeys,
+    cursor: a.cursor,
+    lastKeyAt: a.lastKeyAt,
+    flags,
+  };
+}
+
+export default { verifyRun, timingFlags, VERIFY_LIMITS };

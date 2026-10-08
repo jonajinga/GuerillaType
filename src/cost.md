@@ -42,7 +42,7 @@ Signed out, there is no database entry for you: your data lives in your browser'
 
 ### One small application server
 
-Every interactive feature — typing, stats, adaptive learning — runs in the visitor's browser using vanilla JavaScript. Two things run at Cloudflare's edge: the share page, where a link's preview tags are filled in before the page goes out, and the account service, a single Worker that handles sign-in and holds synced profiles for whoever asks it to. An anonymous visit never calls it. Both run on the free Workers plan, which allows 100,000 requests a day.
+Every interactive feature — typing, stats, adaptive learning — runs in the visitor's browser using vanilla JavaScript. Two things run at Cloudflare's edge: the share page, where a link's preview tags are filled in before the page goes out, and the account service, a single Worker that handles sign-in and holds synced profiles for whoever asks it to. An anonymous visit never calls it, unless the visitor asks the leaderboards page to show the boards. Both run on the free Workers plan, which allows 100,000 requests a day.
 {% else %}### No database
 
 There is no database. Every user's data lives in their browser's `localStorage`. I never touch it, never store it, never have to back it up. The cost of "user data" is zero because I don't have any.

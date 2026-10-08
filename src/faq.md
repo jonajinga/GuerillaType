@@ -53,7 +53,11 @@ Because the layout in Settings does not match the one your system types with. Ty
 
 Pasting would let you "type" thousands of words instantly and skew your stats. The keys you actually press are what builds the adaptive model. I block `paste` events and reject `inputType === "insertFromPaste"` — both belt and suspenders.
 
-## Can I sync between devices?
+{% if site.accounts.enabled %}## What does my public profile show?
+
+Only if you turn it on: your level, XP, current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labelled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labelled verified. Turn the switch off and the page is deleted at once.
+
+{% endif %}## Can I sync between devices?
 
 {% if site.accounts.enabled %}Yes. Sign in on both devices (Settings → Account) and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.{% else %}No, by design. Use Settings → Export JSON, then Import JSON on the other device.{% endif %}
 
@@ -85,9 +89,9 @@ Yes — type a few sessions and check `/stats/`. The keyboard heatmap will visib
 
 Once loaded, mostly yes — the engine, all stats, and saved custom texts work without a network connection. Loading a fresh quote needs network, but everything else (practice, adaptive, custom, drills) runs locally.
 
-## Why no leaderboards?
+## {% if site.accounts.enabled %}How do the leaderboards work?{% else %}Why no leaderboards?{% endif %}
 
-{% if site.accounts.enabled %}Not yet. They are planned, and built so that a run reaches a board only when you press Submit, after the server has replayed its keystrokes to check them. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.{% else %}Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.{% endif %}
+{% if site.accounts.enabled %}Sign in, open [Leaderboards](/leaderboards/) and press Play ranked. A ranked run is typed against a text the server picks, with the default settings and no pause, and an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board: the server replays your keystrokes, and if they pass its checks, its own numbers go on the board with your handle and a replay anyone can watch. Only your fastest run per board stays, and Remove my entries takes them all down. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.{% else %}Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.{% endif %}
 
 ## Can I contribute?
 

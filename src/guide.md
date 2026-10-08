@@ -198,7 +198,17 @@ What happens to your text:
 
 To type a saved text: click the "Type" button on its card. Each segment is one practice round.
 
-## Stats dashboard
+## XP and levels
+
+XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 2x at a 100-day streak), plus 50 for the first run of the day. Flagged and failed runs earn nothing. Level L needs 49 × (L − 1) + 100 XP to reach the next.
+
+{% if site.accounts.enabled %}## Leaderboards and public profiles
+
+**Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or Stop. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused.
+
+**Public profile.** Settings → Account → Show a public profile. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page.
+
+{% endif %}## Stats dashboard
 
 The [stats page](/stats/) summarizes everything you've typed. Six components:
 
