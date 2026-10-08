@@ -43,6 +43,7 @@ import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgrad
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
 import { planSync, describeSync, lastActivity } from "./reconcile.js";
+import { readSession } from "../auth/session.js";
 
 /* After a change, upload this much later, with whatever else has changed
    by then. Long enough that a run of quick restarts is one upload and
@@ -198,18 +199,36 @@ async function upload(profile, deviceId, resurrect, keepalive) {
 
 /* ---------------- one cycle ---------------- */
 
+/* Is the session this browser holds still the one sync is running for?
+   A tab can miss a sign-out, or a different person signing in, made in
+   another tab; account.js hears of it through a storage event, but
+   nothing is sent on the strength of that alone. Every cycle and every
+   send on page hide checks first. */
+const sessionIsStill = (id) => {
+  try { const s = readSession(); return !!(s && s.user && s.user.id === id); } catch { return false; }
+};
+
 const seenOf = (devices) => Object.fromEntries(devices.map((d) => [d.deviceId, d.updatedAt]));
 const isMine = (p) => !!(user && p && p.sync && p.sync.mode === "account" && p.sync.account === user.id);
 /* The bookkeeping of a profile that has just become part of this
    account. `joinedAt` is read by reconcile.js: a profile added after a
    deletion of the same id is newer than that deletion. */
-const joinedSync = () => ({ mode: "account", account: user.id, base: {}, seen: {}, joinedAt: new Date().toISOString() });
+/* `joining` marks a profile that the person has just added to the
+   account and that this device has not yet folded against the
+   account's other copies. If the account turns out to hold the same id
+   already (a backup restored on two devices, both answering yes), the
+   first fold must use the joining rule, or this device's totals would
+   be counted on top of theirs. It is cleared by that fold, or as soon
+   as an upload shows that no other device holds the id. */
+const joinedSync = (joining) => ({ mode: "account", account: user.id, base: {}, seen: {}, joinedAt: new Date().toISOString(), ...(joining ? { joining: true } : {}) });
+const isJoining = (p) => !!(p && p.sync && p.sync.joining);
 const errText = (e) => String((e && e.message) || e);
 
 async function cycle() {
   const deviceId = getDeviceId();
   const account = user.id;
   const result = { adopted: 0, uploaded: 0, merged: 0, dropped: 0, failed: [] };
+  if (!sessionIsStill(account)) { stopSync(); return result; }
   setState({ status: "syncing" });
 
   // 1. Deletions made on this device, first, so the manifest reflects them.
@@ -255,7 +274,8 @@ async function cycle() {
       result.failed.push({ id: step.id, error: errText(e) });
     }
   }
-  if (!user || user.id !== account) return result;   // signed out while downloading
+  // Signed out while downloading, here or in another tab.
+  if (!user || user.id !== account || !sessionIsStill(account)) return result;
 
   // 4. Fold in and save: one step, no awaits. See the note at the top.
   const applied = apply(manifest, fetched, failedIds, deviceId, result);
@@ -352,7 +372,7 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
          on top of theirs. merge.js takes the larger of the two for each
          counter instead. And it must not upload before that has
          happened. */
-      const joining = !isMine(p);
+      const joining = !isMine(p) || isJoining(p);
       let ready = !joining;
       if (step.pull) {
         if (got) {
@@ -375,7 +395,9 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
 
     if (step.action === "upload") {
       const p = byId.get(step.id);
-      if (!isMine(p)) { byId.set(step.id, { ...p, sync: joinedSync() }); changed = true; }
+      // Not listed anywhere in the account: nobody else holds it, so
+      // everything it shows is this device's own, and joining is over.
+      if (!isMine(p) || isJoining(p)) { byId.set(step.id, { ...p, sync: joinedSync() }); changed = true; }
       uploads.push({ id: step.id, resurrect: !!step.resurrect });
       continue;
     }
@@ -499,7 +521,7 @@ export function decide(profileId, choice) {
   const list = getProfiles();
   const i = list.findIndex((p) => p.id === profileId);
   if (i < 0) return Promise.resolve(null);
-  list[i] = { ...list[i], sync: choice === "account" ? joinedSync() : { mode: "local" } };
+  list[i] = { ...list[i], sync: choice === "account" ? joinedSync(true) : { mode: "local" } };
   selfSaving = true;
   try { saveProfiles(list); } finally { selfSaving = false; }
   if (choice === "account") markDirty([profileId]);
@@ -541,6 +563,7 @@ function onProfileDeleted() {
    it simply stays queued and goes on the next page load. */
 function flushOnHide() {
   if (!user || document.visibilityState !== "hidden" || inFlight) return;
+  if (!sessionIsStill(user.id)) return;
   const dirty = readDirty();
   const ids = Object.keys(dirty);
   if (!ids.length) return;
@@ -602,13 +625,17 @@ export function stopSync() {
    signs up again, all of it is there to add. */
 export function forgetAccount(accountId) {
   const list = getProfiles();
-  let touched = false;
+  const gone = new Set();
   for (let i = 0; i < list.length; i++) {
     const s = list[i] && list[i].sync;
-    if (s && s.account === accountId) { const { sync, ...rest } = list[i]; list[i] = rest; touched = true; }
+    if (s && s.account === accountId) { gone.add(list[i].id); const { sync, ...rest } = list[i]; list[i] = rest; }
   }
-  if (touched) { selfSaving = true; try { saveProfiles(list); } finally { selfSaving = false; } }
-  writeJson(KEY_SYNC_DIRTY, null, true);
+  if (gone.size) { selfSaving = true; try { saveProfiles(list); } finally { selfSaving = false; } }
+  // Only this account's pending uploads go; another account signed in
+  // on this browser keeps its own.
+  const dirty = readDirty();
+  for (const id of Object.keys(dirty)) if (gone.has(id)) delete dirty[id];
+  writeJson(KEY_SYNC_DIRTY, dirty, !Object.keys(dirty).length);
   const rest = readDeletes().filter((d) => d.account !== accountId);
   writeJson(KEY_SYNC_DELETES, rest, !rest.length);
   writeJson(KEY_SYNC_AT, null, true);

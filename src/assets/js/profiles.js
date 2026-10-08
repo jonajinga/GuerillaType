@@ -263,6 +263,9 @@ function snapshotForStamps(p) {
     name: p.name,
   };
 }
+const parseMap = (json) => {
+  try { const v = JSON.parse(json); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
+};
 function stampChanges(next, before) {
   const now = new Date().toISOString();
   for (const [field, tsField] of [["settings", "settingsAt"], ["preferences", "preferencesAt"]]) {
@@ -272,6 +275,18 @@ function stampChanges(next, before) {
       if (after[k] === before[field][k]) continue;
       ts = ts || { ...(next[tsField] || {}) };
       ts[k] = now;
+      /* A value that is itself a map of switches (auto-advance, one per
+         mode) gets a stamp per part as well, "autoAdvance.book", so that
+         sync can keep the book switch turned on on the phone and the
+         lessons switch turned on on the laptop, instead of whichever
+         device saved last. The whole-key stamp stays for devices that
+         know nothing of parts. */
+      const av = parseMap(after[k]), bv = parseMap(before[field][k]);
+      if (av || bv) {
+        for (const sub of new Set([...Object.keys(av || {}), ...Object.keys(bv || {})])) {
+          if (JSON.stringify((av || {})[sub]) !== JSON.stringify((bv || {})[sub])) ts[k + "." + sub] = now;
+        }
+      }
     }
     if (ts) next[tsField] = ts;
   }

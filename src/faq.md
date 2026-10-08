@@ -29,7 +29,7 @@ Use the [Contribute hub](/contribute/). Eight forms cover quotes, books, parable
 
 ## Where is my data stored?
 
-In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share{% if site.accounts.enabled %} or sign in{% endif %}, and then a server sees numbers and a public content id, never what you typed. Clearing browser storage clears your data — export to JSON first if you want a backup. See the [Analytics page](/analytics/) for the full data story.
+In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share, and then a server sees numbers and a public content id, never what you typed.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data — export to JSON first if you want a backup. See the [Analytics page](/analytics/) for the full data story.
 
 ## What is in a share link?
 

@@ -50,6 +50,8 @@ const text = (html) => (html || "")
   .replace(/\s+/g, " ");
 
 const support = (await import(pathToFileURL(join(ROOT, "src", "_data", "support.js")).href)).default;
+/* Which build this is: the API tag is only in builds with accounts. */
+const ACCOUNTS = /<meta\b[^>]*\bname=["']?gt-api["']?/i.test(readFileSync(join(SITE, "settings", "index.html"), "utf8"));
 const supporters = (await import(pathToFileURL(join(ROOT, "src", "_data", "supporters.js")).href)).default;
 
 const DOMAINS = { stripe: /stripe\.com|buy\.stripe\.com/i, kofi: /ko-fi\.com/i, sponsors: /github\.com\/sponsors/i };
@@ -76,7 +78,10 @@ if (sp) {
   if (offered.length) chk(!/data-support-pending/.test(sp), "does not say the ways are being set up when some are live");
   else chk(/data-support-pending/.test(sp) && /being set up/.test(t), "says the ways are being set up while no link is filled in");
   chk(!/<(script|iframe|img)\b[^>]*(stripe|ko-fi|kofi|github\.com\/sponsors)/i.test(sp), "loads no script, frame or image from a payment processor");
-  for (const f of support.funds) chk(t.includes(f.item), `says what a donation pays for: ${f.item}`);
+  for (const f of support.funds) {
+    if (f.accounts && !ACCOUNTS) chk(!t.includes(f.item), `does not ask money for something this build does not have: ${f.item}`);
+    else chk(t.includes(f.item), `says what a donation pays for: ${f.item}`);
+  }
   if (offered.length) chk(t.includes("this site never sees your card"), "says the site never sees a card, beside the ways to give");
   for (const s of [
     "Nothing is unlocked.",

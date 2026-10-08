@@ -359,6 +359,23 @@ try {
   chk(JSON.parse(before)[0].id === after[0].id, "and signing out deleted nothing");
   chk((await dirty(laptop)) === null, "nothing is queued for an account that is not signed in");
 
+  /* ================================================================ F2 */
+  console.log("\n## F2. Wipe everything while signed in signs out on the server too");
+  await signIn(laptop, EMAIL);
+  chk((await cardState(laptop)).signedIn, "the laptop is signed in again");
+  await openSettings(laptop);
+  await laptop.page.click("#reset-all");
+  await laptop.page.waitForSelector("[data-ok]:visible");
+  const wipeWarning = await laptop.page.evaluate(() => document.querySelector("[data-message]").textContent);
+  chk(/signs you out/.test(wipeWarning), "the wipe dialog says it signs you out", wipeWarning.slice(0, 160));
+  await Promise.all([laptop.page.waitForEvent("load", { timeout: 20000 }).catch(() => null), laptop.page.click("[data-ok]:visible")]);
+  await settle(800);
+  const meAfterWipe = await laptop.page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
+  chk(meAfterWipe === 401, "the server no longer knows the laptop's session", String(meAfterWipe));
+  await laptop.page.goto(B + "/settings/?auth=ok", { waitUntil: "load" });
+  await settle(1200);
+  chk(!(await cardState(laptop)).signedIn, "so a sign-in marker cannot bring the previous person back");
+
   /* ================================================================ G */
   console.log("\n## G. Deleting the account leaves the phone's copy, now nobody's");
   await openSettings(phone);

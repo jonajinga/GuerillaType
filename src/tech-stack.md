@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 title: "Tech stack"
 eyebrow: "Under the hood"
-lede: "How GuerillaType is built. A static site, vanilla JavaScript, no frameworks. The only code that runs outside your browser is at Cloudflare's edge: the share page, and the optional account service."
+lede: "How GuerillaType is built. A static site, vanilla JavaScript, no frameworks. Almost everything runs in your browser; the little that does not runs at Cloudflare's edge."
 description: "Tech stack: Eleventy v3, Nunjucks, vanilla CSS, vanilla JS, Cloudflare Pages, Bunny Fonts. No frameworks, no build tooling beyond Eleventy itself."
 cta:
   title: "Follow the changes"

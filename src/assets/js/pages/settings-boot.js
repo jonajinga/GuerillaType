@@ -349,14 +349,52 @@ $("#reset-model").addEventListener("click", async () => {
 });
 $("#reset-all").addEventListener("click", async () => {
   const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
+  /* Signed in? Only builds with accounts carry the API tag, and only a
+     signed-in browser holds a session cache. Read straight from
+     storage so a build without accounts loads no account code here. */
+  let signedIn = false;
+  try { signedIn = !!document.querySelector('meta[name="gt-api"]') && !!JSON.parse(localStorage.getItem("tt:session.v1") || "null"); } catch {}
   const ok = await confirmModal({
     title: "Wipe all data on this device?",
     message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone."
+      + (signedIn ? " It also signs you out of your account on this device." : "")
       + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : ""),
     confirmLabel: "Wipe everything",
     danger: true,
   });
   if (!ok) return;
+  /* Sign out first, for real. Clearing the session cache alone left the
+     session cookie valid on the server, so on a shared computer the
+     next person to land on a sign-in return could find themselves
+     signed in as the previous one, with their profiles pulled back in.
+     The revoke is asked of the server before anything is erased; if
+     it cannot be reached, the person is told, because "wiped" should
+     not quietly mean "still signed in somewhere". */
+  if (signedIn) {
+    let revoked = false;
+    try {
+      const api = await import("../net/api.js");
+      await api.logout();
+      revoked = true;
+    } catch (e) {
+      revoked = !!(e && e.status === 401);   // already ended
+    }
+    try {
+      const account = await import("../account.js");
+      const engine = await account.loadSync();
+      if (engine) engine.stopSync();
+      account.forgetLocally();
+    } catch {}
+    if (!revoked) {
+      const go = await confirmModal({
+        title: "Could not sign out on the server",
+        message: "The server could not be reached, so your session there is still open until it expires. Wipe this device anyway? You can end every session later with Sign out everywhere.",
+        confirmLabel: "Wipe anyway",
+        danger: true,
+      });
+      if (!go) return;
+    }
+  }
   // Every tt:* key, not a named handful. The old list left the theme,
   // about 500 lesson bests, collections, drafts and flags behind, so a
   // "wiped" browser still showed mastered lessons. A wiped browser is

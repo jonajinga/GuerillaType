@@ -71,9 +71,22 @@ test("a second device that HAS been used keeps its work and asks; the account's 
 
 test("someone else's account is never fed this device's profiles", () => {
   // The laptop's profile belongs to account 2. Account 1 signs in on it.
+  // It is not even offered: "add it to my account" would put the same id
+  // in two accounts, which then swap it back and forth.
   const p = { ...used(), sync: { mode: "account", account: OTHER_USER, base: {}, seen: {} } };
-  const plan = planSync([p], { profiles: [], deleted: [] }, ctx());
-  assert.deepEqual(actions(plan), ["ask"]);
+  assert.deepEqual(planSync([p], { profiles: [], deleted: [] }, ctx()), [{ action: "other-account", id: p.id }]);
+  // Not even when this account happens to list the same id.
+  assert.deepEqual(planSync([p], { profiles: [remote(p.id, [[PHONE, "t1"]])], deleted: [] }, ctx()), [{ action: "other-account", id: p.id }]);
+  // Nor when it is empty: another person's untouched profile is not this account's first.
+  const e = { ...untouched(), sync: { mode: "account", account: OTHER_USER, base: {}, seen: {} } };
+  assert.deepEqual(planSync([e], { profiles: [], deleted: [] }, ctx()), [{ action: "other-account", id: e.id }]);
+});
+
+test("an untouched Default gives way when the account's profiles are already here", () => {
+  const mineHere = mine(used(), { [PHONE]: "t1" });
+  const d = untouched();
+  const plan = planSync([mineHere, d], { profiles: [remote(mineHere.id, [[DEV, "t0"], [PHONE, "t1"]])], deleted: [] }, ctx());
+  assert.deepEqual(stepFor(plan, d.id), { action: "discard-empty", id: d.id });
 });
 
 /* ---------------- "empty" is a promise about what may be thrown away ---------------- */
@@ -96,6 +109,10 @@ test("empty means nobody did anything, not just that nobody finished a test", ()
     { corpusProgress: { quotes: { q1: { at: "2026-01-02T00:00:00Z" } } } },
     { gameStats: { rounds: 1, highScore: 0 } },
     { gameStats: { rounds: 0, highScore: 12 } },
+    // What nine of the ten game pages actually write (snake-boot.js):
+    { gameStats: { rounds: 0, highScore: 0, byMode: { snake: { highScore: 120, bestStreak: 0, rounds: 1, totalCaught: 9, lastPlayedAt: "2026-05-01T00:00:00Z" } } } },
+    { achievements: ["first-run"] },
+    { daily: { "2026-05-01": { sessions: 0, timeMs: 1000, chars: 3 } } },
     // Things a person did that are not typing:
     { nameAt: "2026-01-02T00:00:00Z" },
     { settingsAt: { language: "2026-01-02T00:00:00Z" } },
@@ -223,6 +240,9 @@ test("lastActivity finds the latest thing that happened, wherever it is recorded
     resets: { missed: "2026-03-30T00:00:00.000Z" },
   });
   assert.equal(lastActivity(p), "2026-04-01T00:00:00.000Z");
+  // A game played later than everything else is the latest activity.
+  const g = { ...p, gameStats: { byMode: { snake: { highScore: 9, rounds: 1, lastPlayedAt: "2026-05-02T00:00:00.000Z" } } } };
+  assert.equal(lastActivity(g), "2026-05-02T00:00:00.000Z");
   assert.equal(lastActivity(null), "");
 });
 
