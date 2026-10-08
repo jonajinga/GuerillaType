@@ -248,8 +248,10 @@ if (geom) {
   chk(overs.length === 0, "C. an item is one row: no taller than its chip or its line plus padding", `${overs.length} taller; sample ${JSON.stringify(geom[0])}`);
   const twoLine = geom.filter((g) => g.labelH > g.lh * 1.3);
   chk(twoLine.length === 0, "C. the label itself is a single line", `${twoLine.length} wrapped`);
-  const worst = Math.max(...geom.map((g) => g.chipOff));
-  chk(worst <= 3, "C. the chip is vertically centred on the label", `worst offset ${worst.toFixed(1)} px`);
+  /* The icons beside megamenu links were removed (owner decision,
+     2026-10-08: they looked tacky). None may come back. */
+  const chips = await page.evaluate(() => document.querySelectorAll(".mega__item .mega__chip").length);
+  chk(chips === 0, "C. no megamenu link carries an icon", `${chips} found`);
 }
 await page.close();
 
