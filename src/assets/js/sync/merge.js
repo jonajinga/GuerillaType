@@ -87,7 +87,10 @@ export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
    whether a keyboard is attached. They stay on the device and are never
    uploaded or overwritten. */
 export const DEVICE_SETTINGS = ["layout"];
-export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layoutEmulate"];
+export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layoutEmulate",
+  /* M7a: the name of a font installed on this machine means nothing
+     on another one. */
+  "typingFontLocal"];
 
 /* ---------------- rule 1: additive ---------------- */
 

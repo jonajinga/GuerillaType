@@ -97,6 +97,17 @@ export class Renderer {
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => this._onReflow()).catch(() => {});
     }
+    /* fonts.ready settles once. A font chosen in Settings after that,
+       or a Cyrillic subset that only arrives when the first Russian
+       word list is loaded, swaps in later and changes every advance
+       width again, so listen for every completed font load for as
+       long as this renderer lives. Font-size and line-width changes
+       resize the container, which the ResizeObserver above already
+       turns into a reflow. */
+    this._onFontsDone = () => this._onReflow();
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener("loadingdone", this._onFontsDone);
+    }
   }
 
   /* Something reflowed the text box. Drop the cache and re-place the
@@ -649,6 +660,10 @@ export class Renderer {
     // so an un-disconnected observer would keep firing against detached
     // nodes and slowly stack up across a session.
     if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    if (this._onFontsDone && document.fonts && document.fonts.removeEventListener) {
+      document.fonts.removeEventListener("loadingdone", this._onFontsDone);
+      this._onFontsDone = null;
+    }
     if (this._reflowHandle) {
       cancelAnimationFrame(this._reflowHandle);
       this._reflowHandle = null;

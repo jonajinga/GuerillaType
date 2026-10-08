@@ -117,7 +117,15 @@ async function typeAndSample() {
     await page.keyboard.type(info.text[i], { delay: 0 });
     await page.waitForTimeout(58);
     samples.push(await page.evaluate((idx) => {
-      const caret = document.querySelector(".tt-caret").getBoundingClientRect();
+      /* Since M7a the default "Smooth caret motion" really glides the
+         caret (a 110 ms transition on left/top), so 58 ms after a key
+         it is still on its way: 9.4 px short of a paragraph's last
+         character, measured. Finishing the transition reads where the
+         caret is going, which is what D and C are about. Transitions
+         only; the idle blink is infinite and finish() throws on it. */
+      const caretEl = document.querySelector(".tt-caret");
+      caretEl.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
+      const caret = caretEl.getBoundingClientRect();
       const chars = document.querySelectorAll(".tt-char");
       const prev = chars[idx] ? chars[idx].getBoundingClientRect() : null;
       return { i: idx + 1, scrollY: window.scrollY, caretTop: caret.top, caretLeft: caret.left,

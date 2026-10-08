@@ -5,6 +5,10 @@ import pluginRss from "@11ty/eleventy-plugin-rss";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
+/* Theme token blocks are generated from one data file; see the long
+   comment at the top of src/_data/themes.js. */
+import themesData from "./src/_data/themes.js";
+const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
    project sitting inside a OneDrive-synced folder, OneDrive
@@ -192,9 +196,16 @@ export default function (eleventyConfig) {
         const concatenated = CSS_ORDER.map((partial) => {
           const full = path.join(CSS_DIR, partial);
           if (!fs.existsSync(full)) return "";
-          return `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n`;
+          const text = `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n`;
+          /* The theme presets follow the base tokens so they cascade over
+             them, and precede every component partial so components see
+             the preset values. */
+          return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() : text;
         }).join("\n");
-        if (process.env.NODE_ENV === "development") return concatenated;
+        /* Prepended after minification, which keeps no comment that is
+           not at the very top; see `notice` in src/_data/themes.js. */
+        const notice = themesData.notice + "\n";
+        if (process.env.NODE_ENV === "development") return notice + concatenated;
         try {
           const result = lightningcss.transform({
             filename: "global.css",
@@ -202,10 +213,10 @@ export default function (eleventyConfig) {
             minify: true,
             sourceMap: false,
           });
-          return result.code.toString("utf8");
+          return notice + result.code.toString("utf8");
         } catch (err) {
           console.warn("[lightningcss] minify failed:", err?.message || err);
-          return concatenated;
+          return notice + concatenated;
         }
       };
     },

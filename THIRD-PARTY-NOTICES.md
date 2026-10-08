@@ -75,6 +75,46 @@ Conclusion: a word-frequency list derived from the exports is an adaptation CC B
 | Russian | `ru-1k`, `ru-5k` | https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 
+## Colour themes
+
+Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. MonkeyType's themes were not consulted (GPL-3.0).
+
+| Palette | Source | Licence | Retrieved | Licence seen at |
+|---|---|---|---|---|
+| Catppuccin colour palette | https://github.com/catppuccin/catppuccin | MIT | 2026-10-06 | https://raw.githubusercontent.com/catppuccin/catppuccin/main/LICENSE |
+| Dracula colour palette | https://github.com/dracula/dracula-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/dracula/dracula-theme/master/LICENSE |
+| Nord colour palette | https://github.com/nordtheme/nord | MIT | 2026-10-06 | https://raw.githubusercontent.com/nordtheme/nord/develop/license (also https://api.github.com/repos/nordtheme/nord/license) |
+| Gruvbox colour palette | https://github.com/morhetz/gruvbox | MIT/X11 (stated in README; repo has no LICENSE file) | 2026-10-06 | https://github.com/morhetz/gruvbox |
+| Solarized colour palette | https://github.com/altercation/solarized | MIT | 2026-10-06 | https://raw.githubusercontent.com/altercation/solarized/master/LICENSE |
+| Tokyo Night colour palette | https://github.com/folke/tokyonight.nvim | Apache-2.0 | 2026-10-06 | https://raw.githubusercontent.com/folke/tokyonight.nvim/main/LICENSE |
+| Rose Pine colour palette | https://github.com/rose-pine/rose-pine-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/rose-pine/rose-pine-theme/main/LICENSE |
+| One colour palette | https://github.com/atom/one-dark-syntax | MIT | 2026-10-06 | https://raw.githubusercontent.com/atom/one-dark-syntax/master/LICENSE.md |
+| One colour palette | https://github.com/atom/one-light-syntax | MIT | 2026-10-06 | https://raw.githubusercontent.com/atom/one-light-syntax/master/LICENSE.md |
+| GitHub colour palette | https://github.com/primer/github-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/primer/github-vscode-theme/main/LICENSE |
+| Everforest colour palette | https://github.com/sainnhe/everforest | MIT | 2026-10-06 | https://raw.githubusercontent.com/sainnhe/everforest/master/LICENSE |
+| Kanagawa colour palette | https://github.com/rebelot/kanagawa.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/rebelot/kanagawa.nvim/master/LICENSE |
+| Ayu colour palette | https://github.com/ayu-theme/ayu-colors | MIT | 2026-10-06 | https://raw.githubusercontent.com/ayu-theme/ayu-colors/master/license |
+| Material colour palette | https://github.com/kaicataldo/material.vim | MIT | 2026-10-06 | https://raw.githubusercontent.com/kaicataldo/material.vim/main/LICENSE |
+| Nightfox colour palette | https://github.com/EdenEast/nightfox.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/EdenEast/nightfox.nvim/main/LICENSE |
+| Oxocarbon colour palette | https://github.com/nyoom-engineering/oxocarbon.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/nyoom-engineering/oxocarbon.nvim/main/LICENSE |
+| Monokai colour palette | https://github.com/tanvirtin/monokai.nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/tanvirtin/monokai.nvim/master/LICENSE |
+| Night Owl colour palette | https://github.com/sdras/night-owl-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/sdras/night-owl-vscode-theme/main/LICENSE.md |
+| Poimandres colour palette | https://github.com/drcmda/poimandres-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/drcmda/poimandres-theme/main/LICENSE |
+| Vesper colour palette | https://github.com/raunofreiberg/vesper | MIT | 2026-10-06 | https://raw.githubusercontent.com/raunofreiberg/vesper/main/LICENSE.md |
+| Zenburn colour palette | https://github.com/tinted-theming/schemes | MIT | 2026-10-06 | https://raw.githubusercontent.com/tinted-theming/schemes/spec-0.11/LICENSE |
+| Melange colour palette | https://github.com/savq/melange-nvim | MIT | 2026-10-06 | https://raw.githubusercontent.com/savq/melange-nvim/master/LICENSE |
+| Flexoki colour palette | https://github.com/kepano/flexoki | MIT | 2026-10-06 | https://raw.githubusercontent.com/kepano/flexoki/main/LICENSE |
+| Moonlight colour palette | https://github.com/atomiks/moonlight-vscode-theme | MIT | 2026-10-06 | https://raw.githubusercontent.com/atomiks/moonlight-vscode-theme/master/LICENSE |
+| SynthWave colour palette | https://github.com/robb0wen/synthwave-vscode | MIT | 2026-10-06 | https://raw.githubusercontent.com/robb0wen/synthwave-vscode/master/LICENSE |
+| Cobalt2 colour palette | https://github.com/wesbos/cobalt2-vscode | MIT | 2026-10-06 | https://raw.githubusercontent.com/wesbos/cobalt2-vscode/master/LICENSE |
+| Horizon colour palette | https://github.com/jolaleye/horizon-theme-vscode | MIT | 2026-10-06 | https://raw.githubusercontent.com/jolaleye/horizon-theme-vscode/master/LICENSE |
+| Andromeda colour palette | https://github.com/EliverLara/Andromeda | MIT | 2026-10-06 | https://raw.githubusercontent.com/EliverLara/Andromeda/master/LICENSE.md |
+| Iceberg colour palette | https://github.com/cocopon/iceberg.vim | MIT | 2026-10-06 | https://raw.githubusercontent.com/cocopon/iceberg.vim/master/LICENSE.txt |
+
+Every row was re-checked on 2026-10-08: each licence file was fetched and compared with the GitHub licence API, and none is copyleft or non-commercial. The MIT licence asks for its copyright notice to travel with the work, and the palettes ship inside `global.css`, so each project's copyright line, the MIT text and the full Apache-2.0 text (Tokyo Night; that project has no NOTICE file) are in `src/assets/vendor/licenses/colour-themes-LICENSES.txt`, published at `/assets/vendor/licenses/colour-themes-LICENSES.txt`, and the built `global.css` opens with a `/*!` comment pointing there (see `notice` in `src/_data/themes.js`). Gruvbox is the weakest row: its repository has no LICENSE file and no copyright line, only "MIT/X11" in the README and `"license": "MIT"` in package.json, so it is credited to its author, Pavel Pertsev (morhetz). The Zenburn values are the base16 scheme by elnawe in tinted-theming/schemes.
+
+Typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net) under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`; there are no audio files.
+
 ## Keyboard layouts
 
 The layout registry (`src/assets/js/engine/layout-registry.js`) records which character each physical key produces on 31 layouts (32 selectable entries with the numpad, which has no registry row). Key positions are facts; they were written out by hand from public descriptions (the layout authors' own pages, Wikipedia, the XKB documentation). No layout data file from another project was copied, and nothing was taken from MonkeyType.

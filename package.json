@@ -81,6 +81,8 @@
     "api:dev": "npm --prefix workers/api run dev",
     "api:typecheck": "npm --prefix workers/api run typecheck",
     "sync-merge": "node scripts/check-sync-merge.mjs",
+    "themes": "node scripts/check-themes.mjs",
+    "look": "node scripts/check-look.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
     "storage-migrations": "node scripts/check-storage-migrations.mjs",

@@ -266,14 +266,15 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 #### Other
 
-- **Caret style** — Line / Block / Underline. Visual cursor preference.
+- **Caret style** — Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
 - **Allow forward typing past errors** — When off, you must correct mistakes before advancing.
 - **Show live wpm during test** — Toggle the live counter in the toolbar.
-- **Smooth caret motion** — Subtle animation between characters. Off feels lower-latency.
+- **Smooth caret motion** — The caret glides between characters, at the speed set in Caret glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant caret anyway.
+- **Pace caret** — A second, fainter caret that moves at your average, your best, or a speed you choose. Race it; it is never recorded.
 
 ### Theme
 
-Light / dark toggle. Auto-respects `prefers-color-scheme` on first visit; your choice is remembered.
+Light / dark toggle, sixty colour themes in the header picker (type to filter; arrow keys preview), and the same list under Settings → Preset. Auto-respects `prefers-color-scheme` on first visit; your choice is remembered.
 
 ### Danger zone
 

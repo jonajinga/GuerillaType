@@ -197,136 +197,15 @@
   }
 }
 
-/* Paper / ink — DARK. Warm near-black, mirrored ink. */
-[data-theme="dark"]{
-  color-scheme: dark;
-  --bg-0: #12110E;
-  --bg-1: #12110E;
-  --bg-2: #1D1B17;
-  --bg-3: #2A2722;
-  --fg-0: #EEE8D8;       /* 14.8:1 on paper */
-  --fg-1: #C9C2B3;       /* 10.5:1 */
-  --fg-2: #8E877C;       /*  5.2:1, AA */
-  --fg-3: #8E877C;
-  --rule: #6E685D;       /* ~3:1 on the dark paper */
-  --rule-soft: #38332C;
-
-  --accent: #EEE8D8;
-  --accent-soft: #C9C2B3;
-  --accent-deep: #FFFFFF;
-  --secondary: #8E877C;
-  --secondary-soft: #C9C2B3;
-  --good: #8FBF90;
-  --bad: #E06A5E;
-  --warn: #D9B46A;
-  --focus: #4F7FA8;      /* muted slate-azure, calmer than sky blue on warm black */
-
-  --shadow-1: 0 2px 8px rgba(0,0,0,.40);
-  --shadow-2: 0 8px 24px rgba(0,0,0,.50);
-  --shadow-paper: 0 1px 2px rgba(0,0,0,.30);
-}
-/* Light is explicit too, so a preset can be undone by setting
-   data-theme="light" and the no-flash script has a stable target. */
+/* Paper / ink -- DARK, and every other theme: generated at build from
+   src/_data/themes.js and spliced in right after this partial (see
+   eleventy.config.js). Light stays here as the :root default so a
+   page with no data-theme attribute still has every token. */
 [data-theme="light"]{ color-scheme: light; }
 
-/* ── Theme presets ──────────────────────────────────────────────
-   Each preset is gated by [data-theme="<id>"] and only redefines the
-   color tokens that change. All presets respect the AA-passing
-   contrast targets verified in earlier phases (4.5:1 normal text,
-   3:1 UI). Apply via the Settings → Theme picker.
-   The original "dark" + "light" themes remain at the top of this
-   file; presets here are the additional named variants. */
-
-[data-theme="solarized-dark"]{
-  --bg-0:#002b36;--bg-1:#073642;--bg-2:#0e4250;--bg-3:#194a5d;
-  --fg-0:#fdf6e3;--fg-1:#eee8d5;--fg-2:#93a1a1;--fg-3:#92a0a1;
-  --rule:#0e4250;--accent:#cb4b16;--accent-soft:#dc7b53;--accent-deep:#b03a08;
-  --secondary:#268bd2;--good:#859900;--bad:#dc322f;--warn:#b58900;
-}
-[data-theme="solarized-light"]{
-  --bg-0:#fdf6e3;--bg-1:#eee8d5;--bg-2:#e6dfc5;--bg-3:#d6cfb1;
-  --fg-0:#073642;--fg-1:#586e75;--fg-2:#556a71;--fg-3:#5d686c;
-  --rule:#d6cfb1;--accent:#b03a08;--accent-soft:#cb4b16;--accent-deep:#7c2a04;
-  --secondary:#1d6da4;--good:#586e0f;--bad:#dc322f;--warn:#8e6c00;
-}
-[data-theme="dracula"]{
-  --bg-0:#282a36;--bg-1:#343746;--bg-2:#44475a;--bg-3:#565a73;
-  --fg-0:#f8f8f2;--fg-1:#dcdcdc;--fg-2:#bdbdbe;--fg-3:#a3a3a3;
-  --rule:#44475a;--accent:#ff79c6;--accent-soft:#ff92d0;--accent-deep:#cc4d97;
-  --secondary:#8be9fd;--good:#50fa7b;--bad:#ff5555;--warn:#f1fa8c;
-}
-[data-theme="nord"]{
-  --bg-0:#2e3440;--bg-1:#3b4252;--bg-2:#434c5e;--bg-3:#4c566a;
-  --fg-0:#eceff4;--fg-1:#e5e9f0;--fg-2:#d8dee9;--fg-3:#a8b0bb;
-  --rule:#434c5e;--accent:#88c0d0;--accent-soft:#a8cfdb;--accent-deep:#5e81ac;
-  --secondary:#81a1c1;--good:#a3be8c;--bad:#bf616a;--warn:#ebcb8b;
-}
-[data-theme="gruvbox-dark"]{
-  --bg-0:#282828;--bg-1:#3c3836;--bg-2:#504945;--bg-3:#665c54;
-  --fg-0:#fbf1c7;--fg-1:#ebdbb2;--fg-2:#d5c4a1;--fg-3:#bdae93;
-  --rule:#504945;--accent:#fe8019;--accent-soft:#fa9b4a;--accent-deep:#d65d0e;
-  --secondary:#83a598;--good:#b8bb26;--bad:#fb4934;--warn:#fabd2f;
-}
-[data-theme="one-dark"]{
-  --bg-0:#282c34;--bg-1:#21252b;--bg-2:#3a3f4b;--bg-3:#4b5263;
-  --fg-0:#dde2ea;--fg-1:#c1c8d4;--fg-2:#9aa0ad;--fg-3:#91969e;
-  --rule:#3a3f4b;--accent:#e06c75;--accent-soft:#ee878f;--accent-deep:#be5046;
-  --secondary:#61afef;--good:#98c379;--bad:#e06c75;--warn:#e5c07b;
-}
-[data-theme="tokyo-night"]{
-  --bg-0:#1a1b26;--bg-1:#1f2335;--bg-2:#24283b;--bg-3:#414868;
-  --fg-0:#c0caf5;--fg-1:#a9b1d6;--fg-2:#9aa5ce;--fg-3:#868c9d;
-  --rule:#414868;--accent:#bb9af7;--accent-soft:#caaff7;--accent-deep:#7c66ad;
-  --secondary:#7aa2f7;--good:#9ece6a;--bad:#f7768e;--warn:#e0af68;
-}
-[data-theme="catppuccin"]{
-  --bg-0:#1e1e2e;--bg-1:#181825;--bg-2:#313244;--bg-3:#45475a;
-  --fg-0:#cdd6f4;--fg-1:#bac2de;--fg-2:#a6adc8;--fg-3:#83889f;
-  --rule:#313244;--accent:#f5c2e7;--accent-soft:#f8d4ed;--accent-deep:#c98ec0;
-  --secondary:#89b4fa;--good:#a6e3a1;--bad:#f38ba8;--warn:#f9e2af;
-}
-[data-theme="rose-pine"]{
-  --bg-0:#191724;--bg-1:#1f1d2e;--bg-2:#26233a;--bg-3:#403d52;
-  --fg-0:#e0def4;--fg-1:#cdcbe1;--fg-2:#908caa;--fg-3:#89859c;
-  --rule:#26233a;--accent:#ebbcba;--accent-soft:#f0cdcc;--accent-deep:#b88e8d;
-  --secondary:#9ccfd8;--good:#3e8fb0;--bad:#eb6f92;--warn:#f6c177;
-}
-[data-theme="github-dark"]{
-  --bg-0:#0d1117;--bg-1:#161b22;--bg-2:#21262d;--bg-3:#30363d;
-  --fg-0:#c9d1d9;--fg-1:#b1bac4;--fg-2:#8b949e;--fg-3:#7e858f;
-  --rule:#30363d;--accent:#58a6ff;--accent-soft:#79b8ff;--accent-deep:#1f6feb;
-  --secondary:#a371f7;--good:#3fb950;--bad:#f85149;--warn:#d29922;
-}
-[data-theme="github-light"]{
-  --bg-0:#ffffff;--bg-1:#f6f8fa;--bg-2:#eaeef2;--bg-3:#d0d7de;
-  --fg-0:#1f2328;--fg-1:#424a53;--fg-2:#57606a;--fg-3:#69717b;
-  --rule:#d0d7de;--accent:#0969da;--accent-soft:#218bff;--accent-deep:#0a3069;
-  --secondary:#8250df;--good:#1a7f37;--bad:#cf222e;--warn:#9a6700;
-}
-
 /* ── Typing-font presets ─────────────────────────────────────────
-   Each binding redefines --font-typing (and --typing-advance where
-   the font's character cell is not .6em); the surface CSS picks both
-   up. Default (no attribute) keeps JetBrains Mono. */
-[data-typing-font="fira-code"]      { --font-typing: "Fira Code", ui-monospace, monospace; --typing-advance: .6em; }
-[data-typing-font="ibm-plex-mono"]  { --font-typing: "IBM Plex Mono", ui-monospace, monospace; --typing-advance: .6em; }
-/* Iosevka is the one self-hosted family (see fonts.css) -- Bunny
-   does not carry it. Its cell is a narrow .5em, which is why
-   --typing-advance exists at all. */
-[data-typing-font="iosevka"]        { --font-typing: "Iosevka", ui-monospace, monospace; --typing-advance: .5em; }
-[data-typing-font="cascadia-code"]  { --font-typing: "Cascadia Code", ui-monospace, monospace; --typing-advance: .586em; }
-/* The presets below do not set --typing-advance, so they inherit the
-   .6em default -- correct for Roboto Mono, Source Code Pro, Space
-   Mono and Cousine, slightly wide for Ubuntu Mono and Inconsolata
-   (both nearer .5em). Left as-is deliberately: changing them would
-   alter the caret for users who already picked one. */
-[data-typing-font="roboto-mono"]    { --font-typing: "Roboto Mono", ui-monospace, monospace; }
-[data-typing-font="source-code-pro"]{ --font-typing: "Source Code Pro", ui-monospace, monospace; }
-[data-typing-font="ubuntu-mono"]    { --font-typing: "Ubuntu Mono", ui-monospace, monospace; }
-[data-typing-font="space-mono"]     { --font-typing: "Space Mono", ui-monospace, monospace; }
-[data-typing-font="inconsolata"]    { --font-typing: "Inconsolata", ui-monospace, monospace; }
-[data-typing-font="cousine"]        { --font-typing: "Cousine", ui-monospace, monospace; }
-/* System monospace stack -- whatever the OS provides as a default
-   monospace font (San Francisco Mono on macOS, Consolas on Windows,
-   Liberation Mono on most Linux desktops). Zero network cost. */
-[data-typing-font="system"]         { --font-typing: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+   Gone as of M7a. The font registry (assets/js/engine/typing-fonts.js)
+   holds every family with its measured advance width, and look.js
+   writes --font-typing and --typing-advance straight onto <html>
+   when a font is chosen, so there is nothing per family to keep in
+   step here. Iosevka is still self-hosted (fonts.css). */

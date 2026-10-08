@@ -91,7 +91,7 @@
       </button>
       <div class="theme-picker" id="theme-picker">
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Choose theme"
-                aria-haspopup="menu" aria-expanded="false"
+                aria-haspopup="dialog" aria-expanded="false"
                 title="Choose theme"
                 onclick="window.toggleThemePicker && window.toggleThemePicker(event)">
           <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -102,35 +102,40 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
-        <div class="theme-picker__menu" id="theme-picker-menu" role="menu" aria-labelledby="theme-toggle" hidden>
-          <p class="theme-picker__eyebrow">Theme</p>
-          {% set themes = [
-            { id: "light",           label: "Light",           swatch: "#F6F5F1", accent: "#111111" },
-            { id: "dark",            label: "Dark",            swatch: "#12110E", accent: "#EEE8D8" },
-            { id: "solarized-light", label: "Solarized Light", swatch: "#fdf6e3", accent: "#b03a08" },
-            { id: "solarized-dark",  label: "Solarized Dark",  swatch: "#002b36", accent: "#cb4b16" },
-            { id: "github-light",    label: "GitHub Light",    swatch: "#ffffff", accent: "#0969da" },
-            { id: "github-dark",     label: "GitHub Dark",     swatch: "#0d1117", accent: "#58a6ff" },
-            { id: "dracula",         label: "Dracula",         swatch: "#282a36", accent: "#ff79c6" },
-            { id: "nord",            label: "Nord",            swatch: "#2e3440", accent: "#88c0d0" },
-            { id: "gruvbox-dark",    label: "Gruvbox Dark",    swatch: "#282828", accent: "#fe8019" },
-            { id: "one-dark",        label: "One Dark",        swatch: "#282c34", accent: "#e06c75" },
-            { id: "tokyo-night",     label: "Tokyo Night",     swatch: "#1a1b26", accent: "#bb9af7" },
-            { id: "catppuccin",      label: "Catppuccin",      swatch: "#1e1e2e", accent: "#f5c2e7" },
-            { id: "rose-pine",       label: "Rosé Pine",       swatch: "#191724", accent: "#ebbcba" }
-          ] %}
-          {% for t in themes %}
-          <button type="button" class="theme-picker__item" role="menuitemradio" data-theme-set="{{ t.id }}" data-tip="<strong>{{ t.label }}</strong><br>Bg {{ t.swatch }} · Accent {{ t.accent }}">
+        {# The popup is a small dialog, not a menu: it holds a text box
+           (the filter), and a role="menu" may own only menu items and
+           groups. The theme rows live in the inner role="menu", one
+           role="group" per light / dark heading, so a screen reader
+           announces "Dark, group" as it enters the second half. The
+           visible headings are aria-hidden because the groups already
+           carry their names. #}
+        <div class="theme-picker__menu" id="theme-picker-menu" role="dialog" aria-label="Theme" hidden>
+          <p class="theme-picker__eyebrow" aria-hidden="true">Theme</p>
+          {# Every row comes from src/_data/themes.js (the global
+             themes array); the swatches read its expanded tokens. With
+             sixty entries the menu needs a filter box and light/dark
+             groups; look.js wires the filter (data-theme-name is what
+             it matches against) and the arrow-key navigation. #}
+          <input type="search" class="theme-picker__filter" id="theme-picker-filter" placeholder="Filter themes" aria-label="Filter themes" aria-controls="theme-picker-list" autocomplete="off">
+          <div role="menu" id="theme-picker-list" aria-label="Themes">
+          {% for mode in ["light", "dark"] %}
+          <p class="theme-picker__group" id="theme-picker-group-{{ mode }}" data-theme-group="{{ mode }}" aria-hidden="true">{{ "Light" if mode == "light" else "Dark" }}</p>
+          <div role="group" class="theme-picker__set" data-theme-set-group="{{ mode }}" aria-labelledby="theme-picker-group-{{ mode }}">
+          {% for t in themes %}{% if t.mode == mode %}
+          <button type="button" class="theme-picker__item" role="menuitemradio" aria-checked="false" data-theme-set="{{ t.id }}" data-theme-name="{{ t.name | lower }} {{ t.family | lower }}" data-tip="<strong>{{ t.name }}</strong><br>Bg {{ t.tokens['bg-0'] }} · Accent {{ t.tokens['accent'] }}">
             <span class="theme-picker__swatch" aria-hidden="true">
-              <span class="theme-picker__swatch-bg" style="background:{{ t.swatch }}"></span>
-              <span class="theme-picker__swatch-accent" style="background:{{ t.accent }}"></span>
+              <span class="theme-picker__swatch-bg" style="background:{{ t.tokens['bg-0'] }}"></span>
+              <span class="theme-picker__swatch-accent" style="background:{{ t.tokens['accent'] }}"></span>
             </span>
-            <span class="theme-picker__label">{{ t.label }}</span>
+            <span class="theme-picker__label">{{ t.name }}</span>
             <span class="theme-picker__check" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </span>
           </button>
+          {% endif %}{% endfor %}
+          </div>
           {% endfor %}
+          </div>
         </div>
       </div>
       <button type="button" id="hamburger-btn" class="hamburger" aria-label="Open menu"
