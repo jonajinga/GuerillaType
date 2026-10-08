@@ -46,10 +46,20 @@ export class PaceCaret {
     return (this.wpm * 5) * ((now - e.startTs) / 60000);
   }
 
+  /* The loop ends for good when the run does: a finished engine never
+     runs again (Repeat and Next build a new engine and a new ghost), so
+     a results screen left open costs no frames. Before the first key
+     it idles on a cheap check, and a hidden tab gets no animation
+     frames at all, so nothing runs there either. */
   _loop() {
-    this._handle = requestAnimationFrame(this._loop);
     const e = this.engine, r = this.renderer;
-    if (!e || !r || !r._pos || e.finished || !e.running || !e.startTs) {
+    if (!e || !r || e.finished) {
+      this._handle = null;
+      if (this._shown) { this._shown = false; this.el.removeAttribute("data-on"); }
+      return;
+    }
+    this._handle = requestAnimationFrame(this._loop);
+    if (!r._pos || !e.running || !e.startTs) {
       if (this._shown) { this._shown = false; this.el.removeAttribute("data-on"); }
       return;
     }

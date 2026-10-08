@@ -119,10 +119,13 @@ export function applyLook(prefs) {
   filter.addEventListener("input", () => {
     const q = filter.value.trim().toLowerCase();
     items().forEach((el) => { el.hidden = !!q && (el.dataset.themeName || "").indexOf(q) === -1; });
-    menu.querySelectorAll(".theme-picker__group").forEach((g) => {
-      let el = g.nextElementSibling, any = false;
-      while (el && !el.classList.contains("theme-picker__group")) { if (!el.hidden) any = true; el = el.nextElementSibling; }
-      g.hidden = !any;
+    /* Each heading names the role="group" that follows it (see
+       nav/header.njk); both go when none of the group's rows match. */
+    menu.querySelectorAll(".theme-picker__set").forEach((set) => {
+      const any = Array.from(set.querySelectorAll(".theme-picker__item")).some((el) => !el.hidden);
+      set.hidden = !any;
+      const heading = document.getElementById(set.getAttribute("aria-labelledby") || "");
+      if (heading) heading.hidden = !any;
     });
   });
   menu.addEventListener("keydown", (e) => {
@@ -141,19 +144,28 @@ export function applyLook(prefs) {
      writes the real choice on click, so a preview that is not
      clicked must be undone when the pointer leaves. */
   let before = null;
-  menu.addEventListener("mouseover", (e) => {
+  const preview = (e) => {
     const item = e.target.closest && e.target.closest(".theme-picker__item");
     if (!item) return;
     if (before === null) before = root.getAttribute("data-theme") || "light";
     root.setAttribute("data-theme", item.dataset.themeSet);
-  });
-  menu.addEventListener("mouseleave", () => {
+  };
+  const restore = () => {
     if (before !== null) root.setAttribute("data-theme", before);
     before = null;
-  });
-  menu.addEventListener("click", () => { before = null; });
+  };
+  /* Arrow keys move focus, so focus previews too: a keyboard user
+     judges a theme the same way a mouse user does. */
+  menu.addEventListener("mouseover", preview);
+  menu.addEventListener("focusin", preview);
+  menu.addEventListener("mouseleave", () => { if (!menu.contains(document.activeElement) || document.activeElement === filter) restore(); });
+  menu.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".theme-picker__item")) before = null; });
   /* When the menu opens, focus the filter so a keyboard user can type
-     straight away. toggleThemePicker in main.js flips `hidden`. */
-  new MutationObserver(() => { if (!menu.hidden) { filter.value = ""; filter.dispatchEvent(new Event("input")); setTimeout(() => filter.focus(), 0); } })
-    .observe(menu, { attributes: true, attributeFilter: ["hidden"] });
+     straight away. When it closes without a choice (Escape, a click
+     outside), the preview is undone. toggleThemePicker in
+     main.js flips `hidden`. */
+  new MutationObserver(() => {
+    if (!menu.hidden) { filter.value = ""; filter.dispatchEvent(new Event("input")); setTimeout(() => filter.focus(), 0); }
+    else restore();
+  }).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
 })();

@@ -128,6 +128,12 @@
      the input on boot, the focus event flips it to true. On touch
      devices it stays false until the user taps -- which is exactly
      what we want, no flash of focused state with a blinking caret. #}
+  {# Script-coverage notice (look.js): shown when the chosen typing font
+     lacks the letters of the active word list. It sits above the stage,
+     not in the one-row toolbar, where a sentence squeezed the readouts
+     at desktop width and stretched the bar to half the screen on a
+     phone. #}
+  <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
   <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
     {# Aggressive autofill suppression. iOS Safari ignores plain
        autocomplete="off" on text inputs; pile on every known signal

@@ -207,13 +207,19 @@ let warned = false;
 function onEngineTick({ wpm, ms }) {
   updateTickerWpm(wpm);
   if (!engine) return;
-  const burstEl = liveEl && liveEl.querySelector("[data-live='burst']");
-  if (burstEl && prefs.showLiveBurst) {
+  /* Frame rate, so: no lookup unless the readout is on, and no DOM
+     write unless the number changed (an identical textContent write
+     still replaces the text node and invalidates style). */
+  const burstEl = prefs.showLiveBurst && liveEl ? liveEl.querySelector("[data-live='burst']") : null;
+  if (burstEl) {
     burstQ.push({ ms, chars: engine.correctChars });
     while (burstQ.length > 1 && ms - burstQ[0].ms > 2000) burstQ.shift();
     const first = burstQ[0];
     const dt = ms - first.ms;
-    if (dt >= 400) burstEl.textContent = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
+    if (dt >= 400) {
+      const v = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
+      if (burstEl.textContent !== v) burstEl.textContent = v;
+    }
   }
   const warnAt = Number(prefs.timeWarning) || 0;
   if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {

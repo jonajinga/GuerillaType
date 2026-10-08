@@ -348,6 +348,15 @@ if (fontPicker) {
     };
     el.addEventListener("input", save);
     el.addEventListener("change", save);
+    /* Back to the stylesheet's own value: once the slider has been
+       touched there was no other way to get "auto" back. */
+    const auto = document.querySelector(`[data-pref-auto="${key}"]`);
+    if (auto) auto.addEventListener("click", () => {
+      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = null; return p; });
+      if (window.applyTypingSizing) window.applyTypingSizing(getActive().preferences);
+      el.value = String(dflt);
+      show();
+    });
   });
   /* Pace caret: the custom speed row only matters for "custom". */
   const pace = document.getElementById("pref-paceCaret");

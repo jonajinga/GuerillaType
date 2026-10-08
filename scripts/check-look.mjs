@@ -74,6 +74,38 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await page.fill("#theme-picker-filter", "gruv");
   const shown = await page.evaluate(() => Array.from(document.querySelectorAll(".theme-picker__item")).filter((e) => !e.hidden).length);
   chk(shown === 2, `filter narrows the header picker (gruv -> ${shown})`);
+  const lightHeadingHidden = await page.evaluate(() => {
+    const h = document.getElementById("theme-picker-group-light");
+    return h ? h.hidden : null;
+  });
+  chk(lightHeadingHidden === false, "a group with matches keeps its heading (gruv has a light row)");
+  /* ARIA shape: the popup is a dialog (it holds a text box); the rows
+     sit in a role="menu" whose only children are named groups and
+     aria-hidden headings, and each group holds only menuitemradio. */
+  const aria = await page.evaluate(() => {
+    const pop = document.getElementById("theme-picker-menu");
+    const menu = pop.querySelector('[role="menu"]');
+    const strayInMenu = menu ? Array.from(menu.children).filter((c) => c.getAttribute("role") !== "group" && c.getAttribute("aria-hidden") !== "true").length : -1;
+    const groups = menu ? Array.from(menu.querySelectorAll('[role="group"]')) : [];
+    const named = groups.every((g) => { const id = g.getAttribute("aria-labelledby"); return id && document.getElementById(id) && document.getElementById(id).textContent.trim(); });
+    const strayInGroups = groups.reduce((n, g) => n + Array.from(g.children).filter((c) => c.getAttribute("role") !== "menuitemradio").length, 0);
+    const toggle = document.getElementById("theme-toggle");
+    return { role: pop.getAttribute("role"), label: pop.getAttribute("aria-label"), menu: !!menu, strayInMenu, groups: groups.length, named, strayInGroups, popup: toggle.getAttribute("aria-haspopup"), checked: document.querySelectorAll('.theme-picker__item[aria-checked]').length, items: document.querySelectorAll(".theme-picker__item").length };
+  });
+  chk(aria.role === "dialog" && !!aria.label && aria.popup === "dialog", "theme popup is a labelled dialog and the toggle says so", JSON.stringify(aria));
+  chk(aria.menu && aria.strayInMenu === 0 && aria.groups === 2 && aria.named && aria.strayInGroups === 0, "theme rows are menuitemradio in two named groups", JSON.stringify(aria));
+  chk(aria.checked === aria.items, "every theme row states aria-checked");
+  // Keyboard: arrow from the filter previews; Escape undoes the preview.
+  await page.fill("#theme-picker-filter", "");
+  const savedTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  await page.focus("#theme-picker-filter");
+  await page.keyboard.press("ArrowDown");
+  const kb = await page.evaluate(() => ({ focused: document.activeElement && document.activeElement.dataset.themeSet, theme: document.documentElement.getAttribute("data-theme") }));
+  chk(!!kb.focused && kb.theme === kb.focused, "arrow key focuses a theme and previews it", JSON.stringify(kb));
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(50);
+  const afterEsc = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), focus: document.activeElement && document.activeElement.id }));
+  chk(afterEsc.theme === savedTheme && afterEsc.focus === "theme-toggle", "Escape closes the picker, undoes the preview and returns focus", JSON.stringify(afterEsc));
   await page.evaluate(() => { try { localStorage.removeItem("tt:theme"); } catch {} });
 }
 
@@ -101,6 +133,17 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await openPractice("/practice/?mode=words&words=20&lang=ru-1k");
   const notice = await page.evaluate(() => { const n = document.getElementById("tt-font-notice"); return n && !n.hidden ? n.textContent : ""; });
   chk(/Cyrillic/.test(notice) && /Noto Sans Mono/.test(await css("#tt-text", "font-family")), "a font without Cyrillic falls back and says so", notice.slice(0, 60));
+  /* The notice is a sentence; inside the one-row toolbar it squeezed
+     the readouts and, on a phone, stretched the bar over the text. */
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.waitForTimeout(200);
+  const place = await page.evaluate(() => {
+    const n = document.getElementById("tt-font-notice");
+    const bar = document.querySelector(".practice-bar");
+    return { inBar: !!(bar && bar.contains(n)), barH: bar ? Math.round(bar.getBoundingClientRect().height) : 0, textTop: Math.round(document.getElementById("tt-text").getBoundingClientRect().top) };
+  });
+  chk(!place.inBar && place.barH < 120 && place.textTop < 400, "the font notice sits outside the toolbar and leaves the text on screen at 390 px", JSON.stringify(place));
+  await page.setViewportSize({ width: 1280, height: 900 });
   await setPrefs({ typingFont: "jetbrains-mono", fontSize: 0, maxLineWidth: 0 }, { language: "en-1k" });
 }
 
@@ -124,6 +167,24 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(await page.evaluate(() => !!document.querySelector(".tt-caret--outline")), "caret shape class follows settings.caret");
   chk((await css(".tt-caret", "border-top-width")) === "2px", "outline caret draws a border");
   chk(/180ms/.test(await css(".tt-caret", "transition-duration")) || /0.18s/.test(await css(".tt-caret", "transition-duration")), "slow glide sets the transition", await css(".tt-caret", "transition-duration"));
+  /* A phone width must not flatten the shapes: a bare .tt-caret rule
+     in the phone media query once turned every shape into a 2px bar. */
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const shape of ["block", "dot", "underline"]) {
+    await setPrefs({}, { caret: shape });
+    await openPractice();
+    const r = await page.evaluate(() => { const c = document.querySelector(".tt-caret"); return { w: c.offsetWidth, h: c.offsetHeight }; });
+    const okShape = shape === "underline" ? r.w > 6 && r.h <= 3 : shape === "dot" ? r.w > 4 && Math.abs(r.w - r.h) <= 1 : r.w > 6 && r.h > 12;
+    chk(okShape, `${shape} caret keeps its shape at 390 px`, JSON.stringify(r));
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await setPrefs({}, { caret: "outline" });
+  await openPractice();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const reduced = await css(".tt-caret", "transition-duration");
+  // base.css cuts every transition to .01ms under reduced motion.
+  chk(reduced.split(",").every((d) => parseFloat(d) * (/ms$/.test(d.trim()) ? 0.001 : 1) <= 0.0001), "reduced motion turns the glide off", reduced);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await setPrefs({}, { smoothCaret: false });
   await openPractice();
   chk(!(await page.evaluate(() => document.documentElement.hasAttribute("data-caret-smooth"))), "smoothCaret off removes the glide");
@@ -146,6 +207,15 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   const b = await page.evaluate(() => window.__ttPaceCaret.progressChars());
   chk(Math.abs(a - b) < 0.01, "pace caret freezes while paused");
   await page.evaluate(() => window.__tt.resumeTimer());
+  /* The animation loop ends with the run: a results screen left open
+     must not keep asking for frames. */
+  const stopped = await page.evaluate(async () => {
+    const pc = window.__ttPaceCaret;
+    window.__tt.finish();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return { handle: pc._handle, on: pc.el.dataset.on || "" };
+  });
+  chk(stopped.handle === null && stopped.on === "", "pace caret loop stops and hides when the run ends", JSON.stringify(stopped));
   await setPrefs({ paceCaret: "off" });
   await openPractice();
   chk(await page.evaluate(() => !window.__ttPaceCaret), "pace caret absent when off");

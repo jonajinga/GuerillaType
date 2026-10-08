@@ -179,14 +179,16 @@ description: "Tune the typing experience, manage profiles, export or import your
       <div class="field">
         <label for="pref-fontSize">Typing font size <output id="pref-fontSize-out" class="field__out"></output></label>
         <input type="range" id="pref-fontSize" min="1.2" max="3.2" step="0.1" value="1.8">
-        <span class="field__hint">Size of the text you type, in rem. Leave at the middle for the size that scales with the window.</span>
+        <button type="button" class="btn btn--small" data-pref-auto="fontSize">Automatic</button>
+        <span class="field__hint">Size of the text you type, in rem. Automatic is a size that scales with the window.</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-maxLineWidth">Line width <output id="pref-maxLineWidth-out" class="field__out"></output></label>
         <input type="range" id="pref-maxLineWidth" min="40" max="120" step="5" value="120">
-        <span class="field__hint">Widest a line of text may run, in characters. Narrower lines mean more wrapping and a shorter eye sweep.</span>
+        <button type="button" class="btn btn--small" data-pref-auto="maxLineWidth">Automatic</button>
+        <span class="field__hint">Widest a line of text may run, in characters. Narrower lines mean more wrapping and a shorter eye sweep. Automatic fills the page width.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -528,7 +530,7 @@ description: "Tune the typing experience, manage profiles, export or import your
           <option value="{{ s.id }}">{{ s.name }} — {{ s.note }}</option>
           {% endfor %}
         </select>
-        <span class="field__hint">What a wrong key sounds like. Needs a sound theme other than Off.</span>
+        <span class="field__hint">What a wrong key sounds like. Needs a sound theme other than Off. Backspace in the try-it box above plays it.</span>
       </div>
     </div>
     <div class="settings__row">

@@ -60,9 +60,10 @@ body[data-timer-style="off"] .timer-bar,
 body[data-timer-style="text"] .practice-bar__progress,
 body[data-timer-style="off"] .practice-bar__progress{visibility:hidden}
 .live-stats__metric:first-child::before{display:none}
-/* The script-coverage notice: a quiet line under the timer bar,
-   occupying no space while hidden. */
-.tt-font-notice{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-2) auto 0;max-width:680px}
+/* The script-coverage notice: a quiet line above the typing text,
+   occupying no space while hidden. It sits above the stage (see
+   practice/typing-shell.njk), not in the toolbar. */
+.tt-font-notice{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-3) auto 0;padding-inline:var(--space-3);max-width:680px}
 .tt-font-notice[hidden]{display:none}
 .timer-bar{height:3px;background:var(--bg-2);overflow:hidden;margin-top:var(--space-3);max-width:680px;margin-inline:auto}
 .timer-bar__fill{height:100%;background:var(--accent);width:0;transition:width 100ms linear}

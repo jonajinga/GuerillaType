@@ -2,7 +2,7 @@
    nav, profile init, and back-to-top button. */
 
 import { migrate } from "./storage.js";
-import { getActive } from "./profiles.js";
+import { getActive, updateActive } from "./profiles.js";
 import { Analytics } from "./analytics.js";
 import { wireShareButtons } from "./share/share.js";
 import "./megamenu.js";
@@ -94,7 +94,14 @@ wireShareButtons();
   applyLook(prefs);
   // Theme preset: only override the no-flash script's choice if the
   // user explicitly picked one.
-  if (prefs.themePreset) root.setAttribute("data-theme", prefs.themePreset);
+  if (prefs.themePreset) {
+    root.setAttribute("data-theme", prefs.themePreset);
+    /* The no-flash script in base.njk can only read localStorage. A
+       preset that arrived another way (sync from another device, an
+       import) is copied there, so the next page paints in it from the
+       first frame instead of flashing the old theme first. */
+    try { if (localStorage.getItem("tt:theme") !== prefs.themePreset) localStorage.setItem("tt:theme", prefs.themePreset); } catch {}
+  }
   /* A theme built on /settings/ is stored as preferences.theme =
      "custom:<id>", with its tokens in preferences.customThemes[].
      Nothing ever read that back: theme-builder.js sets the tokens as
@@ -201,6 +208,15 @@ window.setTheme = function (theme) {
   const root = document.documentElement;
   root.setAttribute("data-theme", theme);
   try { localStorage.setItem("tt:theme", theme); } catch {}
+  /* A preset saved in Settings is re-applied on every page load, so a
+     theme picked from the header (sixty of them since M7a) lasted one
+     page. When a preset is set, the header choice replaces it. */
+  try {
+    const p = getActive();
+    if (p && p.preferences && p.preferences.themePreset && p.preferences.themePreset !== theme) {
+      updateActive((q) => { q.preferences = q.preferences || {}; q.preferences.themePreset = theme; return q; });
+    }
+  } catch {}
   syncBrandMarkTheme();
   syncThemePickerActive();
 };

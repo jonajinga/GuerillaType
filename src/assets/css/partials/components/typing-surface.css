@@ -394,7 +394,10 @@
 .tt-caret--underline{
   width:calc(var(--typing-advance, .6em) + .1em);height:2px;
   top:auto;
-  transform:translateY(1.4em);
+  /* 1.25em sits just under the descenders; 1.4em read as belonging
+     to the gap between lines. (top:auto loses to the renderer's
+     inline top, so this is measured from the line box top.) */
+  transform:translateY(1.25em);
   background:var(--accent);
 }
 
@@ -413,7 +416,8 @@
   border-bottom:2px solid var(--accent);box-sizing:border-box;
 }
 .tt-caret--dot{
-  width:.35em;height:.35em;top:auto;transform:translateY(1.35em) translateX(calc(var(--typing-advance, .6em) / 2 - .175em));
+  /* Just under the glyph: 1.35em put it on the next line's cap height. */
+  width:.35em;height:.35em;top:auto;transform:translateY(1.12em) translateX(calc(var(--typing-advance, .6em) / 2 - .175em));
   border-radius:50%;
 }
 /* Smooth caret. The renderer sets left/top; a transition on them
@@ -424,6 +428,8 @@
 html[data-caret-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
 html[data-caret-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
 html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
+/* Reduced motion: base.css cuts every transition to .01ms, so the
+   glide (on by default) is already an instant jump there. */
 /* Pace caret: a second, fainter caret driven by pace-caret.js from the
    renderer position cache. It uses transform only, so a frame is a
    compositor update and nothing more. Hidden until the run starts. */
@@ -506,7 +512,12 @@ html[data-touch="true"] .tt-stage[data-focused="false"][data-state="running"] .t
    and the user can never reach the end of the quote. */
 @media (max-width:640px){
   .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(1.55em * 4)}
-  .tt-caret{width:2px;height:1.05em}
+  /* Only the bar carets get the shorter phone height. This was a bare
+     .tt-caret rule, which came after every shape rule at the same
+     specificity, so on a phone the block, outline, box, underline and
+     dot carets all collapsed to a 2px bar (the underline and dot one
+     line too low). */
+  .tt-caret--line,.tt-caret--thin,.tt-caret--thick{height:1.05em}
 }
 /* Phone-portrait: tighter padding only. Don't touch line-height --
    the caret JS reads computed line-height to drive scroll math, and
@@ -518,7 +529,9 @@ html[data-touch="true"] .tt-stage[data-focused="false"][data-state="running"] .t
      (which on a tight mobile viewport reads as "between lines").
      Scoped to the short-text standard mode -- skipped on the reader
      and full-text modes which already align correctly. */
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret{
+  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--line,
+  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thin,
+  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thick{
     margin-top:.22em;
   }
 }
