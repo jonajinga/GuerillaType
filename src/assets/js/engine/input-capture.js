@@ -3,6 +3,22 @@
    ignores ctrl/meta combos, normalizes ' ' for space. */
 
 export function attachInput(inputEl, host, handlers) {
+  /* Every listener below is registered through on(), which hands it
+     this controller's signal, so detach() can take all of them off in
+     one call. Without it nothing was ever removed: the practice page
+     builds a fresh TypingEngine for every run (restart, Tab then Enter,
+     a new word list, auto-advance) on the SAME input and host, and each
+     replaced engine kept listening. The next keystroke then reached
+     every engine the page had ever built; an old one would start
+     running against its own stale text, reach its end or its deadline,
+     and call onFinish, which saved a junk session (4% accuracy, found
+     in review) beside the real one. With emulation on each stale
+     engine also held its own pending accent. The document listener
+     matters as much as the input ones: it is what steals focus back to
+     the surface, and a stale copy of it does that for an engine nobody
+     can see. */
+  const ac = new AbortController();
+  const on = (target, type, fn, opts) => target.addEventListener(type, fn, { ...(opts || {}), signal: ac.signal });
   let imeActive = false;
   let lastValue = "";
   /* When the keydown handler successfully dispatched a printable
@@ -40,7 +56,7 @@ export function attachInput(inputEl, host, handlers) {
     if (document.activeElement !== inputEl) inputEl.focus({ preventScroll: true });
   }
   // Force focus when host is clicked or any non-modifier key is pressed.
-  host.addEventListener("mousedown", (e) => {
+  on(host, "mousedown", (e) => {
     if (e.button === 0) { e.preventDefault(); focus(); }
   });
   // Mobile: mousedown synthetic events don't reliably trigger the soft
@@ -58,9 +74,9 @@ export function attachInput(inputEl, host, handlers) {
     if (t && t.closest("button, a, input, select, textarea, [role=button]")) return;
     focus();
   };
-  host.addEventListener("touchend", focusFromTouch, { passive: true });
-  host.addEventListener("click", focusFromTouch);
-  document.addEventListener("keydown", (e) => {
+  on(host, "touchend", focusFromTouch, { passive: true });
+  on(host, "click", focusFromTouch);
+  on(document, "keydown", (e) => {
     if (e.target === inputEl) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Tab" || e.key === "Escape") return;
@@ -98,11 +114,11 @@ export function attachInput(inputEl, host, handlers) {
     focus();
   });
 
-  inputEl.addEventListener("focus", () => {
+  on(inputEl, "focus", () => {
     host.dataset.focused = "true";
     handlers.onFocus && handlers.onFocus();
   });
-  inputEl.addEventListener("blur", (e) => {
+  on(inputEl, "blur", (e) => {
     host.dataset.focused = "false";
     // Auto-pause on blur is gone. After many rounds of edge
     // cases (mobile keyboard taps, virtual-keyboard refocus
@@ -120,15 +136,15 @@ export function attachInput(inputEl, host, handlers) {
     }
   });
 
-  inputEl.addEventListener("compositionstart", () => { imeActive = true; handlers.onImeStart && handlers.onImeStart(); });
-  inputEl.addEventListener("compositionend", (e) => {
+  on(inputEl, "compositionstart", () => { imeActive = true; handlers.onImeStart && handlers.onImeStart(); });
+  on(inputEl, "compositionend", (e) => {
     imeActive = false;
     handlers.onImeEnd && handlers.onImeEnd(e.data || "");
     inputEl.value = "";
     lastValue = "";
   });
 
-  inputEl.addEventListener("paste", (e) => {
+  on(inputEl, "paste", (e) => {
     e.preventDefault();
     handlers.onPaste && handlers.onPaste();
   });
@@ -140,13 +156,18 @@ export function attachInput(inputEl, host, handlers) {
   // single-char filter below already rejects the keyCode-229
   // "Unidentified" events that Android Chrome emits during IME,
   // so dropping the imeActive guard is safe.
-  inputEl.addEventListener("keydown", (e) => {
+  on(inputEl, "keydown", (e) => {
     // "?" is now scoped to non-input contexts in shortcuts.js, so it
     // passes through here as a normal printable character.
     // Backspace handled BEFORE the modifier early-return so Ctrl/Alt
     // backspace (rewind whole word) is captured properly.
     if (e.key === "Backspace") {
       e.preventDefault();
+      /* With layout emulation on, a dead key may be waiting for its
+         letter. Backspace then cancels the accent and nothing else:
+         the emulator answers "" (consumed) in that one case and null
+         otherwise, so ordinary Backspace is untouched. */
+      if (handlers.emulateKey && handlers.emulateKey(e) === "") return;
       handlers.onBackspace && handlers.onBackspace(e.ctrlKey || e.altKey || e.metaKey);
       return;
     }
@@ -176,6 +197,8 @@ export function attachInput(inputEl, host, handlers) {
     }
     if (e.key === "Escape") {
       disarmRestart();
+      // Drops a pending emulated dead key; always answers null here.
+      if (handlers.emulateKey) handlers.emulateKey(e);
       if (quickKey() === "esc") {
         /* Restart INSTEAD of ending. stopPropagation matters: the
            practice page also listens for Esc on the document and ends
@@ -245,7 +268,7 @@ export function attachInput(inputEl, host, handlers) {
   // the input event arrives with inputEl.value="" (engine onChar
   // already consumed + the engine's own keydown path cleared via
   // `value=""` on each keystroke).
-  inputEl.addEventListener("input", (e) => {
+  on(inputEl, "input", (e) => {
     if (e.inputType === "insertFromPaste") {
       inputEl.value = "";
       lastValue = "";
@@ -266,5 +289,16 @@ export function attachInput(inputEl, host, handlers) {
     inputEl.value = "";
   });
 
-  return { focus, isImeActive: () => imeActive };
+  /* detach(): the engine that owns this capture is being replaced.
+     The pending restart timer goes too, or it would fire
+     onRestartDisarmed two seconds later and clear the armed flag the
+     NEW engine's capture may have just set on the shared host. Safe to
+     call twice. */
+  function detach() {
+    ac.abort();
+    if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+    restartArmed = false;
+  }
+
+  return { focus, isImeActive: () => imeActive, detach };
 }

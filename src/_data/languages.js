@@ -28,6 +28,12 @@
 
 const RETRIEVED = "2026-10-06";
 const LICENCE_URL = "https://tatoeba.org/en/downloads";
+/* The licence deed itself, and the project home. CC BY asks reusers to
+   name the authors, link the licence and say the work was changed, and
+   Tatoeba's licensing FAQ asks for a link to tatoeba.org and the licence
+   name; wordlist-detail.njk prints all of that from these fields. */
+const LICENCE_TEXT_URL = "https://creativecommons.org/licenses/by/2.0/fr/";
+const TATOEBA_URL = "https://tatoeba.org";
 
 // Tatoeba files are named by ISO 639-3 code, the site by ISO 639-1.
 function tatoeba(iso3) {
@@ -36,6 +42,9 @@ function tatoeba(iso3) {
     url: `https://downloads.tatoeba.org/exports/per_language/${iso3}/${iso3}_sentences.tsv.bz2`,
     licence: "CC BY 2.0 FR",
     licenceUrl: LICENCE_URL,
+    licenceTextUrl: LICENCE_TEXT_URL,
+    homeUrl: TATOEBA_URL,
+    attribution: "the contributors of Tatoeba",
     retrieved: RETRIEVED,
   };
 }

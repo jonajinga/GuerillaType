@@ -144,7 +144,7 @@ description: "Tune the typing experience, manage profiles, export or import your
           </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">Tells the heatmap, the live keyboard and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.</span>
+        <span class="field__hint">Tells the heatmap, the live keyboard and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.{% for l in layouts %}{% if l.credit %} {{ l.credit.text }}: <a href="{{ l.credit.url }}" rel="noopener">{{ l.credit.url | replace("https://", "") }}</a>.{% endif %}{% endfor %}</span>
       </div>
     </div>
     {# M7b layout emulation. Lives beside the layout picker because it
