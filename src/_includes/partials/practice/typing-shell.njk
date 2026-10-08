@@ -18,7 +18,7 @@
           {% for g in wordlistGroups %}
           <optgroup label="{{ g }}">
             {% for w in wordlists %}{% if w.group == g %}
-            <option value="{{ w.id }}">{{ w.name }}</option>
+            <option value="{{ w.id }}"{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}"{% endif %}>{{ w.name }}</option>
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
@@ -128,6 +128,12 @@
      the input on boot, the focus event flips it to true. On touch
      devices it stays false until the user taps -- which is exactly
      what we want, no flash of focused state with a blinking caret. #}
+  {# Script-coverage notice (look.js): shown when the chosen typing font
+     lacks the letters of the active word list. It sits above the stage,
+     not in the one-row toolbar, where a sentence squeezed the readouts
+     at desktop width and stretched the bar to half the screen on a
+     phone. #}
+  <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
   <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
     {# Aggressive autofill suppression. iOS Safari ignores plain
        autocomplete="off" on text inputs; pile on every known signal
@@ -148,6 +154,21 @@
     <div id="tt-text" class="tt-text" aria-live="off"></div>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite">Loading&hellip;</p>
   </div>
+
+  {# Credit for a list derived from someone else's work, shown while the
+     run's words come from one (practice-boot.js, syncListCredit). The
+     language lists are counted from Tatoeba sentences under CC BY 2.0
+     FR, which asks for credit where the work is used, and this page is
+     where almost everybody uses them: the list pages and /wordlists/
+     carry the full credit, but someone who only ever picks "Spanish 1k"
+     in the toolbar never sees those. One quiet line, under the surface
+     rather than in .practice-page__bottom, because that block is hidden
+     on phones and the credit is not optional there. The options that
+     need it carry data-credit (the list's own page) in the picker
+     above, so the registry stays the one place that knows a list's
+     source. The deed link is rel="noopener", not rel="license": the
+     licence covers the source, not this page. #}
+  <p id="tt-list-credit" class="tt-list-credit" hidden>Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them. <a id="tt-list-credit-more" href="/wordlists/">About this list</a></p>
 
   {% include "partials/practice/live-keyboard.njk" %}
 

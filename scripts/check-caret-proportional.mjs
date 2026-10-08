@@ -57,11 +57,23 @@ await p.click(".tt-stage").catch(() => {});
 const keys = await p.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)));
 
+/* Where the caret is headed, not where it is mid-glide. Since M7a the
+   "Smooth caret motion" switch (on by default) really does glide the
+   caret, with a CSS transition on left/top (typing-surface.css). This
+   loop types far faster than a person, and each keystroke restarts the
+   transition from wherever the caret has got to, so a raw rect trails
+   the text by hundreds of pixels (683 measured) while every
+   destination is right. Finishing the running transitions jumps the
+   caret to its destination, which is the position this check is
+   about; the glide itself is the look gate's business. Transitions
+   only: the idle blink is an infinite animation, and finish() throws
+   on one of those. */
 const probe = () => p.evaluate(() => {
   const cs = [...document.querySelectorAll(".tt-char")];
   const caret = document.querySelector(".tt-caret");
   const n = cs.findIndex((e) => !e.classList.contains("tt-char--correct") && !e.classList.contains("tt-char--incorrect"));
   if (!caret || n < 0) return null;
+  if (caret.getAnimations) caret.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
   const c = caret.getBoundingClientRect(), t = cs[n].getBoundingClientRect();
   return { dx: c.left - t.left, dy: c.top - t.top };
 });

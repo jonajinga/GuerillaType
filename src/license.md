@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "License"
 eyebrow: "All rights reserved"
 lede: "GuerillaType is free to use. The code behind it is proprietary, not open source."
-description: "GuerillaType licence: proprietary code that is free to use, public-domain content, and third-party credits."
+description: "GuerillaType licence: proprietary code that is free to use, public-domain texts, word lists credited to their sources, and third-party credits."
 cta:
   title: "Questions about the licence?"
   body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
@@ -25,12 +25,13 @@ Earlier versions of GuerillaType were published under the MIT licence. Anyone wh
 ## What stays free and open
 
 - **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, sessions, stats and progress) as plain JSON whenever you like.
-- **The content is public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page.
+- **The texts are public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page. The word lists in other languages are not: they are derived from Tatoeba under CC BY 2.0 FR (see Third-party assets below).
 - **The analytics are public.** The aggregate dashboard at [/analytics/](/analytics/) shows exactly what the site measures.
 
 ## Third-party assets
 
-- **Fonts** — EB Garamond, Inter, JetBrains Mono and the typing fonts via Bunny Fonts, plus Iosevka, self-hosted. SIL Open Font License 1.1. Licence texts live under `/assets/fonts/licenses/`.
+- **Fonts** — EB Garamond, Inter, JetBrains Mono and the typing fonts via Bunny Fonts, plus Iosevka, self-hosted. SIL Open Font License 1.1, except Ubuntu Mono and Ubuntu Sans Mono, which are under the Ubuntu Font Licence 1.0. Licence texts for the self-hosted fonts live under `/assets/fonts/licenses/`.
+- **Colour themes** — fifty-five of the sixty themes use colour palettes published by Catppuccin, Dracula, Nord, Gruvbox, Solarized, Tokyo Night, Rosé Pine, Atom One, GitHub Primer, Everforest, Kanagawa, Ayu, Material, Nightfox, Oxocarbon, Monokai, Night Owl, Poimandres, Vesper, Zenburn, Melange, Flexoki, Moonlight, SynthWave '84, Cobalt2, Horizon, Andromeda and Iceberg, under the MIT licence (Tokyo Night under Apache-2.0). Only the colour values were taken, some adjusted for contrast. Each project's copyright notice and licence text: [`/assets/vendor/licenses/colour-themes-LICENSES.txt`](/assets/vendor/licenses/colour-themes-LICENSES.txt).
 - **satori** (MPL-2.0) and **HarfBuzz** via harfbuzzjs (MIT), vendored unmodified into `/assets/vendor/satori/` so a result typed from your own text can be turned into a picture in your browser, which is the only place that text exists. Loaded only when you press Download PNG. Full licences for those and the fifteen other packages in that bundle: [`/assets/vendor/licenses/satori-bundle-LICENSES.txt`](/assets/vendor/licenses/satori-bundle-LICENSES.txt).
 - **D3, tippy.js, fflate and pdf.js** — loaded on demand from esm.sh under their own ISC, MIT and Apache-2.0 licences.
 - **Public-domain quote text** — sourced from established public-domain attributions or marked as paraphrase where the original wording can't be verified.

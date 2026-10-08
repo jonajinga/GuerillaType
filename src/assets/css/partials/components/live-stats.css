@@ -36,5 +36,34 @@
 .live-stats--compact{gap:var(--space-3)}
 .live-stats--compact .live-stats__value{font-size:var(--fs-500)}
 
+/* M7a readouts. Each metric is hidden by an attribute the practice
+   page sets at boot from the profile, so the row never changes shape
+   mid-run.
+   The burst metric is off by default, so it is hidden UNLESS the
+   attribute says "true". Hiding it only on "false" showed it from
+   first paint until practice-boot.js ran (a dynamic import from
+   main.js, so always after first paint) and then pulled the row in:
+   a layout shift on every load, for everyone who never asked for it.
+   !important because the toolbar (practice-bar.css) forces
+   display:inline-flex !important on every metric to hold its one-row
+   layout, and an ordinary declaration loses to that whatever its
+   selector. Between two !important declarations specificity decides
+   again, and each selector here outranks `.practice-bar
+   .live-stats__metric`. */
+.live-stats[data-show-wpm="false"] .live-stats__metric:nth-child(1){display:none !important}
+.live-stats[data-show-acc="false"] .live-stats__metric:nth-child(2){display:none !important}
+.live-stats:not([data-show-burst="true"]) .live-stats__metric--burst{display:none !important}
+body[data-timer-style="bar"] .live-stats__metric--time,
+body[data-timer-style="off"] .live-stats__metric--time{display:none !important}
+body[data-timer-style="text"] .timer-bar,
+body[data-timer-style="off"] .timer-bar,
+body[data-timer-style="text"] .practice-bar__progress,
+body[data-timer-style="off"] .practice-bar__progress{visibility:hidden}
+.live-stats__metric:first-child::before{display:none}
+/* The script-coverage notice: a quiet line above the typing text,
+   occupying no space while hidden. It sits above the stage (see
+   practice/typing-shell.njk), not in the toolbar. */
+.tt-font-notice{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;margin:var(--space-3) auto 0;padding-inline:var(--space-3);max-width:680px}
+.tt-font-notice[hidden]{display:none}
 .timer-bar{height:3px;background:var(--bg-2);overflow:hidden;margin-top:var(--space-3);max-width:680px;margin-inline:auto}
 .timer-bar__fill{height:100%;background:var(--accent);width:0;transition:width 100ms linear}

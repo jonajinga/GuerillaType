@@ -1,9 +1,10 @@
 import { DAY_MS, isoIn, nowIso, randomToken, sha256Hex } from "../crypto.js";
-import { HttpError, assertTrustedOrigin, json } from "../http.js";
-import { isDev, type Env } from "../env.js";
+import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
+import { devLinksAllowed, type Env } from "../env.js";
 import { resolveUser } from "../db.js";
 import { mintSession, sessionCookie } from "./session.js";
 import { landing, limit, safeRedirectPath } from "./routes.js";
+import { sweepExpiredLinks } from "../sweep.js";
 
 /* Sign-in by emailed link.
 
@@ -32,10 +33,36 @@ import { landing, limit, safeRedirectPath } from "./routes.js";
    4. ONE USE. The token row is claimed with a single UPDATE that only
       matches an unused, unexpired row, so two racing submits cannot both
       succeed. The raw token is never stored: the primary key is its hash,
-      exactly as with sessions. */
+      exactly as with sessions.
+
+   And what it costs. Every request for a link is a database write and,
+   past the throttles, an outbound mail that somebody pays for. Anyone can
+   ask, for any address, from a script. So there are four limits, from
+   the narrowest out: 3 unused links per address per 15 minutes, 5 per
+   address per day, 20 requests a minute per client network (routes.ts,
+   limit), and a global number of mails per UTC day (MAIL_DAILY_LIMIT),
+   kept below the mail provider's quota so that a flood spends this
+   Worker's budget and not the provider's, which would fail every real
+   person for the rest of the day. The first two answer as if they had
+   sent, so they reveal nothing; the global one answers 503, which says
+   nothing about any address.
+
+   Retention. A row holds the address a link was sent to. A used link is
+   deleted as soon as it has expired (fifteen minutes after it was sent;
+   until then it still counts towards the fifteen-minute limit), by the
+   next sweep. An unused one is kept about a day past its expiry, because
+   the per-address daily limit has to be able to count it until then.
+   Sweeps run whenever a link is sent and hourly (src/sweep.ts). */
 
 const LINK_TTL_MINUTES = 15;
 const MAX_LINKS_PER_WINDOW = 3;
+const MAX_LINKS_PER_DAY = 5;
+const DEFAULT_MAIL_DAILY_LIMIT = 90;
+// Both bodies are a few dozen bytes: an address and a path, or a token.
+const MAX_BODY_BYTES = 4096;
+// Rows removed per sweep. Bounded so that a sweep can never be a scan of
+// a table some flood has filled.
+const SWEEP_BATCH = 200;
 
 // Deliberately loose. The only real test of an address is whether the
 // mail arrives; this just rejects what is obviously not one.
@@ -53,8 +80,12 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
   assertTrustedOrigin(request, env);
   await limit(env, request);
 
+  // Read with a byte limit: this endpoint is open to anyone, and an
+  // unlimited body would be parsed whole before anything looked at it.
   let body: { email?: unknown; redirect?: unknown };
-  try { body = await request.json(); } catch { throw new HttpError(400, "bad_request", "Expected a JSON body."); }
+  const raw = await readBodyCapped(request, MAX_BODY_BYTES, "That request is too large.");
+  try { body = JSON.parse(new TextDecoder().decode(raw)) ?? {}; } catch { throw new HttpError(400, "bad_request", "Expected a JSON body."); }
+  if (typeof body !== "object") throw new HttpError(400, "bad_request", "Expected a JSON body.");
 
   const email = normaliseEmail(body.email);
   // A malformed address is the one thing worth reporting: it says nothing
@@ -62,38 +93,71 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
   if (!email) throw new HttpError(400, "bad_email", "That does not look like an email address.");
   const redirect = safeRedirectPath(typeof body.redirect === "string" ? body.redirect : null);
 
-  // Old rows are swept here, off the response path, rather than by a cron
-  // this Worker would otherwise need.
-  ctx.waitUntil(
-    env.DB.prepare(`DELETE FROM magic_links WHERE expires_at < ?`).bind(isoIn(-DAY_MS)).run().then(() => {}, () => {}),
-  );
+  // Per-address throttles, so nobody can use this endpoint to bury a
+  // stranger's inbox. Over either limit we answer exactly as if we had
+  // sent. Both counts come from one read of the (email, created_at) index.
+  // The fifteen-minute limit counts every link sent. The daily one counts
+  // only links nobody followed, which is what a flood of unwanted mail
+  // looks like; someone signing in on several devices in a day is not
+  // held back by it.
+  const counts = await env.DB.prepare(
+    `SELECT COALESCE(SUM(created_at > ?), 0) AS recent,
+            COALESCE(SUM(used_at IS NULL), 0) AS today
+       FROM magic_links WHERE email = ? AND created_at > ?`,
+  ).bind(isoIn(-LINK_TTL_MINUTES * 60_000), email, isoIn(-DAY_MS)).first<{ recent: number; today: number }>();
+  if ((counts?.recent ?? 0) >= MAX_LINKS_PER_WINDOW || (counts?.today ?? 0) >= MAX_LINKS_PER_DAY) {
+    return json({ ok: true }, request, env);
+  }
 
-  // Per-address throttle, so nobody can use this endpoint to bury a
-  // stranger's inbox. Over the limit we answer exactly as if we had sent.
-  const since = isoIn(-LINK_TTL_MINUTES * 60_000);
-  const recent = await env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM magic_links WHERE email = ? AND created_at > ?`,
-  ).bind(email, since).first<{ n: number }>();
-  if ((recent?.n ?? 0) >= MAX_LINKS_PER_WINDOW) return json({ ok: true }, request, env);
+  await spendMailBudget(env);
 
   const token = randomToken(32);
   await env.DB.prepare(
     `INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
   ).bind(await sha256Hex(token), email, redirect, nowIso(), isoIn(LINK_TTL_MINUTES * 60_000)).run();
 
-  const link = `${new URL(request.url).origin}/auth/callback/email?token=${encodeURIComponent(token)}`;
-  await deliver(env, email, link);
+  // Old rows are swept here, off the response path, and only when a row
+  // was just added: the table cannot grow without this running, and a
+  // request that was throttled or refused does no work at all. The
+  // sweep reads the expires_at index and removes at most SWEEP_BATCH
+  // rows. It used to run on every request and read the whole table each
+  // time, so a day's reads grew with the square of a day's requests. The
+  // hourly sweep (src/sweep.ts) covers quiet days.
+  ctx.waitUntil(sweepExpiredLinks(env, SWEEP_BATCH).then(() => {}, () => {}));
 
-  // The link itself is returned ONLY on a local http:// origin, so sign-in
-  // can be exercised end to end without a mail provider. isDev() is the
-  // same switch that drops `Secure` from the cookies; it cannot be true in
-  // production, where APP_ORIGIN is https.
-  return json(isDev(env) ? { ok: true, devLink: link } : { ok: true }, request, env);
+  const link = `${new URL(request.url).origin}/auth/callback/email?token=${encodeURIComponent(token)}`;
+  await deliver(env, request, email, link);
+
+  // The link itself is returned ONLY by a Worker that is local on every
+  // count: http:// app origin, DEV_LINKS=1, and a request that reached it
+  // on a loopback address (env.ts, devLinksAllowed). That is what lets
+  // sign-in be exercised end to end without a mail provider. It used to
+  // take only the first of those, so one config value turned a deployed
+  // Worker into one that signed anyone in as anyone.
+  return json(devLinksAllowed(env, request) ? { ok: true, devLink: link } : { ok: true }, request, env);
 }
 
-async function deliver(env: Env, email: string, link: string): Promise<void> {
+/* Count one mail against today's global budget, or refuse. One statement,
+   so concurrent requests cannot both take the last one: the update only
+   happens while the count is under the limit, and RETURNING says whether
+   it did. The day is UTC, which is also when the provider resets. */
+async function spendMailBudget(env: Env): Promise<void> {
+  const configured = Number(env.MAIL_DAILY_LIMIT);
+  const cap = Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_MAIL_DAILY_LIMIT;
+  const row = await env.DB.prepare(
+    `INSERT INTO mail_budget (day, sent) VALUES (?, 1)
+     ON CONFLICT (day) DO UPDATE SET sent = sent + 1 WHERE sent < ?
+     RETURNING sent`,
+  ).bind(nowIso().slice(0, 10), cap).first<{ sent: number }>();
+  if (!row) {
+    console.error("[guerillatype-api] daily sign-in mail budget is spent");
+    throw new HttpError(503, "email_unavailable", "Email sign-in is not available right now. Try again tomorrow, or sign in with Google or GitHub.");
+  }
+}
+
+async function deliver(env: Env, request: Request, email: string, link: string): Promise<void> {
   if (!env.RESEND_API_KEY) {
-    if (isDev(env)) { console.log(`[guerillatype-api] sign-in link for ${email}: ${link}`); return; }
+    if (devLinksAllowed(env, request)) { console.log(`[guerillatype-api] sign-in link for ${email}: ${link}`); return; }
     console.error("[guerillatype-api] RESEND_API_KEY is not set; cannot send sign-in mail");
     throw new HttpError(503, "email_unavailable", "Email sign-in is not available right now.");
   }
@@ -206,12 +270,16 @@ export async function verify(request: Request, env: Env): Promise<Response> {
     throw new HttpError(403, "forbidden_origin", "Request origin is not allowed.");
   }
 
-  let token = "";
-  try { token = String((await request.formData()).get("token") ?? ""); } catch { /* handled below */ }
+  // The form carries one token of 43 characters. Read with a byte limit,
+  // as requestLink does: nothing has authenticated this request yet.
+  const raw = await readBodyCapped(request, MAX_BODY_BYTES, "That request is too large.");
+  const token = new URLSearchParams(new TextDecoder().decode(raw)).get("token") ?? "";
   if (!token) return bounce(env, "expired_link");
 
   // Claim the row in one statement. A second submit of the same token
-  // matches nothing, because used_at is no longer NULL.
+  // matches nothing, because used_at is no longer NULL. The row is not
+  // deleted here because the fifteen-minute limit still counts it; the
+  // sweep deletes it the moment it expires (src/sweep.ts).
   const row = await env.DB.prepare(
     `UPDATE magic_links SET used_at = ?
       WHERE id = ? AND used_at IS NULL AND expires_at > ?

@@ -21,7 +21,8 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
-import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText } from "../engine/lesson-text.js";
@@ -171,6 +172,63 @@ const prefs = profile.preferences || {};
 // Hide UI implies hiding the toolbar (it's the broader option).
 document.body.classList.toggle("is-hide-toolbar", !!(prefs.hideToolbar || prefs.hideUI));
 document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
+/* M7a look preferences that CSS applies by attribute. Set once at
+   boot, before the first paint of the surface, so turning a readout
+   on or off never moves anything mid-run. The live-stats markup
+   (partials/practice/live-stats.njk) carries one metric per readout
+   and live-stats.css hides by these attributes. */
+(function applyLookPrefs() {
+  const body = document.body;
+  const live = document.getElementById("tt-live");
+  if (live) {
+    live.setAttribute("data-show-wpm", settings.showLiveWPM !== false ? "true" : "false");
+    live.setAttribute("data-show-acc", prefs.showLiveAccuracy !== false ? "true" : "false");
+    live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
+  }
+  body.setAttribute("data-timer-style", prefs.timerStyle || "both");
+  /* Caret glide: settings.smoothCaret is the switch the Settings page
+     has shown for a long time without anything reading it; the speed
+     is a separate preference so the switch keeps meaning on/off. */
+  const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
+  if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
+  else document.documentElement.setAttribute("data-caret-smooth", smooth);
+})();
+/* Script coverage for the active word list (look.js): a font without
+   Cyrillic or Vietnamese glyphs is swapped for one that has them, and
+   the swap is announced under the surface. */
+function reconcileFont() {
+  const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
+  const el = document.getElementById("tt-font-notice");
+  if (el) { el.textContent = note || ""; el.hidden = !note; }
+}
+let paceCaret = null;
+/* Live burst: the speed of the last two seconds. Samples of
+   (ms, correct chars) arrive from onTick at frame rate; the queue is
+   trimmed to the window, so the cost per tick is constant. */
+const burstQ = [];
+let warned = false;
+function onEngineTick({ wpm, ms }) {
+  updateTickerWpm(wpm);
+  if (!engine) return;
+  /* Frame rate, so: no lookup unless the readout is on, and no DOM
+     write unless the number changed (an identical textContent write
+     still replaces the text node and invalidates style). */
+  const burstEl = prefs.showLiveBurst && liveEl ? liveEl.querySelector("[data-live='burst']") : null;
+  if (burstEl) {
+    burstQ.push({ ms, chars: engine.correctChars });
+    while (burstQ.length > 1 && ms - burstQ[0].ms > 2000) burstQ.shift();
+    const first = burstQ[0];
+    const dt = ms - first.ms;
+    if (dt >= 400) {
+      const v = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
+      if (burstEl.textContent !== v) burstEl.textContent = v;
+    }
+  }
+  const warnAt = Number(prefs.timeWarning) || 0;
+  if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
+    if (engine.duration - ms <= warnAt * 1000) { warned = true; playTimeWarning(); }
+  }
+}
 const bookSlug = params.get("book") || null;
 const bookCh = params.get("ch") != null ? parseInt(params.get("ch"), 10) : null;
 const bookParaId = params.get("p") || null;
@@ -901,9 +959,13 @@ async function buildText() {
 }
 
 function startEngine(target) {
-  if (engine) {
-    if (engine.tickHandle) cancelAnimationFrame(engine.tickHandle);
-  }
+  /* Retire the previous engine completely, not just its clock. It
+     shares #tt-input, the stage and the text element with the one
+     about to be built, and until destroy() existed it kept its
+     keyboard listeners: after any restart two engines typed, and the
+     stale one saved a junk session when its old text or timer ran
+     out. scripts/check-engine-restart.mjs holds this. */
+  if (engine) engine.destroy();
   resultsEl.hidden = true;
   resultsEl.innerHTML = "";
   resetTicker();
@@ -1006,6 +1068,9 @@ function startEngine(target) {
   /* What "Repeat test" types again. */
   state._lastTarget = target;
 
+  if (paceCaret) { paceCaret.destroy(); paceCaret = null; }
+  burstQ.length = 0;
+  warned = false;
   engine = new TypingEngine({
     host: stage,
     inputEl,
@@ -1046,7 +1111,7 @@ function startEngine(target) {
     skipPunctuation: state.skipPunctuation,
     ...layoutInputOptions(),
     adaptive: adaptiveStream,
-    onTick: ({ wpm }) => updateTickerWpm(wpm),
+    onTick: onEngineTick,
     onFinish: handleFinish,
     onResume: () => paintPauseButton(engine),
     onRestart: () => boot(),
@@ -1066,6 +1131,24 @@ function startEngine(target) {
       engine.finish();
     },
   });
+  /* M7a pace caret: a ghost at the target speed, drawn from the
+     renderer cache and never recorded. Off unless the preference says
+     otherwise; blind mode keeps it, since it reveals nothing about
+     correctness.
+     The profile is read fresh here, and under its own names, for two
+     reasons. Fresh, because "average" and "best" are computed from the
+     sessions recorded so far, which include the run that has just
+     finished when Repeat or Next calls this again. Its own names,
+     because this function declares `const prefs` further down (the
+     live aids read it), and a bare `prefs` here would resolve to that
+     binding while it is still uninitialised: a ReferenceError that left
+     every practice page on "Could not load". */
+  {
+    const paceProfile = getActive() || profile;
+    const paceWpm = paceTargetWpm(paceProfile, paceProfile.preferences || {}, state.mode);
+    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
+    window.__ttPaceCaret = paceCaret;
+  }
   engine.start(target);
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
@@ -2686,6 +2769,26 @@ function syncWordlistPicker() {
   const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
+  syncListCredit(sel);
+}
+/* The source credit under the surface (typing-shell.njk explains why it
+   exists). Shown whenever this run's words come from a list whose
+   option carries data-credit, which the template sets from the
+   registry for the Tatoeba-derived language lists. Keyed on the mode
+   and the list, not on whether the picker is visible: a challenge
+   hides the picker but still draws its words from state.language, and
+   the credit follows the words. "About this list" goes to that list's
+   own page, which carries the export name and the full statement. */
+function syncListCredit(sel) {
+  const credit = document.getElementById("tt-list-credit");
+  if (!credit) return;
+  let opt = null;
+  try { opt = sel.querySelector(`option[value="${CSS.escape(state.language || "")}"]`); } catch {}
+  const href = opt && opt.dataset.credit;
+  const on = WORD_STREAM_MODES.has(state.mode) && !!href;
+  credit.hidden = !on;
+  const more = document.getElementById("tt-list-credit-more");
+  if (on && more) more.setAttribute("href", href);
 }
 function wireWordlistPicker() {
   const sel = document.getElementById("tt-wordlist");
@@ -2843,10 +2946,12 @@ function bindModeDropdowns() {
 
 async function boot() {
   syncModeBar();
+  reconcileFont();
   // Refresh sound preferences from the live profile each boot so
   // a change made in Settings is picked up without a page reload.
   setSoundPrefs({
     theme: (prefs && prefs.soundTheme) || "off",
+    errorSound: (prefs && prefs.errorSound) || "thud",
     volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
   });
   hintEl.textContent = "Loading…";

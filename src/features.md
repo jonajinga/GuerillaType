@@ -113,7 +113,7 @@ Word lists in twenty languages besides English: Spanish, Portuguese, French, Ger
 
 ## Themes &amp; layouts
 
-Light + dark + system preference, with a no-flash inline script in `<head>`, eleven colour presets, and a custom theme builder with a contrast check.
+Light + dark + system preference, with a no-flash inline script in `<head>`, sixty colour themes (each checked for contrast at build time) with a searchable picker in the header, and a custom theme builder with a contrast check. Twenty-nine typing fonts, many with Cyrillic and Vietnamese letters, or any font installed on your computer; a font size and a line width; eight caret shapes with an adjustable glide; a pace caret to race; live speed, accuracy and burst readouts; ten synthesised key sounds, error sounds and a time warning.
 
 Thirty-one keyboard layouts and a numpad: QWERTY and its national variants (UK, AZERTY, QWERTZ, Spanish, Italian, Brazilian ABNT2, Nordic, Danish, Norwegian, Polish, Czech, Hungarian, Turkish Q), Russian and Ukrainian, Dvorak with its left-handed, right-handed and programmer variants, Colemak and Colemak-DH, Workman, Norman, and the newer alternatives: Halmak, Engram, Graphite, Canary, Gallium, Sturdy and Semimak. The heatmap, the on-screen keyboard and the finger report follow the layout you choose, and fingers are counted by physical key, so on Dvorak an o counts for the left ring finger. Typing uses whatever your system produces, unless you switch on **Emulate this layout**: then each physical key types the chosen layout's character, so you can practise Dvorak on a QWERTY machine. Emulation covers the plain and Shift layers and the layout's dead keys; AltGr characters, phone keyboards and input methods keep your system layout.
 
