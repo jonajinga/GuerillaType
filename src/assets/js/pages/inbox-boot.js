@@ -15,7 +15,9 @@ import { markInboxRead } from "../personal.js";
 import { unreadCount } from "../engine/social.js";
 
 const items = [...document.querySelectorAll("[data-announcement-at]")];
-const readAt = (getActive() || {}).inboxReadAt || "";
+// Older than the profile counts as read, as in main.js's menu count.
+const me = getActive() || {};
+const readAt = [me.inboxReadAt || "", me.createdAt || ""].sort().pop();
 const fresh = items.filter((li) => li.dataset.announcementAt > readAt);
 for (const li of fresh) {
   const tag = li.querySelector(".inbox__new");

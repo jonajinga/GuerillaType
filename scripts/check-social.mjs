@@ -119,9 +119,7 @@ page.on("request", (r) => { if (looksLikeApi(r.url())) apiSeen.push(r.method() +
 try {
   /* ---- I first: it needs a visitor who has never been here ---- */
   console.log("\n## I. Inbox");
-  await page.goto(B + "/", { waitUntil: "load" });
-  await page.waitForTimeout(300);
-  const fresh = await page.evaluate(() => {
+  const menuCount = () => page.evaluate(() => {
     const dot = document.querySelector("[data-inbox-dot]");
     const line = document.querySelector("[data-inbox-line]");
     return {
@@ -131,9 +129,23 @@ try {
       label: document.getElementById("hamburger-btn").getAttribute("aria-label"),
     };
   });
-  const nAnn = fresh.dates.split(" ").filter(Boolean).length;
-  chk(nAnn >= 1 && /^\d{4}-\d{2}-\d{2}T/.test(fresh.dates), "the menu carries every announcement's time, from the build", fresh.dates);
-  chk(fresh.dot === String(nAnn), "a new visitor sees the unread count on the menu button", JSON.stringify(fresh));
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.waitForTimeout(300);
+  const first = await menuCount();
+  const nAnn = first.dates.split(" ").filter(Boolean).length;
+  chk(nAnn >= 1 && /^\d{4}-\d{2}-\d{2}T/.test(first.dates), "the menu carries every announcement's time, from the build", first.dates);
+  // An announcement older than the profile was never news to its owner.
+  chk(first.dot === null && first.line === null, "a first visit does not open with an unread badge", JSON.stringify(first));
+  // A profile made before the announcements: they are news to it.
+  await page.evaluate(() => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+    for (const p of ps) { p.createdAt = "2020-01-01T00:00:00.000Z"; delete p.inboxReadAt; }
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+  });
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.waitForTimeout(300);
+  const fresh = await menuCount();
+  chk(fresh.dot === String(nAnn), "an older profile sees the unread count on the menu button", JSON.stringify(fresh));
   chk(fresh.line === `Inbox ${nAnn} new`, "and a line at the top of the menu", fresh.line);
   chk(/unread announcement/.test(fresh.label), "the menu button says so to a screen reader", fresh.label);
   await page.click("#hamburger-btn");
@@ -157,7 +169,7 @@ try {
   chk(inbox.fresh === nAnn && /new announcement/.test(inbox.status), "each unread one is marked New, and the page says how many", inbox.status);
   chk(!inbox.dot, "opening it clears the count on the page it was opened on");
   const pI = await profileOf(page);
-  chk(pI && typeof pI.inboxReadAt === "string" && pI.inboxReadAt >= fresh.dates.split(" ")[0], "the read mark is in the profile", pI && pI.inboxReadAt);
+  chk(pI && typeof pI.inboxReadAt === "string" && pI.inboxReadAt >= first.dates.split(" ")[0], "the read mark is in the profile", pI && pI.inboxReadAt);
   await page.goto(B + "/", { waitUntil: "load" });
   chk(await page.evaluate(() => document.querySelector("[data-inbox-dot]").hidden && document.querySelector("[data-inbox-line]").hidden), "and on the next page the count is gone");
   await page.goto(B + "/inbox/", { waitUntil: "load" });

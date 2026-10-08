@@ -435,14 +435,21 @@ function paintInboxCount() {
   const line = document.querySelector("[data-inbox-line]");
   if (!line) return;
   const dates = (line.getAttribute("data-inbox-dates") || "").split(" ").filter(Boolean);
-  let readAt = "";
+  /* An announcement older than the profile was never news to its
+     owner: a first visit does not open with an unread badge for the
+     welcome note. With no profile at all yet, nothing is unread. */
+  let readAt = new Date().toISOString();
   try {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "null");
     let activeId = null;
     try { activeId = JSON.parse(localStorage.getItem("tt:active-profile")); } catch {}
     const p = Array.isArray(ps) ? (ps.find((x) => x && x.id === activeId) || ps[0]) : null;
-    if (p && typeof p.inboxReadAt === "string") readAt = p.inboxReadAt;
-  } catch { /* unreadable storage: everything counts as unread */ }
+    if (p) {
+      const read = typeof p.inboxReadAt === "string" ? p.inboxReadAt : "";
+      const born = typeof p.createdAt === "string" ? p.createdAt : "";
+      readAt = read > born ? read : born;
+    }
+  } catch { /* unreadable storage: nothing is shown as unread */ }
   const n = dates.filter((d) => d > readAt).length;
   const text = n ? `${n} new` : "";
   line.hidden = !n;

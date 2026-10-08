@@ -93,7 +93,15 @@ Once loaded, mostly yes — the engine, all stats, and saved custom texts work w
 
 {% if site.accounts.enabled %}Sign in, open [Leaderboards](/leaderboards/) and press Play ranked. A ranked run is typed against a text the server picks, with the default settings and no pause, and an account has to be a day old before it can play one. When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board: the server replays your keystrokes, and if they pass its checks, its own numbers go on the board with your handle and a replay anyone can watch. Only your fastest run per board stays, and Remove my entries takes them all down. Your personal bests stay on your device either way, and they remain the measure that helps you actually type better.{% else %}Two reasons: (1) leaderboards require accounts, which require a backend, which breaks the privacy model; (2) leaderboards reward a different game than what helps you actually type better. The local "personal best" tracking does the same job without the noise.{% endif %}
 
-## Can I contribute?
+## Can I message other people?
+
+No. There is no messaging and no free text from people anywhere on the site. The inbox carries announcements from the site's owner only.
+
+{% if site.accounts.enabled %}## How do friends work?
+
+Type someone's handle exactly under Settings → Account → Friends to follow them. When they follow you back you are friends, and the leaderboards' friends filter shows you both. There is no search for handles, and nobody is told when you follow or block them.
+
+{% endif %}## Can I contribute?
 
 Yes — through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
 

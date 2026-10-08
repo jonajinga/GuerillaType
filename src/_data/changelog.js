@@ -23,12 +23,24 @@ const ACCOUNTS_ENTRY = {
       "Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.",
       "Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.",
       "Public profiles, if you want one: Settings, then Account, then Show a public profile publishes your level, XP, streak, timed and word-count bests, achievement count and a year of daily activity at /u/ and your handle. Numbers only; off until you turn it on, and turning it off deletes the page at once. Bests the server replayed itself are marked verified; the rest are labelled as recorded in your browser.",
+      "Friends: follow someone by typing their handle exactly, under Settings, then Account. A friend is someone you follow who follows you back; the leaderboards' friends filter shows you both. Block and Unblock are there too.",
       "Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.",
       "The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.",
     ],
 };
 
 const ENTRIES = [
+  {
+    date: "2026-10-08",
+    title: "Tags, presets, favourites, and an inbox",
+    tag: "v0.18",
+    notes: [
+      "Tag a finished run from its results card with words like warm-up, tired or new keyboard, from a fixed list of 24, and filter your history by them on the stats page. Settings chooses up to 16 to offer.",
+      "Presets: save your practice and test settings into one of eight slots, named by letter or after the test they are for, and put them all back with one press.",
+      "Favourite a quote and rate it from 1 to 5, on its page or its results card; the quotes page filters to favourites and can type only them.",
+      "An inbox for site announcements, with an unread count on the menu, worked out in your browser with no request.",
+    ],
+  },
   {
     date: "2026-10-08",
     title: "XP and levels",

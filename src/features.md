@@ -123,6 +123,10 @@ Thirty-one keyboard layouts and a numpad: QWERTY and its national variants (UK, 
 
 Every saved run earns XP, more for accuracy and for a long streak, plus a daily bonus, and your level shows on the results card, the stats page and the menu.{% if site.accounts.enabled %} Signed in, you can turn on a public profile at your handle's address with your level, streak, bests and activity, numbers only and off until you choose; and play ranked runs on four leaderboards, a daily one among them, where every number is measured by the server from the run's keystrokes, every entry has a public replay, and one button takes all your entries down.{% endif %}
 
+## Tags, presets and favourites
+
+Tag runs from a fixed list of words and filter your history by them. Save up to eight settings presets. Favourite and rate quotes, then type only your favourites. Announcements arrive in an inbox with an unread count on the menu. All of it lives in your profile{% if site.accounts.enabled %}, and syncs with it if you sign in. Follow people by their exact handle; mutual follows are friends{% endif %}.
+
 ## Privacy by default
 
 {% if site.accounts.enabled %}No account needed, and nothing is locked behind one. Signed out there is no database entry for you and no cookie: everything lives in your browser's localStorage on this device. Signed in, the profiles you choose are kept in your account as well, so they follow you between devices.{% else %}No accounts. No database. No cookies. Everything lives in your browser's localStorage on this device.{% endif %} The site runs [Umami](https://umami.is/) for cookieless aggregate analytics -- the full dashboard is public at [/analytics/](/analytics/). What you type never leaves your browser unless you press Share, and a share link carries numbers and a public content id where a server can see them; a custom text's words ride after the `#`, which browsers never send to this site. [Privacy](/privacy/) spells it out.
