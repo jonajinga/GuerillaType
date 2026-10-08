@@ -97,6 +97,13 @@ export function write(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); return true; }
   catch (e) { console.warn("[storage] quota?", e); return false; }
 }
+/* write() for a value the caller has already turned into JSON, because
+   it needed the string anyway (profiles.js measures the profile list
+   before it saves it). Same answer: true when the browser took it. */
+export function writeText(key, json) {
+  try { localStorage.setItem(key, json); return true; }
+  catch (e) { console.warn("[storage] quota?", e); return false; }
+}
 export function remove(key) { try { localStorage.removeItem(key); } catch {} }
 
 /* The schema version this browser's data is at, or null when it has

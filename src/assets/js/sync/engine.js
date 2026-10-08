@@ -279,6 +279,15 @@ async function cycle() {
 
   // 4. Fold in and save: one step, no awaits. See the note at the top.
   const applied = apply(manifest, fetched, failedIds, deviceId, result);
+  if (applied.noRoom) {
+    setState({
+      status: "error",
+      message: "This browser has no room left to store the profiles in your account, so nothing was brought in or sent. Everything already on this device is unchanged.",
+      pending: applied.pending,
+      failed: result.failed,
+    });
+    return result;
+  }
 
   // 5. Upload this device's contribution, read fresh.
   for (const u of applied.uploads) {
@@ -408,7 +417,24 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
     // A browser always has a profile to type into.
     if (!list.length) list = [newProfile("Default")];
     selfSaving = true;
-    try { saveProfiles(list); } finally { selfSaving = false; }
+    let saved = false;
+    try { saved = saveProfiles(list); } finally { selfSaving = false; }
+    /* The browser refused the write: the account's profiles do not fit
+       in what this origin has left (WebKit allows about 5 MB at two
+       bytes a character, and a profile with a thousand runs and its
+       models is over half a million characters). Nothing was folded
+       in, so nothing may be reported as adopted or merged, the open
+       profile must stay the one that is actually stored, and nothing
+       is uploaded from a fold that never happened. This used to carry
+       on regardless: the card said "five profiles brought to this
+       device", the active id was moved to a profile that was never
+       stored, and every run typed afterwards was dropped. */
+    if (!saved) {
+      result.adopted = 0;
+      result.merged = 0;
+      result.dropped = 0;
+      return { uploads: [], pending, changed: false, noRoom: true };
+    }
     if (!list.some((p) => p.id === getActiveId())) {
       // The open profile is gone (an untouched Default gave way, or it
       // was deleted elsewhere). Open the one used most recently.
