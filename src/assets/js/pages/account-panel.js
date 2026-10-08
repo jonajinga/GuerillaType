@@ -185,6 +185,31 @@ if (card) {
   $("#signin-google").addEventListener("click", () => beginLogin("google", "/settings/"));
   $("#signin-github").addEventListener("click", () => beginLogin("github", "/settings/"));
 
+  /* A Worker running locally (its APP_ORIGIN on http://) sends no mail
+     and hands the link back in its reply instead: that is how sign-in
+     can be tried, and gated, with no mail service. A production Worker
+     never returns one. The page also refuses to show one unless the API
+     it was built against is itself on plain http, so a misconfigured
+     production Worker still could not put a sign-in link on screen. */
+  const devBox = $("#account-devlink");
+  const apiIsLocal = (() => {
+    const m = document.querySelector('meta[name="gt-api"]');
+    return /^http:\/\//.test((m && m.getAttribute("content")) || "");
+  })();
+  function showDevLink(url) {
+    devBox.textContent = "";
+    devBox.hidden = true;
+    if (!url || !apiIsLocal) return;
+    let href = null;
+    try { const u = new URL(url); if (u.protocol === "http:" || u.protocol === "https:") href = u.href; } catch {}
+    if (!href) return;
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = "Open the sign-in link";
+    devBox.append("Local test server: nothing was emailed. ", a, ".");
+    devBox.hidden = false;
+  }
+
   const form = $("#signin-email-form");
   const input = $("#signin-email");
   const send = $("#signin-email-send");
@@ -198,10 +223,11 @@ if (card) {
     }
     send.disabled = true;
     try {
-      await requestEmailLink(email, "/settings/");
+      const reply = await requestEmailLink(email, "/settings/");
       // Said the same way whether or not the address has an account:
       // the API does not tell us, and neither should this.
       showStatus(`If ${email} can receive mail, a sign-in link is on its way. It works once and expires in 15 minutes.`);
+      showDevLink(reply && reply.devLink);
       input.value = "";
     } catch (e) {
       showError(explain(e, "The sign-in link could not be sent. Please try again."));

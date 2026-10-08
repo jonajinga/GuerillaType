@@ -274,6 +274,12 @@ try {
   let st = await cardState();
   chk(st.signedOut && /on its way/.test(st.status), "asking does not sign in; the page says a link is on its way", st.status);
   chk(!/account|exists|registered|no user/i.test(st.status.replace(EMAIL, "")), "and the message does not say whether the address has an account");
+  const devShown = await page.evaluate(() => {
+    const box = document.getElementById("account-devlink");
+    const a = box && box.querySelector("a");
+    return box && !box.hidden && a ? a.href : null;
+  });
+  chk(devShown === asked.devLink, "a local Worker's link is offered on the page, since nothing was emailed", devShown || "not shown");
 
   await page.goto(asked.devLink, { waitUntil: "load" });
   chk(new URL(page.url()).origin === apiUrl.origin && (await page.locator("button[type=submit]").count()) === 1, "the link opens a page with one button");
