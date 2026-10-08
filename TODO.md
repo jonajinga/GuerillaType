@@ -27,7 +27,7 @@ Added 2026-10-08. `https://guerillatype.com/roadmap/` still answers with the old
 
 Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.
 
-## 7. Make accounts safe to switch on
+## 5. Make accounts safe to switch on
 
 Everything here must be done before 6.
 
@@ -37,7 +37,7 @@ Everything here must be done before 6.
 - [ ] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed).
 - [ ] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute).
 
-## 8. Launch accounts (owner)
+## 6. Launch accounts (owner)
 
 These need accounts, money or decisions only the owner can provide. In this order.
 
@@ -49,7 +49,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
 - [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost before leaderboards grow beyond English.
 
-## 5. Sync: the remaining review findings
+## 7. Sync: the remaining review findings
 
 From the adversarial sync review. The critical and high ones are fixed; these are medium or low. Ordered by how likely a person is to hit them.
 
@@ -64,7 +64,7 @@ From the adversarial sync review. The critical and high ones are fixed; these ar
 - [ ] Importing a backup that carries a newer model reset into a syncing profile brings pre-reset per-key counts back.
 - [ ] After Clear missed words, a device that has not heard yet keeps a word's whole pre-reset count.
 
-## 6. Polish and housekeeping
+## 8. Polish and housekeeping
 
 Ordered by what a visitor would notice first.
 
