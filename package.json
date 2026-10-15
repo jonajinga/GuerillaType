@@ -93,6 +93,7 @@
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
     "xp": "node scripts/check-xp.mjs",
+    "achievements": "node scripts/check-achievements.mjs",
     "public-profile": "node scripts/check-public-profile.mjs",
     "storage-migrations": "node scripts/check-storage-migrations.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",

@@ -342,6 +342,15 @@ export function recomputeStreak(daily) {
   }
   return { streakDays: streak, lastDay: days[days.length - 1] };
 }
+/* Unlock dates: per achievement, the earlier of two ISO dates. */
+function earliestDates(a, b) {
+  const out = { ...a };
+  for (const [id, at] of Object.entries(b)) {
+    if (typeof at !== "string" || !at) continue;
+    if (typeof out[id] !== "string" || !out[id] || at < out[id]) out[id] = at;
+  }
+  return out;
+}
 function dayBefore(iso) {
   const d = new Date(iso + "T00:00:00Z");
   if (isNaN(d)) return "";
@@ -405,6 +414,7 @@ export function toBlob(profile, deviceId, nowIso) {
     challengeBests: obj(p.challengeBests),
     lessonBests: obj(p.lessonBests),
     achievements: arr(p.achievements),
+    achievementDates: obj(p.achievementDates),
     lessonResults: arr(p.lessonResults),
     bookProgress: obj(p.bookProgress),
     corpusProgress: obj(p.corpusProgress),
@@ -604,6 +614,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let lessonResults = arr(L.lessonResults);
   let modeBests = obj(L.modeBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
   let achievements = arr(L.achievements);
+  let achievementDates = obj(L.achievementDates);
   /* Resets are applied to EACH side before the better record is chosen,
      not to the winner afterwards. Otherwise a faster record from before
      a reset, still on a device that has not heard of it, beat the
@@ -620,6 +631,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     challengeBests = maxByField(challengeBests, r.challengeBests);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
+    achievementDates = earliestDates(achievementDates, obj(r.achievementDates));
     corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
     books = mergeBooks(books, dropResetBooks(obj(r.bookProgress), resets));
     games = mergeGameStats(games, obj(r.gameStats));
@@ -633,6 +645,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.challengeBests = challengeBests;
   P.lessonBests = lessonBests;
   P.achievements = achievements.filter((a) => typeof a === "string").sort();
+  /* When each was first earned, on whichever device earned it first. */
+  P.achievementDates = Object.fromEntries(Object.entries(achievementDates).filter(([id]) => P.achievements.includes(id)));
   P.corpusProgress = dropResetCorpus(corpus, resets);
   P.bookProgress = dropResetBooks(books, resets);
   P.gameStats = games;

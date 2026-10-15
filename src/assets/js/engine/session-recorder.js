@@ -218,26 +218,32 @@ export function recordSession(result, modelSerialized, link) {
     const xpTotal = Number(p.lifetime.xp) || 0;
     meta.xp = { ...xp, total: xpTotal, level: levelFor(xpTotal), levelBefore: levelFor(xpTotal - xp.xp) };
 
-    // Daily bucket
+    /* A suspect run (over 250 wpm) is listed, flagged, and counts toward
+       nothing (owner's decision, 15 October): no XP, as above, and no
+       day of activity, so no streak, since the streak is worked out from
+       the days with runs in them (here, and in sync/merge.js). */
     const today = todayIso();
-    p.daily = p.daily || {};
-    const day = p.daily[today] || { sessions: 0, timeMs: 0, chars: 0 };
-    day.sessions++;
-    day.timeMs += result.ms || 0;
-    day.chars += entry.chars;
-    if (xp.xp > 0) day.xp = (Number(day.xp) || 0) + xp.xp;
-    p.daily[today] = day;
+    if (!entry.suspect) {
+      // Daily bucket
+      p.daily = p.daily || {};
+      const day = p.daily[today] || { sessions: 0, timeMs: 0, chars: 0 };
+      day.sessions++;
+      day.timeMs += result.ms || 0;
+      day.chars += entry.chars;
+      if (xp.xp > 0) day.xp = (Number(day.xp) || 0) + xp.xp;
+      p.daily[today] = day;
 
-    // Streak
-    const yest = isoOffset(today, -1);
-    if (p.lifetime.lastDay === today) {
-      /* already counted today */
-    } else if (p.lifetime.lastDay === yest) {
-      p.lifetime.streakDays = (p.lifetime.streakDays || 0) + 1;
-    } else {
-      p.lifetime.streakDays = 1;
+      // Streak
+      const yest = isoOffset(today, -1);
+      if (p.lifetime.lastDay === today) {
+        /* already counted today */
+      } else if (p.lifetime.lastDay === yest) {
+        p.lifetime.streakDays = (p.lifetime.streakDays || 0) + 1;
+      } else {
+        p.lifetime.streakDays = 1;
+      }
+      p.lifetime.lastDay = today;
     }
-    p.lifetime.lastDay = today;
 
     /* The model in memory was built before this run, possibly long
        before. If "Reset adaptive model" has happened since -- in
@@ -363,9 +369,14 @@ export function recordSession(result, modelSerialized, link) {
     // when this session is the actual qualifier -- otherwise they'd
     // fire retroactively on unrelated sessions whenever they're newly
     // added to the catalog.
-    const ach = evaluateAchievements(p, entry);
-    p.achievements = ach.unlocked;
-    meta.achievementsEarned = ach.earned;
+    /* Never for a suspect run; and what evaluate() hands back always
+       contains what the profile held before, so nothing is taken away. */
+    if (!entry.suspect) {
+      const ach = evaluateAchievements(p, entry);
+      p.achievements = ach.unlocked;
+      stampUnlocks(p, ach.added, now);
+      meta.achievementsEarned = ach.earned;
+    }
 
     return p;
   }, { shrink: makeRoom });
@@ -445,6 +456,33 @@ function bestKey(result) {
   if (result.mode === "quote") return `quote:${bucketLength(result.target || "")}`;
   if (result.mode === "challenge") return null;
   return `${result.mode}:total`;
+}
+
+/* When each achievement was first earned, as an ISO time. Kept beside
+   the plain list of ids, which stays as it was for the public count and
+   for sync; a date already there is never moved. Achievements earned
+   before dates were kept have none. */
+function stampUnlocks(p, ids, now) {
+  if (!ids || !ids.length) return;
+  p.achievementDates = p.achievementDates && typeof p.achievementDates === "object" ? p.achievementDates : {};
+  const at = (now instanceof Date ? now : new Date()).toISOString();
+  for (const id of ids) if (!p.achievementDates[id]) p.achievementDates[id] = at;
+}
+
+/* Judge achievements again, after a page has written what a run earned
+   outside recordSession: a challenge's best and a lesson's best are
+   written after it returns, so their achievements arrived a run late
+   (achievements survey, 2026-10-15). Returns what to celebrate. */
+export function recheckAchievements(currentSession) {
+  let earned = [];
+  updateActive((p) => {
+    const ach = evaluateAchievements(p, currentSession || null);
+    p.achievements = ach.unlocked;
+    stampUnlocks(p, ach.added, new Date());
+    earned = ach.earned;
+    return p;
+  });
+  return earned;
 }
 
 function lengthTag(result) {

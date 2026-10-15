@@ -11,7 +11,29 @@ const chars = (p) => p.lifetime?.chars || 0;
 const correct = (p) => p.lifetime?.correctChars || 0;
 const bestWpm = (p) => p.lifetime?.bestWpm || 0;
 const bestAcc = (p) => p.lifetime?.bestAccuracy || 0;
-const streak = (p) => p.lifetime?.streakDays || 0;
+/* The LONGEST streak this profile has had, not the current one. An
+   achievement is never taken away, and a missed day costs the streak but
+   must not cost a badge earned on the way (owner's decision, 15 October).
+   Worked out from the daily record, the same days sync recomputes the
+   current streak from, so streaks from before this rule count too. */
+const streak = (p) => Math.max(p.lifetime?.streakDays || 0, longestRun(p.daily));
+function longestRun(daily) {
+  const d = daily && typeof daily === "object" ? daily : {};
+  const days = Object.keys(d).filter((k) => d[k] && Number(d[k].sessions) > 0).sort();
+  let best = 0, run = 0, prev = null;
+  for (const day of days) {
+    run = prev && nextDay(prev) === day ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = day;
+  }
+  return best;
+}
+function nextDay(iso) {
+  const t = new Date(iso + "T00:00:00Z");
+  if (isNaN(t)) return "";
+  t.setUTCDate(t.getUTCDate() + 1);
+  return t.toISOString().slice(0, 10);
+}
 const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean));
 const modeBests = (p) => p.modeBests || {};
 const challengesWon = (p) => Object.keys(p.challengeBests || {}).length;
@@ -263,7 +285,7 @@ export const ACHIEVEMENTS = [
    // were duplicated here previously -- removed; they live in the
    // original Streaks block.)
   { id: "streak-365", name: "Year of practice", desc: "Maintain a 365-day streak.", group: "Streaks",
-    test: (p) => (p.lifetime?.streakDays || 0) >= 365 },
+    test: (p) => streak(p) >= 365 },
 
   // (Time-of-day, endurance, and variety achievements moved into the
   // Phase 4.3 expansion block below where they have proper `requires`
@@ -629,15 +651,15 @@ export const ACHIEVEMENTS = [
 
   // ── Streak milestones (extended) ────────────────────────────────
   { id: "streak-30", name: "Thirty-day streak", desc: "Type every day for thirty days running.", group: "Streaks",
-    test: (p) => (p.lifetime && p.lifetime.streakDays || 0) >= 30 },
+    test: (p) => streak(p) >= 30 },
   { id: "streak-60", name: "Sixty-day streak", desc: "Two months of unbroken daily practice.", group: "Streaks",
-    test: (p) => (p.lifetime && p.lifetime.streakDays || 0) >= 60 },
+    test: (p) => streak(p) >= 60 },
   { id: "streak-100", name: "Hundred-day streak", desc: "Hundred consecutive days. Ritual achieved.", group: "Streaks",
-    test: (p) => (p.lifetime && p.lifetime.streakDays || 0) >= 100 },
+    test: (p) => streak(p) >= 100 },
   { id: "streak-180", name: "Half-year streak", desc: "180 days in a row. The keyboard is a third hand.", group: "Streaks",
-    test: (p) => (p.lifetime && p.lifetime.streakDays || 0) >= 180 },
+    test: (p) => streak(p) >= 180 },
   { id: "streak-365", name: "Year-long streak", desc: "A full year without skipping a day.", group: "Streaks",
-    test: (p) => (p.lifetime && p.lifetime.streakDays || 0) >= 365 },
+    test: (p) => streak(p) >= 365 },
 
   // ── Volume tiers (extended) ─────────────────────────────────────
   { id: "five-million-chars", name: "Five million", desc: "Type five million characters lifetime.", group: "Volume",
@@ -800,21 +822,32 @@ export const ACHIEVEMENTS = [
    "First paragraph" book achievement spawning during a word-list
    drill just because the user happened to type a book paragraph
    weeks ago). */
+/* `unlocked` is everything this profile holds: what it held before, and
+   whatever passes now. An achievement, once earned, is never taken away.
+   This used to return only what passed at this moment, and the caller
+   stored that, so a broken streak, a cleared list or a run falling out
+   of the history removed badges people had earned, and the next sync
+   brought them back again (achievements survey, 2026-10-15).
+   `added` is what is new in this pass, celebrated or not, so the caller
+   can date it; `earned` is the part of it to celebrate. */
 export function evaluate(profile, currentSession) {
-  const have = new Set(profile.achievements || []);
-  const unlockedSet = new Set();
+  const have = new Set((profile.achievements || []).filter((id) => typeof id === "string"));
+  const unlockedSet = new Set(have);
+  const addedSet = new Set();
   const earnedSet = new Set();
+  const seen = new Set();
   for (const a of ACHIEVEMENTS) {
     // Defensive dedupe: the catalog has grown over time and some
     // ids ended up defined more than once. Skip any id we've
     // already processed this pass so the celebration panel can
     // never show the same achievement three times.
-    if (unlockedSet.has(a.id)) continue;
+    if (seen.has(a.id) || have.has(a.id)) continue;
     let pass = false;
     try { pass = !!a.test(profile); } catch { pass = false; }
     if (!pass) continue;
+    seen.add(a.id);
     unlockedSet.add(a.id);
-    if (have.has(a.id)) continue;
+    addedSet.add(a.id);
     // Newly unlocked. Decide whether to celebrate it or absorb it
     // silently. If the achievement specifies a `requires` predicate
     // and we have a current session, the session must match.
@@ -830,7 +863,7 @@ export function evaluate(profile, currentSession) {
     }
     if (celebrate) earnedSet.add(a.id);
   }
-  return { unlocked: [...unlockedSet], earned: [...earnedSet] };
+  return { unlocked: [...unlockedSet], added: [...addedSet], earned: [...earnedSet] };
 }
 
 export function byId(id) { return ACHIEVEMENTS.find((a) => a.id === id) || null; }

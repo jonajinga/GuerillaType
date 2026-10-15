@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+/* Achievements, phase 1 (plans/achievements.md): stop the damage.
+
+   The survey of 2026-10-15 found earned achievements being taken away,
+   runs with no typing in them earning dozens, and challenge and lesson
+   achievements arriving a run late. Each section holds one fix.
+
+     A. Nothing earned is ever taken away. evaluate() used to return only
+        what passed at that moment, and the recorder stored it: a broken
+        streak, a cleared list, or a run falling out of the history
+        removed badges, and sync brought them back on the next pass.
+     B. Streak badges follow the LONGEST streak, worked out from the days
+        with runs in them, so a missed day costs the streak and no badge.
+     C. Every unlock is dated, once, and sync keeps the earlier date.
+     D. A suspect run (over 250 wpm) counts toward nothing: no
+        achievement, no XP, no day of activity and so no streak.
+     E. A lesson's best is written after recordSession; recheckAchievements
+        judges again, so "Clear lesson 1" arrives on the run that cleared it.
+     F. In a browser (needs BASE_URL and a built _site): a run ended with
+        Escape before 20 keystrokes and 5 seconds is shown and not saved,
+        while one past both is saved. Skipped, and said so, without a server.
+
+   Usage: node scripts/check-achievements.mjs   (npm run achievements)
+          BASE_URL=http://127.0.0.1:PORT node scripts/check-achievements.mjs */
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve } from "node:path";
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 220) : ""}`);
+}
+
+const store = {
+  _d: new Map(),
+  getItem(k) { return this._d.has(k) ? this._d.get(k) : null; },
+  setItem(k, v) { this._d.set(k, String(v)); },
+  removeItem(k) { this._d.delete(k); },
+  key(i) { return [...this._d.keys()][i] ?? null; },
+  get length() { return this._d.size; },
+  clear() { this._d.clear(); },
+};
+globalThis.localStorage = store;
+globalThis.window = globalThis.window || globalThis;
+if (typeof globalThis.CustomEvent !== "function") globalThis.CustomEvent = class extends Event { constructor(t, o) { super(t); this.detail = o && o.detail; } };
+
+const { evaluate } = await mod("src/assets/js/engine/achievements.js");
+const profiles = await mod("src/assets/js/profiles.js");
+const storage = await mod("src/assets/js/storage.js");
+const { recordSession, recheckAchievements } = await mod("src/assets/js/engine/session-recorder.js");
+const merge = await mod("src/assets/js/sync/merge.js");
+
+const day = (offset) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
+const run = (over = {}) => ({ mode: "time", duration: 30, wpm: 60, raw: 62, accuracy: 97, consistency: 80, chars: 150, correctChars: 146, errors: 4, ms: 30000, target: "the quick brown fox", ...over });
+const fresh = () => { store.clear(); storage.migrate(); profiles.getActive(); };
+
+console.log("\nA. nothing earned is ever taken away");
+{
+  const p = { lifetime: { sessions: 1, streakDays: 1 }, achievements: ["streak-7", "first-session", "made-up-old-id"], sessions: [], daily: {} };
+  const r = evaluate(p, null);
+  chk(r.unlocked.includes("streak-7"), "a streak badge stays when the streak no longer holds", r.unlocked.join(","));
+  chk(r.unlocked.includes("made-up-old-id"), "an id the catalog no longer has is kept too");
+  chk(!r.added.includes("streak-7") && !r.earned.includes("streak-7"), "and it is not announced again");
+  fresh();
+  recordSession(run(), null);
+  profiles.updateActive((q) => { q.sessions = []; return q; });   // the history gone, as under the cap
+  recordSession(run(), null);
+  chk(profiles.getActive().achievements.includes("first-session"), "a run falling out of the history takes nothing with it");
+}
+
+console.log("\nB. streak badges follow the longest streak");
+{
+  const daily = {};
+  for (let i = -20; i <= -14; i++) daily[day(i)] = { sessions: 1, timeMs: 1000, chars: 10 };
+  const p = { lifetime: { sessions: 7, streakDays: 1, lastDay: day(0) }, daily: { ...daily, [day(0)]: { sessions: 1 } }, achievements: [], sessions: [] };
+  const r = evaluate(p, null);
+  chk(r.unlocked.includes("streak-7"), "seven days in a row last month earn the seven-day badge today", r.unlocked.filter((x) => x.startsWith("streak")).join(","));
+  chk(!r.unlocked.includes("streak-14"), "and no more than that");
+}
+
+console.log("\nC. every unlock is dated, once");
+{
+  fresh();
+  recordSession(run(), null);
+  const d1 = (profiles.getActive().achievementDates || {})["first-session"];
+  chk(typeof d1 === "string" && !isNaN(Date.parse(d1)), "the first run dates its first achievement", String(d1));
+  recordSession(run(), null);
+  chk((profiles.getActive().achievementDates || {})["first-session"] === d1, "a later run does not move the date");
+  const L = { ...profiles.getActive(), achievements: ["a", "b"], achievementDates: { a: "2026-10-10T00:00:00.000Z", b: "2026-10-12T00:00:00.000Z" } };
+  const R = { ...profiles.getActive(), achievements: ["a", "c"], achievementDates: { a: "2026-10-01T00:00:00.000Z", c: "2026-10-05T00:00:00.000Z" } };
+  const blob = merge.toBlob(R, "devR", "2026-10-15T00:00:00.000Z");
+  chk(blob.achievementDates && blob.achievementDates.a === R.achievementDates.a, "the dates travel with the profile when it syncs", JSON.stringify(blob.achievementDates));
+  const P = merge.mergeRemote(L, [blob], { deviceId: "devL" });
+  chk(P.achievements.join() === "a,b,c", "the merged profile holds every achievement either side earned", P.achievements.join());
+  chk(P.achievementDates.a === "2026-10-01T00:00:00.000Z" && P.achievementDates.b === L.achievementDates.b && P.achievementDates.c === R.achievementDates.c,
+    "and each keeps its earliest date", JSON.stringify(P.achievementDates));
+}
+
+console.log("\nD. a suspect run counts toward nothing");
+{
+  fresh();
+  const r = recordSession(run({ wpm: 300, suspect: true }), null);
+  const p = profiles.getActive();
+  chk((p.achievements || []).length === 0, "no achievement", (p.achievements || []).join(","));
+  chk(!p.daily || Object.keys(p.daily).length === 0, "no day of activity", JSON.stringify(p.daily));
+  chk(!(r.meta.xp && r.meta.xp.xp > 0), "no XP");
+  chk(p.sessions.length === 1 && p.sessions[0].suspect === true, "but it is listed, flagged");
+}
+
+console.log("\nE. a lesson's achievement arrives on the run that cleared it");
+{
+  fresh();
+  recordSession(run({ mode: "lesson" }), null);
+  chk(!profiles.getActive().achievements.includes("lesson-first"), "recordSession alone cannot see the best written after it");
+  profiles.setLessonBest(1, { wpm: 30, acc: 96, at: new Date().toISOString() });
+  recheckAchievements(profiles.getActive().sessions[0]);
+  const p = profiles.getActive();
+  chk(p.achievements.includes("lesson-first"), "recheckAchievements adds it once the best is written");
+  chk(typeof (p.achievementDates || {})["lesson-first"] === "string", "and dates it");
+}
+
+console.log("\nF. in a browser: runs ended early are held to the minimum");
+const B = process.env.BASE_URL;
+if (!B) {
+  console.log("  (skipped: no BASE_URL. Serve _site and set BASE_URL to run this section.)");
+} else {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  const attempt = async (keys, waitMs) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+    await p.waitForSelector(".tt-char", { timeout: 15000 });
+    await p.waitForTimeout(300);
+    if (keys) {
+      const text = await p.$$eval("#tt-text .tt-char", (els, n) => els.slice(0, n).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""), keys);
+      await p.keyboard.type(text, { delay: Math.max(20, Math.floor(waitMs / Math.max(1, keys))) });
+    }
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(700);
+    const out = await p.evaluate(() => ({
+      failed: document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.failed || "",
+      heading: (document.getElementById("tt-failed") || {}).textContent || "",
+      sessions: (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || { sessions: [] }).sessions.length,
+    }));
+    await ctx.close();
+    return out;
+  };
+  const none = await attempt(0, 0);
+  chk(none.failed === "short" && none.sessions === 0, "Escape before typing: shown, not saved", JSON.stringify(none));
+  chk(/Too short to count/.test(none.heading), "and the card says why", none.heading);
+  const two = await attempt(2, 100);
+  chk(two.failed === "short" && two.sessions === 0, "two keys then Escape: not saved", JSON.stringify(two));
+  const real = await attempt(30, 6000);
+  chk(!real.failed && real.sessions === 1, "thirty keys over six seconds then Escape: saved", JSON.stringify(real));
+  await browser.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
