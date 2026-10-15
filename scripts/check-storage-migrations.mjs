@@ -129,6 +129,20 @@ migrate();
   chk(store.getItem("tt:profiles") === null && store.getItem("tt:device-id") === null, "and nothing else: there was nothing to migrate", keys().join(","));
 }
 {
+  /* The order a real page runs in: modules main.js imports read the
+     profile while they load, before main.js calls migrate(). That read
+     wrote a Default with no marker, and migrate() then took a brand-new
+     browser for data from before schema 5 and ran the v4 and v5 upgrades
+     on it (found 2026-10-15 by tracing the writes of a first visit). */
+  reset();
+  profiles.getActive();
+  const marker = store.getItem("tt:meta");
+  chk(marker && get("tt:meta").version === 6, "a Default made before migrate() carries the current marker", String(marker));
+  chk(typeof store.getItem("tt:device-id") === "string", "and the device id a first visit has always had");
+  migrate();
+  chk(store.getItem("tt:meta") === marker, "so migrate() finds nothing to do and runs no upgrade on a brand-new browser", String(store.getItem("tt:meta")));
+}
+{
   reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: 6 } });
   const before = store.getItem("tt:profiles");
   store.writes = 0;
