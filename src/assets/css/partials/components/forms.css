@@ -1,7 +1,10 @@
 label{display:block;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);margin-bottom:.35rem;font-weight:var(--fw-medium)}
 input[type="text"],input[type="search"],input[type="number"],input[type="email"],input[type="url"],select,textarea{width:100%;background:transparent;color:var(--fg-0);border:1px solid var(--rule);border-radius:0;padding:.6rem .75rem;font-family:var(--font-sans);font-size:var(--fs-300);min-height:44px}
 textarea{min-height:8em;font-family:var(--font-mono);line-height:1.5}
-input:focus,select:focus,textarea:focus{border-color:var(--fg-0);outline:none}
+/* The border darkens on focus; the ring from base.css stays as well.
+   This rule used to remove it, and a 1px border change was the only
+   sign a field had focus. */
+input:focus,select:focus,textarea:focus{border-color:var(--fg-0)}
 .field{display:flex;flex-direction:column;gap:.25rem;margin-bottom:var(--space-3)}
 .field__hint{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 
@@ -11,6 +14,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--fg-0);outline:none}
 .toggle__track::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:var(--fg-2);transition:left var(--t-fast), background var(--t-fast)}
 .toggle input:checked + .toggle__track{background:var(--fg-0);border-color:var(--fg-0)}
 .toggle input:checked + .toggle__track::after{left:18px;background:var(--bg-0)}
+/* The checkbox itself is invisible, so its focus is shown on the track. */
+.toggle input:focus-visible + .toggle__track{outline:2px solid var(--focus);outline-offset:2px}
 
 .checkbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2) var(--space-4)}
 @media (min-width:768px){.checkbox-grid{grid-template-columns:repeat(3,1fr)}}

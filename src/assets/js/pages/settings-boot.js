@@ -4,7 +4,7 @@ import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renamePro
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
-import { $, toast } from "../util/dom.js";
+import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
@@ -16,10 +16,29 @@ function syncProfileSelect() {
   const sel = $("#profile-select");
   const ps = getProfiles();
   const active = getActiveId();
-  sel.innerHTML = ps.map((p) => `<option value="${p.id}"${p.id === active ? " selected" : ""}>${p.name}</option>`).join("");
+  /* Escaped: a profile's name is text a person typed, and it can arrive
+     from an imported file. Unescaped, a crafted backup ran its own
+     script on this page. */
+  sel.innerHTML = ps.map((p) => `<option value="${htmlEscape(p.id)}"${p.id === active ? " selected" : ""}>${htmlEscape(p.name)}</option>`).join("");
+  const sw = $("#profile-switch");
+  if (sw) sw.disabled = true;
 }
 
-$("#profile-select").addEventListener("change", (e) => { setActiveId(e.target.value); window.location.reload(); });
+/* Choosing in the list changes nothing until Switch is pressed. Switching
+   reloads the page, and a reload on "change" fired on every arrow key
+   under Windows, so a keyboard user could never get past the first
+   profile below the open one (WCAG 3.2.2). */
+$("#profile-select").addEventListener("change", (e) => {
+  const sw = $("#profile-switch");
+  if (sw) sw.disabled = e.target.value === getActiveId();
+});
+{
+  const sw = $("#profile-switch");
+  if (sw) sw.addEventListener("click", () => {
+    const id = $("#profile-select").value;
+    if (id && id !== getActiveId()) { setActiveId(id); window.location.reload(); }
+  });
+}
 $("#profile-add").addEventListener("click", async () => {
   const name = await promptModal({
     title: "New profile",
@@ -62,6 +81,10 @@ $("#profile-delete").addEventListener("click", async () => {
   window.location.reload();
 });
 $("#profile-export").addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); exportJson(); });
+{
+  const importButton = $("#profile-import-button");
+  if (importButton) importButton.addEventListener("click", () => $("#profile-import").click());
+}
 $("#profile-import").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try { await importJson(f); Analytics.statsImported({ source: "settings" }); toast("Imported. Reloading…"); setTimeout(() => location.reload(), 800); }
@@ -110,6 +133,7 @@ bindSetting(setSmoothCaret, "smoothCaret");
    further down, bindStopOnError(). */
 const PREF_BOOLS = [
   "forgiveErrors", "spaceSkipsWords",
+  "singleKeyShortcutsOff",   // the ? key; WCAG 2.1.4
   /* Test behaviour card. */
   "lazyMode", "strictSpace", "blindMode",
   "ignoreCapitalization", "skipPunctuation",
