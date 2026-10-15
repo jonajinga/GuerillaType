@@ -285,7 +285,10 @@ const MUST = [
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */
-  ["/privacy/", "Tags come from a fixed list of words, presets are named by a letter or by their test, and favourites and ratings are a quote's id and a number, so none of them holds words you typed.", "on"],
+  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favourites and ratings are a quote's id and a number, so none of those holds words you typed.", "on"],
+  /* The names a person does type travel too, privately; the page has to
+     say so rather than claim the profile holds no words at all. */
+  ["/privacy/", "Three things do: the name of the profile, the names you give to saved history filters, and the names of your quote collections.", "on"],
   ["/privacy/", "by typing a handle exactly: there is no search and no list of anyone's handles to browse.", "on"],
   ["/privacy/", "Only you see those lists, and nobody is told when you follow or block them.", "on"],
   ["/privacy/", "and a ranked run goes to a leaderboard only if you press Submit.", "on"],
