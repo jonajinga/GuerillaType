@@ -158,6 +158,9 @@ await open(WORDS);
   chk(await eng("e.failed") === null && await state() === "running", "A. and nothing fails");
   await page.keyboard.press("Backspace"); await page.keyboard.press("Backspace");
   chk(await eng("e.cursor") === w1.length - 1, "A. backspace crosses back into the previous word");
+  /* Enough typing for the run to count when Esc ends it: 20 keystrokes
+     and 5 seconds (typing-engine.js MIN_COUNTED_KEYS, MIN_COUNTED_MS). */
+  await type(t.slice(w1.length - 1, w1.length + 23), 240);
   await page.keyboard.press("Escape");
   await card();
   chk(await sessions() === before + 1, "A. Esc ends the run and saves a session");

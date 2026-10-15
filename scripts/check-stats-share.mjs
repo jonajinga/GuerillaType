@@ -414,12 +414,21 @@ chk(rowShare.visible, "A. and it is visible on the row");
   }
 }
 
+/* A run ended early is saved only once it has 20 keystrokes and 5
+   seconds of typing (typing-engine.js MIN_COUNTED_KEYS, MIN_COUNTED_MS).
+   This types the first 24 letters on the surface over about 5.5 seconds,
+   so the run that Esc ends is one that counts. */
+const typeRealRun = async () => {
+  const text = await page.$$eval("#tt-text .tt-char", (els) => els.slice(0, 24).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await page.keyboard.type(text, { delay: 240 });
+};
+
 // =============================================================== B
 console.log("\nB. a quote run names the quote and carries no text");
 await page.goto(`${B}/practice/?mode=quote&qid=q-do-love`, { waitUntil: "domcontentloaded" });
 await waitOr((t) => page.waitForSelector(".tt-char", { timeout: t }), "B. the quote is on the surface");
 await page.click(".tt-stage").catch(() => {});
-await page.keyboard.type("Th", { delay: 70 });
+await typeRealRun();
 await page.keyboard.press("Escape");
 await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }), "B. the card is up after Esc");
 const quoteCardSrc = qOf(await page.getAttribute("#tt-share", "data-share-short-url")).get("src");
@@ -466,7 +475,7 @@ for (const [url, want, label] of [
   chk(painted, `B2. ${label} painted a target`, url);
   if (!painted) continue;
   await page.click(".tt-stage").catch(() => {});
-  await page.keyboard.type("th", { delay: 70 });
+  await typeRealRun();
   await page.keyboard.press("Escape");
   const carded = await page.waitForSelector("#tt-share", { timeout: 12000 }).then(() => true).catch(() => false);
   if (!carded) { chk(false, `B2. ${label}: the card came up after Esc`); continue; }
@@ -588,7 +597,7 @@ await page.goto(`${B}/practice/?mode=custom&custom=${CORPUS_TEXT_ID}&seg=0`, { w
   chk(painted, "C2. the quote is on the surface");
   if (painted) {
     await page.click(".tt-stage").catch(() => {});
-    await page.keyboard.type("Th", { delay: 70 });
+    await typeRealRun();
     await page.keyboard.press("Escape");
     await page.waitForSelector("#tt-share", { timeout: 12000 }).catch(() => {});
     const sess = await newestSession();
@@ -990,7 +999,9 @@ await page.goto(B + "/", { waitUntil: "domcontentloaded" });
     await page.click("#tt-stage").catch(() => {});
     const homeTarget = (await page.$$eval("#tt-stage .tt-char", (els) =>
       els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""))).slice(0, 24);
-    for (const ch of homeTarget) await page.keyboard.type(ch, { delay: 70 });
+    /* 240 ms a key: 24 keys over about 5.5 seconds, a run that counts
+       when Esc ends it (typing-engine.js MIN_COUNTED_KEYS, MIN_COUNTED_MS). */
+    for (const ch of homeTarget) await page.keyboard.type(ch, { delay: 240 });
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
     const sess = await newestSession();

@@ -447,11 +447,19 @@ chk(JSON.stringify(browserBands.paths) === JSON.stringify(wantPaths),
 console.log("\nI. the result links back to the text that produced it");
 /* Esc ends a run and shows the card, which is all this needs: what is
    being checked is the URL the card builds, not the typing. */
+/* A run ended early is saved only once it has 20 keystrokes and 5
+   seconds of typing (typing-engine.js MIN_COUNTED_KEYS, MIN_COUNTED_MS).
+   This types the first 24 letters on the surface over about 5.5 seconds,
+   so the run that Esc ends is one that counts. */
+const typeRealRun = async () => {
+  const text = await page.$$eval("#tt-text .tt-char", (els) => els.slice(0, 24).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await page.keyboard.type(text, { delay: 240 });
+};
 const endEarly = async (url) => {
   await page.goto(url, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 8000 });
   await page.click(".tt-stage").catch(() => {});
-  await page.keyboard.type("th", { delay: 70 });
+  await typeRealRun();
   await page.keyboard.press("Escape");
   await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }), `I. card with a Share button for ${url}`);
   /* The SHORT url: query only, no fragment. Which public thing was
@@ -585,7 +593,7 @@ const openChapter = async (ch, pg) => {
 };
 const firstPage = await openChapter(0, 0);
 chk(firstPage.length > 200, "J. chapter 1 page 1 is real book text", `${firstPage.length} chars`);
-await page.keyboard.type("Al", { delay: 70 });
+await typeRealRun();
 await page.keyboard.press("Escape");
 await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }), "J. the card came up for the chapter run");
 const chapShare = await page.evaluate(() => Object.assign({}, document.getElementById("tt-share").dataset));
