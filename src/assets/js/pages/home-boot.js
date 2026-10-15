@@ -8,7 +8,7 @@
         tape, tape-zen, switch mode). No redirect -- the visitor
         decides what's next without losing the home context. */
 
-import { TypingEngine } from "../engine/typing-engine.js";
+import { TypingEngine, SHORT_RUN_MESSAGE } from "../engine/typing-engine.js";
 import { uniformText } from "../engine/wordpicker.js";
 import { recordSession } from "../engine/session-recorder.js";
 /* The home sprint is a real session: it lands in the profile, on the
@@ -108,7 +108,9 @@ if (stage && inputEl && textEl && hintEl) {
        store the sprint (profiles.js NO_ROOM_MESSAGE), and removed again
        on the next one that saves. */
     let note = resultsEl.querySelector("[data-not-saved]");
-    if (result._notSaved) {
+    const why = result._notSaved ? NO_ROOM_MESSAGE
+      : result.failed && result.failed.reason === "short" ? `Not saved. ${SHORT_RUN_MESSAGE}` : "";
+    if (why) {
       if (!note) {
         note = document.createElement("p");
         note.className = "home-results__note";
@@ -117,7 +119,7 @@ if (stage && inputEl && textEl && hintEl) {
         const metrics = resultsEl.querySelector(".home-results__metrics");
         if (metrics) metrics.after(note); else resultsEl.appendChild(note);
       }
-      note.textContent = NO_ROOM_MESSAGE;
+      note.textContent = why;
     } else if (note) {
       note.remove();
     }
@@ -160,6 +162,9 @@ if (stage && inputEl && textEl && hintEl) {
         result.lang = "en-1k";
         result.layout = layout;
         result.mode = "tape";
+        /* Ended early with too little typed (typing-engine.js finish()):
+           shown, and kept nowhere. No session, no replay, no analytics. */
+        if (result.failed) { showResults(result); return; }
         /* No `result.duration = 15` here any more. The engine reports
            the setting it actually ran (Math.round(this.duration/1000)),
            so overwriting it was what hid the 30-second run: the card

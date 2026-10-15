@@ -7,10 +7,10 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
-import { TypingEngine, isMobileLike as isTouchFirstDevice } from "../engine/typing-engine.js";
+import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
-import { recordSession } from "../engine/session-recorder.js";
+import { recordSession, recheckAchievements } from "../engine/session-recorder.js";
 import { charStats } from "../engine/metrics.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 /* "+37 XP" on the results card: the recorder works it out, this only
@@ -1293,6 +1293,13 @@ function renderChallengeHud() {
   }
 }
 
+/* For a run too short to count: which of the two it fell short of. */
+function shortfallText(r) {
+  const keys = Number(r.failed && r.failed.value) || 0;
+  if (keys < MIN_COUNTED_KEYS) return keys === 0 ? "This one had none." : `This one had ${keys} keystroke${keys === 1 ? "" : "s"}.`;
+  return `This one lasted ${(Math.max(0, Number(r.ms) || 0) / 1000).toFixed(1)} seconds.`;
+}
+
 /* Why a run failed, as a sentence fragment for the results card. */
 function failReasonText(f) {
   const r = f || {};
@@ -1651,9 +1658,21 @@ function handleFinish(result) {
     }
     result.lessonPassed = passed;
   }
+  /* The challenge and lesson bests above are written after recordSession
+     judged this run's achievements, so the ones that read them arrived a
+     run late, or never if this was the last run. Judge again now that
+     they are in, with this run as the context. */
+  let earnedIds = (meta && meta.achievementsEarned) || [];
+  if (!result._notSaved && !result.suspect && (activeChallenge || lessonKey)) {
+    try {
+      const thisRun = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
+      const more = recheckAchievements(thisRun);
+      earnedIds = [...new Set([...earnedIds, ...more])];
+    } catch (e) { console.warn("[achievements] recheck", e); }
+  }
   // Pass freshly-earned achievements through to the results card so
   // they render INSIDE the modal instead of as drifting toasts.
-  result._earnedAchievements = ((meta && meta.achievementsEarned) || [])
+  result._earnedAchievements = earnedIds
     .map((id) => achievementById(id))
     .filter(Boolean);
   presentResults(result, replayWrite);
@@ -2401,7 +2420,10 @@ function renderResults(r) {
   };
   resultsEl.innerHTML = `
     <header class="results__intro">
-      ${r.failed ? `
+      ${r.failed && r.failed.reason === "short" ? `
+      <p class="results__eyebrow">Not saved</p>
+      <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
+      <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
       <p class="results__eyebrow">Run failed</p>
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
       <p class="results__sub">This run was not saved. It is not in your sessions, sets no best and counts toward nothing.</p>` : r._notSaved ? `
