@@ -100,7 +100,7 @@ const PARSERS_SRC = readFileSync(fileURLToPath(new URL("../src/assets/js/engine/
 function loadPages(file, section) {
   const out = [];
   let cur = null, inSec = false;
-  for (const line of readFileSync(FIX(file), "utf8").split("\n")) {
+  for (const line of readFileSync(FIX(file), "utf8").split(/\r?\n/)) {
     if (line.startsWith("### ")) { inSec = line.slice(4).trim() === section; continue; }
     if (line === "#PAGE") { if (inSec) { cur = []; out.push(cur); } continue; }
     if (line.startsWith("#")) continue;
