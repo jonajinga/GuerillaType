@@ -26,7 +26,7 @@
    surface, this banner appears prompting Enter to confirm. It auto-
    dismisses after 2s if Enter doesn't follow (handled in JS). */
 .tt-stage[data-restart-armed="true"]::before{
-  content:"Press Enter to restart, any other key to cancel";
+  content:"Press Enter to restart, Tab to leave, or any other key to carry on";
   display:block;text-align:center;
   margin:0 auto var(--space-3);padding:.5rem 1rem;
   background:var(--bg-0);
