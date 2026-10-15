@@ -279,6 +279,14 @@ async function typeAll(page, text, wrongAt = []) {
   }
 }
 
+/* The Share button can load the local-card code before it opens the
+   sheet, and on a loaded machine that took longer than the fixed 200 ms
+   this used to wait, so the next check read a sheet that was not open
+   yet. Wait for the sheet itself instead. */
+async function sheetOpen(page) {
+  await page.waitForSelector("#share-sheet[open]", { timeout: 20000 });
+}
+
 async function seedCustomText(page) {
   await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
   await page.evaluate(({ id, title, body }) => {
@@ -330,7 +338,7 @@ chk(share.shareImage === B + gridPathFor(nums.wpm, nums.acc),
   "B. and its og:image is STILL the grid card, by design", share.shareImage);
 
 await page.click("#tt-share");
-await page.waitForTimeout(200);
+await sheetOpen(page);
 const note = await page.evaluate(() => {
   const el = document.querySelector("[data-share-local-note]");
   return el ? { hidden: el.hidden, text: el.textContent } : null;
@@ -500,7 +508,7 @@ const shareD = await pageD.evaluate(() => Object.assign({}, (document.getElement
 chk(shareD.sharePrivate === undefined, "D. a words run is not marked private",
   JSON.stringify(shareD.sharePrivate));
 await pageD.click("#tt-share");
-await pageD.waitForTimeout(200);
+await sheetOpen(pageD);
 chk(await inPage(() => pageD.evaluate(() => {
   const el = document.querySelector("[data-share-local-note]");
   /* null when share.js is the version from main: the caption does not
@@ -574,7 +582,7 @@ for (const [what, pattern, fulfill] of BLOCKED) {
   chk(targetE.includes("quillfeather"), `E. [${what}] the same custom run, typed again`);
   const numsE = await resultNumbers(pageE);
   await pageE.click("#tt-share");
-  await pageE.waitForTimeout(200);
+  await sheetOpen(pageE);
   await pageE.evaluate(() => { window.__ttEvents.length = 0; });
   const [dlE] = await Promise.all([
     pageE.waitForEvent("download", { timeout: 40000 }).catch(() => null),
@@ -765,7 +773,7 @@ chk(shareG.sharePrivate === "1",
   "G. a chapter of your own text is private too", `data-share-private=${JSON.stringify(shareG.sharePrivate)}`);
 const numsG = await resultNumbers(pageG);
 await pageG.click("#tt-share");
-await pageG.waitForTimeout(200);
+await sheetOpen(pageG);
 await pageG.evaluate(() => { window.__ttEvents.length = 0; });
 wG.on = true;
 const [dlG] = await Promise.all([
@@ -969,7 +977,7 @@ async function sharedFilesFrom(pageX) {
   chk(targetI.includes("quillfeather"), "I1. the private run typed the sentinel text");
   const numsI = await resultNumbers(pageI);
   await pageI.click("#tt-share");
-  await pageI.waitForTimeout(200);
+  await sheetOpen(pageI);
   const nativeShown = await inPage(() => pageI.evaluate(() => {
     const b = document.querySelector("[data-share-native]");
     return b ? { hidden: b.hidden, label: b.textContent.trim() } : null;
@@ -1056,7 +1064,7 @@ async function sharedFilesFrom(pageX) {
   const numsI2 = await resultNumbers(pageI2);
   chk(numsI2.acc < 100, "I2. the words run landed below 100 %, so the band is not a constant", `${numsI2.acc}%`);
   await pageI2.click("#tt-share");
-  await pageI2.waitForTimeout(200);
+  await sheetOpen(pageI2);
   wI2.on = true;
   await pageI2.click("#share-sheet [data-share-native]");
   const sharedI2 = await sharedFilesFrom(pageI2);
@@ -1091,7 +1099,7 @@ async function sharedFilesFrom(pageX) {
   await runCustomToTheEnd(pageI3);
   const numsI3 = await resultNumbers(pageI3);
   await pageI3.click("#tt-share");
-  await pageI3.waitForTimeout(200);
+  await sheetOpen(pageI3);
   await pageI3.evaluate(() => { window.__ttEvents.length = 0; });
   await pageI3.click("#share-sheet [data-share-native]");
   const sharedI3 = await sharedFilesFrom(pageI3);

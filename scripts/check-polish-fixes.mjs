@@ -1,0 +1,225 @@
+#!/usr/bin/env node
+/* The polish and housekeeping list of TODO.md, worked through on
+   2026-10-15. Each section is one item that a visitor could see, and
+   each says what was wrong, so that a later change that brings it back
+   fails here rather than on somebody's phone.
+
+   A. On a phone, a wrapped line started one space in. Each space is a
+      non-breaking space; as a sibling of its word the line could break
+      before it as well as after, and a non-breaking space does not
+      collapse at the start of a line. The space now lives inside the
+      word before it (engine/renderer.js). Anti-vacuity: the same pages,
+      rearranged into the old structure, must show the fault, or the
+      measurement proves nothing.
+   B. A link to #something landed the target under the sticky header
+      (the global :target rule in base.css).
+   C. Tabbing out of the theme picker left it open.
+   D. With a theme built in Settings, the header picker's preview showed
+      no change, and choosing a preset did nothing either: the built
+      theme's inline tokens covered every preset (util/custom-theme.js).
+   E. Modules that main.js imports read the profile while they load,
+      before main.js runs migrate(). That read wrote a Default with no
+      schema marker, so migrate() took a brand-new browser for data from
+      before schema 5 and ran the v4 and v5 upgrades on it. The Default
+      now carries the marker from the moment it is written (profiles.js).
+   F. History could not say a words run's word count or a quote's
+      length; new runs carry a length tag (session-recorder.js) and the
+      history table reads it (stats/history.js).
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-polish-fixes.mjs
+   (needs _site served; an OG_SKIP=1 build is fine) */
+import { chromium } from "playwright";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
+
+process.on("unhandledRejection", (e) => {
+  console.log(`  FAIL  unhandled rejection — ${e?.message ?? e}`);
+  console.log("\nRUN ABORTED — counts below are partial.");
+  process.exit(1);
+});
+
+const browser = await chromium.launch();
+const fresh = (viewport = { width: 1280, height: 900 }) => browser.newContext({ viewport, serviceWorkers: "block" });
+
+/* Lines on the typing surface, and how many of them open with a space. */
+function lineStarts() {
+  const chars = [...document.querySelectorAll("#tt-text .tt-char")].filter((e) => e.getBoundingClientRect().height > 0);
+  let lines = 0, spaceStarts = 0, prevTop = null;
+  for (const c of chars) {
+    const t = Math.round(c.getBoundingClientRect().top);
+    if (prevTop === null || t > prevTop + 2) { lines++; if (c.classList.contains("tt-char--space")) spaceStarts++; }
+    prevTop = t;
+  }
+  return { lines, spaceStarts };
+}
+
+// ── A. wrapped lines ────────────────────────────────────────────────
+console.log("\nA. no wrapped line starts with a space");
+{
+  let lines = 0, now = 0, old = 0;
+  for (const width of [320, 360, 375, 390, 414]) {
+    for (const mode of ["words&words=100", "time&duration=60", "quote"]) {
+      const ctx = await fresh({ width, height: 800 });
+      const p = await ctx.newPage();
+      await p.goto(`${B}/practice/?mode=${mode}`, { waitUntil: "load" });
+      await p.waitForSelector(".tt-char", { timeout: 15000 });
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(lineStarts);
+      lines += r.lines; now += r.spaceStarts;
+      await p.evaluate(() => {
+        for (const w of [...document.querySelectorAll("#tt-text .tt-word")]) {
+          const sp = w.querySelector(".tt-char--space");
+          if (sp) w.after(sp);
+        }
+      });
+      const was = await p.evaluate(lineStarts);
+      old += was.spaceStarts;
+      await ctx.close();
+    }
+  }
+  chk(lines > 100, "the pages measured have real wrapped text", `${lines} lines`);
+  chk(now === 0, "no line opens with a space, at 320 to 414 px, in three modes", `${now} lines do`);
+  chk(old > 0, "the old structure, on the same pages, does show the fault (the measurement can see it)", `${old} lines`);
+}
+
+// ── B. fragment links ───────────────────────────────────────────────
+console.log("\nB. a #link clears the sticky header");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(`${B}/settings/#result-tags`, { waitUntil: "load" });
+  await p.waitForTimeout(600);
+  const r = await p.evaluate(() => {
+    const t = document.getElementById("result-tags");
+    const h = document.querySelector(".site-header, header");
+    return t && h ? { top: t.getBoundingClientRect().top, headerBottom: h.getBoundingClientRect().bottom, scrolled: window.scrollY } : null;
+  });
+  chk(!!r && r.scrolled > 0, "the page scrolled to the target", JSON.stringify(r));
+  chk(!!r && r.top >= r.headerBottom, "the target sits below the header, not under it", JSON.stringify(r));
+  await ctx.close();
+}
+
+// ── C. theme picker and Tab ─────────────────────────────────────────
+console.log("\nC. tabbing out of the theme picker closes it");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(`${B}/about/`, { waitUntil: "load" });
+  await p.click("#theme-toggle");
+  await p.waitForFunction(() => document.activeElement && document.activeElement.id === "theme-picker-filter", null, { timeout: 5000 }).catch(() => {});
+  chk(await p.evaluate(() => !document.getElementById("theme-picker-menu").hidden), "the picker opens, with focus in its filter");
+  await p.keyboard.press("Shift+Tab");
+  chk(await p.evaluate(() => !document.getElementById("theme-picker-menu").hidden && document.getElementById("theme-picker").contains(document.activeElement)),
+    "moving focus within the picker keeps it open");
+  await p.keyboard.press("Shift+Tab");
+  const st = await p.evaluate(() => ({
+    hidden: document.getElementById("theme-picker-menu").hidden,
+    expanded: document.getElementById("theme-toggle").getAttribute("aria-expanded"),
+    inside: document.getElementById("theme-picker").contains(document.activeElement),
+  }));
+  chk(!st.inside && st.hidden && st.expanded === "false", "focus leaving the picker closes it and says so", JSON.stringify(st));
+  await ctx.close();
+}
+
+// ── D. a built theme gives way ──────────────────────────────────────
+console.log("\nD. a theme built in Settings gives way to a preset");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(`${B}/about/`, { waitUntil: "load" });
+  await p.evaluate(async () => {
+    localStorage.setItem("tt:theme", "light");
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((q) => {
+      q.preferences = q.preferences || {};
+      q.preferences.customThemes = [{ id: "t_gate", name: "Gate", tokens: { "--bg-0": "#123456", "--fg-0": "#fedcba" } }];
+      q.preferences.theme = "custom:t_gate";
+      q.preferences.themePreset = "";
+      return q;
+    });
+  });
+  await p.reload({ waitUntil: "load" });
+  const bg = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase());
+  chk(await bg() === "#123456", "the built theme is painted on load", await bg());
+  await p.click("#theme-toggle");
+  await p.hover('.theme-picker__item[data-theme-set="dark"]');
+  await p.waitForTimeout(150);
+  const previewed = await bg();
+  chk(previewed !== "#123456", "hovering a preset previews it, over the built theme", previewed);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  chk(await bg() === "#123456", "closing without a choice puts the built theme back", await bg());
+  await p.click("#theme-toggle");
+  await p.click('.theme-picker__item[data-theme-set="dark"]');
+  await p.waitForTimeout(150);
+  const chosen = await p.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), inline: document.documentElement.style.getPropertyValue("--bg-0") }));
+  chk(chosen.theme === "dark" && !chosen.inline, "choosing a preset takes the built theme off", JSON.stringify(chosen));
+  await p.reload({ waitUntil: "load" });
+  const after = await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    return { theme: document.documentElement.getAttribute("data-theme"), inline: document.documentElement.style.getPropertyValue("--bg-0"), pref: m.getActive().preferences.theme || null };
+  });
+  chk(after.theme === "dark" && !after.inline && after.pref === null, "and the choice outlasts a reload: the built theme is no longer selected", JSON.stringify(after));
+  await ctx.close();
+}
+
+// ── E. a first visit runs no upgrade ───────────────────────────────
+console.log("\nE. a first visit is not mistaken for old data");
+{
+  const ctx = await fresh();
+  /* Every write to storage, with the functions that made it. The site's
+     scripts are served unminified, so the names are there to read. */
+  await ctx.addInitScript(() => {
+    const orig = Storage.prototype.setItem;
+    window.__writes = [];
+    Storage.prototype.setItem = function (k, v) {
+      window.__writes.push({ k, stack: String(new Error().stack || "") });
+      return orig.call(this, k, v);
+    };
+  });
+  const p = await ctx.newPage();
+  for (const path of ["/", "/practice/", "/about/"]) {
+    await p.goto(B + path, { waitUntil: "load" });
+    await p.waitForTimeout(800);
+    const r = await p.evaluate(() => ({
+      upgrades: window.__writes.filter((w) => /migrateV\d/.test(w.stack)).map((w) => w.k),
+      wrote: window.__writes.map((w) => w.k),
+      meta: JSON.parse(localStorage.getItem("tt:meta") || "null"),
+    }));
+    if (path === "/") chk(r.wrote.includes("tt:profiles"), "the trace sees the first visit write its Default", r.wrote.join(","));
+    chk(r.upgrades.length === 0, `${path}: no schema upgrade ran on a brand-new browser`, r.upgrades.join(","));
+    chk(r.meta && typeof r.meta.version === "number", `${path}: the browser carries the current schema marker`, JSON.stringify(r.meta));
+  }
+  await ctx.close();
+}
+
+// ── F. history lengths ──────────────────────────────────────────────
+console.log("\nF. history can say how long a words run or a quote was");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(`${B}/stats/`, { waitUntil: "load" });
+  const r = await p.evaluate(async () => {
+    const rec = await import("/assets/js/engine/session-recorder.js");
+    const words = Array.from({ length: 25 }, () => "word").join(" ");
+    const base = { duration: 30, wpm: 50, raw: 52, accuracy: 97, consistency: 80, chars: 120, correctChars: 118, errors: 2, ms: 20000 };
+    rec.recordSession({ ...base, mode: "words", target: words });
+    rec.recordSession({ ...base, mode: "quote", target: "x".repeat(250) });
+    rec.recordSession({ ...base, mode: "time", target: words });
+    const prof = await import("/assets/js/profiles.js");
+    const s = prof.getActive().sessions;
+    const hist = await import("/assets/js/stats/history.js");
+    const rows = hist.buildRows(s);
+    return { tags: s.map((x) => x.len || null), labels: rows.map((x) => x.lenLabel) };
+  });
+  chk(r.tags[2] === "w:25" && r.tags[1] === "q:long", "a words run and a quote run carry their length", JSON.stringify(r.tags));
+  chk(r.tags[0] === null, "a timed run carries none: its length is its duration", JSON.stringify(r.tags));
+  chk(r.labels.includes("25 words") && r.labels.includes("long quote") && r.labels.includes("30s"), "and the history table says so", JSON.stringify(r.labels));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
