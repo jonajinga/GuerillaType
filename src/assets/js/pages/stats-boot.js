@@ -342,8 +342,13 @@ if (resetMissedBtn) {
 // ── Achievements grid ────────────────────────────────────────────
 const grid = $("#achievements-grid");
 const earnedSet = new Set(profile.achievements || []);
-$("#achievements-count").textContent = `${earnedSet.size} of ${ACHIEVEMENTS.length} unlocked`;
-grid.innerHTML = ACHIEVEMENTS.map((a) => {
+/* One tile per achievement. The catalog lists some twice, under two
+   names (byId() and the results card use the first), and a profile may
+   hold ids the catalog has since dropped, which are kept but not shown. */
+const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).keys()].map((id) => ACHIEVEMENTS.find((a) => a.id === id));
+const earnedShown = catalog.filter((a) => earnedSet.has(a.id)).length;
+$("#achievements-count").textContent = `${earnedShown} of ${catalog.length} unlocked`;
+grid.innerHTML = catalog.map((a) => {
   const earned = earnedSet.has(a.id);
   return `
     <div class="ach ${earned ? "ach--earned" : "ach--locked"}" data-id="${a.id}" title="${htmlEscape(a.desc)}">

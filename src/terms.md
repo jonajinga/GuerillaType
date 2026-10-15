@@ -37,7 +37,7 @@ A donation is a gift to the site's maintainer, not a purchase. It buys no featur
 
 {% endif %}## Liability
 
-GuerillaType is a hobby project. The maintainers are not liable for any data loss, missed deadlines from over-practicing, or hand strain. Take regular breaks; the WCAG 2.2 universe and your wrists will thank you.
+GuerillaType is a hobby project. I am not liable for any lost data, missed deadlines from over-practicing, or hand strain. Take regular breaks; your wrists will thank you.
 
 ## License
 

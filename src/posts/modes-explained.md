@@ -54,7 +54,7 @@ The most common Custom inputs:
 - Code you wrote that you want to internalize the rhythm of
 - A poem you love
 
-The [/custom/](/custom/) page accepts pasted text or .txt files up to 200 KB. You can pin custom texts as lessons -- they appear at the bottom of the [/lessons/](/lessons/) page once pinned.
+The [/custom/](/custom/) page accepts pasted text, and `.txt`, `.md`, `.epub` and `.pdf` files, up to 12 million characters each. You can pin custom texts as lessons -- they appear at the bottom of the [/lessons/](/lessons/) page once pinned.
 
 ## Picking one
 

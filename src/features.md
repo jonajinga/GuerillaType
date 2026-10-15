@@ -41,7 +41,7 @@ A run that breaks a rule you set is shown as failed and then forgotten: not save
 
 ## Games
 
-Seventeen mini-games built on your practice data — sustained engagement when deliberate practice feels like a chore. Per-mode high scores saved locally.
+When drills start to feel like chores, the games give your fingers the same work in another form. Each game keeps your best score in this browser.
 
 - **Catch the Word family** — classic, endless, shooter, asteroids, bomb, tower, combo sprint, and stroop. Words fall or drift; type each before it gets away. Power-ups: type `freeze` to stop time, `clear` to wipe the screen.
 - **Race** — beat a ghost typist at 40, 60, 80, or 100 wpm.
@@ -102,7 +102,7 @@ Every results card, and every shared run with a replay, draws the run second by 
 - **Lesson trends** — WPM line per lesson across attempts.
 - **Missed words** — top 20 words you struggle with most. "Practice these" CTA routes to the adaptive picker over missed-only.
 - **Recent sessions** — last 30 with mode, wpm, accuracy, sparklines.
-- **Achievements grid** — 249 unlocks across speed, accuracy, streaks, volume, endurance, variety, mastery, time-of-day, easter eggs.
+- **Achievements grid** — every achievement, earned or still to come, for speed, accuracy, streaks, volume, endurance, variety, mastery, time of day, and a few surprises.
 - **Mode bests** — personal best wpm/accuracy per mode + duration.
 
 ## Profiles

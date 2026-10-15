@@ -248,7 +248,7 @@ export const ACHIEVEMENTS = [
   { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same session.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.wpm >= 80 && s.acc >= 98),
     requires: (s) => s.wpm >= 80 && s.acc >= 98 },
-  { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a epic-length quote (500+ chars).", group: "Special",
+  { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a quote of 500 characters or more.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
   { id: "quote-collector", name: "Quote collector", desc: "Build a collection with at least 5 quotes.", group: "Special",
