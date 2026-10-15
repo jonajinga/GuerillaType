@@ -15,6 +15,7 @@
  * sync/merge.js and never leaves the device. */
 
 import { TYPING_FONTS, FALLBACK_FOR, fontById, fontStack, fontCssUrl, scriptForWordlist, fontCovers } from "./engine/typing-fonts.js";
+import { liftCustomTheme, restoreCustomTheme } from "./util/custom-theme.js";
 
 const root = document.documentElement;
 
@@ -144,22 +145,27 @@ export function applyLook(prefs) {
      writes the real choice on click, so a preview that is not
      clicked must be undone when the pointer leaves. */
   let before = null;
+  /* A theme built on /settings/ sits on top of every preset as inline
+     style, so it is lifted for the length of the preview and put back
+     if nothing is chosen. */
+  let lifted = null;
   const preview = (e) => {
     const item = e.target.closest && e.target.closest(".theme-picker__item");
     if (!item) return;
-    if (before === null) before = root.getAttribute("data-theme") || "light";
+    if (before === null) { before = root.getAttribute("data-theme") || "light"; lifted = liftCustomTheme(); }
     root.setAttribute("data-theme", item.dataset.themeSet);
   };
   const restore = () => {
-    if (before !== null) root.setAttribute("data-theme", before);
+    if (before !== null) { root.setAttribute("data-theme", before); restoreCustomTheme(lifted); }
     before = null;
+    lifted = null;
   };
   /* Arrow keys move focus, so focus previews too: a keyboard user
      judges a theme the same way a mouse user does. */
   menu.addEventListener("mouseover", preview);
   menu.addEventListener("focusin", preview);
   menu.addEventListener("mouseleave", () => { if (!menu.contains(document.activeElement) || document.activeElement === filter) restore(); });
-  menu.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".theme-picker__item")) before = null; });
+  menu.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".theme-picker__item")) { before = null; lifted = null; } });
   /* When the menu opens, focus the filter so a keyboard user can type
      straight away. When it closes without a choice (Escape, a click
      outside), the preview is undone. toggleThemePicker in

@@ -8,6 +8,7 @@ import { $, toast } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
+import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 
 Analytics.settingsViewed({});
 
@@ -280,9 +281,13 @@ if (themePreset) {
     updateActive((p) => {
       p.preferences = p.preferences || {};
       p.preferences.themePreset = v;
+      /* A preset chosen here replaces a built theme, whose inline
+         tokens would otherwise cover it (see util/custom-theme.js). */
+      if (v && isCustomThemeChoice(p.preferences)) p.preferences.theme = null;
       return p;
     });
     if (v) {
+      liftCustomTheme();
       document.documentElement.setAttribute("data-theme", v);
       try { localStorage.setItem("tt:theme", v); } catch {}
     } else {
