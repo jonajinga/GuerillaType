@@ -1,0 +1,51 @@
+# Launch plans
+
+Six plans for making GuerillaType ready for launch, written on 15 October 2026 from a survey of the code on main and the `task/polish-and-plans` branch. Decided work belongs in [TODO.md](../TODO.md); these plans explain the larger efforts behind several of its items, and each one will feed TODO.md a section at a time as its phases are agreed.
+
+| Plan | What it covers |
+|---|---|
+| [Accessibility](accessibility.md) | Keyboard, screen readers, low vision, motion, themes, games, and the tests that keep it all true. |
+| [Achievements](achievements.md) | Finishing the inspection, fixing the defects, one honest catalogue, a display worth looking at. |
+| [Lessons](lessons.md) | A new course: cumulative, layout-aware, graded, adaptive, and never memorised. |
+| [Design system and style guide](design-system.md) | Brand, tokens, components, layout, clean-up, and a living style guide. |
+| [Icons](icons.md) | One icon set, one meaning per symbol, complete app icons. |
+| [Copy](copy.md) | The voice, a glossary, and a revision of every word on the site. |
+
+## What "best in class" means here
+
+It is not a slogan. Each plan names the standard it must meet, the sites it must beat, and the automated check (a gate, in this project's terms) that fails the build if the work slips back. Where a plan compares GuerillaType with another site from general knowledge rather than from a check made that day, it says so.
+
+## The order across plans
+
+The plans depend on one another, so the work should go in this order.
+
+1. **Accessibility, phase 1.** The home page traps keyboard users, and closed menus, unlabelled switches and hidden file inputs shut people out today. These are failures of the most basic level of the accessibility standard, and they are live.
+2. **Achievements, phase 1.** Earned achievements are taken away on later runs, and a run with no typing can unlock a dozen. This corrupts people's records every day it stays.
+3. **Copy, phase 0.** The style sheet and glossary. Every later piece of writing, in every plan, is written against it, so it comes before any large rewrite.
+4. **Design system, phases 1 and 2.** The brand decision and the tokens. Icons, components and the style guide all build on them.
+5. **Icons.** One set, built on the design tokens.
+6. **Lessons.** The largest piece of work. It needs the glossary, the components, and the accessible typing surface from accessibility phase 2.
+7. **Everything else in parallel.** The later phases of achievements, copy, accessibility and design can run side by side once the foundations above are in.
+
+## Rules every plan follows
+
+These are your standing decisions, and nothing in any plan may break them.
+
+- Donations only. No paid tier, and no perks for donors.
+- Accounts are optional and lock nothing.
+- Nothing is public by default.
+- Generated handles only, and no free text from one person that another can see.
+- Never copy from MonkeyType or from any GPL or AGPL source. keybr is AGPL: its ideas may be learned from, but every line must be written fresh.
+- Every sentence on the site must be true in both builds, with accounts switched on and without.
+- A sentence that a gate pins is changed in the same commit as the gate.
+- Behind-the-scenes pages stay off the public site.
+
+## Decisions waiting on you
+
+Each plan ends with the decisions only you can make, with a recommendation for each. The ones that block the most work are these.
+
+- **Copy:** American or British spelling, and the words in the glossary. ([Copy](copy.md#decisions-for-you))
+- **Brand:** which mark is the logo: the gorilla, the serif "G", or a new one. ([Design system](design-system.md#decisions-for-you))
+- **Achievements:** the minimum a run must contain before it counts toward anything. ([Achievements](achievements.md#decisions-for-you))
+- **Lessons:** how lessons are graded, and the speed and accuracy targets. ([Lessons](lessons.md#decisions-for-you))
+- **Icons:** adopt the Lucide set with credit, or draw an original one. ([Icons](icons.md#decisions-for-you))
