@@ -1,12 +1,12 @@
 # Achievements plan
 
-An achievement should be a small, true record of something a person did, kept forever once earned. GuerillaType's achievements fail that test in ways people can see: badges disappear, empty runs earn dozens, and the count on the stats page promises 249 when no one can reach more than 207. This plan finishes the inspection, fixes the defects, cuts the catalogue to one honest definition per achievement, and then builds a display worth opening.
+An achievement should be a small, true record of something a person did, kept forever once earned. GuerillaType's achievements fail that test in ways people can see: badges disappear, empty runs earn dozens, and the count on the stats page promises 249 when no one can reach more than 207. This plan finishes the inspection, fixes the defects, cuts the catalog to one honest definition per achievement, and then builds a display worth opening.
 
 ## Where things stand
 
-The survey of 15 October 2026 read every line of `src/assets/js/engine/achievements.js` (the catalogue is at lines 49 to 791, the evaluator at 803 to 834) and ran simulations against copies of it. The full table of entries (id, source line, group, name, description, secret flag and condition) is saved in [`notes/achievements-catalogue.tsv`](../notes/achievements-catalogue.tsv).
+The survey of 15 October 2026 read every line of `src/assets/js/engine/achievements.js` (the catalog is at lines 49 to 791, the evaluator at 803 to 834) and ran simulations against copies of it. The full table of entries (id, source line, group, name, description, secret flag and condition) is saved in [`notes/achievements-catalogue.tsv`](../notes/achievements-catalogue.tsv).
 
-**The catalogue.** It has 249 entries but only 207 distinct ids: 27 ids are defined two or three times. Behind the 207 ids there are only about 171 different conditions, because pairs such as `vol-1k` and `first-1k-chars` test the same thing. Fifteen names are used by two different achievements, among them "Comeback", "Night owl", "Halfway there" and "Weekend warrior". Seventeen are flagged secret, and nothing reads the flag. No achievement has an icon or a tier; the grid shows a star for earned and a dot for locked.
+**The catalog.** It has 249 entries but only 207 distinct ids: 27 ids are defined two or three times. Behind the 207 ids there are only about 171 different conditions, because pairs such as `vol-1k` and `first-1k-chars` test the same thing. Fifteen names are used by two different achievements, among them "Comeback", "Night owl", "Halfway there" and "Weekend warrior". Seventeen are flagged secret, and nothing reads the flag. No achievement has an icon or a tier; the grid shows a star for earned and a dot for locked.
 
 **How it works.** Achievements are judged only at the end of a recorded run (`session-recorder.js:359-361`). The stored list is a bare array of ids with no dates, and each run replaces it with whatever passes at that moment. Sync takes the union of two devices' lists. Nothing is judged on page load, after an import or after a sync.
 
@@ -44,8 +44,8 @@ GuerillaType should meet all of these, and add three of its own: achievements on
 
 The code has been read; what remains is to prove each finding with tests.
 
-1. **Generate the catalogue table by script.** The table in `notes/achievements-catalogue.tsv` was written by a one-off script during the survey; a script kept in the repository, writing it straight from the catalogue, lets it be compared after every change.
-2. **Build a fixture harness**: about thirty small profiles (a new visitor, an empty Escape, a two-key run, a streak broken and rebuilt, a traveller across time zones, a profile at the 1,000-run cap, a synced pair) and run every achievement against each.
+1. **Generate the catalog table by script.** The table in `notes/achievements-catalogue.tsv` was written by a one-off script during the survey; a script kept in the repository, writing it straight from the catalog, lets it be compared after every change.
+2. **Build a fixture harness**: about thirty small profiles (a new visitor, an empty Escape, a two-key run, a streak broken and rebuilt, a traveler across time zones, a profile at the 1,000-run cap, a synced pair) and run every achievement against each.
 3. **Record, for each achievement**: can it be earned at all, does any fixture earn it wrongly, and does any sequence of runs take it away. That table is the baseline every later phase must improve.
 
 ### Phase 1. Stop the damage
@@ -59,9 +59,9 @@ Small, and urgent: every day it waits, people lose badges and gain false ones.
 
 What was taken away by the old code cannot be recovered from stored data, because no dates were kept. Phase 4's re-judging of history will restore whatever the stored runs still prove.
 
-### Phase 2. One honest catalogue
+### Phase 2. One honest catalog
 
-1. **One definition per id.** Remove the 42 redundant entries. Where two ids test the same thing, keep one and map the other to it in an alias table, so that anyone who earned the old id keeps it. The count shown anywhere is computed from the catalogue, never typed by hand; remove "249" from `megamenu.js:18`, `features.md:105` and `PARITY.md:64`.
+1. **One definition per id.** Remove the 42 redundant entries. Where two ids test the same thing, keep one and map the other to it in an alias table, so that anyone who earned the old id keeps it. The count shown anywhere is computed from the catalog, never typed by hand; remove "249" from `megamenu.js:18`, `features.md:105` and `PARITY.md:64`.
 2. **Make all sixteen earnable, or retire them.**
    - The easter eggs are judged from the finished run while it is still in memory, and only the achievement id is stored, never the text. Privacy is kept.
    - The drill id is stored on the run.
@@ -92,13 +92,13 @@ What was taken away by the old code cannot be recovered from stored data, becaus
    - drills: a ladder for drills completed, and one for each drill family;
    - games: a modest set per game, recorded from the game's own results;
    - layouts: finishing the foundation lessons on a second layout;
-   - languages: practising in a second and third real language;
+   - languages: practicing in a second and third real language;
    - books: finishing a chapter, finishing a book;
    - challenges: one for each of the 12 without;
    - levels: a ladder on XP levels.
 
    No achievement rewards sharing, publishing a profile or donating. Sharing and publishing would push people toward making things public; donating would be a perk.
-3. **Settle the catalogue at a size where each achievement means something.** Recommendation: between 150 and 180, every one earnable, every description exact.
+3. **Settle the catalog at a size where each achievement means something.** Recommendation: between 150 and 180, every one earnable, every description exact.
 
 ### Phase 5. The words
 
@@ -119,7 +119,7 @@ A new `check-achievements` gate runs the fixture harness and fails the build whe
 - an empty Escape run, or a two-key run, earns anything;
 - a challenge or lesson achievement arrives a run late;
 - a secret achievement is shown before it is earned;
-- a count of the catalogue is typed anywhere instead of computed;
+- a count of the catalog is typed anywhere instead of computed;
 - a description breaks the copy rules (a short lint: no "PR", no "≥", a full sentence, a stated number).
 
 ## How we will know it is done
@@ -128,9 +128,9 @@ The gate passes. The baseline table from phase 0 shows every achievement earnabl
 
 ## Decisions for you
 
-1. **The minimum for a run to count.** Recommendation: at least 20 keystrokes and at least 5 seconds of typing, and not flagged as suspect. The same rule should govern streaks and XP, so that "a run" means one thing everywhere.
+1. **The minimum for a run to count.** Decided on 15 October: at least 20 keystrokes and at least 5 seconds of typing, and not flagged as suspect. The same rule governs streaks and XP, so that "a run" means one thing everywhere.
 2. **Streak badges.** Recommendation: base them on the longest streak ever reached, so a missed day never costs a badge.
 3. **Easter eggs.** Recommendation: keep them, judged in memory at the end of the run, so nothing about the typed text is stored.
-4. **The size of the catalogue.** Recommendation: 150 to 180 achievements, every one earnable.
+4. **The size of the catalog.** Recommendation: 150 to 180 achievements, every one earnable.
 5. **Rarity** ("earned by 4 percent of people"). Recommendation: no. It needs data from everyone's browser, which the site's privacy rules rightly forbid.
 6. **The "Donor" label on public profiles.** It is granted by hand and is not an achievement. Recommendation: keep it as a thank-you label, and confirm it carries no perk.

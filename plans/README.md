@@ -5,8 +5,8 @@ Six plans for making GuerillaType ready for launch, written on 15 October 2026 f
 | Plan | What it covers |
 |---|---|
 | [Accessibility](accessibility.md) | Keyboard, screen readers, low vision, motion, themes, games, and the tests that keep it all true. |
-| [Achievements](achievements.md) | Finishing the inspection, fixing the defects, one honest catalogue, a display worth looking at. |
-| [Lessons](lessons.md) | A new course: cumulative, layout-aware, graded, adaptive, and never memorised. |
+| [Achievements](achievements.md) | Finishing the inspection, fixing the defects, one honest catalog, a display worth looking at. |
+| [Lessons](lessons.md) | A new course: cumulative, layout-aware, graded, adaptive, and never memorized. |
 | [Design system and style guide](design-system.md) | Brand, tokens, components, layout, clean-up, and a living style guide. |
 | [Icons](icons.md) | One icon set, one meaning per symbol, complete app icons. |
 | [Copy](copy.md) | The voice, a glossary, and a revision of every word on the site. |
@@ -42,10 +42,9 @@ These are your standing decisions, and nothing in any plan may break them.
 
 ## Decisions waiting on you
 
-Each plan ends with the decisions only you can make, with a recommendation for each. The ones that block the most work are these.
+Each plan ends with the decisions only you can make, with a recommendation for each. Decided on 15 October: American spelling for all site copy; Lucide icons only, and no color emoji; a run counts only with at least 20 keystrokes and 5 seconds of typing. The ones still open that block the most work are these.
 
-- **Copy:** American or British spelling, and the words in the glossary. ([Copy](copy.md#decisions-for-you))
+- **Copy:** the words in the glossary. (Spelling is decided: American.) ([Copy](copy.md#decisions-for-you))
 - **Brand:** which mark is the logo: the gorilla, the serif "G", or a new one. ([Design system](design-system.md#decisions-for-you))
-- **Achievements:** the minimum a run must contain before it counts toward anything. ([Achievements](achievements.md#decisions-for-you))
 - **Lessons:** how lessons are graded, and the speed and accuracy targets. ([Lessons](lessons.md#decisions-for-you))
-- **Icons:** adopt the Lucide set with credit, or draw an original one. ([Icons](icons.md#decisions-for-you))
+- **Icons:** stroke width, share-sheet logos and arrows in links. (The set is decided: Lucide only, and no color emoji.) ([Icons](icons.md#decisions-for-you))

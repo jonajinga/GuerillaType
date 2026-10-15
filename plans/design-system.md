@@ -1,6 +1,6 @@
 # Design system and style guide plan
 
-The site should look like one thing, made with care, at every width and in every theme. It nearly does: the monochrome restyle gave it a clear voice in type and colour. But underneath, most values are typed by hand, several components exist in four to six versions, four of the sixty themes break common components, and the style guide that once described it is out of date and off the site. This plan settles the brand, puts every value into tokens, reduces each component to one version, cleans out what is dead, and builds a style guide that is generated from the real CSS so it cannot drift again.
+The site should look like one thing, made with care, at every width and in every theme. It nearly does: the monochrome restyle gave it a clear voice in type and color. But underneath, most values are typed by hand, several components exist in four to six versions, four of the sixty themes break common components, and the style guide that once described it is out of date and off the site. This plan settles the brand, puts every value into tokens, reduces each component to one version, cleans out what is dead, and builds a style guide that is generated from the real CSS so it cannot drift again.
 
 ## Where things stand
 
@@ -15,11 +15,11 @@ From the survey of 15 October 2026.
 
 **Tokens.**
 
-- There are 19 colour tokens, plus a second set of names borrowed from the design system the restyle came from, so two naming systems sit side by side.
+- There are 19 color tokens, plus a second set of names borrowed from the design system the restyle came from, so two naming systems sit side by side.
 - The type scale, spacing scale, shadows and motion have tokens, but they are used about half the time:
   - 329 font sizes are raw values, 79 of them distinct;
   - 961 spacing values are raw, against 721 that use a token;
-  - 56 hex colours sit outside the token file.
+  - 56 hex colors sit outside the token file.
 - There are no tokens for z-index (15 different values) or breakpoints (29 of 106 media queries are off the stated scale).
 - The header height falls back to four different values.
 - `var(--fg)` is used and never defined.
@@ -27,7 +27,7 @@ From the survey of 15 October 2026.
 **Themes.**
 
 - There are sixty: five of the site's own and fifty-five from other projects. The monochrome identity survives only in Light, Dark and Midnight.
-- Four common components break in most themes because they put white text on a theme colour:
+- Four common components break in most themes because they put white text on a theme color:
   - the stats page highlight, invisible in Dark at 1.22:1;
   - the danger button's hover state;
   - text selection;
@@ -64,7 +64,7 @@ From the survey of 15 October 2026.
 
 The default link preview still says "localStorage only · No accounts", which the accounts release makes false. `brand-flair.js` loads on every page and decorates a footer gorilla that no longer exists.
 
-**The old style guide** (`notes/pages/style-guide.md`) describes the design before the restyle: other fonts, other colours, rounded corners. It never covered themes, motion, layers, most components, icons or voice, and it was prose tables, never live examples.
+**The old style guide** (`notes/pages/style-guide.md`) describes the design before the restyle: other fonts, other colors, rounded corners. It never covered themes, motion, layers, most components, icons or voice, and it was prose tables, never live examples.
 
 ## The standard
 
@@ -79,7 +79,7 @@ For a typing site in particular, the measure is that the page you type on feels 
 
 Concretely:
 
-- No colour, size, space, layer, breakpoint or duration outside the token file, enforced by a lint gate.
+- No color, size, space, layer, breakpoint or duration outside the token file, enforced by a lint gate.
 - One implementation of each component, with every state (rest, hover, focus, pressed, disabled, loading, error).
 - Every component passes contrast in all sixty themes.
 - Every template looks right from 320 to 1920 px, in four themes, checked by screenshots.
@@ -94,21 +94,21 @@ Concretely:
 2. **Generate everything from that master**: the browser-tab icons, the app icons, the header mark, the link-preview cards, the print cover. The [icon plan](icons.md) lists every size.
 3. **Settle the wordmark.** The italic `<em>` on "Type" has no visible effect today. Decide the lockup of mark and name, the minimum size, and when the name is hidden.
 4. **Redraw the default link preview** with true wording in both builds.
-5. **Move the unused brand files out of the build**, into `notes/brand/`, with a note of where the gorilla artwork came from and its licence, which is recorded nowhere today.
+5. **Move the unused brand files out of the build**, into `notes/brand/`, with a note of where the gorilla artwork came from and its license, which is recorded nowhere today.
 
 ### Phase 2. Tokens for everything
 
-1. **Add on-colour tokens** (`--on-accent`, `--on-bad`, `--on-focus`) to every theme, and fix the four components that put white on a theme colour. Fix the menu panel's theme button so that it works in all sixty themes and keeps a chosen theme.
+1. **Add on-color tokens** (`--on-accent`, `--on-bad`, `--on-focus`) to every theme, and fix the four components that put white on a theme color. Fix the menu panel's theme button so that it works in all sixty themes and keeps a chosen theme.
 2. **Choose one naming system.** Keep the site's own names (`--bg-*`, `--fg-*`); retire the borrowed aliases, or keep them only as documented synonyms.
 3. **Add the missing scales**:
    - z-index: base, raised, sticky, overlay, modal, toast;
-   - one scrim colour;
+   - one scrim color;
    - one header height;
    - breakpoints at 480, 768, 1024 and 1280, written as named custom media at build time;
    - a type floor, shared with the accessibility plan.
 4. **Move every raw value onto a token**, file by file, starting with the typing surface, the practice bar and the results card.
 5. **Add a lint gate** (`check-tokens`) that fails the build on:
-   - a hex colour outside the token and theme files;
+   - a hex color outside the token and theme files;
    - a raw z-index;
    - an off-scale breakpoint;
    - a font size below the floor;
@@ -125,7 +125,7 @@ Reduce each family to one implementation, in its own partial, with every state:
 5. **Page head**: one pattern with an optional eyebrow, title, lede and actions.
 6. **Toast**: information, success and error, where error stays until dismissed.
 7. **Chip and badge**: one, with a selected state.
-8. **Form controls**: text field, select, switch (labelled and focusable, per the accessibility plan), file button.
+8. **Form controls**: text field, select, switch (labeled and focusable, per the accessibility plan), file button.
 9. **Tabs, table, empty state**: one each.
 10. **The typing surface, practice bar and results card**: documented as the site's signature components, with every state: idle, typing, paused, finished, error, every caret style, every theme.
 
@@ -138,7 +138,7 @@ Reduce each family to one implementation, in its own partial, with every state:
 5. **Widen the viewport audit**:
    - every template in the sitemap;
    - widths of 320, 375, 768, 1024, 1280, 1440 and 1920;
-   - four themes (Light, Dark, a high-contrast theme, one colourful theme);
+   - four themes (Light, Dark, a high-contrast theme, one colorful theme);
    - a check for sideways overflow;
    - screenshot comparison against approved images, so a change that moves things is seen before it ships.
 
@@ -158,7 +158,7 @@ Reduce each family to one implementation, in its own partial, with every state:
 
 1. **Principles**: a page of the few rules that decide everything else (quiet, exact, readable, the same in every theme).
 2. **Tokens**: tables generated from `tokens.css` and `themes.js` at build time, with swatches for every theme, so that they can never disagree with the code.
-3. **Themes**: the contrast targets, the on-colour rule, and how to add a theme.
+3. **Themes**: the contrast targets, the on-color rule, and how to add a theme.
 4. **Type**: the scale with specimens, the measure, the rules for labels and numbers (lining, tabular figures in results).
 5. **Space, layout, breakpoints, motion and layers.**
 6. **Components**: every component from phase 3, rendered live from the real CSS, in every state, with short notes on when to use it and when not.
@@ -180,11 +180,11 @@ Reduce each family to one implementation, in its own partial, with every state:
 ## Decisions for you
 
 1. **The mark.** The restyle's newsprint look and the illustrated bandana gorilla pull in different directions. Three choices:
-   - keep the gorilla and simplify it into a one-colour mark that sits well beside the type;
+   - keep the gorilla and simplify it into a one-color mark that sits well beside the type;
    - make the serif "G" the logo and keep the gorilla for illustration;
    - commission a new mark.
 
-   Recommendation: the first, which keeps what people already recognise.
+   Recommendation: the first, which keeps what people already recognize.
 2. **The fifty-five themes from other projects.** They break the monochrome identity, but people enjoy them. Recommendation: keep them, grouped under "More themes" in the picker, below the site's own five.
 3. **Self-hosting fonts.** Recommendation: yes, for speed and for privacy.
 4. **Navigation between 1024 and 1279 px.** Recommendation: a compact primary navigation, so that laptop screens get the full navigation.

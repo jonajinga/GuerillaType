@@ -98,7 +98,7 @@ The site's own rules:
 14. **No em dashes or en dashes in any copy.** Use a comma, a colon, parentheses, or two sentences. The rule already holds for typeable texts; it should hold for every word on the site.
 15. **No exclamation marks**, with rare exceptions a reader would expect, such as a first personal best.
 16. **Contractions where speech would use them** ("it's", "don't", "you'll"), and not the awkward ones ("it'd", "should've").
-17. **Numbers as numerals** for anything counted or measured ("5 lessons", "60 seconds", "97%"). In running prose, one to nine may be spelt out.
+17. **Numbers as numerals** for anything counted or measured ("5 lessons", "60 seconds", "97%"). In running prose, one to nine may be spelled out.
 18. **Describe what the reader sees and does, not the machinery.** No file names, storage keys, code, service workers, "client-side" or "edge". Behind-the-scenes explanation stays off the site, as you decided on 8 October.
 19. **Every sentence must be true**, in both builds, today. Where a number will change, compute it from the data or leave it out.
 20. **Errors say what happened and what to do next**, in that order, without blaming the reader. "This file could not be read. It may be damaged; try saving it again, or paste the text instead."
@@ -134,7 +134,7 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **delete** | gone for good (a profile, a text, an account) | wipe, remove |
 | **clear** | empty a list and keep it (missed words, a filter) | reset, wipe |
 | **reset** | put back to how it started (settings, a book) | clear |
-| **remove** | take out of a list without destroying it (from favourites) | delete |
+| **remove** | take out of a list without destroying it (from favorites) | delete |
 | **kept the same on every device** | what an account does with a profile | (in prose; "sync" only as a short label in Settings) |
 
 ## Before and after
@@ -149,7 +149,7 @@ Real sentences from the site, rewritten to the rules above. They show the voice;
 | Settings | "Behavioral toggles that change how the engine reacts to errors and spacing. All persist per profile." | "How a test treats your mistakes and spaces. Each profile keeps its own choices." |
 | Settings | "Off = instant jumps for lower latency." | "Turn this off and the cursor jumps from letter to letter instead of gliding." |
 | Settings | "Update WPS / accuracy every" | "Update speed and accuracy every" |
-| Settings dialog | "Reset adaptive model? Clears the per-key, bigram, trigram, finger, and character data." Then: "Model reset." | "Forget which keys give you trouble? Practice will stop favouring your weak keys until you have typed for a while. Your runs and personal bests stay." Button: "Forget them". Then: "Done. Practice will learn your weak keys again as you type." |
+| Settings dialog | "Reset adaptive model? Clears the per-key, bigram, trigram, finger, and character data." Then: "Model reset." | "Forget which keys give you trouble? Practice will stop favoring your weak keys until you have typed for a while. Your runs and personal bests stay." Button: "Forget them". Then: "Done. Practice will learn your weak keys again as you type." |
 | Stats | "Your missed-words history will be cleared. The next session you flub a word, it'll start tracking from scratch." | "Clear your missed words? The list starts again with the next word you miss." |
 | Practice page | "Could not load — check console." | "This part of the page did not load. Reload the page to try again." |
 | Your texts | "EPUB container missing OPF path." | "This EPUB file could not be read; it may be damaged. Save it again from the app that made it, or paste the text instead." |
@@ -209,11 +209,11 @@ Small, factual, and visible. Fix every untrue statement listed above, and the ot
 
    Today the three repeat one another.
 2. **Cut the machinery** rather than rewording it.
-3. **Revise in this order**: Settings (2,000 words of labels and help), FAQ, guide, features, privacy, about, terms, licence, support.
+3. **Revise in this order**: Settings (2,000 words of labels and help), FAQ, guide, features, privacy, about, terms, license, support.
 
    Privacy and terms must stay exact; plain does not mean vague.
 
-### Phase 4. The catalogues
+### Phase 4. The catalogs
 
 Challenges, drills, word-list summaries, games, lesson stages and titles (with the [lessons plan](lessons.md)), and achievements (with the [achievements plan](achievements.md)). Theme names stay as their authors named them.
 
@@ -234,7 +234,7 @@ The sign-in email, the sign-in page, and the 69 error messages, together with th
 
 ## Decisions for you
 
-1. **American or British spelling.** The site leans British today ("favourite" 53 to 42, "behaviour" 29 to 15), and the project's own notes are written in British spelling. Recommendation: British, which means the fewest changes. Strunk and White's rules work the same in either.
+1. **American or British spelling.** Decided on 15 October: **American**. The site leans British today ("favourite" 53 to 42, "behaviour" 29 to 15), so about half the words that have two spellings will change; `check-voice` will flag the British forms.
 2. **"I" in the interface.** Recommendation: "I" in pages, posts, help and email; plain statements without a speaker in buttons, toasts and errors, where an "I" would be odd because you are not there.
 3. **The glossary above**, row by row. The rows that matter most are "test" and "run" instead of "session" (the word "session" is already taken by the account's sign-in sessions), and "cursor" instead of "caret".
 4. **The dash rule for all copy.** Recommendation: yes, no em or en dashes anywhere, as for typeable texts.

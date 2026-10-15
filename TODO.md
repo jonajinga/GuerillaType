@@ -23,6 +23,7 @@ Added 2026-10-15, from the surveys behind the plans. These hurt people on the li
 - [ ] The home page traps keyboard users: the sprint takes focus on load and the input swallows Tab, so the only way out is to type the whole sprint or use a mouse (WCAG 2.1.2, Level A). The practice page does the same, except that Escape ends the run. The fix is the new focus model in [accessibility phase 1](plans/accessibility.md#phase-1-stop-locking-people-out), with the closed menu drawer, the unlabelled Settings switches, the hidden file inputs and the other items there.
 - [ ] Earned achievements are taken away on later runs, and a run with no typing can unlock a dozen. [Achievements phase 1](plans/achievements.md#phase-1-stop-the-damage); it needs your decision on the minimum a run must contain.
 - [ ] Statements on the site that are untrue: the menu's lesson names, the 249 achievements, the 200 KB limit, "no tracking", the link preview's "No accounts", and the others in [copy phase 1](plans/copy.md#phase-1-make-it-true).
+- [ ] The color emoji on the games page, the race game's sprites and the contribute page's letter chips give way to Lucide icons, used only where an icon earns its place (owner's decision, 15 October). [Icons plan](plans/icons.md); credit Lucide in THIRD-PARTY-NOTICES.md when it lands.
 - [ ] "Next lesson" and auto-advance follow lesson ids, not teaching order, so a learner leaves lesson 9 for what the lessons page calls Lesson 175. [Lessons phase 1](plans/lessons.md#phase-1-fix-the-path-now).
 
 ## 4. Make accounts safe to switch on

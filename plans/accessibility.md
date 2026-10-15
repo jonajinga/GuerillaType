@@ -4,26 +4,26 @@ A typing tutor is used by people who are learning to use a keyboard, and many of
 
 ## Where things stand
 
-The survey of 15 October 2026 read the code and checked colour contrast in all sixty themes. It found a solid base and some serious failures.
+The survey of 15 October 2026 read the code and checked color contrast in all sixty themes. It found a solid base and some serious failures.
 
-**What is already good.** Every page has a language attribute, a skip link and proper landmarks, and the viewport allows zoom. Dialogs use the browser's native modal element, which traps and returns focus. A wrong key is shown by colour and by an underline, not by colour alone, and error sounds give a second channel. The results card and its chart work by keyboard and are covered by gates. The CSS stops transitions and the caret blink for people who ask for reduced motion. There are high-contrast light and dark themes, a theme builder that warns about low contrast, and good typing fonts for low vision and dyslexia (Atkinson Hyperlegible, Lexend, Intel One Mono, or a font installed on the device), with text size from 1.2 to 3.2 rem and line width from 40 to 120 characters.
+**What is already good.** Every page has a language attribute, a skip link and proper landmarks, and the viewport allows zoom. Dialogs use the browser's native modal element, which traps and returns focus. A wrong key is shown by color and by an underline, not by color alone, and error sounds give a second channel. The results card and its chart work by keyboard and are covered by gates. The CSS stops transitions and the caret blink for people who ask for reduced motion. There are high-contrast light and dark themes, a theme builder that warns about low contrast, and good typing fonts for low vision and dyslexia (Atkinson Hyperlegible, Lexend, Intel One Mono, or a font installed on the device), with text size from 1.2 to 3.2 rem and line width from 40 to 120 characters.
 
 **What fails, worst first.**
 
 1. **The home page traps keyboard users.** The 15-second sprint starts as the page loads and takes focus. The input swallows Tab and Shift+Tab, and Escape does nothing before a run starts, so a keyboard user cannot leave without typing the whole sprint or reaching for a mouse. The practice page does the same, except that Escape ends the run. On both pages the skip link is never reached. (`home-boot.js:210-214`, `typing-engine.js:243-261`, `input-capture.js:180-197`, `practice-boot.js:1164-1178`.) This fails the standard's most basic level (WCAG 2.1.2, Level A).
-2. **A screen reader cannot use the typing test.** The input is named only "Typing input" and is not tied to the text. Every keystroke is cancelled, so nothing is ever read back. The live speed readout is rewritten on every animation frame inside a live region. The prompts "Press Enter to restart" and "Click or press a key to focus" exist only as CSS decoration. The practice page has no heading at all.
+2. **A screen reader cannot use the typing test.** The input is named only "Typing input" and is not tied to the text. Every keystroke is canceled, so nothing is ever read back. The live speed readout is rewritten on every animation frame inside a live region. The prompts "Press Enter to restart" and "Click or press a key to focus" exist only as CSS decoration. The practice page has no heading at all.
 3. **The closed menu drawer stays in the Tab order.** About twenty invisible controls come before the main content on every page (`nav.css:435-448`, `hamburger-panel.njk:21`).
 4. **The 35 switches in Settings have no accessible name and no visible focus** (`settings.njk`, `forms.css:9`).
 5. **File uploads cannot be done by keyboard**, on the custom text page and for Import in Settings.
-6. **In 13 of the 60 themes, typed text looks the same as text still to type.** In Tokyo Night Day the two colours differ by one step in one channel (1.00:1). Solarized, Everforest, Material Lighter and eight others are close behind.
+6. **In 13 of the 60 themes, typed text looks the same as text still to type.** In Tokyo Night Day the two colors differ by one step in one channel (1.00:1). Solarized, Everforest, Material Lighter and eight others are close behind.
 7. **On the practice page the typing input takes arrow keys from menus and the theme picker.**
 8. **The home page heading changes a word every four seconds and announces each change**, with no way to pause it (WCAG 2.2.2).
 9. **Text fields lose their focus ring**, because `forms.css:4` removes it after `base.css` adds it.
 10. **Changing a dropdown changes the page.** The profile select reloads on every arrow key under Windows, and the word-list select restarts the run (WCAG 3.2.2).
-11. **Status colours used as text fall below 4.5:1** in many themes: red in 24, green and amber in 14, the accent in 10.
+11. **Status colors used as text fall below 4.5:1** in many themes: red in 24, green and amber in 14, the accent in 10.
 12. **Tooltips cannot be dismissed with Escape or hovered** (WCAG 1.4.13).
 13. **Alt and Option shortcuts are captured everywhere.** On a Mac, Option+U and Option+E are how accents are typed, and on the Polish Pro layout Option+L types ł; during a test these navigate away. The `?` shortcut cannot be turned off (WCAG 2.1.4).
-14. **Reduced motion is not honoured in scripts**: several smooth scrolls, the tape-mode slide and every game ignore it.
+14. **Reduced motion is not honored in scripts**: several smooth scrolls, the tape-mode slide and every game ignore it.
 15. **Menus, tabs and search misuse ARIA roles**, and several states are shown by a CSS class alone.
 16. **Messages can be missed**: live regions are revealed at the same moment their text is set, and error toasts vanish after 2.4 seconds.
 17. **Forms**: the sign-in email error is not tied to its field; the contact form does not mark required fields.
@@ -38,7 +38,7 @@ Not yet checked in a real browser: Windows High Contrast (there are no rules for
 - **Level AAA where it is cheap**: 7:1 contrast in the high-contrast themes, 44-pixel targets, no time limit that cannot be turned off.
 - **A typing test a blind person can use and enjoy.** Few typing sites manage this. From general knowledge, not checked today: TypingClub and Typing.com both advertise screen-reader support for their lessons, and both are aimed at schools that must provide it. GuerillaType should match them in lessons and go further in tests and practice.
 - **Usable with any one input**: keyboard only, a switch, voice control, or a pointer with the on-screen keyboard.
-- **Comfortable for low vision and dyslexia**: every theme legible, text spacing adjustable, nothing that relies on colour alone, and Windows High Contrast fully supported.
+- **Comfortable for low vision and dyslexia**: every theme legible, text spacing adjustable, nothing that relies on color alone, and Windows High Contrast fully supported.
 
 ## The work
 
@@ -74,13 +74,13 @@ Test by hand with NVDA and JAWS on Windows, VoiceOver on macOS and iOS, and Talk
 
 1. **Extend the theme gate** (`check-themes.mjs`) so that every theme must have:
    - at least 3:1 between typed and untyped text, with no theme allowed to make them look alike;
-   - 4.5:1 for any status colour used as text;
+   - 4.5:1 for any status color used as text;
    - 3:1 for the focus ring against every background it appears on;
    - 4.5:1 for text on accent, error and focus fills.
 
-   Fix the 13 themes with indistinguishable text and the others the gate catches. This shares the on-colour tokens with the design plan.
-2. **Support Windows High Contrast.** Add a `forced-colors` stylesheet: draw the caret with a border, show untyped text in the system's grey text colour, give switches a visible on and off state, and keep every focus ring.
-3. **Honour a request for more contrast.** When a person's system asks for it (`prefers-contrast: more`) and they have not chosen a theme, use the high-contrast theme.
+   Fix the 13 themes with indistinguishable text and the others the gate catches. This shares the on-color tokens with the design plan.
+2. **Support Windows High Contrast.** Add a `forced-colors` stylesheet: draw the caret with a border, show untyped text in the system's gray text color, give switches a visible on and off state, and keep every focus ring.
+3. **Honor a request for more contrast.** When a person's system asks for it (`prefers-contrast: more`) and they have not chosen a theme, use the high-contrast theme.
 4. **Route every scripted scroll through one helper** that respects reduced motion, and give the tape slide and every game a reduced-motion version.
 5. **Set a text floor.** No text below 13 px anywhere, and no text meant for reading below 16 px. Bring the 170 small sizes up to it, and add the floor to the design plan's lint.
 6. **Add comfort settings**: line spacing, letter spacing and word spacing on the typing surface; a switch that stops the caret blinking; and a site-wide text size. The site must also survive the text-spacing test (WCAG 1.4.12) without clipping.
@@ -109,8 +109,8 @@ Some games are built on speed and sight, and no amount of work will make Snake p
 
 ### Phase 6. Prove it, then say it
 
-1. **Run axe on every page by machine.** Playwright opens every page in the sitemap, in Light, Dark, a high-contrast theme and one colourful theme, and fails the build on any serious or critical violation.
-2. **Run the keyboard-path gate, a forced-colours run** (Playwright can emulate it), **a 320 by 256 run and a reduced-motion run** on the main templates.
+1. **Run axe on every page by machine.** Playwright opens every page in the sitemap, in Light, Dark, a high-contrast theme and one colorful theme, and fails the build on any serious or critical violation.
+2. **Run the keyboard-path gate, a forced-colors run** (Playwright can emulate it), **a 320 by 256 run and a reduced-motion run** on the main templates.
 3. **Test by hand before launch**, with the screen readers listed in phase 2, and again after any change to the typing surface.
 4. **Publish an accessibility statement** that says what works, what does not, and how to report a problem. Claim conformance only after the hand tests pass.
 

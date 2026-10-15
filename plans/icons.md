@@ -1,6 +1,6 @@
 # Icon plan
 
-Icons should do one job: let a person recognise a control or a state faster than reading its label would. To do that they must be consistent, mean one thing each, and never be the only way something is said. GuerillaType has no icon system yet. About 45 drawings are pasted into nine files at six sizes and five stroke widths, the same idea is drawn three different ways, and the same symbol stands for several things. The app icons tell the same story: five different marks in use. This plan replaces all of it with one set, one set of rules, and one source for every app icon.
+Icons should do one job: let a person recognize a control or a state faster than reading its label would. To do that they must be consistent, mean one thing each, and never be the only way something is said. GuerillaType has no icon system yet. About 45 drawings are pasted into nine files at six sizes and five stroke widths, the same idea is drawn three different ways, and the same symbol stands for several things. The app icons tell the same story: five different marks in use. This plan replaces all of it with one set, one set of rules, and one source for every app icon.
 
 ## Where things stand
 
@@ -14,7 +14,7 @@ From the survey of 15 October 2026.
   - the practice bar, 8 icons with no visible label at any width;
   - blog sharing, 5 icons.
 - SVG built in scripts: 14 on the results card and 13 in the share sheet, nine of them hand-drawn copies of other companies' logos.
-- Three icons drawn in CSS, one with a hard-coded colour that ignores the theme.
+- Three icons drawn in CSS, one with a hard-coded color that ignores the theme.
 - Text characters standing in for icons: × for close in eight places, ⌕ (a "telephone recorder" sign) for search, ▾ and ▸ for disclosure, two kinds of sort arrow, ★ ✓ ♥ ▲ ⚠, and about 160 arrows in link labels.
 - Emoji: sixteen on the games page, two as sprites in the race game, one on the contribute page, which also keeps the letter chips you removed from the megamenu.
 - A check-mark SVG is repeated in each of the 60 theme-picker rows, so every page carries 60 copies.
@@ -30,7 +30,7 @@ From the survey of 15 October 2026.
 
 - Close is text in eight places, an SVG in one, and a CSS mask in another.
 - ★ means personal best, earned achievement, a rating and "leave a review".
-- ♥ means favourite and also links to Contribute.
+- ♥ means favorite and also links to Contribute.
 - The X (formerly Twitter) logo is the same diagonal cross as Close.
 - One circular arrow means Restart, Next test and Type again, while Repeat test uses a different one.
 
@@ -41,48 +41,48 @@ From the survey of 15 October 2026.
 - the streak chip reads "3 d" or just "3";
 - arrows are read aloud inside button names;
 - the fullscreen icon never changes to "exit fullscreen";
-- an error toast differs from a normal one only by colour.
+- an error toast differs from a normal one only by color.
 
 **App and brand icons.** Five marks are in use (the [design plan](design-system.md#where-things-stand) lists them):
 
-- The installed-app icons are an off-centre crop marked "maskable", which phones will cut badly.
+- The installed-app icons are an off-center crop marked "maskable", which phones will cut badly.
 - The 512 px icon is a 180 px image scaled up, and looks soft.
 - The service worker stores icons the pages do not use.
-- There is no `favicon.ico`, no SVG favicon of the current mark, no padded maskable icon, no monochrome icon, no manifest id, no install screenshots, no icons for the four app shortcuts, and no dark theme colour.
+- There is no `favicon.ico`, no SVG favicon of the current mark, no padded maskable icon, no monochrome icon, no manifest id, no install screenshots, no icons for the four app shortcuts, and no dark theme color.
 - The structured data names the 1200 by 630 preview card as the site's logo.
 - A 2 MB master image and a dozen unused icon files are copied into every build.
 
-**Licence.** Many of the icons match Feather (MIT) or Lucide (ISC), and the changelog names one Lucide icon outright. Neither licence is a problem, but both ask for credit, and the project's notices give none. The source and licence of the gorilla artwork are not recorded anywhere.
+**License.** Many of the icons match Feather (MIT) or Lucide (ISC), and the changelog names one Lucide icon outright. Neither license is a problem, but both ask for credit, and the project's notices give none. The source and license of the gorilla artwork are not recorded anywhere.
 
 ## The standard
 
-- **One set**: one grid (24), one stroke width, the same caps and joins, colour from the text around it, sizes from three tokens.
+- **One set**: one grid (24), one stroke width, the same caps and joins, color from the text around it, sizes from three tokens.
 - **One meaning per symbol, and one symbol per meaning**, written down in a table and checked by a gate.
 - **Never the only cue**: every icon sits beside a visible label, or carries a name for screen readers and shows its label on hover and focus.
 - **Complete app icons**, made by script from one vector master, covering every platform that installs or bookmarks a site.
-- **Clear licences**, credited in the notices.
+- **Clear licenses**, credited in the notices.
 
 ## The work
 
 ### Phase 0. Credit what is already in use
 
-Add Feather (MIT, © Cole Bemis) and Lucide (ISC) to `THIRD-PARTY-NOTICES.md` and the licence bundle now, since icons drawn from both are already live. Record the source and licence of the gorilla artwork.
+Add Feather (MIT, © Cole Bemis) and Lucide (ISC) to `THIRD-PARTY-NOTICES.md` and the license bundle now, since icons drawn from both are already live. Record the source and license of the gorilla artwork.
 
 ### Phase 1. Choose the set and write the table of meanings
 
-1. **Choose the source** (see the decisions below).
+1. **The source is Lucide**, decided on 15 October: Lucide icons only, used only where an icon earns its place, and no color emoji anywhere.
 2. **Write the table of meanings**, one row per idea, with the icon and the label it always carries. A first draft, by area:
    - Moving around: menu, close, search, back, forward, expand, collapse, external link.
    - Typing: restart, pause, resume, stop, settings, keyboard, fullscreen, exit fullscreen, help.
    - Practice options: punctuation, numbers, auto-advance.
-   - Results: next test, repeat this test, practise missed words, practise slow words, share, download image, copy link.
-   - Marks: rating (star), favourite (heart), complete (check), personal best (ribbon), achievement (medal), streak, flagged run (flag).
+   - Results: next test, repeat this test, practice missed words, practice slow words, share, download image, copy link.
+   - Marks: rating (star), favorite (heart), complete (check), personal best (ribbon), achievement (medal), streak, flagged run (flag).
    - Status: information, success, warning, error.
    - Look: light theme, dark theme, more themes.
    - Account: account, sign in, sign out, inbox.
    - Lists: sort ascending, sort descending, filter, show as table, print.
-   - Games: one glyph per game, replacing the emoji.
-   - Achievement families: one glyph per family, from the [achievements plan](achievements.md).
+   - Games: one Lucide icon per game, replacing the emoji.
+   - Achievement families: one Lucide icon per family, from the [achievements plan](achievements.md).
 
    Each meaning gets one icon, and no icon serves two meanings. The star is for ratings only; personal bests and achievements get their own.
 
@@ -90,7 +90,7 @@ Add Feather (MIT, © Cole Bemis) and Lucide (ISC) to `THIRD-PARTY-NOTICES.md` an
 
 1. **One sprite file** (`/assets/icons.svg`) of `<symbol>` elements, built at compile time from one folder of source SVGs.
 2. **One way to place an icon in a template** (repurpose the dormant `inlineSvg` shortcode as `{% icon "restart" %}`) and **one in scripts** (`icon("restart")`). Both write `<svg aria-hidden="true"><use href="…#restart"/></svg>`.
-3. **Three size tokens** (16, 20 and 24 px), stroke width set once in CSS, colour from `currentColor`.
+3. **Three size tokens** (16, 20 and 24 px), stroke width set once in CSS, color from `currentColor`.
 4. **A gate, `check-icons`**, that fails the build when an SVG in a template or script is neither a chart nor a use of the sprite, when an icon is not hidden from screen readers, when an icon-only control has no name, or when an icon is used for a meaning other than its own.
 
 ### Phase 3. Replace what is there
@@ -131,7 +131,7 @@ The script also updates the manifest (an `id`, install screenshots for narrow an
 
 ## Decisions for you
 
-1. **The source of the set.** Lucide is broad, well drawn, consistent, and permits use with credit (ISC); the site already uses parts of it. An original set of about fifty icons would be unmistakably yours, but takes weeks to draw well. Recommendation: Lucide, credited, with a few original glyphs where it has nothing that fits (the games, the achievement families).
+1. **The source of the set.** Decided on 15 October: Lucide only (ISC license, credited), used only where an icon earns its place. Where Lucide has nothing that fits, the answer is a text label, not a drawing of our own.
 2. **Stroke width.** Recommendation: 1.75, slightly lighter than today's 2, to sit well beside Garamond and Inter.
 3. **Share-sheet logos.** Recommendation: plain text labels. They are the simplest, need no permission, and match the site's quiet look.
 4. **Arrows in link labels.** Recommendation: keep them only where a link leads off the site, and remove the other 160.

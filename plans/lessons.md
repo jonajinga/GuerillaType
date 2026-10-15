@@ -1,6 +1,6 @@
 # Lessons plan
 
-The lessons should take a person who has never touch-typed to steady, accurate typing on whichever keyboard layout they use, and keep an experienced typist improving after that. At present they cannot. The path through them is broken, much of the generated text is gibberish, the rest is fixed text that can be memorised, and nothing changes for a Dvorak or Colemak typist. This plan fixes the path at once, then builds a new course beside the old lessons without breaking anyone's progress.
+The lessons should take a person who has never touch-typed to steady, accurate typing on whichever keyboard layout they use, and keep an experienced typist improving after that. At present they cannot. The path through them is broken, much of the generated text is gibberish, the rest is fixed text that can be memorized, and nothing changes for a Dvorak or Colemak typist. This plan fixes the path at once, then builds a new course beside the old lessons without breaking anyone's progress.
 
 ## Where things stand
 
@@ -40,7 +40,7 @@ The survey of 15 October 2026 counted and sampled every lesson (`src/_data/lesso
 - Several finger drills use words that need other fingers.
 - Some lessons contain characters a US keyboard cannot type (× ² π √ € £ ¥ ° and Japanese).
 - There is crude filler in a few places.
-- Several texts labelled public domain are probably not:
+- Several texts labeled public domain are probably not:
   - Hemingway (1952);
   - Sagan;
   - Mary Oliver, unattributed;
@@ -73,12 +73,12 @@ From general knowledge, not checked today:
 - **TypingClub** introduces one or two keys at a time in keyboard order, always cumulative, with stars and rising targets, animated hands, and one-handed courses.
 - **Typing.com** builds each lesson as a sequence: new keys with a hand diagram, a drill, words, sentences, then a check. It has a placement test.
 - **keybr** starts with a few frequent letters and makes pronounceable practice words from them, adding a letter only when every current key is fast enough, and always working the weakest key. It works on any layout and in many languages. Its code is AGPL, so its ideas may guide this plan but nothing may be copied.
-- **Ratatype** shows colour-coded finger zones and gates each exercise on accuracy.
+- **Ratatype** shows color-coded finger zones and gates each exercise on accuracy.
 
 GuerillaType's course should do all of this, and do two things none of them does:
 
 - **It follows the learner's own layout and language**, from the first lesson.
-- **It never asks a person to type the same text twice in a row**, so a lesson can never be memorised.
+- **It never asks a person to type the same text twice in a row**, so a lesson can never be memorized.
 
 The measure of success: a beginner who follows the course reaches 30 wpm at 95 percent accuracy without looking at the keys, on any of the main layouts.
 
@@ -151,7 +151,7 @@ These are small changes to the existing lessons, worth making before the new cou
 2. **Put the pass rule in one module** and use it everywhere: one rule, 90 percent at 18 wpm for now, until phase 3 brings targets. Remove the 95 percent promise from stage 19 and the word "unlock" from the megamenu and the guide.
 3. **Show the lesson's title and its keys** on the practice page, above the text.
 4. **Link the posture and technique posts** from the top of the lessons page.
-5. **Update the gates that pin the old behaviour**: `check-auto-advance` section J (which asserts lesson 1 goes to lesson 2 by id) and the strip text.
+5. **Update the gates that pin the old behavior**: `check-auto-advance` section J (which asserts lesson 1 goes to lesson 2 by id) and the strip text.
 
 ### Phase 2. The content audit
 
@@ -160,7 +160,7 @@ These are small changes to the existing lessons, worth making before the new cou
 3. **Fix the finger drills** so that every word uses only the named finger's keys.
 4. **Remove the untypeable characters**, or move those lessons to a track that explains the special input they need.
 5. **Remove the crude filler.**
-6. **Record a source and licence for every fixed text**, in the data, checked by a gate.
+6. **Record a source and license for every fixed text**, in the data, checked by a gate.
 
 ### Phase 3. The new engine
 
@@ -176,7 +176,7 @@ These are small changes to the existing lessons, worth making before the new cou
 2. **Write the course page**: units, lessons with their stars and best speeds, a "Continue" button, and a keyboard drawing that shows each key's mastery.
 3. **Add the placement test.**
 4. **Add spaced review.**
-5. **Move the surviving fixed passages into the specialised tracks**, and archive the rest.
+5. **Move the surviving fixed passages into the specialized tracks**, and archive the rest.
 
 ### Phase 5. Beyond English
 
@@ -189,7 +189,7 @@ Update `check-lesson-caps`, which pins exact generated strings for lessons 1 to 
 - any lesson in the map uses a key it has not yet taught, on any supported layout;
 - any lesson contains a character its layout cannot type;
 - two lessons share a text;
-- a fixed text has no recorded source and licence;
+- a fixed text has no recorded source and license;
 - targets fall as the course goes on;
 - any course lesson cannot be reached from "Next lesson";
 - the generator produces a run it should not (three identical letters, a word with no vowel).
@@ -213,5 +213,5 @@ Update `check-lesson-caps`, which pins exact generated strings for lessons 1 to 
    Accuracy matters more than speed at every stage.
 3. **Which layouts first.** Recommendation: QWERTY, Dvorak, Colemak, Colemak-DH, Workman, AZERTY and QWERTZ for the launch of the course, the rest after.
 4. **How lessons are numbered for people.** Recommendation: "Unit 3, lesson 4" in the course, with the old "Lesson 175" style kept only in the archive.
-5. **What happens to the 475 fixed passages.** Recommendation: keep the best, about a hundred, in the specialised tracks after the audit, and archive the rest.
+5. **What happens to the 475 fixed passages.** Recommendation: keep the best, about a hundred, in the specialized tracks after the audit, and archive the rest.
 6. **Languages after English.** Recommendation: the languages with the most practice on the site so far, as shown by your analytics, two at a time.
