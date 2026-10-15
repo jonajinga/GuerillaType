@@ -87,14 +87,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // JS modules: pass through to the browser entirely. The SW used
-  // to intercept these (network-first, then stale-while-revalidate)
-  // but on fresh-SW-install + slow-mobile-network the first JS
-  // fetch could time out and leave the page stuck on "Loading...".
-  // The browser handles JS modules natively per the 5-min
-  // must-revalidate header set in src/_headers -- that's enough
-  // freshness without any SW-side risk of hanging the boot path.
+  // JS modules: network-first, the kept copy for offline only -- the
+  // same rule as /data/ below. Passing them straight through (as this
+  // worker did after an old network-first-then-stale-while-revalidate
+  // version hung the boot path on slow mobile networks) left offline
+  // use broken: the browser's own copy is good for five minutes
+  // (must-revalidate, src/_headers), and after that a page opened
+  // without a connection had no scripts at all. A plain fetch here
+  // goes through the same HTTP cache the browser would use, with no
+  // timeout and no stale answer while online. The runtime cache is
+  // named for the build, so a kept copy never outlives its deploy.
   if (url.pathname.startsWith("/assets/js/") && url.pathname.endsWith(".js")) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok && fresh.type === "basic") {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch (err) {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        throw err;
+      }
+    })());
     return;
   }
 

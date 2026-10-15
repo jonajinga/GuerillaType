@@ -6,30 +6,24 @@ tags: [features]
 eyebrow: "Features"
 ---
 
-The site works offline. Once you have visited it on a connected browser, the practice surface, the word lists, and your local profile are cached. You can practice on a plane, on a train, in a basement. The features that need the network simply degrade gracefully.
+The site works offline. Every page you open while you are connected is kept in your browser, along with everything it needs to run, so you can open it again without a connection. You can practice on a plane, on a train, in a basement.
 
-## What is cached
+## What is kept
 
-The first time you visit, a service worker stores:
+- Each page you have opened, with its styles and scripts.
+- The word lists, lessons, drills and quotes you have used.
+- Each book you have started typing from the library.
+- Your profiles, runs and settings, which are kept in this browser in any case.
 
-- The HTML for every main page
-- The single CSS file
-- The JavaScript bundle
-- The 1k, 5k, 10k, and 20k English word lists
-- The code, punctuation, numbers, and themed word lists
-- The font files for the typing surface
-- The favicon and the icon set
+The simplest way to get ready for a trip is to open the pages you will want while you still have a connection: the practice page, your stats, a lesson or two, and the book you are typing.
 
-Total cache size is roughly 6 MB. The browser holds it indefinitely.
+## What needs a connection
 
-## What is not cached
+- Pages you have never opened.
+- Books and word lists you have never used.
+- Sharing a result, and sending a form from the [contribute page](/contribute/).
 
-Two things require the network:
-
-- **The library.** Each book is fetched on demand. If you have opened a book online, that book stays cached until the browser evicts it. If you have not, it will not load offline.
-- **The 50k word list.** It is 480 KB; we do not pre-cache anything that large.
-
-If you want a specific book offline, open it once while online. The same applies to the 50k list -- visit the [practice surface](/practice/?lang=en-50k) once with a connection and it will be there next time.
+When the site is updated, the kept copies are replaced as you use it again online, so an old copy never stands in for a new page.
 
 ## How to install as a PWA
 
@@ -41,9 +35,9 @@ The site is a Progressive Web App. You can install it like a native app on most 
 
 **Chrome Android:** the menu offers "Add to Home Screen" or "Install app" depending on version.
 
-**Firefox:** does not support PWA installation natively, but the offline cache still works.
+**Firefox:** Firefox on a computer cannot install it, but the offline copy still works. Firefox on Android can install it from its menu.
 
-After installation, the site opens in its own window without browser chrome. It launches faster because the cache is loaded before the network check.
+After installation, the site opens in its own window, without the address bar and tabs.
 
 ## What changes after install
 
@@ -63,6 +57,6 @@ For most typists, never. Internet is always there. The offline support is for:
 
 ## Updating
 
-When you reconnect, the service worker checks for updates in the background. If a new version is available, it caches it without interrupting you. The next page load picks up the new version.
+When you are back online, each page you open is fetched fresh, so you see the newest version of the site without doing anything.
 
 If something looks wrong after an update, hard-refresh: Cmd-Shift-R on Mac, Ctrl-Shift-R on Windows / Linux. This forces a fresh fetch of everything.
