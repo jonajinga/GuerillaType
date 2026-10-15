@@ -16,6 +16,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 
+## Fixes after v0.18 (2026-10-15)
+
+- Choosing a theme from the header now works when a theme you built in Settings is on. Before, the built theme covered every other one, so the preview showed nothing and the choice did nothing at all; the same was true of the preset list in Settings.
+- Tabbing out of the theme picker closes it, as Escape and a click outside already did.
+- On a phone, a wrapped line no longer starts one space in. The space after each word now stays with that word, so a line can only break after it. Extra letters typed past the end of a word stay with the word too, and after the last letter of a line the cursor waits at the end of that line.
+- A link to a part of a page no longer hides the heading under the header.
+- A brand-new browser is no longer put through two storage upgrades meant for old data. Its first profile is written before the upgrades run, and it now carries the current schema mark from that moment, so the upgrades find nothing to do.
+- History shows the word count of a words test and the length of a quote, for runs from now on.
+- Text size and line width stay with the device they were chosen on, like the keyboard layout. A preset that includes them still carries them anywhere.
+- In Punctuation Storm, the fragment your typing has locked onto is underlined. In the Light, Dark and Midnight themes its colour was the same as every other fragment's, so you could not see which one it was.
+- A public page's verified runs have a Watch button that plays the run the server checked.
+- The privacy page now says that three things you name yourself travel privately with an account: the profile's name, saved history filters and quote collections.
+
 ## v0.18 — Tags, presets, favourites, and an inbox (2026-10-08)
 
 - Tag a finished run from its results card with words like warm-up, tired or new keyboard, from a fixed list of 24, and filter your history by them on the stats page. Settings chooses up to 16 to offer.
