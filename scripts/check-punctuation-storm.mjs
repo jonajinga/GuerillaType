@@ -459,13 +459,16 @@ console.log("\n## 8. Prefix lock, and colours that come from theme tokens");
     const fills = await p.evaluate(() => {
       const lock = document.querySelector("#storm-layer [data-frag][data-locked='true']");
       const free = document.querySelector("#storm-layer [data-frag]:not([data-locked='true'])");
-      return {
-        locked: lock ? getComputedStyle(lock).fill : null,
-        free: free ? getComputedStyle(free).fill : null,
-      };
+      /* Fill plus underline: in the monochrome themes the accent IS the
+         ink, so a locked fragment cannot differ by colour there, and
+         colour alone would not do anyway. It must differ by something. */
+      const look = (el) => el ? getComputedStyle(el).fill + " / " + getComputedStyle(el).textDecorationLine : null;
+      return { locked: look(lock), free: look(free) };
     });
     chk(!!fills.locked && !!fills.free && fills.locked !== fills.free,
-      "a locked fragment is painted a different colour from an unlocked one", JSON.stringify(fills));
+      "a locked fragment is painted differently from an unlocked one", JSON.stringify(fills));
+    chk(!!fills.locked && /underline/.test(fills.locked),
+      "…and the difference does not rest on colour alone", JSON.stringify(fills));
   }
   await p.close();
 

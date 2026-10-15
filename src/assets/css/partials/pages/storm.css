@@ -28,8 +28,10 @@
   stroke-width:3px;
   letter-spacing:.02em;
 }
-/* Locked = what you are typing is a prefix of this fragment. */
-.storm-frag[data-locked="true"]{fill:var(--accent)}
+/* Locked = what you are typing is a prefix of this fragment. The
+   underline carries it on its own: in Light, Dark and Midnight the accent
+   is the ink itself, and colour alone is not a cue everybody can see. */
+.storm-frag[data-locked="true"]{fill:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 /* Near the gutter. --warn rather than --bad so it reads as a warning
    and not as an already-lost fragment. */
 .storm-frag[data-danger="true"]{fill:var(--warn)}
