@@ -10,8 +10,7 @@
 
 import { getActive, updateActive } from "./profiles.js";
 import { toast } from "./util/dom.js";
-
-const TOKENS = ["--bg-0", "--bg-1", "--bg-2", "--fg-0", "--fg-2", "--accent", "--good", "--bad"];
+import { THEME_TOKENS as TOKENS } from "./util/custom-theme.js";
 const ROOT = document.documentElement;
 
 const builder = document.getElementById("theme-builder");

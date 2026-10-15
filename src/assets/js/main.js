@@ -13,6 +13,7 @@ import "./search.js";
 import "./pwa.js";
 import "./debug-overlay.js";
 import { applyLook } from "./look.js";
+import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
 /* For the level on the menu's profile card. Pure and a few lines long;
    the XP itself is read straight from storage like the rest of that
    card. */
@@ -126,15 +127,7 @@ wireShareButtons();
     : null;
   if (customId && Array.isArray(prefs.customThemes)) {
     const saved = prefs.customThemes.find((t) => t && t.id === customId);
-    const tokens = (saved && saved.tokens) || null;
-    if (tokens) {
-      Object.keys(tokens).forEach((tok) => {
-        const val = tokens[tok];
-        if (/^--[a-z0-9-]+$/i.test(tok) && typeof val === "string" && /^#[0-9a-f]{3,8}$/i.test(val)) {
-          root.style.setProperty(tok, val);
-        }
-      });
-    }
+    paintCustomTheme((saved && saved.tokens) || null);
   }
   if (prefs.keyboardFingerColors) root.setAttribute("data-finger-colors", "true");
 })();
@@ -212,13 +205,24 @@ window.setTheme = function (theme) {
   const root = document.documentElement;
   root.setAttribute("data-theme", theme);
   try { localStorage.setItem("tt:theme", theme); } catch {}
+  /* Choosing a theme is choosing it over a theme built on /settings/,
+     whose inline tokens would otherwise cover it (see custom-theme.js). */
+  liftCustomTheme();
   /* A preset saved in Settings is re-applied on every page load, so a
      theme picked from the header (sixty of them since M7a) lasted one
-     page. When a preset is set, the header choice replaces it. */
+     page. When a preset is set, the header choice replaces it; a built
+     theme is dropped from the choice, or the next page paints it back. */
   try {
     const p = getActive();
-    if (p && p.preferences && p.preferences.themePreset && p.preferences.themePreset !== theme) {
-      updateActive((q) => { q.preferences = q.preferences || {}; q.preferences.themePreset = theme; return q; });
+    const prefs = p && p.preferences;
+    const stalePreset = !!(prefs && prefs.themePreset && prefs.themePreset !== theme);
+    if (stalePreset || isCustomThemeChoice(prefs)) {
+      updateActive((q) => {
+        q.preferences = q.preferences || {};
+        if (q.preferences.themePreset) q.preferences.themePreset = theme;
+        if (isCustomThemeChoice(q.preferences)) q.preferences.theme = null;
+        return q;
+      });
     }
   } catch {}
   syncBrandMarkTheme();
@@ -279,6 +283,20 @@ document.addEventListener("keydown", (e) => {
     menu.hidden = true;
     btn.focus();
   }
+});
+
+// Tabbing out of the picker closes it, as Escape and a click outside
+// do. Focus that leaves the window (relatedTarget null) is not a choice
+// to close it, and neither is focus moving between its own controls.
+document.addEventListener("focusout", (e) => {
+  const picker = document.getElementById("theme-picker");
+  const menu = document.getElementById("theme-picker-menu");
+  const btn = document.getElementById("theme-toggle");
+  if (!picker || !menu || !btn || menu.hidden || !picker.contains(e.target)) return;
+  const next = e.relatedTarget;
+  if (!next || picker.contains(next)) return;
+  btn.setAttribute("aria-expanded", "false");
+  menu.hidden = true;
 });
 
 // Initialize the radio state on first paint so the active theme

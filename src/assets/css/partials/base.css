@@ -13,6 +13,12 @@ body{
    are not page-level wrappers and keep theirs. */
 main,section,article,.site-main,.site-footer{background:transparent}
 
+/* A link to #something must not land the target under the sticky
+   header. main.js measures the header into --header-h; the fallback
+   covers the moment before it runs. Headings with their own
+   scroll-margin (prose, articles, posts) are more specific and keep it. */
+:target{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
+
 /* Inter carries the UI chrome: anything you press, type into, or read
    as a label. Prose stays in the serif. */
 button,input,select,textarea,label,.btn,.badge,.chip,nav,.eyebrow{font-family:var(--font-sans)}

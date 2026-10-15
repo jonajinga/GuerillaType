@@ -305,6 +305,9 @@ const pair = await page.evaluate(() => {
       primaries: prims.length,
       text: p ? p.textContent.trim() : null,
       bg: p ? getComputedStyle(p).backgroundColor : null,
+      border: p ? getComputedStyle(p).borderTopColor : null,
+      borderW: p ? parseFloat(getComputedStyle(p).borderTopWidth) : 0,
+      ink: p ? getComputedStyle(p).color : null,
       left: p ? p.getBoundingClientRect().left : null,
       labelWidth: row.querySelector(".saved-item__how")
         ? row.querySelector(".saved-item__how").getBoundingClientRect().width : null,
@@ -321,8 +324,17 @@ eq(pair.rows[0] && pair.rows[0].text, "Type", "B. and the two labels are the sam
 eq(pair.rows[1] && pair.rows[1].text, "Type", "B. …on both rows");
 eq(pair.rows[1] && pair.rows[1].bg, pair.rows[0] && pair.rows[0].bg,
   "B. the two primaries are the same computed colour");
-chk(pair.rows[0].bg !== "rgba(0, 0, 0, 0)" && pair.rows[0].bg !== "transparent",
-  "B. …and that colour is a real fill, not both of them being transparent", String(pair.rows[0].bg));
+eq(pair.rows[1] && pair.rows[1].border, pair.rows[0] && pair.rows[0].border,
+  "B. …with the same border colour");
+eq(pair.rows[1] && pair.rows[1].ink, pair.rows[0] && pair.rows[0].ink,
+  "B. …and the same text colour");
+/* Since the monochrome restyle a small primary is outline at rest
+   (buttons.css: a row action repeated down a list), so its background is
+   transparent by design. What must not happen is the two matching only
+   because neither is drawn: the border has to be there and visible. */
+chk(pair.rows[0].borderW >= 1 && pair.rows[0].border !== "rgba(0, 0, 0, 0)" && pair.rows[0].border !== "transparent",
+  "B. …and the button is really drawn: a visible border, not two invisible matches",
+  `${pair.rows[0].borderW}px ${pair.rows[0].border}`);
 near(pair.rows[0].left, pair.rows[1].left, "B. the two primaries share a left edge");
 near(pair.rows[0].labelWidth, pair.rows[1].labelWidth, "B. the label column is one width for both rows");
 

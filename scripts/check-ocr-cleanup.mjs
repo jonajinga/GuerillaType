@@ -100,7 +100,7 @@ const FIXTURE = fileURLToPath(new URL("./fixtures/ocr-noise-lejournal.txt", impo
 function loadPassages(path) {
   const out = {};
   let cur = null, buf = [];
-  for (const line of readFileSync(path, "utf8").split("\n")) {
+  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
     const m = line.match(/^### (.+)$/);
     if (m) {
       if (cur) out[cur] = buf.join("\n").trim();

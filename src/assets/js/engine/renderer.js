@@ -364,14 +364,19 @@ export class Renderer {
           wordEl.appendChild(sp);
           this.chars.push({ el: sp, ch, isSpace: false });
         }
-        blockEl.appendChild(wordEl);
+        /* The space after a word lives INSIDE the word's inline-block.
+           It is a non-breaking space, so it never collapses: left as a
+           sibling of the word, the line could break before it as well as
+           after, and on a narrow screen it then opened the next line one
+           space in. Inside the word, the only break is after it. */
         if (wi < words.length - 1) {
           const sp = document.createElement("span");
           sp.className = "tt-char tt-char--space";
           sp.innerHTML = "&nbsp;";
-          blockEl.appendChild(sp);
+          wordEl.appendChild(sp);
           this.chars.push({ el: sp, ch: " ", isSpace: true });
         }
+        blockEl.appendChild(wordEl);
       });
 
       if (isBlocks) this.inner.appendChild(blockEl);
@@ -419,7 +424,9 @@ export class Renderer {
         const sp = document.createElement("span");
         sp.className = "tt-char tt-char--space";
         sp.innerHTML = "&nbsp;";
-        this.inner.appendChild(sp);
+        // Into the word before it, for the reason given in setText.
+        const prev = this.inner.lastElementChild;
+        (prev && prev.classList.contains("tt-word") ? prev : this.inner).appendChild(sp);
         this.chars.push({ el: sp, ch: " ", isSpace: true });
       }
       const wordEl = document.createElement("span");

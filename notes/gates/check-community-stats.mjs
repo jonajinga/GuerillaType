@@ -26,12 +26,12 @@
 */
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import communityStatsMeta from "../src/_data/communityStatsMeta.js";
+import communityStatsMeta from "../data/communityStatsMeta.js";
 const STALE_AFTER_DAYS = communityStatsMeta().staleAfterDays; // one source of truth, the data file the pages read
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; };
-const FILE = resolve(flag("--file") || "src/_data/communityStats.json");
+const FILE = resolve(flag("--file") || "notes/data/communityStats.json");
 const MAX_AGE = flag("--max-age-days") != null ? Number(flag("--max-age-days")) : null;
 
 let pass = 0, fail = 0;

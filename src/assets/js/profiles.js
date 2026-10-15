@@ -1,4 +1,4 @@
-import { read, write, writeText, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { read, write, writeText, getMeta, setMeta, getDeviceId, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
@@ -191,9 +191,23 @@ export function getProfiles() {
     p = clean;
   }
   if (!p || !Array.isArray(p) || !p.length) {
+    /* A Default made here is at the current schema, and the marker has
+       to say so in the same breath. Modules that main.js imports read the
+       profile while they load, before main.js gets to run migrate(); with
+       profiles and no marker, migrate() took a brand-new browser for data
+       from before schema 5 and ran the v4 and v5 upgrades on it. A marker
+       already there is left alone: a browser whose migration failed must
+       keep its old version so that the next load retries. The device id
+       is minted here as it always was on a first visit (by that mistaken
+       upgrade, until now). */
+    const fresh = !getMeta();
     const init = [newProfile("Default")];
     write(KEY_PROFILES, init);
     write(KEY_ACTIVE, init[0].id);
+    if (fresh) {
+      setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+      getDeviceId();
+    }
     return init;
   }
   return p;

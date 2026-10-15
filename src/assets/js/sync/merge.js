@@ -109,7 +109,12 @@ export const DEVICE_SETTINGS = ["layout"];
 export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layoutEmulate",
   /* M7a: the name of a font installed on this machine means nothing
      on another one. */
-  "typingFontLocal"];
+  "typingFontLocal",
+  /* Text size and line width are chosen for a screen: 3 rem and a
+     120-character line suit a desk monitor and swamp a phone. A preset
+     that holds them still carries them anywhere, because applying one
+     is a choice made on that device. */
+  "fontSize", "maxLineWidth"];
 
 /* ---------------- rule 1: additive ---------------- */
 

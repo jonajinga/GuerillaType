@@ -56,8 +56,12 @@ export function buildRows(sessions) {
   const list = Array.isArray(sessions) ? sessions : [];
   const rows = list.filter((s) => s && s.at).map((s) => {
     const link = s.link || {};
-    const words = link.words != null ? Number(link.words) : null;
-    const len = s.mode === "time" && s.duration ? `d:${s.duration}` : words ? `w:${words}` : "";
+    /* `len` on the session is "w:50" or "q:long" (session-recorder.js,
+       lengthTag). Older runs have only the share link's word count, and
+       a quote run from before it says nothing about its length. */
+    const tag = typeof s.len === "string" ? s.len : "";
+    const words = link.words != null ? Number(link.words) : /^w:\d+$/.test(tag) ? Number(tag.slice(2)) : null;
+    const len = s.mode === "time" && s.duration ? `d:${s.duration}` : words ? `w:${words}` : /^q:[a-z]+$/.test(tag) ? tag : "";
     const cs = Array.isArray(s.cs) && s.cs.length === 4 ? s.cs.map((n) => Number(n) || 0) : null;
     return {
       id: s.id || "",
@@ -68,7 +72,7 @@ export function buildRows(sessions) {
       lang: s.lang || "",
       layout: s.layout || "",
       len,
-      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : "",
+      lenLabel: len.startsWith("d:") ? `${s.duration}s` : len.startsWith("w:") ? `${words} words` : len.startsWith("q:") ? `${len.slice(2)} quote` : "",
       wpm: Number(s.wpm) || 0,
       raw: Number(s.raw) || 0,
       acc: Number(s.acc) || 0,
@@ -535,11 +539,14 @@ export function applyPresetChange(list, op) {
 function lenLabel(l) {
   if (l.startsWith("d:")) return `${l.slice(2)} seconds`;
   if (l.startsWith("w:")) return `${l.slice(2)} words`;
+  if (l.startsWith("q:")) return `${l.slice(2)} quotes`;
   return l;
 }
+const QUOTE_ORDER = ["short", "medium", "long"];
 function lenOrder(a, b) {
-  const kind = (s) => (s.startsWith("d:") ? 0 : 1);
-  return kind(a) - kind(b) || Number(a.slice(2)) - Number(b.slice(2));
+  const kind = (s) => (s.startsWith("d:") ? 0 : s.startsWith("w:") ? 1 : 2);
+  const size = (s) => (s.startsWith("q:") ? QUOTE_ORDER.indexOf(s.slice(2)) : Number(s.slice(2)));
+  return kind(a) - kind(b) || size(a) - size(b);
 }
 
 /* The histogram. d3 when it is there, for the scales and the ticks;

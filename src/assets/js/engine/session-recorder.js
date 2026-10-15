@@ -10,6 +10,7 @@ import { evaluate as evaluateAchievements } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { xpBreakdown, levelFor } from "./xp.js";
+import { bucket as quoteBucket } from "./quotes.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -137,6 +138,12 @@ export function recordSession(result, modelSerialized, link) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* How long the text was, for the modes whose length is the text
+     itself: "w:50" for fifty words, "q:long" for a long quote (the
+     quotes page's own three lengths). The history table could not say
+     either before, because only a share link carried the word count. */
+  const len = lengthTag(result);
+  if (len) entry.len = len;
   /* Character counts as the text stood at the end: correct,
      incorrect, extra, missed, in that order (engine/metrics.js
      charStats). Four small integers in an array rather than four
@@ -438,6 +445,17 @@ function bestKey(result) {
   if (result.mode === "quote") return `quote:${bucketLength(result.target || "")}`;
   if (result.mode === "challenge") return null;
   return `${result.mode}:total`;
+}
+
+function lengthTag(result) {
+  const t = typeof result.target === "string" ? result.target : "";
+  if (!t) return null;
+  if (result.mode === "words") {
+    const w = t.split(/\s+/).filter(Boolean).length;
+    return w ? `w:${w}` : null;
+  }
+  if (result.mode === "quote") return `q:${quoteBucket({ text: t })}`;
+  return null;
 }
 
 function bucketLength(s) {
