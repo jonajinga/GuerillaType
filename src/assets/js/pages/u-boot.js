@@ -125,11 +125,11 @@ function paint(data) {
   set("streak", `${fmt(num(s.streakDays, 0, 36500) ?? 0)}d`);
   set("achievements", fmt(num(s.achievements, 0, 10000) ?? 0));
 
-  paintBests(s.bests || {}, data.verified || {});
+  paintBests(s.bests || {}, data.verified || {}, data.handle);
   paintActivity(s.activity || {});
 }
 
-function paintBests(bests, verified) {
+function paintBests(bests, verified, handle) {
   const rows = [];
   const used = new Set();
   const selfRow = (key) => {
@@ -141,7 +141,8 @@ function paintBests(bests, verified) {
   const verifiedRow = (board, name) => {
     const v = verified[board];
     if (!v || num(v.wpm, 0, 400) == null) return;
-    rows.push({ name, wpm: v.wpm, acc: num(v.acc, 0, 100), kind: "verified", key: board });
+    rows.push({ name, wpm: v.wpm, acc: num(v.acc, 0, 100), kind: "verified", key: board,
+      proof: v.proof ? { board, period: typeof v.period === "string" ? v.period : "all" } : null });
   };
   for (const { board, key } of BOARDS) {
     verifiedRow(board, testName(key));
@@ -164,11 +165,45 @@ function paintBests(bests, verified) {
     const wpm = document.createElement("td"); wpm.textContent = fmt(r.wpm); wpm.dataset.col = "wpm";
     const acc = document.createElement("td"); acc.textContent = r.acc == null ? "–" : fmtAcc(r.acc); acc.dataset.col = "acc";
     const src = document.createElement("td"); src.append(tag(r.kind));
+    if (r.proof && handle) src.append(" ", watchButton(r.proof, handle));
     tr.append(name, wpm, acc, src);
     body.append(tr);
   }
   table.hidden = !rows.length;
   $("u-bests-empty").hidden = !!rows.length;
+}
+
+/* A verified row is a run the server replayed, and its keystrokes are
+   kept as the proof. Watch plays them on /r/, built exactly as the
+   leaderboards page builds it (lb/boards.js watchUrl); the code loads
+   only when somebody presses it. */
+function watchButton(proof, handle) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn btn--small u-bests__watch";
+  b.textContent = "Watch";
+  b.setAttribute("aria-label", "Watch the replay of this run");
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    b.textContent = "Opening…";
+    try {
+      const [{ getProof }, { watchUrl }] = await Promise.all([import("../net/lb-api.js"), import("../lb/boards.js")]);
+      const data = await getProof(proof.board, handle, proof.period);
+      location.assign(await watchUrl(data, location.origin));
+    } catch {
+      b.disabled = false;
+      b.textContent = "Watch";
+      let note = b.nextElementSibling;
+      if (!note || !note.classList.contains("u-bests__watch-note")) {
+        note = document.createElement("span");
+        note.className = "u-bests__watch-note";
+        note.setAttribute("role", "status");
+        b.after(note);
+      }
+      note.textContent = " The replay could not be opened. Try again in a moment.";
+    }
+  });
+  return b;
 }
 
 /* The stats page's own calendar (stats/viz-contribution.js), drawn from
