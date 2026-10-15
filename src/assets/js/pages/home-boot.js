@@ -25,9 +25,13 @@ import { getActive, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 
 /* ── Hero animation ──────────────────────────────────────────────
-   Trip the CSS fade-in-up by setting data-hero-title="ready", then
-   start a 4-second word-swap on the accent rotor. Reduced-motion
-   users get the static state with no rotation. */
+   Trip the CSS fade-in-up by setting data-hero-title="ready", then run
+   the accent word once through its six words and come to rest on the
+   first. It used to change every four seconds for as long as the page
+   was open, inside a live region, so a screen reader announced every
+   change and nothing could stop it (WCAG 2.2.2 allows motion that
+   ends within five seconds). Reduced-motion users get the static
+   state with no rotation. */
 (function initHeroAnimation() {
   const title = document.querySelector("[data-hero-title]");
   if (!title) return;
@@ -38,12 +42,15 @@ import { Analytics } from "../analytics.js";
   if (!word || reduced) return;
 
   const WORDS = ["better", "faster", "cleaner", "smoother", "sharper", "calmer"];
+  const STEP_MS = 650;   // six changes back to "better": under four seconds in all
   let i = 0;
-  setInterval(() => {
-    i = (i + 1) % WORDS.length;
+  const timer = setInterval(() => {
+    i += 1;
+    const next = WORDS[i % WORDS.length];
     word.style.opacity = "0";
-    setTimeout(() => { word.textContent = WORDS[i]; word.style.opacity = "1"; }, 220);
-  }, 4000);
+    setTimeout(() => { word.textContent = next; word.style.opacity = "1"; }, 160);
+    if (i >= WORDS.length) clearInterval(timer);
+  }, STEP_MS);
 })();
 
 /* ── Tape sprint engine ──────────────────────────────────────── */
