@@ -18,6 +18,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 | instant.page | MIT | CDN |
 | EB Garamond, Inter, JetBrains Mono, Iosevka, and the typing fonts via Bunny Fonts | OFL-1.1 | `src/assets/fonts/licenses/` |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |
+| Lucide icons 1.57.0 (lucide-static; some derived from Feather, MIT) | ISC | `src/assets/img/icons/`, each file with its licence line, and drawn inline by the `inlineSvg` shortcode; the race game's car and ghost are inlined in `race-boot.js`. Full licence text, Feather's included, in `src/assets/vendor/licenses/lucide-LICENSE.txt`. Owner's decision of 2026-10-15: icons are Lucide only. Added 2026-10-15; earlier interface icons drawn by hand after Feather and Lucide were never credited, and the icon plan replaces them with this set. |
 
 ## Build-time only (never distributed)
 

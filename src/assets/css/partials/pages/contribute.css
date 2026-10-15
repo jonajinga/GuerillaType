@@ -34,6 +34,7 @@
   font-size:var(--fs-300);margin-bottom:.4rem;
   transition:border-color var(--t-fast), color var(--t-fast);
 }
+.contribute-card__chip .icon{width:20px;height:20px;stroke-width:1.75}
 .contribute-card:hover .contribute-card__chip{border-color:var(--fg-0);color:var(--fg-0)}
 .contribute-card h3{margin:0;font-size:var(--fs-400)}
 .contribute-card p{margin:0;color:var(--fg-2);font-size:var(--fs-300);line-height:1.45}
