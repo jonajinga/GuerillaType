@@ -30,7 +30,7 @@ function populateInsights(p) {
   if (!body) return;
   const lt = (p && p.lifetime) || {};
   if (!lt.sessions) {
-    body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">No sessions yet — your stats will fill in here once you start typing.</p>`;
+    body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">No runs yet. Your stats will appear here once you start typing.</p>`;
     return;
   }
   const recent = (p.sessions || []).slice(0, 7).reverse();
@@ -73,7 +73,7 @@ function populateInsights(p) {
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${Math.round(lt.bestAccuracy || 0)}<small>%</small></span>
-        <span class="mega-featured-stats__label">best acc</span>
+        <span class="mega-featured-stats__label">best accuracy</span>
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${avgWpm}</span>
@@ -81,11 +81,11 @@ function populateInsights(p) {
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${Math.round(lifetimeAcc)}<small>%</small></span>
-        <span class="mega-featured-stats__label">avg acc</span>
+        <span class="mega-featured-stats__label">average accuracy</span>
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${sessions}</span>
-        <span class="mega-featured-stats__label">sessions</span>
+        <span class="mega-featured-stats__label">runs</span>
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${lt.streakDays || 0}<small>d</small></span>
@@ -93,7 +93,7 @@ function populateInsights(p) {
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${charsLabel}</span>
-        <span class="mega-featured-stats__label">chars typed</span>
+        <span class="mega-featured-stats__label">characters typed</span>
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${totalTimeLabel}</span>
@@ -101,7 +101,7 @@ function populateInsights(p) {
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${todaySessions}</span>
-        <span class="mega-featured-stats__label">today's sessions</span>
+        <span class="mega-featured-stats__label">runs today</span>
       </div>
       <div class="mega-featured-stats__cell">
         <span class="mega-featured-stats__value">${todayMin}<small>m</small></span>
@@ -123,7 +123,7 @@ async function populateLearn(p) {
     if (res.ok) lessons = await res.json();
   } catch {}
   if (!lessons.length) {
-    body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">Could not load lessons.</p>`;
+    body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">The lessons did not load.</p>`;
     return;
   }
   /* The first lesson in the course (engine/course.js) without a pass,
@@ -182,7 +182,7 @@ async function populateCompete(p) {
 function populateContribute(p) {
   const body = $body("contribute");
   if (!body) return;
-  const sessions = (p && p.lifetime && p.lifetime.sessions) || 0;
+  const runCount = (p && p.lifetime && p.lifetime.sessions) || 0;
   // Personal thank-you note from the maker, paired with a small photo
   // and a link to jonajinga.com so visitors know who they're talking
   // to. Featured panel body scrolls if needed.
@@ -200,8 +200,8 @@ function populateContribute(p) {
         <p class="mega-featured-note__greeting">A note from <a href="https://jonajinga.com" target="_blank" rel="noopener">Jon</a></p>
       </div>
       <p class="mega-featured-note__body">GuerillaType exists because you use it. It is free and needs no account, and it keeps going because people care enough to send a quote, leave a review, or say hello.</p>
-      <p class="mega-featured-note__body">If the site has helped you type even a little better, the Contribute hub is the easiest way to give back. Thank you for being here.${sessions >= 10 ? ` <strong>${sessions} sessions</strong> in -- you're not a tourist anymore.` : ""}</p>
-      <p class="mega-featured-note__sig">-- Jon</p>
+      <p class="mega-featured-note__body">If the site has helped you type even a little better, the Contribute hub is the easiest way to give back. Thank you for being here.${runCount >= 10 ? ` You have typed <strong>${runCount} runs</strong> here so far.` : ""}</p>
+      <p class="mega-featured-note__sig">Jon</p>
     </div>
   `;
 }
@@ -229,7 +229,7 @@ async function ensureTodayQuote() {
       <p class="mega-featured-quote-cite">${escapeHtml(q.author || "")}</p>
     `;
   } catch (err) {
-    body.innerHTML = `<p class="muted" style="margin:0">Couldn't load today's quote.</p>`;
+    body.innerHTML = `<p class="muted" style="margin:0">Today's quote did not load.</p>`;
   }
 }
 
@@ -254,7 +254,7 @@ async function ensureTodayIdiom() {
       ${it.meaning ? `<p class="mega-featured-quote-cite">${escapeHtml(it.meaning)}</p>` : ""}
     `;
   } catch (err) {
-    body.innerHTML = `<p class="muted" style="margin:0">Couldn't load today's idiom.</p>`;
+    body.innerHTML = `<p class="muted" style="margin:0">Today's idiom did not load.</p>`;
   }
 }
 

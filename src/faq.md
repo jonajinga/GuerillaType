@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "FAQ"
 eyebrow: "Common questions"
 lede: "How the engine works, where your data lives, why the keyboard heatmap shows what it shows. If your question isn't here, ask me through the contact page."
-description: "Frequently asked questions about GuerillaType — how it works, what's stored, where it runs."
+description: "Short answers about GuerillaType: how practice adapts to you, what is kept and where, and what each number means."
 ---
 
 ## What's the keyboard shortcut to restart?

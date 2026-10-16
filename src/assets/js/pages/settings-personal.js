@@ -91,7 +91,7 @@ function mountPresets(refresh) {
       del.textContent = "Delete";
       del.dataset.presetDelete = p.slot;
       del.addEventListener("click", async () => {
-        const ok = await confirmModal({ title: `Delete ${p.name}?`, message: "The settings in use now are not changed.", confirmLabel: "Delete", danger: true });
+        const ok = await confirmModal({ title: `Delete the preset "${p.name}"?`, message: "The settings you are using now stay as they are.", confirmLabel: "Delete preset", danger: true });
         if (!ok) return;
         if (!deletePreset(p.slot)) { say(NOT_SAVED); return; }
         say(`${p.name} deleted.`);

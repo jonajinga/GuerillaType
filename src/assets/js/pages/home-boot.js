@@ -236,7 +236,7 @@ if (stage && inputEl && textEl && hintEl) {
     })
     .catch((err) => {
       console.warn("[home-tape]", err);
-      if (textEl) textEl.textContent = "Couldn't load the word list. Refresh to try again.";
+      if (textEl) textEl.textContent = "The words did not load. Reload the page to try again.";
     });
 
   if (closeBtn) closeBtn.addEventListener("click", hideResults);

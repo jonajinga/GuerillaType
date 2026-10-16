@@ -1,21 +1,21 @@
 ---
 layout: layouts/base.njk
 title: ""
-description: "A free typing tutor for everyone — beginners learning home row, pros chasing 100 wpm, and writers warming up. Lessons, drills, challenges, adaptive practice, custom text. No account needed."
+description: "A free typing tutor for everyone, from your first lesson on the home row to 100 wpm. Lessons, drills, challenges and practice that adapts to you. No account needed."
 pageSlug: "home"
 ---
 <section class="hero hero--split">
   <div>
     <h1 class="hero__title" data-hero-title>Type <em data-hero-rotor><span data-rotor-word>better</span></em>, every day.</h1>
-    <p class="hero__subtitle">Lessons for beginners, drills for the careful, challenges for the ambitious, adaptive practice for the impatient. All free, all in your browser, no account needed. Start with today's quote — or jump straight in.</p>
+    <p class="hero__subtitle">Lessons if you are starting out, drills for the keys that trip you up, challenges when you want a goal, and practice that adapts to you. All free, all in your browser, and no account needed. Start with today's quote, or go straight to a 15-second sprint.</p>
     <div class="hero__cta">
-      <a class="btn btn--primary btn--big" href="/practice/?mode=tape&amp;duration=15">15-second tape sprint</a>
+      <a class="btn btn--primary btn--big" href="/practice/?mode=tape&amp;duration=15">15-second sprint</a>
       <a class="btn btn--big" href="/practice/?mode=quote&amp;quote=daily">Today's quote</a>
     </div>
     <p class="hero__cta-aux">
-      <span class="hero__cta-aux__prompt">Or pick a different start:</span>
+      <span class="hero__cta-aux__prompt">Or start with</span>
       <span class="hero__cta-aux__chips">
-        <a href="/practice/?mode=time&amp;duration=30">30s test</a> &middot;
+        <a href="/practice/?mode=time&amp;duration=30">a 30-second test</a> &middot;
         <a href="/practice/?mode=words&amp;words=50">50 words</a> &middot;
         <a href="/practice/game/">Catch the Word</a>
       </span>
@@ -27,7 +27,7 @@ pageSlug: "home"
 
   <aside class="hero__sidecard hero__sidecard--typing" id="home-typing-card">
     <div class="hero__sidecard__eyebrow">
-      <span>Tape sprint</span>
+      <span>15-second sprint</span>
       <span class="hero__sidecard__live" id="home-typing-live" aria-live="off">
         <span class="home-live"><span class="home-live__value" data-live="time">15</span><span class="home-live__label">s</span></span>
         <span class="home-live"><span class="home-live__value" data-live="wpm">0</span><span class="home-live__label">wpm</span></span>
@@ -36,7 +36,7 @@ pageSlug: "home"
     </div>
 
     <div id="tt-stage" class="tt-stage tt-stage--embed" data-mode="tape" data-state="idle" data-focused="true">
-      <input id="tt-input" class="tt-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="Tape sprint -- type the words as they scroll">
+      <input id="tt-input" class="tt-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-label="15-second sprint: type the words as they scroll past">
       <div id="tt-text" class="tt-text tt-text--tape" aria-live="off"></div>
       <p id="tt-hint" class="tt-stage__hint" aria-live="polite">Click here, then start typing.</p>
     </div>
@@ -46,50 +46,50 @@ pageSlug: "home"
        15s sprint finishes. Stays hidden until then. #}
     <div id="home-results" class="home-results" hidden>
       <div class="home-results__head">
-        <span class="home-results__eyebrow">Session complete</span>
-        <button type="button" class="home-results__close" id="home-results-close" aria-label="Dismiss">&times;</button>
+        <span class="home-results__eyebrow">Sprint finished</span>
+        <button type="button" class="home-results__close" id="home-results-close" aria-label="Close">&times;</button>
       </div>
       <div class="home-results__metrics">
-        <div class="home-results__metric"><span class="home-results__value" data-metric="wpm">0</span><span class="home-results__label">WPM</span></div>
+        <div class="home-results__metric"><span class="home-results__value" data-metric="wpm">0</span><span class="home-results__label">wpm</span></div>
         <div class="home-results__metric"><span class="home-results__value" data-metric="acc">0%</span><span class="home-results__label">accuracy</span></div>
-        <div class="home-results__metric"><span class="home-results__value" data-metric="chars">0</span><span class="home-results__label">chars</span></div>
+        <div class="home-results__metric"><span class="home-results__value" data-metric="chars">0</span><span class="home-results__label">characters</span></div>
       </div>
       <div class="home-results__actions">
         <button type="button" class="btn btn--small btn--primary" id="home-results-again">Run another sprint</button>
-        <a class="btn btn--small" href="/practice/?mode=tape&amp;duration=30">Try 30s tape</a>
-        <a class="btn btn--small" href="/practice/?mode=tape-zen">Tape zen (untimed)</a>
-        <a class="btn btn--small btn--ghost" href="/practice/?mode=time&amp;duration=30">Switch to 30s test</a>
-        <a class="btn btn--small btn--ghost" href="/practice/?mode=quote&amp;quote=daily">Today's quote</a>
+        <a class="btn btn--small" href="/practice/?mode=tape&amp;duration=30">Try a 30-second sprint</a>
+        <a class="btn btn--small" href="/practice/?mode=tape-zen">Type without a clock</a>
+        <a class="btn btn--small btn--ghost" href="/practice/?mode=time&amp;duration=30">Take a 30-second test</a>
+        <a class="btn btn--small btn--ghost" href="/practice/?mode=quote&amp;quote=daily">Type today's quote</a>
       </div>
     </div>
 
     <div id="tt-results" hidden></div>
     <div class="hero__sidecard__actions">
-      <a class="btn btn--small btn--primary" href="/practice/?mode=tape&amp;duration=15">Open in full practice</a>
-      <a class="btn btn--small" href="/practice/?mode=tape-zen">Untimed tape</a>
+      <a class="btn btn--small btn--primary" href="/practice/?mode=tape&amp;duration=15">Open on the practice page</a>
+      <a class="btn btn--small" href="/practice/?mode=tape-zen">Type without a clock</a>
     </div>
   </aside>
 </section>
 
-<section class="rule"><span class="rule__mark">Choose your start</span></section>
+<section class="rule"><span class="rule__mark">Where to begin</span></section>
 
 <section class="start-grid" aria-label="Three ways to begin">
   <a class="start-card" href="/lessons/">
-    <span class="start-card__eyebrow">For beginners</span>
+    <span class="start-card__eyebrow">If you are starting out</span>
     <h3 class="start-card__title">Take the lessons</h3>
-    <p class="start-card__desc">Five hundred progressive lessons that introduce the keyboard one cluster at a time. Start with two keys. End with a fluent typist.</p>
+    <p class="start-card__desc">The keyboard a few keys at a time, starting with two. Work through the lessons in order and you will type without looking.</p>
     <span class="start-card__cta">Open lessons →</span>
   </a>
   <a class="start-card" href="/drills/">
-    <span class="start-card__eyebrow">For the curious</span>
+    <span class="start-card__eyebrow">If some keys trip you up</span>
     <h3 class="start-card__title">Run the drills</h3>
-    <p class="start-card__desc">Finger-row, vowels, alpha-mix. Quick targeted exercises in 30 seconds. The fastest way to feel where your weak spots are.</p>
+    <p class="start-card__desc">Short drills on one row, one hand or one finger. A few minutes of them shows you which keys need the work.</p>
     <span class="start-card__cta">Open drills →</span>
   </a>
   <a class="start-card" href="/challenges/">
-    <span class="start-card__eyebrow">For the ambitious</span>
+    <span class="start-card__eyebrow">If you want a goal</span>
     <h3 class="start-card__title">Take a challenge</h3>
-    <p class="start-card__desc">Sprint, marathon, mountain climb, code mode, pangram run. Hit the goal — wpm and accuracy both — or start over.</p>
+    <p class="start-card__desc">A target for speed and accuracy, such as 60 wpm for a minute at 95%. Meet both numbers to clear it.</p>
     <span class="start-card__cta">Open challenges →</span>
   </a>
 </section>
@@ -99,23 +99,23 @@ pageSlug: "home"
   <div class="inside-grid" aria-label="What's inside">
     <article class="inside-card">
       <h3 class="inside-card__title">Adaptive practice</h3>
-      <p class="inside-card__desc">The engine watches every keystroke and generates targeted word streams from the keys and bigrams you struggle with most.</p>
-      <a class="inside-card__cta" href="/practice/?mode=adaptive">Try adaptive →</a>
+      <p class="inside-card__desc">The site notices which letters, and which pairs of letters, slow you down or trip you up, and gives you more of them.</p>
+      <a class="inside-card__cta" href="/practice/?mode=adaptive">Try adaptive practice →</a>
     </article>
     <article class="inside-card">
-      <h3 class="inside-card__title">Custom text</h3>
-      <p class="inside-card__desc">Drag a <code>.txt</code>, <code>.md</code>, <code>.epub</code> or <code>.pdf</code>, or paste a chapter. Type your way through anything you actually want to read.</p>
-      <a class="inside-card__cta" href="/custom/">Upload text →</a>
+      <h3 class="inside-card__title">Your own texts</h3>
+      <p class="inside-card__desc">Drag in a <code>.txt</code>, <code>.md</code>, <code>.epub</code> or <code>.pdf</code>, or paste a chapter, and type your way through something you want to read.</p>
+      <a class="inside-card__cta" href="/custom/">Add a text →</a>
     </article>
     <article class="inside-card">
-      <h3 class="inside-card__title">World-class stats</h3>
-      <p class="inside-card__desc">Keyboard heatmap, daily contribution grid, last-30 trend, lifetime totals. All on-device. Export to JSON anytime.</p>
-      <a class="inside-card__cta" href="/stats/">View stats →</a>
+      <h3 class="inside-card__title">Your progress, kept on this device</h3>
+      <p class="inside-card__desc">Your runs are saved in this browser, and you can download a copy whenever you like. The stats page shows your speed over time and the keys that slow you down.</p>
+      <a class="inside-card__cta" href="/stats/">See your stats →</a>
     </article>
     <article class="inside-card">
       <h3 class="inside-card__title">{{ challenges.length }} challenges</h3>
-      <p class="inside-card__desc">Sprint, marathon, code mode, numbers gauntlet, pangram run. Concrete goals, local bests{% if site.accounts.enabled %}, scored on your device{% else %}, no leaderboards{% endif %}.</p>
-      <a class="inside-card__cta" href="/challenges/">See all →</a>
+      <p class="inside-card__desc">Sprints, a marathon, code, numbers and more, each with a goal for speed and accuracy. Your best on each is kept.</p>
+      <a class="inside-card__cta" href="/challenges/">See the challenges →</a>
     </article>
     <article class="inside-card">
       <h3 class="inside-card__title">Privacy first</h3>
@@ -123,8 +123,8 @@ pageSlug: "home"
       <a class="inside-card__cta" href="/privacy/">How your data is handled →</a>
     </article>
     <article class="inside-card">
-      <h3 class="inside-card__title">Free, no catch</h3>
-      <p class="inside-card__desc">No premium tier, no ads, no upsell. Every feature for every visitor.</p>
+      <h3 class="inside-card__title">Free, with no catch</h3>
+      <p class="inside-card__desc">No paid tier, no ads, and nothing to buy. Every feature is there for every visitor.</p>
       <a class="inside-card__cta" href="/support/">Support the site →</a>
     </article>
   </div>

@@ -573,7 +573,7 @@ async function buildText() {
       const pool = all.filter((x) => ids.has(x.id));
       const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
       q = pool.length ? pickQuote(pool, "random", "", lastId) : null;
-      if (!pool.length) toast("You have no favourite quotes yet, so this one is picked at random. Add favourites from a quote's page or its results card.");
+      if (!pool.length) toast("You have no favorite quotes yet, so this one is picked at random. Add favorites from a quote's page or its results card.");
     } else {
       // Non-daily quote mode (length bucket / tag): re-pick on every
       // restart and ALSO skip the previously-served quote so Next
@@ -2016,8 +2016,8 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newOverallBest) notes.push(`New lifetime best: ${Math.round(result.wpm)} wpm`);
-  else if (meta.newModeBest) notes.push(`New mode best: ${Math.round(result.wpm)} wpm`);
+  if (meta.newOverallBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
+  else if (meta.newModeBest) notes.push(`New best for this test: ${Math.round(result.wpm)} wpm`);
   if (earned.length) notes.push(`★ ${earned.map((a) => a.name).join(", ")}`);
   if (notes.length) toast(notes.join(" · "));
   resultsEl.hidden = true;
@@ -2048,7 +2048,7 @@ function lastRunSummary(result, action) {
     const name = (activeChallenge && activeChallenge.name) || "Challenge";
     const c = result._challenge;
     label = c && !c.passed
-      ? `${name} missed · ${(c.reasons || []).join(", ") || "goal not met"}`
+      ? `${name} missed · ${(c.reasons || []).join("; ") || "goal not met"}`
       : `${name} cleared`;
   }
   else if (action.kind === "corpus") label = `${action.corpus[0].toUpperCase()}${action.corpus.slice(1)} done`;
@@ -2457,9 +2457,9 @@ function renderResults(r) {
   // review" button in the actions row carries the same path.
   const testimonialPrompt = "";
   const prBadge = meta.newOverallBest
-    ? `<span class="results__pr results__pr--lifetime" data-tip="New all-time best wpm across every mode you've practiced.">NEW LIFETIME BEST</span>`
+    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest run yet, of any kind.">New personal best</span>`
     : meta.newModeBest
-      ? `<span class="results__pr" data-tip="Your fastest run yet for this exact mode + duration + language combo.">NEW MODE BEST</span>`
+      ? `<span class="results__pr" data-tip="Your fastest run yet in this kind of test, at this length, on this word list.">New best for this test</span>`
       : "";
   // Human-readable key labels used in weak-key tooltips. Falls back to
   // the literal character.
@@ -2475,40 +2475,40 @@ function renderResults(r) {
       <p class="results__eyebrow">Not saved</p>
       <h2 class="results__heading" id="tt-failed" data-reason="short">Too short to count</h2>
       <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
-      <p class="results__eyebrow">Run failed</p>
+      <p class="results__eyebrow">Failed</p>
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run was not saved. It is not in your sessions, sets no best and counts toward nothing.</p>` : r._notSaved ? `
-      <p class="results__eyebrow">Session complete</p>
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.</p>` : r._notSaved ? `
+      <p class="results__eyebrow">Finished</p>
       <h2 class="results__heading">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
-      <p class="results__eyebrow">Session complete</p>
+      <p class="results__eyebrow">Finished</p>
       <h2 class="results__heading">Here's how you did</h2>
-      <p class="results__sub">Your keystrokes are saved to this profile. Adaptive mode and stats already reflect this run.</p>`}
+      <p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}
     </header>
     <div class="results__head">
-      <p class="results__title" data-tip="Net WPM: correct characters / 5 / minutes elapsed. The standard typing speed measure."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
+      <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
       <div class="results__meta-wrap">
         ${prBadge}
-        <span class="results__meta" data-tip="Mode · duration · language used for this session.">${r.mode} · ${r.duration ? r.duration + "s · " : ""}${r.lang || ""}${r.suspect ? ' · ⚠ flagged' : ''}</span>
+        <span class="results__meta" data-tip="The kind of test, its length and its word list.">${r.mode} · ${r.duration ? r.duration + "s · " : ""}${r.lang || ""}${r.suspect ? ' · ⚠ flagged' : ''}</span>
       </div>
     </div>
     <div class="results__grid">
-      <div class="results__metric results__metric--big" data-tip="Net WPM after errors. Correct characters / 5 / minutes."><span class="results__value">${Math.round(r.wpm)}</span><span class="results__label">wpm</span></div>
-      <div class="results__metric" data-tip="Raw WPM ignoring errors -- every keystroke counts. Useful for comparing typing speed before accuracy is factored in."><span class="results__value">${Math.round(r.raw)}</span><span class="results__label">raw</span></div>
-      <div class="results__metric" data-tip="Percentage of keystrokes that hit the correct key on the first try."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
-      <div class="results__metric" data-tip="Steadiness of your WPM across the session. Higher means you held a consistent pace; lower means big bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
+      <div class="results__metric results__metric--big" data-tip="Your speed, counting only the characters you typed correctly."><span class="results__value">${Math.round(r.wpm)}</span><span class="results__label">wpm</span></div>
+      <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${Math.round(r.raw)}</span><span class="results__label">raw</span></div>
+      <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
+      <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
     </div>
     ${r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect })}
     ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags"></div>`}
     ${resultQuoteId() ? `<div id="tt-quote-marks"></div>` : ""}
-    ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+    ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="Your speed, word by word" data-tip="Your speed on each word. Peaks are fast stretches; dips are where you slowed or stumbled."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
     <div id="results-detail" hidden></div>
-    ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
+    ${weak.length ? `<div><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed most, in this run. Adaptive practice gives you more of them.">Keys that slowed you down</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="You were slow on '${htmlEscape(keyLabel(c))}', or missed it, in this run.">${htmlEscape(keyLabel(c))}</span>`).join("")}</div></div>` : ""}
     ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? 'Lesson passed. You are ready for the next one.' : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ''}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You came up short on this challenge target.'}">${r._challenge.passed ? '✓ Challenge cleared — ' + htmlEscape(r._challenge.name) : '✗ Challenge missed — ' + htmlEscape((r._challenge.reasons || []).join(", "))}</p>` : ''}
+    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You fell short of this challenge goal.'}">${r._challenge.passed ? '✓ Challenge cleared: ' + htmlEscape(r._challenge.name) : '✗ Challenge missed: ' + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ''}
     ${(r._earnedAchievements && r._earnedAchievements.length) ? `
-      <section class="results__achievements" aria-label="Achievements unlocked this session">
-        <p class="results__achievements-eyebrow" data-tip="Achievements unlocked by this run -- your first time hitting these milestones.">${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked</p>
+      <section class="results__achievements" aria-label="Achievements earned in this run">
+        <p class="results__achievements-eyebrow" data-tip="Achievements this run earned for the first time.">${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked</p>
         <ul class="results__achievements-list">
           ${r._earnedAchievements.map((a) => `
             <li class="results__achievement" data-tip="${htmlEscape(a.desc || a.name)}">
@@ -2577,14 +2577,14 @@ function renderResults(r) {
           return progress + first
             + wrap(ICONS.retry, "Type this segment again", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Retype this same segment from the start.")
             + wrap(ICONS.list, "Choose a segment", { tag: "a", attrs: `id="tt-pick-seg" href="${pickUrl}"` }, "Jump to any segment of this text.")
-            + wrap(ICONS.book, "All saved texts", { tag: "a", attrs: `href="/custom/"` }, "Back to your saved custom texts.")
+            + wrap(ICONS.book, "All saved texts", { tag: "a", attrs: `href="/custom/"` }, "Back to your saved texts.")
             + shareBtn;
         }
         // Daily-quote mode: "Next test" -> fresh random quote.
         const isDaily = state.mode === "quote" && state.quote === "daily";
         const nextBtn = isDaily
-          ? wrap(ICONS.next, "Next quote →", { tag: "a", attrs: `href="/practice/?mode=quote&quote=random"` }, "Pull a fresh random quote from the public-domain corpus.", true)
-          : wrap(ICONS.retry, "Next test", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Restart with the same mode, duration, and language.", true);
+          ? wrap(ICONS.next, "Next quote →", { tag: "a", attrs: `href="/practice/?mode=quote&quote=random"` }, "Type another quote, chosen at random.", true)
+          : wrap(ICONS.retry, "Next test", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Start again, with the same kind of test, length and word list.", true);
         const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
         const tail = state.lessonId
           ? (nextLesson != null ? wrap(ICONS.lesson, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course.") : "")
@@ -2595,8 +2595,8 @@ function renderResults(r) {
           : activeChallenge
             ? wrap(ICONS.next, "Next challenge →", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list.")
               + wrap(ICONS.list, "All challenges", { tag: "a", attrs: `href="/challenges/"` }, "See every challenge available.")
-          : wrap(ICONS.adaptive, "Practice weak keys", { tag: "a", attrs: `href="/practice/?mode=adaptive"` }, "Switch to adaptive mode -- the picker weights your weakest keys more heavily.")
-            + wrap(ICONS.stats, "View stats", { tag: "a", attrs: `href="/stats/"` }, "Open your full performance dashboard with charts, heatmaps, and history.");
+          : wrap(ICONS.adaptive, "Practice weak keys", { tag: "a", attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down.")
+            + wrap(ICONS.stats, "View stats", { tag: "a", attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed.");
         // Always-visible feedback path: a "Send feedback" button
         // and a "Leave a review" link, regardless of mode. Keeps
         // user-feedback collection on the surface even when there's
@@ -2604,8 +2604,8 @@ function renderResults(r) {
         // lifetime sessions).
         const feedbackBtns =
           shareBtn
-          + wrap(ICONS.feedback, "Send feedback", { attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Drop a quick note about anything -- bugs, ideas, things you wish worked differently.")
-          + wrap(ICONS.review, "Leave a review", { tag: "a", attrs: `href="/contribute/testimonial/"` }, "Submit a short testimonial. Helps the project and may appear on the reviews page if you opt in.");
+          + wrap(ICONS.feedback, "Send feedback", { attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently.")
+          + wrap(ICONS.review, "Leave a review", { tag: "a", attrs: `href="/contribute/testimonial/"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page.");
         return nextBtn + tail + feedbackBtns;
       })()}
     </div>
@@ -3124,7 +3124,7 @@ async function boot() {
     });
   } catch (err) {
     console.error(err);
-    hintEl.textContent = "Could not load — check console.";
+    hintEl.textContent = "This test did not load. Reload the page to try again.";
   }
 }
 

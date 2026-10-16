@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "Contact"
 eyebrow: "Get in touch"
 lede: "Bug reports, feature requests, or just typing notes. The form below sends straight to my inbox via Web3Forms — no account or backend on my side."
-description: "Contact form for GuerillaType. Sends to hello@guerillatype.com via Web3Forms."
+description: "Write to me about GuerillaType: a question, a problem or an idea. Your message comes straight to me."
 cta:
   title: "Other ways to reach me"
   body: "Bugs and ideas are welcome here. For content suggestions, the contribute hub has a form for each kind."

@@ -42,9 +42,8 @@ These are your standing decisions, and nothing in any plan may break them.
 
 ## Decisions waiting on you
 
-Each plan ends with the decisions only you can make, with a recommendation for each. Decided on 15 October: American spelling for all site copy; Lucide icons only, and no color emoji; a run counts only with at least 20 keystrokes and 5 seconds of typing. The ones still open that block the most work are these.
+Each plan ends with the decisions only you can make, with a recommendation for each. Decided on 15 October: American spelling for all site copy; Lucide icons only, and no color emoji; a run counts only with at least 20 keystrokes and 5 seconds of typing. Decided on 16 October: the copy plan's glossary and rules as written (see [Copy](copy.md#decisions-for-you)); the analytics sentence; the word filter keeps mild everyday words (damn, hell, bloody, balls, screw, naked); and a screen reader reads each word during a test, with mistakes off unless the person turns them on. The ones still open that block the most work are these.
 
-- **Copy:** the words in the glossary. (Spelling is decided: American.) ([Copy](copy.md#decisions-for-you))
 - **Brand:** which mark is the logo: the gorilla, the serif "G", or a new one. ([Design system](design-system.md#decisions-for-you))
 - **Lessons:** how lessons are graded, and the speed and accuracy targets. ([Lessons](lessons.md#decisions-for-you))
 - **Icons:** stroke width, share-sheet logos and arrows in links. (The set is decided: Lucide only, and no color emoji.) ([Icons](icons.md#decisions-for-you))

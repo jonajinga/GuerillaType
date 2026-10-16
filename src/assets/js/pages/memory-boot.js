@@ -104,7 +104,7 @@ function watchSequence() {
 function startTypePhase() {
   phase = "type";
   cursor = 0;
-  phaseEl.textContent = "Type the sequence — press space after each word.";
+  phaseEl.textContent = "Type the words in order, pressing space after each one.";
   displayEl.textContent = "";
   input.disabled = false;
   input.focus({ preventScroll: true });

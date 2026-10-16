@@ -85,10 +85,10 @@ $('[data-tile="streak"]').textContent = (lt.streakDays || 0) + "d";
 
 const summary = $("#stats-summary");
 if (sessionCount === 0) {
-  summary.innerHTML = `Take your first session and your stats will start filling in. <a href="/practice/?mode=time&duration=30" class="stats-cta">Start a 30-second test →</a>`;
+  summary.innerHTML = `Type your first test and your stats will appear here. <a href="/practice/?mode=time&duration=30" class="stats-cta">Start a 30-second test →</a>`;
 } else {
   const totalMin = Math.floor((lt.totalMs || 0) / 60_000);
-  summary.textContent = `${sessionCount} sessions · ${(lt.chars || 0).toLocaleString()} chars typed · ${totalMin} minutes total.`;
+  summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${totalMin} minutes in all.`;
 }
 
 // If empty profile, dim/hide the heavy viz and show a friendly empty hero.
@@ -131,7 +131,7 @@ function openDay(iso) {
     catch { return false; }
   });
   if (!sessions.length) {
-    detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">No sessions recorded that day.</li>`;
+    detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">No runs that day.</li>`;
   } else {
     detailSessions.innerHTML = sessions.map((s) => {
       // Time-of-day in local tz, matching the day strip's 24-hour buckets.
@@ -194,9 +194,9 @@ function paintKb() {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
     if (total === 0) {
-      kbSum.textContent = "No keystrokes recorded yet — go type a session.";
+      kbSum.textContent = "No keystrokes yet. Type a test, and they will appear here.";
     } else if (keys === 0) {
-      kbSum.textContent = `${total} keystrokes recorded — type a few more so each key has enough samples to score.`;
+      kbSum.textContent = `${total} keystrokes so far. Type a few more, so that each key has enough to measure.`;
     } else {
       kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
     }
@@ -287,7 +287,7 @@ function renderMissedWords() {
   }).filter((r) => r.score > 0.05).sort((a, b) => b.score - a.score);
   const total = ranked.length;
   if (!total) {
-    summary.textContent = "No missed words tracked yet — finish a session and any word you flub will land here.";
+    summary.textContent = "No missed words yet. Finish a test, and any word you get wrong will appear here.";
     listEl.innerHTML = "";
     return;
   }
@@ -330,9 +330,9 @@ if (resetMissedBtn) {
     try {
       const { confirmModal } = await import("../util/modal.js?v=1");
       const ok = await confirmModal({
-        title: "Reset missed words?",
-        message: "Your missed-words history will be cleared. The next session you flub a word, it'll start tracking from scratch.",
-        confirmLabel: "Reset",
+        title: "Clear your missed words?",
+        message: "The list starts again with the next word you miss.",
+        confirmLabel: "Clear the list",
         danger: true,
       });
       if (!ok) return;

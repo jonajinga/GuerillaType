@@ -1,6 +1,6 @@
 ---
 title: "Reading the stats page"
-description: "What every chart on /stats/ tells you, and which numbers actually predict improvement."
+description: "What every chart on the stats page tells you, and which numbers predict improvement."
 date: 2026-04-03
 tags: [features]
 eyebrow: "Features"

@@ -1,6 +1,6 @@
 ---
 title: "Warming up"
-description: "Two minutes of slow typing before any session improves the rest of the session."
+description: "Two minutes of slow typing before you practice makes the rest of the practice better."
 date: 2026-04-15
 tags: [practice]
 eyebrow: "Practice"

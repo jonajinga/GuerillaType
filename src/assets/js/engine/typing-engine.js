@@ -220,7 +220,7 @@ export class TypingEngine {
       /* "off" | "tab" | "esc" | "enter": which single key restarts.
          A value or a function; the engine reads no storage itself. */
       quickRestart: () => (typeof opts.quickRestart === "function" ? opts.quickRestart() : opts.quickRestart) || "off",
-      onPaste: () => toast("Paste disabled — practice the keys.", "bad"),
+      onPaste: () => toast("You can't paste into a test: it would not be typing.", "bad"),
       // IME + blur paths no longer auto-pause. Mobile browsers
       // fire compositionstart on programmatic input.value writes
       // (virtual keyboard taps) which was the last remaining

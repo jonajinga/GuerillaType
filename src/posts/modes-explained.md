@@ -1,6 +1,6 @@
 ---
 title: "The five practice modes"
-description: "Time, words, quote, zen, custom. When to use each."
+description: "Timed tests, word counts, quotes, zen and your own texts: when to use each."
 date: 2026-04-04
 tags: [features]
 eyebrow: "Features"

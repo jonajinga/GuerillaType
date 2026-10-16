@@ -1,5 +1,5 @@
-/* Info modal — context-aware popups for hint text that we don't want
-   cluttering the surface. window.openInfoModal('home' | 'practice' | …) */
+/* Info modal: the help behind "How does this work?" on the home page
+   and the practice page. window.openInfoModal('home' | 'practice') */
 
 /* Touch-device detection. Mobile users can't press Tab / Esc / Shift,
    so the keyboard-shortcut row is meaningless. Swap it for tap-based
@@ -16,34 +16,34 @@ const TOPICS_DESKTOP = {
     title: "How to start typing",
     body: `
       <ul class="info-modal__list">
-        <li>The card on the right is a live <strong>15-second tape sprint</strong> — common words scroll horizontally under a fixed caret. Click it and start typing; the clock starts on your first keystroke.</li>
-        <li>Live stats sit at the top of the card: seconds remaining, WPM, accuracy %. When the timer runs out, a results popup shows your numbers and a row of next-action buttons (run again, longer tape, tape zen, switch to a 30s test, today's quote).</li>
-        <li>The two CTAs above the card are direct deep-links: <strong>15-second tape sprint</strong> opens the same sprint full-screen, <strong>Today's quote</strong> jumps to the curated daily quote.</li>
-        <li>For everything else, the menus at the top of the page link to every mode and variant: time tests, word counts, quotes, idioms, poems, books, lessons, drills, challenges, custom text. The hamburger panel also lists Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts.</li>
-        <li>Every finished session feeds your private profile — lifetime stats live at <a href="/stats/">/stats/</a>.</li>
+        <li>The card on the right is a <strong>15-second sprint</strong>: words scroll past a cursor that stays still. Click it and start typing; the clock starts with your first key.</li>
+        <li>Your time left, speed and accuracy sit at the top of the card. When the time is up, the card shows your numbers and offers what to do next: another sprint, a longer one, one without a clock, a 30-second test, or today's quote.</li>
+        <li>The two buttons beside the card open the same sprint on the practice page, or today's quote.</li>
+        <li>For everything else, the menus at the top of the page link to every kind of practice: timed tests, word counts, quotes, idioms, poems, books, lessons, drills, challenges and your own texts.</li>
+        <li>Every test you finish is saved to your profile in this browser, and your <a href="/stats/">stats page</a> shows how you are doing.</li>
       </ul>
       <p class="info-modal__shortcut-row">
         <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts ·
-        <kbd>Esc</kbd> ends + saves the session ·
-        <kbd>Ctrl</kbd>+<kbd>K</kbd> open search ·
-        <kbd>Shift</kbd>+<kbd>?</kbd> all shortcuts
+        <kbd>Esc</kbd> ends the test ·
+        <kbd>Ctrl</kbd>+<kbd>K</kbd> searches ·
+        <kbd>Shift</kbd>+<kbd>?</kbd> lists every shortcut
       </p>`,
   },
   practice: {
-    title: "Practice surface",
+    title: "The practice page",
     body: `
       <ul class="info-modal__list">
-        <li><strong>Pick a mode</strong> from the site-header <strong>Practice</strong> megamenu — every mode and variant (time, words, quote, tape, tape zen, idiom, poem, custom, book, lesson, drill, challenge, adaptive) has a direct link. The hamburger panel also lists Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts.</li>
-        <li><strong>Toolbar layout</strong> — live stats sit centered (WPM, accuracy, seconds left / words typed / % complete). Action buttons sit on the right: Restart, Pause, Stop, How it works, Send feedback.</li>
-        <li><strong>Pause is now strict</strong> — only the Pause button pauses. Clicking outside the typing area or losing focus no longer pauses anything; the next keystroke just refocuses.</li>
-        <li><strong>Typing</strong> — correct keystrokes light up in the accent color, mistakes underline in red. Sound effects (click / typewriter / pop) play if enabled in <a href="/settings/">/settings/</a>.</li>
-        <li><strong>Results card</strong> — appears when the session ends. Shows WPM, accuracy, weak keys, per-word chart, and a row of next-action buttons including Send feedback and Leave a review. Turn on <strong>Auto</strong> in the toolbar and the card is skipped: the next segment, page, lesson, or test loads in place, with a one-line summary of the run you just finished.</li>
+        <li><strong>Choose what to type</strong> from the Practice menu at the top of the page. It links to every kind of practice, and the menu button at the top right has shortcuts too.</li>
+        <li><strong>The bar</strong> under the menu shows your speed, your accuracy, and the time left or how far you have come. Its buttons restart, pause and end the test, open this help, and send me a note.</li>
+        <li><strong>Pause</strong> stops the clock only when you press it. Clicking away from the text pauses nothing; your next key brings you back.</li>
+        <li><strong>As you type</strong>, correct letters change color and mistakes are underlined. Typing sounds can be turned on in <a href="/settings/">Settings</a>.</li>
+        <li><strong>When a test ends</strong>, the results card shows your speed, accuracy, weak keys and a chart of each word, and offers what to do next. Turn on <strong>Auto</strong> in the bar and the card is skipped: the next test, lesson or page loads in its place, with one line about the run you just finished.</li>
       </ul>
       <p class="info-modal__shortcut-row">
         <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts ·
-        <kbd>Esc</kbd> ends + saves ·
-        <kbd>Ctrl</kbd>+<kbd>K</kbd> search ·
-        <kbd>Shift</kbd>+<kbd>?</kbd> all shortcuts
+        <kbd>Esc</kbd> ends the test ·
+        <kbd>Ctrl</kbd>+<kbd>K</kbd> searches ·
+        <kbd>Shift</kbd>+<kbd>?</kbd> lists every shortcut
       </p>`,
   },
 };
@@ -53,28 +53,28 @@ const TOPICS_MOBILE = {
     title: "How to start typing",
     body: `
       <ul class="info-modal__list">
-        <li>The card on this page is a live <strong>15-second tape sprint</strong>. Tap into the typing area; your soft keyboard slides up and the clock starts on the first keystroke. Words scroll horizontally under a fixed caret.</li>
-        <li>Live stats sit at the top of the card: seconds remaining, WPM, accuracy %. When the timer runs out a results popup appears with your numbers and next-action buttons (run again, longer tape, tape zen, switch to a 30s test, today's quote).</li>
-        <li>The two big CTAs above the card are direct links: <strong>15-second tape sprint</strong> opens the same sprint full-screen, <strong>Today's quote</strong> jumps to the curated daily quote.</li>
-        <li>For every other mode use the hamburger menu — it has Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts, plus the full megamenu underneath for everything else.</li>
-        <li>Lifetime stats live at <a href="/stats/">/stats/</a>.</li>
+        <li>The card on this page is a <strong>15-second sprint</strong>. Tap it and your keyboard comes up; the clock starts with your first key, and the words scroll past a cursor that stays still.</li>
+        <li>Your time left, speed and accuracy sit at the top of the card. When the time is up, the card shows your numbers and what to do next.</li>
+        <li>The two buttons above the card open the same sprint on the practice page, or today's quote.</li>
+        <li>For everything else, open the menu at the top right. It starts with four shortcuts, and lists every kind of practice below them.</li>
+        <li>Your <a href="/stats/">stats page</a> shows how you are doing.</li>
       </ul>
       <p class="info-modal__shortcut-row">
-        Tap the surface to focus · tap <strong>Restart</strong> to retry · the toolbar's compact action row sits on the right of the live stats.
+        Tap the text to start · tap <strong>Restart</strong> to try again
       </p>`,
   },
   practice: {
-    title: "Practice surface",
+    title: "The practice page",
     body: `
       <ul class="info-modal__list">
-        <li><strong>Pick a mode</strong> from the hamburger menu (top-right of every page). Quick links at the top: Tape Sprint, 30s test, Daily quote, Stats. The full Practice megamenu underneath lists every mode (time, words, quote, tape, tape zen, idiom, poem, custom, book, lesson, drill, challenge, adaptive).</li>
-        <li><strong>Toolbar</strong> — three live stats stacked at the start (WPM, accuracy, seconds left / progress), three action buttons on the right (Restart, Pause, Stop). How it works + Send feedback are hidden on mobile to keep the row from overflowing; both are reachable from the hamburger menu.</li>
-        <li><strong>Type</strong> — tap the typing area to focus and bring up your soft keyboard. Correct keystrokes light up; mistakes underline in red. Sounds (click / typewriter / pop) play if enabled in <a href="/settings/">/settings/</a>.</li>
-        <li><strong>Pause is strict</strong> — only the Pause button pauses. Tapping outside the surface no longer pauses; the next tap just refocuses.</li>
-        <li><strong>Results</strong> — when the session ends, a card appears with WPM, accuracy, weak keys, and a stack of next-action buttons including Send feedback and Leave a review. Auto-advance can be switched on per mode in <a href="/settings/">/settings/</a>; on a phone the card still shows so you can tap to continue, unless you tell Settings this device has a physical keyboard.</li>
+        <li><strong>Choose what to type</strong> from the menu at the top right. It starts with shortcuts (a sprint, a 30-second test, today's quote and your stats) and lists every kind of practice below them.</li>
+        <li><strong>The bar</strong> under the menu shows your speed, your accuracy, and the time left or how far you have come, with buttons to restart, pause and end the test. On a phone the help and the note form are left out of it so that it fits on one line; you can write to me from Contact, at the foot of the menu.</li>
+        <li><strong>Tap the text</strong> to bring up your keyboard. Correct letters change color and mistakes are underlined. Typing sounds can be turned on in <a href="/settings/">Settings</a>.</li>
+        <li><strong>Pause</strong> stops the clock only when you tap it. Tapping away from the text pauses nothing; your next tap brings you back.</li>
+        <li><strong>When a test ends</strong>, a card shows your speed, accuracy and weak keys, and what to do next. Auto-advance can be turned on for each kind of practice in <a href="/settings/">Settings</a>; on a phone the card still shows, so that you can tap to go on, unless you tell Settings that this device has a keyboard.</li>
       </ul>
       <p class="info-modal__shortcut-row">
-        Tap the surface to focus · tap <strong>Restart</strong> (circular-arrow icon) to retry · use the hamburger menu to switch modes.
+        Tap the text to start · tap <strong>Restart</strong> (the circular arrow) to try again · use the menu to choose another kind of practice
       </p>`,
   },
 };
@@ -87,7 +87,7 @@ function build() {
   el = document.createElement("dialog");
   el.id = "info-modal";
   el.className = "info-modal";
-  el.setAttribute("aria-label", "Information");
+  el.setAttribute("aria-labelledby", "info-modal-title");
   el.innerHTML = `
     <div class="info-modal__head">
       <h2 class="info-modal__title" id="info-modal-title">Information</h2>

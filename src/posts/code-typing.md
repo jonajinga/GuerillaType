@@ -1,6 +1,6 @@
 ---
 title: "Typing code"
-description: "Why code is harder than prose, and how to drill the symbols you actually use."
+description: "Why code is harder than prose, and how to drill the symbols you use."
 date: 2026-04-12
 tags: [practice]
 eyebrow: "Practice"

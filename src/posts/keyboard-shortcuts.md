@@ -1,6 +1,6 @@
 ---
 title: "Keyboard shortcuts on the practice surface"
-description: "What keys do what without leaving the typing flow."
+description: "Which keys do what, so you never have to leave the keyboard."
 date: 2026-04-17
 tags: [features]
 eyebrow: "Features"

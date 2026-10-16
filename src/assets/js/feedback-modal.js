@@ -25,7 +25,7 @@ function build() {
     <div class="info-modal__body">
       <div class="feedback-modal__byline">
         <img class="feedback-modal__photo" src="/assets/img/jon-ajinga.webp" alt="Jon Ajinga" width="56" height="56" loading="lazy" decoding="async">
-        <p class="feedback-modal__byline-text">Your message comes straight to me -- Jon, the developer. I appreciate every note and I read them all. Be candid; bug reports, typos, ideas, complaints all welcome.</p>
+        <p class="feedback-modal__byline-text">Your message comes straight to me, Jon, who makes this site. I read every note. Be candid: bug reports, typos, ideas and complaints are all welcome.</p>
       </div>
       <form data-form>
         <input type="hidden" name="access_key" value="${ACCESS_KEY}">

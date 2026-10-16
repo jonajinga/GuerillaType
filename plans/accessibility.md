@@ -125,7 +125,7 @@ Some games are built on speed and sight, and no amount of work will make Snake p
 
 ## Decisions for you
 
-1. **What a screen reader says by default during a test.** Recommendation: each word as you reach it, with mistakes off until the person turns them on. Reading every mistake is tiring at speed.
+1. **What a screen reader says by default during a test.** Decided on 16 October, as recommended: each word as you reach it, with mistakes off until the person turns them on. Reading every mistake is tiring at speed.
 2. **The text floor.** Recommendation: 13 px for labels and 16 px for anything meant to be read.
 3. **Whether a system request for more contrast should switch on the high-contrast theme.** Recommendation: yes, but only when the person has not chosen a theme themselves.
 4. **Whether to pay for an audit by disabled testers before launch.** It is the surest test there is, and it would be a fair use of donations. Recommendation: yes, once phases 1 to 4 are done, if donations allow; the hand tests in phase 2 are the minimum either way.
