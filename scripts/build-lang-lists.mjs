@@ -86,6 +86,8 @@
      live in this file so the output never depends on hand edits to the
      JSON. */
 
+import { BLOCKED_INTL } from "../src/assets/js/engine/wordfilter.js";
+import { BLOCKED_BY_LANG } from "../src/assets/js/engine/wordfilter-langs.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -543,7 +545,10 @@ function rankWords(stats, lang, policy) {
   const hasVowel = vowelTest(lang, policy);
   const oneLetter = new Set(lang.oneLetter);
   const keep = new Set(policy.keep);
-  const stop = new Set([...policy.stop, ...SLURS, ...NAMES]);
+  /* The site-wide word filter (engine/wordfilter-langs.js and the English
+     words that are no ordinary word anywhere else) as well as SLURS, so
+     a rebuilt list comes out clean and still full length. */
+  const stop = new Set([...policy.stop, ...SLURS, ...NAMES, ...(BLOCKED_BY_LANG[lang.code] || []), ...BLOCKED_INTL]);
   // English is only a leak where the word is not listed as kept vocabulary.
   for (const w of ENGLISH_LEAK) if (!keep.has(w)) stop.add(w);
 

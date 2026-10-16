@@ -45,6 +45,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The practice page names the open lesson: its number, its title, the keys it uses and what it takes to pass.
 - One pass rule everywhere, 90% accuracy at 18 wpm, and nothing is locked. The menu no longer speaks of unlocking, and the long-form prose stage no longer promises a stricter rule it never applied.
 - The lessons page links the posts on where to start, posture, and accuracy before speed.
+- Crude, sexual and hateful words are gone from every word list, in all 21 languages, and from the lessons, drills, games and pages. A lesson that builds practice words from a few letters can no longer spell one by chance. The library, quotes, poems, idioms and parables are typed as written, and so are your own texts.
 - Words that were not true are gone from the menus, the games page, the Bigram Drill, the guide, the FAQ, the about, privacy and terms pages, and the link preview: lessons named for rows they do not teach, a daily challenge and idiom that were not daily, the 200 KB limit, eight forms where there are nine, links to a private repository, and "no tracking" where visits are counted.
 
 ## v0.18 — Tags, presets, favourites, and an inbox (2026-10-08)

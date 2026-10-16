@@ -96,6 +96,8 @@
     "achievements": "node scripts/check-achievements.mjs",
     "offline": "node scripts/check-offline.mjs",
     "course": "node scripts/check-course.mjs",
+    "word-filter": "node scripts/check-word-filter.mjs",
+    "filter-words": "node scripts/filter-words.mjs",
     "public-profile": "node scripts/check-public-profile.mjs",
     "storage-migrations": "node scripts/check-storage-migrations.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",

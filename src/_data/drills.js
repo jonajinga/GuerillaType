@@ -207,7 +207,7 @@ export default [
     words: ["ed ed ed", "ec ec ec", "dc dc dc", "edc edc", "ced ced", "dec dec", "deed cede edged", "decade ceded", "deeded ecdec"] },
   { id: "finger-l-index",  name: "Left index finger",     keys: "rtfgvbRTFGVB",
     desc: "Left index roams over six keys: F, R, T, G, V, B.",
-    words: ["fr ft fg fv fb", "tr tf gt bt", "ft gr vb bg", "frbg trvf bvft", "brag fart graft", "verb verbs", "trf vbg ftrg", "right fight tight bright"] },
+    words: ["fr ft fg fv fb", "tr tf gt bt", "ft gr vb bg", "frbg trvf bvft", "brag raft graft", "verb verbs", "trf vbg ftrg", "right fight tight bright"] },
   { id: "finger-r-index",  name: "Right index finger",    keys: "yuhjnmYUHJNM",
     desc: "Right index column. Six keys that carry a lot of English.",
     words: ["jh jn jm jy ju", "uh hu nh hm un", "junky hunky human jumpy", "mummy nymph hyphen rhythm", "yum jut hum nun mum", "hung many young much", "huh hmm uhuh"] },

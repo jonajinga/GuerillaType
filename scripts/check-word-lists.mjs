@@ -52,6 +52,12 @@ const LICENCE_BAD = /\b(SA|NC|ND|GPL|AGPL)\b/;
 
 console.log("## A. The registry and the files agree");
 const byId = new Map(wordlists.map((l) => [l.id, l]));
+/* Words the site-wide word filter took out of a list after it was built
+   (scripts/filter-words.mjs). A 5k list that lost six is 4,994 long until
+   it is next rebuilt from its corpus, when the builder filters as it ranks
+   and the list is full length again. */
+const REMOVED = existsSync(join(ROOT, "src/_data/wordFilterRemoved.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "src/_data/wordFilterRemoved.json"), "utf8")) : {};
 chk(byId.size === wordlists.length, "no list id is registered twice", `${wordlists.length} lists`);
 const missing = wordlists.filter((l) => !existsSync(join("src/data/words", l.id + ".json"))).map((l) => l.id);
 chk(missing.length === 0, "every registered list has its JSON file", few(missing));
@@ -92,7 +98,8 @@ for (const l of LANGUAGES) {
     const reg = byId.get(id);
     if (!reg) { problems.push(`${id} not registered`); continue; }
     const want = id.endsWith("-1k") ? 1000 : id.endsWith("-5k") ? 5000 : null;
-    if (want && reg.count !== want) problems.push(`${id} has ${reg.count} words, expected ${want}`);
+    const removed = REMOVED[id] || 0;
+    if (want && reg.count + removed !== want) problems.push(`${id} has ${reg.count} words${removed ? ` and ${removed} filtered out` : ""}, expected ${want}`);
     if (!reg.lang || reg.script !== l.script) problems.push(`${id} lacks lang/script`);
     const lower = (w) => (l.code === "tr" ? w.toLocaleLowerCase("tr") : w.toLowerCase());
     const notLower = reg.words.filter((w) => w !== lower(w));

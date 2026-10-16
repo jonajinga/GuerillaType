@@ -197,7 +197,7 @@ const LESSONS = [
   { id: 91, title: "Semicolon drill", source: "literal", difficulty: 1, tags: ["foundation","single-key"],
     text: "; ; ; ; ;; ;;; ;;;; ;; ;;; ; ; ;; ;;; ;;;; ;;; ; ; ; ;; ;;; ; ; ; ;; ;;;" },
   { id: 92, title: "Home row words: short", source: "literal", difficulty: 2, tags: ["home-row","words"],
-    text: "as ad lad sad fad jak ask all ass dad lass salad flask alas asks asks dads lads sad sad alas" },
+    text: "as ad lad sad fad jak ask all fads dad lass salad flask alas asks asks dads lads sad sad alas" },
   { id: 93, title: "G key drill", source: "literal", difficulty: 2, tags: ["foundation","single-key"],
     text: "g g g g gg ggg fg gf jg gj gas gag get gel gel egg log dog log fog jog gas hag rag" },
   { id: 94, title: "H key drill", source: "literal", difficulty: 2, tags: ["foundation","single-key"],
