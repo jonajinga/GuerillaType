@@ -231,13 +231,20 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   const ok = await renderCharacterTableD3(host, profile.perCharDetail || {}, profile.perKey || {});
   if (!ok) renderCharacterTable(host, profile.perCharDetail || {}, profile.perKey || {});
 })();
-{
+(async () => {
   // Titles for any custom text pinned as a lesson, so its panel reads
   // as the book rather than as "Lesson custom:c_ab7f".
-  const labels = {};
+  const labels = {}, numbers = {};
   for (const it of listLessonPinned()) labels["custom:" + it.id] = it.title;
-  renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels });
-}
+  /* A course lesson is labelled and ordered by its number in the course
+     (lesson.n, engine/course.js), the number the lessons page prints,
+     not by its id: lesson id 10 is Lesson 175. */
+  try {
+    const res = await fetch("/data/lessons.json", { cache: "default" });
+    if (res.ok) for (const l of await res.json()) if (l.n) { numbers[l.id] = l.n; labels[l.id] = `Lesson ${l.n}`; }
+  } catch {}
+  renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels, numbers });
+})();
 
 // Bigram chord — ribbons are perBigram (recorded since the model
 // existed), chains are perTrigram (recorded only since the chart

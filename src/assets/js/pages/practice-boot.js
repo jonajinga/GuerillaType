@@ -33,7 +33,8 @@ import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
-import { getLesson, lessonText } from "../engine/lesson-text.js";
+import { getLesson, lessonText, loadCourse } from "../engine/lesson-text.js";
+import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar } from "../viz/live-keyboard.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
@@ -855,6 +856,10 @@ async function buildText() {
   if (state.mode === "lesson") {
     const lesson = await getLesson(state.lessonId);
     if (!lesson) return "Lesson not found.";
+    /* Kept for the lesson header, the "Lesson n passed" strip and the
+       Next lesson link, which all go by the course, not the id. */
+    state._lesson = lesson;
+    state._course = await loadCourse();
     const list = await loadWordlist("en-1k");
     // Pure-adaptive lesson (no key restriction): bias across the whole
     // wordlist via the engine's adaptive model.
@@ -1210,6 +1215,7 @@ function startEngine(target) {
   // caret is positioned correctly within the padded reader card.
   renderBookReaderHeader();
   renderCustomHeader();
+  renderLessonHeader();
   renderBackLink();
   renderAttributionHeader();
   // The toggle's key depends on what buildText() just resolved (a
@@ -1513,7 +1519,7 @@ function handleFinish(result) {
   // the engine's pass criteria when state.lessonId or activeChallenge
   // is set).
   if (state.lessonId != null) {
-    const passed = acc >= 90 && wpm >= 25;
+    const passed = lessonPassed(wpm, acc);
     if (passed) Analytics.lessonPassed({ lesson: state.lessonId, wpm, acc });
     else Analytics.lessonFailed({ lesson: state.lessonId, wpm, acc });
   }
@@ -1652,7 +1658,7 @@ function handleFinish(result) {
     // In the profile since schema 6 (profiles.js), so a lesson cleared
     // here is cleared in an export and on the person's other devices.
     const best = getLessonBest(lessonKey);
-    const passed = result.accuracy >= 90 && result.wpm >= 18;
+    const passed = lessonPassed(result.wpm, result.accuracy);
     if (passed && (!best || result.wpm > best.wpm)) {
       setLessonBest(lessonKey, { wpm: result.wpm, acc: result.accuracy, at: new Date().toISOString() });
     }
@@ -1848,7 +1854,14 @@ function getAutoAdvanceAction(result) {
     const next = nextBookPos();
     return next ? { kind: "book", ch: next.ch, page: next.page, para: next.para } : null;
   }
-  if (state.lessonId != null) return { kind: "lesson", id: state.lessonId + 1 };
+  if (state.lessonId != null) {
+    /* The next lesson in the course (engine/course.js), not the next id:
+       after lesson 9 comes lesson 81, the first single-key drill, not
+       lesson 10, which is the numbers row and number 175 in the course.
+       At the end of the course there is nothing to advance to. */
+    const next = state._course ? nextInCourse(state.lessonId, state._course) : null;
+    return next != null ? { kind: "lesson", id: next } : null;
+  }
   if (state.drillId) return { kind: "drill" };
   /* Native corpus modes. These used to fall through to "restart",
      which re-runs buildText -- and buildText honours ?iid= / ?pid=,
@@ -2025,9 +2038,10 @@ function lastRunSummary(result, action) {
     label = pos ? `Paragraph ${pos.n} of ${pos.total} done` : `Page ${(state.bookPage || 0) + 1} of ${state._totalPages || "?"} done`;
   }
   else if (action.kind === "lesson") {
+    const num = lessonNumber();
     label = result.lessonPassed
-      ? `Lesson ${state.lessonId} passed`
-      : `Lesson ${state.lessonId} not passed (aim for 90% and 18 wpm)`;
+      ? `Lesson ${num} passed`
+      : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${PASS_WPM} wpm)`;
   }
   else if (action.kind === "drill") label = "Drill done";
   else if (action.kind === "challenge") {
@@ -2273,6 +2287,43 @@ function renderBookReaderHeader() {
   }
 }
 
+/* The open lesson's number in the course, or its id while the course
+   has not loaded. */
+function lessonNumber() {
+  return (state._course && courseNumber(state.lessonId, state._course)) || state.lessonId;
+}
+
+/* Lesson header: which lesson this is, its title, the keys it uses and
+   what it takes to pass, above the text. Before this a lesson showed
+   nothing but "Back to lessons", so a learner could not tell lesson 9
+   from lesson 90. Same shape and classes as the custom-text header. */
+function renderLessonHeader() {
+  const id = "tt-lesson-header";
+  const existing = document.getElementById(id);
+  const lesson = state.lessonId != null ? state._lesson : null;
+  if (!lesson || lesson.id !== Number(state.lessonId)) {
+    if (existing) existing.remove();
+    return;
+  }
+  const total = state._course ? state._course.length : 0;
+  const keys = lesson.keys ? [...lesson.keys].join(" ") : "";
+  const html = `
+    <p class="tt-custom-eyebrow">Lesson ${lessonNumber()}${total ? ` of ${total}` : ""}</p>
+    <h2 class="tt-custom-title">${htmlEscape(lesson.title || "")}</h2>
+    ${keys ? `<p class="tt-lesson-keys">Keys: <span class="tt-lesson-keys__set">${htmlEscape(keys)}</span></p>` : ""}
+    <p class="tt-lesson-rule">Pass with ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster.</p>
+  `;
+  if (existing) {
+    existing.innerHTML = html;
+  } else {
+    const wrap = document.createElement("header");
+    wrap.id = id;
+    wrap.className = "tt-custom-header tt-lesson-header";
+    wrap.innerHTML = html;
+    stage.parentNode.insertBefore(wrap, stage);
+  }
+}
+
 /* Custom-text reader header — the same shape the library books get,
    for a text the user imported themselves.
 
@@ -2453,7 +2504,7 @@ function renderResults(r) {
     ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="WPM over the session" data-tip="Per-word WPM across the session. Spikes show fast bursts, dips show stumbles."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
     <div id="results-detail" hidden></div>
     ${weak.length ? `<div><strong class="results__weaklabel" data-tip="Keys you typed slowly or missed most often this session. The adaptive picker will favor these next time.">Weak keys in this session</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="The '${htmlEscape(keyLabel(c))}' key was slow or error-prone this session.">${htmlEscape(c)}</span>`).join("")}</div></div>` : ""}
-    ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? '✓ Lesson passed — ready for the next one.' : 'Aim for 90% accuracy and 18 wpm to clear this lesson.'}</p>` : ''}
+    ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? 'Lesson passed. You are ready for the next one.' : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ''}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You came up short on this challenge target.'}">${r._challenge.passed ? '✓ Challenge cleared — ' + htmlEscape(r._challenge.name) : '✗ Challenge missed — ' + htmlEscape((r._challenge.reasons || []).join(", "))}</p>` : ''}
     ${(r._earnedAchievements && r._earnedAchievements.length) ? `
       <section class="results__achievements" aria-label="Achievements unlocked this session">
@@ -2534,8 +2585,9 @@ function renderResults(r) {
         const nextBtn = isDaily
           ? wrap(ICONS.next, "Next quote →", { tag: "a", attrs: `href="/practice/?mode=quote&quote=random"` }, "Pull a fresh random quote from the public-domain corpus.", true)
           : wrap(ICONS.retry, "Next test", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Restart with the same mode, duration, and language.", true);
+        const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
         const tail = state.lessonId
-          ? wrap(ICONS.lesson, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${state.lessonId + 1}"` }, "Move on to the next lesson in the curriculum.")
+          ? (nextLesson != null ? wrap(ICONS.lesson, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course.") : "")
             + wrap(ICONS.list, "All lessons", { tag: "a", attrs: `href="/lessons/"` }, "See every lesson available.")
           : state.drillId
             ? wrap(ICONS.next, "Next drill →", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list.")

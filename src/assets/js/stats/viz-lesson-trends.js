@@ -69,12 +69,14 @@ export function renderLessonTrends(svg, lessonResults, opts = {}) {
     points: arr.map((r) => ({ wpm: num(r.wpm), acc: num(r.acc), at: r.at })),
   }));
 
-  /* Curriculum lessons in numeric order first, then anything named
+  /* Curriculum lessons in course order (opts.numbers, the lesson's
+     number in the course, else its id) first, then anything named
      (pinned custom texts) alphabetically. Without the first clause a
      "custom:" id compares as a string against "5" and lands in the
      middle of the curriculum. */
+  const numbers = opts.numbers || {};
   const inLessonOrder = (a, b) => {
-    const na = Number(a.id), nb = Number(b.id);
+    const na = Number(numbers[a.id] || a.id), nb = Number(numbers[b.id] || b.id);
     const aNum = Number.isFinite(na), bNum = Number.isFinite(nb);
     if (aNum && bNum) return na - nb;
     if (aNum !== bNum) return aNum ? -1 : 1;

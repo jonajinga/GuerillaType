@@ -41,6 +41,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Clearing a lesson or a challenge earns its achievement on that run, not the next one.
 - Pages you have opened work offline. Before, five minutes after a visit, a page opened without a connection showed its text with nothing working behind it.
 - The stats page lists each achievement once: 207, not 249, of which 42 were the same achievement under a second name.
+- Lessons now follow one course, in the order they are taught. Next lesson, auto-advance and the menu all go to the next lesson in that order: after lesson 9 comes the first single-key drill, not the numbers row. Every page uses the same lesson number, the one on the lessons page.
+- The practice page names the open lesson: its number, its title, the keys it uses and what it takes to pass.
+- One pass rule everywhere, 90% accuracy at 18 wpm, and nothing is locked. The menu no longer speaks of unlocking, and the long-form prose stage no longer promises a stricter rule it never applied.
+- The lessons page links the posts on where to start, posture, and accuracy before speed.
 - Words that were not true are gone from the menus, the games page, the Bigram Drill, the guide, the FAQ, the about, privacy and terms pages, and the link preview: lessons named for rows they do not teach, a daily challenge and idiom that were not daily, the 200 KB limit, eight forms where there are nine, links to a private repository, and "no tracking" where visits are counted.
 
 ## v0.18 — Tags, presets, favourites, and an inbox (2026-10-08)

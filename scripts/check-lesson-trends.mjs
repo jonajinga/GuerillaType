@@ -15,6 +15,14 @@
 
    Usage: node scripts/check-lesson-trends.mjs   (needs _site served on 8765) */
 import { chromium } from "playwright";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+
+/* A panel is titled with the lesson's number in the course (lesson.n,
+   engine/course.js), the number the lessons page prints: lesson id 10
+   is "Lesson 175". */
+const COURSE_N = new Map((await import(pathToFileURL(resolve("src/_data/lessons.js")).href)).default.map((l) => [l.id, l.n]));
+const titleOf = (id) => `Lesson ${COURSE_N.get(id) || id}`;
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -99,8 +107,8 @@ console.log("\n## Each panel shows ITS OWN data, not a shared or empty frame");
 let mismatched = [];
 for (let L = 1; L <= LESSONS; L++) {
   const want = lastOf(L);
-  const panel = g.panels.find((x) => x.title.trim() === `Lesson ${L}`);
-  if (!panel) { mismatched.push(`Lesson ${L}: no panel`); continue; }
+  const panel = g.panels.find((x) => x.title.trim() === titleOf(L));
+  if (!panel) { mismatched.push(`${titleOf(L)} (id ${L}): no panel`); continue; }
   const cap = panel.caption.replace(/\s+/g, " ");
   if (!cap.includes(`${want.wpm} wpm`) || !cap.includes(`${want.acc}%`)) {
     mismatched.push(`Lesson ${L}: caption ${JSON.stringify(cap)} want ${want.wpm} wpm / ${want.acc}%`);

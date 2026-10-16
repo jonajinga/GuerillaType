@@ -19,7 +19,14 @@ const N_CHALLENGES = challenges.length;
    under two names, and a person can earn each only once. */
 const N_ACHIEVEMENTS = new Set(ACHIEVEMENTS.map((a) => a.id)).size;
 const N_ACH_GROUPS = new Set(ACHIEVEMENTS.map((a) => a.group)).size;
-const MID_LESSON = Math.max(1, Math.floor(N_LESSONS / 2));
+/* Lesson links name what the lesson teaches and carry its number in the
+   course (lesson.n, from engine/course.js), the number the lessons page
+   prints on its card. The ids are the lessons that open each part. */
+const lessonLink = (id, name, desc) => {
+  const l = lessons.find((x) => x.id === id);
+  if (!l) throw new Error(`megamenu: there is no lesson ${id}`);
+  return { label: `Lesson ${l.n}: ${name}`, url: `/practice/?lesson=${id}`, desc };
+};
 
 /* The leaderboards exist only in builds with accounts (src/
    leaderboards.11tydata.js), so their links are only in those menus.
@@ -88,12 +95,13 @@ const megamenu = [
       {
         title: "Lessons",
         items: [
-          { label: "All lessons", url: "/lessons/", desc: `${N_LESSONS} progressive lessons, beginner to mastery.` },
-          { label: "Lesson 1: home row", url: `/practice/?lesson=1`, desc: "Start here. Eight keys, no surprises." },
-          { label: "Lesson 5: t and n", url: `/practice/?lesson=5`, desc: "Two new keys, one for each index finger." },
-          { label: "Lesson 10: numbers row", url: `/practice/?lesson=10`, desc: "The digits from 1 to 0." },
-          { label: `Lesson ${MID_LESSON}: midway`, url: `/practice/?lesson=${MID_LESSON}`, desc: "Picks up halfway through the curriculum." },
-          { label: `Lesson ${N_LESSONS}: final`, url: `/practice/?lesson=${N_LESSONS}`, desc: "The end of the curriculum." },
+          { label: "All lessons", url: "/lessons/", desc: `${N_LESSONS} lessons in teaching order, from the home row on.` },
+          lessonLink(1, "home row", "Start here: f and j, where your index fingers rest."),
+          lessonLink(81, "one key at a time", "Short drills on a single key, starting with f."),
+          lessonLink(301, "letters a to z", "Each letter on its own, with words and a sentence."),
+          lessonLink(327, "numbers", "Each digit on its own, then in phrases."),
+          lessonLink(199, "common words", "The words English uses most."),
+          lessonLink(11, "punctuation", "Commas and periods first, then the other marks."),
           { label: "Custom text", url: "/custom/", desc: "Practice on text you actually want to read." },
         ],
       },

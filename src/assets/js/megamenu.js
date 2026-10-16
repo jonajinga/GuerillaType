@@ -4,6 +4,7 @@
    closes. Each panel can have a [data-featured] aside that we fill at
    load time with profile-aware content. */
 
+import { courseOrder, PASS_ACC, PASS_WPM } from "./engine/course.js";
 import { getActive } from "./profiles.js";
 
 const HOVER_DELAY = 100;
@@ -114,9 +115,8 @@ function populateInsights(p) {
 async function populateLearn(p) {
   const body = $body("next-lesson");
   if (!body) return;
-  let nextId = 1;
   // Load the live lesson list — count + titles stay in sync as the
-  // curriculum grows.
+  // course grows.
   let lessons = [];
   try {
     const res = await fetch("/data/lessons.json", { cache: "default" });
@@ -126,24 +126,23 @@ async function populateLearn(p) {
     body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">Could not load lessons.</p>`;
     return;
   }
-  const total = lessons.length;
-  try {
-    const bests = (getActive() || {}).lessonBests || {};
-    for (const l of lessons) {
-      if (!bests[l.id]) { nextId = l.id; break; }
-      nextId = l.id + 1;
-    }
-  } catch {}
-  if (nextId > lessons[lessons.length - 1].id) {
-    body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">Curriculum complete. ✓</p>`;
+  /* The first lesson in the course (engine/course.js) without a pass,
+     in teaching order, not id order: by id, a learner who had passed
+     lessons 1 to 9 was sent to the numbers row, lesson 175. */
+  const order = courseOrder(lessons.map((l) => l.id));
+  let bests = {};
+  try { bests = (getActive() || {}).lessonBests || {}; } catch {}
+  const nextId = order.find((id) => !bests[id]);
+  if (nextId == null) {
+    body.innerHTML = `<p class="muted" style="margin:0;font-size:var(--fs-200)">You have passed every lesson.</p>`;
     return;
   }
   const cur = lessons.find((l) => l.id === nextId) || lessons[0];
   body.innerHTML = `
     <div class="mega-featured-lesson">
-      <span class="mega-featured-lesson__num">Next · Lesson ${cur.id} of ${total}</span>
+      <span class="mega-featured-lesson__num">Next · Lesson ${order.indexOf(cur.id) + 1} of ${order.length}</span>
       <span class="mega-featured-lesson__title">${escapeHtml(cur.title || "")}</span>
-      <p style="color:var(--fg-2);font-size:var(--fs-200);line-height:1.4;margin:.4rem 0 0">Clear at 90% accuracy and 18 wpm to unlock the next.</p>
+      <p style="color:var(--fg-2);font-size:var(--fs-200);line-height:1.4;margin:.4rem 0 0">Pass with ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster.</p>
     </div>
   `;
   const cta = body.parentElement.querySelector(".mega__featured-cta");

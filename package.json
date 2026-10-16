@@ -95,6 +95,7 @@
     "xp": "node scripts/check-xp.mjs",
     "achievements": "node scripts/check-achievements.mjs",
     "offline": "node scripts/check-offline.mjs",
+    "course": "node scripts/check-course.mjs",
     "public-profile": "node scripts/check-public-profile.mjs",
     "storage-migrations": "node scripts/check-storage-migrations.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",

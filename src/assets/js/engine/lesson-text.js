@@ -48,6 +48,7 @@
    also means a future key-set lesson gets capitals by declaring them.
 */
 
+import { courseOrder } from "./course.js";
 import { uniformText, buildPicker } from "./wordpicker.js";
 import { shuffle, weightedChooser } from "../util/rng.js";
 
@@ -186,4 +187,9 @@ export async function getLesson(id) {
   const list = await loadLessons();
   const n = parseInt(id, 10);
   return list.find((l) => l.id === n) || null;
+}
+
+/* Every lesson id in teaching order (engine/course.js). */
+export async function loadCourse() {
+  return courseOrder((await loadLessons()).map((l) => l.id));
 }

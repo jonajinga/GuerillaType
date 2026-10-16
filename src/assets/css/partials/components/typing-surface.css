@@ -302,6 +302,19 @@
   text-transform:uppercase;color:var(--fg-2);margin:0;
 }
 
+/* The lesson header (practice-boot.js renderLessonHeader) uses the
+   custom-text header's eyebrow and title. The keys are keys to press,
+   so they are set in the typing font, upright; the pass rule is a
+   sentence, so it reads as one, not as a label in spaced capitals. */
+.tt-lesson-keys,
+.tt-lesson-rule{
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
+  margin:0;letter-spacing:0;text-transform:none;
+}
+.tt-lesson-keys__set{
+  font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em;
+}
+
 @media (max-width:768px){
   /* Mobile reader sits at --fs-400 (~1-1.125 rem). Still above
      the WCAG AA floor and comfortable for phone reading without

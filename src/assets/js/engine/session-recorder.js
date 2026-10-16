@@ -4,6 +4,7 @@
    profile + a `meta` object with PR + achievement information so the
    results card can celebrate. */
 
+import { lessonPassed } from "./course.js";
 import { updateActive } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements } from "./achievements.js";
@@ -335,7 +336,7 @@ export function recordSession(result, modelSerialized, link) {
     // Lesson results — append a per-lesson trend entry when this session
     // came from a lesson. Index it for fast lookup by lessonId.
     if (result.lessonId != null) {
-      const passed = (entry.acc >= 90 && entry.wpm >= 18);
+      const passed = lessonPassed(entry.wpm, entry.acc);
       const lr = {
         lessonId: result.lessonId,
         sessionId: entry.id,
