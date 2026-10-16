@@ -195,7 +195,10 @@ console.log("\n## D. The recorder");
   profiles.getActive();
   recordSession(result({ suspect: true }), null);
   p = profiles.getActive();
-  chk(p.daily[today] && !("xp" in p.daily[today]) && !("xp" in p.lifetime), "a day and a lifetime that earned nothing carry no xp key (the shape the sync fold keeps)", JSON.stringify(p.daily[today]));
+  chk((!p.daily || !p.daily[today] || !("xp" in p.daily[today])) && !("xp" in p.lifetime), "a day and a lifetime that earned nothing carry no xp key (the shape the sync fold keeps)", JSON.stringify(p.daily && p.daily[today]));
+  /* Owner's decision, 15 October: a suspect run counts toward nothing,
+     and that includes the day of activity a streak is worked out from. */
+  chk(!p.daily || !p.daily[today], "a suspect run makes no day of activity, so it can make no streak", JSON.stringify(p.daily && p.daily[today]));
   const r6 = recordSession(result(), null);
   chk(r6.meta.xp.bonus === 50, "and the first run that day that does earn something still gets the bonus");
 }

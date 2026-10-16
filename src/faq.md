@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 title: "FAQ"
 eyebrow: "Common questions"
-lede: "How the engine works, where your data lives, why the keyboard heatmap shows what it shows. If your question isn't here, open a GitHub issue."
+lede: "How the engine works, where your data lives, why the keyboard heatmap shows what it shows. If your question isn't here, ask me through the contact page."
 description: "Frequently asked questions about GuerillaType — how it works, what's stored, where it runs."
 ---
 
@@ -25,7 +25,7 @@ Em-dashes (`—`) aren't on a normal keyboard, so a typing tutor can't use them 
 
 ## How do I suggest a quote, drill, or other content?
 
-Use the [Contribute hub](/contribute/). Eight forms cover quotes, books, parables, idioms, poems, drills, testimonials, and thanks notes. All free, no signup, powered by Web3Forms. Submissions come straight to me; approved testimonials appear on [/reviews/](/reviews/) and approved thanks notes on [/thanks-wall/](/thanks-wall/).
+Use the [Contribute hub](/contribute/). Nine forms cover quotes, books, parables, idioms, poems, drills, game ideas, testimonials, and thanks notes. All free, no signup, powered by Web3Forms. Submissions come straight to me; approved testimonials appear on [/reviews/](/reviews/) and approved thanks notes on [/thanks-wall/](/thanks-wall/).
 
 ## Where is my data stored?
 
@@ -79,7 +79,7 @@ Reading speed for long-form content (the lessons, FAQ, about) is highest with se
 
 ## I'm typing 250+ wpm and it says "flagged"
 
-Sessions over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast (legend), please open a GitHub issue — I'll raise the cap.
+Sessions over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast (legend), please [write to me](/contact/) and I'll raise the cap.
 
 ## Does the adaptive engine actually work?
 

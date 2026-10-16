@@ -19,6 +19,10 @@ main,section,article,.site-main,.site-footer{background:transparent}
    scroll-margin (prose, articles, posts) are more specific and keep it. */
 :target{scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
 
+/* Icons are Lucide, placed by the inlineSvg shortcode: stroke in the
+   color of the text around them, never shrunk by a flex row. */
+.icon{flex-shrink:0;stroke:currentColor}
+
 /* Inter carries the UI chrome: anything you press, type into, or read
    as a label. Prose stays in the serif. */
 button,input,select,textarea,label,.btn,.badge,.chip,nav,.eyebrow{font-family:var(--font-sans)}

@@ -185,7 +185,7 @@ Open the [challenges page](/challenges/) to see goals and your current bests.
 
 The [custom text page](/custom/) is where you upload, paste, or save text to type. Three input methods:
 
-- **Drop a file** — `.txt` or `.md`. Drag it onto the dashed box.
+- **Drop a file** — a `.txt`, `.md`, `.epub` or `.pdf`. Drag it onto the dashed box, or press Choose a file.
 - **Paste** — copy text from anywhere, paste into the textarea, click Save.
 - **Title** — give it a name so you can find it later.
 
@@ -194,7 +194,7 @@ What happens to your text:
 1. **Sanitized** — `<script>` and `<style>` blocks removed. HTML tags stripped. Entities decoded. Control characters removed.
 2. **Normalized** — line endings unified. Runs of three or more blank lines collapsed to two.
 3. **Chunked** — split into roughly 500-character segments at sentence boundaries (`.`, `!`, `?` plus optional closing quote/bracket). You'll never split mid-word.
-4. **Saved** — to your browser's localStorage under the active profile. Cap of 200 KB total per profile (across all texts).
+4. **Saved** — in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million.
 
 To type a saved text: click the "Type" button on its card. Each segment is one practice round.
 
@@ -348,7 +348,7 @@ There's a fullscreen toggle in the site header (immediately right of the Setting
 
 ## Contribute hub
 
-[/contribute/](/contribute/) is where you suggest content or send feedback. Eight forms, all powered by Web3Forms (no signup, no captcha):
+[/contribute/](/contribute/) is where you suggest content or send feedback. Nine forms, all powered by Web3Forms (no signup, no captcha):
 
 - **Suggest a quote** — public-domain line, with author + source.
 - **Suggest a book** — public-domain classic with a Project Gutenberg URL.
@@ -393,8 +393,7 @@ To move profiles between devices: Export JSON on device A → Import JSON on dev
 
 - {% if site.accounts.enabled %}Accounts are optional, and signing in needs no password: Google, GitHub, or a link sent to your email.{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No cookies for tracking, sessions, or fingerprinting.{% endif %}
-- No third-party tracking scripts.
-- Umami page-view analytics: cookieless, no personal data.
+- I count visits with Umami, which uses no cookies, collects no personal data, and does not follow you from site to site.
 - Share links: numbers and a public content id in the address; a custom text's words, a keystroke replay when a run has one, and the practice settings the run used, only after the `#`, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read it.
 
 See [Privacy](/privacy/) for the full breakdown.

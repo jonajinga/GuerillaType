@@ -15,9 +15,18 @@ import site from "./site.js";
 const N_LESSONS = lessons.length;
 const N_DRILLS = drills.length;
 const N_CHALLENGES = challenges.length;
-const N_ACHIEVEMENTS = ACHIEVEMENTS.length;
+/* Distinct ids, not catalog entries: some achievements are listed twice
+   under two names, and a person can earn each only once. */
+const N_ACHIEVEMENTS = new Set(ACHIEVEMENTS.map((a) => a.id)).size;
 const N_ACH_GROUPS = new Set(ACHIEVEMENTS.map((a) => a.group)).size;
-const MID_LESSON = Math.max(1, Math.floor(N_LESSONS / 2));
+/* Lesson links name what the lesson teaches and carry its number in the
+   course (lesson.n, from engine/course.js), the number the lessons page
+   prints on its card. The ids are the lessons that open each part. */
+const lessonLink = (id, name, desc) => {
+  const l = lessons.find((x) => x.id === id);
+  if (!l) throw new Error(`megamenu: there is no lesson ${id}`);
+  return { label: `Lesson ${l.n}: ${name}`, url: `/practice/?lesson=${id}`, desc };
+};
 
 /* The leaderboards exist only in builds with accounts (src/
    leaderboards.11tydata.js), so their links are only in those menus.
@@ -68,9 +77,9 @@ const megamenu = [
         items: [
           { label: "Adaptive mode", url: "/practice/?mode=adaptive", desc: "Words biased toward your weakest keys and bigrams." },
           { label: "My missed words", url: "/practice/?mode=words&words=25&lang=missed", desc: "Practice the words you actually mistype most." },
-          { label: "Daily challenge", url: "/challenges/", desc: "A new goal every visit -- speed, accuracy, endurance." },
+          { label: "A challenge", url: "/challenges/", desc: "A goal to meet for speed, accuracy or stamina." },
           { label: "From a book", url: "/library/", desc: "Type your way through a public-domain classic." },
-          { label: "Daily idiom", url: "/idioms/", desc: "Today's curated idiom + meaning." },
+          { label: "An idiom", url: "/idioms/", desc: "A common English idiom, with what it means." },
           { label: "A poem", url: "/poetry/", desc: "Frost, Dickinson, Whitman, Shakespeare, Blake." },
           { label: "A parable", url: "/parables/", desc: "Aesop's Fables and short moral stories." },
           { label: "Games", url: "/games/", desc: "Catch the Word + more typing mini-games." },
@@ -86,12 +95,13 @@ const megamenu = [
       {
         title: "Lessons",
         items: [
-          { label: "All lessons", url: "/lessons/", desc: `${N_LESSONS} progressive lessons, beginner to mastery.` },
-          { label: "Lesson 1: home row", url: `/practice/?lesson=1`, desc: "Start here. Eight keys, no surprises." },
-          { label: "Lesson 5: top row", url: `/practice/?lesson=5`, desc: "qwerty uiop -- the upward reaches." },
-          { label: "Lesson 10: bottom row", url: `/practice/?lesson=10`, desc: "zxcv bnm -- the trickiest row." },
-          { label: `Lesson ${MID_LESSON}: midway`, url: `/practice/?lesson=${MID_LESSON}`, desc: "Picks up halfway through the curriculum." },
-          { label: `Lesson ${N_LESSONS}: final`, url: `/practice/?lesson=${N_LESSONS}`, desc: "The end of the curriculum." },
+          { label: "All lessons", url: "/lessons/", desc: `${N_LESSONS} lessons in teaching order, from the home row on.` },
+          lessonLink(1, "home row", "Start here: f and j, where your index fingers rest."),
+          lessonLink(81, "one key at a time", "Short drills on a single key, starting with f."),
+          lessonLink(301, "letters a to z", "Each letter on its own, with words and a sentence."),
+          lessonLink(327, "numbers", "Each digit on its own, then in phrases."),
+          lessonLink(199, "common words", "The words English uses most."),
+          lessonLink(11, "punctuation", "Commas and periods first, then the other marks."),
           { label: "Custom text", url: "/custom/", desc: "Practice on text you actually want to read." },
         ],
       },
@@ -105,7 +115,7 @@ const megamenu = [
           { label: "Left hand", url: "/practice/?drill=left-hand", desc: "Everything to the left of the index split." },
           { label: "Right hand", url: "/practice/?drill=right-hand", desc: "Everything to the right of the index split." },
           { label: "Vowels", url: "/practice/?drill=vowels", desc: "a e i o u -- the carriers of every word." },
-          { label: "Punctuation", url: "/practice/?drill=punctuation", desc: "Brackets, quotes, slashes, em-dashes." },
+          { label: "Punctuation", url: "/practice/?drill=punctuation", desc: "Periods, commas, quote marks, hyphens and question marks." },
         ],
       },
       {
@@ -182,7 +192,7 @@ const megamenu = [
           { label: "Marathon", url: "/practice/?mode=time&duration=300&challenge=marathon", desc: "5 minutes at 50 wpm. Endurance test." },
           { label: "100 Words", url: "/practice/?mode=words&words=100&challenge=word-100", desc: "100 common words at 70 wpm." },
           { label: "500 Words", url: "/practice/?mode=words&words=500&challenge=word-500", desc: "Long-form endurance. 60 wpm to clear." },
-          { label: "Quote Chase", url: "/practice/?mode=quote&challenge=quote-chase", desc: "Race through three quotes at 65 wpm." },
+          { label: "Quote Chase", url: "/practice/?mode=quote&challenge=quote-chase", desc: "One quote at 55 wpm and 96% accuracy." },
           { label: "Zen Master", url: "/practice/?mode=zen&challenge=zen", desc: "Untimed marathon. Stop on your own terms." },
         ],
       },
@@ -192,7 +202,7 @@ const megamenu = [
           { label: "Pangram run", url: "/practice/?mode=quote&challenge=pangram", desc: "A sentence with every letter. Don't slip." },
           { label: "Mountain climb", url: "/practice/?mode=words&words=80&challenge=mountain-climb", desc: "Words get harder as you climb." },
           { label: "Code mode", url: "/practice/?mode=words&words=40&challenge=code-mode", desc: "Function, const, return. Symbols included." },
-          { label: "Punctuation gauntlet", url: "/practice/?mode=words&words=50&challenge=punctuation", desc: "Brackets, quotes, em-dashes, colons." },
+          { label: "Punctuation gauntlet", url: "/practice/?mode=words&words=50&challenge=punctuation", desc: "Apostrophes, hyphens and periods at 50 wpm." },
           { label: "Numbers gauntlet", url: "/practice/?mode=words&words=50&challenge=numbers", desc: "Digits, decimals, mixed alphanumerics." },
           { label: "All challenges", url: "/challenges/", desc: `${N_CHALLENGES} challenges total. Bests tracked locally.` },
         ],

@@ -41,7 +41,7 @@ A run that breaks a rule you set is shown as failed and then forgotten: not save
 
 ## Games
 
-Seventeen mini-games built on your practice data — sustained engagement when deliberate practice feels like a chore. Per-mode high scores saved locally.
+When drills start to feel like chores, the games give your fingers the same work in another form. Each game keeps your best score in this browser.
 
 - **Catch the Word family** — classic, endless, shooter, asteroids, bomb, tower, combo sprint, and stroop. Words fall or drift; type each before it gets away. Power-ups: type `freeze` to stop time, `clear` to wipe the screen.
 - **Race** — beat a ghost typist at 40, 60, 80, or 100 wpm.
@@ -102,7 +102,7 @@ Every results card, and every shared run with a replay, draws the run second by 
 - **Lesson trends** — WPM line per lesson across attempts.
 - **Missed words** — top 20 words you struggle with most. "Practice these" CTA routes to the adaptive picker over missed-only.
 - **Recent sessions** — last 30 with mode, wpm, accuracy, sparklines.
-- **Achievements grid** — 249 unlocks across speed, accuracy, streaks, volume, endurance, variety, mastery, time-of-day, easter eggs.
+- **Achievements grid** — every achievement, earned or still to come, for speed, accuracy, streaks, volume, endurance, variety, mastery, time of day, and a few surprises.
 - **Mode bests** — personal best wpm/accuracy per mode + duration.
 
 ## Profiles
@@ -136,7 +136,6 @@ Tag runs from a fixed list of words and filter your history by them. Save up to 
 - World-class toolbar: stats row + "current mode" summary chip that opens a bottom-sheet picker covering every mode, variant, and source.
 - OS soft keyboard typing on practice + games (`inputmode="text"`, never `inputmode="none"`).
 - Pause guard at the engine level — soft-keyboard taps can never pause mid-typing.
-- 44 × 44 px touch targets across every interactive element.
 - Service-worker auto-update: new builds reach phones without manual cache clears.
 
 ## Keyboard shortcuts
@@ -175,10 +174,13 @@ A fullscreen toggle button sits next to Settings in the site header. Uses the st
 
 ## Accessibility
 
-- WCAG 2.2 AA: 4.5:1 contrast for normal text, 3:1 for large.
-- 44×44 px touch targets across the entire UI.
-- Visible focus rings on every interactive element.
-- Skip link to main content.
-- `aria-current="page"` on active nav. `aria-live` regions for live stats.
-- `prefers-reduced-motion` respected globally.
-- Tested with WAVE.
+I want everyone who types to be able to use this site. It is not all the way there yet, so here is where it stands.
+
+- Text meets the contrast the accessibility guidelines ask for (WCAG 2.2, level AA) in every theme, and every build checks it. In a few themes, typed and untyped text are still too alike; I am fixing those.
+- Every page has a link that skips straight to the main content, and a visible ring shows where the keyboard is.
+- The site is built to work with the keyboard alone, and you can always leave the typing area with Escape, or by pressing Tab twice.
+- If your system asks for less motion, the site's animations stop. Some scrolling and the games do not follow it yet.
+- Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
+- Screen readers can read the site's pages, but not yet the typing test itself. That is the next large piece of work.
+
+If anything gets in your way, please tell me on the [contact page](/contact/).

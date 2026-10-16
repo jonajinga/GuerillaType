@@ -153,6 +153,13 @@ These are small changes to the existing lessons, worth making before the new cou
 4. **Link the posture and technique posts** from the top of the lessons page.
 5. **Update the gates that pin the old behavior**: `check-auto-advance` section J (which asserts lesson 1 goes to lesson 2 by id) and the strip text.
 
+**Done on 16 October** (branch `task/lessons-phase1`), with these notes:
+
+- The course map is `src/assets/js/engine/course.js`: the stages, the order, and the pass rule. Each lesson carries its number in the course as `n` in `/data/lessons.json`, so the lessons page, the practice page, the menus, the strip, lesson trends and the share cards all print the same number.
+- Section J of `check-auto-advance` needed no change: lessons 1 and 2 are next to each other in the course as well as by id. The new `check-course` gate covers the case that was broken, lesson 9 to lesson 81, and fails if any script compares a lesson result against a rule of its own.
+- The analytics event for a passed lesson now uses the same rule as everything else (18 wpm, not 25), so its counts will rise from that day.
+- Found on the way, for phase 2: the punctuation stage opens with the numbers row (lesson 10), and capital letters (lesson 15) sit in it too; lesson 9, "Top-row right", drills the whole right hand; and the first single-key drill is "f f f f f f ff fff". The menu's punctuation link skips to the first true punctuation lesson.
+
 ### Phase 2. The content audit
 
 1. **Remove or replace the texts with copyright risk**, listed above, with public-domain texts whose sources are recorded.

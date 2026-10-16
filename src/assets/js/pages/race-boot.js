@@ -97,14 +97,9 @@ function paintTrack() {
   const playerProgress = cursor / TRACK_WORDS;
   const playerX = 30 + playerProgress * (W - 80);
   const aiX = 30 + aiProgress * (W - 80);
-  // Player car.
-  svgSel.append("g")
-    .attr("transform", `translate(${playerX}, ${trackTop + laneH / 2})`)
-    .append("text").attr("text-anchor", "middle").attr("font-size", 42).text("🏎");
-  // AI car.
-  svgSel.append("g")
-    .attr("transform", `translate(${aiX}, ${trackTop + laneH + laneH / 2})`)
-    .append("text").attr("text-anchor", "middle").attr("font-size", 38).text("👻");
+  // The two racers: you are the car, the computer is the ghost.
+  racer(svgSel, "car", playerX, trackTop + laneH / 2, 40, "var(--fg-0)");
+  racer(svgSel, "ghost", aiX, trackTop + laneH + laneH / 2, 36, "var(--fg-2)");
   // Labels.
   svgSel.append("text").attr("x", 8).attr("y", trackTop + laneH / 2 + 6).attr("fill", "var(--accent)").attr("font-family", "var(--font-mono)").attr("font-size", 12).text("YOU");
   svgSel.append("text").attr("x", 8).attr("y", trackTop + laneH * 1.5 + 6).attr("fill", "var(--fg-3)").attr("font-family", "var(--font-mono)").attr("font-size", 12).text("AI");
@@ -113,6 +108,23 @@ function paintTrack() {
   const wpm = elapsedMs > 0 ? Math.round((correctChars / 5) / (elapsedMs / 60000)) : 0;
   svgSel.append("text").attr("x", W / 2).attr("y", H - 12).attr("fill", "var(--fg-2)").attr("font-family", "var(--font-mono)").attr("font-size", 13).attr("text-anchor", "middle")
     .text(`${cursor} / ${TRACK_WORDS} words  ·  ${wpm} wpm  ·  AI ${DIFFICULTY_WPM[difficulty]} wpm`);
+}
+
+/* Lucide's car and ghost (ISC; credited in THIRD-PARTY-NOTICES.md), in
+   place of the 🏎 and 👻 emoji, which drew in color and differently on
+   every system. Owner's decision of 2026-10-15: Lucide icons only. */
+const RACERS = {
+  car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  ghost: '<path d="M15 10v1"/><path d="M7.528 20.472a1.6 1.6 0 012.277 0l1.057 1.056a1.6 1.6 0 002.276 0l1.057-1.056a1.6 1.6 0 012.277 0l1.114 1.114a1.4 1.4 0 002.414-1V10a8 8 0 00-16 0v10.586a1.4 1.4 0 002.414 1z"/><path d="M9 10v1"/>',
+};
+function racer(sel, name, x, y, size, ink) {
+  const k = size / 24;
+  sel.append("g")
+    .attr("transform", `translate(${x - size / 2}, ${y - size / 2}) scale(${k})`)
+    .attr("fill", "none").attr("stroke", ink).attr("stroke-width", 1.75)
+    .attr("stroke-linecap", "round").attr("stroke-linejoin", "round")
+    .attr("aria-hidden", "true")
+    .html(RACERS[name]);
 }
 
 function paintStats() {

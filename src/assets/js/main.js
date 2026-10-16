@@ -580,6 +580,7 @@ window.openNavPanel = function () {
   if (!panel) return;
   panel.dataset.open = "true";
   panel.setAttribute("aria-hidden", "false");
+  panel.inert = false;
   if (ham) ham.setAttribute("aria-expanded", "true");
   if (scrim) scrim.hidden = false;
   document.body.style.overflow = "hidden";
@@ -607,6 +608,9 @@ window.closeNavPanel = function () {
   if (!panel) return;
   panel.dataset.open = "false";
   panel.setAttribute("aria-hidden", "true");
+  /* Closed means out of reach: hidden from screen readers AND out of
+     the Tab order. */
+  panel.inert = true;
   if (ham) ham.setAttribute("aria-expanded", "false");
   if (scrim) scrim.hidden = true;
   document.body.style.overflow = "";

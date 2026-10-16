@@ -28,6 +28,25 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - In Punctuation Storm, the fragment your typing has locked onto is underlined. In the Light, Dark and Midnight themes its colour was the same as every other fragment's, so you could not see which one it was.
 - A public page's verified runs have a Watch button that plays the run the server checked.
 - The privacy page now says that three things you name yourself travel privately with an account: the profile's name, saved history filters and quote collections.
+- The games and contribute pages use plain line icons in place of colored emoji, and so do the racers in Typing Race.
+- On the practice page, Tab now leaves the text: the first press offers a restart, and the second moves on. Escape lets go of the text when no test is running.
+- Letters typed while a menu, a dialog or the theme picker is open no longer reach the test behind it, and the closed menu drawer can no longer be reached with Tab.
+- Every switch in Settings is named and explained to screen readers, and shows a ring when the keyboard reaches it. One-key shortcuts can be turned off there.
+- Changing profile is now a list and a Switch button, so the arrow keys no longer reload the page at the first press. Import and Choose a file are real buttons the keyboard can reach.
+- A profile name in an imported backup can no longer run as code on the Settings page.
+- The heading on the home page now stops after a few words, and screen readers no longer announce every change.
+- A run you end early counts once it has 20 keystrokes and 5 seconds of typing. A shorter one shows its numbers and is not saved.
+- An achievement, once earned, is never taken away. Before, a broken streak or a run falling out of the history could remove one. Streak achievements follow your longest streak, and each achievement keeps the date you earned it.
+- A run flagged as faster than 250 wpm counts toward nothing: no achievement, no XP and no day of the streak.
+- Clearing a lesson or a challenge earns its achievement on that run, not the next one.
+- Pages you have opened work offline. Before, five minutes after a visit, a page opened without a connection showed its text with nothing working behind it.
+- The stats page lists each achievement once: 207, not 249, of which 42 were the same achievement under a second name.
+- Lessons now follow one course, in the order they are taught. Next lesson, auto-advance and the menu all go to the next lesson in that order: after lesson 9 comes the first single-key drill, not the numbers row. Every page uses the same lesson number, the one on the lessons page.
+- The practice page names the open lesson: its number, its title, the keys it uses and what it takes to pass.
+- One pass rule everywhere, 90% accuracy at 18 wpm, and nothing is locked. The menu no longer speaks of unlocking, and the long-form prose stage no longer promises a stricter rule it never applied.
+- The lessons page links the posts on where to start, posture, and accuracy before speed.
+- Crude, sexual and hateful words are gone from every word list, in all 21 languages, and from the lessons, drills, games and pages. A lesson that builds practice words from a few letters can no longer spell one by chance. The library, quotes, poems, idioms and parables are typed as written, and so are your own texts.
+- Words that were not true are gone from the menus, the games page, the Bigram Drill, the guide, the FAQ, the about, privacy and terms pages, and the link preview: lessons named for rows they do not teach, a daily challenge and idiom that were not daily, the 200 KB limit, eight forms where there are nine, links to a private repository, and "no tracking" where visits are counted.
 
 ## v0.18 — Tags, presets, favourites, and an inbox (2026-10-08)
 

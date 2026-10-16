@@ -7,6 +7,7 @@
    Run after dropping count_1w.txt into /tmp/norvig-1m.txt. */
 
 import fs from "node:fs";
+import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const SOURCE = ".norvig-1m.txt";
 const OUT_DIR = "src/data/words";
@@ -35,7 +36,8 @@ for (const line of raw.split("\n")) {
   if (!w) continue;
   if (w.length < 2) continue;
   if (!/^[a-z]+$/.test(w)) continue;
-  if (BLOCK.has(w)) continue;
+  // The site-wide word filter (engine/wordfilter.js) as well as the list above.
+  if (BLOCK.has(w) || isBlocked(w)) continue;
   if (seen.has(w)) continue;
   seen.add(w);
   words.push(w);

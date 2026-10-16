@@ -26,7 +26,7 @@
    surface, this banner appears prompting Enter to confirm. It auto-
    dismisses after 2s if Enter doesn't follow (handled in JS). */
 .tt-stage[data-restart-armed="true"]::before{
-  content:"Press Enter to restart, any other key to cancel";
+  content:"Press Enter to restart, Tab to leave, or any other key to carry on";
   display:block;text-align:center;
   margin:0 auto var(--space-3);padding:.5rem 1rem;
   background:var(--bg-0);
@@ -300,6 +300,19 @@
 .tt-custom-seg{
   font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
   text-transform:uppercase;color:var(--fg-2);margin:0;
+}
+
+/* The lesson header (practice-boot.js renderLessonHeader) uses the
+   custom-text header's eyebrow and title. The keys are keys to press,
+   so they are set in the typing font, upright; the pass rule is a
+   sentence, so it reads as one, not as a label in spaced capitals. */
+.tt-lesson-keys,
+.tt-lesson-rule{
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
+  margin:0;letter-spacing:0;text-transform:none;
+}
+.tt-lesson-keys__set{
+  font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em;
 }
 
 @media (max-width:768px){

@@ -48,6 +48,8 @@
    also means a future key-set lesson gets capitals by declaring them.
 */
 
+import { courseOrder } from "./course.js";
+import { isBlocked } from "./wordfilter.js";
 import { uniformText, buildPicker } from "./wordpicker.js";
 import { shuffle, weightedChooser } from "../util/rng.js";
 
@@ -109,7 +111,7 @@ export function lessonText(lesson, wordlist, sourceWordlists = {}, model = null)
     const s = w.toLowerCase();
     if (s.length < 2 || s.length > 9) return false;
     for (const c of s) if (!set.has(c)) return false;
-    return true;
+    return !isBlocked(s);
   });
 
   if (filtered.length >= 30) {
@@ -167,8 +169,17 @@ function synthetic(keys, n, keyMap = null) {
   for (let i = 0; i < n; i++) {
     const len = 2 + Math.floor(Math.random() * 4);
     let w = "";
-    for (let j = 0; j < len; j++) w += choose();
-    out.push(w);
+    /* A run of a few home-row letters can spell a word the site never
+       shows (engine/wordfilter.js): draw again. Ten tries and then the
+       word is dropped, so a key set that could only spell such words
+       never loops. */
+    for (let tries = 0; tries < 10; tries++) {
+      w = "";
+      for (let j = 0; j < len; j++) w += choose();
+      if (!isBlocked(w)) break;
+      w = "";
+    }
+    if (w) out.push(w);
   }
   return out.join(" ");
 }
@@ -186,4 +197,9 @@ export async function getLesson(id) {
   const list = await loadLessons();
   const n = parseInt(id, 10);
   return list.find((l) => l.id === n) || null;
+}
+
+/* Every lesson id in teaching order (engine/course.js). */
+export async function loadCourse() {
+  return courseOrder((await loadLessons()).map((l) => l.id));
 }

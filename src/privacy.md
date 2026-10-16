@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "Privacy"
 eyebrow: "Your data"
 lede: "What I collect (almost nothing), what stays on your device (everything else), what a share link carries, what your rights are."
-description: "Privacy policy for GuerillaType — privacy-first by design, no account needed, no tracking cookies, no third-party tracking."
+description: "What GuerillaType keeps, where it keeps it, and what it counts. No account needed, no cookies for tracking, and nothing that follows you from site to site."
 ---
 
 ## Privacy at a glance

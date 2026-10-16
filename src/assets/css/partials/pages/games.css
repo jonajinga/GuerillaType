@@ -99,8 +99,5 @@
   color:var(--fg-2);margin:0;max-width:62ch;
 }
 
-/* Emoji icon variant -- when the icon slot contains an emoji
-   instead of an SVG, render it large + on-brand. */
-.game-card__icon{
-  font-size:2.2rem;line-height:1;
-}
+/* A Lucide icon (src/assets/img/icons/), drawn in the card's ink. */
+.game-card__icon .icon{width:32px;height:32px;stroke-width:1.75}

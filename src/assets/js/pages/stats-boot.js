@@ -231,13 +231,20 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   const ok = await renderCharacterTableD3(host, profile.perCharDetail || {}, profile.perKey || {});
   if (!ok) renderCharacterTable(host, profile.perCharDetail || {}, profile.perKey || {});
 })();
-{
+(async () => {
   // Titles for any custom text pinned as a lesson, so its panel reads
   // as the book rather than as "Lesson custom:c_ab7f".
-  const labels = {};
+  const labels = {}, numbers = {};
   for (const it of listLessonPinned()) labels["custom:" + it.id] = it.title;
-  renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels });
-}
+  /* A course lesson is labelled and ordered by its number in the course
+     (lesson.n, engine/course.js), the number the lessons page prints,
+     not by its id: lesson id 10 is Lesson 175. */
+  try {
+    const res = await fetch("/data/lessons.json", { cache: "default" });
+    if (res.ok) for (const l of await res.json()) if (l.n) { numbers[l.id] = l.n; labels[l.id] = `Lesson ${l.n}`; }
+  } catch {}
+  renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels, numbers });
+})();
 
 // Bigram chord — ribbons are perBigram (recorded since the model
 // existed), chains are perTrigram (recorded only since the chart
@@ -342,8 +349,13 @@ if (resetMissedBtn) {
 // ── Achievements grid ────────────────────────────────────────────
 const grid = $("#achievements-grid");
 const earnedSet = new Set(profile.achievements || []);
-$("#achievements-count").textContent = `${earnedSet.size} of ${ACHIEVEMENTS.length} unlocked`;
-grid.innerHTML = ACHIEVEMENTS.map((a) => {
+/* One tile per achievement. The catalog lists some twice, under two
+   names (byId() and the results card use the first), and a profile may
+   hold ids the catalog has since dropped, which are kept but not shown. */
+const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).keys()].map((id) => ACHIEVEMENTS.find((a) => a.id === id));
+const earnedShown = catalog.filter((a) => earnedSet.has(a.id)).length;
+$("#achievements-count").textContent = `${earnedShown} of ${catalog.length} unlocked`;
+grid.innerHTML = catalog.map((a) => {
   const earned = earnedSet.has(a.id);
   return `
     <div class="ach ${earned ? "ach--earned" : "ach--locked"}" data-id="${a.id}" title="${htmlEscape(a.desc)}">

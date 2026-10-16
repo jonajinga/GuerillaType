@@ -422,10 +422,20 @@ export default function (eleventyConfig) {
   );
 
   // inlineSvg shortcode — reads SVG from src/assets/img/icons
+  /* An icon from src/assets/img/icons/: Lucide only (ISC, credited in
+     THIRD-PARTY-NOTICES.md and /assets/vendor/licenses/lucide-LICENSE.txt;
+     owner's decision of 2026-10-15). Decorative always: hidden from
+     screen readers and never focusable, because the card or control
+     around it carries the words. A missing icon fails the build rather
+     than leaving an empty space. */
   eleventyConfig.addShortcode("inlineSvg", (name) => {
     const file = path.join("src/assets/img/icons", `${name}.svg`);
-    if (!fs.existsSync(file)) return "";
-    return fs.readFileSync(file, "utf8");
+    if (!fs.existsSync(file)) throw new Error(`inlineSvg: there is no icon named "${name}" in src/assets/img/icons/`);
+    return fs.readFileSync(file, "utf8")
+      .replace(/<!--[\s\S]*?-->\s*/g, "")
+      .replace(/class="lucide lucide-([a-z0-9-]+)"/, 'class="icon icon--$1" aria-hidden="true" focusable="false"')
+      .replace(/\s*\n\s*/g, " ")
+      .trim();
   });
 
   // Pre-create every paginated /library/<slug>/ output directory

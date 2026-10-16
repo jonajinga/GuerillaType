@@ -197,12 +197,12 @@ function wrongKeyPlan(target) {
   while ((m = re.exec(target)) && spots.length < 2) spots.push(m.index + 1);
   return spots;
 }
-async function typeWithTwoErrors(target) {
+async function typeWithTwoErrors(target, delay = 70) {
   const spots = wrongKeyPlan(target);
   let i = 0;
   for (const ch of target) {
-    if (spots.includes(i)) await page.keyboard.type(ch.toLowerCase() === "q" ? "z" : "q", { delay: 70 });
-    else await page.keyboard.type(ch, { delay: 70 });
+    if (spots.includes(i)) await page.keyboard.type(ch.toLowerCase() === "q" ? "z" : "q", { delay });
+    else await page.keyboard.type(ch, { delay });
     i++;
   }
   return spots.length;
@@ -264,7 +264,10 @@ chk(chapText.length > 200, "B. a real page of the reader's own text is on the su
    worst_word absence below was an absence of nothing. A verifier proved
    it: isOwnText() mutated to drop its chapter half still passed 49/0
    while a real chapter run leaked worst_word {"word":"alice"}. */
-const chapErrs = await typeWithTwoErrors(chapText.slice(0, 40));
+/* At 140 ms a key the forty take 5.6 seconds: a run ended early is saved,
+   and reported, only with 20 keystrokes and 5 seconds of typing
+   (typing-engine.js MIN_COUNTED_KEYS, MIN_COUNTED_MS). */
+const chapErrs = await typeWithTwoErrors(chapText.slice(0, 40), 140);
 chk(chapErrs === 2, "B. two wrong keys were typed inside words", `${chapErrs} spots`);
 await page.keyboard.press("Escape");
 await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
@@ -294,7 +297,8 @@ chk(!!bCompletion && bCompletion.props.book === "custom",
 console.log("\nC. the same text read by segment: ?mode=custom&custom=<id>&seg=0");
 const segText = await openPractice(`mode=custom&custom=${encodeURIComponent(sample.id)}&seg=0`, "C. segment 0");
 chk(segText.length > 40, "C. segment 0 is on the surface", `${segText.length} chars`);
-await page.keyboard.type("Alic", { delay: 70 });
+/* A run that counts when Esc ends it: 24 keys over about 5.5 seconds. */
+await page.keyboard.type(segText.slice(0, 24), { delay: 240 });
 await page.keyboard.press("Escape");
 await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
   "C. Esc ended the run and the card is up");

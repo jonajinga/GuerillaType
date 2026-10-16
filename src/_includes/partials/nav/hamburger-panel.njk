@@ -19,7 +19,8 @@
    Every section is collapsed by default; the user expands what they
    want. Sections auto-expand if the search filter has a hit inside.
 #}
-<aside id="hamburger-panel" class="nav-panel" aria-hidden="true" tabindex="-1" role="dialog" aria-label="Site navigation">
+{# inert while closed: aria-hidden alone left its twenty controls in the Tab order, invisible and before the main content on every page. #}
+<aside id="hamburger-panel" class="nav-panel" aria-hidden="true" inert tabindex="-1" role="dialog" aria-label="Site navigation">
   <header class="nav-panel__head">
     <a class="nav-panel__brand" href="/" aria-label="{{ site.title }} home">
       <img class="nav-panel__brand-mark" src="/assets/img/icon-192.png" alt="" width="32" height="32" decoding="async" data-brand-mark>

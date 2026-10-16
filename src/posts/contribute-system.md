@@ -1,14 +1,14 @@
 ---
 title: "The contribute hub"
-description: "What the eight contribute forms do, where the data goes, and how a suggestion becomes a published quote."
+description: "What the nine contribute forms do, where the data goes, and how a suggestion becomes a published quote."
 date: 2026-05-08
 tags: [features]
 eyebrow: "What changed"
 ---
 
-There is now a contribute hub at [/contribute/](/contribute/). It holds eight forms.
+There is now a contribute hub at [/contribute/](/contribute/). It holds nine forms.
 
-Six of them suggest content for the library: a quote, a book, a parable, an idiom, a poem, or a drill. Two are for feedback: a testimonial and a thank-you note.
+Six of them suggest content for the library: a quote, a book, a parable, an idiom, a poem, or a drill. One suggests a game. Two are for feedback: a testimonial and a thank-you note.
 
 Each form posts directly to [Web3Forms](https://web3forms.com). The submission lands in the project inbox. There is no account, no captcha, and nothing of mine sitting in the middle. The honeypot field handles spam.
 

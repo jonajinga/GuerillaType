@@ -191,6 +191,13 @@ Small, factual, and visible. Fix every untrue statement listed above, and the ot
 - the shared-link description on `/r/` that says the text "never reached a server", a claim the share gate forbids and its pattern misses;
 - the plural "maintainers" in the terms.
 
+**Done on 15 October** (branch `task/copy-phase1`), with these notes:
+
+- The menu now names lessons 5 and 10 by what they teach. The "midway" and "final" links are left for the [lessons plan](lessons.md), which rebuilds the menu's lesson links in teaching order.
+- The tracking wording uses the recommendation under the decisions below, in the guide; elsewhere "no tracking" is simply removed. It awaits your confirmation.
+- Checking the offline post found that offline use did not work five minutes after a visit, because scripts were never kept. The service worker now keeps them, and `check-offline` proves it with the server shut down.
+- The stats page showed 249 achievement tiles, 42 of them a second name for an achievement already shown. It now shows each once. Merging the second names belongs to the [achievements plan](achievements.md).
+
 ### Phase 2. The words people read most
 
 1. **The site description, the default link preview, the web manifest, and all 82 page descriptions.**

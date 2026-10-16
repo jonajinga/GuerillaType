@@ -19,7 +19,7 @@ const TOPICS_DESKTOP = {
         <li>The card on the right is a live <strong>15-second tape sprint</strong> — common words scroll horizontally under a fixed caret. Click it and start typing; the clock starts on your first keystroke.</li>
         <li>Live stats sit at the top of the card: seconds remaining, WPM, accuracy %. When the timer runs out, a results popup shows your numbers and a row of next-action buttons (run again, longer tape, tape zen, switch to a 30s test, today's quote).</li>
         <li>The two CTAs above the card are direct deep-links: <strong>15-second tape sprint</strong> opens the same sprint full-screen, <strong>Today's quote</strong> jumps to the curated daily quote.</li>
-        <li>For everything else, the megamenu and footer have direct links to every mode and variant: time tests, word counts, quotes, idioms, poems, books, lessons, drills, challenges, custom text. The hamburger panel also lists Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts.</li>
+        <li>For everything else, the menus at the top of the page link to every mode and variant: time tests, word counts, quotes, idioms, poems, books, lessons, drills, challenges, custom text. The hamburger panel also lists Tape Sprint / 30s test / Daily quote / Stats as one-tap shortcuts.</li>
         <li>Every finished session feeds your private profile — lifetime stats live at <a href="/stats/">/stats/</a>.</li>
       </ul>
       <p class="info-modal__shortcut-row">

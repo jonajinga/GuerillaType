@@ -111,6 +111,16 @@ export function attachInput(inputEl, host, handlers) {
     // by the typing surface.
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
               t.tagName === "SELECT" || t.isContentEditable)) return;
+    /* Only a key that types something starts typing: a character, or a
+       dead key starting an accent. Arrow keys, Page Up and Down, Home,
+       End and the function keys belong to the page and to whatever has
+       focus, and taking them is what broke arrow navigation in the
+       megamenu and the theme picker on this page and scrolled nothing
+       by keyboard (accessibility survey, 2026-10-15). */
+    if (!(typeof e.key === "string" && (e.key.length === 1 || e.key === "Dead"))) return;
+    /* And never from inside a menu, a dialog or the theme picker: a
+       letter typed there is meant for them. */
+    if (t && t.closest && t.closest('dialog, [role="dialog"], [role="menu"], [role="listbox"], .theme-picker, .nav-panel')) return;
     focus();
   });
 
@@ -186,6 +196,11 @@ export function attachInput(inputEl, host, handlers) {
          never left this input (verifier, round 1). Nothing else about
          the chord changes: during a run Tab still arms it. */
       if (host.dataset.state === "done") return;
+      /* Tab, Tab leaves. The first Tab arms the restart chord (Enter
+         restarts); a second one disarms it and lets the browser move
+         focus on, so the typing surface is never a place a keyboard
+         user cannot leave (WCAG 2.1.2). Escape leaves too; see below. */
+      if (restartArmed) { disarmRestart(); return; }
       e.preventDefault();
       /* Quick restart (Settings -> Test behaviour): one key instead of
          the chord. "off" leaves everything in this handler exactly as
@@ -209,6 +224,13 @@ export function attachInput(inputEl, host, handlers) {
         return;
       }
       handlers.onEscape && handlers.onEscape();
+      /* With no run going on (before the first key, or after the
+         host's Escape ended it), Escape lets go of the input, so Tab
+         moves through the page again. The home page's sprint has no
+         Escape handler of its own, and its input took focus on load and
+         kept it: a keyboard user could not leave without typing the
+         whole sprint (accessibility survey, 2026-10-15). */
+      if (host.dataset.state !== "running" && document.activeElement === inputEl) inputEl.blur();
       return;
     }
     if (e.key === "Enter") {

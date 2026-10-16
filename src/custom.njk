@@ -11,8 +11,11 @@ description: "Drop a .txt, .md, .epub, or .pdf file or paste a chapter. Whole bo
 
 <div class="custom-form">
   <div class="uploader" id="uploader">
-    <span class="uploader__title">Drop a .txt, .md, .epub, or .pdf file</span>
-    <span class="uploader__hint">or click to browse — a whole book is fine: read it by chapter, or ~500 characters at a time</span>
+    <span class="uploader__title">Drop a .txt, .md, .epub, or .pdf file here</span>
+    {# A real button, so the file picker can be reached by keyboard. Its
+       click reaches the drop zone's own handler, which opens the picker. #}
+    <button type="button" class="btn btn--small uploader__browse">Choose a file</button>
+    <span class="uploader__hint">A whole book is fine. You can read it by chapter, or about 500 characters at a time.</span>
     <input class="uploader__file" id="uploader-file" type="file" accept=".txt,.md,.epub,.pdf,text/plain,text/markdown,application/epub+zip,application/pdf">
   </div>
   <div class="field">

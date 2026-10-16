@@ -6,7 +6,8 @@ description: "Five hundred progressive lessons: home row drills, bigrams, speed 
 <header class="page__head">
   <h1>Lessons</h1>
   <p class="page__subtitle">Five hundred progressive lessons across home-row foundations, micro-drills, programming, long-form prose, poetry, famous speeches, and specialized formats. Each foundation lesson restricts the surface to a focused key cluster; later lessons use literal text.</p>
-  <p class="page__hint">Clear a lesson by hitting 90% accuracy at 18 wpm. Open a card to start. Bests are saved locally per profile.</p>
+  <p class="page__hint">Pass a lesson with {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm or faster. Nothing is locked: open any lesson to start.</p>
+  <p class="page__hint lessons-reading">New to touch typing? Read <a href="/blog/where-to-start/">Where to start</a>, <a href="/blog/posture-and-the-keyboard/">Posture and the keyboard</a> and <a href="/blog/accuracy-before-speed/">Accuracy before speed</a> first.</p>
 </header>
 
 {# Stages are precomputed in src/_data/lessonStages.js so that the

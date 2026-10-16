@@ -16,15 +16,25 @@ Also by hand, since the cloud session's git proxy refuses to delete branches: de
 
 Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.
 
-## 3. Live defects found on 15 October
+## 3. Merge the launch fixes (owner)
 
-Added 2026-10-15, from the surveys behind the plans. These hurt people on the live site today, so they come before the account work.
+Added 2026-10-15; updated 2026-10-16. The five live defects found on 15 October are fixed, each on its own branch, and each branch is built on the one before, so merging the last brings all of them:
 
-- [ ] The home page traps keyboard users: the sprint takes focus on load and the input swallows Tab, so the only way out is to type the whole sprint or use a mouse (WCAG 2.1.2, Level A). The practice page does the same, except that Escape ends the run. The fix is the new focus model in [accessibility phase 1](plans/accessibility.md#phase-1-stop-locking-people-out), with the closed menu drawer, the unlabelled Settings switches, the hidden file inputs and the other items there.
-- [ ] Earned achievements are taken away on later runs, and a run with no typing can unlock a dozen. [Achievements phase 1](plans/achievements.md#phase-1-stop-the-damage); it needs your decision on the minimum a run must contain.
-- [ ] Statements on the site that are untrue: the menu's lesson names, the 249 achievements, the 200 KB limit, "no tracking", the link preview's "No accounts", and the others in [copy phase 1](plans/copy.md#phase-1-make-it-true).
-- [ ] The color emoji on the games page, the race game's sprites and the contribute page's letter chips give way to Lucide icons, used only where an icon earns its place (owner's decision, 15 October). [Icons plan](plans/icons.md); credit Lucide in THIRD-PARTY-NOTICES.md when it lands.
-- [ ] "Next lesson" and auto-advance follow lesson ids, not teaching order, so a learner leaves lesson 9 for what the lessons page calls Lesson 175. [Lessons phase 1](plans/lessons.md#phase-1-fix-the-path-now).
+1. `task/lucide-icons`: Lucide icons in place of color emoji.
+2. `task/a11y-phase1`: no keyboard traps, named Settings switches, the closed drawer out of the Tab order.
+3. `task/achievements-phase1`: nothing earned is taken away; a run ended early counts at 20 keystrokes and 5 seconds.
+4. `task/copy-phase1`: every sentence true; and offline use works again (scripts are now kept by the service worker).
+5. `task/lessons-phase1`: one course in teaching order, one pass rule, the lesson named on the practice page.
+6. `task/word-filter`: no obscene, offensive or sexual words in the lists, lessons, drills, games or pages; the record of what was removed is in `notes/word-filter-removed.md`.
+
+Before the merge, on a machine with a normal connection: run `npm run upgrade` against the live site, and the gates that need the network (see the tooling notes). Every other gate passed in the cloud session.
+
+Found on the way, for later:
+
+- The race game cannot start without esm.sh, where it gets D3, and reports the failure with `alert()`. Recommendation: serve D3 from this site, as the share card's renderer already is.
+- For [lessons phase 2](plans/lessons.md#phase-2-the-content-audit): the punctuation stage opens with the numbers row (lesson 10) and holds capital letters (lesson 15); lesson 9, "Top-row right", drills the whole right hand; the first single-key drill is "f f f f f f ff fff".
+- The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain; worth a look with the lessons' copyright audit.
+- The stats page shows each achievement once; 42 catalog entries are a second name for one already listed. Merge them in [achievements phase 2](plans/achievements.md).
 
 ## 4. Make accounts safe to switch on
 
@@ -78,4 +88,4 @@ The list of 8 October was worked through on 15 October; what is left needs you.
 - Eleventy does not delete stale output: delete `_site` before building without accounts after a build with them.
 - `check-menu-subtext` and `check-menu-coverage` must run with the same `GT_ACCOUNTS` as the build they check.
 - The pages taken off the site and their two gates are kept in `notes/` (outside the build), with the community-stats data and its Umami fetch script since 2026-10-15 (the weekly workflow that refreshed them was removed: it had failed every week since 25 September, and the pages it fed are gone). The release notes are in `CHANGELOG.md`.
-- Some gates need the network and fail in a sandbox without it, while passing on a normal machine: `check-look`'s late-font check (Martian Mono comes from fonts.bunny.net), `check-custom-card`'s EPUB import (its unzip library comes from esm.sh), and the console-error check in gates such as `check-punctuation-storm` (web fonts and Umami).
+- Some gates need the network and fail in a sandbox without it, while passing on a normal machine: `check-look`'s late-font check (Martian Mono comes from fonts.bunny.net), `check-custom-card`'s EPUB import (its unzip library comes from esm.sh), the console-error check in gates such as `check-punctuation-storm` (web fonts and Umami), and the D3 checks in `check-bigram-chord` and `check-stats-share` (D3 comes from esm.sh). `check-upgrade` reads the live site; offline, `UPGRADE_FROM` can point at an old build served with production's headers.

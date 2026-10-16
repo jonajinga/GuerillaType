@@ -19,6 +19,14 @@ import { toast } from "../util/dom.js";
    practice page nothing but the fetch. */
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../share/codec.js";
 
+/* The least a run ended early must contain to count toward anything
+   (see finish()). Exported for the gates and the results card. */
+export const MIN_COUNTED_KEYS = 20;
+export const MIN_COUNTED_MS = 5000;
+/* What a person is told when a run is too short to count. One sentence
+   for every page that has to say it. */
+export const SHORT_RUN_MESSAGE = `A run you end early counts once it has ${MIN_COUNTED_KEYS} keystrokes and ${MIN_COUNTED_MS / 1000} seconds of typing.`;
+
 /* Touch-only detection: does this device type with a soft keyboard?
    True for phones and tablets, false for desktops and laptops, and
    deliberately so even when the desktop has a touch digitizer or the
@@ -867,6 +875,17 @@ export class TypingEngine {
         this.failed = { reason: "minAcc", value: Math.round(acc), min: this.minAcc };
       }
     }
+    /* A run ended early, by Escape or Stop, counts only once it has at
+       least MIN_COUNTED_KEYS keystrokes and MIN_COUNTED_MS of typing
+       (owner's decision, 2026-10-15). Without it, Escape on an untouched
+       surface recorded a run, and two keys then Escape scored 218 wpm:
+       between them they unlocked dozens of achievements and counted as
+       streak days. A run that reaches its own end always counts, however
+       short its text: a fast alphabet sprint is over in under five
+       seconds and is exactly the run it was meant to be. */
+    if (!this.failed && this._stopped && (this.totalKeystrokes < MIN_COUNTED_KEYS || !(ms >= MIN_COUNTED_MS))) {
+      this.failed = { reason: "short", value: this.totalKeystrokes, min: MIN_COUNTED_KEYS };
+    }
     if (this.failed) this.host.dataset.failed = this.failed.reason;
     /* The part of the run after the split, for a challenge that scores
        only that part. Null when no split was asked for or the run ended
@@ -953,7 +972,8 @@ export class TypingEngine {
   escape() {
     // Always end the session if it's running — gives users a way to
     // commit a partial session for stats. The host can still override.
+    // Ended this way it is a stopped run, held to the minimum in finish().
     if (this.opts.onEscape) this.opts.onEscape();
-    else if (this.running) this.finish();
+    else if (this.running) { this._stopped = true; this.finish(); }
   }
 }

@@ -23,7 +23,9 @@
      bestFor   short blurb for the lesson card
 */
 
-export default [
+import { courseOrder } from "../assets/js/engine/course.js";
+
+const LESSONS = [
   // ── Stage 1: Foundation ────────────────────────────────────────
   { id: 1, title: "Home row anchors", keys: "fj", difficulty: 1, tags: ["home-row","beginner"] },
   { id: 2, title: "Home row inner", keys: "fjdk", difficulty: 1, tags: ["home-row","beginner"] },
@@ -195,7 +197,7 @@ export default [
   { id: 91, title: "Semicolon drill", source: "literal", difficulty: 1, tags: ["foundation","single-key"],
     text: "; ; ; ; ;; ;;; ;;;; ;; ;;; ; ; ;; ;;; ;;;; ;;; ; ; ; ;; ;;; ; ; ; ;; ;;;" },
   { id: 92, title: "Home row words: short", source: "literal", difficulty: 2, tags: ["home-row","words"],
-    text: "as ad lad sad fad jak ask all ass dad lass salad flask alas asks asks dads lads sad sad alas" },
+    text: "as ad lad sad fad jak ask all fads dad lass salad flask alas asks asks dads lads sad sad alas" },
   { id: 93, title: "G key drill", source: "literal", difficulty: 2, tags: ["foundation","single-key"],
     text: "g g g g gg ggg fg gf jg gj gas gag get gel gel egg log dog log fog jog gas hag rag" },
   { id: 94, title: "H key drill", source: "literal", difficulty: 2, tags: ["foundation","single-key"],
@@ -1079,3 +1081,12 @@ export default [
   { id: 500, title: "Mastery: graduation passage", source: "literal", difficulty: 5, tags: ["mastery","endurance"],
     text: "Whoever you are, no matter how lonely, the world offers itself to your imagination, calls to you like the wild geese, harsh and exciting -- over and over announcing your place in the family of things. Type carefully. Type gladly. The keyboard is a small world, and you have made it your own." },
 ];
+
+/* Each lesson's number is its place in the course (engine/course.js),
+   not its id. It travels in /data/lessons.json as `n`, so the browser,
+   the share cards and the lessons page all print the same number. */
+const ORDER = courseOrder(LESSONS.map((l) => l.id));
+const NUMBER = new Map(ORDER.map((id, i) => [id, i + 1]));
+for (const l of LESSONS) l.n = NUMBER.get(l.id);
+
+export default LESSONS;

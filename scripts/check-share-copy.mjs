@@ -201,7 +201,7 @@ for (const phrase of [...BANNED, ...(ACCOUNTS ? BANNED_WITH_ACCOUNTS : BANNED_WI
    "anywhere", "anyone" or "a server". */
 const OVERREACH = [
   /browsers?\s+(?:never\s+sends?|do(?:es)?\s+not\s+send)[^.]{0,40}\b(?:any\s+server|a\s+server|anyone|anywhere)\b/i,
-  /never\s+reaches?\s+a\s+server/i,
+  /never\s+reach(?:es|ed)?\s+a\s+server/i,
   /a\s+server\s+never\s+sees/i,
 ];
 const overreaching = [];

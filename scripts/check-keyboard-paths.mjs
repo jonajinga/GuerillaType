@@ -1,0 +1,238 @@
+#!/usr/bin/env node
+/* Accessibility phase 1 (plans/accessibility.md): the failures that shut
+   keyboard users out, found by the survey of 2026-10-15, each held here
+   so that it cannot come back.
+
+   A. The home page's sprint took focus on load and its input swallowed
+      Tab, and Escape did nothing before a run: a keyboard user could not
+      leave without typing the whole sprint (WCAG 2.1.2, Level A). Now
+      Escape lets go of the input when no run is going on, and a second
+      Tab leaves it (the first still arms Tab-then-Enter restart).
+   B. The same on /practice/.
+   C. The closed menu drawer kept about twenty invisible controls in the
+      Tab order, ahead of the main content on every page. It is inert
+      while closed.
+   D. On /practice/ the page sent every key to the typing input, arrows
+      included, which broke arrow keys in the theme picker. Only keys
+      that type something are sent now, and never from inside a menu,
+      dialog or the picker.
+   E. The 35 switches in Settings had no accessible name and no visible
+      focus; text fields lost their focus ring.
+   F. The two file pickers (your texts, Import in Settings) could not be
+      reached by keyboard.
+   G. Choosing in the profile list reloaded the page on every arrow key
+      (WCAG 3.2.2). A Switch button does it now.
+   H. The home heading's word changed every four seconds forever, inside
+      a live region (WCAG 2.2.2). It settles within five seconds, silent.
+   I. Shortcuts: ? can be turned off (WCAG 2.1.4); on a Mac, Option+
+      letter in the typing surface types instead of navigating.
+   J. The features page no longer claims what the site does not do.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-keyboard-paths.mjs
+   (needs _site served; an OG_SKIP=1 build is fine) */
+import { chromium } from "playwright";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
+process.on("unhandledRejection", (e) => {
+  console.log(`  FAIL  unhandled rejection — ${e?.message ?? e}`);
+  console.log("\nRUN ABORTED — counts below are partial.");
+  process.exit(1);
+});
+
+const browser = await chromium.launch();
+const fresh = (opts = {}) => browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", ...opts });
+const active = (p) => p.evaluate(() => {
+  const a = document.activeElement;
+  return a ? { id: a.id || "", tag: a.tagName, inPanel: !!(a.closest && a.closest("#hamburger-panel")) } : null;
+});
+
+for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mode=time&duration=30"]]) {
+  console.log(`\n${label}: the typing input can always be left`);
+  for (const how of ["Escape", "Tab twice"]) {
+    const ctx = await fresh();
+    const p = await ctx.newPage();
+    await p.goto(B + path, { waitUntil: "load" });
+    await p.waitForSelector(".tt-char", { timeout: 15000 });
+    await p.waitForTimeout(500);
+    const start = await active(p);
+    chk(start && start.id === "tt-input", `${label}: the typing input has focus on load (desktop)`, JSON.stringify(start));
+    if (how === "Escape") { await p.keyboard.press("Escape"); await p.keyboard.press("Tab"); }
+    else { await p.keyboard.press("Tab"); await p.keyboard.press("Tab"); }
+    const after = await active(p);
+    chk(after && after.id !== "tt-input" && after.tag !== "BODY", `${label}: ${how} takes focus out to the next control`, JSON.stringify(after));
+    const ran = await p.evaluate(() => document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.state);
+    chk(ran !== "running", `${label}: and leaving did not start a run`, String(ran));
+    await ctx.close();
+  }
+}
+
+console.log("\nC. the closed menu drawer is out of the Tab order");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/about/", { waitUntil: "load" });
+  chk(await p.evaluate(() => document.getElementById("hamburger-panel").inert === true), "the closed drawer is inert");
+  let inPanel = 0;
+  for (let i = 0; i < 40; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && a.inPanel) inPanel++; }
+  chk(inPanel === 0, "forty Tabs from the top never land inside it", `${inPanel} did`);
+  await p.click("#hamburger-btn");
+  await p.waitForTimeout(300);
+  chk(await p.evaluate(() => document.getElementById("hamburger-panel").inert === false), "open, it is reachable");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(300);
+  chk(await p.evaluate(() => document.getElementById("hamburger-panel").inert === true), "closed again, it is inert again");
+  await ctx.close();
+}
+
+console.log("\nD. arrow keys stay with the theme picker on /practice/");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await p.click("#theme-toggle");
+  await p.waitForTimeout(250);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowDown");
+  const a = await p.evaluate(() => ({ id: document.activeElement.id, inPicker: !!document.activeElement.closest("#theme-picker") }));
+  chk(a.inPicker && a.id !== "tt-input", "ArrowDown moves within the picker, not to the typing input", JSON.stringify(a));
+  await ctx.close();
+}
+
+console.log("\nE. Settings switches and text fields");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/settings/", { waitUntil: "load" });
+  const names = await p.evaluate(() => [...document.querySelectorAll(".toggle input[type=checkbox]")].map((el) => {
+    const ids = (el.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
+    const name = ids.map((id) => (document.getElementById(id) || {}).textContent || "").join(" ").trim();
+    return { id: el.id, name };
+  }));
+  const unnamed = names.filter((n) => !n.name);
+  chk(names.length >= 35, "the switches are all there", `${names.length}`);
+  chk(unnamed.length === 0, "every switch has a name, its visible label", unnamed.map((n) => n.id).join(", "));
+  await p.keyboard.press("Shift");
+  const ring = await p.evaluate(() => {
+    const el = document.getElementById("pref-blindMode") || document.querySelector(".toggle input");
+    el.focus();
+    const track = el.parentElement.querySelector(".toggle__track");
+    return getComputedStyle(track).outlineStyle;
+  });
+  chk(ring && ring !== "none", "a focused switch shows a ring on its track", ring);
+  const field = await p.evaluate(() => {
+    const el = document.getElementById("pref-reportFrequency") || document.querySelector("select");
+    el.focus();
+    return getComputedStyle(el).outlineStyle;
+  });
+  chk(field && field !== "none", "a focused field keeps its ring", field);
+  await ctx.close();
+}
+
+console.log("\nF. both file pickers can be reached by keyboard");
+for (const [path, sel] of [["/custom/", ".uploader__browse"], ["/settings/", "#profile-import-button"]]) {
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  /* Playwright catches file choosers only once a listener exists, and
+     turning that on is asynchronous: registered just before the key
+     press, it lost the race now and then. Registered first, never. */
+  let choosers = 0;
+  p.on("filechooser", () => { choosers++; });
+  await p.goto(B + path, { waitUntil: "load" });
+  const tag = await p.evaluate((s) => { const el = document.querySelector(s); return el ? el.tagName : null; }, sel);
+  chk(tag === "BUTTON", `${path}: the picker is a real button`, String(tag));
+  if (tag) {
+    await p.focus(sel);
+    await p.keyboard.press("Enter");
+    await p.waitForTimeout(800);
+    chk(choosers > 0, `${path}: Enter on it opens the file chooser`, `${choosers}`);
+  }
+  await ctx.close();
+}
+
+console.log("\nG. choosing a profile does not reload until Switch is pressed");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const first = m.getActive();
+    m.addProfile("Second");
+    m.setActiveId(first.id);
+  });
+  await p.reload({ waitUntil: "load" });
+  let navigated = false;
+  p.on("framenavigated", (f) => { if (f === p.mainFrame()) navigated = true; });
+  await p.focus("#profile-select");
+  await p.keyboard.press("ArrowDown");
+  await p.waitForTimeout(800);
+  chk(!navigated, "an arrow key in the list changes nothing by itself");
+  chk(await p.evaluate(() => !document.getElementById("profile-switch").disabled), "and Switch is ready");
+  await Promise.all([p.waitForNavigation({ timeout: 10000 }).catch(() => null), p.click("#profile-switch")]);
+  const name = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().name);
+  chk(name === "Second", "Switch makes the chosen profile the open one", name);
+  await ctx.close();
+}
+
+console.log("\nH. the home heading settles, silently");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/", { waitUntil: "load" });
+  chk(await p.evaluate(() => !document.querySelector("[data-hero-rotor]").hasAttribute("aria-live")), "the changing word is not a live region");
+  await p.waitForTimeout(5000);
+  const w1 = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
+  await p.waitForTimeout(4500);
+  const w2 = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
+  chk(w1 === "better" && w2 === "better", "after five seconds it rests on its first word and stays", `${w1} / ${w2}`);
+  await ctx.close();
+}
+
+console.log("\nI. shortcuts");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.keyboard.press("Shift+Slash");
+  await p.waitForTimeout(200);
+  chk(await p.evaluate(() => !!(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open)), "? opens the shortcut list by default");
+  await p.keyboard.press("Escape");
+  await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.singleKeyShortcutsOff = true; return q; }); });
+  await p.reload({ waitUntil: "load" });
+  await p.keyboard.press("Shift+Slash");
+  await p.waitForTimeout(200);
+  chk(await p.evaluate(() => !(document.getElementById("shortcuts-overlay") && document.getElementById("shortcuts-overlay").open)), "with the setting on, ? does nothing");
+  await ctx.close();
+
+  const mac = await fresh();
+  await mac.addInitScript(() => Object.defineProperty(Navigator.prototype, "platform", { get: () => "MacIntel" }));
+  const m = await mac.newPage();
+  await m.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await m.waitForSelector(".tt-char", { timeout: 15000 });
+  await m.waitForTimeout(400);
+  const before = m.url();
+  await m.keyboard.press("Alt+KeyL");
+  await m.waitForTimeout(600);
+  chk(m.url() === before, "on a Mac, Option+L in the typing surface does not leave the page", m.url());
+  await m.evaluate(() => document.activeElement && document.activeElement.blur());
+  await Promise.all([m.waitForNavigation({ timeout: 5000 }).catch(() => null), m.keyboard.press("Alt+KeyL")]);
+  chk(/\/lessons\//.test(m.url()), "and outside a text field it still goes to Lessons", m.url());
+  await mac.close();
+}
+
+console.log("\nJ. the features page claims only what is true");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/features/", { waitUntil: "load" });
+  const text = await p.evaluate(() => document.body.innerText);
+  chk(!/Tested with WAVE/i.test(text) && !/44\s*[×x]\s*44/.test(text), "no claim of a WAVE test or of 44-pixel targets everywhere");
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

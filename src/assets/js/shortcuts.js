@@ -5,7 +5,17 @@
    the input-capture's "any printable key refocuses the typing input"
    behavior. Alt+key combinations don't conflict and work everywhere. */
 
+import { getActive } from "./profiles.js";
+
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+
+/* Settings -> Keyboard shortcuts. A one-key shortcut must be possible to
+   turn off (WCAG 2.1.4): speech input types characters, and a stray ?
+   should not open a dialog. Read per keypress so a change in another
+   tab applies at once. */
+function singleKeyOff() {
+  try { const p = getActive(); return !!(p && p.preferences && p.preferences.singleKeyShortcutsOff); } catch { return false; }
+}
 const ALT_LABEL = isMac ? "⌥" : "Alt";
 
 const SHORTCUTS = [
@@ -107,7 +117,7 @@ document.addEventListener("keydown", (e) => {
 
   // Plain `?` opens shortcuts — but ONLY when not focused on an input,
   // so typing "?" inside the typing surface or a search box passes through.
-  const isQuestionMark = !editable && (e.key === "?" || (e.shiftKey && e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey));
+  const isQuestionMark = !editable && !singleKeyOff() && (e.key === "?" || (e.shiftKey && e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey));
   if (isQuestionMark) { e.preventDefault(); e.stopPropagation(); open(); return; }
 
   // Esc closes any open dialog (shortcuts overlay, search palette).
@@ -123,7 +133,11 @@ document.addEventListener("keydown", (e) => {
   // Alt+R was the legacy restart binding — replaced by Tab+Enter on
   // the practice surface (handled in input-capture.js) since Alt+R
   // collides with NVIDIA GeForce overlay and other gaming overlays.
-  if (e.altKey && !e.ctrlKey && !e.metaKey) {
+  /* On a Mac, Option+letter is how accents and many letters are typed
+     (Option+E, Option+U; Option+L is ł on the Polish Pro layout). In a
+     text field or the typing surface it must type, not take the person
+     to another page. Elsewhere the shortcuts still work. */
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !(isMac && editable)) {
     const code = e.code || "";
     const letter = code.startsWith("Key") ? code.slice(3).toLowerCase() : (e.key || "").toLowerCase();
     if (letter === "t") { e.preventDefault(); e.stopPropagation(); window.toggleTheme && window.toggleTheme(); return; }
