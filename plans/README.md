@@ -10,6 +10,7 @@ Six plans for making GuerillaType ready for launch, written on 15 October 2026 f
 | [Design system and style guide](design-system.md) | Brand, tokens, components, layout, clean-up, and a living style guide. |
 | [Icons](icons.md) | One icon set, one meaning per symbol, complete app icons. |
 | [Copy](copy.md) | The voice, a glossary, and a revision of every word on the site. |
+| [Minimal UI](minimal-ui.md) | Four sections, a home page that is the test, a mode bar, focus mode, and a flatter look; two clicks to anywhere. Decided 17 October 2026. |
 
 ## What "best in class" means here
 
