@@ -549,7 +549,15 @@ export function decide(profileId, choice) {
   if (i < 0) return Promise.resolve(null);
   list[i] = { ...list[i], sync: choice === "account" ? joinedSync(true) : { mode: "local" } };
   selfSaving = true;
-  try { saveProfiles(list); } finally { selfSaving = false; }
+  let saved = false;
+  try { saved = saveProfiles(list); } finally { selfSaving = false; }
+  /* The browser refused the write. The answer was not kept, so the
+     question stays open and nothing is marked for upload: the person can
+     answer again once there is room. */
+  if (!saved) {
+    setState({ status: "error", message: "This browser has no room left to save that choice, so nothing changed. Free some space and try again." });
+    return Promise.resolve(null);
+  }
   if (choice === "account") markDirty([profileId]);
   setState({ pending: state.pending.filter((x) => x.id !== profileId) });
   return syncNow();
@@ -574,7 +582,13 @@ function onProfileAdded(ev) {
   if (i < 0 || list[i].sync) return;
   list[i] = { ...list[i], sync: joinedSync() };
   selfSaving = true;
-  try { saveProfiles(list); } finally { selfSaving = false; }
+  let saved = false;
+  try { saved = saveProfiles(list); } finally { selfSaving = false; }
+  // A refused write leaves the profile as it was: not joined, nothing to upload.
+  if (!saved) {
+    setState({ status: "error", message: "This browser has no room left to add that profile to your account. It stays on this device only until there is room." });
+    return;
+  }
   markDirty([id]);
   schedule(false);
 }
@@ -656,7 +670,15 @@ export function forgetAccount(accountId) {
     const s = list[i] && list[i].sync;
     if (s && s.account === accountId) { gone.add(list[i].id); const { sync, ...rest } = list[i]; list[i] = rest; }
   }
-  if (gone.size) { selfSaving = true; try { saveProfiles(list); } finally { selfSaving = false; } }
+  if (gone.size) {
+    selfSaving = true;
+    let saved = false;
+    try { saved = saveProfiles(list); } finally { selfSaving = false; }
+    /* The account is already gone on the server, so its link comes off
+       the bookkeeping below either way. A refused write means the profile
+       still names the deleted account on disk; say so. */
+    if (!saved) setState({ status: "error", message: "The account was deleted, but this browser has no room left to clear its link from your profiles. The link is still stored on this device." });
+  }
   // Only this account's pending uploads go; another account signed in
   // on this browser keeps its own.
   const dirty = readDirty();
