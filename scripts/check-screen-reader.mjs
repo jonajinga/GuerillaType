@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+/* A typing test a screen reader can follow (plans/accessibility.md,
+   phase 2).
+
+   Before this, a screen reader user with focus in the typing input
+   heard "Typing input" and nothing more: not the text, not a mistake,
+   not the result. The live speed readout sat in a live region that
+   changed on every frame, the restart and focus prompts were CSS
+   decoration, and the practice page had no heading. a11y/test-reader.js
+   now describes the input with the word to type and the next one, and
+   speaks what the setting "Read the test aloud" asks for.
+
+     A. The reader's helpers say keys and fingers as a person would.
+     B. No prompt lives in CSS, and the live numbers are never spoken.
+     C. Settings offers the three levels, each word by default.
+   In a browser (BASE_URL and a built _site; skipped, and said so,
+   without them):
+     D. The practice page's heading and title name the test.
+     E. The input is described by the word to type and the next one,
+        and the description moves with you.
+     F. "Each word": the start, then each new word, and no mistakes.
+     G. "Each word, and every mistake" says the mistake and the key.
+     H. "Nothing while you type": the start, then silence, then the
+        result. The result's heading takes focus.
+     I. A run too short to count says so.
+     J. A Spanish list marks its words as Spanish.
+     K. A lesson's description gives its keys and their fingers.
+     L. The restart and focus prompts are in the page, not in CSS.
+     M. The home page's sprint is read the same way, and a restarted
+        sprint is described before its first key.
+
+   Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
+          BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, resolve, join } from "node:path";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(resolve(ROOT, p), "utf8");
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 220) : ""}`);
+}
+
+const reader = await import(pathToFileURL(resolve(ROOT, "src/assets/js/a11y/test-reader.js")).href);
+
+console.log("\nA. keys and fingers, as a person says them");
+chk(reader.spokenFinger("L_index") === "left index finger", "L_index is the left index finger", reader.spokenFinger("L_index"));
+chk(reader.spokenFinger("R_pinky") === "right pinky finger", "R_pinky is the right pinky finger", reader.spokenFinger("R_pinky"));
+chk(reader.spokenFinger("R_thumb") === "right thumb", "R_thumb is the right thumb", reader.spokenFinger("R_thumb"));
+chk(reader.spokenKey(" ") === "space" && reader.spokenKey(";") === "semicolon" && reader.spokenKey("f") === "f", "space, semicolon and f are said by name");
+chk(reader.readAloudLevel({}) === "words" && reader.readAloudLevel({ readAloud: "shout" }) === "words", "with no setting, or a bad one, each word is read");
+chk(reader.readAloudLevel({ readAloud: "results" }) === "results", "a chosen level is kept");
+
+console.log("\nB. no prompt in CSS; the live numbers are silent");
+{
+  const walk = (d, out = []) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p, out); else if (e.name.endsWith(".css")) out.push(p); } return out; };
+  const prompts = [];
+  for (const f of walk(resolve(ROOT, "src/assets/css"))) {
+    const s = readFileSync(f, "utf8");
+    for (const m of s.matchAll(/content\s*:\s*"([^"]{8,})"/g)) if (/[a-z]{3,} [a-z]{2,}/i.test(m[1])) prompts.push(`${f.slice(ROOT.length + 1)}: ${m[1]}`);
+  }
+  chk(prompts.length === 0, "no sentence is written in a CSS content property", prompts.join(" | "));
+  const live = read("src/_includes/partials/practice/live-stats.njk");
+  chk(/id="tt-live"[^>]*aria-live="off"/.test(live), "the live speed, accuracy and time are not a live region");
+  const kb = read("src/_includes/partials/practice/live-keyboard.njk");
+  chk(/id="tt-live-keyboard-finger"[^>]*aria-live="off"/.test(kb), "nor is the on-screen keyboard's finger line, which changes with every key");
+}
+
+console.log("\nC. the setting");
+{
+  const s = read("src/settings.njk");
+  const sel = (s.match(/<select id="pref-readAloud"[\s\S]*?<\/select>/) || [""])[0];
+  const values = [...sel.matchAll(/value="([^"]+)"/g)].map((m) => m[1]);
+  chk(values.join(",") === "words,words-errors,results", "Settings offers the three levels, each word first", values.join(","));
+  chk(/"readAloud"/.test(read("src/assets/js/pages/settings-boot.js")), "and saves the choice");
+}
+
+const B = process.env.BASE_URL;
+if (!B) {
+  console.log("\n(D to M skipped: no BASE_URL. Serve _site and set BASE_URL to run them.)");
+} else {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const setLevel = (level) => page.evaluate(async (lv) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.readAloud = lv; p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false, test: false }); return p; });
+  }, level);
+  const surfaceText = () => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  const sr = () => page.evaluate(() => {
+    const input = document.getElementById("tt-input");
+    const ids = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    const words = document.querySelector("#tt-stage .tt-sr-words");
+    const live = document.querySelector("#tt-stage .tt-sr-live");
+    return {
+      ids, wordsId: words && words.id,
+      words: words ? words.textContent : null,
+      wordsLang: words ? [...words.querySelectorAll("[lang]")].map((e) => e.lang) : [],
+      live: live ? live.textContent : null,
+      liveAttr: live ? `${live.getAttribute("aria-live")}/${live.getAttribute("aria-atomic")}` : "",
+      described: ids.map((id) => (document.getElementById(id) || {}).textContent || "").join(" ").replace(/\s+/g, " ").trim(),
+    };
+  });
+  const settle = () => page.waitForTimeout(120);
+  const open = async (path, level) => {
+    await page.goto(B + "/", { waitUntil: "load" });
+    await setLevel(level);
+    await page.goto(B + path, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    await page.click("#tt-stage");
+    await settle();
+  };
+  const words = (t) => t.trim().split(/\s+/);
+
+  console.log("\nD. the heading and title name the test");
+  await open("/practice/?mode=time&duration=30", "words");
+  const head = await page.evaluate(() => ({ h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()), title: document.title }));
+  chk(head.h1.length === 1 && head.h1[0] === "Timed test, 30 seconds", "the page has one h1, \"Timed test, 30 seconds\"", head.h1.join(" | "));
+  chk(head.title === "Timed test, 30 seconds | GuerillaType", "and the title says the same", head.title);
+
+  console.log("\nE. the input is described by the word to type and the next");
+  const text = await surfaceText();
+  const [w1, w2, w3] = words(text);
+  let s = await sr();
+  chk(s.ids.includes(s.wordsId), "the input's aria-describedby points to the words line", s.ids.join(" "));
+  chk(s.words === `Type: ${w1}. Next: ${w2}.`, "before the first key it names the first word and the next", JSON.stringify(s.words));
+  chk(s.liveAttr === "polite/true", "the spoken line is a polite, whole-line live region", s.liveAttr);
+  chk(s.live === "", "and says nothing before the run starts", JSON.stringify(s.live));
+
+  console.log("\nF. \"Each word\": the start, each word, no mistakes");
+  await page.keyboard.type(w1[0], { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === "Started. Timed test, 30 seconds.", "the first key says the test has started", JSON.stringify(s.live));
+  await page.keyboard.type(w1.slice(1) + " ", { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.words === `Type: ${w2}. Next: ${w3}.`, "past the first word, the line names the second and third", JSON.stringify(s.words));
+  chk(s.live === w2, "and the second word is spoken", JSON.stringify(s.live));
+  await page.keyboard.type(w2[0] === "q" ? "z" : "q", { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === w2, "a mistake is not spoken at this level", JSON.stringify(s.live));
+  const speedQuiet = await page.evaluate(() => {
+    const v = document.querySelector('#tt-live [data-live="wpm"]');
+    for (let e = v; e; e = e.parentElement) { const a = e.getAttribute && e.getAttribute("aria-live"); if (a && a !== "off") return false; }
+    return true;
+  });
+  chk(speedQuiet, "the live speed is in no spoken region");
+
+  console.log("\nG. \"Each word, and every mistake\"");
+  await open("/practice/?mode=time&duration=30", "words-errors");
+  const gText = await surfaceText();
+  const g1 = words(gText)[0];
+  await page.keyboard.type(g1[0], { delay: 40 });
+  const wrong = g1[1] === "q" ? "z" : "q";
+  await page.keyboard.type(wrong, { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === `Mistake. Expected ${g1[1]}.`, "a wrong key is spoken with the key that was wanted", JSON.stringify(s.live));
+
+  console.log("\nH. \"Nothing while you type\", then the result");
+  await open("/practice/?mode=words&words=10", "results");
+  const hText = await surfaceText();
+  await page.keyboard.type(hText.slice(0, 1), { delay: 40 });
+  await settle();
+  s = await sr();
+  chk(s.live === "Started. Word count test, 10 words.", "the start is still said", JSON.stringify(s.live));
+  const firstSpace = hText.indexOf(" ");
+  await page.keyboard.type(hText.slice(1, firstSpace + 2), { delay: 60 });
+  await settle();
+  s = await sr();
+  chk(s.live === "Started. Word count test, 10 words.", "the next word is not spoken", JSON.stringify(s.live));
+  chk(s.words.startsWith(`Type: ${words(hText)[1]}.`), "though the description still moves", JSON.stringify(s.words));
+  await page.keyboard.type(hText.slice(firstSpace + 2), { delay: 110 });
+  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await page.waitForTimeout(300);
+  s = await sr();
+  chk(/^Test finished: \d+ words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
+  const focus = await page.evaluate(() => { const a = document.activeElement; return { tag: a && a.tagName, cls: a && a.className, text: a && a.textContent.trim() }; });
+  chk(focus.tag === "H2" && /results__heading/.test(focus.cls), "the results card's heading takes focus", `${focus.tag} ${focus.text}`);
+
+  console.log("\nI. a run too short to count");
+  await open("/practice/?mode=time&duration=30", "words");
+  await page.keyboard.type((await surfaceText()).slice(0, 3), { delay: 60 });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  s = await sr();
+  chk(s.live === "Test ended. Too short to count, so it was not saved.", "says it was too short and not saved", JSON.stringify(s.live));
+
+  console.log("\nJ. a Spanish list is marked as Spanish");
+  await open("/practice/?mode=time&duration=30&lang=es-1k", "words");
+  const langs = await page.evaluate(() => ({ text: document.getElementById("tt-text").getAttribute("lang") }));
+  s = await sr();
+  chk(langs.text === "es", "the text carries lang=\"es\"", langs.text);
+  chk(s.wordsLang.length === 2 && s.wordsLang.every((l) => l === "es"), "and so do the two words in the description", s.wordsLang.join(","));
+  await open("/practice/?mode=time&duration=30", "words");
+  const enLang = await page.evaluate(() => document.getElementById("tt-text").getAttribute("lang"));
+  s = await sr();
+  chk(enLang === null && s.wordsLang.length === 0, "an English list adds no lang of its own", String(enLang));
+
+  console.log("\nK. a lesson says its keys and their fingers");
+  await open("/practice/?lesson=1", "words");
+  s = await sr();
+  const lessonHead = await page.evaluate(() => ({ h1: document.getElementById("tt-heading").textContent, title: document.title }));
+  chk(s.ids[0] === "tt-lesson-header", "the input is described first by the lesson's header", s.ids.join(" "));
+  chk(/^Lesson \d+: /.test(lessonHead.h1) && lessonHead.title.startsWith(lessonHead.h1), "the heading and title name the lesson", `${lessonHead.h1} / ${lessonHead.title}`);
+  chk(/\b(left|right) (index|middle|ring|pinky) finger\b/.test(s.described), "the description names the fingers for the lesson's keys", s.described.slice(0, 200));
+  chk(/Type: \S+\./.test(s.described), "and then the word to type", s.described.slice(-80));
+
+  console.log("\nL. the prompts are in the page");
+  await open("/practice/?mode=time&duration=30", "words");
+  await page.keyboard.type((await surfaceText()).slice(0, 4), { delay: 60 });
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(150);
+  const armed = await page.evaluate(() => {
+    const p = document.querySelector("#tt-stage .tt-restart-prompt");
+    const st = document.getElementById("tt-stage");
+    const pseudo = [getComputedStyle(st, "::before").content, getComputedStyle(st, "::after").content];
+    return { text: p ? p.textContent : null, role: p && p.getAttribute("role"), shown: p ? getComputedStyle(p).display !== "none" : false, pseudo };
+  });
+  chk(armed.text === "Press Enter to restart, Tab to leave, or any other key to carry on." && armed.role === "status" && armed.shown, "Tab during a run shows the restart prompt as text in a status line", JSON.stringify(armed.text));
+  chk(armed.pseudo.every((c) => c === "none" || c === "normal" || c === '""'), "the stage draws no prompt of its own", armed.pseudo.join(" "));
+  await page.keyboard.press("x");
+  await page.waitForTimeout(150);
+  const disarmed = await page.evaluate(() => document.querySelector("#tt-stage .tt-restart-prompt").textContent);
+  chk(disarmed === "", "another key clears it", JSON.stringify(disarmed));
+  await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.waitForTimeout(200);
+  const unfocused = await page.evaluate(() => {
+    const p = document.querySelector("#tt-stage .tt-focus-prompt");
+    return p ? { visible: [...p.children].filter((c) => getComputedStyle(c).display !== "none" && getComputedStyle(p).display !== "none").map((c) => c.textContent).join(" ") } : null;
+  });
+  chk(unfocused && unfocused.visible === "Click or press a key to start", "out of focus, the stage says how to start, in text", unfocused && unfocused.visible);
+
+  console.log("\nM. the home page's sprint");
+  await page.goto(B + "/", { waitUntil: "load" });
+  await setLevel("words");
+  await page.goto(B + "/", { waitUntil: "load" });
+  await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await page.click("#tt-stage");
+  await settle();
+  const homeText = await surfaceText();
+  const [h1w, h2w] = words(homeText);
+  s = await sr();
+  chk(s.ids.includes(s.wordsId) && s.words === `Type: ${h1w}. Next: ${h2w}.`, "the input is described by the first word and the next", JSON.stringify(s.words));
+  await page.keyboard.type(h1w + " ", { delay: 50 });
+  await settle();
+  s = await sr();
+  chk(s.live === h2w, "the second word is spoken as you reach it", JSON.stringify(s.live));
+  await page.waitForSelector("#home-results:not([hidden])", { timeout: 22000 }).catch(() => {});
+  await page.waitForTimeout(600);
+  s = await sr();
+  chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the sprint is said", JSON.stringify(s.live));
+  const again = await page.$("#home-results-again");
+  chk(!!again, "the card has a button for another sprint");
+  if (again) {
+    await again.click();
+    await page.waitForTimeout(400);
+    const t2 = await surfaceText();
+    s = await sr();
+    chk(t2 !== homeText && s.words === `Type: ${words(t2)[0]}. Next: ${words(t2)[1]}.`, "a new sprint is described before its first key", JSON.stringify(s.words));
+  }
+
+  chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));
+  await browser.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -63,6 +63,9 @@
 </div>
 
 <div class="practice-page">
+  {# The page's heading, for a screen reader: it names the test, and
+     practice-boot.js rewrites it, with the page title, for each one. #}
+  <h1 id="tt-heading" class="sr-only">Practice</h1>
   {# Contextual back link -- populated by practice-boot based on the
      mode/source of the current session (book, quote, idiom, parable,
      poem, custom). Hidden by default. #}
@@ -150,6 +153,12 @@
     {# One-line summary of the run that just ended, painted by
        auto-advance in place of the results card. Hidden until the
        first advance; cleared on the first keystroke of the new run. #}
+    {# Said and shown after Tab arms a restart; filled and emptied by the
+       engine (typing-engine.js), so it is text a screen reader reads,
+       not CSS content it cannot. #}
+    <p class="tt-restart-prompt" role="status"></p>
+    {# Shown, by CSS, while the text is waiting for focus. #}
+    <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to start</span><span class="tt-focus-prompt__tap">Tap here to start typing</span></p>
     <p id="tt-last-run" class="tt-last-run" aria-live="polite" hidden></p>
     <div id="tt-text" class="tt-text" aria-live="off"></div>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite">Loading&hellip;</p>

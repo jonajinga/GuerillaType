@@ -25,8 +25,10 @@
 /* Restart-armed indicator: when the user presses Tab on the typing
    surface, this banner appears prompting Enter to confirm. It auto-
    dismisses after 2s if Enter doesn't follow (handled in JS). */
-.tt-stage[data-restart-armed="true"]::before{
-  content:"Press Enter to restart, Tab to leave, or any other key to carry on";
+/* The prompt is a real element (.tt-restart-prompt, filled by the
+   engine), so a screen reader reads it; it shows only while filled. */
+.tt-restart-prompt:empty{display:none}
+.tt-restart-prompt{
   display:block;text-align:center;
   margin:0 auto var(--space-3);padding:.5rem 1rem;
   background:var(--bg-0);
@@ -463,8 +465,17 @@ html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180
    automatically refocuses the input via the document-level
    keydown handler in input-capture.js. */
 .tt-stage[data-focused="false"]:not([data-state="running"]) .tt-text{filter:blur(2px)}
-.tt-stage[data-focused="false"]:not([data-state="running"])::after{
-  content:"Click or press a key to focus";
+/* The focus prompt is a real element (.tt-focus-prompt in the page),
+   shown here only while the text waits for focus, and worded for a
+   pointer or for touch. */
+.tt-focus-prompt{display:none;margin:0}
+.tt-focus-prompt__tap{display:none}
+html[data-touch="true"] .tt-focus-prompt__click{display:none}
+html[data-touch="true"] .tt-focus-prompt__tap{display:inline}
+.tt-stage[data-focused="false"]:not([data-state="running"]) .tt-focus-prompt,
+.tt-stage[data-mobile-waiting="true"] .tt-focus-prompt,
+html[data-touch="true"] .tt-stage[data-state="idle"] .tt-focus-prompt{
+  display:block;z-index:2;
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
   pointer-events:none;border-radius:var(--radius);
@@ -485,21 +496,8 @@ html[data-touch="true"] .tt-stage[data-state="idle"] .tt-caret{display:none}
    the "Tap here to start typing" prompt reads as the only call. */
 .tt-stage[data-mobile-waiting="true"] .tt-caret{display:none!important}
 .tt-stage[data-mobile-waiting="true"] .tt-text{filter:blur(2px)}
-html[data-touch="true"] .tt-stage[data-mobile-waiting="true"]::after{
-  content:"Tap here to start typing";
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
-  pointer-events:none;border-radius:var(--radius);
-}
-html[data-touch="true"] .tt-stage[data-state="idle"]::after{
-  content:"Tap here to start typing";
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
-  pointer-events:none;border-radius:var(--radius);
-}
-html[data-touch="true"] .tt-stage[data-focused="false"]:not([data-state="running"])::after{
-  content:"Tap here to start typing";
-}
+/* (The touch prompts, "Tap here to start typing", are the same
+   .tt-focus-prompt element, shown by the rule above.) */
 /* Touch + running: don't show any overlay -- the engine doesn't
    pause on focus loss, and the next tap on the surface refocuses
    the input automatically via input-capture's touchend handler. */

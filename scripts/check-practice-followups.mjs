@@ -330,7 +330,10 @@ const readSession = (pg) => pg.evaluate(() => {
      hidden typing input, whose own keydown handler swallowed Tab for
      the restart chord, so ten Tabs never reached the card at all. */
   const landed = await active();
-  chk(landed.id === "tt-results", "B. the results card takes focus when it appears", JSON.stringify(landed.key));
+  /* Since a11y phase 2 the card's heading takes focus, so that a
+     screen reader starts at "Here's how you did"; Tab from it walks the
+     card exactly as it did from the card. */
+  chk(landed.inCard && landed.tag === "H2", "B. the results card's heading takes focus when it appears", JSON.stringify(landed.key));
 
   /* An element with tabindex=-1 is not a tab stop. The run detail's
      word strip is one stop with the arrow keys inside it (the first

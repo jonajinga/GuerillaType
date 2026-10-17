@@ -25,6 +25,7 @@ import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as
 import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
 import { byId as achievementById } from "../engine/achievements.js";
 import { fingerForKey } from "../engine/layouts.js";
+import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
@@ -440,6 +441,9 @@ function isOwnText() {
 }
 
 let engine = null;
+/* What a screen reader hears during the run (a11y/test-reader.js);
+   attached to each engine as it starts, detached from the last. */
+let srReader = null;
 
 /* The settings the CURRENT run is actually typed under, in the shape
    share/codec.js turns into the link's bitmask. Not the profile's
@@ -1218,6 +1222,25 @@ function startEngine(target) {
   renderLessonHeader();
   renderBackLink();
   renderAttributionHeader();
+  /* The page's heading and title name the test, the words of a
+     non-English list carry their language, and a screen reader is
+     told the word to type, the next one, and how the run went
+     (accessibility plan, phase 2). After the lesson header, so the
+     input can be described by it. */
+  {
+    const name = testLabel();
+    const h = document.getElementById("tt-heading");
+    if (h) h.textContent = name;
+    document.title = `${name} | GuerillaType`;
+    const lang = listLang();
+    if (lang) textEl.setAttribute("lang", lang); else textEl.removeAttribute("lang");
+    if (srReader) srReader.detach();
+    srReader = attachTestReader(engine, {
+      host: stage, input: inputEl, label: name, lang,
+      level: readAloudLevel((getActive() || profile).preferences),
+      extraDescribedBy: ["tt-lesson-header"],
+    });
+  }
   // The toggle's key depends on what buildText() just resolved (a
   // corpus piece vs. a plain custom text), so sync it here, not at
   // module load.
@@ -1331,6 +1354,7 @@ function failReasonText(f) {
    does not carry them into the profile. No analytics event either:
    the finish events describe completed sessions. */
 function handleFailed(result) {
+  if (srReader) srReader.finish(result);
   result.lang = state.language;
   result.layout = state.layout;
   result._meta = {};
@@ -1343,6 +1367,7 @@ function handleFailed(result) {
 
 function handleFinish(result) {
   if (result.failed) { handleFailed(result); return; }
+  if (srReader) srReader.finish(result);
   result.lang = state.language;
   result.layout = state.layout;
   const wpm = Math.round(result.wpm || 0);
@@ -2287,6 +2312,37 @@ function renderBookReaderHeader() {
   }
 }
 
+/* The test on the page, in words: the page's heading and title, and
+   what a screen reader says when it starts. */
+function testLabel() {
+  const span = (sec) => (sec >= 60 && sec % 60 === 0 ? `${sec / 60} ${sec === 60 ? "minute" : "minutes"}` : `${sec} seconds`);
+  if (state.lessonId != null && state._lesson) return `Lesson ${lessonNumber()}: ${state._lesson.title}`;
+  if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
+  if (state.drillId) return "Drill";
+  if (state.bookSlug) return [state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
+  if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
+  if (state.mode === "time") return `Timed test, ${span(state.duration || 30)}`;
+  if (state.mode === "words") return `Word count test, ${state.words || 25} words`;
+  if (state.mode === "tape") return `Tape, ${span(state.duration || 15)}`;
+  if (state.mode === "tape-zen") return "Tape, with no clock";
+  if (state.mode === "zen") return "Zen, with no clock";
+  if (state.mode === "adaptive") return "Adaptive practice";
+  if (state.mode === "quote") return "A quote";
+  if (state.mode === "idiom") return "An idiom";
+  if (state.mode === "poem") return "A poem";
+  if (state.mode === "parable") return "A parable";
+  return "Practice";
+}
+
+/* The language of the run's words when they come from a non-English
+   list ("es" for es-1k), so they can be marked for a screen reader;
+   "" otherwise. */
+function listLang() {
+  if (!["time", "words", "tape", "tape-zen", "zen", "adaptive"].includes(state.mode)) return "";
+  const m = /^([a-z]{2})-\d+k$/.exec(state.language || "");
+  return m && m[1] !== "en" ? m[1] : "";
+}
+
 /* The open lesson's number in the course, or its id while the course
    has not loaded. */
 function lessonNumber() {
@@ -2310,7 +2366,7 @@ function renderLessonHeader() {
   const html = `
     <p class="tt-custom-eyebrow">Lesson ${lessonNumber()}${total ? ` of ${total}` : ""}</p>
     <h2 class="tt-custom-title">${htmlEscape(lesson.title || "")}</h2>
-    ${keys ? `<p class="tt-lesson-keys">Keys: <span class="tt-lesson-keys__set">${htmlEscape(keys)}</span></p>` : ""}
+    ${keys ? `<p class="tt-lesson-keys">Keys: <span class="tt-lesson-keys__set">${htmlEscape(keys)}</span><span class="sr-only">. ${htmlEscape([...lesson.keys].map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span></p>` : ""}
     <p class="tt-lesson-rule">Pass with ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster.</p>
   `;
   if (existing) {
@@ -2643,7 +2699,12 @@ function renderResults(r) {
      and so a screen reader starts at the heading and the numbers.
      preventScroll because the smooth scroll below owns the scrolling;
      without it the browser jumps first and then animates. */
-  try { resultsEl.focus({ preventScroll: true }); } catch {}
+  /* The heading takes focus (a11y phase 2), so a screen reader starts
+     at "Here's how you did" and the numbers under it; Tab from it walks
+     the card's buttons in order, as it did from the card. */
+  const resultsHeading = resultsEl.querySelector(".results__heading");
+  if (resultsHeading) resultsHeading.setAttribute("tabindex", "-1");
+  try { (resultsHeading || resultsEl).focus({ preventScroll: true }); } catch {}
   // Paint the per-word WPM chart, if we have at least two samples.
   if (r.perWordWpm && r.perWordWpm.length >= 2) {
     drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);

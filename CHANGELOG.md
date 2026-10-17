@@ -16,6 +16,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 
+## A typing test you can hear (2026-10-17)
+
+- A screen reader can now follow a test. The typing box names the word to type and the next one, and moves on as you do. Settings has a new choice, Read the test aloud: each word as you reach it (the default), each word and every mistake, or nothing while you type.
+- The start and the end of a test are said: "Started. Timed test, 30 seconds." and "Test finished: 54 words per minute, 97 percent accuracy." A run too short to count says so. The results card's heading takes focus when the card opens.
+- Your speed and the on-screen keyboard's finger hints are no longer read out during a run.
+- The prompts to start and to restart were drawn by the style sheet, where a screen reader cannot find them. They are now ordinary text on the page.
+- The practice page has a heading, and the browser tab names the test: "Timed test, 30 seconds", or "Lesson 1: Home row anchors".
+- Words from a list in another language are marked with that language, so a screen reader says them in it.
+- A lesson tells you its keys and which finger types each one before you start.
+
 ## Plain words (2026-10-16)
 
 - The words people read most are rewritten in one voice, plainly and truly: every page description and the link previews, the home page, the menus, the practice page's buttons and tooltips, the results card, every message, confirmation and error, and the 404, offline and inbox pages.

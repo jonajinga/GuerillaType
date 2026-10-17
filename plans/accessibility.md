@@ -70,6 +70,8 @@ New gate, `check-keyboard-paths`: on every template, Tab from page load reaches 
 
 Test by hand with NVDA and JAWS on Windows, VoiceOver on macOS and iOS, and TalkBack on Android. Write down what each one says on a short test, a lesson and a game, and keep the notes in `notes/`.
 
+**Done on 17 October 2026, apart from the hand tests.** Items 1 to 7 are built in `a11y/test-reader.js` and wired into the practice page and the home page's sprint. The setting is in Settings, under Screen reader, and each word is the default. Two live regions that would have spoken during a run were also silenced: the live numbers and the on-screen keyboard's finger line. New gate, `check-screen-reader` (`npm run screen-reader`, 46 checks). The hand tests are still to do; `notes/screen-reader-hand-tests.md` says what to try and what each step should say.
+
 ### Phase 3. Themes, contrast and comfort
 
 1. **Extend the theme gate** (`check-themes.mjs`) so that every theme must have:

@@ -152,7 +152,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* M7a look and feel. */
   "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
   /* Test behaviour card. */
-  "difficulty", "confidenceMode", "indicateTypos", "quickRestart"];
+  "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
+  /* What a screen reader hears during a test (a11y/test-reader.js). */
+  "readAloud"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 

@@ -245,8 +245,16 @@ export class TypingEngine {
           this.setHint("");
         }
       },
-      onRestartArmed: () => this.host.dataset.restartArmed = "true",
-      onRestartDisarmed: () => delete this.host.dataset.restartArmed,
+      onRestartArmed: () => {
+        this.host.dataset.restartArmed = "true";
+        const p = this.host.querySelector(".tt-restart-prompt");
+        if (p) p.textContent = "Press Enter to restart, Tab to leave, or any other key to carry on.";
+      },
+      onRestartDisarmed: () => {
+        delete this.host.dataset.restartArmed;
+        const p = this.host.querySelector(".tt-restart-prompt");
+        if (p) p.textContent = "";
+      },
     });
     // Mobile: skip auto-focus. iOS Safari + Chrome Android won't raise
     // the soft keyboard from a programmatic focus() call on page load
