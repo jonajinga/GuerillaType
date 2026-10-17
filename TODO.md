@@ -76,7 +76,6 @@ The list of 8 October was worked through on 15 October; what is left needs you.
 
 - [ ] A visit still stores a Default profile, its active id, the schema marker and a device id before the visitor has done anything. Storing nothing until the first save was built on 15 October and taken back, for two reasons. About twenty gates edit a stored profile straight after a page visit, among them the account gates, which cannot run in the cloud sandbox. And the inbox counts an announcement as unread only if it is newer than the profile, so a visitor who only reads would never see one marked unread. Worth doing as a task of its own, with those fixtures and the inbox rule settled together. (The harm the old behaviour did is fixed: the first Default now carries the schema marker, so a brand-new browser no longer goes through the schema 4 and 5 upgrades. `check-storage-migrations` and `check-polish-fixes` hold it.)
 - [ ] Public profiles have no preview image of their own; they share the generic card. A card per profile could only be drawn on request, which is the CPU cost the pre-rendered cards were chosen to avoid. Decide whether it is worth it once Workers Paid is funded. (Verified rows now have their Watch link.)
-- [ ] Read the terms of Colemak (colemak.com) and Sturdy (oxey.dev) by hand: the cloud session could not reach either site. The other five layouts were read on 15 October; see THIRD-PARTY-NOTICES.md, Keyboard layouts.
 
 ## Tooling notes
 
