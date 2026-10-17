@@ -14,7 +14,7 @@ You meant `the`, you typed `tge`. The wrong key was the right one's neighbor.
 
 Substitutions are the most common typing error and the easiest to fix. They mean your finger went to the wrong column. Two letters that look adjacent on the keyboard often have different fingers assigned, so a substitution suggests a finger drifted.
 
-The fix is reach drills. Open [Stage 4 -- Reach drills](/lessons/) and run the drill for the hand that produced the substitution. If you cannot tell which hand, run both.
+The fix is reach drills. Open [Stage 6: Reach drills](/lessons/) and run the drill for the hand that produced the substitution. If you cannot tell which hand, run both.
 
 ## Transposition
 
@@ -32,13 +32,13 @@ Omissions are the worst kind of error because they are the hardest to notice. Th
 
 Omissions usually come from a single finger that did not register. Either the keystroke was too light to trigger, or the finger lifted before it pressed. Both happen on tired hands.
 
-The fix is to take a break. Omission rates spike near the end of long sessions. If your last 100 chars have three omissions and your first 100 had zero, you are tired. Stop.
+The fix is to take a break. Omission rates spike near the end of a long practice. If your last 100 chars have three omissions and your first 100 had zero, you are tired. Stop.
 
 ## Doubling
 
 You meant `the`, you typed `tthe`. The same key registered twice.
 
-Doublings come from key-bounce on certain keyboards, or from a finger that pressed slightly too long. Almost always a hardware artifact, not a technique problem. Some keyboards have configurable key-repeat delay -- if doublings happen often, slow your repeat delay.
+Doublings come from key-bounce on certain keyboards, or from a finger that pressed slightly too long. Almost always a hardware artifact, not a technique problem. Some keyboards have a setting for key-repeat delay. If doublings happen often, slow your repeat delay.
 
 If they happen on a specific key over and over, the key may be wearing out. Common on heavily-used letters: e, t, a, n.
 
@@ -52,4 +52,4 @@ Look at the surrounding letters. If your worst character is `t` and your second-
 
 Errors are noise. A 3% error rate is normal. A 6% error rate is high and worth investigating. A 10% error rate means you are typing faster than your fingers can sustain, and the fix is to slow down.
 
-The number that matters most is not the error rate on any single session. It is the trend across many sessions. If your error rate is dropping over weeks, your practice is working. If it is rising, something has changed -- new keyboard, new posture, fatigue.
+The number that matters most is not the error rate on any single run. It is the trend across many runs. If your error rate is dropping over weeks, your practice is working. If it is rising, something has changed: a new keyboard, a new posture, fatigue.
