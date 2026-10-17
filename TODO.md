@@ -62,16 +62,13 @@ These need accounts, money or decisions only the owner can provide. In this orde
 
 From the adversarial sync review. The critical and high ones are fixed; these are medium or low. Ordered by how likely a person is to hit them.
 
-- [ ] The other sync save sites (decide, join, forget) ignore a write the browser refused for lack of room.
-- [ ] Restoring a backup on the same device never reads that device's own copy on the server before overwriting it.
-- [ ] A deletion made offline is dated when it is delivered, not when it was made; deletion decisions compare device clocks with the server's.
-- [ ] apply() can change the active profile while a run is in progress on another tab.
-- [ ] A restored backup that joins its account keeps only the larger side of each counter when both copies were used after the backup (the joining rule takes the maximum).
-- [ ] After Reset book, the old bookmark can come back from another device; a deleted custom text's entry can be restored.
-- [ ] Book marks saved before chapter fingerprints existed are merged into fingerprinted progress.
-- [ ] Importing a backup into an existing profile drops the file's words from one's own texts.
-- [ ] Importing a backup that carries a newer model reset into a syncing profile brings pre-reset per-key counts back.
-- [ ] After Clear missed words, a device that has not heard yet keeps a word's whole pre-reset count.
+Done on 17 October, on main: the refused-write check at decide, join and forget; a restore takes the account's copy first; the file's own missed words are kept; a book reset clears the bookmark too; deleting one of your texts always leaves its reset note; a newer model reset clears a syncing profile's per-finger and per-character counts; a mark saved before chapter fingerprints is not folded into fingerprinted progress. Also decided, not a bug: a joining backup keeps the larger side of each counter, because summing would count history both copies share, twice.
+
+Still open, with the decision taken for each:
+
+- [ ] A deletion made offline is dated when it is delivered, not when it was made. Needs a Worker change (the delete endpoint stamps its own time). Recommended: the device sends the time it made the deletion, and the server keeps the earlier of that and its own clock. Not built: it changes the API and needs the Worker tests run first.
+- [ ] apply() can change the active profile while a run is in progress on another tab. Needs a run-in-progress signal, with an expiry so a closed tab can't hold it. Not built.
+- [ ] After Clear missed words, a device that has not heard yet keeps a word's whole pre-reset count. A word typed again after the clear can carry pre-clear hits, because counts are not stored since the reset. Needs the counts to carry a reset-relative start. Not built.
 
 ## 7. Polish and housekeeping
 
