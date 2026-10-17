@@ -63,10 +63,11 @@
   // after a change, or when a page opens or comes back; 60 a minute is
   // several times what that adds up to. Together with the per-account
   // bounds in sync/routes.ts it makes what one account can cost finite.
-  // It does not make it small: a full account (about 600 rows per
-  // manifest) hammering this limit all day could still read more rows
-  // than D1's free daily allowance. The next step, if that is ever seen,
-  // is a revision stamp per account so an unchanged manifest costs one row.
+  // The revision stamp (migration 0009) makes it small as well: a client
+  // that already holds the current manifest is answered "unchanged" from
+  // the session lookup, one query, instead of the full list (a few
+  // hundred rows for a full account), and a session's "last used" time is written
+  // at most every five minutes rather than on every request.
   "ratelimits": [
     { "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
     { "name": "SYNC_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },

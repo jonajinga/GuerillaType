@@ -48,6 +48,13 @@ export const KEY_SYNC_DELETES = NS + "sync-deletes";
 // When this browser last compared itself with the account, so that not
 // every page load has to ask.
 export const KEY_SYNC_AT = NS + "sync-at";
+// The last manifest this browser read from the account, with the
+// account's revision at that moment: { account, rev, manifest }. Sent
+// back as GET /sync?rev=, so a server with nothing new answers
+// "unchanged" for one database read and the cycle plans from this copy,
+// which is exactly what the server would have sent. One value, so the
+// revision and the manifest can never be from different moments.
+export const KEY_SYNC_MANIFEST = NS + "sync-manifest";
 // The public profile switch as this browser last knew it, per account:
 // { account, on, profileId, sent }. A hint for the publisher
 // (sync/publish.js), which runs on every page while somebody is signed

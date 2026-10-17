@@ -38,7 +38,7 @@
      this cycle instead of being left out of the fold, because leaving a
      device out would subtract its work from the totals. */
 
-import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT } from "../storage.js";
+import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST } from "../storage.js";
 import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId } from "../profiles.js";
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
@@ -133,6 +133,61 @@ function lastLook() {
   return v && user && v.account === user.id && typeof v.at === "number" ? v.at : 0;
 }
 const hasWork = () => Object.keys(readDirty()).length > 0 || myDeletes().length > 0;
+
+/* The manifest, and what it costs to ask for it again.
+
+   Most looks at the account find nothing new: the page was opened, or
+   this device has just uploaded and nobody else has done anything. The
+   server keeps a revision per account that changes whenever anything the
+   manifest lists changes (workers/api migration 0009), and every manifest
+   says which revision it is. This browser keeps the last one it read,
+   with its revision, and sends the revision back. If the account is
+   still there, the answer is "unchanged" (one database read on the
+   server, nothing listed), and the cycle plans from the copy held here,
+   which is exactly what the server would have sent. Everything else in
+   the cycle runs as usual: queued deletions are delivered first, dirty
+   profiles are uploaded, and a download that failed last time is tried
+   again, because the plan is made from the profiles as they are now.
+
+   Kept as the fields planning reads and nothing else, whichever way the
+   manifest arrived, so a cycle plans identically from a fresh manifest
+   and from the held copy of it. One storage value holds both the
+   revision and the manifest, so they can never be from different
+   moments; a write the browser refuses leaves the previous pair, which
+   is still a true pair, and costs nothing but a full read next time. */
+const compactManifest = (m) => ({
+  profiles: (Array.isArray(m && m.profiles) ? m.profiles : []).filter((r) => r && typeof r.id === "string").map((r) => ({
+    id: r.id, name: typeof r.name === "string" ? r.name : "",
+    devices: (Array.isArray(r.devices) ? r.devices : []).filter((d) => d && typeof d.deviceId === "string")
+      .map((d) => ({ deviceId: d.deviceId, updatedAt: d.updatedAt })),
+  })),
+  deleted: (Array.isArray(m && m.deleted) ? m.deleted : []).filter((d) => d && typeof d.id === "string")
+    .map((d) => ({ id: d.id, deletedAt: d.deletedAt })),
+});
+function heldManifest(account) {
+  const v = readJson(KEY_SYNC_MANIFEST, null);
+  if (!v || v.account !== account || typeof v.rev !== "string" || !v.rev) return null;
+  const m = v.manifest;
+  if (!m || !Array.isArray(m.profiles) || !Array.isArray(m.deleted)) return null;
+  return v;
+}
+function holdManifest(account, rev, manifest) {
+  if (typeof rev === "string" && rev) writeJson(KEY_SYNC_MANIFEST, { account, rev, manifest }, false);
+  // A server that sent no revision: nothing to hold it against.
+  else writeJson(KEY_SYNC_MANIFEST, null, true);
+}
+async function readManifest(account) {
+  const held = heldManifest(account);
+  let got = await apiFetch(held ? `/sync?rev=${enc(held.rev)}` : "/sync", { quiet: true });
+  if (got && got.unchanged === true) {
+    if (held && got.rev === held.rev) return { manifest: held.manifest, unchanged: true };
+    // "Unchanged" from something this browser does not hold: ask in full.
+    got = await apiFetch("/sync", { quiet: true });
+  }
+  const manifest = compactManifest(got);
+  holdManifest(account, got && got.rev, manifest);
+  return { manifest, unchanged: false };
+}
 
 /* ---------------- bytes ---------------- */
 
@@ -244,9 +299,9 @@ async function cycle() {
     }
   }
 
-  // 2. What the account has.
+  // 2. What the account has: the copy held here when nothing has changed.
   let manifest;
-  try { manifest = await apiFetch("/sync", { quiet: true }); }
+  try { ({ manifest } = await readManifest(account)); }
   catch (e) { return give(e, result); }
   const remote = new Map((manifest.profiles || []).filter((r) => r && r.id).map((r) => [r.id, r]));
   const devicesOf = (id) => ((remote.get(id) || {}).devices || []).filter((d) => d && d.deviceId);
@@ -693,5 +748,6 @@ export function forgetAccount(accountId) {
   const rest = readDeletes().filter((d) => d.account !== accountId);
   writeJson(KEY_SYNC_DELETES, rest, !rest.length);
   writeJson(KEY_SYNC_AT, null, true);
+  if (heldManifest(accountId)) writeJson(KEY_SYNC_MANIFEST, null, true);
   stopSync();
 }

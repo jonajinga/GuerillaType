@@ -79,13 +79,38 @@ async function limitSync(env: Env, userId: string): Promise<void> {
   if (!success) throw new HttpError(429, "rate_limited", "Too many sync requests. Sync will try again shortly.");
 }
 
-/* GET /sync -- the manifest. Lists every blob the account has so a client
-   can fetch only what changed, and every profile that was deleted so a
-   client that still holds one knows. */
+/* GET /sync[?rev=] -- the manifest. Lists every blob the account has so a
+   client can fetch only what changed, and every profile that was deleted
+   so a client that still holds one knows.
+
+   Every answer carries `rev`, the account's revision (migration 0009),
+   which changes whenever anything listed here changes. A client that
+   sends back the revision of the manifest it already holds, and is still
+   current, is answered { unchanged: true, rev } from the session lookup
+   alone: one database read, however much the account holds.
+
+   A query parameter rather than ETag / If-None-Match on purpose. The API
+   is on another origin, and If-None-Match is not a CORS-safelisted
+   header: every manifest request would need a preflight, the ETag would
+   have to be exposed, and a 304 is not `ok` to fetch. A query parameter
+   keeps this a simple GET, and Cache-Control: no-store (json()) keeps any
+   cache out of it.
+
+   When something has changed, the revision sent back is read in the SAME
+   batch as the rows, which D1 runs as one transaction: the revision and
+   the list always describe the same moment. Returning the revision the
+   session lookup saw would pair it with rows that may already be newer
+   (harmless, a wasted full read next time); reading it after the rows
+   could pair rows from before a write with the revision after it, and the
+   client would then be told "unchanged" about a change it never saw. */
 export async function manifest(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const { user } = await requireUser(request, env, ctx);
+  const { user, syncRev } = await requireUser(request, env, ctx);
   await limitSync(env, user.id);
-  const [blobs, gone] = await env.DB.batch<any>([
+  const known = new URL(request.url).searchParams.get("rev");
+  if (known && syncRev && known === syncRev) {
+    return json({ unchanged: true, rev: syncRev }, request, env);
+  }
+  const [blobs, gone, revR] = await env.DB.batch<any>([
     env.DB.prepare(
       `SELECT profile_id, device_id, name, updated_at, bytes, checksum
          FROM profile_blobs WHERE user_id = ? ORDER BY updated_at DESC`,
@@ -93,7 +118,9 @@ export async function manifest(request: Request, env: Env, ctx: ExecutionContext
     env.DB.prepare(
       `SELECT profile_id, deleted_at FROM profile_tombstones WHERE user_id = ? ORDER BY deleted_at DESC`,
     ).bind(user.id),
+    env.DB.prepare(`SELECT sync_rev FROM users WHERE id = ?`).bind(user.id),
   ]);
+  const rev = revR?.results?.[0]?.sync_rev;
 
   const profiles = new Map<string, any>();
   for (const r of blobs?.results ?? []) {
@@ -105,7 +132,7 @@ export async function manifest(request: Request, env: Env, ctx: ExecutionContext
     });
   }
   const deleted = (gone?.results ?? []).map((r: any) => ({ id: r.profile_id, deletedAt: r.deleted_at }));
-  return json({ profiles: [...profiles.values()], deleted }, request, env);
+  return json({ profiles: [...profiles.values()], deleted, rev: typeof rev === "string" ? rev : "" }, request, env);
 }
 
 /* GET /sync/:profileId/:deviceId -- one device's bytes. */
