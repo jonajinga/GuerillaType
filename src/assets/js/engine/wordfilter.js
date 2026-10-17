@@ -72,12 +72,14 @@ nigger niggers nigga niggas faggot faggots
 `);
 
 /* The parts of a word to test: the whole of it, lower-cased, with the
-   punctuation around it gone, and each piece between hyphens and
-   apostrophes ("bull-shit", "fuck's"). */
+   punctuation around it gone, and each piece between hyphens,
+   apostrophes or any other mark ("bull-shit", "fuck's", and "a;ass",
+   which the home-row lessons can generate because ";" is one of
+   their keys). */
 export function wordParts(word) {
   const w = String(word).normalize("NFC").toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
   if (!w) return [];
-  const parts = w.split(/[-'’]+/).filter(Boolean);
+  const parts = w.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return parts.length > 1 ? [w, ...parts] : [w];
 }
 
