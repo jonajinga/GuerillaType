@@ -71,6 +71,9 @@ export class TypingEngine {
     this.liveEl = opts.liveEl;          // element receiving live stat updates
     this.timerEl = opts.timerEl;        // optional progress bar fill
     this.onFinish = opts.onFinish || (() => {});
+    // Told when a run starts (true, and again while it goes on) and ends (false).
+    this.onRunning = opts.onRunning || (() => {});
+    this.runMarkAt = 0;
     this.onTick = opts.onTick || (() => {});
     this.onError = opts.onError || (() => {});
     this.onCorrect = opts.onCorrect || (() => {});
@@ -735,6 +738,18 @@ export class TypingEngine {
     this.tickLive();
   }
 
+  // The run-in-progress mark, refreshed at most every few seconds.
+  markRun(on) {
+    if (on) {
+      const now = Date.now();
+      if (now - this.runMarkAt < 3000) return;
+      this.runMarkAt = now;
+    } else {
+      this.runMarkAt = 0;
+    }
+    try { this.onRunning(on); } catch {}
+  }
+
   beginRunning(ts) {
     this.running = true;
     this.startTs = ts;
@@ -742,9 +757,11 @@ export class TypingEngine {
     this.lastWordStartTs = ts;
     this.host.dataset.state = "running";
     this.setHint("");
+    this.markRun(true);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
     const loop = () => {
       if (!this.running) return;
+      this.markRun(true);
       this.tickLive();
       // Don't tick the deadline while paused.
       if (!this._pauseAt && (this.mode === "time" || this.mode === "tape" || this.timed) && this.now() - this.startTs >= this.duration) {
@@ -916,6 +933,7 @@ export class TypingEngine {
     this.updateLive(w, acc, ms);
     this.finished = true;
     this.running = false;
+    this.markRun(false);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
     if (w > 250) this.suspect = true;
     this.host.dataset.state = "done";

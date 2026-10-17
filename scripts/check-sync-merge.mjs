@@ -62,7 +62,7 @@ function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 300
     const c = p.perCharDetail[k] || { n: 0, errors: 0, sumMs: 0, lastSeen: null, lastError: null }; c.n += n; c.sumMs += n * 100; c.lastSeen = Date.parse(stamp); p.perCharDetail[k] = c;
     const f = p.perFinger["L-index"] || { n: 0, errors: 0, sumMs: 0 }; f.n += n; f.sumMs += n * 100; p.perFinger["L-index"] = f;
   }
-  for (const w of miss) { const e = p.missedWords[w] || { n: 0, last: 0 }; e.n++; e.last = Date.parse(stamp); p.missedWords[w] = e; }
+  for (const w of miss) { const e = p.missedWords[w] || { n: 0, last: 0, since: Date.parse(stamp) }; e.n++; e.last = Date.parse(stamp); p.missedWords[w] = e; }
   p.modelAt = stamp;
   return dev;
 }
@@ -343,6 +343,20 @@ test("clearing the missed-words list on one device clears it on the others, and 
   type(b, { day: "2026-03-03", miss: ["dog"] });
   catchUp(a, [upload(b)]);
   eq(Object.keys(a.p.missedWords), ["dog"]);
+});
+
+test("a device that has not heard of a clear keeps only what it missed after the clear", () => {
+  const a = device("devA"), b = device("devB");
+  // B misses "fox" five times before the clear, on the same day.
+  type(b, { day: "2026-03-01", miss: ["fox", "fox", "fox", "fox", "fox"] });
+  // A clears the list on 2 March; B has not heard yet.
+  a.p.resets = { missed: "2026-03-02T00:00:00.000Z" };
+  // B misses "fox" once more, and "dog" for the first time, after the clear.
+  type(b, { day: "2026-03-03", miss: ["fox", "dog"] });
+  catchUp(a, [upload(b)]);
+  // The five pre-clear misses are gone; "dog", missed after the clear, stays.
+  eq(Object.keys(a.p.missedWords), ["dog"]);
+  eq(a.p.missedWords.dog.n, 1);
 });
 
 test("the missed-words list is trimmed to the same cap the recorder uses", () => {

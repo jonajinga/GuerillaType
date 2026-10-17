@@ -5,6 +5,9 @@
 const NS = "tt:";
 export const KEY_PROFILES = NS + "profiles";
 export const KEY_ACTIVE = NS + "active-profile";
+// The profile a run is typing into right now, with a time it was last seen
+// going. Other tabs read it so a sync does not drop that profile mid-run.
+export const KEY_RUNNING = NS + "running";
 // NB: there is deliberately no KEY_SETTINGS. "tt:settings" was declared
 // and included in the old wipe list but never read or written by anything
 // -- settings live in profile.settings / profile.preferences.

@@ -602,8 +602,19 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
         const e = src[w];
         if (!e || typeof e !== "object") continue;
         if (resetCovers(resets, num(e.last), "missed")) continue;
+        /* The count only holds misses made since the latest clear. An entry
+           that started before it (a device that has not heard about the
+           clear yet) has its count dropped, and keeps only what it missed
+           after the clear. Entries from before `since` existed count as
+           started before any clear. */
+        const clearedAt = ms(resets["missed"]);
+        const started = num(e.since);
+        const n = clearedAt && started <= clearedAt ? 0 : num(e.n);
+        if (n <= 0) continue;
         const cur = out[w];
-        out[w] = cur ? { n: max(cur.n, e.n), last: max(cur.last, e.last) } : { n: num(e.n), last: num(e.last) };
+        out[w] = cur
+          ? { n: max(cur.n, n), last: max(cur.last, e.last), since: cur.since && started ? Math.min(cur.since, started) : started }
+          : { n, last: num(e.last), since: started };
         // The mark that keeps a word of one's own text off the wire
         // survives the fold; only a public sighting removes it, and
         // that happens in the recorder, not here.

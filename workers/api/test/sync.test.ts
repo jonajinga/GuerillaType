@@ -228,6 +228,21 @@ describe("sync", () => {
     expect((await SELF.fetch("https://api.test/sync/not-a-uuid", { method: "DELETE", headers: h })).status).toBe(400);
   });
 
+  it("a deletion made offline is dated when it was made, and a future time from a fast clock is refused", async () => {
+    const { h } = await signIn();
+    await put(PROFILE, DEV_A, "a", h);
+    const made = "2026-03-01T10:00:00.000Z";
+    const late = await (await SELF.fetch(`https://api.test/sync/${PROFILE}?madeAt=${encodeURIComponent(made)}`, { method: "DELETE", headers: h })).json<any>();
+    expect(late.deletedAt).toBe(made);
+    const future = "2999-01-01T00:00:00.000Z";
+    const ahead = await (await SELF.fetch(`https://api.test/sync/${OTHER}?madeAt=${encodeURIComponent(future)}`, { method: "DELETE", headers: h })).json<any>();
+    expect(ahead.deletedAt > "2999").toBe(false);
+    expect(Date.parse(ahead.deletedAt)).toBeLessThan(Date.parse(future));
+    // A malformed time is ignored, and the server's own time is used.
+    const junk = await (await SELF.fetch(`https://api.test/sync/${OTHER}?madeAt=not-a-date`, { method: "DELETE", headers: h })).json<any>();
+    expect(Date.parse(junk.deletedAt)).toBeGreaterThan(Date.parse("2026-06-01T00:00:00.000Z"));
+  });
+
   it("one account's deletion says nothing to another account, and goes when the account goes", async () => {
     const a = await signIn("a@example.com", "1");
     const b = await signIn("b@example.com", "2");

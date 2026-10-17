@@ -305,7 +305,9 @@ export function recordSession(result, modelSerialized, link) {
         const own = !!(link && (link.own || link.customId || link.mode === "custom" || isCustomBookSlug(link.bookSlug)));
         const fromMissedList = !!(link && link.language === "missed");
         for (const word of missed) {
-          const cur = p.missedWords[word] || { n: 0, last: 0 };
+          // `since`: when this count started. A clear made on another device
+          // after that drops the count when the two are merged (sync/merge.js).
+          const cur = p.missedWords[word] || { n: 0, last: 0, since: now };
           cur.n += 1;
           cur.last = now;
           if (own) cur.c = 1; else if (!fromMissedList) delete cur.c;
