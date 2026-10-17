@@ -12,22 +12,27 @@
      - American spelling ("favorite", "behavior", "color", "license");
      - no exclamation marks.
 
-   It fails only on the areas the copy plan has finished, and reports the
-   rest, so that each later phase switches its own area on. Finished
-   (copy phase 2, 16 October 2026):
+   Every area is a gate (copy phase 2, 16 October 2026; phases 4 and 5
+   and the rest of the templates, 17 October):
      A. every page description, and the site's own;
      B. the home, 404, offline and inbox pages;
      C. the menus (src/_data/megamenu.js) and the menu panel;
      D. the practice page's toolbar, tooltips, mode bar and keyboard;
      E. the help behind "How does this work?";
      F. every toast, confirmation, prompt, and error a reader sees;
-     G. the results card.
-   Public-domain texts, quotes and the like are never checked: they are
-   typed as their authors wrote them.
+     G. the results card;
+     H. every other page, post and template, front matter and macro
+        arguments included;
+     I. the catalogs: challenge, drill, word-list, lesson, stage and
+        achievement names and descriptions.
+   Public-domain texts, quotes, lesson texts, word lists and the like are
+   never checked: they are typed as their authors wrote them. A phrase
+   that only looks like a broken rule (a sign-in session, a proper name)
+   is excused by exact match in ALLOWED below, never by a looser rule.
 
    Usage: node scripts/check-voice.mjs            (npm run voice)
-          node scripts/check-voice.mjs --report   also list every hit in the
-                                                  areas not yet finished */
+          node scripts/check-voice.mjs --report   also list every line that
+                                                  breaks a rule in H and I */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join, relative } from "node:path";
@@ -39,7 +44,9 @@ function chk(ok, label, detail = "") {
   if (ok) pass++; else fail++;
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`);
 }
-const read = (p) => readFileSync(join(ROOT, p), "utf8");
+/* Read with LF line ends, so a Windows checkout (core.autocrlf) is read
+   exactly as CI reads it. */
+const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /* ── the rules ─────────────────────────────────────────────────────── */
 const BRITISH = ["favourite", "favourites", "favourited", "behaviour", "behaviours", "colour", "colours", "coloured", "licence", "licences",
@@ -63,9 +70,33 @@ const NEVER = [
   [/\bcorpus\b/i, "\"corpus\": the library"],
 ];
 
+/* Exact phrases that look like a broken rule and are not one. Each is
+   removed from the text before the rules run, so the rest of the same
+   sentence is still checked. Keep this list short and exact: a phrase
+   goes here only when it is a sign-in session, a proper name, or a
+   real file name, never to excuse copy that should be rewritten. */
+const ALLOWED = [
+  // "session" in the one sense the glossary keeps: being signed in.
+  "one cookie holds your session",           // guide, privacy (the cookie)
+  "one first-party cookie holds your session", // privacy
+  "per session, when it started",             // privacy: what is stored per sign-in
+  "A session lasts 30 days at most",          // privacy: how long a sign-in lasts
+  "an expired session's record",              // privacy
+  "Sessions may be ended",                    // terms: sign-ins may be ended
+  "No cookies for tracking, sessions, or",    // guide, privacy (no session cookie when signed out)
+  "every profile copy, every session, every link", // privacy: what deleting an account deletes
+  // An analytics visit, in Umami's own words, on the privacy page.
+  "Umami uses anonymous hash-based session keys",
+  // Proper names and real file names, spelled as their owners spell them.
+  "Ubuntu Font Licence",                      // the license's own title
+  "O Pioneers!",                              // Willa Cather's novel, a lesson title
+  "Kipling: If—",                             // Kipling's poem is titled "If—", a lesson title
+];
+
 function problems(text) {
   const out = [];
-  const t = String(text);
+  let t = String(text);
+  for (const phrase of ALLOWED) t = t.split(phrase).join(" ");
   if (/[—–]/.test(t)) out.push("dash");
   if (/\s--\s/.test(t)) out.push("\" -- \" as a dash");
   if (/\b(?:we|our|ours|we're|we've|we'll|we'd)\b/i.test(t) || /\bus\b/.test(t)) out.push("\"we\"");
@@ -79,15 +110,37 @@ function problems(text) {
 
 /* ── what a reader sees in each kind of file ───────────────────────── */
 const ATTRS = /\b(?:data-tip|aria-label|title|placeholder|alt|aria-description)="([^"]*)"/g;
+/* The words a reader sees in a page or template: its text, the
+   attributes above, and the copy in its front matter (title, lede, call
+   to action ...). Code is not copy: <code>, Markdown `code` spans, and
+   the address half of a Markdown link ("](/settings/#test-behaviour)")
+   are dropped, so a file name or an anchor is never read as a sentence. */
+const FM_COPY_KEYS = /^\s*-?\s*(?:title|eyebrow|lede|description|body|label|heading|subtitle|summary|intro|note|cta_?\w*):\s*(.+)$/;
+function frontMatterCopy(fm) {
+  const out = [];
+  for (const line of fm.split("\n")) {
+    const m = line.match(FM_COPY_KEYS);
+    if (m && !/^["'{\[]/.test(m[1].trim())) out.push(m[1]);
+  }
+  for (const q of fm.match(/"(?:[^"\\\n]|\\.)*"/g) || []) out.push(q.slice(1, -1));
+  return out.map((s) => s.replace(/{{[\s\S]*?}}/g, " ")).filter((s) => /[A-Za-z]{2,}\s+[A-Za-z]/.test(s) && !/^\/\S*$/.test(s.trim()));
+}
 function templateCopy(src) {
-  let s = src.replace(/^---[\s\S]*?\n---\n/, "");
+  const fm = (src.match(/^---\n([\s\S]*?)\n---\n/) || [])[1] || "";
+  let s = src.replace(/^---\n[\s\S]*?\n---\n/, "");
   s = s.replace(/{#[\s\S]*?#}/g, " ").replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<svg[\s\S]*?<\/svg>/gi, " ").replace(/<code>[\s\S]*?<\/code>/gi, " code ");
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ").replace(/<code>[\s\S]*?<\/code>/gi, " code ")
+    .replace(/`[^`\n]*`/g, " code ").replace(/\]\([^)\s]*\)/g, "]");
   const attrs = [...s.matchAll(ATTRS)].map((m) => m[1]);
+  /* Words passed to a macro or set in a tag ({{ cf.text("Drill title",
+     hint="...") }}, {% set note = "..." %}) are shown too. */
+  const tagged = (s.match(/{%[\s\S]*?%}|{{[\s\S]*?}}/g) || []).flatMap((t) =>
+    (t.match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g) || []).map((q) => q.slice(1, -1)))
+    .filter((q) => /[A-Za-z]{2,}\s+[A-Za-z]/.test(q) && !/^[.#][\w-]|^\/|https?:\/\//.test(q));
   s = s.replace(/{%[\s\S]*?%}/g, " ").replace(/{{[\s\S]*?}}/g, " ");
   const text = s.replace(/<[^>]+>/g, " ");
-  return [text, ...attrs].join("\n").replace(/&nbsp;|&middot;|&amp;|&hellip;|&times;|&rsquo;/g, " ");
+  return [text, ...attrs, ...tagged, ...frontMatterCopy(fm)].join("\n").replace(/&nbsp;|&middot;|&amp;|&hellip;|&times;|&rsquo;/g, " ");
 }
 /* A script without its comments, so a remark about the code is not read
    as copy ("//" inside a string, as in a URL, is left alone). */
@@ -188,19 +241,59 @@ console.log("\nG. the results card");
   area("the results card keeps the voice", items);
 }
 
-/* ── the rest, reported ────────────────────────────────────────────── */
-console.log("\nThe rest of the site (reported, not yet a gate)");
+console.log("\nH. every other page and template");
 {
-  const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk"]);
-  const rest = [];
-  for (const p of pages) if (!done.has(p) && !/_includes\/partials\/(practice|nav\/hamburger)/.test(p)) {
-    for (const pr of problems(templateCopy(read(p)))) rest.push(`${p}: ${pr}`);
+  const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk", "src/_includes/partials/nav/hamburger-panel.njk",
+    "src/_includes/partials/practice/typing-shell.njk", "src/_includes/partials/practice/mode-bar.njk", "src/_includes/partials/practice/live-keyboard.njk"]);
+  const items = [];
+  for (const p of pages) if (!done.has(p)) {
+    const src = read(p);
+    /* A template that writes a script, a feed or a data file (sw.js,
+       feed.xml, /data/*.json ...) has no page text: only its strings
+       are read, and its code comments are not. */
+    const out = ((src.match(/^---\n[\s\S]*?\n---\n/) || [""])[0].match(/^permalink:\s*["']?([^"'\n]*)/m) || [])[1] || "";
+    if (/\.(?:js|json|xml|txt|webmanifest)$/.test(out.trim())) {
+      items.push([p, strings(src.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/{[{%#][\s\S]*?[}%#]}/g, " ")).filter(isCopy).join("\n")]);
+    } else {
+      /* Line by line, so a failure names the sentence, not just the file. */
+      for (const line of templateCopy(src).split("\n")) if (line.trim()) items.push([p, line.replace(/\s+/g, " ").trim()]);
+    }
   }
-  const byRule = {};
-  for (const h of rest) { const r = h.split(": ").slice(1).join(": ").replace(/".*"/, "\"…\""); byRule[r] = (byRule[r] || 0) + 1; }
-  console.log(`  note  ${rest.length} matches in ${new Set(rest.map((h) => h.split(":")[0])).size} other pages and templates: ` +
-    Object.entries(byRule).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${r} ${n}`).join(", "));
-  if (REPORT) for (const h of rest) console.log(`        ${h}`);
+  chk(items.length > 1500, `the pages and templates are read (${items.length} lines in ${new Set(items.map((i) => i[0])).size} files)`);
+  area("their copy keeps the voice", items);
+  if (REPORT) for (const [where, text] of items) { const pr = problems(text); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${text.slice(0, 200)}`); }
+}
+
+console.log("\nI. the catalogs");
+{
+  /* What each catalog shows a reader: names, titles and descriptions.
+     The words, lesson texts and quotes themselves are typed, not read,
+     and are left as their authors wrote them. */
+  const FIELDS = new Set(["name", "title", "label", "desc", "blurb", "summary", "flavor", "bestFor", "group", "hint", "tagline", "note"]);
+  const pick = (where, v, out, key = "") => {
+    if (Array.isArray(v)) v.forEach((x) => pick(where, x, out, key));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) pick(where, x, out, k);
+    else if (typeof v === "string" && FIELDS.has(key)) out.push([`${where} ${key}`, v]);
+    return out;
+  };
+  const load = async (p) => import(pathToFileURL(join(ROOT, p)).href);
+  const cwd = process.cwd();
+  process.chdir(ROOT); // wordlists.js counts its words relative to the repo
+  const items = [];
+  try {
+    pick("challenges.js", (await load("src/_data/challenges.js")).default, items);
+    pick("drills.js", (await load("src/_data/drills.js")).default, items);
+    pick("wordlists.js", (await load("src/_data/wordlists.js")).default, items);
+    pick("lessons.js", (await load("src/_data/lessons.js")).default, items);
+    pick("course.js", (await load("src/assets/js/engine/course.js")).STAGES, items);
+    pick("modes.js", (await load("src/_data/modes.js")).default, items);
+    pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ACHIEVEMENTS, items);
+    pick("navigation.js", (await load("src/_data/navigation.js")).default, items);
+    for (const a of (await load("src/_data/announcements.js")).default) items.push(["announcements.js", `${a.title || ""}\n${a.body || ""}`]);
+  } finally { process.chdir(cwd); }
+  chk(items.length > 1000, `catalog names and descriptions are read (${items.length})`);
+  area("challenges, drills, word lists, lessons, stages and achievements keep the voice", items);
+  if (REPORT) for (const [where, text] of items) { const pr = problems(text); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${text.slice(0, 200)}`); }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
