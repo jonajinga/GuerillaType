@@ -29,7 +29,7 @@
           node scripts/check-voice.mjs --report   also list every hit in the
                                                   areas not yet finished */
 import { readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve, join, relative } from "node:path";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -153,7 +153,7 @@ area("their copy keeps the voice", ["src/index.njk", "src/404.njk", "src/offline
 
 console.log("\nC. the menus");
 {
-  const menu = (await import(join(ROOT, "src/_data/megamenu.js"))).default;
+  const menu = (await import(pathToFileURL(join(ROOT, "src/_data/megamenu.js")).href)).default;
   const items = menu.flatMap((s) => [[`menu ${s.label}`, s.label], ...(s.featured ? [[`featured ${s.label}`, `${s.featured.title} ${(s.featured.cta || {}).label || ""}`]] : []),
     ...s.groups.flatMap((g) => [[`group ${g.title}`, g.title], ...g.items.map((i) => [`item ${i.label}`, `${i.label}. ${i.desc || ""}`])])]);
   items.push(["hamburger-panel.njk", templateCopy(read("src/_includes/partials/nav/hamburger-panel.njk"))]);
