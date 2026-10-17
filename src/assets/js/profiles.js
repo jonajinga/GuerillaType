@@ -1,4 +1,4 @@
-import { read, write, writeText, getMeta, setMeta, getDeviceId, KEY_PROFILES, KEY_ACTIVE, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { read, write, writeText, getMeta, setMeta, getDeviceId, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
@@ -262,6 +262,23 @@ export function getActiveId(list) {
   return id || null;
 }
 export function setActiveId(id) { write(KEY_ACTIVE, id); }
+
+/* A run in progress marks the profile it types into. The mark is refreshed
+   while the run goes on; a closed tab's mark stops counting after a few
+   seconds, so it cannot hold a profile forever. */
+const RUN_FRESH_MS = 8000;
+export function markRunning(on) {
+  try {
+    if (!on) { localStorage.removeItem(KEY_RUNNING); return; }
+    // Read the stored id directly: this runs in the typing loop, and parsing
+    // every profile here would cost a frame each time.
+    write(KEY_RUNNING, { p: read(KEY_ACTIVE, null), at: Date.now() });
+  } catch {}
+}
+export function runningProfileId() {
+  const v = read(KEY_RUNNING, null);
+  return v && typeof v === "object" && v.p && Date.now() - (v.at || 0) < RUN_FRESH_MS ? v.p : null;
+}
 
 export function getActive() {
   const ps = getProfiles();

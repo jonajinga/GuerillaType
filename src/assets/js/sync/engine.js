@@ -39,7 +39,7 @@
      device out would subtract its work from the totals. */
 
 import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT } from "../storage.js";
-import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile } from "../profiles.js";
+import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId } from "../profiles.js";
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
 import { planSync, describeSync, lastActivity } from "./reconcile.js";
@@ -342,6 +342,11 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
     if (step.action === "ask") { pending.push({ id: step.id, name: step.name }); continue; }
 
     if (step.action === "discard-empty" || step.action === "drop-deleted") {
+      /* A run is typing into this profile right now, in this tab or
+         another. Dropping it would move that run's progress to whatever
+         profile is opened next. It is left alone; the next cycle after
+         the run ends decides again. */
+      if (step.id === runningProfileId()) continue;
       byId.delete(step.id);
       clearDirty(step.id, ANY);
       changed = true;
