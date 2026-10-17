@@ -14,8 +14,8 @@ description: "Terms of use for GuerillaType."
 ## What you agree to
 
 - Don't try to break the site for other users (DDoS, automated abuse).
-- Custom texts you upload are yours — you're responsible for having the right to use them.
-- Stats are best-effort; suspect-flagged sessions may be excluded from "bests".
+- Texts you upload are yours. You're responsible for having the right to use them.
+- Stats are best-effort; suspect-flagged runs may be excluded from "bests".
 
 ## Donations
 

@@ -32,17 +32,32 @@ GuerillaType is the typing tutor I wanted to use: instant practice, structured l
 - **Lessons** that introduce the keyboard one cluster at a time.
 - **Drills** for finger-row repetition.
 - **Challenges** with concrete speed and accuracy goals.
-- **Custom text** so you can practice on whatever you actually want to read.
+- **Your own texts** so you can practice on whatever you actually want to read. Drop in a `.txt`, `.md`, `.epub` or `.pdf` file.
 - **Adaptive mode** that watches every keystroke and generates targeted practice from your weakest keys.
-- **Stats** that visualize where you are and where you're improving.
+- **Stats** that show where you are and where you are improving: a chart of every run, a heatmap of the keys you miss, and your full history, exportable as CSV.
+- **Languages and keyboard layouts.** Word lists in 21 languages, and 31 keyboard layouts that you can practice even on a machine set to QWERTY.
+- **Themes and fonts.** Sixty color themes, a builder for your own, and 29 typing fonts.
+
+The full list of what each part does is in the [guide](/guide/). It is kept up to date, and it is where the details live.
+
+## Accessibility
+
+I want everyone who types to be able to use this site. It is not all the way there yet, so here is where it stands.
+
+- Text meets the contrast the accessibility guidelines ask for (WCAG 2.2, level AA) in every theme, and every build checks it. In a few themes, typed and untyped text are still too alike; I am fixing those.
+- Every page has a link that skips straight to the main content, and a visible ring shows where the keyboard is.
+- You can use the site with the keyboard alone, and you can always leave the typing area with Escape.
+- If your system asks for less motion, the site's animations stop. Some scrolling and the games do not follow it yet.
+- Settings has high-contrast light and dark themes, and fonts made for easy reading, such as Atkinson Hyperlegible and Lexend.
+- The typing test is built so a screen reader can follow it. The checks I run pass. Testing with real screen readers is still to come, and if you use one and something gets in your way, tell me.
 
 ## Privacy
 
-{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, and there are no cookies. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. Signing in is optional; it keeps the profiles you choose the same on every device, and locks nothing.{% else %}Nothing leaves your device unless you press Share. Profiles, sessions, daily activity, custom texts: all in your browser's localStorage. There are no accounts. There are no cookies.{% endif %}
+{% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, and there are no cookies. Profiles, runs, daily activity, your texts: all in your browser's localStorage. Signing in is optional; it keeps the profiles you choose the same on every device, and locks nothing.{% else %}Nothing leaves your device unless you press Share. Profiles, runs, daily activity, your texts: all in your browser's localStorage. There are no accounts. There are no cookies.{% endif %}
 
 The site counts page views with Umami, cookieless and without personal data; the [privacy page](/privacy/) says exactly what it records.
 
-A share link carries numbers and a public content id where a server can see them. A custom text's words, a keystroke replay when a run has one, and the seven practice settings the run used ride after the `#`, which browsers never send to this site. They travel with the link, so they go where you send it. [Privacy](/privacy/) has the full account.
+A share link carries numbers and a public content id where a server can see them. The words of one of your texts, a keystroke replay when a run has one, and the seven practice settings the run used ride after the `#`, which browsers never send to this site. They travel with the link, so they go where you send it. [Privacy](/privacy/) has the full account.
 
 ## Nothing hidden from you
 

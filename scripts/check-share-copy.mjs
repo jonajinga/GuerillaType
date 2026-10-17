@@ -116,7 +116,7 @@ console.log("\nA. build freshness and the text extractor");
 if (!existsSync(join(SITE, "index.html"))) die("_site/index.html is missing — run `OG_SKIP=1 npm run build` first.");
 
 const SOURCES = [
-  "src/privacy.md", "src/about.md", "src/faq.md", "src/features.md", "src/guide.md",
+  "src/privacy.md", "src/about.md", "src/faq.md", "src/guide.md",
   "src/index.njk",
   "src/posts/custom-text.md", "src/posts/contribute-system.md",
   "src/why-contribute.njk", "src/posts/modes-explained.md",
@@ -331,7 +331,7 @@ const MUST = [
   ["/faq/", "Nothing goes anywhere unless you press Share"],
   ["/faq/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
   ["/faq/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
-  ["/features/", "unless you press Share"],
+  ["/about/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share.", "off"],
   ["/guide/", "Signed out, nothing leaves your device unless you press Share.", "on"],
   ["/", "The keys you press never leave your device unless you press Share.", "off"],
@@ -546,8 +546,6 @@ const SURVIVE = [
   ["/faq/", "Where is my data stored?"],
   ["/faq/", "Why is paste disabled?"],
   ["/faq/", "Can I sync between devices?"],
-  ["/features/", "Everything lives in your browser's localStorage on this device.", "off"],
-  ["/features/", "everything lives in your browser's localStorage on this device.", "on"],
   ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
   ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
   ["/blog/custom-text/", "There is no upload, no sync, no telemetry."],

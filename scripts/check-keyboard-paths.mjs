@@ -223,11 +223,11 @@ console.log("\nI. shortcuts");
   await mac.close();
 }
 
-console.log("\nJ. the features page claims only what is true");
+console.log("\nJ. the about page claims only what is true");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
-  await p.goto(B + "/features/", { waitUntil: "load" });
+  await p.goto(B + "/about/", { waitUntil: "load" });
   const text = await p.evaluate(() => document.body.innerText);
   chk(!/Tested with WAVE/i.test(text) && !/44\s*[×x]\s*44/.test(text), "no claim of a WAVE test or of 44-pixel targets everywhere");
   await ctx.close();

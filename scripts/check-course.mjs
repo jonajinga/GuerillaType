@@ -88,7 +88,7 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
   }
   chk(stray.length === 0, "no script compares a lesson result against a rule of its own", stray.join(" | "));
   const rule = new RegExp(`${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm`);
-  for (const f of ["src/guide.md", "src/features.md", "src/posts/where-to-start.md"]) {
+  for (const f of ["src/guide.md", "src/posts/where-to-start.md"]) {
     const t = readFileSync(resolve(ROOT, f), "utf8");
     chk(rule.test(t), `${f} states the rule`, (t.match(/\d+% accuracy (?:at|and) \d+ wpm/) || ["none"])[0]);
   }

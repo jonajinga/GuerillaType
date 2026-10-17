@@ -298,7 +298,6 @@ const megamenu = [
           { label: "Guide", url: "/guide/", desc: "Everything you need to know to use the site." },
           { label: "FAQ", url: "/faq/", desc: "Common questions and answers." },
           { label: "About", url: "/about/", desc: "Why this site exists. Made by one person." },
-          { label: "Features", url: "/features/", desc: "Full list of what the site can do." },
           { label: "Your texts", url: "/custom/", desc: "Manage your saved practice texts." },
           { label: "Search", url: "/search/", desc: "Find any page, lesson, book or quote by name." },
           { label: "Site map", url: "/sitemap/", desc: "Every page on the site, in one list." },

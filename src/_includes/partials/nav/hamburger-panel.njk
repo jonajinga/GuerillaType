@@ -103,7 +103,7 @@
         own keywords (and the Inbox its unread count), so the sections
         built from the megamenu data leave them out rather than list
         them twice. -#}
-    {% set panelOwn = ["/about/", "/features/", "/blog/", "/faq/", "/contact/", "/support/", "/inbox/", "/search/", "/sitemap/", "/privacy/", "/terms/", "/license/"] %}
+    {% set panelOwn = ["/about/", "/blog/", "/faq/", "/contact/", "/support/", "/inbox/", "/search/", "/sitemap/", "/privacy/", "/terms/", "/license/"] %}
     {% for item in megamenu %}
     <details class="nav-panel__group" data-group="{{ item.label | slugify }}">
       <summary class="nav-panel__group-summary">
@@ -139,7 +139,6 @@
       </summary>
       <ul class="nav-panel__list">
         <li class="nav-panel__item" data-haystack="about why this exists site"><a href="/about/"><span class="nav-panel__item-label">About</span></a></li>
-        <li class="nav-panel__item" data-haystack="features full list capabilities site can do"><a href="/features/"><span class="nav-panel__item-label">Features</span></a></li>
         <li class="nav-panel__item" data-haystack="blog posts notes maker"><a href="/blog/"><span class="nav-panel__item-label">Blog</span></a></li>
         <li class="nav-panel__item" data-haystack="faq questions common answered"><a href="/faq/"><span class="nav-panel__item-label">FAQ</span></a></li>
         <li class="nav-panel__item" data-haystack="contact email feedback bug feature hello"><a href="/contact/"><span class="nav-panel__item-label">Contact</span></a></li>

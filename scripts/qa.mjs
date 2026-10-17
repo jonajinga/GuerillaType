@@ -52,7 +52,7 @@ const PAGES = [
   "/quotes/", "/library/", "/idioms/", "/poetry/", "/parables/",
   "/wordlists/", "/wordlists/en-1k/", "/wordlists/code-js/",
   "/stats/", "/settings/", "/custom/",
-  "/about/", "/features/",
+  "/about/",
   "/license/", "/privacy/", "/terms/", "/contact/", "/faq/", "/guide/",
   "/sitemap/", "/search/",
 ];
