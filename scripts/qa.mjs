@@ -52,7 +52,7 @@ const PAGES = [
   "/quotes/", "/library/", "/idioms/", "/poetry/", "/parables/",
   "/wordlists/", "/wordlists/en-1k/", "/wordlists/code-js/",
   "/stats/", "/settings/", "/custom/",
-  "/about/", "/features/",
+  "/about/",
   "/license/", "/privacy/", "/terms/", "/contact/", "/faq/", "/guide/",
   "/sitemap/", "/search/",
 ];
@@ -86,7 +86,7 @@ for (const id of DRILLS) {
 
 console.log("\n## 3. Megamenus — every section opens + featured slot fills\n");
 await visit("/");
-const sections = ["practice", "learn", "library", "compete", "insights"];
+const sections = ["practice", "learn", "library", "compete"];
 for (const id of sections) {
   const trig = await page.$(`[data-mega-trigger="${id}"]`);
   if (!trig) { check(`megamenu trigger "${id}" exists`, false); continue; }

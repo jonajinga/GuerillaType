@@ -17,7 +17,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 
 All of it:
 
-- Profiles, settings, sessions, daily activity, custom texts.
+- Profiles, settings, runs, daily activity, your texts.
 - Per-key and per-bigram timing data used by the adaptive engine.
 - Theme preference, keyboard layout selection.
 
@@ -29,9 +29,9 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 
 {% if site.accounts.enabled %}Signed out, pressing Share is the only way anything about your typing leaves this device. Signed in, sync is the other way, and it goes only to your own account.{% else %}Pressing Share is the only way anything about your typing leaves this device.{% endif %} Nothing is shared until you press it, and what gets built is a link.
 
-**What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration and character counts. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That is everything the site puts before the `#`. It never carries the text you typed, the title of a custom text, or your keystrokes.
+**What the link carries where a server can see it.** Numbers: wpm, raw wpm, accuracy, consistency, duration and character counts. Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id saying which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That is everything the site puts before the `#`. It never carries the text you typed, the title of one of your texts, or your keystrokes.
 
-**What travels after the `#`.** When the text is not something this site already has -- a custom text of your own -- the words ride in the fragment, the part of a link after `#`. So does the keystroke replay, when a run has one, and so do the seven practice settings the run used: stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space. Without them the same keystrokes replay into a different screen. Browsers never send that part to this site: it goes to the share page and is decoded there, in the browser of whoever opened it. It travels with the link itself, though, so it reaches whoever you send the link to, and whatever service carries it on the way. Which is the other half of the point: anyone holding the link can read everything in it. A share link is public. Treat it that way.
+**What travels after the `#`.** When the text is not something this site already has (one of your own texts), the words ride in the fragment, the part of a link after `#`. So does the keystroke replay, when a run has one, and so do the seven practice settings the run used: stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space. Without them the same keystrokes replay into a different screen. Browsers never send that part to this site: it goes to the share page and is decoded there, in the browser of whoever opened it. It travels with the link itself, though, so it reaches whoever you send the link to, and whatever service carries it on the way. Which is the other half of the point: anyone holding the link can read everything in it. A share link is public. Treat it that way.
 
 **Which buttons carry your words.** Not all of them do. Copy link, your system's share sheet, Telegram and email get the whole link, fragment included, because those go to a person who has to be able to read what you typed. X, Bluesky, Mastodon, Threads, LinkedIn, Reddit, Facebook and WhatsApp get a link with nothing after the `#`: the numbers and the public content id, and none of your words.
 
@@ -39,11 +39,11 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 
 **Analytics and the share page.** The page a share link opens loads no analytics at all, so nothing about a shared result is counted or reported. Everywhere else on this site, the analytics script is told to record a page's address without its query and without the part after the `#`.
 
-**Custom texts.** A custom text lives only on the device that made it, so only you can share it, and only your link carries the words, in the fragment. The pre-built preview image can never show a custom text: the machine that drew it never had the text.
+**Your texts.** One of your texts lives only on the device that made it, so only you can share it, and only your link carries the words, in the fragment. The pre-built preview image can never show one of your texts: the machine that drew it never had the text.
 
-## Optional aggregate analytics — currently active
+## Optional aggregate analytics, currently active
 
-This site runs **[Umami](https://umami.is/)** — a privacy-friendly, cookieless aggregate analytics platform.
+This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless aggregate analytics platform.
 
 **What Umami records:**
 
@@ -52,15 +52,15 @@ This site runs **[Umami](https://umami.is/)** — a privacy-friendly, cookieless
 - Browser + OS (e.g. "Chrome on macOS").
 - Screen size bucket.
 - Country (derived from IP, then IP discarded).
-- Event names + structural properties: which modes are picked, when sessions start / finish, which library books are opened, which settings get toggled. None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
+- Event names + structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
 
 **What Umami does NOT record:**
 
-- Cookies (none — Umami uses anonymous hash-based session keys).
+- Cookies (none: Umami uses anonymous hash-based session keys).
 - IP address (discarded after country lookup).
 - Name, email, account, or any persistent identifier.
 - Cross-site tracking. Nothing follows you off this domain.
-- Keystroke content. For public texts only, a finished session reports its single most-missed character and word and per-finger accuracy buckets, so the community stats can show which keys are hardest. For your own custom texts, nothing about the content is sent.
+- Keystroke content. For public texts only, a finished run reports its single most-missed character and word and per-finger accuracy buckets, so the community stats can show which keys are hardest. For your own texts, nothing about the content is sent.
 
 Umami can be blocked by any privacy extension or by adding `umami.is` to a host blocklist; doing so does not affect the typing experience.
 
@@ -72,7 +72,7 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 **What is stored about you.** Your email address; which provider you signed in with (Google, GitHub, or an emailed link) and the id that provider uses for you; a handle this site generates for you, which you can change for another generated one; and, per session, when it started, when it was last used and the browser it came from. Google and GitHub also offer your name and your picture. Neither is stored.
 
-**What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, XP, lesson and challenge progress, book and quote bookmarks, daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. Also the small choices you make in the profile: the result tags you offer and the ones on each run, your settings presets, your favourite quotes and the ratings you gave them, and when you last opened the inbox. Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favourites and ratings are a quote's id and a number, so none of those holds words you typed. Three things do: the name of the profile, the names you give to saved history filters, and the names of your quote collections. They travel so that every device you sign in on shows the same names, and they are as private as the rest: nobody but you can see them. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
+**What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, XP, lesson and challenge progress, book and quote bookmarks, daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. Also the small choices you make in the profile: the result tags you offer and the ones on each run, your settings presets, your favorite quotes and the ratings you gave them, and when you last opened the inbox. Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are a quote's id and a number, so none of those holds words you typed. Three things do: the name of the profile, the names you give to saved history filters, and the names of your quote collections. They travel so that every device you sign in on shows the same names, and they are as private as the rest: nobody but you can see them. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
 
 **What sync never stores.** The text you typed. Keystroke replays. The texts you import, their titles, and the words you mistype in them. The keyboard layout and keyboard settings of a device, and the text size and line width chosen on it, which describe the machine and its screen and stay with it.
 
@@ -80,7 +80,7 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that. When it is on, your browser publishes a short summary of the profile that was open when you turned it on, and sends it again after a sync when it has changed. The server does not work it out from your synced profiles; it shows what your browser sent and nothing more.
 
-**What a public profile publishes.** Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days. Every one of those is a number. The page at /u/ followed by your handle shows them with your handle, the date your account was made, any badge the account holds (such as Donor, which is given by hand), and any leaderboard run the server replayed and accepted itself. It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words. The numbers from your browser are labelled as recorded there, because nothing checked them; only replayed leaderboard runs are labelled verified.
+**What a public profile publishes.** Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many days in the last 365 you typed on. Every one of those is a number. The page at /u/ followed by your handle shows them with your handle, the date your account was made, any badge the account holds (such as Donor, which is given by hand), and any leaderboard run the server replayed and accepted itself. It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words. The numbers from your browser are labeled as recorded there, because nothing checked them; only replayed leaderboard runs are labeled verified.
 
 **Who can see it.** Anyone with the address. It is not listed anywhere on this site, there is no search for handles, and the page asks search engines not to index it. It has no analytics on it, so who looks at whose profile is not recorded.
 
@@ -104,12 +104,12 @@ A public profile is off unless you turn it on, under Settings → Account → Sh
 
 ## Donations
 
-Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy. Nothing from any of them runs on this site: no script, no widget, no pixel. The processor tells me who paid (a name and an email address), the amount and the date, and I keep that in the processor's own dashboard and nowhere else, except the [supporters wall](/supporters/) if you asked to be on it, which shows the name you typed and nothing more.
+Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy. Nothing from any of them runs on this site: no script, no widget, no pixel. The processor tells me who paid (a name and an email address), the amount and the date, and I keep that in the processor's own admin pages and nowhere else, except the [supporters wall](/supporters/) if you asked to be on it, which shows the name you typed and nothing more.
 
 ## Your data, your call
 
-- **Export** — Settings → Export JSON gives you your full profile.
-- **Import** — Settings → Import JSON brings it back on another device.
-- **Delete** — Settings → Clear all data wipes everything from this device.
-{% if site.accounts.enabled %}- **Remove my entries** — the leaderboards page takes every entry and keystroke log of yours off every board, immediately.
-- **Delete account** — Settings → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}
+- **Export:** Settings → Export JSON gives you your full profile.
+- **Import:** Settings → Import JSON brings it back on another device.
+- **Delete:** Settings → Clear all data deletes everything from this device.
+{% if site.accounts.enabled %}- **Remove my entries:** the leaderboards page takes every entry and keystroke log of yours off every board, immediately.
+- **Delete account:** Settings → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}

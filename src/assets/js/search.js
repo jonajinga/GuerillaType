@@ -68,7 +68,6 @@ const PAGES = [
   { title: "Personal bests by mode", url: "/stats/#mode-bests", section: "Stats" },
   { title: "Settings", url: "/settings/", section: "Stats" },
   { title: "About", url: "/about/", section: "Project" },
-  { title: "Features", url: "/features/", section: "Project" },
   { title: "Privacy", url: "/privacy/", section: "Project" },
   { title: "Terms", url: "/terms/", section: "Project" },
   { title: "License", url: "/license/", section: "Project" },

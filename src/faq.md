@@ -8,20 +8,20 @@ description: "Short answers about GuerillaType: how practice adapts to you, what
 
 ## What's the keyboard shortcut to restart?
 
-`Tab` then `Enter` — two keys, in that order. Tab arms a "press Enter to restart" prompt; Enter within 2 seconds confirms; any other key cancels. The two-key combo prevents accidental restarts and avoids collisions with overlay tools (NVIDIA GeForce, etc.) that grab Alt+letter combinations. Old `Alt+R` no longer works.
+`Tab` then `Enter`: two keys, in that order. Tab arms a "press Enter to restart" prompt; Enter within 2 seconds confirms; any other key cancels. The two-key combo prevents accidental restarts and avoids collisions with overlay tools (NVIDIA GeForce, etc.) that grab Alt+letter combinations. Old `Alt+R` no longer works.
 
 ## How does completion tracking work for books, quotes, idioms, parables, and poems?
 
-A session marks an item complete only when **both** are true:
+A run marks an item complete only when **both** are true:
 
 1. The cursor reached the end of the target (`endCursor >= targetLen`)
 2. Accuracy was at least 80%
 
 Type two characters and hit Esc, the item stays unticked. Type all the way through at 90%, it gets a green ✓. Per-item and bulk reset are available on every corpus list and book detail page.
 
-## Why no em-dashes anywhere?
+## Why no long dashes anywhere?
 
-Em-dashes (`—`) aren't on a normal keyboard, so a typing tutor can't use them — the user can't physically produce the character. We replace them with `--` (typewriter convention). Same treatment for smart quotes (`""`, `''`) and ellipsis (`…`) which become straight ASCII. See the [blog post](/blog/why-no-emdash/) for the full rationale.
+Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the user can't physically produce the character. Each one is replaced with two hyphens (`--`), the typewriter convention. Smart quotes and the ellipsis character get the same treatment, becoming straight ASCII. See the [blog post](/blog/why-no-emdash/) for the full rationale.
 
 ## How do I suggest a quote, drill, or other content?
 
@@ -37,13 +37,13 @@ Two parts, and the difference is the whole privacy story.
 
 Before the `#` come the numbers and a public id: wpm, raw wpm, accuracy, consistency, duration, character counts, the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format, and which quote, book page, poem, idiom, parable, lesson, challenge or drill you typed. That part is in the address, so a server sees it. The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported.
 
-After the `#` comes anything the site cannot look up for itself: the words of a custom text, the keystroke replay when a run has one, and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
+After the `#` comes anything the site cannot look up for itself: the words of one of your texts, the keystroke replay when a run has one, and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
 
 So this site never sees your words. Where you send the link is your choice, and whoever opens it sees everything in it. A share link is public. Nothing is shared until you press Share.
 
-## Can I share a custom text?
+## Can I share one of my texts?
 
-Yes, and the words travel in the part of the link after the `#`. The site keeps no copy of your custom text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. The preview image that social apps show is built ahead of time from public content, so it can never contain your text. Anyone with the link can read the whole thing, so do not share a text you would not publish.
+Yes, and the words travel in the part of the link after the `#`. The site keeps no copy of your text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. The preview image that social apps show is built ahead of time from public content, so it can never contain your text. Anyone with the link can read the whole thing, so do not share a text you would not publish.
 
 ## Why does the heatmap show wrong keys for Dvorak / Colemak?
 
@@ -51,27 +51,27 @@ Because the layout in Settings does not match the one your system types with. Ty
 
 ## Why is paste disabled?
 
-Pasting would let you "type" thousands of words instantly and skew your stats. The keys you actually press are what builds the adaptive model. I block `paste` events and reject `inputType === "insertFromPaste"` — both belt and suspenders.
+Pasting would let you "type" thousands of words instantly and skew your stats. The keys you actually press are what builds the adaptive model. I block `paste` events and reject `inputType === "insertFromPaste"`, both belt and suspenders.
 
 {% if site.accounts.enabled %}## What does my public profile show?
 
-Only if you turn it on: your level, XP, current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labelled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labelled verified. Turn the switch off and the page is deleted at once.
+Only if you turn it on: your level, XP, current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many days in the last 365 you typed on, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. Turn the switch off and the page is deleted at once.
 
 {% endif %}## Can I sync between devices?
 
 {% if site.accounts.enabled %}Yes. Sign in on both devices (Settings → Account) and add a profile to your account; it is kept the same everywhere you sign in. Your typing is saved in the browser first and uploaded afterwards, so nothing waits on the network. Keystroke replays and imported texts stay on the device they were made on. Export JSON still works, and is still the backup to keep.{% else %}No, by design. Use Settings → Export JSON, then Import JSON on the other device.{% endif %}
 
-## What's the maximum custom text size?
+## What's the maximum size of one of my texts?
 
-Whole books are fine. The ceiling is 12 million characters per text — about four times the length of *War and Peace*, the longest of the 271 books bundled with this site — and 60 million across everything you've saved. In practice nothing you upload will reach it.
+Whole books are fine. The ceiling is 12 million characters per text, about four times the length of *War and Peace*, the longest of the 271 books bundled with this site, and 60 million across everything you've saved. In practice nothing you upload will reach it.
 
 That's measured on the extracted text, not the file: a 6 MB PDF full of fonts and images is often only a few hundred KB of actual prose.
 
-It used to be 512 KB per text, which cut a 600-page PDF off about a third of the way in. The bodies now live in the browser's IndexedDB, which is measured in hundreds of megabytes, instead of `localStorage`, which is a shared ~5 MB budget that also holds your practice history. Only a small index record — title, segment count, where you stopped — stays in `localStorage`.
+It used to be 512 KB per text, which cut a 600-page PDF off about a third of the way in. The bodies now live in the browser's IndexedDB, which is measured in hundreds of megabytes, instead of `localStorage`, which is a shared ~5 MB budget that also holds your practice history. Only a small index record (title, segment count, where you stopped) stays in `localStorage`.
 
 Long files are split into ~500-character segments at sentence boundaries. When you finish one, **Next segment →** takes you to the following one, **Choose a segment** opens a searchable list of every segment in the text so you can jump straight to the part you want, and the site remembers where you stopped so you can come back to a long book later.
 
-If a browser refuses the site a database at all — some locked-down private windows do — saving falls back to the old 512 KB ceiling, trims at a sentence boundary, and tells you by how much. It never happens quietly.
+If a browser refuses the site a database at all (some locked-down private windows do), saving falls back to the old 512 KB ceiling, trims at a sentence boundary, and tells you by how much. It never happens quietly.
 
 ## Why an editorial style instead of pure mono?
 
@@ -79,15 +79,15 @@ Reading speed for long-form content (the lessons, FAQ, about) is highest with se
 
 ## I'm typing 250+ wpm and it says "flagged"
 
-Sessions over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast (legend), please [write to me](/contact/) and I'll raise the cap.
+Runs over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast (legend), please [write to me](/contact/) and I'll raise the cap.
 
 ## Does the adaptive engine actually work?
 
-Yes — type a few sessions and check `/stats/`. The keyboard heatmap will visibly redden the keys you struggle with most. Switch to `/practice/?mode=adaptive` and the words generated will be heavily weighted toward those keys. I use a per-character + per-bigram rolling model, EMA-blended with Laplace smoothing for low-sample keys.
+Yes. Type a few runs and check `/stats/`. The keyboard heatmap will visibly redden the keys you struggle with most. Switch to `/practice/?mode=adaptive` and the words generated will be heavily weighted toward those keys. It uses a per-character and per-bigram rolling model, EMA-blended with Laplace smoothing for keys with few samples.
 
 ## Can I use this offline?
 
-Once loaded, mostly yes — the engine, all stats, and saved custom texts work without a network connection. Loading a fresh quote needs network, but everything else (practice, adaptive, custom, drills) runs locally.
+Once loaded, mostly yes. The engine, all stats and your saved texts work without a network connection. Loading a fresh quote needs a network, but everything else (practice, adaptive, your texts, drills) runs on your device.
 
 ## {% if site.accounts.enabled %}How do the leaderboards work?{% else %}Why no leaderboards?{% endif %}
 
@@ -103,7 +103,7 @@ Type someone's handle exactly under Settings → Account → Friends to follow t
 
 {% endif %}## Can I contribute?
 
-Yes — through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
+Yes, through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
 
 - A native speaker's eye on the word lists. The twenty non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
 - Keyboard layouts that are still missing, such as BÉPO or Neo.

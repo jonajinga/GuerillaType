@@ -6,6 +6,10 @@
 /stats /stats/ 301
 /settings /settings/ 301
 
+# The features page folded into the about page and the guide (phase 3 of the copy plan, 2026-10-17).
+/features /about/ 301
+/features/ /about/ 301
+
 # Pages taken off the public site (owner decision, 2026-10-08). A rule
 # here is read before Pages looks for a file, which also gets past the
 # stale copy of /roadmap/ that Cloudflare kept serving after the deploy.

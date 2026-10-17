@@ -106,11 +106,11 @@ check("practice: backspace recovery — chars marked", correctClass >= 6, `corre
 check("practice: stage state 'running' after backspace", stageState === "running", `state=${stageState}`);
 
 
-// 5. Features + analytics pages render
-await page.goto(BASE + "/features/");
+// 5. About page renders (it took over the features page)
+await page.goto(BASE + "/about/");
 await page.waitForTimeout(400);
-const featuresHeads = await page.$$eval(".article-body h2", (els) => els.length);
-check("features: sections present", featuresHeads >= 8, `got ${featuresHeads}`);
+const aboutHeads = await page.$$eval(".article-body h2", (els) => els.length);
+check("about: sections present", aboutHeads >= 6, `got ${aboutHeads}`);
 
 
 // 6. Lessons page links to lesson runner
@@ -171,7 +171,7 @@ const sizes = [];
 // Programmatically force-open each panel by toggling data-open directly,
 // which is how the user's hover-or-click flow ends up — but we skip the
 // event chain entirely so test timing doesn't introduce noise.
-for (const slug of ["practice", "learn", "compete", "insights"]) {
+for (const slug of ["practice", "learn", "compete"]) {
   const info = await page.$eval(`[data-mega="${slug}"]`, (el) => {
     el.dataset.open = "true";
     const mega = el.querySelector(".mega");
