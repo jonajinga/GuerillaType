@@ -5,7 +5,7 @@ description: "Every word list on GuerillaType: English by frequency, other langu
 ---
 <header class="page__head">
   <h1>Word lists</h1>
-  <p class="page__subtitle">The pools the engine pulls from in <a href="/practice/?mode=time">time</a>, <a href="/practice/?mode=words">words</a>, and <a href="/practice/?mode=adaptive">adaptive</a> modes. Pick a list to browse the full vocabulary, or start a session straight from a card.</p>
+  <p class="page__subtitle">The pools the engine pulls from in <a href="/practice/?mode=time">time</a>, <a href="/practice/?mode=words">words</a>, and <a href="/practice/?mode=adaptive">adaptive</a> modes. Pick a list to browse all its words, or start a test straight from a card.</p>
   <p class="page__hint">Every list leaves out swearing, slurs and words you would not want on a classroom screen, in every language. The books, quotes, poems, idioms and parables are typed as their authors wrote them, and so are your own texts.</p>
 </header>
 
@@ -58,7 +58,7 @@ description: "Every word list on GuerillaType: English by frequency, other langu
     const count = Object.keys(map).length;
     const countEl = card.querySelector('[data-count-for="missed"]');
     if (countEl) {
-      countEl.textContent = count > 0 ? `${count} tracked` : "—";
+      countEl.textContent = count > 0 ? `${count} tracked` : "None yet";
       countEl.classList.toggle("wordlist-card__count--accent", count > 0);
     }
     if (count === 0) {
@@ -66,7 +66,7 @@ description: "Every word list on GuerillaType: English by frequency, other langu
       const start = card.querySelector('.wordlist-card__actions .btn--primary');
       if (start) {
         start.textContent = "Start tracking";
-        start.setAttribute("data-tip", "Type a session in any mode -- words you flub will start appearing here.");
+        start.setAttribute("data-tip", "Type a test in any mode. The words you miss will start appearing here.");
       }
     } else {
       card.dataset.empty = "false";

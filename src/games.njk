@@ -58,7 +58,7 @@ pageSlug: games
 
 <section class="games-section">
   <h2>Race & combat</h2>
-  <p class="muted">Games with a clear win condition or HP bar — beat the AI, beat the boss, beat the timer.</p>
+  <p class="muted">Games with a clear way to win: beat the AI, beat the boss, beat the timer.</p>
   <div class="game-grid">
     {% for g in games %}{% if g.section == "combat" %}{{ gamecard(g) }}{% endif %}{% endfor %}
   </div>
@@ -66,7 +66,7 @@ pageSlug: games
 
 <section class="games-section">
   <h2>Puzzle & memory</h2>
-  <p class="muted">Brain-side games — pattern matching, working memory, reading flow, pure muscle-memory drills.</p>
+  <p class="muted">Games for the mind as well as the fingers: pattern matching, working memory, reading flow, and pure muscle-memory drills.</p>
   <div class="game-grid">
     {% for g in games %}{% if g.section == "puzzle" %}{{ gamecard(g) }}{% endif %}{% endfor %}
   </div>
@@ -74,8 +74,8 @@ pageSlug: games
 
 <section class="games-footer" id="why">
   <h2>Why games?</h2>
-  <p>The practice surface is great for deliberate work — settle in, type a quote, watch your accuracy climb. Games solve a different problem: <strong>sustained engagement</strong>. They keep you typing when you're tired or bored, and they bend the practice toward weaknesses you'd otherwise avoid (the falling-word, boss, and hangman pickers draw from your missed-words list; the bigram drill runs the most common letter pairs at speed).</p>
-  <p>If you have an idea for a game you'd play, <a href="/contribute/game/">pitch it via the suggestion form</a>. One round, why it's fun, what habit it builds — that's all I need.</p>
+  <p>The practice page is for deliberate work: settle in, type a quote, watch your accuracy climb. When that starts to feel like a chore, the games give your fingers the same work in another form. They keep you typing when you're tired or bored, and some of them lean toward the weaknesses you'd otherwise avoid (the falling-word, boss, and hangman pickers draw from your missed-words list; the bigram drill runs the most common letter pairs at speed).</p>
+  <p>If you have an idea for a game you'd play, <a href="/contribute/game/">pitch it via the suggestion form</a>. Tell me how one round goes, why it's fun, and what habit it builds. That's all I need.</p>
 </section>
 
 <script type="module">
