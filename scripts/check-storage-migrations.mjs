@@ -54,7 +54,7 @@ const store = {
   refuse: null,          // (key) => true to throw a quota error
   getItem(k) { return this._d.has(k) ? this._d.get(k) : null; },
   setItem(k, v) {
-    if (this.refuse && this.refuse(k)) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
+    if (this.refuse && this.refuse(k, String(v))) { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
     this.writes++; this._d.set(k, String(v));
   },
   removeItem(k) { this._d.delete(k); },
@@ -219,6 +219,49 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
   migrate();
   chk(get("tt:meta").version === 6 && get("tt:profiles")[0].lessonBests["3"].wpm === 33 && store.getItem("tt:lesson-best-3") === null,
     "the next page load finishes the job");
+}
+{
+  /* A refused schema 6 write on a browser marked at 3. The steps before
+     it did their work and wrote it; the marker stayed at 3, so every
+     later page load ran them again, and 3 -> 4 is not safe to repeat: it
+     turns the on-screen keyboard back on for anyone who turned it off in
+     between. */
+  reset({ "tt:meta": { version: 3 }, "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:lesson-best-3": BEST(33) });
+  store.refuse = (k, v) => k === "tt:profiles" && v.includes('"version":6');
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(threw && get("tt:meta").version === 5, "a refused schema 6 step leaves the marker at the last step that did happen (5), not at 3", JSON.stringify(get("tt:meta")));
+  // The page still boots, and the person turns the keyboard off.
+  profiles.updateActive((p) => { p.preferences.showVirtualKeyboard = false; return p; });
+  chk(get("tt:profiles")[0].preferences.showVirtualKeyboard === false, "(the keyboard is off)");
+  store.refuse = null;
+  migrate();
+  const p = get("tt:profiles")[0];
+  chk(get("tt:meta").version === 6 && p.lessonBests["3"].wpm === 33, "the next load finishes schema 6");
+  chk(p.preferences.showVirtualKeyboard === false, "and does not run 3 -> 4 a second time: the keyboard stays off", JSON.stringify(p.preferences.showVirtualKeyboard));
+}
+{
+  /* A refused schema 6 write, and a collection made in between. The
+     profile then has a list of its own, and the step used to give the
+     device's old collections only to a profile WITHOUT one, and then
+     delete them: a person with one profile lost every collection they
+     had made before. */
+  const old = [{ id: "c_old", name: "Stoics", ids: ["q1"], createdAt: "2026-05-01T00:00:00.000Z" }];
+  reset({ "tt:meta": { version: 5 }, "tt:profiles": [{ ...v4Profile("p_aaaaaa", "Default"), version: 5 }], "tt:active-profile": "p_aaaaaa", "tt:collections": old });
+  store.refuse = (k, v) => k === "tt:profiles" && v.includes('"version":6');
+  try { migrate(); } catch {}
+  chk(get("tt:meta").version === 5 && store.getItem("tt:collections") !== null, "(schema 6 was refused, the old list is still there)");
+  // The page boots, shows no collections (they are not in the profile
+  // yet), and the person makes one.
+  profiles.saveCollections([{ id: "c_new", name: "New", ids: [], createdAt: "2026-10-17T00:00:00.000Z" }]);
+  store.refuse = null;
+  migrate();
+  const p = get("tt:profiles")[0];
+  const ids = (p.collections || []).map((c) => c.id).sort();
+  chk(same(ids, ["c_new", "c_old"]), "the next load keeps both the new collection and the old ones", JSON.stringify(ids));
+  chk(store.getItem("tt:collections") === null && get("tt:meta").version === 6, "and only then removes the old key");
+  migrate();
+  chk(get("tt:profiles")[0].collections.length === 2, "nothing is doubled by running it again");
 }
 
 /* ------------------------------------------------------------------ */

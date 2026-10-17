@@ -66,6 +66,8 @@ const requests = [];
 let cookie = null;    // whose session cookie the current browser carries
 let serverHasNoRev = false;
 let failBlobs = false;
+let holdNextPut = null;   // { promise, release } while a test holds an upload in flight
+const deferred = () => { let release; const promise = new Promise((r) => { release = r; }); return { promise, release }; };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 globalThis.fetch = async (url, init = {}) => {
   const method = (init.method || "GET").toUpperCase();
@@ -91,6 +93,8 @@ globalThis.fetch = async (url, init = {}) => {
     return r ? new Response(r.bytes.slice()) : json({ error: "not_found" }, 404);
   }
   if (method === "PUT" && parts.length === 2) {
+    // A slow upload: the test decides when it reaches the server.
+    if (holdNextPut) { const h = holdNextPut; holdNextPut = null; req.held = true; await h.promise; }
     const tomb = A.tombs.get(parts[1]);
     if (tomb && u.searchParams.get("resurrect") !== "1") return json({ error: "profile_deleted", deletedAt: tomb }, 409);
     let body = init.body;
@@ -274,6 +278,7 @@ try {
     const kept = all(laptop).some((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake && p.gameStats.byMode.snake.highScore === 120);
     chk(kept, "the Snake high score is still on the laptop");
     chk(st.pending.length === 1, "and the laptop asks about it instead of throwing it away", JSON.stringify(st.pending));
+    chk(!/up to date/i.test(st.message) && /waiting for your answer/.test(st.message), "and the card's sentence does not call that 'up to date'", st.message);
   }
 
   /* ============================================================ E */
@@ -407,6 +412,46 @@ try {
     serverHasNoRev = false;
     chk(l.length === 2 && l.every((r) => !r.rev), "against a server without revisions every look is a plain one", JSON.stringify(l));
     chk(old.ls.getItem("tt:sync-manifest") === null, "and no manifest is held");
+  }
+
+  /* ============================================================ H */
+  console.log("\nH. Two tabs: one is still uploading when the other is hidden with a newer run");
+  {
+    const pc = browser("two-tabs-h");
+    typeRun(pc);
+    await signIn(pc, "hal");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "hal" }); await engine.decide(X, "account");
+    await sync(pc);
+    // The other tab: its own copy of the engine, sharing this browser's
+    // storage and its Web Locks (node has navigator.locks).
+    const docHandlers = [];
+    const realAdd = globalThis.document.addEventListener;
+    globalThis.document.addEventListener = (t, fn) => docHandlers.push([t, fn]);
+    const tabA = await import("../src/assets/js/sync/engine.js?tab=a");
+    tabA.startSync({ id: "hal", handle: "Hhal" });
+    globalThis.document.addEventListener = realAdd;
+    // This tab uploads a run, and the upload is slow to land.
+    typeRun(pc, 50, { keepEngine: true });
+    const hold = holdNextPut = deferred();
+    const at = requests.length;
+    const cycleB = engine.syncNow();
+    for (let i = 0; i < 500 && !requests.slice(at).some((r) => r.held); i++) await new Promise((r) => realSetTimeout(r, 2));
+    // Meanwhile a run finishes in the other tab, and that tab is hidden.
+    typeRun(pc, 50, { keepEngine: true });
+    globalThis.document.visibilityState = "hidden";
+    for (const [t, fn] of docHandlers) if (t === "visibilitychange") fn();
+    await new Promise((r) => realSetTimeout(r, 30));
+    hold.release();
+    await cycleB;
+    await new Promise((r) => realSetTimeout(r, 50));
+    globalThis.document.visibilityState = "visible";
+    tabA.stopSync();
+    const dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    const inAccount = (await runsIn("hal", X)).ids.length;
+    const local = all(pc).find((p) => p.id === X).lifetime.sessions;
+    chk(inAccount === local || X in dirty, "the newest run is in the account or still queued to go, never neither", JSON.stringify({ inAccount, local, queued: X in dirty }));
+    chk(inAccount === 3 && local === 3, "and here it went up as soon as the first tab's upload had landed", JSON.stringify({ inAccount, local }));
   }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));

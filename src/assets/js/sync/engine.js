@@ -185,7 +185,10 @@ async function readManifest(account) {
     got = await apiFetch("/sync", { quiet: true });
   }
   const manifest = compactManifest(got);
-  holdManifest(account, got && got.rev, manifest);
+  // Somebody else signed in while this was being asked: the answer is
+  // theirs, and is not kept under this account's name. (The cycle stops
+  // before using it; see the check after the downloads.)
+  if (sessionIsStill(account)) holdManifest(account, got && got.rev, manifest);
   return { manifest, unchanged: false };
 }
 
@@ -368,7 +371,7 @@ async function cycle() {
   setState({
     status: result.failed.length ? "partial" : "ok",
     at: new Date().toISOString(),
-    message: describeSync(result),
+    message: describeSync({ ...result, pending: applied.pending.length }),
     pending: applied.pending,
     failed: result.failed,
   });
@@ -661,21 +664,36 @@ function onProfileDeleted() {
 /* The tab is going away. The ordinary upload may not get to finish, so
    send what is waiting in requests the browser is allowed to complete
    after the page is gone. Those have a small size limit; a profile over
-   it simply stays queued and goes on the next page load. */
+   it simply stays queued and goes on the next page load.
+
+   Under the same lock as a cycle, and holding it until the sends have
+   landed. Without it, a cycle in ANOTHER tab could be uploading an
+   older copy of the same profile at the same moment: when that older
+   copy reached the server second, it replaced this one, and this send
+   had already cleared the queue, so the newer run was in neither the
+   account nor the queue. In the queue behind that cycle, the profile is
+   read when the lock is granted, so what is sent is the newest copy and
+   nothing overtakes it. If the page is gone before the lock comes, the
+   queue is still there for the next page. */
 function flushOnHide() {
   if (!user || document.visibilityState !== "hidden" || inFlight) return;
-  if (!sessionIsStill(user.id)) return;
+  if (!sessionIsStill(user.id) || !Object.keys(readDirty()).length) return;
+  const account = user.id;
+  Promise.resolve().then(() => exclusive(() => flushNow(account))).catch(() => {});
+}
+function flushNow(account) {
+  if (!user || user.id !== account || !sessionIsStill(account)) return null;
   const dirty = readDirty();
-  const ids = Object.keys(dirty);
-  if (!ids.length) return;
   const deviceId = getDeviceId();
   const list = getProfiles();
-  for (const id of ids) {
+  const sends = [];
+  for (const id of Object.keys(dirty)) {
     const p = list.find((x) => x.id === id);
     if (!p || !isMine(p)) continue;
     const stamp = dirty[id];
-    upload(p, deviceId, false, true).then((sent) => { if (sent) clearDirty(id, stamp); }, () => {});
+    sends.push(upload(p, deviceId, false, true).then((sent) => { if (sent) clearDirty(id, stamp); }, () => {}));
   }
+  return Promise.all(sends);
 }
 function lookOnReturn() {
   if (!user || document.visibilityState !== "visible") return;
