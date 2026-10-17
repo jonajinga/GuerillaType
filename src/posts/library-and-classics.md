@@ -1,6 +1,6 @@
 ---
 title: "Typing the classics"
-description: "Why the library exists, what is in it, and how the per-paragraph tracking works."
+description: "Why the library exists, what is in it, and how your place in each book is kept."
 date: 2026-04-10
 tags: [features]
 eyebrow: "Features"

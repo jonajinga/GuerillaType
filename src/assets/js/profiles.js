@@ -536,7 +536,7 @@ export function exportJson() {
 export async function importJson(file) {
   const text = await file.text();
   const data = JSON.parse(text);
-  if (!data || !Array.isArray(data.profiles)) throw new Error("Invalid file");
+  if (!data || !Array.isArray(data.profiles)) throw new Error("This is not a GuerillaType backup. Choose a file saved with Export in Settings.");
   const { mergeSnapshot } = await import("./sync/merge.js");
   const cur = getProfiles();
   const byId = new Map(cur.map((p) => [p.id, p]));

@@ -527,8 +527,10 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     chk((await d.getAttribute("html", "data-touch")) !== "true", `O. ${c.name}: page is not stamped data-touch`);
     await d.evaluate(() => document.activeElement && document.activeElement.blur());
     await d.waitForTimeout(100);
-    const overlay = await d.$eval(".tt-stage", (el) => getComputedStyle(el, "::after").content);
-    chk(!/tap here/i.test(overlay), `O. ${c.name}: blurred surface does not say "Tap here"`, overlay);
+    /* The prompt is a real element now (a11y phase 2), not ::after
+       content: read the words it shows, and require the desktop ones. */
+    const overlay = await d.$eval(".tt-stage .tt-focus-prompt", (el) => (getComputedStyle(el).display === "none" ? "" : el.innerText.trim()));
+    chk(!/tap here/i.test(overlay) && /click or press a key/i.test(overlay), `O. ${c.name}: blurred surface asks for a click or a key, not a tap`, JSON.stringify(overlay));
     await d.click(".tt-stage").catch(() => {});
     // Bug 1: on in Settings, but the header showed it disabled and off.
     await d.goto(`${B}/settings/`, { waitUntil: "networkidle" });

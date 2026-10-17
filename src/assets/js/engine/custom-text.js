@@ -618,7 +618,7 @@ function setChapCount(id, n) {
 
 export async function saveText({ title, raw, meta, sample, sampleVersion, clean = true, chapters = null }) {
   const content = sanitize(raw, { clean });
-  if (!content) throw new Error("Empty after sanitization");
+  if (!content) throw new Error("There is no text left once the formatting is taken out. Paste or choose a text with words in it.");
 
   const useIdb = idbSupported();
   const perText = useIdb ? MAX_TEXT_CHARS : FALLBACK_TEXT_CHARS;

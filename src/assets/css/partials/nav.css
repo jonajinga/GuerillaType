@@ -520,6 +520,14 @@
   flex:0 0 auto;
   margin:var(--space-3) var(--space-4) var(--space-2);
 }
+/* Said when a filter leaves nothing (main.js wireNavSearch). Empty, and
+   so out of the layout, the rest of the time. */
+.nav-panel__empty{
+  margin:var(--space-3) 0 0;
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);
+}
+.nav-panel__empty:empty{display:none}
+.nav-panel__empty a{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
 .nav-panel__search{
   display:block;width:100%;height:36px;
   padding:0 .8rem 0 2.3rem;

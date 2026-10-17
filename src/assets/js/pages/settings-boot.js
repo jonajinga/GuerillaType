@@ -44,8 +44,8 @@ $("#profile-add").addEventListener("click", async () => {
     title: "New profile",
     label: "Profile name",
     initial: "New profile",
-    placeholder: "e.g. Workout deck",
-    confirmLabel: "Create",
+    placeholder: "For example, Evenings",
+    confirmLabel: "Create profile",
   });
   if (!name) return;
   addProfile(name.trim());
@@ -72,7 +72,7 @@ $("#profile-delete").addEventListener("click", async () => {
     title: "Delete this profile?",
     message: synced
       ? "This profile is in your account. Deleting it removes it from your account and from every device you sign in on, the next time each one syncs. This cannot be undone."
-      : "All sessions, achievements, and per-key data on this profile will be removed. This cannot be undone.",
+      : "Its runs, achievements and settings will be deleted from this browser. This cannot be undone.",
     confirmLabel: "Delete profile",
     danger: true,
   });
@@ -87,8 +87,8 @@ $("#profile-export").addEventListener("click", () => { Analytics.statsExported({
 }
 $("#profile-import").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  try { await importJson(f); Analytics.statsImported({ source: "settings" }); toast("Imported. Reloading…"); setTimeout(() => location.reload(), 800); }
-  catch (err) { toast(err.message || "Import failed", "bad"); }
+  try { await importJson(f); Analytics.statsImported({ source: "settings" }); toast("Imported. Reloading the page…"); setTimeout(() => location.reload(), 800); }
+  catch (err) { toast(err.message || "This file could not be imported. Choose a backup saved from GuerillaType.", "bad"); }
 });
 
 // Practice settings
@@ -152,7 +152,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* M7a look and feel. */
   "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
   /* Test behaviour card. */
-  "difficulty", "confidenceMode", "indicateTypos", "quickRestart"];
+  "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
+  /* What a screen reader hears during a test (a11y/test-reader.js). */
+  "readAloud"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -460,16 +462,16 @@ if (fill) fill.style.width = Math.max(1.5, pct) + "%";
 // Danger zone
 $("#reset-model").addEventListener("click", async () => {
   const ok = await confirmModal({
-    title: "Reset adaptive model?",
-    message: "Clears the per-key, bigram, trigram, finger, and character data. Your sessions, achievements, and bests stay.",
-    confirmLabel: "Reset model",
+    title: "Forget which keys give you trouble?",
+    message: "Practice will stop favoring your weak keys until you have typed for a while. Your runs, achievements and personal bests stay.",
+    confirmLabel: "Forget them",
     danger: true,
   });
   if (!ok) return;
   // In profiles.js because a reset has to be remembered, not just done:
   // see resetAdaptiveModel().
   resetAdaptiveModel();
-  toast("Model reset.");
+  toast("Done. Practice will learn your weak keys again as you type.");
 });
 $("#reset-all").addEventListener("click", async () => {
   const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
@@ -479,11 +481,11 @@ $("#reset-all").addEventListener("click", async () => {
   let signedIn = false;
   try { signedIn = !!document.querySelector('meta[name="gt-api"]') && !!JSON.parse(localStorage.getItem("tt:session.v1") || "null"); } catch {}
   const ok = await confirmModal({
-    title: "Wipe all data on this device?",
-    message: "Every profile, session, achievement, replay, and saved text will be erased, along with your theme and lesson bests. This cannot be undone."
+    title: "Delete everything in this browser?",
+    message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme and lesson bests. This cannot be undone."
       + (signedIn ? " It also signs you out of your account on this device." : "")
       + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : ""),
-    confirmLabel: "Wipe everything",
+    confirmLabel: "Delete everything",
     danger: true,
   });
   if (!ok) return;
@@ -512,8 +514,8 @@ $("#reset-all").addEventListener("click", async () => {
     if (!revoked) {
       const go = await confirmModal({
         title: "Could not sign out on the server",
-        message: "The server could not be reached, so your session there is still open until it expires. Wipe this device anyway? You can end every session later with Sign out everywhere.",
-        confirmLabel: "Wipe anyway",
+        message: "The server could not be reached, so you are still signed in there until it expires. Delete everything in this browser anyway? You can sign out later with Sign out everywhere.",
+        confirmLabel: "Delete anyway",
         danger: true,
       });
       if (!go) return;

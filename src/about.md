@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "About"
 eyebrow: "What this is"
 lede: "A free typing tutor for the rest of us: no account needed, no ads, nothing to pay for, and a clean place to practice."
-description: "About GuerillaType: what it is, why it exists, who built it, how it's made."
+description: "What GuerillaType is, who makes it, and why it is free."
 cta:
   title: "Start typing"
   body: "The fastest way to understand it is to use it."

@@ -2,7 +2,7 @@
    keeps them fixed.
 
    A. The home page's sprint is 15 seconds, and says so in three
-      places: the hero button ("15-second tape sprint",
+      places: the hero button ("15-second sprint",
       ?mode=tape&duration=15), the sidecard eyebrow (a "15" that
       counts down) and the comment at the top of home-boot.js. It ran
       for 30. The engine option is `durationSec`; home-boot passed
@@ -171,7 +171,7 @@ const readSession = (pg) => pg.evaluate(() => {
   const ctaHref = await page.getAttribute(".hero__cta a.btn--primary", "href");
   const ctaText = ((await page.textContent(".hero__cta a.btn--primary")) || "").trim();
   chk(/duration=15\b/.test(ctaHref || ""), "A. the hero button links a 15-second sprint", String(ctaHref));
-  chk(/15-second tape sprint/i.test(ctaText), "A. and calls it a 15-second tape sprint", JSON.stringify(ctaText));
+  chk(/15-second sprint/i.test(ctaText), "A. and calls it a 15-second sprint", JSON.stringify(ctaText));
   /* This one is NOT static copy and NOT a premise: the markup ships a
      "15" but the engine overwrites it from its own duration the moment
      it boots (updateLive -> ceil(duration/1000)), so with the bug the
@@ -330,7 +330,10 @@ const readSession = (pg) => pg.evaluate(() => {
      hidden typing input, whose own keydown handler swallowed Tab for
      the restart chord, so ten Tabs never reached the card at all. */
   const landed = await active();
-  chk(landed.id === "tt-results", "B. the results card takes focus when it appears", JSON.stringify(landed.key));
+  /* Since a11y phase 2 the card's heading takes focus, so that a
+     screen reader starts at "Here's how you did"; Tab from it walks the
+     card exactly as it did from the card. */
+  chk(landed.inCard && landed.tag === "H2", "B. the results card's heading takes focus when it appears", JSON.stringify(landed.key));
 
   /* An element with tabindex=-1 is not a tab stop. The run detail's
      word strip is one stop with the arrow keys inside it (the first

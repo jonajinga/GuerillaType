@@ -23,6 +23,7 @@ import { prefsMask } from "../share/codec.js";
 import { charStats } from "../engine/metrics.js";
 import { getActive, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { Analytics } from "../analytics.js";
+import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 
 /* ── Hero animation ──────────────────────────────────────────────
    Trip the CSS fade-in-up by setting data-hero-title="ready", then run
@@ -78,6 +79,7 @@ if (stage && inputEl && textEl && hintEl) {
   const model = new AdaptiveModel(profile, { layout });
 
   let engine = null;
+  let reader = null;
 
   function loadWords() {
     return fetch("/data/words/en-1k.json", { cache: "default" })
@@ -162,6 +164,7 @@ if (stage && inputEl && textEl && hintEl) {
         result.lang = "en-1k";
         result.layout = layout;
         result.mode = "tape";
+        if (reader) reader.finish(result);
         /* Ended early with too little typed (typing-engine.js finish()):
            shown, and kept nowhere. No session, no replay, no analytics. */
         if (result.failed) { showResults(result); return; }
@@ -216,6 +219,12 @@ if (stage && inputEl && textEl && hintEl) {
       },
       onRestart: () => { hideResults(); startSprint(words); },
     });
+    /* What a screen reader hears (a11y/test-reader.js), as on the
+       practice page: the word to type, and how the sprint went. */
+    reader = attachTestReader(engine, {
+      host: stage, input: inputEl, label: "15-second sprint",
+      level: readAloudLevel((getActive() || profile).preferences),
+    });
     engine.start(target);
   }
 
@@ -236,7 +245,7 @@ if (stage && inputEl && textEl && hintEl) {
     })
     .catch((err) => {
       console.warn("[home-tape]", err);
-      if (textEl) textEl.textContent = "Couldn't load the word list. Refresh to try again.";
+      if (textEl) textEl.textContent = "The words did not load. Reload the page to try again.";
     });
 
   if (closeBtn) closeBtn.addEventListener("click", hideResults);

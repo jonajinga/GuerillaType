@@ -1,6 +1,6 @@
 ---
 title: "Practice with your own text"
-description: "How to feed the practice surface anything you want, and why it is worth doing."
+description: "How to practice on any text you like, and why it is worth doing."
 date: 2026-04-09
 tags: [features]
 eyebrow: "Features"

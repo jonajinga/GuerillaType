@@ -107,7 +107,7 @@ export function challengeRules(challenge) {
 export function evaluateGoal(goal, result, rules) {
   /* A failed run (difficulty, a minimum) clears nothing, goal or no
      goal. */
-  if (result && result.failed) return { passed: false, reasons: ["run failed"] };
+  if (result && result.failed) return { passed: false, reasons: ["the run failed"] };
   if (!goal) return { passed: true, reasons: [] };
   const reasons = [];
   let passed = true;
@@ -118,8 +118,8 @@ export function evaluateGoal(goal, result, rules) {
     if (!s) return { passed: false, reasons: ["the run ended before the scored part began"] };
     result = Object.assign({}, result, { wpm: s.wpm, accuracy: s.accuracy });
   }
-  if (goal.wpm != null && result.wpm < goal.wpm) { passed = false; reasons.push(`wpm ${Math.round(result.wpm)} < ${goal.wpm}`); }
-  if (goal.acc != null && result.accuracy < goal.acc) { passed = false; reasons.push(`acc ${Math.round(result.accuracy)} < ${goal.acc}`); }
-  if (goal.consistency != null && result.consistency < goal.consistency) { passed = false; reasons.push(`cons ${Math.round(result.consistency)} < ${goal.consistency}`); }
+  if (goal.wpm != null && result.wpm < goal.wpm) { passed = false; reasons.push(`${Math.round(result.wpm)} wpm, below the ${goal.wpm} wpm goal`); }
+  if (goal.acc != null && result.accuracy < goal.acc) { passed = false; reasons.push(`${Math.round(result.accuracy)}% accuracy, below ${goal.acc}%`); }
+  if (goal.consistency != null && result.consistency < goal.consistency) { passed = false; reasons.push(`${Math.round(result.consistency)}% consistency, below ${goal.consistency}%`); }
   return { passed, reasons };
 }

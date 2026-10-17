@@ -19,12 +19,12 @@ if (form) {
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.success) {
-        status.textContent = "Sent. Thanks — I'll read it.";
+        status.textContent = "Sent. Thank you; I'll read it.";
         status.className = "contact-status contact-status--ok";
         form.reset();
         setTimeout(() => { window.location.href = "/contact-thanks/"; }, 1200);
       } else {
-        status.textContent = json.message || "Something went wrong. Try again, or email hello@guerillatype.com.";
+        status.textContent = json.message || "Your message was not sent. Try again, or write to hello@guerillatype.com.";
         status.className = "contact-status contact-status--bad";
       }
     } catch (err) {

@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "Features"
 eyebrow: "What ships"
 lede: "Everything that's built into GuerillaType today. No paywalls, no premium tier — every feature is available to every visitor on every device."
-description: "Complete feature list: practice modes, adaptive engine, custom text, stats dashboard, profiles, themes, keyboard layouts."
+description: "Everything GuerillaType does: the kinds of practice, your own texts, stats, profiles, themes and keyboard layouts."
 cta:
   title: "Try it now"
   body: "All features are available immediately. No signup, no install."

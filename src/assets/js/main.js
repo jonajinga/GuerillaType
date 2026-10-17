@@ -530,16 +530,21 @@ function wireNavSearch() {
   const input = document.getElementById("nav-panel-search");
   if (!panel || !input) return;
   const groups = Array.from(panel.querySelectorAll(".nav-panel__group"));
+  const empty = document.getElementById("nav-panel-empty");
   const memoOpen = new Map(); // remember pre-search state
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
     if (!q) {
-      // Restore each section's pre-search open state.
+      // Restore each section's pre-search open state. The section itself
+      // is shown again too: a filter that matched nothing in it hid it,
+      // and clearing the box used to leave it hidden until a reload.
       groups.forEach((g) => {
+        g.hidden = false;
         if (memoOpen.has(g)) g.open = memoOpen.get(g);
         g.querySelectorAll(".nav-panel__item").forEach((li) => { li.hidden = false; });
       });
       memoOpen.clear();
+      if (empty) empty.textContent = "";
       return;
     }
     if (!memoOpen.size) groups.forEach((g) => memoOpen.set(g, g.open));
@@ -554,6 +559,16 @@ function wireNavSearch() {
       g.open = anyVisible;
       g.hidden = !anyVisible;
     });
+    if (empty) {
+      const none = groups.every((g) => g.hidden);
+      empty.textContent = none ? `Nothing in this menu matches "${input.value.trim()}". The search page looks through every page, book and quote.` : "";
+      if (none && !empty.querySelector("a")) {
+        const a = document.createElement("a");
+        a.href = `/search/?q=${encodeURIComponent(input.value.trim())}`;
+        a.textContent = "Search the whole site";
+        empty.append(" ", a);
+      }
+    }
   });
 }
 

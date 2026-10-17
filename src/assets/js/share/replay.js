@@ -205,7 +205,7 @@ export class ReplayPlayer {
     wrap.setAttribute("data-replay", "");
     wrap.innerHTML = `
       <div class="replay__head">
-        <p class="replay__eyebrow">Their session, replayed</p>
+        <p class="replay__eyebrow">Their run, replayed</p>
         <div class="live-stats replay__live" data-replay-live aria-live="off" aria-label="Replay stats">
           <div class="live-stats__metric">
             <span class="live-stats__value tabular" data-live="wpm">0</span>

@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "Thanks"
 eyebrow: "Message received"
 lede: "Got it. I'll read it. If a reply is in order, expect it within a few days."
-description: "Thanks for getting in touch."
+description: "Your message has reached me. Thank you for writing."
 permalink: /contact-thanks/
 cta:
   title: "While you're here"

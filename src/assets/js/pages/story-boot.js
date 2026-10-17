@@ -166,7 +166,7 @@ function finishPassage() {
   } catch {}
   if (isNewBest) try { Analytics.gameNewBest({ mode: "story", score: wpm }); } catch {}
   playFinish();
-  curEl.textContent = "✓ Passage complete!";
+  curEl.textContent = "✓ Passage finished.";
   prevEl.textContent = "";
   nextEl.textContent = `${wpm} wpm · ${acc}% accuracy`;
   startBtn.textContent = "Next passage";

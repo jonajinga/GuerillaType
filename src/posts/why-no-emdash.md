@@ -1,6 +1,6 @@
 ---
 title: "No em-dashes"
-description: "Why the corpus replaces — with -- everywhere, plus the related rules for smart quotes and ellipses."
+description: "Why the texts on this site use two hyphens where the original has a long dash, and the rules for curly quotes and ellipses."
 date: 2026-05-08
 tags: [decisions]
 eyebrow: "Decisions"

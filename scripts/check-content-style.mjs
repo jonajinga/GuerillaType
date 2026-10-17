@@ -352,15 +352,15 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 
   /* What must be there instead -- exact strings, so a sweep cannot pass
      by deleting the eyebrows altogether. */
-  chk(js.includes('<p class="results__eyebrow">Session complete</p>'),
-      "J2 the eyebrow is exactly >Session complete<");
+  chk(js.includes('<p class="results__eyebrow">Finished</p>'),
+      "J2 the eyebrow is exactly >Finished< (copy plan glossary: no \"session\")");
   chk(js.includes("${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked"),
       "J2 the achievements eyebrow counts without a mark or a dash");
-  chk(js.includes('data-tip="Achievements unlocked by this run'),
+  chk(js.includes('data-tip="Achievements this run earned'),
       "J2 the achievements data-tip survived");
 
   /* The weak-keys label: a class, no inline style at all, data-tip kept. */
-  const m = js.match(/<strong([^>]*)>Weak keys in this session<\/strong>/);
+  const m = js.match(/<strong([^>]*)>Keys that slowed you down<\/strong>/);
   chk(m !== null, "J2 the weak-keys label is still printed");
   if (m) {
     const attrs = m[1];
@@ -368,7 +368,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
         "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
     chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
     chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
-    chk(/data-tip="Keys you typed slowly/.test(attrs),
+    chk(/data-tip="The keys you were slowest on/.test(attrs),
         "J2 the weak-keys data-tip survived");
   }
   const weakClassCount = (js.match(/results__weaklabel/g) || []).length;
@@ -414,7 +414,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
        the face this element renders in, and a selector that only
        matches the fixed markup cannot measure the defect. */
     const lbl = [...document.querySelectorAll("#tt-results strong, #tt-results .results__weaklabel")]
-      .find((e) => e.textContent.trim() === "Weak keys in this session") || null;
+      .find((e) => e.textContent.trim() === "Keys that slowed you down") || null;
     const eb = vis(".results__eyebrow");
     const ach = vis(".results__achievements-eyebrow");
     return {
@@ -433,13 +433,13 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(card.hidden === false, "J3 a real 15 s run shows the results card", `hidden=${card.hidden}`);
   chk(!/flagged/.test(card.meta), "J3 the run was not flagged suspect", card.meta);
 
-  chk(card.eyebrow === "Session complete",
-      "J3 the eyebrow renders exactly Session complete", JSON.stringify(card.eyebrow));
+  chk(card.eyebrow === "Finished",
+      "J3 the eyebrow renders exactly Finished", JSON.stringify(card.eyebrow));
   chk(card.eyebrow !== null && !/^[—–-]/.test(card.eyebrow),
       "J3 the eyebrow has no leading dash", JSON.stringify(card.eyebrow));
 
   chk(card.weakKeys > 0, "J3 the session produced weak keys", `${card.weakKeys} chips`);
-  chk(card.weak === "Weak keys in this session", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
+  chk(card.weak === "Keys that slowed you down", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
   chk(card.weakHasClass === true, "J3 the rendered label carries .results__weaklabel", String(card.weakHasClass));
   if (card.weakStyle) {
     chk(/^Inter\b/.test(card.weakStyle.family),

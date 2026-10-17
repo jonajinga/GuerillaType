@@ -69,7 +69,7 @@ if (root) {
     items = data;
     render();
   }).catch(() => {
-    list.innerHTML = `<p class="muted">Couldn't load — try reloading.</p>`;
+    list.innerHTML = `<p class="muted">This list did not load. Reload the page to try again.</p>`;
   });
 
   function matches(it) {
@@ -339,14 +339,14 @@ if (root) {
       const totalDone = Object.keys(getCorpusProgress(kind)).length;
       if (!totalDone) return;
       const ok = await confirmModal({
-        title: `Reset all ${kind} progress?`,
-        message: `Clear all ${totalDone} completion record${totalDone === 1 ? "" : "s"} for ${kind}s? This cannot be undone.`,
-        confirmLabel: "Reset all",
+        title: `Clear your progress on every ${kind}?`,
+        message: `This takes the mark off ${totalDone} finished ${kind}${totalDone === 1 ? "" : "s"}. It cannot be undone.`,
+        confirmLabel: "Clear progress",
         danger: true,
       });
       if (!ok) return;
       resetAll(kind);
-      toast(`Cleared ${totalDone} ${kind} completion record${totalDone === 1 ? "" : "s"}`);
+      toast(`Cleared your progress on ${totalDone} ${kind}${totalDone === 1 ? "" : "s"}.`);
       render();
       return;
     }
@@ -362,9 +362,9 @@ if (root) {
     else {
       try {
         await saveText({ title: rowTitle(it), raw: it.text });
-        toast(`Saved "${rowTitle(it)}" to your texts`);
+        toast(`Saved "${rowTitle(it)}" to your texts.`);
       } catch (e) {
-        toast(e.message || "Couldn't save that.", "bad");
+        toast(e.message || "That could not be saved to your texts. Try again.", "bad");
       }
     }
   }

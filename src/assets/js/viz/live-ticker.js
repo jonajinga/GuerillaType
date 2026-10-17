@@ -43,5 +43,5 @@ export function updateWpm(wpm) {
 
 export function resetTicker() {
   if (strip) strip.innerHTML = "";
-  if (wpmEl) wpmEl.textContent = "— wpm";
+  if (wpmEl) wpmEl.textContent = "0 wpm";
 }

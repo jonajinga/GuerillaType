@@ -68,7 +68,7 @@ if (builder) {
     const r = ratio(fg, bg);
     if (r < 4.5) {
       warn.hidden = false;
-      warn.textContent = `Contrast ${r.toFixed(1)}:1 -- fails WCAG AA for body text (needs ≥ 4.5:1). The text might be hard to read.`;
+      warn.textContent = `Contrast ${r.toFixed(1)}:1, below the 4.5:1 that body text needs (WCAG AA). The text may be hard to read.`;
     } else {
       warn.hidden = true;
     }
@@ -110,7 +110,7 @@ if (builder) {
       p.preferences.theme = "custom:" + id;
       return p;
     });
-    toast(`Applied "${t.name}"`);
+    toast(`"${t.name}" is now your theme.`);
   }
   function deleteTheme(id) {
     if (!confirm("Delete this saved theme?")) return;
@@ -140,7 +140,7 @@ if (builder) {
       p.preferences.theme = "custom:" + id;
       return p;
     });
-    toast(`Saved "${name}"`);
+    toast(`Saved the theme "${name}".`);
     nameEl.value = "";
     renderSavedList();
   });
@@ -166,9 +166,9 @@ if (builder) {
     const json = JSON.stringify({ name: nameEl.value || "Untitled", tokens }, null, 2);
     try {
       await navigator.clipboard.writeText(json);
-      toast("Theme JSON copied to clipboard");
+      toast("Theme copied. Paste it anywhere to keep it or share it.");
     } catch {
-      toast("Couldn't copy to clipboard", "bad");
+      toast("The theme could not be copied. Try again.", "bad");
     }
   });
 
@@ -177,7 +177,7 @@ if (builder) {
     if (!raw) return;
     try {
       const data = JSON.parse(raw);
-      if (!data.tokens) throw new Error("Missing tokens object");
+      if (!data.tokens) throw new Error("That theme has no colors in it.");
       inputs.forEach((input) => {
         const v = data.tokens[input.dataset.token];
         if (v) input.value = v;
@@ -185,9 +185,9 @@ if (builder) {
       if (data.name) nameEl.value = data.name;
       apply();
       pasteEl.value = "";
-      toast("Theme loaded into preview. Save to keep.");
+      toast("Theme loaded for a preview. Save it to keep it.");
     } catch (err) {
-      toast("Invalid theme JSON", "bad");
+      toast("That is not a theme this site can read. Paste a theme copied from GuerillaType.", "bad");
     }
   });
 

@@ -1,6 +1,6 @@
 ---
 title: "Plateaus"
-description: "What to do when your wpm has not moved in a month."
+description: "What to do when your speed has not moved in a month."
 date: 2026-04-07
 tags: [practice]
 eyebrow: "Practice"

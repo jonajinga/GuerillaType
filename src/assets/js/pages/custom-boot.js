@@ -322,7 +322,7 @@ async function ingestFile(f) {
   const isHeavy = ext === ".epub" || ext === ".pdf";
   clearPending();
   resetOcr();
-  if (isHeavy) toast(`Parsing ${ext.toUpperCase().slice(1)}…`);
+  if (isHeavy) toast(`Reading the ${ext.toUpperCase().slice(1)}…`);
   upload.dataset.busy = "true";
   try {
     const { title, text, chapters } = await parseFile(f, (done, total, unit) => {
@@ -349,9 +349,9 @@ async function ingestFile(f) {
     showText(report.text);
     renderOcrPanel(report, "file");
     const kb = (f.size / 1024).toFixed(1);
-    toast(`Loaded ${kb} KB · ${nf.format(text.length)} characters — review and save.`);
+    toast(`Read ${kb} KB, ${nf.format(text.length)} characters. Check the text below, then save it.`);
   } catch (err) {
-    toast(err.message || "Couldn't read that file.", "bad");
+    toast(err.message || "This file could not be read. It may be damaged: save it again from the app that made it, or paste the text instead.", "bad");
   } finally {
     upload.dataset.busy = "false";
   }
@@ -364,7 +364,7 @@ saveBtn.addEventListener("click", async () => {
   if (pasteTimer) runPasteScan();
   const title = titleEl.value.trim();
   const raw = (pendingFull && textEl.value === pendingPreview) ? pendingFull : textEl.value;
-  if (!raw.trim()) { toast("Paste or upload some text first.", "bad"); return; }
+  if (!raw.trim()) { toast("Paste a text, or choose a file, first.", "bad"); return; }
   saveBtn.disabled = true;
   try {
     /* clean travels with the text. saveText writes clean:false onto the
@@ -386,12 +386,12 @@ saveBtn.addEventListener("click", async () => {
       const why = item.fallbackReason === "refused"
         ? "this browser refused to store it in its database, usually meaning it is out of room"
         : "this browser does not give the site a database";
-      toast(`Saved "${item.title}" — ${nf.format(item.segCount)} segments. Trimmed to ${kept} KB of ${orig} KB: ${why}, so the text had to fit the 512 KB fallback.`, "bad");
+      toast(`Saved "${item.title}" in ${nf.format(item.segCount)} segments, but only ${kept} KB of its ${orig} KB: ${why}, so it had to fit the smaller space this browser allows.`, "bad");
     } else {
-      toast(`Saved "${item.title}" — ${nf.format(item.segCount)} segments`);
+      toast(`Saved "${item.title}": ${nf.format(item.segCount)} segments.`);
     }
     if (item.evicted && item.evicted.length) {
-      toast(`Removed ${item.evicted.length} older saved text${item.evicted.length === 1 ? "" : "s"} to make room: ${item.evicted.join(", ")}`, "bad");
+      toast(`Deleted ${item.evicted.length} older saved text${item.evicted.length === 1 ? "" : "s"} to make room: ${item.evicted.join(", ")}.`, "bad");
     }
     titleEl.value = "";
     textEl.value = "";
@@ -400,7 +400,7 @@ saveBtn.addEventListener("click", async () => {
     resetOcr();
     render();
   } catch (e) {
-    toast(e.message || "Couldn't save text", "bad");
+    toast(e.message || "The text could not be saved. Try again; if it fails again, delete a saved text to make room.", "bad");
   } finally {
     saveBtn.disabled = false;
   }
@@ -497,7 +497,7 @@ function renderPicker(id) {
     const numEl = st.host.querySelector(".seg-picker__jumpnum");
     const n = parseInt(numEl.value, 10);
     if (!n || n < 1 || n > st.segments.length) {
-      toast(`Pick a segment between 1 and ${nf.format(st.segments.length)}.`, "bad");
+      toast(`Choose a segment between 1 and ${nf.format(st.segments.length)}.`, "bad");
       return;
     }
     window.location.href = practiceUrl(id, n - 1);
@@ -811,9 +811,9 @@ function render() {
       const ok = await confirmModal({
         title: isSample ? "Delete the sample text?" : "Delete this text?",
         message: isSample
-          ? "It will not come back. You can always upload or paste your own."
-          : "The saved text will be removed from this device.",
-        confirmLabel: "Delete",
+          ? "It will not come back. You can always add a text of your own."
+          : "The text is deleted from this browser.",
+        confirmLabel: "Delete text",
         danger: true,
       });
       if (!ok) return;
@@ -825,7 +825,7 @@ function render() {
   list.querySelectorAll('[data-action="pin"]').forEach((b) => {
     b.addEventListener("click", () => {
       const it = togglePinAsLesson(b.dataset.id);
-      toast(it && it.forLesson ? `Pinned "${it.title}" as a lesson` : "Unpinned");
+      toast(it && it.forLesson ? `Pinned "${it.title}" to the lessons page.` : "Unpinned. It is no longer listed with the lessons.");
       render();
     });
   });
@@ -884,12 +884,12 @@ function render() {
     // Blank or whitespace-only: leave the title alone and say nothing
     // was changed, rather than silently saving "" or "Untitled".
     if (!rec) {
-      toast("A title cannot be empty", "bad");
+      toast("A text needs a title.", "bad");
       field.focus();
       return;
     }
     closeRename(id, false);
-    toast(rec.title === before ? "Title unchanged" : `Renamed to "${rec.title}"`);
+    toast(rec.title === before ? "The title is unchanged." : `Renamed to "${rec.title}".`);
     /* A full re-render is right here even though it closes an open
        picker: the title appears in the card heading, in the rename
        field's own label and in the confirm dialog, and patching three

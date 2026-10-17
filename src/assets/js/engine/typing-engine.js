@@ -220,7 +220,7 @@ export class TypingEngine {
       /* "off" | "tab" | "esc" | "enter": which single key restarts.
          A value or a function; the engine reads no storage itself. */
       quickRestart: () => (typeof opts.quickRestart === "function" ? opts.quickRestart() : opts.quickRestart) || "off",
-      onPaste: () => toast("Paste disabled — practice the keys.", "bad"),
+      onPaste: () => toast("You can't paste into a test: it would not be typing.", "bad"),
       // IME + blur paths no longer auto-pause. Mobile browsers
       // fire compositionstart on programmatic input.value writes
       // (virtual keyboard taps) which was the last remaining
@@ -245,8 +245,16 @@ export class TypingEngine {
           this.setHint("");
         }
       },
-      onRestartArmed: () => this.host.dataset.restartArmed = "true",
-      onRestartDisarmed: () => delete this.host.dataset.restartArmed,
+      onRestartArmed: () => {
+        this.host.dataset.restartArmed = "true";
+        const p = this.host.querySelector(".tt-restart-prompt");
+        if (p) p.textContent = "Press Enter to restart, Tab to leave, or any other key to carry on.";
+      },
+      onRestartDisarmed: () => {
+        delete this.host.dataset.restartArmed;
+        const p = this.host.querySelector(".tt-restart-prompt");
+        if (p) p.textContent = "";
+      },
     });
     // Mobile: skip auto-focus. iOS Safari + Chrome Android won't raise
     // the soft keyboard from a programmatic focus() call on page load

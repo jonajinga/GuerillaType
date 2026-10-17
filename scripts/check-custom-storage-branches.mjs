@@ -53,7 +53,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   await p.click("#paste-save");
   await p.waitForSelector(".saved-item", { timeout: 60000 });
   const t = await p.textContent("#toast");
-  chk(/Trimmed/i.test(t || ""), "no-IndexedDB browser is TOLD the text was trimmed", JSON.stringify((t || "").slice(0, 90)));
+  chk(/\bonly [\d,.]+ [KM]B of its [\d,.]+ [KM]B\b/i.test(t || ""), "no-IndexedDB browser is TOLD the text was trimmed", JSON.stringify((t || "").slice(0, 90)));
   // Trimming and saying so is what the OLD build did too. What is new is
   // naming the reason, so assert that -- otherwise this whole section
   // passes with the fix reverted and proves nothing.
@@ -113,7 +113,7 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   await p.click("#paste-save");
   await p.waitForSelector(".saved-item", { timeout: 60000 });
   const t = await p.textContent("#toast");
-  chk(/Trimmed/i.test(t || ""), "a refused database is reported, not swallowed", JSON.stringify((t || "").slice(0, 70)));
+  chk(/\bonly [\d,.]+ [KM]B of its [\d,.]+ [KM]B\b/i.test(t || ""), "a refused database is reported, not swallowed", JSON.stringify((t || "").slice(0, 70)));
   const it = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]")[0]);
   chk(!!it && Array.isArray(it.segments) && it.segments.length > 0,
     "refused write falls back to inline storage", it ? `${(it.segments || []).length} segments` : "(none)");

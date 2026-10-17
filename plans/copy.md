@@ -207,6 +207,8 @@ Small, factual, and visible. Fix every untrue statement listed above, and the ot
 5. **The 404 and offline pages.**
 6. **Empty states**, including the two that today show nothing at all (the menu search with no results, and an empty inbox).
 
+**Done on 16 October** (branch `task/copy-phase2`). `check-voice` (`npm run voice`) now fails on the areas above and reports the rest of the site: about 210 matches in 77 pages and templates, for phase 3 to clear. The lone dash used for an empty cell in the stats tables is left for the stats work. The achievements' names and descriptions, which still say "session", belong to phase 4.
+
 ### Phase 3. The reference pages
 
 1. **Decide which page owns each explanation.**
@@ -241,10 +243,15 @@ The sign-in email, the sign-in page, and the 69 error messages, together with th
 
 ## Decisions for you
 
-1. **American or British spelling.** Decided on 15 October: **American**. The site leans British today ("favourite" 53 to 42, "behaviour" 29 to 15), so about half the words that have two spellings will change; `check-voice` will flag the British forms.
-2. **"I" in the interface.** Recommendation: "I" in pages, posts, help and email; plain statements without a speaker in buttons, toasts and errors, where an "I" would be odd because you are not there.
-3. **The glossary above**, row by row. The rows that matter most are "test" and "run" instead of "session" (the word "session" is already taken by the account's sign-in sessions), and "cursor" instead of "caret".
-4. **The dash rule for all copy.** Recommendation: yes, no em or en dashes anywhere, as for typeable texts.
-5. **How to describe analytics.** "No tracking" is not accurate while Umami counts visits. Recommendation: "I count visits with Umami, which uses no cookies and does not follow you from site to site", or similar words you are comfortable standing behind, used the same way on every page.
-6. **The features page.** Recommendation: fold its best parts into the home and about pages, and retire it.
-7. **Counts in prose** ("500 lessons", "sixty themes"). Recommendation: compute them from the data at build time, or leave them out.
+Decided on 16 October, all as recommended:
+
+1. **Spelling:** American (decided 15 October). `check-voice` flags the British forms.
+2. **"I" in the interface:** "I" in pages, posts, help and email; plain statements without a speaker in buttons, toasts and errors.
+3. **The glossary** above, every row: "test" and "run" rather than "session", "cursor" rather than "caret", and the rest.
+4. **Dashes:** no em or en dashes in any copy.
+5. **Analytics:** "I count visits with Umami, which uses no cookies, collects no personal data, and does not follow you from site to site." The same words wherever analytics are mentioned.
+6. **Counts in prose:** computed from the data at build time, or left out.
+
+Still open:
+
+7. **The features page.** Recommendation: fold its best parts into the home and about pages, and retire it. This belongs to phase 3.

@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Inbox"
-description: "Announcements about GuerillaType: new features, changes, and anything the site needs to tell everyone."
+description: "Announcements about GuerillaType: what is new, what has changed, and anything I need to tell everyone."
 permalink: /inbox/
 ---
 {#- The inbox (M9). Every announcement is in src/_data/announcements.js
@@ -32,7 +32,7 @@ permalink: /inbox/
     {% endfor %}
   </ol>
   {% else %}
-  <p class="stats-empty">Nothing here yet.</p>
+  <p class="stats-empty">No announcements yet. When I have news about the site, it will appear here.</p>
   {% endif %}
 </div>
 <script type="module" src="/assets/js/pages/inbox-boot.js?v={{ cssVersion }}"></script>

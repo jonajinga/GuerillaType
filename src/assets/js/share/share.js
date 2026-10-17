@@ -160,9 +160,9 @@ async function askMastodonHost() {
   try {
     const mod = await import("../util/modal.js");
     answer = await mod.promptModal({
-      title: "Your Mastodon instance",
-      label: "Instance host",
-      message: "Mastodon has no single address. Enter the host you post from — it stays in this browser.",
+      title: "Your Mastodon server",
+      label: "Server address",
+      message: "Mastodon has no single address. Enter the server you post from; it is kept in this browser.",
       placeholder: "mastodon.social",
       confirmLabel: "Save",
     });
@@ -332,7 +332,7 @@ async function onGridClick(e) {
        refused. If it is, the link is now live — say so rather than
        silently doing nothing. */
     const w = window.open(href, "_blank", "noopener");
-    if (!w) toast("Instance saved — tap Mastodon again to post.");
+    if (!w) toast("Saved your Mastodon server. Tap Mastodon again to post.");
     return;
   }
   emit("shareTarget", props({ target: id, variant: intent.variant }));
@@ -400,7 +400,7 @@ async function onNativeShare() {
   } catch (err) {
     /* AbortError is the user closing the OS sheet — not a failure. */
     if (err && err.name === "AbortError") return;
-    toast("Your browser would not open the share sheet.", "bad");
+    toast("Your browser would not open its share menu. Copy the link instead.", "bad");
   }
 }
 
@@ -429,10 +429,10 @@ export async function copyLink(c) {
     } catch { ok = false; }
   }
   if (ok) {
-    toast("Link copied");
+    toast("Link copied.");
     emit("shareCopied", { kind: (c && c.kind) || "page", mode: (c && c.mode) || "" });
   } else {
-    toast("Could not copy the link.", "bad");
+    toast("The link could not be copied. Try again, or choose another way to share it.", "bad");
   }
   return ok;
 }
@@ -475,7 +475,7 @@ async function onDownload() {
        this browser by share/local-card.js. */
     emit("shareImageSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", method: "server" });
   } catch {
-    toast("Could not download the image.", "bad");
+    toast("The image could not be downloaded. Try again, or share the link instead.", "bad");
   }
 }
 

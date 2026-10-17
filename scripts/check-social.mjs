@@ -355,7 +355,7 @@ try {
   await page.goto(B + "/practice/?mode=quote&quote=favorites", { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 15000 });
   const toastText = await page.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
-  chk(/no favourite quotes yet/.test(toastText), "with none favourited, the page says why the quote is random", toastText);
+  chk(/no favorite quotes yet/.test(toastText), "with none favourited, the page says why the quote is random", toastText);
 
   /* ---- N ---- */
   console.log("\n## N. Nothing asked of the network");

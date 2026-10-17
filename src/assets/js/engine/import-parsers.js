@@ -134,6 +134,11 @@ const SUBJECT_MARKERS = new Set([
    one was left. parseFile() below now guarantees a non-blank title so
    that fallback is belt to this braces, and the gate sweeps both
    files. */
+
+/* Said when an EPUB's own index is missing or broken: the reader cannot
+   tell which files hold the book. */
+const EPUB_UNREADABLE = "This EPUB file could not be read; it may be damaged. Save it again from the app that made it, or paste the text instead.";
+
 export function cleanFilenameTitle(filename) {
   const raw = String(filename || "");
   const dot = raw.lastIndexOf(".");
@@ -247,10 +252,10 @@ async function parseEpub(file, onProgress) {
   const files = unzipSync(buf);
   // Locate the OPF (package) file via container.xml.
   const containerBytes = files["META-INF/container.xml"];
-  if (!containerBytes) throw new Error("Not a valid EPUB (no container.xml).");
+  if (!containerBytes) throw new Error(EPUB_UNREADABLE);
   const container = strFromU8(containerBytes);
   const opfMatch = container.match(/full-path="([^"]+)"/);
-  if (!opfMatch) throw new Error("EPUB container missing OPF path.");
+  if (!opfMatch) throw new Error(EPUB_UNREADABLE);
   const opfPath = opfMatch[1];
   const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
   const opf = strFromU8(files[opfPath] || new Uint8Array());
@@ -319,7 +324,7 @@ async function parseEpub(file, onProgress) {
     }
   }
   const text = chunks.filter(Boolean).join("\n\n");
-  if (!text.trim()) throw new Error("EPUB had no readable text content.");
+  if (!text.trim()) throw new Error("This EPUB has no text in it that can be read. If it holds only pictures, there is nothing to type.");
   return { title, text, chapters };
 }
 
@@ -665,7 +670,7 @@ async function parsePdf(file, onProgress) {
   try {
     lib = await pdfjs();
   } catch (e) {
-    throw new Error("Couldn't load the PDF parser. Check your network connection.");
+    throw new Error("The PDF reader did not load. Check your connection and try again.");
   }
   const doc = await lib.getDocument({ data: buf }).promise;
   const pages = [];
@@ -698,7 +703,7 @@ async function parsePdf(file, onProgress) {
     .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
     .trim();
   if (!text) {
-    throw new Error("This PDF has no extractable text — looks like a scanned image. Run OCR first, then upload the .txt.");
+    throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");
   }
   return { title: cleanFilenameTitle(file.name), text };
 }

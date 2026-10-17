@@ -199,14 +199,14 @@ async function onQuoteAction(btn) {
     const totalDone = Object.keys(getQuoteProgress()).length;
     if (!totalDone) return;
     const ok = await confirmModal({
-      title: "Reset all quote progress?",
-      message: `Clear all ${totalDone} quote completion record${totalDone === 1 ? "" : "s"}? This cannot be undone.`,
-      confirmLabel: "Reset all",
+      title: "Clear your progress on every quote?",
+      message: `This takes the mark off ${totalDone} finished quote${totalDone === 1 ? "" : "s"}. It cannot be undone.`,
+      confirmLabel: "Clear progress",
       danger: true,
     });
     if (!ok) return;
     resetAllQuotes();
-    toast(`Cleared ${totalDone} quote completion record${totalDone === 1 ? "" : "s"}`);
+    toast(`Cleared your progress on ${totalDone} quote${totalDone === 1 ? "" : "s"}.`);
     render();
     return;
   }
@@ -217,12 +217,12 @@ async function onQuoteAction(btn) {
   }
   if (action === "coll-add") {
     addToCollection(collectingFor, id);
-    toast("Added to collection");
+    toast("Added to the collection.");
     render();
     renderCollections();
   } else if (action === "coll-remove") {
     removeFromCollection(collectingFor, id);
-    toast("Removed");
+    toast("Removed from the collection.");
     render();
     renderCollections();
   } else if (action === "add-to-coll") {
@@ -364,8 +364,8 @@ function bindCollection(el) {
   el.querySelector('[data-action="delete"]').addEventListener("click", async () => {
     const ok = await confirmModal({
       title: "Delete this collection?",
-      message: "The collection will be removed. The quotes themselves are unaffected.",
-      confirmLabel: "Delete",
+      message: "The collection is deleted. The quotes in it are not.",
+      confirmLabel: "Delete collection",
       danger: true,
     });
     if (!ok) return;
@@ -378,7 +378,7 @@ function bindCollection(el) {
 $("#collection-new").addEventListener("click", () => {
   promptName({ title: "New collection", initial: "", placeholder: "My favorites", onSave: (name) => {
     const c = createCollection(name);
-    toast(`Created "${c.name}"`);
+    toast(`Created the collection "${c.name}".`);
     renderCollections();
     setCollectingMode(c.id);
   }});
@@ -438,6 +438,6 @@ function promptName({ title, initial, placeholder, onSave }) {
     render();
     renderCollections();
   } catch (err) {
-    list.innerHTML = `<p class="muted">Couldn't load quotes — try reloading.</p>`;
+    list.innerHTML = `<p class="muted">The quotes did not load. Reload the page to try again.</p>`;
   }
 })();
