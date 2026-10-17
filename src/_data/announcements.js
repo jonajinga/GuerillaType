@@ -38,7 +38,7 @@ const ANNOUNCEMENTS = [
       ACCOUNTS
         ? "The number on the menu counts the announcements you have not opened this page to see. Opening it marks them read in this browser, and in your other browsers too if this profile is in your account."
         : "The number on the menu counts the announcements you have not opened this page to see. Opening it marks them read, in this browser.",
-      "Three smaller things arrived with it. You can tag a finished run with words like warm-up, tired or new keyboard from its results card, and filter your history by them on the stats page. You can save your settings as presets, in Settings. And you can add a quote to your favourites and rate it, then type only your favourites from the quotes page.",
+      "Three smaller things arrived with it. You can tag a finished run with words like warm-up, tired or new keyboard from its results card, and filter your history by them on the stats page. You can save your settings as presets, in Settings. And you can add a quote to your favorites and rate it, then type only your favorites from the quotes page.",
     ],
   },
 ];
