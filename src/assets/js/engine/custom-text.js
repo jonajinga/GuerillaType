@@ -854,12 +854,12 @@ export function deleteSaved(id, { remember = true } = {}) {
      for paragraphs it never had. Best-effort: failing to tidy up must
      never stop the delete itself. */
   try {
+    /* The reset note is written even when this device has no progress for
+       the text: another device may have some, and without the note the
+       fold would bring it back. */
     updateActive((p) => {
-      if (p && p.bookProgress && p.bookProgress[customBookSlug(id)]) {
-        delete p.bookProgress[customBookSlug(id)];
-        markReset(p, `book:${customBookSlug(id)}`);
-      }
-      return p;
+      if (p && p.bookProgress) delete p.bookProgress[customBookSlug(id)];
+      return markReset(p, `book:${customBookSlug(id)}`);
     });
   } catch {}
   // Deleting the bundled sample has to stick. Reseeding it on the next
