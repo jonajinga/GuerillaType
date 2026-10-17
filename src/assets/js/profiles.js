@@ -501,7 +501,9 @@ export function deleteProfile(id) {
   const s = gone && gone.sync;
   if (s && s.mode === "account" && typeof s.account === "string" && s.account) {
     const queued = read(KEY_SYNC_DELETES, []);
-    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account }]);
+    // `at` is when the deletion was made here: the server dates the deletion
+    // by it, not by the moment the delete finally gets through.
+    write(KEY_SYNC_DELETES, [...(Array.isArray(queued) ? queued : []), { id, account: s.account, at: new Date().toISOString() }]);
   }
   announce("gt:profile-deleted", { id });
 }

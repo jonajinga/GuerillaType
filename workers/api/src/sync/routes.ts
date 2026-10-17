@@ -128,6 +128,15 @@ export async function pull(
   });
 }
 
+/* A deletion's time: the device's own time when it is a real time in the
+   past, otherwise the server's. A future time (a fast clock) is refused. */
+function madeAtOr(serverNow: string, raw: string | null): string {
+  if (!raw) return serverNow;
+  const t = Date.parse(raw);
+  if (!Number.isFinite(t)) return serverNow;
+  return new Date(Math.min(t, Date.parse(serverNow))).toISOString();
+}
+
 const deletedResponse = (request: Request, env: Env, deletedAt: string) => json(
   { error: "profile_deleted", message: "That profile was deleted on another device.", deletedAt },
   request, env, { status: 409 },
@@ -327,7 +336,13 @@ export async function forget(
   ).bind(user.id, profileId).all<{ device_id: string }>();
 
   await Promise.all((results ?? []).map((r) => env.SYNC.delete(keyFor(user.id, profileId, r.device_id))));
-  const deletedAt = nowIso();
+  /* The time the deletion was made on the device is the one that counts
+     for "work typed after the deletion brings it back". A deletion made
+     offline is delivered later, so the server would otherwise date it
+     after the work that came after it. The server keeps the earlier of
+     the two, and never a time from the future. */
+  const serverNow = nowIso();
+  const deletedAt = madeAtOr(serverNow, new URL(request.url).searchParams.get("madeAt"));
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM profile_blobs WHERE user_id = ? AND profile_id = ?`).bind(user.id, profileId),
     env.DB.prepare(

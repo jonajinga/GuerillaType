@@ -234,7 +234,8 @@ async function cycle() {
   // 1. Deletions made on this device, first, so the manifest reflects them.
   for (const d of myDeletes()) {
     try {
-      await apiFetch(`/sync/${enc(d.id)}`, { method: "DELETE", quiet: true });
+      const madeAt = d.at ? `?madeAt=${encodeURIComponent(d.at)}` : "";
+      await apiFetch(`/sync/${enc(d.id)}${madeAt}`, { method: "DELETE", quiet: true });
       dropDelete(d.id, d.account);
     } catch (e) {
       if (stopsEverything(e)) return give(e, result);
