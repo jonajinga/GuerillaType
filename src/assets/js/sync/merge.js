@@ -519,7 +519,10 @@ export function mergeRemote(local, blobs, opts = {}) {
    this device upload the difference as new work of its own. */
 export function mergeSnapshot(local, imported, opts = {}) {
   const L = obj(local), I = obj(imported);
-  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), best: { bestWpm: num(obj(I.lifetime).bestWpm), bestAccuracy: num(obj(I.lifetime).bestAccuracy) } };
+  /* A backup is the person's own file, so its missed words come whole:
+     toBlob() leaves out the ones from their own texts, which is right for
+     a blob that goes to the server but drops them from a restore. */
+  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), best: { bestWpm: num(obj(I.lifetime).bestWpm), bestAccuracy: num(obj(I.lifetime).bestAccuracy) }, missedWords: obj(I.missedWords) };
   const remotes = [snapshot];
   const epoch = latestEpoch(L, remotes);
   const localStale = str(L.modelEpoch) < epoch;

@@ -87,7 +87,14 @@ $("#profile-export").addEventListener("click", () => { Analytics.statsExported({
 }
 $("#profile-import").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  try { await importJson(f); Analytics.statsImported({ source: "settings" }); toast("Imported. Reloading the page…"); setTimeout(() => location.reload(), 800); }
+  try {
+    /* Take the account's copy first, this device's own copy included, so
+       the file merges into what the account holds rather than over it.
+       Signed out, syncNow() returns at once. */
+    await import("../sync/engine.js").then((engine) => engine.syncNow());
+    await importJson(f);
+    Analytics.statsImported({ source: "settings" }); toast("Imported. Reloading the page…"); setTimeout(() => location.reload(), 800);
+  }
   catch (err) { toast(err.message || "This file could not be imported. Choose a backup saved from GuerillaType.", "bad"); }
 });
 
