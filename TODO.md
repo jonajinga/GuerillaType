@@ -16,25 +16,25 @@ Also by hand, since the cloud session's git proxy refuses to delete branches: de
 
 Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.
 
-## 3. Merge the launch fixes (owner)
+## 3. After the merges of 16 and 17 October
 
-Added 2026-10-15; updated 2026-10-16. The five live defects found on 15 October are fixed, each on its own branch, and each branch is built on the one before, so merging the last brings all of them:
+Added 2026-10-15; updated 2026-10-17. On main now: Lucide icons in place of color emoji; accessibility phases 1 and 2 (no keyboard traps, named switches, and a typing test a screen reader can follow); achievements phase 1 (nothing earned is taken away); copy phases 1 and 2 (every sentence true, and the words people read most rewritten); lessons phase 1 (one course, one pass rule); the word filter; and offline use working again.
 
-1. `task/lucide-icons`: Lucide icons in place of color emoji.
-2. `task/a11y-phase1`: no keyboard traps, named Settings switches, the closed drawer out of the Tab order.
-3. `task/achievements-phase1`: nothing earned is taken away; a run ended early counts at 20 keystrokes and 5 seconds.
-4. `task/copy-phase1`: every sentence true; and offline use works again (scripts are now kept by the service worker).
-5. `task/lessons-phase1`: one course in teaching order, one pass rule, the lesson named on the practice page.
-6. `task/word-filter`: no obscene, offensive or sexual words in the lists, lessons, drills, games or pages; the record of what was removed is in `notes/word-filter-removed.md`.
+For the owner, by hand:
 
-Before the merge, on a machine with a normal connection: run `npm run upgrade` against the live site, and the gates that need the network (see the tooling notes). Every other gate passed in the cloud session.
+- On a machine with a normal connection, run `npm run upgrade` against the live site, and the gates that need the network (see the tooling notes). Every other gate passed in the cloud session.
+- Try the screen reader hand tests in `notes/screen-reader-hand-tests.md` with NVDA, JAWS, VoiceOver and TalkBack, or ask someone who uses one daily. The gate proves what the page holds; only a person can say how it sounds.
+- Delete the merged branches on GitHub (see section 1 for the older ones): `task/polish-and-plans`, `task/a11y-phase1`, `task/achievements-phase1`, `task/copy-phase1`, `task/lessons-phase1`, `task/word-filter`, `task/copy-phase2`, `task/a11y-phase2`.
 
 Found on the way, for later:
 
+- **Copy phase 3, the rest of the site.** About 210 lines in 77 pages still break the copy rules (`npm run voice -- --report` lists them). Settings is the largest: "Test behaviour", em dashes inside option labels ("None — clean, no marker"), and the live numbers' tooltips ("(correctChars ÷ 5) ÷ minutes").
+- Achievement descriptions still say "session", and two achievements are both called "Early bird". For [achievements phase 2](plans/achievements.md), with the 42 catalog entries that are a second name for one already listed.
+- The stats tables show a dash in an empty cell, which a screen reader reads as "dash".
+- The restart prompt pushes the text down by its own height while it shows, as the old one did. It could float above the text instead.
 - The race game cannot start without esm.sh, where it gets D3, and reports the failure with `alert()`. Recommendation: serve D3 from this site, as the share card's renderer already is.
 - For [lessons phase 2](plans/lessons.md#phase-2-the-content-audit): the punctuation stage opens with the numbers row (lesson 10) and holds capital letters (lesson 15); lesson 9, "Top-row right", drills the whole right hand; the first single-key drill is "f f f f f f ff fff".
 - The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain; worth a look with the lessons' copyright audit.
-- The stats page shows each achievement once; 42 catalog entries are a second name for one already listed. Merge them in [achievements phase 2](plans/achievements.md).
 
 ## 4. Make accounts safe to switch on
 

@@ -368,7 +368,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
         "J2 the weak-keys label carries .results__weaklabel", attrs.slice(0, 60));
     chk(!/font-size/.test(attrs), "J2 it carries no inline font-size");
     chk(!/style=/.test(attrs), "J2 it carries no inline style at all");
-    chk(/data-tip="Keys you typed slowly/.test(attrs),
+    chk(/data-tip="The keys you were slowest on/.test(attrs),
         "J2 the weak-keys data-tip survived");
   }
   const weakClassCount = (js.match(/results__weaklabel/g) || []).length;
