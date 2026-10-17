@@ -10,12 +10,18 @@
    that stays up after you have looked is the thing people find most
    annoying about inboxes. */
 
-import { getActive } from "../profiles.js";
+import { getActive, hasStoredProfiles } from "../profiles.js";
 import { markInboxRead } from "../personal.js";
 import { unreadCount } from "../engine/social.js";
 
 const items = [...document.querySelectorAll("[data-announcement-at]")];
-// Older than the profile counts as read, as in main.js's menu count.
+/* Older than the profile counts as read, as in main.js's menu count. A
+   visitor with nothing stored yet has an unsaved Default made as this
+   page loaded, so nothing is new to them: every announcement came out
+   before they did anything here, which is the rule for a profile's
+   birth too. Their first save (a run, a setting) starts the clock, and
+   announcements after it are new. */
+const stored = hasStoredProfiles();
 const me = getActive() || {};
 const readAt = [me.inboxReadAt || "", me.createdAt || ""].sort().pop();
 const fresh = items.filter((li) => li.dataset.announcementAt > readAt);
@@ -31,4 +37,6 @@ if (status) {
     ? `${n} new ${n === 1 ? "announcement" : "announcements"} since you last looked. They are marked read now.`
     : items.length ? "Nothing new since you last looked." : "";
 }
-markInboxRead();
+/* Reading the inbox is not a reason to start storing a profile: with
+   nothing stored there is no mark to move, and nothing was new. */
+if (stored) markInboxRead();

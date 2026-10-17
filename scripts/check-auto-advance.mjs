@@ -40,6 +40,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
+import { storeDefault } from "./lib/stored-profile.mjs";
 
 /* Port from the task id, not from habit. 8080 is never ours, and 8765
    is the shared default every other gate in this repo uses. */
@@ -442,6 +443,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
 {
   const mobile = await browser.newPage({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   await mobile.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
+  await storeDefault(mobile);   // a visit stores no profile until the first save
   await mobile.evaluate((segs) => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
     ps[0].preferences.autoAdvance = { words: true };

@@ -123,24 +123,56 @@ migrate();
     JSON.stringify(ps[0].preferences));
 }
 {
+  /* A visit stores nothing until the first save, the marker included:
+     the first save writes it with the profiles (profiles.js). */
   reset();
   migrate();
-  chk(get("tt:meta") && get("tt:meta").version === 6, "a brand-new browser gets a marker straight away, so the question cannot come up again");
-  chk(store.getItem("tt:profiles") === null && store.getItem("tt:device-id") === null, "and nothing else: there was nothing to migrate", keys().join(","));
+  chk(keys().length === 0, "a brand-new browser: migrate() has nothing to do and writes nothing, not even the marker", keys().join(","));
 }
 {
   /* The order a real page runs in: modules main.js imports read the
      profile while they load, before main.js calls migrate(). That read
-     wrote a Default with no marker, and migrate() then took a brand-new
-     browser for data from before schema 5 and ran the v4 and v5 upgrades
-     on it (found 2026-10-15 by tracing the writes of a first visit). */
+     used to write a Default with no marker, and migrate() then took a
+     brand-new browser for data from before schema 5 and ran the v4 and
+     v5 upgrades on it (found 2026-10-15 by tracing the writes of a first
+     visit). Now the read writes nothing, and the first save writes the
+     profiles and the marker together. */
   reset();
-  profiles.getActive();
-  const marker = store.getItem("tt:meta");
-  chk(marker && get("tt:meta").version === 6, "a Default made before migrate() carries the current marker", String(marker));
-  chk(typeof store.getItem("tt:device-id") === "string", "and the device id a first visit has always had");
+  const unsavedId = profiles.getActive().id;
+  chk(keys().length === 0, "reading the profile before migrate() stores nothing", keys().join(","));
   migrate();
-  chk(store.getItem("tt:meta") === marker, "so migrate() finds nothing to do and runs no upgrade on a brand-new browser", String(store.getItem("tt:meta")));
+  chk(keys().length === 0, "and migrate() after it writes nothing either", keys().join(","));
+  chk(profiles.getActive().id === unsavedId, "the page keeps the same unsaved Default between reads");
+  profiles.updateActive((p) => { p.preferences.sound = "click"; return p; });
+  const marker = store.getItem("tt:meta");
+  chk(marker && get("tt:meta").version === 6, "the first save writes the current marker", String(marker));
+  chk(get("tt:profiles").length === 1 && get("tt:profiles")[0].id === unsavedId && get("tt:active-profile") === unsavedId,
+    "with the Default the page was using, and its active id", keys().join(","));
+  chk(typeof store.getItem("tt:device-id") === "string", "and the device id a first save has always had");
+  store.writes = 0;
+  migrate();
+  chk(store.writes === 0 && store.getItem("tt:meta") === marker,
+    "so migrate() finds nothing to do and runs no upgrade on a brand-new browser", `${store.writes} writes`);
+}
+{
+  /* A browser that already had a marker (a migration that failed part
+     way keeps its old version so the next load retries) keeps it on a
+     first save of profiles; only a browser with no marker gets one. */
+  reset({ "tt:meta": { version: 5 } });
+  profiles.updateActive((p) => p);
+  chk(get("tt:meta").version === 5, "a first save leaves a marker that is already there alone", JSON.stringify(get("tt:meta")));
+}
+{
+  /* Starting a run is doing something: the unsaved Default is stored when
+     the first run starts, so the run's mark names a stored profile that
+     sync in another tab will leave alone (sync/engine.js, runningProfileId). */
+  reset();
+  const id = profiles.getActive().id;
+  profiles.markRunning(true);
+  chk(get("tt:profiles") && get("tt:profiles")[0].id === id && get("tt:active-profile") === id,
+    "a first run's start stores the Default it types into", keys().join(","));
+  chk(profiles.runningProfileId() === id, "and its mark names that profile", JSON.stringify(get("tt:running")));
+  profiles.markRunning(false);
 }
 {
   reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: 6 } });

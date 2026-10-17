@@ -44,6 +44,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { storeDefault } from "./lib/stored-profile.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -228,6 +229,10 @@ try {
   chk(!(new URL(page.url()).searchParams.has("auth")), "and the marker is stripped from the address", page.url());
   chk((await cardState()).signedOut, "the card still shows signed out");
   chk((await sessionCache()) === null, "and nothing was cached");
+  /* A visit stores no profile until the first save; H compares the
+     stored profile before and after, so store this browser's Default. */
+  chk((await profilesNow()) === null, "the visits stored no profile");
+  await storeDefault(page);
   const profilesBefore = await profilesNow();
 
   /* ---- D ---- */

@@ -82,17 +82,16 @@ page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160))
 async function seed(autoScroll) {
   await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => localStorage.clear());
-  // main.js creates the default profile on load; reload so it exists
-  // before the preference is written onto it.
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await page.evaluate(({ text, autoScroll }) => {
+  await page.evaluate(async ({ text, autoScroll }) => {
     localStorage.setItem("tt:custom-texts", JSON.stringify([{
       id: "c_jolt", title: "Jolt", createdAt: new Date().toISOString(), bytes: text.length, lastSeg: 0,
       segments: [text], meta: null, clean: false,
     }]));
+    /* A visit stores no profile until the first save, so the preference
+       is saved the way Settings saves it, which stores the Default. */
     if (autoScroll === false) {
-      const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
-      if (ps[0]) { ps[0].preferences = ps[0].preferences || {}; ps[0].preferences.autoScroll = false; localStorage.setItem("tt:profiles", JSON.stringify(ps)); }
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((p) => { p.preferences = { ...(p.preferences || {}), autoScroll: false }; return p; });
     }
   }, { text: TEXT, autoScroll });
   const stored = await page.evaluate(() => { const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); return ps[0] && ps[0].preferences && ps[0].preferences.autoScroll; });

@@ -43,6 +43,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { storeDefault } from "./lib/stored-profile.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -136,7 +137,20 @@ try {
   chk(nAnn >= 1 && /^\d{4}-\d{2}-\d{2}T/.test(first.dates), "the menu carries every announcement's time, from the build", first.dates);
   // An announcement older than the profile was never news to its owner.
   chk(first.dot === null && first.line === null, "a first visit does not open with an unread badge", JSON.stringify(first));
+  /* A visitor with nothing stored (a visit stores nothing until the
+     first save) has nothing unread, and reading the inbox does not start
+     storing a profile: there is no read mark to move. */
+  await page.goto(B + "/inbox/", { waitUntil: "load" });
+  await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
+  const unsavedInbox = await page.evaluate(() => ({
+    fresh: [...document.querySelectorAll(".inbox__new")].filter((e) => !e.hidden).length,
+    status: document.getElementById("inbox-status").textContent,
+    keys: Object.keys(localStorage),
+  }));
+  chk(unsavedInbox.fresh === 0 && /Nothing new/.test(unsavedInbox.status), "with nothing stored, the inbox marks nothing New", JSON.stringify(unsavedInbox));
+  chk(!unsavedInbox.keys.includes("tt:profiles"), "and opening it stores no profile", unsavedInbox.keys.join(","));
   // A profile made before the announcements: they are news to it.
+  await storeDefault(page);
   await page.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
     for (const p of ps) { p.createdAt = "2020-01-01T00:00:00.000Z"; delete p.inboxReadAt; }

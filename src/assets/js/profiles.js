@@ -180,9 +180,18 @@ function isProfile(p) {
    in typing-shell.njk) are then reading repaired data too; a bad
    element otherwise comes back on every page load forever, because
    nothing else rewrites the key until the user finishes a run; and
-   getProfiles() already writes on the empty path below, so writing on
-   read is not a new behaviour here. `dirty` keeps it to the one load
-   that finds damage -- a healthy array is never rewritten. */
+   it is a repair of data the person already has, not a first write.
+   Only a load that finds damage writes -- a healthy array is never
+   rewritten, and an empty one is not written at all (see below). */
+/* The Default of a visitor with nothing stored yet, as JSON (see below),
+   kept per storage object. A page has one localStorage; the node gates
+   swap it to play several browsers, and each must keep its own unsaved
+   Default, as each real browser does. */
+const unsavedBy = new WeakMap();
+const NO_STORAGE = {};
+function storageKey() {
+  try { return (typeof localStorage !== "undefined" && localStorage) || NO_STORAGE; } catch { return NO_STORAGE; }
+}
 export function getProfiles() {
   let p = read(KEY_PROFILES, null);
   if (Array.isArray(p) && p.length) {
@@ -191,26 +200,40 @@ export function getProfiles() {
     p = clean;
   }
   if (!p || !Array.isArray(p) || !p.length) {
-    /* A Default made here is at the current schema, and the marker has
-       to say so in the same breath. Modules that main.js imports read the
-       profile while they load, before main.js gets to run migrate(); with
-       profiles and no marker, migrate() took a brand-new browser for data
-       from before schema 5 and ran the v4 and v5 upgrades on it. A marker
-       already there is left alone: a browser whose migration failed must
-       keep its old version so that the next load retries. The device id
-       is minted here as it always was on a first visit (by that mistaken
-       upgrade, until now). */
-    const fresh = !getMeta();
-    const init = [newProfile("Default")];
-    write(KEY_PROFILES, init);
-    write(KEY_ACTIVE, init[0].id);
-    if (fresh) {
-      setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
-      getDeviceId();
-    }
-    return init;
+    /* Nothing stored: a visitor who has not done anything yet. They get a
+       Default to type into, held in memory only, and the browser stores
+       nothing until the first save (persistProfiles below), which is the
+       first run, setting or bookmark. A visit to read the guide leaves no
+       trace. The same Default is handed out for the life of the page, so
+       its id holds still between two reads; storage is read first every
+       time, so a save made in another tab is seen at once. Each read gets
+       its own copy, as a read from storage does: callers change what they
+       are handed (the adaptive model keeps the profile's counts and adds
+       to them), and a shared object would carry one caller's changes into
+       the next one's read, which counted keystrokes twice. */
+    const k = storageKey();
+    if (!unsavedBy.has(k)) unsavedBy.set(k, JSON.stringify([newProfile("Default")]));
+    return JSON.parse(unsavedBy.get(k));
   }
+  unsavedBy.delete(storageKey());
   return p;
+}
+/* Whether this browser has stored profiles: false for a visitor who has
+   not saved anything yet. The inbox asks, because a read mark is not a
+   reason to start storing a profile (pages/inbox-boot.js). */
+export function hasStoredProfiles() {
+  const p = read(KEY_PROFILES, null);
+  return Array.isArray(p) && p.some(isProfile);
+}
+/* The same question asked on every save, without parsing what may be a
+   few megabytes of profiles: a save always follows a getProfiles(),
+   which has already cleaned an array of junk down to "[]", so anything
+   that is not an array with something in it is nothing. */
+function nothingStored() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch {}
+  if (typeof raw !== "string") return true;
+  return raw.charAt(0) !== "[" || raw === "[]";
 }
 /* Every write of the profiles goes through here, and announces itself.
 
@@ -232,7 +255,30 @@ export function saveProfiles(p, changedId) {
   return persistProfiles(JSON.stringify(p), changedId);
 }
 function persistProfiles(json, changedId) {
+  /* The first save of a browser that had nothing stored. The profiles
+     are at the current schema, and the marker has to say so in the same
+     breath: with profiles and no marker, migrate() would take them for
+     data from before schema 5 and run the v4 and v5 upgrades on them. A
+     marker already there is left alone: a browser whose migration failed
+     must keep its old version so that the next load retries. The device
+     id is minted here too, as it was on a first visit before, so that it
+     is there before anything is synced. The active id follows the list,
+     after it, so that it never names a profile that was not stored. */
+  const first = nothingStored();
+  /* The marker goes first: a marker with no profiles is a brand-new
+     browser, which is true, while profiles with no marker would be
+     taken for old data if the second write were refused. */
+  if (first && !getMeta()) setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
   if (!writeText(KEY_PROFILES, json)) return false;
+  if (first) {
+    unsavedBy.delete(storageKey());
+    getDeviceId();   // mints one only if there is none
+    try {
+      const ps = JSON.parse(json);
+      const id = read(KEY_ACTIVE, null);
+      if (Array.isArray(ps) && ps[0] && !ps.some((p) => p && p.id === id)) write(KEY_ACTIVE, ps[0].id);
+    } catch { /* getActiveId repairs a missing or dangling id on the next read */ }
+  }
   try {
     if (typeof window !== "undefined" && typeof CustomEvent === "function") {
       window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: changedId || null } }));
@@ -258,6 +304,8 @@ export function getActiveId(list) {
      profiles value is parsed once rather than twice. */
   const ps = Array.isArray(list) ? list : getProfiles();
   if (id && ps.some((p) => p.id === id)) return id;
+  // The unsaved Default of a visitor with nothing stored is not written down.
+  if (ps[0] && unsavedBy.has(storageKey()) && !hasStoredProfiles()) return ps[0].id;
   if (ps[0]) { write(KEY_ACTIVE, ps[0].id); return ps[0].id; }
   return id || null;
 }
@@ -272,7 +320,19 @@ export function markRunning(on) {
     if (!on) { localStorage.removeItem(KEY_RUNNING); return; }
     // Read the stored id directly: this runs in the typing loop, and parsing
     // every profile here would cost a frame each time.
-    write(KEY_RUNNING, { p: read(KEY_ACTIVE, null), at: Date.now() });
+    let id = read(KEY_ACTIVE, null);
+    /* A first run on a browser with nothing stored: typing is doing
+       something, so the unsaved Default is stored now rather than when the
+       run ends. Otherwise the mark would name no profile, and a sign-in in
+       another tab (which has an unsaved Default of its own, with another
+       id) could replace the profile this run is typing into before the
+       run is saved. Once only: afterwards the active id is there (and
+       getActiveId writes it for stored profiles that lack one). */
+    if (!id) {
+      if (!hasStoredProfiles()) saveProfiles(getProfiles());
+      id = getActiveId();
+    }
+    write(KEY_RUNNING, { p: id, at: Date.now() });
   } catch {}
 }
 export function runningProfileId() {
