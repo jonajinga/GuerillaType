@@ -16,7 +16,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   {% if site.accounts.enabled %}
   <div class="settings__group settings-card" id="account-card">
     <header class="settings-card__head">
-      <h2>Account</h2>
+      <h2 id="account-title" tabindex="-1">Account</h2>
       <p class="settings-card__sub">Optional. Everything on this site keeps working signed out, and nothing here is locked behind an account.</p>
     </header>
 
@@ -61,7 +61,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
            for a label and one value, and four loose children were laid
            out side by side, squeezing the status into a sliver. #}
         <div class="settings-card__sync">
-          <p class="settings-card__sub" id="sync-status" role="status">Checking your account&hellip;</p>
+          <p class="settings-card__sub" id="sync-status" role="status" tabindex="-1">Checking your account&hellip;</p>
           <ul class="settings-card__asks" id="sync-asks" hidden></ul>
           <div class="settings-card__actions" role="group" aria-label="Sync actions">
             <button type="button" class="btn btn--small" id="sync-now">Sync now</button>

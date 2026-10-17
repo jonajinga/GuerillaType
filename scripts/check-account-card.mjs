@@ -31,6 +31,12 @@
      F. The link works once, and the failure is explained on the page.
      G. New handle, sign out, sign out everywhere, delete account.
      H. None of it touches the profile data in the browser.
+     I. The sync part of the card, against an imitation of the API: the
+        questions keep keyboard focus while sync runs and when answered,
+        a question about a deleted profile goes, the status line does
+        not say "up to date" over a waiting question, Sign out leaves
+        focus on the card, and a sync module that cannot be fetched is
+        said so, with Sync now trying again.
 
    OAuth with Google and GitHub cannot be driven from here without their
    consent screens; the state handling and the callback are covered by
@@ -403,6 +409,106 @@ try {
   chk(errors.length === 0, "no uncaught page errors", errors.slice(0, 2).join(" | "));
 
   await ctx.close();
+
+  /* ---- I ---- */
+  console.log("\n## I. The sync part of the card, from the keyboard (an imitation API, so the questions can be set up)");
+  {
+    const mock = await browser.newContext({ serviceWorkers: "block" });
+    const mp = await mock.newPage();
+    const mErrors = [];
+    mp.on("pageerror", (e) => mErrors.push(String(e)));
+    const USER = { id: "u-mock", handle: "MockHandle123", email: "mock@example.com", providers: ["email"] };
+    const cors = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true", "Content-Type": "application/json" };
+    await mock.route((u) => u.origin === apiUrl.origin, async (route) => {
+      const r = route.request();
+      const path = new URL(r.url()).pathname;
+      if (r.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { ...cors, "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" } });
+      const ok = (o) => route.fulfill({ status: 200, headers: cors, body: JSON.stringify(o) });
+      if (path === "/auth/me") return ok({ user: USER, expiresAt: new Date(Date.now() + 86400000).toISOString() });
+      if (path === "/sync" && r.method() === "GET") return ok({ profiles: [], deleted: [], rev: "" });
+      if (path.startsWith("/sync/")) return ok({ ok: true });
+      if (path === "/me/public") return ok({ public: false });
+      if (path === "/friends") return ok({ following: [], followers: [] });
+      if (path === "/blocks") return ok({ blocked: [] });
+      if (path === "/auth/logout") return ok({ ok: true });
+      return route.fulfill({ status: 404, headers: cors, body: "{}" });
+    });
+    // Two profiles with work in them, never in this account: two questions.
+    await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await mp.evaluate((user) => {
+      const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+      const worked = (p, name) => ({ ...p, name, lifetime: { ...p.lifetime, sessions: 2 }, sessions: [{ id: name + "-s1", at: "2026-10-01T10:00:00.000Z", wpm: 40 }] });
+      const second = { ...ps[0], id: "0f0f0f0f-0000-4000-8000-000000000002" };
+      localStorage.setItem("tt:profiles", JSON.stringify([worked(ps[0], "Home"), worked(second, "Work")]));
+      localStorage.setItem("tt:session.v1", JSON.stringify({ user, expiresAt: new Date(Date.now() + 86400000).toISOString(), lastVerifiedAt: new Date().toISOString() }));
+    }, USER);
+    const asks = () => mp.evaluate(() => [...document.querySelectorAll("#sync-asks li")].map((li) => li.textContent.trim()));
+    const focusIs = () => mp.evaluate(() => {
+      const a = document.activeElement;
+      if (!a || a === document.body) return "body";
+      const li = a.closest && a.closest("#sync-asks li");
+      return (a.id ? "#" + a.id : a.tagName.toLowerCase()) + (li ? ` in ${li.dataset.id}` : "") + ` "${a.textContent.trim()}"`;
+    });
+    const settle = async () => {
+      await mp.waitForFunction(() => !/Syncing|Checking/.test(document.getElementById("sync-status").textContent), null, { timeout: 10000 }).catch(() => {});
+      await mp.waitForTimeout(300);
+    };
+    await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await mp.waitForFunction(() => document.querySelectorAll("#sync-asks li").length === 2, null, { timeout: 10000 }).catch(() => {});
+    await settle();
+    chk((await asks()).length === 2, "both profiles are asked about", JSON.stringify(await asks()));
+    const status = await mp.evaluate(() => document.getElementById("sync-status").textContent);
+    chk(!/up to date/i.test(status) && /waiting for your answer/.test(status), "and the status line does not call that 'up to date'", status);
+
+    // A keyboard user is on a question when the sync state changes.
+    await mp.focus("#sync-asks li:nth-child(2) button");
+    const before = await focusIs();
+    await mp.evaluate(() => document.getElementById("sync-now").click());
+    await settle();
+    chk((await focusIs()) === before && before !== "body", "a sync running underneath does not take the focus off the question", `${before} -> ${await focusIs()}`);
+
+    // Answering by keyboard: focus stays with that profile's row.
+    await mp.focus("#sync-asks li:nth-child(1) button:nth-child(2)");
+    const firstId = await mp.evaluate(() => document.querySelector("#sync-asks li").dataset.id);
+    await mp.keyboard.press("Enter");
+    await settle();
+    const after = await focusIs();
+    chk(after.includes(`in ${firstId}`) && /Add it to my account/.test(after), "after 'Keep it on this device only', focus is on that profile's new row, not lost", after);
+
+    // The other question's profile is deleted elsewhere on the page.
+    const otherId = "0f0f0f0f-0000-4000-8000-000000000002";   // "Work", still a question
+    await mp.evaluate(async (id) => {
+      const ps = JSON.parse(localStorage.getItem("tt:profiles")).filter((p) => p.id !== id);
+      localStorage.setItem("tt:profiles", JSON.stringify(ps));
+      window.dispatchEvent(new CustomEvent("gt:profile-deleted", { detail: { id } }));
+    }, otherId);
+    await mp.waitForTimeout(200);
+    const left = await asks();
+    chk(left.length === 1 && !left.some((t) => t.startsWith("Work ")), "a question about a profile that has been deleted is taken away, not left with buttons that do nothing", JSON.stringify(left));
+
+    // Signing out from the keyboard leaves focus on the card.
+    await mp.focus("#signout");
+    await mp.keyboard.press("Enter");
+    await mp.waitForFunction(() => !document.getElementById("account-signed-out").hidden, null, { timeout: 10000 }).catch(() => {});
+    await mp.waitForTimeout(200);
+    chk((await focusIs()).startsWith("#account-title"), "after Sign out, focus is on the card's heading, not the page", await focusIs());
+
+    // The sync code cannot be fetched.
+    await mp.evaluate((user) => localStorage.setItem("tt:session.v1", JSON.stringify({ user, expiresAt: new Date(Date.now() + 86400000).toISOString(), lastVerifiedAt: new Date().toISOString() })), USER);
+    await mp.route("**/assets/js/sync/engine.js*", (route) => route.abort());
+    await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await mp.waitForTimeout(1500);
+    const stuck = await mp.evaluate(() => document.getElementById("sync-status").textContent);
+    chk(/could not start/.test(stuck) && !/Checking/.test(stuck), "when the sync code cannot be loaded, the card says so instead of 'Checking your account...' for ever", stuck);
+    await mp.unroute("**/assets/js/sync/engine.js*");
+    await Promise.all([mp.waitForNavigation({ waitUntil: "load", timeout: 10000 }).catch(() => {}), mp.click("#sync-now")]);
+    await mp.waitForTimeout(800);
+    await settle();
+    const retried = await mp.evaluate(() => document.getElementById("sync-status").textContent);
+    chk(!/could not start/.test(retried) && /Synced|waiting/.test(retried), "and Sync now reloads the page, which tries again", retried);
+    chk(mErrors.length === 0, "no uncaught page errors", mErrors.slice(0, 2).join(" | "));
+    await mock.close();
+  }
 } catch (e) {
   chk(false, "the run completed without throwing", String((e && e.stack) || e).split("\n").slice(0, 3).join(" | "));
   // The request lines are what say where it stopped: which call the
