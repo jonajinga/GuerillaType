@@ -418,7 +418,7 @@ Set Settings → Keyboard layout to the layout your operating system uses. With 
 
 ### My data disappeared
 
-Browser data clears can wipe localStorage. Always Export JSON if you want a backup. Switching browsers also means a fresh start (bring your JSON across).
+Browser data clears can delete localStorage. Always Export JSON if you want a backup. Switching browsers also means a fresh start (bring your JSON across).
 
 ### The site won't load
 

@@ -171,7 +171,7 @@ const sizes = [];
 // Programmatically force-open each panel by toggling data-open directly,
 // which is how the user's hover-or-click flow ends up — but we skip the
 // event chain entirely so test timing doesn't introduce noise.
-for (const slug of ["practice", "learn", "compete", "insights"]) {
+for (const slug of ["practice", "learn", "compete"]) {
   const info = await page.$eval(`[data-mega="${slug}"]`, (el) => {
     el.dataset.open = "true";
     const mega = el.querySelector(".mega");

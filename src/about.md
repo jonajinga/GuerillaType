@@ -16,7 +16,7 @@ cta:
 
 Anyone who types and wants to type better.
 
-Beginners working through home-row positioning. Intermediate typists trying to break 70 wpm. Programmers grinding code mode. Writers warming up before a session. Students preparing for a typing test. Someone who's just curious how fast they actually are.
+Beginners working through home-row positioning. Intermediate typists trying to break 70 wpm. Programmers grinding code mode. Writers warming up before a run. Students preparing for a typing test. Someone who's just curious how fast they actually are.
 
 The site doesn't ask who you are or what you're working toward. Pick a mode, type, see where you stand, do another. That's the whole product.
 

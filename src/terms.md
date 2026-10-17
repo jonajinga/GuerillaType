@@ -25,7 +25,7 @@ A donation is a gift to the site's maintainer, not a purchase. It buys no featur
 
 - An account is for one person. Sign in on as many devices as you like.
 - Sync is best-effort. Your browser keeps your progress first, and your account holds copies; keep an exported backup for anything you cannot afford to lose.
-- You can end every session, or delete the account and everything stored for it, from Settings at any time. Deletion is immediate and cannot be undone.
+- You can sign out everywhere, or delete the account and everything stored for it, from Settings at any time. Deletion is immediate and cannot be undone.
 - Sessions may be ended, and accounts removed, where needed to keep the service running or to stop abuse.
 
 ## Leaderboards

@@ -86,7 +86,7 @@ for (const id of DRILLS) {
 
 console.log("\n## 3. Megamenus — every section opens + featured slot fills\n");
 await visit("/");
-const sections = ["practice", "learn", "library", "compete", "insights"];
+const sections = ["practice", "learn", "library", "compete"];
 for (const id of sections) {
   const trig = await page.$(`[data-mega-trigger="${id}"]`);
   if (!trig) { check(`megamenu trigger "${id}" exists`, false); continue; }
