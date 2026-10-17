@@ -85,7 +85,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             <span><span id="account-public-toggle-name">Show a public profile</span></span>
             <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
           </div>
-          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labelled as recorded here, not verified. Turning it off deletes the page at once.</p>
+          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many days in the last 365 you typed on. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
           <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
           <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
           <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
@@ -134,7 +134,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-card">
     <header class="settings-card__head">
       <h2>Profile</h2>
-      <p class="settings-card__sub">Multiple profiles per device — all your data is scoped to the active profile.</p>
+      <p class="settings-card__sub">Several profiles can live on one device. All your data is kept with the active profile.</p>
     </header>
 
     <div class="settings-card__field">
@@ -185,7 +185,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for g in wordlistGroups %}
           <optgroup label="{{ g }}">
             {% for w in wordlists %}{% if w.group == g %}
-            <option value="{{ w.id }}">{{ w.name }}{% if w.flavor %} — {{ w.flavor }}{% endif %}</option>
+            <option value="{{ w.id }}">{{ w.name }}{% if w.flavor %}: {{ w.flavor }}{% endif %}</option>
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
@@ -202,7 +202,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for fam in layoutFamilies %}
           <optgroup label="{{ fam }}">
             {% for l in layouts %}{% if l.family == fam %}
-            <option value="{{ l.id }}">{{ l.name }}{% if l.note %} — {{ l.note }}{% endif %}</option>
+            <option value="{{ l.id }}">{{ l.name }}{% if l.note %}: {{ l.note }}{% endif %}</option>
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
@@ -225,7 +225,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
            their letters. #}
         <select id="pref-typingFont">
           {% for f in typingFonts %}
-          <option value="{{ f.id }}">{{ f.family or "System mono" }} — {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
+          <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
           {% endfor %}
         </select>
         <span class="field__hint">Font used in the typing surface only. Other surfaces stay in Inter / EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
@@ -256,16 +256,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="set-caret">Caret style</label>
+        <label for="set-caret">Cursor style</label>
         <select id="set-caret">
-          <option value="line">Line — thin vertical bar</option>
-          <option value="thin">Hairline — a one-pixel bar</option>
-          <option value="thick">Thick — a bold bar</option>
-          <option value="block">Block — solid rectangle over the next char</option>
-          <option value="outline">Outline — a hollow rectangle around the next char</option>
-          <option value="box">Box — a tinted cell with an underline</option>
-          <option value="underline">Underline — thin bar under the next char</option>
-          <option value="dot">Dot — a small dot under the next char</option>
+          <option value="line">Line: thin vertical bar</option>
+          <option value="thin">Hairline: a one-pixel bar</option>
+          <option value="thick">Thick: a bold bar</option>
+          <option value="block">Block: solid rectangle over the next character</option>
+          <option value="outline">Outline: a hollow rectangle around the next character</option>
+          <option value="box">Box: a tinted cell with an underline</option>
+          <option value="underline">Underline: thin bar under the next character</option>
+          <option value="dot">Dot: a small dot under the next character</option>
         </select>
         <span class="field__hint">Visual style of the cursor in the typing surface.</span>
       </div>
@@ -275,7 +275,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="set-freedom" aria-labelledby="set-freedom-name" aria-describedby="set-freedom-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="set-live-wpm-name">Show live wpm during test</span><span class="field__hint" id="set-live-wpm-hint">The WPM readout above the text. Turn off if you find the changing number distracting.</span></span>
+      <span><span id="set-live-wpm-name">Show live speed during test</span><span class="field__hint" id="set-live-wpm-hint">The speed readout above the text. Turn off if you find the changing number distracting.</span></span>
       <label class="toggle"><input type="checkbox" id="set-live-wpm" aria-labelledby="set-live-wpm-name" aria-describedby="set-live-wpm-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -290,44 +290,44 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <div class="field">
         <label for="pref-timerStyle">Timer and progress</label>
         <select id="pref-timerStyle">
-          <option value="both">Bar and text — the thin bar and the seconds / percent readout</option>
+          <option value="both">Bar and text: the thin bar and the seconds or percent readout</option>
           <option value="bar">Bar only</option>
           <option value="text">Text only</option>
-          <option value="off">Off — no clock on the surface</option>
+          <option value="off">Off: no clock on the surface</option>
         </select>
         <span class="field__hint">How the clock (or progress through the text) is shown while you type.</span>
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="set-smooth-caret-name">Smooth caret motion</span><span class="field__hint" id="set-smooth-caret-hint">Animates the caret between characters. Off = instant jumps for lower latency.</span></span>
+      <span><span id="set-smooth-caret-name">Smooth cursor motion</span><span class="field__hint" id="set-smooth-caret-hint">Animates the cursor between characters. Off means instant jumps, for lower latency.</span></span>
       <label class="toggle"><input type="checkbox" id="set-smooth-caret" aria-labelledby="set-smooth-caret-name" aria-describedby="set-smooth-caret-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-caretSmoothSpeed">Caret glide speed</label>
+        <label for="pref-caretSmoothSpeed">Cursor glide speed</label>
         <select id="pref-caretSmoothSpeed">
-          <option value="fast">Fast — a quick slide</option>
+          <option value="fast">Fast: a quick slide</option>
           <option value="medium">Medium</option>
-          <option value="slow">Slow — a lazy glide</option>
+          <option value="slow">Slow: a lazy glide</option>
         </select>
         <span class="field__hint">Only matters while smooth motion is on.</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-paceCaret">Pace caret</label>
+        <label for="pref-paceCaret">Pace cursor</label>
         <select id="pref-paceCaret">
           <option value="off">Off</option>
-          <option value="average">My average — the mean of my last 20 runs in this mode</option>
+          <option value="average">My average: the mean of my last 20 runs in this mode</option>
           <option value="best">My personal best in this mode</option>
           <option value="custom">A speed I choose</option>
         </select>
-        <span class="field__hint">A second, fainter caret that moves at the target speed from the moment you start. Race it. It is never recorded.</span>
+        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-paceCaretWpm-row">
       <div class="field">
-        <label for="pref-paceCaretWpm">Pace caret speed (wpm)</label>
+        <label for="pref-paceCaretWpm">Pace cursor speed (wpm)</label>
         <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric">
       </div>
     </div>
@@ -349,7 +349,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-spaceSkipsWords" aria-labelledby="pref-spaceSkipsWords-name" aria-describedby="pref-spaceSkipsWords-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-ignoreCapitalization-name">Ignore capitalization</span><span class="field__hint" id="pref-ignoreCapitalization-hint">Treat <code>A</code> and <code>a</code> as equivalent — useful when shift fatigue distorts your real wpm.</span></span>
+      <span><span id="pref-ignoreCapitalization-name">Ignore capitalization</span><span class="field__hint" id="pref-ignoreCapitalization-hint">Treat <code>A</code> and <code>a</code> as equivalent. Useful when shift fatigue distorts your real speed.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-ignoreCapitalization" aria-labelledby="pref-ignoreCapitalization-name" aria-describedby="pref-ignoreCapitalization-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -361,7 +361,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   {# ── Test behaviour (M6). One card; every control here is new. ── #}
   <div class="settings__group settings-card" id="test-behaviour">
     <header class="settings-card__head">
-      <h2>Test behaviour</h2>
+      <h2>Test behavior</h2>
       <p class="settings-card__sub">How strict a test is, what fails it, and what the surface shows while you type. The defaults leave everything as it has always been.</p>
     </header>
     <div class="settings__row">
@@ -370,7 +370,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-stopOnErrorMode">
           <option value="off" selected>Off: type past mistakes</option>
           <option value="word">Word: fix the word before you can leave it</option>
-          <option value="letter">Letter: the caret waits for the right key</option>
+          <option value="letter">Letter: the cursor waits for the right key</option>
         </select>
         <span class="field__hint">Letter is the same setting as "Stop cursor on error" above. In Word, the space that would leave a word with a mistake in it does nothing until the word is right.</span>
       </div>
@@ -383,7 +383,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="expert">Expert: fail on a word left with an error</option>
           <option value="master">Master: fail on the first wrong key</option>
         </select>
-        <span class="field__hint">A failed run shows its results and is then dropped: no session, no best, nothing cleared.</span>
+        <span class="field__hint">A failed run shows its results and is then dropped: no run is saved, no best is set, nothing is cleared.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -427,7 +427,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-strictSpace" aria-labelledby="pref-strictSpace-name" aria-describedby="pref-strictSpace-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-blindMode-name">Blind mode</span><span class="field__hint" id="pref-blindMode-hint">No right-or-wrong colouring while you type. Mistakes are still counted and shown on the results card.</span></span>
+      <span><span id="pref-blindMode-name">Blind mode</span><span class="field__hint" id="pref-blindMode-hint">No right-or-wrong coloring while you type. Mistakes are still counted and shown on the results card.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-blindMode" aria-labelledby="pref-blindMode-name" aria-describedby="pref-blindMode-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -436,7 +436,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-indicateTypos">
           <option value="replace" selected>Replace: show what you typed in place of the letter</option>
           <option value="below">Below: keep the letter, show what you typed under it</option>
-          <option value="off">Off: colour only</option>
+          <option value="off">Off: color only</option>
         </select>
         <span class="field__hint">What a wrong key looks like on the surface.</span>
       </div>
@@ -461,7 +461,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-card" id="presets">
     <header class="settings-card__head">
       <h2>Presets</h2>
-      <p class="settings-card__sub">Save the Practice, Typing assists and Test behaviour settings as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
+      <p class="settings-card__sub">Save the Practice, Typing assists and Test behavior settings as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
     </header>
     <div class="presets__save" role="group" aria-label="Save a preset">
       <label class="presets__field"><span>Slot</span>
@@ -570,7 +570,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-showVirtualKeyboard" aria-labelledby="pref-showVirtualKeyboard-name" aria-describedby="pref-showVirtualKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-mobileKeyboard-name">Tap-to-type keyboard (mobile)</span><span class="field__hint" id="pref-mobileKeyboard-hint">On phones, replaces the OS soft keyboard with a built-in one. No autocorrect, no predictive text — every keystroke is exactly what you tap.</span></span>
+      <span><span id="pref-mobileKeyboard-name">Tap-to-type keyboard (mobile)</span><span class="field__hint" id="pref-mobileKeyboard-hint">On phones, replaces the OS soft keyboard with a built-in one. No autocorrect, no predictive text. Every keystroke is exactly what you tap.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -578,11 +578,11 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">Strip below the surface pulses green/red per keystroke and shows rolling 5-second WPM.</span></span>
+      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">Strip below the surface pulses green or red per keystroke and shows rolling 5-second speed.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showTicker" aria-labelledby="pref-showTicker-name" aria-describedby="pref-showTicker-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-hideUI-name">Hide UI</span><span class="field__hint" id="pref-hideUI-hint">Hide the toolbar + actions during a session for distraction-free typing.</span></span>
+      <span><span id="pref-hideUI-name">Hide UI</span><span class="field__hint" id="pref-hideUI-hint">Hide the toolbar and actions during a run, for distraction-free typing.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-hideUI" aria-labelledby="pref-hideUI-name" aria-describedby="pref-hideUI-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -590,16 +590,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-autoScroll-name">Auto-scroll</span><span class="field__hint" id="pref-autoScroll-hint">On long passages (books, custom text, poems) the page eases down a line at a time so the caret stays in the middle band of the screen. Off = the page stays put and you scroll by hand.</span></span>
+      <span><span id="pref-autoScroll-name">Auto-scroll</span><span class="field__hint" id="pref-autoScroll-hint">On long passages (books, your texts, poems) the page eases down a line at a time so the cursor stays in the middle band of the screen. Off: the page stays put and you scroll by hand.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-autoScroll" aria-labelledby="pref-autoScroll-name" aria-describedby="pref-autoScroll-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-whitespaceMark">Whitespace mark</label>
         <select id="pref-whitespaceMark">
-          <option value="none" selected>None — clean, no marker</option>
-          <option value="bar">Bar — small underbar</option>
-          <option value="bullet">Bullet — • centered dot</option>
+          <option value="none" selected>None: clean, no marker</option>
+          <option value="bar">Bar: small underbar</option>
+          <option value="bullet">Bullet: a centered dot</option>
         </select>
         <span class="field__hint">How spaces render in the typing surface.</span>
       </div>
@@ -612,9 +612,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <div class="field">
         <label for="pref-reportFrequency">Update speed and accuracy every</label>
         <select id="pref-reportFrequency">
-          <option value="word" selected>Word — refresh after every word</option>
-          <option value="line">Line — refresh once per line break</option>
-          <option value="page">Page — refresh only at end of session</option>
+          <option value="word" selected>Word: refresh after every word</option>
+          <option value="line">Line: refresh once per line break</option>
+          <option value="page">Page: refresh only at the end of a run</option>
         </select>
         <span class="field__hint">How often the live numbers in the toolbar refresh.</span>
       </div>
@@ -651,7 +651,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <label for="pref-soundTheme">Sound theme</label>
         <select id="pref-soundTheme">
           {% for s in soundThemes %}
-          <option value="{{ s.id }}">{{ s.name }} — {{ s.note }}</option>
+          <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endfor %}
         </select>
         <span class="field__hint">Per-keystroke audio feedback, synthesised in the browser: nothing is downloaded. Pick one and press a key in the box below to hear it.</span>
@@ -663,7 +663,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <label for="pref-errorSound">Error sound</label>
         <select id="pref-errorSound">
           {% for s in errorSounds %}
-          <option value="{{ s.id }}">{{ s.name }} — {{ s.note }}</option>
+          <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endfor %}
         </select>
         <span class="field__hint">What a wrong key sounds like. Needs a sound theme other than Off. Backspace in the try-it box above plays it.</span>
@@ -701,7 +701,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         {# Generated from src/_data/themes.js; the same rows feed the
            header picker and the contrast gate. #}
         <select id="pref-themePreset">
-          <option value="">Default — follow the light / dark toggle</option>
+          <option value="">Default: follow the light or dark toggle</option>
           <optgroup label="Light">
             {% for t in themes %}{% if t.mode == "light" %}<option value="{{ t.id }}">{{ t.name }}</option>{% endif %}{% endfor %}
           </optgroup>
@@ -709,7 +709,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             {% for t in themes %}{% if t.mode == "dark" %}<option value="{{ t.id }}">{{ t.name }}</option>{% endif %}{% endfor %}
           </optgroup>
         </select>
-        <span class="field__hint">Switch the entire colour palette ({{ themes.length }} themes). Selecting a preset overrides the light/dark toggle. The header picker previews them on hover.</span>
+        <span class="field__hint">Switch the entire color palette ({{ themes.length }} themes). Selecting a preset overrides the light/dark toggle. The header picker previews them on hover.</span>
       </div>
     </div>
   </div>
@@ -756,7 +756,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <p class="theme-builder__warn" id="theme-builder-warn" hidden></p>
 
       <div class="theme-builder__preview" aria-label="Live preview">
-        <p>"<em>The quick brown fox</em>" -- preview text in the chosen palette.</p>
+        <p>"<em>The quick brown fox</em>" is sample text in the chosen palette.</p>
         <div class="theme-builder__preview-row">
           <button type="button" class="btn btn--small btn--primary">Primary</button>
           <button type="button" class="btn btn--small">Default</button>
