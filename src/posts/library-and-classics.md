@@ -10,7 +10,7 @@ The [/library/](/library/) page holds the full text of more than two hundred pub
 
 ## What is in there
 
-Roughly 230 books. Project Gutenberg classics, mostly: Austen, Twain, Dickens, Wells, Doyle, Hawthorne, Melville, Wilde, Kipling, Stevenson, Tolstoy, Dostoevsky, Chekhov, James, Conrad, Forster, Hemingway-era contemporaries, plus the canon you would expect from a public-domain library -- Iliad, Odyssey, Aeneid, Beowulf, Canterbury Tales, Plato's Republic, Aristotle's Nicomachean Ethics.
+Roughly 230 books. Project Gutenberg classics, mostly: Austen, Twain, Dickens, Wells, Doyle, Hawthorne, Melville, Wilde, Kipling, Stevenson, Tolstoy, Dostoevsky, Chekhov, James, Conrad, Forster, Hemingway-era contemporaries, plus the canon you would expect from a public-domain library: Iliad, Odyssey, Aeneid, Beowulf, Canterbury Tales, Plato's Republic, Aristotle's Nicomachean Ethics.
 
 Some Shakespeare plays. Some long-form essays. Common Sense, Federalist Papers, On Liberty.
 
@@ -24,18 +24,18 @@ You do not have to type a book in order. The Continue button picks up where you 
 
 ## The pace
 
-Books are long. Pride and Prejudice is roughly 700,000 characters -- 280 minutes of typing at 75 wpm, or four months at twenty minutes a day. Moby Dick is twice that.
+Books are long. Pride and Prejudice is roughly 700,000 characters: 280 minutes of typing at 75 wpm, or four months at twenty minutes a day. Moby Dick is twice that.
 
-Most people who use the library type a book over months, not weeks. A chapter or two per session is plenty. The progress bar on the book page shows how far you have come.
+Most people who use the library type a book over months, not weeks. A chapter or two at a sitting is plenty. The progress bar on the book page shows how far you have come.
 
 ## Recommendations
 
 If you have never typed a long-form text before, start with something short:
 
-- **The Yellow Wallpaper** -- 31 KB, one sitting at 60 wpm. Charlotte Perkins Gilman.
-- **A Modest Proposal** -- 25 KB, also one sitting. Swift.
-- **Civil Disobedience** -- 47 KB, two sittings. Thoreau.
-- **The Metamorphosis** -- 130 KB, a few sessions. Kafka.
+- **The Yellow Wallpaper:** 31 KB, one sitting at 60 wpm. Charlotte Perkins Gilman.
+- **A Modest Proposal:** 25 KB, also one sitting. Swift.
+- **Civil Disobedience:** 47 KB, two sittings. Thoreau.
+- **The Metamorphosis:** 130 KB, a few sittings. Kafka.
 
 Once you have finished one short text, move to one of the medium novels:
 
@@ -45,6 +45,6 @@ Then take on the long ones if you want.
 
 ## A note on attention
 
-Typing a book is not reading a book. The two activities use different parts of attention. Most people find that typing forces a slower, closer engagement with the prose -- you notice sentences you would have skimmed.
+Typing a book is not reading a book. The two activities use different parts of attention. Most people find that typing forces a slower, closer engagement with the prose: you notice sentences you would have skimmed.
 
 This is the actual reason to type the classics. Not for typing speed (your wpm will be lower than on word lists). Not as a feature differentiator. Because typing a paragraph by Twain or Dickinson is a different experience than reading it, and the difference is worth a few minutes of your day.

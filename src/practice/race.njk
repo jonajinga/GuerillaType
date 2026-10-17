@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 permalink: /practice/race/
-title: "Typing Race — Type to win"
+title: "Typing Race: type to win"
 description: "Race a ghost that types at a speed you choose, and finish the track before it does."
 hideBreadcrumbs: true
 hidePageHeader: true
@@ -12,22 +12,22 @@ pageSlug: practice-race
   <header class="game-header">
     <div class="game-header__brand">
       <h1 id="game-title">Typing Race</h1>
-      <p class="muted" id="game-subtitle">Race a ghost AI to the finish line. Every correctly-typed word moves your car forward; the AI moves at a steady WPM.</p>
+      <p class="muted" id="game-subtitle">Race a ghost AI to the finish line. Every word you type correctly moves your car forward; the AI moves at a steady speed.</p>
     </div>
     <div class="game-header__stats" id="game-stats">
       <div class="game-stat game-stat--score"><span class="game-stat__label">Words</span><span class="game-stat__value" data-words>0</span></div>
-      <div class="game-stat"><span class="game-stat__label">WPM</span><span class="game-stat__value" data-wpm>0</span></div>
+      <div class="game-stat"><span class="game-stat__label">Speed</span><span class="game-stat__value" data-wpm>0</span></div>
       <div class="game-stat"><span class="game-stat__label">Acc</span><span class="game-stat__value" data-acc>100%</span></div>
       <div class="game-stat"><span class="game-stat__label">Streak</span><span class="game-stat__value" data-streak>0</span></div>
-      <div class="game-stat game-stat--best"><span class="game-stat__label">Best WPM</span><span class="game-stat__value" data-best>0</span></div>
+      <div class="game-stat game-stat--best"><span class="game-stat__label">Best speed</span><span class="game-stat__value" data-best>0</span></div>
     </div>
   </header>
 
   <nav class="game-mode-switch" aria-label="Difficulty">
-    <button type="button" class="game-mode-switch__btn is-active" data-difficulty="easy" data-tip="AI runs at 40 WPM. Beginner-friendly.">Easy 40 WPM</button>
-    <button type="button" class="game-mode-switch__btn" data-difficulty="medium" data-tip="AI runs at 60 WPM. Average typist.">Medium 60 WPM</button>
-    <button type="button" class="game-mode-switch__btn" data-difficulty="hard" data-tip="AI runs at 80 WPM. Trained typist.">Hard 80 WPM</button>
-    <button type="button" class="game-mode-switch__btn" data-difficulty="pro" data-tip="AI runs at 100 WPM. Pro level.">Pro 100 WPM</button>
+    <button type="button" class="game-mode-switch__btn is-active" data-difficulty="easy" data-tip="The AI types at 40 wpm. Good for beginners.">Easy 40 wpm</button>
+    <button type="button" class="game-mode-switch__btn" data-difficulty="medium" data-tip="The AI types at 60 wpm, like an average typist.">Medium 60 wpm</button>
+    <button type="button" class="game-mode-switch__btn" data-difficulty="hard" data-tip="The AI types at 80 wpm, like a trained typist.">Hard 80 wpm</button>
+    <button type="button" class="game-mode-switch__btn" data-difficulty="pro" data-tip="The AI types at 100 wpm, like a professional.">Pro 100 wpm</button>
   </nav>
 
   <section class="race-stage">
@@ -49,11 +49,11 @@ pageSlug: practice-race
   </section>
 
   <section class="game-howto" aria-label="How to play">
-    <h2>How to play — Typing Race</h2>
+    <h2>How to play Typing Race</h2>
     <ul>
       <li>Type each word as it highlights in the prompt. A correct word advances your car along the track.</li>
-      <li>The ghost AI car moves at a steady speed based on the difficulty you choose: 40, 60, 80, or 100 WPM.</li>
-      <li>First car to the finish line (60 words) wins. Your final speed is recorded as a personal-best WPM per difficulty.</li>
+      <li>The ghost AI car moves at a steady speed based on the difficulty you choose: 40, 60, 80 or 100 wpm.</li>
+      <li>First car to the finish line (60 words) wins. Your final speed is kept as your personal best for that difficulty.</li>
       <li>Typos clear the input; just try again. Streak grows with each clean word and feeds the score multiplier.</li>
     </ul>
   </section>

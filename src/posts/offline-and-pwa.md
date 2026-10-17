@@ -25,9 +25,9 @@ The simplest way to get ready for a trip is to open the pages you will want whil
 
 When the site is updated, the kept copies are replaced as you use it again online, so an old copy never stands in for a new page.
 
-## How to install as a PWA
+## How to install it as an app
 
-The site is a Progressive Web App. You can install it like a native app on most platforms.
+You can install the site like an app on most platforms.
 
 **Chrome / Edge desktop:** click the install icon in the address bar.
 
@@ -53,7 +53,7 @@ For most typists, never. Internet is always there. The offline support is for:
 - Travel, especially long flights.
 - Slow hotel wifi where the site would load slowly otherwise.
 - Power users who like to know their tools work without a network connection.
-- Privacy-minded users who want to be sure no data is being uploaded -- the offline mode confirms it because there is nothing to upload to.
+- Privacy-minded users who want to be sure no data is being uploaded. Offline, there is nothing to upload to.
 
 ## Updating
 

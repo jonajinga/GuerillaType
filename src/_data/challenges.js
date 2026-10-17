@@ -34,7 +34,7 @@ export default [
   {
     id: "quote-chase",
     name: "Quote Chase",
-    blurb: "A literary quote. Don't just type — read.",
+    blurb: "A literary quote. Don't just type it: read it.",
     mode: "quote",
     source: { type: "quote", length: "medium" },
     goal: { wpm: 55, acc: 96 },
@@ -93,7 +93,7 @@ export default [
   {
     id: "lightning-15",
     name: "Lightning",
-    blurb: "15 seconds. Show your top gear -- 80 wpm to clear it.",
+    blurb: "15 seconds. Show your top gear: 80 wpm to clear it.",
     mode: "time", durationSec: 15,
     source: { type: "wordlist", id: "en-1k", words: 30 },
     goal: { wpm: 80, acc: 94 },
@@ -312,7 +312,7 @@ export default [
   {
     id: "comeback",
     name: "The Comeback",
-    blurb: "Type for 3 minutes -- but only the second half counts.",
+    blurb: "Type for 3 minutes, but only the second half counts.",
     mode: "time", durationSec: 180,
     source: { type: "wordlist", id: "en-1k", words: 240 },
     /* Only what is typed after the halfway mark is scored. */

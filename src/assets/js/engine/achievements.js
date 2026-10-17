@@ -70,7 +70,7 @@ function libraryProgress(p) {
 
 export const ACHIEVEMENTS = [
   // ── First steps ─────────────────────────────────────────────
-  { id: "first-session", name: "First keystroke", desc: "Complete your first session.", group: "First steps",
+  { id: "first-session", name: "First keystroke", desc: "Complete your first run.", group: "First steps",
     test: (p) => sessions(p) >= 1 },
   { id: "first-1k-chars", name: "First thousand", desc: "Type 1,000 characters total.", group: "First steps",
     test: (p) => chars(p) >= 1000 },
@@ -86,58 +86,58 @@ export const ACHIEVEMENTS = [
     test: (p) => chars(p) >= 1000000 },
 
   // ── Speed ──────────────────────────────────────────────────
-  { id: "wpm-20", name: "Above water", desc: "Hit 20 wpm in any session.", group: "Speed",
+  { id: "wpm-20", name: "Above water", desc: "Hit 20 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 20 },
-  { id: "wpm-30", name: "Crossing 30", desc: "Hit 30 wpm in any session.", group: "Speed",
+  { id: "wpm-30", name: "Crossing 30", desc: "Hit 30 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 30 },
-  { id: "wpm-40", name: "Faster than handwriting", desc: "Hit 40 wpm in any session.", group: "Speed",
+  { id: "wpm-40", name: "Faster than handwriting", desc: "Hit 40 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 40 },
-  { id: "wpm-50", name: "50 wpm", desc: "Hit 50 wpm in any session.", group: "Speed",
+  { id: "wpm-50", name: "50 wpm", desc: "Hit 50 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 50 },
-  { id: "wpm-60", name: "Above average", desc: "Hit 60 wpm — comfortable typing.", group: "Speed",
+  { id: "wpm-60", name: "Above average", desc: "Hit 60 wpm: comfortable typing.", group: "Speed",
     test: (p) => bestWpm(p) >= 60 },
-  { id: "wpm-70", name: "70 wpm", desc: "Hit 70 wpm in any session.", group: "Speed",
+  { id: "wpm-70", name: "70 wpm", desc: "Hit 70 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 70 },
-  { id: "wpm-80", name: "80 wpm", desc: "Hit 80 wpm — professional pace.", group: "Speed",
+  { id: "wpm-80", name: "80 wpm", desc: "Hit 80 wpm: a professional pace.", group: "Speed",
     test: (p) => bestWpm(p) >= 80 },
-  { id: "wpm-90", name: "90 wpm", desc: "Hit 90 wpm in any session.", group: "Speed",
+  { id: "wpm-90", name: "90 wpm", desc: "Hit 90 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 90 },
-  { id: "wpm-100", name: "Triple digits", desc: "Hit 100 wpm in any session.", group: "Speed",
+  { id: "wpm-100", name: "Triple digits", desc: "Hit 100 wpm in any run.", group: "Speed",
     test: (p) => bestWpm(p) >= 100 },
   { id: "wpm-120", name: "120 wpm", desc: "Sustained 120 wpm. Welcome to the upper deck.", group: "Speed",
     test: (p) => bestWpm(p) >= 120 },
   { id: "wpm-140", name: "Sonic speed", desc: "Hit 140 wpm. Few people get here.", group: "Speed",
     test: (p) => bestWpm(p) >= 140 },
-  { id: "wpm-160", name: "Lightning", desc: "Hit 160 wpm. World-class territory.", group: "Speed",
+  { id: "wpm-160", name: "Lightning", desc: "Hit 160 wpm. Almost no one gets here.", group: "Speed",
     test: (p) => bestWpm(p) >= 160 },
 
   // ── Accuracy ───────────────────────────────────────────────
-  { id: "acc-90", name: "Reliable", desc: "Reach 90% accuracy in any session.", group: "Accuracy",
+  { id: "acc-90", name: "Reliable", desc: "Reach 90% accuracy in any run.", group: "Accuracy",
     test: (p) => bestAcc(p) >= 90 },
-  { id: "acc-95", name: "Steady hand", desc: "Reach 95% accuracy in any session.", group: "Accuracy",
+  { id: "acc-95", name: "Steady hand", desc: "Reach 95% accuracy in any run.", group: "Accuracy",
     test: (p) => bestAcc(p) >= 95 },
-  { id: "acc-98", name: "Surgical", desc: "Reach 98% accuracy in any session.", group: "Accuracy",
+  { id: "acc-98", name: "Surgical", desc: "Reach 98% accuracy in any run.", group: "Accuracy",
     test: (p) => bestAcc(p) >= 98 },
-  { id: "acc-100", name: "Perfect run", desc: "Finish a session at 100% accuracy.", group: "Accuracy",
+  { id: "acc-100", name: "Perfect run", desc: "Finish a run at 100% accuracy.", group: "Accuracy",
     test: (p) => bestAcc(p) >= 100 },
-  { id: "acc-100-long", name: "Spotless marathon", desc: "100% accuracy in a session ≥ 100 words.", group: "Accuracy",
+  { id: "acc-100-long", name: "Spotless marathon", desc: "100% accuracy in a run ≥ 100 words.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => s.acc >= 100 && s.chars >= 500),
     requires: (s) => s.acc >= 100 && s.chars >= 500 },
 
   // ── Volume ─────────────────────────────────────────────────
-  { id: "sessions-5", name: "Getting going", desc: "Complete five sessions.", group: "Volume",
+  { id: "sessions-5", name: "Getting going", desc: "Complete five runs.", group: "Volume",
     test: (p) => sessions(p) >= 5 },
-  { id: "sessions-10", name: "Ten sessions", desc: "Complete ten sessions.", group: "Volume",
+  { id: "sessions-10", name: "Ten runs", desc: "Complete ten runs.", group: "Volume",
     test: (p) => sessions(p) >= 10 },
-  { id: "sessions-25", name: "Twenty-five sessions", desc: "Complete twenty-five sessions.", group: "Volume",
+  { id: "sessions-25", name: "Twenty-five runs", desc: "Complete twenty-five runs.", group: "Volume",
     test: (p) => sessions(p) >= 25 },
-  { id: "sessions-50", name: "Fifty sessions", desc: "Complete fifty sessions.", group: "Volume",
+  { id: "sessions-50", name: "Fifty runs", desc: "Complete fifty runs.", group: "Volume",
     test: (p) => sessions(p) >= 50 },
-  { id: "sessions-100", name: "Centurion", desc: "Complete one hundred sessions.", group: "Volume",
+  { id: "sessions-100", name: "Centurion", desc: "Complete one hundred runs.", group: "Volume",
     test: (p) => sessions(p) >= 100 },
-  { id: "sessions-200", name: "Two hundred", desc: "Complete two hundred sessions.", group: "Volume",
+  { id: "sessions-200", name: "Two hundred", desc: "Complete two hundred runs.", group: "Volume",
     test: (p) => sessions(p) >= 200 },
-  { id: "sessions-500", name: "Dedicated", desc: "Complete five hundred sessions.", group: "Volume",
+  { id: "sessions-500", name: "Dedicated", desc: "Complete five hundred runs.", group: "Volume",
     test: (p) => sessions(p) >= 500 },
 
   // ── Time invested ──────────────────────────────────────────
@@ -169,7 +169,7 @@ export const ACHIEVEMENTS = [
   // ── Lessons ────────────────────────────────────────────────
   { id: "lesson-first", name: "First lesson", desc: "Clear lesson 1.", group: "Lessons",
     test: (p) => { try { return !!hasLesson(p, 1); } catch { return false; } } },
-  { id: "lesson-stage-1", name: "Home row complete", desc: "Clear all home-row lessons (1–7).", group: "Lessons",
+  { id: "lesson-stage-1", name: "Home row complete", desc: "Clear all home-row lessons (1 to 7).", group: "Lessons",
     test: (p) => {
       try { for (let i = 1; i <= 7; i++) if (!hasLesson(p, i)) return false; return true; }
       catch { return false; }
@@ -198,7 +198,7 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => /numbers/.test(s.lang || "") && s.wpm >= 50) },
   { id: "punctuation-master", name: "Punctuation master", desc: "Hit 60 wpm on the punctuation gauntlet.", group: "Modes",
     test: (p) => (p.sessions || []).some((s) => /punctuation/.test(s.lang || "") && s.wpm >= 60) },
-  { id: "zen-1k", name: "Zen mile", desc: "Type 1,000 characters in a single zen session.", group: "Modes",
+  { id: "zen-1k", name: "Zen mile", desc: "Type 1,000 characters in a single Zen run.", group: "Modes",
     test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && s.chars >= 1000) },
 
   // ── Challenges ─────────────────────────────────────────────
@@ -235,17 +235,17 @@ export const ACHIEVEMENTS = [
       }
       return false;
     } },
-  { id: "consistency-90", name: "Metronome", desc: "Hit 90% consistency in any session.", group: "Special",
+  { id: "consistency-90", name: "Metronome", desc: "Hit 90% consistency in any run.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.cons >= 90) },
-  { id: "consistency-95", name: "Tempo lord", desc: "Hit 95% consistency in any session.", group: "Special",
+  { id: "consistency-95", name: "Tempo lord", desc: "Hit 95% consistency in any run.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.cons >= 95) },
-  { id: "custom-text", name: "Bring your own", desc: "Type a custom-text session.", group: "Special",
+  { id: "custom-text", name: "Bring your own", desc: "Type one of your texts.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.mode === "custom") },
   { id: "library-reader", name: "Library reader", desc: "Type a passage from the public-domain library.", group: "Special",
     test: () => { try { return JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").some((t) => /passage/.test(t.title || "")); } catch { return false; } } },
   // (night-owl + early-bird previously here; canonical entries with
   // requires-hooks live in the Time of day group below.)
-  { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same session.", group: "Special",
+  { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same run.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.wpm >= 80 && s.acc >= 98),
     requires: (s) => s.wpm >= 80 && s.acc >= 98 },
   { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a quote of 500 characters or more.", group: "Special",
@@ -256,16 +256,16 @@ export const ACHIEVEMENTS = [
 
   // ── Phase 4.3 — additional achievement set ─────────────────────
   // Speed milestones (every 5 wpm)
-  { id: "wpm-35", name: "Climbing — 35 wpm", desc: "Hit 35 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 35 },
-  { id: "wpm-45", name: "Building speed — 45 wpm", desc: "Hit 45 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 45 },
-  { id: "wpm-55", name: "Cruising — 55 wpm", desc: "Hit 55 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 55 },
-  { id: "wpm-65", name: "Highway — 65 wpm", desc: "Hit 65 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 65 },
-  { id: "wpm-75", name: "Sprint — 75 wpm", desc: "Hit 75 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 75 },
-  { id: "wpm-85", name: "Above average — 85 wpm", desc: "Hit 85 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 85 },
-  { id: "wpm-95", name: "Fast — 95 wpm", desc: "Hit 95 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 95 },
-  { id: "wpm-110", name: "Very fast — 110 wpm", desc: "Hit 110 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 110 },
-  { id: "wpm-130", name: "Blazing — 130 wpm", desc: "Hit 130 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 130 },
-  { id: "wpm-150", name: "Inhuman — 150 wpm", desc: "Hit 150 wpm in any session.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 150 },
+  { id: "wpm-35", name: "Climbing: 35 wpm", desc: "Hit 35 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 35 },
+  { id: "wpm-45", name: "Building speed: 45 wpm", desc: "Hit 45 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 45 },
+  { id: "wpm-55", name: "Cruising: 55 wpm", desc: "Hit 55 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 55 },
+  { id: "wpm-65", name: "Highway: 65 wpm", desc: "Hit 65 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 65 },
+  { id: "wpm-75", name: "Sprint: 75 wpm", desc: "Hit 75 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 75 },
+  { id: "wpm-85", name: "Above average: 85 wpm", desc: "Hit 85 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 85 },
+  { id: "wpm-95", name: "Fast: 95 wpm", desc: "Hit 95 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 95 },
+  { id: "wpm-110", name: "Very fast: 110 wpm", desc: "Hit 110 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 110 },
+  { id: "wpm-130", name: "Racing: 130 wpm", desc: "Hit 130 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 130 },
+  { id: "wpm-150", name: "Inhuman: 150 wpm", desc: "Hit 150 wpm in any run.", group: "Speed", test: (p) => (p.lifetime?.bestWpm || 0) >= 150 },
 
   // Volume milestones
   { id: "vol-1k", name: "1,000 chars typed", desc: "Cumulative 1,000 keystrokes.", group: "Volume", test: (p) => (p.lifetime?.chars || 0) >= 1000 },
@@ -274,10 +274,10 @@ export const ACHIEVEMENTS = [
   { id: "vol-1m", name: "Million-char milestone", desc: "One million characters in your lifetime.", group: "Volume", test: (p) => (p.lifetime?.chars || 0) >= 1_000_000 },
 
   // Accuracy
-  { id: "acc-99", name: "Three-nines — 99%", desc: "Finish a session at 99%+ accuracy.", group: "Accuracy",
+  { id: "acc-99", name: "Three-nines: 99%", desc: "Finish a run at 99%+ accuracy.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => s.acc >= 99),
     requires: (s) => s.acc >= 99 },
-  { id: "acc-995", name: "Surgical — 99.5%", desc: "Finish a session at 99.5%+ accuracy.", group: "Accuracy",
+  { id: "acc-995", name: "Surgical: 99.5%", desc: "Finish a run at 99.5%+ accuracy.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => s.acc >= 99.5),
     requires: (s) => s.acc >= 99.5 },
 
@@ -293,7 +293,7 @@ export const ACHIEVEMENTS = [
   // unrelated sessions.)
 
   // Recovery -- celebration only fires on the comeback session.
-  { id: "recover-bad-session", name: "Comeback", desc: "Recover from an accuracy ≤ 60% session by hitting 95%+ within 3 sessions.", group: "Recovery",
+  { id: "recover-bad-session", name: "Comeback", desc: "Recover from an accuracy ≤ 60% run by hitting 95%+ within 3 runs.", group: "Recovery",
     test: (p) => {
       const s = p.sessions || [];
       for (let i = 0; i < s.length - 1; i++) {
@@ -331,7 +331,7 @@ export const ACHIEVEMENTS = [
   // qualifier. Without `requires`, these fire on whatever session
   // the catalog first sees a matching prior session, even if THIS
   // session was unrelated.
-  { id: "fox-pangram", name: "Quick brown fox", desc: "Type a complete pangram (every letter A–Z).", group: "Special", secret: true,
+  { id: "fox-pangram", name: "Quick brown fox", desc: "Type a complete pangram (every letter A to Z).", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => {
       const t = (s.target || "").toLowerCase();
       const letters = new Set(t.replace(/[^a-z]/g, ""));
@@ -341,7 +341,7 @@ export const ACHIEVEMENTS = [
       const t = (s.target || "").toLowerCase();
       return new Set(t.replace(/[^a-z]/g, "")).size === 26;
     } },
-  { id: "no-mistakes", name: "Untouchable", desc: "Finish a 100+ char session with zero errors.", group: "Special", secret: true,
+  { id: "no-mistakes", name: "Untouchable", desc: "Finish a 100+ char run with zero errors.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => s.errors === 0 && s.chars >= 100),
     requires: (s) => s.errors === 0 && s.chars >= 100 },
 
@@ -355,24 +355,24 @@ export const ACHIEVEMENTS = [
   // finished; profile-level `test` still passes if any prior session
   // matches (so the achievement appears unlocked retroactively in
   // the grid), but the toast only fires when THIS session matched.
-  { id: "early-bird", name: "Early bird", desc: "Finish a session before 7 AM local time.", group: "Time of day",
+  { id: "early-bird", name: "Early bird", desc: "Finish a run before 7 AM local time.", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       const d = new Date(s.at); return !isNaN(d) && d.getHours() < 7;
     }),
     requires: (s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() < 7; } },
-  { id: "night-owl", name: "Night owl", desc: "Finish a session after midnight (between 12 AM and 4 AM).", group: "Time of day",
+  { id: "night-owl", name: "Night owl", desc: "Finish a run after midnight (between 12 AM and 4 AM).", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       const d = new Date(s.at); const h = d.getHours();
       return !isNaN(d) && h >= 0 && h < 4;
     }),
     requires: (s) => { const d = new Date(s.at); const h = d.getHours(); return !isNaN(d) && h >= 0 && h < 4; } },
-  { id: "lunch-break", name: "Lunch break", desc: "Finish a session between noon and 1 PM.", group: "Time of day",
+  { id: "lunch-break", name: "Lunch break", desc: "Finish a run between noon and 1 PM.", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       const d = new Date(s.at); const h = d.getHours();
       return !isNaN(d) && h === 12;
     }),
     requires: (s) => { const d = new Date(s.at); return !isNaN(d) && d.getHours() === 12; } },
-  { id: "weekend-warrior", name: "Weekend warrior", desc: "Type at least one session on a Saturday and one on a Sunday.", group: "Time of day",
+  { id: "weekend-warrior", name: "Weekend warrior", desc: "Type at least one run on a Saturday and one on a Sunday.", group: "Time of day",
     test: (p) => {
       const days = new Set((p.sessions || []).map((s) => {
         const d = new Date(s.at); return isNaN(d) ? -1 : d.getDay();
@@ -384,13 +384,13 @@ export const ACHIEVEMENTS = [
 
   // Endurance: a single long session without bail. Celebrate only on
   // the session that crosses the threshold for the first time.
-  { id: "endurance-5", name: "Five-minute mile", desc: "Complete a single session lasting 5 minutes.", group: "Endurance",
+  { id: "endurance-5", name: "Five-minute mile", desc: "Complete a single run lasting 5 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 300),
     requires: (s) => (s.duration || 0) >= 300 },
-  { id: "endurance-15", name: "Quarter hour", desc: "Complete a single session lasting 15 minutes.", group: "Endurance",
+  { id: "endurance-15", name: "Quarter hour", desc: "Complete a single run lasting 15 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 900),
     requires: (s) => (s.duration || 0) >= 900 },
-  { id: "endurance-30", name: "Half hour", desc: "Complete a single session lasting 30 minutes.", group: "Endurance",
+  { id: "endurance-30", name: "Half hour", desc: "Complete a single run lasting 30 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 1800),
     requires: (s) => (s.duration || 0) >= 1800 },
 
@@ -433,10 +433,10 @@ export const ACHIEVEMENTS = [
     requires: (s) => !!s.lang },
 
   // Easter eggs / specials -- celebrate only on the qualifying session.
-  { id: "alphabet-word", name: "Whole alphabet", desc: "Type the whole alphabet a-z in a single session's target.", group: "Special", secret: true,
+  { id: "alphabet-word", name: "Whole alphabet", desc: "Type the whole alphabet a-z in a single run's text.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "")),
     requires: (s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "") },
-  { id: "speed-300-chars", name: "Sprint demon", desc: "Hit 100 wpm on a session of 300+ characters.", group: "Speed",
+  { id: "speed-300-chars", name: "Sprint demon", desc: "Hit 100 wpm on a run of 300+ characters.", group: "Speed",
     test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300),
     requires: (s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300 },
 
@@ -450,23 +450,23 @@ export const ACHIEVEMENTS = [
   { id: "wpm-85", name: "85 wpm",  desc: "Hit 85 wpm.",  group: "Speed", test: (p) => bestWpm(p) >= 85 },
   { id: "wpm-95", name: "95 wpm",  desc: "Hit 95 wpm.",  group: "Speed", test: (p) => bestWpm(p) >= 95 },
   { id: "wpm-110", name: "110 wpm", desc: "Hit 110 wpm.", group: "Speed", test: (p) => bestWpm(p) >= 110 },
-  { id: "wpm-130", name: "130 wpm", desc: "Hit 130 wpm. World-class territory.", group: "Speed", test: (p) => bestWpm(p) >= 130 },
+  { id: "wpm-130", name: "130 wpm", desc: "Hit 130 wpm. Very few typists get here.", group: "Speed", test: (p) => bestWpm(p) >= 130 },
   { id: "wpm-150", name: "150 wpm", desc: "Hit 150 wpm. Elite tier.", group: "Speed", test: (p) => bestWpm(p) >= 150 },
   { id: "wpm-170", name: "Mach 1",  desc: "Hit 170 wpm. Almost too fast to read.", group: "Speed", test: (p) => bestWpm(p) >= 170 },
   { id: "wpm-180", name: "180 wpm", desc: "Hit 180 wpm. Record-book territory.", group: "Speed", test: (p) => bestWpm(p) >= 180 },
   { id: "wpm-200", name: "Two hundred",  desc: "Hit 200 wpm. The ceiling.", group: "Speed", test: (p) => bestWpm(p) >= 200 },
 
   // ── Sustained-speed milestones (require N+ chars for credit)
-  { id: "sustain-60-500", name: "Sustained 60", desc: "60 wpm on a 500+ char session.", group: "Speed",
+  { id: "sustain-60-500", name: "Sustained 60", desc: "60 wpm on a 500+ char run.", group: "Speed",
     test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500),
     requires: (s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500 },
-  { id: "sustain-80-500", name: "Sustained 80", desc: "80 wpm on a 500+ char session.", group: "Speed",
+  { id: "sustain-80-500", name: "Sustained 80", desc: "80 wpm on a 500+ char run.", group: "Speed",
     test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500),
     requires: (s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500 },
-  { id: "sustain-100-1000", name: "Sustained 100", desc: "100 wpm on a 1,000+ char session.", group: "Speed",
+  { id: "sustain-100-1000", name: "Sustained 100", desc: "100 wpm on a 1,000+ char run.", group: "Speed",
     test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000),
     requires: (s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000 },
-  { id: "sustain-120-2000", name: "Sustained 120", desc: "120 wpm on a 2,000+ char session.", group: "Speed",
+  { id: "sustain-120-2000", name: "Sustained 120", desc: "120 wpm on a 2,000+ char run.", group: "Speed",
     test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000),
     requires: (s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000 },
 
@@ -478,11 +478,11 @@ export const ACHIEVEMENTS = [
   { id: "streak-365", name: "Year of typing",    desc: "365-day streak. A full year.", group: "Streaks", test: (p) => streak(p) >= 365 },
 
   // ── Volume tiers (sessions)
-  { id: "sessions-25",   name: "25 sessions",  desc: "Complete 25 sessions.",  group: "Volume", test: (p) => sessions(p) >= 25 },
-  { id: "sessions-100",  name: "100 sessions", desc: "Complete 100 sessions.", group: "Volume", test: (p) => sessions(p) >= 100 },
-  { id: "sessions-250",  name: "250 sessions", desc: "Complete 250 sessions.", group: "Volume", test: (p) => sessions(p) >= 250 },
-  { id: "sessions-500",  name: "500 sessions", desc: "Complete 500 sessions.", group: "Volume", test: (p) => sessions(p) >= 500 },
-  { id: "sessions-1000", name: "1,000 sessions", desc: "Complete a thousand sessions.", group: "Volume", test: (p) => sessions(p) >= 1000 },
+  { id: "sessions-25",   name: "25 runs",  desc: "Complete 25 runs.",  group: "Volume", test: (p) => sessions(p) >= 25 },
+  { id: "sessions-100",  name: "100 runs", desc: "Complete 100 runs.", group: "Volume", test: (p) => sessions(p) >= 100 },
+  { id: "sessions-250",  name: "250 runs", desc: "Complete 250 runs.", group: "Volume", test: (p) => sessions(p) >= 250 },
+  { id: "sessions-500",  name: "500 runs", desc: "Complete 500 runs.", group: "Volume", test: (p) => sessions(p) >= 500 },
+  { id: "sessions-1000", name: "1,000 runs", desc: "Complete a thousand runs.", group: "Volume", test: (p) => sessions(p) >= 1000 },
 
   // ── Volume tiers (characters)
   { id: "chars-2m", name: "Two million chars",   desc: "Type 2,000,000 characters.",  group: "Volume", test: (p) => chars(p) >= 2_000_000 },
@@ -494,51 +494,51 @@ export const ACHIEVEMENTS = [
   { id: "time-5h",   name: "Five hours",   desc: "Spend five hours typing.",               group: "Time", test: (p) => minutes(p) >= 300 },
   { id: "time-25h",  name: "Twenty-five hours", desc: "Spend a full day's worth of focus.", group: "Time", test: (p) => minutes(p) >= 25 * 60 },
   { id: "time-100h", name: "One hundred hours", desc: "Spend 100 hours typing.",            group: "Time", test: (p) => minutes(p) >= 100 * 60 },
-  { id: "time-500h", name: "Five hundred hours", desc: "Spend 500 hours -- expert territory.", group: "Time", test: (p) => minutes(p) >= 500 * 60 },
+  { id: "time-500h", name: "Five hundred hours", desc: "Spend 500 hours typing. Expert territory.", group: "Time", test: (p) => minutes(p) >= 500 * 60 },
 
   // ── Single-session endurance (consecutive minutes typing)
-  { id: "endurance-5",  name: "Five-minute focus",   desc: "Type for 5 minutes in a single session.",  group: "Endurance",
+  { id: "endurance-5",  name: "Five-minute focus",   desc: "Type for 5 minutes in a single run.",  group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 300),
     requires: (s) => (s.duration || 0) >= 300 },
-  { id: "endurance-10", name: "Ten-minute focus",    desc: "Type for 10 minutes in a single session.", group: "Endurance",
+  { id: "endurance-10", name: "Ten-minute focus",    desc: "Type for 10 minutes in a single run.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 600),
     requires: (s) => (s.duration || 0) >= 600 },
-  { id: "endurance-30", name: "Half-hour deep work", desc: "Type for 30 minutes in a single session.", group: "Endurance",
+  { id: "endurance-30", name: "Half-hour deep work", desc: "Type for 30 minutes in a single run.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 1800),
     requires: (s) => (s.duration || 0) >= 1800 },
-  { id: "endurance-60", name: "Hour of typing",      desc: "Type for an entire hour in one session.",  group: "Endurance",
+  { id: "endurance-60", name: "Hour of typing",      desc: "Type for an entire hour in one run.",  group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 3600),
     requires: (s) => (s.duration || 0) >= 3600 },
 
   // ── Time-of-day flavor
-  { id: "time-day-early-bird", name: "Early bird", desc: "Complete a session before 7am local time.", group: "Time of day",
+  { id: "time-day-early-bird", name: "Early bird", desc: "Complete a run before 7am local time.", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       try { return new Date(s.at).getHours() < 7; } catch { return false; }
     }),
     requires: (s) => { try { return new Date(s.at).getHours() < 7; } catch { return false; } } },
-  { id: "time-day-night-owl", name: "Night owl", desc: "Complete a session after midnight local time.", group: "Time of day",
+  { id: "time-day-night-owl", name: "Night owl", desc: "Complete a run after midnight local time.", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       try { const h = new Date(s.at).getHours(); return h >= 0 && h < 5; } catch { return false; }
     }),
     requires: (s) => { try { const h = new Date(s.at).getHours(); return h >= 0 && h < 5; } catch { return false; } } },
-  { id: "time-day-lunch", name: "Lunch break", desc: "Complete a session between 12pm and 1pm.", group: "Time of day",
+  { id: "time-day-lunch", name: "Lunch break", desc: "Complete a run between 12pm and 1pm.", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       try { const h = new Date(s.at).getHours(); return h === 12; } catch { return false; }
     }),
     requires: (s) => { try { const h = new Date(s.at).getHours(); return h === 12; } catch { return false; } } },
-  { id: "time-day-weekend", name: "Weekend warrior", desc: "Complete a session on a Saturday or Sunday.", group: "Time of day",
+  { id: "time-day-weekend", name: "Weekend warrior", desc: "Complete a run on a Saturday or Sunday.", group: "Time of day",
     test: (p) => (p.sessions || []).some((s) => {
       try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; }
     }),
     requires: (s) => { try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; } } },
 
   // ── Accuracy tiers
-  { id: "acc-99",          name: "Near-perfect",   desc: "Reach 99% accuracy in a session.", group: "Accuracy",
+  { id: "acc-99",          name: "Near-perfect",   desc: "Reach 99% accuracy in a run.", group: "Accuracy",
     test: (p) => bestAcc(p) >= 99 },
-  { id: "acc-99-medium",   name: "Steady at 99",   desc: "99% accuracy on a 200+ char session.", group: "Accuracy",
+  { id: "acc-99-medium",   name: "Steady at 99",   desc: "99% accuracy on a 200+ char run.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200),
     requires: (s) => (s.acc || 0) >= 99 && (s.chars || 0) >= 200 },
-  { id: "acc-100-1000",    name: "Spotless thousand", desc: "100% accuracy on a 1,000+ char session.", group: "Accuracy",
+  { id: "acc-100-1000",    name: "Spotless thousand", desc: "100% accuracy on a 1,000+ char run.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000),
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 },
 
@@ -611,28 +611,28 @@ export const ACHIEVEMENTS = [
     requires: (s) => s.mode === "book" },
 
   // ── Easter eggs / specials (secret)
-  { id: "easter-fox", name: "Quick brown fox", desc: "Type the classic pangram in one session.", group: "Special", secret: true,
+  { id: "easter-fox", name: "Quick brown fox", desc: "Type the classic pangram in one run.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
     requires: (s) => /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
   { id: "easter-pangram-2", name: "Sphinx of quartz", desc: "Type the 'Sphinx of black quartz' pangram.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /sphinx of black quartz/i.test(s.target || "")),
     requires: (s) => /sphinx of black quartz/i.test(s.target || "") },
-  { id: "easter-100-on-fox", name: "Fox runner", desc: "Hit 100 wpm on a pangram session.", group: "Special", secret: true,
+  { id: "easter-100-on-fox", name: "Fox runner", desc: "Hit 100 wpm on a pangram run.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
     requires: (s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
-  { id: "easter-leetspeak", name: "Pi mind", desc: "Type a session whose target contains the first 50 digits of pi.", group: "Special", secret: true,
+  { id: "easter-leetspeak", name: "Pi mind", desc: "Type a run whose target contains the first 50 digits of pi.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "")),
     requires: (s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "") },
   { id: "easter-call-me-ishmael", name: "Call me Ishmael", desc: "Type the opening of Moby-Dick.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /^Call me Ishmael/.test(s.target || "")),
     requires: (s) => /^Call me Ishmael/.test(s.target || "") },
-  { id: "easter-zen-master", name: "Zen master", desc: "Complete a 30+ minute Zen session.", group: "Special", secret: true,
+  { id: "easter-zen-master", name: "Zen master", desc: "Complete a 30+ minute Zen run.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && (s.duration || 0) >= 1800),
     requires: (s) => s.mode === "zen" && (s.duration || 0) >= 1800 },
   { id: "easter-no-mistakes-1k", name: "Untouchable", desc: "1000+ chars at 100% accuracy with zero backspaces.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0),
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0 },
-  { id: "easter-three-in-row", name: "Hat trick", desc: "Three sessions in a row at 90+ wpm and 95+ accuracy.", group: "Special", secret: true,
+  { id: "easter-three-in-row", name: "Hat trick", desc: "Three runs in a row at 90+ wpm and 95+ accuracy.", group: "Special", secret: true,
     test: (p) => {
       const recent = (p.sessions || []).slice(0, 3);
       return recent.length === 3 && recent.every((s) => (s.wpm || 0) >= 90 && (s.acc || 0) >= 95);
@@ -666,9 +666,9 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.lifetime && p.lifetime.totalChars || 0) >= 5_000_000 },
   { id: "ten-million-chars", name: "Ten million", desc: "Type ten million characters lifetime.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalChars || 0) >= 10_000_000 },
-  { id: "sessions-500", name: "Five hundred sessions", desc: "Complete five hundred sessions.", group: "Volume",
+  { id: "sessions-500", name: "Five hundred runs", desc: "Complete five hundred runs.", group: "Volume",
     test: (p) => (p.sessions || []).length >= 500 },
-  { id: "sessions-1000", name: "Thousand sessions", desc: "Complete a thousand sessions.", group: "Volume",
+  { id: "sessions-1000", name: "Thousand runs", desc: "Complete a thousand runs.", group: "Volume",
     test: (p) => (p.sessions || []).length >= 1000 },
   { id: "hours-10", name: "Ten hours", desc: "Spend ten hours actively typing.", group: "Volume",
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 10 * 3600 * 1000 },
@@ -678,58 +678,58 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.lifetime && p.lifetime.totalMs || 0) >= 100 * 3600 * 1000 },
 
   // ── Fine-grain speed milestones (every 5 wpm in the upper deck) ─
-  { id: "wpm-45", name: "Forty-five", desc: "Hit 45 wpm in any session.", group: "Speed",
+  { id: "wpm-45", name: "Forty-five", desc: "Hit 45 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 45 },
-  { id: "wpm-55", name: "Fifty-five", desc: "Hit 55 wpm in any session.", group: "Speed",
+  { id: "wpm-55", name: "Fifty-five", desc: "Hit 55 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 55 },
-  { id: "wpm-65", name: "Sixty-five", desc: "Hit 65 wpm in any session.", group: "Speed",
+  { id: "wpm-65", name: "Sixty-five", desc: "Hit 65 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 65 },
-  { id: "wpm-75", name: "Seventy-five", desc: "Hit 75 wpm in any session.", group: "Speed",
+  { id: "wpm-75", name: "Seventy-five", desc: "Hit 75 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 75 },
-  { id: "wpm-85", name: "Eighty-five", desc: "Hit 85 wpm in any session.", group: "Speed",
+  { id: "wpm-85", name: "Eighty-five", desc: "Hit 85 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 85 },
-  { id: "wpm-95", name: "Ninety-five", desc: "Hit 95 wpm in any session.", group: "Speed",
+  { id: "wpm-95", name: "Ninety-five", desc: "Hit 95 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 95 },
-  { id: "wpm-110", name: "One ten", desc: "Hit 110 wpm in any session.", group: "Speed",
+  { id: "wpm-110", name: "One ten", desc: "Hit 110 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 110 },
-  { id: "wpm-130", name: "One thirty", desc: "Hit 130 wpm in any session.", group: "Speed",
+  { id: "wpm-130", name: "One thirty", desc: "Hit 130 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 130 },
-  { id: "wpm-150", name: "One fifty", desc: "Hit 150 wpm in any session.", group: "Speed",
+  { id: "wpm-150", name: "One fifty", desc: "Hit 150 wpm in any run.", group: "Speed",
     test: (p) => (p.lifetime && p.lifetime.bestWpm || 0) >= 150 },
 
   // ── Accuracy tiers (extended) ───────────────────────────────────
-  { id: "acc-99", name: "Pristine", desc: "Reach 99% accuracy in any session.", group: "Accuracy",
+  { id: "acc-99", name: "Pristine", desc: "Reach 99% accuracy in any run.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99) },
-  { id: "acc-99-5", name: "Razor-sharp", desc: "Reach 99.5% accuracy in any session ≥ 50 words.", group: "Accuracy",
+  { id: "acc-99-5", name: "Razor-sharp", desc: "Reach 99.5% accuracy in any run ≥ 50 words.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 99.5 && (s.chars || 0) >= 250) },
-  { id: "acc-100-marathon", name: "Spotless marathon+", desc: "100% accuracy in a session ≥ 500 chars.", group: "Accuracy",
+  { id: "acc-100-marathon", name: "Spotless marathon+", desc: "100% accuracy in a run ≥ 500 chars.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 500) },
-  { id: "no-backspace-100", name: "First take", desc: "Finish a session ≥ 100 chars with zero backspaces.", group: "Accuracy",
+  { id: "no-backspace-100", name: "First take", desc: "Finish a run ≥ 100 chars with zero backspaces.", group: "Accuracy",
     test: (p) => (p.sessions || []).some((s) => (s.chars || 0) >= 100 && (s.backspaces || 0) === 0) },
 
   // ── Time-of-day badges ──────────────────────────────────────────
-  { id: "early-bird", name: "Early bird", desc: "Complete a session before 7 AM.", group: "Rituals",
+  { id: "early-bird", name: "Early bird", desc: "Complete a run before 7 AM.", group: "Rituals",
     test: (p) => (p.sessions || []).some((s) => { try { return new Date(s.at).getHours() < 7; } catch { return false; } }) },
-  { id: "night-owl", name: "Night owl", desc: "Complete a session after midnight.", group: "Rituals",
+  { id: "night-owl", name: "Night owl", desc: "Complete a run after midnight.", group: "Rituals",
     test: (p) => (p.sessions || []).some((s) => { try { const h = new Date(s.at).getHours(); return h >= 0 && h < 5; } catch { return false; } }) },
-  { id: "lunch-break", name: "Lunch break", desc: "Complete a session between noon and 1 PM.", group: "Rituals",
+  { id: "lunch-break", name: "Lunch break", desc: "Complete a run between noon and 1 PM.", group: "Rituals",
     test: (p) => (p.sessions || []).some((s) => { try { const h = new Date(s.at).getHours(); return h === 12; } catch { return false; } }) },
   { id: "monday-morning", name: "Monday momentum", desc: "Practice on a Monday before 9 AM.", group: "Rituals",
     test: (p) => (p.sessions || []).some((s) => { try { const d = new Date(s.at); return d.getDay() === 1 && d.getHours() < 9; } catch { return false; } }) },
-  { id: "weekend-warrior", name: "Weekend warrior", desc: "Complete five sessions on weekends.", group: "Rituals",
+  { id: "weekend-warrior", name: "Weekend warrior", desc: "Complete five runs on weekends.", group: "Rituals",
     test: (p) => {
       const w = (p.sessions || []).filter((s) => { try { const d = new Date(s.at).getDay(); return d === 0 || d === 6; } catch { return false; } });
       return w.length >= 5;
     } },
 
   // ── Endurance ───────────────────────────────────────────────────
-  { id: "endurance-5min", name: "Five-minute push", desc: "One continuous session ≥ 5 minutes.", group: "Endurance",
+  { id: "endurance-5min", name: "Five-minute push", desc: "One continuous run ≥ 5 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 5 * 60 * 1000) },
-  { id: "endurance-15min", name: "Fifteen-minute push", desc: "One continuous session ≥ 15 minutes.", group: "Endurance",
+  { id: "endurance-15min", name: "Fifteen-minute push", desc: "One continuous run ≥ 15 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 15 * 60 * 1000) },
-  { id: "endurance-30min", name: "Half-hour push", desc: "One continuous session ≥ 30 minutes.", group: "Endurance",
+  { id: "endurance-30min", name: "Half-hour push", desc: "One continuous run ≥ 30 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 30 * 60 * 1000) },
-  { id: "endurance-60min", name: "Hour-long push", desc: "One continuous session ≥ 60 minutes.", group: "Endurance",
+  { id: "endurance-60min", name: "Hour-long push", desc: "One continuous run ≥ 60 minutes.", group: "Endurance",
     test: (p) => (p.sessions || []).some((s) => (s.ms || 0) >= 60 * 60 * 1000) },
 
   // ── Variety ─────────────────────────────────────────────────────
@@ -779,7 +779,7 @@ export const ACHIEVEMENTS = [
       }
       return false;
     } },
-  { id: "from-the-pit", name: "From the pit", desc: "Recover from a sub-60% accuracy session to 90%+ within three runs.", group: "Growth",
+  { id: "from-the-pit", name: "From the pit", desc: "Recover from a sub-60% accuracy run to 90%+ within three runs.", group: "Growth",
     test: (p) => {
       const sessions = [...(p.sessions || [])].sort((a, b) => new Date(a.at) - new Date(b.at));
       for (let i = 0; i < sessions.length; i++) {
@@ -793,7 +793,7 @@ export const ACHIEVEMENTS = [
     } },
 
   // ── Easter eggs (revealed only when unlocked) ───────────────────
-  { id: "easter-alphabet", name: "Full alphabet", desc: "Type a session containing every letter of the alphabet.", group: "Special", secret: true,
+  { id: "easter-alphabet", name: "Full alphabet", desc: "Type a run containing every letter of the alphabet.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => {
       const target = (s.target || "").toLowerCase();
       return /a/.test(target) && /b/.test(target) && /c/.test(target) && /d/.test(target) && /e/.test(target) &&
