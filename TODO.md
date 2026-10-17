@@ -6,11 +6,18 @@ Gathered 2026-10-08 from the project plan, the design document for profiles and 
 
 **How it is ranked.** What is exposed to the public right now comes first; then what breaks or misleads visitors on the live site; then what must be safe before accounts are switched on; then the account launch itself; then polish.
 
-## 1. Check that the old roadmap page is gone (owner)
+## 1. Picking up (added 2026-10-17, end of session)
 
-Added 2026-10-08; updated 2026-10-15. Pages still builds the private repository: the push of 8 October (bfb7590, with the redirects in `src/_redirects`) built successfully at 15:54 UTC. What remains is one look by hand, because the cloud session cannot reach the live site: open `https://guerillatype.com/roadmap/` and confirm it redirects to the home page. The stale copy Cloudflare kept was due to expire around 22:11 UTC on 14 October, so it should.
+Where things were left on 17 October. Live is 35ff23a. Local main is ahead of GitHub and **not pushed**: it adds the minimal UI plan and the copy work (check-voice now gates the whole site). Push only after `npm run upgrade` passes.
 
-Also by hand, since the cloud session's git proxy refuses to delete branches: delete the six old branches on GitHub (Branches page, or `git push origin --delete <name>`). Five are fully merged into main: `task/adaptive-lessons`, `task/custom-large-imports`, `task/numpad-drills`, `task/real-gates`, `task/typing-fonts`. The sixth, `feat/accounts-and-latency`, holds ten commits from August that main has since rebuilt in other files; its tip is f2faee291e42d390d975e7f0c39dacef3d369f15, should it ever be wanted.
+1. **The minimal UI redesign.** All 38 decisions are in [plans/minimal-ui.md](plans/minimal-ui.md). The owner has to approve the prototype before anything is built: https://claude.ai/artifact/KrUfauvj8NUEk3uvYcUsEr (boards: Desktop, Phone, Menus). Then build it on one branch, show it on the local preview, run the gates, and release everything together.
+2. **`task/sync-revision`** (worktree `.claude/worktrees/agent-a1302f0777bf04228`), not merged. Two finished commits: a per-account revision stamp, so an unchanged manifest costs one D1 read (migration 0009, Worker tests, client); and two sync-review fixes (a flush on leaving waits for another tab's upload; schema 6 resumes where it stopped). The last commit is **WIP**: the Account card review, unfinished. Review, finish, run `npm run api:test` and the sync gates, then merge.
+3. **`task/polish-rest`** (worktree `.claude/worktrees/agent-aecb485cac34f49b8`), not merged. Two finished commits: the Colemak and Sturdy terms read into THIRD-PARTY-NOTICES.md; the account gates run with accounts on. The last commit is **WIP**: "a visit stores nothing until the first save" (section 7), unfinished, with two scratch helpers (`scripts/*.tmp.mjs`) to delete when done.
+4. **Copy follow-ups left for the owner** (from the copy pass): keep "Kipling: If—" with its dash (recommended); "Custom text" becomes "Your texts" on the practice page (fold into the redesign); challenge and drill names to sentence case (in the redesign); the terms page's "a gift to the site's maintainer" could become "a gift to me" (legal wording, owner's call); visible strings inside the stats, sync, leaderboard and account scripts are not gated yet.
+
+Done on 17 October: `/roadmap/` redirects (checked live); the thirteen merged branches are deleted from GitHub; `feat/accounts-and-latency` is kept on purpose (tip f2faee2).
+
+The old worktrees under the earlier session's scratchpad (`gt-gate`, `gt-preview`, `wt-*`) are empty folders whose files were cleaned away; their branches are intact in the repository. `git worktree prune` after deleting those folders tidies them.
 
 ## 2. Donation links (owner)
 
