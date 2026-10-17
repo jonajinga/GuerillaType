@@ -64,11 +64,11 @@ From the adversarial sync review. The critical and high ones are fixed; these ar
 
 Done on 17 October, on main: the refused-write check at decide, join and forget; a restore takes the account's copy first; the file's own missed words are kept; a book reset clears the bookmark too; deleting one of your texts always leaves its reset note; a newer model reset clears a syncing profile's per-finger and per-character counts; a mark saved before chapter fingerprints is not folded into fingerprinted progress. Also decided, not a bug: a joining backup keeps the larger side of each counter, because summing would count history both copies share, twice.
 
-Still open, with the decision taken for each:
+Also done on 17 October: a deletion made offline is dated when it was made (the device sends its time; the server keeps the earlier of that and its own clock, and refuses a future time); a run in progress keeps its profile (a sync in another tab no longer drops it while it runs); a missed word counts only what it missed since the latest clear.
 
-- [ ] A deletion made offline is dated when it is delivered, not when it was made. Needs a Worker change (the delete endpoint stamps its own time). Recommended: the device sends the time it made the deletion, and the server keeps the earlier of that and its own clock. Not built: it changes the API and needs the Worker tests run first.
-- [ ] apply() can change the active profile while a run is in progress on another tab. Needs a run-in-progress signal, with an expiry so a closed tab can't hold it. Not built.
-- [ ] After Clear missed words, a device that has not heard yet keeps a word's whole pre-reset count. A word typed again after the clear can carry pre-clear hits, because counts are not stored since the reset. Needs the counts to carry a reset-relative start. Not built.
+Decided, not a bug: a joining backup keeps the larger side of each counter, because summing would count history both copies share, twice.
+
+Still to verify: the sync end-to-end check (scripts/check-sync-e2e.mjs) skips on the accounts-off build. It has not run against a local Worker with accounts on.
 
 ## 7. Polish and housekeeping
 
