@@ -531,6 +531,14 @@ export function mergeSnapshot(local, imported, opts = {}) {
       const theirs = EPOCH_BOUND.includes(f) && str(I.modelEpoch) !== epoch ? {} : obj(I[f]);
       P[f] = maxMaps(mine, theirs, ADDITIVE[f]);
     }
+  } else if (localStale) {
+    /* A syncing profile keeps its totals, but the model counts are not
+       totals: when this copy is on an older model, a newer reset in the
+       file clears them here, as it does for everything else. Otherwise
+       the pre-reset per-finger and per-character counts come back. */
+    for (const f of EPOCH_BOUND) P[f] = {};
+  }
+  if (!opts.keepTotals) {
     const lifetime = { ...obj(L.lifetime) };
     for (const k of LIFETIME_SUMS) lifetime[k] = Math.max(num(lifetime[k]), num(obj(I.lifetime)[k]));
     P.lifetime = sparseLifetime(lifetime);
@@ -836,6 +844,11 @@ function mergeBooks(a, b) {
     if (!xOk) { if (yOk) out[slug] = y; continue; }
     if (!yOk) { out[slug] = x; continue; }
     if (x.sig && y.sig && x.sig !== y.sig) { out[slug] = x; continue; }
+    /* A mark saved before chapter fingerprints existed has no idea what
+       structure it points into. Folding it into fingerprinted progress
+       mixes marks that point at different text, so the fingerprinted side
+       stands alone. */
+    if (!!x.sig !== !!y.sig) { out[slug] = x.sig ? x : y; continue; }
     const typed = maxByField(obj(x.typed), obj(y.typed));
     const lead = latestMark(y) > latestMark(x) ? y : x;
     const merged = {
@@ -862,7 +875,17 @@ function dropResetBooks(books, resets) {
       if (e && resetCovers(resets, e.at, "book:" + slug, "book:" + slug + ":" + k)) continue;
       typed[k] = e;
     }
-    out[slug] = { ...bp, typed };
+    const rec = { ...bp, typed };
+    /* A bookmark has no time of its own. If the reset covers everything this
+       record typed, the bookmark is from before the reset too, and it goes;
+       otherwise an old bookmark from another device comes back after
+       "Reset progress". */
+    if (resetCovers(resets, latestMark(bp), "book:" + slug)) {
+      rec.lastChapter = 0;
+      rec.lastParagraphId = null;
+      delete rec.lastPage;
+    }
+    out[slug] = rec;
   }
   return out;
 }
