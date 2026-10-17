@@ -123,13 +123,8 @@ const HANDWRITTEN = {
     "site",
     "exists"
   ],
-  "Features": [
-    "full",
-    "list",
-    "site",
-    "can",
-    "do"
-  ],
+  /* "Features" left the menu on 2026-10-17, when its page folded into
+     About and the guide (copy phase 3; src/_redirects). */
   "Blog": [
     "notes",
     "maker"
