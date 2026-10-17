@@ -376,7 +376,7 @@ const confirmBtn = await page.waitForSelector(".modal button, dialog button, [da
   .catch(() => null);
 if (confirmBtn) {
   const btns = await page.$$eval("button", (els) =>
-    els.map((e, i) => ({ i, t: e.textContent.trim() })).filter((x) => x.t === "Delete"));
+    els.map((e, i) => ({ i, t: e.textContent.trim() })).filter((x) => x.t === "Delete text"));
   const target = btns[btns.length - 1];
   if (target != null) await page.$$eval("button", (els, i) => els[i].click(), target.i);
 }
@@ -597,7 +597,7 @@ if (!hasRename) {
     toast: (document.getElementById("toast") || {}).textContent || "",
   }));
   eq(afterBlank.title, "Notes On A Borrowed Book", "E. a blank title is refused, not saved");
-  chk(/empty/i.test(afterBlank.toast), "E. …and the refusal is said out loud",
+  chk(/needs a title/i.test(afterBlank.toast), "E. …and the refusal is said out loud",
     JSON.stringify(afterBlank.toast.trim()));
   await page.keyboard.press("Escape");
 }

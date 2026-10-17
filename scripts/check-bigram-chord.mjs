@@ -440,7 +440,7 @@ console.log("\n## The section is reachable from the nav and the search index");
     JSON.stringify([...new Set(nav)]) + ` x${nav.length}`);
   const inSearch = await p.evaluate(async () => {
     const r = await fetch("/assets/js/search.js");
-    return (await r.text()).includes("Bigram chord");
+    return (await r.text()).includes("/stats/#bigram-chord-svg");
   });
   chk(inSearch, "…and site search indexes it");
 }
