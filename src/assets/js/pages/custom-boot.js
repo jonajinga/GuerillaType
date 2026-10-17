@@ -187,13 +187,13 @@ const PANEL_COPY = {
     lead: (n) =>
       `${nf.format(n)} ${n === 1 ? "mark" : "marks"} in this file looked like ` +
       `scanning noise rather than the book, and ${n === 1 ? "was" : "were"} cleaned up:`,
-    hint: "Untick to keep the file exactly as it came — here, and every time you type it.",
+    hint: "Untick to keep the file exactly as it came, here and every time you type it.",
   },
   paste: {
     lead: (n) =>
       `${nf.format(n)} ${n === 1 ? "mark" : "marks"} in this text ${n === 1 ? "looks" : "look"} like ` +
       `scanning noise rather than writing, and will be cleaned up when you save:`,
-    hint: "Untick to save the text exactly as you pasted it — here, and every time you type it.",
+    hint: "Untick to save the text exactly as you pasted it, here and every time you type it.",
   },
 };
 

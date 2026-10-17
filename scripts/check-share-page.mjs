@@ -26,7 +26,7 @@
         none of them carries the secret, the encoded replay, or a "#"
         at all. The numbers and the text render. The page says noindex.
      D. A query the validator refuses (wpm=9999) shows the plain
-        "not a result we can show" state, and throws nothing.
+        "not a result I can show" state, and throws nothing.
      E. lib/og/r-meta.js in Node: a fixture query names the right
         pre-rendered card and a title with the wpm in it; a malformed
         query falls back to the default card.
@@ -791,7 +791,7 @@ for (const bad of ["v=1&wpm=9999", "v=1&wpm=62&src=q%3A..%2F..%2Fx", "v=2&wpm=62
     `invalid=${invalidVisible} card=${cardVisible}`);
   chk(pageErrors.length === 0, "D. ...and throws nothing", pageErrors.join(" | "));
 }
-chk((await page.textContent("#tt-invalid h1")).trim() === "This link is not a result we can show",
+chk((await page.textContent("#tt-invalid h1")).trim() === "This link is not a result I can show",
   "D. it says so in plain words", await page.textContent("#tt-invalid h1"));
 
 // =============================================================== F

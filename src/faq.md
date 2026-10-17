@@ -17,7 +17,7 @@ A run marks an item complete only when **both** are true:
 1. The cursor reached the end of the target (`endCursor >= targetLen`)
 2. Accuracy was at least 80%
 
-Type two characters and hit Esc, the item stays unticked. Type all the way through at 90%, it gets a green ✓. Per-item and bulk reset are available on every corpus list and book detail page.
+Type two characters and hit Esc, the item stays unticked. Type all the way through at 90%, it gets a green ✓. You can reset one item, or all of them, on every list in the library and on each book's page.
 
 ## Why no long dashes anywhere?
 
@@ -29,7 +29,7 @@ Use the [Contribute hub](/contribute/). Nine forms cover quotes, books, parables
 
 ## Where is my data stored?
 
-In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share, and then a server sees numbers and a public content id, never what you typed.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data — export to JSON first if you want a backup. See the [privacy page](/privacy/) for the full data story.
+In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share, and then a server sees numbers and a public content id, never what you typed.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data, so export to JSON first if you want a backup. See the [privacy page](/privacy/) for the full data story.
 
 ## What is in a share link?
 
@@ -75,7 +75,7 @@ If a browser refuses the site a database at all (some locked-down private window
 
 ## Why an editorial style instead of pure mono?
 
-Reading speed for long-form content (the lessons, FAQ, about) is highest with serif display headers and a generous line-height. The typing surface itself stays in monospace because typing tests need exact-width characters. The hybrid is intentional.
+Reading speed for long-form content (the lessons, FAQ, about) is highest with serif display headers and a generous line-height. The practice page stays in monospace because typing tests need characters of equal width. The hybrid is intentional.
 
 ## I'm typing 250+ wpm and it says "flagged"
 

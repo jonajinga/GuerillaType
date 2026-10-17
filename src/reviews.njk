@@ -38,7 +38,7 @@ permalink: /reviews/
       </span>
       <p class="review-card__quote">{{ r.body }}</p>
       <p class="review-card__byline">
-        <strong>{{ r.name or "Anonymous" }}</strong>{% if r.role %} -- {{ r.role }}{% endif %}
+        <strong>{{ r.name or "Anonymous" }}</strong>{% if r.role %}, {{ r.role }}{% endif %}
         {% if r.date %}<br><span>{{ r.date | readableDate }}</span>{% endif %}
       </p>
     </article>
@@ -46,7 +46,7 @@ permalink: /reviews/
   </div>
   {% else %}
   <div class="stats-empty" style="padding:var(--space-6);text-align:center">
-    <p>No published reviews yet -- but the first one could be yours.</p>
+    <p>No published reviews yet. The first one could be yours.</p>
     <p style="margin-top:var(--space-3)"><a class="btn btn--primary" href="/contribute/testimonial/">Leave a testimonial →</a></p>
   </div>
   {% endif %}
