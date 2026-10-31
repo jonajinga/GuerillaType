@@ -236,3 +236,19 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 42. **The blog is removed entirely** (the owner's decision of 31 October): the posts, the blog index and tag pages, its feed and every link to it. Old addresses redirect so no link breaks.
 43. **Learn opens with "Next lesson"**, worked out from the progress in this browser, storing nothing.
 44. **The streak moves to You** and the stats page, out of the header.
+45. **The posts' useful parts move into the guide**: short sections for the three newcomer posts (where to start, posture, accuracy first) and whatever the feature posts explain that the guide does not; the lessons page links to those sections. The rest is deleted.
+46. **Old blog addresses show the not-found page** (an honest 404), not a redirect.
+47. **The RSS feed is removed** with the blog.
+
+## Order of building the new look
+
+On `task/redesign`, each step shown as desktop and phone screenshots before the next begins:
+
+1. The blog removed, its useful parts in the guide.
+2. The foundation: colors, surfaces, corners, type and sentence case (decisions 3 to 5).
+3. The header, the desktop panels, the phone menu and the bottom bar (navigation.md).
+4. The home page as the test, and the mode bar with its phone sheet.
+5. The results card.
+6. The page for getting in touch.
+7. Sharing: the share button, the replay page with "Type this test" and the ghost, the preview image, the video.
+8. Speed: the stylesheet split, outside code served from the site, book chapters on demand, the practice page's modules up front, the stats charts on demand, robots.txt; `check-lighthouse` must pass everywhere before the release.
