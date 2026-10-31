@@ -246,6 +246,7 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 45. **The posts' useful parts move into the guide**: short sections for the three newcomer posts (where to start, posture, accuracy first) and whatever the feature posts explain that the guide does not; the lessons page links to those sections. The rest is deleted.
 46. **Old blog addresses show the not-found page** (an honest 404), not a redirect.
 47. **The RSS feed is removed** with the blog.
+48. **Pages keep only their titles** (asked later the same day). The subtitles, hints and labels above titles go, and so do the opening paragraphs of the guide, FAQ and the other article pages. There is no info button or popup: what a page is for is told in the guide, which takes over anything the guide did not already say. The lessons page keeps one line for beginners, "New to touch typing? Start with the guide." Kept because they are content, not description: the stats summary (the visitor's own numbers), buttons in a heading, and a word list's counts and source credit (`check-content-style`, K).
 
 ## Order of building the new look
 

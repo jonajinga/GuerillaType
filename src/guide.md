@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "User guide"
-eyebrow: "How to use the site"
-lede: "A complete walkthrough of every mode, every page, every shortcut. Start anywhere, jump around with the table of contents on the left."
 description: "How to use GuerillaType: the kinds of practice, lessons, drills, challenges, your own texts, stats, settings and keyboard shortcuts."
 cta:
   title: "Skip the guide"
@@ -38,7 +36,7 @@ If you want to skip ahead, here are the three fastest ways to begin.
 
 The site never asks you to sign up. Everything you do is saved to your browser's localStorage on this device.
 
-## New to touch typing
+<h2 id="new-to-touch-typing">New to touch typing</h2>
 
 <h3 id="where-to-start">Where to start</h3>
 
@@ -189,11 +187,11 @@ Drills are short, repetitive, focused practice on a single key cluster or skill.
 
 Every drill adds extra repetitions of your weakest characters while still showing every word.
 
-Use drills as warm-ups (30 seconds each) or to recover muscle memory after a slump.
+Each drill runs in words mode with its own word set. Use drills as warm-ups (30 seconds each) or to recover muscle memory after a slump.
 
 ## Challenges
 
-Challenges are practice tests with concrete goals. You either hit the goal or you don't. Bests are tracked locally per profile.
+Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Bests are kept on this device, for each profile. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
 
 - **Sprint:** 60 seconds, 60 wpm, 95% accuracy.
 - **Marathon:** 5 minutes, 50 wpm, 96%.
@@ -223,7 +221,7 @@ What happens to your text:
 1. **Sanitized:** `<script>` and `<style>` blocks removed. HTML tags stripped. Entities decoded. Control characters removed.
 2. **Normalized:** line endings unified. Runs of three or more blank lines collapsed to two.
 3. **Chunked:** split into roughly 500-character segments at sentence boundaries (`.`, `!`, `?` plus optional closing quote or bracket). You'll never split mid-word.
-4. **Saved:** in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million.
+4. **Saved:** in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. Whole books are fine: nothing is trimmed.
 
 Each saved text can be typed two ways, and its card always offers both:
 
@@ -246,6 +244,15 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 Books are long. A chapter or two at a sitting is plenty.
 
+## Quotes, idioms, parables and poems
+
+The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search box and a Random button. Open an entry to read it whole.
+
+- **Type** starts a test with exactly that text.
+- **Save** adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
+- An entry you have typed is marked as done; **Reset** clears the mark, and **Reset all** clears every mark on the page.
+- **Collections**, on the quotes page, are your own playlists of quotes: type them in sequence, reorder them, or keep a daily warm-up set.
+
 ## Tags, presets and favorites
 
 On a results card, press a tag to put it on that run and press it again to take it off; Settings → Result tags chooses which tags are offered (up to 16). Settings → Presets saves what you have set now into a slot for a test; Apply puts it back, and Apply and open starts that test. On a quote's page or its results card, ♡ adds it to your favorites and the stars rate it; press the same star again to clear it. The quotes page's Favorites filter lists them, and Type my favorites practices only those.
@@ -257,6 +264,8 @@ XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 
 {% if site.accounts.enabled %}## Leaderboards and public profiles
 
 **Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or Stop. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused.
+
+**What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
 **Public profile.** Settings → Account → Show a public profile. The page shows the profile that was open when you turned it on; use the button beside the switch to show another one instead. A new handle changes the address, and turning the switch off deletes the page.
 
@@ -308,7 +317,7 @@ Last 12 with mode, speed, accuracy, and consistency.
 
 ## Settings
 
-The [settings page](/settings/) groups everything tunable.
+The [settings page](/settings/) groups everything tunable. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
 ### Profile
 
@@ -338,6 +347,8 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 - **My missed words:** the words you mistype most, drawn from your recent runs. The more often you miss a word, the more often it comes up.
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
+
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills and games. The books, quotes, poems, idioms and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 #### Keyboard layout
 
@@ -466,6 +477,14 @@ To move profiles between devices: Export JSON on device A, then Import JSON on d
 ### Backups
 
 Your profiles are kept in this browser's storage, so clearing your browser data deletes them. Export JSON, under Settings → Profile, saves every profile in one file: make one now and then, and before you change browsers or computers. The file does not hold your texts or keystroke replays, which stay in the browser they were made in. Importing never throws runs away: a profile this browser does not have is added, and one it already has is merged with the file, keeping the runs and bests of both.{% if site.accounts.enabled %} A profile you add to your account is kept the same on every device you sign in on. That is a convenience, not a backup: delete the profile and it is deleted everywhere. Keep making the file.{% endif %}
+
+## Search
+
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page.
+
+## Announcements
+
+The [inbox](/inbox/) holds news about the site, from me. Nobody else can post there, and nothing you do there is sent anywhere.
 
 ## Privacy
 

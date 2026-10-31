@@ -185,14 +185,18 @@ if (!B) {
     card10: ((document.querySelector('.lesson-card[data-lesson="10"] .lesson-card__num') || {}).textContent || "").trim(),
     reading: [...document.querySelectorAll(".page__head a")].map((a) => a.getAttribute("href")),
   }));
-  chk(lp.hint.some((t) => /Pass a lesson with 90% accuracy at 18 wpm or faster\. Nothing is locked/.test(t)), "it states the rule and that nothing is locked", JSON.stringify(lp.hint).slice(0, 160));
+  /* Since 31 October 2026 the page opens on its title and one line for
+     beginners; the rule and "nothing is locked" are told in the guide. */
+  const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  chk(/A lesson counts as cleared at 90% accuracy and 18 wpm\. Nothing is locked/.test(guideText), "the guide states the rule and that nothing is locked");
+  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the guide\.$/.test(lp.hint[0]), "the page has one line under its title, for beginners", JSON.stringify(lp.hint));
   chk(lp.card10 === "Lesson 175", "lesson id 10's card reads Lesson 175", lp.card10);
   /* The reading was three blog posts until the blog was removed
      (31 October 2026); it is now three sections of the guide. Each
      anchor must be in the guide's HTML as built, not added by its
      table-of-contents script, so the link lands with scripts off too. */
-  const READING = ["where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
-  chk(READING.every((id) => lp.reading.includes(`/guide/#${id}`)), "it links the guide on where to start, posture and accuracy", lp.reading.join(" "));
+  const READING = ["new-to-touch-typing", "where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
+  chk(lp.reading.length === 1 && lp.reading[0] === "/guide/#new-to-touch-typing", "it links the guide's section for beginners", lp.reading.join(" "));
   const guideHtml = await (await page.request.get(B + "/guide/")).text();
   const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
   chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));

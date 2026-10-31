@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "About"
-eyebrow: "What this is"
-lede: "A free typing tutor for everyone: no account needed, no ads, nothing to pay for, and a clean place to practice."
 description: "What GuerillaType is, who makes it, and why it is free."
 cta:
   title: "Start typing"

@@ -160,6 +160,14 @@ input[type="text"],input[type="search"],input[type="email"],input[type="url"],in
 .card,.start-card,.inside-card,.drill-card,.challenge-card,.lesson-card,.wordlist-card,.quote-card,.library-card,.game-card,.contribute-card,.settings-card,.review-card,.thanks-card,.results,.corpus-suggest-cta{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
 a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.lesson-card:hover,a.wordlist-card:hover,a.game-card:hover,a.contribute-card:hover,.card--link:hover{background:var(--bg-2);border-color:transparent}
 
+/* ---- Page headings: the title alone (owner, 31 October 2026) ----
+   With the subtitles gone, the title's own bottom margin sat on top of
+   the heading's padding and left a tall gap above the hairline. */
+.page__head{margin-bottom:var(--space-6);padding-bottom:var(--space-5)}
+.page__head h1:last-child,.article-head h1:last-child{margin-bottom:0}
+.article-head{margin-bottom:var(--space-6)}
+.page__head .lessons-reading{margin-top:var(--space-2)}
+
 /* ---- Dividers: the quiet hairline ---- */
 hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
 .site-header{border-bottom-color:var(--rule-soft)}

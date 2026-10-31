@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "License"
-eyebrow: "All rights reserved"
-lede: "GuerillaType is free to use. The code behind it is proprietary, not open source."
 description: "The GuerillaType license: code that is free to use, public-domain texts, word lists credited to their sources, and credits for the work of others."
 cta:
   title: "Questions about the license?"

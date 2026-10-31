@@ -266,13 +266,14 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   await ctx.close();
 }
 
-// ── I. An article's eyebrow is a muted label, not ink ────────────
-/* Measured on a blog post until the blog was removed (31 October
-   2026); the guide's eyebrow, above its title, is the same label. */
+// ── I. An eyebrow is a muted label, not ink ──────────────────────
+/* Measured on a blog post until the blog was removed, then on the
+   guide; since page headings keep only their titles (31 October 2026)
+   the book page's "Public-domain library" is the label left to measure. */
 {
-  const { ctx, p } = await open("/guide/");
+  const { ctx, p } = await open("/library/20000-leagues/");
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".article-head .eyebrow");
+    const e = document.querySelector(".book-header .eyebrow");
     if (!e) return null;
     const c = getComputedStyle(e);
     const cs = getComputedStyle(document.documentElement);
@@ -285,13 +286,49 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     probe.remove();
     return { color: c.color, muted, ink, family: c.fontFamily, size: parseFloat(c.fontSize), weight: Number(c.fontWeight) };
   });
-  chk(got !== null, "I1 the guide has an eyebrow");
+  chk(got !== null, "I1 the book page has an eyebrow");
   if (got) {
     chk(got.color === got.muted, "I2 the eyebrow is --fg-2, not full ink", `${got.color} (ink is ${got.ink})`);
     chk(/Inter/i.test(got.family), "I3 the eyebrow is Inter", got.family.split(",")[0]);
     chk(got.size >= 11, "I4 the eyebrow is at least 11px", `${got.size}px`);
     chk(got.weight >= 600, "I5 the eyebrow is semibold", String(got.weight));
   }
+  await ctx.close();
+}
+
+// ── K. Page headings hold their titles and nothing else ──────────
+/* The owner's decision of 31 October 2026: every page opens on its
+   title alone, and what a page is for is told in the guide. Read from
+   the built pages, so it holds in whichever build this is. What may
+   stay under a title: the stats summary (the visitor's own numbers),
+   buttons, a word list's counts and source, and on the lessons page
+   one line pointing beginners to the guide. */
+{
+  const { ctx, p } = await open("/");
+  const PAGES = ["/lessons/", "/drills/", "/challenges/", "/games/", "/wordlists/", "/library/", "/quotes/", "/idioms/",
+    "/parables/", "/poetry/", "/custom/", "/settings/", "/stats/", "/contact/", "/search/", "/inbox/", "/why-contribute/",
+    "/guide/", "/faq/", "/about/", "/privacy/", "/terms/", "/license/", "/sitemap/", "/wordlists/en-1k/"];
+  const extras = [];
+  for (const path of PAGES) {
+    const res = await p.request.get(B + path);
+    if (res.status() !== 200) { extras.push(`${path}: HTTP ${res.status()}`); continue; }
+    const html = await res.text();
+    // The minifier drops quotes, sorts class names and leaves out a </p>
+    // it may, so no pattern here assumes any of those.
+    const pEnd = String.raw`(?:<\/p>|(?=<(?:div|script|p)\b)|$)`;
+    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
+    if (head == null) { extras.push(`${path}: no heading`); continue; }
+    const left = head
+      .replace(/<h1[\s\S]*?<\/h1>/, "")
+      .replace(new RegExp(String.raw`<p[^>]*\bid="?stats-summary"?[^>]*>[\s\S]*?` + pEnd), "")
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
+      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
+      .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
+    if (left) extras.push(`${path}: ${left.slice(0, 90)}`);
+  }
+  chk(extras.length === 0, `K1 ${PAGES.length} page headings hold only their titles`, extras.slice(0, 3).join(" | "));
   await ctx.close();
 }
 

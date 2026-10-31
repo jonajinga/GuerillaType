@@ -296,9 +296,10 @@ const MUST = [
   ["/faq/", "How do the leaderboards work?", "on"],
   ["/faq/", "When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board", "on"],
   ["/faq/", "Why no leaderboards?", "off"],
-  ["/leaderboards/", "A run reaches a board only when its typist presses Submit.", "on"],
+  // Moved from the leaderboards heading to the guide on 31 October 2026.
+  ["/guide/", "Every number on a board was measured by the server", "on"],
   ["/leaderboards/", "the request carries no cookie and nothing about you, and nothing is asked until you press the button.", "on"],
-  ["/challenges/", "No leaderboards, no online scoring", "off"],
+  ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/faq/", "Sign in on both devices", "on"],
   ["/faq/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/settings/", "Sync now", "on"],

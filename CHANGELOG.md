@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Pages open on their titles (2026-10-31)
+
+- Every page now opens on its title alone. The paragraphs under the titles of the lessons, drills, challenges, games, word lists, library, quotes, idioms, parables, poetry, your texts, settings, contact, search and other pages are gone, and so are the small labels above the titles and the opening paragraphs of the guide, FAQ, about, privacy, terms and license pages.
+- What those paragraphs said is in the guide, which gains sections on the quotes, idioms, parables and poems pages, on search and on announcements, and says what the word lists leave out, where settings are kept, and how challenges are scored. The lessons page keeps one line: "New to touch typing? Start with the guide."
+- Pages also hold still while their fonts load: a paragraph near the top of the page for your texts, or the library, no longer rewraps and moves the page down a line when the site's font arrives.
+- The stats page is lighter on a phone: tooltips are made when you first point at one, not all at once as the page opens.
+
 ## Faster book pages, and code from the site itself (2026-10-31)
 
 - A book page opens with the chapter list and the first chapter's opening pages, and fetches the rest of the book the first time you go past them. The pages were up to 3.4 MB, because each held its whole book; the largest is now under 200 KB. The first page shows before any script runs.
