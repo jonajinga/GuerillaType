@@ -104,26 +104,29 @@ for (const theme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// ── C. The accent contribute-card chip, same pair, both themes ───
+// ── C. The contact page's choice tiles, both themes ──────────────
+/* The contribute hub and its chips went on 31 October 2026, when one
+   contact page replaced it (plans/app.md, decisions 28 to 31). Its choice
+   tiles carry the same duty: readable text on their own ground, and the
+   design's corner. */
 for (const theme of ["light", "dark"]) {
-  const { ctx, p } = await open("/contribute/", theme);
+  const { ctx, p } = await open("/contact/", theme);
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".contribute-card--accent .contribute-card__chip")
-          || document.querySelector(".contribute-card__chip");
-    if (!e) return null;
-    const c = getComputedStyle(e);
-    const accent = e.closest(".contribute-card--accent") !== null;
-    return { fg: c.color, bg: c.backgroundColor, radius: c.borderRadius, accent };
+    const tile = document.querySelector(".contact__choice");
+    const title = tile && tile.querySelector(".contact__choice-title");
+    const desc = tile && tile.querySelector(".contact__choice-desc");
+    if (!tile || !title || !desc) return null;
+    const c = getComputedStyle(tile);
+    return { title: getComputedStyle(title).color, desc: getComputedStyle(desc).color, bg: c.backgroundColor, radius: c.borderRadius };
   });
-  chk(got !== null, `C1 ${theme}: a contribute card chip exists`);
+  chk(got !== null, `C1 ${theme}: a contact choice tile exists`);
   if (got) {
-    /* A transparent chip sits on the page paper; compare against that. */
     const page = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const bg = /rgba\(0, 0, 0, 0\)/.test(got.bg) ? page : got.bg;
-    const ratio = contrast(got.fg, bg);
-    chk(ratio >= 4.5, `C2 ${theme}: chip glyph is readable on its own ground`,
-        `${ratio.toFixed(2)}:1  ${got.fg} on ${bg}${got.accent ? " (accent card)" : ""}`);
-    chk(got.radius === "0px", `C3 ${theme}: chip has square corners`, got.radius);
+    const r1 = contrast(got.title, bg), r2 = contrast(got.desc, bg);
+    chk(r1 >= 4.5 && r2 >= 4.5, `C2 ${theme}: its title and description are readable on its own ground`,
+        `${r1.toFixed(2)}:1 and ${r2.toFixed(2)}:1 on ${bg}`);
+    chk(got.radius === "8px", `C3 ${theme}: it has the design's corner (8 px)`, got.radius);
   }
   await ctx.close();
 }

@@ -2662,7 +2662,7 @@ function renderResults(r) {
         const feedbackBtns =
           shareBtn
           + wrap(ICONS.feedback, "Send feedback", { attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently.")
-          + wrap(ICONS.review, "Leave a review", { tag: "a", attrs: `href="/contribute/testimonial/"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page.");
+          + wrap(ICONS.review, "Leave a review", { tag: "a", attrs: `href="/contact/?about=review"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page.");
         return nextBtn + tail + feedbackBtns;
       })()}
     </div>

@@ -75,4 +75,4 @@ The code is proprietary, but nothing about how the site treats you is hidden: th
   </div>
 </div>
 
-If you find a bug, [tell me through the contact form](/contact/). If you want to suggest a quote or a book or a drill, [the contribute hub is the place](/contribute/). If you just want to say something, the [contact form](/contact/) sends to my inbox.
+If you find a bug, [tell me through the contact form](/contact/). If you want to suggest a quote or a book or a drill, [the contact page has a choice for it](/contact/?about=type). Anything else you want to say goes through the same page, straight to my inbox.

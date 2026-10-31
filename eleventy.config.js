@@ -123,6 +123,7 @@ const CSS_ORDER = [
   "pages/library.css",
   "pages/wordlists.css",
   "pages/contribute.css",
+  "pages/contact.css",
   "pages/blog.css",
   "pages/analytics.css",
   "pages/community-stats.css",

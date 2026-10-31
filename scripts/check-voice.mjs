@@ -197,7 +197,9 @@ console.log("\nA. page descriptions");
   }
   const site = read("src/_data/site.js").match(/description:\s*"([^"]*)"/);
   items.push(["src/_data/site.js", site ? site[1] : ""]);
-  chk(items.length >= 85, `every page has its description read (${items.length})`);
+  // A floor that catches a broken reader. 79 since 31 October 2026, when
+  // one contact page replaced the contribute hub and its nine forms.
+  chk(items.length >= 75, `every page has its description read (${items.length})`);
   area("no description breaks the voice", items);
 }
 

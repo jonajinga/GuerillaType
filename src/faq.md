@@ -25,7 +25,7 @@ Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the u
 
 ## How do I suggest a quote, drill, or other content?
 
-Use the [Contribute hub](/contribute/). Nine forms cover quotes, books, parables, idioms, poems, drills, game ideas, testimonials, and thanks notes. All free, no signup, powered by Web3Forms. Submissions come straight to me; approved testimonials appear on [/reviews/](/reviews/) and approved thanks notes on [/thanks-wall/](/thanks-wall/).
+Use the [contact page](/contact/?about=type) and choose "Suggest something to type": a quote, a poem, an idiom, a parable, a book or a drill. Game ideas, reviews and thanks notes are choices on the same page. It is free, needs no signup, and sends through Web3Forms straight to me. A review or a thanks note appears on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you allow it and I approve it.
 
 ## Where is my data stored?
 
@@ -103,7 +103,7 @@ Type someone's handle exactly under Settings → Account → Friends to follow t
 
 {% endif %}## Can I contribute?
 
-Yes, through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
+Yes, through the [contact page](/contact/). Especially welcome:
 
 - A native speaker's eye on the word lists. The twenty non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
 - Keyboard layouts that are still missing, such as BÉPO or Neo.

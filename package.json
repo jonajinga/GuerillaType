@@ -99,6 +99,7 @@
     "screen-reader": "node scripts/check-screen-reader.mjs",
     "voice": "node scripts/check-voice.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
+    "contact": "node scripts/check-contact.mjs",
     "word-filter": "node scripts/check-word-filter.mjs",
     "filter-words": "node scripts/filter-words.mjs",
     "public-profile": "node scripts/check-public-profile.mjs",

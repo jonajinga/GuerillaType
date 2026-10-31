@@ -1,5 +1,5 @@
 /* Curated testimonials. New entries land in the project inbox via
-   /contribute/testimonial/; only the ones the user opted in to publish
+   the contact page ("Leave a review"); only the ones the user opted in to publish
    AND that pass a manual read-through get added here.
 
    Schema: { id, rating (1-5), name, role?, length, body, date, source }

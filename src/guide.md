@@ -348,18 +348,12 @@ There's a fullscreen toggle in the site header (immediately right of the Setting
 
 ## Contribute hub
 
-[/contribute/](/contribute/) is where you suggest content or send feedback. Nine forms, all powered by Web3Forms (no signup, no captcha):
+The [contact page](/contact/) is where you report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. It is one form: choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms straight to me, with no signup and no captcha, and an email address is asked for only if you want a reply.
 
-- **Suggest a quote:** public-domain line, with author and source.
-- **Suggest a book:** public-domain classic with a Project Gutenberg URL.
-- **Suggest a parable:** Aesop, Zen, biblical, folk.
-- **Suggest an idiom:** phrase, meaning, origin, region.
-- **Suggest a poem:** pre-1929 sonnet, lyric, narrative.
-- **Suggest a drill:** key cluster, bigram, finger isolation.
-- **Leave a testimonial:** five-star rating; opt in to publish on [/reviews/](/reviews/).
-- **Send a thanks note:** short message; opt in to publish on [/thanks-wall/](/thanks-wall/).
+- **Suggest something to type:** a quote, a poem, an idiom, a parable, a book or a drill. Texts must be in the public domain.
+- **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 
-Every list in the library (quotes, idioms, parables, poetry, books, drills) has a "Suggest a..." link at the bottom. The forms autosave drafts to localStorage so a refresh doesn't lose your work.
+Every list in the library has a "Suggest a..." button that opens the contact page at the matching choice, and "Send feedback" on the practice page opens it with your test filled in.
 
 ## Completion tracking and reset
 
