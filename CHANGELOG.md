@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The full mark, and pages that draw sooner (2026-10-31)
+
+- New icons everywhere the site appears outside its pages: the browser tab, the home screen and the installed app now show the whole GuerillaType mark, the gorilla carrying the keyboard, in black on white. The tab icon was red, and the installed app showed only the gorilla's face.
+- Pages draw sooner on a phone. The site's fonts now come from the site itself, not from a font service, and text appears at once in a matching system font until they arrive, sized so that lines break in the same places and the page does not jump when they do.
+- The offer to install the site as an app waits until you have finished a test, instead of appearing as a page opens.
+- The heading on the home page changes its word when you first move the mouse, press a key or touch the screen, not as soon as the page loads.
+- On a short page the footer now starts just below the first screen.
+- Screen readers: headings follow one another in order on the home page and the index pages; the filters on the library, quotes and stats pages say which choice is on; the logo link has a name on phones.
+- Locked achievements on the stats page are readable: they show a dashed border and a faded icon, where the whole card used to be faded.
+- The "Open" links in the lists of quotes, idioms, parables and poems are easier to tap.
+- Stats with no runs yet shows its first-run line and its link straight away.
+
 ## Nothing stored until you start (2026-10-31)
 
 - A first visit stores nothing in your browser. The site keeps a profile for you in memory, and writes it down only when you do something: finish a run, change a setting, save a bookmark. Reading the guide or a blog post leaves no trace. The one exception is the sample text on the page for your texts, which is stored so you can try it out.
