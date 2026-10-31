@@ -439,7 +439,10 @@ try {
       return route.fulfill({ status: 404, headers: cors, body: "{}" });
     });
     // Two profiles with work in them, never in this account: two questions.
+    // A visit stores no profile until the first save, so the page's
+    // Default is stored first, as any first save would.
     await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await storeDefault(mp);
     await mp.evaluate((user) => {
       const ps = JSON.parse(localStorage.getItem("tt:profiles"));
       const worked = (p, name) => ({ ...p, name, lifetime: { ...p.lifetime, sessions: 2 }, sessions: [{ id: name + "-s1", at: "2026-10-01T10:00:00.000Z", wpm: 40 }] });
