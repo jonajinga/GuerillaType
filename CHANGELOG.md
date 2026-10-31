@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Sharing a run (2026-11-01)
+
+- Share is one press. On a computer it copies the run's link and says "Link copied"; on a phone it opens the phone's own share menu, with the link and the result card as a picture where the phone takes one. Either way, More ways to share is one step further: the system menu, Copy link, Save the image, a video of the run, and the ten places to post. The results card's Share, a run's Share on the stats page and Share this on a shared run all work this way. A quote, a poem or a book page still opens the whole sheet at once.
+- Type this test, on a shared run: the same words, mode and length, punctuation and numbers included, typed right there. The sharer's run moves through the text as a second, fainter cursor, key by key and mistake by mistake, starting with your first key. At the end, both runs side by side: speed, accuracy, time, and the words each of you typed faster. Your run is saved to your profile as your own, like any other, and Share your run sends your link, not theirs. The page still loads no analytics.
+- A short video of the run, made in your browser from the replay in the link: a few seconds of the typing, then the result, black and white with the mark. Save it, or hand it to the phone's share menu as a file. It needs no connection and sends nothing anywhere. A browser that cannot record video is not offered one, and the sheet says why.
+- A shared run's link preview says the speed, the accuracy and the kind and length of the test ("a 30-second test", "a 25-word test") in its title. The result card it shows is black and white with the full mark and the name, and asks the reader to open the link to watch the run and type the same test. The accuracy bands read "95 to 97%" instead of using a dash.
+- On a phone the share sheet rises from the bottom edge.
+- A shared run's page puts its buttons (Type this test, Share this, Your own stats) under the numbers, where they are seen first, and its replay panel is flat like the rest of the new look. An empty line that showed as a coloured bar under the numbers on every shared run is gone.
+
 ## Roderick Hudson, a buzz on mistakes, and the last old boxes (2026-11-01)
 
 - Roderick Hudson in the library is Henry James's novel, in its thirteen chapters. The page held Ariosto's Orlando Furioso by mistake, split into 3,295 one-stanza chapters.

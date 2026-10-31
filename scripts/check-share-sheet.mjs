@@ -658,6 +658,10 @@ await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
 await page.click("#tt-share");
 await page.waitForTimeout(200);
+/* A run's Share copies the link and opens the sheet small (plans/app.md,
+   decision 24); the destinations, Copy link and Save the image are one
+   step further, under More ways to share. */
+await page.click("#share-sheet [data-share-more]");
 await page.evaluate(() => {
   const a = document.querySelector('#share-sheet [data-share-target="telegram"]');
   a.removeAttribute("href");   // do not navigate to t.me from a gate

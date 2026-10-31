@@ -77,7 +77,9 @@ function prefersReducedMotion() {
    and another file for a merge to collide in, for one panel that
    exists on exactly one page. */
 const CSS = `
-.replay{margin:var(--space-5) 0 0;padding:var(--space-4);border:1px solid var(--bd-1,var(--bd,#3a3a3a));border-radius:var(--radius);background:var(--bg-1)}
+/* Flat, as the rest of the new look (plans/app.md, decision 3): a
+   tinted surface and no outline. */
+.replay{margin:var(--space-5) 0 0;padding:var(--space-4);border:0;border-radius:var(--radius);background:var(--bg-0)}
 .replay__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
 /* The live-stats row is built for the practice toolbar, where it has
    the whole window. Inside a panel on a 375 px phone it overflowed the
@@ -89,11 +91,11 @@ const CSS = `
   .replay__head{justify-content:flex-start}
   .replay__live{justify-content:flex-start;gap:var(--space-3)}
 }
-.replay__eyebrow{margin:0;font-family:var(--font-mono);font-size:var(--fs-200);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+.replay__eyebrow{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:600;color:var(--fg-1)}
 .replay__stage{margin:var(--space-3) auto;padding:var(--space-3) 0;min-height:4em}
 .replay__controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}
 .replay__speeds{display:flex;gap:.25rem}
-.replay__speed{min-width:3rem;padding:.3rem .5rem;font-family:var(--font-mono);font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:1px solid var(--bd-1,#3a3a3a);border-radius:var(--radius);cursor:pointer}
+.replay__speed{min-width:3rem;min-height:2.5rem;padding:.3rem .5rem;font-family:var(--font-mono);font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:0;border-radius:var(--radius);cursor:pointer}
 .replay__speed[aria-pressed="true"]{background:var(--accent);color:var(--bg-0);border-color:var(--accent)}
 .replay__scrub{flex:1 1 12rem;display:flex;align-items:center;gap:var(--space-2);min-width:8rem}
 /* 44 px of vertical hit area, which is the smallest target worth
@@ -122,6 +124,205 @@ function injectStyle(doc) {
   doc.head.appendChild(el);
 }
 
+/* ── one way to play a recorded run ───────────────────────────────
+   Three things play the same log: this player, the sharer's ghost
+   cursor on /r/ (share/ghost.js) and the video of a run
+   (share/run-video.js). A ghost built with different engine options, or
+   fed the markers by a different rule, would be a different run that
+   only looks like the same one; so the options and the delivery live
+   here, once, and all three call them. */
+
+/* The engine options for replaying a run. `events` decides the
+   deadline (see the note inside); `now` is the caller's virtual clock. */
+export function replayEngineOptions({ host, textEl, liveEl = null, text = "", prefs = {}, model = {}, duration = 0, now, onFinish, onError, onCorrect }) {
+  const mode = model.mode || "custom";
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  /* The deadline, and why it is not simply the shared duration.
+     `dur` in the query is round(ms / 1000) -- result-link.js writes
+     whole seconds -- and the engine ENDS a timed run the moment the
+     clock passes its deadline (typing-engine.js, the beginRunning
+     loop). A run whose real length rounded DOWN would therefore stop
+     a few hundred milliseconds early and swallow the last handful of
+     keystrokes, while the verdict happily read "matches" because the
+     numbers of a truncated run are close to the numbers of the whole
+     one. So the deadline is never allowed to fall before the last
+     thing in the log: the log decides when the run is over, and for a
+     timed run _finishRun then pushes the clock out to the shared
+     duration if it is further. The countdown still reads the shared
+     duration in every ordinary case, because a timed run's last
+     keystroke lands before its buzzer. */
+  const deadlineMs = Math.max((model.dur || 0) * 1000, duration + 1);
+  return {
+    host,
+    inputEl: null,
+    textEl,
+    liveEl,
+    mode,
+    durationSec: deadlineMs / 1000,
+    words: words || 1,
+    /* The seven booleans that change what a keystroke MEANS. Without
+       them the same keys against the same text paint a different
+       screen -- which is the whole reason the bitmask travels. */
+    freedom: !prefs.stopOnError,
+    spaceSkipsWords: !!prefs.spaceSkipsWords,
+    forgiveErrors: !!prefs.forgiveErrors,
+    ignoreCapitalization: !!prefs.ignoreCapitalization,
+    skipPunctuation: !!prefs.skipPunctuation,
+    lazyMode: !!prefs.lazyMode,
+    strictSpace: !!prefs.strictSpace,
+    /* The word list's case-folding locale (Turkish has two i's), as
+       the typist's engine had it. The query names a list only for
+       the word-stream modes, which are the only ones the practice
+       page folds by it, so the same rule falls out here. */
+    locale: localeForList(model && model.lang),
+    caret: "line",
+    /* Never scroll the reader's page. The typist's own page followed
+       their caret; doing that to somebody who is reading a shared
+       result would yank the document out from under them. */
+    autoScroll: false,
+    /* No keyboard, no focus, no document listener. */
+    capture: false,
+    now,
+    onFinish,
+    onError,
+    onCorrect,
+  };
+}
+
+/* Event k of `run.events` into `run.engine`, at `run.clock`. Markers
+   are not keystrokes: a pause is a beat for whoever is watching, an end
+   marker means they pressed Esc or Stop rather than running out of
+   text. Returns what the event was, so the caller can do its own part
+   (the player holds on a pause; the ghost does nothing).
+
+   `run.idx` is counted before the event is handed over, not after: the
+   engine can call finish() from inside onChar (the cursor reaching the
+   end of the text), and the verdict asks whether every event was
+   played. Incrementing afterwards would have made the last keystroke of
+   every completed run look like an event that never happened. */
+export function deliverEvent(run, k) {
+  run.idx = k + 1;
+  const ch = run.events[k][0];
+  if (ch === MARK_PAUSE) return "pause";
+  if (ch === MARK_END) { run.stoppedEarly = true; return "end"; }
+  if (ch === MARK_BACKSPACE) { run.engine.onBackspace(false); return "backspace"; }
+  if (ch === MARK_WORD_BACKSPACE) { run.engine.onBackspace(true); return "backspace"; }
+  run.engine.onChar(ch, run.clock);
+  return "char";
+}
+
+/* Running sums of the recorded deltas: when each event happened, in
+   the run's own time, pauses already taken out by the engine that
+   recorded it. */
+export function eventTimes(events) {
+  const times = [];
+  let acc = 0;
+  for (const e of events) { acc += Math.max(0, Number(e[1]) || 0); times.push(acc); }
+  return times;
+}
+
+/* A recorded run played through the real engine with nothing on
+   screen: a detached surface, no keyboard, a clock the caller moves.
+   The ghost cursor and the video read it; neither draws its own idea of
+   where the typist was. */
+export class HeadlessRun {
+  constructor({ entries, text, prefs, model } = {}) {
+    this.events = (entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
+    this.text = typeof text === "string" ? text : "";
+    this.times = eventTimes(this.events);
+    this.duration = this.times.length ? this.times[this.times.length - 1] : 0;
+    this.clock = 0;
+    this.idx = 0;
+    this.stoppedEarly = false;
+    this.result = null;
+    /* Whether the last key landed wrong, for a ghost that shows its
+       mistakes as they happen. */
+    this.lastWrong = false;
+    this.lastKind = null;
+    const host = document.createElement("div");
+    const textEl = document.createElement("div");
+    host.appendChild(textEl);
+    this.engine = new TypingEngine(replayEngineOptions({
+      host, textEl, text: this.text, prefs: prefs || {}, model: model || {},
+      duration: this.duration,
+      now: () => this.clock,
+      onFinish: (res) => { this.result = res; },
+      onError: () => { this.lastWrong = true; },
+      onCorrect: () => { this.lastWrong = false; },
+    }));
+    this.engine.start(this.text);
+  }
+
+  get cursor() { return this.engine ? this.engine.cursor : 0; }
+  get finished() { return !!(this.engine && this.engine.finished); }
+
+  /* Every event recorded at or before `t` ms into the run. */
+  advanceTo(t) {
+    while (this.engine && this.idx < this.events.length && this.times[this.idx] <= t && !this.engine.finished) {
+      this.clock = this.times[this.idx];
+      this.lastKind = deliverEvent(this, this.idx);
+    }
+    if (this.engine && !this.engine.finished) this.clock = Math.max(this.clock, Math.min(t, this.duration));
+    return this.idx;
+  }
+
+  /* The whole log, then the end of the run the way the player ends it:
+     a timed test runs out its clock unless the log says it was stopped. */
+  runToEnd() {
+    this.advanceTo(Infinity);
+    const e = this.engine;
+    if (e && !e.finished && e.running) {
+      if ((e.mode === "time" || e.mode === "tape") && !this.stoppedEarly && e.duration > 0) {
+        this.clock = Math.max(this.clock, e.startTs + e.duration);
+      }
+      e.finish();
+    }
+    return this.result;
+  }
+
+  /* What the surface shows at character i: "correct", "incorrect" or
+     "" (not typed yet), and the glyph drawn there. Read off the spans
+     the renderer painted, so a skipped letter or a forgiven one reads
+     exactly as it would on screen. */
+  charAt(i) {
+    const r = this.engine && this.engine.renderer;
+    const c = r && r.chars[i];
+    if (!c) return null;
+    const cl = c.el.classList;
+    const state = cl.contains("tt-char--incorrect") ? "incorrect" : cl.contains("tt-char--correct") ? "correct" : "";
+    return { state, ch: c.isSpace ? " " : c.el.textContent, target: c.ch };
+  }
+
+  destroy() {
+    const e = this.engine;
+    if (!e) return;
+    e.running = false;
+    if (e.tickHandle) cancelAnimationFrame(e.tickHandle);
+    try { e.renderer && e.renderer.destroy && e.renderer.destroy(); } catch {}
+    this.engine = null;
+  }
+}
+
+/* When a typist's cursor first reached each position of the text, in
+   ms of run time: reach[p] for p = 0..text.length, Infinity where they
+   never got. The ghost's "where each was faster" compares two of
+   these, one per run, through the same engine and the same rules. */
+export function reachTimes({ entries, text, prefs, model }) {
+  const run = new HeadlessRun({ entries, text, prefs, model });
+  const n = run.text.length;
+  const reach = new Array(n + 1).fill(Infinity);
+  reach[0] = 0;
+  let best = 0;
+  for (let k = 0; k < run.events.length && !run.finished; k++) {
+    run.clock = run.times[k];
+    deliverEvent(run, k);
+    const c = Math.min(n, run.cursor);
+    while (best < c) { best++; reach[best] = run.times[k]; }
+  }
+  run.destroy();
+  return reach;
+}
+
 export class ReplayPlayer {
   /* opts:
        root     the container on /r/ (#tt-replay-root)
@@ -147,10 +348,8 @@ export class ReplayPlayer {
     /* Absolute recorded time of each event: the running sum of the
        deltas. times[0] is 0, which is also the engine's startTs, so
        the engine's elapsed time is the typist's elapsed time. */
-    this.times = [];
-    let acc = 0;
-    for (const e of this.events) { acc += Math.max(0, Number(e[1]) || 0); this.times.push(acc); }
-    this.duration = acc;
+    this.times = eventTimes(this.events);
+    this.duration = this.times.length ? this.times[this.times.length - 1] : 0;
 
     this.clock = 0;
     this.idx = 0;
@@ -342,57 +541,20 @@ export class ReplayPlayer {
 
   // ---------------------------------------------------------- engine
   _buildEngine() {
-    const mode = this.model.mode || "custom";
-    const words = this.text ? this.text.split(/\s+/).filter(Boolean).length : 0;
-    /* The deadline, and why it is not simply the shared duration.
-       `dur` in the query is round(ms / 1000) -- result-link.js writes
-       whole seconds -- and the engine ENDS a timed run the moment the
-       clock passes its deadline (typing-engine.js, the beginRunning
-       loop). A run whose real length rounded DOWN would therefore stop
-       a few hundred milliseconds early and swallow the last handful of
-       keystrokes, while the verdict happily read "matches" because the
-       numbers of a truncated run are close to the numbers of the whole
-       one. So the deadline is never allowed to fall before the last
-       thing in the log: the log decides when the run is over, and for a
-       timed run _finishRun then pushes the clock out to the shared
-       duration if it is further. The countdown still reads the shared
-       duration in every ordinary case, because a timed run's last
-       keystroke lands before its buzzer. */
-    const lastTs = this.duration;
-    const deadlineMs = Math.max((this.model.dur || 0) * 1000, lastTs + 1);
-    this.engine = new TypingEngine({
+    /* The options are replayEngineOptions(), shared with the ghost
+       cursor and the video, so all three play one run by one set of
+       rules. */
+    this.engine = new TypingEngine(replayEngineOptions({
       host: this.stage,
-      inputEl: null,
       textEl: this.surface,
       liveEl: this.liveEl,
-      mode,
-      durationSec: deadlineMs / 1000,
-      words: words || 1,
-      /* The seven booleans that change what a keystroke MEANS. Without
-         them the same keys against the same text paint a different
-         screen -- which is the whole reason the bitmask travels. */
-      freedom: !this.prefs.stopOnError,
-      spaceSkipsWords: !!this.prefs.spaceSkipsWords,
-      forgiveErrors: !!this.prefs.forgiveErrors,
-      ignoreCapitalization: !!this.prefs.ignoreCapitalization,
-      skipPunctuation: !!this.prefs.skipPunctuation,
-      lazyMode: !!this.prefs.lazyMode,
-      strictSpace: !!this.prefs.strictSpace,
-      /* The word list's case-folding locale (Turkish has two i's), as
-         the typist's engine had it. The query names a list only for
-         the word-stream modes, which are the only ones the practice
-         page folds by it, so the same rule falls out here. */
-      locale: localeForList(this.model && this.model.lang),
-      caret: "line",
-      /* Never scroll the reader's page. The typist's own page followed
-         their caret; doing that to somebody who is reading a shared
-         result would yank the document out from under them. */
-      autoScroll: false,
-      /* No keyboard, no focus, no document listener. */
-      capture: false,
+      text: this.text,
+      prefs: this.prefs,
+      model: this.model,
+      duration: this.duration,
       now: () => this.clock,
       onFinish: (res) => this._onFinish(res),
-    });
+    }));
     /* The caret is hidden on an unfocused stage, and this stage never
        takes focus -- so say plainly that it is "focused". Nothing is
        listening for keystrokes either way. */
@@ -458,23 +620,13 @@ export class ReplayPlayer {
      a pause is a beat with the clock held, an end marker means they
      pressed Esc or Stop rather than running out of text. */
   _deliver(k) {
-    /* Counted before the event is handed over, not after: the engine
-       can call finish() from inside onChar (the cursor reaching the end
-       of the text), and the verdict asks whether every event was
-       played. Incrementing afterwards would have made the last
-       keystroke of every completed run look like an event that never
-       happened. */
-    this.idx = k + 1;
-    const ch = this.events[k][0];
-    if (ch === MARK_PAUSE) {
+    /* deliverEvent() counts this.idx before it hands the event over;
+       see the note there. The player's own part is the pause: a short
+       beat with the clock held. */
+    if (deliverEvent(this, k) === "pause") {
       this._holdLeft = this._capMs();
       this._setBadge(true);
-      return;
     }
-    if (ch === MARK_END) { this.stoppedEarly = true; return; }
-    if (ch === MARK_BACKSPACE) { this.engine.onBackspace(false); return; }
-    if (ch === MARK_WORD_BACKSPACE) { this.engine.onBackspace(true); return; }
-    this.engine.onChar(ch, this.clock);
   }
 
   _finishRun() {

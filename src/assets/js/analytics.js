@@ -162,6 +162,7 @@ export const Analytics = {
   shareTarget: (props) => track("share_target", props),           // { target, kind, mode, variant }
   shareCopied: (props) => track("share_copied", props),           // { kind, mode }
   shareImageSaved: (props) => track("share_image_saved", props),  // { kind, mode, method }
+  shareVideoSaved: (props) => track("share_video_saved", props),  // { kind, mode, how }
 
   // Contributions + feedback
   contributeFormOpened: (props) => track("contribute_form_opened", props),

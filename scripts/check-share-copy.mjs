@@ -356,7 +356,7 @@ for (const [route, sentence] of forThisBuild(MUST)) {
    date, and a public content id" and left out lang, lay, pb and ok. */
 const VALIDATOR_KEYS = {
   wpm: "wpm", raw: "raw wpm", acc: "accuracy", con: "consistency", dur: "duration",
-  n: "character counts", err: "character counts", mode: "the mode",
+  n: "character counts", err: "character counts", w: "how many words it had", mode: "the mode",
   lang: "the word list", lay: "the keyboard layout",
   pb: "personal best", ok: "challenge was cleared",
   d: "the date", src: "public content id",

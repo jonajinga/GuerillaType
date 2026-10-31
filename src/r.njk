@@ -27,6 +27,11 @@ hidePageHeader: true
   has been through validate.js.
 #}
 
+{# A class that sets display beats the hidden attribute, which left
+   the empty challenge line showing as a coloured bar under the numbers.
+   On this page, hidden means hidden. #}
+<style>#tt-shared [hidden]{display:none !important}#tt-shared-body{margin-top:var(--space-5)}</style>
+
 <div class="share-landing" style="max-width:880px;margin:var(--space-6) auto var(--space-7);padding:0 var(--space-4)">
 
   {# Invalid or absent query. Plain, no stack trace, no empty card. #}
@@ -63,6 +68,32 @@ hidePageHeader: true
     </div>
     <p class="results__challenge results__challenge--pass" data-r="ok" hidden></p>
 
+    <div class="results__actions" id="tt-shared-actions">
+      {# Under the numbers, on the first screen, so the thing a viewer
+         came for is the first thing they can do. Type this test is shown
+         when the link carries the text, which is every run whose words
+         travelled or have a public page; otherwise Try this yourself
+         opens a test of the same kind. #}
+      <button type="button" class="btn results__btn btn--primary" id="tt-type-this" hidden>
+        <span class="results__btn-label">Type this test</span>
+      </button>
+      <a class="btn results__btn btn--primary" id="tt-try" href="/practice/">
+        <span class="results__btn-label">Try this yourself</span>
+      </a>
+      <button type="button" class="btn results__btn" id="tt-reshare">
+        <span class="results__btn-label">Share this</span>
+      </button>
+      <a class="btn results__btn" href="/stats/"><span class="results__btn-label">Your own stats</span></a>
+    </div>
+
+
+    {# "Type this test" (plans/app.md, decision 25): the same test, typed
+       here, with their run as a ghost cursor. share/ghost.js fills this
+       when the button above is pressed, and while it is in use the
+       buttons and the blocks under it step aside. #}
+    <section id="tt-ghost" class="ghost-run" hidden aria-labelledby="tt-ghost-heading"></section>
+
+    <div id="tt-shared-body">
     {# What was typed. From the fragment when it travelled, or fetched
        from /data/ when the link named something public. #}
     <p class="results__progress" data-r="text-label" hidden></p>
@@ -80,19 +111,10 @@ hidePageHeader: true
        that carries a replay and its text can fill this; it stays
        hidden for every other link. #}
     <div id="tt-run-detail" class="run-detail" hidden></div>
-
-    <div class="results__actions">
-      <a class="btn results__btn btn--primary" id="tt-try" href="/practice/">
-        <span class="results__btn-label">Try this yourself</span>
-      </a>
-      <button type="button" class="btn results__btn" id="tt-reshare">
-        <span class="results__btn-label">Share this</span>
-      </button>
-      <a class="btn results__btn" href="/stats/"><span class="results__btn-label">Your own stats</span></a>
     </div>
 
     <p class="muted" style="margin-top:var(--space-5);font-size:var(--fs-200)" data-r="footnote">
-      The numbers and the public id travel in the address. The text you typed and the replay, if any, sit after the # in the address. This site and its analytics never receive them; they travel only where you choose to send the link.
+      The numbers and the public id travel in the address. The text they typed and the replay, if any, sit after the # in the address. This site and its analytics never receive them; they travel only where you choose to send the link.
     </p>
   </article>
 </div>

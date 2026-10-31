@@ -29,6 +29,23 @@
    nothing else. Never a title, never the text, never a URL, never a
    custom text's id. Typed content must not reach an intent URL either
    — call sites build `text` from numbers and mode names only.
+
+   A run is shared in one press (plans/app.md, decision 24 of 31
+   October). A button whose kind is "result" -- the results card's
+   Share, a row on /stats/, Share this on /r/ -- does not open the grid
+   of destinations first:
+
+     - on a phone (a coarse pointer and navigator.share), it opens the
+       phone's own share menu at once, with the full link and the card
+       image as a file where the browser takes files;
+     - anywhere else, it copies the full link and says so.
+
+   Either way the sheet opens small, behind the system menu on a phone,
+   with one button, "More ways to share", which unfolds everything else:
+   the system menu again, the picture, a short video of the run
+   (share/run-video.js, made on this device), the ten destinations and
+   Copy link. Every other kind of share (a quote, a poem, a book) opens
+   the whole sheet as it always has.
 */
 
 import { toast } from "../util/dom.js";
@@ -84,6 +101,10 @@ const ICONS = {
   email: S(`<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>`),
   copy: S(`<rect x="2" y="9" width="9" height="6" rx="3"/><rect x="13" y="9" width="9" height="6" rx="3"/><line x1="8" y1="12" x2="16" y2="12"/>`),
   download: S(`<path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M4 19h16"/>`),
+  /* Lucide: chevron-down, image, video. */
+  more: S(`<path d="m6 9 6 6 6-6"/>`),
+  image: S(`<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`),
+  video: S(`<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>`),
 };
 
 /* ── intents ───────────────────────────────────────────────────────
@@ -218,14 +239,30 @@ function ensureSheet() {
       <button type="button" class="share-sheet__close" aria-label="Close" data-share-close>&times;</button>
     </div>
     <div class="share-sheet__body">
+      <p class="share-sheet__status" data-share-status role="status" aria-live="polite"></p>
       <p class="share-sheet__preview" data-share-preview></p>
-      <button type="button" class="btn btn--primary share-sheet__native" data-share-native hidden>
-        ${ICONS.native}<span>Share&hellip;</span>
+      <button type="button" class="btn share-sheet__more" data-share-more aria-expanded="false" aria-controls="share-sheet-more" hidden>
+        <span>More ways to share</span>${ICONS.more}
       </button>
-      <div class="share-sheet__grid" data-share-grid></div>
-      <div class="share-sheet__row">
-        <button type="button" class="btn share-sheet__action" data-share-copy>${ICONS.copy}<span>Copy link</span></button>
-        <button type="button" class="btn share-sheet__action" data-share-download hidden>${ICONS.download}<span>Download PNG</span></button>
+      <div class="share-sheet__panel" id="share-sheet-more" data-share-more-panel>
+        <button type="button" class="btn btn--primary share-sheet__native" data-share-native hidden>
+          ${ICONS.native}<span>Share&hellip;</span>
+        </button>
+        <div class="share-sheet__row">
+          <button type="button" class="btn share-sheet__action" data-share-copy>${ICONS.copy}<span>Copy link</span></button>
+          <button type="button" class="btn share-sheet__action" data-share-download hidden>${ICONS.image}<span>Save the image</span></button>
+        </div>
+        <div class="share-sheet__video" data-share-video hidden>
+          <button type="button" class="btn share-sheet__action" data-share-video-make>${ICONS.video}<span data-share-video-label>Make a video</span></button>
+          <progress class="share-sheet__progress" data-share-video-progress max="1" value="0" hidden aria-label="Making the video"></progress>
+          <video class="share-sheet__clip" data-share-video-clip muted playsinline loop controls hidden></video>
+          <div class="share-sheet__row" data-share-video-actions hidden>
+            <button type="button" class="btn share-sheet__action" data-share-video-save>${ICONS.download}<span>Save the video</span></button>
+            <button type="button" class="btn share-sheet__action" data-share-video-share hidden>${ICONS.native}<span>Share the video&hellip;</span></button>
+          </div>
+          <p class="share-sheet__note" data-share-video-note hidden></p>
+        </div>
+        <div class="share-sheet__grid" data-share-grid></div>
       </div>
       <p class="share-sheet__note">The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.</p>
       <p class="share-sheet__note share-sheet__note--local" data-share-local-note hidden>The picture includes your text and is made on your device</p>
@@ -255,9 +292,22 @@ function ensureSheet() {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   el.querySelector("[data-share-native]").addEventListener("click", onNativeShare);
-  el.querySelector("[data-share-copy]").addEventListener("click", () => copyLink(ctx));
+  /* A toast would sit under the dialog's backdrop, so the sheet says it
+     itself, in its status line. */
+  el.querySelector("[data-share-copy]").addEventListener("click", () => {
+    copyLink(ctx, { quiet: true }).then((ok) => setStatus(ok
+      ? "Link copied."
+      : "The link could not be copied. Try again, or choose another way to share it."));
+  });
   el.querySelector("[data-share-download]").addEventListener("click", onDownload);
   el.querySelector("[data-share-grid]").addEventListener("click", onGridClick);
+  el.querySelector("[data-share-more]").addEventListener("click", () => {
+    const open = el.querySelector("[data-share-more]").getAttribute("aria-expanded") !== "true";
+    setMore(open);
+  });
+  el.querySelector("[data-share-video-make]").addEventListener("click", onMakeVideo);
+  el.querySelector("[data-share-video-save]").addEventListener("click", onSaveVideo);
+  el.querySelector("[data-share-video-share]").addEventListener("click", onShareVideo);
   return el;
 }
 
@@ -278,6 +328,7 @@ const EMIT_NAMES = {
   shareTarget: "share_target",
   shareCopied: "share_copied",
   shareImageSaved: "share_image_saved",
+  shareVideoSaved: "share_video_saved",
 };
 function emit(name, p) {
   try {
@@ -363,24 +414,54 @@ const PLAIN_CARD_TOAST = "Saved the plain card. The picture will not include you
    Everything here is best-effort. A renderer that will not run, a
    blocked wasm, a failed fetch, an opaque response: any of them must
    still leave a working text share behind. */
-async function shareFile() {
-  if (ctx.private && ctx.localCard) {
+async function shareFile(c = ctx) {
+  if (c.private && c.localCard) {
     try {
       const mod = await import("./local-card.js");
-      const blob = await mod.renderCardPng(ctx.localCard);
-      return new File([blob], fileName(ctx), { type: "image/png" });
+      const blob = await mod.renderCardPng(c.localCard);
+      return new File([blob], fileName(c), { type: "image/png" });
     } catch {
       /* Fall through to the grid card, and say so in the same words
          the download path says it in. */
       toast(PLAIN_CARD_TOAST, "bad");
     }
   }
-  if (!ctx.imageUrl) return null;
-  const res = await fetch(ctx.imageUrl);
+  if (!c.imageUrl) return null;
+  const res = await fetch(c.imageUrl);
   if (!res.ok) return null;
   const blob = await res.blob();
-  return new File([blob], fileName(ctx), { type: blob.type || "image/png" });
+  return new File([blob], fileName(c), { type: blob.type || "image/png" });
 }
+
+/* The picture, fetched or drawn once per share and kept for the next
+   press. A phone's share menu has to open while the press still counts
+   as the person's own (browsers refuse a share that comes seconds
+   after the tap), so the run's Share button starts this on pointerdown
+   and the press waits for it only briefly. Keyed by what the picture
+   is made from: the card's address, or the local card's numbers and
+   words, which stay in memory and nowhere else. */
+const fileCache = new Map();
+function fileKey(c) {
+  if (c.private && c.localCard) return `local\n${c.localCard.stats}\n${c.localCard.text}`;
+  return c.imageUrl ? `url\n${c.imageUrl}` : "";
+}
+function prepareFile(c) {
+  const key = fileKey(c);
+  if (!key) return Promise.resolve(null);
+  if (!fileCache.has(key)) {
+    const p = shareFile(c).catch(() => null);
+    fileCache.set(key, p);
+    /* A failure is not remembered: the next press tries again. */
+    p.then((f) => { if (!f) fileCache.delete(key); });
+    if (fileCache.size > 8) fileCache.delete(fileCache.keys().next().value);
+  }
+  return fileCache.get(key);
+}
+
+/* How long the first press on a phone waits for the picture before it
+   opens the share menu without one. */
+const PHONE_FILE_WAIT_MS = 400;
+const later = (ms) => new Promise((res) => setTimeout(() => res(null), ms));
 
 async function onNativeShare() {
   if (!navigator.share || !ctx) return;
@@ -390,7 +471,7 @@ async function onNativeShare() {
      attach a file at all. */
   try {
     if (typeof navigator.canShare === "function") {
-      const file = await shareFile();
+      const file = await prepareFile(ctx);
       if (file && navigator.canShare({ files: [file] })) payload.files = [file];
     }
   } catch {}
@@ -404,11 +485,38 @@ async function onNativeShare() {
   }
 }
 
+/* The one press on a phone: the system menu, at once, with the full
+   link and the picture if it is ready. The sheet is already open
+   behind it, so whatever the person does there, they come back to
+   "More ways to share". */
+async function shareRunNatively() {
+  const c = ctx;
+  const payload = { title: ctx.title, text: ctx.text, url: ctx.fullUrl };
+  try {
+    if (typeof navigator.canShare === "function") {
+      const file = await Promise.race([prepareFile(c), later(PHONE_FILE_WAIT_MS)]);
+      if (file && navigator.canShare({ files: [file] })) payload.files = [file];
+    }
+  } catch {}
+  try {
+    await navigator.share(payload);
+    if (ctx === c) setStatus("Shared.");
+    emit("shareTarget", props({ target: "native", variant: "full" }));
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    if (ctx !== c) return;
+    setStatus("Your phone would not open its share menu. Choose another way below.");
+    setMore(true);
+  }
+}
+
 function fileName(c) {
   return `guerillatype-${(c && c.kind) || "share"}.png`;
 }
 
-export async function copyLink(c) {
+/* opts.quiet: say nothing in a toast. The run's one-press share says
+   it in the sheet instead, where the person is looking. */
+export async function copyLink(c, opts = {}) {
   const url = (c && c.fullUrl) || location.href;
   let ok = false;
   try {
@@ -422,16 +530,19 @@ export async function copyLink(c) {
       ta.value = url;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;top:0;left:-9999px";
-      document.body.appendChild(ta);
+      /* Inside the open dialog when there is one: a modal dialog makes
+         everything outside it inert, and an inert textarea cannot be
+         selected, so the copy would fail. */
+      (document.querySelector("dialog[open]") || document.body).appendChild(ta);
       ta.select();
       ok = document.execCommand("copy");
       ta.remove();
     } catch { ok = false; }
   }
   if (ok) {
-    toast("Link copied.");
+    if (!opts.quiet) toast("Link copied.");
     emit("shareCopied", { kind: (c && c.kind) || "page", mode: (c && c.mode) || "" });
-  } else {
+  } else if (!opts.quiet) {
     toast("The link could not be copied. Try again, or choose another way to share it.", "bad");
   }
   return ok;
@@ -481,10 +592,37 @@ async function onDownload() {
 
 /* ── public API ────────────────────────────────────────────────── */
 
-export function openShareSheet(opts) {
-  const o = opts || {};
+/* ── the run's one press, and what unfolds after it ───────────────── */
+
+/* A phone, for the purpose of sharing: its own share menu exists and
+   the main pointer is a finger. A laptop with a touch screen has a fine
+   main pointer and copies the link, as decision 24 asks of a desktop. */
+export function isPhoneShare() {
+  try {
+    if (typeof navigator.share !== "function") return false;
+    return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  } catch { return false; }
+}
+
+function setStatus(msg) {
+  if (!sheetEl) return;
+  const s = sheetEl.querySelector("[data-share-status]");
+  s.textContent = msg || "";
+}
+
+function setMore(open) {
+  if (!sheetEl) return;
+  const btn = sheetEl.querySelector("[data-share-more]");
+  const panel = sheetEl.querySelector("[data-share-more-panel]");
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  panel.hidden = !open;
+  sheetEl.dataset.more = open ? "open" : "closed";
+  if (open) paintVideo();
+}
+
+function makeCtx(o) {
   const full = o.fullUrl || o.shortUrl || location.href;
-  ctx = {
+  return {
     title: o.title || document.title,
     text: o.text || o.title || document.title,
     shortUrl: o.shortUrl || full,
@@ -500,7 +638,163 @@ export function openShareSheet(opts) {
     private: !!o.private && !!localCard,
     localCard: o.private ? localCard : null,
   };
+}
+
+/* ── the video of the run ──────────────────────────────────────────
+   Offered for a run whose link carries its replay. The support test is
+   here, small and synchronous, so the panel can say at once why there
+   is no video; the recorder itself (share/run-video.js) is imported on
+   the press and never before. */
+export function videoSupport() {
+  try {
+    if (typeof MediaRecorder !== "function") return { ok: false, reason: "recorder" };
+    const c = document.createElement("canvas");
+    if (typeof c.captureStream !== "function") return { ok: false, reason: "recorder" };
+    const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    const type = types.find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } });
+    return type ? { ok: true, type } : { ok: false, reason: "codec" };
+  } catch { return { ok: false, reason: "recorder" }; }
+}
+
+const VIDEO_WHY = {
+  recorder: "This browser cannot record video, so it cannot make one of this run. The link and the image still work.",
+  codec: "This browser has no video format it can record in, so it cannot make one of this run. The link and the image still work.",
+  noreplay: "There is no video of this run: its link carries no replay to make one from.",
+  failed: "The video could not be made. Try again, or share the link instead.",
+};
+
+/* What the panel knows about the video for the link on screen. */
+const videoCache = new Map();   // fullUrl -> { blob, type, ext, url }
+let videoBusy = null;           // the fullUrl being recorded, if any
+
+function linkHasReplay(full) {
+  const i = String(full || "").indexOf("#");
+  if (i < 0) return false;
+  try {
+    const f = new URLSearchParams(full.slice(i + 1));
+    return !!(f.get("r") || f.get("ru"));
+  } catch { return false; }
+}
+
+function paintVideo() {
+  if (!sheetEl || !ctx) return;
+  const box = sheetEl.querySelector("[data-share-video]");
+  const make = sheetEl.querySelector("[data-share-video-make]");
+  const label = sheetEl.querySelector("[data-share-video-label]");
+  const note = sheetEl.querySelector("[data-share-video-note]");
+  const prog = sheetEl.querySelector("[data-share-video-progress]");
+  const clip = sheetEl.querySelector("[data-share-video-clip]");
+  const actions = sheetEl.querySelector("[data-share-video-actions]");
+  const shareBtn = sheetEl.querySelector("[data-share-video-share]");
+  box.hidden = ctx.kind !== "result";
+  if (box.hidden) return;
+  const why = (msg) => { note.textContent = msg; note.hidden = !msg; };
+  const support = videoSupport();
+  const made = videoCache.get(ctx.fullUrl);
+  prog.hidden = videoBusy !== ctx.fullUrl;
+  if (!support.ok || !linkHasReplay(ctx.fullUrl)) {
+    make.hidden = true; clip.hidden = true; actions.hidden = true;
+    why(!support.ok ? VIDEO_WHY[support.reason] : VIDEO_WHY.noreplay);
+    box.dataset.video = "unavailable";
+    return;
+  }
+  why("");
+  if (made) {
+    make.hidden = true;
+    if (clip.dataset.src !== made.url) { clip.src = made.url; clip.dataset.src = made.url; }
+    clip.hidden = false;
+    actions.hidden = false;
+    let canFile = false;
+    try {
+      canFile = typeof navigator.share === "function" && typeof navigator.canShare === "function"
+        && navigator.canShare({ files: [new File([made.blob], videoName(made), { type: made.type })] });
+    } catch { canFile = false; }
+    shareBtn.hidden = !canFile;
+    box.dataset.video = "made";
+    return;
+  }
+  clip.hidden = true; actions.hidden = true;
+  if (clip.dataset.src) { clip.removeAttribute("src"); delete clip.dataset.src; }
+  make.hidden = false;
+  make.disabled = videoBusy === ctx.fullUrl;
+  label.textContent = videoBusy === ctx.fullUrl ? "Making the video…" : "Make a video";
+  box.dataset.video = videoBusy === ctx.fullUrl ? "making" : "ready";
+}
+
+function videoName(v) {
+  return `guerillatype-run.${(v && v.ext) || "webm"}`;
+}
+
+async function onMakeVideo() {
+  if (!ctx || videoBusy) return;
+  const c = ctx;
+  const key = c.fullUrl;
+  videoBusy = key;
+  paintVideo();
+  const prog = sheetEl.querySelector("[data-share-video-progress]");
+  prog.value = 0;
+  try {
+    const mod = await import("./run-video.js");
+    const v = await mod.makeRunVideo({
+      url: key,
+      onProgress: (f) => { if (ctx === c) prog.value = Math.max(0, Math.min(1, f)); },
+    });
+    v.url = URL.createObjectURL(v.blob);
+    videoCache.set(key, v);
+    if (videoCache.size > 4) {
+      const [oldKey, old] = videoCache.entries().next().value;
+      try { URL.revokeObjectURL(old.url); } catch {}
+      videoCache.delete(oldKey);
+    }
+    videoBusy = null;
+    if (ctx === c) { paintVideo(); setStatus("The video is ready."); }
+  } catch (err) {
+    console.warn("[share] video", err);
+    videoBusy = null;
+    if (ctx === c) {
+      paintVideo();
+      const note = sheetEl.querySelector("[data-share-video-note]");
+      note.textContent = VIDEO_WHY.failed;
+      note.hidden = false;
+    }
+  }
+}
+
+function onSaveVideo() {
+  const v = ctx && videoCache.get(ctx.fullUrl);
+  if (!v) return;
+  const a = document.createElement("a");
+  a.href = v.url;
+  a.download = videoName(v);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  emit("shareVideoSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", how: "download" });
+}
+
+async function onShareVideo() {
+  const v = ctx && videoCache.get(ctx.fullUrl);
+  if (!v || typeof navigator.share !== "function") return;
+  const file = new File([v.blob], videoName(v), { type: v.type });
+  try {
+    await navigator.share({ files: [file], title: ctx.title, text: ctx.text, url: ctx.fullUrl });
+    emit("shareVideoSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", how: "native" });
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    setStatus("Your browser would not share the video. Save it instead, then send the file.");
+  }
+}
+
+/* ── public API ────────────────────────────────────────────────── */
+
+export function openShareSheet(opts) {
+  const o = opts || {};
+  ctx = makeCtx(o);
+  /* A run is shared in one press; everything else opens the whole
+     sheet. o.flow lets a caller ask for either. */
+  const runFlow = (o.flow || (ctx.kind === "result" ? "run" : "page")) === "run";
   const el = ensureSheet();
+  el.dataset.flow = runFlow ? "run" : "page";
   el.querySelector("[data-share-heading]").textContent = o.heading || "Share";
   el.querySelector("[data-share-preview]").textContent = ctx.text;
   const native = el.querySelector("[data-share-native]");
@@ -508,13 +802,54 @@ export function openShareSheet(opts) {
   const dl = el.querySelector("[data-share-download]");
   dl.hidden = !ctx.imageUrl;
   el.querySelector("[data-share-local-note]").hidden = !ctx.private;
+  const more = el.querySelector("[data-share-more]");
+  more.hidden = !runFlow;
+  setStatus("");
   paintGrid();
   opener = o.opener || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-  if (!el.open) el.showModal();
-  const firstBtn = native.hidden ? el.querySelector("[data-share-target]") : native;
-  if (firstBtn) setTimeout(() => { try { firstBtn.focus(); } catch {} }, 20);
+
+  if (runFlow) {
+    setMore(false);
+    const phone = isPhoneShare();
+    el.dataset.device = phone ? "phone" : "desktop";
+    if (!el.open) el.showModal();
+    /* Both calls start inside the press, before anything is awaited:
+       the clipboard and the share menu each refuse a request that
+       arrives after the press has stopped counting. */
+    if (phone) {
+      shareRunNatively();
+    } else {
+      const c = ctx;
+      copyLink(c, { quiet: true }).then((ok) => {
+        if (ctx !== c) return;
+        if (ok) setStatus("Link copied. Paste it anywhere to share this run.");
+        else {
+          setStatus("The link could not be copied. Choose another way below.");
+          setMore(true);
+        }
+      });
+    }
+    setTimeout(() => { try { more.focus(); } catch {} }, 20);
+  } else {
+    setMore(true);
+    delete el.dataset.device;
+    if (!el.open) el.showModal();
+    const firstBtn = native.hidden ? el.querySelector("[data-share-target]") : native;
+    if (firstBtn) setTimeout(() => { try { firstBtn.focus(); } catch {} }, 20);
+  }
   emit("shareOpened", { surface: ctx.surface, kind: ctx.kind, mode: ctx.mode });
   return el;
+}
+
+/* Warm the picture before the press lands, on a phone only: that is
+   the one place the first press has to carry the file. */
+export function prepareShare(opts) {
+  try {
+    if (!isPhoneShare()) return;
+    const o = opts || {};
+    if ((o.kind || "page") !== "result") return;
+    prepareFile(makeCtx(o));
+  } catch {}
 }
 
 /* Read the share payload off a button, or off the nearest ancestor
@@ -556,6 +891,13 @@ export function wireShareButtons(root = document) {
       e.preventDefault();
       openShareSheet(shareOptsFrom(btn));
     });
+    /* The finger lands a beat before the click does; that beat is
+       enough to fetch a picture that is almost always cached. */
+    target.addEventListener("pointerdown", (e) => {
+      const btn = e.target.closest && e.target.closest("button[data-share]");
+      if (!btn || !target.contains(btn)) return;
+      prepareShare(shareOptsFrom(btn));
+    }, { passive: true });
   }
   return target;
 }

@@ -730,7 +730,7 @@ chk(cErrors.length === 0, "C. the page threw nothing", cErrors.join(" | "));
    apart quietly. */
 const footnote = (await pageC.textContent('[data-r="footnote"]') || "").replace(/\s+/g, " ").trim();
 const WANT_FOOTNOTE = "The numbers and the public id travel in the address. "
-  + "The text you typed and the replay, if any, sit after the # in the address. "
+  + "The text they typed and the replay, if any, sit after the # in the address. "
   + "This site and its analytics never receive them; they travel only where you choose to send the link.";
 chk(footnote === WANT_FOOTNOTE, "C. the privacy footnote says what actually happens, word for word", footnote);
 
@@ -847,9 +847,16 @@ chk(!!cardLog && cardLog.entries.length >= surfaceText.length,
 chk(!shortU.includes(encodeURIComponent(surfaceText.slice(0, 10))),
   "F. the query carries none of the words that were typed");
 
-await page.click("#tt-share");
-await page.waitForTimeout(200);
+/* A run is shared in one press (plans/app.md, decision 24): on a
+   desktop, Share itself copies the whole link, and Copy link is one step
+   further, under More ways to share. Both are read back. */
 await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+await page.click("#tt-share");
+await page.waitForTimeout(400);
+const pressed = await page.evaluate(() => navigator.clipboard.readText());
+chk(pressed === fullU, "F. Share on a desktop copies the full url, fragment included", pressed.slice(0, 110));
+await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+await page.click("#share-sheet [data-share-more]");
 await page.click("#share-sheet [data-share-copy]");
 await page.waitForTimeout(300);
 const clip = await page.evaluate(() => navigator.clipboard.readText());
