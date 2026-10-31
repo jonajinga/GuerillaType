@@ -1,0 +1,558 @@
+/* "Type this test", on /r/: the same test the sharer typed, with their
+   run as a ghost cursor (plans/app.md, 6b and decision 25).
+
+   What the viewer types against is exactly what the sharer typed
+   against: the words came in the link (or, for a quote, a poem, a
+   parable, an idiom or a book page, from the public file its id names),
+   so the punctuation and numbers are the sharer's too, and the mode and
+   length come from the link's numbers. The viewer's own settings decide
+   how their keys are judged, as they do on the practice page: it is the
+   viewer's run.
+
+   The ghost is the sharer's keystroke log played through the real
+   engine, headless, on the viewer's clock (share/replay.js HeadlessRun,
+   the same options and the same delivery the replay player uses). It
+   starts with the viewer's first key, stops while the viewer pauses,
+   and is drawn as a second, fainter cursor at the character the
+   sharer's cursor was on at that moment, mistakes and backspaces
+   included. Nothing about it is recorded.
+
+   A finished run is the viewer's own. It is saved to the viewer's
+   profile the way the home page saves its sprint (recordSession, then
+   the keystrokes to this device's replay store), with the viewer's
+   numbers, the viewer's keys and the viewer's settings. Nothing of the
+   sharer's goes in: not their numbers, not their log, not their date.
+
+   This page loads no third-party script (r.njk sets noThirdPartyScripts)
+   and this file adds none. It makes no request of its own; the text is
+   already here. */
+
+import { TypingEngine } from "../engine/typing-engine.js";
+import { localeForList } from "../engine/case-fold.js";
+import { AdaptiveModel } from "../engine/adaptive.js";
+import { recordSession } from "../engine/session-recorder.js";
+import { charStats, netWpm } from "../engine/metrics.js";
+import { textHash } from "../engine/replay-store.js";
+import { getActive, testConfig, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
+import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
+import { prefsMask } from "./codec.js";
+import { HeadlessRun, reachTimes } from "./replay.js";
+import { saveRunReplay } from "./session-link.js";
+import { wireResultShare } from "./result-link.js";
+import { testFromLink, testLabel, TIMED } from "./run-link.js";
+
+/* Which public piece a `src` names, as the practice page's state names
+   it, so the viewer's run is filed against the same quote or book page
+   and its own share link names it the same way. */
+function stateForSrc(src) {
+  if (!src) return {};
+  const kind = { q: "quote", id: "idiom", po: "poem", pa: "parable" }[src.prefix];
+  if (kind) return { _customMeta: { kind, sourceId: src.id } };
+  if (src.prefix === "bk") {
+    const [slug, a, b] = src.parts || [];
+    if (a === "p") return { bookSlug: slug, bookCh: 0, bookParaId: b };
+    return { bookSlug: slug, bookCh: Number(a) || 0, bookPage: Number(b) || 0 };
+  }
+  return {};
+}
+
+const CSS = `
+.ghost-run{margin:var(--space-5) 0 0}
+.ghost-run[hidden]{display:none}
+.ghost-run__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4)}
+.ghost-run__title{margin:0;font-size:var(--fs-500)}
+.ghost-run__test{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+.ghost-run__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3)}
+.ghost-run__them{display:flex;align-items:baseline;gap:.4rem;color:var(--fg-2);font-size:var(--fs-200)}
+.ghost-run__them strong{font-size:var(--fs-400);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.ghost-run__key{display:inline-block;width:2px;height:1em;vertical-align:-.15em;background:color-mix(in oklab, var(--fg-0) 35%, transparent)}
+.ghost-run__key--you{background:var(--fg-0)}
+.ghost-run .tt-stage{margin:var(--space-3) 0 0;padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius);min-height:6em}
+.ghost-run__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.ghost-run__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
+.tt-ghost-caret{position:absolute;left:0;top:0;width:2px;height:1.2em;background:color-mix(in oklab, var(--fg-0) 35%, transparent);pointer-events:none;z-index:0;opacity:0;will-change:transform;border-radius:1px}
+.tt-ghost-caret[data-on="true"]{opacity:1}
+.tt-ghost-caret[data-wrong="true"]{background:color-mix(in oklab, var(--bad) 55%, transparent)}
+.ghost-vs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-4)}
+.ghost-vs__side{padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius)}
+.ghost-vs__who{margin:0;font-size:var(--fs-200);font-weight:600;color:var(--fg-2)}
+.ghost-vs__wpm{margin:var(--space-1) 0 0;font-size:var(--fs-800);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.ghost-vs__wpm small{font-size:var(--fs-300);font-weight:400;color:var(--fg-2);margin-left:.3rem}
+.ghost-vs__row{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
+.ghost-vs__side--ahead .ghost-vs__who::after{content:" · faster";color:var(--fg-0)}
+.ghost-where{margin-top:var(--space-4)}
+.ghost-where__title{margin:0;font-size:var(--fs-300)}
+.ghost-where__sum{margin:var(--space-1) 0 var(--space-2);color:var(--fg-1);font-size:var(--fs-200)}
+.ghost-where__words{display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0;list-style:none;font-family:var(--font-mono);font-size:var(--fs-200)}
+.ghost-where__word{padding:.15rem .4rem;border-radius:var(--radius-sm);background:var(--bg-1);color:var(--fg-2)}
+.ghost-where__word--you{background:var(--fg-0);color:var(--bg-0)}
+.ghost-where__word--them{background:var(--bg-2);color:var(--fg-1)}
+.ghost-where__legend{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-2) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
+.ghost-where__swatch{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.3rem}
+.ghost-run__note{margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
+@media (max-width:480px){.ghost-vs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ghost-run .tt-caret{animation:none}}
+`;
+
+function injectStyle(doc) {
+  if (doc.getElementById("tt-ghost-style")) return;
+  const el = doc.createElement("style");
+  el.id = "tt-ghost-style";
+  el.textContent = CSS;
+  doc.head.appendChild(el);
+}
+
+const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const secs = (ms) => {
+  const s = Math.max(0, Number(ms) || 0) / 1000;
+  return s < 9.95 ? `${Math.round(s * 10) / 10}s` : `${Math.round(s)}s`;
+};
+
+/* Where each typist was faster, word by word: for every word both of
+   them finished, the time from reaching its first letter to reaching
+   the space after it, read off each run's own log through the engine
+   (replay.js reachTimes). */
+export function fasterWhere(text, youReach, themReach) {
+  const words = [];
+  let i = 0;
+  const n = text.length;
+  while (i < n) {
+    while (i < n && text[i] === " ") i++;
+    if (i >= n) break;
+    const s = i;
+    while (i < n && text[i] !== " ") i++;
+    words.push([s, i]);
+  }
+  let you = 0, them = 0;
+  const out = words.map(([s, e]) => {
+    const w = text.slice(s, e);
+    const end = Math.min(n, e + (e < n ? 1 : 0));
+    const yt = youReach[end] - youReach[s];
+    const tt = themReach[end] - themReach[s];
+    if (!Number.isFinite(yt) || !Number.isFinite(tt)) return { w, who: "", you: yt, them: tt };
+    const who = yt < tt ? "you" : tt < yt ? "them" : "tie";
+    if (who === "you") you++;
+    else if (who === "them") them++;
+    return { w, who, you: yt, them: tt };
+  });
+  return { words: out, you, them };
+}
+
+export class GhostTest {
+  /* opts:
+       root    the empty section on /r/ (#tt-ghost)
+       run     { model, entries, target, prefs } from share/run-link.js
+       onDone  called when the viewer leaves the test */
+  constructor(opts = {}) {
+    this.root = opts.root;
+    this.run = opts.run || {};
+    this.onDone = typeof opts.onDone === "function" ? opts.onDone : () => {};
+    this.test = testFromLink({ model: this.run.model, target: this.run.target, entries: this.run.entries });
+    this.sharerPrefs = this.run.prefs || {};
+    this.engine = null;
+    this.ghost = null;
+    this.reader = null;
+    this.raf = null;
+    this.result = null;
+    this.saved = null;
+    this.compare = null;
+    this.destroyed = false;
+    this.doc = (this.root && this.root.ownerDocument) || document;
+    injectStyle(this.doc);
+    /* A link can carry the text without the replay (a run too long for
+       the link's budget, or a past run whose keystrokes this browser no
+       longer kept). The test is still the same test; there is just no
+       cursor to race, and the side-by-side uses the shared numbers. */
+    this.hasGhost = Array.isArray(this.run.entries) && this.run.entries.length > 0;
+    /* The sharer's whole run, once, for the side-by-side at the end. */
+    if (this.hasGhost) {
+      const full = new HeadlessRun({ entries: this.run.entries, text: this.test ? this.test.target : "", prefs: this.sharerPrefs, model: this.run.model });
+      this.sharerResult = full.runToEnd();
+      full.destroy();
+    }
+    if (!this.sharerResult) {
+      const m = this.run.model || {};
+      this.sharerResult = { wpm: Number(m.wpm) || 0, accuracy: m.acc == null ? 0 : Number(m.acc), ms: (Number(m.dur) || 0) * 1000 };
+    }
+    this._frame = () => this._tick();
+  }
+
+  // ------------------------------------------------------------ markup
+  start() {
+    if (this.destroyed || !this.test) return false;
+    this._teardownRun();
+    this.result = null; this.saved = null; this.compare = null; this.ghostAtEnd = null;
+    const label = testLabel(this.test);
+    this.root.hidden = false;
+    this.root.innerHTML = `
+      <div class="ghost-run__head">
+        <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">Type this test</h2>
+        <p class="ghost-run__test">${esc(label)}, the same text they typed</p>
+      </div>
+      <div class="ghost-run__bar">
+        <div class="live-stats" data-ghost-live aria-live="off" aria-label="Your live stats">
+          <div class="live-stats__metric"><span class="live-stats__value tabular" data-live="wpm">0</span><span class="live-stats__label">wpm</span></div>
+          <div class="live-stats__metric"><span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span><span class="live-stats__label">accuracy</span></div>
+          <div class="live-stats__metric"><span class="live-stats__value tabular" data-live="time">0</span><span class="live-stats__label" data-live-label="time">seconds left</span></div>
+        </div>
+        ${this.hasGhost ? `<p class="ghost-run__them" data-ghost-them><span class="ghost-run__key" aria-hidden="true"></span>Their cursor <strong data-ghost-them-wpm>0</strong> wpm</p>` : ""}
+      </div>
+      <div class="tt-stage" data-ghost-stage data-mode="${esc(this.test.mode)}" data-state="idle" data-focused="false">
+        <input class="tt-input" id="tt-ghost-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               inputmode="text" enterkeyhint="done" aria-label="Typing input" aria-autocomplete="none"
+               data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+        <p class="tt-restart-prompt" role="status"></p>
+        <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to start</span><span class="tt-focus-prompt__tap">Tap here to start typing</span></p>
+        <div class="tt-text tt-text--full" data-ghost-surface aria-live="off"></div>
+        <p class="tt-stage__hint" data-ghost-hint aria-live="polite"></p>
+      </div>
+      <p class="ghost-run__hint">${this.hasGhost
+        ? "The faint cursor is theirs. It starts with your first key and moves as theirs did, mistakes and all. Esc ends the test."
+        : "Their link carries the text but not the replay, so there is no cursor of theirs to race. Esc ends the test."}</p>
+      <div class="ghost-run__actions">
+        <button type="button" class="btn" data-ghost-restart>Start over</button>
+        <button type="button" class="btn" data-ghost-leave>Back to their run</button>
+      </div>
+    `;
+    this.stage = this.root.querySelector("[data-ghost-stage]");
+    this.surface = this.root.querySelector("[data-ghost-surface]");
+    this.input = this.root.querySelector("#tt-ghost-input");
+    this.liveEl = this.root.querySelector("[data-ghost-live]");
+    this.hintEl = this.root.querySelector("[data-ghost-hint]");
+    this.themWpmEl = this.root.querySelector("[data-ghost-them-wpm]");
+    this.root.querySelector("[data-ghost-restart]").addEventListener("click", () => this.start());
+    this.root.querySelector("[data-ghost-leave]").addEventListener("click", () => this.leave());
+    this._buildEngine();
+    this.root.scrollIntoView({ block: "start", behavior: "auto" });
+    return true;
+  }
+
+  _buildEngine() {
+    const profile = getActive() || {};
+    const prefs = profile.preferences || {};
+    const settings = profile.settings || {};
+    const cfg = testConfig(profile);
+    const layout = settings.layout || "qwerty";
+    this.layout = layout;
+    this.model = new AdaptiveModel(profile, { layout });
+    /* The settings that change what a key MEANS, as this engine runs
+       them: the viewer's, read the way the practice page reads them. */
+    this.viewerPrefs = {
+      stopOnError: cfg.stopOnError === "letter" || settings.freedom === false ? "letter" : "off",
+      spaceSkipsWords: !!prefs.spaceSkipsWords,
+      forgiveErrors: !!prefs.forgiveErrors,
+      ignoreCapitalization: !!prefs.ignoreCapitalization,
+      skipPunctuation: !!prefs.skipPunctuation,
+      lazyMode: cfg.lazyMode,
+      strictSpace: cfg.strictSpace,
+    };
+    const t = this.test;
+    const lang = this.run.model && this.run.model.lang;
+    this.ghost = new HeadlessRun({ entries: this.run.entries, text: t.target, prefs: this.sharerPrefs, model: this.run.model });
+    this.caret = this.doc.createElement("span");
+    this.caret.className = "tt-ghost-caret";
+    this.caret.setAttribute("aria-hidden", "true");
+    this.engine = new TypingEngine({
+      host: this.stage,
+      inputEl: this.input,
+      textEl: this.surface,
+      liveEl: this.liveEl,
+      hintEl: this.hintEl,
+      mode: t.mode,
+      durationSec: TIMED.has(t.mode) ? t.seconds : 30,
+      words: t.words || 1,
+      freedom: this.viewerPrefs.stopOnError !== "letter",
+      stopOnError: cfg.stopOnError,
+      difficulty: cfg.difficulty,
+      minWpm: cfg.minWpm,
+      minAcc: cfg.minAcc,
+      minBurst: cfg.minBurst,
+      confidenceMode: cfg.confidenceMode,
+      lazyMode: cfg.lazyMode,
+      strictSpace: cfg.strictSpace,
+      blindMode: cfg.blindMode,
+      indicateTypos: cfg.indicateTypos,
+      quickRestart: () => testConfig(getActive() || profile).quickRestart,
+      caret: settings.caret || "line",
+      spaceSkipsWords: this.viewerPrefs.spaceSkipsWords,
+      forgiveErrors: this.viewerPrefs.forgiveErrors,
+      ignoreCapitalization: this.viewerPrefs.ignoreCapitalization,
+      skipPunctuation: this.viewerPrefs.skipPunctuation,
+      locale: localeForList(lang),
+      autoScroll: prefs.autoScroll !== false,
+      physicalKeyboard: () => physicalKeyboardOn(),
+      adaptive: { onChar: (prev, ch, ok, ms, prev2) => this.model.record(prev, ch, ok, ms, prev2) },
+      onTick: () => {
+        /* Zen has no end of its own; here the text does. */
+        const e = this.engine;
+        if (e && e.mode === "zen" && e.running && e.cursor >= e.targetArr.length) e.finish();
+      },
+      onFinish: (res) => this._onFinish(res),
+      onRestart: () => this.start(),
+      onEscape: () => {
+        const e = this.engine;
+        if (!e) return;
+        const st = this.stage.dataset.state;
+        if (st !== "running" && st !== "ready") return;
+        if (e.startTs === 0) e.startTs = performance.now();
+        if (e._pauseAt) e.resumeTimer();
+        e._stopped = true;
+        e.finish();
+      },
+    });
+    this.engine.start(t.target);
+    this.engine.renderer.container.appendChild(this.caret);
+    this.reader = attachTestReader(this.engine, {
+      host: this.stage, input: this.input, label: "Type this test",
+      level: readAloudLevel(prefs),
+    });
+    if (!this.engine.softKeyboardOnly()) this.engine.setHint(this.hasGhost ? "Start typing. Their cursor starts with your first key." : "Start typing.");
+    this.raf = requestAnimationFrame(this._frame);
+  }
+
+  // ------------------------------------------------------------- ghost
+  /* The viewer's run time: what the engine's own live numbers use, so
+     the ghost and the timer agree about how much time has passed, a
+     pause included. */
+  elapsed() {
+    const e = this.engine;
+    if (!e || !e.startTs) return 0;
+    return Math.max(0, (e._pauseAt || e.now()) - e.startTs);
+  }
+
+  _tick() {
+    this.raf = null;
+    if (this.destroyed || !this.engine) return;
+    const e = this.engine;
+    if (this.hasGhost && e.running && e.startTs) {
+      const t = this.elapsed();
+      this.ghost.advanceTo(t);
+      this._place();
+      const w = t > 0 ? netWpm(this.ghost.engine ? this.ghost.engine.correctChars : 0, Math.min(t, this.ghost.duration || t)) : 0;
+      if (this.themWpmEl) this.themWpmEl.textContent = String(Math.round(w));
+    }
+    if (!e.finished) this.raf = requestAnimationFrame(this._frame);
+  }
+
+  /* One transform on one element, from the renderer's position cache,
+     the way the pace caret does it (engine/pace-caret.js says why). */
+  _place() {
+    const r = this.engine && this.engine.renderer;
+    if (!r || !r._pos) return;
+    const n = r.chars.length;
+    if (!n) return;
+    const i = Math.min(this.ghost.cursor, n);
+    if (r._dirty || Math.min(i, n - 1) >= r._posCount) return;
+    const k = Math.min(i, n - 1) * 4;
+    const x = r._pos[k] + (i >= n ? r._pos[k + 2] : 0);
+    const y = r._pos[k + 1];
+    let left = (r._innerOffX || 0) + x;
+    let top = (r._innerOffY || 0) + y;
+    if (r.container.classList.contains("tt-text--tape")) left -= (r._tapeShift || 0);
+    else top -= (r.scrollPx || 0);
+    this.caret.style.transform = `translate(${left}px, ${top}px)`;
+    this.caret.dataset.on = "true";
+    this.caret.dataset.wrong = this.ghost.lastWrong && this.ghost.lastKind === "char" ? "true" : "false";
+    this.caret.dataset.index = String(i);
+  }
+
+  // ------------------------------------------------------------ finish
+  _onFinish(res) {
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+    /* The ghost stands where the sharer was at the moment the viewer
+       finished. */
+    if (this.hasGhost) { this.ghost.advanceTo(this.elapsed()); this._place(); }
+    this.ghostAtEnd = { idx: this.ghost.idx, cursor: this.ghost.cursor, clock: Math.round(this.ghost.clock) };
+    if (this.reader) this.reader.finish(res);
+    res.lang = (this.run.model && this.run.model.lang) || null;
+    res.layout = this.layout;
+    this.result = res;
+    if (res.failed) {
+      this._paintFailed(res);
+      return;
+    }
+    const state = this.state0();
+    try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
+    let rec = null;
+    try {
+      rec = recordSession(res, this.model.serializeForSave(), {
+        mode: state.mode,
+        language: state.language,
+        layout: this.layout,
+        words: state.mode === "words" ? state.words : null,
+        duration: TIMED.has(state.mode) ? state.duration : null,
+        bookSlug: state.bookSlug || null,
+        bookCh: state.bookSlug ? state.bookCh : null,
+        bookPage: state.bookSlug ? state.bookPage : null,
+        bookParaId: state.bookSlug ? state.bookParaId : null,
+        own: state.mode === "custom",
+        kind: state._customMeta ? state._customMeta.kind : null,
+        sourceId: state._customMeta ? state._customMeta.sourceId : null,
+        prefs: prefsMask(this.viewerPrefs),
+        textHash: textHash(res.target),
+      });
+    } catch (err) {
+      console.warn("[ghost] record", err);
+      rec = null;
+    }
+    res._notSaved = !rec || rec.saved === false;
+    res._meta = (rec && rec.meta) || {};
+    this.saved = res._notSaved ? null : { id: rec.id };
+    if (!res._notSaved) saveRunReplay({ id: rec.id, state, result: res, prefs: this.viewerPrefs });
+    this.compare = this._compare(res);
+    this._paintResult(res, state);
+    /* The engine's keyboard goes with its surface: a finished test must
+       not go on pulling keys into an input that is no longer there. */
+    this._teardownRun();
+  }
+
+  /* The practice page's `state`, as far as recording and sharing the
+     viewer's run need one. */
+  state0() {
+    const m = this.run.model || {};
+    const t = this.test;
+    return Object.assign({
+      mode: t.mode,
+      language: m.lang || null,
+      layout: this.layout,
+      words: t.words,
+      duration: TIMED.has(t.mode) ? t.seconds : null,
+    }, stateForSrc(m.src));
+  }
+
+  _compare(res) {
+    const text = this.test.target;
+    const youReach = reachTimes({ entries: res.keylog, text, prefs: this.viewerPrefs, model: Object.assign({}, this.run.model, { mode: this.test.mode, dur: TIMED.has(this.test.mode) ? this.test.seconds : this.run.model.dur }) });
+    const themReach = reachTimes({ entries: this.run.entries, text, prefs: this.sharerPrefs, model: this.run.model });
+    const where = fasterWhere(text, youReach, themReach);
+    const s = this.sharerResult || {};
+    return {
+      you: { wpm: Math.round(res.wpm), acc: Math.round(res.accuracy), ms: res.ms },
+      them: { wpm: Math.round(s.wpm || 0), acc: Math.round(s.accuracy || 0), ms: s.ms || 0 },
+      where,
+    };
+  }
+
+  _paintFailed(res) {
+    const why = res.failed && res.failed.reason === "short"
+      ? "Too short to count, so it was not saved. Type a little more before you press Esc."
+      : "This run broke one of your test rules, so it was not saved.";
+    const hint = this.root.querySelector(".ghost-run__hint");
+    if (hint) { hint.textContent = why; hint.setAttribute("role", "alert"); }
+    this._teardownRun();
+  }
+
+  _paintResult(res, state) {
+    const c = this.compare;
+    const youAhead = c.you.wpm > c.them.wpm;
+    const themAhead = c.them.wpm > c.you.wpm;
+    const side = (who, d, ahead) => `
+      <div class="ghost-vs__side${ahead ? " ghost-vs__side--ahead" : ""}" data-ghost-side="${who}">
+        <p class="ghost-vs__who">${who === "you" ? "You" : "Them"}</p>
+        <p class="ghost-vs__wpm"><span data-ghost-wpm>${d.wpm}</span><small>wpm</small></p>
+        <p class="ghost-vs__row"><span data-ghost-acc>${d.acc}</span>% accuracy · ${esc(secs(d.ms))}</p>
+      </div>`;
+    const w = c.where;
+    const chips = w.words.map((x) => {
+      const title = x.who ? `${x.w}: you ${secs(x.you)}, them ${secs(x.them)}` : `${x.w}: not finished by both of you`;
+      return `<li class="ghost-where__word${x.who === "you" ? " ghost-where__word--you" : x.who === "them" ? " ghost-where__word--them" : ""}" title="${esc(title)}"><span class="visually-hidden">${esc(title)}</span><span aria-hidden="true">${esc(x.w)}</span></li>`;
+    }).join("");
+    const counted = w.you + w.them;
+    const sum = counted
+      ? `You were faster on ${w.you} of the ${w.words.filter((x) => x.who).length} words you both finished, and they on ${w.them}.`
+      : "You did not both finish any word, so there is nothing to compare word by word.";
+    const savedLine = res._notSaved ? NO_ROOM_MESSAGE : "Saved to your profile, as your own run, like any other.";
+    this.root.innerHTML = `
+      <div class="ghost-run__head">
+        <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">${youAhead ? "You were faster" : themAhead ? "They were faster" : "Dead even"}</h2>
+        <p class="ghost-run__test">${esc(testLabel(this.test))}, the same text</p>
+      </div>
+      <div class="ghost-vs" data-ghost-vs>
+        ${side("you", c.you, youAhead)}
+        ${side("them", c.them, themAhead)}
+      </div>
+      <div class="ghost-where" data-ghost-where>
+        <h3 class="ghost-where__title">Where each of you was faster</h3>
+        <p class="ghost-where__sum">${esc(sum)}</p>
+        <ul class="ghost-where__words">${chips}</ul>
+        <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="background:var(--bg-2)"></span>they were faster</span></p>
+      </div>
+      <p class="ghost-run__note" data-ghost-saved${res._notSaved ? ' role="alert"' : ""}>${esc(savedLine)}</p>
+      <div class="ghost-run__actions">
+        <button type="button" class="btn btn--primary" data-ghost-again>Type it again</button>
+        ${res._notSaved ? "" : `<button type="button" class="btn" id="tt-ghost-share" data-share data-share-kind="result" data-share-surface="share-landing">Share your run</button>`}
+        <button type="button" class="btn" data-ghost-leave>Back to their run</button>
+      </div>
+    `;
+    this.root.querySelector("[data-ghost-again]").addEventListener("click", () => this.start());
+    this.root.querySelector("[data-ghost-leave]").addEventListener("click", () => this.leave());
+    /* The viewer's own link, built from the viewer's own run: the share
+       button on the practice page's card, by the same one call. */
+    const shareBtn = this.root.querySelector("#tt-ghost-share");
+    if (shareBtn) wireResultShare(shareBtn, { result: res, state, profile: getActive(), prefs: this.viewerPrefs });
+    const h = this.root.querySelector("#tt-ghost-heading");
+    try { h.focus({ preventScroll: true }); } catch {}
+    this.root.scrollIntoView({ block: "start", behavior: "auto" });
+  }
+
+  // ------------------------------------------------------------ leave
+  leave() {
+    this._teardownRun();
+    this.root.hidden = true;
+    this.root.innerHTML = "";
+    this.onDone();
+  }
+
+  _teardownRun() {
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+    if (this.reader && this.reader.detach) { try { this.reader.detach(); } catch {} }
+    this.reader = null;
+    if (this.engine) { try { this.engine.destroy(); } catch {} }
+    this.engine = null;
+    if (this.ghost) this.ghost.destroy();
+    this.ghost = null;
+  }
+
+  destroy() {
+    if (this.destroyed) return;
+    this._teardownRun();
+    this.destroyed = true;
+  }
+
+  /* What the gate reads. The glyph counts come from the DOM. */
+  state() {
+    const e = this.engine;
+    const g = this.ghost;
+    return {
+      ready: !!this.test,
+      active: !!e && !e.finished,
+      running: !!(e && e.running),
+      finished: !!this.result,
+      failed: !!(this.result && this.result.failed),
+      test: this.test ? { mode: this.test.mode, words: this.test.words, seconds: this.test.seconds, target: this.test.target } : null,
+      elapsed: Math.round(this.elapsed()),
+      ghostIndex: g ? g.idx : (this.ghostAtEnd ? this.ghostAtEnd.idx : null),
+      ghostCursor: g ? g.cursor : (this.ghostAtEnd ? this.ghostAtEnd.cursor : null),
+      ghostClock: g ? Math.round(g.clock) : (this.ghostAtEnd ? this.ghostAtEnd.clock : null),
+      ghostWrong: g ? g.lastWrong : null,
+      caretIndex: this.caret && this.caret.dataset.index != null ? Number(this.caret.dataset.index) : null,
+      viewerCursor: e ? e.cursor : null,
+      result: this.result ? {
+        wpm: Math.round(this.result.wpm), accuracy: Math.round(this.result.accuracy),
+        keylog: this.result.keylog ? this.result.keylog.length : 0, ms: this.result.ms,
+      } : null,
+      sharer: this.sharerResult ? { wpm: Math.round(this.sharerResult.wpm), accuracy: Math.round(this.sharerResult.accuracy) } : null,
+      saved: this.saved,
+      compare: this.compare ? { you: this.compare.you, them: this.compare.them, youFaster: this.compare.where.you, themFaster: this.compare.where.them } : null,
+    };
+  }
+}
+
+/* The one call /r/ makes. Null when the link has nothing to type. */
+export function mountGhost(opts = {}) {
+  if (!opts.root) return null;
+  const g = new GhostTest(opts);
+  return g.test ? g : null;
+}
+
+export default mountGhost;

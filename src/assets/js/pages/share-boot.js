@@ -26,12 +26,16 @@ import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
 import { resolveSrc } from "../og/resolve.js";
 import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
-import { unpackLog, prefsFromMask, MARK_END } from "../share/codec.js";
+import { unpackLog, prefsFromMask } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
-import { poemToLines, parableParts, asTypedString } from "../engine/piece-target.js";
 import { localeForList } from "../engine/case-fold.js";
+/* targetFromPiece and runMsFor moved to share/run-link.js, which the
+   video and the ghost read links with as well; exported from here too,
+   for anything that imported them from this file. */
+import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run-link.js";
+export { targetFromPiece, runMsFor };
 
 const $ = (sel) => document.querySelector(sel);
 const byRole = (name) => document.querySelector(`[data-r="${name}"]`);
@@ -77,13 +81,6 @@ export function tryUrl(model) {
   }
 }
 
-/* Public content only, by id, from the JSON the site already ships.
-   Never from the query: the id selects a file, the file supplies the
-   words. */
-function fetchJson(name) {
-  const path = /^books\//.test(name) ? `/data/${name}.json` : `/data/${name}.json`;
-  return fetch(path, { cache: "default" }).then((r) => (r.ok ? r.json() : null));
-}
 
 function setText(role, value) {
   const el = byRole(role);
@@ -130,52 +127,6 @@ function paintNumbers(model) {
       ? "Their numbers are in the link. Nothing else about them is."
       : `${n} keystrokes${e == null ? "" : `, ${e} of them wrong`}. Their numbers are in the link; nothing else about them is.`;
   }
-}
-
-/* The kinds whose resolved `text` really is the string the engine was
-   typing against. A lesson, a challenge and a drill resolve to a
-   title and a blurb -- useful on a preview card, and nothing like the
-   words that were typed -- so a replay is not offered for those
-   rather than played against the wrong target. */
-const REPLAYABLE_KINDS = new Set(["quote", "idiom", "parable", "poem", "book"]);
-
-/* The string the ENGINE typed for this piece, to the character, which
-   is not the string painted above it. A poem was typed as its non-blank
-   lines joined by single spaces, and a parable as its body and then its
-   moral; engine/piece-target.js holds both rules for the practice page
-   and this one. Painting the poem's raw lines here (newlines, blank
-   stanza lines and all) made a perfect run read as a hundred errors. */
-export function targetFromPiece(piece) {
-  if (!piece || !REPLAYABLE_KINDS.has(piece.kind)) return "";
-  if (piece.kind === "poem") return asTypedString(poemToLines((piece.lines || []).join("\n")));
-  if (piece.kind === "parable") return asTypedString(parableParts(piece.text, piece.moral));
-  return piece.text || "";
-}
-
-/* How long the run lasted, for reading it back. `dur` in the query is
-   whole seconds, round(ms / 1000), so on its own it can be up to half
-   a second longer than the run was, and every rate over it comes out
-   low: a 7.5 s run shared as dur=8 drew a chart ending at 65 wpm under
-   a 69 wpm headline. The log knows better. Its deltas add up to when
-   the last thing happened, and that is the end of every run that was
-   not ended by the clock: the last key of a finished text, or the Esc
-   marker. A run the clock ended keeps going after its last key, to the
-   bell, and only the query knows when that was; a timed test (time,
-   tape) always is one unless the log says it was stopped, and a custom
-   test with a time limit shows itself by running well past its log. */
-export function runMsFor(model, entries) {
-  const dur = (Number(model && model.dur) || 0) * 1000;
-  let logEnd = 0;
-  let stopped = false;
-  for (const e of entries || []) {
-    if (!Array.isArray(e)) continue;
-    logEnd += Math.max(0, Number(e[1]) || 0);
-    if (e[0] === MARK_END) { stopped = true; break; }
-  }
-  if (stopped) return logEnd;
-  const mode = model && model.mode;
-  if (mode === "time" || mode === "tape") return Math.max(dur, logEnd);
-  return dur - logEnd > 500 ? dur : logEnd;
 }
 
 /* The words on screen. Three possible sources, in this order:
@@ -339,6 +290,48 @@ async function boot() {
   } catch (err) {
     console.warn("[share] run detail", err);
   }
+
+  /* "Type this test": offered whenever the words are here, which is
+     every link whose text travelled or names a public piece. The module
+     (the typing engine, the recorder) is imported on the press, so a
+     visitor who only looks costs nothing. Their run is the ghost when
+     the link carries it. */
+  const typeBtn = $("#tt-type-this");
+  const ghostRoot = $("#tt-ghost");
+  const body = $("#tt-shared-body");
+  const actions = $("#tt-shared-actions");
+  const footnote = byRole("footnote");
+  let ghost = null;
+  const ghostRun = { model, entries: log ? log.entries : [], target: replayText, prefs };
+  const canType = !!(typeBtn && ghostRoot && replayText
+    && testFromLink({ model, target: replayText, entries: ghostRun.entries }));
+  const stepAside = (on) => {
+    for (const el of [body, actions, footnote]) if (el) el.hidden = on;
+    if (player && on) player.pause();
+  };
+  if (canType) {
+    typeBtn.hidden = false;
+    if (tryLink) tryLink.hidden = true;
+    typeBtn.addEventListener("click", async () => {
+      try {
+        const m = await import("../share/ghost.js");
+        if (!ghost || ghost.destroyed) {
+          ghost = m.mountGhost({ root: ghostRoot, run: ghostRun, onDone: () => { stepAside(false); try { typeBtn.focus(); } catch {} } });
+        }
+        if (!ghost) return;
+        stepAside(true);
+        ghost.start();
+      } catch (err) {
+        console.warn("[share] type this test", err);
+      }
+    });
+  }
+  window.__ttGhost = {
+    available: canType,
+    open: () => { if (typeBtn && !typeBtn.hidden) typeBtn.click(); return canType; },
+    get ghost() { return ghost; },
+    state: () => (ghost ? ghost.state() : { ready: false, available: canType }),
+  };
 
   /* The namespace the /r/ gate drives, and the shape D2 reserved.
      Every method is safe to call when there is no player: a link with

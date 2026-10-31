@@ -1,0 +1,276 @@
+/* A short video of a run, made in this browser (plans/app.md,
+   decision 27): a few seconds of the typing, then the result.
+
+   For the places that show no link preview. It is drawn from the link
+   itself, the same way /r/ reads it (share/run-link.js), so the video
+   of a run is the run the link replays and nothing else: the keystroke
+   log goes through the real engine, headless (share/replay.js
+   HeadlessRun), and each frame paints what that engine's surface shows,
+   correct letters, wrong ones and the cursor.
+
+   How: a canvas, its captureStream(), and MediaRecorder, in real time.
+   The typing is sped up so it lasts six seconds at most, then the
+   result holds for under three. Nothing here makes a request: the text
+   and the log are already in hand, the mark is the header's own image,
+   and the fonts are the page's. share.js offers the button only where
+   MediaRecorder and a format it can record in exist, and says why not
+   everywhere else (videoSupport). */
+
+import { readRunLink, runMsFor, testFromLink, testLabel } from "./run-link.js";
+import { HeadlessRun } from "./replay.js";
+import { videoSupport } from "./share.js";
+
+export const SIZE = 720;
+const FPS = 30;
+const INTRO_MS = 500;
+const TYPING_MS_MAX = 6000;
+const RESULT_MS = 2600;
+const PAD = 56;
+
+/* Black and white, with color only where it means something: red for a
+   wrong letter, as on the typing surface. */
+const INK = "#111111";
+const PAPER = "#ffffff";
+const FAINT = "#9a9a9a";
+const RULE = "#e3e3e3";
+const BAD = "#B3261E";
+
+function cssVar(name, fallback) {
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  } catch { return fallback; }
+}
+
+async function loadMark() {
+  /* The header's own mark, already on the page and in the cache. */
+  const src = "/assets/img/brand-mark-96.png";
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+  try { await img.decode(); return img; } catch { return null; }
+}
+
+/* Lines of the text, wrapped at spaces to `perLine` characters, as
+   [start, end) indices into the text. */
+function wrap(text, perLine) {
+  const lines = [];
+  let i = 0;
+  const n = text.length;
+  while (i < n) {
+    let end = Math.min(n, i + perLine);
+    if (end < n) {
+      const sp = text.lastIndexOf(" ", end);
+      if (sp > i) end = sp + 1;
+    }
+    lines.push([i, end]);
+    i = end;
+  }
+  if (!lines.length) lines.push([0, 0]);
+  return lines;
+}
+
+function fit(ctx, text, maxW, font, sizes) {
+  for (const s of sizes) {
+    ctx.font = font.replace("{s}", s);
+    if (ctx.measureText(text).width <= maxW) return s;
+  }
+  return sizes[sizes.length - 1];
+}
+
+/* url -> { blob, type, ext, ms }. Throws when the browser cannot record
+   or the link carries no replay; share.js says which in plain words. */
+export async function makeRunVideo({ url, onProgress } = {}) {
+  const support = videoSupport();
+  if (!support.ok) throw new Error(`video: ${support.reason}`);
+  const run = await readRunLink(url);
+  if (!run || !run.log || !run.log.entries.length || !run.target) throw new Error("video: no replay");
+  const entries = run.log.entries;
+  const runMs = Math.max(1, runMsFor(run.model, entries));
+  const speed = Math.max(1, runMs / TYPING_MS_MAX);
+  const typingMs = runMs / speed;
+  const totalMs = INTRO_MS + typingMs + RESULT_MS;
+  const test = testFromLink({ model: run.model, target: run.target, entries });
+  const label = [run.model.modeLabel, test ? testLabel(test) : null].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
+
+  const sans = cssVar("--font-sans", "system-ui, sans-serif");
+  const mono = cssVar("--font-mono", "ui-monospace, monospace");
+  try {
+    await Promise.all([
+      document.fonts.load(`600 40px ${sans}`), document.fonts.load(`400 30px ${mono}`),
+    ]);
+  } catch {}
+  const mark = await loadMark();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  const ctx = canvas.getContext("2d");
+  const head = new HeadlessRun({ entries, text: run.target, prefs: run.prefs, model: run.model });
+  const full = new HeadlessRun({ entries, text: run.target, prefs: run.prefs, model: run.model });
+  const final = full.runToEnd() || {};
+  full.destroy();
+  const finalWpm = Math.round(run.model.wpm != null ? run.model.wpm : final.wpm || 0);
+  const finalAcc = run.model.acc != null ? Math.round(run.model.acc) : Math.round(final.accuracy || 0);
+
+  /* The text block: monospace, wrapped to the width, four lines on show,
+     scrolled so the cursor's line is the second. */
+  const FS = 30;
+  ctx.font = `400 ${FS}px ${mono}`;
+  const adv = ctx.measureText("M").width || FS * 0.6;
+  const perLine = Math.max(8, Math.floor((SIZE - PAD * 2) / adv));
+  const lines = wrap(run.target, perLine);
+  const LH = Math.round(FS * 1.6);
+  const SHOW = 5;
+  const textTop = 200;
+
+  const lineOf = (i) => {
+    for (let k = 0; k < lines.length; k++) if (i < lines[k][1]) return k;
+    return lines.length - 1;
+  };
+
+  function drawHeader(wpm) {
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    if (mark) {
+      const h = 56, w = Math.round(h * (mark.naturalWidth / mark.naturalHeight || 1));
+      ctx.drawImage(mark, PAD, 44, w, h);
+    }
+    ctx.fillStyle = INK;
+    ctx.font = `600 30px ${sans}`;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    ctx.fillText("GuerillaType", PAD + 70, 84);
+    if (wpm != null) {
+      ctx.textAlign = "right";
+      ctx.font = `600 44px ${sans}`;
+      ctx.fillText(String(wpm), SIZE - PAD - 58, 88);
+      ctx.font = `400 24px ${sans}`;
+      ctx.fillStyle = FAINT;
+      ctx.fillText("wpm", SIZE - PAD, 88);
+      ctx.textAlign = "left";
+    }
+  }
+
+  function drawTyping(runT) {
+    head.advanceTo(runT);
+    const e = head.engine;
+    const t = Math.min(runT, runMs);
+    const wpm = e && e.running && t > 0 ? Math.round((e.correctChars / 5) / (t / 60000)) : 0;
+    drawHeader(wpm);
+    const cur = Math.min(head.cursor, run.target.length);
+    const curLine = lineOf(cur);
+    const first = Math.max(0, Math.min(curLine - 1, lines.length - SHOW));
+    ctx.font = `400 ${FS}px ${mono}`;
+    ctx.textBaseline = "alphabetic";
+    for (let k = first; k < Math.min(lines.length, first + SHOW); k++) {
+      const [a, b] = lines[k];
+      const y = textTop + (k - first) * LH + FS;
+      for (let i = a; i < b; i++) {
+        const c = head.charAt(i);
+        if (!c) continue;
+        const x = PAD + (i - a) * adv;
+        if (c.state === "incorrect") {
+          ctx.fillStyle = BAD;
+          const g = c.ch === " " ? "_" : c.ch;
+          ctx.fillText(g, x, y);
+          ctx.fillRect(x, y + 6, adv - 2, 3);
+        } else {
+          ctx.fillStyle = c.state === "correct" ? INK : FAINT;
+          if (c.ch !== " ") ctx.fillText(c.ch, x, y);
+        }
+      }
+      if (cur >= a && (cur < b || (k === lines.length - 1 && cur === b))) {
+        const x = PAD + (cur - a) * adv;
+        ctx.fillStyle = INK;
+        ctx.fillRect(x - 1, y - FS + 2, 3, FS + 6);
+      }
+    }
+    /* How far through the run, and what kind of test it was. */
+    const barY = SIZE - 120;
+    ctx.fillStyle = RULE;
+    ctx.fillRect(PAD, barY, SIZE - PAD * 2, 4);
+    ctx.fillStyle = INK;
+    ctx.fillRect(PAD, barY, (SIZE - PAD * 2) * Math.min(1, t / runMs), 4);
+    drawFooter();
+  }
+
+  function drawFooter() {
+    ctx.font = `400 22px ${sans}`;
+    ctx.fillStyle = FAINT;
+    ctx.textAlign = "left";
+    ctx.fillText(label, PAD, SIZE - 64);
+    ctx.textAlign = "right";
+    ctx.fillText("guerillatype.com", SIZE - PAD, SIZE - 64);
+    ctx.textAlign = "left";
+  }
+
+  function drawResult(k) {
+    drawHeader(null);
+    ctx.globalAlpha = Math.min(1, k);
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    const s = fit(ctx, String(finalWpm), SIZE - PAD * 2, `600 {s}px ${sans}`, [200, 170, 140]);
+    ctx.font = `600 ${s}px ${sans}`;
+    ctx.fillText(String(finalWpm), SIZE / 2, 380);
+    ctx.font = `400 34px ${sans}`;
+    ctx.fillStyle = FAINT;
+    ctx.fillText("wpm", SIZE / 2, 430);
+    ctx.fillStyle = INK;
+    ctx.font = `600 36px ${sans}`;
+    ctx.fillText(`${finalAcc}% accuracy`, SIZE / 2, 500);
+    ctx.font = `400 26px ${sans}`;
+    ctx.fillStyle = FAINT;
+    ctx.fillText("Type the same test at guerillatype.com", SIZE / 2, 556);
+    ctx.textAlign = "left";
+    ctx.globalAlpha = 1;
+    drawFooter();
+  }
+
+  function draw(v) {
+    if (v < INTRO_MS) drawTyping(0);
+    else if (v < INTRO_MS + typingMs) drawTyping((v - INTRO_MS) * speed);
+    else {
+      drawTyping(runMs);
+      drawResult((v - INTRO_MS - typingMs) / 300);
+    }
+  }
+
+  draw(0);
+  const stream = canvas.captureStream(FPS);
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, { mimeType: support.type, videoBitsPerSecond: 2_500_000 });
+  } catch {
+    rec = new MediaRecorder(stream);
+  }
+  const chunks = [];
+  rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+  const stopped = new Promise((res) => { rec.onstop = res; });
+  rec.start(250);
+
+  /* Real time drives the frames: the recorder timestamps what it sees.
+     A timer rather than animation frames, so a frame still comes when
+     the sheet is behind the system share menu. */
+  const t0 = performance.now();
+  await new Promise((resolve) => {
+    const step = () => {
+      const v = performance.now() - t0;
+      draw(Math.min(v, totalMs));
+      if (typeof onProgress === "function") onProgress(Math.min(1, v / totalMs));
+      if (v >= totalMs) { resolve(); return; }
+      setTimeout(step, 1000 / FPS);
+    };
+    step();
+  });
+  rec.stop();
+  await stopped;
+  for (const tr of stream.getTracks()) { try { tr.stop(); } catch {} }
+  head.destroy();
+  const type = (rec.mimeType || support.type).split(";")[0] || "video/webm";
+  const blob = new Blob(chunks, { type });
+  if (!blob.size) throw new Error("video: empty");
+  return { blob, type, ext: /mp4/.test(type) ? "mp4" : "webm", ms: Math.round(totalMs), wpm: finalWpm, acc: finalAcc };
+}
+
+export default makeRunVideo;
