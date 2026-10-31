@@ -340,8 +340,15 @@ const readSession = (pg) => pg.evaluate(() => {
      word strip is one stop with the arrow keys inside it (the first
      word takes the tab, the rest are -1), so its other words are not
      in the Tab order and must not be expected there. */
-  const cardOrder = await page.$$eval("#tt-results a[href]:not([tabindex='-1']), #tt-results button:not([tabindex='-1']), #tt-results [tabindex]:not([tabindex='-1'])",
-    (els) => els.map((el) => "card/" + (el.id || (el.tagName + ":" + (el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 24))))));
+  /* Since the results card of 31 October (plans/app.md, decisions 20
+     and 21) the rest of the card sits in a Details section, closed
+     until it is opened; what is inside a closed one is drawn nowhere
+     and is not a tab stop, so the walk counts only what is drawn. A
+     <summary> is a tab stop of its own. */
+  const tabStops = () => page.$$eval("#tt-results a[href]:not([tabindex='-1']), #tt-results button:not([tabindex='-1']), #tt-results summary, #tt-results input:not([type=hidden]):not([tabindex='-1']), #tt-results [tabindex]:not([tabindex='-1'])",
+    (els) => els.filter((el) => el.checkVisibility())
+      .map((el) => "card/" + (el.id || (el.tagName + ":" + (el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 24))))));
+  let cardOrder = await tabStops();
   chk(cardOrder.length >= 3, "B. the card has actions to reach", JSON.stringify(cardOrder));
   const walked = [];
   for (let i = 0; i < cardOrder.length; i++) {
@@ -352,7 +359,7 @@ const readSession = (pg) => pg.evaluate(() => {
     "B. Tab alone walks every action in the card, in order",
     `walked ${JSON.stringify(walked)} wanted ${JSON.stringify(cardOrder)}`);
   chk(walked.includes("card/tt-share"), "B. Share is reachable by Tab alone");
-  chk(walked.some((k) => /^card\/.*Send feedback/.test(k)), "B. so is the card's Send feedback (not the toolbar's)");
+  chk(walked.includes("card/SUMMARY:Details"), "B. so is the card's Details section", JSON.stringify(walked));
   chk(walked.some((k) => /^card\/.*(Next test|Next segment|Next page|Next quote|Back to|All )/.test(k)),
     "B. and so is the next/back action", JSON.stringify(walked));
   chk(walked.every((k) => k.startsWith("card/")), "B. and Tab never left the card", JSON.stringify(walked));
@@ -419,22 +426,36 @@ const readSession = (pg) => pg.evaluate(() => {
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
 
-  // B4. Enter on Send feedback opens the feedback dialog.
+  // B4. Enter on Details opens it, and Tab then reaches Send feedback,
+  //     which Enter presses. Send feedback lives in Details since the
+  //     results card of 31 October, and opens the contact page with the
+  //     test filled in since the contact page of the same day.
   const fbSel = '#tt-results button[onclick*="openFeedbackModal"]';
-  chk(await page.isVisible(fbSel), "B. the results card has a Send feedback button");
+  chk(!(await page.isVisible(fbSel)), "B. Send feedback is not on the first screen, with Details closed");
   /* Tab from the Share button, which still has focus after Escape. */
-  await tabTo("Send feedback");
-  chk(/Send feedback/.test((await active()).key), "B. Tab reaches Send feedback", JSON.stringify((await active()).key));
+  await tabTo("SUMMARY:Details");
+  chk((await active()).key === "card/SUMMARY:Details", "B. Tab reaches Details", JSON.stringify((await active()).key));
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(500);
-  const fbOpen = await page.evaluate(() => {
-    const ta = document.getElementById("fb-message");
-    const d = ta && ta.closest("dialog");
-    return !!d && d.open;
-  });
-  chk(fbOpen, "B. Enter on Send feedback opens the feedback dialog");
-  await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
+  chk(await page.evaluate(() => document.getElementById("tt-results-details").open), "B. Enter on Details opens it");
+  chk(await page.isVisible(fbSel), "B. and the card's Send feedback button is there");
+  /* The replay in Details is built as it opens; count after it is in. */
+  await page.waitForSelector("#tt-results-replay [data-replay]", { timeout: 5000 }).catch(() => {});
+  cardOrder = await tabStops();
+  at = cardOrder.indexOf("card/SUMMARY:Details");
+  await tabTo("Send feedback");
+  chk(/^card\/.*Send feedback/.test((await active()).key), "B. Tab reaches the card's Send feedback (not the toolbar's)", JSON.stringify((await active()).key));
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/contact\//, { timeout: 5000 }).catch(() => {});
+  const fbUrl = new URL(page.url());
+  chk(fbUrl.pathname === "/contact/" && fbUrl.searchParams.get("about") === "test" && /wpm/.test(fbUrl.searchParams.get("test") || ""),
+    "B. Enter on Send feedback opens the contact page with the test filled in", page.url());
+  /* Put Details back as a new visitor finds it: closed. */
+  await page.goBack({ waitUntil: "load" }).catch(() => {});
+  await page.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.resultDetailsOpen = false; return p; });
+  }).catch(() => {});
 
   // B5. The behaviour the focus-stealing handler exists for: an
   //     ordinary character with a toolbar button focused still starts

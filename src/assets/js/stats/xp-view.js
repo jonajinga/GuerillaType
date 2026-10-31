@@ -46,7 +46,7 @@ export function xpResultHtml(xp, { suspect = false } = {}) {
   const up = xp.level && xp.levelBefore && xp.level.level > xp.levelBefore.level;
   return `<p class="results__xp" id="tt-xp" data-xp="${Math.max(0, Math.round(Number(xp.xp) || 0))}" data-tip="${parts.join(", ")}.">`
     + `<span class="results__xp-gain">+${fmt(xp.xp)} XP</span> `
-    + `<span class="results__xp-level">${up ? `Level up! ` : ""}${levelLine(xp.total)}</span>`
+    + `<span class="results__xp-level">${up ? `New level. ` : ""}${levelLine(xp.total)}</span>`
     + xpMeterHtml(xp.total)
     + `</p>`;
 }

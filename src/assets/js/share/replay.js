@@ -130,9 +130,14 @@ export class ReplayPlayer {
        prefs    the seven booleans from the "o" bitmask
        model    the validated query -- the shared numbers to check against
        button   the existing Play button, reused so the page's own
-                markup (and the D2 gate's selector) stays meaningful */
+                markup (and the D2 gate's selector) stays meaningful
+       own      true on the practice page's results card, where the run
+                is the reader's own: the panel says "your run" and "you
+                paused", and gives no verdict, because there are no
+                shared numbers to check against */
   constructor(opts = {}) {
     this.root = opts.root;
+    this.own = opts.own === true;
     this.events = (opts.entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
     this.text = typeof opts.text === "string" ? opts.text : "";
     this.prefs = opts.prefs || {};
@@ -205,7 +210,7 @@ export class ReplayPlayer {
     wrap.setAttribute("data-replay", "");
     wrap.innerHTML = `
       <div class="replay__head">
-        <p class="replay__eyebrow">Their run, replayed</p>
+        <p class="replay__eyebrow">${this.own ? "Your run, replayed" : "Their run, replayed"}</p>
         <div class="live-stats replay__live" data-replay-live aria-live="off" aria-label="Replay stats">
           <div class="live-stats__metric">
             <span class="live-stats__value tabular" data-live="wpm">0</span>
@@ -231,7 +236,7 @@ export class ReplayPlayer {
           <input type="range" min="0" step="1" value="0" data-replay-scrub aria-label="Scrub through the replay">
         </label>
         <button type="button" class="btn" data-replay-restart aria-label="Restart the replay from the first keystroke">Restart</button>
-        <span class="replay__badge" data-replay-badge hidden>They paused here</span>
+        <span class="replay__badge" data-replay-badge hidden>${this.own ? "You paused here" : "They paused here"}</span>
       </div>
       <p class="replay__verdict" data-replay-verdict aria-live="polite" hidden></p>
       <p class="replay__hint">Space plays or pauses. Left and right step ten keystrokes; Home and End jump to the ends.</p>
@@ -516,7 +521,7 @@ export class ReplayPlayer {
 
     this.verdict = ok ? "match" : "differ";
     this.verdictText = ok ? MATCH_TEXT : DIFFER_TEXT;
-    if (this.verdictEl) {
+    if (this.verdictEl && !this.own) {
       this.verdictEl.textContent = ok ? `✓ ${MATCH_TEXT}` : DIFFER_TEXT;
       this.verdictEl.classList.toggle("replay__verdict--match", ok);
       this.verdictEl.classList.toggle("replay__verdict--differ", !ok);

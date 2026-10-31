@@ -362,8 +362,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
      by deleting the eyebrows altogether. */
   chk(js.includes('<p class="results__eyebrow">Finished</p>'),
       "J2 the eyebrow is exactly >Finished< (copy plan glossary: no \"session\")");
-  chk(js.includes("${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked"),
-      "J2 the achievements eyebrow counts without a mark or a dash");
+  /* Since the results card of 31 October (plans/app.md, decision 22)
+     the new achievements are one line, "3 new achievements", that
+     opens to the ones the run earned. */
+  chk(js.includes('${earned.length} new achievement${earned.length === 1 ? "" : "s"}'),
+      "J2 the achievements line counts without a mark or a dash");
   chk(js.includes('data-tip="Achievements this run earned'),
       "J2 the achievements data-tip survived");
 
@@ -468,8 +471,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   if (card.ach !== null) {
     chk(!/★/.test(card.ach), "J3 the achievements eyebrow carries no star", JSON.stringify(card.ach));
     chk(!/[—–]/.test(card.ach), "J3 the achievements eyebrow carries no dash", JSON.stringify(card.ach));
-    chk(/^\d+ new achievements? unlocked$/.test(card.ach),
-        "J3 the achievements eyebrow reads N new achievement(s) unlocked", JSON.stringify(card.ach));
+    chk(/^\d+ new achievements?$/.test(card.ach),
+        "J3 the achievements line reads N new achievement(s)", JSON.stringify(card.ach));
   } else {
     console.log("  note  J3 this run unlocked no achievements; the eyebrow was not rendered");
   }

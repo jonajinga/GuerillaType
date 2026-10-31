@@ -97,6 +97,7 @@
     "offline": "node scripts/check-offline.mjs",
     "course": "node scripts/check-course.mjs",
     "screen-reader": "node scripts/check-screen-reader.mjs",
+    "results-card": "node scripts/check-results-card.mjs",
     "voice": "node scripts/check-voice.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",

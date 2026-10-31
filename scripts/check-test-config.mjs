@@ -22,10 +22,10 @@
      G. Strict space outranks space-skips-words.
      H. Blind mode paints no error; indicate typos off / below / replace.
      I. Quick restart: Esc restarts WITHOUT saving; Tab and Enter restart
-        alone; Repeat test brings the identical text back.
+        alone; Repeat brings the identical text back.
      J. Punctuation and numbers toggles change a words test and are
         hidden where they do nothing.
-     K. Practice missed words builds a run out of the missed word.
+     K. Practice my mistakes builds a run out of the missed word.
      L. Challenges run under their declared rules; the comeback is
         scored on its second half.
      M. Custom text word tests: repeat, random, shuffle, the three
@@ -359,7 +359,7 @@ await open(WORDS);
   await seen("#tt-repeat");
   await page.click("#tt-repeat");
   await seen('#tt-stage[data-state="ready"]');
-  chk(await target() === t, "I. Repeat test brings back the identical text");
+  chk(await target() === t, "I. Repeat brings back the identical text");
   await page.evaluate(() => window.ttRestart());
   await until((old) => window.__tt.target !== old, t);
   chk(true, "I. while an ordinary restart draws new text");
@@ -386,7 +386,7 @@ await open("/practice/?mode=quote");
 chk(await page.isHidden("#tt-punct") && await page.isHidden("#tt-nums"), "J. the toggles are hidden for a quote, where they do nothing");
 
 // ================================================================== K
-console.log("\nK. practice missed words");
+console.log("\nK. practice my mistakes");
 await open(WORDS);
 {
   const ws = (await target()).split(" ");

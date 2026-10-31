@@ -95,15 +95,8 @@ h1{letter-spacing:-.022em}
 .quotes-filter__btn,
 .ranked-panel__eyebrow,
 .ranked-result__eyebrow,
-.results__achievements-eyebrow,
-.results__eyebrow,
-.results__label,
-.results__progress,
-.results__weaklabel,
 .ring__caption,
 .rule__mark,
-.run-detail__chars-label,
-.run-detail__legend,
 .run-tags__label,
 .saved-item__pin,
 .saved-item__sample,
@@ -151,7 +144,7 @@ h6{text-transform:none;letter-spacing:normal}
 input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="password"],select,textarea{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}
 
 /* ---- Cards and panels: a tinted surface, no outline ---- */
-.card,.start-card,.inside-card,.drill-card,.challenge-card,.lesson-card,.wordlist-card,.quote-card,.library-card,.game-card,.contribute-card,.settings-card,.review-card,.thanks-card,.results,.corpus-suggest-cta{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.card,.start-card,.inside-card,.drill-card,.challenge-card,.lesson-card,.wordlist-card,.quote-card,.library-card,.game-card,.contribute-card,.settings-card,.review-card,.thanks-card,.corpus-suggest-cta{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
 a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.lesson-card:hover,a.wordlist-card:hover,a.game-card:hover,a.contribute-card:hover,.card--link:hover{background:var(--bg-2);border-color:transparent}
 
 /* ---- Dividers: the quiet hairline ---- */

@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+/* The results card (plans/app.md, decisions 20 to 23 of 31 October
+   2026): one screen, details below.
+
+   At 360x640 and 390x844 (a phone: touch, a mobile viewport) and
+   1440x900 (a desk), after real runs typed at a steady pace:
+
+     A. The first screen holds the speed, accuracy, time, the chart and
+        the four buttons (Next test, Repeat, Practice my mistakes,
+        Share), all inside the window and none under the sticky header
+        or the practice bar, with no scrolling of our own.
+     B. The card is about one screen tall: with Details closed it is no
+        taller than the window.
+     C. New achievements are one line, "N new achievements", closed,
+        that opens to the ones this run earned and no others: on a
+        later run, only achievements the profile did not hold before
+        it. Never the whole catalog.
+     D. A new personal best is said once, beside the speed.
+     E. Details is closed for a new visitor; opened, it holds the
+        characters, raw speed and consistency, XP, each word, the keys
+        that slowed you down, the tags, a replay and every other action
+        (View stats, Send feedback, Leave a review, Practice weak keys);
+        and it is remembered, open on the next run and closed on the one
+        after it was closed.
+     F. Enter, with the card's heading focused as the card leaves it,
+        presses Next test.
+     G. (at 1440x900) A failed run and a run too short to count keep
+        their own words: what happened, that it was not saved, no Share.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
+          (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
+import { chromium } from "playwright";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 240) : ""}`);
+}
+
+const browser = await chromium.launch();
+
+/* A run of ten words at 75 ms a key (well under the 250 wpm at which
+   the engine flags a run), with one wrong key, fixed, in the second
+   word, so the run has a mistake to practice. */
+async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, wrong = true } = {}) {
+  if (go) await p.goto(B + url, { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  const slip = t.indexOf(" ") + 2;
+  for (let i = 0; i < t.length; i++) {
+    if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
+    await p.keyboard.type(t[i], { delay: 75 });
+  }
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(500);
+  return t;
+}
+const achievementsHeld = (p) => p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().achievements || []).slice());
+
+/* Where everything on the first screen sits, against the window and the
+   sticky bars above it. */
+const firstScreen = (p) => p.evaluate(() => {
+  const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: r.height }; };
+  const bars = [".site-header", ".practice-bar"].map((s) => document.querySelector(s)).filter(Boolean)
+    .filter((el) => ["sticky", "fixed"].includes(getComputedStyle(el).position))
+    .map((el) => el.getBoundingClientRect().bottom);
+  const metric = (word) => [...document.querySelectorAll("#tt-results .results__head .results__metric")].find((m) => m.querySelector(".results__label")?.textContent.trim() === word);
+  const buttons = [...document.querySelectorAll("#tt-results .results__actions > .results__btn")];
+  const card = document.getElementById("tt-results");
+  return {
+    vh: innerHeight,
+    floor: Math.max(0, ...bars),
+    parts: {
+      speed: box(document.querySelector("#tt-results .results__title-num")),
+      accuracy: box(metric("accuracy")),
+      time: box(metric("time")),
+      chart: box(document.querySelector("#results-speed .run-detail__chart")),
+      ...Object.fromEntries(buttons.map((b, i) => [`button ${i + 1}`, box(b)])),
+    },
+    labels: buttons.map((b) => b.getAttribute("aria-label")),
+    primary: buttons[0] ? { primary: b0(buttons[0]), keys: buttons[0].getAttribute("aria-keyshortcuts") } : null,
+    speedText: (document.querySelector("#tt-results .results__title-num") || {}).textContent,
+    accText: (metric("accuracy")?.querySelector(".results__value") || {}).textContent,
+    timeText: (metric("time")?.querySelector(".results__value") || {}).textContent,
+    cardH: card.getBoundingClientRect().height,
+    detailsOpen: document.getElementById("tt-results-details").open,
+    detailsDrawn: document.querySelector("#tt-results-details .results__more").checkVisibility(),
+  };
+  function b0(b) { return b.classList.contains("btn--primary"); }
+});
+
+for (const size of [
+  { name: "360x640", viewport: { width: 360, height: 640 }, phone: true },
+  { name: "390x844", viewport: { width: 390, height: 844 }, phone: true },
+  { name: "1440x900", viewport: { width: 1440, height: 900 }, phone: false },
+]) {
+  console.log(`\n${size.name}`);
+  const ctx = await browser.newContext({
+    viewport: size.viewport, isMobile: size.phone, hasTouch: size.phone, deviceScaleFactor: size.phone ? 2 : 1,
+    serviceWorkers: "block", reducedMotion: "reduce",
+  });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+
+  // ── Run 1: a new profile's first run ──────────────────────────────
+  await typeRun(p);
+  const s = await firstScreen(p);
+  for (const [name, b] of Object.entries(s.parts)) {
+    chk(!!b && b.w > 0 && b.h > 0, `A. ${size.name}: the ${name} is drawn`, JSON.stringify(b));
+    if (b) chk(b.top >= s.floor - 1 && b.bottom <= s.vh + 1, `A. ${size.name}: the ${name} is on the first screen`, `top ${Math.round(b.top)} bottom ${Math.round(b.bottom)}, window ${Math.round(s.floor)} to ${s.vh}`);
+  }
+  chk(JSON.stringify(s.labels) === JSON.stringify(["Next test", "Repeat", "Practice my mistakes", "Share"]),
+    `A. ${size.name}: four buttons, in order: Next test, Repeat, Practice my mistakes, Share`, JSON.stringify(s.labels));
+  chk(!!s.primary && s.primary.primary && s.primary.keys === "Enter", `A. ${size.name}: Next test is the first action, on Enter`, JSON.stringify(s.primary));
+  chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^[\d.:]+s?$/.test(s.timeText || ""),
+    `A. ${size.name}: speed, accuracy and time read as numbers`, JSON.stringify([s.speedText, s.accText, s.timeText]));
+  chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
+  chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
+
+  const ach = await p.evaluate(async () => {
+    const d = document.getElementById("tt-achievements");
+    const { ACHIEVEMENTS } = await import("/assets/js/engine/achievements.js");
+    return {
+      present: !!d,
+      open: d ? d.open : null,
+      line: d ? d.querySelector("summary").textContent.trim() : null,
+      names: d ? [...d.querySelectorAll(".results__achievement-name")].map((e) => e.textContent.trim()) : [],
+      catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
+      /* The first entry for an id, as the card's byId() reads it: a few
+         ids are defined twice in the catalog. */
+      nameOf: ACHIEVEMENTS.reduce((m, a) => { if (!(a.id in m)) m[a.id] = a.name; return m; }, {}),
+    };
+  });
+  const held1 = await achievementsHeld(p);
+  chk(ach.present && ach.open === false, `C. ${size.name}: a first run's new achievements are one closed line`, JSON.stringify([ach.present, ach.open]));
+  const n = Number((ach.line || "").match(/^(\d+) new achievements?$/)?.[1]);
+  chk(n > 0 && n === ach.names.length, `C. ${size.name}: the line reads "N new achievements" and opens to N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
+  chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
+  const names = (ids) => new Set(ids.map((id) => ach.nameOf[id]).filter(Boolean));
+  const held1Names = names(held1);
+  chk(ach.names.every((nm) => held1Names.has(nm)), `C. ${size.name}: each listed achievement is one this profile now holds`,
+    JSON.stringify(ach.names.filter((nm) => !held1Names.has(nm))));
+  await p.click("#tt-achievements > summary");
+  const achOpen = await p.evaluate(() => [...document.querySelectorAll("#tt-achievements .results__achievement")].filter((e) => e.checkVisibility()).length);
+  chk(achOpen === n, `C. ${size.name}: pressed, the line shows the ${n} it counts`, String(achOpen));
+  await p.click("#tt-achievements > summary");
+
+  const pb = await p.evaluate(() => {
+    const card = document.getElementById("tt-results");
+    /* Every element whose own words say it, wherever on the card. */
+    const sayings = [...card.querySelectorAll("*")].filter((e) => [...e.childNodes]
+      .some((c) => c.nodeType === 3 && /new personal best|new best for this test|personal record/i.test(c.textContent))).length;
+    const pr = card.querySelectorAll(".results__pr");
+    return { prs: pr.length, inHead: pr[0] ? !!pr[0].closest(".results__head") : false, text: pr[0] ? pr[0].textContent.trim() : "", sayings };
+  });
+  chk(pb.prs === 1 && pb.inHead && pb.text === "New personal best", `D. ${size.name}: a first run's personal best is said beside the speed`, JSON.stringify(pb));
+  chk(pb.sayings === 1, `D. ${size.name}: and said once`, String(pb.sayings));
+
+  // ── Details, opened ──────────────────────────────────────────────
+  await p.click("#tt-results-details > summary");
+  await p.waitForSelector("#tt-results-replay [data-replay]", { timeout: 8000 }).catch(() => {});
+  const det = await p.evaluate(async () => {
+    const d = document.getElementById("tt-results-details");
+    const drawn = (sel) => { const e = d.querySelector(sel); return !!e && e.checkVisibility(); };
+    const more = [...d.querySelectorAll(".results__more .results__more-btn")].map((e) => e.textContent.trim());
+    const prof = (await import("/assets/js/profiles.js")).getActive();
+    return {
+      open: d.open,
+      chars: (d.querySelector("[data-run-chars]") || {}).textContent?.replace(/\s+/g, " ").trim() || "",
+      raw: drawn(".results__metric"),
+      xp: drawn("#tt-xp"),
+      words: d.querySelectorAll(".run-words__word").length,
+      weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
+      tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
+      replay: drawn("[data-replay]") && drawn("#tt-replay-play"),
+      more,
+      remembered: !!(prof.preferences && prof.preferences.resultDetailsOpen === true),
+      share: document.querySelectorAll("#tt-share").length,
+      shareInDetails: !!d.querySelector("#tt-share"),
+    };
+  });
+  chk(det.open, `E. ${size.name}: Details opens`);
+  chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
+  chk(det.raw && det.xp, `E. ${size.name}: raw speed, consistency and XP`, JSON.stringify([det.raw, det.xp]));
+  chk(det.words === 10 && det.weak, `E. ${size.name}: each word and the keys that slowed you down`, JSON.stringify([det.words, det.weak]));
+  chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
+  chk(det.replay, `E. ${size.name}: and a replay of the run`);
+  for (const a of ["View stats", "Send feedback", "Leave a review", "Practice weak keys"]) {
+    chk(det.more.includes(a), `E. ${size.name}: ${a} is in Details`, JSON.stringify(det.more));
+  }
+  chk(det.share === 1 && !det.shareInDetails, `E. ${size.name}: Share is on the first screen, once`, JSON.stringify([det.share, det.shareInDetails]));
+  chk(det.remembered, `E. ${size.name}: opening Details is remembered in the profile`);
+
+  // ── Run 2: Details stays open; only this run's achievements ──────
+  await p.click("#tt-results .results__actions .btn--primary");
+  await typeRun(p, { go: false });
+  const r2 = await p.evaluate(() => ({
+    open: document.getElementById("tt-results-details").open,
+    names: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()),
+  }));
+  const held2 = await achievementsHeld(p);
+  chk(r2.open, `E. ${size.name}: the next run's Details is open, as it was left`);
+  const newNames = names(held2.filter((id) => !held1.includes(id)));
+  chk(r2.names.every((nm) => newNames.has(nm) && !held1Names.has(nm)),
+    `C. ${size.name}: a later run lists only achievements it earned, none held before it`, JSON.stringify(r2.names));
+  chk(!(await p.$("#tt-achievements")) || r2.names.length > 0, `C. ${size.name}: no achievements line without an achievement`);
+  await p.click("#tt-results-details > summary");
+  chk(await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.resultDetailsOpen === false),
+    `E. ${size.name}: closing it is remembered too`);
+
+  // ── Run 3: Details closed again; Enter presses Next test ─────────
+  await p.click("#tt-results .results__actions .btn--primary");
+  await typeRun(p, { go: false });
+  const r3 = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, focus: document.activeElement && document.activeElement.className, target: window.__tt.target }));
+  chk(r3.open === false, `E. ${size.name}: and the run after that has it closed`);
+  chk(/results__heading/.test(r3.focus || ""), `F. ${size.name}: the card's heading has focus when the card appears`, r3.focus);
+  await p.waitForTimeout(1100);
+  await p.keyboard.press("Enter");
+  await p.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", r3.target, { timeout: 6000 }).catch(() => {});
+  const after = await p.evaluate(() => ({ hidden: document.getElementById("tt-results").hidden, state: document.getElementById("tt-stage").dataset.state }));
+  chk(after.hidden && after.state === "ready", `F. ${size.name}: Enter on the card starts the next test`, JSON.stringify(after));
+
+  // ── G. The failed and too-short states, once ─────────────────────
+  if (!size.phone) {
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.difficulty = "master"; return pr; });
+    });
+    await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]');
+    await p.click(".tt-stage").catch(() => {});
+    const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await p.keyboard.type(t.slice(0, 8), { delay: 90 });
+    await p.keyboard.type(t[8] === "x" ? "q" : "x");
+    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    const f = await p.evaluate(() => ({
+      eyebrow: document.querySelector("#tt-results .results__eyebrow")?.textContent.trim(),
+      heading: document.getElementById("tt-failed")?.textContent.trim() || "",
+      sub: document.querySelector("#tt-results .results__sub")?.textContent.trim(),
+      share: !!document.getElementById("tt-share"),
+      repeat: !!document.getElementById("tt-repeat"),
+    }));
+    chk(f.eyebrow === "Failed" && /^Failed: /.test(f.heading) && /not saved/.test(f.sub || ""), "G. a failed run says why, and that it was not saved", JSON.stringify(f));
+    chk(!f.share && f.repeat, "G. it has no Share, and can be repeated", JSON.stringify(f));
+    await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.preferences.difficulty = "normal"; return pr; });
+    });
+    await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "networkidle" });
+    await p.waitForSelector('#tt-stage[data-state="ready"]');
+    await p.click(".tt-stage").catch(() => {});
+    const t2 = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    await p.keyboard.type(t2.slice(0, 3), { delay: 90 });
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    const sh = await p.evaluate(() => ({
+      eyebrow: document.querySelector("#tt-results .results__eyebrow")?.textContent.trim(),
+      heading: document.getElementById("tt-failed")?.textContent.trim() || "",
+      share: !!document.getElementById("tt-share"),
+    }));
+    chk(sh.eyebrow === "Not saved" && sh.heading === "Too short to count" && !sh.share, "G. a run too short to count says so, with no Share", JSON.stringify(sh));
+  }
+
+  chk(errs.length === 0, `${size.name}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

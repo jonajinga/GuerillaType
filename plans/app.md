@@ -126,6 +126,8 @@ Decision 22 stands for the layout: speed large, accuracy and time beside it, the
 - **New achievements as one line** ("3 new achievements"), opening to the ones earned, not the whole catalog.
 - **A personal best is said once**, beside the speed, not in a separate banner.
 
+**Built on 31 October** (task/results-card, on the redesign branch), as decisions 20 to 23 below say. The first screen's third button follows the test: Practice my mistakes after a plain test with a mistake in it, Practice slow words after one with none, Next lesson, drill or challenge in those, and nothing for a book page or a segment of your own text. Every other action the card had (View stats, Send feedback, Leave a review, Practice slow words, Practice weak keys, the chapter list, the segment picker, All lessons, drills or challenges) is in Details, which is remembered in the profile's preferences (`resultDetailsOpen`). Enter on the card presses the first action. The replay in Details is the /r/ player, fed the keystroke log in hand, and is built only when Details is opened. `check-results-card` holds the first screen at 360x640, 390x844 and 1440x900. Share still opens today's sheet; 6b changes it.
+
 ### 6b. Sharing a run
 
 What exists: the share sheet builds a link whose part after the "#" carries the whole run, every keystroke and its timing, and the `/r/` page replays it exactly. `check-share-replay` proves that the replay ends with the same correct and wrong characters as the original, from nothing but the link. Nothing is stored on a server; the part after the "#" never reaches one.

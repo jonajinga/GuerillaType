@@ -121,6 +121,12 @@ export function attachInput(inputEl, host, handlers) {
     /* And never from inside a menu, a dialog or the theme picker: a
        letter typed there is meant for them. */
     if (t && t.closest && t.closest('dialog, [role="dialog"], [role="menu"], [role="listbox"], .theme-picker, .nav-panel')) return;
+    /* And never once the run is over. The engine takes no more keys
+       then, so focus on the input bought nothing, and it cost a jump:
+       a key or two typed past the end of a timed test pulled focus
+       back, the caret follow scrolled the page to the text, and the
+       results card went off the screen under the reader. */
+    if (host.dataset.state === "done") return;
     focus();
   });
 

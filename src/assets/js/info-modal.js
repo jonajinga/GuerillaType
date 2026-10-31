@@ -37,7 +37,7 @@ const TOPICS_DESKTOP = {
         <li><strong>The bar</strong> under the menu shows your speed, your accuracy, and the time left or how far you have come. Its buttons restart, pause and end the test, open this help, and send me a note.</li>
         <li><strong>Pause</strong> stops the clock only when you press it. Clicking away from the text pauses nothing; your next key brings you back.</li>
         <li><strong>As you type</strong>, correct letters change color and mistakes are underlined. Typing sounds can be turned on in <a href="/settings/">Settings</a>.</li>
-        <li><strong>When a test ends</strong>, the results card shows your speed, accuracy, weak keys and a chart of each word, and offers what to do next. Turn on <strong>Auto</strong> in the bar and the card is skipped: the next test, lesson or page loads in its place, with one line about the run you just finished.</li>
+        <li><strong>When a test ends</strong>, the results card shows your speed, accuracy and time, a chart of the run, and what to do next: <strong>Next test</strong> (or Enter), <strong>Repeat</strong>, <strong>Practice my mistakes</strong> and <strong>Share</strong>. <strong>Details</strong> below holds the rest: the keys that slowed you down, each word's speed, tags and a replay. Turn on <strong>Auto</strong> in the bar and the card is skipped: the next test, lesson or page loads in its place, with one line about the run you just finished.</li>
       </ul>
       <p class="info-modal__shortcut-row">
         <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts ·

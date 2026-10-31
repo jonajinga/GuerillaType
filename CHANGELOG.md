@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The results card on one screen (2026-10-31)
+
+- The card after a test fits on one screen, on a phone or a desktop: your speed, large, with accuracy and time beside it, the speed chart under them, and four buttons: Next test (or press Enter), Repeat, Practice my mistakes and Share. After a run with no mistakes, Practice slow words takes the place of Practice my mistakes.
+- Everything else is under Details: the characters, raw speed and consistency, XP, the speed of each word, the keys that slowed you down, tags for the run, a replay of the run you just typed, and the other actions (Practice weak keys, View stats, Send feedback, Leave a review, and for a book or a text of your own its chapter list or segment picker). Details starts closed, and stays open on later runs if you leave it open.
+- New achievements are one line, such as "3 new achievements", that opens to the ones the run earned. The card used to list them all at once, thirty on a first run.
+- A new personal best is said once, beside your speed.
+- A key or two typed just after a timed test ends no longer scrolls the card off the screen.
+- The card is flat and quiet, like the rest of the new look: a grey panel, no borders, sentence case.
+
 ## The full mark, and pages that draw sooner (2026-10-31)
 
 - New icons everywhere the site appears outside its pages: the browser tab, the home screen and the installed app now show the whole GuerillaType mark, the gorilla carrying the keyboard, in black on white. The tab icon was red, and the installed app showed only the gorilla's face.

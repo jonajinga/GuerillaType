@@ -348,8 +348,12 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     i++;
   }
   await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
-  const drawn = await p.waitForSelector("#results-detail path.run-chart__wpm", { timeout: 25000 }).then(() => true).catch(() => false);
-  chk(drawn, "the per-second chart is drawn on the card");
+  /* Since the results card of 31 October the chart is on the card's
+     first screen (#results-speed) and the characters and the words are
+     in its Details section (#results-detail), opened here. */
+  const drawn = await p.waitForSelector("#results-speed path.run-chart__wpm", { timeout: 25000 }).then(() => true).catch(() => false);
+  chk(drawn, "the per-second chart is drawn on the card's first screen");
+  await p.click("#tt-results-details > summary");
   const d = await p.evaluate(async () => {
     const host = document.getElementById("results-detail");
     const prof = await import("/assets/js/profiles.js");
@@ -358,7 +362,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     return {
       chars: ((host.querySelector("[data-run-chars]") || {}).textContent || "").split(/\s+/).join(" ").trim(),
       vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)),
-      errs: host.querySelectorAll(".run-chart__err").length,
+      errs: document.querySelectorAll("#results-speed .run-chart__err").length,
       words: host.querySelectorAll(".run-words__word").length,
       errWords: host.querySelectorAll(".run-words__word--err").length,
       label: errWord ? errWord.getAttribute("aria-label") : "",
@@ -372,11 +376,11 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   chk(d.errs === 1, "one error cross on the chart", String(d.errs));
   chk(Array.isArray(d.cs) && d.cs.length === 4 && d.cs.join() === d.vals.join(), "the recorded cs matches the card", JSON.stringify([d.cs, d.vals]));
   chk(d.perWord, "the per-word chart is still there");
-  await p.focus("#results-detail .run-detail__chart");
+  await p.focus("#results-speed .run-detail__chart");
   await p.keyboard.press("ArrowLeft");
-  const readout = await p.$eval("#results-detail .run-detail__readout", (el) => el.textContent);
+  const readout = await p.$eval("#results-speed .run-detail__readout", (el) => el.textContent);
   chk(/^\d+s: \d+ wpm, \d+ raw/.test(readout), "focus plus an arrow key reads a second aloud", readout);
-  const sl = await p.$eval("#results-detail .run-detail__chart", (el) => ({ role: el.getAttribute("role"), text: el.getAttribute("aria-valuetext"), now: el.getAttribute("aria-valuenow") }));
+  const sl = await p.$eval("#results-speed .run-detail__chart", (el) => ({ role: el.getAttribute("role"), text: el.getAttribute("aria-valuetext"), now: el.getAttribute("aria-valuenow") }));
   chk(sl.role === "slider" && sl.text === readout && Number(sl.now) >= 1, "the chart is a slider whose value text is the readout, so a screen reader hears it", JSON.stringify(sl));
   const strip = await p.evaluate(() => {
     const ws = [...document.querySelectorAll("#results-detail .run-words__word")];
