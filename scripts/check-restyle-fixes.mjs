@@ -160,7 +160,7 @@ for (const theme of THEMES) {
   chk(bg["profile-select"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] F9: #profile-select has no fill, like its siblings`, bg["profile-select"]);
   chk(bg["theme-builder-paste"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] F9: #theme-builder-paste has no fill, like its siblings`, bg["theme-builder-paste"]);
 
-  const hint = await p.evaluate(() => [...document.querySelectorAll(".field__hint")].map((e) => e.textContent).find((t) => /Other surfaces stay in/i.test(t)) || "");
+  const hint = await p.evaluate(() => [...document.querySelectorAll(".field__hint")].map((e) => e.textContent).find((t) => /The rest of the site stays in/i.test(t)) || "");
   chk(hint.length > 0, `/settings/ [${theme}] the typing-font hint sentence is present`, hint.slice(0, 80));
   chk(!/Lora/i.test(hint), `/settings/ [${theme}] the hint no longer names a font that isn't served`, hint);
   chk(/EB Garamond/i.test(hint), `/settings/ [${theme}] the hint names the font actually served`, hint);

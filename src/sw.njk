@@ -142,10 +142,16 @@ self.addEventListener("fetch", (event) => {
   // Data the scripts fetch (/data/*.json): network-first, the cached
   // copy for offline only. The fetches carry no ?v=, so cache-first
   // handed a new build's code the old build's data after a deploy.
+  // A plain fetch was not enough either: it goes through the HTTP
+  // cache, which src/_headers lets keep data for five minutes without
+  // asking, so for five minutes after a deploy a returning browser ran
+  // the new scripts on the old lessons and challenges (check-upgrade,
+  // section E). "no-cache" asks the server every time; when nothing
+  // changed the answer is a 304 with no body.
   if (url.pathname.startsWith("/data/")) {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: "no-cache" });
         if (fresh.ok) {
           const cache = await caches.open(RUNTIME_CACHE);
           cache.put(req, fresh.clone());

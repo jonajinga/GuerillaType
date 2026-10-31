@@ -16,9 +16,9 @@ So the question is fair: why bother?
 
 **Stamina.** Touch typing uses ten fingers in rotation. Each finger does less work. Your hands tire less, and you can type for longer before you start making mistakes.
 
-**Attention.** Looking at the keyboard means switching between two visual contexts -- the screen and the keys. Touch typing eliminates the second context. You read what you are writing as you write it.
+**Attention.** Looking at the keyboard means switching between two places to look: the screen and the keys. Touch typing eliminates the second context. You read what you are writing as you write it.
 
-**Edits in flight.** When your eyes never leave the screen, you catch typos as they happen. Hunt-and-peckers fix typos in waves -- type a paragraph, look up, find the errors, fix them, look back down, type more. Touch typists fix as they go.
+**Edits in flight.** When your eyes never leave the screen, you catch typos as they happen. Hunt-and-peckers fix typos in waves: type a paragraph, look up, find the errors, fix them, look back down, type more. Touch typists fix as they go.
 
 ## What you give up
 
@@ -42,7 +42,7 @@ These are typical, not promised. Some people are faster, some slower.
 
 ## Should you bother
 
-If you type more than thirty minutes a day for work or hobby, yes. The break-even point is roughly two months in -- at that point you have made up the time you spent learning. Everything after is pure return.
+If you type more than thirty minutes a day for work or hobby, yes. The break-even point is roughly two months in. By then you have made up the time you spent learning. Everything after is pure return.
 
 If you barely use a computer, probably not. The skill is for people who use the keyboard all day.
 

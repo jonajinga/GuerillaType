@@ -104,7 +104,7 @@ function render() {
   const filtered = allQuotes.filter(quoteMatches);
   if (!filtered.length) {
     list.innerHTML = bucketFilter === "favorites" && !favSet.size
-      ? `<p class="muted" style="padding:var(--space-5);text-align:center">No favourites yet. Open a quote and press Add to favourites, or do it from a quote's results card.</p>`
+      ? `<p class="muted" style="padding:var(--space-5);text-align:center">No favorites yet. Open a quote and press Add to favorites, or do it from a quote's results card.</p>`
       : `<p class="muted" style="padding:var(--space-5);text-align:center">No quotes match your search.</p>`;
     return;
   }

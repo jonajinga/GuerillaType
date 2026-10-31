@@ -19,7 +19,7 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
   if (!d3) return false;
 
   if (!sessions || !sessions.length) {
-    host.innerHTML = `<p class="muted">No sessions yet -- go type something.</p>`;
+    host.innerHTML = `<p class="muted">No runs yet. Your finished tests will be listed here.</p>`;
     return true;
   }
 

@@ -10,7 +10,7 @@ pageSlug: "idiom-detail"
 eleventyComputed:
   # See quote-detail.njk: `| safe` stops the double escape that put a
   # literal &#39; in og:title.
-  title: "{{ idiom.text | safe }} — meaning and typing practice"
+  title: "{{ idiom.text | safe }}: meaning and typing practice"
   description: "{{ idiom.text | safe }}: {{ idiom.meaning | safe }}. Type the phrase on GuerillaType."
   ogImage: "/og/idiom/{{ idiom.id }}.png"
   ogImageAlt: "The idiom {{ idiom.text | safe }}, on a GuerillaType card"
@@ -25,7 +25,7 @@ eleventyComputed:
 } %}
 {% set typeHref = "/practice/?mode=idiom&iid=" + idiom.id + "&from=idiom" %}
 {% set shareTitle = idiom.text %}
-{% set shareText = idiom.text + " — " + idiom.meaning %}
+{% set shareText = idiom.text + ": " + idiom.meaning %}
 
 <article class="corpus-page corpus-page--idiom" data-corpus-kind="idiom" data-corpus-id="{{ idiom.id }}">
   <header class="corpus-page__head">

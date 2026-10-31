@@ -9,7 +9,7 @@ layout: layouts/base.njk
 pageSlug: "parable-detail"
 eleventyComputed:
   # See quote-detail.njk for why every one of these carries `| safe`.
-  title: "{{ parable.title | safe }} — a parable to type"
+  title: "{{ parable.title | safe }}: a parable to type"
   description: "{{ parable.text | truncate(160) | safe }}"
   ogImage: "/og/parable/{{ parable.id }}.png"
   ogImageAlt: "The parable {{ parable.title | safe }}, on a GuerillaType card"

@@ -10,7 +10,7 @@ Look at the per-finger error chart on your [stats page](/stats/). Most typists h
 
 ## Why
 
-The right pinky has the worst job in touch typing. It is the weakest finger. It is responsible for the most distant column of keys -- P, semicolon, slash, plus the Enter and right-Shift keys when those come up.
+The right pinky has the worst job in touch typing. It is the weakest finger. It is responsible for the most distant column of keys: P, semicolon, slash, plus the Enter and right-Shift keys when those come up.
 
 It also handles many of the closing-punctuation marks: colon, single-quote, double-quote, question mark. These are exactly the keys that show up at the ends of sentences, when your hands are already tired and your accuracy has been slipping for a paragraph.
 
@@ -20,11 +20,11 @@ The result is predictable. Average error rate on a typical typist's pinky column
 
 There is no shortcut. The pinky needs targeted practice. Three drills, one of them every other day, will close the gap in a few weeks.
 
-**[Right pinky finger](/drills/finger-r-pinky/)** -- the dedicated drill. Six keys, no others. Run it for five minutes.
+**[Right pinky finger](/drills/finger-r-pinky/):** the dedicated drill. Six keys, no others. Run it for five minutes.
 
-**[Punctuation drill](/drills/punctuation/)** -- forces shifts to the marks the pinky owns.
+**[Punctuation drill](/drills/punctuation/):** forces shifts to the marks the pinky owns.
 
-**[Quote-punctuation drill](/drills/punct-quotes/)** -- specifically trains the apostrophe-and-quote rhythm at the ends of sentences.
+**[Quote-punctuation drill](/drills/punct-quotes/):** specifically trains the apostrophe-and-quote rhythm at the ends of sentences.
 
 ## Form
 
@@ -42,4 +42,4 @@ This rule cuts your right pinky's per-keystroke load roughly in half on capitali
 
 The pinky takes longer to train than the rest of the hand because it gets fewer reps in normal typing. You have to deliberately drill it. Most typists who close the gap do so in three to six weeks of targeted practice, then maintain it with one drill a week.
 
-There is nothing to be done about it being weaker. There is a lot to be done about it being slower than the other fingers, because slow comes from technique. Fix the technique and the pinky will sit at twice the error rate of the index finger -- which is the right ratio. It is a smaller finger. It should not be trying to keep up at the same rate.
+There is nothing to be done about it being weaker. There is a lot to be done about it being slower than the other fingers, because slow comes from technique. Fix the technique and the pinky will sit at twice the error rate of the index finger, which is the right ratio. It is a smaller finger. It should not be trying to keep up at the same rate.

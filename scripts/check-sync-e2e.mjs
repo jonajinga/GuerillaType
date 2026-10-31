@@ -196,14 +196,17 @@ async function signIn(d, email) {
   await settle(150);
 }
 
-/* Type one real run on the practice page. Ten words, every key right. */
+/* Type one real run on the practice page. Ten words, every key right,
+   at about 170 wpm: a run over 250 wpm is flagged suspect and counts
+   toward no day (session-recorder.js, owner's decision of 15 October),
+   which an 8 ms delay (1,500 wpm) was, so the day checks failed. */
 async function typeRun(d) {
   await d.page.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
   await d.page.waitForSelector('#tt-stage[data-state="ready"]');
   await d.page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
   const target = await d.page.evaluate(() => window.__tt.target);
   await d.page.click(".tt-stage").catch(() => {});
-  await d.page.keyboard.type(target, { delay: 8 });
+  await d.page.keyboard.type(target, { delay: 70 });
   await d.page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
   await settle(400);
   return target;
@@ -293,7 +296,8 @@ try {
   chk(Object.keys(L[0].sync.seen || {}).length === 1, "the laptop folded the phone's blob in", JSON.stringify(L[0].sync.seen));
   chk(L[0].lifetime.sessions === 2 && L[0].sessions.length === 2, "and shows two runs", `${L[0].lifetime.sessions}`);
   chk(L[0].lifetime.chars === first.length + second.length, "with the characters of both", `${L[0].lifetime.chars} = ${first.length} + ${second.length}`);
-  chk((L[0].daily[isoDay] || {}).sessions === 2, "on one day");
+  chk((L[0].daily[isoDay] || {}).sessions === 2, "on one day", JSON.stringify(L[0].daily));
+  chk(L[0].sessions.every((s) => !s.suspect), "neither run was flagged suspect (typed under 250 wpm)");
 
   // Round trips. Nothing may grow.
   for (let i = 0; i < 2; i++) { await syncNow(laptop); await openSettings(phone); await syncNow(phone); await openSettings(laptop); }

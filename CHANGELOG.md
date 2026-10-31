@@ -11,10 +11,22 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Two devices typing on the same day add up once. Each device uploads only what it did itself, and the totals are put together in the browser, never on the server, which holds the copies and merges nothing. Settings follow the last change, field by field, so a theme chosen on the laptop and a sound chosen on the phone both keep.
 - Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.
 - Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.
-- Public profiles, if you want one: Settings, then Account, then Show a public profile publishes your level, XP, streak, timed and word-count bests, achievement count and a year of daily activity at /u/ and your handle. Numbers only; off until you turn it on, and turning it off deletes the page at once. Bests the server replayed itself are marked verified; the rest are labelled as recorded in your browser.
+- Public profiles, if you want one: Settings, then Account, then Show a public profile publishes your level, XP, streak, timed and word-count bests, achievement count, and how many runs you typed on each of the last 365 days, at /u/ and your handle. Numbers only; off until you turn it on, and turning it off deletes the page at once. Bests the server replayed itself are marked verified; the rest are labelled as recorded in your browser.
 - Friends: follow someone by typing their handle exactly, under Settings, then Account. A friend is someone you follow who follows you back; the leaderboards' friends filter shows you both. Block and Unblock are there too.
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
+
+## Plain words everywhere (2026-10-31)
+
+- Every page, blog post, catalog and menu is now written in the one plain voice the most-read pages took on 16 October. There are no dashes. A test or a run is never a "session". The names are the practice page, your texts, the library and stats, and the spelling is American.
+- Blog posts that had gone out of date now describe the site as it is. The keyboard shortcuts post lists the keys that work (Tab then Enter, Esc, Ctrl+K, ? and the Alt shortcuts) in place of shortcuts that never existed. The backup post says an import merges a profile and does not replace it. The modes post lists the modes the mode bar has today. The posts on themes, word lists and challenges take their counts from the data. Reach drills are stage 6, as they are in the course.
+- Lesson titles read "Author: Work", stage names read "Stage 1: Home row", and the lessons page counts its lessons from the data.
+- Achievement descriptions say "run". No description calls anything "world-class" any more.
+- An empty list says what will appear in it: "No runs yet. Your finished tests will be listed here."
+- The quote switch and its messages say "favorites".
+- The shortcuts overlay uses the names in the menu: practice page, stats, your texts.
+- The site map no longer calls the license MIT.
+- After an update, a browser that had the site open shortly before reads the new lessons, challenges and other data at once. Before, it could run the new pages on the old data for up to five minutes.
 
 ## A typing test you can hear (2026-10-17)
 

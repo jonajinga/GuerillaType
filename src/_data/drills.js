@@ -23,7 +23,7 @@ export default [
     id: "bottom-row",
     name: "Bottom Row",
     keys: "zxcvbnm,./",
-    desc: "No vowels live on the bottom row, so this drill is letter clusters -- type the sequences as written.",
+    desc: "No vowels live on the bottom row, so this drill is letter clusters. Type the sequences as written.",
     words: ["zx", "cv", "bn", "mm", "vbn", "cxz", "mnb", "vcx", ",,", "..", "//", "z,", "x,", "c.", "v/", "bn,", "mn.", "z/", "x/.", "vbnm"],
   },
   {
@@ -44,7 +44,7 @@ export default [
     id: "vowels",
     name: "Vowels",
     keys: "aeiou",
-    desc: "Pure vowels. No English word is all-vowel, so this drill is vowel clusters -- sing them.",
+    desc: "Pure vowels. No English word is all-vowel, so this drill is vowel clusters. Sing them.",
     words: ["a", "e", "i", "o", "u", "ai", "ae", "io", "oi", "ea", "eu", "au", "ou", "ie", "oe", "ua", "iou", "aeiou", "uoiea", "aei", "ouo", "iao"],
   },
   {
@@ -156,21 +156,21 @@ export default [
     id: "numpad-rows",
     name: "Numpad: row drills",
     keys: "0123456789",
-    desc: "Step through each numpad row in sequence -- top (7-8-9), middle (4-5-6), bottom (1-2-3), then 0 thumb anchor.",
+    desc: "Step through each numpad row in sequence: top (7-8-9), middle (4-5-6), bottom (1-2-3), then 0 thumb anchor.",
     words: ["789", "456", "123", "000", "987", "654", "321", "147", "258", "369", "159", "357", "753", "951"],
   },
   {
     id: "numpad-mixed",
     name: "Numpad: mixed digits",
     keys: "0123456789",
-    desc: "Jumbled digit sequences -- builds the cross-row jumps that pure-row drills miss.",
+    desc: "Jumbled digit sequences, to build the cross-row jumps that pure-row drills miss.",
     words: ["8273", "1956", "4082", "7193", "5604", "3819", "2746", "9135", "6028", "4571", "8362", "1947", "5083", "7261", "9408", "3675"],
   },
   {
     id: "numpad-decimals",
     name: "Numpad: decimals",
     keys: "0123456789.",
-    desc: "Currency and measurement style. Drills the decimal point under the ring finger alongside the digit grid -- the core spreadsheet-entry pattern.",
+    desc: "Currency and measurement style. Drills the decimal point under the ring finger alongside the digit grid: the core spreadsheet-entry pattern.",
     words: ["12.50", "3.14", "99.99", "0.05", "2.718", "65.40", "0.001", "150.75", "9.99", "23.45", "1.618", "0.5", "100.01", "42.42", "365.25", "7.25", "18.75", "0.125"],
   },
   {
@@ -191,7 +191,7 @@ export default [
     id: "numpad-operators",
     name: "Numpad: operator column",
     keys: "0123456789+-*/",
-    desc: "Isolates the right-pinky stretch to the / * - + column on the pad's outer edge -- the reach that costs 10-key beginners the most accuracy.",
+    desc: "Isolates the right-pinky stretch to the / * - + column on the pad's outer edge, the reach that costs 10-key beginners the most accuracy.",
     words: ["+-", "*/", "-+", "/*", "+*", "-/", "4+4", "6-2", "8*3", "9/3", "1+2-3", "5*2/5", "7-4+1", "0+0", "2*2*2", "9/9+9", "10-5+5", "3*3/9"],
   },
 
@@ -218,7 +218,7 @@ export default [
     desc: "Right ring finger including the period. Trains end-of-sentence rhythm.",
     words: ["ol ol ol", "o. o. o.", "l. l. l.", "olo olo olo", "lol lol lol", "loo loo loo", "ool. lool. ollo.", "loll. olol."] },
   { id: "finger-r-pinky",  name: "Right pinky finger",    keys: "p;/P:?",
-    desc: "Right pinky -- the trickiest finger. Outer column with semicolons, colons, slashes.",
+    desc: "Right pinky, the trickiest finger. Outer column with semicolons, colons, slashes.",
     words: [";; ;;", "// //", "p; p; p;", "p/ p/ p/", ";/ /; ;/", "p;p; /p/p", "p:p p:; p?p", "/p/p/p ;p;p;p"] },
 
   // ── Bigram targeted drills

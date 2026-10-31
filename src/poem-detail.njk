@@ -9,7 +9,7 @@ layout: layouts/base.njk
 pageSlug: "poem-detail"
 eleventyComputed:
   # See quote-detail.njk for why every one of these carries `| safe`.
-  title: "{{ poem.title | safe }} — {{ poem.author | safe }}"
+  title: "{{ poem.title | safe }} by {{ poem.author | safe }}"
   description: "{{ poem.text | truncate(160) | safe }}"
   ogImage: "/og/poem/{{ poem.id }}.png"
   ogImageAlt: "The poem {{ poem.title | safe }} by {{ poem.author | safe }}, on a GuerillaType card"
@@ -25,7 +25,7 @@ eleventyComputed:
   source: poem.source
 } %}
 {% set typeHref = "/practice/?mode=poem&pid=" + poem.id + "&from=poem" %}
-{% set shareTitle = poem.title + " — " + poem.author %}
+{% set shareTitle = poem.title + " by " + poem.author %}
 {# The share text is a one-line blurb: a poem's newlines would sit raw inside an HTML attribute. #}
 {% set shareText = poem.text | replace("\n", " ") | truncate(160) %}
 
