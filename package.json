@@ -100,6 +100,7 @@
     "voice": "node scripts/check-voice.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",
+    "book-reader": "node scripts/check-book-reader.mjs",
     "word-filter": "node scripts/check-word-filter.mjs",
     "filter-words": "node scripts/filter-words.mjs",
     "public-profile": "node scripts/check-public-profile.mjs",

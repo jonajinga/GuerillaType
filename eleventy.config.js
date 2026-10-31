@@ -398,6 +398,52 @@ export default function (eleventyConfig) {
     Boolean(str && String(str).startsWith(prefix))
   );
 
+  /* A book page's own copy of its book (src/library-detail.njk; the
+     owner's decision of 31 October 2026, plans/app.md 35). The page
+     used to hold the whole book, up to 3.4 MB of HTML. It now holds
+     every chapter's title and paragraph count, which is all the
+     chapter list, the progress figure and Continue typing need, and
+     the text of the first chapter's opening pages: whole pages of six
+     paragraphs, up to BOOK_FIRST_CHARS of text, so the first chapter
+     is there for search engines and a reader can page through it
+     without waiting. That is the whole first chapter for most books
+     (the median is 12 KB). The rest comes from /data/books/<slug>.json,
+     the file the practice page already fetches, the first time a
+     reader goes past what the page holds.
+     Paragraph ids are not carried: every book's are p0, p1, p2 ... in
+     order, which check-book-reader asserts. Written as JSON with "<"
+     escaped, so no text can close the script it sits in. */
+  /* The year a book page shows. A book's own "year" is often the date
+     Project Gutenberg released the e-text ("September 1, 1994" for
+     Verne), so the curated publication year in _data/bookMeta.js comes
+     first, as on /library/; then a plain year or era ("1886",
+     "19 BCE"); a release date alone shows no year at all. */
+  eleventyConfig.addFilter("bookYear", (book, meta) => {
+    if (meta && meta.pubYear) return meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`;
+    const y = String((book && book.year) || "").trim();
+    return /^(c\. )?\d{1,4}( B?CE)?$/.test(y) ? y : "";
+  });
+
+  const BOOK_FIRST_CHARS = 40000;
+  eleventyConfig.addFilter("bookShellJson", (book) => {
+    const first = [];
+    const paras = (book.chapters[0] && book.chapters[0].paragraphs) || [];
+    let chars = 0;
+    for (let i = 0; i < paras.length; i += 6) {
+      const page = paras.slice(i, i + 6).map((p) => p.text);
+      const size = page.reduce((n, t) => n + t.length, 0);
+      if (first.length && chars + size > BOOK_FIRST_CHARS) break;
+      first.push(...page);
+      chars += size;
+    }
+    return JSON.stringify({
+      slug: book.slug,
+      title: book.title,
+      chapters: book.chapters.map((c) => ({ title: c.title, n: c.paragraphs.length })),
+      first,
+    }).replace(/</g, "\\u003c");
+  });
+
   // Used by JSON-LD partial: build BreadcrumbList items from a URL path.
   // Returns an array of { position, name, item } -- caller prepends the
   // Home item. Last segment has no `item` field (current page).

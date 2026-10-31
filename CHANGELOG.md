@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Faster book pages, and code from the site itself (2026-10-31)
+
+- A book page opens with the chapter list and the first chapter's opening pages, and fetches the rest of the book the first time you go past them. The pages were up to 3.4 MB, because each held its whole book; the largest is now under 200 KB. The first page shows before any script runs.
+- If a chapter cannot be fetched, the page says so and offers to try again.
+- Book pages give the year the book was published. Seventy-two of them showed the date Project Gutenberg released the e-text, such as "September 1, 1994" for Twenty Thousand Leagues Under the Sea; where only that date is known, no year is shown. The title now sits in the middle of the page.
+- The charts on the stats page, the tooltips, and EPUB and PDF import use libraries the site now serves itself, so they no longer wait on another server or break when it is down. The link prefetcher that came from instant.page is gone; the site's own did the same job.
+- Importing a PDF joins a word broken at the end of a line when the break is a Unicode or soft hyphen, as well as a plain one.
+- A robots.txt of the site's own welcomes search engines and turns away crawlers that gather text to train AI models.
+
 ## The blog folds into the guide (2026-10-31)
 
 - The blog is gone: its posts, its index and tag pages, and its RSS feed. An old blog address shows the not-found page.
