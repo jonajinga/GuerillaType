@@ -268,6 +268,20 @@ for (const path of ["/", "/practice/"]) {
   chk(left === "9 words left", "G. a word test shows the words left", left);
   await p.keyboard.press("Escape");
 
+  // G. A timed test never runs out of words (120 seconds, a custom hour).
+  await p.goto(B + path + "?mode=time&duration=120", { waitUntil: "load" });
+  await ready(p);
+  const grown = await p.evaluate(() => {
+    const e = window.__tt;
+    const before = e.target.split(" ").length;
+    // Type the first 75 words straight into the engine.
+    const upto = e.target.split(" ").slice(0, 75).join(" ").length + 1;
+    for (let i = 0; i < upto; i++) e.onChar(e.target[i]);
+    return { before, after: e.target.split(" ").length };
+  });
+  chk(grown.after > grown.before, "G. a timed test adds words as the cursor nears the end", JSON.stringify(grown));
+  await p.keyboard.press("Escape");
+
   // H. The keyboard button.
   await p.goto(B + path + "?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);

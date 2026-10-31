@@ -77,7 +77,7 @@ body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
 /* The custom value: one more choice at rest ("custom"), a field once
    it has focus, and in the accent while the test uses it. */
 .mode-bar input.mode-bar__custom{
-  box-sizing:border-box;width:4.75rem;height:32px;margin:0 0 0 2px;padding:0 .4rem;
+  box-sizing:border-box;width:4.75rem;height:32px;min-height:0;margin:0 0 0 2px;padding:0 .4rem;line-height:30px;
   border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;
   color:var(--fg-2);font:inherit;font-weight:var(--fw-medium);text-align:center;
 }
@@ -91,7 +91,7 @@ body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
 .mode-bar__pick{position:relative;cursor:pointer}
 .mode-bar select.mode-bar__select{
   field-sizing:content;
-  height:32px;max-width:11rem;margin:0;padding:0 .4rem;
+  height:32px;min-height:0;max-width:11rem;margin:0;padding:0 .4rem;
   border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
   font:inherit;font-weight:var(--fw-medium);cursor:pointer;
 }
@@ -209,7 +209,7 @@ html:has(.mode-sheet[open]){overflow:hidden}
 .mode-sheet .mode-bar__opt{min-height:48px;font-size:var(--fs-300);background:var(--bg-1);color:var(--fg-1)}
 .mode-sheet .mode-bar__opt[aria-checked="true"],
 .mode-sheet .mode-bar__opt[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
-.mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:48px;margin:var(--space-1) 0 0;background:var(--bg-1);border-color:var(--rule);font-size:var(--fs-300)}
+.mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:48px;line-height:46px;margin:var(--space-1) 0 0;background:var(--bg-1);border-color:var(--rule);font-size:var(--fs-300)}
 .mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background:var(--fg-0);color:var(--bg-0)}
 .mode-sheet .mode-bar__pick{display:flex;flex-direction:column;align-items:stretch}
 .mode-sheet .mode-bar select.mode-bar__select{width:100%;max-width:none;height:48px;background:var(--bg-1);border:1px solid var(--rule);color:var(--fg-0);font-size:var(--fs-300)}
