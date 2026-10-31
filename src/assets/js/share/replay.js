@@ -77,7 +77,9 @@ function prefersReducedMotion() {
    and another file for a merge to collide in, for one panel that
    exists on exactly one page. */
 const CSS = `
-.replay{margin:var(--space-5) 0 0;padding:var(--space-4);border:1px solid var(--bd-1,var(--bd,#3a3a3a));border-radius:var(--radius);background:var(--bg-1)}
+/* Flat, as the rest of the new look (plans/app.md, decision 3): a
+   tinted surface and no outline. */
+.replay{margin:var(--space-5) 0 0;padding:var(--space-4);border:0;border-radius:var(--radius);background:var(--bg-0)}
 .replay__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3)}
 /* The live-stats row is built for the practice toolbar, where it has
    the whole window. Inside a panel on a 375 px phone it overflowed the
@@ -89,11 +91,11 @@ const CSS = `
   .replay__head{justify-content:flex-start}
   .replay__live{justify-content:flex-start;gap:var(--space-3)}
 }
-.replay__eyebrow{margin:0;font-family:var(--font-mono);font-size:var(--fs-200);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+.replay__eyebrow{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:600;color:var(--fg-1)}
 .replay__stage{margin:var(--space-3) auto;padding:var(--space-3) 0;min-height:4em}
 .replay__controls{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:var(--space-3)}
 .replay__speeds{display:flex;gap:.25rem}
-.replay__speed{min-width:3rem;padding:.3rem .5rem;font-family:var(--font-mono);font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:1px solid var(--bd-1,#3a3a3a);border-radius:var(--radius);cursor:pointer}
+.replay__speed{min-width:3rem;min-height:2.5rem;padding:.3rem .5rem;font-family:var(--font-mono);font-size:var(--fs-200);background:var(--bg-2);color:var(--fg-1);border:0;border-radius:var(--radius);cursor:pointer}
 .replay__speed[aria-pressed="true"]{background:var(--accent);color:var(--bg-0);border-color:var(--accent)}
 .replay__scrub{flex:1 1 12rem;display:flex;align-items:center;gap:var(--space-2);min-width:8rem}
 /* 44 px of vertical hit area, which is the smallest target worth

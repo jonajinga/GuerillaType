@@ -1113,8 +1113,13 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   chk(sessionsBefore.length === 0 && done.sessions.length === 1, "K. it is saved to the viewer's profile, once",
     `${sessionsBefore.length} before, ${done.sessions.length} after`);
   const rec = done.sessions[0] || {};
-  chk(rec.id === (done.st.saved && done.st.saved.id) && Math.round(rec.wpm) === viewer.wpm && Math.round(rec.acc) === 100,
-    "K. with the viewer's numbers", JSON.stringify({ id: rec.id, wpm: rec.wpm, acc: rec.acc }));
+  /* The unrounded numbers the record keeps for links (link.exact), not
+     the one-decimal ones it lists: 101.46 is stored as 101.5 for the
+     list, which rounds to 102 where the card said 101. */
+  const exactWpm = rec.link && rec.link.exact ? rec.link.exact.wpm : null;
+  chk(rec.id === (done.st.saved && done.st.saved.id) && Math.round(exactWpm) === viewer.wpm
+    && Math.abs(rec.wpm - viewer.wpm) < 1 && Math.round(rec.acc) === 100,
+    "K. with the viewer's numbers", JSON.stringify({ id: rec.id, wpm: rec.wpm, exact: exactWpm, acc: rec.acc }));
   chk(rec.mode === "words" && rec.len === `w:${TARGET.split(/\s+/).filter(Boolean).length}`,
     "K. filed as the same kind of test, at the same length", `${rec.mode} ${rec.len}`);
   chk(!done.sessions.some((x) => Math.abs(x.wpm - Number(QUERY.get("wpm"))) < 1),
