@@ -50,6 +50,18 @@ Decisions 15 to 20 stand. In detail:
 - **Keyboard**: the bar is reachable with Tab before the text, and arrow keys move within a group.
 - **Gate**: every mode and length is reachable in one click from the practice page, and the bar fits a 320 pixel screen.
 
+**Built on 31 October** (task/home-mode-bar), as 4a, 4b and decisions 13 to 19 say:
+
+- `/` and `/practice/` render one partial (`partials/practice/typing-shell.njk`) and boot one script (`practice-boot.js`); the home page keeps its title, description and JSON-LD, and its heading is for a screen reader. The old hero, the 15-second sprint (`home-boot.js`) and their styles are gone.
+- An inline script draws the first test's words (English 1k, the default list, embedded at build time by `src/_data/practiceShell.js`) and the cursor before any module loads, and practice-boot.js types against those very words; keys pressed before it is ready are kept and typed into the test. A test that cannot be drawn so early (a quote, another list, punctuation) waits for the script in a box of the same height. No "Loading", no blur; on a phone no bubble, and a tap on the text opens the keyboard even before the script.
+- The first test is 30 seconds, timed; after a choice in the bar, `tt:first-test` in localStorage remembers it (written only once there is something to keep, so a visit still stores nothing).
+- The bar: mode, the lengths for that mode with a custom value (5 to 3,600 seconds, 1 to 1,000 words), punctuation and numbers, the word list; then restart, the on-screen keyboard (decision 39) and More (pause, end test, auto-advance, full screen, typing settings, how it works, feedback). Below 1024 px the mode bar folds into one button that opens a bottom sheet. Gone while a run is going, back on a mouse move, on focus, and when the run ends; on a phone the line above the text holds the timer and an end button.
+- Live speed and accuracy are off unless turned on in Settings (decision 15). Speed counts as chosen only with its stamp in `settingsAt` (`liveSpeedOn` in profiles.js), since every profile stored the old default as on.
+- A timed test streams words as the cursor nears the end, so 120 seconds or an hour never runs out of text.
+- The results card takes the text's place, and the bar stays in view with it where the card's first screen still fits.
+- The module chain is preloaded once the first frame is drawn (base.njk). Local production-like Lighthouse at phone and desktop settings: home 99 and 99, practice 99 and 98.
+- `check-mode-bar` holds it. Left for later: tape as a display option of time, words and zen (decision 16; an old `?mode=tape` address still types as tape and the bar shows it as a time test); a lesson or quote still paints its text after the script and shifts a little when its header arrives (CLS 0.13 to 0.17, against 0.10 to 0.12 before).
+
 ### 4c. One page for contact, contribute and feedback
 
 Today there are eleven ways in: the contact page, nine contribute forms (book, drill, game, idiom, parable, poem, quote, testimonial, thank-you note), and the feedback window on the practice page. All of them send to Web3Forms, which forwards to the owner's inbox. They become one page, `/contact/`, with a form that asks first what the person wants and then shows only what that needs.
