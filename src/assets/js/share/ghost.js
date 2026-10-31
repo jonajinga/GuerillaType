@@ -91,7 +91,7 @@ const CSS = `
 .ghost-where__legend{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-2) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
 .ghost-where__swatch{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.3rem}
 .ghost-run__note{margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
-@media (max-width:480px){.ghost-vs{grid-template-columns:1fr}}
+@media (max-width:330px){.ghost-vs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ghost-run .tt-caret{animation:none}}
 `;
 

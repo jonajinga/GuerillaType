@@ -530,7 +530,10 @@ export async function copyLink(c, opts = {}) {
       ta.value = url;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;top:0;left:-9999px";
-      document.body.appendChild(ta);
+      /* Inside the open dialog when there is one: a modal dialog makes
+         everything outside it inert, and an inert textarea cannot be
+         selected, so the copy would fail. */
+      (document.querySelector("dialog[open]") || document.body).appendChild(ta);
       ta.select();
       ok = document.execCommand("copy");
       ta.remove();
