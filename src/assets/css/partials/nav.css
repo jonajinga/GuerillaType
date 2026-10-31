@@ -704,10 +704,12 @@
 [data-theme="light"] .nav-panel__theme-sun{display:none}
 [data-theme="light"] .nav-panel__theme-moon{display:block}
 
-/* Social footer -- 4 iconographic links across the bottom. */
+/* Footer -- iconographic links across the bottom, one equal column
+   each, however many there are (two since the RSS link went with the
+   blog). */
 .nav-panel__foot{
   flex:0 0 auto;
-  display:grid;grid-template-columns:repeat(4, 1fr);gap:1px;
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;
   padding:0;background:var(--rule);
   border-top:1px solid var(--rule);
 }

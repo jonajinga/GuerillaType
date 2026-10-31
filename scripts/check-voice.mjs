@@ -21,7 +21,7 @@
      E. the help behind "How does this work?";
      F. every toast, confirmation, prompt, and error a reader sees;
      G. the results card;
-     H. every other page, post and template, front matter and macro
+     H. every other page and template, front matter and macro
         arguments included;
      I. the catalogs: challenge, drill, word-list, lesson, stage and
         achievement names and descriptions.
@@ -197,7 +197,10 @@ console.log("\nA. page descriptions");
   }
   const site = read("src/_data/site.js").match(/description:\s*"([^"]*)"/);
   items.push(["src/_data/site.js", site ? site[1] : ""]);
-  chk(items.length >= 85, `every page has its description read (${items.length})`);
+  /* A floor, so a broken reader cannot pass by reading nothing. It was
+     85 with the blog's 23 posts, its index and its tag pages; 65 pages
+     have a description without them (31 October 2026). */
+  chk(items.length >= 60, `every page has its description read (${items.length})`);
   area("no description breaks the voice", items);
 }
 
@@ -249,7 +252,7 @@ console.log("\nH. every other page and template");
   for (const p of pages) if (!done.has(p)) {
     const src = read(p);
     /* A template that writes a script, a feed or a data file (sw.js,
-       feed.xml, /data/*.json ...) has no page text: only its strings
+       sitemap.xml, /data/*.json ...) has no page text: only its strings
        are read, and its code comments are not. */
     const out = ((src.match(/^---\n[\s\S]*?\n---\n/) || [""])[0].match(/^permalink:\s*["']?([^"'\n]*)/m) || [])[1] || "";
     if (/\.(?:js|json|xml|txt|webmanifest)$/.test(out.trim())) {

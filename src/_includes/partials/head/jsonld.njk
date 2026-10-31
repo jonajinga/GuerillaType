@@ -3,11 +3,9 @@
 
    Always present: WebSite (with SearchAction), Organization,
                    SoftwareApplication, WebPage, BreadcrumbList.
-   Conditional:    Book on /library/<slug>/, BlogPosting on /blog/<slug>/.
+   Conditional:    Book on /library/<slug>/.
 #}
 {% set isHome = page.url == "/" %}
-{% set urlStr = page.url | string %}
-{% set isPost = urlStr | startsWith("/blog/") and urlStr != "/blog/" and not (urlStr | startsWith("/blog/tag/")) %}
 {% set canonical = canonicalUrl or (site.url + page.url) %}
 {% set crumbs = page.url | breadcrumbItems(title, site.url) %}
 <script type="application/ld+json">
@@ -103,27 +101,6 @@
       "description": "{{ (description or (book.title + ' by ' + book.author)) | jsonString | safe }}",
       "publisher": { "@id": "{{ site.url }}/#organization" },
       "mainEntityOfPage": { "@id": "{{ canonical }}#webpage" }
-    }{% endif %}{% if isPost and date %},
-    {
-      "@type": "BlogPosting",
-      "@id": "{{ canonical }}#post",
-      "headline": "{{ title | jsonString | safe }}",
-      "description": "{{ (description or site.description) | jsonString | safe }}",
-      "url": "{{ canonical }}",
-      "datePublished": "{{ date | htmlDateString }}",
-      "dateModified": "{{ date | htmlDateString }}",
-      "inLanguage": "{{ site.language }}",
-      "mainEntityOfPage": { "@id": "{{ canonical }}#webpage" },
-      "image": "{{ site.url }}{{ ogImage or site.ogImage }}",
-      "author": {
-        "@type": "Person",
-        "@id": "{{ site.url }}/#author",
-        "name": "{{ (author or 'Jon Ajinga') | jsonString | safe }}",
-        "url": "https://jonajinga.com",
-        "image": "{{ site.url }}/assets/img/jon-ajinga.webp"
-      },
-      "publisher": { "@id": "{{ site.url }}/#organization" }{% if tags %},
-      "keywords": "{{ tags | without('post') | join(', ') | jsonString | safe }}"{% endif %}
     }{% endif %}
   ]
 }

@@ -117,9 +117,7 @@ if (!existsSync(join(SITE, "index.html"))) die("_site/index.html is missing — 
 
 const SOURCES = [
   "src/privacy.md", "src/about.md", "src/faq.md", "src/guide.md",
-  "src/index.njk",
-  "src/posts/custom-text.md", "src/posts/contribute-system.md",
-  "src/why-contribute.njk", "src/posts/modes-explained.md",
+  "src/index.njk", "src/why-contribute.njk",
   "src/_data/site.js",
 ];
 const builtAt = statSync(join(SITE, "index.html")).mtimeMs;

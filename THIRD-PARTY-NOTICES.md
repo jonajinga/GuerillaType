@@ -24,7 +24,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 
 | Component | Licence |
 |---|---|
-| @11ty/eleventy, eleventy-img, eleventy-plugin-rss, eleventy-plugin-tinyhtml | MIT |
+| @11ty/eleventy, eleventy-img, eleventy-plugin-tinyhtml | MIT |
 | lightningcss | MPL-2.0 |
 | @resvg/resvg-wasm | MPL-2.0 |
 | sharp / libvips (via eleventy-img) | Apache-2.0 / LGPL-3.0 |

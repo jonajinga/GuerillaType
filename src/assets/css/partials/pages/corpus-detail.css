@@ -11,8 +11,7 @@
   max-width:880px;margin:0 auto var(--space-8);
 }
 /* Centred head with a hairline, the same shape as .page__head in
-   layout.css and .post__head on a blog post, so an item page and an
-   essay read as one system. */
+   layout.css, so an item page and an index page read as one system. */
 .corpus-page__head{
   padding-bottom:var(--space-5);margin-bottom:var(--space-5);
   border-bottom:1px solid var(--rule);text-align:center;

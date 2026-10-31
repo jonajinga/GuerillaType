@@ -1,13 +1,11 @@
 {# Site-wide breadcrumbs. URL-prefix matching for nested sections
-   (blog posts, contribute forms) so children land under the right
+   (contribute forms, books, word lists) so children land under the right
    parent. Falls back to a slug map for top-level pages. Skipped on
    home, the practice surface, and when `hideBreadcrumbs` is set. #}
 {% set slug = page.fileSlug %}
 {% if not hideBreadcrumbs and slug and page.url and page.url != "/" and page.url != "/practice/" %}
   {%- set parents = [] -%}
-  {%- if page.url | startsWith("/blog/") and page.url != "/blog/" -%}
-    {%- set parents = [{ label: "Blog", url: "/blog/" }] -%}
-  {%- elif page.url | startsWith("/contribute/") and page.url != "/contribute/" -%}
+  {%- if page.url | startsWith("/contribute/") and page.url != "/contribute/" -%}
     {%- set parents = [{ label: "Contribute", url: "/contribute/" }] -%}
   {%- elif page.url | startsWith("/library/") and page.url != "/library/" -%}
     {%- set parents = [{ label: "Library", url: "/library/" }] -%}
@@ -15,7 +13,6 @@
     {%- set parents = [{ label: "Word lists", url: "/wordlists/" }] -%}
   {%- else -%}
     {% set sectionMap = {
-      "blog":         { label: "Blog",     url: "/blog/" },
       "lessons":      { label: "Learn",    url: "/lessons/" },
       "drills":       { label: "Learn",    url: "/lessons/" },
       "guide":        { label: "Insights", url: "/stats/" },

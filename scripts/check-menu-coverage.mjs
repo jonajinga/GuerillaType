@@ -53,8 +53,9 @@ const EXEMPT = {
   "/404.html": "shown for a missing page, never linked",
   "/contact-thanks/": "shown after the contact form is sent",
 };
-/* Taken off the public site (owner decision, 2026-10-08). */
-const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/"];
+/* Taken off the public site (owner decision, 2026-10-08), and the blog
+   with its feed (owner decision, 31 October 2026). */
+const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml"];
 
 // ---------------------------------------------------------------- server
 const TYPES = {

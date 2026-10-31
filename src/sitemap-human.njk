@@ -3,7 +3,7 @@ layout: layouts/article.njk
 title: "Sitemap"
 permalink: /sitemap/
 eyebrow: "Every page on the site"
-lede: "Every public URL, organized by section. Click any heading to collapse or expand. The XML sitemap for crawlers lives at /sitemap.xml. The Atom feed for the blog is at /feed.xml."
+lede: "Every public URL, organized by section. Click any heading to collapse or expand. The XML sitemap for crawlers lives at /sitemap.xml."
 description: "Every page on GuerillaType, in one list."
 ---
 
@@ -174,35 +174,6 @@ description: "Every page on GuerillaType, in one list."
   </details>
 
   <details class="sitemap-section" open>
-    <summary><h2>Blog</h2></summary>
-    <p><a href="/blog/">All posts</a>: index, newest first. <a href="/feed.xml">Atom RSS feed</a>.</p>
-    {% if collections.post and collections.post.length %}
-    <h3>Posts</h3>
-    <ul>
-      {% for post in collections.post | reverse %}
-      <li><a href="{{ post.url }}">{{ post.data.title }}</a>: {{ post.data.date | readableDate }}</li>
-      {% endfor %}
-    </ul>
-    {% set allTags = [] %}
-    {%- for p in collections.post -%}
-      {%- for t in p.data.tags -%}
-        {%- if t != "post" and allTags.indexOf(t) === -1 -%}
-          {%- set _ = allTags.push(t) -%}
-        {%- endif -%}
-      {%- endfor -%}
-    {%- endfor -%}
-    {% if allTags.length %}
-    <h3>Tags</h3>
-    <ul>
-      {% for t in allTags %}
-      <li><a href="/blog/tag/{{ t | slugify }}/">{{ t }}</a></li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    {% endif %}
-  </details>
-
-  <details class="sitemap-section" open>
     <summary><h2>Project</h2></summary>
     <ul>
       <li><a href="/about/">About</a>: what this is and why it exists.</li>
@@ -234,7 +205,6 @@ description: "Every page on GuerillaType, in one list."
     <summary><h2>For machines</h2></summary>
     <ul>
       <li><a href="/sitemap.xml">/sitemap.xml</a>: XML sitemap for search-engine crawlers.</li>
-      <li><a href="/feed.xml">/feed.xml</a>: Atom RSS feed for the blog.</li>
       <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
       <li><a href="/site.webmanifest">/site.webmanifest</a>: lets you install the site as an app.</li>
       <li><a href="/sw.js">/sw.js</a>: lets the site work offline.</li>

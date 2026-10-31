@@ -18,7 +18,7 @@
         the title), which are typed as written.
      D. The games' own word pools are clean (Story Mode's passages are
         public domain and exempt).
-     E. The site's own copy is clean: templates, pages, posts, data and
+     E. The site's own copy is clean: templates, pages, data and
         the strings in its scripts.
      F. Generated practice words never spell a blocked word: the
         home-row lessons build words from a few letters, and "ass" is

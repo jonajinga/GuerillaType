@@ -19,7 +19,6 @@
    TOC reappears as a side rail on tablet portrait and up. */
 @media (max-width:767px){
   .article-layout > .article-toc,
-  .post__toc,
   .toc-host > .article-toc,
   .toc-host > .page-toc{display:none !important}
 }

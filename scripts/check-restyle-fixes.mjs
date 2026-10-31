@@ -55,7 +55,7 @@ console.log("\nA. the reference eyebrow (.eyebrow / .section-label)");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const p = await ctx.newPage();
-  await p.goto(B + "/blog/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/guide/", { waitUntil: "domcontentloaded" });
   var eyebrow = await p.evaluate(() => {
     const el = document.querySelector(".eyebrow, .section-label");
     if (!el) return null;
