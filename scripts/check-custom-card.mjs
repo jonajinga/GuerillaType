@@ -58,15 +58,13 @@
         was left behind: a helper wired into two of three call sites
         is this codebase's signature near-miss.
         The PDF path is covered by the function assertion and by that
-        call-site sweep, NOT by a real PDF import -- pdfjs comes from
-        a CDN and hand-rolling a PDF with an extractable text layer
+        call-site sweep, NOT by a real PDF import -- hand-rolling a PDF with an extractable text layer
         would test the fixture, not the card. Said out loud because a
         verifier should know which of the seven is indirect.
      G. The chapters-unavailable hint still belongs to the chapter row.
 
-   NETWORK. Section F's EPUB needs fflate from esm.sh, the way
-   scripts/check-custom-chapters.mjs does. With no network that section
-   aborts loudly rather than passing quietly.
+   Section F's EPUB uses fflate, which the site serves itself since 31
+   October 2026, so it needs no network.
 
    Serves _site itself on a port derived from this task id, and refuses
    to run until the server has proved it is THIS project answering. A

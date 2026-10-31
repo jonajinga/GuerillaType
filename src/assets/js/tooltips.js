@@ -1,11 +1,11 @@
-/* Tooltips — powered by Tippy.js (Popper.js) loaded lazily from
-   esm.sh. Any element with `data-tip="..."` (or a `title` attribute,
+/* Tooltips — powered by Tippy.js (Popper.js), served from this site
+   (src/assets/vendor/tippy-6.3.7) and loaded lazily. Any element with `data-tip="..."` (or a `title` attribute,
    which we promote to data-tip on first bind) gets a popover with
    the same look as the rest of the editorial UI. The library is only
    fetched when at least one [data-tip] exists on the page, so plain
    pages don't pay the network cost. */
 
-const TIPPY_CDN = "https://esm.sh/tippy.js@6";
+const TIPPY_CDN = "/assets/vendor/tippy-6.3.7/tippy.js";
 
 let _tippy = null;
 let _bindQueue = [];

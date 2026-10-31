@@ -5,7 +5,7 @@
    next to them. The footer wordmark is also bare to keep that
    wordmark unambiguous. */
 
-const TIPPY_CDN = "https://esm.sh/tippy.js@6";
+const TIPPY_CDN = "/assets/vendor/tippy-6.3.7/tippy.js";
 
 const GREETINGS = [
   "Hi",

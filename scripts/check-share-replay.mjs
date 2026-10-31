@@ -348,8 +348,8 @@ chk(await pageB.isVisible("[data-replay-surface]"), "B. and the surface it paint
 }
 
 /* Where playback begins in the request log. Everything before this
-   line is the page loading -- webfonts from bunny.net, tippy from
-   esm.sh, the site's normal furniture. Section F asks a narrower and
+   line is the page loading -- webfonts from bunny.net, the site's
+   normal furniture. Section F asks a narrower and
    more useful question: once the replay is running, does the player
    itself talk to anyone? */
 const playbackMark = seen.length;
@@ -556,7 +556,7 @@ console.log("\nD. a link with no replay in it");
   pageD.on("pageerror", (e) => dErrors.push(String(e).slice(0, 200)));
   /* This page is also the baseline for F: the same /r/ with no player
      on it, so whatever off-origin hosts it talks to are the site's own
-     furniture (webfonts, tippy, instant.page) and not the replay's. */
+     furniture (webfonts) and not the replay's. */
   pageD.on("request", (req) => seenD.push({ url: req.url() }));
   await pageD.goto(noReplay, { waitUntil: "networkidle" });
   await pageD.waitForSelector("#tt-shared:not([hidden])", { timeout: 9000 });

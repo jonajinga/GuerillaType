@@ -15,7 +15,7 @@ A free typing tutor at guerillatype.com. It is an Eleventy 3 static site: pages 
 - `npm run dev` runs the Eleventy dev server.
 - Gates are `scripts/check-*.mjs`, each with an npm script of the same name (`npm run course`, `npm run screen-reader`, `npm run voice`). Most need a built site served locally: `python3 -m http.server 8765 -d _site`, then `BASE_URL=http://127.0.0.1:8765 npm run <gate>`. Several are node-only and skip their browser half without `BASE_URL`.
 - Before every push to main, run `npm run upgrade`: one browser uses the live site and then this build, with nothing cleared, and must keep working.
-- A few gates need the open internet (fonts from fonts.bunny.net, D3 and the EPUB unzipper from esm.sh, Umami). They fail in a sandbox and pass on a normal machine: `look`, `custom-card`'s EPUB import, `bigram-chord` and `stats-share`'s D3 checks, and the console-error checks in games such as `punctuation-storm`.
+- A few gates need the open internet (the optional typing fonts from fonts.bunny.net, Umami). They fail in a sandbox and pass on a normal machine: `look` and the console-error checks in games such as `punctuation-storm`. D3, Tippy, fflate and PDF.js are served from the site itself (`src/assets/vendor/`, rebuilt by `node scripts/vendor-libs.mjs`), so their checks run offline.
 
 ## Rules that never bend
 

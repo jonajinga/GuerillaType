@@ -2,7 +2,7 @@
    a snapshot of Umami API data baked into the page at build time
    (window.__analyticsData) and renders each chart inside the
    `<div class="ac-chart" data-chart="..."> ` slots placed in the
-   markup. D3 is lazy-loaded from esm.sh via the shared loader so
+   markup. D3 is lazy-loaded from this site via the shared loader so
    the bundle stays small. */
 
 import { loadD3 } from "../stats/d3-loader.js";

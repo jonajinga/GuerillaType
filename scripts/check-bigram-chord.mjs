@@ -82,8 +82,8 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
 let blocked = false;
 async function blockD3(on) {
-  if (on && !blocked) { await p.route("**esm.sh**", (r) => r.abort()); blocked = true; }
-  if (!on && blocked) { await p.unroute("**esm.sh**"); blocked = false; }
+  if (on && !blocked) { await p.route("**/assets/vendor/d3-*/**", (r) => r.abort()); blocked = true; }
+  if (!on && blocked) { await p.unroute("**/assets/vendor/d3-*/**"); blocked = false; }
 }
 
 /* Write through the real profile API rather than hand-rolling the

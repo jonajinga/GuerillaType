@@ -1,18 +1,19 @@
 /* Lazy-loaded parsers for EPUB and PDF imports on /custom/.
    - .txt / .md / paste → no parser needed; consumer handles directly.
-   - .epub → fflate (ESM CDN, ~10 KB) unzips the package, we walk the
+   - .epub → fflate (~10 KB) unzips the package, we walk the
             spine, strip HTML, concat chapters.
-   - .pdf  → pdfjs-dist (ESM CDN, ~300 KB) extracts text per page
+   - .pdf  → pdfjs-dist (~300 KB) extracts text per page
             via getTextContent(). Scanned image-only PDFs return empty
             and we surface a friendly error.
-   The CDN imports are deferred via dynamic import() so the cost is
+   The imports are deferred via dynamic import() so the cost is
    only paid when the user actually drops a file of that type. */
 
 import { detectChapters } from "./chapter-detect.js";
 
-const FFLATE_CDN = "https://esm.sh/fflate@0.8.2";
-const PDFJS_CDN = "https://esm.sh/pdfjs-dist@4.5.136/build/pdf.mjs";
-const PDFJS_WORKER = "https://esm.sh/pdfjs-dist@4.5.136/build/pdf.worker.mjs";
+// Served from this site (src/assets/vendor, built by scripts/vendor-libs.mjs).
+const FFLATE_CDN = "/assets/vendor/fflate-0.8.2/fflate.js";
+const PDFJS_CDN = "/assets/vendor/pdfjs-4.5.136/pdf.min.mjs";
+const PDFJS_WORKER = "/assets/vendor/pdfjs-4.5.136/pdf.worker.min.mjs";
 
 let _fflate = null;
 async function fflate() {
