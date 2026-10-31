@@ -64,7 +64,20 @@ window.addEventListener("beforeinstallprompt", (e) => {
     if (localStorage.getItem(INSTALLED_KEY) === "true") return;
   } catch {}
   deferredPrompt = e;
-  showInstallChip();
+  /* Not on arrival. The offer waits until somebody has finished a test:
+     that is when installing means something, and a chip that appeared on
+     every first page view was the largest thing a phone painted there
+     (Lighthouse counted it as the page's main content and scored the
+     page on when it arrived). */
+});
+window.addEventListener("gt:run-recorded", () => {
+  if (!deferredPrompt) return;
+  try {
+    if (localStorage.getItem(PROMPT_KEY) === "true") return;
+    if (localStorage.getItem(INSTALLED_KEY) === "true") return;
+  } catch {}
+  // After the results card has had a moment on its own.
+  setTimeout(() => { if (deferredPrompt) showInstallChip(); }, 1500);
 });
 
 window.addEventListener("appinstalled", () => {

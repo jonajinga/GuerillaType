@@ -24,7 +24,8 @@ const root = document.documentElement;
 /* One <link> per family, added the first time the family is chosen
    and never removed (Bunny serves it immutable, and a second
    stylesheet for the same family would only make the browser check
-   its cache). JetBrains Mono is in the base <link> already. */
+   its cache). JetBrains Mono is served from this site already
+   (partials/fonts-site.css), so it is never fetched from Bunny. */
 const loaded = new Set(["jetbrains-mono"]);
 function ensureFontLoaded(row) {
   const url = fontCssUrl(row);

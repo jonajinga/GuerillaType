@@ -1,12 +1,18 @@
 # Vendored fonts
 
-Two separate things live here, and they are not used the same way:
+Three separate things live here, and they are not used the same way:
 
-1. **`iosevka-*.woff2`** — the only font the *browser* self-hosts.
-   Everything else the page loads (the EB Garamond / Inter chrome, every
-   other typing-surface option, Cascadia Code included) is served from
-   Bunny Fonts via the `<link>` in `src/_includes/layouts/base.njk`.
-2. **`og/*.ttf`** — EB Garamond, Inter and JetBrains Mono, used **only by
+1. **`site/*.woff2`** — EB Garamond, Inter and JetBrains Mono, the fonts
+   every page uses, in every subset Bunny serves. Copied from Bunny Fonts
+   by `scripts/fetch-site-fonts.mjs`, which also writes their rules to
+   `src/assets/css/partials/fonts-site.css`. Served from this site since
+   31 October 2026, so the first paint waits for no other server. Do not
+   edit the CSS by hand; run the script again.
+2. **`iosevka-*.woff2`** — the one typing-picker font Bunny does not carry.
+   The other typing-surface options (Cascadia Code included) are still
+   served from Bunny Fonts, added by `src/assets/js/look.js` only when
+   somebody picks one.
+3. **`og/*.ttf`** — EB Garamond, Inter and JetBrains Mono, used **only by
    the Open Graph image renderer** (`lib/og/`, `scripts/gen-og-images.mjs`).
    No stylesheet references them, no `@font-face` rule points at them,
    and no browser ever downloads them. satori needs real font bytes in
@@ -28,8 +34,9 @@ returns HTTP 200 with an error body and zero `@font-face` rules:
 
 For contrast, `family=cascadia-code` returns 10 real `@font-face`
 rules, so Cascadia Code needs no local copy. **Check Bunny before
-adding any font here.** The default should always be Bunny; this
-directory is the exception, not the pattern.
+adding any typing font here.** For the optional typing fonts the
+default is Bunny; Iosevka is the exception. The three fonts every page
+uses are the other exception, for speed (see `site/` above).
 
 The `@font-face` rules live in `src/assets/css/partials/fonts.css`.
 The `--font-typing` / `--typing-advance` binding lives in

@@ -46,7 +46,7 @@ The practice page uses JetBrains Mono by default. The other fonts in [Settings â
 - **Cousine:** a Courier successor.
 - **System mono:** whatever your computer provides as its default monospace. Downloads nothing at all.
 
-All of these are served by Bunny Fonts except Iosevka, which Bunny doesn't carry and which this site hosts itself. You don't need to care which is which: it changes nothing about how they look or behave.
+This site hosts JetBrains Mono and Iosevka itself. The others come from Bunny Fonts, and only once you pick one. You don't need to care which is which: it changes nothing about how they look or behave.
 
 The choice does not affect speed. It affects how long you can sit and type without the screen feeling cramped. If you find yourself squinting, your font is too narrow or too small. If letters blur together, your font is too dense.
 

@@ -1,4 +1,9 @@
-.site-main{flex:1;width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-5) var(--gutter) var(--space-10)}
+/* At least a screen tall, so the footer starts below the fold on a short
+   page: when a page fills itself in after loading (search, a list drawn
+   by its script) or its text reflows as the fonts arrive, the footer
+   moves off screen, where a move does not count as a layout shift (it
+   was 0.24 on the search page, on a phone). */
+.site-main{flex:1;width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-5) var(--gutter) var(--space-10);min-height:100vh}
 .page--narrow{max-width:var(--content-width);margin-inline:auto}
 
 /* Page head — centred, like every page header on The Great Agnostic:
