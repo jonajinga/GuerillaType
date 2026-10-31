@@ -152,7 +152,7 @@ async function loadCorpus() {
       p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
     }
     const known = new Set(PAGES.map((p) => p.url));
-    extraPages = list.filter((p) => p && p.title && p.url && !known.has(p.url) && (known.add(p.url), true));
+    extraPages = list.filter((p) => p && p.title && p.url && !known.has(p.url));
     corpus = { quotes, library, idioms, parables, poetry };
   } catch { corpus = { quotes: [], library: [], idioms: [], parables: [], poetry: [] }; }
   return corpus;
