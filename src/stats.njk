@@ -9,7 +9,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <h1>Stats</h1>
   <p class="page__subtitle" id="stats-summary">Loading your data…</p>
   <div class="page__head-actions">
-    <button type="button" class="btn btn--small" id="stats-print" onclick="window.print()" data-tip="Print or save as PDF — full report with cover page and page numbers.">
+    <button type="button" class="btn btn--small" id="stats-print" onclick="window.print()" data-tip="Print or save as PDF: a full report with a cover page and page numbers.">
       <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:.4em">
         <polyline points="6 9 6 2 18 2 18 9"/>
         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
@@ -37,7 +37,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 </section>
 
 <div class="stats-grid" id="stats-tiles">
-  <div class="stats-tile"><span class="stats-tile__label">Sessions</span><span class="stats-tile__value" data-tile="sessions">0</span></div>
+  <div class="stats-tile"><span class="stats-tile__label">Runs</span><span class="stats-tile__value" data-tile="sessions">0</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Best wpm</span><span class="stats-tile__value" data-tile="bestWpm">0</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Best acc</span><span class="stats-tile__value" data-tile="bestAcc">0%</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Streak</span><span class="stats-tile__value" data-tile="streak">0d</span></div>
@@ -79,8 +79,8 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 </section>
 
 <section class="stats-section" id="trend">
-  <div class="stats-section__title"><h2>WPM trend (last 30 sessions)</h2></div>
-  <div class="chart"><svg id="trend-svg" class="chart__svg" aria-label="WPM trend over recent sessions"></svg></div>
+  <div class="stats-section__title"><h2>Speed trend (last 30 runs)</h2></div>
+  <div class="chart"><svg id="trend-svg" class="chart__svg" aria-label="Your speed over recent runs"></svg></div>
 </section>
 
 <section class="stats-section" id="heatmap">
@@ -132,9 +132,9 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section">
   <div class="stats-section__title">
     <h2>Lesson trends</h2>
-    <span class="muted">WPM and accuracy across attempts, one panel per lesson you've practiced — your 24 most recent, if you've done more. The WPM scale is shared, so panels compare directly.</span>
+    <span class="muted">Speed and accuracy across attempts, one panel per lesson you've practiced: your 24 most recent, if you've done more. Every panel uses the same speed scale, so they compare directly.</span>
   </div>
-  <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="WPM and accuracy trend per lesson"></svg></div>
+  <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>
 </section>
 
 {# The section id must NOT be "bigram-chord": auto-toc.js slugifies each
@@ -144,12 +144,12 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section" id="bigram-chord-section">
   <div class="stats-section__title">
     <h2>Bigram chord</h2>
-    <span class="muted">Which letter runs into which — and which trigrams those runs chain into.</span>
+    <span class="muted">Which letter runs into which, and which trigrams those runs chain into.</span>
   </div>
   <p class="stats-section__lede">Every ribbon is one bigram you have actually typed: it leaves the key you
     pressed first and lands on the key you pressed next, its width is how many samples the adaptive model
-    holds for it, and its colour is how often you got that transition wrong. Click a ribbon to see the
-    trigrams it chains into. Counts are rolling samples, not lifetime totals — the model saturates and
+    holds for it, and its color is how often you got that transition wrong. Click a ribbon to see the
+    trigrams it chains into. Counts are rolling samples, not lifetime totals: the model saturates and
     decays old evidence so recent typing dominates. The space bar is left out; every word boundary runs
     through it and one node would swallow the diagram.</p>
   <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
@@ -167,11 +167,11 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     <h2>Missed words</h2>
     <div class="stats-section__actions">
       <span class="muted" id="missed-words-summary"></span>
-      <a class="btn btn--small btn--primary" href="/practice/?mode=words&words=25&lang=missed" data-tip="Practice the words you mistype most -- weighted toward your worst offenders.">Practice these</a>
-      <button type="button" class="btn btn--small btn--ghost" id="missed-words-reset" data-tip="Clear your missed-words history. Starts fresh on the next session.">Reset</button>
+      <a class="btn btn--small btn--primary" href="/practice/?mode=words&words=25&lang=missed" data-tip="Practice the words you mistype most, weighted toward the ones you miss most often.">Practice these</a>
+      <button type="button" class="btn btn--small btn--ghost" id="missed-words-reset" data-tip="Clear your missed words. The list starts again with the next word you miss.">Reset</button>
     </div>
   </div>
-  <p class="muted" style="max-width:62ch">Words you've typed wrong in recent sessions, weighted by miss count and recency. The "My missed words" wordlist samples from this.</p>
+  <p class="muted" style="max-width:62ch">Words you've typed wrong in recent runs, weighted by how often and how recently you missed them. The "My missed words" word list draws from these.</p>
   <ol class="missed-words" id="missed-words-list"></ol>
 </section>
 
@@ -190,12 +190,12 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 
 <section class="stats-section" id="history">
   <div class="stats-section__title"><h2>History</h2></div>
-  <p class="stats-section__lede">Every session this profile has kept, up to a thousand. Filter it, sort it, save a filter you come back to, or download the rows as a CSV. Failed runs are never saved, so they are not here.</p>
-  <div id="history-root" class="history stats-empty">No sessions yet — go type something.</div>
+  <p class="stats-section__lede">Every run this profile has kept, up to a thousand. Filter it, sort it, save a filter you come back to, or download the rows as a CSV. Failed runs are never saved, so they are not here.</p>
+  <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>
 </section>
 
 <section class="stats-section">
-  <div class="stats-section__title"><h2>Recent sessions</h2></div>
-  <div id="sessions-list" class="stats-empty">No sessions yet — go type something.</div>
+  <div class="stats-section__title"><h2>Recent runs</h2></div>
+  <div id="sessions-list" class="stats-empty">No runs yet. Your finished tests will be listed here.</div>
 </section>
 </div>

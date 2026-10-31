@@ -1,4 +1,4 @@
-/* Test configuration: the options in Settings -> "Test behaviour", the
+/* Test configuration: the options in Settings -> "Test behavior", the
    two word-test toggles, the results-card practice buttons, the rules
    challenges declare, and word tests built from a custom text.
 
@@ -494,7 +494,7 @@ await open(WORDS, { stopOnError: true });
 await page.goto(BASE + "/settings/");
 {
   await seen("#test-behaviour");
-  chk(await page.$$eval("#test-behaviour.settings-card h2", (h) => h.length === 1 && h[0].textContent === "Test behaviour"), "O. one Test behaviour card");
+  chk(await page.$$eval("#test-behaviour.settings-card h2", (h) => h.length === 1 && h[0].textContent === "Test behavior"), "O. one Test behavior card");
   chk(await page.inputValue("#pref-stopOnErrorMode") === "letter" && await page.isChecked("#pref-stopOnError"),
     "O. an old boolean true shows as Letter in the select and as on in the old switch");
   await page.selectOption("#pref-stopOnErrorMode", "word");

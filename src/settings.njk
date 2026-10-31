@@ -85,7 +85,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             <span><span id="account-public-toggle-name">Show a public profile</span></span>
             <label class="toggle"><input type="checkbox" id="account-public-toggle" aria-labelledby="account-public-toggle-name" disabled><span class="toggle__track"></span></label>
           </div>
-          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many days in the last 365 you typed on. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
+          <p class="settings-card__sub" id="account-public-what">When on, a page at your handle&rsquo;s address shows, for the profile open now: your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days. The page also shows your handle, the date your account was made, any badges, and any leaderboard runs the server replayed itself. Nothing else: no profile name, no email, no text you typed. The numbers from this browser are labeled as recorded here, not verified. Turning it off deletes the page at once.</p>
           <p class="settings-card__sub" id="account-public-status" role="status" hidden></p>
           <p class="settings-card__sub" id="account-public-link" hidden>Your page: <a id="account-public-href" href="/u/"></a></p>
           <div class="settings-card__actions" role="group" aria-label="Public profile actions" id="account-public-actions" hidden>
@@ -228,7 +228,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
           {% endfor %}
         </select>
-        <span class="field__hint">Font used in the typing surface only. Other surfaces stay in Inter / EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
+        <span class="field__hint">The font for the practice page only. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -267,7 +267,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="underline">Underline: thin bar under the next character</option>
           <option value="dot">Dot: a small dot under the next character</option>
         </select>
-        <span class="field__hint">Visual style of the cursor in the typing surface.</span>
+        <span class="field__hint">How the cursor looks on the practice page.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -586,7 +586,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-hideUI" aria-labelledby="pref-hideUI-name" aria-describedby="pref-hideUI-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-hideToolbar-name">Hide practice toolbar</span><span class="field__hint" id="pref-hideToolbar-hint">Just hides the mode/length toolbar above the typing surface. Live stats and the rest of the UI stay. Implied when "Hide UI" is on.</span></span>
+      <span><span id="pref-hideToolbar-name">Hide practice toolbar</span><span class="field__hint" id="pref-hideToolbar-hint">Hides only the mode and length toolbar above the text. Live stats and the rest of the UI stay. Implied when "Hide UI" is on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -601,7 +601,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="bar">Bar: small underbar</option>
           <option value="bullet">Bullet: a centered dot</option>
         </select>
-        <span class="field__hint">How spaces render in the typing surface.</span>
+        <span class="field__hint">How spaces look on the practice page.</span>
       </div>
     </div>
   </div>

@@ -390,7 +390,7 @@ try {
   const handle = st.handle;
   chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
   chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
-  chk(/level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days/.test(st.text)
+  chk(/level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days/.test(st.text)
     && /no profile name, no email, no text you typed/.test(st.text), "the sentence beside it says exactly what would be published");
   chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
   chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));

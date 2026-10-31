@@ -19,9 +19,9 @@ function singleKeyOff() {
 const ALT_LABEL = isMac ? "⌥" : "Alt";
 
 const SHORTCUTS = [
-  { group: "Practice surface", items: [
+  { group: "Practice page", items: [
     { keys: ["Tab", "Enter"], desc: "Restart current test (Tab arms, Enter within 2s confirms)" },
-    { keys: ["Esc"], desc: "End the session, save it, return to the toolbar" },
+    { keys: ["Esc"], desc: "End the test, save the run, return to the toolbar" },
     { keys: ["Backspace"], desc: "Rewind one character" },
     { keys: ["Ctrl", "Backspace"], desc: "Rewind whole word" },
     { keys: ["any printable key"], desc: "Refocus the typing input" },
@@ -35,15 +35,15 @@ const SHORTCUTS = [
   ]},
   { group: "Quick navigation", items: [
     { keys: [ALT_LABEL, "H"], desc: "Home" },
-    { keys: [ALT_LABEL, "P"], desc: "Practice surface" },
+    { keys: [ALT_LABEL, "P"], desc: "Practice page" },
     { keys: [ALT_LABEL, "L"], desc: "Lessons" },
     { keys: [ALT_LABEL, "D"], desc: "Drills" },
     { keys: [ALT_LABEL, "C"], desc: "Challenges" },
     { keys: [ALT_LABEL, "Q"], desc: "Quotes" },
     { keys: [ALT_LABEL, "B"], desc: "Library (books)" },
-    { keys: [ALT_LABEL, "S"], desc: "Stats dashboard" },
+    { keys: [ALT_LABEL, "S"], desc: "Stats" },
     { keys: [ALT_LABEL, "U"], desc: "User guide" },
-    { keys: [ALT_LABEL, "X"], desc: "Custom text" },
+    { keys: [ALT_LABEL, "X"], desc: "Your texts" },
   ]},
 ];
 

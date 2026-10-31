@@ -12,10 +12,10 @@ permalink: /contribute/testimonial/
 <aside class="contribute-page__guidelines">
   <h2>What makes a great review</h2>
   <ul>
-    <li>Specific -- mention what you actually use (adaptive mode, drills, daily quote, etc.).</li>
-    <li>Honest -- nothing reads more fake than glowing copy with no substance.</li>
+    <li>Specific: mention what you actually use (adaptive mode, drills, the daily quote, and so on).</li>
+    <li>Honest: nothing reads more fake than glowing praise with no substance.</li>
     <li>Short is fine. Two sentences and a star rating beats a wall of text.</li>
-    <li>Suggestions for improvement are welcome too -- this isn't a marketing form.</li>
+    <li>Suggestions for improvement are welcome too. This isn't a marketing form.</li>
   </ul>
 </aside>
 
@@ -27,14 +27,14 @@ permalink: /contribute/testimonial/
     { value: "first-week", label: "First week" },
     { value: "first-month", label: "First month" },
     { value: "few-months", label: "A few months" },
-    { value: "regular", label: "Regular -- 6+ months" },
-    { value: "power-user", label: "Power user -- 1+ year" }
+    { value: "regular", label: "Regular: 6+ months" },
+    { value: "power-user", label: "Power user: 1+ year" }
   ], required=true) }}
   {{ cf.textarea("what_you_love", "What you love", required=true, minlength=20, maxlength=600, rows=5, hint="What's actually working for you? Be specific.") }}
-  {{ cf.textarea("what_to_improve", "What we should improve", maxlength=600, rows=4, hint="Optional. Honest feedback is gold.") }}
+  {{ cf.textarea("what_to_improve", "What I should improve", maxlength=600, rows=4, hint="Optional. Honest feedback is gold.") }}
   {{ cf.text("display_name", "Display name", maxlength=80, placeholder="e.g. Jane D., or just Jane", hint="What should appear next to your review on /reviews/. Leave blank for 'Anonymous'.") }}
   {{ cf.text("display_role", "Role / context", maxlength=120, placeholder="e.g. Software engineer, Student, Court reporter", hint="Optional. Adds credibility.") }}
-  {{ cf.checkbox("permission_publish", "Yes, you may publish this on /reviews/.", hint="If unchecked, the review still comes to me -- it just won't appear publicly.") }}
+  {{ cf.checkbox("permission_publish", "Yes, you may publish this on /reviews/.", hint="If unchecked, the review still comes to me; it just won't appear publicly.") }}
 
   {{ cf.submit("Send testimonial") }}
 </form>

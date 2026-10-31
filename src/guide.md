@@ -40,7 +40,7 @@ The site never asks you to sign up. Everything you do is saved to your browser's
 
 ## Practice modes
 
-The typing surface lives at [/practice/](/practice/). The toolbar above the surface lets you switch modes without reloading.
+The practice page lives at [/practice/](/practice/). The toolbar above the text lets you switch modes without reloading.
 
 ### Time
 
@@ -134,7 +134,7 @@ Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never p
 
 Five hundred lessons in twenty-eight stages take you from two-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, code, prose, poetry, and speeches.
 
-Early lessons restrict the typing surface to a declared key set. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, synthetic random groupings, weighted toward the keys you miss. Later lessons are fixed text. A lesson counts as cleared at 90% accuracy and 18 wpm. Nothing is locked: every lesson opens whenever you like.
+Early lessons use only the keys they have introduced. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, synthetic random groupings, weighted toward the keys you miss. Later lessons are fixed text. A lesson counts as cleared at 90% accuracy and 18 wpm. Nothing is locked: every lesson opens whenever you like.
 
 How the curriculum runs:
 
@@ -359,13 +359,13 @@ There's a fullscreen toggle in the site header (immediately right of the Setting
 - **Leave a testimonial:** five-star rating; opt in to publish on [/reviews/](/reviews/).
 - **Send a thanks note:** short message; opt in to publish on [/thanks-wall/](/thanks-wall/).
 
-Every corpus list page (quotes, idioms, parables, poetry, library, drills) has a "Suggest a..." call to action at the bottom. The forms autosave drafts to localStorage so a refresh doesn't lose your work.
+Every list in the library (quotes, idioms, parables, poetry, books, drills) has a "Suggest a..." link at the bottom. The forms autosave drafts to localStorage so a refresh doesn't lose your work.
 
 ## Completion tracking and reset
 
-When you finish typing a quote, idiom, parable, poem, or book paragraph the corresponding corpus item gets marked complete on your profile, but only if you actually typed all the way through (`endCursor >= targetLen`) at 80%+ accuracy. The two-condition gate prevents partial runs from racking up false ✓ marks.
+When you finish typing a quote, idiom, parable, poem, or book paragraph it gets marked complete on your profile, but only if you actually typed all the way through (`endCursor >= targetLen`) at 80%+ accuracy. The two-condition gate prevents partial runs from racking up false ✓ marks.
 
-- On corpus list pages, completed rows show a green ✓, a "Type again" button, and a per-row "Reset" action.
+- In the library's lists, completed rows show a green ✓, a "Type again" button, and a per-row "Reset" action.
 - A summary at the top of each list shows total completed and offers a "Reset all (N)" affordance when applicable.
 - On book detail pages, a "Reset progress" button next to "Continue typing" deletes all paragraph progress for that book.
 
@@ -383,7 +383,7 @@ Multiple profiles per device. Each profile has its own:
 - Achievements
 - Saved texts
 
-Switch profiles in Settings. The active profile is what the typing surface reads from and writes to.
+Switch profiles in Settings. The practice page reads from and writes to the active profile.
 
 To move profiles between devices: Export JSON on device A, then Import JSON on device B. Profiles merge by id; new ones get appended.{% if site.accounts.enabled %} Or sign in on both and add the profile to your account, and it stays the same on each.{% endif %}
 
@@ -400,9 +400,9 @@ See [Privacy](/privacy/) for the full breakdown.
 
 ## Troubleshooting
 
-### The typing surface is blurry
+### The practice text is blurry
 
-Click the surface or press any key. The input has lost focus. The blur is intentional so you know to refocus.
+Click the text or press any key. The input has lost focus. The blur is intentional so you know to refocus.
 
 ### Paste doesn't work
 
