@@ -1,164 +1,143 @@
-/* Generate gorilla-face favicons from the brand source PNG.
-   Crops the face tight, recolors to cream-on-navy (dark theme) and
-   navy-on-cream (light theme), renders every size we ship.
+/* The site's icons: the full GuerillaType mark (the gorilla carrying a
+   keyboard that makes the G), black on white. Owner's decision of 31
+   October: the whole mark, not the face, and not red.
+
+   Every size is drawn from one clean mask of the mark. The source is a
+   1408x768 picture, black on a textured off-white ground, with a small
+   watermark in its lower right corner that the crop leaves out. The
+   mark is cut out, enlarged four times, softened and thresholded, which
+   gives smooth edges and no speckle from the ground's texture; each icon
+   is then scaled down from that mask, so its edges are anti-aliased at
+   the size it is shown.
+
+     gt-icon-16/32/48.png    browser tabs: a white rounded tile, so the
+                             black mark shows on dark tab bars too
+     favicon.ico             the same three sizes, for browsers that ask
+                             for /favicon.ico by default
+     gt-apple-touch-180.png  iOS home screen: a full white square (iOS
+                             rounds the corners itself)
+     gt-icon-192/512.png     installed app, purpose "any": rounded tile
+     gt-maskable-192/512.png installed app, purpose "maskable": a full
+                             square with the mark inside the safe circle
+                             (80% of the width) that Android crops to
+     brand-mark-96(-light).png  the header logo, transparent, in the dark
+                             and light inks of the themes
+
    Run: node scripts/gen-favicons.mjs */
 import sharp from "sharp";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const imgDir = resolve(__dirname, "..", "src", "assets", "img");
+const root = resolve(__dirname, "..");
+const imgDir = resolve(root, "src", "assets", "img");
+const SOURCE = resolve(imgDir, "Guerilla Type Favicon.png");
 
-// Tight face crop: the gorilla face fills nearly the entire square.
-const FACE = { left: 780, top: 140, width: 180, height: 180 };
+// The mark's box in the source, found by measuring its dark pixels
+// (510,139 to 899,615), with a little room around it.
+const PAD = 8;
+const CROP = { left: 510 - PAD, top: 139 - PAD, width: 390 + 2 * PAD, height: 477 + 2 * PAD };
+const UP = 4;            // enlarge before thresholding, for smooth edges
+const INK = { r: 0, g: 0, b: 0 };
+const PAPER = { r: 255, g: 255, b: 255 };
 
-const CREAM     = [233, 227, 213]; // #e9e3d5 -- gorilla outline (dark theme)
-const CREAM_DIM = [180, 174, 160];
-const NAVY_DEEP = [12, 14, 22];    // #0c0e16 -- dark tile background
-const NAVY_MID  = [30, 33, 44];    // #1e212c -- mid-shadow / face features
-const CREAM_BG  = [232, 225, 209]; // light tile background
-const NAVY_INK  = [20, 22, 30];    // gorilla outline (light theme)
+/* 1. One high-resolution mask: 255 where the mark is, 0 elsewhere.
+      The ground is 216 to 244 bright and the mark about 30, so 132 cuts
+      cleanly between them. */
+const mask = await sharp(SOURCE)
+  .flatten({ background: PAPER })
+  .extract(CROP)
+  .greyscale()
+  .resize(CROP.width * UP, CROP.height * UP, { kernel: "lanczos3" })
+  .blur(1.2)
+  .threshold(132)
+  .negate()
+  .toColourspace("b-w")
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+if (mask.info.channels !== 1) throw new Error(`the mask has ${mask.info.channels} channels, expected 1`);
+const MW = mask.info.width, MH = mask.info.height;
+const ASPECT = MW / MH;
 
-const { data, info } = await sharp(resolve(imgDir, "Guerilla Type Favicon.png"))
-  .extract(FACE)
-  .raw().toBuffer({ resolveWithObject: true });
-
-// Two recolor passes -- one for each theme.
-const darkBuf  = Buffer.alloc(data.length);
-const lightBuf = Buffer.alloc(data.length);
-for (let i = 0; i < data.length; i += 4) {
-  const r = data[i], g = data[i + 1], b = data[i + 2];
-  const lum = r * 0.299 + g * 0.587 + b * 0.114;
-  let dark, light;
-  if (lum < 60)        { dark = CREAM;     light = NAVY_INK;  }
-  else if (lum < 150)  { dark = CREAM_DIM; light = NAVY_MID;  }
-  else if (lum < 220)  { dark = NAVY_MID;  light = CREAM_DIM; }
-  else                 { dark = NAVY_DEEP; light = CREAM_BG;  }
-  darkBuf[i]   = dark[0];  darkBuf[i+1]  = dark[1];  darkBuf[i+2]  = dark[2];  darkBuf[i+3]  = 255;
-  lightBuf[i]  = light[0]; lightBuf[i+1] = light[1]; lightBuf[i+2] = light[2]; lightBuf[i+3] = 255;
+/* The mark at a given height, in one ink, with its own alpha. */
+async function markAt(height, ink = INK) {
+  const h = Math.max(1, Math.round(height));
+  const w = Math.max(1, Math.round(h * ASPECT));
+  const alpha = await sharp(mask.data, { raw: { width: MW, height: MH, channels: 1 } })
+    .resize(w, h, { kernel: "lanczos3" })
+    .extractChannel(0)   // sharp would otherwise hand back three channels
+    .raw()
+    .toBuffer();
+  if (alpha.length !== w * h) throw new Error(`mask at ${w}x${h} came back as ${alpha.length} bytes`);
+  const rgba = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    rgba[i * 4] = ink.r; rgba[i * 4 + 1] = ink.g; rgba[i * 4 + 2] = ink.b; rgba[i * 4 + 3] = alpha[i];
+  }
+  return { buf: await sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer(), w, h };
 }
 
-const SIZES = [16, 32, 48, 64, 180, 192, 256, 512];
-
-async function emit(buf, theme, bg, size) {
-  const prefix = size === 180 ? "apple-touch-icon" : (size >= 192 ? "icon-face" : "favicon-face");
-  const dim = size === 180 ? "" : "-" + size;
-  const suffix = theme === "dark" ? "" : "-light";
-  const out = resolve(imgDir, prefix + dim + suffix + ".png");
-  await sharp(buf, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .resize(size, size, { fit: "contain", background: { r: bg[0], g: bg[1], b: bg[2] } })
-    .flatten({ background: { r: bg[0], g: bg[1], b: bg[2] } })
+/* A tile: white, square or with rounded corners, the mark centered at
+   `fill` of the tile's height. A transparent outside lets the rounded
+   corners show the page or tab bar behind them. */
+async function tile(size, { fill, radius = 0 }) {
+  const m = await markAt(size * fill);
+  const r = Math.round(size * radius);
+  const shape = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">` +
+    `<rect width="${size}" height="${size}" rx="${r}" ry="${r}" fill="#fff"/></svg>`);
+  return sharp(shape)
+    .composite([{ input: m.buf, left: Math.round((size - m.w) / 2), top: Math.round((size - m.h) / 2) }])
     .png({ compressionLevel: 9 })
-    .toFile(out);
-  console.log("  wrote", out);
+    .toBuffer();
 }
 
-console.log("Generating gorilla-face favicons (dark + light themes)...");
-for (const sz of SIZES) {
-  await emit(darkBuf,  "dark",  NAVY_DEEP, sz);
-  await emit(lightBuf, "light", CREAM_BG,  sz);
+const out = (name, buf) => { writeFileSync(resolve(imgDir, name), buf); console.log("  wrote", name, buf.length, "bytes"); };
+
+// Browser tabs. Small sizes need the mark as large as the tile allows.
+const tabs = {};
+for (const s of [16, 32, 48]) {
+  tabs[s] = await tile(s, { fill: 0.9, radius: 0.2 });
+  out(`gt-icon-${s}.png`, tabs[s]);
 }
+// iOS home screen: a full square; iOS adds its own rounded corners.
+out("gt-apple-touch-180.png", await tile(180, { fill: 0.76 }));
+// Installed app, purpose "any".
+for (const s of [192, 512]) out(`gt-icon-${s}.png`, await tile(s, { fill: 0.78, radius: 0.22 }));
+// Installed app, purpose "maskable": the mark's box must fit inside a
+// circle 80% of the tile wide, so its diagonal is at most 0.8 of it.
+const maskFill = 0.8 / Math.hypot(1, ASPECT) * 0.96;
+for (const s of [192, 512]) out(`gt-maskable-${s}.png`, await tile(s, { fill: maskFill }));
 
-// ── Red gorilla favicon ───────────────────────────────────────
-// Recolors only the OPAQUE pixels of the source image to a red
-// palette and trims the canvas tight around the gorilla so it
-// fills the favicon at every output size. Background stays fully
-// transparent -- the OS / browser draws whatever tab color it
-// likes underneath. */
-console.log("Generating red gorilla favicon (tight crop, transparent bg)...");
-const RED_DEEP = [162, 58, 42];   // #a23a2a -- primary accent
-const RED_MID  = [201, 90, 64];
-const RED_DIM  = [225, 165, 145];
-
-const fullRaw = await sharp(resolve(imgDir, "Guerilla Type Favicon.png"))
-  .raw().toBuffer({ resolveWithObject: true });
-const W = fullRaw.info.width;
-const H = fullRaw.info.height;
-
-// 1) Recolor pass. The source PNG's "background" is opaque grayish-
-//    cream (~225) rather than transparent, so an a<16 check alone
-//    won't strip it. Use a LUMINANCE threshold: anything lighter
-//    than ~190 is treated as background (transparent in output).
-//    Anything darker becomes part of the gorilla and gets one of
-//    three red shades by luminance band. Alpha is also blended
-//    by depth (darker = more opaque) so the figure's edges fade
-//    cleanly instead of clipping.
-const redBuf = Buffer.alloc(fullRaw.data.length);
-const BG_LUM = 190;     // pixels brighter than this = background
-const SOLID_LUM = 100;  // darker than this = fully opaque
-for (let i = 0; i < fullRaw.data.length; i += 4) {
-  const r = fullRaw.data[i], g = fullRaw.data[i + 1], b = fullRaw.data[i + 2];
-  const a = fullRaw.data[i + 3];
-  const lum = r * 0.299 + g * 0.587 + b * 0.114;
-  if (a < 16 || lum >= BG_LUM) {
-    redBuf[i] = 0; redBuf[i+1] = 0; redBuf[i+2] = 0; redBuf[i+3] = 0;
-    continue;
-  }
-  const c = lum < 60 ? RED_DEEP : lum < 120 ? RED_MID : RED_DIM;
-  // Soft alpha ramp for the antialiased edge band (lum 100..190).
-  let alpha = 255;
-  if (lum > SOLID_LUM) {
-    alpha = Math.round(255 * (1 - (lum - SOLID_LUM) / (BG_LUM - SOLID_LUM)));
-  }
-  redBuf[i] = c[0]; redBuf[i+1] = c[1]; redBuf[i+2] = c[2]; redBuf[i+3] = alpha;
-}
-
-// 2) Find the tight bounding box of opaque pixels so the gorilla
-//    fills the output canvas (the source PNG has substantial
-//    blank padding around the figure).
-let minX = W, minY = H, maxX = -1, maxY = -1;
-for (let y = 0; y < H; y++) {
-  for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4 + 3;
-    if (redBuf[i] > 0) {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-  }
-}
-if (maxX < 0) { minX = 0; minY = 0; maxX = W - 1; maxY = H - 1; }
-// A small uniform padding around the figure so it doesn't kiss
-// the favicon edges at 16px.
-const pad = Math.round(Math.min(W, H) * 0.04);
-const cropLeft = Math.max(0, minX - pad);
-const cropTop = Math.max(0, minY - pad);
-const cropRight = Math.min(W - 1, maxX + pad);
-const cropBottom = Math.min(H - 1, maxY + pad);
-const cropW = cropRight - cropLeft + 1;
-const cropH = cropBottom - cropTop + 1;
-// Make the crop a square (pad whichever axis is shorter) so the
-// resize doesn't squash the figure.
-const side = Math.max(cropW, cropH);
-const padX = Math.floor((side - cropW) / 2);
-const padY = Math.floor((side - cropH) / 2);
-
-// 3) Build the cropped + squared raw buffer.
-const squareBuf = Buffer.alloc(side * side * 4);
-for (let y = 0; y < cropH; y++) {
-  for (let x = 0; x < cropW; x++) {
-    const src = ((cropTop + y) * W + (cropLeft + x)) * 4;
-    const dst = ((y + padY) * side + (x + padX)) * 4;
-    squareBuf[dst]   = redBuf[src];
-    squareBuf[dst+1] = redBuf[src+1];
-    squareBuf[dst+2] = redBuf[src+2];
-    squareBuf[dst+3] = redBuf[src+3];
-  }
-}
-
-async function emitRed(size) {
-  const prefix = size === 180 ? "apple-touch-icon-red" : (size >= 192 ? "icon-red" : "favicon-red");
-  const dim = size === 180 ? "" : "-" + size;
-  const out = resolve(imgDir, prefix + dim + ".png");
-  await sharp(squareBuf, { raw: { width: side, height: side, channels: 4 } })
-    .resize(size, size, { fit: "cover" })
+/* The header logo, shown at 40 CSS pixels (36 on phones), so drawn at
+   96 for sharp edges on high-density screens. Transparent, in the two
+   inks main.js swaps between: the dark figure on light themes, the
+   light figure on dark ones. It replaces a 192 pixel, 36 KB file. */
+for (const [name, ink] of [["brand-mark-96.png", { r: 30, g: 32, b: 45 }], ["brand-mark-96-light.png", { r: 236, g: 237, b: 239 }]]) {
+  const m = await markAt(96, ink);
+  const canvas = await sharp({ create: { width: 96, height: 96, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: m.buf, left: Math.round((96 - m.w) / 2), top: 0 }])
     .png({ compressionLevel: 9 })
-    .toFile(out);
-  console.log("  wrote", out);
-}
-for (const sz of SIZES) {
-  await emitRed(sz);
+    .toBuffer();
+  out(name, canvas);
 }
 
-console.log("Done.");
+/* favicon.ico: an ICO directory holding the three PNGs as they are
+   (PNG inside ICO is supported by every current browser). */
+function ico(images) {
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(images.length, 4);
+  let offset = head.length;
+  images.forEach(({ size, data }, i) => {
+    const e = 6 + 16 * i;
+    head.writeUInt8(size >= 256 ? 0 : size, e); head.writeUInt8(size >= 256 ? 0 : size, e + 1);
+    head.writeUInt8(0, e + 2); head.writeUInt8(0, e + 3);
+    head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(data.length, e + 8); head.writeUInt32LE(offset, e + 12);
+    offset += data.length;
+  });
+  return Buffer.concat([head, ...images.map((x) => x.data)]);
+}
+const icoBuf = ico([16, 32, 48].map((s) => ({ size: s, data: tabs[s] })));
+writeFileSync(resolve(root, "src", "favicon.ico"), icoBuf);
+console.log("  wrote src/favicon.ico", icoBuf.length, "bytes");

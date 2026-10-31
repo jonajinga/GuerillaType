@@ -321,8 +321,9 @@ function syncBrandMarkTheme() {
   const isLightBg = getComputedStyle(document.documentElement).colorScheme !== "dark";
   // The "dark" PNG is the dark gorilla figure (for light backgrounds).
   // The "-light" PNG is the light gorilla figure (for dark backgrounds).
-  const dark = "/assets/img/icon-192.png";
-  const light = "/assets/img/icon-192-light.png";
+  // 96 px files drawn by scripts/gen-favicons.mjs for a 40 px logo.
+  const dark = "/assets/img/brand-mark-96.png";
+  const light = "/assets/img/brand-mark-96-light.png";
   const target = isLightBg ? dark : light;
   document.querySelectorAll("[data-brand-mark]").forEach((img) => {
     if (img.getAttribute("src") !== target) img.setAttribute("src", target);
