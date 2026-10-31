@@ -15,6 +15,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Friends: follow someone by typing their handle exactly, under Settings, then Account. A friend is someone you follow who follows you back; the leaderboards' friends filter shows you both. Block and Unblock are there too.
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
+- The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
+
+## Nothing stored until you start (2026-10-31)
+
+- A first visit stores nothing in your browser. The site keeps a profile for you in memory, and writes it down only when you do something: finish a run, change a setting, save a bookmark. Reading the guide or a blog post leaves no trace. The one exception is the sample text on the page for your texts, which is stored so you can try it out.
+- Announcements count as new only once you have saved something here. Before that there is nothing to mark them against.
+- A browser that ran out of room in the middle of an upgrade of its stored data picks up where it stopped. Before, it started again from the beginning, which could turn the on-screen keyboard back on, and the quote collections you had before the upgrade could be lost.
 
 ## Plain words everywhere (2026-10-31)
 
