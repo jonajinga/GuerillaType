@@ -229,7 +229,7 @@ function storedProfile() {
     if (!Array.isArray(ps) || !ps.length) return null;
     let id = null;
     try { id = JSON.parse(localStorage.getItem("tt:active-profile")); } catch {}
-    return ps.find((x) => x && x.id === id) || ps[0];
+    return ps.find((x) => x && x.id === id) || ps.find((x) => x && typeof x === "object") || null;
   } catch { return null; }
 }
 
