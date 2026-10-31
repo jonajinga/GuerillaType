@@ -3250,14 +3250,23 @@ function summaryLabel() {
 /* What the inline script needs on the next visit: the remembered
    test, and the list, the two extras and the cursor's shape from the
    profile, so its words and its cursor are the ones this module would
-   draw. Written at every boot, so a change made in Settings reaches
-   the next first paint. */
+   draw. Brought up to date at every boot, so a change made in Settings
+   reaches the next first paint; but a visit stores nothing until there
+   is something to keep (profiles.js holds the same rule), so with
+   nothing chosen and every setting at its default it writes nothing. */
 function writeFirstTest() {
   const p = getActive() || profile;
   const set = p.settings || {};
   const r = remembered || { m: "time", d: 30 };
   const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line" };
-  try { localStorage.setItem(FIRST_TEST_KEY, JSON.stringify(out)); } catch {}
+  const json = JSON.stringify(out);
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    if (had === json) return;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line";
+    if (plain && had == null) return;
+    localStorage.setItem(FIRST_TEST_KEY, json);
+  } catch {}
 }
 
 /* The address for the current test, and only what describes it: any

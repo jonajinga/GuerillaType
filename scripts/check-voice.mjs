@@ -226,7 +226,7 @@ console.log("\nC. the menus");
 }
 
 console.log("\nD. the practice page's toolbar, mode bar and keyboard");
-area("their labels and tooltips keep the voice", ["typing-shell", "mode-bar", "live-keyboard"].map((n) => {
+area("their labels and tooltips keep the voice", ["typing-shell", "live-stats", "live-keyboard"].map((n) => {
   const p = `src/_includes/partials/practice/${n}.njk`;
   return [p, templateCopy(read(p))];
 }));
@@ -256,7 +256,7 @@ console.log("\nH. every other page and template");
 {
   const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk",
     "src/_includes/partials/nav/header.njk", "src/_includes/partials/nav/tab-bar.njk", "src/_includes/partials/nav/phone-menu.njk", "src/_includes/partials/footer/site-footer.njk",
-    "src/_includes/partials/practice/typing-shell.njk", "src/_includes/partials/practice/mode-bar.njk", "src/_includes/partials/practice/live-keyboard.njk"]);
+    "src/_includes/partials/practice/typing-shell.njk", "src/_includes/partials/practice/live-stats.njk", "src/_includes/partials/practice/live-keyboard.njk"]);
   const items = [];
   for (const p of pages) if (!done.has(p)) {
     const src = read(p);
