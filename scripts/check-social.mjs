@@ -19,9 +19,11 @@
         clear the rating, un-favourite (which leaves a reset note). On a
         quote run's results card: the same controls. The quotes page
         filters to favourites; "My favourite quotes" types only them.
-     I. Inbox. A new visitor sees an unread count on the menu button and
-        in the menu; /inbox/ marks the new announcement and moves the
-        read mark; the count is gone afterwards, here and on the next
+     I. Inbox. A profile older than the announcements sees a dot on You
+        (the header's section button and the bottom bar's tab, with the
+        count in their names) and the count beside Inbox in the You panel
+        and the phone menu; /inbox/ marks the new announcement and moves
+        the read mark; the count is gone afterwards, here and on the next
         page.
      N. Not one request to the account service through all of that.
 
@@ -121,13 +123,15 @@ try {
   /* ---- I first: it needs a visitor who has never been here ---- */
   console.log("\n## I. Inbox");
   const menuCount = () => page.evaluate(() => {
-    const dot = document.querySelector("[data-inbox-dot]");
-    const line = document.querySelector("[data-inbox-line]");
+    const dots = [...document.querySelectorAll("[data-inbox-dot]")];
+    const counts = [...document.querySelectorAll("[data-inbox-count]")];
     return {
-      dates: (line && line.getAttribute("data-inbox-dates")) || "",
-      dot: dot && !dot.hidden ? dot.textContent : null,
-      line: line && !line.hidden ? line.textContent.replace(/\s+/g, " ").trim() : null,
-      label: document.getElementById("hamburger-btn").getAttribute("aria-label"),
+      dates: document.getElementById("site-header").getAttribute("data-inbox-dates") || "",
+      dots: dots.length,
+      dot: dots.some((d) => !d.hidden) ? dots.filter((d) => !d.hidden).length : null,
+      line: counts.some((c) => !c.hidden) ? counts.filter((c) => !c.hidden).map((c) => c.textContent.trim()) : null,
+      label: document.getElementById("section-button-you").getAttribute("aria-label"),
+      tab: document.querySelector("[data-you-tab]").getAttribute("aria-label"),
     };
   });
   await page.goto(B + "/", { waitUntil: "load" });
@@ -159,17 +163,18 @@ try {
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(300);
   const fresh = await menuCount();
-  chk(fresh.dot === String(nAnn), "an older profile sees the unread count on the menu button", JSON.stringify(fresh));
-  chk(fresh.line === `Inbox ${nAnn} new`, "and a line at the top of the menu", fresh.line);
-  chk(/unread announcement/.test(fresh.label), "the menu button says so to a screen reader", fresh.label);
-  await page.click("#hamburger-btn");
-  await page.waitForTimeout(400);
-  chk(await page.isVisible("#nav-inbox"), "the Inbox line is visible in the open menu");
-  const siteItem = await page.evaluate(() => {
-    const a = [...document.querySelectorAll(".nav-panel__item a")].find((x) => x.getAttribute("href") === "/inbox/");
-    return a ? a.closest("li").textContent.replace(/\s+/g, " ").trim() : null;
+  chk(fresh.dots === 2 && fresh.dot === 2, "an older profile sees a dot on You, in the header and on the bar", JSON.stringify(fresh));
+  const want = `You, ${nAnn} unread ${nAnn === 1 ? "announcement" : "announcements"}`;
+  chk(fresh.label === want && fresh.tab === want, "both say the count to a screen reader", `${fresh.label} / ${fresh.tab}`);
+  chk(JSON.stringify(fresh.line) === JSON.stringify([`${nAnn} new`, `${nAnn} new`]), "and the count sits beside Inbox in the You panel and the phone menu", JSON.stringify(fresh.line));
+  await page.click("#section-button-you");
+  await page.waitForTimeout(200);
+  const youItem = await page.evaluate(() => {
+    const a = document.querySelector('#section-panel-you a[href="/inbox/"]');
+    return a ? { row: a.closest("li").textContent.replace(/\s+/g, " ").trim(), link: a.textContent.trim(), visible: a.offsetParent !== null } : null;
   });
-  chk(siteItem === `Inbox${nAnn} new` || siteItem === `Inbox ${nAnn} new`, "the Inbox link under Site carries the count too", siteItem);
+  chk(youItem && youItem.visible && (youItem.row === `Inbox ${nAnn} new` || youItem.row === `Inbox${nAnn} new`) && youItem.link === "Inbox", "in the open You panel the count is beside the link, not in it", JSON.stringify(youItem));
+  await page.keyboard.press("Escape");
   await page.goto(B + "/inbox/", { waitUntil: "load" });
   await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
   const inbox = await page.evaluate(() => ({
@@ -185,7 +190,7 @@ try {
   const pI = await profileOf(page);
   chk(pI && typeof pI.inboxReadAt === "string" && pI.inboxReadAt >= first.dates.split(" ")[0], "the read mark is in the profile", pI && pI.inboxReadAt);
   await page.goto(B + "/", { waitUntil: "load" });
-  chk(await page.evaluate(() => document.querySelector("[data-inbox-dot]").hidden && document.querySelector("[data-inbox-line]").hidden), "and on the next page the count is gone");
+  chk(await page.evaluate(() => [...document.querySelectorAll("[data-inbox-dot], [data-inbox-count]")].every((e) => e.hidden) && !document.getElementById("section-button-you").hasAttribute("aria-label")), "and on the next page the count is gone");
   await page.goto(B + "/inbox/", { waitUntil: "load" });
   await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
   chk(/Nothing new/.test(await page.textContent("#inbox-status")), "a second visit says nothing is new");

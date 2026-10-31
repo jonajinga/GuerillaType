@@ -1,10 +1,15 @@
 /* Site search — powers two surfaces:
+   (The sections are the navigation's: Practice, Learn, Library, You,
+   and More for the footer's pages. Every place the menus name also
+   arrives from /data/search-pages.json with the menus' own section and
+   the old description words, so a page is found by a word its menu
+   link no longer shows.)
    1. A modal palette (Cmd/Ctrl+K from anywhere) with up to 12 quick hits.
    2. The dedicated /search/ page with full-page card results, grouped
       by kind, no truncation. Activated when #search-page-input exists. */
 
 const PAGES = [
-  { title: "Practice surface", url: "/practice/", section: "Practice" },
+  { title: "Practice page", url: "/practice/", section: "Practice" },
   { title: "Today's quote", url: "/practice/?mode=quote&quote=daily", section: "Practice" },
   { title: "30-second test", url: "/practice/?mode=time&duration=30", section: "Practice" },
   { title: "60-second test", url: "/practice/?mode=time&duration=60", section: "Practice" },
@@ -15,10 +20,10 @@ const PAGES = [
   { title: "Your texts", url: "/custom/", section: "Practice" },
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
-  { title: "Guide", url: "/guide/", section: "Learn" },
-  { title: "FAQ", url: "/faq/", section: "Learn" },
-  { title: "Quotes browser", url: "/quotes/", section: "Library" },
-  { title: "Books library", url: "/library/", section: "Library" },
+  { title: "Guide", url: "/guide/", section: "More" },
+  { title: "FAQ", url: "/faq/", section: "More" },
+  { title: "Quotes", url: "/quotes/", section: "Library" },
+  { title: "Books", url: "/library/", section: "Library" },
   { title: "Idioms", url: "/idioms/", section: "Library" },
   { title: "Poetry", url: "/poetry/", section: "Library" },
   { title: "Fables & parables", url: "/parables/", section: "Library" },
@@ -44,35 +49,35 @@ const PAGES = [
   { title: "Scrabble trainer", url: "/wordlists/scrabble/", section: "Library" },
   { title: "Punctuation drill", url: "/wordlists/punctuation/", section: "Library" },
   { title: "Numbers drill", url: "/wordlists/numbers/", section: "Library" },
-  { title: "Numpad row drills", url: "/practice/?drill=numpad-rows", section: "Library" },
-  { title: "Numpad mixed digits", url: "/practice/?drill=numpad-mixed", section: "Library" },
-  { title: "Numpad decimals", url: "/practice/?drill=numpad-decimals", section: "Library" },
-  { title: "Numpad phone numbers", url: "/practice/?drill=numpad-phone", section: "Library" },
-  { title: "Numpad math operators", url: "/practice/?drill=numpad-math", section: "Library" },
-  { title: "Numpad operator column", url: "/practice/?drill=numpad-operators", section: "Library" },
-  { title: "All challenges", url: "/challenges/", section: "Compete" },
-  { title: "Sprint challenge", url: "/practice/?mode=time&duration=60&challenge=sprint", section: "Compete" },
-  { title: "Marathon challenge", url: "/practice/?mode=time&duration=300&challenge=marathon", section: "Compete" },
-  { title: "Pangram run", url: "/practice/?mode=quote&challenge=pangram", section: "Compete" },
-  { title: "Mountain climb", url: "/practice/?mode=words&words=80&challenge=mountain-climb", section: "Compete" },
-  { title: "Code mode", url: "/practice/?mode=words&words=40&challenge=code-mode", section: "Compete" },
-  { title: "Your stats", url: "/stats/", section: "Stats" },
-  { title: "Achievements", url: "/stats/#achievements-grid", section: "Stats" },
-  { title: "Errors by finger", url: "/stats/#perfinger-svg", section: "Stats" },
-  { title: "Every character", url: "/stats/#char-table-host", section: "Stats" },
-  { title: "Lesson trends", url: "/stats/#lesson-trends-svg", section: "Stats" },
-  { title: "Letter pairs", url: "/stats/#bigram-chord-svg", section: "Stats" },
-  { title: "Missed words ranking", url: "/stats/#missed-words-section", section: "Stats" },
-  { title: "Daily activity", url: "/stats/#contribution", section: "Stats" },
-  { title: "Speed over time", url: "/stats/#trend", section: "Stats" },
-  { title: "Personal bests by mode", url: "/stats/#mode-bests", section: "Stats" },
-  { title: "Settings", url: "/settings/", section: "Stats" },
-  { title: "About", url: "/about/", section: "Project" },
-  { title: "Privacy", url: "/privacy/", section: "Project" },
-  { title: "Terms", url: "/terms/", section: "Project" },
-  { title: "License", url: "/license/", section: "Project" },
-  { title: "Sitemap", url: "/sitemap/", section: "Project" },
-  { title: "Contact", url: "/contact/", section: "Project" },
+  { title: "Numpad row drills", url: "/practice/?drill=numpad-rows", section: "Learn" },
+  { title: "Numpad mixed digits", url: "/practice/?drill=numpad-mixed", section: "Learn" },
+  { title: "Numpad decimals", url: "/practice/?drill=numpad-decimals", section: "Learn" },
+  { title: "Numpad phone numbers", url: "/practice/?drill=numpad-phone", section: "Learn" },
+  { title: "Numpad math operators", url: "/practice/?drill=numpad-math", section: "Learn" },
+  { title: "Numpad operator column", url: "/practice/?drill=numpad-operators", section: "Learn" },
+  { title: "All challenges", url: "/challenges/", section: "Learn" },
+  { title: "Sprint challenge", url: "/practice/?mode=time&duration=60&challenge=sprint", section: "Learn" },
+  { title: "Marathon challenge", url: "/practice/?mode=time&duration=300&challenge=marathon", section: "Learn" },
+  { title: "Pangram run", url: "/practice/?mode=quote&challenge=pangram", section: "Learn" },
+  { title: "Mountain climb", url: "/practice/?mode=words&words=80&challenge=mountain-climb", section: "Learn" },
+  { title: "Code mode", url: "/practice/?mode=words&words=40&challenge=code-mode", section: "Learn" },
+  { title: "Your stats", url: "/stats/", section: "You" },
+  { title: "Achievements", url: "/stats/#achievements-grid", section: "You" },
+  { title: "Errors by finger", url: "/stats/#perfinger-svg", section: "You" },
+  { title: "Every character", url: "/stats/#char-table-host", section: "You" },
+  { title: "Lesson trends", url: "/stats/#lesson-trends-svg", section: "You" },
+  { title: "Letter pairs", url: "/stats/#bigram-chord-svg", section: "You" },
+  { title: "Missed words ranking", url: "/stats/#missed-words-section", section: "You" },
+  { title: "Daily activity", url: "/stats/#contribution", section: "You" },
+  { title: "Speed over time", url: "/stats/#trend", section: "You" },
+  { title: "Personal bests by mode", url: "/stats/#mode-bests", section: "You" },
+  { title: "Settings", url: "/settings/", section: "You" },
+  { title: "About", url: "/about/", section: "More" },
+  { title: "Privacy", url: "/privacy/", section: "More" },
+  { title: "Terms", url: "/terms/", section: "More" },
+  { title: "License", url: "/license/", section: "More" },
+  { title: "Site map", url: "/sitemap/", section: "More" },
+  { title: "Contact", url: "/contact/", section: "More" },
 ];
 
 let modal = null;
@@ -136,8 +141,18 @@ async function loadCorpus() {
       fetch("/data/poetry.json").then((r) => r.json()).catch(() => []),
       fetch("/data/search-pages.json").then((r) => r.json()).catch(() => []),
     ]);
+    const byUrl = new Map(PAGES.map((p) => [p.url, p]));
+    const list = Array.isArray(generated) ? generated : [];
+    /* A navigation entry for an address PAGES already has gives it the
+       menu's section and its words, and is not listed twice. */
+    for (const n of list) {
+      if (!n || !n.nav || !byUrl.has(n.url)) continue;
+      const p = byUrl.get(n.url);
+      p.section = n.section;
+      p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
+    }
     const known = new Set(PAGES.map((p) => p.url));
-    extraPages = (Array.isArray(generated) ? generated : []).filter((p) => p && p.title && p.url && !known.has(p.url));
+    extraPages = list.filter((p) => p && p.title && p.url && !known.has(p.url));
     corpus = { quotes, library, idioms, parables, poetry };
   } catch { corpus = { quotes: [], library: [], idioms: [], parables: [], poetry: [] }; }
   return corpus;
@@ -156,10 +171,18 @@ function score(needle, hay) {
   return 0;
 }
 
+/* The old description words count only as whole substrings: a loose
+   letter-by-letter match over a line of words would match nearly any
+   query. */
+function wordScore(needle, words) {
+  if (!needle || !words) return 0;
+  return String(words).toLowerCase().includes(needle.toLowerCase()) ? 40 : 0;
+}
+
 function search(q) {
   const out = [];
   for (const p of allPages()) {
-    const s = score(q, p.title) + 0.5 * score(q, p.section);
+    const s = score(q, p.title) + 0.5 * score(q, p.section) + wordScore(q, p.keywords);
     if (s > 0) out.push({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: s });
   }
   if (corpus) {

@@ -17,16 +17,19 @@
      C. The course goes from lesson 9 to lesson 81, not to lesson 10.
      D. One pass rule: no other comparison against it in the scripts,
         and every sentence that states it states it.
-     E. The menu's lesson links carry their lessons' numbers.
+     E. The menu's Next lesson starts at the first lesson of the course.
    In a browser (BASE_URL and a built _site; skipped, and said so,
    without them):
      F. The practice page names the open lesson, its keys and the rule.
      G. Passing lesson 9 offers Next lesson to lesson 81.
      H. With auto-advance on, passing lesson 9 opens lesson 81, and the
         strip says "Lesson 9 passed".
-     I. The menu's next lesson follows the course, with no "unlock".
-     J. The lessons page states the rule and links the reading, three
-        sections of the guide.
+     I. The menu's Next lesson follows the course: the first lesson not
+        yet passed, in teaching order, worked out in the browser and
+        stored nowhere (decision 43 of 31 October); gone once every
+        lesson is passed.
+     J. The lessons page opens on its title and one line for beginners,
+        linking the guide; the guide states the rule.
      K. Lesson trends label lesson id 10 as Lesson 175.
 
    Usage: node scripts/check-course.mjs     (npm run course)
@@ -46,7 +49,7 @@ function chk(ok, label, detail = "") {
 const course = await mod("src/assets/js/engine/course.js");
 const lessons = (await mod("src/_data/lessons.js")).default;
 const stages = (await mod("src/_data/lessonStages.js")).default;
-const menu = (await mod("src/_data/megamenu.js")).default;
+const nav = (await mod("src/_data/navigation.js")).default;
 const order = course.courseOrder(lessons.map((l) => l.id));
 const byId = new Map(lessons.map((l) => [l.id, l]));
 
@@ -98,16 +101,16 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
   chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);
-  const menuJs = readFileSync(resolve(ROOT, "src/assets/js/megamenu.js"), "utf8");
-  chk(!/unlock/i.test(menuJs.slice(menuJs.indexOf("populateLearn"), menuJs.indexOf("populateCompete"))), "the menu's next-lesson panel says nothing about unlocking");
+  const navJs = readFileSync(resolve(ROOT, "src/assets/js/nav.js"), "utf8");
+  chk(!/unlock/i.test(navJs.slice(navJs.indexOf("Next lesson"), navJs.indexOf("The line beside Stats"))), "the menu's Next lesson says nothing about unlocking");
 }
 
-console.log("\nE. the menu's lesson links carry their lessons' numbers");
+console.log("\nE. the menu's Next lesson starts at the first lesson of the course");
 {
-  const items = menu.flatMap((s) => s.groups.flatMap((g) => g.items));
-  const links = items.filter((i) => /^Lesson \d+:/.test(i.label));
-  const wrong = links.filter((i) => { const id = Number(new URL(i.url, "http://x").searchParams.get("lesson")); return byId.get(id).n !== Number(i.label.match(/^Lesson (\d+)/)[1]); });
-  chk(links.length >= 4 && wrong.length === 0, "every \"Lesson n:\" link opens lesson number n", wrong.map((i) => `${i.label} -> ${i.url}`).join(" | ") || `${links.length} links`);
+  const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+  const next = items.find((i) => i.id === "next-lesson");
+  chk(!!next && next.href === `/practice/?lesson=${order[0]}` && byId.get(order[0]).n === 1, "Next lesson opens Lesson 1 until the browser knows better", next ? next.href : "missing");
+  chk(JSON.stringify(nav.courseOrder) === JSON.stringify(order), "the order the browser fetches is the course's order", `${nav.courseOrder.length} ids`);
 }
 
 const B = process.env.BASE_URL;
@@ -165,18 +168,30 @@ if (!B) {
   chk(/^Lesson 10 of 500\b/.test(head2), "and the header now reads Lesson 10", head2.slice(0, 60));
   await setProfile("p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false });");
 
-  console.log("\nI. the menu's next lesson follows the course");
-  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
+  console.log("\nI. the menu's Next lesson follows the course");
+  const nextHrefs = () => page.evaluate(() => [...document.querySelectorAll("[data-next-lesson]")].map((a) => (a.closest("[data-nav-item]").hidden ? "hidden" : a.getAttribute("href"))));
+  await setProfile("p.lessonBests = {};");
   await page.goto(B + "/about/", { waitUntil: "load" });
-  await page.click('[data-mega-trigger="learn"]');
-  await page.waitForFunction(() => /Lesson \d+ of/.test((document.querySelector(".mega-featured-lesson") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
-  const feat = await page.evaluate(() => {
-    const f = document.querySelector(".mega-featured-lesson");
-    const cta = f && f.closest(".mega__featured") && f.closest(".mega__featured").querySelector(".mega__featured-cta");
-    return { text: f ? f.textContent.replace(/\s+/g, " ").trim() : "", href: cta ? cta.getAttribute("href") : "" };
-  });
-  chk(/Next · Lesson 10 of 500/.test(feat.text) && feat.href === "/practice/?lesson=81", "with lessons 1 to 9 passed, it offers Lesson 10, id 81", JSON.stringify(feat));
-  chk(!/unlock/i.test(feat.text) && /Pass with 90% accuracy at 18 wpm/.test(feat.text), "and states the rule, with no unlocking", feat.text.slice(0, 160));
+  await page.waitForTimeout(1500);
+  const none = await nextHrefs();
+  chk(none.length === 2 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel and the phone menu offer Lesson 1", JSON.stringify(none));
+  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
+  const storedBefore = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-next-lesson]")].every((a) => a.getAttribute("href") !== "/practice/?lesson=1"), null, { timeout: 8000 }).catch(() => {});
+  const nine = await nextHrefs();
+  chk(nine.length === 2 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
+  await page.click("#section-button-learn");
+  const label = await page.evaluate(() => document.querySelector("#section-panel-learn [data-next-lesson]").textContent.trim());
+  chk(label === "Next lesson" && !/unlock/i.test(label), "the link says Next lesson, with no unlocking", label);
+  const storedAfter = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+  chk(storedAfter === storedBefore, "working it out stores nothing", storedAfter === storedBefore ? "" : `${storedBefore} -> ${storedAfter}`);
+  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order);
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-item="next-lesson"]')].every((r) => r.hidden), null, { timeout: 8000 }).catch(() => {});
+  const all = await nextHrefs();
+  chk(all.length === 2 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
+  await setProfile("p.lessonBests = {};");
 
   console.log("\nJ. the lessons page");
   await page.goto(B + "/lessons/", { waitUntil: "load" });

@@ -118,18 +118,19 @@ export function forgetLocally() {
   set(null);
 }
 
-/* One line in the menu: who is signed in. The markup is only in builds
-   with accounts, and stays hidden until there is something to say. */
+/* Beside Account, in the You panel and the phone menu: who is signed
+   in. The markup is only in builds with accounts, and stays hidden
+   until there is something to say. */
 function paintNav() {
-  const line = document.querySelector("[data-account-line]");
-  if (!line) return;
-  const name = line.querySelector("[data-account-handle]");
-  if (current && name) {
-    name.textContent = current.user.handle || "";
-    line.hidden = false;
-  } else {
-    line.hidden = true;
-  }
+  document.querySelectorAll("[data-account-line]").forEach((line) => {
+    const name = line.querySelector("[data-account-handle]");
+    if (current && name) {
+      name.textContent = current.user.handle || "";
+      line.hidden = false;
+    } else {
+      line.hidden = true;
+    }
+  });
 }
 
 let booted = null;

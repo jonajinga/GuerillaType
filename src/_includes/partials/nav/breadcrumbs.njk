@@ -1,13 +1,14 @@
 {# Site-wide breadcrumbs. URL-prefix matching for nested sections
-   (contribute forms, books, word lists) so children land under the right
-   parent. Falls back to a slug map for top-level pages. Skipped on
+   (books, word lists) so children land under the right parent, then a
+   slug map for top-level pages. The parents are the navigation's four
+   sections (src/_data/navigation.js): Practice, Learn, Library and You.
+   The footer's pages (guide, FAQ, about, contact, privacy and the rest)
+   have no section, so their trail is Home and the page. Skipped on
    home, the practice surface, and when `hideBreadcrumbs` is set. #}
 {% set slug = page.fileSlug %}
 {% if not hideBreadcrumbs and slug and page.url and page.url != "/" and page.url != "/practice/" %}
   {%- set parents = [] -%}
-  {%- if page.url | startsWith("/contribute/") and page.url != "/contribute/" -%}
-    {%- set parents = [{ label: "Contribute", url: "/contribute/" }] -%}
-  {%- elif page.url | startsWith("/library/") and page.url != "/library/" -%}
+  {%- if page.url | startsWith("/library/") and page.url != "/library/" -%}
     {%- set parents = [{ label: "Library", url: "/library/" }] -%}
   {%- elif page.url | startsWith("/wordlists/") and page.url != "/wordlists/" -%}
     {%- set parents = [{ label: "Word lists", url: "/wordlists/" }] -%}
@@ -15,32 +16,18 @@
     {% set sectionMap = {
       "lessons":      { label: "Learn",    url: "/lessons/" },
       "drills":       { label: "Learn",    url: "/lessons/" },
-      "guide":        { label: "Insights", url: "/stats/" },
-      "faq":          { label: "Insights", url: "/stats/" },
+      "challenges":   { label: "Learn",    url: "/lessons/" },
       "quotes":       { label: "Library",  url: "/library/" },
-      "library":      { label: "Library",  url: "/library/" },
       "idioms":       { label: "Library",  url: "/library/" },
       "poetry":       { label: "Library",  url: "/library/" },
       "parables":     { label: "Library",  url: "/library/" },
+      "wordlists":    { label: "Library",  url: "/library/" },
       "custom":       { label: "Practice", url: "/practice/" },
-      "challenges":   { label: "Compete",  url: "/challenges/" },
-      "stats":        { label: "Insights", url: "/stats/" },
-      "settings":     { label: "Insights", url: "/stats/" },
-      "contribute":   { label: "Contribute", url: "/contribute/" },
-      "reviews":      { label: "Contribute", url: "/contribute/" },
-      "thanks-wall":  { label: "Contribute", url: "/contribute/" },
-      "about":        { label: "Project",  url: "/about/" },
-      "tech-stack":   { label: "Project",  url: "/about/" },
-      "cost":         { label: "Project",  url: "/about/" },
-      "analytics":    { label: "Project",  url: "/about/" },
-      "license":      { label: "Project",  url: "/about/" },
-      "privacy":      { label: "Legal",    url: "/privacy/" },
-      "terms":        { label: "Legal",    url: "/privacy/" },
-      "contact":      { label: "Project",  url: "/about/" },
-      "search":       { label: "Site",     url: "/" },
-      "sitemap":      { label: "Site",     url: "/" },
-      "style-guide":  { label: "Project",  url: "/about/" },
-      "thank-you":    { label: "Site",     url: "/" }
+      "games":        { label: "Practice", url: "/practice/" },
+      "stats":        { label: "You",      url: "/stats/" },
+      "settings":     { label: "You",      url: "/stats/" },
+      "leaderboards": { label: "You",      url: "/stats/" },
+      "inbox":        { label: "You",      url: "/stats/" }
     } %}
     {% set section = sectionMap[slug] %}
     {%- if section and section.url != page.url -%}

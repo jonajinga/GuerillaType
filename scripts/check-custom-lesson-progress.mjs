@@ -15,7 +15,7 @@
        UNPINNED text and requires nothing to be recorded.
      - The namespacing is load-bearing, not cosmetic. achievements.js
        counts lessonBests[<n>] for numeric n only, over 1..500, and
-       megamenu.js scans the same range for the next unstarted lesson.
+       nav.js reads the same numeric keys for the menus' Next lesson.
        If a custom text landed on a numeric key it would count toward
        "finish every lesson". Section D checks the numeric range is
        untouched.
@@ -205,7 +205,7 @@ chk((await readProfile()).sessions > 0, "…while the session itself was still r
 
 console.log("\n## D. The curriculum is not polluted");
 /* achievements.js counts lessonBests[<n>] for numeric n over 1..500,
-   and megamenu.js scans the same range. A custom text landing on one of
+   and nav.js reads the same numeric keys. A custom text landing on one of
    those keys would count toward "finish every lesson". */
 const allBestKeys = Object.keys(await lessonBests());
 const numericKeys = allBestKeys.filter((k) => /^\d+$/.test(k));

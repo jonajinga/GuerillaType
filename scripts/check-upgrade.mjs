@@ -18,7 +18,9 @@
    What must hold, in the same browser, after the switch:
      A. The old site worked in it (sanity: menus and a typing run).
      B. The first page view is this build's page.
-     C. The megamenu opens and one of its links navigates.
+     C. The Learn menu opens and its All lessons link navigates (the old
+        megamenu on the live site, the section panel on this build:
+        the helper knows both, since the switch is the point).
      D. A typing run starts and finishes with the results card.
      E. Every script and data file the new pages used is this build's:
         scripts carry this build's ?v=, and no data file came from a
@@ -166,10 +168,16 @@ const ev = async (fn, arg) => {
 async function menuWorks() {
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(1200);
-  const trig = page.locator(".mega__trigger, [aria-controls^='mega'], button, a").filter({ hasText: /^Learn/ }).first();
+  /* The live site may still have the megamenu (a "Learn" button over
+     .mega__item links); this build has the section panels
+     (#section-button-learn over .section-panel__link). */
+  const panels = await page.$("#section-button-learn").then(Boolean).catch(() => false);
+  const trig = panels
+    ? page.locator("#section-button-learn")
+    : page.locator(".mega__trigger, [aria-controls^='mega'], button, a").filter({ hasText: /^Learn/ }).first();
   await trig.click().catch(() => {});
   await page.waitForTimeout(500);
-  const link = page.locator(".mega__item[href='/lessons/']").first();
+  const link = page.locator(panels ? "#section-panel-learn a[href='/lessons/']" : ".mega__item[href='/lessons/']").first();
   const opens = await link.isVisible().catch(() => false);
   let navigates = false;
   if (opens) {
@@ -238,8 +246,8 @@ await page.waitForLoadState("load").catch(() => {});
 await page.waitForTimeout(800);
 
 const newMenu = await menuWorks();
-chk(newMenu.opens, "C. the megamenu opens");
-chk(newMenu.navigates, "C. a megamenu link navigates", JSON.stringify(newMenu));
+chk(newMenu.opens, "C. the Learn menu opens");
+chk(newMenu.navigates, "C. its All lessons link navigates", JSON.stringify(newMenu));
 const newRun = await runWorks();
 chk(newRun.loaded, "D. a practice text loads");
 chk(newRun.finished, "D. typing it to the end shows the results card");

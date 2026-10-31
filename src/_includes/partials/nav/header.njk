@@ -1,152 +1,84 @@
-<header class="site-header" role="banner">
+{#- The header (plans/navigation.md, sections 5 and 6).
+
+    From 768 px: the mark and the name, the four section buttons, Search
+    and the light and dark switch. Each button opens a panel of links on
+    click, never on hover (the disclosure pattern: a button that shows a
+    list of links, not an ARIA menu). Below 768 px: the mark, Search,
+    and a Menu button only where the bottom bar is not showing (in
+    landscape and on short screens); the bar's Menu tab is the menu
+    button otherwise.
+
+    Every list comes from src/_data/navigation.js. The section a page
+    belongs to is worked out from its path here and corrected in the
+    browser for the practice addresses whose query decides
+    (assets/js/nav-current.js). -#}
+{%- set here = navigation.sectionOf(page.url) -%}
+{#- data-inbox-dates: every announcement's time (src/_data/announcements.js),
+    which nav.js compares with the profile's read mark for the unread
+    dot on You and the count beside Inbox, in this browser. -#}
+<header class="site-header" id="site-header" data-inbox-dates="{% for a in announcements %}{{ a.at }}{% if not loop.last %} {% endif %}{% endfor %}">
   <div class="site-header__inner">
-    <a class="site-brand" href="/">
-      <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="{{ site.title }}" width="40" height="40" loading="eager" decoding="async" data-brand-mark data-brand-emoji>
-      <span class="site-brand__text">
-        {# The name is the logo's alt text, so the link has a name on phones,
-           where this text is hidden; the wordmark itself is not read twice. #}
-        <span class="site-brand__name" data-brand-greeting aria-hidden="true">Guerilla<em>Type</em></span>
-        <span class="site-brand__sub">A free typing tutor</span>
-      </span>
+    <a class="site-brand" href="/" aria-label="{{ site.title }} home">
+      <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="" width="32" height="32" loading="eager" decoding="async" data-brand-mark>
+      <span class="site-brand__name">{{ site.title }}</span>
     </a>
 
-    <nav class="site-nav" aria-label="Primary">
-      <ul class="site-nav__list">
-        {% for item in megamenu %}
-        <li class="site-nav__item" data-mega="{{ item.label | slugify }}">
-          {% if item.groups %}
-          <button type="button" class="site-nav__link" aria-haspopup="true" aria-expanded="false"
-                  data-mega-trigger="{{ item.label | slugify }}"
-                  {% if page.url | startsWith(item.url) %}aria-current="page"{% endif %}>
-            {{ item.label }}
-            <span class="site-nav__chev" aria-hidden="true">▾</span>
+    <nav class="section-nav" aria-label="Primary" data-section-nav>
+      <ul class="section-nav__list">
+        {%- for s in navigation.sections %}
+        <li class="section-nav__item" data-section="{{ s.id }}">
+          <button type="button" class="section-nav__button" id="section-button-{{ s.id }}"
+                  aria-expanded="false" aria-controls="section-panel-{{ s.id }}"
+                  {% if here == s.id %}aria-current="true"{% endif %}
+                  {% if s.id == "you" %}data-you-button{% endif %}>
+            <span class="section-nav__label">{{ s.label }}</span>
+            {%- if s.id == "you" %}<span class="section-nav__dot" data-inbox-dot hidden></span>{% endif %}
+            {% inlineSvg "chevron-down" %}
           </button>
-          <div class="mega" role="menu" aria-label="{{ item.label }}">
-            <div class="mega__inner">
-              {% for group in item.groups %}
-              <div class="mega__group">
-                <h3>{{ group.title }}</h3>
-                <div class="mega__list">
-                  {% for sub in group.items %}
-                  <a class="mega__item" href="{{ sub.url }}" role="menuitem">
-                    <span class="mega__item-body">
-                      <span class="mega__label">{{ sub.label }}</span>
-                    </span>
-                  </a>
-                  {% endfor %}
-                </div>
+          <div class="section-panel section-panel--{{ s.groups.length }}" id="section-panel-{{ s.id }}" data-section-panel hidden>
+            <div class="section-panel__groups">
+              {%- for g in s.groups %}
+              <div class="section-panel__group">
+                {%- if g.label %}
+                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
+                {%- endif %}
+                <ul class="section-panel__list" aria-labelledby="{% if g.label %}section-group-{{ s.id }}-{{ g.id }}{% else %}section-button-{{ s.id }}{% endif %}">
+                  {%- for i in g.items %}
+                  <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
+                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
+                    {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
+                    {%- if i.note == "inbox" %}<span class="section-panel__note" data-inbox-count hidden></span>{% endif %}
+                    {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
+                  </li>
+                  {%- endfor %}
+                </ul>
               </div>
-              {% endfor %}
-              {% if item.featured %}
-              <aside class="mega__featured" data-featured="{{ item.featured.kind }}">
-                <span class="mega__featured-eyebrow">Featured</span>
-                <h3 class="mega__featured-title">{{ item.featured.title }}</h3>
-                <div class="mega__featured-body" data-featured-body></div>
-                <a class="mega__featured-cta" href="{{ item.featured.cta.url }}">{{ item.featured.cta.label }} →</a>
-              </aside>
-              {% endif %}
+              {%- endfor %}
             </div>
           </div>
-          {% else %}
-          <a href="{{ item.url }}" class="site-nav__link"
-             {% if page.url == item.url or (item.url != "/" and page.url | startsWith(item.url)) %}aria-current="page"{% endif %}>
-            {{ item.label }}
-          </a>
-          {% endif %}
         </li>
-        {% endfor %}
+        {%- endfor %}
       </ul>
     </nav>
 
-    <div class="site-header__actions">
-      <a href="/stats/" id="streak-chip" class="streak-chip" hidden title="Daily streak: type every day to keep it going">
-        <span class="streak-chip__icon" aria-hidden="true">▲</span>
-        <span class="streak-chip__num" data-streak="num">0</span>
-        <span class="streak-chip__lbl">d</span>
-      </a>
-      <a href="/settings/" id="header-settings" class="header-icon-btn" aria-label="Settings"
-              title="Settings: profile, keyboard layout, theme, preferences"
-              onclick="return window.openSettingsModal && window.openSettingsModal(event)">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </a>
-      <button type="button" id="header-fullscreen" class="header-icon-btn" aria-label="Toggle fullscreen"
-              title="Fullscreen (F11 also works)"
-              onclick="window.toggleFullscreen && window.toggleFullscreen()">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 3 21 3 21 9"/>
-          <polyline points="9 21 3 21 3 15"/>
-          <line x1="21" y1="3" x2="14" y2="10"/>
-          <line x1="3" y1="21" x2="10" y2="14"/>
-        </svg>
-      </button>
-      <button type="button" id="header-search" class="header-icon-btn" aria-label="Search the site (Ctrl+K)"
-              title="Search (Ctrl+K)"
+    <div class="site-header__tools">
+      {#- The shortcut is written for a PC; nav.js says ⌘K on a Mac. -#}
+      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" data-tip="Search (Ctrl K)" data-shortcut-tip
               onclick="window.openSearch && window.openSearch()">
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
+        {% inlineSvg "search" %}
+        <span class="header-search__label" aria-hidden="true">Search</span>
+        <kbd class="header-search__key" aria-hidden="true" data-shortcut-key>Ctrl K</kbd>
       </button>
-      <div class="theme-picker" id="theme-picker">
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Choose theme"
-                aria-haspopup="dialog" aria-expanded="false"
-                title="Choose theme"
-                onclick="window.toggleThemePicker && window.toggleThemePicker(event)">
-          <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-          </svg>
-          <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-        {# The popup is a small dialog, not a menu: it holds a text box
-           (the filter), and a role="menu" may own only menu items and
-           groups. The theme rows live in the inner role="menu", one
-           role="group" per light / dark heading, so a screen reader
-           announces "Dark, group" as it enters the second half. The
-           visible headings are aria-hidden because the groups already
-           carry their names. #}
-        <div class="theme-picker__menu" id="theme-picker-menu" role="dialog" aria-label="Theme" hidden>
-          <p class="theme-picker__eyebrow" aria-hidden="true">Theme</p>
-          {# Every row comes from src/_data/themes.js (the global
-             themes array); the swatches read its expanded tokens. With
-             sixty entries the menu needs a filter box and light/dark
-             groups; look.js wires the filter (data-theme-name is what
-             it matches against) and the arrow-key navigation. #}
-          <input type="search" class="theme-picker__filter" id="theme-picker-filter" placeholder="Filter themes" aria-label="Filter themes" aria-controls="theme-picker-list" autocomplete="off">
-          <div role="menu" id="theme-picker-list" aria-label="Themes">
-          {% for mode in ["light", "dark"] %}
-          <p class="theme-picker__group" id="theme-picker-group-{{ mode }}" data-theme-group="{{ mode }}" aria-hidden="true">{{ "Light" if mode == "light" else "Dark" }}</p>
-          <div role="group" class="theme-picker__set" data-theme-set-group="{{ mode }}" aria-labelledby="theme-picker-group-{{ mode }}">
-          {% for t in themes %}{% if t.mode == mode %}
-          <button type="button" class="theme-picker__item" role="menuitemradio" aria-checked="false" data-theme-set="{{ t.id }}" data-theme-name="{{ t.name | lower }} {{ t.family | lower }}" data-tip="<strong>{{ t.name }}</strong><br>Bg {{ t.tokens['bg-0'] }} · Accent {{ t.tokens['accent'] }}">
-            <span class="theme-picker__swatch" aria-hidden="true">
-              <span class="theme-picker__swatch-bg" style="background:{{ t.tokens['bg-0'] }}"></span>
-              <span class="theme-picker__swatch-accent" style="background:{{ t.tokens['accent'] }}"></span>
-            </span>
-            <span class="theme-picker__label">{{ t.name }}</span>
-            <span class="theme-picker__check" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-          </button>
-          {% endif %}{% endfor %}
-          </div>
-          {% endfor %}
-          </div>
-        </div>
-      </div>
-      <button type="button" id="hamburger-btn" class="hamburger" aria-label="Open menu"
-              aria-controls="hamburger-panel" aria-expanded="false"
-              onclick="window.openNavPanel && window.openNavPanel()">
-        <span class="hamburger__bar"></span>
-        <span class="hamburger__bar"></span>
-        <span class="hamburger__bar"></span>
-        {# Unread announcements (M9), filled by main.js; see hamburger-panel.njk. #}
-        <span class="hamburger__badge" data-inbox-dot hidden aria-hidden="true"></span>
+      {#- Light and dark, keeping the theme chosen for each (main.js
+          toggleTheme). The sixty themes are in Settings. -#}
+      <button type="button" class="header-button header-theme" id="header-theme" aria-label="Dark theme" aria-pressed="false" data-tip="Dark theme" data-theme-switch
+              onclick="window.toggleTheme && window.toggleTheme()">
+        <span class="theme-toggle__moon">{% inlineSvg "moon" %}</span>
+        <span class="theme-toggle__sun">{% inlineSvg "sun" %}</span>
+      </button>
+      <button type="button" class="header-button header-menu" id="header-menu" aria-label="Menu" data-tip="Menu"
+              aria-expanded="false" aria-controls="phone-menu" data-menu-open>
+        {% inlineSvg "menu" %}
       </button>
     </div>
   </div>

@@ -1,0 +1,27 @@
+{#- The bottom bar (plans/navigation.md, section 7; decision 9 of 31
+    October): on phones in portrait, narrower than 768 px and at least
+    500 px tall, five tabs. Four go to their section's main page; Menu
+    opens the phone menu. Plain links with aria-current, not ARIA tabs:
+    these load pages.
+
+    It steps aside, at once and with no slide, whenever a text field,
+    text area or select has focus, the visual viewport is under 80% of
+    the window (a phone keyboard), a run is in progress, the tap-to-type
+    keyboard is on, a dialog is open, or the page is printing. nav.js
+    keeps the reasons in data-hide; CSS hides the bar while any is set. -#}
+{%- set here = navigation.sectionOf(page.url) -%}
+<nav class="tab-bar" id="tab-bar" aria-label="Primary" data-tab-bar>
+  {%- for s in navigation.sections %}
+  <a class="tab-bar__tab" href="{{ s.href }}" data-tab="{{ s.id }}"
+     {% if here == s.id %}aria-current="{% if page.url == s.href %}page{% else %}true{% endif %}"{% endif %}
+     {% if s.id == "you" %}data-you-tab{% endif %}>
+    <span class="tab-bar__icon">{% inlineSvg s.icon %}{% if s.id == "you" %}<span class="tab-bar__dot" data-inbox-dot hidden></span>{% endif %}</span>
+    <span class="tab-bar__label">{{ s.label }}</span>
+  </a>
+  {%- endfor %}
+  <button type="button" class="tab-bar__tab tab-bar__tab--menu" data-tab="menu" data-menu-open
+          aria-expanded="false" aria-controls="phone-menu">
+    <span class="tab-bar__icon">{% inlineSvg "menu" %}</span>
+    <span class="tab-bar__label">Menu</span>
+  </button>
+</nav>

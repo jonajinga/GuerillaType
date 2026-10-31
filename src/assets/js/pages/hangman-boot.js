@@ -5,6 +5,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setRunning } from "../util/run-state.js";
 
 const FALLBACK_EASY = ["river","stone","apple","dance","light","music","cloud","table","ocean","candy","forest","valley","window","summer","winter","spring","autumn","shadow","planet","silent"];
 const FALLBACK_MED = ["castle","journey","horizon","whisper","mountain","melody","secret","balance","silence","gravity","captain","kingdom","majesty","ancient","fortune","mystery"];
@@ -168,7 +169,7 @@ function startRound() {
   score = 0;
   solved = 0;
   wrongTotal = 0;
-  running = true;
+  running = true; setRunning(true);
   startBtn.hidden = true;
   resetBtn.hidden = false;
   Analytics.gameStart({ mode: "hangman", speed: 1 });
@@ -180,7 +181,7 @@ function startRound() {
 
 function endRound() {
   if (!running) return;
-  running = false;
+  running = false; setRunning(false);
   if (rafHandle) cancelAnimationFrame(rafHandle);
   Analytics.gameOver({ mode: "hangman", score, caught: solved, missed: wrongTotal, bestStreak: 0, speed: 1 });
   let isNewBest = false;
@@ -212,7 +213,7 @@ function endRound() {
 }
 
 function reset() {
-  running = false;
+  running = false; setRunning(false);
   if (rafHandle) cancelAnimationFrame(rafHandle);
   score = 0; solved = 0; wrongTotal = 0;
   target = ""; revealed = []; wrongLetters = []; triedLetters = new Set();

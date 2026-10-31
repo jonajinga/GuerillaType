@@ -377,7 +377,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 ### Theme
 
-Light / dark toggle, sixty color themes in the header picker (type to filter; arrow keys preview), and the same list under Settings → Preset. Auto-respects `prefers-color-scheme` on first visit; your choice is remembered.
+The button in the header (in the menu on a phone) switches between light and dark, and keeps the theme you last chose for each. Sixty color themes are under Settings → Preset. The first visit follows your system's light or dark setting; your choice is remembered.
 
 **Custom theme** builds your own from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
@@ -431,7 +431,7 @@ The `?` key opens the shortcuts overlay only when you are not typing. If it gets
 
 ## Fullscreen
 
-There's a fullscreen toggle in the site header (immediately right of the Settings cog). It calls the standard browser Fullscreen API and works on the home page, practice page, library, and any other page. `F11` is also honored by the browser.
+Your browser's own full screen works on every page: `F11` on Windows and Linux, `Control` + `Command` + `F` on a Mac.
 
 ## Offline and installing
 

@@ -1,23 +1,30 @@
-/* The megamenu and the hamburger panel list their pages by label alone.
+/* The menus list their pages by label alone.
 
    Jon: the one-line descriptions under every menu item were information
-   overload. They are gone from both menus; the hamburger's search still
-   matches them because each item keeps its words in data-haystack.
+   overload. They are gone from the header's section panels and the
+   phone menu alike (plans/navigation.md, sections 5 and 6). The words
+   they held still find their pages: src/_data/navigation.js keeps them
+   as each link's keywords, and the site search reads them (the menu's
+   own filter box went with the old drawer, decision 11).
 
    What must hold:
-     A. No description element is rendered in either menu, on any page.
-     B. Every hamburger item still carries a haystack with more words
-        than its label, and filtering by a description word still finds
-        the page (search did not lose the descriptions with the text).
-     C. A megamenu item is one row: no taller than its line plus
-        padding, and the label does not wrap. No item carries an icon.
-     D. Hamburger links keep their 44 px touch height at 375 px.
+     A. No description element is rendered in either menu, on any page:
+        a menu link holds its label and nothing else.
+     B. Every navigation link carries keywords richer than its label, and
+        the site search finds a page by one of its old description words
+        (proprietary, License; cookies, Privacy; answered, FAQ).
+     C. A panel link is one row, 44 px or taller, its label on one line,
+        with no icon in it.
+     D. The phone menu's rows are at least 48 px tall at 375 px, and
+        every one of its links can be reached by scrolling the menu on a
+        landscape phone (568x320).
      E. Nothing else in the menus changed: the same labels and hrefs as
-        the navigation data, in the same order.
+        the navigation data, in the same order, in the panels and in the
+        phone menu (its two top buttons, then each section, then More).
 
    Usage:
-     OG_SKIP=1 npm run build
-     node scripts/check-menu-subtext.mjs        # PORT=... to move it
+     OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
+     node scripts/check-menu-subtext.mjs        # same GT_ACCOUNTS as the build
 */
 import { createServer } from "node:http";
 import { readFile, stat, readdir } from "node:fs/promises";
@@ -67,6 +74,9 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
 const B = `http://127.0.0.1:${PORT}`;
 
+const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+
 // --------------------------------------------------- A. static, every page
 async function walk(dir, out = []) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -77,190 +87,104 @@ async function walk(dir, out = []) {
   return out;
 }
 const pages = await walk(ROOT);
-let withMega = 0, withPanel = 0, megaDesc = 0, panelDesc = 0;
+let withPanels = 0, withMenu = 0, extra = 0;
+const extraOn = [];
+/* A menu link whose text is followed by an element before </a>. */
+const NOT_ALONE = /<a class="(?:section-panel__link|phone-menu__link)"[^>]*>[^<]*<(?!\/a>)/;
 for (const f of pages) {
   const h = await readFile(f, "utf8");
-  if (h.includes("mega__item")) withMega++;
-  if (h.includes("nav-panel__item")) withPanel++;
-  if (h.includes("mega__desc")) megaDesc++;
-  if (h.includes("nav-panel__item-desc")) panelDesc++;
+  if (h.includes("section-panel__link")) withPanels++;
+  if (h.includes("phone-menu__link")) withMenu++;
+  if (NOT_ALONE.test(h) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
 }
-chk(withMega > 100 && withPanel > 100, "A. the menus are on the pages (sanity)", `${pages.length} pages, megamenu on ${withMega}, panel on ${withPanel}`);
-chk(megaDesc === 0, "A. no page renders a megamenu description", `${megaDesc} pages still do`);
-chk(panelDesc === 0, "A. no page renders a hamburger description", `${panelDesc} pages still do`);
+chk(withPanels > 100 && withMenu > 100, "A. the section panels and the phone menu are on the pages (sanity)", `${pages.length} pages, panels on ${withPanels}, phone menu on ${withMenu}`);
+chk(extra === 0, "A. no page renders anything but the label inside a menu link", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
 
 // ------------------------------------------------------------ browser
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
 page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
-await page.goto(`${B}/`, { waitUntil: "networkidle" });
+await page.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+await page.goto(`${B}/about/`, { waitUntil: "load" });
 
 // E. labels and hrefs match the navigation data, in order
-const nav = (await import(pathToFileURL(resolve("src/_data/megamenu.js")).href)).default; // navigation.js is the top bar, megamenu.js the panels
-const navData = typeof nav === "function" ? await nav() : nav;
-const navItems = Array.isArray(navData) ? navData : (navData.megamenu || []);
-const expected = [];
-for (const item of navItems) for (const g of item.groups || []) for (const sub of g.items || []) expected.push([sub.label, sub.url]);
-const rendered = await page.$$eval(".mega__item", (els) => els.map((a) => [a.querySelector(".mega__label").textContent.trim(), a.getAttribute("href")]));
-chk(expected.length > 20 && rendered.length === expected.length, "E. the megamenu renders every item in the data", `${rendered.length} of ${expected.length}`);
-chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order");
+const expected = items.map((i) => [i.label, i.href]);
+const rendered = await page.$$eval(".section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render every link in the data", `${rendered.length} of ${expected.length}`);
+chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
+const phoneExpected = [
+  ...items.filter((i) => i.phoneTop).map((i) => [i.label, i.href]),
+  ...items.filter((i) => !i.phoneTop).map((i) => [i.label, i.href]),
+  ...nav.footer.map((i) => [i.label, i.href]),
+];
+const phoneRendered = await page.$$eval("#phone-menu .phone-menu__action, #phone-menu .phone-menu__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), "E. and in the phone menu: the two top buttons, each section, then More", `${phoneRendered.length} of ${phoneExpected.length}`);
 
-// B. haystacks still carry the descriptions
-const hay = await page.$$eval(".nav-panel__item", (els) => els.map((li) => ({
-  label: (li.querySelector(".nav-panel__item-label") || {}).textContent?.trim().toLowerCase() || "",
-  hay: (li.getAttribute("data-haystack") || "").trim(),
-})));
-const richer = hay.filter((x) => x.hay.length > x.label.length + 2).length;
-/* The hand-written Project and Site items never carried their
-   description in data-haystack (their haystacks were curated keyword
-   lists), and the filter used to match the rendered description
-   through textContent. With the description gone from the DOM those
-   words must be in the haystack, or "cookies" stops finding Privacy
-   (verifier finding). The table is the old descriptions' words. The
-   Features item went with the features page (folded into the about page
-   and the guide, copy phase 3), and the Blog and RSS feed items went
-   with the blog (31 October 2026), so none of them has a row here. */
-const HANDWRITTEN = {
-  "About": [
-    "why",
-    "site",
-    "exists"
-  ],
-  "FAQ": [
-    "common",
-    "questions",
-    "answered"
-  ],
-  "Contact": [
-    "bug",
-    "feature",
-    "hello"
-  ],
-  "Search": [
-    "find",
-    "any",
-    "page",
-    "site"
-  ],
-  "Site index": [
-    "every",
-    "page",
-    "one",
-    "list"
-  ],
-  "Report a bug": [
-    "file",
-    "issue",
-    "contact"
-  ],
-  "Privacy": [
-    "privacy-first",
-    "analytics",
-    "no",
-    "cookies"
-  ],
-  "Terms": [
-    "plain-english",
-    "terms",
-    "use"
-  ],
-  "License": [
-    "proprietary",
-    "code",
-    "public",
-    "domain",
-    "content"
-  ]
-};
-const byLabel = new Map(hay.map((x) => [x.label, x.hay.split(/\s+/)]));
-const lost = [];
-for (const [label, words] of Object.entries(HANDWRITTEN)) {
-  const have = byLabel.get(label.toLowerCase());
-  if (!have) { lost.push(`${label}: item missing`); continue; }
-  for (const w of words) if (!have.includes(w)) lost.push(`${label}: ${w}`);
+// B. the old description words find their pages through the site search
+const thin = items.concat(nav.footer).filter((i) => !(typeof i.keywords === "string" && i.keywords.length > i.label.length + 2));
+chk(thin.length === 0, "B. every navigation link keeps keywords richer than its label", thin.map((i) => i.label).join(", "));
+await page.evaluate(() => window.openSearch && window.openSearch());
+await page.waitForSelector("#site-search .site-search__input", { timeout: 8000 });
+await page.waitForTimeout(800);
+for (const [word, label] of [["proprietary", "License"], ["cookies", "Privacy"], ["answered", "FAQ"], ["announcements", "Inbox"]]) {
+  await page.fill("#site-search .site-search__input", word);
+  await page.waitForTimeout(250);
+  const titles = await page.$$eval("#site-search .site-search__title", (els) => els.map((e) => e.textContent.trim()));
+  chk(titles.slice(0, 5).includes(label), `B. searching an old description word (${word}) finds ${label}`, JSON.stringify(titles.slice(0, 5)));
 }
-chk(lost.length === 0, "B. every hand-written Project and Site item keeps its old description words in the haystack", lost.length ? lost.slice(0, 6).join("; ") : `${Object.keys(HANDWRITTEN).length} items, every word present`);
-chk(hay.length > 30 && richer === hay.length, "B. every hamburger item keeps a haystack richer than its label", `${richer} of ${hay.length}`);
-chk(hay.every((x) => x.hay.includes(x.label.split(" ")[0])), "B. and the haystack still contains the label's first word");
+await page.keyboard.press("Escape");
 
-// C. one line, chip centred
-const openBtn = await page.$(".site-nav__item [aria-haspopup], .site-nav__item > button, .site-nav__item > a");
-await openBtn.hover();
-await page.waitForTimeout(400);
-const geom = await page.evaluate(() => {
-  const items = [...document.querySelectorAll(".site-nav__item[data-open='true'] .mega__item")].slice(0, 12);
-  if (!items.length) return null;
-  return items.map((a) => {
-    const r = a.getBoundingClientRect();
-    const label = a.querySelector(".mega__label").getBoundingClientRect();
-    const chip = a.querySelector(".mega__chip");
-    const cs = getComputedStyle(a);
-    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    const lh = parseFloat(getComputedStyle(a.querySelector(".mega__label")).lineHeight) || 20;
-    const chipH = chip ? chip.getBoundingClientRect().height : 0;
-    const chipMid = chip ? chip.getBoundingClientRect().top + chipH / 2 : null;
-    const labelMid = label.top + label.height / 2;
-    return { h: r.height, labelH: label.height, lh, chipH, padY, chipOff: chipMid == null ? 0 : Math.abs(chipMid - labelMid) };
-  });
-});
-chk(!!geom && geom.length > 0, "C. the first megamenu opens on hover", geom ? `${geom.length} items measured` : "no open menu");
-if (geom) {
-  /* The row is as tall as its tallest child plus padding: the 32 px chip
-     when there is one, else the label's line. A second line of text
-     would push it past that. */
-  const overs = geom.filter((g) => g.h > Math.max(g.chipH, g.lh) + g.padY + 2);
-  chk(overs.length === 0, "C. an item is one row: no taller than its chip or its line plus padding", `${overs.length} taller; sample ${JSON.stringify(geom[0])}`);
-  const twoLine = geom.filter((g) => g.labelH > g.lh * 1.3);
-  chk(twoLine.length === 0, "C. the label itself is a single line", `${twoLine.length} wrapped`);
-  /* The icons beside megamenu links were removed (owner decision,
-     2026-10-08: they looked tacky). None may come back. */
-  const chips = await page.evaluate(() => document.querySelectorAll(".mega__item .mega__chip").length);
-  chk(chips === 0, "C. no megamenu link carries an icon", `${chips} found`);
-}
+// C. one row, label alone, no icon
+await page.click("#section-button-practice");
+await page.waitForTimeout(250);
+const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].map((a) => {
+  const r = a.getBoundingClientRect();
+  const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
+  const range = document.createRange(); range.selectNodeContents(a);
+  const lines = range.getClientRects().length;
+  return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length };
+}));
+chk(geom.length > 0, "C. the Practice panel opens on a click", `${geom.length} links`);
+chk(geom.every((g) => g.h >= 44 && g.h <= 52), "C. every panel link is one 44 px row", JSON.stringify(geom.map((g) => Math.round(g.h))));
+chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
+chk(geom.every((g) => g.icons === 0 && g.kids === 0), "C. no panel link carries an icon or a second element");
 await page.close();
 
-// B (behaviour). the hamburger search finds a page by a description word
+// D. the phone menu at 375 px and on a landscape phone
 const phone = await browser.newPage({ viewport: { width: 375, height: 800 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
 phone.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
-await phone.goto(`${B}/`, { waitUntil: "networkidle" });
-const opener = await phone.$("[aria-controls='nav-panel'], .nav-toggle, button[aria-label*='menu' i]");
-chk(!!opener, "B. the hamburger opener exists on a phone");
-if (opener) {
-  await opener.click();
-  await phone.waitForTimeout(400);
-  const search = await phone.$("#nav-panel-search");
-  chk(!!search, "B. the panel has its search box");
-  if (search) {
-    await search.fill("proprietary");
-    await phone.waitForTimeout(250);
-    const visible = await phone.$$eval(".nav-panel__item", (els) => els.filter((li) => li.offsetParent !== null && !li.hidden).map((li) => li.querySelector(".nav-panel__item-label").textContent.trim()));
-    chk(visible.includes("License") && visible.length <= 3, "B. typing a description word (proprietary) still finds the page by its label", JSON.stringify(visible));
-    for (const [word, label] of [["cookies", "Privacy"], ["exists", "About"], ["answered", "FAQ"]]) {
-      await search.fill(word);
-      await phone.waitForTimeout(250);
-      const vis = await phone.$$eval(".nav-panel__item", (els) => els.filter((li) => li.offsetParent !== null && !li.hidden).map((li) => li.querySelector(".nav-panel__item-label").textContent.trim()));
-      chk(vis.includes(label), `B. a hand-written item's old description word (${word}) still finds ${label}`, JSON.stringify(vis));
+await phone.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+await phone.goto(`${B}/`, { waitUntil: "load" });
+await phone.click(".tab-bar__tab--menu");
+await phone.waitForTimeout(300);
+const rows = await phone.$$eval("#phone-menu .phone-menu__link, #phone-menu .phone-menu__action", (els) => els.map((a) => Math.round(a.getBoundingClientRect().height)));
+chk(rows.length > 30 && rows.every((h) => h >= 48), "D. every phone menu row is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+await phone.close();
+
+const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });
+await land.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+await land.goto(`${B}/`, { waitUntil: "load" });
+const btn = await land.$("#header-menu");
+chk(!!btn && await btn.isVisible(), "D. on a landscape phone the header has its Menu button");
+if (btn) {
+  await btn.click();
+  await land.waitForTimeout(300);
+  const unreachable = await land.evaluate(async () => {
+    const menu = document.getElementById("phone-menu");
+    const top = menu.querySelector(".phone-menu__top").getBoundingClientRect().bottom;
+    const out = [];
+    for (const a of menu.querySelectorAll(".phone-menu__link, .phone-menu__action, [data-theme-switch]")) {
+      a.scrollIntoView({ block: "center" });
+      await new Promise((r) => requestAnimationFrame(r));
+      const r = a.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (r.top < top - 1 || r.bottom > innerHeight + 1 || !(hit && (hit === a || a.contains(hit)))) out.push(a.textContent.trim());
     }
-    await search.fill("");
-    await phone.waitForTimeout(250);
-  }
-  // D. touch height: a fresh panel (the cleared filter leaves the
-  //    sections collapsed), open the first section the way a thumb does
-  await phone.goto(`${B}/`, { waitUntil: "networkidle" });
-  await (await phone.$("[aria-controls='nav-panel'], .nav-toggle, button[aria-label*='menu' i]")).click();
-  await phone.waitForTimeout(400);
-  const summary = await phone.$(".nav-panel__group summary");
-  if (summary) { await summary.scrollIntoViewIfNeeded(); await summary.click(); }
-  await phone.waitForTimeout(350);
-  const state = await phone.evaluate(() => {
-    const d = document.querySelector(".nav-panel__group");
-    const links = [...d.querySelectorAll(".nav-panel__list a")].slice(0, 8);
-    return { open: d.open, heights: links.map((a) => a.getBoundingClientRect().height), visible: links.filter((a) => a.offsetParent !== null).length };
+    return out;
   });
-  chk(state.open && state.heights.length > 0 && state.heights.every((h) => h >= 44), "D. hamburger links keep a 44 px touch height at 375 px", `open=${state.open} visible=${state.visible} ${JSON.stringify(state.heights.map((h) => Math.round(h)))}`);
-  const desc = await phone.$$eval(".nav-panel__group .nav-panel__item a", (els) => els.filter((a) => a.children.length > 1).length);
-  chk(desc === 0, "D. each open link has the label alone inside it", `${desc} links with a second child`);
+  chk(unreachable.length === 0, "D. at 568x320 every link in the phone menu can be scrolled to and pressed", unreachable.join(", "));
 }
+
 await browser.close();
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);

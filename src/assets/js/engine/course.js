@@ -12,7 +12,7 @@
    the same number and the same order (plans/lessons.md, phase 1).
 
    No imports, so the build (src/_data/lessons.js, lessonStages.js,
-   megamenu.js) and the browser read the same file. */
+   navigation.js) and the browser read the same file. */
 
 export const STAGES = [
   { label: "Stage 1: Home row",                 chip: "home",      ranges: [[1, 7]] },

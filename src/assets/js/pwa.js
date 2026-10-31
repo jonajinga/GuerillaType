@@ -56,14 +56,35 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 // ── Install prompt capture ───────────────────────────────────────
 let deferredPrompt = null;
 
+/* The menu's "Install the app" row (decision 37 of 31 October) uses the
+   same offer, and stays for good: dismissing the chip below hides the
+   chip, not the row. The row shows only while the browser holds an
+   offer, so where a browser makes none (Safari, Firefox, an installed
+   app) it is not there at all. nav.js listens for gt:install-change. */
+const announce = () => { try { window.dispatchEvent(new Event("gt:install-change")); } catch {} };
+window.gtInstall = {
+  available: () => !!deferredPrompt,
+  async prompt() {
+    if (!deferredPrompt) return "unavailable";
+    const offer = deferredPrompt;
+    deferredPrompt = null;
+    offer.prompt();
+    let outcome = "dismissed";
+    try { ({ outcome } = await offer.userChoice); } catch {}
+    if (outcome === "accepted") {
+      try { localStorage.setItem(INSTALLED_KEY, "true"); } catch {}
+    }
+    hideInstallChip();
+    announce();
+    return outcome;
+  },
+};
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
-  // Skip if user already dismissed or already installed.
-  try {
-    if (localStorage.getItem(PROMPT_KEY) === "true") return;
-    if (localStorage.getItem(INSTALLED_KEY) === "true") return;
-  } catch {}
+  try { if (localStorage.getItem(INSTALLED_KEY) === "true") return; } catch {}
   deferredPrompt = e;
+  announce();
   /* Not on arrival. The offer waits until somebody has finished a test:
      that is when installing means something, and a chip that appeared on
      every first page view was the largest thing a phone painted there
@@ -82,6 +103,8 @@ window.addEventListener("gt:run-recorded", () => {
 
 window.addEventListener("appinstalled", () => {
   hideInstallChip();
+  deferredPrompt = null;
+  announce();
   try { localStorage.setItem(INSTALLED_KEY, "true"); } catch {}
 });
 
@@ -99,16 +122,7 @@ function buildChip() {
     <button type="button" class="pwa-chip__close" aria-label="Dismiss" data-pwa-dismiss>×</button>
   `;
   document.body.appendChild(el);
-  el.querySelector("[data-pwa-install]").addEventListener("click", async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    if (outcome === "accepted") {
-      try { localStorage.setItem(INSTALLED_KEY, "true"); } catch {}
-    }
-    hideInstallChip();
-  });
+  el.querySelector("[data-pwa-install]").addEventListener("click", () => { window.gtInstall.prompt(); });
   el.querySelector("[data-pwa-dismiss]").addEventListener("click", () => {
     try { localStorage.setItem(PROMPT_KEY, "true"); } catch {}
     hideInstallChip();

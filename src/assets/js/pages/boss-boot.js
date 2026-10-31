@@ -6,6 +6,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setRunning } from "../util/run-state.js";
 
 const FALLBACK_WORDS = [
   "thunder","castle","kingdom","dragon","wizard","sword","shield","forge","tower","valley",
@@ -192,7 +193,7 @@ function startRound() {
   score = 0;
   streak = 0;
   startBoss();
-  running = true;
+  running = true; setRunning(true);
   paused = false;
   startBtn.hidden = true;
   pauseBtn.hidden = false;
@@ -207,7 +208,7 @@ function startRound() {
 }
 
 function endRound() {
-  running = false;
+  running = false; setRunning(false);
   stopFrameTimer();
   Analytics.gameOver({ mode: "boss", score, caught: defeats, missed: 0, bestStreak: streak, speed: 1 });
   let isNewBest = false;

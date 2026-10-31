@@ -1,21 +1,36 @@
-/* Everything a visitor can use is one or two clicks from the megamenu.
+/* Everything a visitor can use is one or two clicks from the menu or the
+   footer, at every width, in both builds (plans/navigation.md, section 1,
+   standard 1; decision 37 of 17 October, unchanged).
 
-   Jon: every mode, challenge and page should be reachable from a
-   megamenu. One click is a megamenu link; two clicks is that link and
-   then any link in the main content of the page it opens. The header
-   and the footer are on every page, so their links do not count: a page
-   that only the footer reaches fails here.
+   Jon: every page should be reachable from the menus. One click is a link
+   the visible menu offers at that width (a header panel link from 768 px;
+   a bottom bar tab or a phone menu link below it), a footer link, the
+   logo, or search's "See all results". Two clicks is that link and then
+   any link in the main content of the page it opens. The footer counts
+   since it became one line of the site's own pages (decision 41 of 31
+   October).
 
    What must hold:
-     A. Every megamenu link opens a page that was built, and every link
+     A. Every first-click link opens a page that was built, and every link
         to a part of a page (#id) names an element that page has.
      B. Every page in sitemap.xml is reachable in at most two clicks,
         apart from the few listed in EXEMPT with the reason.
-     C. Every practice mode has a megamenu link of its own, and with
-        accounts on so does the daily ranked run.
+     C. With accounts on, Leaderboards and the daily ranked run are in
+        You; with accounts off, no leaderboard link anywhere. (Each mode
+        one click from the home page is the mode bar's to prove now:
+        modes and lengths left the menu, navigation.md section 4.)
      D. Every lesson, drill and challenge in the data is reachable in at
         most two clicks.
      E. The menu links none of the pages taken off the public site.
+     F. No address twice on one surface (the panels, the phone menu, the
+        footer), and no label that leads to two places.
+     G. At most 8 links per section and 30 in all the panels; at most 11
+        in the footer.
+     H. The phone menu holds every panel and footer link, and every tab's
+        address is a menu link. Every width offers the same first clicks:
+        1440x900, 1024x768 and 768x1024 through the header's panels,
+        390x844 through the bar and the phone menu, 740x360 through the
+        header's Menu button.
 
    The corpus index pages (quotes, idioms, poetry, parables) draw their
    lists in the browser, so the second click is measured on the rendered
@@ -85,12 +100,11 @@ const B = `http://127.0.0.1:${PORT}`;
 
 // ------------------------------------------------------------------ data
 const imp = (f) => import(pathToFileURL(resolve(f)).href).then((m) => m.default);
-const megamenu = await imp("src/_data/megamenu.js");
+const nav = await imp("src/_data/navigation.js");
 const site = await imp("src/_data/site.js");
 const lessons = await imp("src/_data/lessons.js");
 const drills = await imp("src/_data/drills.js");
 const challenges = await imp("src/_data/challenges.js");
-const modes = await imp("src/_data/modes.js");
 
 /* A link as a site path plus query, without the #part. Off-site links,
    mail links and links to a part of the same page are null. */
@@ -105,11 +119,63 @@ const norm = (u, base = "/") => {
 const pathOf = (u) => u.split("?")[0];
 const params = (u) => new URLSearchParams(u.split("?")[1] || "");
 
-const menuLinks = [];
-for (const s of megamenu) for (const g of s.groups || []) for (const i of g.items || []) menuLinks.push(i.url);
-const one = new Set(menuLinks.map((u) => norm(u)).filter(Boolean));
+const panelItems = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s.id }))));
+
+// ------------------------------- the first clicks, as each width shows them
+const browser = await chromium.launch();
+const WIDTHS = [
+  { name: "1440x900", viewport: { width: 1440, height: 900 }, how: "panels" },
+  { name: "1024x768", viewport: { width: 1024, height: 768 }, how: "panels" },
+  { name: "768x1024", viewport: { width: 768, height: 1024 }, touch: true, how: "panels" },
+  { name: "390x844", viewport: { width: 390, height: 844 }, touch: true, how: "bar" },
+  { name: "740x360", viewport: { width: 740, height: 360 }, touch: true, how: "header-menu" },
+];
+const firstByWidth = {};
+const surfaces = {};
+for (const w of WIDTHS) {
+  const ctx = await browser.newContext({ viewport: w.viewport, hasTouch: !!w.touch, isMobile: !!w.touch, serviceWorkers: "block" });
+  await ctx.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+  const page = await ctx.newPage();
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  const got = { menu: [], tabs: [], footer: [], logo: [], search: [] };
+  got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
+  got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
+  if (w.how === "panels") {
+    const buttons = await page.$$(".section-nav__button");
+    for (const b of buttons) {
+      if (!(await b.isVisible())) continue;
+      await b.click();
+      await page.waitForTimeout(120);
+      const id = await b.getAttribute("aria-controls");
+      got.menu.push(...await page.$$eval(`#${id} a[href]`, (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href"))));
+      await page.keyboard.press("Escape");
+    }
+  } else {
+    if (w.how === "bar") {
+      got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+      const t = await page.$(".tab-bar__tab--menu");
+      if (t && await t.isVisible()) await t.click();
+    } else {
+      const m = await page.$("#header-menu");
+      if (m && await m.isVisible()) await m.click();
+    }
+    await page.waitForTimeout(250);
+    got.menu = await page.$$eval("#phone-menu[open] a[href]", (els) => els.filter((a) => !a.closest("[hidden]")).map((a) => a.getAttribute("href")));
+  }
+  /* Search's "See all results" opens the search page. */
+  await page.evaluate(() => { if (document.getElementById("phone-menu")?.open) document.getElementById("phone-menu").close(); window.openSearch && window.openSearch(); });
+  await page.waitForTimeout(150);
+  got.search = await page.$$eval("#site-search .site-search__see-all", (els) => els.map((a) => a.getAttribute("href")));
+  firstByWidth[w.name] = got;
+  surfaces[w.how] = surfaces[w.how] || got;
+  await ctx.close();
+}
+
+const allFirst = (g) => [...g.menu, ...g.tabs, ...g.footer, ...g.logo, ...g.search];
+const one = new Set(Object.values(firstByWidth).flatMap(allFirst).map((u) => norm(u)).filter(Boolean));
 
 // ------------------------------------------------- A. every link is built
+const menuLinks = [...new Set(Object.values(firstByWidth).flatMap(allFirst))];
 const missing = [], badHash = [];
 for (const u of menuLinks) {
   const n = norm(u);
@@ -119,19 +185,17 @@ for (const u of menuLinks) {
   const hash = u.includes("#") ? u.split("#")[1] : "";
   if (hash && !new RegExp(`id=["']?${hash.replace(/[-]/g, "\\-")}["'\\s>]`).test(html)) badHash.push(u);
 }
-chk(menuLinks.length > 80, "A. the menu data has its links (sanity)", `${menuLinks.length} links, ${one.size} distinct`);
-chk(missing.length === 0, "A. every megamenu link opens a built page", missing.join(" "));
-chk(badHash.length === 0, "A. every #part a megamenu link names is on its page", badHash.join(" "));
+chk(menuLinks.length >= 30, "A. the menus and the footer have their links (sanity)", `${menuLinks.length} links, ${one.size} distinct pages`);
+chk(missing.length === 0, "A. every first-click link opens a built page", missing.join(" "));
+chk(badHash.length === 0, "A. every #part a first-click link names is on its page", badHash.join(" "));
 
 // ------------------------------------------ the second click, rendered
-const browser = await chromium.launch();
-const ctx = await browser.newContext();
+const ctx = await browser.newContext({ serviceWorkers: "block" });
 /* Nothing here may reach the network beyond this server. */
 await ctx.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
 const page = await ctx.newPage();
 const two = new Set(one);
 const hubs = [...new Set([...one].filter((u) => !u.includes("?")))];
-let rendered = 0;
 for (const u of hubs) {
   await page.goto(B + u, { waitUntil: "load" });
   await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
@@ -140,7 +204,6 @@ for (const u of hubs) {
   }
   const hrefs = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")));
   for (const h of hrefs) { const n = norm(h, u); if (n) two.add(n); }
-  rendered++;
 }
 await browser.close();
 server.close();
@@ -154,20 +217,16 @@ const lost = sitemap.filter((p) => !reachPaths.has(p) && !EXEMPT[p]);
 const byDir = {};
 for (const p of lost) { const k = "/" + (p.split("/")[1] || "") + "/"; (byDir[k] = byDir[k] || []).push(p); }
 chk(sitemap.length > 1000, "B. the sitemap lists the site (sanity)", `${sitemap.length} pages`);
-chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from the megamenu",
+chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from the menu or the footer",
   Object.entries(byDir).map(([k, v]) => `${k} ${v.length} (e.g. ${v[0]})`).join("; "));
 
-// ------------------------------------------------ C. every practice mode
-const modeIds = [...modes.map((m) => m.id), "tape", "tape-zen"];
-const linksMode = (m) => m === "custom"
-  ? one.has("/custom/") || [...one].some((u) => params(u).get("mode") === "custom")
-  : [...one].some((u) => pathOf(u) === "/practice/" && params(u).get("mode") === m);
-const noMode = modeIds.filter((m) => !linksMode(m));
-chk(noMode.length === 0, "C. every practice mode has a megamenu link", `modes ${modeIds.join(" ")}; missing ${noMode.join(" ") || "none"}`);
+// ----------------------------------------------------- C. the two builds
+const you = new Set(panelItems.filter((i) => i.section === "you").map((i) => i.href));
 if (site.accounts.enabled) {
-  chk(one.has("/practice/?ranked=daily") && one.has("/leaderboards/"), "C. with accounts on, the daily ranked run and the leaderboards are in the menu");
+  chk(you.has("/practice/?ranked=daily") && you.has("/leaderboards/") && one.has("/practice/?ranked=daily") && one.has("/leaderboards/"),
+    "C. with accounts on, Leaderboards and the daily ranked run are in You");
 } else {
-  chk(![...one].some((u) => u.startsWith("/leaderboards/") || params(u).has("ranked")), "C. with accounts off, the menu links no leaderboard");
+  chk(![...one].some((u) => u.startsWith("/leaderboards/") || params(u).has("ranked")), "C. with accounts off, no menu or footer link goes to a leaderboard");
 }
 
 // ---------------------------------- D. every lesson, drill and challenge
@@ -182,7 +241,43 @@ chk(noC.length === 0, "D. every challenge is at most two clicks away", `${challe
 
 // ------------------------------------------------- E. no removed pages
 const stray = [...one].filter((u) => REMOVED.includes(pathOf(u)));
-chk(stray.length === 0, "E. the menu links none of the pages taken off the site", stray.join(" "));
+chk(stray.length === 0, "E. the menus and the footer link none of the pages taken off the site", stray.join(" "));
+
+// ---------------------------------------- F. no repeats, one label one place
+const repeats = (list) => list.filter((u, i) => list.indexOf(u) !== i);
+const desk = surfaces.panels || { menu: [], footer: [] };
+const phoneSurf = surfaces.bar || { menu: [] };
+chk(repeats(desk.menu).length === 0, "F. no address twice in the header's panels", repeats(desk.menu).join(" "));
+chk(repeats(phoneSurf.menu).length === 0, "F. no address twice in the phone menu", repeats(phoneSurf.menu).join(" "));
+chk(repeats(desk.footer).length === 0, "F. no address twice in the footer", repeats(desk.footer).join(" "));
+const labelTo = new Map();
+for (const i of [...panelItems, ...nav.footer]) {
+  const set = labelTo.get(i.label) || new Set();
+  set.add(i.href);
+  labelTo.set(i.label, set);
+}
+const twoPlaces = [...labelTo].filter(([, v]) => v.size > 1).map(([k]) => k);
+chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(", "));
+
+// ----------------------------------------------------------- G. counts
+const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.length, 0)]);
+const total = perSection.reduce((n, [, c]) => n + c, 0);
+chk(perSection.every(([, c]) => c <= 8), "G. at most 8 links in each section", perSection.map(([l, c]) => `${l} ${c}`).join(", "));
+chk(total <= 30 && desk.menu.length === total, "G. at most 30 in all the panels together, and the panels show them all", `${total} in the data, ${desk.menu.length} shown`);
+chk(nav.footer.length <= 11 && desk.footer.length === nav.footer.length, "G. at most 11 in the footer", `${nav.footer.length}`);
+
+// ------------------------------------- H. the phone menu and every width
+const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));
+const notInPhone = [...desk.menu, ...nav.footer.map((i) => i.href)].filter((u) => !phoneSet.has(norm(u)));
+chk(notInPhone.length === 0, "H. the phone menu holds every panel and footer link", notInPhone.join(" "));
+const tabsOut = (phoneSurf.tabs || []).filter((u) => !phoneSet.has(norm(u)) && !new Set(desk.menu.map((x) => norm(x))).has(norm(u)));
+chk((phoneSurf.tabs || []).length === 4 && tabsOut.length === 0, "H. every tab's address is a menu link", `${(phoneSurf.tabs || []).length} tabs; not in a menu: ${tabsOut.join(" ") || "none"}`);
+const key = (g) => [...new Set(allFirst(g).filter((u) => !g.tabs.includes(u) || g.menu.includes(u)).map((u) => norm(u)).filter(Boolean))].sort().join(" ");
+const ref = key(firstByWidth["1440x900"]);
+for (const w of WIDTHS) {
+  const g = firstByWidth[w.name];
+  chk(key(g) === ref && g.menu.length > 0, `H. at ${w.name} the visible menu and the footer offer every first click`, `${g.menu.length} menu links, ${g.tabs.length} tabs, ${g.footer.length} footer links`);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
