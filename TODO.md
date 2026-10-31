@@ -10,7 +10,7 @@ Gathered 2026-10-08 from the project plan, the design document for profiles and 
 
 On main since 31 October: everything the session of 17 October left unpushed or unmerged. First the copy work (check-voice gates the whole site) and the minimal UI plan, released after the service worker fix (the first page after a deploy no longer reads the old build's lessons and challenges). Then `task/sync-revision` (a revision per account, and the three sync review dimensions finished) and `task/polish-rest` (the Colemak and Sturdy terms, and a visit stores nothing until the first save). Every gate passed with accounts on and off, and `npm run upgrade` against the live site, except `check-import-extraction` (see section 3).
 
-1. **The minimal UI redesign.** All 38 decisions are in [plans/minimal-ui.md](plans/minimal-ui.md). The owner has to approve the prototype before anything is built: https://claude.ai/artifact/KrUfauvj8NUEk3uvYcUsEr (boards: Desktop, Phone, Menus). Then build it on one branch, show it on the local preview, run the gates, and release everything together.
+1. **The app work** (the owner's request of 31 October: the site should be and feel like an app on desktop and phone). [plans/app.md](plans/app.md) takes the six parts in turn and [plans/navigation.md](plans/navigation.md) covers the menus and a bottom bar for phones; both build on the 38 decisions of [plans/minimal-ui.md](plans/minimal-ui.md). Done on 31 October: the icons (the full mark, black on white) and the first round of Lighthouse fixes. Waiting on the owner: the decisions at the end of each plan, above all the prototype (https://claude.ai/artifact/KrUfauvj8NUEk3uvYcUsEr, boards: Desktop, Phone, Menus), which has to be approved before the new look is built, and the robots.txt choice (Cloudflare's managed robots.txt costs every page its search score). Then the contact page and sharing, which do not wait on the look, and the new look in one release that passes `check-lighthouse` everywhere.
 2. **Copy follow-ups left for the owner** (from the copy pass): keep "Kipling: If—" with its dash (recommended); "Custom text" becomes "Your texts" on the practice page (fold into the redesign); challenge and drill names to sentence case (in the redesign); the terms page's "a gift to the site's maintainer" could become "a gift to me" (legal wording, owner's call); visible strings inside the stats, sync, leaderboard and account scripts are not gated yet.
 
 Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); the thirteen merged branches are deleted from GitHub; `feat/accounts-and-latency` is kept on purpose (tip f2faee2).
@@ -60,17 +60,15 @@ These need accounts, money or decisions only the owner can provide. In this orde
 - [ ] Switch accounts on in Cloudflare Pages: `GT_ACCOUNTS=1`, `GT_API_ORIGIN=https://api.guerillatype.com`, `GT_ACCOUNTS_SINCE=<the day>`.
 - [ ] Budget Workers Paid ($5 a month) as the first donation-funded cost before leaderboards grow beyond English.
 
-## 6. Sync: the remaining review findings
+## 6. Deferred on 31 October (for later)
 
-From the adversarial sync review. The critical and high ones are fixed; these are medium or low. Ordered by how likely a person is to hit them.
+The owner put these aside on 31 October for the app work (plans/app.md). Each was found and checked that day; none is started.
 
-Done on 17 October, on main: the refused-write check at decide, join and forget; a restore takes the account's copy first; the file's own missed words are kept; a book reset clears the bookmark too; deleting one of your texts always leaves its reset note; a newer model reset clears a syncing profile's per-finger and per-character counts; a mark saved before chapter fingerprints is not folded into fingerprinted progress. Also decided, not a bug: a joining backup keeps the larger side of each counter, because summing would count history both copies share, twice.
+- **Quote copyright audit.** The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain. List every quote whose author's work may still be under copyright, with the reason, and remove only what the owner approves. It is on the live site, so it ranks first when this list is picked up.
+- **Four faults visitors meet.** The race game cannot start without esm.sh (D3) and reports it with `alert()`: serve D3 from this site, as the share card does. A PDF printed by Chromium 153 keeps a stray U+2010 hyphen inside words (section 3). The stats tables show a dash in an empty cell, which a screen reader reads as "dash". The restart prompt pushes the text down while it shows.
+- **The flush from a closing tab** (section 4): the last engineering item before accounts can launch.
 
-Also done on 17 October: a deletion made offline is dated when it was made (the device sends its time; the server keeps the earlier of that and its own clock, and refuses a future time); a run in progress keeps its profile (a sync in another tab no longer drops it while it runs); a missed word counts only what it missed since the latest clear.
-
-Decided, not a bug: a joining backup keeps the larger side of each counter, because summing would count history both copies share, twice.
-
-Still to verify: the sync end-to-end check (scripts/check-sync-e2e.mjs) skips on the accounts-off build. It has not run against a local Worker with accounts on.
+The sync review findings that used to be listed here are all done or decided; the end-to-end check ran against a local Worker with accounts on, on 17 and 31 October, and passed (57 of 57).
 
 ## 7. Polish and housekeeping
 
