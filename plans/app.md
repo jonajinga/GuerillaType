@@ -221,3 +221,10 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 33. **Both analytics services stay**, Umami and Cloudflare Web Analytics.
 34. **All outside code served from this site**: D3, the tooltip library, the PDF reader and instant.page, with their licences in the notices.
 35. **Book pages hold the details and the chapter list**; a chapter's text loads when it is opened, and the first chapter stays in the page for search engines.
+
+**Behaving like an app on a phone**
+
+36. **The header scrolls away while typing on a phone**, and returns when the run ends (on desktops it fades, decision 18).
+37. **The install offer after a finished run, and a permanent "Install the app" row in the menu**; dismissing the offer hides it for good.
+38. **Haptics off by default**, a switch in Settings: a short buzz on a mistake where the phone supports it.
+39. **The on-screen keyboard off by default everywhere**, lessons included (decision 20), one click away and remembered.
