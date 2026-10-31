@@ -228,3 +228,11 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 37. **The install offer after a finished run, and a permanent "Install the app" row in the menu**; dismissing the offer hides it for good.
 38. **Haptics off by default**, a switch in Settings: a short buzz on a mistake where the phone supports it.
 39. **The on-screen keyboard off by default everywhere**, lessons included (decision 20), one click away and remembered.
+
+**Navigation details**
+
+40. **The four sections show across the header from 768 px**; below that, the bottom bar.
+41. **The footer: one line of links** (Guide, FAQ, About, Contribute, Support, Contact, Privacy, Terms, License, Site map) and the copyright, counted by the two-click rule.
+42. **The blog is removed entirely** (the owner's decision of 31 October): the posts, the blog index and tag pages, its feed and every link to it. Old addresses redirect so no link breaks.
+43. **Learn opens with "Next lesson"**, worked out from the progress in this browser, storing nothing.
+44. **The streak moves to You** and the stats page, out of the header.
