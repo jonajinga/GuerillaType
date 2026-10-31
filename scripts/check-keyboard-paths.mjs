@@ -183,6 +183,17 @@ console.log("\nH. the home heading settles, silently");
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.querySelector("[data-hero-rotor]").hasAttribute("aria-live")), "the changing word is not a live region");
+  // Nothing moves before somebody is there: the word plays on the first
+  // movement, key or touch (home-boot.js), not on load.
+  await p.waitForTimeout(1500);
+  const still = await p.evaluate(() => { const w = document.querySelector("[data-rotor-word]"); return { t: w.textContent, o: getComputedStyle(w).opacity }; });
+  chk(still.t === "better" && still.o === "1", "before any movement the word holds still, fully shown", JSON.stringify(still));
+  await p.mouse.move(200, 200);
+  await p.mouse.move(260, 240);
+  // The first change lands about 650 + 160 ms after the start.
+  const moved = await p.waitForFunction(() => document.querySelector("[data-rotor-word]").textContent !== "better", null, { timeout: 3000 })
+    .then(() => p.evaluate(() => document.querySelector("[data-rotor-word]").textContent)).catch(() => "better");
+  chk(moved !== "better", "a mouse movement starts it", moved);
   await p.waitForTimeout(5000);
   const w1 = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
   await p.waitForTimeout(4500);

@@ -396,6 +396,13 @@ export function recordSession(result, modelSerialized, link) {
      it to file the keystroke log against this session in
      engine/replay-store.js, and digging it back out of p.sessions[0]
      would be guessing. */
+  /* Announced, for whatever waits for a finished run (the install offer
+     in pwa.js). Not in Node, where the gates call this directly. */
+  try {
+    if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+      window.dispatchEvent(new CustomEvent("gt:run-recorded", { detail: { id, mode: entry.mode } }));
+    }
+  } catch { /* an announcement must never cost the run */ }
   return { profile, meta, id, saved: true };
 }
 

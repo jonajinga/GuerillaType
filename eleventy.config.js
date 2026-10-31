@@ -44,6 +44,14 @@ const themesCss = themesData.themesCss;
 
 const CSS_DIR = "src/assets/css/partials";
 const CSS_ENTRY = "src/assets/css/global.css";
+/* The site's own fonts are a stylesheet of their own, loaded without
+   blocking the first paint (base.njk). Inside global.css, the browser
+   found six font files before it painted, and Lighthouse's phone model
+   then made the first paint wait for all of them (about 0.7 s on its
+   slow network). Text paints at once in the size-matched fallbacks
+   (tokens.css) and swaps when the fonts arrive. */
+const FONTS_ENTRY = "src/assets/css/fonts.css";
+const FONTS_ORDER = ["fonts-site.css"];
 
 const CSS_ORDER = [
   "reset.css",
@@ -169,6 +177,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
   eleventyConfig.addPassthroughCopy({ "src/humans.txt": "humans.txt" });
+  // Browsers ask for /favicon.ico on their own; scripts/gen-favicons.mjs draws it.
+  eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });
   /* Which paths Cloudflare Pages may invoke a Function for. Everything
      not listed here is served straight from the static bucket, which
      is what keeps the Free plan's request budget for the one page that
@@ -196,8 +206,14 @@ export default function (eleventyConfig) {
     outputFileExtension: "css",
     compile: function (_inputContent, inputPath) {
       const resolved = path.resolve(inputPath);
-      if (resolved !== path.resolve(CSS_ENTRY)) return;
+      const isFonts = resolved === path.resolve(FONTS_ENTRY);
+      if (resolved !== path.resolve(CSS_ENTRY) && !isFonts) return;
       return async () => {
+        if (isFonts) {
+          const css = FONTS_ORDER.map((partial) => fs.readFileSync(path.join(CSS_DIR, partial), "utf8")).join("\n");
+          if (process.env.NODE_ENV === "development") return css;
+          return lightningcss.transform({ filename: "fonts.css", code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
+        }
         const concatenated = CSS_ORDER.map((partial) => {
           const full = path.join(CSS_DIR, partial);
           if (!fs.existsSync(full)) return "";

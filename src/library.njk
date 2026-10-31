@@ -11,38 +11,38 @@ description: "Public-domain books from Project Gutenberg, ready to type a paragr
 <div class="library-toolbar">
   <input type="search" id="library-search" class="library-toolbar__search" placeholder="Search by title or author..." aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false">
 
-  <div class="library-toolbar__group" role="tablist" aria-label="Genre">
+  <div class="library-toolbar__group" role="group" aria-label="Genre">
     <span class="library-toolbar__legend">Genre</span>
-    <button type="button" class="library-toolbar__chip is-active" data-filter-genre="all">All</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="fiction">Fiction</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="adventure">Adventure</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="gothic">Gothic</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="mystery">Mystery</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="children">Children's</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="play">Plays</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="essay">Essays</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="philosophy">Philosophy</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="autobiography">Autobiography</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="science">Science</button>
-    <button type="button" class="library-toolbar__chip" data-filter-genre="fables">Fables</button>
+    <button aria-pressed="true" type="button" class="library-toolbar__chip is-active" data-filter-genre="all">All</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="fiction">Fiction</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="adventure">Adventure</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="gothic">Gothic</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="mystery">Mystery</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="children">Children's</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="play">Plays</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="essay">Essays</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="philosophy">Philosophy</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="autobiography">Autobiography</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="science">Science</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-genre="fables">Fables</button>
   </div>
 
-  <div class="library-toolbar__group" role="tablist" aria-label="Era">
+  <div class="library-toolbar__group" role="group" aria-label="Era">
     <span class="library-toolbar__legend">Era</span>
-    <button type="button" class="library-toolbar__chip is-active" data-filter-era="all">All</button>
-    <button type="button" class="library-toolbar__chip" data-filter-era="ancient">Ancient (pre-1500)</button>
-    <button type="button" class="library-toolbar__chip" data-filter-era="early">Early modern (1500-1800)</button>
-    <button type="button" class="library-toolbar__chip" data-filter-era="1800s">19th century</button>
-    <button type="button" class="library-toolbar__chip" data-filter-era="1900s">20th century</button>
+    <button aria-pressed="true" type="button" class="library-toolbar__chip is-active" data-filter-era="all">All</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-era="ancient">Ancient (pre-1500)</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-era="early">Early modern (1500-1800)</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-era="1800s">19th century</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-era="1900s">20th century</button>
   </div>
 
-  <div class="library-toolbar__group" role="tablist" aria-label="Length">
+  <div class="library-toolbar__group" role="group" aria-label="Length">
     <span class="library-toolbar__legend">Length</span>
-    <button type="button" class="library-toolbar__chip is-active" data-filter-length="all">All</button>
-    <button type="button" class="library-toolbar__chip" data-filter-length="short">Short (under 100k chars)</button>
-    <button type="button" class="library-toolbar__chip" data-filter-length="medium">Medium (100-400k)</button>
-    <button type="button" class="library-toolbar__chip" data-filter-length="long">Long (400k-1M)</button>
-    <button type="button" class="library-toolbar__chip" data-filter-length="epic">Epic (1M+)</button>
+    <button aria-pressed="true" type="button" class="library-toolbar__chip is-active" data-filter-length="all">All</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-length="short">Short (under 100k chars)</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-length="medium">Medium (100-400k)</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-length="long">Long (400k-1M)</button>
+    <button aria-pressed="false" type="button" class="library-toolbar__chip" data-filter-length="epic">Epic (1M+)</button>
   </div>
 
   <p class="library-toolbar__count" id="library-count" aria-live="polite"></p>
@@ -92,7 +92,7 @@ description: "Public-domain books from Project Gutenberg, ready to type a paragr
 
 <aside class="corpus-suggest-cta">
   <div class="corpus-suggest-cta__copy">
-    <h3>Know a public-domain book that belongs here?</h3>
+    <h2>Know a public-domain book that belongs here?</h2>
     <p>Project Gutenberg classics with a clear chapter structure work best.</p>
   </div>
   <a class="btn btn--primary" href="/contribute/book/?from=library">Suggest a book &rarr;</a>
@@ -178,7 +178,7 @@ description: "Public-domain books from Project Gutenberg, ready to type a paragr
       if (!changedKey) return;
       // Sync active state across the chip group.
       const groupSel = `[data-filter-${changedKey}]`;
-      document.querySelectorAll(groupSel).forEach((b) => b.classList.toggle("is-active", b === btn));
+      document.querySelectorAll(groupSel).forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
       applyFilters();
     });
   });

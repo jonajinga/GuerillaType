@@ -1,0 +1,160 @@
+# The app plan
+
+Written on 31 October 2026, from the owner's request that day: GuerillaType should be and feel like an app, on a desktop and on a phone. The request had six parts, and this plan takes them in turn. It sits on top of the [minimal UI plan](minimal-ui.md), whose 38 decisions of 17 October still stand; where this plan departs from one, it says which and why. Navigation has a plan of its own, [navigation.md](navigation.md).
+
+## What "feels like an app" means here
+
+Each of these can be checked, and the phases below name the gate that checks it.
+
+- **It opens on the thing you came for.** The home page is the typing test (decision 13), on a desktop, on a phone, and when launched from the home screen.
+- **It installs well.** The full mark as its icon on every platform, a standalone window, a launch screen in the site's colors, shortcuts to the common tests, and it works offline once visited.
+- **Nothing jumps.** No layout shift while a page loads, while fonts arrive, or while a test starts, runs and ends (Lighthouse CLS under 0.05 on every page type).
+- **It is fast on a mid-range phone.** Lighthouse 95 or more for performance, accessibility, best practices and search, on every page type, at phone and desktop settings.
+- **It is built for the hand that holds it.** Every control at least 44 by 44 CSS pixels on touch screens, nothing that works only on hover, sheets that rise from the bottom on phones, and the phone's safe areas respected in standalone mode.
+- **It moves quietly.** Fades and slides of about 150 ms for menus, sheets and focus mode (decision 32), none of it when the system asks for less motion.
+
+## 1 and 2. Menus and the bottom bar
+
+The audit and the plan are in [navigation.md](navigation.md), written by an agent from the live site and the code, starting from decisions 1 to 12, 21, 25, 26, 37 and 38. It answers whether phones should get a bottom navigation bar, and if so, which tabs and how the bar behaves on the practice page.
+
+## 3. The icons (done on 31 October)
+
+The owner's decision: the full mark (the gorilla carrying the keyboard that makes the G), black and white, not red, and not the face alone. This also settles decision 1 of the design system plan, as decision 33 began to.
+
+- `scripts/gen-favicons.mjs` draws every icon from one clean mask of the mark, cut from `src/assets/img/Guerilla Type Favicon.png` without the watermark in its corner.
+- Browser tabs: 16, 32 and 48 pixel PNGs and a `/favicon.ico`, black on a white tile with rounded corners, so the mark shows on dark tab bars too. There was no `/favicon.ico` before, and browsers that ask for it got a 404.
+- iOS home screen: a 180 pixel full white square (iOS rounds it).
+- Installed app: 192 and 512 pixel icons for purpose "any" (rounded tile) and, separately, for purpose "maskable" (the mark inside the safe circle Android crops to). The manifest used to mark one face crop as both, which is discouraged.
+- The 42 old variants (face, red, light, the serif G) that nothing referenced are removed; the header logo files stay.
+
+## 4. The home page, the mode bar, and one page for getting in touch
+
+### 4a. The home page
+
+Decision 13 stands: `/` is the typing test, and `/practice/` shows the same test. What this plan adds is what makes that test feel like an app's first screen.
+
+- **Ready at once.** The text and the cursor are on screen in the first paint, with no "Loading" and no blur. On a phone, one tap anywhere on the text opens the keyboard and starts the test; the "Tap here to start typing" bubble goes.
+- **The mode is visible.** The mode bar (4b) sits directly above the text, so a newcomer sees what kind of test this is and how long it lasts before typing.
+- **Nothing else asks for attention.** Decision 14 stands: no newcomer line. Lessons and the library are one click away in the navigation.
+- **After a run, the results replace the text in place** (6a), and Enter or Tab then Enter starts the next one, so the home page is a loop of test, result, test.
+
+### 4b. The mode bar
+
+Decisions 15 to 20 stand. In detail:
+
+- **One line above the text**, in this order: mode (time, words, quote, zen, adaptive), then the lengths for that mode (15, 30, 60, 120 seconds; 10, 25, 50, 100 words; short, medium, long, any for quotes), then punctuation and numbers, then the word list ("English 1k"). Each group is a set of radio buttons to a screen reader.
+- **Quiet until wanted**: low-contrast text that brightens on hover or focus; the current choice in the accent.
+- **Gone while typing** (focus mode, decision 18), back when the run ends or the mouse moves.
+- **The address follows the choice**, so a setup can be bookmarked or shared (`/?mode=time&duration=60`), and the last choice is remembered for the next visit.
+- **On phones**, one button ("Time · 30 s") opens a bottom sheet with the same groups as large rows; the sheet closes on a choice, on a swipe down and on the system back gesture.
+- **Keyboard**: the bar is reachable with Tab before the text, and arrow keys move within a group.
+- **Gate**: every mode and length is reachable in one click from the practice page, and the bar fits a 320 pixel screen.
+
+### 4c. One page for contact, contribute and feedback
+
+Today there are eleven ways in: the contact page, nine contribute forms (book, drill, game, idiom, parable, poem, quote, testimonial, thank-you note), and the feedback window on the practice page. All of them send to Web3Forms, which forwards to the owner's inbox. They become one page, `/contact/`, with a form that asks first what the person wants and then shows only what that needs.
+
+**The first question: "What would you like to do?"**
+
+| Choice | What follows |
+|---|---|
+| Report a problem | What happened, what you expected, the page (filled in from where they came, editable), and the browser (offered, not sent unless kept) |
+| Suggest an idea | The idea and why it would help |
+| Give feedback on a test | The test they just took (filled in when they come from the practice page), and the feedback |
+| Suggest something to type | Then: a quote, a poem, an idiom, a parable, a book or a drill, each with the fields its old form had (author and source for a quote; title, author and a link to a public-domain copy for a book; and so on) |
+| Suggest a game | The idea, and how typing would drive it |
+| Leave a review | The review, and a separate box for permission to show it on the site with a first name only; unticked by default, because nothing is public by default |
+| Say thank you | The note, and the same permission box for the thanks wall |
+| Ask a question | The question, with links to the three FAQ answers most like it as they type |
+| Something else | A plain message |
+
+Every choice ends with an optional email address ("only if you want a reply") and one Send button. The answer appears on the same page; there is no separate thanks page.
+
+- **One address per choice**, `/contact/?about=quote`, so a link can open the form at the right place. The old addresses (`/contribute/quote/` and the rest) redirect there, so no link breaks.
+- **The practice page's Feedback item** opens `/contact/?about=test` with the test filled in, in a sheet on phones and a dialog on desktops.
+- **Without JavaScript** the page shows the plain message form, which still sends.
+- **Spam**: the honeypot the forms use today, and Web3Forms' own filtering. No captcha.
+- **Gate**: each choice shows its fields and only those; each old address redirects to its choice; the payload sent to Web3Forms carries the right subject and fields (checked against a stand-in, never the real service); and the review and thanks boxes are unticked by default.
+
+## 5. Lighthouse: 95 or more everywhere
+
+**The baseline**, measured on 31 October against the live site, at Lighthouse's phone and desktop settings, on all 43 top-level pages and one page of every item and game template (58 pages, 116 runs):
+
+| Pages below 95 | Phone | Desktop |
+|---|---|---|
+| Performance | 45 of 58 (lowest 60, stats) | 8 of 58 (lowest 76) |
+| Accessibility | 3 | 4 |
+| Best practices | 4 | 4 |
+| Search | 58 (robots.txt; the replay page 61, noindex on purpose) | 58 |
+
+**What costs the points, so far:**
+
+- **Search, 92 on every page**: Cloudflare's managed robots.txt puts its AI "Content-Signal" lines in front of the site's own file, and Lighthouse rejects them as unknown directives. Turning that Cloudflare setting off, and saying the same thing in standard rules in the site's own `robots.txt` (a `Disallow` for each AI training crawler by name), keeps the intent and passes. The owner's call.
+- **Phone performance, 73 to 96**: the first paint waits for two render-blocking files. The site's stylesheet is 321 KB (57 KB compressed) and holds every page's styles, of which a page like the FAQ uses about 4 KB; and the font stylesheet comes from fonts.bunny.net, a second server to connect to before any text can draw.
+- **Best practices, 89 on the home page**: the typing box blocks pasting, which Lighthouse flags. The test can ignore pasted text instead of blocking the paste, which keeps the rule against pasting a test and passes.
+- **Smaller**: a 36 KB header logo shown at about 40 pixels; headings that skip a level on a few pages; one contrast failure; the page for your texts shifting as its sample text arrives (CLS 0.19 on a phone); JavaScript served unminified; tooltips fetched from esm.sh.
+
+**The fixes, in order of what they are worth:**
+
+1. Serve the fonts from this site: EB Garamond, Inter and JetBrains Mono, all under the SIL Open Font License, as WOFF2 files with `font-display: swap`, the two that the first paint needs preloaded. One server fewer, and nothing about a visit reaches a third party for fonts. The privacy page and THIRD-PARTY-NOTICES.md change with it, and so does `check-look`'s late-font check.
+2. Split the stylesheet: a small core that every page needs (tokens, base, header, footer, type, the shared components), and each template's own styles in a file of its own, loaded only by that template.
+3. A header logo at the size it is shown, in WebP with a PNG fallback.
+4. Minify the JavaScript in the build, after the import versions are stamped.
+5. The tooltip library served from this site, and loaded only on pages that have tooltips.
+6. The accessibility and layout-shift faults, page by page.
+
+**Done on 31 October** (fixes 1, 3 and 6, and more): the fonts served from this site in a stylesheet added after the first frame, with size-matched fallbacks per platform; the 4.5 KB logo; every accessibility and best-practice fault above; the install offer moved to after a finished run (on arrival it was the largest thing a phone painted); a lesson's data fetched as the page loads; and short pages' footers kept below the fold. Twelve page types measured at phone settings on a local build served like production: 9 at 95 or more (home 99, FAQ 98, quotes 98, search 100, a blog post 98, a poem 98, practice 95, a game 98, your texts 98), against 2 in the baseline; accessibility, best practices and search 100 on all twelve (search depends on decision 2 on the live site).
+
+**Left, and why:**
+
+- **A lesson, challenge or drill on the practice page (72 for the first lesson).** Its text and heading are drawn by a script several modules deep, after its data; the largest paint comes at about six seconds. The fix is to load that module graph up front (`modulepreload`, generated from the imports at build time) and to give each lesson its own small data file instead of one 148 KB file. The menu script also fetches that whole file on every page for its "Continue learning" box, which navigation.md removes.
+- **Stats (86).** About half a second of main-thread work drawing charts for a profile that may have no runs. Charts should be drawn when scrolled into view, and not at all for an empty profile.
+- **Text that wraps differently in the fallback (drills, 91).** Matched fallbacks bring the two fonts within about 1% of each other, but a paragraph whose length sits on a line break still gains or loses a line when the font arrives. The redesign's type system (decision 28: the sans for the interface and headings, the serif only for long reading) needs one or two font files on most pages; those can be ready for the first paint, which ends the swap.
+- **The stylesheet (fix 2).** Still one 321 KB file (46 KB compressed) that holds every page's styles and blocks the first paint for about 0.6 seconds on a phone. Splitting it is best done with the redesign, which rewrites most of it.
+
+**Keeping it there.** A new gate, `check-lighthouse`, runs Lighthouse against a local build served with production's headers, on one page of every template, at both settings, and fails below 95. The live site is measured again after each release.
+
+## 6. The results screen, and sharing a run
+
+### 6a. The results card
+
+Decision 22 stands for the layout: speed large, accuracy and time beside it, the per-second chart below, and the rest behind a disclosure. Today's card is about 3,400 pixels tall on a desktop and 5,000 on a phone, because it lists every achievement (30 on a first run) and a chip for every word, and its eight buttons sit at the very bottom.
+
+- **The first screen of the card, with no scrolling, at 360 by 640 and up**: speed, accuracy, time, the chart, and four actions.
+- **Four actions, not three**: Next test (Enter), Repeat, Practice my mistakes, and **Share**. This departs from decision 22, which put Share inside Details. The owner's request of 31 October makes sharing a first-class action: one press.
+- **Details**, closed by default and remembered open or closed: characters (correct, wrong, extra, missed), the speed of each word, the keys that slowed you down, tags for the run, and a replay of the run you just typed.
+- **New achievements as one line** ("3 new achievements"), opening to the ones earned, not the whole catalog.
+- **A personal best is said once**, beside the speed, not in a separate banner.
+
+### 6b. Sharing a run
+
+What exists: the share sheet builds a link whose part after the "#" carries the whole run, every keystroke and its timing, and the `/r/` page replays it exactly. `check-share-replay` proves that the replay ends with the same correct and wrong characters as the original, from nothing but the link. Nothing is stored on a server; the part after the "#" never reaches one.
+
+What changes:
+
+1. **One press shares the replay.** Share opens the phone's own share sheet (Web Share) with the replay link and the card image; on a desktop it copies the link and says so, with the other choices (image, post to a site) one step further.
+2. **The viewer can type the exact same test.** Today the replay page's "try" link opens a new random test in the same mode; for a timed or word test that is not the same words. The link already carries the text, so the page offers "Type this test": the same words, the same mode and length, the same punctuation and numbers.
+3. **With the sharer's run as a ghost.** While the viewer types, a second, fainter cursor moves through the text exactly as the sharer's did, key by key and mistake by mistake, from the same keystroke log the replay uses. At the end, the two runs side by side: speed, accuracy and where each one was faster.
+4. **A preview worth clicking**: the card image the link unfurls to shows the speed, the accuracy and the opening words of the text in the run's colors (the pre-rendered cards exist; the replay link should use them).
+5. **Later, if wanted**: a short video of the replay, made in the browser, for the places that do not unfurl links.
+
+Limits to keep in mind: a long run makes a long link (a 60-second test at 80 wpm is a few kilobytes), which every major browser and messenger accepts, but which looks long when pasted as text. A short link needs the run stored on a server, which only an account could do, and nothing is public by default; that is a decision for when accounts launch.
+
+**Gates**: `check-share-replay` gains the ghost (it moves exactly as the replay does) and "Type this test" (same text, same settings, and a finished run is the viewer's own and never the sharer's); a new check that the card's first screen holds the four actions and the main numbers at 360 by 640.
+
+## Order of work
+
+Decision 35 asks that the new look be released at once, so the site never mixes old and new looks. Work that does not change the look can go out sooner.
+
+1. **Now** (31 October): the icons, and the first round of Lighthouse fixes, which change nothing visible but the icons. `check-lighthouse` from then on.
+2. **One page for getting in touch** (4c). It is a form, not a look, and it can follow the current style until the new look arrives.
+3. **Sharing** (6b, steps 1 to 4), in today's results card.
+4. **The new look in one release**: navigation and the bottom bar (navigation.md), the home page and mode bar (4a, 4b), the results card (6a), and the visual style (decisions 27 to 33), after the owner approves the prototype (decision 34). With it, the rest of section 5: the stylesheet split, the type system's fonts ready for the first paint, the practice page's modules loaded up front, and the stats charts drawn on demand. It is released only when `check-lighthouse` passes on every template, phone and desktop.
+
+## Decisions for the owner
+
+1. **The prototype of 17 October**, https://claude.ai/artifact/KrUfauvj8NUEk3uvYcUsEr: approve it, ask for changes, or build straight from the decisions without it. Recommendation: a quick look at it now, updated with the bottom bar if navigation.md recommends one.
+2. **robots.txt**: keep Cloudflare's AI content signals (search stays at 92), or switch the managed file off in Cloudflare and block AI training crawlers by name in the site's own file. Recommendation: the second, which keeps the intent and passes.
+3. **Share as a fourth button on the results card**, departing from decision 22. Recommendation: yes.
+4. **"Type this test" with the sharer's ghost** on the replay page. Recommendation: yes.
+5. **The contact page's choices**, as in the table in 4c. Recommendation: as listed.

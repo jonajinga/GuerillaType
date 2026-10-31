@@ -5,6 +5,12 @@ description: "Choose a timed test, a set number of words, a quote, a poem, your 
 hideBreadcrumbs: true
 hidePageHeader: true
 ---
+{# A lesson or a challenge needs its data file before it can draw
+   anything, and the script that asks for it is several modules deep.
+   Fetching it now, while the page loads, takes that wait off the first
+   paint of the text (a lesson's heading painted at six seconds on a
+   phone). The script's own fetch then finds it ready. #}
+<script>(function(){var q=location.search,f=/[?&]lesson=/.test(q)?"/data/lessons.json":/[?&]challenge=/.test(q)?"/data/challenges.json":null;if(!f)return;var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=f;document.head.appendChild(l);})();</script>
 {% include "partials/practice/typing-shell.njk" %}
 
 <script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>

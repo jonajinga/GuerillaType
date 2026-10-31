@@ -241,7 +241,8 @@
   display:flex;align-items:center;justify-content:space-between;
   gap:var(--space-4);flex-wrap:wrap;
 }
-.corpus-suggest-cta__copy h3{margin:0 0 .2rem;font-size:var(--fs-400)}
+/* An h2 since 31 October (it follows the page h1); sized as the h3 it was. */
+.corpus-suggest-cta__copy h2{margin:0 0 .2rem;font-size:var(--fs-400);letter-spacing:0}
 .corpus-suggest-cta__copy p{margin:0;color:var(--fg-2);font-size:var(--fs-300)}
 
 /* Reviews + thanks-wall public surfaces */

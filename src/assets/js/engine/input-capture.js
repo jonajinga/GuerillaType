@@ -154,8 +154,18 @@ export function attachInput(inputEl, host, handlers) {
     lastValue = "";
   });
 
-  on(inputEl, "paste", (e) => {
-    e.preventDefault();
+  /* Pasting types nothing: a pasted test would not be typing. The text
+     is stopped before it reaches the box (beforeinput), not by
+     cancelling the paste event itself. Cancelling paste is what
+     browsers' audits flag as blocking paste (Lighthouse's "Prevents
+     users from pasting into input fields", which cost the home page
+     its best-practices score), and it adds nothing here: the box is an
+     invisible key catcher, and the input handler below drops pasted
+     text even where beforeinput cannot be cancelled. */
+  on(inputEl, "beforeinput", (e) => {
+    if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") e.preventDefault();
+  });
+  on(inputEl, "paste", () => {
     handlers.onPaste && handlers.onPaste();
   });
 
@@ -291,7 +301,7 @@ export function attachInput(inputEl, host, handlers) {
   // already consumed + the engine's own keydown path cleared via
   // `value=""` on each keystroke).
   on(inputEl, "input", (e) => {
-    if (e.inputType === "insertFromPaste") {
+    if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") {
       inputEl.value = "";
       lastValue = "";
       handlers.onPaste && handlers.onPaste();

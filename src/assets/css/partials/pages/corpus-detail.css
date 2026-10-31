@@ -122,6 +122,8 @@
   font-family:var(--font-sans);font-size:var(--fs-200);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
   padding:0 .35rem;
+  /* 24 px tall at least (WCAG 2.5.8); it was 17. */
+  display:inline-block;min-height:24px;line-height:24px;
 }
 .corpus-table__open:hover,
 .corpus-book__open:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
@@ -130,3 +132,12 @@
   .corpus-page__title{font-size:var(--fs-600)}
   .corpus-page__text,.poem-line{font-size:var(--fs-400)}
 }
+
+/* The lists on the quotes, idioms, parables and poetry pages are drawn by
+   the script into an empty container. Until they are, the container holds
+   a screen's height, so what follows it (the suggestion box, the footer)
+   starts below the fold and the list's arrival moves nothing on screen.
+   Without this, it jumped down by the list's height: a layout shift of
+   about 0.19 on a phone (Lighthouse, 31 October). */
+#corpus-list:empty,
+#quotes-list:empty{min-height:100vh}

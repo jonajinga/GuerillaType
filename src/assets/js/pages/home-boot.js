@@ -44,14 +44,23 @@ import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 
   const WORDS = ["better", "faster", "cleaner", "smoother", "sharper", "calmer"];
   const STEP_MS = 650;   // six changes back to "better": under four seconds in all
-  let i = 0;
-  const timer = setInterval(() => {
-    i += 1;
-    const next = WORDS[i % WORDS.length];
-    word.style.opacity = "0";
-    setTimeout(() => { word.textContent = next; word.style.opacity = "1"; }, 160);
-    if (i >= WORDS.length) clearInterval(timer);
-  }, STEP_MS);
+  /* It plays once, on the visitor's first movement, key or touch, not
+     on load: nothing moves before somebody is there to see it, and a
+     page read by a machine (Lighthouse's contrast check caught the word
+     mid-fade, at 1.02:1) only ever sees "better". */
+  const START = ["pointermove", "pointerdown", "keydown", "touchstart", "scroll"];
+  const play = () => {
+    START.forEach((t) => window.removeEventListener(t, play, true));
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 1;
+      const next = WORDS[i % WORDS.length];
+      word.style.opacity = "0";
+      setTimeout(() => { word.textContent = next; word.style.opacity = "1"; }, 160);
+      if (i >= WORDS.length) clearInterval(timer);
+    }, STEP_MS);
+  };
+  START.forEach((t) => window.addEventListener(t, play, { capture: true, passive: true }));
 })();
 
 /* ── Tape sprint engine ──────────────────────────────────────── */

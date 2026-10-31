@@ -27,26 +27,34 @@
    --focus, ...) are aliased underneath so new code can use either. */
 
 /* ── CLS-safe font fallbacks ─────────────────────────────────────
-   Fonts arrive asynchronously from Bunny. Until they do, text renders
-   in these size-adjusted local fallbacks so the swap doesn't shift
-   the layout. Metrics approximate EB Garamond against Georgia and
-   Inter against the system sans. */
-@font-face {
-  font-family: "EB Garamond Fallback";
-  src: local("Georgia"), local("Times New Roman"), local("Times");
-  size-adjust: 100%;
-  ascent-override: 90%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Inter Fallback";
-  src: local("Segoe UI"), local("Roboto"), local("Helvetica Neue"), local("Arial");
-  size-adjust: 107%;
-  ascent-override: 90%;
-  descent-override: 22%;
-  line-gap-override: 0%;
-}
+   The fonts arrive after the first paint (base.njk adds their stylesheet
+   once the first frame is drawn). Until then text shows in one of these
+   local fonts, scaled so that its average character width matches the
+   web font's and given the web font's line metrics, so lines break in
+   the same places and nothing moves when the fonts swap in.
+
+   One face per platform's likely fallback, in the stacks below in that
+   order: a face whose local() font is missing is skipped. Georgia (Mac,
+   iOS, Windows), Times or Liberation Serif, Noto Serif (Android) and
+   DejaVu Serif (Linux) for EB Garamond; Segoe UI (Windows), Helvetica
+   Neue (Mac, iOS), Arial or Liberation Sans, Roboto (Android) and DejaVu
+   Sans (Linux) for Inter.
+
+   Computed on 31 October 2026 with next/font's method from Capsize's
+   published metrics (@capsizecss/metrics 4.4.0, MIT); the two DejaVu
+   faces from the fonts' own files, measured the same way. The rough
+   pair these replace (Georgia at 100%) let a paragraph on the page for
+   your texts wrap to one more line than EB Garamond, and everything
+   below it jumped 30 px when the font arrived. */
+@font-face{font-family:"EB Garamond FB Georgia";src:local("Georgia");size-adjust:86.36%;ascent-override:116.60%;descent-override:34.51%;line-gap-override:0.00%}
+@font-face{font-family:"EB Garamond FB Times";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Times"),local("Liberation Serif");size-adjust:94.77%;ascent-override:106.26%;descent-override:31.44%;line-gap-override:0.00%}
+@font-face{font-family:"EB Garamond FB Noto";src:local("Noto Serif"),local("NotoSerif-Regular");size-adjust:80.04%;ascent-override:125.81%;descent-override:37.23%;line-gap-override:0.00%}
+@font-face{font-family:"EB Garamond FB DejaVu";src:local("DejaVu Serif"),local("DejaVuSerif");size-adjust:73.67%;ascent-override:136.68%;descent-override:40.45%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";src:local("Segoe UI"),local("SegoeUI");size-adjust:107.71%;ascent-override:89.94%;descent-override:22.39%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";src:local("Helvetica Neue"),local("HelveticaNeue");size-adjust:106.12%;ascent-override:91.29%;descent-override:22.73%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";src:local("Arial"),local("ArialMT"),local("Liberation Sans");size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";src:local("Roboto"),local("Roboto-Regular");size-adjust:107.35%;ascent-override:90.24%;descent-override:22.47%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:93.54%;ascent-override:103.57%;descent-override:25.79%;line-gap-override:0.00%}
 
 :root{
   color-scheme: light;
@@ -108,10 +116,10 @@
 
   /* Typography. EB Garamond carries prose and display; Inter carries
      the chrome. Mono is reserved for the typing surface and code. */
-  --font-serif: "EB Garamond", "EB Garamond Fallback", Garamond, "Goudy Old Style", Georgia, "Hoefler Text", serif;
+  --font-serif: "EB Garamond", "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif;
   --font-body: var(--font-serif);
   --font-display: var(--font-serif);
-  --font-sans: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Typing surface font — selectable in settings via data-typing-font
      on <html>. Defaults to JetBrains Mono. Each preset just rebinds

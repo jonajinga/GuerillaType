@@ -307,6 +307,8 @@ console.log("\n## G. Census: who reads the raw storage key");
     "src/assets/js/main.js",
     "src/assets/js/profiles.js",
     "src/assets/js/storage.js",
+    /* Since 31 October: a pre-paint line for somebody with no runs. */
+    "src/stats.njk",
   ];
   const files = execList(ROOT);
   eq(JSON.stringify(files), JSON.stringify(EXPECTED),
@@ -317,6 +319,9 @@ console.log("\n## G. Census: who reads the raw storage key");
     "typing-shell.njk's pre-paint reader skips a null element itself");
   chk(njk.includes("if (active && active.preferences"),
     "and null-checks the profile it settles on");
+  const stats = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
+  chk(stats.includes("if(ps[i]&&ps[i].id===id)"), "stats.njk's pre-paint reader skips a null element itself");
+  chk(stats.includes("if(!(p&&p.lifetime&&p.lifetime.sessions>0))"), "and null-checks the profile it settles on");
   const main = readFileSync(join(ROOT, "src/assets/js/main.js"), "utf8");
   chk(main.includes("ps.find((x) => x && x.id === activeId)"),
     "main.js's nav profile card skips a null element itself");

@@ -49,15 +49,14 @@
 <meta name="twitter:image" content="{{ site.url }}{{ ogImg }}">
 <meta name="twitter:image:alt" content="{{ ogAlt }}">
 
-{# Favicon: red recolor of the full brand image (gorilla figure
-   on a cream tile). Single icon -- no theme branching -- so the
-   browser tab + bookmark always show the same recognizable red
-   mark. ?v={{ cssVersion }} forces browsers + Cloudflare to
-   refetch when the file contents change. #}
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-red-32.png?v={{ cssVersion }}">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-red-16.png?v={{ cssVersion }}">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-red-48.png?v={{ cssVersion }}">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon-red.png?v={{ cssVersion }}">
+{# Icons: the full mark (the gorilla carrying the keyboard that makes
+   the G), black on a white tile, so it shows on light and dark tab
+   bars alike. Drawn by scripts/gen-favicons.mjs. ?v={{ cssVersion }}
+   makes browsers and Cloudflare fetch them again when they change. #}
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/gt-icon-32.png?v={{ cssVersion }}">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/gt-icon-16.png?v={{ cssVersion }}">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/gt-icon-48.png?v={{ cssVersion }}">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/gt-apple-touch-180.png?v={{ cssVersion }}">
 <link rel="manifest" href="/site.webmanifest">
 
 {# No-flash theme — runs synchronously before paint. #}
@@ -70,23 +69,25 @@ document.documentElement.setAttribute("data-theme", t);
 }catch(e){}})();
 </script>
 
-{# Bunny Fonts — privacy-friendly, no cookies. EB Garamond carries the
-   prose and headings and Inter the chrome, the same pair as
-   thegreatagnostic.com, whose design this site adopted. Every typing font in
-   the Settings picker is served from here EXCEPT Iosevka, which
-   Bunny does not carry (its API answers "Please specify a valid icon
-   font on the 'family' parameter" for family=iosevka). Iosevka is
-   therefore the one self-hosted family — see css/partials/fonts.css
-   and assets/fonts/README.md. Everything else, Cascadia Code
-   included, comes from Bunny.
-   Since M7a only the default typing font, JetBrains Mono, is in this
-   render-blocking link. The other typing families (28 now) get their
-   own stylesheet only when somebody picks one: look.js adds it at
-   boot from the profile, so nobody pays for fonts they never chose. #}
-<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=eb-garamond:400,400i,500,600,700|inter:400,500,600,700|jetbrains-mono:400,500&display=swap">
+{# Fonts. EB Garamond carries the prose and headings, Inter the
+   interface, JetBrains Mono the typing text by default. All three are
+   served from this site (scripts/fetch-site-fonts.mjs writes
+   partials/fonts-site.css), so the first paint waits for no other
+   server; they came from fonts.bunny.net until 31 October 2026, which
+   cost a phone about a second. Iosevka is self-hosted too (Bunny does
+   not carry it). The other typing families (28) still come from Bunny,
+   and only for somebody who picks one: look.js adds that family's
+   stylesheet at boot, so nobody pays for fonts they never chose. #}
 
 <link rel="stylesheet" href="/assets/css/global.css?v={{ cssVersion }}">
+{# The fonts' own stylesheet, added once the first frame has been drawn:
+   the page shows at once in the size-matched fallbacks (tokens.css) and
+   swaps to the fonts when they arrive, and on a slow phone the fonts do
+   not compete with the page itself for the first second. (A plain
+   non-blocking link still let the browser find six font files before it
+   painted, which Lighthouse counts against the first paint.) #}
+<script>requestAnimationFrame(function(){setTimeout(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";document.head.appendChild(l);},0);});</script>
+<noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
 
 {# JSON-LD: site-wide WebSite + Organization + SoftwareApplication +
    per-page WebPage, BreadcrumbList, Book or BlogPosting as relevant.

@@ -8,6 +8,12 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <header class="page__head">
   <h1>Stats</h1>
   <p class="page__subtitle" id="stats-summary">Loading your data…</p>
+  {# Somebody with no runs yet gets the first-run line at once, not after
+     the stats script has loaded and worked (it was the page's largest
+     paint, at nearly six seconds on a phone). Somebody with runs keeps
+     "Loading your data…" until the script writes their numbers, so the
+     line is true either way. #}
+  <script>(function(){try{var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null;for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];if(!(p&&p.lifetime&&p.lifetime.sessions>0)){document.getElementById("stats-summary").innerHTML='Type your first test and your stats will appear here. <a href="/practice/?mode=time&amp;duration=30" class="stats-cta">Start a 30-second test →</a>';}}catch(e){}})();</script>
   <div class="page__head-actions">
     <button type="button" class="btn btn--small" id="stats-print" onclick="window.print()" data-tip="Print or save as PDF: a full report with a cover page and page numbers.">
       <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:.4em">
@@ -60,7 +66,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section" id="contribution">
   <div class="stats-section__title">
     <h2>Daily activity</h2>
-    <span class="contrib-toggle" role="tablist" aria-label="View">
+    <span class="contrib-toggle" role="group" aria-label="View">
       <button type="button" class="contrib-toggle__btn" data-view="year" aria-pressed="true">Year</button>
       <button type="button" class="contrib-toggle__btn" data-view="month" aria-pressed="false">Month</button>
       <button type="button" class="contrib-toggle__btn" data-view="week" aria-pressed="false">Week</button>
@@ -86,7 +92,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section" id="heatmap">
   <div class="stats-section__title">
     <h2>Keyboard heatmap</h2>
-    <span class="kb-toggle" role="tablist" aria-label="Heatmap metric">
+    <span class="kb-toggle" role="group" aria-label="Heatmap metric">
       <button class="kb-toggle__btn" data-metric="errorRate" aria-pressed="true" title="Color by error rate">errors</button>
       <button class="kb-toggle__btn" data-metric="avgMs" aria-pressed="false" title="Color by avg key-down time">speed</button>
     </span>
