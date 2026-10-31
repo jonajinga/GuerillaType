@@ -294,19 +294,21 @@ chk(!/Segment\s+\d+\s+of\s+\d+/i.test(one.aboveStage),
    browser, not just by grep. See the handoff. */
 
 /* Type the whole visible target, then click the results screen's real
-   "Type this segment again" button. Returns what the restart produced. */
+   Repeat button (#tt-repeat; "Type this segment again" until the
+   results card of 31 October), which types the same segment again from
+   the start. Returns what the restart produced. */
 async function typeThroughAndRestart(mutateStorage) {
   await page.click(".tt-stage").catch(() => {});
   const target = await page.$$eval(".tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   for (const ch of target) await page.keyboard.type(ch, { delay: 2 });
   const gotResults = await page
-    .waitForSelector("button:has-text('Type this segment again')", { timeout: 8000 })
+    .waitForSelector("#tt-results:not([hidden]) button#tt-repeat", { timeout: 8000 })
     .then(() => true).catch(() => false);
   // Storage changes AFTER the session finishes, so the finish handler's
   // own setSegProgress() write cannot clobber it.
   await page.evaluate(mutateStorage.fn, mutateStorage.arg);
-  const btn = page.locator("button", { hasText: /Type this segment again/i }).first();
+  const btn = page.locator("#tt-repeat").first();
   await btn.click({ timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1200);
   const after = await page.evaluate(() => {

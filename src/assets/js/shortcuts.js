@@ -22,6 +22,7 @@ const SHORTCUTS = [
   { group: "Practice page", items: [
     { keys: ["Tab", "Enter"], desc: "Restart current test (Tab arms, Enter within 2s confirms)" },
     { keys: ["Esc"], desc: "End the test, save the run, return to the toolbar" },
+    { keys: ["Enter"], desc: "On the results card: the next test" },
     { keys: ["Backspace"], desc: "Rewind one character" },
     { keys: ["Ctrl", "Backspace"], desc: "Rewind whole word" },
     { keys: ["any printable key"], desc: "Refocus the typing input" },

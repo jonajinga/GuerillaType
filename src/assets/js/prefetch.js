@@ -1,10 +1,14 @@
-/* instant.page-style same-origin prefetcher.
+/* Same-origin link prefetcher, the site's only one since instant.page
+   was removed (31 October 2026).
    On link mouseenter (after a brief grace period) or touchstart, inject
    a <link rel="prefetch"> for the destination so navigation feels
-   instantaneous. Skips external links, downloads, and the current page. */
+   instantaneous. Skips external links, downloads, and the current page,
+   and does nothing at all when the browser asks to save data. */
 
 const HOVER_DELAY = 65;
 const prefetched = new Set();
+const conn = navigator.connection;
+const saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")));
 
 function isPrefetchable(a, href) {
   if (!a || !href) return false;
@@ -20,7 +24,7 @@ function isPrefetchable(a, href) {
 }
 
 function prefetch(href) {
-  if (prefetched.has(href)) return;
+  if (saveData || prefetched.has(href)) return;
   prefetched.add(href);
   const link = document.createElement("link");
   link.rel = "prefetch";
@@ -50,9 +54,3 @@ document.addEventListener("touchstart", (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
   if (a && isPrefetchable(a, a.href)) prefetch(a.href);
 }, { passive: true });
-
-// Honor data-saver / save-data hint.
-if (navigator.connection && (navigator.connection.saveData || /(2|slow-2)g/.test(navigator.connection.effectiveType || ""))) {
-  document.removeEventListener("mouseover", () => {});
-  document.removeEventListener("touchstart", () => {});
-}

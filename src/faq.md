@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "FAQ"
-eyebrow: "Common questions"
-lede: "How the engine works, where your data lives, why the keyboard heatmap shows what it shows. If your question isn't here, ask me through the contact page."
 description: "Short answers about GuerillaType: how practice adapts to you, what is kept and where, and what each number means."
 ---
 
@@ -21,11 +19,11 @@ Type two characters and hit Esc, the item stays unticked. Type all the way throu
 
 ## Why no long dashes anywhere?
 
-Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the user can't physically produce the character. Each one is replaced with two hyphens (`--`), the typewriter convention. Smart quotes and the ellipsis character get the same treatment, becoming straight ASCII. See the [blog post](/blog/why-no-emdash/) for the full rationale.
+Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the user can't physically produce the character. Each one is replaced with two hyphens (`--`), the typewriter convention. Two rather than one, because a single hyphen already joins words such as self-aware, and a clause break should not look like a compound word. Smart quotes and the ellipsis character get the same treatment, becoming straight ASCII. The same rule applies to anything you suggest through the [contact page](/contact/?about=type).
 
 ## How do I suggest a quote, drill, or other content?
 
-Use the [Contribute hub](/contribute/). Nine forms cover quotes, books, parables, idioms, poems, drills, game ideas, testimonials, and thanks notes. All free, no signup, powered by Web3Forms. Submissions come straight to me; approved testimonials appear on [/reviews/](/reviews/) and approved thanks notes on [/thanks-wall/](/thanks-wall/).
+Use the [contact page](/contact/?about=type) and choose "Suggest something to type": a quote, a poem, an idiom, a parable, a book or a drill. Game ideas, reviews and thanks notes are choices on the same page. It is free, needs no signup, and sends through Web3Forms straight to me. A review or a thanks note appears on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you allow it and I approve it.
 
 ## Where is my data stored?
 
@@ -103,7 +101,7 @@ Type someone's handle exactly under Settings → Account → Friends to follow t
 
 {% endif %}## Can I contribute?
 
-Yes, through the [contribute hub](/contribute/) or the [contact form](/contact/). Especially welcome:
+Yes, through the [contact page](/contact/). Especially welcome:
 
 - A native speaker's eye on the word lists. The twenty non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
 - Keyboard layouts that are still missing, such as BÉPO or Neo.

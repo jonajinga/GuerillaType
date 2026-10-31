@@ -1,5 +1,5 @@
 /* Curated thanks notes. New entries land in the project inbox via
-   /contribute/thanks-note/; only the ones the user opted in to publish
+   the contact page ("Say thank you"); only the ones the user opted in to publish
    get added here.
 
    Schema: { id, name, body, date }

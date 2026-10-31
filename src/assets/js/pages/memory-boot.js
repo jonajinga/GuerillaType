@@ -5,6 +5,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setRunning } from "../util/run-state.js";
 
 const POOL = [
   "river","stone","forest","mountain","valley","ocean","light","shadow","star","moon",
@@ -123,7 +124,7 @@ function startRound() {
   round = 1;
   score = 0;
   sequence = pickSequence(round + 2);
-  running = true;
+  running = true; setRunning(true);
   startBtn.hidden = true;
   resetBtn.hidden = false;
   Analytics.gameStart({ mode: "memory", speed: 1 });
@@ -133,7 +134,7 @@ function startRound() {
 
 function endRound() {
   if (!running) return;
-  running = false;
+  running = false; setRunning(false);
   if (phaseTimer) clearTimeout(phaseTimer);
   phase = "done";
   input.disabled = true;
@@ -163,7 +164,7 @@ function endRound() {
 
 function reset() {
   if (phaseTimer) clearTimeout(phaseTimer);
-  running = false;
+  running = false; setRunning(false);
   round = 1;
   score = 0;
   sequence = [];

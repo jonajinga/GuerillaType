@@ -1,7 +1,7 @@
 /* Practice toolbar -- sticky, minimalist, single row.
    Desktop: modes (left) | live stats | actions (right).
-   Mobile: mode bar hides (site-header megamenus carry mode picks),
-   leaving stats + action buttons in one compact row.
+   Mobile: mode bar hides, leaving stats + action buttons in one
+   compact row (the phone sheet of plans/app.md, 4b, replaces it).
 
    Hidden when the user enables "Hide practice toolbar" or the
    broader "Hide UI" preference -- practice-boot.js applies the
@@ -212,9 +212,8 @@ body:not(:has(#tt-stage[data-state="running"])) .practice-bar__action--stop:hove
 }
 
 /* ── Mobile (≤768) ───────────────────────────────────────────────
-   Hide the in-toolbar mode chips. The site-header megamenu carries
-   mode selection on mobile; the practice-bar collapses to a single
-   row of stats + action buttons. */
+   Hide the in-toolbar mode chips; the practice-bar collapses to a
+   single row of stats + action buttons. */
 @media (max-width:768px){
   .practice-bar{
     position:fixed!important;

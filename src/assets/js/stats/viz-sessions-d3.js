@@ -7,6 +7,10 @@
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 
+// Made once: toLocale*String with options builds a formatter per call.
+const DATE_FMT = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const TIME_FMT = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+
 let _sortBy = "date";    // date | wpm | acc | duration
 
 /* `opts.onRows(scrollEl)` is called after every paint, re-sorts
@@ -70,8 +74,8 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
     <article class="session-row" data-idx="${idx}" data-session-id="${escape(s.id)}">
       <div class="session-row__head">
         <div class="session-row__when">
-          <div class="session-row__date">${s.at.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</div>
-          <div class="session-row__time">${s.at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</div>
+          <div class="session-row__date">${DATE_FMT.format(s.at)}</div>
+          <div class="session-row__time">${TIME_FMT.format(s.at)}</div>
         </div>
         <div class="session-row__mode">${escape(s.mode)}${s.duration ? ` · ${s.duration}s` : ""}</div>
         <svg class="session-row__spark" viewBox="0 0 180 32" preserveAspectRatio="none"></svg>

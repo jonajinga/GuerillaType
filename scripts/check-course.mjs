@@ -17,15 +17,19 @@
      C. The course goes from lesson 9 to lesson 81, not to lesson 10.
      D. One pass rule: no other comparison against it in the scripts,
         and every sentence that states it states it.
-     E. The menu's lesson links carry their lessons' numbers.
+     E. The menu's Next lesson starts at the first lesson of the course.
    In a browser (BASE_URL and a built _site; skipped, and said so,
    without them):
      F. The practice page names the open lesson, its keys and the rule.
      G. Passing lesson 9 offers Next lesson to lesson 81.
      H. With auto-advance on, passing lesson 9 opens lesson 81, and the
         strip says "Lesson 9 passed".
-     I. The menu's next lesson follows the course, with no "unlock".
-     J. The lessons page states the rule and links the reading.
+     I. The menu's Next lesson follows the course: the first lesson not
+        yet passed, in teaching order, worked out in the browser and
+        stored nowhere (decision 43 of 31 October); gone once every
+        lesson is passed.
+     J. The lessons page opens on its title and one line for beginners,
+        linking the guide; the guide states the rule.
      K. Lesson trends label lesson id 10 as Lesson 175.
 
    Usage: node scripts/check-course.mjs     (npm run course)
@@ -45,7 +49,7 @@ function chk(ok, label, detail = "") {
 const course = await mod("src/assets/js/engine/course.js");
 const lessons = (await mod("src/_data/lessons.js")).default;
 const stages = (await mod("src/_data/lessonStages.js")).default;
-const menu = (await mod("src/_data/megamenu.js")).default;
+const nav = (await mod("src/_data/navigation.js")).default;
 const order = course.courseOrder(lessons.map((l) => l.id));
 const byId = new Map(lessons.map((l) => [l.id, l]));
 
@@ -87,23 +91,26 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
     });
   }
   chk(stray.length === 0, "no script compares a lesson result against a rule of its own", stray.join(" | "));
-  const rule = new RegExp(`${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm`);
-  for (const f of ["src/guide.md", "src/posts/where-to-start.md"]) {
-    const t = readFileSync(resolve(ROOT, f), "utf8");
-    chk(rule.test(t), `${f} states the rule`, (t.match(/\d+% accuracy (?:at|and) \d+ wpm/) || ["none"])[0]);
+  /* The guide states the rule twice: in Lessons, and in Where to start,
+     which took over from the blog post of that name (31 October 2026). */
+  const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
+  {
+    const f = "src/guide.md";
+    const said = readFileSync(resolve(ROOT, f), "utf8").match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
   chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);
-  const menuJs = readFileSync(resolve(ROOT, "src/assets/js/megamenu.js"), "utf8");
-  chk(!/unlock/i.test(menuJs.slice(menuJs.indexOf("populateLearn"), menuJs.indexOf("populateCompete"))), "the menu's next-lesson panel says nothing about unlocking");
+  const navJs = readFileSync(resolve(ROOT, "src/assets/js/nav.js"), "utf8");
+  chk(!/unlock/i.test(navJs.slice(navJs.indexOf("Next lesson"), navJs.indexOf("The line beside Stats"))), "the menu's Next lesson says nothing about unlocking");
 }
 
-console.log("\nE. the menu's lesson links carry their lessons' numbers");
+console.log("\nE. the menu's Next lesson starts at the first lesson of the course");
 {
-  const items = menu.flatMap((s) => s.groups.flatMap((g) => g.items));
-  const links = items.filter((i) => /^Lesson \d+:/.test(i.label));
-  const wrong = links.filter((i) => { const id = Number(new URL(i.url, "http://x").searchParams.get("lesson")); return byId.get(id).n !== Number(i.label.match(/^Lesson (\d+)/)[1]); });
-  chk(links.length >= 4 && wrong.length === 0, "every \"Lesson n:\" link opens lesson number n", wrong.map((i) => `${i.label} -> ${i.url}`).join(" | ") || `${links.length} links`);
+  const items = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+  const next = items.find((i) => i.id === "next-lesson");
+  chk(!!next && next.href === `/practice/?lesson=${order[0]}` && byId.get(order[0]).n === 1, "Next lesson opens Lesson 1 until the browser knows better", next ? next.href : "missing");
+  chk(JSON.stringify(nav.courseOrder) === JSON.stringify(order), "the order the browser fetches is the course's order", `${nav.courseOrder.length} ids`);
 }
 
 const B = process.env.BASE_URL;
@@ -161,18 +168,30 @@ if (!B) {
   chk(/^Lesson 10 of 500\b/.test(head2), "and the header now reads Lesson 10", head2.slice(0, 60));
   await setProfile("p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false });");
 
-  console.log("\nI. the menu's next lesson follows the course");
-  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
+  console.log("\nI. the menu's Next lesson follows the course");
+  const nextHrefs = () => page.evaluate(() => [...document.querySelectorAll("[data-next-lesson]")].map((a) => (a.closest("[data-nav-item]").hidden ? "hidden" : a.getAttribute("href"))));
+  await setProfile("p.lessonBests = {};");
   await page.goto(B + "/about/", { waitUntil: "load" });
-  await page.click('[data-mega-trigger="learn"]');
-  await page.waitForFunction(() => /Lesson \d+ of/.test((document.querySelector(".mega-featured-lesson") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
-  const feat = await page.evaluate(() => {
-    const f = document.querySelector(".mega-featured-lesson");
-    const cta = f && f.closest(".mega__featured") && f.closest(".mega__featured").querySelector(".mega__featured-cta");
-    return { text: f ? f.textContent.replace(/\s+/g, " ").trim() : "", href: cta ? cta.getAttribute("href") : "" };
-  });
-  chk(/Next · Lesson 10 of 500/.test(feat.text) && feat.href === "/practice/?lesson=81", "with lessons 1 to 9 passed, it offers Lesson 10, id 81", JSON.stringify(feat));
-  chk(!/unlock/i.test(feat.text) && /Pass with 90% accuracy at 18 wpm/.test(feat.text), "and states the rule, with no unlocking", feat.text.slice(0, 160));
+  await page.waitForTimeout(1500);
+  const none = await nextHrefs();
+  chk(none.length === 2 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel and the phone menu offer Lesson 1", JSON.stringify(none));
+  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
+  const storedBefore = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-next-lesson]")].every((a) => a.getAttribute("href") !== "/practice/?lesson=1"), null, { timeout: 8000 }).catch(() => {});
+  const nine = await nextHrefs();
+  chk(nine.length === 2 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
+  await page.click("#section-button-learn");
+  const label = await page.evaluate(() => document.querySelector("#section-panel-learn [data-next-lesson]").textContent.trim());
+  chk(label === "Next lesson" && !/unlock/i.test(label), "the link says Next lesson, with no unlocking", label);
+  const storedAfter = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+  chk(storedAfter === storedBefore, "working it out stores nothing", storedAfter === storedBefore ? "" : `${storedBefore} -> ${storedAfter}`);
+  await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order);
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-item="next-lesson"]')].every((r) => r.hidden), null, { timeout: 8000 }).catch(() => {});
+  const all = await nextHrefs();
+  chk(all.length === 2 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
+  await setProfile("p.lessonBests = {};");
 
   console.log("\nJ. the lessons page");
   await page.goto(B + "/lessons/", { waitUntil: "load" });
@@ -181,9 +200,22 @@ if (!B) {
     card10: ((document.querySelector('.lesson-card[data-lesson="10"] .lesson-card__num') || {}).textContent || "").trim(),
     reading: [...document.querySelectorAll(".page__head a")].map((a) => a.getAttribute("href")),
   }));
-  chk(lp.hint.some((t) => /Pass a lesson with 90% accuracy at 18 wpm or faster\. Nothing is locked/.test(t)), "it states the rule and that nothing is locked", JSON.stringify(lp.hint).slice(0, 160));
+  /* Since 31 October 2026 the page opens on its title and one line for
+     beginners; the rule and "nothing is locked" are told in the guide. */
+  const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  chk(/A lesson counts as cleared at 90% accuracy and 18 wpm\. Nothing is locked/.test(guideText), "the guide states the rule and that nothing is locked");
+  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the guide\.$/.test(lp.hint[0]), "the page has one line under its title, for beginners", JSON.stringify(lp.hint));
   chk(lp.card10 === "Lesson 175", "lesson id 10's card reads Lesson 175", lp.card10);
-  chk(["/blog/where-to-start/", "/blog/posture-and-the-keyboard/", "/blog/accuracy-before-speed/"].every((h) => lp.reading.includes(h)), "it links the posts on where to start, posture and accuracy", lp.reading.join(" "));
+  /* The reading was three blog posts until the blog was removed
+     (31 October 2026); it is now three sections of the guide. Each
+     anchor must be in the guide's HTML as built, not added by its
+     table-of-contents script, so the link lands with scripts off too. */
+  const READING = ["new-to-touch-typing", "where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
+  chk(lp.reading.length === 1 && lp.reading[0] === "/guide/#new-to-touch-typing", "it links the guide's section for beginners", lp.reading.join(" "));
+  const guideHtml = await (await page.request.get(B + "/guide/")).text();
+  const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
+  chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));
+  chk(!lp.reading.some((h) => /^\/blog\//.test(h)), "and nothing on it links the blog", lp.reading.filter((h) => /^\/blog\//.test(h)).join(" "));
 
   console.log("\nK. lesson trends use the course numbers");
   await setProfile("p.lessonResults = [{ lessonId: 10, at: '2026-10-15T10:00:00.000Z', wpm: 30, acc: 95, errors: 1, durMs: 60000, passed: true, sessionId: 's10' }];");

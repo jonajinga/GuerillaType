@@ -1,0 +1,229 @@
+/* The book pages hold the chapter list and the first chapter's opening
+   pages; the rest of the text loads when a reader goes past them (the
+   owner's decision of 31 October 2026, plans/app.md 35;
+   src/library-detail.njk and the bookShellJson filter in
+   eleventy.config.js).
+
+     A. What the page relies on in the data: every book's paragraph ids
+        are p0, p1, p2 ... in order, and the structure fingerprint made
+        from titles and counts alone is the one made from the full book.
+     B. Every built book page is small, holds its first page as HTML,
+        and holds nothing of the second chapter.
+     C. A visit fetches no book text. Paging through what the page holds
+        fetches nothing; going past it fetches the book once, and the
+        page then shows the right paragraphs.
+     D. A link to a later page (#ch=2&page=1) opens on that page's text.
+     E. Saved progress still shows: the marks, the figure, and Continue
+        typing at the first paragraph not yet typed.
+     F. When the text cannot be fetched, the page says so and offers to
+        try again, and trying again works.
+     G. Without a script, the first page is there to read.
+     (B also holds the byline to the year the book was published, never
+     the date Project Gutenberg released the e-text.)
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-book-reader.mjs
+   (A and B need only a built _site; C to G need it served.) */
+import { chromium } from "playwright";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SITE = join(ROOT, "_site");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); ok ? pass++ : fail++; };
+
+const { bookStructureSig } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/book-structure.js")).href);
+const { default: bookMeta } = await import(pathToFileURL(join(ROOT, "src/_data/bookMeta.js")).href);
+const BOOKS_DIR = join(ROOT, "src/data/books");
+const books = readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(BOOKS_DIR, f), "utf8")));
+
+console.log("\nA. what the page relies on in the data");
+{
+  const badIds = books.filter((b) => b.chapters.some((c) => c.paragraphs.some((p, i) => p.id !== `p${i}`))).map((b) => b.slug);
+  chk(books.length > 0 && badIds.length === 0, `every book's paragraph ids run p0, p1, p2 ... (${books.length} books)`, badIds.slice(0, 5).join(", "));
+  const badSig = books.filter((b) => bookStructureSig(b.chapters) !== bookStructureSig(b.chapters.map((c) => ({ title: c.title, paragraphs: { length: c.paragraphs.length } })))).map((b) => b.slug);
+  chk(badSig.length === 0, "the fingerprint from titles and counts is the full book's", badSig.slice(0, 5).join(", "));
+}
+
+console.log("\nB. the built pages");
+const shellOf = (html) => {
+  const m = html.match(/const BOOK = (\{[\s\S]*?\});\n/);
+  return m ? JSON.parse(m[1]) : null;
+};
+{
+  if (!existsSync(join(SITE, "library"))) { chk(false, "_site/library exists (build first)"); }
+  else {
+    /* roderick-hudson.json holds Ariosto's Orlando Furioso, not Henry
+       James's novel, split into 3,295 one-stanza chapters, and its page
+       carries a 3,295-line chapter list. A fault in the book's data, not
+       the reader's (found 31 October 2026). It is held to the limit
+       separately, and this fails once the book is fixed, so the
+       exception is taken out rather than forgotten. */
+    const KNOWN_BAD = new Set(["roderick-hudson"]);
+    let biggest = { size: 0, slug: "" }, missing = [], noFirst = [], leaks = [], badShell = [], stillBad = [], badYear = [];
+    for (const b of books) {
+      const file = join(SITE, "library", b.slug, "index.html");
+      if (!existsSync(file)) { missing.push(b.slug); continue; }
+      const size = statSync(file).size;
+      if (KNOWN_BAD.has(b.slug)) { if (size >= 200 * 1024) stillBad.push(b.slug); }
+      else if (size > biggest.size) biggest = { size, slug: b.slug };
+      const html = readFileSync(file, "utf8");
+      // The minifier drops attribute quotes, so the pattern does not ask for them.
+      const article = (html.match(/<article[^>]*book-reader__page-content[\s\S]*?<\/article>/) || [""])[0];
+      const p0 = b.chapters[0].paragraphs[0];
+      const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      if (p0 && !article.includes(esc(p0.text).slice(0, 60)) && !article.includes(p0.text.slice(0, 60))) noFirst.push(b.slug);
+      const ch2 = b.chapters[1] && b.chapters[1].paragraphs.find((p) => p.text.length > 80);
+      if (ch2 && html.includes(ch2.text.slice(0, 80).replace(/</g, "\\u003c"))) leaks.push(b.slug);
+      const byline = ((html.match(/class="?book-header__byline"?>([^<]*)</) || [])[1] || "");
+      const meta = bookMeta[b.slug];
+      const want = meta && meta.pubYear ? (meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`) : null;
+      // A release date names a month; a curated year must be the one shown.
+      if (/January|February|March|April|May|June|July|August|September|October|November|December/.test(byline.replace(/^by [^·]*/, ""))
+        || (want && !byline.endsWith(`· ${want}`))) badYear.push(`${b.slug}: ${byline}`);
+      const shell = shellOf(html);
+      if (!shell || shell.chapters.length !== b.chapters.length || shell.chapters.some((c, i) => c.n !== b.chapters[i].paragraphs.length)
+        || shell.first.some((t, i) => t !== b.chapters[0].paragraphs[i].text) || shell.first.length % 6 !== 0 && shell.first.length !== b.chapters[0].paragraphs.length) badShell.push(b.slug);
+    }
+    chk(missing.length === 0, "every book has a page", missing.slice(0, 5).join(", "));
+    /* 200 KB, of which about 125 KB is the header, menus and footer
+       every page carries (measured 31 October 2026, before the new
+       navigation); the book's own share is at most about 60 KB. */
+    chk(biggest.size < 200 * 1024, "no book page is over 200 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
+    chk(stillBad.length === KNOWN_BAD.size, "the known bad book is still over it (take it off KNOWN_BAD once fixed)", [...KNOWN_BAD].filter((k) => !stillBad.includes(k)).join(", "));
+    chk(noFirst.length === 0, "every page has its first paragraph in the HTML, outside any script", noFirst.slice(0, 5).join(", "));
+    chk(leaks.length === 0, "no page holds the second chapter's text", leaks.slice(0, 5).join(", "));
+    chk(badYear.length === 0, "every byline gives the year of publication, not the e-text's release date", badYear.slice(0, 3).join(" | "));
+    chk(badShell.length === 0, "each page's chapter list and opening text match its book, in whole pages", badShell.slice(0, 5).join(", "));
+  }
+}
+
+if (!B) {
+  console.log("\n(C to G skipped: set BASE_URL to a served _site)");
+} else {
+  /* A book of several chapters whose first chapter the page holds
+     whole, and a book whose first chapter is longer than the page holds. */
+  const whole = books.find((b) => b.chapters.length >= 4 && b.chapters[0].paragraphs.length >= 13 && b.chapters[1].paragraphs.length >= 13
+    && b.chapters[0].paragraphs.reduce((n, p) => n + p.text.length, 0) < 30000);
+  const long = books.find((b) => b.chapters[0].paragraphs.reduce((n, p) => n + p.text.length, 0) > 100000);
+  const browser = await chromium.launch();
+  const errors = [];
+  async function open(slug, hash = "", opts = {}) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", javaScriptEnabled: opts.js !== false });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(String(e)));
+    const fetched = [];
+    page.on("request", (r) => { if (r.url().includes("/data/books/")) fetched.push(r.url()); });
+    await page.goto(`${B}/library/${slug}/${hash}`, { waitUntil: "load" });
+    await page.waitForTimeout(300);
+    return { ctx, page, fetched };
+  }
+  const shown = (page) => page.$$eval("#book-page-content .book-reader__para", (ps) => ps.map((p) => p.textContent.trim()));
+  const texts = (b, ch, pg) => b.chapters[ch].paragraphs.slice(pg * 6, pg * 6 + 6).map((p) => p.text.trim());
+  const same = (a, b) => a.length === b.length && a.every((t, i) => t === b[i]);
+
+  console.log(`\nC. loading on demand (${whole.slug}, then ${long.slug})`);
+  {
+    const { ctx, page, fetched } = await open(whole.slug);
+    chk(fetched.length === 0, "a visit fetches no book text", fetched.join(", "));
+    chk(same(await shown(page), texts(whole, 0, 0)), "the first page shows, with the script's buttons",
+      String(await page.locator("#book-page-content .book-reader__para[role=button]").count()));
+    await page.click("#book-next-page");
+    await page.waitForTimeout(200);
+    chk(same(await shown(page), texts(whole, 0, 1)) && fetched.length === 0, "paging inside the first chapter fetches nothing", String(fetched.length));
+    await page.selectOption("#book-chapter-select", "1");
+    await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
+    chk(same(await shown(page), texts(whole, 1, 0)), "the second chapter shows its own text once fetched");
+    chk(fetched.length === 1 && fetched[0].endsWith(`/data/books/${whole.slug}.json`), "the book was fetched once, from the practice page's file", fetched.join(", "));
+    await page.click("#book-next-page");
+    await page.selectOption("#book-chapter-select", "3");
+    await page.waitForTimeout(200);
+    chk(same(await shown(page), texts(whole, 3, 0)) && fetched.length === 1, "and every chapter after that needs no other fetch", String(fetched.length));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, fetched } = await open(long.slug);
+    const held = shellOf(readFileSync(join(SITE, "library", long.slug, "index.html"), "utf8")).first.length / 6;
+    chk(held >= 1 && held < Math.ceil(long.chapters[0].paragraphs.length / 6), `a long first chapter is held in part (${held} pages of ${Math.ceil(long.chapters[0].paragraphs.length / 6)})`);
+    await page.evaluate((h) => { location.hash = `ch=0&page=${h}`; }, held - 1);
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(200);
+    chk(fetched.length === 0 && same(await shown(page), texts(long, 0, held - 1)), "its last held page shows with no fetch", String(fetched.length));
+    await page.click("#book-next-page");
+    await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
+    chk(fetched.length === 1 && same(await shown(page), texts(long, 0, held)), "the page after it fetches the book and shows the right text", String(fetched.length));
+    await ctx.close();
+  }
+
+  console.log("\nD. a link to a later page");
+  {
+    const { ctx, page } = await open(whole.slug, "#ch=2&page=1");
+    await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0 && !document.querySelector(".book-reader__status"), null, { timeout: 8000 }).catch(() => {});
+    chk(same(await shown(page), texts(whole, 2, 1)), "#ch=2&page=1 opens on that page's text");
+    chk(await page.inputValue("#book-chapter-select") === "2", "and the chapter list says so");
+    await ctx.close();
+  }
+
+  console.log("\nE. saved progress");
+  {
+    const total = whole.chapters.reduce((n, c) => n + c.paragraphs.length, 0);
+    const sig = bookStructureSig(whole.chapters);
+    const seed = async ([slug, sig]) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((p) => {
+        p.bookProgress = p.bookProgress || {};
+        const typed = {};
+        for (let i = 0; i < 6; i++) typed[`0:p${i}`] = Date.now();
+        typed["1:p0"] = Date.now();
+        p.bookProgress[slug] = { typed, lastChapter: 0, lastParagraphId: "p5", sig };
+        return p;
+      });
+    };
+    const { ctx, page } = await open(whole.slug);
+    await page.evaluate(seed, [whole.slug, sig]);
+    await page.evaluate(() => { location.hash = ""; });
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(300);
+    const marks = await page.locator("#book-page-content .book-reader__para.is-typed").count();
+    chk(marks === 6, "the typed paragraphs on the first page are marked", String(marks));
+    const figure = await page.textContent("#book-progress");
+    chk(figure === `${Math.round((7 / total) * 100)}%`, "the progress figure counts every chapter", `${figure} of ${total}`);
+    await Promise.all([page.waitForURL(/\/practice\//, { timeout: 8000 }).catch(() => {}), page.click("#book-resume")]);
+    const u = new URL(page.url());
+    chk(u.searchParams.get("book") === whole.slug && u.searchParams.get("ch") === "0" && u.searchParams.get("page") === "1",
+      "Continue typing opens the first page not yet typed", page.url().replace(B, ""));
+    await ctx.close();
+  }
+
+  console.log("\nF. when the text cannot be fetched");
+  {
+    const { ctx, page } = await open(whole.slug);
+    await page.route("**/data/books/**", (r) => r.abort());
+    await page.selectOption("#book-chapter-select", "1");
+    await page.waitForSelector("[data-book-retry]", { timeout: 8000 }).catch(() => {});
+    const msg = (await page.textContent("#book-page-content")) || "";
+    chk(/did not load/.test(msg) && /try again/i.test(msg), "the page says the chapter did not load and what to do", msg.replace(/\s+/g, " ").trim().slice(0, 120));
+    await page.unroute("**/data/books/**");
+    await page.click("[data-book-retry]");
+    await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
+    chk(same(await shown(page), texts(whole, 1, 0)), "Try again loads it");
+    await ctx.close();
+  }
+
+  console.log("\nG. without a script");
+  {
+    const { ctx, page } = await open(whole.slug, "", { js: false });
+    const ps = await shown(page);
+    chk(same(ps, texts(whole, 0, 0)), "the first page is there to read");
+    chk(await page.locator("#book-page-content").isVisible(), "and visible");
+    await ctx.close();
+  }
+
+  chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
+  await browser.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -114,6 +114,12 @@ Every choice ends with an optional email address ("only if you want a reply") an
 
 **Keeping it there.** A new gate, `check-lighthouse`, runs Lighthouse against a local build served with production's headers, on one page of every template, at both settings, and fails below 95. The live site is measured again after each release.
 
+### Found on 31 October, after the speed work
+
+- With D3, Tippy, fflate and PDF.js served from the site, robots.txt of the site's own and book chapters on demand, a local run scored: stats 84 phone and 100 desktop; book pages 97 to 99 phone; contact, guide and your texts 99 to 100 phone; SEO 100 everywhere.
+- Your texts on desktop measured CLS 0.27 and the library 0.69, for two reasons, both fixed the same day. First, this machine has Inter and JetBrains Mono installed, so the first paint used the installed copies and fonts.css then declared the site's own faces under the same names; the self-hosted faces are now named "Inter GT", "EB Garamond GT" and "JetBrains Mono GT" (fonts-site.css, the stacks in tokens.css and print.css, and a cssFamily for the default typing font). Second, for every visitor, bold text drew in the stand-in's synthetic bold and headings set in ch were narrower until Inter arrived (a ch is the stand-in's zero): Inter now has a size-matched stand-in for each weight, and the widths above the fold are in em. Fourteen pages at phone and desktop sizes now shift less than 0.01.
+- The stats page held a phone's main thread for about 370 ms: every tooltip on the page was built at load (and the page rescanned on every chart change), the footer greeting loaded the tooltip library at once, and the contribution chart built a date formatter for each of its 365 cells. Tooltips are now built on first hover, focus or touch, the library loads when the page is idle, and the charts share one formatter: about 90 ms, and the page scores 98 on a phone.
+
 ## 6. The results screen, and sharing a run
 
 ### 6a. The results card
@@ -125,6 +131,8 @@ Decision 22 stands for the layout: speed large, accuracy and time beside it, the
 - **Details**, closed by default and remembered open or closed: characters (correct, wrong, extra, missed), the speed of each word, the keys that slowed you down, tags for the run, and a replay of the run you just typed.
 - **New achievements as one line** ("3 new achievements"), opening to the ones earned, not the whole catalog.
 - **A personal best is said once**, beside the speed, not in a separate banner.
+
+**Built on 31 October** (task/results-card, on the redesign branch), as decisions 20 to 23 below say. The first screen's third button follows the test: Practice my mistakes after a plain test with a mistake in it, Practice slow words after one with none, Next lesson, drill or challenge in those, and nothing for a book page or a segment of your own text. Every other action the card had (View stats, Send feedback, Leave a review, Practice slow words, Practice weak keys, the chapter list, the segment picker, All lessons, drills or challenges) is in Details, which is remembered in the profile's preferences (`resultDetailsOpen`). Enter on the card presses the first action. The replay in Details is the /r/ player, fed the keystroke log in hand, and is built only when Details is opened. `check-results-card` holds the first screen at 360x640, 390x844 and 1440x900. Share still opens today's sheet; 6b changes it.
 
 ### 6b. Sharing a run
 
@@ -158,3 +166,99 @@ Decision 35 asks that the new look be released at once, so the site never mixes 
 3. **Share as a fourth button on the results card**, departing from decision 22. Recommendation: yes.
 4. **"Type this test" with the sharer's ghost** on the replay page. Recommendation: yes.
 5. **The contact page's choices**, as in the table in 4c. Recommendation: as listed.
+
+## Decisions of 31 October (asked and answered)
+
+The owner answered these in rounds on 31 October. They settle decision 1 above and add to the 38 of 17 October; where one differs from an earlier decision, it says so, and the newer answer wins.
+
+**How we work**
+
+1. **No prototype first** (replaces decision 34 of 17 October). The new look is built on one branch, with screenshots at desktop and phone size at every visible change; the owner steers from them and approves before anything goes live. Decision 35 stands: the new look is released at once.
+2. **Snapshots at every visible change**, each with a line on what changed.
+
+**Look**
+
+3. **Flat and quiet**, as decision 27 began: tinted surfaces in place of borders, one small radius (6 to 8 px), sentence case, faint shadows only under menus and dialogs.
+4. **Black and white** by default, as the icons are: color only for meaning (mistakes, correct letters). The sixty themes still offer color.
+5. **Typefaces** as decision 28: Inter for the interface and headings, JetBrains Mono for typing, EB Garamond only for long reading (books, poems, posts).
+6. **Header logo**: the mark and the name on wider screens, the mark alone on phones; no subtitle.
+7. **First theme** follows the system (decision 31).
+8. **All sixty themes and the builder stay**, in Settings under Look (decision 36).
+
+**Navigation** (plans/navigation.md)
+
+9. **A bottom bar on phones**, five tabs: Practice, Learn, Library, You, Menu.
+10. **Desktop sections open a panel on click**, never on hover (decision 38).
+11. **The personal section is called You** (decision 7).
+12. **Search in the header**, top right, on every screen.
+
+**Home page and mode bar**
+
+13. **The home page is the test and nothing else**, with the footer below (decisions 13 and 14).
+14. **The first test is 30 seconds, timed**; after that the last test chosen.
+15. **While typing, only the timer or the words left** (decision 19).
+16. **Modes**: time, words, quote, zen, adaptive (decision 15); tape is a display option.
+17. **The mode bar is quiet until used** and gone while typing.
+18. **On phones, one button opens a bottom sheet** (decision 15).
+19. **Lengths**: 15, 30, 60, 120 seconds; 10, 25, 50, 100 words; short, medium, long, any quotes; **and a custom value** for seconds or words.
+
+**Results card**
+
+20. **One screen, details below**: speed large, accuracy and time beside it, the speed chart, and the actions, all on the first screen at 360 by 640; characters, word speeds, slow keys, tags and the replay in a Details section that stays open if left open (decision 22).
+21. **Four buttons**: Next test, Repeat, Practice my mistakes, Share (departs from decision 22, which put Share inside Details).
+22. **New achievements as one line** that opens to the ones earned in that run.
+23. **XP and run tags inside Details.**
+
+**Sharing**
+
+24. **Share opens the system share sheet** on phones, with the replay link and the result image; on a desktop it copies the link and offers "More ways to share".
+25. **The replay page offers "Type this test"** with the sharer's run as a ghost cursor, and both runs side by side at the end.
+26. **The link preview shows the speed, the accuracy, the mode and length, and the opening words**, black and white with the mark.
+27. **A short video of the run, in the first release** (the owner chose this over leaving it for later): made in the browser from the replay, a few seconds of typing and then the result, for places that do not show link previews.
+
+**One page for getting in touch**
+
+28. **The full list of nine choices**, as in the table in 4c.
+29. **All on one page**: the choice at the top, its fields below at once, one Send button.
+30. **Email optional**, "only if you want a reply", for every choice.
+31. **Messages go to the owner's inbox through Web3Forms**, as now, with a subject line that names the choice.
+
+**Speed, privacy and outside services**
+
+32. **robots.txt: standard rules.** The owner switches off Cloudflare's managed robots.txt in the dashboard; the site's own `robots.txt` blocks the known AI training crawlers by name. Same intent, valid syntax.
+33. **Both analytics services stay**, Umami and Cloudflare Web Analytics.
+34. **All outside code served from this site**: D3, the tooltip library, the PDF reader and instant.page, with their licences in the notices.
+    Done on 31 October (`scripts/vendor-libs.mjs`). instant.page was removed rather than copied: `prefetch.js`, which every page already loads, does the same job, so pages ran two prefetchers.
+35. **Book pages hold the details and the chapter list**; a chapter's text loads when it is opened, and the first chapter stays in the page for search engines.
+
+**Behaving like an app on a phone**
+
+36. **The header scrolls away while typing on a phone**, and returns when the run ends (on desktops it fades, decision 18).
+37. **The install offer after a finished run, and a permanent "Install the app" row in the menu**; dismissing the offer hides it for good.
+38. **Haptics off by default**, a switch in Settings: a short buzz on a mistake where the phone supports it.
+39. **The on-screen keyboard off by default everywhere**, lessons included (decision 20), one click away and remembered.
+
+**Navigation details**
+
+40. **The four sections show across the header from 768 px**; below that, the bottom bar.
+41. **The footer: one line of links** (Guide, FAQ, About, Contribute, Support, Contact, Privacy, Terms, License, Site map) and the copyright, counted by the two-click rule.
+42. **The blog is removed entirely** (the owner's decision of 31 October): the posts, the blog index and tag pages, its feed and every link to it. Old addresses redirect so no link breaks.
+43. **Learn opens with "Next lesson"**, worked out from the progress in this browser, storing nothing.
+44. **The streak moves to You** and the stats page, out of the header.
+45. **The posts' useful parts move into the guide**: short sections for the three newcomer posts (where to start, posture, accuracy first) and whatever the feature posts explain that the guide does not; the lessons page links to those sections. The rest is deleted.
+46. **Old blog addresses show the not-found page** (an honest 404), not a redirect.
+47. **The RSS feed is removed** with the blog.
+48. **Pages keep only their titles** (asked later the same day). The subtitles, hints and labels above titles go, and so do the opening paragraphs of the guide, FAQ and the other article pages. There is no info button or popup: what a page is for is told in the guide, which takes over anything the guide did not already say. The lessons page keeps one line for beginners, "New to touch typing? Start with the guide." Kept because they are content, not description: the stats summary (the visitor's own numbers), buttons in a heading, and a word list's counts and source credit (`check-content-style`, K).
+
+## Order of building the new look
+
+On `task/redesign`, each step shown as desktop and phone screenshots before the next begins:
+
+1. The blog removed, its useful parts in the guide.
+2. The foundation: colors, surfaces, corners, type and sentence case (decisions 3 to 5).
+3. The header, the desktop panels, the phone menu and the bottom bar (navigation.md).
+4. The home page as the test, and the mode bar with its phone sheet.
+5. The results card.
+6. The page for getting in touch.
+7. Sharing: the share button, the replay page with "Type this test" and the ghost, the preview image, the video.
+8. Speed: the stylesheet split, outside code served from the site, book chapters on demand, the practice page's modules up front, the stats charts on demand, robots.txt; `check-lighthouse` must pass everywhere before the release.

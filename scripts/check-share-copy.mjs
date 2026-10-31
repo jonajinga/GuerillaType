@@ -117,9 +117,7 @@ if (!existsSync(join(SITE, "index.html"))) die("_site/index.html is missing — 
 
 const SOURCES = [
   "src/privacy.md", "src/about.md", "src/faq.md", "src/guide.md",
-  "src/index.njk",
-  "src/posts/custom-text.md", "src/posts/contribute-system.md",
-  "src/why-contribute.njk", "src/posts/modes-explained.md",
+  "src/index.njk", "src/why-contribute.njk",
   "src/_data/site.js",
 ];
 const builtAt = statSync(join(SITE, "index.html")).mtimeMs;
@@ -298,14 +296,15 @@ const MUST = [
   ["/faq/", "How do the leaderboards work?", "on"],
   ["/faq/", "When the run ends, nothing is sent. Press Submit to leaderboard if you want it on the board", "on"],
   ["/faq/", "Why no leaderboards?", "off"],
-  ["/leaderboards/", "A run reaches a board only when its typist presses Submit.", "on"],
+  // Moved from the leaderboards heading to the guide on 31 October 2026.
+  ["/guide/", "Every number on a board was measured by the server", "on"],
   ["/leaderboards/", "the request carries no cookie and nothing about you, and nothing is asked until you press the button.", "on"],
-  ["/challenges/", "No leaderboards, no online scoring", "off"],
+  ["/guide/", "There are no leaderboards and no online scoring", "off"],
   ["/faq/", "Sign in on both devices", "on"],
   ["/faq/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
   ["/settings/", "Sync now", "on"],
   ["/settings/", "Keystroke replays and imported texts stay on the device they were made on.", "on"],
-  ["/blog/backup-your-profile/", "That is a convenience, not a backup", "on"],
+  ["/guide/", "That is a convenience, not a backup", "on"],  // the backup post's sentence, in the guide since 31 October 2026
   ["/privacy/", "the words ride in the fragment, the part of a link after #"],
   ["/privacy/", "Then the mode, the word list, the keyboard layout, whether the run was a personal best, whether a challenge was cleared, the date, a version number for the link format, and a public content id"],
   ["/privacy/", "That is everything the site puts before the #."],
@@ -337,11 +336,11 @@ const MUST = [
   ["/", "The keys you press never leave your device unless you press Share.", "off"],
   ["/", "The keys you press never leave your device unless you press Share, or Submit on a ranked run.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
-  ["/blog/custom-text/", "The one way the words travel is a share link you build yourself"],
-  ["/blog/custom-text/", "The text stays on your device unless you share a run of it"],
+  ["/guide/", "The one way the words travel is a share link you build yourself"],
+  ["/guide/", "The text stays on your device unless you share a run of it"],
   ["/settings/", "until you export it, or share a result"],
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share"],
-  ["/blog/modes-explained/", "the words ride in the part of the link after the #"],
+  ["/guide/", "the words ride in the part of the link after the #"],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
@@ -548,7 +547,7 @@ const SURVIVE = [
   ["/faq/", "Can I sync between devices?"],
   ["/guide/", "No cookies for tracking, sessions, or fingerprinting.", "off"],
   ["/guide/", "No cookies for tracking or fingerprinting.", "on"],
-  ["/blog/custom-text/", "There is no upload, no sync, no telemetry."],
+  ["/guide/", "There is no upload, no sync, no telemetry."],
 ];
 for (const [route, sentence] of forThisBuild(SURVIVE)) {
   const t = pageText(route);

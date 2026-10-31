@@ -30,7 +30,7 @@ em,i{font-style:italic}
 small{font-size:.875em;color:var(--fg-2)}
 
 /* Lead paragraph */
-.lead{font-family:var(--font-serif);font-size:var(--fs-500);line-height:1.55;color:var(--fg-1);font-weight:var(--fw-regular)}
+.lead{font-family:var(--font-body);font-size:var(--fs-500);line-height:1.55;color:var(--fg-1);font-weight:var(--fw-regular)}
 
 /* Eyebrow label — the one piece of ornament kept. Inter, uppercase,
    tracked, muted. No leading dash, no colour. */
@@ -44,13 +44,13 @@ pre code{background:transparent;padding:0;color:var(--fg-0)}
 
 /* Blockquote — single left rule in ink, upright type. Long italic
    passages are hard to follow on a serif; the rule carries the signal. */
-blockquote{border-left:2px solid var(--fg-0);padding:.25em 0 .25em 1.25em;color:var(--fg-1);font-style:normal;margin:1.5em 0;font-family:var(--font-serif);font-size:1.05em;line-height:1.6;max-width:var(--content-width)}
+blockquote{border-left:2px solid var(--fg-0);padding:.25em 0 .25em 1.25em;color:var(--fg-1);font-style:normal;margin:1.5em 0;font-family:var(--font-body);font-size:1.05em;line-height:1.6;max-width:var(--content-width)}
 blockquote p{margin-bottom:.5em}
 blockquote cite,blockquote footer{display:block;margin-top:.75em;font-style:normal;font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-medium);color:var(--fg-2);letter-spacing:.04em}
 blockquote cite::before{content:"— "}
 
 /* Pullquote — centred, larger, italic. */
-.pullquote{font-family:var(--font-serif);font-style:italic;font-size:var(--fs-600);line-height:1.4;color:var(--fg-0);text-align:center;padding:var(--space-5) var(--space-4);max-width:42rem;margin:var(--space-7) auto;border:0}
+.pullquote{font-family:var(--font-body);font-style:italic;font-size:var(--fs-600);line-height:1.4;color:var(--fg-0);text-align:center;padding:var(--space-5) var(--space-4);max-width:42rem;margin:var(--space-7) auto;border:0}
 .pullquote cite{display:block;margin-top:var(--space-4);font-family:var(--font-sans);font-size:var(--fs-300);font-style:normal;color:var(--fg-2);letter-spacing:.05em}
 
 /* Editorial divider — hairline with a small uppercase mark in the middle. */

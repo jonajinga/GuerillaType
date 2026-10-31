@@ -21,7 +21,8 @@ eleventyComputed:
 <header class="book-header">
   <p class="eyebrow">Public-domain library</p>
   <h1 class="book-header__title">{{ book.title }}</h1>
-  <p class="book-header__byline">by {{ book.author }}{% if book.year %} · {{ book.year }}{% endif %}</p>
+  {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
+  <p class="book-header__byline">by {{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   <div class="book-header__meta">
     <span><strong>{{ book.chapterCount }}</strong> chapter{% if book.chapterCount != 1 %}s{% endif %}</span>
     <span><strong>{{ book.paragraphCount }}</strong> paragraphs</span>
@@ -55,15 +56,26 @@ eleventyComputed:
       </select>
     </div>
     <div class="book-reader__nav-row book-reader__nav-row--page">
-      <span class="book-reader__page" id="book-page-label">Page 1 of 1</span>
+      {% set firstPages = ((book.chapters[0].paragraphs.length / 6) | round(0, "ceil")) or 1 %}
+      <span class="book-reader__page" id="book-page-label">Page 1 of {{ firstPages }}</span>
       <div class="book-reader__page-nav">
-        <button type="button" class="btn btn--small" id="book-prev-page" aria-label="Previous page">← Prev</button>
-        <button type="button" class="btn btn--small" id="book-next-page" aria-label="Next page">Next →</button>
+        <button type="button" class="btn btn--small" id="book-prev-page" aria-label="Previous page" disabled>← Prev</button>
+        <button type="button" class="btn btn--small" id="book-next-page" aria-label="Next page"{% if book.chapters.length == 1 and firstPages == 1 %} disabled{% endif %}>Next →</button>
       </div>
     </div>
   </nav>
 
-  <article class="book-reader__page-content" id="book-page-content" aria-live="polite"></article>
+  {# The first page is in the HTML, so it shows before any script runs
+     and search engines read it. The script paints the same six
+     paragraphs over it, with their buttons, so nothing moves. #}
+  <article class="book-reader__page-content" id="book-page-content" aria-live="polite">
+    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title }}</h2>
+    {% for p in book.chapters[0].paragraphs.slice(0, 6) %}
+    <div class="book-reader__para-wrap">
+      <p class="book-reader__para">{{ p.text }}</p>
+    </div>
+    {% endfor %}
+  </article>
 
   <footer class="book-reader__footer">
     <div class="book-reader__footer-actions">
@@ -85,10 +97,41 @@ eleventyComputed:
      deep-links and resume. Per-paragraph progress lives on the
      active profile under bookProgress[slug].typed["ch:pid"]. */
 
-  const BOOK = {{ book | dump | safe }};
-  const BOOK_SIG = bookStructureSig(BOOK.chapters);
+  /* The page holds each chapter's title and paragraph count, and the
+     text of the first chapter's opening pages (eleventy.config.js,
+     bookShellJson). The whole text is fetched from the file the
+     practice page uses, the first time a reader goes past that. */
+  const BOOK = {{ book | bookShellJson | safe }};
+  const CHAPTERS = BOOK.chapters;
+  // bookStructureSig reads a chapter's title and paragraph count only.
+  const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
   const slug = BOOK.slug;
   const PARAS_PER_PAGE = 6;
+
+  let fullChapters = null;
+  let loading = null;
+  let loadFailed = false;
+  let bookChanged = false;
+  function loadBook() {
+    if (fullChapters) return Promise.resolve(fullChapters);
+    if (!loading) {
+      loading = fetch(`/data/books/${encodeURIComponent(slug)}.json`, { cache: "default" })
+        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+        .then((b) => {
+          /* A page and a book file from different builds would put the
+             marks on the wrong paragraphs, so the reader says so and
+             asks for a reload rather than guess. */
+          if (bookStructureSig(b.chapters) !== BOOK_SIG) { bookChanged = true; throw new Error("structure changed"); }
+          fullChapters = b.chapters;
+          loadFailed = false;
+          return fullChapters;
+        })
+        .catch((e) => { loading = null; loadFailed = true; throw e; });
+    }
+    return loading;
+  }
+  // Start the fetch as soon as a reader shows they may need it.
+  const warm = () => { loadBook().catch(() => {}); };
 
   const profile = getActive();
   let prog = (profile.bookProgress || {})[slug] || { typed: {}, lastChapter: 0, lastParagraphId: null };
@@ -127,18 +170,25 @@ eleventyComputed:
   let pageIx = 0;
 
   function pagesIn(ch) {
-    return Math.max(1, Math.ceil(ch.paragraphs.length / PARAS_PER_PAGE));
+    return Math.max(1, Math.ceil(ch.n / PARAS_PER_PAGE));
   }
+  /* The paragraphs of one page, or null while their text is not here. */
   function paragraphsForPage(chIx, pIx) {
-    const ch = BOOK.chapters[chIx];
+    const ch = CHAPTERS[chIx];
     if (!ch) return [];
-    return ch.paragraphs.slice(pIx * PARAS_PER_PAGE, (pIx + 1) * PARAS_PER_PAGE);
+    const from = pIx * PARAS_PER_PAGE, to = from + PARAS_PER_PAGE;
+    if (fullChapters) return fullChapters[chIx].paragraphs.slice(from, to);
+    if (chIx === 0 && (to <= BOOK.first.length || BOOK.first.length >= ch.n)) {
+      return BOOK.first.slice(from, to).map((text, i) => ({ id: `p${from + i}`, text }));
+    }
+    return null;
   }
+  function pageIsHere(chIx, pIx) { return paragraphsForPage(chIx, pIx) !== null; }
   function isTyped(chIx, pid) {
     return !!(prog.typed && prog.typed[`${chIx}:${pid}`]);
   }
   function totalProgress() {
-    const total = BOOK.chapters.reduce((n, c) => n + c.paragraphs.length, 0);
+    const total = CHAPTERS.reduce((n, c) => n + c.n, 0);
     const done = Object.keys(prog.typed || {}).length;
     return total > 0 ? Math.round((done / total) * 100) : 0;
   }
@@ -146,16 +196,38 @@ eleventyComputed:
   function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
 
   function paint() {
-    const ch = BOOK.chapters[chapterIx];
+    const ch = CHAPTERS[chapterIx];
     if (!ch) return;
     const pages = pagesIn(ch);
     if (pageIx >= pages) pageIx = pages - 1;
     if (pageIx < 0) pageIx = 0;
     pageLabel.textContent = `Page ${pageIx + 1} of ${pages}`;
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
-    nextBtn.disabled = (chapterIx === BOOK.chapters.length - 1 && pageIx === pages - 1);
+    nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
+    progressEl.textContent = `${totalProgress()}%`;
+    location.hash = `ch=${chapterIx}&page=${pageIx}`;
 
     const paras = paragraphsForPage(chapterIx, pageIx);
+    if (!paras) {
+      if (resetPageBtn) resetPageBtn.hidden = true;
+      const want = `${chapterIx}:${pageIx}`;
+      const status = bookChanged
+        ? `<p class="book-reader__status">This book has changed since the page was opened. <button type="button" class="btn btn--small" data-book-reload>Reload the page</button></p>`
+        : loadFailed
+          ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
+          : `<p class="book-reader__status">Loading this chapter.</p>`;
+      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>${status}`;
+      const reload = content.querySelector("[data-book-reload]");
+      if (reload) reload.addEventListener("click", () => location.reload());
+      const retry = content.querySelector("[data-book-retry]");
+      if (retry) retry.addEventListener("click", () => { loadFailed = false; paint(); });
+      if (!loadFailed && !bookChanged) {
+        // Repaint when the text arrives, unless the reader has moved on.
+        loadBook().then(() => { if (`${chapterIx}:${pageIx}` === want) paint(); })
+          .catch(() => { if (`${chapterIx}:${pageIx}` === want) paint(); });
+      }
+      return;
+    }
     content.innerHTML = `
       <h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>
       ${paras.map((p) => {
@@ -190,14 +262,12 @@ eleventyComputed:
         resetParagraph(pid);
       });
     });
-    progressEl.textContent = `${totalProgress()}%`;
     // Show the "Reset page" button only when at least one paragraph
     // on the visible page has been typed -- otherwise it's a no-op.
     if (resetPageBtn) {
       const anyTyped = paras.some((p) => isTyped(chapterIx, p.id));
       resetPageBtn.hidden = !anyTyped;
     }
-    location.hash = `ch=${chapterIx}&page=${pageIx}`;
   }
 
   function goType(pid) {
@@ -221,7 +291,7 @@ eleventyComputed:
   }
 
   async function resetCurrentPage() {
-    const paras = paragraphsForPage(chapterIx, pageIx);
+    const paras = paragraphsForPage(chapterIx, pageIx) || [];
     const keys = paras
       .map((p) => `${chapterIx}:${p.id}`)
       .filter((k) => prog.typed && prog.typed[k]);
@@ -251,9 +321,9 @@ eleventyComputed:
   }
 
   function nextPage() {
-    const ch = BOOK.chapters[chapterIx];
+    const ch = CHAPTERS[chapterIx];
     if (pageIx < pagesIn(ch) - 1) { pageIx++; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    if (chapterIx < BOOK.chapters.length - 1) {
+    if (chapterIx < CHAPTERS.length - 1) {
       chapterIx++; pageIx = 0; chSel.value = String(chapterIx);
       paint(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -262,7 +332,7 @@ eleventyComputed:
     if (pageIx > 0) { pageIx--; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (chapterIx > 0) {
       chapterIx--;
-      pageIx = pagesIn(BOOK.chapters[chapterIx]) - 1;
+      pageIx = pagesIn(CHAPTERS[chapterIx]) - 1;
       chSel.value = String(chapterIx);
       paint(); window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -275,6 +345,13 @@ eleventyComputed:
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   nextBtn.addEventListener("click", nextPage);
+  chSel.addEventListener("focus", warm);
+  chSel.addEventListener("pointerdown", warm);
+  // Warm the fetch when the next page is one the page does not hold.
+  nextBtn.addEventListener("pointerenter", () => {
+    const last = pageIx >= pagesIn(CHAPTERS[chapterIx]) - 1;
+    if (!pageIsHere(last ? chapterIx + 1 : chapterIx, last ? 0 : pageIx + 1)) warm();
+  });
   prevBtn.addEventListener("click", prevPage);
   typeBtn.addEventListener("click", typePage);
   if (resetPageBtn) resetPageBtn.addEventListener("click", resetCurrentPage);
@@ -284,10 +361,9 @@ eleventyComputed:
     // start a fresh pass from chapter 0 page 0.
     let targetCh = 0, targetPage = 0;
     let found = false;
-    for (let c = 0; c < BOOK.chapters.length && !found; c++) {
-      const paras = BOOK.chapters[c].paragraphs;
-      for (let i = 0; i < paras.length; i++) {
-        if (!isTyped(c, paras[i].id)) {
+    for (let c = 0; c < CHAPTERS.length && !found; c++) {
+      for (let i = 0; i < CHAPTERS[c].n; i++) {
+        if (!isTyped(c, `p${i}`)) {
           targetCh = c;
           targetPage = Math.floor(i / PARAS_PER_PAGE);
           found = true;

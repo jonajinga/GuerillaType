@@ -121,14 +121,18 @@ say("/terms/", "Payments are handled by Stripe, Ko-fi or GitHub Sponsors under t
 say("/privacy/", "Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy.");
 say("/privacy/", "Nothing from any of them runs on this site: no script, no widget, no pixel.");
 say("/why-contribute/", "Chip in.");
-say("/contribute/", "Support the site");
+/* The contribute hub said "Support the site" until one contact page
+   replaced it (31 October 2026); every page's footer links Support. */
 
 console.log("\nD. the roads to the support page");
-for (const route of ["/", "/contribute/", "/why-contribute/", "/supporters/", "/privacy/", "/terms/"]) {
+for (const route of ["/", "/contact/", "/why-contribute/", "/supporters/", "/privacy/", "/terms/"]) {
   const html = page(route);
   chk(!!html && /href=["']?\/support\/["'\s>]/.test(html), `${route} links to /support/`);
 }
-chk(/href=["']?\/support\/["'\s>][^<]*<span[^>]*>Support the site/.test(page("/") || ""), "the menu has a Support the site entry");
+/* The footer, on every page, and the phone menu's More (decision 41 of
+   31 October), name it Support. */
+chk(/<footer[^>]*site-footer[\s\S]*href=["']?\/support\/["'\s>][^>]*>Support<\/a>/.test(page("/") || ""), "the footer has a Support link");
+chk(/<dialog[^>]*id=["']?phone-menu["'\s>][\s\S]*href=["']?\/support\/["'\s>][^>]*>Support<\/a>[\s\S]*<\/dialog>/.test(page("/") || ""), "and so does the phone menu");
 
 console.log("\nE. nothing contradicts it");
 const all = [];

@@ -80,7 +80,6 @@ if (!existsSync(join(SITE, "index.html"))) die("_site/index.html is missing — 
 const SOURCES = [
   "src/_data/site.js",
   "src/_includes/layouts/base.njk",
-  "src/posts/posts.json",
   "src/assets/img/og-default.png",
 ];
 const builtAt = statSync(join(SITE, "index.html")).mtimeMs;
@@ -153,26 +152,27 @@ chk((home.get("twitter:title") || "").length > 0, "twitter:title", String(home.g
 chk((home.get("twitter:description") || "").length > 20, "twitter:description", (home.get("twitter:description") || "").slice(0, 40) + "…");
 chk((home.get("twitter:image:alt") || "").length > 10, "twitter:image:alt", String(home.get("twitter:image:alt")));
 
-// ── E. a blog post: og:type must be article ─────────────────────────
-console.log("\nE. a blog post");
+// ── E. a long-form page: the guide ──────────────────────────────────
+/* This was "a blog post: og:type must be article". The posts were the
+   only pages that set og:type to article, and they went with the blog
+   (31 October 2026). The guide is the long page that is left, so it
+   stands in: its own absolute og:url, not the home page's, and the
+   same card as every other page. */
+console.log("\nE. a long-form page (the guide)");
 
-const blogDir = join(SITE, "blog");
-const posts = existsSync(blogDir)
-  ? readdirSync(blogDir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()
-  : [];
-chk(posts.length > 5, "blog posts were built", `${posts.length} posts`);
-if (posts.length) {
-  const slug = posts[0];
-  const post = metaMap(readFileSync(join(blogDir, slug, "index.html"), "utf8"));
-  console.log(`  (using /blog/${slug}/)`);
-  chk(post.get("og:type") === "article", "og:type = article on a post", String(post.get("og:type")));
-  chk(/\.png$/i.test(post.get("og:image") || ""), "post og:image is a .png", String(post.get("og:image")));
-  chk(existsSync(localPath(post.get("og:image") || "") || ""), "post og:image file exists");
-  chk(post.get("og:image:width") === "1200", "post og:image:width", String(post.get("og:image:width")));
-  chk(post.get("og:image:height") === "630", "post og:image:height", String(post.get("og:image:height")));
-  chk(post.get("og:site_name") === "GuerillaType", "post og:site_name", String(post.get("og:site_name")));
-  chk((post.get("twitter:image") || "") === (post.get("og:image") || ""), "post twitter:image", String(post.get("twitter:image")));
-  chk(post.get("og:url") === `${ORIGIN}/blog/${slug}/`, "post og:url is absolute", String(post.get("og:url")));
+const guideFile = join(SITE, "guide", "index.html");
+if (!existsSync(guideFile)) {
+  chk(false, "guide page built", guideFile);
+} else {
+  const guide = metaMap(readFileSync(guideFile, "utf8"));
+  chk(guide.get("og:type") === "website", "og:type = website on the guide", String(guide.get("og:type")));
+  chk(/\.png$/i.test(guide.get("og:image") || ""), "guide og:image is a .png", String(guide.get("og:image")));
+  chk(existsSync(localPath(guide.get("og:image") || "") || ""), "guide og:image file exists");
+  chk(guide.get("og:image:width") === "1200", "guide og:image:width", String(guide.get("og:image:width")));
+  chk(guide.get("og:image:height") === "630", "guide og:image:height", String(guide.get("og:image:height")));
+  chk(guide.get("og:site_name") === "GuerillaType", "guide og:site_name", String(guide.get("og:site_name")));
+  chk((guide.get("twitter:image") || "") === (guide.get("og:image") || ""), "guide twitter:image", String(guide.get("twitter:image")));
+  chk(guide.get("og:url") === `${ORIGIN}/guide/`, "guide og:url is absolute", String(guide.get("og:url")));
 }
 
 // ── F. a library page ───────────────────────────────────────────────

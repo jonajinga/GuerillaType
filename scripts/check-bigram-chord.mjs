@@ -82,8 +82,8 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
 
 let blocked = false;
 async function blockD3(on) {
-  if (on && !blocked) { await p.route("**esm.sh**", (r) => r.abort()); blocked = true; }
-  if (!on && blocked) { await p.unroute("**esm.sh**"); blocked = false; }
+  if (on && !blocked) { await p.route("**/assets/vendor/d3-*/**", (r) => r.abort()); blocked = true; }
+  if (!on && blocked) { await p.unroute("**/assets/vendor/d3-*/**"); blocked = false; }
 }
 
 /* Write through the real profile API rather than hand-rolling the
@@ -435,9 +435,12 @@ console.log("\n## The section is reachable from the nav and the search index");
      link to the h2 it slugged, which is a different, legitimate anchor. */
   const nav = await p.evaluate(() =>
     [...document.querySelectorAll('a[href*="/stats/#bigram-chord"]')].map((a) => a.getAttribute("href")));
-  chk(nav.length >= 2 && nav.every((h) => h === "/stats/#bigram-chord-svg"),
-    "the megamenu links to it, at an anchor that exists in the static HTML",
-    JSON.stringify([...new Set(nav)]) + ` x${nav.length}`);
+  /* The menus stopped listing the stats page's sections (plans/
+     navigation.md, section 4): You links the stats page, and search
+     links the chord itself, at an anchor in the static HTML. */
+  chk(nav.every((h) => h === "/stats/#bigram-chord-svg"), "any link to it names the anchor in the static HTML", JSON.stringify([...new Set(nav)]));
+  const youStats = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a, #phone-menu a")].filter((a) => a.getAttribute("href") === "/stats/").length);
+  chk(youStats === 2, "the menus link the stats page under You", `${youStats} links`);
   const inSearch = await p.evaluate(async () => {
     const r = await fetch("/assets/js/search.js");
     return (await r.text()).includes("/stats/#bigram-chord-svg");

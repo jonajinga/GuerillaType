@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "Thanks"
-eyebrow: "Message received"
-lede: "Got it. I'll read it. If a reply is in order, expect it within a few days."
 description: "Your message has reached me. Thank you for writing."
 permalink: /contact-thanks/
 cta:
@@ -12,6 +10,8 @@ cta:
     - { label: "Quick test", url: "/practice/?mode=time&duration=30", primary: true }
     - { label: "Library", url: "/library/" }
 ---
+
+Got it. I'll read it, and if a reply is in order, expect it within a few days.
 
 ## What happens next
 

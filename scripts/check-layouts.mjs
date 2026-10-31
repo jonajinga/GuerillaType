@@ -369,8 +369,14 @@ try {
      settings is not thirty-two rows that open one select; and every
      per-layout entry but one is an alias, so browsing /search/ lists
      that destination once. */
-  const gen = index.filter((p) => p.url !== "/settings/#set-layout");
+  /* The navigation's own entries (nav: true, src/_data/navigation.js)
+     carry their menu's section, Practice, Learn, Library, You or More;
+     the rule here is about the generated lists and layouts. */
+  const gen = index.filter((p) => !p.nav && p.url !== "/settings/#set-layout");
   const lay = index.filter((p) => p.url === "/settings/#set-layout");
+  const navSections = new Set(index.filter((p) => p.nav).map((p) => p.section));
+  chk([...navSections].every((x) => ["Practice", "Learn", "Library", "You", "More"].includes(x)) && navSections.size === 5,
+    "the navigation's entries carry the menus' sections", [...navSections].join(", "));
   chk(gen.every((p) => p.section === "Library") && lay.every((p) => p.section === "Keyboard layout")
     && lay.filter((p) => !p.alias).length === 1,
     "generated word lists rank with the hand-written ones (Library); layouts are one page plus aliases, not Settings",

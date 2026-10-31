@@ -47,7 +47,7 @@
  * behaviour). */
 
 export const TYPING_FONTS = [
-  { id: "jetbrains-mono", family: "JetBrains Mono", slug: "jetbrains-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "default" },
+  { id: "jetbrains-mono", family: "JetBrains Mono", cssFamily: "JetBrains Mono GT", slug: "jetbrains-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "default" },
   { id: "fira-code", family: "Fira Code", slug: "fira-code", advance: 0.6, scripts: ["cyrillic"], licence: "OFL-1.1", note: "popular for code" },
   { id: "fira-mono", family: "Fira Mono", slug: "fira-mono", advance: 0.6, scripts: ["cyrillic"], licence: "OFL-1.1", note: "Fira Code without ligatures" },
   { id: "ibm-plex-mono", family: "IBM Plex Mono", slug: "ibm-plex-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "humanist, warmer" },
@@ -93,7 +93,9 @@ export function fontById(id) {
 export function fontStack(row, localName) {
   if (localName) return `"${String(localName).replace(/["\\]/g, "")}", ui-monospace, monospace`;
   if (!row || row.id === "system") return 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
-  return `"${row.family}", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  /* cssFamily: the name a self-hosted face is declared under, when it
+     differs from the name people know it by (fonts-site.css adds " GT"). */
+  return `"${row.cssFamily || row.family}", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
 }
 
 /* Bunny stylesheet URL for one family, weight 400 only (see the

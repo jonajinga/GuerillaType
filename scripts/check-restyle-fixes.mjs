@@ -15,6 +15,10 @@
    eyebrow by the codebase's own definition (see .eyebrow in
    typography.css, which this gate reads to derive the exact numbers
    rather than hard-coding them a second time).
+   Since the new header (31 October 2026, plans/app.md decision 6) there
+   is no subtitle at all: the mark and the name only. What F5 guarded,
+   small text in the header below the floor, now holds for the name: at
+   least 14px, sentence case, weight 600 or more, not tracked out.
 
    F6 -- .btn--small (buttons.css) was hard-coded to .85rem (13.6px),
    below the floor outright (not an eyebrow). Must be >=14px.
@@ -55,7 +59,8 @@ console.log("\nA. the reference eyebrow (.eyebrow / .section-label)");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const p = await ctx.newPage();
-  await p.goto(B + "/blog/", { waitUntil: "domcontentloaded" });
+  // The guide lost its eyebrow on 31 October 2026 (headings keep only titles).
+  await p.goto(B + "/library/20000-leagues/", { waitUntil: "domcontentloaded" });
   var eyebrow = await p.evaluate(() => {
     const el = document.querySelector(".eyebrow, .section-label");
     if (!el) return null;
@@ -79,18 +84,19 @@ for (const theme of THEMES) {
     await p.waitForTimeout(150);
 
     const sub = await p.evaluate(() => {
-      const el = document.querySelector(".site-brand__sub");
+      const el = document.querySelector(".site-brand__name");
       if (!el) return null;
       const cs = getComputedStyle(el);
-      return { fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing };
+      return { gone: !document.querySelector(".site-brand__sub"), fontSize: cs.fontSize, fontWeight: cs.fontWeight, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing };
     });
-    chk(!!sub, `${path} [${theme}] .site-brand__sub exists`);
+    chk(!!sub && sub.gone, `${path} [${theme}] F5: the header has the name and no subtitle (decision 6)`);
     if (sub) {
-      chk(sub.fontSize === eyebrow.fontSize, `${path} [${theme}] F5: .site-brand__sub matches the eyebrow font-size exactly`, `${sub.fontSize} vs eyebrow ${eyebrow.fontSize}`);
-      chk(sub.textTransform === "uppercase", `${path} [${theme}] F5: .site-brand__sub is uppercase`, sub.textTransform);
-      chk(parseFloat(sub.fontWeight) >= 600, `${path} [${theme}] F5: .site-brand__sub is at least weight 600`, sub.fontWeight);
+      chk(parseFloat(sub.fontSize) >= 14, `${path} [${theme}] F5: the name is at least 14px`, sub.fontSize);
+      // Sentence case since 31 October 2026 (plans/app.md, decision 3).
+      chk(sub.textTransform === "none", `${path} [${theme}] F5: the name is in sentence case`, sub.textTransform);
+      chk(parseFloat(sub.fontWeight) >= 600, `${path} [${theme}] F5: the name is at least weight 600`, sub.fontWeight);
       const ls = parseFloat(sub.letterSpacing) / parseFloat(sub.fontSize);
-      chk(ls >= 0.13 && ls <= 0.17, `${path} [${theme}] F5: .site-brand__sub letter-spacing is in the eyebrow's .14em-.16em band`, `${ls.toFixed(3)}em`);
+      chk(!(ls > 0.02), `${path} [${theme}] F5: the name is not tracked out`, `${(ls || 0).toFixed(3)}em`);
     }
 
     const btnSmall = await p.evaluate(() => {
@@ -125,7 +131,7 @@ for (const theme of THEMES) {
   chk(hows.length > 0, `/custom/ [${theme}] at least one .saved-item__how label is on the page (the sample card)`, `${hows.length} found`);
   for (const h of hows) {
     const firstFace = h.family.split(",")[0].replace(/["']/g, "").trim();
-    chk(firstFace === "Inter",
+    chk(/^Inter( GT)?$/.test(firstFace),
       `/custom/ [${theme}] F7: .saved-item__how "${h.text}" renders in Inter, not serif`, h.family);
   }
 
@@ -156,9 +162,12 @@ for (const theme of THEMES) {
     const el = document.getElementById(id);
     return [id, el ? getComputedStyle(el).backgroundColor : "MISSING"];
   })), ["profile-select", "theme-builder-paste", "set-language", "set-layout", "pref-typingFont", "set-caret"]);
-  chk(bg["set-language"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: an un-fixed control (#set-language) is transparent, so "transparent" is a real signal here`, bg["set-language"]);
-  chk(bg["profile-select"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] F9: #profile-select has no fill, like its siblings`, bg["profile-select"]);
-  chk(bg["theme-builder-paste"] === "rgba(0, 0, 0, 0)", `/settings/ [${theme}] F9: #theme-builder-paste has no fill, like its siblings`, bg["theme-builder-paste"]);
+  /* Since 31 October 2026 every field carries the flat look's tinted fill
+     (plans/app.md, decision 3). What F9 guards is unchanged: these two
+     fields look like their siblings. */
+  chk(bg["set-language"] !== "rgba(0, 0, 0, 0)", `/settings/ [${theme}] sanity: an ordinary field (#set-language) has the field fill, so the fill is a real signal here`, bg["set-language"]);
+  chk(bg["profile-select"] === bg["set-language"], `/settings/ [${theme}] F9: #profile-select has the same fill as its siblings`, bg["profile-select"]);
+  chk(bg["theme-builder-paste"] === bg["set-language"], `/settings/ [${theme}] F9: #theme-builder-paste has the same fill as its siblings`, bg["theme-builder-paste"]);
 
   const hint = await p.evaluate(() => [...document.querySelectorAll(".field__hint")].map((e) => e.textContent).find((t) => /The rest of the site stays in/i.test(t)) || "");
   chk(hint.length > 0, `/settings/ [${theme}] the typing-font hint sentence is present`, hint.slice(0, 80));

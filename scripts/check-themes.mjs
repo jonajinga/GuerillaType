@@ -79,7 +79,9 @@ ok(light >= 12, `at least 12 light themes (have ${light})`);
 
 // The pickers and the generator must agree with the data file.
 const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/header.njk"), "utf8");
-ok(header.includes("{% for t in themes %}") && !header.includes("{% set themes = ["), "header picker is generated from the data file");
+/* The sixty themes are chosen in Settings (decision 8 of 31 October); the
+   header keeps only the light and dark switch, and no list of its own. */
+ok(header.includes('id="header-theme"') && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the light and dark switch and no theme list of its own");
 const settings = fs.readFileSync(path.join(root, "src/settings.njk"), "utf8");
 ok(settings.includes('<select id="pref-themePreset">') && settings.includes("{% for t in themes %}"), "settings preset select is generated from the data file");
 const tokensCss = fs.readFileSync(path.join(root, "src/assets/css/partials/tokens.css"), "utf8");

@@ -5,6 +5,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setRunning } from "../util/run-state.js";
 
 const COLS = 8, ROWS = 15;
 const STAGE_W = 400, STAGE_H = 600;
@@ -158,7 +159,7 @@ function loop(now) {
 function startRound() {
   if (running) return;
   resetState();
-  running = true;
+  running = true; setRunning(true);
   paused = false;
   lastDropTs = performance.now();
   startBtn.hidden = true;
@@ -174,7 +175,7 @@ function startRound() {
 
 function endRound() {
   if (!running) return;
-  running = false;
+  running = false; setRunning(false);
   if (rafHandle) cancelAnimationFrame(rafHandle);
   Analytics.gameOver({ mode: "tetris", score, caught: cleared, missed: 0, bestStreak: 0, speed: 1 });
   let isNewBest = false;
@@ -207,7 +208,7 @@ function endRound() {
 }
 
 function reset() {
-  running = false;
+  running = false; setRunning(false);
   paused = false;
   if (rafHandle) cancelAnimationFrame(rafHandle);
   resetState();

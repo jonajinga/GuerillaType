@@ -201,7 +201,7 @@ async function bail(msg) {
 }
 
 /* One context per section that needs a clean module cache. Third-party
-   requests are refused: bunny.net's fonts, instant.page and umami's
+   requests are refused: bunny.net's fonts and umami's
    script have nothing to do with drawing a card, and umami's real
    script REPLACES the window.umami stub the moment it loads, which
    would leave section B with no events to read. Refusing them can only

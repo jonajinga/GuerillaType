@@ -5,10 +5,40 @@ the subset TTFs in `src/assets/fonts/og/` are: the site has no bundler
 and Cloudflare Pages runs Eleventy directly, so whatever the browser
 needs has to already be a file in the repository.
 
-Nothing in this directory is loaded on any page visit. It is fetched
-only when someone clicks **Download PNG** in the share sheet on a
-result typed from a text of their own — see
-`src/assets/js/share/local-card.js`.
+Every library here is loaded only when a page needs it, never with the
+first paint. Each sits in a folder named for its version, so a new
+version can never be mixed with a cached old one.
+
+| Folder | What loads it |
+|---|---|
+| `satori/` | **Download PNG** in the share sheet, on a result typed from a text of your own (`src/assets/js/share/local-card.js`) |
+| `d3-7.9.0/` | the stats charts (`src/assets/js/stats/d3-loader.js`) |
+| `tippy-6.3.7/` | tooltips, once a page has one (`src/assets/js/tooltips.js`, `brand-flair.js`) |
+| `fflate-0.8.2/` | importing an EPUB on the your-texts page (`src/assets/js/engine/import-parsers.js`) |
+| `pdfjs-4.5.136/` | importing a PDF, same file |
+
+## D3, Tippy, fflate and PDF.js
+
+Until 31 October 2026 these came from esm.sh at run time. The owner
+decided that all outside code is served from this site (plans/app.md,
+decision 34): it is faster, it keeps working when another server does
+not, and no visit reaches a third party for code.
+
+`scripts/vendor-libs.mjs` installs each at a pinned version into a
+scratch folder and bundles D3, Tippy (with Popper) and fflate into one
+self-contained ES module each with esbuild. PDF.js ships its own
+single-file ES modules, `pdf.min.mjs` and `pdf.worker.min.mjs`, which
+are copied unmodified. Each folder holds the library's licence; Tippy's
+also holds Popper's, since its bundle contains Popper.
+
+To change a version, edit `LIBS` in the script, then:
+
+    node scripts/vendor-libs.mjs
+    git rm -r src/assets/vendor/<old folder>
+    git add src/assets/vendor
+
+and change the path where the table above says it loads, and the
+folder's rule in `src/_headers`.
 
 ## `satori/satori.browser.js` — 542 KB
 
@@ -19,8 +49,8 @@ result typed from a text of their own — see
 npm dependencies (`linebreak`, `fflate`, `harfbuzzjs`, …). A browser
 cannot resolve a bare specifier and several of those packages are
 CommonJS, so the published file cannot be served as-is. esbuild is a
-devDependency and this is the only place it runs — by hand, never as
-part of `npm run build`.
+devDependency and runs only by hand (here and in
+`scripts/vendor-libs.mjs`), never as part of `npm run build`.
 
 Regenerate after bumping satori:
 

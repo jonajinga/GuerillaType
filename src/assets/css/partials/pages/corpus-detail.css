@@ -11,14 +11,14 @@
   max-width:880px;margin:0 auto var(--space-8);
 }
 /* Centred head with a hairline, the same shape as .page__head in
-   layout.css and .post__head on a blog post, so an item page and an
-   essay read as one system. */
+   layout.css, so an item page and an index page read as one system. */
 .corpus-page__head{
   padding-bottom:var(--space-5);margin-bottom:var(--space-5);
   border-bottom:1px solid var(--rule);text-align:center;
 }
-.corpus-page__title{max-width:24ch;margin-inline:auto}
-.corpus-page__byline{max-width:52ch;margin-inline:auto}
+/* 24ch of Inter SemiBold and 52ch of Inter, in em: see layout.css. */
+.corpus-page__title{max-width:15.83em;margin-inline:auto}
+.corpus-page__byline{max-width:32.8em;margin-inline:auto}
 .corpus-page__title{
   font-family:var(--font-display);font-size:var(--fs-700);
   line-height:1.15;margin:0 0 .3rem;letter-spacing:-.01em;

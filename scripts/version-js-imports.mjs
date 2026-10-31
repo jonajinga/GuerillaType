@@ -43,7 +43,7 @@ const VERSION = await readBuildVersion();
 
 const STATIC_IMPORT = /(\bfrom\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/g;
 const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])(\.\.?\/[^"'?]+\.js)(["']\s*\))/g;
-// `import "./megamenu.js";` -- loaded for its side effects; see eleventy.config.js.
+// `import "./nav.js";` -- loaded for its side effects; see eleventy.config.js.
 const SIDE_EFFECT_IMPORT = /(^[ \t]*import\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/gm;
 
 let touched = 0;

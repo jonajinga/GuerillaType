@@ -85,24 +85,19 @@ for (const id of DRILLS) {
   }
 }
 
-console.log("\n## 3. Megamenus — every section opens + featured slot fills\n");
+console.log("\n## 3. Section panels — every section opens, with its links\n");
 await visit("/");
-const sections = ["practice", "learn", "library", "compete"];
+const sections = ["practice", "learn", "library", "you"];
 for (const id of sections) {
-  const trig = await page.$(`[data-mega-trigger="${id}"]`);
-  if (!trig) { check(`megamenu trigger "${id}" exists`, false); continue; }
-  check(`megamenu trigger "${id}" exists`, true);
+  const trig = await page.$(`#section-button-${id}`);
+  if (!trig) { check(`section button "${id}" exists`, false); continue; }
+  check(`section button "${id}" exists`, true);
   await trig.click();
   await page.waitForTimeout(400);
-  const open = await page.$eval(`.site-nav__item[data-mega="${id}"]`, (el) => el.dataset.open === "true");
-  check(`megamenu "${id}" opens`, open);
-  const itemCount = await page.$$eval(`[data-mega="${id}"] .mega__item`, (els) => els.length);
-  check(`megamenu "${id}" has menu items`, itemCount >= 4, `got ${itemCount}`);
-  // Featured slot: each section should populate its featured body
-  // within ~1.5s of opening.
-  await page.waitForTimeout(900);
-  const featured = await page.$eval(`[data-mega="${id}"] [data-featured-body]`, (el) => el.innerHTML.length);
-  check(`megamenu "${id}" featured body fills`, featured > 20, `got ${featured} chars`);
+  const open = await page.$eval(`#section-panel-${id}`, (el) => !el.hidden);
+  check(`section panel "${id}" opens`, open);
+  const itemCount = await page.$$eval(`#section-panel-${id} .section-panel__link`, (els) => els.length);
+  check(`section panel "${id}" has its links`, itemCount >= 4, `got ${itemCount}`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(150);
 }

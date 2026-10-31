@@ -27,3 +27,20 @@
 /tech-stack/ /about/ 301
 /style-guide / 301
 /style-guide/ / 301
+
+# One page for getting in touch since 31 October 2026 (plans/app.md,
+# decisions 28 to 31): the contribute hub and its nine forms open the
+# contact page at the matching choice.
+/contribute /contact/?about=type 301
+/contribute/ /contact/?about=type 301
+/contribute/quote/ /contact/?about=type&kind=quote 301
+/contribute/poem/ /contact/?about=type&kind=poem 301
+/contribute/idiom/ /contact/?about=type&kind=idiom 301
+/contribute/parable/ /contact/?about=type&kind=parable 301
+/contribute/book/ /contact/?about=type&kind=book 301
+/contribute/drill/ /contact/?about=type&kind=drill 301
+/contribute/game/ /contact/?about=game 301
+/contribute/testimonial/ /contact/?about=review 301
+/contribute/thanks-note/ /contact/?about=thanks 301
+/thank-you /contact-thanks/ 301
+/thank-you/ /contact-thanks/ 301

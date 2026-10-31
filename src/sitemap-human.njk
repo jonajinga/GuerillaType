@@ -2,8 +2,6 @@
 layout: layouts/article.njk
 title: "Sitemap"
 permalink: /sitemap/
-eyebrow: "Every page on the site"
-lede: "Every public URL, organized by section. Click any heading to collapse or expand. The XML sitemap for crawlers lives at /sitemap.xml. The Atom feed for the blog is at /feed.xml."
 description: "Every page on GuerillaType, in one list."
 ---
 
@@ -152,54 +150,23 @@ description: "Every page on GuerillaType, in one list."
 
   <details class="sitemap-section" open>
     <summary><h2>Contribute</h2></summary>
-    <h3>Suggest content</h3>
+    <h3>Get in touch</h3>
     <ul>
-      <li><a href="/contribute/">Contribute hub</a>: all nine forms in one place.</li>
-      <li><a href="/contribute/quote/">Suggest a quote</a></li>
-      <li><a href="/contribute/book/">Suggest a book</a></li>
-      <li><a href="/contribute/parable/">Suggest a parable</a></li>
-      <li><a href="/contribute/idiom/">Suggest an idiom</a></li>
-      <li><a href="/contribute/poem/">Suggest a poem</a></li>
-      <li><a href="/contribute/drill/">Suggest a drill</a></li>
+      <li><a href="/contact/">Contact</a>: one form for everything below.</li>
+      <li><a href="/contact/?about=type">Suggest something to type</a>: a quote, poem, idiom, parable, book or drill.</li>
+      <li><a href="/contact/?about=problem">Report a problem</a></li>
+      <li><a href="/contact/?about=idea">Suggest an idea</a></li>
+      <li><a href="/contact/?about=game">Suggest a game</a></li>
     </ul>
     <h3>Share feedback</h3>
     <ul>
-      <li><a href="/contribute/testimonial/">Leave a testimonial</a></li>
-      <li><a href="/contribute/thanks-note/">Send a thanks note</a></li>
+      <li><a href="/contact/?about=review">Leave a review</a></li>
+      <li><a href="/contact/?about=thanks">Send a thanks note</a></li>
       <li><a href="/reviews/">All reviews</a>: published testimonials.</li>
       <li><a href="/thanks-wall/">Thanks wall</a>: published thanks notes.</li>
       <li><a href="/support/">Support the site</a>: one-time tips, what they pay for, what they do not buy.</li>
       <li><a href="/supporters/">Supporters wall</a>: people who gave and asked to be named.</li>
     </ul>
-  </details>
-
-  <details class="sitemap-section" open>
-    <summary><h2>Blog</h2></summary>
-    <p><a href="/blog/">All posts</a>: index, newest first. <a href="/feed.xml">Atom RSS feed</a>.</p>
-    {% if collections.post and collections.post.length %}
-    <h3>Posts</h3>
-    <ul>
-      {% for post in collections.post | reverse %}
-      <li><a href="{{ post.url }}">{{ post.data.title }}</a>: {{ post.data.date | readableDate }}</li>
-      {% endfor %}
-    </ul>
-    {% set allTags = [] %}
-    {%- for p in collections.post -%}
-      {%- for t in p.data.tags -%}
-        {%- if t != "post" and allTags.indexOf(t) === -1 -%}
-          {%- set _ = allTags.push(t) -%}
-        {%- endif -%}
-      {%- endfor -%}
-    {%- endfor -%}
-    {% if allTags.length %}
-    <h3>Tags</h3>
-    <ul>
-      {% for t in allTags %}
-      <li><a href="/blog/tag/{{ t | slugify }}/">{{ t }}</a></li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    {% endif %}
   </details>
 
   <details class="sitemap-section" open>
@@ -234,7 +201,6 @@ description: "Every page on GuerillaType, in one list."
     <summary><h2>For machines</h2></summary>
     <ul>
       <li><a href="/sitemap.xml">/sitemap.xml</a>: XML sitemap for search-engine crawlers.</li>
-      <li><a href="/feed.xml">/feed.xml</a>: Atom RSS feed for the blog.</li>
       <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
       <li><a href="/site.webmanifest">/site.webmanifest</a>: lets you install the site as an app.</li>
       <li><a href="/sw.js">/sw.js</a>: lets the site work offline.</li>

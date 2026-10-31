@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "About"
-eyebrow: "What this is"
-lede: "A free typing tutor for everyone: no account needed, no ads, nothing to pay for, and a clean place to practice."
 description: "What GuerillaType is, who makes it, and why it is free."
 cta:
   title: "Start typing"
@@ -70,9 +68,9 @@ The code is proprietary, but nothing about how the site treats you is hidden: th
     {% image "src/assets/img/jon-ajinga.webp", "Jon Ajinga", 240 %}
   </a>
   <div>
-    <p>I'm <a href="https://jonajinga.com" target="_blank" rel="noopener">Jon Ajinga</a>. I built this site, I write the blog posts, and I read every message that comes through the contribute forms or contact page. It's me, not a team and not a startup.</p>
+    <p>I'm <a href="https://jonajinga.com" target="_blank" rel="noopener">Jon Ajinga</a>. I built this site, I write its pages, and I read every message that comes through the contribute forms or contact page. It's me, not a team and not a startup.</p>
     <p>Other things I've made are at <a href="https://jonajinga.com" target="_blank" rel="noopener">jonajinga.com</a>. I run the design and engineering shop <a href="https://pikespeakwebdesigns.com" target="_blank" rel="noopener">Pikes Peak Web Designs</a> too.</p>
   </div>
 </div>
 
-If you find a bug, [tell me through the contact form](/contact/). If you want to suggest a quote or a book or a drill, [the contribute hub is the place](/contribute/). If you just want to say something, the [contact form](/contact/) sends to my inbox.
+If you find a bug, [tell me through the contact form](/contact/). If you want to suggest a quote or a book or a drill, [the contact page has a choice for it](/contact/?about=type). Anything else you want to say goes through the same page, straight to my inbox.

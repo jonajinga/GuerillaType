@@ -50,7 +50,7 @@ import { wireResultShare, isOwnText as isOwnTextOf } from "../share/result-link.
    record below. The keystrokes themselves are filed by saveRunReplay,
    imported underneath. */
 import { textHash } from "../engine/replay-store.js";
-import { prefsMask } from "../share/codec.js";
+import { prefsMask, prefsFromMask } from "../share/codec.js";
 /* What a past run needs to become a share link again: the writer that
    files its keystrokes (saveRunReplay, which decides what target is
    worth keeping on this device) and the ids the link is built from.
@@ -806,8 +806,8 @@ async function buildText() {
        Namespaced so it can never collide with the curriculum.
        achievements.js counts lessonBests[<n>] for numeric n only and
        must not start counting someone's imported novel toward "finish
-       every lesson". megamenu.js scans the same numeric range for the
-       next unstarted lesson. */
+       every lesson". nav.js reads the same numeric keys for the menus'
+       Next lesson. */
     state._customLessonId = item.forLesson ? "custom:" + item.id : null;
     // Corpus content (quote / idiom / parable / poem) was stored
     // through the same chunk() pipeline as user-uploaded text, but
@@ -1021,6 +1021,7 @@ function startEngine(target) {
      stale one saved a junk session when its old text or timer ran
      out. scripts/check-engine-restart.mjs holds this. */
   if (engine) engine.destroy();
+  dropResultsReplay();
   resultsEl.hidden = true;
   resultsEl.innerHTML = "";
   resetTicker();
@@ -2497,12 +2498,86 @@ function resultQuoteId() {
   return cm && cm.kind === "quote" && typeof cm.sourceId === "string" ? cm.sourceId : null;
 }
 
+/* The replay player inside the card's Details, when one has been
+   mounted. Torn down with the card, so a replay left playing does not
+   keep running against a card that is gone. */
+let resultsReplay = null;
+function dropResultsReplay() {
+  if (resultsReplay) { try { resultsReplay.destroy(); } catch {} }
+  resultsReplay = null;
+}
+
+/* Whether the card's Details section was left open. In the profile's
+   preferences, beside the other remembered choices of this page (the
+   auto-advance switches); missing means closed. */
+function resultDetailsOpen() {
+  const p = getActive() || profile;
+  return !!(p && p.preferences && p.preferences.resultDetailsOpen === true);
+}
+function rememberResultDetails(open) {
+  if (resultDetailsOpen() === !!open) return;
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences.resultDetailsOpen = !!open;
+    return p;
+  });
+}
+
+/* Keys typed past the end of a run. A timed test ends on the clock,
+   often mid-word, and the next key or two land on the card: a space
+   there scrolled the page and took the card off the screen. For a
+   moment after the card appears, a key that types something does
+   nothing at all. Enter is not one of them: it is the card's own. */
+let resultsShownAt = 0;
+const RESULTS_GRACE_MS = 1000;
+document.addEventListener("keydown", (e) => {
+  if (resultsEl.hidden || stage.dataset.state !== "done") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!(typeof e.key === "string" && e.key.length === 1)) return;
+  if (performance.now() - resultsShownAt > RESULTS_GRACE_MS) return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest("input, textarea, select, [contenteditable], dialog")) return;
+  e.preventDefault();
+}, true);
+
+/* Enter on the results card presses its first action: Next test, or
+   the next page, segment or quote. Only when focus is on nothing that
+   takes Enter itself: the card's heading (where focus lands when the
+   card appears), the card, or the page. A focused button, link, field
+   or disclosure keeps its own Enter. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  if (resultsEl.hidden || stage.dataset.state !== "done") return;
+  const a = document.activeElement;
+  const free = !a || a === document.body || a === resultsEl
+    || (resultsEl.contains(a) && !a.closest("a[href], button, input, select, textarea, summary, [role], [contenteditable], [tabindex='0']"));
+  if (!free) return;
+  const primary = resultsEl.querySelector(".results__actions .btn--primary");
+  if (!primary) return;
+  e.preventDefault();
+  primary.click();
+});
+
+/* The results card (plans/app.md, decisions 20 to 23 of 31 October
+   2026): one screen, details below.
+
+   The first screen holds the speed, large, with accuracy and time
+   beside it; the speed chart under them; and at most four actions:
+   the next thing (Next test, or the next page, segment or quote, on
+   Enter), Repeat, Practice my mistakes, and Share. New achievements
+   are one line that opens to the ones this run earned. Everything
+   else (the characters, raw speed and consistency, XP, the speed of
+   each word, the keys that slowed you down, tags, the replay, and the
+   rest of the actions) is in a Details section, closed until the
+   person opens it, and open on later runs if they left it open. A new
+   personal best is said once, beside the speed. */
 function renderResults(r) {
+  dropResultsReplay();
   // Restrict the weak-keys callout to characters that actually appeared
-  // in this session's target. The lifetime perKey store would otherwise
+  // in this run's target. The lifetime perKey store would otherwise
   // surface keys (e.g. digits) the user never even saw in this run,
-  // which makes the feedback feel broken. The /practice/?mode=adaptive
-  // CTA below is the place for lifetime weak-key practice.
+  // which makes the feedback feel broken. Practice weak keys, in
+  // Details, is the place for lifetime weak-key practice.
   const targetStr = Array.isArray(r.target) ? r.target.join(" ") : (r.target || "");
   const inSession = new Set(targetStr.split(""));
   const weak = model.weakChars(40)
@@ -2510,14 +2585,7 @@ function renderResults(r) {
     .slice(0, 8)
     .map(([ch]) => ch);
   const meta = r._meta || {};
-  // Testimonial prompt removed -- the always-visible "Leave a
-  // review" button in the actions row carries the same path.
-  const testimonialPrompt = "";
-  const prBadge = meta.newOverallBest
-    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest run yet, of any kind.">New personal best</span>`
-    : meta.newModeBest
-      ? `<span class="results__pr" data-tip="Your fastest run yet in this kind of test, at this length, on this word list.">New best for this test</span>`
-      : "";
+  const earned = Array.isArray(r._earnedAchievements) ? r._earnedAchievements : [];
   // Human-readable key labels used in weak-key tooltips. Falls back to
   // the literal character.
   const keyLabel = (c) => {
@@ -2526,6 +2594,141 @@ function renderResults(r) {
     if (c === "\n") return "newline";
     return c;
   };
+  /* Icons: Lucide (lucide-static 1.57.0, ISC), drawn inline the way
+     the rest of this page draws them. Decorative: every one sits beside
+     its label. */
+  const icon = (inner) => `<svg class="results__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+  const ICONS = {
+    next: icon(`<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`),
+    check: icon(`<path d="M20 6 9 17l-5-5"/>`),
+    x: icon(`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`),
+    repeat: icon(`<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>`),
+    target: icon(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`),
+    timer: icon(`<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>`),
+    share: icon(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
+    skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
+    ribbon: icon(`<path d="M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22"/><path d="m12 18 2.57-3.5"/><path d="M6.243 9.016a7 7 0 0 1 11.507-.009"/><path d="M9.35 14.53 12 11.22"/><path d="M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z"/>`),
+    medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
+    chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
+  };
+  const prBadge = meta.newOverallBest
+    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest run yet, of any kind.">${ICONS.ribbon}New personal best</span>`
+    : meta.newModeBest
+      ? `<span class="results__pr" data-tip="Your fastest run yet in this kind of test, at this length, on this word list.">${ICONS.ribbon}New best for this test</span>`
+      : "";
+  /* How long the run took: tenths under ten seconds, whole seconds to
+     a minute, then minutes and seconds, as the chart's own ticks. */
+  const secs = Math.max(0, Number(r.ms) || 0) / 1000;
+  const whole = Math.round(secs);
+  const timeText = secs < 9.95 ? `${Math.round(secs * 10) / 10}s`
+    : whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  /* The kind of test, its length and its word list. A words test is as
+     long as its words, not its timer. */
+  const length = (r.mode === "time" || r.mode === "tape") && r.duration ? `${r.duration}s`
+    : r.mode === "words" && state.words ? `${state.words} words` : "";
+  const testLine = [r.mode, length, r.lang, r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
+  const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
+  const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
+
+  /* ── The actions. ─────────────────────────────────────────────────
+     `row` is the first screen: the next thing (Enter), Repeat, a third
+     that depends on the test, and Share. `more` is the Details list:
+     every other action the card has ever offered, so that none is lost.
+     The word practice buttons are for plain tests (time, words, quote
+     and the like). A lesson, drill, challenge, book page or text of
+     your own keeps its identity in `state` for the whole page, and a
+     word drill started from there would be recorded against it. A
+     failed run always gets Repeat: trying the same text again is the
+     point of failing it. */
+  const wrap = (ico, label, attrs, tip, primary) => `
+    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} data-tip="${tip}" aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
+      ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
+    </${attrs.tag || "button"}>`;
+  const moreBtn = (label, attrs, tip) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""} data-tip="${tip}">${label}</${attrs.tag || "a"}>`;
+  const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
+    && !state.customId && state.mode !== "custom" && !state._customLessonId;
+  const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
+  const row = [];
+  const more = [];
+  /* Share. The button is emitted bare; every data-share-* attribute on
+     it is written by wireResultShare() in share/result-link.js after
+     this card is in the DOM. That is one call, below, and it is
+     deliberately the only thing this file knows about share links: the
+     query schema, the public `src` ids, the accuracy band and the
+     fragment that carries the text and the replay all live in that
+     module, next to the validator that has to accept them. A failed
+     run is not shareable: a link says "this is a run I did", and this
+     one does not count. */
+  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.");
+  const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
+  if (state.bookSlug) {
+    // A book: the next page or paragraph, the same passage again, and
+    // the chapter list in Details.
+    const paraMode = state.bookPage == null;
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? "Move on to the next paragraph in this chapter." : "Move on to the next page in this book.", true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
+    more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : `/library/${encodeURIComponent(state.bookSlug)}/`}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
+  } else if (segmented) {
+    // A text of your own in segments: "Next test" alone restarted the
+    // SAME segment, which is why a 481-segment PDF looked like it only
+    // had a first page. Sequential "next" is no way to reach segment
+    // 3,900 of an imported book, so Details deep-links the picker.
+    const nextUrl = nextCustomUrl();
+    row.push(nextUrl
+      ? wrap(ICONS.next, "Next segment", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, "Continue with the next part of this text.", true)
+      : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/custom/"` }, "You have typed every segment of this text.", true));
+    row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, "Type this segment again from the start."));
+    more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/custom/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
+    more.push(moreBtn("All saved texts", { attrs: `href="/custom/"` }, "Back to your saved texts."));
+  } else {
+    // Daily-quote mode: the next thing is a fresh random quote.
+    const isDaily = state.mode === "quote" && state.quote === "daily";
+    row.push(isDaily
+      ? wrap(ICONS.next, "Next quote", { tag: "a", attrs: `href="/practice/?mode=quote&quote=random"` }, "Type another quote, chosen at random.", true)
+      : wrap(ICONS.next, "Next test", { attrs: restartAttrs }, "Start again, with the same kind of test, length and word list.", true));
+    if (!ranked) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
+    const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
+    if (state.lessonId) {
+      if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));
+      more.push(moreBtn("All lessons", { attrs: `href="/lessons/"` }, "See every lesson available."));
+    } else if (state.drillId) {
+      row.push(wrap(ICONS.skip, "Next drill", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list."));
+      more.push(moreBtn("All drills", { attrs: `href="/drills/"` }, "See every drill available."));
+    } else if (activeChallenge) {
+      row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
+      more.push(moreBtn("All challenges", { attrs: `href="/challenges/"` }, "See every challenge available."));
+    } else if (!ranked) {
+      /* Practice my mistakes: a short run of the words this run had a
+         wrong key in. A clean run has none, and the third place goes to
+         the slowest words instead. */
+      if (missed.length) {
+        row.push(wrap(ICONS.target, "Practice my mistakes", { attrs: `id="tt-practice-missed" type="button"` }, "A short run made of the words you hit a wrong key in."));
+        if (slow.length) more.push(moreBtn("Practice slow words", { tag: "button", attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+      } else if (slow.length) {
+        row.push(wrap(ICONS.timer, "Practice slow words", { attrs: `id="tt-practice-slow" type="button"` }, "A short run made of the words you typed slowest."));
+      }
+    }
+    if (plain || ranked) {
+      more.push(moreBtn("Practice weak keys", { attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down."));
+    }
+  }
+  /* A failed run in a lesson, a book or a text of its own still gets
+     the same text again, the reason it can be failed at all. */
+  if (r.failed && !row.some((b) => b.includes(`id="tt-repeat"`))) {
+    row.splice(1, 0, wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
+  }
+  row.push(shareBtn);
+  more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
+  // The feedback path, in every mode: a note to me, or a review.
+  more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
+  more.push(moreBtn("Leave a review", { attrs: `href="/contact/?about=review"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page."));
+
+  /* Details rows. Each is a title and its content; a row with nothing
+     to show is left out. */
+  const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h3 class="results__row-title">${title}</h3><div class="results__row-body">${body}</div></div>`;
+  const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
+  const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
+  const detailsOpen = resultDetailsOpen();
   resultsEl.innerHTML = `
     <header class="results__intro">
       ${r.failed && r.failed.reason === "short" ? `
@@ -2544,187 +2747,154 @@ function renderResults(r) {
     </header>
     <div class="results__head">
       <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
-      <div class="results__meta-wrap">
-        ${prBadge}
-        <span class="results__meta" data-tip="The kind of test, its length and its word list.">${r.mode} · ${r.duration ? r.duration + "s · " : ""}${r.lang || ""}${r.suspect ? ' · ⚠ flagged' : ''}</span>
+      ${prBadge}
+      <div class="results__side">
+        <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
+        <div class="results__metric" data-tip="How long you typed, from your first key to the end, leaving out any pause."><span class="results__value">${timeText}</span><span class="results__label">time</span></div>
       </div>
+      <p class="results__meta" data-tip="The kind of test, its length and its word list.">${htmlEscape(testLine)}</p>
+      ${segLine}
     </div>
-    <div class="results__grid">
-      <div class="results__metric results__metric--big" data-tip="Your speed, counting only the characters you typed correctly."><span class="results__value">${Math.round(r.wpm)}</span><span class="results__label">wpm</span></div>
-      <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${Math.round(r.raw)}</span><span class="results__label">raw</span></div>
-      <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
-      <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
-    </div>
-    ${r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect })}
-    ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags"></div>`}
-    ${resultQuoteId() ? `<div id="tt-quote-marks"></div>` : ""}
-    ${r.perWordWpm && r.perWordWpm.length >= 2 ? `<div class="results__chart" aria-label="Your speed, word by word" data-tip="Your speed on each word. Peaks are fast stretches; dips are where you slowed or stumbled."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
-    <div id="results-detail" hidden></div>
-    ${weak.length ? `<div><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed most, in this run. Adaptive practice gives you more of them.">Keys that slowed you down</strong><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="You were slow on '${htmlEscape(keyLabel(c))}', or missed it, in this run.">${htmlEscape(keyLabel(c))}</span>`).join("")}</div></div>` : ""}
-    ${state.lessonId ? `<p class="muted" style="margin-top:1rem">${r.lessonPassed ? 'Lesson passed. You are ready for the next one.' : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ''}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? 'results__challenge--pass' : 'results__challenge--fail'}" data-tip="${r._challenge.passed ? 'You met the goal for this challenge.' : 'You fell short of this challenge goal.'}">${r._challenge.passed ? '✓ Challenge cleared: ' + htmlEscape(r._challenge.name) : '✗ Challenge missed: ' + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ''}
-    ${(r._earnedAchievements && r._earnedAchievements.length) ? `
-      <section class="results__achievements" aria-label="Achievements earned in this run">
-        <p class="results__achievements-eyebrow" data-tip="Achievements this run earned for the first time.">${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked</p>
-        <ul class="results__achievements-list">
-          ${r._earnedAchievements.map((a) => `
-            <li class="results__achievement" data-tip="${htmlEscape(a.desc || a.name)}">
-              <span class="results__achievement-name">${htmlEscape(a.name)}</span>
-              <span class="results__achievement-desc">${htmlEscape(a.desc || "")}</span>
-            </li>
-          `).join("")}
-        </ul>
-      </section>
-    ` : ''}
-    <div class="results__actions">
-      ${(() => {
-        // Each button gets an icon (rendered via inline SVG inside the
-        // btn) AND a wrapping span.results__btn-label for the text.
-        // CSS hides the label on mobile to leave just the icon. Icons
-        // are stroke-based feather-style for visual consistency.
-        const ICONS = {
-          next:    `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
-          check:   `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`,
-          retry:   `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>`,
-          list:    `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>`,
-          adaptive:`<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.4 9.5 8 10 4.6-.5 8-5 8-10V6l-8-4z"/></svg>`,
-          stats:   `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-7"/></svg>`,
-          book:    `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-          lesson:  `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
-          feedback:`<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>`,
-          share:   `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`,
-          review:  `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.5 6 21 7.5 14 2 9.5 9 9 12 2"/></svg>`,
-        };
-        const wrap = (icon, label, attrs, tip, primary) => `
-          <${attrs.tag || "button"} class="btn results__btn ${primary ? "btn--primary" : ""}" ${attrs.attrs || ""} data-tip="${tip}" aria-label="${label}">
-            ${icon}<span class="results__btn-label">${label}</span>
-          </${attrs.tag || "button"}>`;
-        /* Share. The button is emitted bare; every data-share-*
-           attribute on it is written by wireResultShare() in
-           share/result-link.js after this card is in the DOM. That is
-           one call, below, and it is deliberately the only thing this
-           file knows about share links: the query schema, the public
-           `src` ids, the accuracy band and the fragment that carries
-           the text and the replay all live in that module, next to the
-           validator that has to accept them. */
-        const shareAttrs = `type="button" data-share data-share-kind="result" data-share-surface="result"`;
-        const shareBtn = wrap(ICONS.share, "Share", { attrs: `id="tt-share" ${shareAttrs}` }, "Share this result. The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.");
-        // Book mode: Next page / Type page again / back to chapter list.
-        if (state.bookSlug) {
-          const paraMode = state.bookPage == null;
-          return wrap(ICONS.next, paraMode ? "Next paragraph →" : "Next page →", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? "Move on to the next paragraph in this chapter." : "Move on to the next page in this book.", true)
-            + wrap(ICONS.retry, paraMode ? "Type paragraph again" : "Type page again", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Retype this same passage from the start.")
-            + wrap(ICONS.book, "Back to chapter list", { tag: "a", attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : `/library/${encodeURIComponent(state.bookSlug)}/`}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index.")
-            + shareBtn;
-        }
-        // Custom text with more than one segment: offer the next one.
-        // "Next test" alone just restarted the SAME segment, which is why
-        // a 481-segment PDF looked like it only had a first page.
-        if (state.mode === "custom" && (state._customSegCount || 0) > 1) {
-          const nextUrl = nextCustomUrl();
-          const pos = (state.customSeg || 0) + 1;
-          const total = state._customSegCount;
-          const progress = `<p class="results__progress">Segment ${pos} of ${total}</p>`;
-          const first = nextUrl
-            ? wrap(ICONS.next, "Next segment →", { tag: "a", attrs: `id="tt-next-seg" href="${nextUrl}"` }, "Continue with the next part of this text.", true)
-            : wrap(ICONS.check, "Text finished", { tag: "a", attrs: `href="/custom/"` }, "You have typed every segment of this text.", true);
-          // Sequential "next" is no way to reach segment 3,900 of an
-          // imported book. Deep-link into the picker on /custom/.
-          const pickUrl = `/custom/#pick-${encodeURIComponent(state.customId)}`;
-          return progress + first
-            + wrap(ICONS.retry, "Type this segment again", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Retype this same segment from the start.")
-            + wrap(ICONS.list, "Choose a segment", { tag: "a", attrs: `id="tt-pick-seg" href="${pickUrl}"` }, "Jump to any segment of this text.")
-            + wrap(ICONS.book, "All saved texts", { tag: "a", attrs: `href="/custom/"` }, "Back to your saved texts.")
-            + shareBtn;
-        }
-        // Daily-quote mode: "Next test" -> fresh random quote.
-        const isDaily = state.mode === "quote" && state.quote === "daily";
-        const nextBtn = isDaily
-          ? wrap(ICONS.next, "Next quote →", { tag: "a", attrs: `href="/practice/?mode=quote&quote=random"` }, "Type another quote, chosen at random.", true)
-          : wrap(ICONS.retry, "Next test", { attrs: `type="button" onclick="window.ttRestart && window.ttRestart()"` }, "Start again, with the same kind of test, length and word list.", true);
-        const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
-        const tail = state.lessonId
-          ? (nextLesson != null ? wrap(ICONS.lesson, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course.") : "")
-            + wrap(ICONS.list, "All lessons", { tag: "a", attrs: `href="/lessons/"` }, "See every lesson available.")
-          : state.drillId
-            ? wrap(ICONS.next, "Next drill →", { attrs: `id="tt-next-drill" type="button" onclick="window.ttAdvance && window.ttAdvance('drill')"` }, "Move on to the next drill in the list.")
-              + wrap(ICONS.list, "All drills", { tag: "a", attrs: `href="/drills/"` }, "See every drill available.")
-          : activeChallenge
-            ? wrap(ICONS.next, "Next challenge →", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list.")
-              + wrap(ICONS.list, "All challenges", { tag: "a", attrs: `href="/challenges/"` }, "See every challenge available.")
-          : wrap(ICONS.adaptive, "Practice weak keys", { tag: "a", attrs: `href="/practice/?mode=adaptive"` }, "Practice that gives you more of the keys that slow you down.")
-            + wrap(ICONS.stats, "View stats", { tag: "a", attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed.");
-        // Always-visible feedback path: a "Send feedback" button
-        // and a "Leave a review" link, regardless of mode. Keeps
-        // user-feedback collection on the surface even when there's
-        // no testimonial-prompt aside (which only fires after 10
-        // lifetime sessions).
-        const feedbackBtns =
-          shareBtn
-          + wrap(ICONS.feedback, "Send feedback", { attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently.")
-          + wrap(ICONS.review, "Leave a review", { tag: "a", attrs: `href="/contribute/testimonial/"` }, "Tell other typists what you think of the site. If you allow it, your review may appear on the reviews page.");
-        return nextBtn + tail + feedbackBtns;
-      })()}
-    </div>
-    ${testimonialPrompt}
+    ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ""}
+    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ""}
+    <div class="results__chart" id="results-speed"></div>
+    <div class="results__actions">${row.join("")}</div>
+    ${earned.length ? `
+    <details class="results__achievements" id="tt-achievements">
+      <summary class="results__achievements-eyebrow" data-tip="Achievements this run earned for the first time.">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
+      <ul class="results__achievements-list">
+        ${earned.map((a) => `
+        <li class="results__achievement">
+          <span class="results__achievement-name">${htmlEscape(a.name)}</span>
+          <span class="results__achievement-desc">${htmlEscape(a.desc || "")}</span>
+        </li>`).join("")}
+      </ul>
+    </details>` : ""}
+    <details class="results__details" id="tt-results-details"${detailsOpen ? " open" : ""}>
+      <summary class="results__details-summary"><span>Details</span>${ICONS.chevron}</summary>
+      <div class="results__details-body" id="results-detail">
+        ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
+        ${detailRow("Speed", `
+          <div class="results__metrics">
+            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${Math.round(r.raw)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
+          </div>`)}
+        ${xpHtml ? detailRow("XP", xpHtml) : ""}
+        ${detailRow("Each word", `
+          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word" data-tip="Your speed on each word. Peaks are fast stretches; dips are where you slowed or stumbled."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+          <div id="results-words"></div>`, `id="results-words-row"`)}
+        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed most, in this run. Adaptive practice gives you more of them.">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="You were slow on '${htmlEscape(keyLabel(c))}', or missed it, in this run.">${htmlEscape(keyLabel(c))}</span>`).join("")}</div></div></div>` : ""}
+        ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
+        ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
+        ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
+        ${detailRow("More", `<div class="results__more">${more.join("")}</div>`)}
+      </div>
+    </details>
   `;
-  /* The results-card Share button gets its three URLs from one call.
-     Fire and forget: the short link is written synchronously inside,
-     the fragment-bearing one a promise later. */
-  /* A failed run is not shareable: the button comes off the card and
-     wireResultShare(null) only clears the previous run's local card. */
-  if (r.failed) { const sb = document.getElementById("tt-share"); if (sb) sb.remove(); }
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
-  else addPracticeButtons(r);
+  const practice = (id, list) => {
+    const b = document.getElementById(id);
+    if (b && list.length) b.addEventListener("click", () => startWordPractice(list));
+  };
+  practice("tt-practice-missed", missed);
+  practice("tt-practice-slow", slow);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
   mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
+  /* The results-card Share button gets its three URLs from one call.
+     Fire and forget: the short link is written synchronously inside,
+     the fragment-bearing one a promise later. A failed run has no
+     button, and wireResultShare(null) only clears the previous run's
+     local card. */
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
-  // Wire the testimonial-prompt dismiss button if rendered.
-  const dismissBtn = document.getElementById("tt-testimonial-dismiss");
-  if (dismissBtn) {
-    dismissBtn.addEventListener("click", () => {
-      try { localStorage.setItem("tt:testimonial-prompt-dismissed", "true"); } catch {}
-      const el = document.getElementById("tt-testimonial-prompt");
-      if (el) el.remove();
-    });
-  }
   resultsEl.hidden = false;
+  resultsShownAt = performance.now();
   /* Hand the keyboard to the card. Until this line focus stayed on the
      hidden typing input, which is why none of these buttons could be
      reached without a mouse: the input's own keydown handler swallowed
      Tab for the restart chord (now released once the run is done, in
-     engine/input-capture.js). The card itself takes focus rather than
-     its first button, so an accidental Enter cannot fire "Next test"
-     and so a screen reader starts at the heading and the numbers.
-     preventScroll because the smooth scroll below owns the scrolling;
-     without it the browser jumps first and then animates. */
-  /* The heading takes focus (a11y phase 2), so a screen reader starts
-     at "Here's how you did" and the numbers under it; Tab from it walks
-     the card's buttons in order, as it did from the card. */
+     engine/input-capture.js). The heading takes focus (a11y phase 2)
+     rather than the first button, so an accidental Enter is the card's
+     own shortcut for its first action and nothing else, and so a
+     screen reader starts at "Here's how you did" and the numbers under
+     it; Tab from it walks the card's buttons in order. preventScroll
+     because the scroll below owns the scrolling; without it the
+     browser jumps first and then animates. */
   const resultsHeading = resultsEl.querySelector(".results__heading");
   if (resultsHeading) resultsHeading.setAttribute("tabindex", "-1");
   try { (resultsHeading || resultsEl).focus({ preventScroll: true }); } catch {}
-  // Paint the per-word WPM chart, if we have at least two samples.
-  if (r.perWordWpm && r.perWordWpm.length >= 2) {
-    drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
-  }
-  /* The per-second chart, the character counts and the word strip,
-     from the keystroke log. A failed run gets them too: the card is
-     the one place its numbers are ever seen. */
+  /* The chart on the first screen, the characters and the word strip
+     in Details, all from the keystroke log. A failed run gets them too:
+     the card is the one place its numbers are ever seen. Without a log
+     the per-word chart takes the first screen instead. */
+  let detail = null;
   try {
-    mountRunDetail(document.getElementById("results-detail"), { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale() });
+    detail = mountRunDetail(null, {
+      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(),
+      slots: {
+        chart: document.getElementById("results-speed"),
+        chars: document.getElementById("results-chars"),
+        words: document.getElementById("results-words"),
+      },
+    });
   } catch (e) { console.warn("[results] run detail failed", e); }
+  const speedSlot = document.getElementById("results-speed");
+  const perWordChart = document.querySelector("#tt-results .results__words-chart");
+  /* A run of a second or so has no shape to draw: the chart goes. */
+  if (detail && detail.series && detail.series.seconds < 2 && speedSlot) speedSlot.textContent = "";
+  if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
+  if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
+  if (hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
+  const charsRow = document.getElementById("results-chars-row");
+  if (charsRow) charsRow.hidden = !detail;
+  const wordsRow = document.getElementById("results-words-row");
+  if (wordsRow) wordsRow.hidden = !wordsRow.querySelector(".results__words-chart, .run-words");
+  /* The replay of the run just typed, through the same player /r/
+     uses, from the keystroke log in hand. Built when Details first
+     opens, not before: most cards are never opened, and the player
+     runs a whole engine. */
+  const replayRow = document.getElementById("results-replay-row");
+  const canReplay = Array.isArray(r.keylog) && r.keylog.length > 0 && !!targetStr && !!replayRow;
+  if (replayRow) replayRow.hidden = !canReplay;
+  const details = document.getElementById("tt-results-details");
+  let replayAsked = false;
+  const mountReplayHere = async () => {
+    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected) return;
+    replayAsked = true;
+    try {
+      const { mountReplay } = await import("../share/replay.js");
+      if (!details.isConnected) return;
+      dropResultsReplay();
+      resultsReplay = mountReplay({
+        root: document.getElementById("tt-results-replay"),
+        entries: r.keylog,
+        text: targetStr,
+        prefs: prefsFromMask(prefsMask(runPrefs)),
+        model: { mode: r.mode, dur: (r.mode === "time" || r.mode === "tape") ? r.duration : Math.round(secs), lang: r.lang },
+        own: true,
+      });
+    } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; }
+  };
+  if (details) {
+    details.addEventListener("toggle", () => {
+      if (!details.isConnected) return;
+      rememberResultDetails(details.open);
+      mountReplayHere();
+    });
+    mountReplayHere();
+  }
   // Scroll the results card to the top of the viewport, accounting for
   // the sticky site header + practice toolbar so the card's heading isn't
-  // hidden underneath them.
+  // hidden underneath them. No smooth scroll for someone who has asked
+  // for less motion.
   requestAnimationFrame(() => {
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
     const bar = document.querySelector(".practice-bar");
     const barH = bar ? bar.offsetHeight : 0;
     const top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - barH - 12;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
 
@@ -2795,58 +2965,6 @@ window.ttRepeat = () => {
   state._repeatTarget = state._lastTarget;
   window.ttRestart();
 };
-
-/* "Repeat test", "Practice missed words", "Practice slow words".
-
-   Added to the card after it is drawn rather than threaded through the
-   template above: three buttons, each present only when it has
-   something to do. The two practice buttons are for plain tests (time,
-   words, quote and the like). A lesson, drill, challenge, book page or
-   text of your own keeps its identity in `state` for the whole page,
-   and a word drill started from there would be recorded against it. A
-   failed run always gets Repeat: trying the same text again is the
-   point of failing it. */
-function addPracticeButtons(r) {
-  const row = resultsEl.querySelector(".results__actions");
-  if (!row) return;
-  const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
-    && !state.customId && state.mode !== "custom" && !state._customLessonId;
-  const svg = (d) => `<svg class="results__btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const make = (id, label, tip, icon, onClick) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn results__btn";
-    b.id = id;
-    b.dataset.tip = tip;
-    b.setAttribute("aria-label", label);
-    b.innerHTML = `${svg(icon)}<span class="results__btn-label">${label}</span>`;
-    b.addEventListener("click", onClick);
-    return b;
-  };
-  const added = [];
-  if (plain || r.failed) {
-    added.push(make("tt-repeat", "Repeat test", "Type exactly the same text again.",
-      `<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>`,
-      () => window.ttRepeat()));
-  }
-  if (plain) {
-    const { missed, slow } = wordsWorthPractising(r);
-    if (missed.length) {
-      added.push(make("tt-practice-missed", "Practice missed words", "A short run made of the words you hit a wrong key in.",
-        `<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/>`,
-        () => startWordPractice(missed)));
-    }
-    if (slow.length) {
-      added.push(make("tt-practice-slow", "Practice slow words", "A short run made of the words you typed slowest.",
-        `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
-        () => startWordPractice(slow)));
-    }
-  }
-  /* After the card's first (primary) action, ahead of Share and the
-     feedback links. */
-  const anchor = row.children[1] || null;
-  for (const b of added) row.insertBefore(b, anchor);
-}
 
 /* The two word-test toggles in the practice bar. They show only where
    they do something: a plain time or words test (a challenge builds

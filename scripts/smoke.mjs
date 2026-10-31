@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* End-to-end smoke test. Verifies: typing engine works, backspace recovery
-   doesn't freeze, megamenu opens/closes, sticky TOC populates, all
+   doesn't freeze, the header's section panels open/close, sticky TOC populates, all
    informative pages render. */
 
 import { chromium } from "playwright";
@@ -70,18 +70,19 @@ check("home: hero loads typeable text", quoteChars > 0, `${quoteChars} chars`);
 const stage = await page.$("#tt-stage");
 check("home: typing surface present", !!stage);
 
-// 2. Megamenu opens on click and shows mega items
-const trigger = await page.$('[data-mega-trigger="practice"]');
-check("megamenu: trigger exists", !!trigger);
+// 2. A section panel opens on click and shows its links
+const trigger = await page.$("#section-button-practice");
+check("section panel: button exists", !!trigger);
 if (trigger) {
   await trigger.click();
   await page.waitForTimeout(220);
-  const open = await page.$eval('.site-nav__item[data-mega="practice"]', (el) => el.dataset.open === "true");
-  check("megamenu: opens on click", open);
-  const items = await page.$$eval('[data-mega="practice"] .mega__item', (els) => els.length);
-  check("megamenu: shows menu items", items >= 6, `got ${items}`);
+  const open = await page.$eval("#section-button-practice", (el) => el.getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden);
+  check("section panel: opens on click", open);
+  const items = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.length);
+  check("section panel: shows its links", items >= 6, `got ${items}`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(180);
+  check("section panel: Escape closes it", await page.$eval("#section-panel-practice", (el) => el.hidden));
 }
 
 // 3. Practice — type + backspace + retype must continue working
@@ -163,30 +164,21 @@ console.log(`  scroll state:`, scrollDebug);
 check("practice: typing past 3 lines keeps marking chars", correctClass2 >= 140, `correct=${correctClass2}, incorrect=${incorrectClass2} (typed 180)`);
 check("practice: stage still 'running' after long input", stageState2 === "running", `state=${stageState2}`);
 
-// 9. Megamenu panels — equal height / equal width.
-// Open from the /about/ page where there's no typing engine grabbing focus.
+// 9. Section panels — as tall as their links, inside the window.
+// Opened from the /about/ page, where no typing engine grabs focus.
 await page.goto(BASE + "/about/");
 await page.waitForTimeout(800);
-const sizes = [];
-// Programmatically force-open each panel by toggling data-open directly,
-// which is how the user's hover-or-click flow ends up — but we skip the
-// event chain entirely so test timing doesn't introduce noise.
-for (const slug of ["practice", "learn", "compete"]) {
-  const info = await page.$eval(`[data-mega="${slug}"]`, (el) => {
-    el.dataset.open = "true";
-    const mega = el.querySelector(".mega");
-    // Force a layout read so getBoundingClientRect resolves the new display.
-    void mega.offsetHeight;
-    return { box: mega.getBoundingClientRect().toJSON() };
+for (const slug of ["practice", "learn", "library", "you"]) {
+  await page.click(`#section-button-${slug}`);
+  await page.waitForTimeout(120);
+  const info = await page.$eval(`#section-panel-${slug}`, (el) => {
+    const box = el.getBoundingClientRect();
+    return { right: box.right, bottom: box.bottom, inner: el.scrollHeight - el.clientHeight };
   });
-  sizes.push({ slug, w: Math.round(info.box?.width || 0), h: Math.round(info.box?.height || 0) });
-  await page.$eval(`[data-mega="${slug}"]`, (el) => { el.dataset.open = "false"; });
+  check(`section panel ${slug}: inside the window`, info.right <= 1280 && info.bottom <= 900, JSON.stringify(info));
+  await page.keyboard.press("Escape");
   await page.waitForTimeout(60);
 }
-const widthsEqual = sizes.every((s) => s.w === sizes[0].w);
-const heightsEqual = sizes.every((s) => s.h === sizes[0].h);
-check("megamenu: all panels same width", widthsEqual, JSON.stringify(sizes.map((s) => s.w)));
-check("megamenu: all panels same height", heightsEqual, JSON.stringify(sizes.map((s) => s.h)));
 
 // 10. User guide loads with TOC populated
 await page.goto(BASE + "/guide/");

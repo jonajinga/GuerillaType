@@ -8,7 +8,8 @@
    profile, not out of a module that was never torn down.
 
    Covered: theme preset applied before paint and after reload, every
-   generated theme reachable by id; typing font (family on the surface
+   generated theme reachable by id, the header's light and dark button
+   keeping a chosen theme; typing font (family on the surface
    and the Bunny link added lazily, only for the chosen family); local
    font; font size and line width as CSS variables; caret shapes and
    glide; the pace caret moving at the configured speed within
@@ -67,45 +68,29 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   // Every generated theme changes the paper.
   const papers = await page.evaluate((ids) => ids.map((id) => { document.documentElement.setAttribute("data-theme", id); return getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); }), themes);
   chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
-  const sunDark = await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); return getComputedStyle(document.querySelector(".theme-toggle__sun")).display; });
-  chk(sunDark === "block", "a dark preset shows the sun in the header toggle");
-  // Header picker: filter and groups.
-  await page.evaluate(() => window.toggleThemePicker());
-  await page.fill("#theme-picker-filter", "gruv");
-  const shown = await page.evaluate(() => Array.from(document.querySelectorAll(".theme-picker__item")).filter((e) => !e.hidden).length);
-  chk(shown === 2, `filter narrows the header picker (gruv -> ${shown})`);
-  const lightHeadingHidden = await page.evaluate(() => {
-    const h = document.getElementById("theme-picker-group-light");
-    return h ? h.hidden : null;
+  const sunDark = await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); return [getComputedStyle(document.querySelector("#header-theme .theme-toggle__sun")).display, getComputedStyle(document.querySelector("#header-theme .theme-toggle__moon")).display]; });
+  chk(sunDark[0] !== "none" && sunDark[1] === "none", "a dark preset shows the sun in the header toggle", sunDark.join(" / "));
+  /* The sixty themes are chosen in Settings (decision 8 of 31 October);
+     the header's button only switches light and dark, and never drops
+     a chosen theme: each side keeps the theme last used on it. */
+  await page.goto(BASE + "/about/");
+  const btn = await page.evaluate(() => {
+    const b = document.getElementById("header-theme");
+    return { tag: b.tagName, name: b.getAttribute("aria-label"), pressed: b.getAttribute("aria-pressed"), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio]") };
   });
-  chk(lightHeadingHidden === false, "a group with matches keeps its heading (gruv has a light row)");
-  /* ARIA shape: the popup is a dialog (it holds a text box); the rows
-     sit in a role="menu" whose only children are named groups and
-     aria-hidden headings, and each group holds only menuitemradio. */
-  const aria = await page.evaluate(() => {
-    const pop = document.getElementById("theme-picker-menu");
-    const menu = pop.querySelector('[role="menu"]');
-    const strayInMenu = menu ? Array.from(menu.children).filter((c) => c.getAttribute("role") !== "group" && c.getAttribute("aria-hidden") !== "true").length : -1;
-    const groups = menu ? Array.from(menu.querySelectorAll('[role="group"]')) : [];
-    const named = groups.every((g) => { const id = g.getAttribute("aria-labelledby"); return id && document.getElementById(id) && document.getElementById(id).textContent.trim(); });
-    const strayInGroups = groups.reduce((n, g) => n + Array.from(g.children).filter((c) => c.getAttribute("role") !== "menuitemradio").length, 0);
-    const toggle = document.getElementById("theme-toggle");
-    return { role: pop.getAttribute("role"), label: pop.getAttribute("aria-label"), menu: !!menu, strayInMenu, groups: groups.length, named, strayInGroups, popup: toggle.getAttribute("aria-haspopup"), checked: document.querySelectorAll('.theme-picker__item[aria-checked]').length, items: document.querySelectorAll(".theme-picker__item").length };
+  chk(btn.tag === "BUTTON" && btn.name === "Dark theme" && btn.pressed === "true" && !btn.picker, "the header has one Dark theme button, pressed in Nord, and no theme list", JSON.stringify(btn));
+  await page.click("#header-theme");
+  const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), pressed: document.getElementById("header-theme").getAttribute("aria-pressed") }));
+  chk(toLight.theme === "light" && toLight.pressed === "false", "from Nord it switches to Light", JSON.stringify(toLight));
+  await page.goto(BASE + "/about/");
+  chk(await page.evaluate(() => document.documentElement.getAttribute("data-theme")) === "light", "and Light survives the next page");
+  await page.click("#header-theme");
+  const back = await page.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    return { theme: document.documentElement.getAttribute("data-theme"), preset: m.getActive().preferences.themePreset, pressed: document.getElementById("header-theme").getAttribute("aria-pressed") };
   });
-  chk(aria.role === "dialog" && !!aria.label && aria.popup === "dialog", "theme popup is a labelled dialog and the toggle says so", JSON.stringify(aria));
-  chk(aria.menu && aria.strayInMenu === 0 && aria.groups === 2 && aria.named && aria.strayInGroups === 0, "theme rows are menuitemradio in two named groups", JSON.stringify(aria));
-  chk(aria.checked === aria.items, "every theme row states aria-checked");
-  // Keyboard: arrow from the filter previews; Escape undoes the preview.
-  await page.fill("#theme-picker-filter", "");
-  const savedTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-  await page.focus("#theme-picker-filter");
-  await page.keyboard.press("ArrowDown");
-  const kb = await page.evaluate(() => ({ focused: document.activeElement && document.activeElement.dataset.themeSet, theme: document.documentElement.getAttribute("data-theme") }));
-  chk(!!kb.focused && kb.theme === kb.focused, "arrow key focuses a theme and previews it", JSON.stringify(kb));
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(50);
-  const afterEsc = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), focus: document.activeElement && document.activeElement.id }));
-  chk(afterEsc.theme === savedTheme && afterEsc.focus === "theme-toggle", "Escape closes the picker, undoes the preview and returns focus", JSON.stringify(afterEsc));
+  chk(back.theme === "nord" && back.preset === "nord" && back.pressed === "true", "and back to Nord, not plain Dark: the chosen theme is kept", JSON.stringify(back));
+  await page.evaluate(() => { try { localStorage.removeItem("tt:theme-pair"); } catch {} });
   await page.evaluate(() => { try { localStorage.removeItem("tt:theme"); } catch {} });
 }
 

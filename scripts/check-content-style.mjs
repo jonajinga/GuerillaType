@@ -78,7 +78,8 @@ const open = async (path, theme = "light", width = 1280) => {
     /* clamp(4rem, 3rem + 5vw, 7rem) at 1280px = min(7rem, 3rem+64px) =
        7rem = 112px. With the invalid clamp it inherited body size. */
     chk(got.size >= 96, "A2 the 404 code renders at display size", `${got.size}px (body ${got.body}px)`);
-    chk(/Garamond/i.test(got.family), "A3 the 404 code is set in the serif display face", got.family.split(",")[0]);
+    // The display face is the sans since 31 October 2026 (plans/app.md, decision 5).
+    chk(/Inter/i.test(got.family), "A3 the 404 code is set in the display face, Inter", got.family.split(",")[0]);
   }
   await ctx.close();
 }
@@ -103,26 +104,29 @@ for (const theme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// ── C. The accent contribute-card chip, same pair, both themes ───
+// ── C. The contact page's choice tiles, both themes ──────────────
+/* The contribute hub and its chips went on 31 October 2026, when one
+   contact page replaced it (plans/app.md, decisions 28 to 31). Its choice
+   tiles carry the same duty: readable text on their own ground, and the
+   design's corner. */
 for (const theme of ["light", "dark"]) {
-  const { ctx, p } = await open("/contribute/", theme);
+  const { ctx, p } = await open("/contact/", theme);
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".contribute-card--accent .contribute-card__chip")
-          || document.querySelector(".contribute-card__chip");
-    if (!e) return null;
-    const c = getComputedStyle(e);
-    const accent = e.closest(".contribute-card--accent") !== null;
-    return { fg: c.color, bg: c.backgroundColor, radius: c.borderRadius, accent };
+    const tile = document.querySelector(".contact__choice");
+    const title = tile && tile.querySelector(".contact__choice-title");
+    const desc = tile && tile.querySelector(".contact__choice-desc");
+    if (!tile || !title || !desc) return null;
+    const c = getComputedStyle(tile);
+    return { title: getComputedStyle(title).color, desc: getComputedStyle(desc).color, bg: c.backgroundColor, radius: c.borderRadius };
   });
-  chk(got !== null, `C1 ${theme}: a contribute card chip exists`);
+  chk(got !== null, `C1 ${theme}: a contact choice tile exists`);
   if (got) {
-    /* A transparent chip sits on the page paper; compare against that. */
     const page = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const bg = /rgba\(0, 0, 0, 0\)/.test(got.bg) ? page : got.bg;
-    const ratio = contrast(got.fg, bg);
-    chk(ratio >= 4.5, `C2 ${theme}: chip glyph is readable on its own ground`,
-        `${ratio.toFixed(2)}:1  ${got.fg} on ${bg}${got.accent ? " (accent card)" : ""}`);
-    chk(got.radius === "0px", `C3 ${theme}: chip has square corners`, got.radius);
+    const r1 = contrast(got.title, bg), r2 = contrast(got.desc, bg);
+    chk(r1 >= 4.5 && r2 >= 4.5, `C2 ${theme}: its title and description are readable on its own ground`,
+        `${r1.toFixed(2)}:1 and ${r2.toFixed(2)}:1 on ${bg}`);
+    chk(got.radius === "8px", `C3 ${theme}: it has the design's corner (8 px)`, got.radius);
   }
   await ctx.close();
 }
@@ -145,9 +149,10 @@ for (const theme of ["light", "dark"]) {
   chk(got !== null, "D1 the corpus table has a header row");
   if (got) {
     chk(/Inter/i.test(got.family), "D2 header is Inter", got.family.split(",")[0]);
-    chk(got.tr === "uppercase", "D3 header is uppercase", got.tr);
+    // Sentence case since 31 October 2026 (decision 3): no spaced capitals.
+    chk(got.tr === "none", "D3 header is in sentence case", got.tr);
     chk(got.size >= 11 && got.size <= 13, "D4 header sits at .72rem-ish", `${got.size}px`);
-    chk(got.ls / got.size >= 0.12, "D5 header is tracked at least .12em", `${(got.ls / got.size).toFixed(3)}em`);
+    chk(!(got.ls / got.size > 0.02), "D5 header is not tracked out", `${(got.ls / got.size).toFixed(3)}em`);
     chk(got.weight >= 600, "D6 header is semibold", String(got.weight));
     chk(/rgba\(0, 0, 0, 0\)/.test(got.bg), "D7 header carries no fill", got.bg);
     chk(got.bb === "1px", "D8 header has a 1px hairline below", got.bb);
@@ -206,16 +211,18 @@ for (const [path, theme] of [["/library/", "light"], ["/library/", "dark"], ["/q
   }, sel);
   chk(got !== null, `F1 ${path} ${theme}: a primary row action exists`);
   if (got) {
-    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg),
-        `F2 ${path} ${theme}: the row action is outline at rest`, got.bg);
-    chk(contrast(got.fg, got.bc) < 1.2,
-        `F3 ${path} ${theme}: its label and border are the same ink`, `${got.fg} / ${got.bc}`);
-    chk(got.radius === "0px", `F4 ${path} ${theme}: square corners`, got.radius);
+    /* The flat look of 31 October 2026 (decision 3): a quiet filled
+       button, no outline, the small radius. */
+    chk(!/rgba\(0, 0, 0, 0\)/.test(got.bg),
+        `F2 ${path} ${theme}: the row action is a filled button at rest`, got.bg);
+    chk(/rgba\(0, 0, 0, 0\)/.test(got.bc) || got.bc === got.bg,
+        `F3 ${path} ${theme}: it has no outline`, `${got.bg} / ${got.bc}`);
+    chk(got.radius === "6px", `F4 ${path} ${theme}: the small radius (6 px)`, got.radius);
   }
   await ctx.close();
 }
 
-// ── G. Square corners across the content pages ───────────────────
+// ── G. Only the design's corners across the content pages ────────
 for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open(path);
   const round = await p.evaluate(() => {
@@ -224,15 +231,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       const c = getComputedStyle(e);
       if (c.display === "none") continue;
       const radii = [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius];
-      /* A true circle (50% on every corner) is allowed: avatars,
-         swatches, the progress ring. Anything else must be square. */
+      /* The design's corners (31 October 2026, decision 3 and decision
+         29 of 17 October): square, the 6 px or 8 px radius, a pill, or a
+         true circle (avatars, swatches, the progress ring). */
       if (radii.every((r) => r === "50%")) continue;
       const px = radii.map((r) => parseFloat(r) || 0);
-      if (px.some((v) => v > 0)) bad.push(`${e.className || e.tagName}:${radii.join("/")}`);
+      if (px.some((v) => !(v === 0 || v === 6 || v === 8 || v >= 999))) bad.push(`${e.className || e.tagName}:${radii.join("/")}`);
     }
     return [...new Set(bad)].slice(0, 6);
   });
-  chk(round.length === 0, `G ${path}: no rounded corners outside true circles`,
+  chk(round.length === 0, `G ${path}: every corner is one of the design's (0, 6, 8 px, pill, circle)`,
       round.length ? round.join("  ") : "clean");
   await ctx.close();
 }
@@ -258,11 +266,14 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   await ctx.close();
 }
 
-// ── I. Blog post eyebrow is a muted label, not ink ───────────────
+// ── I. An eyebrow is a muted label, not ink ──────────────────────
+/* Measured on a blog post until the blog was removed, then on the
+   guide; since page headings keep only their titles (31 October 2026)
+   the book page's "Public-domain library" is the label left to measure. */
 {
-  const { ctx, p } = await open("/blog/why-no-emdash/");
+  const { ctx, p } = await open("/library/20000-leagues/");
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".post__eyebrow");
+    const e = document.querySelector(".book-header .eyebrow");
     if (!e) return null;
     const c = getComputedStyle(e);
     const cs = getComputedStyle(document.documentElement);
@@ -275,13 +286,49 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     probe.remove();
     return { color: c.color, muted, ink, family: c.fontFamily, size: parseFloat(c.fontSize), weight: Number(c.fontWeight) };
   });
-  chk(got !== null, "I1 the blog post has an eyebrow");
+  chk(got !== null, "I1 the book page has an eyebrow");
   if (got) {
     chk(got.color === got.muted, "I2 the eyebrow is --fg-2, not full ink", `${got.color} (ink is ${got.ink})`);
     chk(/Inter/i.test(got.family), "I3 the eyebrow is Inter", got.family.split(",")[0]);
     chk(got.size >= 11, "I4 the eyebrow is at least 11px", `${got.size}px`);
     chk(got.weight >= 600, "I5 the eyebrow is semibold", String(got.weight));
   }
+  await ctx.close();
+}
+
+// ── K. Page headings hold their titles and nothing else ──────────
+/* The owner's decision of 31 October 2026: every page opens on its
+   title alone, and what a page is for is told in the guide. Read from
+   the built pages, so it holds in whichever build this is. What may
+   stay under a title: the stats summary (the visitor's own numbers),
+   buttons, a word list's counts and source, and on the lessons page
+   one line pointing beginners to the guide. */
+{
+  const { ctx, p } = await open("/");
+  const PAGES = ["/lessons/", "/drills/", "/challenges/", "/games/", "/wordlists/", "/library/", "/quotes/", "/idioms/",
+    "/parables/", "/poetry/", "/custom/", "/settings/", "/stats/", "/contact/", "/search/", "/inbox/", "/why-contribute/",
+    "/guide/", "/faq/", "/about/", "/privacy/", "/terms/", "/license/", "/sitemap/", "/wordlists/en-1k/"];
+  const extras = [];
+  for (const path of PAGES) {
+    const res = await p.request.get(B + path);
+    if (res.status() !== 200) { extras.push(`${path}: HTTP ${res.status()}`); continue; }
+    const html = await res.text();
+    // The minifier drops quotes, sorts class names and leaves out a </p>
+    // it may, so no pattern here assumes any of those.
+    const pEnd = String.raw`(?:<\/p>|(?=<(?:div|script|p)\b)|$)`;
+    const head = (html.match(/<header[^>]*class="?[^>]*\b(?:page__head|article-head)\b[^>]*>([\s\S]*?)<\/header>/) || [])[1];
+    if (head == null) { extras.push(`${path}: no heading`); continue; }
+    const left = head
+      .replace(/<h1[\s\S]*?<\/h1>/, "")
+      .replace(new RegExp(String.raw`<p[^>]*\bid="?stats-summary"?[^>]*>[\s\S]*?` + pEnd), "")
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<div[^>]*class="?[^>]*\b(?:page__head-actions|wordlist-detail__meta|wordlist-detail__actions)\b[^>]*>[\s\S]*?<\/div>/g, "")
+      .replace(new RegExp(String.raw`<p[^>]*\bwordlist-detail__source\b[^>]*>[\s\S]*?` + pEnd), "")
+      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
+      .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
+    if (left) extras.push(`${path}: ${left.slice(0, 90)}`);
+  }
+  chk(extras.length === 0, `K1 ${PAGES.length} page headings hold only their titles`, extras.slice(0, 3).join(" | "));
   await ctx.close();
 }
 
@@ -354,8 +401,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
      by deleting the eyebrows altogether. */
   chk(js.includes('<p class="results__eyebrow">Finished</p>'),
       "J2 the eyebrow is exactly >Finished< (copy plan glossary: no \"session\")");
-  chk(js.includes("${r._earnedAchievements.length} new achievement${r._earnedAchievements.length === 1 ? '' : 's'} unlocked"),
-      "J2 the achievements eyebrow counts without a mark or a dash");
+  /* Since the results card of 31 October (plans/app.md, decision 22)
+     the new achievements are one line, "3 new achievements", that
+     opens to the ones the run earned. */
+  chk(js.includes('${earned.length} new achievement${earned.length === 1 ? "" : "s"}'),
+      "J2 the achievements line counts without a mark or a dash");
   chk(js.includes('data-tip="Achievements this run earned'),
       "J2 the achievements data-tip survived");
 
@@ -442,16 +492,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(card.weak === "Keys that slowed you down", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
   chk(card.weakHasClass === true, "J3 the rendered label carries .results__weaklabel", String(card.weakHasClass));
   if (card.weakStyle) {
-    chk(/^Inter\b/.test(card.weakStyle.family),
+    chk(/^"?Inter\b/.test(card.weakStyle.family),
         "J3 the weak-keys label is set in Inter, not the card's serif", card.weakStyle.family.split(",")[0]);
     chk(card.eyebrowStyle && card.weakStyle.family === card.eyebrowStyle.family,
         "J3 it uses the same face as the card's other eyebrow",
         `${card.weakStyle.family.split(",")[0]} vs ${(card.eyebrowStyle || {}).family?.split(",")[0]}`);
     chk(card.weakStyle.size >= 11, "J3 the weak-keys label is at least 11px", `${card.weakStyle.size}px`);
-    chk(card.weakStyle.tr === "uppercase", "J3 the weak-keys label is uppercase", card.weakStyle.tr);
+    chk(card.weakStyle.tr === "none", "J3 the weak-keys label is in sentence case", card.weakStyle.tr);
     chk(card.weakStyle.weight >= 600, "J3 the weak-keys label is semibold", String(card.weakStyle.weight));
-    chk(card.weakStyle.ls / card.weakStyle.size >= 0.12,
-        "J3 the weak-keys label is tracked at least .12em", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
+    chk(!(card.weakStyle.ls / card.weakStyle.size > 0.02),
+        "J3 the weak-keys label is not tracked out", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
     chk(card.weakStyle.color === (card.eyebrowStyle || {}).color,
         "J3 the weak-keys label is the same muted ink as the eyebrow", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
     chk(card.weakInline === null, "J3 it carries no inline style attribute", String(card.weakInline));
@@ -460,8 +510,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   if (card.ach !== null) {
     chk(!/★/.test(card.ach), "J3 the achievements eyebrow carries no star", JSON.stringify(card.ach));
     chk(!/[—–]/.test(card.ach), "J3 the achievements eyebrow carries no dash", JSON.stringify(card.ach));
-    chk(/^\d+ new achievements? unlocked$/.test(card.ach),
-        "J3 the achievements eyebrow reads N new achievement(s) unlocked", JSON.stringify(card.ach));
+    chk(/^\d+ new achievements?$/.test(card.ach),
+        "J3 the achievements line reads N new achievement(s)", JSON.stringify(card.ach));
   } else {
     console.log("  note  J3 this run unlocked no achievements; the eyebrow was not rendered");
   }

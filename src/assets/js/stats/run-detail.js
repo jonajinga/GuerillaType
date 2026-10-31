@@ -33,16 +33,20 @@ function sizeOf(svg) {
 
 let mounts = 0;
 
+/* `input.slots`, when given, is { chart, chars, words }: three elements
+   to draw the three parts into, apart. The practice page's results card
+   puts the chart on its first screen and the counts and the words in
+   its Details section (plans/app.md, decisions 20 and 23). Without it
+   all three go into `host`, one after the other, as on /r/. */
 export function mountRunDetail(host, input) {
-  if (!host) return null;
+  const slots = input && input.slots;
+  if (!host && !slots) return null;
   const keylog = input && input.keylog;
   const target = input && input.target;
-  if (!Array.isArray(keylog) || !keylog.length || !target) { host.hidden = true; return null; }
+  if (!Array.isArray(keylog) || !keylog.length || !target) { if (host) host.hidden = true; return null; }
   const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, smooth: 3 });
   const uid = `run-detail-${++mounts}`;
   const n = run.series.seconds;
-  host.hidden = false;
-  host.classList.add("run-detail");
   /* The chart is a slider over the seconds of the run. A focused
      role="img" never put a screen reader into focus mode, so its arrow
      keys moved the reader's own cursor and never reached the chart, and
@@ -51,14 +55,15 @@ export function mountRunDetail(host, input) {
      The sentence that sums the run up is its description. The visible
      readout is the same sentence for sighted readers, hidden from
      assistive technology so nothing is said twice. */
-  host.innerHTML = `
-    <p class="run-detail__chars" data-run-chars data-tip="How the text stood when the run ended: right, wrong, letters that ran past the end of a word, and letters the caret skipped. A letter you fixed counts as correct here; accuracy is where it shows.">
-      <span class="run-detail__chars-label">characters</span>
+  const charsHtml = `
+    <p class="run-detail__chars" data-run-chars data-tip="How the text stood when the run ended: right, wrong, letters that ran past the end of a word, and letters the cursor skipped. A letter you fixed counts as correct here; accuracy is where it shows.">
+      ${slots ? "" : `<span class="run-detail__chars-label">characters</span>`}
       <span class="run-detail__stat run-detail__stat--correct"><strong data-chars="correct">${run.chars.correct}</strong> correct</span>
       <span class="run-detail__stat run-detail__stat--incorrect"><strong data-chars="incorrect">${run.chars.incorrect}</strong> incorrect</span>
       <span class="run-detail__stat run-detail__stat--extra"><strong data-chars="extra">${run.chars.extra}</strong> extra</span>
       <span class="run-detail__stat run-detail__stat--missed"><strong data-chars="missed">${run.chars.missed}</strong> missed</span>
-    </p>
+    </p>`;
+  const chartHtml = `
     <figure class="run-detail__figure" data-run-chart>
       <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second. The solid line is net wpm so far, the dashed line is the raw pace, averaged over three seconds, and a cross marks a second with a wrong key. Hover, tap, or focus and use the arrow keys, to read a second.">
         <svg aria-hidden="true"></svg>
@@ -70,12 +75,27 @@ export function mountRunDetail(host, input) {
         <span class="run-detail__key run-detail__key--raw">raw</span>
         <span class="run-detail__key run-detail__key--err">errors</span>
       </figcaption>
-    </figure>
-    ${run.words.length ? `
+    </figure>`;
+  const wordsHtml = run.words.length ? `
     <ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed. Use the arrow keys to move between words.">${run.words.map(wordHtml).join("")}</ol>
-    <p class="run-words__detail" data-run-word-detail aria-live="polite">${htmlEscape(WORD_HINT)}</p>` : ""}
-  `;
-  const chartEl = host.querySelector("[data-run-chart] .run-detail__chart");
+    <p class="run-words__detail" data-run-word-detail aria-live="polite">${htmlEscape(WORD_HINT)}</p>` : "";
+  if (slots) {
+    for (const [el, html] of [[slots.chars, charsHtml], [slots.chart, chartHtml], [slots.words, wordsHtml]]) {
+      if (!el) continue;
+      el.innerHTML = html;
+      el.hidden = !html;
+    }
+  } else {
+    host.hidden = false;
+    host.classList.add("run-detail");
+    host.innerHTML = charsHtml + chartHtml + wordsHtml;
+  }
+  /* What the listeners below watch for leaving the page: the chart's
+     own box when the parts were drawn apart. */
+  const anchor = slots ? (slots.chart || slots.words || slots.chars) : host;
+  const chartEl = slots
+    ? (slots.chart ? slots.chart.querySelector("[data-run-chart] .run-detail__chart") : null)
+    : host.querySelector("[data-run-chart] .run-detail__chart");
   /* /r/ promises to run no script from any host but its own, because
      its URL fragment holds what somebody typed (see tooltips.js for
      the same rule). base.njk marks such a page on <body>; on it, and
@@ -83,27 +103,29 @@ export function mountRunDetail(host, input) {
      It is the same chart. */
   const useD3 = input.d3 !== false && !(document.body && document.body.dataset.noThirdParty !== undefined);
   let d3 = null;
-  drawChart(chartEl, run.series, null);
-  wireReadout(chartEl, run.series);
-  if (useD3) {
-    loadD3().then((mod) => {
-      if (!mod || !host.isConnected) return;
-      d3 = mod;
-      drawChart(chartEl, run.series, d3);
-    }).catch(() => {});
+  if (chartEl) {
+    drawChart(chartEl, run.series, null);
+    wireReadout(chartEl, run.series);
+    if (useD3) {
+      loadD3().then((mod) => {
+        if (!mod || !anchor.isConnected) return;
+        d3 = mod;
+        drawChart(chartEl, run.series, d3);
+      }).catch(() => {});
+    }
   }
-  wireWords(host);
+  wireWords(slots ? slots.words : host);
   /* One listener per mount, and it takes itself off once its card has
      left the page: practice draws a fresh card for every run, and a
      listener that stayed held the old card and its run in memory and
      set a timer for every one of them on every resize. */
   let timer = 0;
   const onResize = () => {
-    if (!host.isConnected) { window.removeEventListener("resize", onResize); return; }
+    if (!anchor.isConnected) { window.removeEventListener("resize", onResize); return; }
     clearTimeout(timer);
-    timer = setTimeout(() => { if (host.isConnected) drawChart(chartEl, run.series, d3); }, 150);
+    timer = setTimeout(() => { if (anchor.isConnected && chartEl) drawChart(chartEl, run.series, d3); }, 150);
   };
-  window.addEventListener("resize", onResize);
+  if (chartEl) window.addEventListener("resize", onResize);
   return run;
 }
 
@@ -145,6 +167,7 @@ function wordDetail(w) {
 }
 
 function wireWords(host) {
+  if (!host) return;
   const list = host.querySelector("[data-run-words]");
   const out = host.querySelector("[data-run-word-detail]");
   if (!list || !out) return;
