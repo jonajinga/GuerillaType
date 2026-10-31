@@ -80,6 +80,13 @@ document.documentElement.setAttribute("data-theme", t);
    stylesheet at boot, so nobody pays for fonts they never chose. #}
 
 <link rel="stylesheet" href="/assets/css/global.css?v={{ cssVersion }}">
+{#- Data a page's script will fetch first, named in its front matter
+    (preloadData: ["/data/quotes.json"]), so the fetch starts with the
+    page instead of after the script chain has loaded. The page's
+    largest paint is often what that data draws. crossorigin matches
+    the credentials of a same-origin fetch(), so the preload is used. #}
+{%- if preloadData %}{% for href in preloadData %}
+<link rel="preload" href="{{ href }}" as="fetch" crossorigin>{% endfor %}{% endif %}
 {# The fonts' own stylesheet, added once the first frame has been drawn:
    the page shows at once in the size-matched fallbacks (tokens.css) and
    swaps to the fonts when they arrive, and on a slow phone the fonts do
