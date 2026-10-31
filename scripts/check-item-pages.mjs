@@ -657,17 +657,25 @@ const autoMap = () => page.evaluate(() => {
   return (p && p.preferences && p.preferences.autoAdvance) || {};
 });
 
+/* Auto-advance is an item in the More menu above the text (plans/app.md,
+   4b): open the menu, then press it. */
+async function pressAuto() {
+  if (await page.$eval("#tt-more-menu", (m) => m.hidden).catch(() => true)) await page.click("#tt-more");
+  await page.click("#tt-autoadvance");
+  await page.waitForTimeout(50);
+}
+const autoOffered = () => page.$eval("#tt-autoadvance", (el) => !el.hidden).catch(() => false);
 async function advanceRun(kind, param, id, label) {
   await page.goto(`${B}/practice/?mode=${kind}&${param}=${id}&from=${kind}`, { waitUntil: "networkidle" });
   if (!(await seen(".tt-char"))) {
     chk(false, `${label}: the deep link never rendered a typing surface`, `mode=${kind}&${param}=${id}`);
     return null;
   }
-  const hasBtn = await page.isVisible("#tt-autoadvance");
-  chk(hasBtn, `${label}: the toolbar offers an Auto button`);
+  const hasBtn = await autoOffered();
+  chk(hasBtn, `${label}: More offers Auto-advance`);
   if (!hasBtn) return null;
-  if ((await page.getAttribute("#tt-autoadvance", "aria-pressed")) !== "true") {
-    await page.click("#tt-autoadvance");
+  if ((await page.getAttribute("#tt-autoadvance", "aria-checked")) !== "true") {
+    await pressAuto();
   }
   chk((await autoMap())[kind] === true, `${label}: the switch is keyed on "${kind}"`, JSON.stringify(await autoMap()));
   await page.click(".tt-stage").catch(() => {});

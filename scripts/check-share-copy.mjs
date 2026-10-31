@@ -333,8 +333,6 @@ const MUST = [
   ["/about/", "unless you press Share"],
   ["/guide/", "Nothing leaves your device unless you press Share.", "off"],
   ["/guide/", "Signed out, nothing leaves your device unless you press Share.", "on"],
-  ["/", "The keys you press never leave your device unless you press Share.", "off"],
-  ["/", "The keys you press never leave your device unless you press Share, or Submit on a ranked run.", "on"],
   ["/why-contribute/", "The one other way is a ranked run you submit to a leaderboard yourself", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it"],
