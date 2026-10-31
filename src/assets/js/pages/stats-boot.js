@@ -274,7 +274,7 @@ function renderMissedWords() {
       const total = Object.keys(map).length;
       summary.textContent = total > 0
         ? `${total} word${total === 1 ? "" : "s"} tracked · sortable, scroll for more`
-        : "";
+        : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
     }
   })();
   return; // skip legacy

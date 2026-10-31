@@ -244,6 +244,40 @@ console.log("\nF. history can say how long a words run or a quote was");
   await ctx.close();
 }
 
+console.log("\nG. pasting into a test types nothing, without blocking the paste event");
+{
+  /* A pasted test would not be typing, so pasted text must never reach
+     the engine. But the paste event itself is not cancelled: that is
+     what Lighthouse tests ("Prevents users from pasting into input
+     fields"), and it cost the home page its best-practices score. The
+     text is stopped in beforeinput instead (engine/input-capture.js). */
+  const ctx = await fresh();
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });
+  const p = await ctx.newPage();
+  await p.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "load" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]');
+  await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+  const target = await p.evaluate(() => window.__tt.target);
+  await p.click(".tt-stage").catch(() => {});
+  await p.keyboard.type(target.slice(0, 3), { delay: 40 });
+  const typed = () => p.evaluate(() => document.querySelectorAll("#tt-text .tt-char--correct, #tt-text .tt-char--incorrect").length);
+  const before = await typed();
+  await p.evaluate((t) => navigator.clipboard.writeText(t), target.slice(3, 30));
+  await p.keyboard.press("Control+V");
+  await p.waitForTimeout(300);
+  const after = await typed();
+  chk(before === 3 && after === before, "a real paste (Ctrl+V) types nothing into the test", `${before} -> ${after}`);
+  const prevented = await p.evaluate(() => {
+    const el = document.activeElement;
+    const ev = new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
+    el.dispatchEvent(ev);
+    return { tag: el.tagName, prevented: ev.defaultPrevented };
+  });
+  chk(prevented.tag === "TEXTAREA" || prevented.tag === "INPUT", "the typing box has the focus", prevented.tag);
+  chk(prevented.prevented === false, "and a paste event on it is not cancelled", JSON.stringify(prevented));
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

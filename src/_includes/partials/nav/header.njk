@@ -1,9 +1,11 @@
 <header class="site-header" role="banner">
   <div class="site-header__inner">
-    <a class="site-brand" href="/" aria-label="{{ site.title }} home">
-      <img class="site-brand__mark" src="/assets/img/icon-192.png" alt="" width="40" height="40" loading="eager" decoding="async" data-brand-mark data-brand-emoji>
+    <a class="site-brand" href="/">
+      <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="{{ site.title }}" width="40" height="40" loading="eager" decoding="async" data-brand-mark data-brand-emoji>
       <span class="site-brand__text">
-        <span class="site-brand__name" data-brand-greeting>Guerilla<em>Type</em></span>
+        {# The name is the logo's alt text, so the link has a name on phones,
+           where this text is hidden; the wordmark itself is not read twice. #}
+        <span class="site-brand__name" data-brand-greeting aria-hidden="true">Guerilla<em>Type</em></span>
         <span class="site-brand__sub">A free typing tutor</span>
       </span>
     </a>

@@ -30,8 +30,10 @@ export async function renderMissedWordsD3(host, missedWordsMap) {
     })
     .filter((r) => r.n > 0);
 
+  /* Nothing yet: the list stays empty (a paragraph is not allowed inside
+     an <ol>), and the summary line above it says so (stats-boot.js). */
   if (!rows.length) {
-    host.innerHTML = `<p class="muted">No missed words tracked yet -- finish a session and any word you flub will land here.</p>`;
+    host.innerHTML = "";
     return true;
   }
 

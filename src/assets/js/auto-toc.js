@@ -9,7 +9,11 @@ const tocEl = document.querySelector(".article-toc__list");
 const body = document.querySelector(".article-body, [data-toc-root]");
 
 if (tocEl && body) {
-  const heads = Array.from(body.querySelectorAll("h2, h3"));
+  /* Only headings with words in them. The stats page holds an empty
+     heading that its contribution detail fills in later; listed, it made
+     a link with no name in the contents, which a screen reader announces
+     as nothing at all. */
+  const heads = Array.from(body.querySelectorAll("h2, h3")).filter((h) => h.textContent.trim());
   if (heads.length === 0) {
     const wrap = document.querySelector(".article-toc");
     if (wrap) wrap.style.display = "none";

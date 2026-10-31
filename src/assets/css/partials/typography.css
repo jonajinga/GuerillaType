@@ -56,4 +56,4 @@ blockquote cite::before{content:"— "}
 /* Editorial divider — hairline with a small uppercase mark in the middle. */
 .rule{display:flex;align-items:center;gap:.8rem;color:var(--rule-soft);margin:var(--space-7) 0 var(--space-5)}
 .rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor}
-.rule__mark{font-family:var(--font-sans);color:var(--fg-2);font-size:.75rem;font-weight:var(--fw-semibold);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.rule__mark{font-family:var(--font-sans);color:var(--fg-2);font-size:.75rem;font-weight:var(--fw-semibold);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;margin:0;line-height:inherit}

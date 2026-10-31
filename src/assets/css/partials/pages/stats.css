@@ -338,7 +338,12 @@
   transition:border-color var(--t-fast), background var(--t-fast);
 }
 .ach--earned{border-color:var(--accent);background:color-mix(in oklab, var(--accent) 7%, var(--bg-1))}
-.ach--locked{opacity:.55}
+/* Locked: the icon fades and the border is dashed. The text keeps its
+   contrast; dimming the whole card (opacity .55) put the description at
+   2.4:1, below the 4.5:1 the tokens promise (Lighthouse, 31 October). */
+.ach--locked{border-style:dashed}
+.ach--locked .ach__icon{opacity:.45}
+.ach--locked .ach__name{color:var(--fg-2)}
 .ach__icon{
   font-size:1.4rem;line-height:1;flex-shrink:0;
   width:32px;height:32px;display:flex;align-items:center;justify-content:center;

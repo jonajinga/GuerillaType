@@ -62,7 +62,10 @@
   font-family:var(--font-sans);font-size:var(--fs-200);
 }
 .theme-builder__pill--good{background:color-mix(in oklab, var(--good) 18%, transparent);color:var(--good)}
-.theme-builder__pill--bad {background:color-mix(in oklab, var(--bad) 18%, transparent);color:var(--bad)}
+/* The text takes 15% of the ink: the theme's red alone was 4.47:1 on its
+   own tint, just under 4.5 (Lighthouse, 31 October). Mixing toward the
+   ink raises it on light and dark themes alike. */
+.theme-builder__pill--bad {background:color-mix(in oklab, var(--bad) 18%, transparent);color:color-mix(in oklab, var(--bad) 85%, var(--fg-0))}
 .theme-builder__actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .theme-builder__name{
   /* NOTE: forms.css's input[type="text"] selector outranks this
