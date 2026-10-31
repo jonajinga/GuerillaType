@@ -27,7 +27,9 @@
    G. Choosing in the profile list reloaded the page on every arrow key
       (WCAG 3.2.2). A Switch button does it now.
    H. The home heading's word changed every four seconds forever, inside
-      a live region (WCAG 2.2.2). It settles within five seconds, silent.
+      a live region (WCAG 2.2.2). The home page is now the typing test
+      (plans/app.md, decision 13), with no heading that moves: nothing
+      on it speaks or changes by itself outside the test.
    I. Shortcuts: ? can be turned off (WCAG 2.1.4); on a Mac, Option+
       letter in the typing surface types instead of navigating.
    J. The features page no longer claims what the site does not do.
@@ -216,28 +218,24 @@ console.log("\nG. choosing a profile does not reload until Switch is pressed");
   await ctx.close();
 }
 
-console.log("\nH. the home heading settles, silently");
+console.log("\nH. the home page is the test, and nothing on it moves by itself");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
-  chk(await p.evaluate(() => !document.querySelector("[data-hero-rotor]").hasAttribute("aria-live")), "the changing word is not a live region");
-  // Nothing moves before somebody is there: the word plays on the first
-  // movement, key or touch (home-boot.js), not on load.
+  await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
   await p.waitForTimeout(1500);
-  const still = await p.evaluate(() => { const w = document.querySelector("[data-rotor-word]"); return { t: w.textContent, o: getComputedStyle(w).opacity }; });
-  chk(still.t === "better" && still.o === "1", "before any movement the word holds still, fully shown", JSON.stringify(still));
-  await p.mouse.move(200, 200);
-  await p.mouse.move(260, 240);
-  // The first change lands about 650 + 160 ms after the start.
-  const moved = await p.waitForFunction(() => document.querySelector("[data-rotor-word]").textContent !== "better", null, { timeout: 3000 })
-    .then(() => p.evaluate(() => document.querySelector("[data-rotor-word]").textContent)).catch(() => "better");
-  chk(moved !== "better", "a mouse movement starts it", moved);
-  await p.waitForTimeout(5000);
-  const w1 = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
-  await p.waitForTimeout(4500);
-  const w2 = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
-  chk(w1 === "better" && w2 === "better", "after five seconds it rests on its first word and stays", `${w1} / ${w2}`);
+  const h = await p.evaluate(() => ({
+    rotor: !!document.querySelector("[data-hero-rotor], [data-rotor-word]"),
+    lives: [...document.querySelectorAll("[aria-live]:not([aria-live='off'])")]
+      .filter((el) => !el.closest("#tt-stage, #toast, #tt-results"))
+      .map((el) => el.id || el.className),
+    h1: [...document.querySelectorAll("h1")].map((x) => x.textContent.trim()),
+    test: !!document.getElementById("tt-stage") && !!document.getElementById("tt-mode-bar"),
+  }));
+  chk(h.test && !h.rotor, "the home page is the test, with no heading that changes", JSON.stringify(h));
+  chk(h.lives.length === 0, "nothing outside the test is a live region", JSON.stringify(h.lives));
+  chk(h.h1.length === 1, "one heading, for a screen reader", JSON.stringify(h.h1));
   await ctx.close();
 }
 

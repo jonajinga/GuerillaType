@@ -1930,7 +1930,7 @@ window.ttToggleAutoAdvance = () => {
   syncAutoAdvanceButton();
   Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
   const what = AUTO_ADVANCE_LABELS[key] || key;
-  toast(next ? `Auto-advance on for ${what}. Esc or Stop still shows your results.` : `Auto-advance off for ${what}.`);
+  toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
   if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
 };

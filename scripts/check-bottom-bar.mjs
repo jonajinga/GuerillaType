@@ -362,7 +362,7 @@ console.log("\nF. the header while typing");
   await q.waitForTimeout(400);
   const away = await q.evaluate(() => {
     const h = document.getElementById("site-header").getBoundingClientRect();
-    const bar = document.querySelector(".practice-bar");
+    const bar = document.querySelector("#tt-bar");
     const barBottom = bar && getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().bottom : 0;
     const text = document.getElementById("tt-stage").getBoundingClientRect();
     return { focus: document.activeElement.id, headerBottom: Math.round(h.bottom), gap: Math.round(text.top - barBottom), away: document.body.hasAttribute("data-header-away") };
@@ -375,7 +375,8 @@ console.log("\nF. the header while typing");
   const y2 = await q.evaluate(() => window.scrollY);
   chk(y1 === y2, "nothing moves once typing starts", `${y1} -> ${y2}`);
   await q.evaluate(() => document.getElementById("tt-input").blur());
-  await q.evaluate(() => { const b = document.querySelector('[data-action="stop"], .practice-bar__action--stop'); if (b) b.click(); });
+  // The phone's end button, in the line above the text while a run is going.
+  await q.evaluate(() => { const b = document.querySelector("[data-tt-stop]"); if (b) b.click(); });
   await q.waitForTimeout(600);
   const back = await q.evaluate(() => ({ running: document.body.hasAttribute("data-running"), away: document.body.hasAttribute("data-header-away"), top: Math.round(document.getElementById("site-header").getBoundingClientRect().top), pos: getComputedStyle(document.getElementById("site-header")).position }));
   chk(!back.running && !back.away && back.pos === "sticky" && back.top === 0, "when the run ends the header is back at the top", JSON.stringify(back));

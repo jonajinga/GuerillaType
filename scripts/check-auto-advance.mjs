@@ -3,7 +3,8 @@
 
    What must hold, in the order a user meets it:
 
-     A. The toolbar has an Auto button, off by default, hidden in zen.
+     A. The More menu above the text has Auto-advance (a menu item
+        that is checked or not), off by default, hidden in zen.
      B. Clicking it writes preferences.autoAdvance.<mode> = true on the
         active profile, and the Settings page shows the same switch on.
      C. With it on, finishing segment 0 of a custom text does NOT show the
@@ -154,10 +155,25 @@ const autoMap = () => page.evaluate(() => {
   return (p && p.preferences && p.preferences.autoAdvance) || {};
 });
 
-// A. Button present, off, and hidden in zen.
+/* Auto-advance is an item in the More menu above the text (plans/app.md,
+   decision 17 of 17 October 2026): open the menu, then press it. The
+   menu closes again on a choice. */
+async function pressAuto(pg, { tap = false } = {}) {
+  /* While a run is going the bar steps aside; a mouse move brings it
+     back, as it does for anyone reaching for it. */
+  if (!tap) { await pg.mouse.move(300, 300); await pg.mouse.move(320, 310); await pg.waitForTimeout(200); }
+  const open = await pg.$eval("#tt-more-menu", (m) => !m.hidden).catch(() => false);
+  if (!open) { if (tap) await pg.tap("#tt-more"); else await pg.click("#tt-more"); }
+  if (tap) await pg.tap("#tt-autoadvance", { force: true });
+  else await pg.click("#tt-autoadvance", { force: true, timeout: 5000 });
+  await pg.waitForTimeout(50);
+}
+const autoShown = (pg) => pg.$eval("#tt-autoadvance", (el) => !el.hidden && !el.closest("[hidden]:not(#tt-more-menu)")).catch(() => false);
+
+// A. Item present, off, and hidden in zen.
 await openSeg(0);
-const btnVisible = await page.isVisible("#tt-autoadvance");
-chk(btnVisible, "A. toolbar has an Auto button on a custom text");
+const btnVisible = await autoShown(page);
+chk(btnVisible, "A. More has Auto-advance on a custom text");
 if (!btnVisible) {
   /* Nothing below can run without the button; report the counts
      instead of dying on the first click with a Playwright stack. */
@@ -167,15 +183,15 @@ if (!btnVisible) {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(1);
 }
-chk((await page.getAttribute("#tt-autoadvance", "aria-pressed")) === "false", "A. it starts off");
+chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "false", "A. it starts off");
 await page.goto(`${B}/practice/?mode=zen`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
-chk(!(await page.isVisible("#tt-autoadvance")), "A. hidden in zen (nothing to advance to)");
+chk(!(await autoShown(page)), "A. hidden in zen (nothing to advance to)");
 
 // B. Clicking it persists per mode; Settings agrees.
 await openSeg(0);
-await page.click("#tt-autoadvance");
-chk((await page.getAttribute("#tt-autoadvance", "aria-pressed")) === "true", "B. click turns it on");
+await pressAuto(page);
+chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "B. click turns it on");
 let map = await autoMap();
 chk(map.custom === true, "B. saved as preferences.autoAdvance.custom", JSON.stringify(map));
 chk(map.time !== true, "B. other modes untouched");
@@ -191,7 +207,7 @@ chk(map.words === true && map.custom === true, "B. Settings switch writes the sa
 
 // C. Finish segment 0 -> segment 1 in place, no card.
 await openSeg(0);
-chk((await page.getAttribute("#tt-autoadvance", "aria-pressed")) === "true", "C. switch is remembered on reload");
+chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "C. switch is remembered on reload");
 const t0 = await typeAll();
 chk(t0.startsWith("Alpha"), "C. segment 0 rendered", JSON.stringify(t0));
 // D. Trailing keystroke inside the swap window must be dropped.
@@ -238,8 +254,8 @@ chk(/Text finished/i.test(endText), "F. final segment says the text is finished"
 
 // G. Switch off -> old behaviour.
 await openSeg(0);
-await page.click("#tt-autoadvance");
-chk((await page.getAttribute("#tt-autoadvance", "aria-pressed")) === "false", "G. click turns it off");
+await pressAuto(page);
+chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "false", "G. click turns it off");
 await page.click(".tt-stage").catch(() => {});
 await typeAll();
 await page.waitForTimeout(900);
@@ -250,7 +266,7 @@ chk(!!nextHref && /seg=1/.test(nextHref), "G. Next segment link is back", nextHr
 // H. Words mode restarts in place with fresh text.
 await page.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
-chk((await page.getAttribute("#tt-autoadvance", "aria-pressed")) === "true", "H. words switch (set on Settings) is on");
+chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "H. words switch (set on Settings) is on");
 await page.click(".tt-stage").catch(() => {});
 const w0 = await typeAll();
 await page.waitForTimeout(900);
@@ -379,7 +395,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   }, { q });
   await page.goto(`${B}/practice/?mode=custom&custom=c_quote&seg=0&from=quote`, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 8000 });
-  chk((await page.getAttribute("#tt-autoadvance", "aria-pressed")) === "true", "N. quote switch is on for a custom-pipeline quote");
+  chk((await page.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "N. quote switch is on for a custom-pipeline quote");
   await page.click(".tt-stage").catch(() => {});
   const before = await typeWithErrors(0);
   await page.waitForTimeout(1500);
@@ -406,7 +422,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   });
   await page.goto(`${B}/practice/?book=${book.slug}&ch=0&p=${encodeURIComponent(book.first)}`, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 8000 });
-  chk(await page.isVisible("#tt-autoadvance") && (await page.getAttribute("#tt-autoadvance", "aria-disabled")) === null, "M. Auto button available in paragraph mode");
+  chk(await autoShown(page) && (await page.getAttribute("#tt-autoadvance", "aria-disabled")) === null, "M. Auto-advance available in paragraph mode");
   const hdr0 = (await page.textContent(".tt-book-page").catch(() => "")) || "";
   chk(new RegExp(`Paragraph 1 of ${book.total}`).test(hdr0), "M. header counts paragraphs, not pages", JSON.stringify(hdr0.trim()));
   await page.click(".tt-stage").catch(() => {});
@@ -466,14 +482,14 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   });
   await mobile.reload({ waitUntil: "networkidle" });
-  await mobile.waitForSelector("#tt-autoadvance", { timeout: 8000 });
+  await mobile.waitForSelector("#tt-autoadvance", { state: "attached", timeout: 8000 });
   // force: Playwright refuses to tap an aria-disabled element; a real
   // finger does not, since aria-disabled is not the disabled property.
-  await mobile.tap("#tt-autoadvance", { force: true });
+  await pressAuto(mobile, { tap: true });
   await mobile.waitForTimeout(300);
   const tapped = await mobile.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.autoAdvance);
   chk(!tapped || tapped.words !== true, "L. a tap on it writes nothing", JSON.stringify(tapped));
-  chk((await mobile.getAttribute("#tt-autoadvance", "aria-pressed")) === "false", "L. and does not light it");
+  chk((await mobile.getAttribute("#tt-autoadvance", "aria-checked")) === "false", "L. and does not light it");
   await mobile.close();
 }
 
@@ -541,19 +557,19 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     chk((await dMap()).words === true, `O. ${c.name}: Settings switch written`);
     await d.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
     await d.waitForSelector(".tt-char", { timeout: 8000 });
-    chk((await d.getAttribute("#tt-autoadvance", "aria-pressed")) === "true", `O. ${c.name}: header shows the Settings switch on`);
+    chk((await d.getAttribute("#tt-autoadvance", "aria-checked")) === "true", `O. ${c.name}: header shows the Settings switch on`);
     chk(await d.evaluate(() => document.activeElement && document.activeElement.id === "tt-input"), `O. ${c.name}: the surface took focus by itself`);
     // Bug 2: a click on the header button toasted "needs a keyboard".
     // force: an aria-disabled button would stall Playwright's click for
     // 30 s and crash the run; a forced click lets the toast check speak.
-    await d.click("#tt-autoadvance", { force: true, timeout: 5000 });
+    await pressAuto(d);
     await d.waitForTimeout(200);
     const said = (await d.textContent("#toast").catch(() => "")) || "";
     chk(!/needs a keyboard/i.test(said), `O. ${c.name}: no "needs a keyboard" refusal`, JSON.stringify(said.trim()));
-    chk((await d.getAttribute("#tt-autoadvance", "aria-pressed")) === "false" && (await dMap()).words !== true, `O. ${c.name}: header click turns it off`);
-    await d.click("#tt-autoadvance", { force: true, timeout: 5000 });
+    chk((await d.getAttribute("#tt-autoadvance", "aria-checked")) === "false" && (await dMap()).words !== true, `O. ${c.name}: header click turns it off`);
+    await pressAuto(d);
     await d.waitForTimeout(200);
-    chk((await d.getAttribute("#tt-autoadvance", "aria-pressed")) === "true" && (await dMap()).words === true, `O. ${c.name}: and back on`);
+    chk((await d.getAttribute("#tt-autoadvance", "aria-checked")) === "true" && (await dMap()).words === true, `O. ${c.name}: and back on`);
     // The run must flow into the next one, which must be typable at once.
     await d.click(".tt-stage").catch(() => {});
     const before = await dText();
@@ -636,7 +652,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     await kb.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
     await kb.waitForSelector(".tt-char", { timeout: 8000 });
     chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) !== "true", "P. the Auto button is a live switch after reload");
-    chk((await kb.getAttribute("#tt-autoadvance", "aria-pressed")) === "true", "P. and shows the Settings switch on");
+    chk((await kb.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "P. and shows the Settings switch on");
     chk(await kb.evaluate(() => document.activeElement && document.activeElement.id === "tt-input"),
       "P. the surface took focus by itself, with no tap");
     chk((await kb.getAttribute("#tt-stage", "data-mobile-waiting")) !== "true", "P. and is not waiting for one");
@@ -681,14 +697,14 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     chk(started === "running" && wrong === 0, "P. the first key starts the next run cleanly", `state=${started} incorrect=${wrong}`);
 
     // The header button is a real switch here, not the refusal toast.
-    await kb.click("#tt-autoadvance", { force: true, timeout: 5000 });
+    await pressAuto(kb);
     await kb.waitForTimeout(250);
     const said = (await kb.textContent("#toast").catch(() => "")) || "";
     chk(!/needs a keyboard/i.test(said), "P. the header button does not refuse", JSON.stringify(said.trim().slice(0, 80)));
     /* The stored map as well as the button: the refusal path leaves
        aria-pressed at "false" too, so the attribute alone cannot tell
        "turned it off" from "would not touch it". */
-    chk((await kb.getAttribute("#tt-autoadvance", "aria-pressed")) === "false"
+    chk((await kb.getAttribute("#tt-autoadvance", "aria-checked")) === "false"
       && (await kbPrefs()).autoAdvance.words === false,
       "P. it turns auto-advance off, in the profile and on the button",
       JSON.stringify((await kbPrefs()).autoAdvance));
