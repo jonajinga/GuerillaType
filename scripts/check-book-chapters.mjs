@@ -127,7 +127,14 @@ chk(blankTitles === 0, "no chapter anywhere is untitled", `${blankTitles} chapte
 
    9 + 12 + 8 + 1 + 1 = 31. See scripts/ingest-books.mjs stripHeader()
    and dropApparatusParagraphs(). */
-chk(totalChapters >= 11887, "corpus chapter count has not gone backwards", `${totalChapters}`);
+/* Lowered again, from 11887 to 8605, on 2026-11-01, for one book:
+     roderick-hudson     3295 -> 13   the file held Ariosto's Orlando
+                                      Furioso (Gutenberg #615), one
+                                      stanza per chapter, under Henry
+                                      James's title; it is now his novel
+                                      (#176), in its own thirteen
+                                      chapters -- 3282 */
+chk(totalChapters >= 8605, "corpus chapter count has not gone backwards", `${totalChapters}`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
