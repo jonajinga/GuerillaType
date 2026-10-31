@@ -1,0 +1,14 @@
+/* The one mark of a run in progress: data-running on <body>, from the
+   first key of a test or game until it ends, paused or not.
+
+   The typing engine (practice page, home page) and every game set it
+   through here, and the navigation reads it (plans/navigation.md,
+   sections 5 and 7): the desktop header fades, the phone header scrolls
+   away, and the bottom bar steps aside. Nothing else about a run lives
+   here; the engine and the games keep their own state. */
+export function setRunning(on) {
+  const b = typeof document !== "undefined" && document.body;
+  if (!b) return;
+  if (on) { if (!b.hasAttribute("data-running")) b.setAttribute("data-running", ""); }
+  else if (b.hasAttribute("data-running")) b.removeAttribute("data-running");
+}

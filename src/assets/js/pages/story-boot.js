@@ -5,6 +5,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setRunning } from "../util/run-state.js";
 
 const PASSAGES = [
   { id: "alice-open", title: "Alice's Adventures in Wonderland — opening", source: "Lewis Carroll, 1865",
@@ -131,7 +132,7 @@ function startRound() {
   cursor = 0;
   correctChars = 0;
   totalChars = 0;
-  running = true;
+  running = true; setRunning(true);
   startTs = performance.now();
   sourceEl.textContent = passage.title + " — " + passage.source;
   startBtn.hidden = true;
@@ -145,7 +146,7 @@ function startRound() {
 }
 
 function finishPassage() {
-  running = false;
+  running = false; setRunning(false);
   const elapsedMs = performance.now() - startTs;
   const wpm = elapsedMs > 0 ? Math.round((correctChars / 5) / (elapsedMs / 60000)) : 0;
   const acc = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
@@ -176,7 +177,7 @@ function finishPassage() {
 }
 
 function reset() {
-  running = false;
+  running = false; setRunning(false);
   cursor = 0;
   words = [];
   correctChars = 0;
