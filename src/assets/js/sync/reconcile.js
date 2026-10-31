@@ -211,16 +211,28 @@ export function planSync(locals, manifest, ctx) {
 
 /* A sentence for the Account card. Says what did NOT happen when
    something failed, because "synced" with one profile silently left
-   behind is worse than no message. */
+   behind is worse than no message.
+
+   "Everything is up to date" only when it is: not when a profile could
+   not be synced, and not when a profile on this device is waiting for
+   the person to say whether it goes into the account (`pending`, a
+   count; the question itself is shown under this sentence). The card
+   used to say it directly above "Default on this device has progress
+   that is not in your account". */
 export function describeSync(result) {
   const r = obj(result);
+  const failed = arr(r.failed).length;
+  const pending = Number(r.pending) > 0 ? Number(r.pending) : 0;
   const parts = [];
   if (r.adopted) parts.push(`${r.adopted} profile${r.adopted === 1 ? "" : "s"} brought to this device`);
   if (r.uploaded) parts.push(`${r.uploaded} uploaded`);
   if (r.merged) parts.push(`${r.merged} updated from your other devices`);
   if (r.dropped) parts.push(`${r.dropped} removed because ${r.dropped === 1 ? "it was" : "they were"} deleted on another device`);
-  let msg = parts.length ? parts.join(", ") + "." : "Everything is up to date.";
-  msg = msg.charAt(0).toUpperCase() + msg.slice(1);
-  if (arr(r.failed).length) msg += ` ${r.failed.length} could not be synced and will be tried again; nothing was lost.`;
-  return msg;
+  const said = [];
+  if (parts.length) said.push(parts.join(", ") + ".");
+  else if (!failed && !pending) said.push("Everything is up to date.");
+  if (failed) said.push(`${failed} could not be synced and will be tried again; nothing was lost.`);
+  if (pending) said.push(`${pending} profile${pending === 1 ? " on this device is" : "s on this device are"} waiting for your answer below.`);
+  const msg = said.join(" ");
+  return msg.charAt(0).toUpperCase() + msg.slice(1);
 }

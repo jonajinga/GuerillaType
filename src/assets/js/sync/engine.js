@@ -38,7 +38,7 @@
      this cycle instead of being left out of the fold, because leaving a
      device out would subtract its work from the totals. */
 
-import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT } from "../storage.js";
+import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST, KEY_SYNC_SENDING } from "../storage.js";
 import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId } from "../profiles.js";
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
@@ -113,6 +113,35 @@ function clearDirty(id, seenStamp) {
   writeJson(KEY_SYNC_DIRTY, m, !Object.keys(m).length);
 }
 
+/* Which profiles a tab of this browser is uploading right now:
+   { profileId: ms }. Written before the cycle reads the profile it will
+   send and removed when the send has landed, so a note that is present
+   covers every copy that could still be on its way. A tab that is
+   closing reads it (flushOnHide): its own send goes at once, but if
+   another tab's older copy may land after it, the profile stays queued
+   so the newest copy is sent again. A note older than two minutes is
+   from a tab that died mid-upload and is ignored. */
+const SENDING_STALE_MS = 2 * 60 * 1000;
+function readSending() {
+  const v = readJson(KEY_SYNC_SENDING, {});
+  return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+}
+function markSending(id) {
+  const m = readSending();
+  m[id] = Date.now();
+  writeJson(KEY_SYNC_SENDING, m, false);
+}
+function clearSending(id) {
+  const m = readSending();
+  if (!(id in m)) return;
+  delete m[id];
+  writeJson(KEY_SYNC_SENDING, m, !Object.keys(m).length);
+}
+function sendingElsewhere(id) {
+  const at = Number(readSending()[id]);
+  return at > 0 && Date.now() - at < SENDING_STALE_MS;
+}
+
 /* Deletions that have not reached the account yet: [{ id, account }].
    Written by profiles.js at the moment a synced profile is deleted, so a
    deletion made while signed out, or offline, is still delivered. */
@@ -133,6 +162,64 @@ function lastLook() {
   return v && user && v.account === user.id && typeof v.at === "number" ? v.at : 0;
 }
 const hasWork = () => Object.keys(readDirty()).length > 0 || myDeletes().length > 0;
+
+/* The manifest, and what it costs to ask for it again.
+
+   Most looks at the account find nothing new: the page was opened, or
+   this device has just uploaded and nobody else has done anything. The
+   server keeps a revision per account that changes whenever anything the
+   manifest lists changes (workers/api migration 0009), and every manifest
+   says which revision it is. This browser keeps the last one it read,
+   with its revision, and sends the revision back. If the account is
+   still there, the answer is "unchanged" (one database read on the
+   server, nothing listed), and the cycle plans from the copy held here,
+   which is exactly what the server would have sent. Everything else in
+   the cycle runs as usual: queued deletions are delivered first, dirty
+   profiles are uploaded, and a download that failed last time is tried
+   again, because the plan is made from the profiles as they are now.
+
+   Kept as the fields planning reads and nothing else, whichever way the
+   manifest arrived, so a cycle plans identically from a fresh manifest
+   and from the held copy of it. One storage value holds both the
+   revision and the manifest, so they can never be from different
+   moments; a write the browser refuses leaves the previous pair, which
+   is still a true pair, and costs nothing but a full read next time. */
+const compactManifest = (m) => ({
+  profiles: (Array.isArray(m && m.profiles) ? m.profiles : []).filter((r) => r && typeof r.id === "string").map((r) => ({
+    id: r.id, name: typeof r.name === "string" ? r.name : "",
+    devices: (Array.isArray(r.devices) ? r.devices : []).filter((d) => d && typeof d.deviceId === "string")
+      .map((d) => ({ deviceId: d.deviceId, updatedAt: d.updatedAt })),
+  })),
+  deleted: (Array.isArray(m && m.deleted) ? m.deleted : []).filter((d) => d && typeof d.id === "string")
+    .map((d) => ({ id: d.id, deletedAt: d.deletedAt })),
+});
+function heldManifest(account) {
+  const v = readJson(KEY_SYNC_MANIFEST, null);
+  if (!v || v.account !== account || typeof v.rev !== "string" || !v.rev) return null;
+  const m = v.manifest;
+  if (!m || !Array.isArray(m.profiles) || !Array.isArray(m.deleted)) return null;
+  return v;
+}
+function holdManifest(account, rev, manifest) {
+  if (typeof rev === "string" && rev) writeJson(KEY_SYNC_MANIFEST, { account, rev, manifest }, false);
+  // A server that sent no revision: nothing to hold it against.
+  else writeJson(KEY_SYNC_MANIFEST, null, true);
+}
+async function readManifest(account) {
+  const held = heldManifest(account);
+  let got = await apiFetch(held ? `/sync?rev=${enc(held.rev)}` : "/sync", { quiet: true });
+  if (got && got.unchanged === true) {
+    if (held && got.rev === held.rev) return { manifest: held.manifest, unchanged: true };
+    // "Unchanged" from something this browser does not hold: ask in full.
+    got = await apiFetch("/sync", { quiet: true });
+  }
+  const manifest = compactManifest(got);
+  // Somebody else signed in while this was being asked: the answer is
+  // theirs, and is not kept under this account's name. (The cycle stops
+  // before using it; see the check after the downloads.)
+  if (sessionIsStill(account)) holdManifest(account, got && got.rev, manifest);
+  return { manifest, unchanged: false };
+}
 
 /* ---------------- bytes ---------------- */
 
@@ -244,9 +331,9 @@ async function cycle() {
     }
   }
 
-  // 2. What the account has.
+  // 2. What the account has: the copy held here when nothing has changed.
   let manifest;
-  try { manifest = await apiFetch("/sync", { quiet: true }); }
+  try { ({ manifest } = await readManifest(account)); }
   catch (e) { return give(e, result); }
   const remote = new Map((manifest.profiles || []).filter((r) => r && r.id).map((r) => [r.id, r]));
   const devicesOf = (id) => ((remote.get(id) || {}).devices || []).filter((d) => d && d.deviceId);
@@ -290,15 +377,22 @@ async function cycle() {
     return result;
   }
 
-  // 5. Upload this device's contribution, read fresh.
+  // 5. Upload this device's contribution, read fresh. The note that
+  // this tab is sending goes first, then the stamp, then the profile, so
+  // anything the note does not cover was saved after the read and is in
+  // the stamp.
   for (const u of applied.uploads) {
     if (!user || user.id !== account) return result;
-    const p = getProfiles().find((x) => x.id === u.id);
-    if (!p || !isMine(p)) continue;
-    const stamp = readDirty()[u.id];
+    markSending(u.id);
     try {
+      const stamp = readDirty()[u.id];
+      const p = getProfiles().find((x) => x.id === u.id);
+      if (!p || !isMine(p)) continue;
       await upload(p, deviceId, u.resurrect, false);
       clearDirty(u.id, stamp);
+      // Saved again while this copy was on its way, in this tab or a
+      // closing one: send the newer copy shortly, not on the next page.
+      if (u.id in readDirty()) runAgain = true;
       result.uploaded++;
     } catch (e) {
       if (stopsEverything(e)) return give(e, result);
@@ -306,6 +400,8 @@ async function cycle() {
       // cycle sees the record of that and decides properly.
       if (e instanceof ApiError && e.status === 409) { runAgain = true; continue; }
       result.failed.push({ id: u.id, error: errText(e) });
+    } finally {
+      clearSending(u.id);
     }
   }
 
@@ -313,7 +409,7 @@ async function cycle() {
   setState({
     status: result.failed.length ? "partial" : "ok",
     at: new Date().toISOString(),
-    message: describeSync(result),
+    message: describeSync({ ...result, pending: applied.pending.length }),
     pending: applied.pending,
     failed: result.failed,
   });
@@ -606,7 +702,19 @@ function onProfileDeleted() {
 /* The tab is going away. The ordinary upload may not get to finish, so
    send what is waiting in requests the browser is allowed to complete
    after the page is gone. Those have a small size limit; a profile over
-   it simply stays queued and goes on the next page load. */
+   it simply stays queued and goes on the next page load.
+
+   Sent at once, from the event itself. A closing tab runs nothing that
+   waits for a later task: sent from inside a Web Lock (granted later,
+   never at once), the request did not leave the browser at all when
+   the tab was closed or navigated away. Tested on 31 October.
+
+   Another tab may be uploading an older copy of the same profile at
+   this moment. If that copy landed after this one it would replace it,
+   so this send must not clear the queue: the profile stays queued, the
+   other tab sees the newer stamp when its own upload lands and sends
+   the newest copy again (cycle, step 5), and if that tab is gone too,
+   the next page load sends it. */
 function flushOnHide() {
   if (!user || document.visibilityState !== "hidden" || inFlight) return;
   if (!sessionIsStill(user.id)) return;
@@ -619,7 +727,8 @@ function flushOnHide() {
     const p = list.find((x) => x.id === id);
     if (!p || !isMine(p)) continue;
     const stamp = dirty[id];
-    upload(p, deviceId, false, true).then((sent) => { if (sent) clearDirty(id, stamp); }, () => {});
+    const keep = sendingElsewhere(id);
+    upload(p, deviceId, false, true).then((sent) => { if (sent && !keep) clearDirty(id, stamp); }, () => {});
   }
 }
 function lookOnReturn() {
@@ -693,5 +802,6 @@ export function forgetAccount(accountId) {
   const rest = readDeletes().filter((d) => d.account !== accountId);
   writeJson(KEY_SYNC_DELETES, rest, !rest.length);
   writeJson(KEY_SYNC_AT, null, true);
+  if (heldManifest(accountId)) writeJson(KEY_SYNC_MANIFEST, null, true);
   stopSync();
 }

@@ -316,4 +316,9 @@ test("the summary says what happened, and says so when something was left behind
   const partial = describeSync({ uploaded: 1, failed: [{ id: "x" }] });
   assert.match(partial, /^1 uploaded\. 1 could not be synced and will be tried again; nothing was lost\.$/);
   assert.match(describeSync({ failed: [{ id: "x" }, { id: "y" }] }), /2 could not be synced/);
+  // Never "up to date" next to something that is not.
+  assert.equal(describeSync({ failed: [{ id: "x" }, { id: "y" }] }), "2 could not be synced and will be tried again; nothing was lost.");
+  assert.equal(describeSync({ pending: 1 }), "1 profile on this device is waiting for your answer below.");
+  assert.equal(describeSync({ uploaded: 1, pending: 2 }), "1 uploaded. 2 profiles on this device are waiting for your answer below.");
+  assert.equal(describeSync({ pending: 0 }), "Everything is up to date.");
 });

@@ -74,6 +74,11 @@ for a sign-in redirect, so that matters.
   bytes, then records them with a statement that only succeeds if the
   account exists and the profile has no deletion record; if it fails, the
   upload removes its own bytes. See `push` in `src/sync/routes.ts`.
+- **An unchanged manifest costs one read.** Each account has a sync
+  revision that triggers on the two manifest tables move with every write
+  (migration 0009). `GET /sync?rev=<the one the client holds>` answers
+  `{ unchanged: true, rev }` from the session lookup when it is current. A
+  session's last-used time is written at most every five minutes.
 - **Retention is enforced, hourly.** `src/sweep.ts`, on a Cron Trigger.
   Signed-out sessions are deleted at once, expired ones within the hour; a
   used sign-in link once it expires, an unused one about a day after it
@@ -100,7 +105,7 @@ for a sign-in redirect, so that matters.
 | POST | `/auth/logout` | optional | delete this session; idempotent |
 | POST | `/auth/logout-all` | yes | delete every session for the user |
 | DELETE | `/auth/account` | yes | erase the account and everything stored for it |
-| GET | `/sync` | yes | which profile blobs the account has, and which profiles were deleted |
+| GET | `/sync[?rev=]` | yes | which profile blobs the account has, which profiles were deleted, and the account's revision; `{ unchanged: true }` when `rev` is current |
 | PUT | `/sync/:profileId?device=&name=` | yes | write this device's blob; 409 if the profile was deleted, unless `resurrect=1` |
 | GET | `/sync/:profileId/:deviceId` | yes | read one device's blob |
 | DELETE | `/sync/:profileId` | yes | forget a profile on every device, and remember that it was forgotten |
