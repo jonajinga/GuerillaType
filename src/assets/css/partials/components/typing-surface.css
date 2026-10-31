@@ -466,8 +466,7 @@ html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180
    the text opens the keyboard. The prompt shows only before a run, and
    only where a key can start one. */
 .tt-focus-prompt{display:none}
-.tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
-html[data-touch="true"] .tt-stage .tt-focus-prompt{display:none}
+html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
 
 /* Toolbar above the surface */
 .tt-toolbar{display:flex;justify-content:center;align-items:center;gap:.65rem;flex-wrap:wrap;color:var(--fg-2);font-size:var(--fs-200);margin-bottom:var(--space-3)}

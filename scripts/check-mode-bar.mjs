@@ -1,0 +1,401 @@
+#!/usr/bin/env node
+/* The home page as the test, and the mode bar (plans/app.md, 4a and 4b;
+   decisions 13 to 19 of 31 October 2026).
+
+     A. The home page and the practice page are the same test: the bar
+        sits directly above the text, and every mode is one click away;
+        once in a mode, every length for it is one click away. Each click
+        starts that test, puts it in the address and remembers it.
+     B. The custom value: a number of seconds or words, applied on Enter,
+        kept within its limits, shown in the accent with no preset
+        checked.
+     C. A screen reader hears radio groups (Mode, Seconds, Words, Quote
+        length), a group of two toggle buttons (Extras) and a named word
+        list; each radio group is one Tab stop, all before the text; the
+        arrow keys move inside a group and choose, and focus stays.
+     D. The bar fits a 320 px screen with no sideways scroll, folded into
+        one button that says what the test is.
+     E. On a phone that button opens a bottom sheet with the same groups
+        as large rows; a choice closes it, so do Escape and Back, and Back
+        leaves the page where it was.
+     F. Memory: a fresh browser starts on 30 seconds, timed; after a
+        choice, "/" opens on that test, in the first paint.
+     G. While a run is going only the timer or the words left show: the
+        bar is gone (and comes back when the run ends), speed and
+        accuracy stay hidden unless turned on in Settings.
+     H. The on-screen keyboard button: a toggle that shows or hides the
+        keyboard at once and is remembered.
+     I. Ready at once: with every module blocked, the page still shows
+        the text and the cursor, no "Loading" and no blur; on a phone no
+        "Tap here" bubble.
+     J. More is a menu: pause, end the test, auto-advance, full screen,
+        typing settings, how it works, feedback; Escape closes it and
+        returns to its button.
+     K. When a run ends the results card takes the text's place, and
+        Enter starts the next test.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
+          (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
+import { chromium } from "playwright";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 240) : ""}`);
+}
+
+const browser = await chromium.launch();
+const DESK = { viewport: { width: 1440, height: 900 } };
+const PHONE = {
+  viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+};
+
+const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 15000 });
+const surfaceText = (p) => p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+const firstTest = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:first-test") || "null"); } catch { return null; } });
+const query = (p) => p.evaluate(() => Object.fromEntries(new URLSearchParams(location.search)));
+const checked = (p, attr) => p.evaluate((a) => {
+  const el = document.querySelector(`#tt-mode-bar [role="radio"][${a}][aria-checked="true"]`);
+  return el ? el.getAttribute(a) : null;
+}, attr);
+/* Wait for the test a click asked for to be the one running. */
+async function settled(p, fn, arg) {
+  await p.waitForFunction(fn, arg, { timeout: 10000 }).catch(() => {});
+  await ready(p);
+}
+
+/* ── A, B, C, F, G, H, J, K: a desk ─────────────────────────────── */
+for (const path of ["/", "/practice/"]) {
+  console.log(`\n${path} at 1440x900`);
+  const ctx = await browser.newContext(DESK);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + path, { waitUntil: "load" });
+  await ready(p);
+
+  // F. A fresh browser: 30 seconds, timed.
+  chk(await checked(p, "data-mode") === "time" && await checked(p, "data-duration") === "30", "F. a fresh browser starts on 30 seconds, timed");
+  chk(await p.evaluate(() => window.__tt.mode === "time" && window.__tt.duration === 30000), "F. and the engine runs it");
+
+  // A. Where the bar sits.
+  const geo = await p.evaluate(() => {
+    const bar = document.getElementById("tt-bar").getBoundingClientRect();
+    const text = document.getElementById("tt-text").getBoundingClientRect();
+    return { barBottom: bar.bottom, textTop: text.top, barTop: bar.top, vh: innerHeight };
+  });
+  chk(geo.barBottom <= geo.textTop && geo.textTop - geo.barBottom < 90 && geo.barTop > 0 && geo.barTop < geo.vh / 2, "A. the bar sits directly above the text, near the top", JSON.stringify(geo));
+
+  // A. Every mode, one click; the address and the memory follow.
+  for (const mode of ["words", "quote", "zen", "adaptive", "time"]) {
+    await p.click(`#tt-mode-bar [data-mode="${mode}"]`);
+    await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
+    const q = await query(p);
+    const mem = await firstTest(p);
+    chk(await p.evaluate(() => window.__tt.mode) === mode && q.mode === mode && mem && mem.m === mode, `A. "${mode}" is one click: it runs, it is in the address and remembered`, JSON.stringify({ q, mem }));
+  }
+  // A. Every length for each mode, one click.
+  for (const [mode, attr, values] of [
+    ["time", "data-duration", ["15", "30", "60", "120"]],
+    ["words", "data-words", ["10", "25", "50", "100"]],
+  ]) {
+    await p.click(`#tt-mode-bar [data-mode="${mode}"]`).catch(() => {});
+    await settled(p, (m) => window.__tt && window.__tt.mode === m, mode);
+    const read = (m) => String(m === "time" ? window.__tt.duration / 1000 : window.__tt.wordsTarget);
+    for (const v of values) {
+      await p.click(`#tt-mode-bar [${attr}="${v}"]`);
+      await settled(p, ([m, want]) => window.__tt && String(m === "time" ? window.__tt.duration / 1000 : window.__tt.wordsTarget) === want, [mode, v]);
+      const got = await p.evaluate(read, mode);
+      const q = await query(p);
+      const key = mode === "time" ? "duration" : "words";
+      chk(got === v && q[key] === v && await checked(p, attr) === v, `A. ${mode} ${v} is one click, and in the address`, JSON.stringify({ got, q }));
+    }
+  }
+  await p.click('#tt-mode-bar [data-mode="quote"]');
+  await settled(p, () => window.__tt && window.__tt.mode === "quote");
+  for (const v of ["short", "medium", "long", "any"]) {
+    const before = await surfaceText(p);
+    await p.click(`#tt-mode-bar [data-quote="${v}"]`);
+    await p.waitForFunction((b) => {
+      const t = [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("");
+      return t && t !== b;
+    }, before, { timeout: 8000 }).catch(() => {});
+    const q = await query(p);
+    chk(q.mode === "quote" && q.quote === v && await checked(p, "data-quote") === v, `A. quote ${v} is one click, and in the address`, JSON.stringify(q));
+  }
+
+  // B. The custom value.
+  await p.click('#tt-mode-bar [data-mode="time"]');
+  await settled(p, () => window.__tt && window.__tt.mode === "time");
+  await p.fill('.mode-bar__custom[data-custom="duration"]', "45");
+  await p.press('.mode-bar__custom[data-custom="duration"]', "Enter");
+  await settled(p, () => window.__tt && window.__tt.duration === 45000);
+  const cus = await p.evaluate(() => {
+    const inp = document.querySelector('.mode-bar__custom[data-custom="duration"]');
+    return { dur: window.__tt.duration, value: inp.value, active: inp.dataset.active, presets: document.querySelectorAll('#tt-mode-bar [data-duration][aria-checked="true"]').length };
+  });
+  chk(cus.dur === 45000 && cus.value === "45" && cus.active === "true" && cus.presets === 0, "B. a custom 45 seconds runs, shown in the accent with no preset checked", JSON.stringify(cus));
+  chk((await query(p)).duration === "45" && (await firstTest(p)).d === 45, "B. and is in the address and remembered");
+  await p.fill('.mode-bar__custom[data-custom="duration"]', "99999");
+  await p.press('.mode-bar__custom[data-custom="duration"]', "Enter");
+  await settled(p, () => window.__tt && window.__tt.duration === 3600000);
+  chk(await p.evaluate(() => window.__tt.duration) === 3600000, "B. a number past the limit is held to it (an hour)");
+  await p.click('#tt-mode-bar [data-mode="words"]');
+  await settled(p, () => window.__tt && window.__tt.mode === "words");
+  await p.fill('.mode-bar__custom[data-custom="words"]', "7");
+  await p.press('.mode-bar__custom[data-custom="words"]', "Enter");
+  await settled(p, () => window.__tt && window.__tt.wordsTarget === 7);
+  const seven = (await surfaceText(p)).trim().split(/\s+/).length;
+  chk(seven === 7 && (await query(p)).words === "7", "B. a custom 7 words is a test of seven words", `${seven} words`);
+
+  // C. Roles, the Tab order and the arrows.
+  const roles = await p.evaluate(() => {
+    const groups = [...document.querySelectorAll('#tt-mode-bar [role="radiogroup"]')].map((g) => ({
+      name: document.getElementById(g.getAttribute("aria-labelledby"))?.textContent.trim(),
+      radios: g.querySelectorAll('[role="radio"]').length,
+      stops: [...g.querySelectorAll('[role="radio"]')].filter((r) => r.tabIndex === 0).length,
+      checkedOk: [...g.querySelectorAll('[role="radio"]')].every((r) => ["true", "false"].includes(r.getAttribute("aria-checked"))),
+    }));
+    const extras = document.querySelector('#tt-mode-bar [role="group"][data-group="extras"]');
+    const toggles = extras ? [...extras.querySelectorAll("button")].map((b) => b.getAttribute("aria-pressed")) : [];
+    const sel = document.getElementById("tt-wordlist");
+    const selName = sel && document.getElementById(sel.getAttribute("aria-labelledby"))?.textContent.trim();
+    const input = document.getElementById("tt-input");
+    const before = [...document.querySelectorAll("#tt-bar button, #tt-bar input, #tt-bar select")].every((el) => el.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const custom = [...document.querySelectorAll(".mode-bar__custom")].map((i) => i.getAttribute("aria-label"));
+    return { groups, extrasName: extras && document.getElementById(extras.getAttribute("aria-labelledby"))?.textContent.trim(), toggles, selName, before, custom };
+  });
+  chk(JSON.stringify(roles.groups.map((g) => g.name)) === JSON.stringify(["Mode", "Seconds", "Words", "Quote length"]), "C. four radio groups: Mode, Seconds, Words, Quote length", JSON.stringify(roles.groups));
+  chk(roles.groups.every((g) => g.radios >= 4 && g.stops === 1 && g.checkedOk), "C. each is one Tab stop, and every option says whether it is checked");
+  chk(roles.extrasName === "Extras" && roles.toggles.length === 2 && roles.toggles.every((t) => t === "true" || t === "false"), "C. punctuation and numbers are toggle buttons in a group named Extras", JSON.stringify(roles));
+  chk(roles.selName === "Word list" && roles.custom.every((n) => /^Custom /.test(n || "")), "C. the word list and the custom fields have names", JSON.stringify(roles));
+  chk(roles.before, "C. every control of the bar comes before the text in the Tab order");
+  await p.focus('#tt-mode-bar [data-mode][aria-checked="true"]');
+  const fromMode = await p.evaluate(() => document.activeElement.dataset.mode);
+  await p.keyboard.press("ArrowRight");
+  await p.waitForTimeout(400);
+  await ready(p);
+  const arrow = await p.evaluate(() => ({ focus: document.activeElement.dataset.mode || document.activeElement.id, mode: window.__tt.mode, checked: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode }));
+  chk(fromMode === "words" && arrow.mode === "quote" && arrow.checked === "quote" && arrow.focus === "quote", "C. Right moves to the next mode, chooses it, and focus stays in the group", JSON.stringify({ fromMode, ...arrow }));
+  await p.keyboard.press("ArrowLeft");
+  await settled(p, () => window.__tt && window.__tt.mode === "words");
+  chk(await p.evaluate(() => document.activeElement.dataset.mode) === "words", "C. Left moves back");
+  await p.keyboard.press("Tab");
+  chk(await p.evaluate(() => document.activeElement.dataset.words != null), "C. Tab goes on to the next group, at its checked option");
+
+  // F. Memory: the home page opens on the chosen test, in the first paint.
+  await p.click('#tt-mode-bar [data-mode="words"]').catch(() => {});
+  await p.click('#tt-mode-bar [data-words="50"]');
+  await settled(p, () => window.__tt && window.__tt.wordsTarget === 50);
+  await p.route("**/assets/js/**", (r) => r.abort());
+  await p.goto(B + "/", { waitUntil: "load" });
+  const early = await p.evaluate(() => ({
+    mode: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode,
+    words: document.querySelector('#tt-mode-bar [data-words][aria-checked="true"]')?.dataset.words,
+    count: [...document.querySelectorAll("#tt-text .tt-word")].length,
+    summary: document.getElementById("tt-mode-summary-text").textContent,
+  }));
+  chk(early.mode === "words" && early.words === "50" && early.count === 50 && early.summary === "Words · 50", "F. \"/\" opens on the test chosen last, before any module loads", JSON.stringify(early));
+  await p.unroute("**/assets/js/**");
+
+  // I. Ready at once, with every module blocked.
+  await p.evaluate(() => localStorage.removeItem("tt:first-test"));
+  await p.route("**/assets/js/**", (r) => r.abort());
+  await p.goto(B + path, { waitUntil: "load" });
+  const first = await p.evaluate(() => {
+    const caret = document.querySelector("#tt-text .tt-caret");
+    const text = document.getElementById("tt-text");
+    return {
+      chars: document.querySelectorAll("#tt-text .tt-char").length,
+      caret: !!caret && getComputedStyle(caret).display !== "none" && caret.getBoundingClientRect().height > 0,
+      hint: document.getElementById("tt-hint").textContent,
+      filter: getComputedStyle(text).filter,
+      focused: document.activeElement && document.activeElement.id,
+    };
+  });
+  chk(first.chars > 100 && first.caret, "I. with every module blocked, the text and the cursor are on screen", JSON.stringify(first));
+  chk(!/loading/i.test(first.hint) && (first.filter === "none" || first.filter === ""), "I. no \"Loading\" and no blur", JSON.stringify(first));
+  chk(first.focused === "tt-input", "I. and the text has the keyboard", first.focused);
+  await p.unroute("**/assets/js/**");
+  // I. Keys typed before the modules are ready are typed into the test.
+  await p.route("**/assets/js/pages/practice-boot.js*", async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
+  await p.goto(B + path, { waitUntil: "domcontentloaded" });
+  await p.waitForSelector("#tt-text .tt-char");
+  const pre = await surfaceText(p);
+  await p.keyboard.type(pre.slice(0, 6), { delay: 60 });
+  await ready(p);
+  await p.waitForTimeout(200);
+  const typed = await p.evaluate(() => ({ cursor: window.__tt.cursor, running: window.__tt.running, same: window.__tt.target }));
+  chk(typed.cursor === 6 && typed.running && typed.same.startsWith(pre.slice(0, 20)), "I. keys typed before the page's script loaded count, in the same words", JSON.stringify({ cursor: typed.cursor, running: typed.running }));
+  await p.unroute("**/assets/js/pages/practice-boot.js*");
+  await p.keyboard.press("Escape");
+
+  // G. During a run.
+  await p.goto(B + path + "?mode=time&duration=15", { waitUntil: "load" });
+  await ready(p);
+  const t = await surfaceText(p);
+  await p.keyboard.type(t.slice(0, 8), { delay: 60 });
+  await p.waitForTimeout(250);
+  const during = await p.evaluate(() => {
+    const bar = document.getElementById("tt-bar");
+    const live = document.getElementById("tt-live");
+    const vis = (el) => el && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden";
+    const metric = (k) => live.querySelector(`.live-stats__metric--${k}`);
+    return {
+      running: document.body.hasAttribute("data-running"),
+      barOpacity: getComputedStyle(bar).opacity, barPointer: getComputedStyle(bar).pointerEvents,
+      time: vis(live) && vis(metric("time")), timeText: metric("time").textContent.replace(/\s+/g, " ").trim(),
+      wpm: vis(metric("wpm")), acc: vis(metric("acc")),
+    };
+  });
+  chk(during.running && during.barOpacity === "0" && during.barPointer === "none", "G. while a run is going the bar is gone", JSON.stringify(during));
+  chk(during.time && /seconds left/.test(during.timeText) && !during.wpm && !during.acc, "G. only the timer shows above the text", JSON.stringify(during));
+  await p.mouse.move(400, 300);
+  await p.mouse.move(420, 320);
+  await p.waitForTimeout(250);
+  chk(await p.evaluate(() => getComputedStyle(document.getElementById("tt-bar")).opacity) === "1", "G. a mouse move brings the bar back");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(250);
+  chk(await p.evaluate(() => !document.body.hasAttribute("data-running") && getComputedStyle(document.getElementById("tt-bar")).opacity === "1"), "G. and when the run ends it is back");
+  await p.goto(B + path + "?mode=words&words=10", { waitUntil: "load" });
+  await ready(p);
+  await p.keyboard.type((await surfaceText(p)).split(" ")[0] + " ", { delay: 60 });
+  await p.waitForTimeout(200);
+  const left = await p.evaluate(() => document.querySelector("#tt-live .live-stats__metric--time").textContent.replace(/\s+/g, " ").trim());
+  chk(left === "9 words left", "G. a word test shows the words left", left);
+  await p.keyboard.press("Escape");
+
+  // H. The keyboard button.
+  await p.goto(B + path + "?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  const kb0 = await p.evaluate(() => ({ pressed: document.getElementById("tt-keyboard").getAttribute("aria-pressed"), shown: !document.getElementById("tt-live-keyboard").hidden }));
+  chk(kb0.pressed === String(kb0.shown), "H. the keyboard button says whether the keyboard shows", JSON.stringify(kb0));
+  await p.click("#tt-keyboard");
+  await p.waitForTimeout(200);
+  const kb1 = await p.evaluate(() => ({ pressed: document.getElementById("tt-keyboard").getAttribute("aria-pressed"), shown: !document.getElementById("tt-live-keyboard").hidden, name: document.getElementById("tt-keyboard").getAttribute("aria-label"), focus: document.activeElement.id }));
+  chk(kb1.pressed === String(!kb0.shown) && kb1.shown === !kb0.shown && kb1.name === "On-screen keyboard", "H. one press shows or hides it at once", JSON.stringify(kb1));
+  chk(kb1.focus === "tt-input", "H. and the text keeps the keyboard", kb1.focus);
+  await p.reload({ waitUntil: "load" });
+  await ready(p);
+  const kb2 = await p.evaluate(() => ({ pressed: document.getElementById("tt-keyboard").getAttribute("aria-pressed"), shown: !document.getElementById("tt-live-keyboard").hidden }));
+  chk(kb2.shown === kb1.shown && kb2.pressed === kb1.pressed, "H. and it is remembered", JSON.stringify(kb2));
+  if (kb2.shown) { await p.click("#tt-keyboard"); await p.waitForTimeout(150); }
+
+  // J. More.
+  await p.click("#tt-more");
+  const menu = await p.evaluate(() => {
+    const m = document.getElementById("tt-more-menu");
+    return {
+      open: !m.hidden, role: m.getAttribute("role"), expanded: document.getElementById("tt-more").getAttribute("aria-expanded"),
+      items: [...m.querySelectorAll(".more-menu__item")].filter((i) => !i.hidden).map((i) => `${i.getAttribute("role")}:${i.querySelector(".more-menu__label").textContent.trim()}`),
+      focus: document.activeElement.closest("#tt-more-menu") ? document.activeElement.textContent.trim() : null,
+    };
+  });
+  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Typing settings", "menuitem:How it works", "menuitem:Send feedback"];
+  chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
+  chk(want.every((w) => menu.items.includes(w)) && menu.items.some((i) => /Full screen/.test(i)), "J. holding pause, end test, auto-advance, full screen, typing settings, how it works and feedback", menu.items.join(", "));
+  chk(!!menu.focus, "J. focus moves into it", menu.focus);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Escape");
+  chk(await p.evaluate(() => document.getElementById("tt-more-menu").hidden && document.activeElement.id === "tt-more"), "J. Escape closes it and returns to the button");
+
+  // K. The results take the text's place; Enter starts the next test.
+  await p.goto(B + path + "?mode=words&words=10", { waitUntil: "load" });
+  await ready(p);
+  const textTop = await p.evaluate(() => document.getElementById("tt-text").getBoundingClientRect().top + scrollY);
+  const words10 = await surfaceText(p);
+  for (const ch of words10) await p.keyboard.type(ch, { delay: 45 });
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 });
+  await p.waitForTimeout(600);
+  const res = await p.evaluate(() => ({
+    textShown: getComputedStyle(document.getElementById("tt-text")).display !== "none",
+    cardTop: document.getElementById("tt-results").getBoundingClientRect().top + scrollY,
+  }));
+  chk(!res.textShown && Math.abs(res.cardTop - textTop) < 120, "K. the results card takes the text's place", JSON.stringify({ ...res, textTop }));
+  await p.waitForTimeout(800);
+  await p.focus("#tt-results").catch(() => {});
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => document.getElementById("tt-results").hidden && window.__tt && window.__tt.cursor === 0, null, { timeout: 8000 }).catch(() => {});
+  chk(await p.evaluate(() => document.getElementById("tt-results").hidden && getComputedStyle(document.getElementById("tt-text")).display !== "none"), "K. Enter starts the next test in the same place");
+
+  chk(errs.length === 0, `${path}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* ── D: 320 px ─────────────────────────────────────────────────── */
+for (const path of ["/", "/practice/"]) {
+  const ctx = await browser.newContext({ ...PHONE, viewport: { width: 320, height: 640 } });
+  const p = await ctx.newPage();
+  await p.goto(B + path, { waitUntil: "load" });
+  await ready(p);
+  const fit = await p.evaluate(() => {
+    const bar = document.getElementById("tt-bar").getBoundingClientRect();
+    const sum = document.getElementById("tt-mode-summary");
+    return {
+      scroll: document.scrollingElement.scrollWidth, vw: innerWidth,
+      barRight: bar.right, barHeight: bar.height,
+      summary: getComputedStyle(sum).display !== "none" ? document.getElementById("tt-mode-summary-text").textContent : null,
+      actions: [...document.querySelectorAll(".test-bar__actions .test-bar__btn")].map((b) => Math.round(b.getBoundingClientRect().right)),
+    };
+  });
+  chk(fit.scroll <= fit.vw && fit.barRight <= fit.vw && fit.actions.every((r) => r <= fit.vw), `D. ${path} at 320 px: the bar fits, with no sideways scroll`, JSON.stringify(fit));
+  chk(fit.summary === "Time · 30 s" && fit.barHeight <= 60, `D. ${path}: one line, folded into "Time · 30 s"`, JSON.stringify(fit));
+  await ctx.close();
+}
+
+/* ── E: the phone sheet ────────────────────────────────────────── */
+for (const path of ["/", "/practice/"]) {
+  console.log(`\n${path} on a phone`);
+  const ctx = await browser.newContext(PHONE);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + path, { waitUntil: "load" });
+  await ready(p);
+  const bubble = await p.evaluate(() => {
+    const pr = document.querySelector("#tt-stage .tt-focus-prompt");
+    return { prompt: pr && getComputedStyle(pr).display !== "none" ? pr.textContent : "", filter: getComputedStyle(document.getElementById("tt-text")).filter, caret: getComputedStyle(document.querySelector("#tt-text .tt-caret")).display };
+  });
+  chk(!bubble.prompt && (bubble.filter === "none" || !bubble.filter) && bubble.caret !== "none", "I. on a phone: no bubble and no blur, and the cursor shows", JSON.stringify(bubble));
+  await p.tap("#tt-text");
+  await p.waitForTimeout(200);
+  chk(await p.evaluate(() => document.activeElement && document.activeElement.id === "tt-input"), "I. one tap on the text gives it the keyboard");
+  await p.evaluate(() => document.activeElement.blur());
+
+  const isOpen = () => p.evaluate(() => document.getElementById("tt-mode-sheet").open);
+  await p.tap("#tt-mode-summary");
+  await p.waitForTimeout(250);
+  const sheet = await p.evaluate(() => {
+    const s = document.getElementById("tt-mode-sheet");
+    const opts = [...s.querySelectorAll(".mode-bar__opt")].filter((o) => o.offsetParent);
+    return { open: s.open, inside: !!s.querySelector("#tt-mode-bar"), rows: opts.length, minH: Math.min(...opts.map((o) => o.getBoundingClientRect().height)), bottom: Math.round(s.getBoundingClientRect().bottom), vh: innerHeight, expanded: document.getElementById("tt-mode-summary").getAttribute("aria-expanded") };
+  });
+  chk(sheet.open && sheet.inside && sheet.expanded === "true", "E. the button opens the sheet with the mode bar in it", JSON.stringify(sheet));
+  chk(sheet.rows >= 10 && sheet.minH >= 44 && Math.abs(sheet.bottom - sheet.vh) <= 2, "E. large rows, rising from the bottom", JSON.stringify(sheet));
+  await p.tap('#tt-mode-sheet [data-mode="words"]');
+  await p.waitForTimeout(700);
+  await ready(p);
+  chk(!(await isOpen()) && (await query(p)).mode === "words" && await p.evaluate(() => document.getElementById("tt-mode-summary-text").textContent) === "Words · 25", "E. a choice closes it, starts that test, and the button says so", JSON.stringify(await query(p)));
+  chk(await p.evaluate(() => !!document.querySelector("#tt-mode-slot #tt-mode-bar")), "E. the mode bar is back in its place");
+  await p.tap("#tt-mode-summary");
+  await p.waitForTimeout(250);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(400);
+  chk(!(await isOpen()), "E. Escape closes it");
+  const before = p.url();
+  await p.tap("#tt-mode-summary");
+  await p.waitForTimeout(300);
+  chk(await isOpen(), "E. it opens again");
+  await p.goBack();
+  await p.waitForTimeout(500);
+  chk(!(await isOpen()) && p.url() === before, "E. Back closes it, and the page stays where it was", `${before} -> ${p.url()}`);
+  chk(errs.length === 0, `${path} on a phone: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

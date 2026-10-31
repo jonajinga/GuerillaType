@@ -19,7 +19,9 @@ body.is-hide-toolbar .test-bar__modes,
 body.is-hide-toolbar .test-bar__summary,
 body.is-hide-ui .test-bar{display:none}
 
-.practice-page{padding-block:var(--space-2) var(--space-5)}
+/* The text sits right under the bar: the line between them is the
+   timer's, kept empty before a run. */
+.practice-page > .tt-stage{margin-top:0;padding-top:0}
 /* The test sits close under the header: the text is the page. */
 body[data-page="practice"] .site-main,
 body[data-page="home"] .site-main{padding-top:var(--space-4)}
@@ -88,6 +90,7 @@ body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
 /* The word list: a native select, dressed as one more quiet choice. */
 .mode-bar__pick{position:relative;cursor:pointer}
 .mode-bar select.mode-bar__select{
+  field-sizing:content;
   height:32px;max-width:11rem;margin:0;padding:0 .4rem;
   border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
   font:inherit;font-weight:var(--fw-medium);cursor:pointer;
@@ -245,14 +248,10 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{display:inl
 /* The stage's spoken lines stay, so the end of the run is still said. */
 .practice-page:has(> #tt-results:not([hidden])) > .tt-stage > :not(.tt-sr-live):not(.tt-sr-words){display:none!important}
 
-/* ---- The key hints under the text (computers only) ---- */
-.practice-page__bottom{margin-top:var(--space-6);display:flex;justify-content:center}
+/* ---- The key hints under the text (computers only; pages/practice.css) ---- */
 .tt-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.25rem;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
 .tt-keys__group{display:inline-flex;align-items:center;gap:.3rem}
 .tt-keys kbd{font-family:var(--font-sans);font-size:.8125rem;line-height:1.4;padding:0 .35rem;border:0;border-radius:4px;background:var(--bg-2);color:var(--fg-1)}
-@media (max-width:767px),(hover:none) and (pointer:coarse){
-  .practice-page__bottom{display:none}
-}
 
 /* ---- The word list's source credit, under the text ---- */
 .tt-list-credit{

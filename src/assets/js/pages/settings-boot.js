@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, setLiveSpeed } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -112,7 +112,7 @@ function syncSettings() {
   setLayout.value = p.settings.layout;
   setCaret.value = p.settings.caret || "line";
   setFreedom.checked = p.settings.freedom !== false;
-  setLiveWpm.checked = p.settings.showLiveWPM !== false;
+  setLiveWpm.checked = liveSpeedOn(p);
   setSmoothCaret.checked = p.settings.smoothCaret !== false;
 }
 function bindSetting(el, key, parse = (v) => v) {
@@ -128,7 +128,11 @@ bindSetting(setLang, "language");
 bindSetting(setLayout, "layout");
 bindSetting(setCaret, "caret");
 bindSetting(setFreedom, "freedom");
-bindSetting(setLiveWpm, "showLiveWPM");
+/* Live speed: off unless chosen (profiles.js, liveSpeedOn). */
+setLiveWpm.addEventListener("change", () => {
+  setLiveSpeed(setLiveWpm.checked);
+  Analytics.prefToggled({ key: "showLiveWPM", value: setLiveWpm.checked });
+});
 bindSetting(setSmoothCaret, "smoothCaret");
 
 /* v2 preferences — same pattern as settings, but lives in
@@ -152,7 +156,8 @@ const PREF_BOOLS = [
      below: it is one answer about this device, and the practice page
      reads it beside isMobileLike() rather than per mode. */
   "physicalKeyboard",
-  /* M7a live readouts. Accuracy defaults on (it always showed); burst is opt-in. */
+  /* M7a live readouts, both off until turned on (plans/app.md,
+     decision 15: while typing, only the timer or the words left). */
   "showLiveAccuracy", "showLiveBurst",
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
@@ -170,7 +175,7 @@ function syncPreferences() {
   const prefs = p.preferences || {};
   // Preferences that default to ON instead of OFF when undefined.
   // Each is true unless explicitly set to false in the profile.
-  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll", "showLiveAccuracy"]);
+  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll"]);
   PREF_BOOLS.forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (!el) return;

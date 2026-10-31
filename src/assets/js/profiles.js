@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS = {
   blindMode: false,     // don't show correctness highlight (advanced)
   sound: false,
   caret: "line",        // line | block | underline
-  showLiveWPM: true,
+  showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
   smoothCaret: true,
   dailyGoalSec: 600,    // 10 minutes
 };
@@ -640,4 +640,26 @@ export async function importJson(file) {
      onto the old data with "Imported." still on screen. */
   if (!saveProfiles(Array.from(byId.values()))) throw new Error(NO_ROOM_MESSAGE);
   return report;
+}
+
+/* ── Live speed during a test ─────────────────────────────────────
+   While typing, only the timer or the words left (plans/app.md,
+   decision 15 of 31 October 2026); speed shows too only for someone
+   who turned it on in Settings. It used to be on by default and every
+   profile stored it as on, so the stored value alone cannot say who
+   chose it: the choice is the value together with its stamp in
+   settingsAt, which only a change made through updateActive writes.
+   setLiveSpeed() stamps it even when the stored value is already
+   true, so turning the switch on always counts. */
+export function liveSpeedOn(p) {
+  const prof = p || getActive() || {};
+  return !!(prof.settings && prof.settings.showLiveWPM === true && prof.settingsAt && prof.settingsAt.showLiveWPM);
+}
+export function setLiveSpeed(on) {
+  return updateActive((p) => {
+    p.settings = p.settings || {};
+    p.settings.showLiveWPM = !!on;
+    p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: new Date().toISOString() };
+    return p;
+  });
 }

@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The home page is the typing test, with a new mode bar (2026-10-31)
+
+- The home page is now the typing test, the same one the practice page shows, with the footer below and nothing else. The first test is 30 seconds, timed; after that, the page opens on the test you chose last.
+- The words and the cursor are there the moment the page appears, with no "Loading" and no blur. Keys you type before the page has finished loading still count. On a phone, one tap on the text brings up the keyboard; the "Tap here to start typing" bubble is gone.
+- A quiet line above the text chooses the test: time, words, quote, zen or adaptive; the length (15, 30, 60 or 120 seconds; 10, 25, 50 or 100 words; a short, medium, long or any quote), or a number of seconds or words of your own; punctuation and numbers; and the word list. Your choice goes into the address, so a test can be bookmarked or shared, and it is remembered for your next visit.
+- On a phone the line folds into one button, such as "Time · 30 s", that opens the same choices in a sheet from the bottom of the screen. A choice closes it, and so do a swipe down and Back.
+- Beside it: restart, the on-screen keyboard (one press to show or hide it, remembered), and More, which holds pause, end the test, auto-advance, full screen, typing settings, help and feedback. The old row of outlined icon buttons and the live numbers in a bar under the header are gone.
+- While you type, the bar steps aside and only the time left, or the words left, show above the text. Moving the mouse brings the bar back. Live speed and accuracy are off by default now; turn them on in Settings if you want them.
+- When a test ends, the results card takes the text's place, and Enter starts the next test.
+- A timed test no longer runs out of words: 120 seconds, or a length of your own, keeps adding words as you type.
+- Keyboard and screen reader: the bar comes before the text in the Tab order, each group is one stop, the arrow keys move within a group, and a screen reader hears each group as a set of choices with the current one marked.
+
 ## The results card on one screen (2026-10-31)
 
 - The card after a test fits on one screen, on a phone or a desktop: your speed, large, with accuracy and time beside it, the speed chart under them, and four buttons: Next test (or press Enter), Repeat, Practice my mistakes and Share. After a run with no mistakes, Practice slow words takes the place of Practice my mistakes.

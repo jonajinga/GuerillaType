@@ -144,8 +144,8 @@
            profile.settings, as they always were. #}
         <div class="mode-bar__group mode-bar__group--extras" role="group" aria-labelledby="tt-mb-extras" data-group="extras" data-for="time words">
           <span class="mode-bar__label" id="tt-mb-extras">Extras</span>
-          <button type="button" class="mode-bar__opt" id="tt-punct" aria-pressed="false" tabindex="0" onclick="window.ttToggleDecor && window.ttToggleDecor('punctuation')">punctuation</button>
-          <button type="button" class="mode-bar__opt" id="tt-nums" aria-pressed="false" tabindex="-1" onclick="window.ttToggleDecor && window.ttToggleDecor('numbers')">numbers</button>
+          <button type="button" class="mode-bar__opt" id="tt-punct" aria-pressed="false" tabindex="0">punctuation</button>
+          <button type="button" class="mode-bar__opt" id="tt-nums" aria-pressed="false" tabindex="-1">numbers</button>
         </div>
 
         {# The word list. One native select with a group per kind,
@@ -387,11 +387,30 @@
           caret.style.left = (fr.left - cr.left) + "px";
           caret.style.top = (fr.top - cr.top) + "px";
         }
-        window.__ttFirst = { mode: mode, lang: lang, n: n, text: words.join(" ") };
+        window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
         if (!touch) {
           inp.focus({ preventScroll: true });
           if (d.activeElement === inp) st.setAttribute("data-focused", "true");
+          st.addEventListener("mousedown", function (e) {
+            if (e.button === 0 && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); inp.focus({ preventScroll: true }); }
+          });
         }
+        /* Keys typed before the page's script is ready are kept, with
+           their times, and practice-boot.js types them into the test the
+           moment it starts (window.__ttEarlyStop), so a quick start
+           loses nothing. */
+        var early = [];
+        var keep = function (e) {
+          var a = d.activeElement;
+          if (a !== inp && a !== d.body) return;
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          if (!(e.key && (e.key.length === 1 || e.key === "Backspace"))) return;
+          e.preventDefault();
+          if (a !== inp) inp.focus({ preventScroll: true });
+          early.push({ k: e.key, t: e.timeStamp || performance.now() });
+        };
+        d.addEventListener("keydown", keep, true);
+        window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); return early; };
       }catch(e){}
     })();
   </script>

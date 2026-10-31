@@ -32,7 +32,7 @@ import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText, loadCourse } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
@@ -189,10 +189,12 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
    and live-stats.css hides by these attributes. */
 (function applyLookPrefs() {
   const body = document.body;
+  /* While typing, only the timer or the words left (plans/app.md,
+     decision 15); speed and accuracy too when turned on in Settings. */
   const live = document.getElementById("tt-live");
   if (live) {
-    live.setAttribute("data-show-wpm", settings.showLiveWPM !== false ? "true" : "false");
-    live.setAttribute("data-show-acc", prefs.showLiveAccuracy !== false ? "true" : "false");
+    live.setAttribute("data-show-wpm", liveSpeedOn(profile) ? "true" : "false");
+    live.setAttribute("data-show-acc", prefs.showLiveAccuracy === true ? "true" : "false");
     live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
@@ -459,6 +461,10 @@ function isOwnText() {
 }
 
 let engine = null;
+/* True while the run about to start types against the words the inline
+   script drew before this module loaded (see buildText), so the keys
+   typed in that time belong to it (see startEngine). */
+let adoptedFirst = false;
 /* What a screen reader hears during the run (a11y/test-reader.js);
    attached to each engine as it starts, detached from the last. */
 let srReader = null;
@@ -1006,6 +1012,25 @@ async function buildText() {
     // to the active language.
     return uniformText((await loadWordlist("en-1k")), 25);
   }
+  /* The first test's words, drawn before this module loaded (the inline
+     script in typing-shell.njk), when they are this test's: the same
+     mode, list and count, and no punctuation or numbers to add. Typed
+     against as they stand, so nothing on screen is redrawn. Once only.
+     The list itself still loads, for the words a run streams in. */
+  const first = window.__ttFirst;
+  adoptedFirst = false;
+  if (first) {
+    window.__ttFirst = null;
+    const cfg = testConfig(getActive() || profile);
+    const fits = first.mode === state.mode && first.lang === state.language
+      && (state.mode !== "words" || first.n === state.words)
+      && (state.mode === "zen" || (!cfg.punctuation && !cfg.numbers));
+    if (fits && typeof first.text === "string" && first.text) {
+      loadWordlist(state.language).catch(() => {});
+      adoptedFirst = true;
+      return first.text;
+    }
+  }
   const list = await loadWordlist(state.language);
   if (state.mode === "adaptive") {
     const picker = buildPicker(list, model);
@@ -1039,6 +1064,10 @@ function startEngine(target) {
      stale one saved a junk session when its old text or timer ran
      out. scripts/check-engine-restart.mjs holds this. */
   if (engine) engine.destroy();
+  /* The keys typed before this module was ready (typing-shell.njk keeps
+     them), taken now, before the new engine starts listening. */
+  const early = typeof window.__ttEarlyStop === "function" ? window.__ttEarlyStop() : null;
+  window.__ttEarlyStop = null;
   dropResultsReplay();
   resultsEl.hidden = true;
   resultsEl.innerHTML = "";
@@ -1120,6 +1149,16 @@ function startEngine(target) {
       if (!list) return null;
       const picker = buildPicker(list, model);
       return picker.next(n);
+    },
+  } : state.mode === "time" && !activeChallenge && !ranked ? {
+    /* A timed test streams more words as the cursor nears the end, so a
+       120-second test (or a custom hour) never runs out of text. The
+       same draw as its first words: the list, shuffled, with
+       punctuation and numbers if they are on. */
+    onChar: onCharShared,
+    nextWords: (n) => {
+      const list = wordlistCache[state.language];
+      return list ? decorated(uniformText(list, n)) : null;
     },
   } : {
     onChar: onCharShared,
@@ -1225,6 +1264,19 @@ function startEngine(target) {
     window.__ttPaceCaret = paceCaret;
   }
   engine.start(target);
+  /* Typed into the test they were typed against, each at the moment it
+     was pressed: the engine's clock is lent the key's own time. */
+  if (early && early.length && adoptedFirst) {
+    const realNow = engine.now;
+    try {
+      for (const key of early) {
+        engine.now = () => key.t;
+        if (key.k === "Backspace") engine.onBackspace(false);
+        else engine.onChar(key.k, key.t);
+      }
+    } finally { engine.now = realNow; }
+  }
+  adoptedFirst = false;
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
   renderChallengeHud();
@@ -1251,7 +1303,8 @@ function startEngine(target) {
     const name = testLabel();
     const h = document.getElementById("tt-heading");
     if (h) h.textContent = name;
-    document.title = `${name} | GuerillaType`;
+    /* The home page keeps its own title; the practice page's names the test. */
+    if (document.body.dataset.page !== "home") document.title = `${name} | GuerillaType`;
     const lang = listLang();
     if (lang) textEl.setAttribute("lang", lang); else textEl.removeAttribute("lang");
     if (srReader) srReader.detach();
@@ -1276,6 +1329,7 @@ function startEngine(target) {
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const forceVkbd = params.get("vkbd") === "1";
+  syncKeyboardButton();
   if (prefs.showVirtualKeyboard) {
     mountLiveKeyboard(state.layout || "qwerty");
     showLiveKeyboard(true);
@@ -1856,15 +1910,13 @@ function syncAutoAdvanceButton() {
   // width or the touch hardware attached (see isMobileLike).
   if (isMobileLike()) {
     btn.setAttribute("aria-disabled", "true");
-    btn.setAttribute("aria-pressed", "false");
-    btn.classList.remove("is-active");
+    btn.setAttribute("aria-checked", "false");
     btn.dataset.tip = "<strong>Auto-advance</strong><br>Needs a physical keyboard: on a phone the next run waits for a tap, so the results card shows instead. If this device has a keyboard attached, say so in Settings and the switch works here.";
     return;
   }
   btn.removeAttribute("aria-disabled");
   const on = autoAdvanceOn();
-  btn.setAttribute("aria-pressed", on ? "true" : "false");
-  btn.classList.toggle("is-active", on);
+  btn.setAttribute("aria-checked", on ? "true" : "false");
 }
 window.ttToggleAutoAdvance = () => {
   const key = autoAdvanceKey();
@@ -2131,10 +2183,12 @@ function scrollStageIntoView() {
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
   requestAnimationFrame(() => {
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
-    const bar = document.querySelector(".practice-bar");
-    const barH = bar ? bar.offsetHeight : 0;
-    const top = stage.getBoundingClientRect().top + window.scrollY - headerH - barH - 12;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    // The bar sits right above the text: bring both into view.
+    const bar = document.getElementById("tt-bar");
+    const anchor = bar && bar.offsetParent ? bar : stage;
+    const top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
 
@@ -2908,9 +2962,17 @@ function renderResults(r) {
   // for less motion.
   requestAnimationFrame(() => {
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
-    const bar = document.querySelector(".practice-bar");
-    const barH = bar ? bar.offsetHeight : 0;
-    const top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - barH - 12;
+    /* The card takes the text's place, under the test bar. The bar stays
+       in view with it when the card's first screen still fits below it;
+       otherwise the card comes first. */
+    let top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    const bar = document.getElementById("tt-bar");
+    const actions = resultsEl.querySelector(".results__actions");
+    if (bar && bar.offsetParent && actions) {
+      const barTop = bar.getBoundingClientRect().top + window.scrollY - headerH - 12;
+      const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
+      if (need <= window.innerHeight - headerH - 24) top = barTop;
+    }
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
@@ -3001,9 +3063,13 @@ function syncDecorButtons() {
     btn.classList.toggle("is-active", !!on);
   }
 }
-window.ttToggleDecor = (key) => {
+/* `viaKeyboard`: pressed with Enter or Space, so focus stays on the
+   switch (as in the rest of the mode bar); a click hands the keyboard
+   to the new text. */
+window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (key !== "punctuation" && key !== "numbers") return;
   if (!decorApplies()) return;
+  const keep = viaKeyboard ? document.activeElement : null;
   const next = !testConfig(getActive() || profile)[key];
   updateActive((p) => {
     p.settings = p.settings || {};
@@ -3013,7 +3079,9 @@ window.ttToggleDecor = (key) => {
   Analytics.prefToggled({ key, value: next });
   syncDecorButtons();
   // New text for the new setting.
-  boot();
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected) keep.focus({ preventScroll: true });
 };
 
 function drawSessionChart(svg, samples) {
@@ -3302,9 +3370,10 @@ function moveInGroup(e) {
   e.preventDefault();
   const next = opts[j];
   if (next.getAttribute("role") === "radio") {
-    // A radio group chooses as it moves.
-    chooseOption(next, true);
+    // A radio group chooses as it moves; focus goes first, so it is
+    // where focus returns once the new test has started.
     next.focus();
+    chooseOption(next, true);
   } else {
     opts.forEach((o) => { o.tabIndex = o === next ? 0 : -1; });
     next.focus();
@@ -3323,10 +3392,13 @@ function bindModeBar() {
   if (!modeBar || modeBar.dataset.wired) return;
   modeBar.dataset.wired = "1";
   modeBar.addEventListener("click", (e) => {
+    // e.detail is 0 for a click made with Enter or Space.
+    const viaKeyboard = e.detail === 0;
+    const decor = e.target.closest("#tt-punct, #tt-nums");
+    if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
-    // e.detail is 0 for a click made with Enter or Space.
-    chooseOption(btn, e.detail === 0);
+    chooseOption(btn, viaKeyboard);
   });
   modeBar.addEventListener("keydown", (e) => {
     if (e.target.classList && e.target.classList.contains("mode-bar__opt")) moveInGroup(e);
@@ -3538,6 +3610,7 @@ document.getElementById("tt-keyboard")?.addEventListener("click", () => {
 async function boot() {
   if (rankedParam) await loadRanked();
   syncModeBar();
+  writeFirstTest();
   reconcileFont();
   // Refresh sound preferences from the live profile each boot so
   // a change made in Settings is picked up without a page reload.
@@ -3546,7 +3619,10 @@ async function boot() {
     errorSound: (prefs && prefs.errorSound) || "thud",
     volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
   });
-  hintEl.textContent = "Loading…";
+  /* No "Loading": the text of a plain test is already on screen (the
+     inline script in typing-shell.njk), and anything else arrives in
+     a box of the same height. */
+  hintEl.textContent = "";
   try {
     /* A ranked run waits for its Start button and a ticket; until
        then the previous run must not keep typing on a hidden surface. */
@@ -3640,11 +3716,13 @@ window.ttPause = () => {
 function paintPauseButton(eng) {
   const btn = document.getElementById("tt-pause");
   if (!btn || !eng) return;
-  btn.setAttribute("aria-pressed", eng._userPaused ? "true" : "false");
-  const label = btn.querySelector(".practice-bar__action-label, .tt-actions__label");
+  btn.dataset.paused = eng._userPaused ? "true" : "false";
+  const label = btn.querySelector(".more-menu__label");
   if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";
-  btn.classList.toggle("is-paused", !!eng._userPaused);
-  btn.classList.toggle("is-active", !!eng._userPaused);
+  /* Pause means something only once a run is going; a ranked run never
+     pauses. */
+  const can = !ranked && stage.dataset.state === "running";
+  if (can) btn.removeAttribute("aria-disabled"); else btn.setAttribute("aria-disabled", "true");
 }
 
 window.ttFinish = () => {
@@ -3681,8 +3759,10 @@ bindModeBar();
    restarts. Three event types in case one of them gets eaten on a
    given platform: click (desktop + most mobile), touchend (iOS
    sometimes prefers it), pointerup (Android Chrome edge cases). */
-(function wireStopButton() {
-  const stopBtn = document.getElementById("tt-stop");
+(function wireStopButtons() {
+  document.querySelectorAll("#tt-stop, [data-tt-stop]").forEach(wireStopButton);
+})();
+function wireStopButton(stopBtn) {
   if (!stopBtn) return;
   // Desktop: prevent input blur on mousedown so the engine doesn't
   // pause when clicking the chip. Don't preventDefault on
@@ -3707,7 +3787,7 @@ bindModeBar();
   stopBtn.addEventListener("click", doFinish);
   stopBtn.addEventListener("touchend", doFinish, { passive: false });
   stopBtn.addEventListener("pointerup", doFinish);
-})();
+}
 
 /* Random Mode button -- presents the user with a random mode +
    variant combo to keep practice fresh. Hooked to the toolbar. */
@@ -3745,6 +3825,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!engine) return;
+  /* An Escape inside a dialog or a menu (the phone sheet, More) closes
+     that, and nothing else. */
+  if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
   const st = stage.dataset.state;
   /* Quick restart on Esc. Esc then RESTARTS and must not also end the
      run: ending is what saves a session. The typing input handles its
