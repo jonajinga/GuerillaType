@@ -15,7 +15,7 @@
                 pre-rendered. Free plan: no image is drawn per request.
 
    What may appear in the query is fixed by lib/og/validate.js and
-   nothing else: v wpm raw acc con dur n err mode lang lay pb ok d src.
+   nothing else: v wpm raw acc con dur n err w mode lang lay pb ok d src.
    A value that is not in the label maps, or an id that is not
    [a-z0-9-], is left out rather than sent -- so a query this file
    builds always survives validate(). `src` names public content only;
@@ -150,7 +150,14 @@ export function buildQuery(ctx) {
   p.set("n", String(clampInt(result.chars, 0, 1000000)));
   p.set("err", String(clampInt(result.errors, 0, 1000000)));
 
+  /* A words test's length: the words in its text, which is what the
+     practice page counts as its length too. */
   const mode = modeFor(ctx);
+  if (mode === "words") {
+    const t = result.target;
+    const words = state.words || (t ? String(Array.isArray(t) ? t.join(" ") : t).split(/\s+/).filter(Boolean).length : 0);
+    if (words > 0) p.set("w", String(clampInt(words, 1, 10000)));
+  }
   if (mode) p.set("mode", mode);
 
   const lang = result.lang || state.language;

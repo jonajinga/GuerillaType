@@ -100,6 +100,7 @@ function paintNumbers(model) {
 
   const meta = [];
   if (model.modeLabel) meta.push(model.modeLabel);
+  if (model.mode === "words" && model.w) meta.push(`${model.w} words`);
   if (model.dur) meta.push(durationLabel(model.dur));
   if (model.langLabel) meta.push(model.langLabel);
   if (model.layLabel && model.lay !== "qwerty") meta.push(model.layLabel);
