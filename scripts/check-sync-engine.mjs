@@ -438,20 +438,36 @@ try {
     const cycleB = engine.syncNow();
     for (let i = 0; i < 500 && !requests.slice(at).some((r) => r.held); i++) await new Promise((r) => realSetTimeout(r, 2));
     // Meanwhile a run finishes in the other tab, and that tab is hidden.
+    chk(JSON.parse(pc.ls.getItem("tt:sync-sending") || "{}")[X] > 0, "the uploading tab has noted that it is sending the profile");
     typeRun(pc, 50, { keepEngine: true });
+    const sentAt = requests.length;
     globalThis.document.visibilityState = "hidden";
     for (const [t, fn] of docHandlers) if (t === "visibilitychange") fn();
     await new Promise((r) => realSetTimeout(r, 30));
+    // A closing tab runs nothing that waits for a later task, so its send
+    // must leave from the event itself, not after the other tab's lock.
+    chk(requests.slice(sentAt).some((r) => r.method === "PUT" && r.keepalive), "the hidden tab sent its newer copy at once, without waiting for the other tab", JSON.stringify(requests.slice(sentAt)));
+    chk(X in JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}"), "and kept it queued, because the other tab's older copy could still land after it");
+    // The first tab's older copy lands last.
+    const delays = [];
+    globalThis.setTimeout = (fn, ms) => { delays.push(ms); return 0; };
     hold.release();
     await cycleB;
+    globalThis.setTimeout = () => 0;
     await new Promise((r) => realSetTimeout(r, 50));
     globalThis.document.visibilityState = "visible";
     tabA.stopSync();
-    const dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
-    const inAccount = (await runsIn("hal", X)).ids.length;
+    let dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    let inAccount = (await runsIn("hal", X)).ids.length;
     const local = all(pc).find((p) => p.id === X).lifetime.sessions;
     chk(inAccount === local || X in dirty, "the newest run is in the account or still queued to go, never neither", JSON.stringify({ inAccount, local, queued: X in dirty }));
-    chk(inAccount === 3 && local === 3, "and here it went up as soon as the first tab's upload had landed", JSON.stringify({ inAccount, local }));
+    chk(pc.ls.getItem("tt:sync-sending") === null, "the note is gone once the upload has landed");
+    chk(delays.length > 0, "the first tab saw the newer save when its upload landed, and set another cycle going", JSON.stringify(delays));
+    // That cycle, which the timer would start:
+    await sync(pc);
+    dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    inAccount = (await runsIn("hal", X)).ids.length;
+    chk(inAccount === 3 && local === 3 && !(X in dirty), "and it put the newest run in the account and emptied the queue", JSON.stringify({ inAccount, local, queued: X in dirty }));
   }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));

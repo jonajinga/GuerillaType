@@ -38,7 +38,7 @@
      this cycle instead of being left out of the fold, because leaving a
      device out would subtract its work from the totals. */
 
-import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST } from "../storage.js";
+import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST, KEY_SYNC_SENDING } from "../storage.js";
 import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId } from "../profiles.js";
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
@@ -111,6 +111,35 @@ function clearDirty(id, seenStamp) {
   if (seenStamp !== ANY && m[id] !== seenStamp) return;
   delete m[id];
   writeJson(KEY_SYNC_DIRTY, m, !Object.keys(m).length);
+}
+
+/* Which profiles a tab of this browser is uploading right now:
+   { profileId: ms }. Written before the cycle reads the profile it will
+   send and removed when the send has landed, so a note that is present
+   covers every copy that could still be on its way. A tab that is
+   closing reads it (flushOnHide): its own send goes at once, but if
+   another tab's older copy may land after it, the profile stays queued
+   so the newest copy is sent again. A note older than two minutes is
+   from a tab that died mid-upload and is ignored. */
+const SENDING_STALE_MS = 2 * 60 * 1000;
+function readSending() {
+  const v = readJson(KEY_SYNC_SENDING, {});
+  return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+}
+function markSending(id) {
+  const m = readSending();
+  m[id] = Date.now();
+  writeJson(KEY_SYNC_SENDING, m, false);
+}
+function clearSending(id) {
+  const m = readSending();
+  if (!(id in m)) return;
+  delete m[id];
+  writeJson(KEY_SYNC_SENDING, m, !Object.keys(m).length);
+}
+function sendingElsewhere(id) {
+  const at = Number(readSending()[id]);
+  return at > 0 && Date.now() - at < SENDING_STALE_MS;
 }
 
 /* Deletions that have not reached the account yet: [{ id, account }].
@@ -348,15 +377,22 @@ async function cycle() {
     return result;
   }
 
-  // 5. Upload this device's contribution, read fresh.
+  // 5. Upload this device's contribution, read fresh. The note that
+  // this tab is sending goes first, then the stamp, then the profile, so
+  // anything the note does not cover was saved after the read and is in
+  // the stamp.
   for (const u of applied.uploads) {
     if (!user || user.id !== account) return result;
-    const p = getProfiles().find((x) => x.id === u.id);
-    if (!p || !isMine(p)) continue;
-    const stamp = readDirty()[u.id];
+    markSending(u.id);
     try {
+      const stamp = readDirty()[u.id];
+      const p = getProfiles().find((x) => x.id === u.id);
+      if (!p || !isMine(p)) continue;
       await upload(p, deviceId, u.resurrect, false);
       clearDirty(u.id, stamp);
+      // Saved again while this copy was on its way, in this tab or a
+      // closing one: send the newer copy shortly, not on the next page.
+      if (u.id in readDirty()) runAgain = true;
       result.uploaded++;
     } catch (e) {
       if (stopsEverything(e)) return give(e, result);
@@ -364,6 +400,8 @@ async function cycle() {
       // cycle sees the record of that and decides properly.
       if (e instanceof ApiError && e.status === 409) { runAgain = true; continue; }
       result.failed.push({ id: u.id, error: errText(e) });
+    } finally {
+      clearSending(u.id);
     }
   }
 
@@ -666,34 +704,32 @@ function onProfileDeleted() {
    after the page is gone. Those have a small size limit; a profile over
    it simply stays queued and goes on the next page load.
 
-   Under the same lock as a cycle, and holding it until the sends have
-   landed. Without it, a cycle in ANOTHER tab could be uploading an
-   older copy of the same profile at the same moment: when that older
-   copy reached the server second, it replaced this one, and this send
-   had already cleared the queue, so the newer run was in neither the
-   account nor the queue. In the queue behind that cycle, the profile is
-   read when the lock is granted, so what is sent is the newest copy and
-   nothing overtakes it. If the page is gone before the lock comes, the
-   queue is still there for the next page. */
+   Sent at once, from the event itself. A closing tab runs nothing that
+   waits for a later task: sent from inside a Web Lock (granted later,
+   never at once), the request did not leave the browser at all when
+   the tab was closed or navigated away. Tested on 31 October.
+
+   Another tab may be uploading an older copy of the same profile at
+   this moment. If that copy landed after this one it would replace it,
+   so this send must not clear the queue: the profile stays queued, the
+   other tab sees the newer stamp when its own upload lands and sends
+   the newest copy again (cycle, step 5), and if that tab is gone too,
+   the next page load sends it. */
 function flushOnHide() {
   if (!user || document.visibilityState !== "hidden" || inFlight) return;
-  if (!sessionIsStill(user.id) || !Object.keys(readDirty()).length) return;
-  const account = user.id;
-  Promise.resolve().then(() => exclusive(() => flushNow(account))).catch(() => {});
-}
-function flushNow(account) {
-  if (!user || user.id !== account || !sessionIsStill(account)) return null;
+  if (!sessionIsStill(user.id)) return;
   const dirty = readDirty();
+  const ids = Object.keys(dirty);
+  if (!ids.length) return;
   const deviceId = getDeviceId();
   const list = getProfiles();
-  const sends = [];
-  for (const id of Object.keys(dirty)) {
+  for (const id of ids) {
     const p = list.find((x) => x.id === id);
     if (!p || !isMine(p)) continue;
     const stamp = dirty[id];
-    sends.push(upload(p, deviceId, false, true).then((sent) => { if (sent) clearDirty(id, stamp); }, () => {}));
+    const keep = sendingElsewhere(id);
+    upload(p, deviceId, false, true).then((sent) => { if (sent && !keep) clearDirty(id, stamp); }, () => {});
   }
-  return Promise.all(sends);
 }
 function lookOnReturn() {
   if (!user || document.visibilityState !== "visible") return;

@@ -55,6 +55,11 @@ export const KEY_SYNC_AT = NS + "sync-at";
 // which is exactly what the server would have sent. One value, so the
 // revision and the manifest can never be from different moments.
 export const KEY_SYNC_MANIFEST = NS + "sync-manifest";
+// Which profiles a tab of this browser is uploading at this moment:
+// { profileId: ms }. A tab that is closing sends its newest copy at once,
+// and keeps it queued if another tab's older copy may still land after
+// it (sync/engine.js, flushOnHide).
+export const KEY_SYNC_SENDING = NS + "sync-sending";
 // The public profile switch as this browser last knew it, per account:
 // { account, on, profileId, sent }. A hint for the publisher
 // (sync/publish.js), which runs on every page while somebody is signed
