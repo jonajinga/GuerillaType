@@ -154,6 +154,8 @@ export default function (eleventyConfig) {
      Same README-is-not-a-template problem as the fonts directory. */
   eleventyConfig.addPassthroughCopy("src/assets/vendor");
   eleventyConfig.ignores.add("src/assets/vendor/README.md");
+  // A licence that ships as Markdown is a file to copy, not a page to build.
+  eleventyConfig.ignores.add("src/assets/vendor/**/*.md");
   /* lib/og/ itself is NOT copied here. It used to be, as five named
      files under /assets/vendor/og/, and then main started copying the
      whole directory to /assets/js/og/ for the /r/ page. Two copies of

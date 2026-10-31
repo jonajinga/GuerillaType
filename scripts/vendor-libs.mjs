@@ -57,8 +57,9 @@ async function bundle(name, version, entrySource, outFile, licences) {
 
 await bundle("d3", LIBS.d3, 'export * from "d3";\n', "d3.js", ["d3"]);
 await bundle("tippy", LIBS["tippy.js"], 'export { default } from "tippy.js";\nexport * from "tippy.js";\n', "tippy.js", ["tippy.js"]);
-// Popper's licence travels with Tippy's bundle, which contains it.
-copyFileSync(join(mod("@popperjs/core"), "LICENSE.md"), join(VENDOR, `tippy-${LIBS["tippy.js"]}`, "LICENSE-popper.md"));
+// Popper's licence travels with Tippy's bundle, which contains it. No
+// .md extension: Eleventy would build a Markdown file here into a page.
+copyFileSync(join(mod("@popperjs/core"), "LICENSE.md"), join(VENDOR, `tippy-${LIBS["tippy.js"]}`, "LICENSE-popper"));
 await bundle("fflate", LIBS.fflate, 'export * from "fflate";\n', "fflate.js", ["fflate"]);
 
 {

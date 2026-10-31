@@ -12,7 +12,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 | satori 0.33.4 | MPL-2.0 | `src/assets/vendor/satori/` (unmodified); notice in `src/assets/vendor/licenses/` |
 | harfbuzzjs (`hb.wasm`) and 15 other packages in that bundle | MIT / ISC / Apache-2.0 | same bundle and notice file |
 | d3 7.9.0 | ISC | `src/assets/vendor/d3-7.9.0/`, bundled by `scripts/vendor-libs.mjs`; stats and the race game |
-| tippy.js 6.3.7 with @popperjs/core 2 | MIT | `src/assets/vendor/tippy-6.3.7/` (both licences there); tooltips |
+| tippy.js 6.3.7 with @popperjs/core 2 | MIT | `src/assets/vendor/tippy-6.3.7/` (LICENSE and LICENSE-popper); tooltips |
 | fflate 0.8.2 | MIT | `src/assets/vendor/fflate-0.8.2/`; EPUB import |
 | pdfjs-dist 4.5.136 | Apache-2.0 | `src/assets/vendor/pdfjs-4.5.136/` (unmodified); PDF import |
 | EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), and the other typing fonts via Bunny Fonts | OFL-1.1 | `src/assets/fonts/licenses/` |
