@@ -1,4 +1,6 @@
-node_modules/
+# A worktree may link node_modules from the main checkout; no trailing slash,
+# so the link is ignored as well as a real folder.
+node_modules
 _site/
 .cache/
 .DS_Store
