@@ -110,7 +110,7 @@ export function mountQuoteMarks(el, quoteId) {
     const p = getActive();
     const on = isFavorite(p, quoteId);
     fav.setAttribute("aria-pressed", on ? "true" : "false");
-    fav.textContent = on ? "♥ Favourite" : "♡ Add to favourites";
+    fav.textContent = on ? "♥ Favorite" : "♡ Add to favorites";
     const r = ratingOf(p, quoteId);
     for (const b of starBtns) {
       const n = Number(b.dataset.rate);
@@ -125,7 +125,7 @@ export function mountQuoteMarks(el, quoteId) {
   fav.addEventListener("click", () => {
     const on = fav.getAttribute("aria-pressed") !== "true";
     if (!setFavorite(quoteId, on)) { say(NOT_SAVED); return; }
-    say(on ? "Added to your favourites." : "Taken off your favourites.");
+    say(on ? "Added to your favorites." : "Taken off your favorites.");
     paint();
   });
   const rate = (n) => {

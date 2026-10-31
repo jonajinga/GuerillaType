@@ -263,9 +263,9 @@ const MUST = [
      turned on, and how it is withdrawn. The settings page says the same
      list in its own words, next to the switch. */
   ["/privacy/", "A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that.", "on"],
-  ["/privacy/", "Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many sessions you typed on each of the last 365 days.", "on"],
+  ["/privacy/", "Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days.", "on"],
   ["/privacy/", "It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words.", "on"],
-  ["/privacy/", "The numbers from your browser are labelled as recorded there, because nothing checked them; only replayed leaderboard runs are labelled verified.", "on"],
+  ["/privacy/", "The numbers from your browser are labeled as recorded there, because nothing checked them; only replayed leaderboard runs are labeled verified.", "on"],
   ["/privacy/", "Turn the switch off. The summary is deleted from the server at once, not hidden, and the address stops working", "on"],
   ["/privacy/", "Deleting your account deletes the public profile with everything else.", "on"],
   ["/settings/", "Show a public profile", "on"],
@@ -285,7 +285,7 @@ const MUST = [
   /* Social-lite (M9): what the profile holds besides runs, and that none
      of it is words; and that following is by exact handle, with no
      directory. */
-  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favourites and ratings are a quote's id and a number, so none of those holds words you typed.", "on"],
+  ["/privacy/", "Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are a quote's id and a number, so none of those holds words you typed.", "on"],
   /* The names a person does type travel too, privately; the page has to
      say so rather than claim the profile holds no words at all. */
   ["/privacy/", "Three things do: the name of the profile, the names you give to saved history filters, and the names of your quote collections.", "on"],

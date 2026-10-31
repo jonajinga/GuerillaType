@@ -327,7 +327,7 @@ await p.evaluate(() => localStorage.clear());
 await p.reload({ waitUntil: "domcontentloaded" });
 await p.waitForTimeout(700);
 const empty = await p.$eval("#history-root", (el) => ({ cls: el.className, text: el.textContent.trim() }));
-chk(/stats-empty/.test(empty.cls) && /No sessions yet/.test(empty.text), "with no sessions the section keeps its empty state", empty.text.slice(0, 40));
+chk(/stats-empty/.test(empty.cls) && /No runs yet/.test(empty.text), "with no runs the section keeps its empty state", empty.text.slice(0, 40));
 
 console.log("\n## The results card and the /r/ page carry the run detail");
 {

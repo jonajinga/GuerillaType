@@ -10,7 +10,7 @@ Touch typing is a motor skill. Like every motor skill, it works better when the 
 
 ## Feet flat, back straight
 
-Sit with your feet flat on the floor. If the chair is too tall, get a footrest -- a stack of books works. If the chair is too short, raise it.
+Sit with your feet flat on the floor. If the chair is too tall, get a footrest. A stack of books works. If the chair is too short, raise it.
 
 Sit upright. The back of the chair should support your lower back. Your shoulders should not hunch forward. If they are, the screen is too low or the keyboard is too far.
 
@@ -22,7 +22,7 @@ The top of the screen should be roughly at eye level when you are sitting up str
 
 ## Hands above the keys
 
-The forearms should be parallel to the floor, or angled slightly downward. The wrists should be straight, not bent up or down. The hands hover -- they do not rest on the keyboard or on a wrist pad while typing. (Wrist pads are for between sessions, not during them.)
+The forearms should be parallel to the floor, or angled slightly downward. The wrists should be straight, not bent up or down. The hands hover: they do not rest on the keyboard or on a wrist pad while typing. (Wrist pads are for resting between runs, not for typing on.)
 
 If the keyboard is too high, your shoulders shrug. If it is too low, your wrists bend up. Neither is sustainable.
 

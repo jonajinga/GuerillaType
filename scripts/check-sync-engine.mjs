@@ -20,6 +20,11 @@
      D. A Default holding only game scores is not thrown away at
         sign-in.
      E. Deleting one account leaves another account's pending uploads.
+     F. Signing in on a browser with no room for the account's profiles.
+     G. The account's revision: an unchanged manifest is answered
+        "unchanged" and planned from the copy held here, while waiting
+        runs still upload, queued deletions are still delivered, and a
+        failed download is still retried.
 
    (The harness grew out of the reviewers' scripts.) */
 
@@ -50,42 +55,59 @@ globalThis.setTimeout = () => 0;
 globalThis.clearTimeout = () => {};
 
 /* ---------------- the Worker's sync routes, in memory ---------------- */
+/* Each account carries a revision that changes with every write, as the
+   Worker's does (migration 0009): GET /sync?rev=<current> answers
+   { unchanged: true, rev }. `serverHasNoRev` imitates a Worker from
+   before the revision existed; `failBlobs` makes blob downloads fail. */
 const accounts = new Map();
-const acct = (id) => { if (!accounts.has(id)) accounts.set(id, { blobs: new Map(), tombs: new Map() }); return accounts.get(id); };
+const acct = (id) => { if (!accounts.has(id)) accounts.set(id, { blobs: new Map(), tombs: new Map(), rev: "" }); return accounts.get(id); };
+const bump = (A) => { A.rev = Math.random().toString(16).slice(2, 10) + Date.now().toString(16); };
 const requests = [];
 let cookie = null;    // whose session cookie the current browser carries
+let serverHasNoRev = false;
+let failBlobs = false;
+let holdNextPut = null;   // { promise, release } while a test holds an upload in flight
+const deferred = () => { let release; const promise = new Promise((r) => { release = r; }); return { promise, release }; };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 globalThis.fetch = async (url, init = {}) => {
   const method = (init.method || "GET").toUpperCase();
   const u = new URL(url);
   const parts = u.pathname.split("/").filter(Boolean).map(decodeURIComponent);
-  requests.push({ who: cookie, method, path: u.pathname, keepalive: !!init.keepalive });
+  const req = { who: cookie, method, path: u.pathname, rev: u.searchParams.get("rev"), keepalive: !!init.keepalive };
+  requests.push(req);
   if (!cookie) return json({ error: "unauthenticated" }, 401);
   const A = acct(cookie);
   if (method === "GET" && parts.length === 1) {
+    if (!serverHasNoRev && req.rev && A.rev && req.rev === A.rev) { req.unchanged = true; return json({ unchanged: true, rev: A.rev }); }
     const profiles = new Map();
     for (const r of A.blobs.values()) {
       if (!profiles.has(r.profileId)) profiles.set(r.profileId, { id: r.profileId, name: r.name, devices: [] });
-      profiles.get(r.profileId).devices.push({ deviceId: r.deviceId, updatedAt: r.updatedAt });
+      profiles.get(r.profileId).devices.push({ deviceId: r.deviceId, updatedAt: r.updatedAt, bytes: r.bytes.length, checksum: "c" + r.updatedAt });
     }
-    return json({ profiles: [...profiles.values()], deleted: [...A.tombs].map(([id, deletedAt]) => ({ id, deletedAt })) });
+    return json({ profiles: [...profiles.values()], deleted: [...A.tombs].map(([id, deletedAt]) => ({ id, deletedAt })), ...(serverHasNoRev ? {} : { rev: A.rev }) });
   }
   if (method === "GET" && parts.length === 3) {
+    // An unreadable blob fails that one profile for this cycle, not the cycle.
+    if (failBlobs) return new Response("{not a blob");
     const r = A.blobs.get(parts[1] + "/" + parts[2]);
     return r ? new Response(r.bytes.slice()) : json({ error: "not_found" }, 404);
   }
   if (method === "PUT" && parts.length === 2) {
+    // A slow upload: the test decides when it reaches the server.
+    if (holdNextPut) { const h = holdNextPut; holdNextPut = null; req.held = true; await h.promise; }
     const tomb = A.tombs.get(parts[1]);
     if (tomb && u.searchParams.get("resurrect") !== "1") return json({ error: "profile_deleted", deletedAt: tomb }, 409);
     let body = init.body;
     const bytes = body instanceof Uint8Array ? body.slice() : new TextEncoder().encode(String(body));
     A.blobs.set(parts[1] + "/" + u.searchParams.get("device"), { profileId: parts[1], deviceId: u.searchParams.get("device"), name: u.searchParams.get("name") || "", updatedAt: new Date(Date.now() + requests.length).toISOString(), bytes });
     A.tombs.delete(parts[1]);
+    bump(A);
     return json({ ok: true });
   }
   if (method === "DELETE" && parts.length === 2) {
     for (const k of [...A.blobs.keys()]) if (k.startsWith(parts[1] + "/")) A.blobs.delete(k);
     A.tombs.set(parts[1], new Date().toISOString());
+    bump(A);
     return json({ ok: true });
   }
   return json({ error: "not_found" }, 404);
@@ -142,6 +164,7 @@ async function sync(b) {
   return engine.getSyncState();
 }
 const all = (b) => { use(b); return profiles.getProfiles(); };
+const getDevice = (b) => b.ls.getItem("tt:device-id");
 let seq = 0;
 function typeRun(b, wpm = 50, opts = {}) {
   use(b);
@@ -255,6 +278,7 @@ try {
     const kept = all(laptop).some((p) => p.gameStats && p.gameStats.byMode && p.gameStats.byMode.snake && p.gameStats.byMode.snake.highScore === 120);
     chk(kept, "the Snake high score is still on the laptop");
     chk(st.pending.length === 1, "and the laptop asks about it instead of throwing it away", JSON.stringify(st.pending));
+    chk(!/up to date/i.test(st.message) && /waiting for your answer/.test(st.message), "and the card's sentence does not call that 'up to date'", st.message);
   }
 
   /* ============================================================ E */
@@ -304,6 +328,148 @@ try {
     typeRun(tablet);
     chk(all(tablet)[0].lifetime && all(tablet)[0].lifetime.sessions >= 1, "so a run typed afterwards is recorded, not dropped");
     chk(X !== defId, "(the account's profile was a different one)");
+  }
+
+  /* ============================================================ G */
+  console.log("\nG. The account's revision: an unchanged manifest is not read again, and nothing is skipped because of it");
+  {
+    const laptop = browser("laptop-g"), phone = browser("phone-g");
+    const looks = (from) => requests.slice(from).filter((r) => r.method === "GET" && r.path === "/sync");
+    const pulls = (from) => requests.slice(from).filter((r) => r.method === "GET" && r.path.split("/").length === 4);
+    for (let i = 0; i < 2; i++) typeRun(laptop);
+    await signIn(laptop, "gil");
+    const X = all(laptop)[0].id;
+    use(laptop); engine.startSync({ id: "gil" }); await engine.decide(X, "account");
+    await sync(laptop);                       // after its own upload: one full look
+    let at = requests.length;
+    await sync(laptop);
+    let l = looks(at);
+    chk(l.length === 1 && l[0].rev && l[0].unchanged, "a look with nothing new sends the revision and is answered 'unchanged'", JSON.stringify(l));
+    chk(engine.getSyncState().status === "ok", "and the cycle still finishes as a sync", engine.getSyncState().status);
+
+    // Work typed since: the manifest is unchanged, the run still goes up.
+    typeRun(laptop);
+    at = requests.length;
+    await sync(laptop);
+    l = looks(at);
+    const puts = requests.slice(at).filter((r) => r.method === "PUT");
+    chk(l.length === 1 && l[0].unchanged, "with a run waiting, the look is still 'unchanged'", JSON.stringify(l));
+    chk(puts.length === 1 && (await runsIn("gil", X)).ids.length === 3, "and the waiting run is uploaded all the same", JSON.stringify(puts.map((r) => r.path)));
+
+    // Another device's work: the revision moves, and the laptop sees it.
+    await signIn(phone, "gil");
+    chk(all(phone).some((p) => p.id === X), "the phone adopts the profile");
+    use(phone); profiles.setActiveId(X);
+    typeRun(phone); await sync(phone);
+    at = requests.length;
+    await sync(laptop);
+    l = looks(at);
+    chk(l.length === 1 && !l[0].unchanged, "after the phone uploads, the laptop's look is a full one", JSON.stringify(l));
+    chk(all(laptop).find((p) => p.id === X).lifetime.sessions === 4, "and the phone's run is folded in", all(laptop).find((p) => p.id === X).lifetime.sessions);
+
+    // A download that failed is tried again, though the manifest has not changed.
+    use(phone); typeRun(phone); await sync(phone);
+    failBlobs = true;
+    await sync(laptop);
+    failBlobs = false;
+    chk(all(laptop).find((p) => p.id === X).lifetime.sessions === 4, "an unreadable download leaves the profile as it was", all(laptop).find((p) => p.id === X).lifetime.sessions);
+    at = requests.length;
+    await sync(laptop);
+    l = looks(at);
+    chk(l.length === 1 && l[0].unchanged && pulls(at).length === 1, "the next look is 'unchanged', and the download is tried again", JSON.stringify({ l, pulls: pulls(at).length }));
+    chk(all(laptop).find((p) => p.id === X).lifetime.sessions === 5, "and this time it is folded in", all(laptop).find((p) => p.id === X).lifetime.sessions);
+
+    // A deletion made here is delivered while the held revision is current.
+    use(laptop); const Y = profiles.addProfile("Drills").id;
+    await sync(laptop); await sync(laptop);
+    chk(acct("gil").blobs.has(Y + "/" + getDevice(laptop)), "a new profile reaches the account");
+    use(laptop); profiles.deleteProfile(Y);
+    at = requests.length;
+    await sync(laptop);
+    const dels = requests.slice(at).filter((r) => r.method === "DELETE");
+    chk(dels.length === 1 && acct("gil").tombs.has(Y), "a queued deletion is delivered", JSON.stringify(dels));
+    chk(looks(at).length === 1 && !looks(at)[0].unchanged, "and the look after it is a full one, because the deletion moved the revision", JSON.stringify(looks(at)));
+
+    // Another account on the same browser never uses gil's copy.
+    signOut(laptop);
+    at = requests.length;
+    await signIn(laptop, "ivy");
+    l = looks(at);
+    chk(l.length === 1 && !l[0].rev, "another account's first look sends no revision", JSON.stringify(l));
+    signOut(laptop);
+    await signIn(laptop, "gil");
+    const heldBefore = JSON.parse(laptop.ls.getItem("tt:sync-manifest") || "null");
+    use(laptop); engine.forgetAccount("gil");
+    chk(heldBefore && heldBefore.account === "gil" && laptop.ls.getItem("tt:sync-manifest") === null, "deleting the account forgets its held manifest", JSON.stringify(heldBefore && heldBefore.account));
+
+    // A Worker from before the revision existed: nothing held, nothing sent.
+    const old = browser("old-server-g");
+    serverHasNoRev = true;
+    typeRun(old);
+    await signIn(old, "oli");
+    use(old); engine.startSync({ id: "oli" }); await engine.decide(all(old)[0].id, "account");
+    at = requests.length;
+    await sync(old); await sync(old);
+    l = looks(at);
+    serverHasNoRev = false;
+    chk(l.length === 2 && l.every((r) => !r.rev), "against a server without revisions every look is a plain one", JSON.stringify(l));
+    chk(old.ls.getItem("tt:sync-manifest") === null, "and no manifest is held");
+  }
+
+  /* ============================================================ H */
+  console.log("\nH. Two tabs: one is still uploading when the other is hidden with a newer run");
+  {
+    const pc = browser("two-tabs-h");
+    typeRun(pc);
+    await signIn(pc, "hal");
+    const X = all(pc)[0].id;
+    use(pc); engine.startSync({ id: "hal" }); await engine.decide(X, "account");
+    await sync(pc);
+    // The other tab: its own copy of the engine, sharing this browser's
+    // storage and its Web Locks (node has navigator.locks).
+    const docHandlers = [];
+    const realAdd = globalThis.document.addEventListener;
+    globalThis.document.addEventListener = (t, fn) => docHandlers.push([t, fn]);
+    const tabA = await import("../src/assets/js/sync/engine.js?tab=a");
+    tabA.startSync({ id: "hal", handle: "Hhal" });
+    globalThis.document.addEventListener = realAdd;
+    // This tab uploads a run, and the upload is slow to land.
+    typeRun(pc, 50, { keepEngine: true });
+    const hold = holdNextPut = deferred();
+    const at = requests.length;
+    const cycleB = engine.syncNow();
+    for (let i = 0; i < 500 && !requests.slice(at).some((r) => r.held); i++) await new Promise((r) => realSetTimeout(r, 2));
+    // Meanwhile a run finishes in the other tab, and that tab is hidden.
+    chk(JSON.parse(pc.ls.getItem("tt:sync-sending") || "{}")[X] > 0, "the uploading tab has noted that it is sending the profile");
+    typeRun(pc, 50, { keepEngine: true });
+    const sentAt = requests.length;
+    globalThis.document.visibilityState = "hidden";
+    for (const [t, fn] of docHandlers) if (t === "visibilitychange") fn();
+    await new Promise((r) => realSetTimeout(r, 30));
+    // A closing tab runs nothing that waits for a later task, so its send
+    // must leave from the event itself, not after the other tab's lock.
+    chk(requests.slice(sentAt).some((r) => r.method === "PUT" && r.keepalive), "the hidden tab sent its newer copy at once, without waiting for the other tab", JSON.stringify(requests.slice(sentAt)));
+    chk(X in JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}"), "and kept it queued, because the other tab's older copy could still land after it");
+    // The first tab's older copy lands last.
+    const delays = [];
+    globalThis.setTimeout = (fn, ms) => { delays.push(ms); return 0; };
+    hold.release();
+    await cycleB;
+    globalThis.setTimeout = () => 0;
+    await new Promise((r) => realSetTimeout(r, 50));
+    globalThis.document.visibilityState = "visible";
+    tabA.stopSync();
+    let dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    let inAccount = (await runsIn("hal", X)).ids.length;
+    const local = all(pc).find((p) => p.id === X).lifetime.sessions;
+    chk(inAccount === local || X in dirty, "the newest run is in the account or still queued to go, never neither", JSON.stringify({ inAccount, local, queued: X in dirty }));
+    chk(pc.ls.getItem("tt:sync-sending") === null, "the note is gone once the upload has landed");
+    chk(delays.length > 0, "the first tab saw the newer save when its upload landed, and set another cycle going", JSON.stringify(delays));
+    // That cycle, which the timer would start:
+    await sync(pc);
+    dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
+    inAccount = (await runsIn("hal", X)).ids.length;
+    chk(inAccount === 3 && local === 3 && !(X in dirty), "and it put the newest run in the account and emptied the queue", JSON.stringify({ inAccount, local, queued: X in dirty }));
   }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));

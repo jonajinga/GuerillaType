@@ -114,47 +114,105 @@ if (card) {
       off: "",
     };
     syncStatus.textContent = lines[st.status] || st.message || "";
-    paintAsks(st.pending || []);
+    lastPending = st.pending || [];
+    paintAsks();
   }
   /* The pending questions, and the profiles kept local on an earlier
-     answer, which can change their mind here. */
-  function paintAsks(pending) {
-    const kept = getProfiles().filter((p) => p && p.sync && p.sync.mode === "local");
+     answer, which can change their mind here.
+
+     Rebuilt only when what it lists has changed. It used to be rebuilt
+     on every change of the sync state ("Syncing...", "Synced at..."),
+     which threw away the button under a keyboard user's focus several
+     times a minute and left focus on the page itself. When a rebuild
+     does take the focused row away (the question was just answered),
+     focus goes to the same profile's row if it is still listed, then to
+     the row that took its place, then to the sync status line.
+
+     A question about a profile that is no longer on this device (it was
+     deleted in the Profiles card on this page) is not shown: its buttons
+     could do nothing. */
+  let lastPending = [];
+  let asksDrawn = null;
+  let refocus = null;     // { id, index } of the row whose button was pressed
+  function paintAsks() {
+    const all = getProfiles();
+    const here = new Set(all.map((p) => p && p.id));
+    const pending = lastPending.filter((q) => q && here.has(q.id));
+    const kept = all.filter((p) => p && p.sync && p.sync.mode === "local");
+    const rows = [
+      ...pending.map((q) => ({ kind: "ask", id: q.id, name: q.name })),
+      ...kept.map((p) => ({ kind: "kept", id: p.id, name: p.name })),
+    ];
+    const drawn = JSON.stringify(rows);
+    syncAsks.hidden = !rows.length;
+    if (drawn === asksDrawn) {
+      // Nothing to rebuild; a press that changed nothing (the browser
+      // refused to save the answer) can be tried again.
+      for (const b of syncAsks.querySelectorAll("button")) b.disabled = false;
+      return;
+    }
+    asksDrawn = drawn;
+    const active = document.activeElement;
+    const focused = syncAsks.contains(active) && active.closest("li");
+    const want = refocus || (focused ? { id: focused.dataset.id, index: [...syncAsks.children].indexOf(focused) } : null);
+    refocus = null;
+
     syncAsks.textContent = "";
-    syncAsks.hidden = !pending.length && !kept.length;
-    const row = (name, text, buttons) => {
+    rows.forEach((r, index) => {
       const li = document.createElement("li");
+      li.dataset.id = r.id;
       const p = document.createElement("p");
       const strong = document.createElement("strong");
-      strong.textContent = name || "Default";
-      p.append(strong, document.createTextNode(text));
+      strong.textContent = r.name || "Default";
+      p.append(strong, document.createTextNode(r.kind === "ask" ? " on this device has progress that is not in your account." : " is kept on this device only."));
       const acts = document.createElement("div");
       acts.className = "settings-card__actions";
-      for (const [label, fn] of buttons) {
+      const buttons = r.kind === "ask"
+        ? [["Add it to my account", "account"], ["Keep it on this device only", "local"]]
+        : [["Add it to my account", "account"]];
+      for (const [label, choice] of buttons) {
         const b = document.createElement("button");
         b.type = "button"; b.className = "btn btn--small"; b.textContent = label;
-        b.addEventListener("click", () => { b.disabled = true; fn(); });
+        b.addEventListener("click", () => {
+          if (!engine) return;
+          b.disabled = true;
+          refocus = { id: r.id, index };
+          engine.decide(r.id, choice);
+        });
         acts.append(b);
       }
       li.append(p, acts);
       syncAsks.append(li);
-    };
-    for (const q of pending) {
-      row(q.name, " on this device has progress that is not in your account.", [
-        ["Add it to my account", () => engine && engine.decide(q.id, "account")],
-        ["Keep it on this device only", () => engine && engine.decide(q.id, "local")],
-      ]);
-    }
-    for (const p of kept) {
-      row(p.name, " is kept on this device only.", [
-        ["Add it to my account", () => engine && engine.decide(p.id, "account")],
-      ]);
-    }
+    });
+
+    if (!want) return;
+    const lis = [...syncAsks.children];
+    const target = lis.find((li) => li.dataset.id === want.id) || lis[Math.min(want.index, lis.length - 1)];
+    const btn = target && target.querySelector("button");
+    if (btn) btn.focus();
+    else syncStatus.focus();
   }
+  window.addEventListener("gt:profiles-saved", () => paintAsks());
+  window.addEventListener("gt:profile-deleted", () => paintAsks());
+
+  /* The sync code is a separate module, fetched the first time somebody
+     is signed in. If it cannot be fetched (offline, with this build's
+     copy not yet kept), the card used to say "Checking your account..."
+     for as long as the page was open, and Sync now did nothing at all.
+     It says what happened, and Sync now reloads the page: a module that
+     failed to load is remembered as failed by the page that asked for
+     it, so asking again from the same page cannot work. */
+  const SYNC_UNAVAILABLE = "Sync could not start on this page: part of the site could not be loaded. Your work is saved on this device. Press Sync now to reload the page and try again.";
+  let syncUnavailable = false;
   function followSync(session) {
     if (!session) { engine = null; paintSync({ status: "off", pending: [] }); return; }
     loadSync().then((e) => {
-      if (!e || engine === e) return;
+      if (getAccount() !== session) return;
+      if (!e) {
+        if (!engine) { syncUnavailable = true; paintSync({ status: "error", message: SYNC_UNAVAILABLE, pending: [] }); }
+        return;
+      }
+      if (engine === e) return;
       engine = e;
       /* Opening this page is a reason to look: the questions above are
          only ever found by looking. account.js starts the engine from
@@ -172,7 +230,10 @@ if (card) {
       look();
     });
   }
-  syncNowBtn.addEventListener("click", () => { if (engine) engine.syncNow(); });
+  syncNowBtn.addEventListener("click", () => {
+    if (engine) { engine.syncNow(); return; }
+    if (syncUnavailable) { syncStatus.textContent = "Reloading…"; location.reload(); }
+  });
 
   /* ---- public profile (M4) ----
      Off unless the person turns it on, here. The switch shows what the
@@ -580,11 +641,21 @@ if (card) {
     }
   });
 
+  /* Signing out and deleting hide the part of the card the button was
+     in, and the browser then drops focus to the page itself: a keyboard
+     or screen reader user had to find their way back from the top. Focus
+     goes to the card's heading instead, just above what is now shown. */
+  const focusCard = () => {
+    const a = document.activeElement;
+    if (!a || a === document.body || signedIn.contains(a)) $("#account-title").focus();
+  };
+
   $("#signout").addEventListener("click", async () => {
     // Revoking is best effort: if the server cannot be reached the session
     // still ends on this device, and expires on its own on the server.
     try { await apiLogout(); } catch { /* see above */ }
     forgetLocally();
+    focusCard();
     showStatus("");
     toast("Signed out. Your progress stays on this device.");
   });
@@ -605,6 +676,7 @@ if (card) {
       if (!e || e.status !== 401) { showError(explain(e, "Could not sign out everywhere. Please try again.")); return; }
     }
     forgetLocally();
+    focusCard();
     showStatus("");
     toast("Signed out on every device.");
   });
@@ -627,6 +699,7 @@ if (card) {
     }
     const gone = getAccount();
     forgetLocally();
+    focusCard();
     // The profiles here are nobody's now: drop the bookkeeping that says
     // they belong to an account that no longer exists.
     if (gone && gone.user) loadSync().then((e) => { if (e) e.forgetAccount(gone.user.id); });

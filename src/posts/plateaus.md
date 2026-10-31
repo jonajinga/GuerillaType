@@ -24,13 +24,13 @@ If you have been running the same word-list test for a month, you are training t
 
 Pick one. Stick with it for two weeks before judging it.
 
-**Drill your weakest finger.** Open the [stats page](/stats/) and look at the per-finger chart. Whichever finger has the highest error rate gets one drill session a day. Use the [reach drill](/lessons/) for that finger.
+**Drill your weakest finger.** Open the [stats page](/stats/) and look at the per-finger chart. Whichever finger has the highest error rate gets one drill a day. Use the [reach drill](/lessons/) for that finger.
 
 **Type harder material.** If you have been typing English-1k for months, switch to [English-10k](/wordlists/en-10k/) or [English-20k](/wordlists/en-20k/). The unfamiliar word distribution forces your fingers to spell, not pattern-match.
 
 **Type code.** If you mostly type prose, run a code drill. The symbol density breaks autopilot.
 
-**Drop your speed cap.** Some typists develop a habit of slowing down at a fixed pace -- they can type faster but they have learned to hold steady. Run a 15-second sprint at full speed, accuracy be damned. Repeat ten times. Most people break their plateau within a few sessions.
+**Drop your speed cap.** Some typists develop a habit of slowing down at a fixed pace: they can type faster but they have learned to hold steady. Run a 15-second sprint at full speed, accuracy be damned. Repeat ten times. Most people break their plateau within a few days.
 
 **Slow down for accuracy.** The opposite of the previous one, and the more common cure. If your stuck wpm comes with 90-94% accuracy, your fingers are correcting too much. Slow down to 96%+. Speed will return higher than it was.
 
@@ -44,6 +44,6 @@ Do not change typing software. The plateau is in your hands, not in the tool. A 
 
 ## When to wait
 
-A plateau that lasts a month is normal. A plateau that lasts three months means you have moved into maintenance mode -- still typing, no longer improving. That is a fine place to be. Not every typist needs to keep climbing.
+A plateau that lasts a month is normal. A plateau that lasts three months means you have moved into maintenance mode: still typing, no longer improving. That is a fine place to be. Not every typist needs to keep climbing.
 
 If you want to keep climbing, change the practice. If you want to maintain, type a little every day and stop measuring. Both are reasonable.

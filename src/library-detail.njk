@@ -13,10 +13,10 @@ eleventyComputed:
   # og:title="Alice&amp;#39;s Adventures in Wonderland" to every scraper.
   # 11 books previewed with a visible &#39; in their title. Escaping
   # belongs to base.njk alone; the computed value must stay raw.
-  title: "{{ book.title | safe }} — {{ book.author | safe }}"
+  title: "{{ book.title | safe }} by {{ book.author | safe }}"
   description: "Type {{ book.title | safe }} by {{ book.author | safe }}, a paragraph at a time. The text is in the public domain, and your place in it is kept."
   ogImage: "/og/book/{{ book.slug }}.png"
-  ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }} — type it on GuerillaType"
+  ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }}, to type on GuerillaType"
 ---
 <header class="book-header">
   <p class="eyebrow">Public-domain library</p>
@@ -36,7 +36,7 @@ eleventyComputed:
        which binds every [data-share] on every page. Data only here. #}
     <button type="button" class="btn btn--ghost"
       data-share
-      data-share-title="{{ book.title }} — {{ book.author }}"
+      data-share-title="{{ book.title }} by {{ book.author }}"
       data-share-text="Type your way through {{ book.title }} by {{ book.author }} on GuerillaType."
       data-share-url="{{ site.url }}{{ page.url }}"
       data-share-image="{{ site.url }}/og/book/{{ book.slug }}.png"

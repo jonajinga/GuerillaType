@@ -4,7 +4,7 @@ const items = [
   { url: "/lessons/", label: "Lessons" },
   { url: "/challenges/", label: "Challenges" },
   { url: "/drills/", label: "Drills" },
-  { url: "/custom/", label: "Custom Text" },
+  { url: "/custom/", label: "Your texts" },
   { url: "/stats/", label: "Stats" },
   { url: "/settings/", label: "Settings" },
 ];

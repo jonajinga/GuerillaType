@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 title: "Terms"
 eyebrow: "Fine print"
-lede: "GuerillaType is provided as-is, with no warranty. Use the site freely; the code behind it stays ours."
+lede: "GuerillaType is provided as-is, with no warranty. Use the site freely; the code behind it stays mine."
 description: "Terms of use for GuerillaType."
 ---
 

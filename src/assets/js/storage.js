@@ -48,6 +48,18 @@ export const KEY_SYNC_DELETES = NS + "sync-deletes";
 // When this browser last compared itself with the account, so that not
 // every page load has to ask.
 export const KEY_SYNC_AT = NS + "sync-at";
+// The last manifest this browser read from the account, with the
+// account's revision at that moment: { account, rev, manifest }. Sent
+// back as GET /sync?rev=, so a server with nothing new answers
+// "unchanged" for one database read and the cycle plans from this copy,
+// which is exactly what the server would have sent. One value, so the
+// revision and the manifest can never be from different moments.
+export const KEY_SYNC_MANIFEST = NS + "sync-manifest";
+// Which profiles a tab of this browser is uploading at this moment:
+// { profileId: ms }. A tab that is closing sends its newest copy at once,
+// and keeps it queued if another tab's older copy may still land after
+// it (sync/engine.js, flushOnHide).
+export const KEY_SYNC_SENDING = NS + "sync-sending";
 // The public profile switch as this browser last knew it, per account:
 // { account, on, profileId, sent }. A hint for the publisher
 // (sync/publish.js), which runs on every page while somebody is signed
@@ -149,6 +161,19 @@ function versionWithoutMarker() {
   return hasProfiles ? Math.min(4, SCHEMA_VERSION) : SCHEMA_VERSION;
 }
 
+/* The marker moves after EACH step, not once at the end. A step that
+   throws (schema 6 on a full disk) leaves it at the last step that did
+   its work, so the next load resumes there. It used to stay where the
+   whole run began, and the next load ran the earlier steps again; those
+   are not all safe to repeat (3 -> 4 turns the on-screen keyboard back
+   on for anybody who had turned it off in the meantime). */
+const STEPS = [
+  [2, () => migrateV1ToV2()],
+  [3, () => migrateV2ToV3()],
+  [4, () => migrateV3ToV4()],
+  [5, () => migrateV4ToV5()],
+  [6, () => migrateV5ToV6()],
+];
 export function migrate() {
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
@@ -157,11 +182,11 @@ export function migrate() {
      and a visit stores nothing until the first save, which writes the
      marker together with the profiles (profiles.js, persistProfiles). */
   if (!meta && from === SCHEMA_VERSION) return;
-  if (from < 2) migrateV1ToV2();
-  if (from < 3) migrateV2ToV3();
-  if (from < 4) migrateV3ToV4();
-  if (from < 5) migrateV4ToV5();
-  if (from < 6) migrateV5ToV6();
+  for (const [to, step] of STEPS) {
+    if (from >= to) continue;
+    step();
+    if (to < SCHEMA_VERSION) setMeta({ version: to, migratedAt: new Date().toISOString() });
+  }
   setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
 }
 
@@ -218,11 +243,17 @@ function migrateV5ToV6() {
       const cur = p.lessonBests[k];
       if (!cur || (bests[k].wpm || 0) > (cur.wpm || 0)) p.lessonBests[k] = bests[k];
     }
-    if (!Array.isArray(p.collections)) {
-      // A copy each: two profiles must not share one array.
-      p.collections = JSON.parse(JSON.stringify(colls));
-      if (p.collections.length) p.collectionsAt = now;
-    }
+    /* A profile can already have a list of its own: this step was
+       refused once (a full disk), the page went on without it, and the
+       person made a collection, which wrote one. The old collections are
+       added to it rather than skipped: the old key is removed below, and
+       skipping them here used to lose them. Matched by id, so a run of
+       this step that is repeated adds nothing twice. */
+    if (!Array.isArray(p.collections)) p.collections = [];
+    const have = new Set(p.collections.map((c) => c && c.id));
+    // A copy each: two profiles must not share one array.
+    const add = colls.filter((c) => c && !have.has(c.id)).map((c) => JSON.parse(JSON.stringify(c)));
+    if (add.length) { p.collections.push(...add); p.collectionsAt = now; }
     p.version = 6;
   }
 

@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 title: "Contact"
 eyebrow: "Get in touch"
-lede: "Bug reports, feature requests, or just typing notes. The form below sends straight to my inbox via Web3Forms — no account or backend on my side."
+lede: "Bug reports, feature requests, or just typing notes. The form below sends your message straight to my inbox, through Web3Forms. You do not need an account."
 description: "Write to me about GuerillaType: a question, a problem or an idea. Your message comes straight to me."
 cta:
   title: "Other ways to reach me"
@@ -61,14 +61,14 @@ If you'd rather skip the form: [hello@guerillatype.com](mailto:hello@guerillatyp
 
 ## Response time
 
-I read everything and reply when I can — usually within a few days. Bug reports with a clear reproducer get priority. Feature requests with a specific use case get priority too.
+I read everything and reply when I can, usually within a few days. Bug reports with a clear reproducer get priority. Feature requests with a specific use case get priority too.
 
 ## What I'm looking for
 
-- **Bug reports** — what you did, what happened, what you expected. Browser + OS helps.
-- **Feature requests** — describe the user goal, not the implementation. "I want X so I can Y."
-- **Curated content** — public-domain texts, additional quotes, language word-lists. The [contribute hub](/contribute/) has a form for each.
-- **Translation help** — if you'd like to add a non-English typing language, send a 1k common-words list.
+- **Bug reports:** what you did, what happened, what you expected. Browser + OS helps.
+- **Feature requests:** describe the goal, not the implementation. "I want X so I can Y."
+- **Texts for the library:** public-domain texts, additional quotes, language word-lists. The [contribute hub](/contribute/) has a form for each.
+- **Translation help:** if you'd like to add a non-English typing language, send a 1k common-words list.
 
 ## What I'm not doing
 
@@ -76,4 +76,4 @@ I read everything and reply when I can — usually within a few days. Bug report
 - Multiplayer / leaderboards.{% endif %}
 - Paid tiers.
 
-If your idea fits within "free, runs in the browser, no account needed" — it's probably welcome.
+If your idea fits within "free, runs in the browser, no account needed", it's probably welcome.

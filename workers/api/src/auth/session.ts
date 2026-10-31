@@ -58,34 +58,52 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
+/* How stale a session's "last used" time may get before a request
+   writes it again. It used to be written on every authenticated request,
+   which made an account syncing at the rate limit (60 a minute) cost
+   86,400 row writes a day on its own, most of D1's free daily allowance,
+   and made an unchanged sync manifest two queries instead of one. The
+   privacy page says a session records when it was last used; to within
+   five minutes, it still does. */
+export const TOUCH_EVERY_MS = 5 * 60 * 1000;
+
 /* Two carriers, ONE verifier. Bearer wins over the cookie so a stale
-   cookie can never shadow an explicit token. */
+   cookie can never shadow an explicit token.
+
+   `syncRev` is the account's sync revision (migration 0009), read in the
+   same query because the one request that needs it, an unchanged GET
+   /sync, should cost exactly this one read and nothing more. */
 export async function authenticate(
   request: Request, env: Env, ctx?: ExecutionContext,
-): Promise<{ user: SessionUser; expiresAt: string } | null> {
+): Promise<{ user: SessionUser; expiresAt: string; syncRev: string } | null> {
   const bearer = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   const token = bearer || readCookie(request, cookieName(env));
   if (!token) return null;
 
   const row = await env.DB.prepare(
-    `SELECT s.id AS sid, s.expires_at, s.revoked_at,
-            u.id, u.email, u.handle
+    `SELECT s.id AS sid, s.expires_at, s.revoked_at, s.last_seen_at,
+            u.id, u.email, u.handle, u.sync_rev
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id = ?`,
   ).bind(await sha256Hex(token)).first<any>();
 
   if (!row || row.revoked_at || Date.parse(row.expires_at) <= Date.now()) return null;
 
-  // Best-effort liveness stamp. Deliberately not awaited -- a failed
-  // write must never cost the user their request -- but handed to
-  // waitUntil so it is not cancelled when the response settles.
-  const touch = env.DB.prepare(`UPDATE sessions SET last_seen_at = ? WHERE id = ?`)
-    .bind(nowIso(), row.sid).run().catch(() => {});
-  if (ctx) ctx.waitUntil(touch);
+  // Best-effort liveness stamp, at most every TOUCH_EVERY_MS. Deliberately
+  // not awaited -- a failed write must never cost the user their request
+  // -- but handed to waitUntil so it is not cancelled when the response
+  // settles.
+  const seenAt = Date.parse(row.last_seen_at);
+  if (!(Date.now() - seenAt < TOUCH_EVERY_MS)) {
+    const touch = env.DB.prepare(`UPDATE sessions SET last_seen_at = ? WHERE id = ?`)
+      .bind(nowIso(), row.sid).run().catch(() => {});
+    if (ctx) ctx.waitUntil(touch);
+  }
 
   return {
     user: { id: row.id, email: row.email, handle: row.handle },
     expiresAt: row.expires_at,
+    syncRev: typeof row.sync_rev === "string" ? row.sync_rev : "",
   };
 }
 

@@ -1,57 +1,60 @@
 ---
-title: "Keyboard shortcuts on the practice surface"
+title: "Keyboard shortcuts on the practice page"
 description: "Which keys do what, so you never have to leave the keyboard."
 date: 2026-04-17
 tags: [features]
 eyebrow: "Features"
 ---
 
-The practice surface is meant to be used without the mouse. A small set of shortcuts handles starting, stopping, and resetting sessions. Once you know them, the surface feels closer to a terminal than to a web page.
+The practice page is meant to be used without the mouse. A small set of shortcuts handles restarting and ending a test. Once you know them, the page feels closer to a terminal than to a web page.
 
-## During a session
+## During a test
 
-**Tab** -- restart the current session with new content. If you misread the line and want to start fresh, this is the key.
+**Tab, then Enter:** restart the test with new text. Tab alone does nothing until you press Enter, so a stray Tab never throws a run away. Press Tab a second time instead and the restart is called off, and Tab moves on through the page as usual.
 
-**Esc** -- exit the session. Drops you back to the toolbar. Anything you typed counts toward your stats up to the point you pressed it.
+**Esc:** end the test. Your run is saved up to the point you pressed it, and you are back at the toolbar.
 
-**Backspace** -- correct the last character. Standard. Each correction shows in the live ticker as a red cell.
+**Backspace:** go back one character.
 
-**Ctrl+Backspace** -- delete the last word. Useful when you spot a typo a few characters back.
+**Ctrl+Backspace:** go back a whole word. Useful when you spot a typo a few characters back.
 
-## Between sessions
+**Any letter key:** if the text has lost focus, typing puts you back in it.
 
-**F11** -- enter or exit fullscreen mode. The site supports fullscreen on every modern browser; in fullscreen the toolbar and footer hide and the typing surface fills the window.
+If you would rather restart with one key, [Settings](/settings/) has a Quick restart option: Tab, Esc or Enter. Tab then Enter keeps working whichever you pick. If you choose Esc, Esc restarts instead of ending and saving the run.
 
-**F** (when the surface has focus) -- focus mode. Hides the live stats and the toolbar without going fullscreen. Cleaner than fullscreen for a quick distraction-free run.
+## Anywhere on the site
 
-**Tab** (when the surface has focus, no session running) -- start a new session.
+**?** when you are not typing, or **Ctrl+/** at any time: open the list of keyboard shortcuts.
 
-## Toolbar shortcuts
+**Ctrl+K:** open the site search.
 
-You can change mode mid-toolbar without clicking.
+**Esc:** close any open dialog.
 
-**T** -- switch to time mode.
-**W** -- switch to words mode.
-**Q** -- switch to quote mode.
-**Z** -- switch to zen mode.
+**Alt+T** (Option+T on a Mac): switch between the light and dark theme.
 
-After pressing one of these, type a number to set the duration or word count, then press Enter to start. So `T 6 0 Enter` starts a 60-second time test. `W 1 0 0 Enter` starts a 100-word session.
+**F11:** fullscreen. The button at the top of the page does the same, if your browser keeps F11 for something else.
 
-## Settings shortcuts
+## Going places
 
-**S** (anywhere on the site) -- open the settings modal.
-**Esc** (when the modal is open) -- close it.
+Alt (Option on a Mac) and one letter takes you straight to a page:
 
-The modal opens as an overlay on whatever page you were on, so you can change a setting without leaving practice.
+- **H:** home
+- **P:** the practice page
+- **L:** lessons
+- **D:** drills
+- **C:** challenges
+- **Q:** quotes
+- **B:** the library
+- **S:** stats
+- **U:** the guide
+- **X:** your texts
 
-## What not to bother with
+On a Mac, Option and a letter is also how accented letters are typed, so while you are typing in a text box or on the practice page, Option types the letter instead of going anywhere.
 
-There is no shortcut for switching word lists. The dropdown is the way. The reason: switching lists clears the current session, and that is destructive enough to deserve an explicit click.
+## Turning the ? key off
 
-There is no shortcut for the achievements page or the stats page. They are full pages with charts; visiting them is a context switch by design.
+The ? key on its own opens the list of shortcuts. If you use speech input, or it gets in your way, [Settings](/settings/) can turn that one-key shortcut off. Ctrl+/ still works.
 
 ## A note on browser shortcuts
 
-Browsers reserve some keys: Cmd-W to close the tab, Cmd-T to open a new one, Cmd-R to reload. The site cannot override these. If a typing-related shortcut clashes, the browser wins. (This is why we use Tab and not Cmd-T for restart.)
-
-If your browser intercepts F11 for something else, fullscreen has a button on the toolbar.
+Browsers reserve some keys: Cmd-W to close the tab, Cmd-T to open a new one, Cmd-R to reload. The site cannot override these. If a typing-related shortcut clashes, the browser wins. That is why restarting uses Tab and not Cmd-T.
