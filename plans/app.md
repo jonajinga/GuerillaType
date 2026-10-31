@@ -193,3 +193,17 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 17. **The mode bar is quiet until used** and gone while typing.
 18. **On phones, one button opens a bottom sheet** (decision 15).
 19. **Lengths**: 15, 30, 60, 120 seconds; 10, 25, 50, 100 words; short, medium, long, any quotes; **and a custom value** for seconds or words.
+
+**Results card**
+
+20. **One screen, details below**: speed large, accuracy and time beside it, the speed chart, and the actions, all on the first screen at 360 by 640; characters, word speeds, slow keys, tags and the replay in a Details section that stays open if left open (decision 22).
+21. **Four buttons**: Next test, Repeat, Practice my mistakes, Share (departs from decision 22, which put Share inside Details).
+22. **New achievements as one line** that opens to the ones earned in that run.
+23. **XP and run tags inside Details.**
+
+**Sharing**
+
+24. **Share opens the system share sheet** on phones, with the replay link and the result image; on a desktop it copies the link and offers "More ways to share".
+25. **The replay page offers "Type this test"** with the sharer's run as a ghost cursor, and both runs side by side at the end.
+26. **The link preview shows the speed, the accuracy, the mode and length, and the opening words**, black and white with the mark.
+27. **A short video of the run, in the first release** (the owner chose this over leaving it for later): made in the browser from the replay, a few seconds of typing and then the result, for places that do not show link previews.
