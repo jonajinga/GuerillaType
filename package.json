@@ -77,6 +77,7 @@
     "item-pages": "node scripts/check-item-pages.mjs",
     "analytics-privacy": "node scripts/check-analytics-privacy.mjs",
     "share-page": "node scripts/check-share-page.mjs",
+    "share-flow": "node scripts/check-share-flow.mjs",
     "share-replay": "node scripts/check-share-replay.mjs",
     "stats-share": "node scripts/check-stats-share.mjs",
     "menu-subtext": "node scripts/check-menu-subtext.mjs",
