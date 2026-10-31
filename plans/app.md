@@ -158,3 +158,38 @@ Decision 35 asks that the new look be released at once, so the site never mixes 
 3. **Share as a fourth button on the results card**, departing from decision 22. Recommendation: yes.
 4. **"Type this test" with the sharer's ghost** on the replay page. Recommendation: yes.
 5. **The contact page's choices**, as in the table in 4c. Recommendation: as listed.
+
+## Decisions of 31 October (asked and answered)
+
+The owner answered these in rounds on 31 October. They settle decision 1 above and add to the 38 of 17 October; where one differs from an earlier decision, it says so, and the newer answer wins.
+
+**How we work**
+
+1. **No prototype first** (replaces decision 34 of 17 October). The new look is built on one branch, with screenshots at desktop and phone size at every visible change; the owner steers from them and approves before anything goes live. Decision 35 stands: the new look is released at once.
+2. **Snapshots at every visible change**, each with a line on what changed.
+
+**Look**
+
+3. **Flat and quiet**, as decision 27 began: tinted surfaces in place of borders, one small radius (6 to 8 px), sentence case, faint shadows only under menus and dialogs.
+4. **Black and white** by default, as the icons are: color only for meaning (mistakes, correct letters). The sixty themes still offer color.
+5. **Typefaces** as decision 28: Inter for the interface and headings, JetBrains Mono for typing, EB Garamond only for long reading (books, poems, posts).
+6. **Header logo**: the mark and the name on wider screens, the mark alone on phones; no subtitle.
+7. **First theme** follows the system (decision 31).
+8. **All sixty themes and the builder stay**, in Settings under Look (decision 36).
+
+**Navigation** (plans/navigation.md)
+
+9. **A bottom bar on phones**, five tabs: Practice, Learn, Library, You, Menu.
+10. **Desktop sections open a panel on click**, never on hover (decision 38).
+11. **The personal section is called You** (decision 7).
+12. **Search in the header**, top right, on every screen.
+
+**Home page and mode bar**
+
+13. **The home page is the test and nothing else**, with the footer below (decisions 13 and 14).
+14. **The first test is 30 seconds, timed**; after that the last test chosen.
+15. **While typing, only the timer or the words left** (decision 19).
+16. **Modes**: time, words, quote, zen, adaptive (decision 15); tape is a display option.
+17. **The mode bar is quiet until used** and gone while typing.
+18. **On phones, one button opens a bottom sheet** (decision 15).
+19. **Lengths**: 15, 30, 60, 120 seconds; 10, 25, 50, 100 words; short, medium, long, any quotes; **and a custom value** for seconds or words.
