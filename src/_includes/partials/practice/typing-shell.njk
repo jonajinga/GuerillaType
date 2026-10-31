@@ -1,81 +1,35 @@
-{# Sticky practice toolbar -- anchored below the site header.
-   One row everywhere: live stats on the left, action buttons on
-   the right. Modes and lengths are not menu links any more
-   (plans/navigation.md, section 4): they are chosen in the mode bar,
-   which the home page and mode bar step of the redesign rebuilds
-   with its phone sheet (plans/app.md, 4b). #}
-<div class="practice-bar" data-practice-bar>
-  <div class="practice-bar__inner" id="tt-bar-inner">
-    <div class="practice-bar__stats">
-      {% include "partials/practice/live-stats.njk" %}
-    </div>
-    <div class="practice-bar__actions" id="tt-bar-actions">
-      {# M7b word-list picker. One native select, grouped, because the
-         registry now carries forty language lists and a row of buttons
-         cannot. practice-boot.js shows it only while the text comes
-         from a word list (time, words, zen, adaptive, tape). #}
-      <label class="practice-bar__pick" id="tt-wordlist-pick" hidden data-tip="<strong>Word list</strong><br>The list this test takes its words from: English, other languages, code and more.">
-        <span class="visually-hidden">Word list</span>
-        <select id="tt-wordlist" class="practice-bar__select" aria-label="Word list">
-          {% for g in wordlistGroups %}
-          <optgroup label="{{ g }}">
-            {% for w in wordlists %}{% if w.group == g %}
-            <option value="{{ w.id }}"{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}"{% endif %}>{{ w.name }}</option>
-            {% endif %}{% endfor %}
-          </optgroup>
-          {% endfor %}
-        </select>
-      </label>
-      <button type="button" class="practice-bar__action" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        <span class="practice-bar__action-label">Restart</span>
-      </button>
-      <button type="button" class="practice-bar__action practice-bar__action--pause" id="tt-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="<strong>Pause</strong><br>Stops the clock and the live numbers. Press any key, or tap, to carry on.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-        <span class="practice-bar__action-label">Pause</span>
-      </button>
-      <button type="button" class="practice-bar__action practice-bar__action--stop" id="tt-stop" onclick="window.ttFinish && window.ttFinish()" aria-label="End the test and see your results" data-tip="<strong>End the test</strong><br>Stops the clock and shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
-        <span class="practice-bar__action-label">Stop</span>
-      </button>
-      <button type="button" class="practice-bar__action practice-bar__action--auto" id="tt-autoadvance" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" aria-pressed="false" aria-label="Go straight to the next test, lesson or page when this one ends" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or Stop to see the card.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8z"/><path d="M19 4v16"/></svg>
-        <span class="practice-bar__action-label">Auto</span>
-      </button>
-      {# Punctuation / numbers for plain time and words tests. Hidden until practice-boot.js (syncDecorButtons) decides the mode has a use for them. #}
-      <button type="button" class="practice-bar__action practice-bar__action--auto" id="tt-punct" hidden onclick="window.ttToggleDecor && window.ttToggleDecor('punctuation')" aria-pressed="false" aria-label="Punctuation in timed and word-count tests" data-tip="<strong>Punctuation</strong><br>Adds capitals, commas, periods, question marks, quotes and hyphens to timed and word-count tests.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6v6"/><path d="M7 17v1"/><path d="M15 7a2.5 2.5 0 1 1 3.5 2.3c-.9.5-1 1.200-1 2.200"/><path d="M17.500 17v1"/></svg>
-        <span class="practice-bar__action-label">Punctuation</span>
-      </button>
-      <button type="button" class="practice-bar__action practice-bar__action--auto" id="tt-nums" hidden onclick="window.ttToggleDecor && window.ttToggleDecor('numbers')" aria-pressed="false" aria-label="Numbers in timed and word-count tests" data-tip="<strong>Numbers</strong><br>Adds numbers to timed and word-count tests.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14"/><path d="M5 15h14"/><path d="M10 4L8 20"/><path d="M16 4l-2 16"/></svg>
-        <span class="practice-bar__action-label">Numbers</span>
-      </button>
-      <button type="button" class="practice-bar__action practice-bar__action--ghost" onclick="window.openInfoModal && window.openInfoModal('practice')" aria-label="How the practice page works" data-tip="<strong>How the practice page works</strong><br>The kinds of test, how they are scored, and what the live numbers mean.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.7.5-1.5 1-1.5 2"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
-        <span class="practice-bar__action-label">How it works</span>
-      </button>
-      <button type="button" class="practice-bar__action practice-bar__action--ghost" onclick="window.openFeedbackModal && window.openFeedbackModal()" aria-label="Send feedback" data-tip="<strong>Send me a note</strong><br>Choose a topic and write a message, without leaving this page or stopping your test.">
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
-        <span class="practice-bar__action-label">Feedback</span>
-      </button>
-    </div>
-  </div>
-  <div class="practice-bar__progress" id="tt-progress-fill" aria-hidden="true"></div>
-</div>
+{# The typing test: the home page and the practice page (plans/app.md,
+   4a and 4b; decisions 13 to 19 of 31 October 2026). One partial, so
+   "/" and "/practice/" are the same test.
 
+   From the top:
+   - the page's heading, for a screen reader (practice-boot.js renames
+     it for each test);
+   - the test bar: the mode bar (mode, the lengths for that mode or a
+     custom value, punctuation and numbers, the word list), and three
+     buttons (restart, the on-screen keyboard, and More). On a phone the
+     mode bar folds into one button that opens the same groups in a
+     bottom sheet. Quiet until hovered or focused, and gone while a run
+     is going (test-bar.css);
+   - the text, with the timer or the words left above it while a run is
+     going;
+   - the results card, which takes the text's place when a run ends.
+
+   The words of a plain test are drawn by the inline script under the
+   stage before any module loads, so the text and the cursor are in the
+   first paint; practice-boot.js then types against those very words. #}
 <div class="practice-page">
   {# The page's heading, for a screen reader: it names the test, and
-     practice-boot.js rewrites it, with the page title, for each one. #}
-  <h1 id="tt-heading" class="sr-only">Practice</h1>
+     practice-boot.js rewrites it for each one (and, on the practice
+     page, the page title with it). #}
+  <h1 id="tt-heading" class="sr-only">{{ testHeading or "Practice" }}</h1>
   {# Contextual back link -- populated by practice-boot based on the
-     mode/source of the current session (book, quote, idiom, parable,
+     mode/source of the current test (book, quote, idiom, parable,
      poem, custom). Hidden by default. #}
   <a id="tt-back-link" class="tt-back-link" hidden></a>
 
-  {# Synchronous flip to data-focused="false" on touch devices. Runs
-     before paint so the user never sees the brief "focused with
-     cursor blinking" flash before the engine boots.
+  {# Synchronous flip to data-touch="true" on touch devices, before the
+     first paint.
 
      This is a hand copy of practice-boot.js's isMobileLike(), which is
      typing-engine.js's isMobileLike() AND the "This device has a
@@ -85,13 +39,11 @@
        1. the hardware guess: touch-first media query, phone or tablet
           user agent, iPadOS in desktop-UA mode. Not the window width
           and not the touch-point count -- a zoomed desktop browser and
-          a desktop with a touch monitor have keyboards, and "Tap here
-          to start typing" is wrong there;
+          a desktop with a touch monitor have keyboards;
        2. the preference, read straight out of localStorage because
           profiles.js is a module and modules are too late. On when the
           active profile says so, and then this is not a touch-first
-          device at all: the engine will focus the surface and the
-          overlay must not be painted over it for the frame in between.
+          device at all: the engine will focus the surface itself.
 
      Change all three together (here, typing-engine.js,
      practice-boot.js); check-auto-advance.mjs sections L, O and P fail
@@ -109,10 +61,10 @@
           /* The owner's override. The substring test first: the
              preference is off by default, so in almost every load this
              answers no without parsing a profile that can carry
-             hundreds of sessions, and we are on the critical path
-             before first paint. When it is present the parse decides,
-             because what matters is the ACTIVE profile, not any
-             profile in the browser. Same fallback as getActive(). */
+             hundreds of runs, and we are on the critical path before
+             first paint. When it is present the parse decides, because
+             what matters is the ACTIVE profile, not any profile in the
+             browser. Same fallback as getActive(). */
           try {
             var raw = localStorage.getItem("tt:profiles") || "";
             if (raw.indexOf('"physicalKeyboard":true') !== -1) {
@@ -129,15 +81,196 @@
       }catch(e){}
     })();
   </script>
-  {# Default to data-focused="false". On desktop the engine focuses
-     the input on boot, the focus event flips it to true. On touch
-     devices it stays false until the user taps -- which is exactly
-     what we want, no flash of focused state with a blinking caret. #}
+
+  {# ── The test bar ─────────────────────────────────────────────────
+     Above the text, in this order: the mode, the lengths for that mode
+     and a custom value, punctuation and numbers, the word list; then
+     restart, the keyboard, and More. Every group is a radio group (or,
+     for the two extras, a group of toggle buttons) whose arrow keys
+     move inside it, so a keyboard reaches each group with one Tab, all
+     before the text. practice-boot.js (the mode bar section) checks the
+     current choice, hides the groups a mode has no use for, and moves
+     the whole mode bar into the sheet on a phone. The markup states the
+     first test (decision 14: 30 seconds, timed); the inline script
+     under the stage corrects it to the remembered one before the first
+     paint. #}
+  <div class="test-bar" id="tt-bar" data-practice-bar>
+    <button type="button" class="test-bar__summary" id="tt-mode-summary" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-mode-sheet">
+      <span class="test-bar__summary-text" id="tt-mode-summary-text">Time · 30 s</span>
+      {% inlineSvg "chevron-down" %}
+    </button>
+    <div class="test-bar__modes" id="tt-mode-slot">
+      <div class="mode-bar" id="tt-mode-bar" data-mode="time">
+        <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-mode" data-group="mode">
+          <span class="mode-bar__label" id="tt-mb-mode">Mode</span>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">time</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="words">words</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="quote">quote</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen">zen</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive">adaptive</button>
+        </div>
+
+        <div class="mode-bar__cluster" data-for="time">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-duration" data-group="duration">
+            <span class="mode-bar__label" id="tt-mb-duration">Seconds</span>
+            {% for n in [15, 30, 60, 120] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom length, in seconds, from 5 to 3600" data-min="5" data-max="3600">
+        </div>
+
+        <div class="mode-bar__cluster" data-for="words">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-words" data-group="words">
+            <span class="mode-bar__label" id="tt-mb-words">Words</span>
+            {% for n in [10, 25, 50, 100] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
+            {% endfor %}
+          </div>
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom number of words, from 1 to 1000" data-min="1" data-max="1000">
+        </div>
+
+        <div class="mode-bar__cluster" data-for="quote">
+          <div class="mode-bar__group" role="radiogroup" aria-labelledby="tt-mb-quote" data-group="quote">
+            <span class="mode-bar__label" id="tt-mb-quote">Quote length</span>
+            {% for q in ["short", "medium", "long", "any"] %}
+            <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if q == 'medium' else 'false' }}" tabindex="{{ '0' if q == 'medium' else '-1' }}" data-quote="{{ q }}">{{ q }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# Punctuation and numbers: two switches, for time and words
+           tests only (a challenge builds its own text). Stored in
+           profile.settings, as they always were. #}
+        <div class="mode-bar__group mode-bar__group--extras" role="group" aria-labelledby="tt-mb-extras" data-group="extras" data-for="time words">
+          <span class="mode-bar__label" id="tt-mb-extras">Extras</span>
+          <button type="button" class="mode-bar__opt" id="tt-punct" aria-pressed="false" tabindex="0" onclick="window.ttToggleDecor && window.ttToggleDecor('punctuation')">punctuation</button>
+          <button type="button" class="mode-bar__opt" id="tt-nums" aria-pressed="false" tabindex="-1" onclick="window.ttToggleDecor && window.ttToggleDecor('numbers')">numbers</button>
+        </div>
+
+        {# The word list. One native select with a group per kind,
+           because the registry carries forty language lists and a row
+           of buttons cannot; a native select also brings type-ahead and
+           the phone's own picker. Shown while the words come from a
+           list (time, words, zen, adaptive). #}
+        <label class="mode-bar__group mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-list">Word list</span>
+          <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
+            {% for g in wordlistGroups %}
+            <optgroup label="{{ g }}">
+              {% for w in wordlists %}{% if w.group == g %}
+              <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}"{% endif %}>{{ w.name }}</option>
+              {% endif %}{% endfor %}
+            </optgroup>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="test-bar__actions" role="group" aria-label="Test actions">
+      <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
+      <button type="button" class="test-bar__btn" id="tt-keyboard" aria-pressed="false" aria-label="On-screen keyboard" data-tip="<strong>On-screen keyboard</strong><br>Shows which finger types each key, and the next key to press.">{% inlineSvg "keyboard" %}</button>
+      <div class="test-bar__more">
+        <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
+        {# The rest of what a test can do (decision 17), as a menu:
+           Up and Down move, Escape closes, a choice closes it. #}
+        <div class="more-menu" id="tt-more-menu" role="menu" aria-labelledby="tt-more" hidden>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()">
+            <span class="more-menu__icon more-menu__icon--pause">{% inlineSvg "pause" %}</span><span class="more-menu__icon more-menu__icon--resume">{% inlineSvg "play" %}</span>
+            <span class="more-menu__label">Pause</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing.">
+            <span class="more-menu__icon">{% inlineSvg "square" %}</span>
+            <span class="more-menu__label">End test</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-autoadvance" tabindex="-1" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or End test to see the card.">
+            <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
+            <span class="more-menu__label">Auto-advance</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-fullscreen" tabindex="-1" onclick="window.toggleFullscreen && window.toggleFullscreen()">
+            <span class="more-menu__icon">{% inlineSvg "maximize" %}</span>
+            <span class="more-menu__label">Full screen</span>
+          </button>
+          <a class="more-menu__item" role="menuitem" href="/settings/" tabindex="-1">
+            <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
+            <span class="more-menu__label">Typing settings</span>
+          </a>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-help" tabindex="-1" onclick="window.openInfoModal && window.openInfoModal('practice')">
+            <span class="more-menu__icon">{% inlineSvg "circle-question-mark" %}</span>
+            <span class="more-menu__label">How it works</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-feedback" tabindex="-1" onclick="window.openFeedbackModal && window.openFeedbackModal()">
+            <span class="more-menu__icon">{% inlineSvg "message-square" %}</span>
+            <span class="more-menu__label">Send feedback</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# The test the page will start, before the first paint, so the bar
+     never shows one test and then another: the one in the address, or
+     the one chosen last (practice-boot.js keeps it in tt:first-test),
+     or the first test of all, 30 seconds, timed (decision 14). A
+     lesson, drill, book, text of your own, challenge or ranked run has
+     no mode to choose, and the mode bar steps aside for it. The same
+     rules as practice-boot.js's initial state; change both. #}
+  <script>
+    (function(){
+      try{
+        var d = document, q = new URLSearchParams(location.search);
+        var bar = d.getElementById("tt-bar"), mb = d.getElementById("tt-mode-bar");
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
+        var fromUrl = q.has("mode");
+        var mode = fromUrl ? q.get("mode") : (saved.m || "time");
+        var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked"];
+        for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
+        var shown = { time: "time", words: "words", quote: "quote", zen: "zen", adaptive: "adaptive", tape: "time", "tape-zen": "zen" }[mode];
+        var dur = parseInt(fromUrl ? q.get("duration") : saved.d, 10) || 30;
+        var wds = parseInt(fromUrl ? q.get("words") : saved.w, 10) || 25;
+        var qlen = (fromUrl ? q.get("quote") : saved.q) || "medium";
+        window.__ttSetup = { mode: mode, duration: dur, words: wds, quote: qlen, lang: q.get("lang") || saved.l || "en-1k", fromUrl: fromUrl };
+        if (!shown) { bar.setAttribute("data-plain", "false"); return; }
+        mb.setAttribute("data-mode", shown);
+        var pick = function (attr, val) {
+          var os = mb.querySelectorAll("[role=radio][" + attr + "]"), hit = null;
+          for (var k = 0; k < os.length; k++) {
+            var on = os[k].getAttribute(attr) === String(val);
+            os[k].setAttribute("aria-checked", on ? "true" : "false");
+            os[k].tabIndex = on ? 0 : -1;
+            if (on) hit = os[k];
+          }
+          if (!hit && os.length) os[0].tabIndex = 0;
+          return hit;
+        };
+        pick("data-mode", shown);
+        if (!pick("data-duration", dur)) mb.querySelector('[data-custom="duration"]').value = dur;
+        if (!pick("data-words", wds)) mb.querySelector('[data-custom="words"]').value = wds;
+        pick("data-quote", qlen);
+        var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive" }[shown];
+        d.getElementById("tt-mode-summary-text").textContent = label;
+      }catch(e){}
+    })();
+  </script>
+
+  {# The phone sheet (decision 18): the same groups as large rows. The
+     mode bar above moves in here while it is open and back when it
+     closes, so there is one set of controls. A choice closes it, and so
+     do Escape, a swipe down and the phone's back gesture. #}
+  <dialog class="mode-sheet" id="tt-mode-sheet" aria-labelledby="tt-mode-sheet-title">
+    <div class="mode-sheet__grip" aria-hidden="true"></div>
+    <div class="mode-sheet__top">
+      <h2 class="mode-sheet__title" id="tt-mode-sheet-title">Test settings</h2>
+      <button type="button" class="mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>
+  </dialog>
+
   {# Script-coverage notice (look.js): shown when the chosen typing font
-     lacks the letters of the active word list. It sits above the stage,
-     not in the one-row toolbar, where a sentence squeezed the readouts
-     at desktop width and stretched the bar to half the screen on a
-     phone. #}
+     lacks the letters of the active word list. #}
   <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
   <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
     {# Aggressive autofill suppression. iOS Safari ignores plain
@@ -152,19 +285,126 @@
            inputmode="text" enterkeyhint="done"
            aria-label="Typing input" aria-autocomplete="none"
            data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
-    {# One-line summary of the run that just ended, painted by
-       auto-advance in place of the results card. Hidden until the
-       first advance; cleared on the first keystroke of the new run. #}
+    {# The line above the text. While a run is going it holds the timer
+       or the words left (decision 15), and nothing else unless speed
+       and accuracy are turned on in Settings. Before a run, on a
+       computer, it says how to start when the text does not have the
+       keyboard. Its height is kept either way, so nothing moves. #}
+    <div class="tt-live-row">
+      {% include "partials/practice/live-stats.njk" %}
+      <p class="tt-focus-prompt">Click or press a key to start</p>
+      {# A phone has no Esc key, and while a run is going the bar has
+         scrolled away with the header. #}
+      <button type="button" class="tt-live-end" data-tt-stop aria-label="End the test and see your results">{% inlineSvg "square" %}</button>
+    </div>
     {# Said and shown after Tab arms a restart; filled and emptied by the
        engine (typing-engine.js), so it is text a screen reader reads,
        not CSS content it cannot. #}
     <p class="tt-restart-prompt" role="status"></p>
-    {# Shown, by CSS, while the text is waiting for focus. #}
-    <p class="tt-focus-prompt"><span class="tt-focus-prompt__click">Click or press a key to start</span><span class="tt-focus-prompt__tap">Tap here to start typing</span></p>
+    {# One-line summary of the run that just ended, painted by
+       auto-advance in place of the results card. Hidden until the
+       first advance; cleared on the first keystroke of the new run. #}
     <p id="tt-last-run" class="tt-last-run" aria-live="polite" hidden></p>
     <div id="tt-text" class="tt-text" aria-live="off"></div>
-    <p id="tt-hint" class="tt-stage__hint" aria-live="polite">Loading&hellip;</p>
+    <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
+    <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
   </div>
+  {# The first test's words, before any module loads (plans/app.md, 4a:
+     "ready at once"). For a plain time, words or zen test from English
+     1k, the default list, it draws the words the way the practice
+     page's picker does (a shuffle, then the first N), lays them out in
+     the renderer's markup with the cursor on the first letter, and
+     leaves them in window.__ttFirst; practice-boot.js types against
+     those very words, so nothing is redrawn. The test is the one in
+     the address, or the one chosen last (practice-boot.js keeps it in
+     tt:first-test), or the first test of all: 30 seconds, timed
+     (decision 14). Anything else (a quote, a lesson, another list,
+     punctuation) waits for the page's script, in a box of the same
+     height. On a computer the text takes the keyboard at once; on a
+     phone a tap on it opens the keyboard. #}
+  <script>
+    (function(){
+      try{
+        var d = document, st = d.getElementById("tt-stage"), tx = d.getElementById("tt-text"), inp = d.getElementById("tt-input");
+        var touch = d.documentElement.getAttribute("data-touch") === "true";
+        if (touch) {
+          var tap = function (e) {
+            var t = e.target;
+            if (t && t.closest && t.closest("button, a, input, select, textarea")) return;
+            if (d.activeElement !== inp) inp.focus({ preventScroll: true });
+          };
+          st.addEventListener("touchend", tap, { passive: true });
+          st.addEventListener("click", tap);
+        }
+        var set = window.__ttSetup;
+        if (!set) return;
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
+        var mode = set.mode;
+        if (set.lang !== "en-1k") return;
+        if ((saved.p || saved.n) && (mode === "time" || mode === "words")) return;
+        var n;
+        if (mode === "time") n = 80;
+        else if (mode === "zen") n = 50;
+        else if (mode === "words") n = set.words;
+        else return;
+        if (!(n > 0)) return;
+        var words = "{{ practiceShell.firstWords }}".split(" ");
+        for (var k = words.length - 1; k > 0; k--) {
+          var j = Math.floor(Math.random() * (k + 1)), tmp = words[k];
+          words[k] = words[j]; words[j] = tmp;
+        }
+        words = words.slice(0, n);
+        var inner = d.createElement("div");
+        inner.className = "tt-text__inner";
+        for (var w = 0; w < words.length; w++) {
+          var we = d.createElement("span");
+          we.className = "tt-word";
+          for (var c = 0; c < words[w].length; c++) {
+            var ce = d.createElement("span");
+            ce.className = "tt-char";
+            ce.textContent = words[w][c];
+            we.appendChild(ce);
+          }
+          if (w < words.length - 1) {
+            var sp = d.createElement("span");
+            sp.className = "tt-char tt-char--space";
+            sp.innerHTML = "&nbsp;";
+            we.appendChild(sp);
+          }
+          inner.appendChild(we);
+        }
+        var caret = d.createElement("span");
+        caret.className = "tt-caret tt-caret--" + (/^[a-z]+$/.test(saved.c || "") ? saved.c : "line");
+        tx.textContent = "";
+        tx.appendChild(inner);
+        tx.appendChild(caret);
+        st.setAttribute("data-mode", mode);
+        st.setAttribute("data-state", "ready");
+        var first = inner.firstChild && inner.firstChild.firstChild;
+        if (first) {
+          var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
+          caret.style.left = (fr.left - cr.left) + "px";
+          caret.style.top = (fr.top - cr.top) + "px";
+        }
+        window.__ttFirst = { mode: mode, lang: lang, n: n, text: words.join(" ") };
+        if (!touch) {
+          inp.focus({ preventScroll: true });
+          if (d.activeElement === inp) st.setAttribute("data-focused", "true");
+        }
+      }catch(e){}
+    })();
+  </script>
+
+  {% include "partials/practice/live-keyboard.njk" %}
+
+  {# tabindex="-1" so practice-boot can move focus here the moment the
+     card is drawn. It is not in the tab order (-1, not 0); it is a
+     landing place, so a keyboard user lands at the top of the card and
+     tabs forward through its actions instead of being held inside the
+     typing input, which used to swallow Tab. It sits right after the
+     text and takes its place while it shows (test-bar.css). #}
+  <div id="tt-results" class="results" tabindex="-1" hidden></div>
 
   {# Credit for a list derived from someone else's work, shown while the
      run's words come from one (practice-boot.js, syncListCredit). The
@@ -172,31 +412,19 @@
      FR, which asks for credit where the work is used, and this page is
      where almost everybody uses them: the list pages and /wordlists/
      carry the full credit, but someone who only ever picks "Spanish 1k"
-     in the toolbar never sees those. One quiet line, under the surface
-     rather than in .practice-page__bottom, because that block is hidden
-     on phones and the credit is not optional there. The options that
-     need it carry data-credit (the list's own page) in the picker
-     above, so the registry stays the one place that knows a list's
-     source. The deed link is rel="noopener", not rel="license": the
-     licence covers the source, not this page. #}
+     in the mode bar never sees those. One quiet line under the text,
+     not optional on a phone. The options that need it carry
+     data-credit (the list's own page) in the picker above, so the
+     registry stays the one place that knows a list's source. The deed
+     link is rel="noopener", not rel="license": the licence covers the
+     source, not this page. #}
   <p id="tt-list-credit" class="tt-list-credit" hidden>Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them. <a id="tt-list-credit-more" href="/wordlists/">About this list</a></p>
 
-  {% include "partials/practice/live-keyboard.njk" %}
-
   <div class="practice-page__bottom">
-    <div class="tt-actions">
-      <span class="tt-actions__hint">
-        <span class="tt-actions__hint-group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> <em>restart</em></span>
-        <span class="tt-actions__hint-group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing."><kbd>Esc</kbd> <em>end the test</em></span>
-        <span class="tt-actions__hint-group" data-tip="<strong>Search the site</strong><br>Find any page, book or quote."><kbd>Ctrl</kbd>+<kbd>K</kbd> <em>search</em></span>
-      </span>
-    </div>
+    <p class="tt-keys">
+      <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
+      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing."><kbd>Esc</kbd> end the test</span>
+      <span class="tt-keys__group" data-tip="<strong>Search the site</strong><br>Find any page, book or quote."><kbd>Ctrl</kbd> <kbd>K</kbd> search</span>
+    </p>
   </div>
-
-  {# tabindex="-1" so practice-boot can move focus here the moment the
-     card is drawn. It is not in the tab order (-1, not 0); it is a
-     landing place, so a keyboard user lands at the top of the card and
-     tabs forward through its actions instead of being held inside the
-     typing input, which used to swallow Tab. #}
-  <div id="tt-results" class="results" tabindex="-1" hidden></div>
 </div>

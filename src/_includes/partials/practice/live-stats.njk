@@ -1,9 +1,19 @@
-<div id="tt-live" class="live-stats" role="group" aria-live="off" aria-label="Live stats">
-  <div class="live-stats__metric" data-tip="<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.">
+{# The live numbers above the text while a run is going (decision 15):
+   the time left, or the words left, or how much of a text is done, and
+   speed, accuracy and burst only when turned on in Settings. The
+   engine writes the [data-live] values; practice-boot.js sets the
+   data-show-* attributes once, at boot, so the row never changes shape
+   during a run. #}
+<div id="tt-live" class="live-stats" role="group" aria-live="off" aria-label="Live stats" data-show-wpm="false" data-show-acc="false" data-show-burst="false">
+  <div class="live-stats__metric live-stats__metric--time" data-tip="<strong>Time or progress</strong><br>Seconds left in a timed test, words left in a word test, how much of the text is done in the rest.">
+    <span class="live-stats__value tabular" data-live="time">30</span>
+    <span class="live-stats__label" data-live-label="time">seconds left</span>
+  </div>
+  <div class="live-stats__metric live-stats__metric--wpm" data-tip="<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.">
     <span class="live-stats__value tabular" data-live="wpm">0</span>
     <span class="live-stats__label">wpm</span>
   </div>
-  <div class="live-stats__metric" data-tip="<strong>Accuracy</strong><br>Correct keystrokes ÷ total keystrokes. Backspaces don't undo the original press.">
+  <div class="live-stats__metric live-stats__metric--acc" data-tip="<strong>Accuracy</strong><br>Correct keystrokes ÷ total keystrokes. Backspaces don't undo the original press.">
     <span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span>
     <span class="live-stats__label">accuracy</span>
   </div>
@@ -11,9 +21,4 @@
     <span class="live-stats__value tabular" data-live="burst">0</span>
     <span class="live-stats__label">burst</span>
   </div>
-  <div class="live-stats__metric live-stats__metric--time" data-tip="<strong>Time / progress</strong><br>Seconds remaining in time mode, words remaining in words/quote mode.">
-    <span class="live-stats__value tabular" data-live="time">30</span>
-    <span class="live-stats__label" data-live-label="time">seconds left</span>
-  </div>
 </div>
-<div class="timer-bar" aria-hidden="true"><div id="tt-timer-fill" class="timer-bar__fill"></div></div>

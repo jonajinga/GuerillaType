@@ -88,6 +88,16 @@ document.documentElement.setAttribute("data-theme", t);
    painted, which Lighthouse counts against the first paint.) #}
 <script>requestAnimationFrame(function(){setTimeout(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";document.head.appendChild(l);},0);});</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
+{#- The typing test's modules, all at once (plans/app.md, section 5):
+    main.js, practice-boot.js and everything they import, so the browser
+    does not discover them one level of imports at a time. The list is
+    read from the import lines at build time (src/_data/practiceShell.js),
+    and each carries the build's ?v=, the same as the imports do. -#}
+{%- if preloadPractice %}
+{%- for m in practiceShell.modules %}
+<link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">
+{%- endfor %}
+{%- endif %}
 
 {# JSON-LD: site-wide WebSite + Organization + SoftwareApplication +
    per-page WebPage, BreadcrumbList, and Book on a book page.
