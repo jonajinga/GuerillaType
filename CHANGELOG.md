@@ -24,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A short video of the run, made in your browser from the replay in the link: a few seconds of the typing, then the result, black and white with the mark. Save it, or hand it to the phone's share menu as a file. It needs no connection and sends nothing anywhere. A browser that cannot record video is not offered one, and the sheet says why.
 - A shared run's link preview says the speed, the accuracy and the kind and length of the test ("a 30-second test", "a 25-word test") in its title. The result card it shows is black and white with the full mark and the name, and asks the reader to open the link to watch the run and type the same test. The accuracy bands read "95 to 97%" instead of using a dash.
 - On a phone the share sheet rises from the bottom edge.
+- A shared run's page puts its buttons (Type this test, Share this, Your own stats) under the numbers, where they are seen first, and its replay panel is flat like the rest of the new look. An empty line that showed as a coloured bar under the numbers on every shared run is gone.
 
 ## The results card on one screen (2026-10-31)
 
