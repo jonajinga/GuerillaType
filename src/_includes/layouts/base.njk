@@ -92,11 +92,12 @@ document.documentElement.setAttribute("data-theme", t);
     main.js, practice-boot.js and everything they import, so the browser
     does not discover them one level of imports at a time. The list is
     read from the import lines at build time (src/_data/practiceShell.js),
-    and each carries the build's ?v=, the same as the imports do. -#}
+    and each carries the build's ?v=, the same as the imports do. Asked
+    for once the first frame is drawn, like the fonts above: the text is
+    already in that frame, and sixty requests made sooner would share a
+    slow phone's connection with the stylesheet the frame waits for. -#}
 {%- if preloadPractice %}
-{%- for m in practiceShell.modules %}
-<link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">
-{%- endfor %}
+<script>requestAnimationFrame(function(){setTimeout(function(){var m={{ practiceShell.modules | dump | safe }},v="?v={{ cssVersion }}";for(var i=0;i<m.length;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}},0);});</script>
 {%- endif %}
 
 {# JSON-LD: site-wide WebSite + Organization + SoftwareApplication +
