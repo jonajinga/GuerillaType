@@ -97,6 +97,14 @@ const chk = (ok, name, extra = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
   ok ? pass++ : fail++;
 };
+/* A run's Share opens the sheet small (plans/app.md, decision 24):
+   Save the image and the system menu are one step further, under More
+   ways to share. Unfold it if it is folded. */
+const openMore = async (p) => {
+  const b = await p.$("#share-sheet [data-share-more]");
+  if (b && await b.isVisible() && (await b.getAttribute("aria-expanded")) !== "true") await b.click();
+};
+
 process.on("unhandledRejection", (err) => {
   console.log(`  FAIL  unhandled rejection — ${err && err.message ? err.message : err}`);
   console.log("\nRUN ABORTED — the counts below are partial.");
@@ -1058,7 +1066,7 @@ console.log("\nJ. Download PNG on a row typed from a text of your own");
     await page.evaluate(() => { window.__ttEvents.length = 0; });
     const [dl] = await Promise.all([
       page.waitForEvent("download", { timeout: 90000 }).catch(() => null),
-      page.click("#share-sheet [data-share-download]"),
+      openMore(page).then(() => page.click("#share-sheet [data-share-download]")),
     ]);
     if (!dl) { chk(false, "J. Download PNG produced a download"); }
     else {
@@ -1095,7 +1103,7 @@ console.log("\nJ. Download PNG on a row typed from a text of your own");
       await page.evaluate(() => { window.__ttEvents.length = 0; });
       const [dl2] = await Promise.all([
         page.waitForEvent("download", { timeout: 30000 }).catch(() => null),
-        page.click("#share-sheet [data-share-download]"),
+        openMore(page).then(() => page.click("#share-sheet [data-share-download]")),
       ]);
       const gridPath2 = `/og/result/${pnums.wpm > 200 ? "200p" : pnums.wpm}-${bandFor(pnums.acc)}.png`;
       const want = await readFile(join(ROOT, gridPath2)).catch(() => null);
@@ -1172,7 +1180,7 @@ console.log("\nJ2. two private rows, one renderer slot");
     await page.waitForTimeout(150);
     const [dl] = await Promise.all([
       page.waitForEvent("download", { timeout: 90000 }).catch(() => null),
-      page.click("#share-sheet [data-share-download]"),
+      openMore(page).then(() => page.click("#share-sheet [data-share-download]")),
     ]);
     shots[x.id] = dl ? await readFile(await dl.path()) : null;
     chk(!!shots[x.id] && !!pngInfo(shots[x.id]), `J2. ${x.id} downloaded a PNG`,

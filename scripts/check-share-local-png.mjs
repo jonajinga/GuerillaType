@@ -94,6 +94,14 @@ const chk = (ok, name, extra = "") => {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`);
   ok ? pass++ : fail++;
 };
+/* A run's Share opens the sheet small (plans/app.md, decision 24):
+   Save the image and the system menu are one step further, under More
+   ways to share. Unfold it if it is folded. */
+const openMore = async (p) => {
+  const b = await p.$("#share-sheet [data-share-more]");
+  if (b && await b.isVisible() && (await b.getAttribute("aria-expanded")) !== "true") await b.click();
+};
+
 process.on("unhandledRejection", (err) => {
   console.log(`  FAIL  unhandled rejection — ${err && err.message ? err.message : err}`);
   console.log("\nRUN ABORTED — the counts below are partial.");
@@ -357,7 +365,7 @@ wB.on = true;
 const started = Date.now();
 const [dl] = await Promise.all([
   page.waitForEvent("download", { timeout: 60000 }).catch(() => null),
-  page.click("#share-sheet [data-share-download]"),
+  openMore(page).then(() => page.click("#share-sheet [data-share-download]")),
 ]);
 const renderMs = Date.now() - started;
 wB.on = false;
@@ -521,7 +529,7 @@ await pageD.evaluate(() => { window.__ttEvents.length = 0; });
 wD.on = true;
 const [dlD] = await Promise.all([
   pageD.waitForEvent("download", { timeout: 30000 }).catch(() => null),
-  pageD.click("#share-sheet [data-share-download]"),
+  openMore(pageD).then(() => pageD.click("#share-sheet [data-share-download]")),
 ]);
 wD.on = false;
 if (!dlD) await bail("D. Download PNG produced a download for the words run");
@@ -586,7 +594,7 @@ for (const [what, pattern, fulfill] of BLOCKED) {
   await pageE.evaluate(() => { window.__ttEvents.length = 0; });
   const [dlE] = await Promise.all([
     pageE.waitForEvent("download", { timeout: 40000 }).catch(() => null),
-    pageE.click("#share-sheet [data-share-download]"),
+    openMore(pageE).then(() => pageE.click("#share-sheet [data-share-download]")),
   ]);
   if (!dlE) await bail(`E. [${what}] there is still a download`);
   const gotE = await readFile(await dlE.path());
@@ -778,7 +786,7 @@ await pageG.evaluate(() => { window.__ttEvents.length = 0; });
 wG.on = true;
 const [dlG] = await Promise.all([
   pageG.waitForEvent("download", { timeout: 60000 }).catch(() => null),
-  pageG.click("#share-sheet [data-share-download]"),
+  openMore(pageG).then(() => pageG.click("#share-sheet [data-share-download]")),
 ]);
 wG.on = false;
 if (!dlG) await bail("G. Download PNG produced a download for the chapter run");
@@ -851,7 +859,7 @@ for (const [label, url, wantLocal] of [["a text in the fragment", R_PRIVATE, tru
   await pageH.evaluate(() => { window.__ttEvents.length = 0; });
   const [dlH] = await Promise.all([
     pageH.waitForEvent("download", { timeout: 40000 }).catch(() => null),
-    pageH.click("#share-sheet [data-share-download]"),
+    openMore(pageH).then(() => pageH.click("#share-sheet [data-share-download]")),
   ]);
   wH.on = false;
   if (!dlH) await bail(`H. [${label}] Download PNG produces a download`);
@@ -986,7 +994,7 @@ async function sharedFilesFrom(pageX) {
     "I1. the sheet offers the system share button", JSON.stringify(nativeShown));
 
   wI.on = true;
-  await pageI.click("#share-sheet [data-share-native]");
+  await openMore(pageI).then(() => pageI.click("#share-sheet [data-share-native]"));
   const sharedI = await sharedFilesFrom(pageI);
   wI.on = false;
   if (!sharedI) await bail("I1. navigator.share was called");
@@ -1009,7 +1017,7 @@ async function sharedFilesFrom(pageX) {
      result would save, and the two must be the same bytes. */
   const [dlI] = await Promise.all([
     pageI.waitForEvent("download", { timeout: 60000 }).catch(() => null),
-    pageI.click("#share-sheet [data-share-download]"),
+    openMore(pageI).then(() => pageI.click("#share-sheet [data-share-download]")),
   ]);
   if (!dlI) await bail("I1. Download PNG still works from the same sheet");
   const downloadedI = await readFile(await dlI.path());
@@ -1066,7 +1074,7 @@ async function sharedFilesFrom(pageX) {
   await pageI2.click("#tt-share");
   await sheetOpen(pageI2);
   wI2.on = true;
-  await pageI2.click("#share-sheet [data-share-native]");
+  await openMore(pageI2).then(() => pageI2.click("#share-sheet [data-share-native]"));
   const sharedI2 = await sharedFilesFrom(pageI2);
   wI2.on = false;
   if (!sharedI2) await bail("I2. navigator.share was called for the public run");
@@ -1101,7 +1109,7 @@ async function sharedFilesFrom(pageX) {
   await pageI3.click("#tt-share");
   await sheetOpen(pageI3);
   await pageI3.evaluate(() => { window.__ttEvents.length = 0; });
-  await pageI3.click("#share-sheet [data-share-native]");
+  await openMore(pageI3).then(() => pageI3.click("#share-sheet [data-share-native]"));
   const sharedI3 = await sharedFilesFrom(pageI3);
   if (!sharedI3) await bail("I3. navigator.share was still called with the renderer blocked");
   const fileI3 = sharedI3.files[0] || { buf: Buffer.alloc(0) };

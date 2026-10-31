@@ -31,6 +31,11 @@
         carries any part of the fragment.
      G. The player is not an input. Keys pressed at it change nothing:
         the engine is driven by the scheduler and by nothing else.
+     K. Type this test (plans/app.md, decision 25): the same text, mode
+        and length; the sharer's run as a ghost cursor that is, at every
+        event, where the replay's cursor is; and a finished run that is
+        the viewer's own, saved with the viewer's numbers and keys and
+        never the sharer's, with no request off this site meanwhile.
 
    Usage:
      OG_SKIP=1 npm run build && npm run share-replay
@@ -222,17 +227,16 @@ chk(live.incorrect === 1 && live.correct === TARGET.length - 1,
   `${live.correct} correct, ${live.incorrect} incorrect, ${TARGET.length} chars`);
 chk(live.acc < 100 && live.acc > 80, "A. and an accuracy that is neither perfect nor a robot's", `${live.acc}%`);
 
-/* Off the sheet, not out of the dataset: Copy link is the path a real
-   person's link takes, and it is the one that carries the fragment. */
-await page.click("#tt-share");
-await page.waitForTimeout(200);
+/* Off the clipboard, not out of the dataset: on a desktop the Share
+   button itself copies the link (plans/app.md, decision 24), which is
+   the path a real person's link takes, and it carries the fragment. */
 await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
-await page.click("#share-sheet [data-share-copy]");
-await page.waitForTimeout(300);
+await page.click("#tt-share");
+await page.waitForTimeout(400);
 const FULL_URL = await page.evaluate(() => navigator.clipboard.readText());
 await page.keyboard.press("Escape");
 chk(FULL_URL.startsWith(B + "/r/?") && FULL_URL.includes("#"),
-  "A. the share sheet's Copy link gives a /r/ link with a fragment", FULL_URL.slice(0, 80));
+  "A. Share copies a /r/ link with a fragment", FULL_URL.slice(0, 80));
 
 const FRAG = new URLSearchParams(FULL_URL.split("#")[1] || "");
 const QUERY = new URLSearchParams(new URL(FULL_URL.split("#")[0]).search);
@@ -979,6 +983,173 @@ console.log("\nJ. 375 px: the panel fits, and the slider is big enough to hit");
   chk(offPanel.length === 0, "J. and every control is inside the panel too",
     offPanel.length ? JSON.stringify(offPanel[0]) : `${m.buttons.length} controls`);
   await ctxJ.close();
+}
+
+// =============================================================== K
+console.log("\nK. Type this test: the same test, their run as a ghost, a run of your own");
+/* plans/app.md, decision 25. The viewer types exactly the sharer's
+   test, a second fainter cursor moves through it exactly as the
+   sharer's did, and the finished run is the viewer's own: saved to the
+   viewer's profile with the viewer's numbers and keys, never the
+   sharer's. A fresh context, so the profile holds nothing else. */
+{
+  const ctxK = await mkContext();
+  const pageK = await ctxK.newPage();
+  const kErrors = [];
+  pageK.on("pageerror", (e) => kErrors.push(String(e).slice(0, 200)));
+  const seenK = [];
+  pageK.on("request", (req) => {
+    let body = "";
+    try { body = req.postData() || ""; } catch { body = ""; }
+    seenK.push({ url: req.url(), body, type: req.resourceType() });
+  });
+  await pageK.goto(FULL_URL, { waitUntil: "networkidle" });
+  await waitOr((t) => pageK.waitForFunction(() => window.__ttGhost && window.__ttReplay && window.__ttReplay.ready, null, { timeout: t }),
+    "K. the page mounted its replay and its ghost namespace");
+  chk(await pageK.isVisible("#tt-type-this"), "K. the page offers Type this test");
+  chk(!(await pageK.isVisible("#tt-try")), "K. in place of the link that opened a new random test");
+  const sessionsBefore = await pageK.evaluate(() => {
+    try { return (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).sessions || []; } catch { return []; }
+  });
+
+  /* The ghost moves exactly as the replay does: the same log through
+     the same engine options, event by event, against the player's own
+     seek(k), for every k in the run. */
+  const exact = await pageK.evaluate(async () => {
+    const m = await import("/assets/js/share/replay.js");
+    const r = window.__ttReplay;
+    const g = new m.HeadlessRun({ entries: r.entries, text: r.target, prefs: r.prefs, model: r.model });
+    const bad = [];
+    const wrongAt = [];
+    for (let k = 1; k <= r.entries.length; k++) {
+      g.advanceTo(g.times[k - 1]);
+      while (g.idx < k) g.advanceTo(g.times[g.idx]);
+      if (g.lastWrong && g.lastKind === "char") wrongAt.push(k - 1);
+      r.seek(k);
+      const p = r.state();
+      if (p.cursor !== g.cursor) bad.push({ k, ghost: g.cursor, player: p.cursor });
+    }
+    r.seek(0);
+    g.destroy();
+    return { n: r.entries.length, bad: bad.slice(0, 5), mismatches: bad.length, wrongAt };
+  });
+  chk(exact.mismatches === 0, "K. at every one of the run's events the ghost's cursor is where the replay's is",
+    exact.mismatches ? JSON.stringify(exact.bad) : `${exact.n} events, 0 apart`);
+  chk(exact.wrongAt.includes(FIX_AT) && exact.wrongAt.includes(LEAVE_AT + 2),
+    "K. and it lands each of the sharer's two wrong keys where they landed them",
+    `wrong at events ${exact.wrongAt.join(", ")}`);
+
+  const typingMark = seenK.length;
+  await pageK.click("#tt-type-this");
+  await waitOr((t) => pageK.waitForSelector("#tt-ghost-input", { timeout: t }), "K. the test came up");
+  const test = await pageK.evaluate(() => window.__ttGhost.state().test);
+  chk(test && test.target === TARGET, "K. the text is the sharer's, character for character", (test && test.target || "").slice(0, 40));
+  chk(test && test.mode === QUERY.get("mode") && test.words === TARGET.split(/\s+/).filter(Boolean).length,
+    "K. in the same mode and at the same length", JSON.stringify(test && { mode: test.mode, words: test.words }));
+  const onScreen = await pageK.$$eval("[data-ghost-surface] .tt-char", (els) =>
+    els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  chk(onScreen === TARGET, "K. and that is the text on screen to type", onScreen.slice(0, 40));
+  chk(await pageK.isHidden("#tt-replay-root") && await pageK.isHidden("#tt-shared-actions"),
+    "K. their replay and the card's buttons step aside while the test is up");
+  chk((await pageK.evaluate(() => document.querySelectorAll(".tt-ghost-caret").length)) === 1,
+    "K. there is one ghost cursor on the surface");
+
+  /* Slower than the sharer and without a mistake, so the two runs
+     differ in every number a mix-up could show: speed, accuracy, and
+     the length of the keystroke log. */
+  const timesK = [];
+  { let a = 0; for (const e of LOG.entries) { a += e[1]; timesK.push(a); } }
+  const samples = [];
+  for (let i = 0; i < TARGET.length; i++) {
+    await pageK.keyboard.type(TARGET[i]);
+    await pageK.waitForTimeout(115);
+    if (i % 6 === 2 && i < TARGET.length - 2) samples.push(await pageK.evaluate(() => window.__ttGhost.state()));
+  }
+  await waitOr((t) => pageK.waitForFunction(() => window.__ttGhost.state().finished, null, { timeout: t }),
+    "K. the viewer's run finished");
+  const offClock = samples.filter((sm) => {
+    const k = sm.ghostIndex;
+    const doneOk = k === 0 || timesK[k - 1] <= sm.elapsed + 1;
+    const nextOk = k >= timesK.length || timesK[k] >= sm.elapsed - 60;
+    return !(doneOk && nextOk);
+  });
+  chk(samples.length >= 4 && offClock.length === 0,
+    "K. while the viewer types, the ghost has played exactly the sharer's keys up to the viewer's moment in the run",
+    offClock.length ? JSON.stringify(offClock[0]).slice(0, 160) : `${samples.length} samples`);
+  const drawnRight = samples.filter((sm) => sm.caretIndex === Math.min(sm.ghostCursor, TARGET.length));
+  chk(drawnRight.length === samples.length, "K. and the faint cursor is drawn at the ghost's character",
+    `${drawnRight.length} of ${samples.length}`);
+  chk(samples.some((sm) => sm.ghostCursor > sm.viewerCursor), "K. the faster sharer's ghost really is ahead of the viewer",
+    samples.map((sm) => `${sm.ghostCursor}/${sm.viewerCursor}`).join(" "));
+
+  const done = await pageK.evaluate(async () => {
+    const st = window.__ttGhost.state();
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+    const sessions = (ps[0] || {}).sessions || [];
+    const store = await import("/assets/js/engine/replay-store.js");
+    let stored = null;
+    for (let i = 0; i < 20 && !stored; i++) {
+      stored = st.saved ? await store.get(st.saved.id) : null;
+      if (!stored) await new Promise((r) => setTimeout(r, 100));
+    }
+    const vs = document.querySelector("[data-ghost-vs]");
+    const shareBtn = document.getElementById("tt-ghost-share");
+    return {
+      st, sessions: sessions.map((x) => ({ id: x.id, wpm: x.wpm, acc: x.acc, mode: x.mode, len: x.len, link: x.link || null })),
+      storedKeys: stored ? (stored.keylog || []).length : -1,
+      youWpm: vs ? Number(vs.querySelector('[data-ghost-side="you"] [data-ghost-wpm]').textContent) : null,
+      themWpm: vs ? Number(vs.querySelector('[data-ghost-side="them"] [data-ghost-wpm]').textContent) : null,
+      where: !!document.querySelector("[data-ghost-where] .ghost-where__words"),
+      savedLine: (document.querySelector("[data-ghost-saved]") || {}).textContent || "",
+      shareUrl: shareBtn ? shareBtn.getAttribute("data-share-url") : null,
+    };
+  });
+  const viewer = done.st.result;
+  chk(!!viewer && viewer.keylog === TARGET.length && viewer.accuracy === 100,
+    "K. the finished run is the viewer's: their keys, one per character, and their accuracy",
+    JSON.stringify(viewer));
+  chk(Math.abs(viewer.wpm - Number(QUERY.get("wpm"))) > 10, "K. at a speed nobody could mistake for the sharer's",
+    `${viewer.wpm} vs ${QUERY.get("wpm")}`);
+  chk(sessionsBefore.length === 0 && done.sessions.length === 1, "K. it is saved to the viewer's profile, once",
+    `${sessionsBefore.length} before, ${done.sessions.length} after`);
+  const rec = done.sessions[0] || {};
+  chk(rec.id === (done.st.saved && done.st.saved.id) && Math.round(rec.wpm) === viewer.wpm && Math.round(rec.acc) === 100,
+    "K. with the viewer's numbers", JSON.stringify({ id: rec.id, wpm: rec.wpm, acc: rec.acc }));
+  chk(rec.mode === "words" && rec.len === `w:${TARGET.split(/\s+/).filter(Boolean).length}`,
+    "K. filed as the same kind of test, at the same length", `${rec.mode} ${rec.len}`);
+  chk(!done.sessions.some((x) => Math.abs(x.wpm - Number(QUERY.get("wpm"))) < 1),
+    "K. and never as the sharer's: no saved run carries their speed", done.sessions.map((x) => x.wpm).join(", "));
+  chk(done.storedKeys === viewer.keylog && done.storedKeys !== LOG.entries.length,
+    "K. the keystrokes kept with it are the viewer's, not the sharer's log",
+    `${done.storedKeys} kept, viewer ${viewer.keylog}, sharer ${LOG.entries.length}`);
+  chk(done.youWpm === viewer.wpm && done.themWpm === endState.wpm,
+    "K. the two runs side by side: the viewer's speed and the sharer's, as the replay computes it",
+    `you ${done.youWpm}, them ${done.themWpm} (replay ${endState.wpm})`);
+  chk(done.where && done.st.compare && done.st.compare.youFaster + done.st.compare.themFaster <= TARGET.split(" ").length,
+    "K. and where each of them was faster, word by word", JSON.stringify(done.st.compare && { you: done.st.compare.youFaster, them: done.st.compare.themFaster }));
+  chk(/Saved to your profile, as your own run/.test(done.savedLine), "K. the page says it is saved as the viewer's own", done.savedLine);
+  const shareQ = done.shareUrl ? new URLSearchParams(new URL(done.shareUrl.split("#")[0]).search) : null;
+  chk(!!shareQ && Number(shareQ.get("wpm")) === viewer.wpm,
+    "K. and its Share button shares the viewer's run, not the sharer's", done.shareUrl ? done.shareUrl.slice(0, 90) : "(no button)");
+
+  const during = seenK.slice(typingMark);
+  const origin = new URL(B).origin;
+  const off = during.filter((r) => !r.url.startsWith(origin) && !/^(data|blob|about):/.test(r.url));
+  chk(off.length === 0, "K. typing on /r/ talks to no other host, and loads no third-party script",
+    off.map((r) => r.url.slice(0, 70)).join(" | ") || `${during.length} requests, all this site's`);
+  const carriers = during.filter((r) => {
+    const hay = `${r.url} ${r.body}`;
+    return hay.includes(TARGET.slice(0, 18)) || hay.includes(encodeURIComponent(TARGET.slice(0, 18))) || hay.includes("#");
+  });
+  chk(carriers.length === 0, "K. and no request carries the text or the fragment", carriers.map((r) => r.url.slice(0, 80)).join(" | "));
+  chk(kErrors.length === 0, "K. and the page threw nothing", kErrors.join(" | "));
+
+  /* Back to their run: the card comes back as it was. */
+  await pageK.click("[data-ghost-leave]");
+  await pageK.waitForTimeout(150);
+  chk(await pageK.isVisible("#tt-replay-root") && await pageK.isVisible("#tt-type-this"),
+    "K. Back to their run puts the card and its replay back");
+  await ctxK.close();
 }
 
 // ---------------------------------------------------------------- done
