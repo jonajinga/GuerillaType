@@ -214,3 +214,10 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 29. **All on one page**: the choice at the top, its fields below at once, one Send button.
 30. **Email optional**, "only if you want a reply", for every choice.
 31. **Messages go to the owner's inbox through Web3Forms**, as now, with a subject line that names the choice.
+
+**Speed, privacy and outside services**
+
+32. **robots.txt: standard rules.** The owner switches off Cloudflare's managed robots.txt in the dashboard; the site's own `robots.txt` blocks the known AI training crawlers by name. Same intent, valid syntax.
+33. **Both analytics services stay**, Umami and Cloudflare Web Analytics.
+34. **All outside code served from this site**: D3, the tooltip library, the PDF reader and instant.page, with their licences in the notices.
+35. **Book pages hold the details and the chapter list**; a chapter's text loads when it is opened, and the first chapter stays in the page for search engines.
