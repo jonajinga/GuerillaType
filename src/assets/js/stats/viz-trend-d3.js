@@ -139,8 +139,10 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
     .attr("stroke-width", 1);
 
   // Hover tooltip via title element (browser-native, no DOM overlay).
+  // One formatter for every dot; toLocaleDateString builds one per call.
+  const dotFmt = new Intl.DateTimeFormat();
   dots.append("title")
-    .text((d) => `${d.at.toLocaleDateString()} -- ${Math.round(d.wpm)} wpm @ ${Math.round(d.acc)}% (${d.mode})`);
+    .text((d) => `${dotFmt.format(d.at)} -- ${Math.round(d.wpm)} wpm @ ${Math.round(d.acc)}% (${d.mode})`);
 
   // X-axis label: range of dates.
   const first = data[0].at;

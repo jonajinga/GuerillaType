@@ -452,7 +452,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(card.weak === "Keys that slowed you down", "J3 the weak-keys label is on the card", JSON.stringify(card.weak));
   chk(card.weakHasClass === true, "J3 the rendered label carries .results__weaklabel", String(card.weakHasClass));
   if (card.weakStyle) {
-    chk(/^Inter\b/.test(card.weakStyle.family),
+    chk(/^"?Inter\b/.test(card.weakStyle.family),
         "J3 the weak-keys label is set in Inter, not the card's serif", card.weakStyle.family.split(",")[0]);
     chk(card.eyebrowStyle && card.weakStyle.family === card.eyebrowStyle.family,
         "J3 it uses the same face as the card's other eyebrow",

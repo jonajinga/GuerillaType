@@ -126,7 +126,7 @@ for (const theme of THEMES) {
   chk(hows.length > 0, `/custom/ [${theme}] at least one .saved-item__how label is on the page (the sample card)`, `${hows.length} found`);
   for (const h of hows) {
     const firstFace = h.family.split(",")[0].replace(/["']/g, "").trim();
-    chk(firstFace === "Inter",
+    chk(/^Inter( GT)?$/.test(firstFace),
       `/custom/ [${theme}] F7: .saved-item__how "${h.text}" renders in Inter, not serif`, h.family);
   }
 

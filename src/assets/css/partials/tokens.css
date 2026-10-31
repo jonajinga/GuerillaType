@@ -42,7 +42,17 @@
 
    Computed on 31 October 2026 with next/font's method from Capsize's
    published metrics (@capsizecss/metrics 4.4.0, MIT); the two DejaVu
-   faces from the fonts' own files, measured the same way. The rough
+   faces from the fonts' own files, measured the same way.
+
+   Inter has a stand-in for each weight the site uses. With one regular
+   face, bold text was the browser's synthetic bold, about 3% narrower
+   than Inter Bold, and a bold phrase near the end of a line rewrapped
+   when Inter arrived: the your-texts and library pages moved by a line
+   on desktop (CLS 0.13 and 0.35). Medium uses the regular local font
+   scaled to Inter Medium; semibold and bold use the local bold. The
+   ratios were measured in Chromium against Inter, Liberation Sans
+   (Arial's widths) and DejaVu Sans; Segoe UI, Helvetica Neue and
+   Roboto are assumed to embolden as Arial does, which was not measured. The rough
    pair these replace (Georgia at 100%) let a paragraph on the page for
    your texts wrap to one more line than EB Garamond, and everything
    below it jumped 30 px when the font arrived. */
@@ -50,11 +60,26 @@
 @font-face{font-family:"EB Garamond FB Times";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Times"),local("Liberation Serif");size-adjust:94.77%;ascent-override:106.26%;descent-override:31.44%;line-gap-override:0.00%}
 @font-face{font-family:"EB Garamond FB Noto";src:local("Noto Serif"),local("NotoSerif-Regular");size-adjust:80.04%;ascent-override:125.81%;descent-override:37.23%;line-gap-override:0.00%}
 @font-face{font-family:"EB Garamond FB DejaVu";src:local("DejaVu Serif"),local("DejaVuSerif");size-adjust:73.67%;ascent-override:136.68%;descent-override:40.45%;line-gap-override:0.00%}
-@font-face{font-family:"Inter FB Segoe";src:local("Segoe UI"),local("SegoeUI");size-adjust:107.71%;ascent-override:89.94%;descent-override:22.39%;line-gap-override:0.00%}
-@font-face{font-family:"Inter FB Helvetica";src:local("Helvetica Neue"),local("HelveticaNeue");size-adjust:106.12%;ascent-override:91.29%;descent-override:22.73%;line-gap-override:0.00%}
-@font-face{font-family:"Inter FB Arial";src:local("Arial"),local("ArialMT"),local("Liberation Sans");size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0.00%}
-@font-face{font-family:"Inter FB Roboto";src:local("Roboto"),local("Roboto-Regular");size-adjust:107.35%;ascent-override:90.24%;descent-override:22.47%;line-gap-override:0.00%}
-@font-face{font-family:"Inter FB DejaVu";src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:93.54%;ascent-override:103.57%;descent-override:25.79%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:100 450;src:local("Segoe UI"),local("SegoeUI");size-adjust:107.71%;ascent-override:89.94%;descent-override:22.39%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:500;src:local("Segoe UI"),local("SegoeUI");size-adjust:108.82%;ascent-override:89.02%;descent-override:22.17%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:600;src:local("Segoe UI Bold"),local("SegoeUI-Bold");size-adjust:102.90%;ascent-override:94.15%;descent-override:23.44%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Segoe";font-weight:700 900;src:local("Segoe UI Bold"),local("SegoeUI-Bold");size-adjust:103.93%;ascent-override:93.21%;descent-override:23.21%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:100 450;src:local("Helvetica Neue"),local("HelveticaNeue");size-adjust:106.12%;ascent-override:91.29%;descent-override:22.73%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:500;src:local("Helvetica Neue"),local("HelveticaNeue");size-adjust:107.21%;ascent-override:90.36%;descent-override:22.50%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:600;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold");size-adjust:101.38%;ascent-override:95.56%;descent-override:23.79%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Helvetica";font-weight:700 900;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold");size-adjust:102.39%;ascent-override:94.61%;descent-override:23.56%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:100 450;src:local("Arial"),local("ArialMT"),local("Liberation Sans");size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:500;src:local("Arial"),local("ArialMT"),local("Liberation Sans");size-adjust:108.22%;ascent-override:89.51%;descent-override:22.29%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:600;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("LiberationSans-Bold");size-adjust:102.33%;ascent-override:94.67%;descent-override:23.57%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Arial";font-weight:700 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("LiberationSans-Bold");size-adjust:103.36%;ascent-override:93.73%;descent-override:23.34%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:100 450;src:local("Roboto"),local("Roboto-Regular");size-adjust:107.35%;ascent-override:90.24%;descent-override:22.47%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:500;src:local("Roboto"),local("Roboto-Regular");size-adjust:108.46%;ascent-override:89.32%;descent-override:22.24%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:600;src:local("Roboto Bold"),local("Roboto-Bold");size-adjust:102.55%;ascent-override:94.46%;descent-override:23.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB Roboto";font-weight:700 900;src:local("Roboto Bold"),local("Roboto-Bold");size-adjust:103.58%;ascent-override:93.53%;descent-override:23.29%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:100 450;src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:93.54%;ascent-override:103.57%;descent-override:25.79%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:500;src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:94.50%;ascent-override:102.51%;descent-override:25.52%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:600;src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold");size-adjust:84.76%;ascent-override:114.29%;descent-override:28.46%;line-gap-override:0.00%}
+@font-face{font-family:"Inter FB DejaVu";font-weight:700 900;src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold");size-adjust:85.61%;ascent-override:113.16%;descent-override:28.17%;line-gap-override:0.00%}
 
 :root{
   color-scheme: light;
@@ -118,19 +143,19 @@
 
   /* Typography. EB Garamond carries prose and display; Inter carries
      the chrome. Mono is reserved for the typing surface and code. */
-  --font-serif: "EB Garamond", "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif;
+  --font-serif: "EB Garamond GT", "EB Garamond FB Georgia", "EB Garamond FB Times", "EB Garamond FB Noto", "EB Garamond FB DejaVu", Georgia, serif;
   /* Since 31 October 2026 (decision 5): the sans for the interface,
      the body and the headings; the serif only where people read long
      text (books, poems, parables), through --font-reading. */
   --font-body: var(--font-sans);
   --font-display: var(--font-sans);
   --font-reading: var(--font-serif);
-  --font-sans: "Inter", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Inter GT", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono GT", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Typing surface font — selectable in settings via data-typing-font
      on <html>. Defaults to JetBrains Mono. Each preset just rebinds
      --font-typing. Surface CSS reads var(--font-typing). */
-  --font-typing: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-typing: "JetBrains Mono GT", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Advance width of one character cell in the CURRENT typing font,
      as a fraction of the em. Monospace fonts do not agree on this:
      JetBrains Mono / Fira Code / IBM Plex Mono are .6em, Cascadia

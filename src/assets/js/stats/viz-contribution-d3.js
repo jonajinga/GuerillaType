@@ -7,6 +7,14 @@
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 
+/* One formatter each, made once. toLocaleDateString with options builds
+   a new Intl.DateTimeFormat on every call, and the year view called it
+   for each of 365 cells: about 130 ms of a phone's main thread on every
+   visit to the stats page (31 October 2026). */
+let _dayFmt = null, _monthFmt = null;
+const dayFmt = () => (_dayFmt ||= new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
+const monthFmt = () => (_monthFmt ||= new Intl.DateTimeFormat(undefined, { month: "short" }));
+
 export async function renderContributionD3(svg, daily, panel, opts = {}) {
   const d3 = await loadD3();
   if (!d3) {
@@ -102,7 +110,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
 
   cellSel.append("title")
     .text((d) => {
-      const dateStr = d.date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      const dateStr = dayFmt().format(d.date);
       if (!d.chars) return `${dateStr} -- no activity`;
       const mins = Math.round(d.timeMs / 60000);
       return `${dateStr}\n${d.chars.toLocaleString()} chars · ${d.sessions} sessions · ${mins} min`;
@@ -135,7 +143,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
           .attr("y", labelY)
           .attr("class", "chart__tick")
           .attr("style", "font-size:10px;fill:var(--fg-3)")
-          .text(c.date.toLocaleDateString(undefined, { month: "short" }));
+          .text(monthFmt().format(c.date));
       }
     });
   } else if (view === "month") {
@@ -159,7 +167,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
         .attr("text-anchor", "middle")
         .attr("class", "chart__tick")
         .attr("style", "font-size:11px;fill:var(--fg-3);font-family:var(--font-sans);letter-spacing:.04em")
-        .text(c.date.toLocaleDateString(undefined, { month: "short" }));
+        .text(monthFmt().format(c.date));
     });
   } else if (view === "week") {
     // Week view -- single horizontal strip of 14 cells. Above
@@ -188,7 +196,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
           .attr("text-anchor", "middle")
           .attr("class", "chart__tick")
           .attr("style", "font-size:9px;fill:var(--fg-3);font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase")
-          .text(c.date.toLocaleDateString(undefined, { month: "short" }));
+          .text(monthFmt().format(c.date));
       }
     });
   }
@@ -222,7 +230,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
 
 function renderDayPanel(panel, dayCell, sessions) {
   if (!panel) return;
-  const fmt = dayCell.date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const fmt = dayFmt().format(dayCell.date);
   if (!sessions.length) {
     panel.innerHTML = `
       <div class="day-panel">

@@ -114,6 +114,12 @@ Every choice ends with an optional email address ("only if you want a reply") an
 
 **Keeping it there.** A new gate, `check-lighthouse`, runs Lighthouse against a local build served with production's headers, on one page of every template, at both settings, and fails below 95. The live site is measured again after each release.
 
+### Found on 31 October, after the speed work
+
+- With D3, Tippy, fflate and PDF.js served from the site, robots.txt of the site's own and book chapters on demand, a local run scored: stats 84 phone and 100 desktop; book pages 97 to 99 phone; contact, guide and your texts 99 to 100 phone; SEO 100 everywhere.
+- Your texts on desktop measured CLS 0.27 and the library 0.69, for two reasons, both fixed the same day. First, this machine has Inter and JetBrains Mono installed, so the first paint used the installed copies and fonts.css then declared the site's own faces under the same names; the self-hosted faces are now named "Inter GT", "EB Garamond GT" and "JetBrains Mono GT" (fonts-site.css, the stacks in tokens.css and print.css, and a cssFamily for the default typing font). Second, for every visitor, bold text drew in the stand-in's synthetic bold and headings set in ch were narrower until Inter arrived (a ch is the stand-in's zero): Inter now has a size-matched stand-in for each weight, and the widths above the fold are in em. Fourteen pages at phone and desktop sizes now shift less than 0.01.
+- The stats page held a phone's main thread for about 370 ms: every tooltip on the page was built at load (and the page rescanned on every chart change), the footer greeting loaded the tooltip library at once, and the contribution chart built a date formatter for each of its 365 cells. Tooltips are now built on first hover, focus or touch, the library loads when the page is idle, and the charts share one formatter: about 90 ms, and the page scores 98 on a phone.
+
 ## 6. The results screen, and sharing a run
 
 ### 6a. The results card
