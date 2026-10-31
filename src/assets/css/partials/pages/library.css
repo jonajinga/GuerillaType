@@ -124,8 +124,8 @@
 }
 
 /* ── Book reader (TypeLit-style) ────────────────────────────── */
-/* Centred head with a hairline, matching .page__head (layout.css),
-   .post__head (a blog post) and .corpus-page__head (an item page). */
+/* Centred head with a hairline, matching .page__head (layout.css)
+   and .corpus-page__head (an item page). */
 .book-header{
   max-width:880px;margin:0 auto var(--space-5);
   padding-bottom:var(--space-5);border-bottom:1px solid var(--rule);

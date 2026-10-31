@@ -266,11 +266,13 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   await ctx.close();
 }
 
-// ── I. Blog post eyebrow is a muted label, not ink ───────────────
+// ── I. An article's eyebrow is a muted label, not ink ────────────
+/* Measured on a blog post until the blog was removed (31 October
+   2026); the guide's eyebrow, above its title, is the same label. */
 {
-  const { ctx, p } = await open("/blog/why-no-emdash/");
+  const { ctx, p } = await open("/guide/");
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".post__eyebrow");
+    const e = document.querySelector(".article-head .eyebrow");
     if (!e) return null;
     const c = getComputedStyle(e);
     const cs = getComputedStyle(document.documentElement);
@@ -283,7 +285,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     probe.remove();
     return { color: c.color, muted, ink, family: c.fontFamily, size: parseFloat(c.fontSize), weight: Number(c.fontWeight) };
   });
-  chk(got !== null, "I1 the blog post has an eyebrow");
+  chk(got !== null, "I1 the guide has an eyebrow");
   if (got) {
     chk(got.color === got.muted, "I2 the eyebrow is --fg-2, not full ink", `${got.color} (ink is ${got.ink})`);
     chk(/Inter/i.test(got.family), "I3 the eyebrow is Inter", got.family.split(",")[0]);

@@ -118,16 +118,13 @@ const richer = hay.filter((x) => x.hay.length > x.label.length + 2).length;
    words must be in the haystack, or "cookies" stops finding Privacy
    (verifier finding). The table is the old descriptions' words. The
    Features item went with the features page (folded into the about page
-   and the guide, copy phase 3), so it has no row here. */
+   and the guide, copy phase 3), and the Blog and RSS feed items went
+   with the blog (31 October 2026), so none of them has a row here. */
 const HANDWRITTEN = {
   "About": [
     "why",
     "site",
     "exists"
-  ],
-  "Blog": [
-    "notes",
-    "maker"
   ],
   "FAQ": [
     "common",
@@ -150,10 +147,6 @@ const HANDWRITTEN = {
     "page",
     "one",
     "list"
-  ],
-  "RSS feed": [
-    "subscribe",
-    "blog"
   ],
   "Report a bug": [
     "file",
@@ -242,7 +235,7 @@ if (opener) {
     await phone.waitForTimeout(250);
     const visible = await phone.$$eval(".nav-panel__item", (els) => els.filter((li) => li.offsetParent !== null && !li.hidden).map((li) => li.querySelector(".nav-panel__item-label").textContent.trim()));
     chk(visible.includes("License") && visible.length <= 3, "B. typing a description word (proprietary) still finds the page by its label", JSON.stringify(visible));
-    for (const [word, label] of [["cookies", "Privacy"], ["maker", "Blog"], ["answered", "FAQ"]]) {
+    for (const [word, label] of [["cookies", "Privacy"], ["exists", "About"], ["answered", "FAQ"]]) {
       await search.fill(word);
       await phone.waitForTimeout(250);
       const vis = await phone.$$eval(".nav-panel__item", (els) => els.filter((li) => li.offsetParent !== null && !li.hidden).map((li) => li.querySelector(".nav-panel__item-label").textContent.trim()));

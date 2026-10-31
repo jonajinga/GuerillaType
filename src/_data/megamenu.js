@@ -339,7 +339,6 @@ const megamenu = [
           { label: "Why contribute", url: "/why-contribute/", desc: "Why a free typing tutor that needs no account is worth adding to." },
           { label: "Support the site", url: "/support/", desc: "Tip once to keep it free. Nothing is unlocked by paying." },
           { label: "Supporters wall", url: "/supporters/", desc: "People who tipped and asked to be thanked by name." },
-          { label: "Blog", url: "/blog/", desc: "Articles on technique, practice and the site." },
           { label: "Inbox", url: "/inbox/", desc: "Announcements: new features and changes." },
           { label: "Contact", url: "/contact/", desc: "Write to the person who makes the site." },
           { label: "Privacy", url: "/privacy/", desc: "What the site stores, and where." },

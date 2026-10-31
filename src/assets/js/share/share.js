@@ -7,7 +7,7 @@
              data-share-text="…"
              data-share-url="<absolute canonical url>"
              data-share-image="<absolute png url>"
-             data-share-kind="quote|idiom|parable|poem|book|post|result">
+             data-share-kind="quote|idiom|parable|poem|book|result">
 
    Any such button, anywhere, on any page, opens the sheet. main.js
    calls wireShareButtons() once on load and the listener is delegated
@@ -541,49 +541,6 @@ export function shareOptsFrom(el) {
   };
 }
 
-/* Direct intents (the blog post's icon row). The row keeps its four
-   icons; routing them through here is what makes their analytics fire
-   and keeps one definition of every intent URL in the codebase. */
-function wireRow(root) {
-  root.querySelectorAll("a[data-share-intent], button[data-share-intent]").forEach((el) => {
-    if (el.__ttShareWired) return;
-    el.__ttShareWired = true;
-    const id = el.dataset.shareIntent;
-    if (id === "copy") {
-      el.addEventListener("click", async (e) => {
-        e.preventDefault();
-        const ok = await copyLink(shareOptsFrom(el));
-        if (!ok) return;
-        el.classList.add("is-copied");
-        setTimeout(() => el.classList.remove("is-copied"), 1600);
-      });
-      return;
-    }
-    const intent = INTENTS.find((i) => i.id === id);
-    if (!intent) return;
-    const c = shareOptsFrom(el);
-    const host = intent.host ? intent.host() : null;
-    if (intent.host && !host) {
-      /* No instance known yet: let it open the sheet, which asks. */
-      el.addEventListener("click", (e) => { e.preventDefault(); openShareSheet(c); });
-      return;
-    }
-    if (el.tagName === "A") {
-      el.setAttribute("href", intent.href(c, host));
-      el.setAttribute("target", "_blank");
-      el.setAttribute("rel", "noopener");
-      el.addEventListener("click", () => {
-        emit("shareTarget", { kind: c.kind, mode: c.mode, target: id, variant: intent.variant });
-      });
-    } else {
-      el.addEventListener("click", () => {
-        emit("shareTarget", { kind: c.kind, mode: c.mode, target: id, variant: intent.variant });
-        window.open(intent.href(c, host), "_blank", "noopener");
-      });
-    }
-  });
-}
-
 const wiredRoots = new WeakSet();
 
 /* Called from main.js on every page. Delegated from the root so a
@@ -600,11 +557,6 @@ export function wireShareButtons(root = document) {
       openShareSheet(shareOptsFrom(btn));
     });
   }
-  /* Rows are wired eagerly because their anchors need real hrefs
-     before anyone clicks (middle-click, copy-link-address, and the
-     gate all read the href). */
-  const scope = target.querySelectorAll ? target : document;
-  wireRow(scope);
   return target;
 }
 

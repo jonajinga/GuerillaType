@@ -25,7 +25,8 @@
      H. With auto-advance on, passing lesson 9 opens lesson 81, and the
         strip says "Lesson 9 passed".
      I. The menu's next lesson follows the course, with no "unlock".
-     J. The lessons page states the rule and links the reading.
+     J. The lessons page states the rule and links the reading, three
+        sections of the guide.
      K. Lesson trends label lesson id 10 as Lesson 175.
 
    Usage: node scripts/check-course.mjs     (npm run course)
@@ -87,10 +88,13 @@ chk(course.lessonPassed(18, 90) && !course.lessonPassed(17.9, 99) && !course.les
     });
   }
   chk(stray.length === 0, "no script compares a lesson result against a rule of its own", stray.join(" | "));
-  const rule = new RegExp(`${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm`);
-  for (const f of ["src/guide.md", "src/posts/where-to-start.md"]) {
-    const t = readFileSync(resolve(ROOT, f), "utf8");
-    chk(rule.test(t), `${f} states the rule`, (t.match(/\d+% accuracy (?:at|and) \d+ wpm/) || ["none"])[0]);
+  /* The guide states the rule twice: in Lessons, and in Where to start,
+     which took over from the blog post of that name (31 October 2026). */
+  const rule = new RegExp(`^${course.PASS_ACC}% accuracy (?:at|and) ${course.PASS_WPM} wpm$`);
+  {
+    const f = "src/guide.md";
+    const said = readFileSync(resolve(ROOT, f), "utf8").match(/\d+% accuracy (?:at|and) \d+ wpm/g) || [];
+    chk(said.length >= 2 && said.every((s) => rule.test(s)), `${f} states the rule, and no other, wherever it states one`, said.join(" | ") || "none");
   }
   const prose = course.STAGES.find((s) => /prose/i.test(s.label));
   chk(!/95/.test(prose.desc || ""), "no stage promises a different rule", prose.desc);
@@ -183,7 +187,16 @@ if (!B) {
   }));
   chk(lp.hint.some((t) => /Pass a lesson with 90% accuracy at 18 wpm or faster\. Nothing is locked/.test(t)), "it states the rule and that nothing is locked", JSON.stringify(lp.hint).slice(0, 160));
   chk(lp.card10 === "Lesson 175", "lesson id 10's card reads Lesson 175", lp.card10);
-  chk(["/blog/where-to-start/", "/blog/posture-and-the-keyboard/", "/blog/accuracy-before-speed/"].every((h) => lp.reading.includes(h)), "it links the posts on where to start, posture and accuracy", lp.reading.join(" "));
+  /* The reading was three blog posts until the blog was removed
+     (31 October 2026); it is now three sections of the guide. Each
+     anchor must be in the guide's HTML as built, not added by its
+     table-of-contents script, so the link lands with scripts off too. */
+  const READING = ["where-to-start", "posture-and-the-keyboard", "accuracy-before-speed"];
+  chk(READING.every((id) => lp.reading.includes(`/guide/#${id}`)), "it links the guide on where to start, posture and accuracy", lp.reading.join(" "));
+  const guideHtml = await (await page.request.get(B + "/guide/")).text();
+  const noAnchor = READING.filter((id) => !new RegExp(`\\sid=["']?${id}["'\\s>]`).test(guideHtml));
+  chk(noAnchor.length === 0, "and the guide has each of those sections, by id, in its HTML", noAnchor.join(" ") || READING.join(" "));
+  chk(!lp.reading.some((h) => /^\/blog\//.test(h)), "and nothing on it links the blog", lp.reading.filter((h) => /^\/blog\//.test(h)).join(" "));
 
   console.log("\nK. lesson trends use the course numbers");
   await setProfile("p.lessonResults = [{ lessonId: 10, at: '2026-10-15T10:00:00.000Z', wpm: 30, acc: 95, errors: 1, durMs: 60000, passed: true, sessionId: 's10' }];");

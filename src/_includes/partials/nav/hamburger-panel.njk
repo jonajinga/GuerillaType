@@ -15,7 +15,7 @@
                           descriptions were information overload)
      6. Project + Site -- standalone meta sections
      7. Theme toggle   -- quick switch without leaving the panel
-     8. Social footer  -- GitHub, RSS, Email, Contact
+     8. Footer         -- Contact and Contribute
    Every section is collapsed by default; the user expands what they
    want. Sections auto-expand if the search filter has a hit inside.
 #}
@@ -103,7 +103,7 @@
         own keywords (and the Inbox its unread count), so the sections
         built from the megamenu data leave them out rather than list
         them twice. -#}
-    {% set panelOwn = ["/about/", "/blog/", "/faq/", "/contact/", "/support/", "/inbox/", "/search/", "/sitemap/", "/privacy/", "/terms/", "/license/"] %}
+    {% set panelOwn = ["/about/", "/faq/", "/contact/", "/support/", "/inbox/", "/search/", "/sitemap/", "/privacy/", "/terms/", "/license/"] %}
     {% for item in megamenu %}
     <details class="nav-panel__group" data-group="{{ item.label | slugify }}">
       <summary class="nav-panel__group-summary">
@@ -139,7 +139,6 @@
       </summary>
       <ul class="nav-panel__list">
         <li class="nav-panel__item" data-haystack="about why this exists site"><a href="/about/"><span class="nav-panel__item-label">About</span></a></li>
-        <li class="nav-panel__item" data-haystack="blog posts notes maker"><a href="/blog/"><span class="nav-panel__item-label">Blog</span></a></li>
         <li class="nav-panel__item" data-haystack="faq questions common answered"><a href="/faq/"><span class="nav-panel__item-label">FAQ</span></a></li>
         <li class="nav-panel__item" data-haystack="contact email feedback bug feature hello"><a href="/contact/"><span class="nav-panel__item-label">Contact</span></a></li>
         <li class="nav-panel__item" data-haystack="support donate tip money ko-fi sponsors stripe supporters"><a href="/support/"><span class="nav-panel__item-label">Support the site</span></a></li>
@@ -159,7 +158,6 @@
         <li class="nav-panel__item nav-panel__item--inbox" data-haystack="inbox announcements news notices updates unread messages site"><a href="/inbox/"><span class="nav-panel__item-label">Inbox</span></a><span class="nav-panel__badge" data-inbox-count hidden></span></li>
         <li class="nav-panel__item" data-haystack="search find ctrl k any page site"><a href="/search/"><span class="nav-panel__item-label">Search</span></a></li>
         <li class="nav-panel__item" data-haystack="sitemap full index pages every page one list"><a href="/sitemap/"><span class="nav-panel__item-label">Site index</span></a></li>
-        <li class="nav-panel__item" data-haystack="rss feed subscribe blog"><a href="/feed.xml"><span class="nav-panel__item-label">RSS feed</span></a></li>
         <li class="nav-panel__item" data-haystack="report bug contact form file issue broken"><a href="/contact/"><span class="nav-panel__item-label">Report a bug</span></a></li>
         <li class="nav-panel__item" data-haystack="privacy policy data privacy-first analytics no cookies"><a href="/privacy/"><span class="nav-panel__item-label">Privacy</span></a></li>
         <li class="nav-panel__item" data-haystack="terms of use plain-english"><a href="/terms/"><span class="nav-panel__item-label">Terms</span></a></li>
@@ -178,10 +176,6 @@
   </div>
 
   <footer class="nav-panel__foot">
-    <a class="nav-panel__foot-link" href="/feed.xml" aria-label="RSS feed">
-      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 21a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm-1.5-13a13.5 13.5 0 0 1 13.5 13.5h-3A10.5 10.5 0 0 0 3.5 11Zm0-6A19.5 19.5 0 0 1 23 24.5h-3A16.5 16.5 0 0 0 3.5 8Z"/></svg>
-      <span>RSS</span>
-    </a>
     <a class="nav-panel__foot-link" href="/contact/" aria-label="Contact">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       <span>Contact</span>

@@ -1,7 +1,6 @@
 import { DateTime } from "luxon";
 import fs from "node:fs";
 import path from "node:path";
-import pluginRss from "@11ty/eleventy-plugin-rss";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
@@ -124,7 +123,6 @@ const CSS_ORDER = [
   "pages/wordlists.css",
   "pages/contribute.css",
   "pages/contact.css",
-  "pages/blog.css",
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
@@ -200,7 +198,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "lib/og": "assets/js/og" });
 
   // Plugins
-  eleventyConfig.addPlugin(pluginRss);
   if (process.env.NODE_ENV !== "development") {
     eleventyConfig.addPlugin(pluginTinyHtml);
   }
@@ -400,11 +397,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("startsWith", (str, prefix) =>
     Boolean(str && String(str).startsWith(prefix))
   );
-  // Approximate reading time in minutes -- 225 wpm avg adult reader.
-  eleventyConfig.addFilter("readingTime", (str) => {
-    const words = String(str || "").trim().split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 225));
-  });
 
   // Used by JSON-LD partial: build BreadcrumbList items from a URL path.
   // Returns an array of { position, name, item } -- caller prepends the

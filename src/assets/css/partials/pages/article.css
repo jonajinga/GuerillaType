@@ -12,3 +12,23 @@
 .article-cta p{color:var(--fg-1);font-size:var(--fs-300);margin-bottom:var(--space-3)}
 .article-cta .btn{display:flex;width:100%;margin-bottom:.5rem}
 .article-cta .btn:last-child{margin-bottom:0}
+
+/* About-page maker block: the photo in a circle, beside two short
+   paragraphs. It lived in blog.css until the blog was removed. */
+.about-author{
+  display:flex;align-items:flex-start;gap:var(--space-4);
+  padding:var(--space-4);background:transparent;
+  border:1px solid var(--rule);border-radius:0;
+  margin:var(--space-3) 0;flex-wrap:wrap;
+}
+.about-author__photo{
+  flex:0 0 auto;display:block;
+  width:96px;height:96px;border-radius:50%;overflow:hidden;
+  border:1px solid var(--rule);
+}
+.about-author__photo picture,
+.about-author__photo img{width:100%;height:100%;display:block}
+.about-author__photo img{object-fit:cover;object-position:50% 28%}
+.about-author > div{flex:1;min-width:240px}
+.about-author p{margin:0 0 .6rem}
+.about-author p:last-child{margin-bottom:0}

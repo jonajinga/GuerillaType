@@ -15,9 +15,9 @@
      D. Download PNG produces a real download whose filename ends .png.
      E. Esc closes the sheet and focus returns to the button that
         opened it.
-     F. The blog post's icon row keeps its four icons and now goes
-        through the module: the hrefs are built by share.js and a
-        "More" button opens the full sheet.
+     F. Opening the sheet reports the surface, and a click on a
+        destination reports which one and which url it carried. (This
+        was the blog post's icon row until the blog was removed.)
      G. The results card carries a Share button whose image points at
         the pre-rendered card for THIS run's numbers —
         /og/result/<wpm>-<band>.png — and that file exists in the build.
@@ -294,44 +294,19 @@ chk(trapped, "E. focus stays inside the open dialog");
 await page.keyboard.press("Escape");
 
 // ================================================================ F
-console.log("\nF. the blog post share row");
-await page.goto(B + "/blog/why-touch-type/", { waitUntil: "domcontentloaded" });
-await waitOr((t) => page.waitForFunction(() => {
-  const a = document.getElementById("share-x");
-  return a && a.getAttribute("href");
-}, null, { timeout: t }), "F. the post's X icon gets an href from share.js");
-const canonical = await page.getAttribute(".post__share", "data-share-url");
-chk(/^https?:\/\/[^/]+\/blog\/why-touch-type\/$/.test(canonical || ""), "F. row carries the absolute canonical url", canonical || "(missing)");
-const xHref = await page.getAttribute("#share-x", "href");
-chk(new URL(xHref).host === "x.com" && xHref.includes(encodeURIComponent(canonical)),
-  "F. X icon goes to x.com/intent/post with the canonical url", xHref.slice(0, 100));
-chk((await page.getAttribute("#share-x", "rel")) === "noopener"
-  && (await page.getAttribute("#share-x", "target")) === "_blank", "F. X icon opens in a new tab, rel=noopener");
-const liHref = await page.getAttribute("#share-li", "href");
-chk(new URL(liHref).host === "www.linkedin.com" && liHref.includes(encodeURIComponent(canonical)),
-  "F. LinkedIn icon unchanged in look, built by the module", liHref.slice(0, 100));
-const mailHref = await page.getAttribute("#share-email", "href");
-chk(mailHref.startsWith("mailto:?subject=") && mailHref.includes(encodeURIComponent(canonical)),
-  "F. email icon is a mailto carrying the canonical url", mailHref.slice(0, 80));
-await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+/* This was "the blog post's icon row": four icons whose links share.js
+   built. The row went with the blog (31 October 2026), and so did the
+   code that wired it. What the section also proved about the sheet
+   itself stays: opening it says where it was opened from, and a click
+   on a destination says which one and which url it carried. */
+console.log("\nF. a destination click reports which one");
 await clearEvents();
-await page.click("#share-copy");
-await page.waitForTimeout(250);
-chk((await page.evaluate(() => navigator.clipboard.readText())) === canonical, "F. copy icon copies the canonical url");
-chk(!!(await events()).find((e) => e.name === "share_copied" && e.props.kind === "post"), "F. copy fires share_copied with kind=post");
-await clearEvents();
-await waitOr((t) => page.waitForSelector("#share-more", { timeout: t }),
-  "F. the row has a More button for the destinations that have no icon");
-await page.click("#share-more");
+await page.click("#fake-share");
 await page.waitForTimeout(150);
-chk(await sheetOpen(), "F. More opens the full sheet");
-const gPost = await grid();
-chk(gPost.length === 10 && gPost.some((a) => a.id === "facebook") && gPost.some((a) => a.id === "reddit"),
-  "F. Facebook and Reddit are reachable from the post");
-const openedPost = (await events()).find((e) => e.name === "share_opened");
-chk(!!openedPost && openedPost.props.kind === "post" && openedPost.props.surface === "post",
-  "F. share_opened carries surface=post", JSON.stringify(openedPost && openedPost.props));
-// Clicking a destination reports which one and which url variant.
+chk(await sheetOpen(), "F. the sheet opens again from the same button");
+const openedAgain = (await events()).find((e) => e.name === "share_opened");
+chk(!!openedAgain && openedAgain.props.kind === "book" && typeof openedAgain.props.surface === "string" && openedAgain.props.surface.length > 0,
+  "F. share_opened carries the surface it was opened from", JSON.stringify(openedAgain && openedAgain.props));
 await clearEvents();
 await page.evaluate(() => {
   /* Do not actually navigate to x.com from a gate. The listener is on

@@ -53,7 +53,7 @@ function defaultPages() {
     const p = join(SITE, d);
     if (!skip.has(d) && statSync(p).isDirectory() && existsSync(join(p, "index.html"))) pages.push(`/${d}/`);
   }
-  for (const d of ["library", "quotes", "poetry", "idioms", "parables", "wordlists", "blog"]) {
+  for (const d of ["library", "quotes", "poetry", "idioms", "parables", "wordlists"]) {
     const dir = join(SITE, d);
     if (!existsSync(dir)) continue;
     const first = readdirSync(dir).sort().find((x) => existsSync(join(dir, x, "index.html")));
