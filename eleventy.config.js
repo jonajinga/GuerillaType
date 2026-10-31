@@ -1,7 +1,6 @@
 import { DateTime } from "luxon";
 import fs from "node:fs";
 import path from "node:path";
-import pluginRss from "@11ty/eleventy-plugin-rss";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
@@ -61,8 +60,7 @@ const CSS_ORDER = [
   "typography.css",
   "utilities.css",
   "layout.css",
-  "nav.css",
-  "footer.css",
+  "navigation.css",
   "components/buttons.css",
   "components/forms.css",
   "components/cards.css",
@@ -86,7 +84,6 @@ const CSS_ORDER = [
   "components/uploader.css",
   "components/changelog.css",
   "components/shortcuts-overlay.css",
-  "components/streak-chip.css",
   "components/info-modal.css",
   "components/toc.css",
   "components/hero.css",
@@ -124,7 +121,6 @@ const CSS_ORDER = [
   "pages/wordlists.css",
   "pages/contribute.css",
   "pages/contact.css",
-  "pages/blog.css",
   "pages/analytics.css",
   "pages/community-stats.css",
   "pages/leaderboards.css",
@@ -156,6 +152,8 @@ export default function (eleventyConfig) {
      Same README-is-not-a-template problem as the fonts directory. */
   eleventyConfig.addPassthroughCopy("src/assets/vendor");
   eleventyConfig.ignores.add("src/assets/vendor/README.md");
+  // A licence that ships as Markdown is a file to copy, not a page to build.
+  eleventyConfig.ignores.add("src/assets/vendor/**/*.md");
   /* lib/og/ itself is NOT copied here. It used to be, as five named
      files under /assets/vendor/og/, and then main started copying the
      whole directory to /assets/js/og/ for the /r/ page. Two copies of
@@ -200,7 +198,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "lib/og": "assets/js/og" });
 
   // Plugins
-  eleventyConfig.addPlugin(pluginRss);
   if (process.env.NODE_ENV !== "development") {
     eleventyConfig.addPlugin(pluginTinyHtml);
   }
@@ -301,7 +298,7 @@ export default function (eleventyConfig) {
       const ROOT = resolve(process.cwd(), "_site", "assets", "js");
       const STATIC_IMPORT = /(\bfrom\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/g;
       const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])(\.\.?\/[^"'?]+\.js)(["']\s*\))/g;
-      /* `import "./megamenu.js";` -- a module loaded for its side effects.
+      /* `import "./nav.js";` -- a module loaded for its side effects.
          Left unstamped, a browser kept last build's copy beside this
          build's modules, and on 2026-10-08 a returning browser lost
          every menu and mode after a deploy until it was replaced. */
@@ -400,10 +397,51 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("startsWith", (str, prefix) =>
     Boolean(str && String(str).startsWith(prefix))
   );
-  // Approximate reading time in minutes -- 225 wpm avg adult reader.
-  eleventyConfig.addFilter("readingTime", (str) => {
-    const words = String(str || "").trim().split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.round(words / 225));
+
+  /* A book page's own copy of its book (src/library-detail.njk; the
+     owner's decision of 31 October 2026, plans/app.md 35). The page
+     used to hold the whole book, up to 3.4 MB of HTML. It now holds
+     every chapter's title and paragraph count, which is all the
+     chapter list, the progress figure and Continue typing need, and
+     the text of the first chapter's opening pages: whole pages of six
+     paragraphs, up to BOOK_FIRST_CHARS of text, so the first chapter
+     is there for search engines and a reader can page through it
+     without waiting. That is the whole first chapter for most books
+     (the median is 12 KB). The rest comes from /data/books/<slug>.json,
+     the file the practice page already fetches, the first time a
+     reader goes past what the page holds.
+     Paragraph ids are not carried: every book's are p0, p1, p2 ... in
+     order, which check-book-reader asserts. Written as JSON with "<"
+     escaped, so no text can close the script it sits in. */
+  /* The year a book page shows. A book's own "year" is often the date
+     Project Gutenberg released the e-text ("September 1, 1994" for
+     Verne), so the curated publication year in _data/bookMeta.js comes
+     first, as on /library/; then a plain year or era ("1886",
+     "19 BCE"); a release date alone shows no year at all. */
+  eleventyConfig.addFilter("bookYear", (book, meta) => {
+    if (meta && meta.pubYear) return meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`;
+    const y = String((book && book.year) || "").trim();
+    return /^(c\. )?\d{1,4}( B?CE)?$/.test(y) ? y : "";
+  });
+
+  const BOOK_FIRST_CHARS = 40000;
+  eleventyConfig.addFilter("bookShellJson", (book) => {
+    const first = [];
+    const paras = (book.chapters[0] && book.chapters[0].paragraphs) || [];
+    let chars = 0;
+    for (let i = 0; i < paras.length; i += 6) {
+      const page = paras.slice(i, i + 6).map((p) => p.text);
+      const size = page.reduce((n, t) => n + t.length, 0);
+      if (first.length && chars + size > BOOK_FIRST_CHARS) break;
+      first.push(...page);
+      chars += size;
+    }
+    return JSON.stringify({
+      slug: book.slug,
+      title: book.title,
+      chapters: book.chapters.map((c) => ({ title: c.title, n: c.paragraphs.length })),
+      first,
+    }).replace(/</g, "\\u003c");
   });
 
   // Used by JSON-LD partial: build BreadcrumbList items from a URL path.
@@ -496,7 +534,7 @@ export default function (eleventyConfig) {
   });
 
   // Pre-bake fixed-name responsive variants of the author photo so
-  // dynamically-rendered HTML (megamenu.js) and Nunjucks macros (which
+  // dynamically-rendered HTML and Nunjucks macros (which
   // can't await the async {% image %} shortcode) can reference a
   // pre-sized sharp source. Hooks the eleventy.before event so files
   // exist before any template tries to read them.

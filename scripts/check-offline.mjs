@@ -1,6 +1,8 @@
 /* Offline: a page opened once with a connection opens again without one.
 
-   The post "Type without an internet connection" promises it. On
+   The guide's "Offline and installing" section promises it (the blog
+   post "Type without an internet connection" did, until the blog was
+   folded into the guide on 31 October 2026). On
    2026-10-15 it held for five minutes at most: the service worker
    passed every script straight through to the browser, the browser's
    own copy of a script is good for five minutes (must-revalidate, in
@@ -23,8 +25,8 @@
      C. The lessons page lists its lessons.
      D. A page never opened online gets the offline page, not an error.
      E. No page error on any of them.
-   And the post itself:
-     F. The post no longer promises that every page is stored on the
+   And the guide itself:
+     F. The guide does not promise that every page is stored on the
         first visit, and says that pages never opened need a connection.
 
    Usage:
@@ -156,12 +158,12 @@ chk(/offline/i.test(never.h1 || ""), "D. a page never opened online gets the off
 
 await browser.close();
 
-console.log("\nthe post");
+console.log("\nthe guide");
 {
-  const post = readFileSync(resolve("src/posts/offline-and-pwa.md"), "utf8");
-  chk(!/The first time you visit, a service worker stores/i.test(post) && !/HTML for every main page/i.test(post),
-    "F. the post no longer promises every page on the first visit");
-  chk(/Pages you have never opened/i.test(post), "F. it says that pages never opened need a connection");
+  const guide = readFileSync(resolve("src/guide.md"), "utf8");
+  chk(!/The first time you visit, a service worker stores/i.test(guide) && !/HTML for every main page/i.test(guide),
+    "F. the guide does not promise every page on the first visit");
+  chk(/Pages you have never opened need a connection/i.test(guide), "F. it says that pages never opened need a connection");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

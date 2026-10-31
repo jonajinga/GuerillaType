@@ -1,14 +1,19 @@
-/* Tooltips — powered by Tippy.js (Popper.js) loaded lazily from
-   esm.sh. Any element with `data-tip="..."` (or a `title` attribute,
-   which we promote to data-tip on first bind) gets a popover with
-   the same look as the rest of the editorial UI. The library is only
-   fetched when at least one [data-tip] exists on the page, so plain
-   pages don't pay the network cost. */
+/* Tooltips — powered by Tippy.js (Popper.js), served from this site
+   (src/assets/vendor/tippy-6.3.7). Any element with `data-tip="..."`
+   (or a `title` attribute, which is promoted to data-tip when bound)
+   gets a popover with the same look as the rest of the site.
 
-const TIPPY_CDN = "https://esm.sh/tippy.js@6";
+   Since 31 October 2026 a tooltip is built the first time someone
+   points at, focuses or holds its element, not for every element when
+   the page loads. The stats page has hundreds of them, and building
+   them all, then rescanning the whole page on every change the charts
+   made, held a phone's main thread for about 200 ms of every visit
+   (plans/app.md, Lighthouse). The library itself loads when the page
+   is idle, or at once if someone reaches for a tooltip first. */
+
+const TIPPY_CDN = "/assets/vendor/tippy-6.3.7/tippy.js";
 
 let _tippy = null;
-let _bindQueue = [];
 let _loadPromise = null;
 
 /* Promote data-tip to a native title so hovering still says something.
@@ -94,43 +99,67 @@ function bindElement(el) {
   });
 }
 
-function bindAll(root = document) {
-  // Bind both elements that explicitly opt in via data-tip AND any
-  // element with a plain title attribute. Native title tooltips are
-  // ugly + browser-styled; promoting them to Tippy gives consistent
-  // editorial popovers across the entire site (header icons,
-  // streak chip, theme toggle, etc.).
-  const targets = Array.from(root.querySelectorAll("[data-tip], [title]"))
-    .filter((el) => el.dataset._tipBound !== "1");
-  if (!targets.length) return;
-  if (!_tippy) {
-    targets.forEach((el) => _bindQueue.push(el));
-    loadTippy().then((mod) => {
-      /* No Tippy (refused on this page, or the CDN failed). The one
-         nativeFallback() pass ran when the load settled, so it only
-         ever saw the elements that existed then; anything drawn later
-         (the run detail on /r/, a results card painted after an
-         offline load) would have had no tooltip at all. Give those
-         the native title now. */
-      if (!mod) {
-        _bindQueue.splice(0).forEach((el) => {
-          if (el.isConnected && el.dataset.tip && !el.hasAttribute("title")) el.setAttribute("title", stripTags(el.dataset.tip));
-        });
-        return;
-      }
-      _bindQueue.splice(0).forEach(bindElement);
-    });
-    return;
-  }
-  targets.forEach(bindElement);
+const TARGET = "[data-tip], [title]";
+function targetOf(node) {
+  const el = node && node.nodeType === 1 ? node : node && node.parentElement;
+  return el && el.closest ? el.closest(TARGET) : null;
+}
+/* Is the person still on it? A tooltip built after the pointer arrived
+   missed its own mouseenter, so it is shown by hand, once. */
+function stillWanted(el) {
+  try { return el.matches(":hover") || el === document.activeElement || el.contains(document.activeElement); }
+  catch { return false; }
+}
+function giveNativeTitle(el) {
+  if (el.dataset.tip && !el.hasAttribute("title")) el.setAttribute("title", stripTags(el.dataset.tip));
 }
 
-document.addEventListener("DOMContentLoaded", () => bindAll());
-// Re-bind on dynamic DOM changes (e.g. mode-bar variant fieldsets
-// toggling visibility, megamenu featured slots populating).
-new MutationObserver(() => bindAll()).observe(document.body, { childList: true, subtree: true });
-// Eager-load if any [data-tip] is already in the DOM.
-if (document.querySelector("[data-tip]")) loadTippy();
+function onInterest(e) {
+  const el = targetOf(e.target);
+  if (!el || el.dataset._tipBound === "1") return;
+  const touch = e.type === "touchstart";
+  const go = (mod) => {
+    if (!mod) { giveNativeTitle(el); return; }
+    bindElement(el);
+    const inst = el._tippy;
+    if (!inst) return;
+    if (touch) holdToShow(el, inst);
+    else setTimeout(() => { if (stillWanted(el)) inst.show(); }, 80);
+  };
+  if (_tippy) go(_tippy);
+  else loadTippy().then(go);
+}
+/* The first touch on an element arrives before its tooltip exists, so
+   Tippy's own "hold for 500 ms" cannot see it. Do the same here, once;
+   from then on Tippy handles the touches itself. */
+function holdToShow(el, inst) {
+  let timer = setTimeout(() => { timer = null; inst.show(); }, 500);
+  const end = () => {
+    if (timer) clearTimeout(timer); else inst.hide();
+    el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end); el.removeEventListener("touchmove", end);
+  };
+  el.addEventListener("touchend", end, { passive: true });
+  el.addEventListener("touchcancel", end, { passive: true });
+  el.addEventListener("touchmove", end, { passive: true });
+}
+
+document.addEventListener("pointerover", onInterest, { passive: true });
+document.addEventListener("focusin", onInterest);
+document.addEventListener("touchstart", onInterest, { passive: true });
+
+/* Load the library once the page has nothing better to do, so the first
+   tooltip shows without a wait; a page that refuses outside scripts, or
+   a failed load, gives every tooltip the browser's own instead. */
+function whenIdle(fn) {
+  if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 4000 });
+  else setTimeout(fn, 1500);
+}
+if (refusesThirdParty()) loadTippy();
+else if (document.querySelector(TARGET)) {
+  const start = () => whenIdle(() => loadTippy());
+  if (document.readyState === "complete") start();
+  else addEventListener("load", start, { once: true });
+}
 
 window.tippyHide = function () {
   if (!_tippy) return;

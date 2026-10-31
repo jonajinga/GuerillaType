@@ -28,6 +28,7 @@ import {
   FRAGMENTS, STORM, pickFragment, scoreFor,
   spawnIntervalMs, fallSpeedPxPerSec,
 } from "../engine/punct-fragments.js";
+import { setRunning } from "../util/run-state.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STAGE_W = 800, STAGE_H = 460;
@@ -250,7 +251,7 @@ function startRound() {
   if (running) return;
   resetState();
   if (overlay) overlay.hidden = true;
-  running = true;
+  running = true; setRunning(true);
   paused = false;
   startBtn.hidden = true;
   pauseBtn.hidden = false;
@@ -271,7 +272,7 @@ function startRound() {
 
 function endRound() {
   if (!running) return;
-  running = false;
+  running = false; setRunning(false);
   if (rafHandle) cancelAnimationFrame(rafHandle);
   rafHandle = null;
   if (svg) svg.removeAttribute("data-running");
@@ -309,7 +310,7 @@ function endRound() {
 }
 
 function reset() {
-  running = false;
+  running = false; setRunning(false);
   paused = false;
   if (rafHandle) cancelAnimationFrame(rafHandle);
   rafHandle = null;

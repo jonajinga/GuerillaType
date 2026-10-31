@@ -45,9 +45,9 @@
         fingerprint, and does it once per page rather than on every
         list. A record exactly at the cap is not touched at all.
 
-   A note on G and third parties. /stats/ is not /r/: it loads d3 and
-   tippy from esm.sh and the site's analytics tag, and it did before
-   this feature existed. So G asserts two things rather than one --
+   A note on G and third parties. /stats/ is not /r/: it loads the
+   site's analytics tag and the web fonts, and it did before this
+   feature existed. So G asserts two things rather than one --
    that the set of foreign hosts is exactly the page's known ones and
    sharing adds none, and that nothing, to any host, ours included,
    carries a word of the run. The tracker is blocked from the network
@@ -903,11 +903,12 @@ const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } 
 const isForeign = (u) => { try { return new URL(u).origin !== ORIGIN; } catch { return true; } };
 const foreignHosts = [...new Set(reqs.filter((r) => isForeign(r.url)).map((r) => hostOf(r.url)))];
 /* The page's own third parties, every one of them older than this
-   feature: d3 and tippy from esm.sh, the web fonts from bunny, the
-   prefetcher, and the analytics tag (blocked above, and it still
-   asks). Anything else here means sharing introduced one. */
+   feature: the web fonts from bunny and the analytics tag (blocked
+   above, and it still asks). d3, tippy and the prefetcher have been
+   served from this site since 31 October 2026. Anything else here
+   means sharing introduced one. */
 const ALLOWED_FOREIGN = [
-  "esm.sh", "fonts.bunny.net", "instant.page",
+  "fonts.bunny.net",
   "cloud.umami.is", "gateway.umami.is", "api-gateway.umami.dev",
 ];
 const strangers = foreignHosts.filter((h) => !ALLOWED_FOREIGN.includes(h));
@@ -959,14 +960,14 @@ for (const [label, needle] of [["the text", "velvetmoose"], ["the title", "zebra
 chk(gErrors.length === 0, "G. and the page threw nothing while all this happened", gErrors.join(" | "));
 
 // =============================================================== H
-console.log("\nH. with the CDN unreachable, the plain list shares too");
-/* d3 is fetched from esm.sh at runtime and the sessions list falls
-   back to a plain table when it cannot be had. That fallback is a real
-   path -- an offline browser, a blocked CDN, a corporate proxy -- and a
+console.log("\nH. with d3 unreachable, the plain list shares too");
+/* d3 is fetched at runtime and the sessions list falls back to a
+   plain table when it cannot be had. That fallback is a real path --
+   an offline browser with an empty cache, a proxy that drops it -- and a
    Share button that only exists inside the D3 rows would be missing
    exactly when somebody is least able to work out why. */
 const hPage = await context.newPage();
-await hPage.route("**/esm.sh/**", (route) => route.abort());
+await hPage.route("**/assets/vendor/d3-*/**", (route) => route.abort());
 const hErrors = [];
 hPage.on("pageerror", (e) => hErrors.push(String(e).slice(0, 200)));
 await hPage.goto(B + "/stats/", { waitUntil: "domcontentloaded" });

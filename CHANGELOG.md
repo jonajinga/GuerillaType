@@ -26,6 +26,42 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A key or two typed just after a timed test ends no longer scrolls the card off the screen.
 - The card is flat and quiet, like the rest of the new look: a grey panel, no borders, sentence case.
 
+## Four places to go, on every screen (2026-10-31)
+
+- The menus are four: Practice, Learn, Library and You. From a tablet up they sit across the top of every page, and each opens a short list when you click it, never when the mouse passes over it. The old menus held 155 links, many of them twice; these hold 27, or 30 with accounts, and none twice.
+- On a phone held upright, a bar along the bottom of the screen holds Practice, Learn, Library, You and Menu, within reach of a thumb. It steps aside while you type, while a form field or a dialog is open, and while the phone's keyboard is up. On a phone turned sideways the Menu button is at the top right instead.
+- The phone menu is one list that scrolls as a whole, so every link can be reached on a phone turned sideways, where the old one could show none. It starts with Start typing and Today's quote, then a search row, every section's links, the site's own pages, a Dark theme switch, and Install the app wherever the browser offers it.
+- Learn starts with Next lesson: the first lesson you have not passed yet, in teaching order, worked out in your browser.
+- Search is at the top right on every screen, phones included, with the word Search and its shortcut on a wide screen.
+- The header's theme button switches between light and dark and keeps the theme you chose for each side. The sixty themes are in Settings. The settings, full screen and streak buttons have left the header: Settings and your streak are under You, and F11 still gives any page the whole screen.
+- Unread announcements show as a dot on You, with the count beside Inbox.
+- While you type, the header fades on a computer and comes back when you move the mouse, Tab into it, or finish; on a phone it scrolls away with the text and comes back at the end.
+- The footer is one line: Guide, FAQ, About, Support, Contact, Privacy, Terms, License and Site map.
+- By keyboard: eight Tab stops before the page, arrow keys inside a menu, and Escape closes it and puts you back on its button. During a test, Escape closes an open menu first and ends the test the second time.
+
+## Pages open on their titles (2026-10-31)
+
+- Every page now opens on its title alone. The paragraphs under the titles of the lessons, drills, challenges, games, word lists, library, quotes, idioms, parables, poetry, your texts, settings, contact, search and other pages are gone, and so are the small labels above the titles and the opening paragraphs of the guide, FAQ, about, privacy, terms and license pages.
+- What those paragraphs said is in the guide, which gains sections on the quotes, idioms, parables and poems pages, on search and on announcements, and says what the word lists leave out, where settings are kept, and how challenges are scored. The lessons page keeps one line: "New to touch typing? Start with the guide."
+- Pages also hold still while their fonts load: a paragraph near the top of the page for your texts, or the library, no longer rewraps and moves the page down a line when the site's font arrives.
+- The stats page is lighter on a phone: tooltips are made when you first point at one, not all at once as the page opens.
+
+## Faster book pages, and code from the site itself (2026-10-31)
+
+- A book page opens with the chapter list and the first chapter's opening pages, and fetches the rest of the book the first time you go past them. The pages were up to 3.4 MB, because each held its whole book; the largest is now under 200 KB. The first page shows before any script runs.
+- If a chapter cannot be fetched, the page says so and offers to try again.
+- Book pages give the year the book was published. Seventy-two of them showed the date Project Gutenberg released the e-text, such as "September 1, 1994" for Twenty Thousand Leagues Under the Sea; where only that date is known, no year is shown. The title now sits in the middle of the page.
+- The charts on the stats page, the tooltips, and EPUB and PDF import use libraries the site now serves itself, so they no longer wait on another server or break when it is down. The link prefetcher that came from instant.page is gone; the site's own did the same job.
+- Importing a PDF joins a word broken at the end of a line when the break is a Unicode or soft hyphen, as well as a plain one.
+- A robots.txt of the site's own welcomes search engines and turns away crawlers that gather text to train AI models.
+
+## The blog folds into the guide (2026-10-31)
+
+- The blog is gone: its posts, its index and tag pages, and its RSS feed. An old blog address shows the not-found page.
+- What the posts taught is in the guide now. A new section for people new to touch typing covers where to start, posture and the keyboard, and accuracy before speed, and the lessons page links straight to it.
+- The guide also has new sections on the library and on using the site offline or installing it, and covers what it had left out: the chapter view of your texts and Save as lesson, backups and what an import keeps, the rest of the stats page, the other word lists, typing fonts, visual aids, the theme builder, the full set of challenges, turning off the ? key, and the game form.
+- The menu, the menu panel and the site map no longer link the blog, and the menu panel's footer no longer has an RSS link.
+
 ## The full mark, and pages that draw sooner (2026-10-31)
 
 - New icons everywhere the site appears outside its pages: the browser tab, the home screen and the installed app now show the whole GuerillaType mark, the gorilla carrying the keyboard, in black on white. The tab icon was red, and the installed app showed only the gorilla's face.

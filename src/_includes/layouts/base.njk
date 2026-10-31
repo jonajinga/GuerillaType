@@ -90,7 +90,7 @@ document.documentElement.setAttribute("data-theme", t);
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
 
 {# JSON-LD: site-wide WebSite + Organization + SoftwareApplication +
-   per-page WebPage, BreadcrumbList, Book or BlogPosting as relevant.
+   per-page WebPage, BreadcrumbList, and Book on a book page.
    See partials/head/jsonld.njk for the @graph composition. #}
 {% include "partials/head/jsonld.njk" %}
 
@@ -123,7 +123,11 @@ if (location.search.indexOf("embed=1") !== -1) document.body.classList.add("is-e
 <a class="skip-link" href="#main">Skip to content</a>
 
 {% include "partials/nav/header.njk" %}
-{% include "partials/nav/hamburger-panel.njk" %}
+{#- The bottom bar comes right after the header in the source, so on a
+    phone its five tabs are where the four section buttons are on a
+    computer in the Tab order. -#}
+{% include "partials/nav/tab-bar.njk" %}
+{% include "partials/nav/phone-menu.njk" %}
 
 {% include "partials/nav/breadcrumbs.njk" %}
 <main id="main" class="site-main">
@@ -141,21 +145,9 @@ if (location.search.indexOf("embed=1") !== -1) document.body.classList.add("is-e
 <script type="module" src="/assets/js/tooltips.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/brand-flair.js?v={{ cssVersion }}"></script>
 
-{# instant.page -- preloads internal links on hover/touchstart so
-   in-site navigation feels instant. ~1 KB, no config required.
-   Skip prefetching the practice surface so we never preload its
-   heavy bundle on a casual hover.
-
-   Not on /r/. A third-party script runs in this document, and this
-   document's address carries what somebody typed after the "#". It
-   does not matter that instant.page has no reason to read it; the
-   promise on that page is that nothing which can read the fragment is
-   loaded from anywhere but here, and a promise with an exception in it
-   is not one. The Bunny Fonts stylesheet stays: a stylesheet cannot
-   read a fragment, and a Referer header never carries one. #}
-{% if not noThirdPartyScripts %}
-<link rel="preconnect" href="https://instant.page" crossorigin>
-<script src="//instant.page/5.2.0" type="module" integrity="sha384-jnZyxPjiipYXnSU0ygqeac2q7CVYMbh84q0uHVRRxEtvFPiQYbXWUorga2aqZJ0z"></script>
-{% endif %}
+{# Links are prefetched on hover and touch by prefetch.js, which main.js
+   imports. instant.page did the same from its own server until 31
+   October 2026; it was removed rather than copied here, since the site
+   already had its own (plans/app.md, decision 34). #}
 </body>
 </html>

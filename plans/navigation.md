@@ -610,3 +610,19 @@ With the minimal UI plan's phase 3 (focus mode, decision 18):
 9. **The shortcut links in Practice and Learn.** My picks (three drills, the Sprint challenge, three games of decision 25), or the most visited pages in Umami. *Recommendation:* check Umami before building, and keep the games of decision 25 as you chose them.
 10. **The Search button's label.** The word "Search" and the shortcut from 1024 px, or an icon at every width. *Recommendation:* the word and the shortcut. Labels over icons, and the shortcut is worth teaching.
 11. **Where the daily ranked run lives, with accounts on.** In You, beside Leaderboards, or only on the leaderboards page. *Recommendation:* in You. It keeps the existing accounts check in `check-menu-coverage`, and it is a daily habit, like today's quote.
+
+
+## 11. Where the build departs from this plan
+
+Phases 1 to 5 were built on `task/navigation` on 31 October, with the owner's decisions of that day (plans/app.md, 9 to 12, 36, 37, 40 to 44). Where the build differs from the sections above:
+
+- **The footer has nine links, not eleven**: Guide, FAQ, About, Support, Contact, Privacy, Terms, License, Site map. Blog goes with the blog (decision 42), and Contribute is joining the contact page (decisions 28 and 29), each in a change of its own. Until that change lands, `/contribute/` is two clicks away through Contact, and the site map lists every form; the site map also lists Why contribute now, which no menu or footer link reached.
+- **The name beside the mark** shows from 480 px, not only from 768 px (decision 6 says the mark alone on phones). Below 480 px it is the mark alone; a landscape phone has room for both.
+- **The phone menu shows the group names** (Type, Games, Lessons, Drills, Challenges) under each section, as the panels do. Without them "Sprint" did not say it is a challenge.
+- **Next lesson** is the first lesson in the course until the page is idle; then, only for somebody who has passed a lesson, the browser fetches `/data/course-order.json` (about 2 KB, the lesson ids in teaching order) and points the link at the first lesson not passed. It reads the profile straight from storage and writes nothing.
+- **The theme button** remembers the theme last used on each side, light and dark, a built theme included, in `tt:theme-pair` in this browser, written only when the button is pressed. That is how it keeps a chosen theme (section 5) in all sixty.
+- **Escape during a run**: with a panel open it closes the panel; with focus in the header and nothing open, it hands Escape to the typing input, which ends the run (section 8, Escape order).
+- **The phone header during a test** scrolls away when the text takes focus, as planned; a run that starts without that focus (the next test, the text still focused) lets go of the header without moving the page, and it comes back over the page when the run ends.
+- **The new gate is `check-bottom-bar`** (`npm run bottom-bar`), not `check-app-nav`; it holds phase 4 and phase 5's checks. The check that every mode is one click from the home page leaves `check-menu-coverage` for the mode bar's gate, which comes with the home page and mode bar step.
+- **Not built here**: phase 6 (breadcrumbs only on item pages, section links on index pages, one name for the site map in the breadcrumbs), Alt P going to `/`, and the screen reader hand tests of section 8. The practice page's toolbar still hides its mode chips on phones; the mode bar's phone sheet (plans/app.md, 4b) replaces them.
+- **The shortcut links** (three drills, Sprint, three games) are this plan's picks; Umami's page counts were not checked (section 10, decision 9).

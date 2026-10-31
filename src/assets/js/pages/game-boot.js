@@ -12,6 +12,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
 import { Analytics } from "../analytics.js";
+import { setRunning } from "../util/run-state.js";
 
 const COMMON_FALLBACK_WORDS = [
   "the", "and", "for", "you", "this", "with", "have", "from", "they",
@@ -213,7 +214,7 @@ function stopFrameTimer() {
 
 function reset() {
   stopFrameTimer();
-  running = false;
+  running = false; setRunning(false);
   falling = [];
   stats = { score: 0, caught: 0, missed: 0, streak: 0, bestStreak: 0 };
   baseHP = BASE_HP_MAX;
@@ -997,7 +998,7 @@ function startRound() {
   if (running) return;
   words = buildPool();
   reset();
-  running = true;
+  running = true; setRunning(true);
   lastSpawnTs = performance.now() - 800;
   lastFrameTs = performance.now();
   input.value = "";
@@ -1029,7 +1030,7 @@ function pauseRound() {
 }
 
 function endRound() {
-  running = false;
+  running = false; setRunning(false);
   stopFrameTimer();
   // Clear the falling array so stale entries can't be caught
   // by typing through the game-over overlay.
@@ -1179,7 +1180,7 @@ startBtn.addEventListener("click", async () => {
 });
 pauseBtn.addEventListener("click", pauseRound);
 resetBtn.addEventListener("click", () => {
-  running = false;
+  running = false; setRunning(false);
   reset();
   startBtn.textContent = "Start";
   startBtn.hidden = false;

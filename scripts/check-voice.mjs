@@ -16,12 +16,13 @@
    and the rest of the templates, 17 October):
      A. every page description, and the site's own;
      B. the home, 404, offline and inbox pages;
-     C. the menus (src/_data/megamenu.js) and the menu panel;
+     C. the menus (src/_data/navigation.js): the header and its panels,
+        the bottom bar, the phone menu and the footer;
      D. the practice page's toolbar, tooltips, mode bar and keyboard;
      E. the help behind "How does this work?";
      F. every toast, confirmation, prompt, and error a reader sees;
      G. the results card;
-     H. every other page, post and template, front matter and macro
+     H. every other page and template, front matter and macro
         arguments included;
      I. the catalogs: challenge, drill, word-list, lesson, stage and
         achievement names and descriptions.
@@ -197,9 +198,12 @@ console.log("\nA. page descriptions");
   }
   const site = read("src/_data/site.js").match(/description:\s*"([^"]*)"/);
   items.push(["src/_data/site.js", site ? site[1] : ""]);
-  // A floor that catches a broken reader. 79 since 31 October 2026, when
-  // one contact page replaced the contribute hub and its nine forms.
-  chk(items.length >= 75, `every page has its description read (${items.length})`);
+  /* A floor, so a broken reader cannot pass by reading nothing. It was
+     85 with the blog's 23 posts, its index and its tag pages, and the
+     contribute hub's nine forms; one contact page replaced the forms and
+     the blog went (31 October 2026), leaving 54 pages with a
+     description. */
+  chk(items.length >= 50, `every page has its description read (${items.length})`);
   area("no description breaks the voice", items);
 }
 
@@ -208,12 +212,17 @@ area("their copy keeps the voice", ["src/index.njk", "src/404.njk", "src/offline
 
 console.log("\nC. the menus");
 {
-  const menu = (await import(pathToFileURL(join(ROOT, "src/_data/megamenu.js")).href)).default;
-  const items = menu.flatMap((s) => [[`menu ${s.label}`, s.label], ...(s.featured ? [[`featured ${s.label}`, `${s.featured.title} ${(s.featured.cta || {}).label || ""}`]] : []),
-    ...s.groups.flatMap((g) => [[`group ${g.title}`, g.title], ...g.items.map((i) => [`item ${i.label}`, `${i.label}. ${i.desc || ""}`])])]);
-  items.push(["hamburger-panel.njk", templateCopy(read("src/_includes/partials/nav/hamburger-panel.njk"))]);
-  items.push(["main.js menu search", messages(read("src/assets/js/main.js")).join("\n")]);
-  area("menu labels, descriptions and the menu panel keep the voice", items);
+  const nav = (await import(pathToFileURL(join(ROOT, "src/_data/navigation.js")).href)).default;
+  const items = nav.sections.flatMap((s) => [[`section ${s.label}`, s.label],
+    ...s.groups.flatMap((g) => [...(g.label ? [[`group ${g.label}`, g.label]] : []), ...g.items.map((i) => [`item ${i.label}`, i.label])])]);
+  for (const i of nav.footer) items.push([`footer ${i.label}`, i.label]);
+  chk(items.length >= 35, `the navigation's labels are read (${items.length})`);
+  for (const f of ["header", "tab-bar", "phone-menu"]) items.push([`${f}.njk`, templateCopy(read(`src/_includes/partials/nav/${f}.njk`))]);
+  items.push(["site-footer.njk", templateCopy(read("src/_includes/partials/footer/site-footer.njk"))]);
+  /* What nav.js writes beside the links and into their names. */
+  const navJs = read("src/assets/js/nav.js");
+  items.push(["nav.js", [...messages(navJs), ...[...navJs.matchAll(/`((?:You|level|best)[^`]*)`/g)].map((m) => m[1].replace(/\$\{[^}]*\}/g, " "))].join("\n")]);
+  area("menu labels, the header, the bar, the phone menu and the footer keep the voice", items);
 }
 
 console.log("\nD. the practice page's toolbar, mode bar and keyboard");
@@ -245,13 +254,14 @@ console.log("\nG. the results card");
 
 console.log("\nH. every other page and template");
 {
-  const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk", "src/_includes/partials/nav/hamburger-panel.njk",
+  const done = new Set(["src/index.njk", "src/404.njk", "src/offline.njk", "src/inbox.njk",
+    "src/_includes/partials/nav/header.njk", "src/_includes/partials/nav/tab-bar.njk", "src/_includes/partials/nav/phone-menu.njk", "src/_includes/partials/footer/site-footer.njk",
     "src/_includes/partials/practice/typing-shell.njk", "src/_includes/partials/practice/mode-bar.njk", "src/_includes/partials/practice/live-keyboard.njk"]);
   const items = [];
   for (const p of pages) if (!done.has(p)) {
     const src = read(p);
     /* A template that writes a script, a feed or a data file (sw.js,
-       feed.xml, /data/*.json ...) has no page text: only its strings
+       sitemap.xml, /data/*.json ...) has no page text: only its strings
        are read, and its code comments are not. */
     const out = ((src.match(/^---\n[\s\S]*?\n---\n/) || [""])[0].match(/^permalink:\s*["']?([^"'\n]*)/m) || [])[1] || "";
     if (/\.(?:js|json|xml|txt|webmanifest)$/.test(out.trim())) {

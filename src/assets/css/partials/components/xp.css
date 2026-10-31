@@ -34,10 +34,3 @@
 .stats-level__line{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-level__sub{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 
-/* Menu profile card. */
-.nav-panel__profile-xp{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .5rem}
-.nav-panel__profile-xp-line{
-  display:flex;justify-content:space-between;gap:.5rem;
-  font-family:var(--font-sans);font-size:.72rem;color:var(--fg-2);font-variant-numeric:tabular-nums;
-}
-.nav-panel__profile-xp-line strong{color:var(--fg-0);font-weight:var(--fw-semibold)}

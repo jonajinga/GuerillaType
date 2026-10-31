@@ -5,7 +5,7 @@
    say "not available", and the copy gate (scripts/check-share-copy.mjs)
    rightly forbids a build without accounts from talking about an account
    service at all. So the page is not built: no file, no entry in the
-   sitemap or the search index, no menu link (src/_data/megamenu.js makes
+   sitemap or the search index, no menu link (src/_data/navigation.js makes
    the same test). /practice/?ranked=<board> still answers in such a
    build, and says ranked runs are not available there.
 

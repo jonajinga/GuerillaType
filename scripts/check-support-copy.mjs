@@ -128,7 +128,10 @@ for (const route of ["/", "/contribute/", "/why-contribute/", "/supporters/", "/
   const html = page(route);
   chk(!!html && /href=["']?\/support\/["'\s>]/.test(html), `${route} links to /support/`);
 }
-chk(/href=["']?\/support\/["'\s>][^<]*<span[^>]*>Support the site/.test(page("/") || ""), "the menu has a Support the site entry");
+/* The footer, on every page, and the phone menu's More (decision 41 of
+   31 October), name it Support. */
+chk(/<footer[^>]*site-footer[\s\S]*href=["']?\/support\/["'\s>][^>]*>Support<\/a>/.test(page("/") || ""), "the footer has a Support link");
+chk(/<dialog[^>]*id=["']?phone-menu["'\s>][\s\S]*href=["']?\/support\/["'\s>][^>]*>Support<\/a>[\s\S]*<\/dialog>/.test(page("/") || ""), "and so does the phone menu");
 
 console.log("\nE. nothing contradicts it");
 const all = [];

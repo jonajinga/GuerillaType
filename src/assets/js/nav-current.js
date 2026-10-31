@@ -1,0 +1,38 @@
+/* Which of the four sections holds a page (plans/navigation.md, section
+   7, "Marked current on"). One answer for the header's section buttons,
+   the bottom bar's tabs and the phone menu, at build time and in the
+   browser alike: the build marks what the path alone can tell, and the
+   browser corrects it for the practice addresses whose query decides
+   (a lesson, drill or challenge run is Learn; a ranked run is You).
+
+   No imports, so src/_data/navigation.js and the browser read the same
+   file, as engine/course.js is read. Pages about the site (About, the
+   guide, the legal pages) and a person's public page mark no section. */
+
+const LEARN = /^\/(lessons|drills|challenges)\//;
+const LIBRARY = /^\/(library|quotes|poetry|idioms|parables|wordlists)\//;
+const YOU = /^\/(stats|settings|inbox|leaderboards)\//;
+
+export function sectionOf(pathname, search) {
+  const p = String(pathname || "/");
+  const q = new URLSearchParams(search || "");
+  if (p === "/" || p === "/practice/" || p === "/index.html") {
+    if (q.has("ranked")) return "you";
+    if (q.has("lesson") || q.has("drill") || q.has("challenge")) return "learn";
+    return "practice";
+  }
+  if (p.startsWith("/practice/") || p === "/custom/" || p.startsWith("/games/")) return "practice";
+  if (LEARN.test(p)) return "learn";
+  if (LIBRARY.test(p)) return "library";
+  if (YOU.test(p)) return "you";
+  return null;
+}
+
+/* The address a link names, as a path plus query, with no "#part". Two
+   addresses are the same page when these match. */
+export function pageKey(href, base) {
+  try {
+    const u = new URL(href, base || "https://guerillatype.com/");
+    return u.pathname + u.search;
+  } catch { return String(href || ""); }
+}

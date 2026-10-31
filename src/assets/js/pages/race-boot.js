@@ -9,6 +9,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setRunning } from "../util/run-state.js";
 
 const WORDS = [
   "the","quick","brown","fox","jumps","over","lazy","dog","when","every",
@@ -165,7 +166,7 @@ function startRound() {
   streak = 0;
   aiProgress = 0;
   startTs = performance.now();
-  running = true;
+  running = true; setRunning(true);
   startBtn.hidden = true;
   resetBtn.hidden = false;
   input.value = "";
@@ -180,7 +181,7 @@ function startRound() {
 
 function endRound(playerWon) {
   if (!running) return;
-  running = false;
+  running = false; setRunning(false);
   stopFrameTimer();
   const elapsedMs = performance.now() - startTs;
   const wpm = elapsedMs > 0 ? Math.round((correctChars / 5) / (elapsedMs / 60000)) : 0;
@@ -224,7 +225,7 @@ function endRound(playerWon) {
 
 function reset() {
   stopFrameTimer();
-  running = false;
+  running = false; setRunning(false);
   cursor = 0;
   correctChars = 0;
   totalChars = 0;

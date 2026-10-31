@@ -58,15 +58,13 @@
         was left behind: a helper wired into two of three call sites
         is this codebase's signature near-miss.
         The PDF path is covered by the function assertion and by that
-        call-site sweep, NOT by a real PDF import -- pdfjs comes from
-        a CDN and hand-rolling a PDF with an extractable text layer
+        call-site sweep, NOT by a real PDF import -- hand-rolling a PDF with an extractable text layer
         would test the fixture, not the card. Said out loud because a
         verifier should know which of the seven is indirect.
      G. The chapters-unavailable hint still belongs to the chapter row.
 
-   NETWORK. Section F's EPUB needs fflate from esm.sh, the way
-   scripts/check-custom-chapters.mjs does. With no network that section
-   aborts loudly rather than passing quietly.
+   Section F's EPUB uses fflate, which the site serves itself since 31
+   October 2026, so it needs no network.
 
    Serves _site itself on a port derived from this task id, and refuses
    to run until the server has proved it is THIS project answering. A
@@ -328,13 +326,17 @@ eq(pair.rows[1] && pair.rows[1].border, pair.rows[0] && pair.rows[0].border,
   "B. …with the same border colour");
 eq(pair.rows[1] && pair.rows[1].ink, pair.rows[0] && pair.rows[0].ink,
   "B. …and the same text colour");
-/* Since the monochrome restyle a small primary is outline at rest
-   (buttons.css: a row action repeated down a list), so its background is
-   transparent by design. What must not happen is the two matching only
-   because neither is drawn: the border has to be there and visible. */
-chk(pair.rows[0].borderW >= 1 && pair.rows[0].border !== "rgba(0, 0, 0, 0)" && pair.rows[0].border !== "transparent",
-  "B. …and the button is really drawn: a visible border, not two invisible matches",
-  `${pair.rows[0].borderW}px ${pair.rows[0].border}`);
+/* Since the flat look of 31 October 2026 (plans/app.md, step 2) a
+   button is filled and has no outline; before it, a small primary was
+   an outline with a transparent fill. What must not happen either way
+   is the two matching only because neither is drawn: there has to be a
+   visible border or a visible fill. */
+{
+  const r = pair.rows[0] || {};
+  const seen = (c) => c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
+  chk((r.borderW >= 1 && seen(r.border)) || seen(r.bg),
+    "B. …and the button is really drawn: a visible border or fill, not two invisible matches", `${r.borderW}px ${r.border}, fill ${r.bg}`);
+}
 near(pair.rows[0].left, pair.rows[1].left, "B. the two primaries share a left edge");
 near(pair.rows[0].labelWidth, pair.rows[1].labelWidth, "B. the label column is one width for both rows");
 

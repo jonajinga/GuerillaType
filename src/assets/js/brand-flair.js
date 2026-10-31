@@ -5,7 +5,7 @@
    next to them. The footer wordmark is also bare to keep that
    wordmark unambiguous. */
 
-const TIPPY_CDN = "https://esm.sh/tippy.js@6";
+const TIPPY_CDN = "/assets/vendor/tippy-6.3.7/tippy.js";
 
 const GREETINGS = [
   "Hi",
@@ -51,7 +51,14 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-(async function init() {
+/* Set up when the page is idle, or the moment someone points at,
+   focuses or touches the gorilla, whichever comes first: loading the
+   tooltip library as every page opened cost phones time for a
+   greeting few people see (31 October 2026). */
+let started = false;
+async function init(trigger) {
+  if (started) return;
+  started = true;
   // Footer mark only. The header mark + wordmark and the footer
   // wordmark are intentionally NOT decorated; their text labels are
   // already self-evident.
@@ -110,4 +117,23 @@ function pick(arr) {
       },
     });
   });
-})();
+  // Built after the pointer arrived, so its mouseenter was missed.
+  if (trigger && trigger._tippy) {
+    try { if (trigger.matches(":hover") || trigger.contains(document.activeElement)) trigger._tippy.show(); } catch {}
+  }
+}
+
+{
+  const marks = Array.from(document.querySelectorAll("[data-brand-emoji]")).filter((el) => !!el.closest(".site-footer"));
+  for (const mark of marks) {
+    const go = () => init(mark);
+    mark.addEventListener("pointerenter", go, { once: true, passive: true });
+    mark.addEventListener("focusin", go, { once: true });
+    mark.addEventListener("touchstart", go, { once: true, passive: true });
+  }
+  if (marks.length) {
+    const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => init(null), { timeout: 5000 }) : setTimeout(() => init(null), 2000));
+    if (document.readyState === "complete") idle();
+    else addEventListener("load", idle, { once: true });
+  }
+}

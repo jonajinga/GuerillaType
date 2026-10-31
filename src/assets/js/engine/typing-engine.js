@@ -12,6 +12,7 @@ import { sameIgnoringCase } from "./case-fold.js";
 import { Renderer } from "./renderer.js";
 import { netWpm, rawWpm, accuracy, consistency } from "./metrics.js";
 import { toast } from "../util/dom.js";
+import { setRunning } from "../util/run-state.js";
 /* The four non-character markers a keystroke log can carry. They live
    in share/codec.js because that file is the one that has to turn them
    into bytes, and a second table would be a second opinion. codec.js
@@ -354,6 +355,7 @@ export class TypingEngine {
     this._split = null;
     delete this.host.dataset.failed;
     this.host.dataset.state = "ready";
+    if (this.capturing) setRunning(false);
     this.renderer.setText(this._paragraphs || this.target);
     this.updateLive(0, 100);
     if (this.timerEl) this.timerEl.style.width = "0%";
@@ -756,6 +758,9 @@ export class TypingEngine {
     this.lastKeyTs = ts;
     this.lastWordStartTs = ts;
     this.host.dataset.state = "running";
+    /* The page's one mark of a run in progress, for the navigation
+       (util/run-state.js). Not for a replay, which types nothing. */
+    if (this.capturing) setRunning(true);
     this.setHint("");
     this.markRun(true);
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
@@ -937,6 +942,7 @@ export class TypingEngine {
     if (this.tickHandle) cancelAnimationFrame(this.tickHandle);
     if (w > 250) this.suspect = true;
     this.host.dataset.state = "done";
+    if (this.capturing) setRunning(false);
     this.onFinish({
       wpm: w, raw: r, accuracy: acc, consistency: cons,
       ms, chars: this.totalKeystrokes, correctChars: this.correctChars,
@@ -987,6 +993,7 @@ export class TypingEngine {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    if (this.running && this.capturing) setRunning(false);
     this.running = false;
     this.finished = true;
     if (this.tickHandle) { cancelAnimationFrame(this.tickHandle); this.tickHandle = null; }

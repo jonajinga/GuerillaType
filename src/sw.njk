@@ -62,7 +62,7 @@ self.addEventListener("fetch", (event) => {
   // straight to the network.
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Skip cross-origin (Bunny Fonts, Web3Forms, esm.sh, Tippy CDN, instant.page).
+  // Skip cross-origin (Bunny Fonts, Web3Forms, Umami).
   if (url.origin !== self.location.origin) return;
 
   // Network-first for HTML so live content stays fresh online.

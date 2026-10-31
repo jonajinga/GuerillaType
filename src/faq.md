@@ -1,8 +1,6 @@
 ---
 layout: layouts/article.njk
 title: "FAQ"
-eyebrow: "Common questions"
-lede: "How the engine works, where your data lives, why the keyboard heatmap shows what it shows. If your question isn't here, ask me through the contact page."
 description: "Short answers about GuerillaType: how practice adapts to you, what is kept and where, and what each number means."
 ---
 
@@ -21,7 +19,7 @@ Type two characters and hit Esc, the item stays unticked. Type all the way throu
 
 ## Why no long dashes anywhere?
 
-Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the user can't physically produce the character. Each one is replaced with two hyphens (`--`), the typewriter convention. Smart quotes and the ellipsis character get the same treatment, becoming straight ASCII. See the [blog post](/blog/why-no-emdash/) for the full rationale.
+Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the user can't physically produce the character. Each one is replaced with two hyphens (`--`), the typewriter convention. Two rather than one, because a single hyphen already joins words such as self-aware, and a clause break should not look like a compound word. Smart quotes and the ellipsis character get the same treatment, becoming straight ASCII. The same rule applies to anything you suggest through the [contact page](/contact/?about=type).
 
 ## How do I suggest a quote, drill, or other content?
 

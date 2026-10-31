@@ -9,10 +9,17 @@
 /* Page head — centred, like every page header on The Great Agnostic:
    eyebrow, title, lead, then a hairline. */
 .page__head{margin-bottom:var(--space-7);padding-bottom:var(--space-6);border-bottom:1px solid var(--rule);text-align:center}
-.page__head h1{margin-bottom:var(--space-3);max-width:22ch;margin-inline:auto}
+/* Widths above the fold are in em, not ch. A ch is the width of the
+   digit zero in whatever font is drawing, and the size-matched stand-in
+   that shows until Inter arrives has a narrower zero: a subtitle set to
+   52ch was 37 px narrower for a moment, wrapped to one more line, and
+   moved the page when Inter came (31 October 2026). Each em value is
+   the same width in Inter as the ch it replaced: Inter's zero is
+   0.631em at 400, 0.660em at 600 and 0.674em at 700. */
+.page__head h1{margin-bottom:var(--space-3);max-width:14.51em;margin-inline:auto}
 .page__title{margin-bottom:var(--space-3)}
-.page__subtitle{font-family:var(--font-body);color:var(--fg-1);font-size:var(--fs-500);margin:var(--space-3) auto 0;max-width:52ch;line-height:1.5;font-weight:var(--fw-regular)}
-.page__hint{color:var(--fg-2);font-size:var(--fs-300);max-width:52ch;margin:var(--space-2) auto 0;font-family:var(--font-sans)}
+.page__subtitle{font-family:var(--font-body);color:var(--fg-1);font-size:var(--fs-500);margin:var(--space-3) auto 0;max-width:32.8em;line-height:1.5;font-weight:var(--fw-regular)}
+.page__hint{color:var(--fg-2);font-size:var(--fs-300);max-width:32.8em;margin:var(--space-2) auto 0;font-family:var(--font-sans)}
 .page__head--left{text-align:left}
 .page__head--left h1,.page__head--left .page__subtitle,.page__head--left .page__hint{margin-inline:0}
 .practice-shell{width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-3) var(--gutter)}

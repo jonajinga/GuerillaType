@@ -304,7 +304,9 @@ console.log("\n## G. Census: who reads the raw storage key");
      reader that getProfiles() cannot protect, and has to guard itself. */
   const EXPECTED = [
     "src/_includes/partials/practice/typing-shell.njk",
-    "src/assets/js/main.js",
+    /* Since 31 October: the line beside Stats and the unread count,
+       which moved here from main.js with the old menu's profile card. */
+    "src/assets/js/nav.js",
     "src/assets/js/profiles.js",
     "src/assets/js/storage.js",
     /* Since 31 October: a pre-paint line for somebody with no runs. */
@@ -322,10 +324,10 @@ console.log("\n## G. Census: who reads the raw storage key");
   const stats = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
   chk(stats.includes("if(ps[i]&&ps[i].id===id)"), "stats.njk's pre-paint reader skips a null element itself");
   chk(stats.includes("if(!(p&&p.lifetime&&p.lifetime.sessions>0))"), "and null-checks the profile it settles on");
-  const main = readFileSync(join(ROOT, "src/assets/js/main.js"), "utf8");
-  chk(main.includes("ps.find((x) => x && x.id === activeId)"),
-    "main.js's nav profile card skips a null element itself");
-  chk(main.includes("lt = p && p.lifetime"), "and null-checks the profile it settles on");
+  const nav = readFileSync(join(ROOT, "src/assets/js/nav.js"), "utf8");
+  chk(nav.includes("ps.find((x) => x && x.id === id) || ps.find((x) => x && typeof x === \"object\") || null"),
+    "nav.js's reader for the line beside Stats skips a null element itself");
+  chk(nav.includes("const lt = (p && p.lifetime) || {};") && nav.includes("if (p) {"), "and null-checks the profile it settles on");
   const settings = readFileSync(join(ROOT, "src/assets/js/pages/settings-boot.js"), "utf8");
   chk(!/localStorage\.getItem\(\s*KEY_PROFILES/.test(settings) && !settings.includes('getItem("tt:profiles")'),
     "settings-boot.js never reads the raw key; it wipes through clearAllAppData() and reads profiles through getProfiles()");

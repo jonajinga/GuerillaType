@@ -13,10 +13,14 @@
       measurement proves nothing.
    B. A link to #something landed the target under the sticky header
       (the global :target rule in base.css).
-   C. Tabbing out of the theme picker left it open.
-   D. With a theme built in Settings, the header picker's preview showed
-      no change, and choosing a preset did nothing either: the built
-      theme's inline tokens covered every preset (util/custom-theme.js).
+   C. Tabbing out of the theme picker left it open. The picker is gone
+      (the sixty themes are in Settings, decision 8 of 31 October); the
+      header's section panels hold the same promise: focus leaving one
+      closes it and says so.
+   D. With a theme built in Settings, choosing a preset from the header
+      did nothing: the built theme's inline tokens covered every preset
+      (util/custom-theme.js). The header's light and dark button now
+      takes a built theme off, and puts it back on the way back.
    E. Modules that main.js imports read the profile while they load,
       before main.js runs migrate(). That read wrote a Default with no
       schema marker, so migrate() took a brand-new browser for data from
@@ -101,30 +105,30 @@ console.log("\nB. a #link clears the sticky header");
   await ctx.close();
 }
 
-// ── C. theme picker and Tab ─────────────────────────────────────────
-console.log("\nC. tabbing out of the theme picker closes it");
+// ── C. a section panel and Tab ──────────────────────────────────────
+console.log("\nC. tabbing out of a section panel closes it");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
   await p.goto(`${B}/about/`, { waitUntil: "load" });
-  await p.click("#theme-toggle");
-  await p.waitForFunction(() => document.activeElement && document.activeElement.id === "theme-picker-filter", null, { timeout: 5000 }).catch(() => {});
-  chk(await p.evaluate(() => !document.getElementById("theme-picker-menu").hidden), "the picker opens, with focus in its filter");
+  await p.focus("#section-button-learn");
+  await p.keyboard.press("ArrowDown");
+  chk(await p.evaluate(() => !document.getElementById("section-panel-learn").hidden && document.getElementById("section-panel-learn").contains(document.activeElement)), "the panel opens, with focus on its first link");
   await p.keyboard.press("Shift+Tab");
-  chk(await p.evaluate(() => !document.getElementById("theme-picker-menu").hidden && document.getElementById("theme-picker").contains(document.activeElement)),
-    "moving focus within the picker keeps it open");
+  chk(await p.evaluate(() => !document.getElementById("section-panel-learn").hidden && document.activeElement.id === "section-button-learn"),
+    "moving focus back to its button keeps it open");
   await p.keyboard.press("Shift+Tab");
   const st = await p.evaluate(() => ({
-    hidden: document.getElementById("theme-picker-menu").hidden,
-    expanded: document.getElementById("theme-toggle").getAttribute("aria-expanded"),
-    inside: document.getElementById("theme-picker").contains(document.activeElement),
+    hidden: document.getElementById("section-panel-learn").hidden,
+    expanded: document.getElementById("section-button-learn").getAttribute("aria-expanded"),
+    focus: document.activeElement.id,
   }));
-  chk(!st.inside && st.hidden && st.expanded === "false", "focus leaving the picker closes it and says so", JSON.stringify(st));
+  chk(st.hidden && st.expanded === "false" && st.focus === "section-button-practice", "focus leaving the section closes the panel and says so", JSON.stringify(st));
   await ctx.close();
 }
 
-// ── D. a built theme gives way ──────────────────────────────────────
-console.log("\nD. a theme built in Settings gives way to a preset");
+// ── D. a built theme gives way, and comes back ──────────────────────
+console.log("\nD. the header's light and dark button and a theme built in Settings");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
@@ -143,25 +147,25 @@ console.log("\nD. a theme built in Settings gives way to a preset");
   await p.reload({ waitUntil: "load" });
   const bg = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase());
   chk(await bg() === "#123456", "the built theme is painted on load", await bg());
-  await p.click("#theme-toggle");
-  await p.hover('.theme-picker__item[data-theme-set="dark"]');
-  await p.waitForTimeout(150);
-  const previewed = await bg();
-  chk(previewed !== "#123456", "hovering a preset previews it, over the built theme", previewed);
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(150);
-  chk(await bg() === "#123456", "closing without a choice puts the built theme back", await bg());
-  await p.click("#theme-toggle");
-  await p.click('.theme-picker__item[data-theme-set="dark"]');
+  await p.click("#header-theme");
   await p.waitForTimeout(150);
   const chosen = await p.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), inline: document.documentElement.style.getPropertyValue("--bg-0") }));
-  chk(chosen.theme === "dark" && !chosen.inline, "choosing a preset takes the built theme off", JSON.stringify(chosen));
+  chk(chosen.theme === "dark" && !chosen.inline, "switching to dark takes the built theme off", JSON.stringify(chosen));
   await p.reload({ waitUntil: "load" });
   const after = await p.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
     return { theme: document.documentElement.getAttribute("data-theme"), inline: document.documentElement.style.getPropertyValue("--bg-0"), pref: m.getActive().preferences.theme || null };
   });
   chk(after.theme === "dark" && !after.inline && after.pref === null, "and the choice outlasts a reload: the built theme is no longer selected", JSON.stringify(after));
+  await p.click("#header-theme");
+  await p.waitForTimeout(150);
+  chk(await bg() === "#123456", "switching back to light puts the built theme back", await bg());
+  await p.reload({ waitUntil: "load" });
+  const kept = await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    return { bg: getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase(), pref: m.getActive().preferences.theme || null };
+  });
+  chk(kept.bg === "#123456" && kept.pref === "custom:t_gate", "and it is still chosen after a reload", JSON.stringify(kept));
   await ctx.close();
 }
 

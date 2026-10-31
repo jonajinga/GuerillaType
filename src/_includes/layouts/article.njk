@@ -9,10 +9,10 @@ layout: layouts/base.njk
   </aside>
 
   <article class="article-body">
+    {# Title only (the owner's decision of 31 October 2026: pages keep
+       just their titles, and how the site works is told in the guide). #}
     <header class="article-head">
-      {% if eyebrow %}<span class="eyebrow">{{ eyebrow }}</span>{% endif %}
       <h1>{{ title }}</h1>
-      {% if lede %}<p class="article-lede">{{ lede }}</p>{% endif %}
     </header>
     {{ content | safe }}
   </article>

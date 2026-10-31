@@ -179,7 +179,7 @@ function escapeText(s) {
 }
 
 // Trend -- D3 version (richer rendering: rolling mean, area fill,
-// per-point hover). Lazy-loads d3 from esm.sh on first call. The
+// per-point hover). Lazy-loads d3 (served from this site) on first call. The
 // legacy renderTrend fallback fires inside renderTrendD3 if D3
 // fails to load (offline, blocked CDN, etc.).
 renderTrendD3(document.getElementById("trend-svg"), profile.sessions || []);

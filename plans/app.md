@@ -114,6 +114,12 @@ Every choice ends with an optional email address ("only if you want a reply") an
 
 **Keeping it there.** A new gate, `check-lighthouse`, runs Lighthouse against a local build served with production's headers, on one page of every template, at both settings, and fails below 95. The live site is measured again after each release.
 
+### Found on 31 October, after the speed work
+
+- With D3, Tippy, fflate and PDF.js served from the site, robots.txt of the site's own and book chapters on demand, a local run scored: stats 84 phone and 100 desktop; book pages 97 to 99 phone; contact, guide and your texts 99 to 100 phone; SEO 100 everywhere.
+- Your texts on desktop measured CLS 0.27 and the library 0.69, for two reasons, both fixed the same day. First, this machine has Inter and JetBrains Mono installed, so the first paint used the installed copies and fonts.css then declared the site's own faces under the same names; the self-hosted faces are now named "Inter GT", "EB Garamond GT" and "JetBrains Mono GT" (fonts-site.css, the stacks in tokens.css and print.css, and a cssFamily for the default typing font). Second, for every visitor, bold text drew in the stand-in's synthetic bold and headings set in ch were narrower until Inter arrived (a ch is the stand-in's zero): Inter now has a size-matched stand-in for each weight, and the widths above the fold are in em. Fourteen pages at phone and desktop sizes now shift less than 0.01.
+- The stats page held a phone's main thread for about 370 ms: every tooltip on the page was built at load (and the page rescanned on every chart change), the footer greeting loaded the tooltip library at once, and the contribution chart built a date formatter for each of its 365 cells. Tooltips are now built on first hover, focus or touch, the library loads when the page is idle, and the charts share one formatter: about 90 ms, and the page scores 98 on a phone.
+
 ## 6. The results screen, and sharing a run
 
 ### 6a. The results card
@@ -222,6 +228,7 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 32. **robots.txt: standard rules.** The owner switches off Cloudflare's managed robots.txt in the dashboard; the site's own `robots.txt` blocks the known AI training crawlers by name. Same intent, valid syntax.
 33. **Both analytics services stay**, Umami and Cloudflare Web Analytics.
 34. **All outside code served from this site**: D3, the tooltip library, the PDF reader and instant.page, with their licences in the notices.
+    Done on 31 October (`scripts/vendor-libs.mjs`). instant.page was removed rather than copied: `prefetch.js`, which every page already loads, does the same job, so pages ran two prefetchers.
 35. **Book pages hold the details and the chapter list**; a chapter's text loads when it is opened, and the first chapter stays in the page for search engines.
 
 **Behaving like an app on a phone**
@@ -241,6 +248,7 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 45. **The posts' useful parts move into the guide**: short sections for the three newcomer posts (where to start, posture, accuracy first) and whatever the feature posts explain that the guide does not; the lessons page links to those sections. The rest is deleted.
 46. **Old blog addresses show the not-found page** (an honest 404), not a redirect.
 47. **The RSS feed is removed** with the blog.
+48. **Pages keep only their titles** (asked later the same day). The subtitles, hints and labels above titles go, and so do the opening paragraphs of the guide, FAQ and the other article pages. There is no info button or popup: what a page is for is told in the guide, which takes over anything the guide did not already say. The lessons page keeps one line for beginners, "New to touch typing? Start with the guide." Kept because they are content, not description: the stats summary (the visitor's own numbers), buttons in a heading, and a word list's counts and source credit (`check-content-style`, K).
 
 ## Order of building the new look
 

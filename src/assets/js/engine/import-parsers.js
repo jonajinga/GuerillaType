@@ -1,18 +1,19 @@
 /* Lazy-loaded parsers for EPUB and PDF imports on /custom/.
    - .txt / .md / paste → no parser needed; consumer handles directly.
-   - .epub → fflate (ESM CDN, ~10 KB) unzips the package, we walk the
+   - .epub → fflate (~10 KB) unzips the package, we walk the
             spine, strip HTML, concat chapters.
-   - .pdf  → pdfjs-dist (ESM CDN, ~300 KB) extracts text per page
+   - .pdf  → pdfjs-dist (~300 KB) extracts text per page
             via getTextContent(). Scanned image-only PDFs return empty
             and we surface a friendly error.
-   The CDN imports are deferred via dynamic import() so the cost is
+   The imports are deferred via dynamic import() so the cost is
    only paid when the user actually drops a file of that type. */
 
 import { detectChapters } from "./chapter-detect.js";
 
-const FFLATE_CDN = "https://esm.sh/fflate@0.8.2";
-const PDFJS_CDN = "https://esm.sh/pdfjs-dist@4.5.136/build/pdf.mjs";
-const PDFJS_WORKER = "https://esm.sh/pdfjs-dist@4.5.136/build/pdf.worker.mjs";
+// Served from this site (src/assets/vendor, built by scripts/vendor-libs.mjs).
+const FFLATE_CDN = "/assets/vendor/fflate-0.8.2/fflate.js";
+const PDFJS_CDN = "/assets/vendor/pdfjs-4.5.136/pdf.min.mjs";
+const PDFJS_WORKER = "/assets/vendor/pdfjs-4.5.136/pdf.worker.min.mjs";
 
 let _fflate = null;
 async function fflate() {
@@ -698,9 +699,11 @@ async function parsePdf(file, onProgress) {
      "Anglo-\nSaxon" and "post-\nOffice" alone; anything this misses is
      closed up by normalizeTypeable() with the hyphen KEPT, so the word
      never gains a space either way -- it just keeps a hyphen that the
-     typesetter meant as a line break. */
+     typesetter meant as a line break. The break may be an ASCII
+     hyphen, the Unicode hyphen U+2010 (Chromium's printed PDFs and many
+     typesetters use it) or a soft hyphen U+00AD; all three are rejoined. */
   const text = stripRunningLines(pages).join("\n\n").replace(/\s+\n/g, "\n")
-    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
+    .replace(/(\p{Ll})[-\u2010\u00AD]\n(\p{Ll})/gu, "$1$2")
     .trim();
   if (!text) {
     throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");

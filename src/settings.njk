@@ -7,7 +7,6 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 {% include "partials/page-toc.njk" %}
 <header class="page__head">
   <h1>Settings</h1>
-  <p class="page__subtitle">{% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}All settings persist in localStorage on this device.{% endif %}</p>
 </header>
 
 <section class="settings">
@@ -692,14 +691,15 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group">
     <h2>Theme</h2>
     <div class="settings__row">
-      <span>Light / dark<span class="field__hint">Quick toggle for the warm-paper light and deep-ocean dark defaults.</span></span>
+      <span>Light / dark<span class="field__hint">Switches between your light theme and your dark theme, as the button in the header does. Each keeps the theme you last chose for it.</span></span>
       <button type="button" class="btn btn--small" onclick="window.toggleTheme && window.toggleTheme()">Toggle</button>
     </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-themePreset">Preset</label>
-        {# Generated from src/_data/themes.js; the same rows feed the
-           header picker and the contrast gate. #}
+        {# Generated from src/_data/themes.js, as the contrast gate
+           reads it. The sixty themes are chosen here (decision 8 of 31
+           October); the header only switches light and dark. #}
         <select id="pref-themePreset">
           <option value="">Default: follow the light or dark toggle</option>
           <optgroup label="Light">
@@ -709,7 +709,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             {% for t in themes %}{% if t.mode == "dark" %}<option value="{{ t.id }}">{{ t.name }}</option>{% endif %}{% endfor %}
           </optgroup>
         </select>
-        <span class="field__hint">Switch the entire color palette ({{ themes.length }} themes). Selecting a preset overrides the light/dark toggle. The header picker previews them on hover.</span>
+        <span class="field__hint">Switch the entire color palette ({{ themes.length }} themes). Selecting a preset overrides the light/dark toggle.</span>
       </div>
     </div>
   </div>

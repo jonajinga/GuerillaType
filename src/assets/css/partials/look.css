@@ -67,24 +67,12 @@ h1{letter-spacing:-.022em}
 .library-toolbar__legend,
 .live-kb__lbl,
 .live-stats__label,
-.mega-featured-lesson__num,
-.mega-featured-note__greeting,
-.mega-featured-stats__label,
-.mega-stats__head-label,
-.mega-stats__label,
-.mega__featured-eyebrow,
-.mega__group h3,
 .memory-phase,
 .mode-bar__dropdown-eyebrow,
 .mode-bar__legend,
 .mode-best__label,
 .mode-best__wpm small,
 .modes-strip__item,
-.nav-panel__foot-link,
-.nav-panel__group-summary,
-.nav-panel__profile-lbl,
-.nav-panel__quick-btn,
-.nav-panel__theme,
 .page__eyebrow,
 .practice-bar .live-stats__label,
 .practice-bar__challenge-eyebrow,
@@ -107,7 +95,6 @@ h1{letter-spacing:-.022em}
 .sessions-table thead th,
 .settings-card__label,
 .shortcuts-group__title,
-.site-brand__sub,
 .site-search__kind,
 .sitemap-section > h3,
 .start-card__cta,
@@ -118,8 +105,6 @@ h1{letter-spacing:-.022em}
 .stats-tile__label,
 .story-source,
 .theme-builder__swatch span,
-.theme-picker__eyebrow,
-.theme-picker__group,
 .tt-attribution__eyebrow,
 .tt-book-eyebrow,
 .tt-book-page,
@@ -139,6 +124,12 @@ h6{text-transform:none;letter-spacing:normal}
 .btn--primary{background:var(--fg-0);color:var(--bg-0)}
 .btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
 .btn--small{border-radius:var(--radius-sm)}
+/* buttons.css made a small primary an outline with no fill, a row
+   action repeated down a list. With the outline gone it was bare text
+   (check-custom-card, B), so it is filled like every other primary.
+   The item tables keep their quieter fill, below. */
+.btn--small.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--small.btn--primary:hover,.btn--small.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
 
 /* ---- Fields: a tinted fill, and a boundary at 3:1 (WCAG 1.4.11) ---- */
 input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="password"],select,textarea{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}
@@ -147,10 +138,16 @@ input[type="text"],input[type="search"],input[type="email"],input[type="url"],in
 .card,.start-card,.inside-card,.drill-card,.challenge-card,.lesson-card,.wordlist-card,.quote-card,.library-card,.game-card,.contribute-card,.settings-card,.review-card,.thanks-card,.corpus-suggest-cta{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
 a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.lesson-card:hover,a.wordlist-card:hover,a.game-card:hover,a.contribute-card:hover,.card--link:hover{background:var(--bg-2);border-color:transparent}
 
+/* ---- Page headings: the title alone (owner, 31 October 2026) ----
+   With the subtitles gone, the title's own bottom margin sat on top of
+   the heading's padding and left a tall gap above the hairline. */
+.page__head{margin-bottom:var(--space-6);padding-bottom:var(--space-5)}
+.page__head h1:last-child,.article-head h1:last-child{margin-bottom:0}
+.article-head{margin-bottom:var(--space-6)}
+.page__head .lessons-reading{margin-top:var(--space-2)}
+
 /* ---- Dividers: the quiet hairline ---- */
 hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
-.site-header{border-bottom-color:var(--rule-soft)}
-.site-footer{border-top-color:var(--rule-soft)}
 .page__head{border-bottom-color:var(--rule-soft)}
 
 /* ---- Shadows: only under what floats (menus, dialogs, sheets) ---- */

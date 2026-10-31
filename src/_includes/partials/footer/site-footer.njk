@@ -1,18 +1,14 @@
-{# The footer is deliberately small (owner decision, 2026-10-08): the few
-   links a visitor needs at the bottom of a page, and the copyright line.
-   Everything else that used to live here -- a masthead, a column per
-   megamenu section, a quote, project badges, credits -- either repeated
-   the menu or showed how the site is run, which the site no longer
-   publishes. The megamenu is where every page is reached from. #}
+{#- The footer: one line of links and the copyright (decision 41 of 31
+    October), from src/_data/navigation.js, the same list the phone menu
+    shows under More. check-menu-coverage counts these links as a first
+    click: a page the footer reaches is one click from every page. -#}
 <footer class="site-footer" role="contentinfo">
-  <nav class="site-footer__links" aria-label="Site">
-    <a href="/about/">About</a>
-    <a href="/faq/">FAQ</a>
-    <a href="/contact/">Contact</a>
-    <a href="/support/">Support</a>
-    <a href="/privacy/">Privacy</a>
-    <a href="/terms/">Terms</a>
-    <a href="/license/">License</a>
+  <nav class="site-footer__nav" aria-label="More">
+    <ul class="site-footer__links">
+      {%- for i in navigation.footer %}
+      <li><a href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
+      {%- endfor %}
+    </ul>
   </nav>
   <p class="site-footer__copy">© {% currentYear %} {{ site.title }}</p>
 </footer>

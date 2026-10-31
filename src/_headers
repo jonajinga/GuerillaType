@@ -37,8 +37,25 @@
 # never on a page visit, and the bundle carries the build's ?v= -- so a
 # day is a cache, not a trap. Not `immutable`: hb.wasm has no version in
 # its name and inherits the bundle's.
-/assets/vendor/*
+/assets/vendor/satori/*
   Cache-Control: public, max-age=86400
+/assets/vendor/licenses/*
+  Cache-Control: public, max-age=86400
+
+# D3, Tippy, fflate and PDF.js (scripts/vendor-libs.mjs). Each folder is
+# named for its version and a new version gets a new folder, so a file
+# at one of these addresses never changes: a year, immutable. One rule
+# per folder rather than /assets/vendor/*, because Cloudflare joins the
+# values of every rule that matches and the satori rule above must not
+# meet this one.
+/assets/vendor/d3-7.9.0/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/tippy-6.3.7/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/fflate-0.8.2/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/pdfjs-4.5.136/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # Data the scripts fetch (lessons, challenges, drills, word lists,
 # corpora). Same rule as the scripts: the fetches carry no ?v=, so a day

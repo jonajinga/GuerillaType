@@ -592,7 +592,7 @@ for (const p of TRACKER_PAGES) {
    This section used to demand a tracker on it too. That page's address
    carries what somebody typed and the record of how they typed it, and
    it now loads no third-party script at all -- not umami, not
-   Cloudflare, not instant.page, not tippy from esm.sh. So the question
+   Cloudflare, not tippy (which is served from this site anyway). So the question
    for /r/ is not "does it carry the two attributes" but "is there
    anything here that could read the fragment". Written either/or, so
    that a future decision to give the share page analytics after all

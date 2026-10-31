@@ -73,6 +73,30 @@ Before each test, open Settings, find Screen reader, and choose the level the te
 3. Press "Run another sprint".
    The new sprint's first word should be named before you type.
 
+## 9. The header's menus (NVDA, JAWS, VoiceOver on a Mac)
+
+1. Open `/about/` and Tab from the top.
+   You should hear the skip link, "GuerillaType home", then Practice, Learn, Library and You, each a collapsed button, then Search and "Dark theme", a toggle button.
+2. Press Enter on Learn.
+   You should hear "expanded". Press Down: "Next lesson, link", in a list named Lessons.
+3. Press Escape.
+   You should hear Learn again, collapsed.
+4. With an unread announcement, move to You.
+   You should hear "You, 1 unread announcement".
+5. On a test page, start typing, then Shift+Tab back into the header.
+   The header should be fully visible again, and nothing should be read while you type.
+
+## 10. The bottom bar and the phone menu (VoiceOver on an iPhone, TalkBack on Android)
+
+1. Open the home page in portrait and swipe to the end of the page.
+   You should reach a navigation named Primary with Practice (current page), Learn, Library, You and Menu.
+2. Double-tap Menu.
+   You should hear "Menu, heading", and swiping should stay inside the menu.
+3. Close it with Close, then again with the system back gesture (TalkBack).
+   Each time you should land on the Menu tab.
+4. Double-tap the typing text.
+   The bar should go before the keyboard rises, and come back when the test ends.
+
 ## What to send back
 
 For each screen reader: the browser and version, any step where what you heard was different from what is written here, and anything you would change. A short line per step is enough.
