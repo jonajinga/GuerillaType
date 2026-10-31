@@ -374,14 +374,11 @@ chk(manage.del && manage.del.top >= manage.lastRowBottom - 0.5,
 // The delete path itself — confirm modal and all — still works.
 page.once("dialog", (d) => d.accept());
 await page.click('[data-action="delete"][data-id="c_ody"]');
-const confirmBtn = await page.waitForSelector(".modal button, dialog button, [data-confirm]", { timeout: 4000 })
-  .catch(() => null);
-if (confirmBtn) {
-  const btns = await page.$$eval("button", (els) =>
-    els.map((e, i) => ({ i, t: e.textContent.trim() })).filter((x) => x.t === "Delete text"));
-  const target = btns[btns.length - 1];
-  if (target != null) await page.$$eval("button", (els, i) => els[i].click(), target.i);
-}
+/* Wait for the confirmation's own button, not for any button in any
+   dialog: the navigation has dialogs of its own (31 October 2026), and
+   matching one of those returned before the confirmation was drawn. */
+const confirmBtn = await page.waitForSelector('button:visible:text-is("Delete text")', { timeout: 4000 }).catch(() => null);
+if (confirmBtn) await confirmBtn.click();
 const goneEmpty = await page.waitForFunction(
   () => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length === 0,
   null, { timeout: 8000 }).then(() => true).catch(() => false);

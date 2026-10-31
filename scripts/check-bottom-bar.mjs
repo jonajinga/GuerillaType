@@ -186,8 +186,9 @@ console.log("\nC. when it steps aside");
   st = await barState(p);
   chk(st.shown && !(await p.evaluate(() => document.body.hasAttribute("data-running"))), "the run ends: the mark is gone and the bar is back", JSON.stringify(st));
 
-  await p.goto(B + "/contact/", { waitUntil: "load" });
-  const field = await p.$("main input[type=text], main input[type=email], main textarea");
+  // The contact page shows its fields once a choice is made (31 October 2026).
+  await p.goto(B + "/contact/?about=problem", { waitUntil: "load" });
+  const field = await p.$("main textarea:visible, main input[type=text]:visible, main input[type=email]:visible");
   if (field) {
     await field.focus();
     st = await barState(p);

@@ -121,10 +121,11 @@ say("/terms/", "Payments are handled by Stripe, Ko-fi or GitHub Sponsors under t
 say("/privacy/", "Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponsors), under its privacy policy.");
 say("/privacy/", "Nothing from any of them runs on this site: no script, no widget, no pixel.");
 say("/why-contribute/", "Chip in.");
-say("/contribute/", "Support the site");
+/* The contribute hub said "Support the site" until one contact page
+   replaced it (31 October 2026); every page's footer links Support. */
 
 console.log("\nD. the roads to the support page");
-for (const route of ["/", "/contribute/", "/why-contribute/", "/supporters/", "/privacy/", "/terms/"]) {
+for (const route of ["/", "/contact/", "/why-contribute/", "/supporters/", "/privacy/", "/terms/"]) {
   const html = page(route);
   chk(!!html && /href=["']?\/support\/["'\s>]/.test(html), `${route} links to /support/`);
 }

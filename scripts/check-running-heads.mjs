@@ -115,13 +115,13 @@ function loadPages(file, section) {
    stops matching the original. */
 const pagesToText = (pages) =>
   stripRunningLines(pages).join("\n\n").replace(/\s+\n/g, "\n")
-    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
+    .replace(/(\p{Ll})[-\u2010\u00AD]\n(\p{Ll})/gu, "$1$2")
     .trim();
 /* And the same thing with no stripping at all: the pipeline as it stood
    at 0f52988, the commit before the rescue. */
 const oldPagesToText = (pages) =>
   pages.join("\n\n").replace(/\s+\n/g, "\n")
-    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
+    .replace(/(\p{Ll})[-\u2010\u00AD]\n(\p{Ll})/gu, "$1$2")
     .trim();
 
 /* The lines each page lost, in page order. */
@@ -145,7 +145,7 @@ console.log("\n## 0. The helper is actually wired into parsePdf");
 chk(/stripRunningLines\(pages\)\.join\("\\n\\n"\)/.test(PARSERS_SRC),
   "parsePdf runs the page array through stripRunningLines");
 chk(PARSERS_SRC.includes('.replace(/\\s+\\n/g, "\\n")')
-  && PARSERS_SRC.includes('.replace(/(\\p{Ll})-\\n(\\p{Ll})/gu, "$1$2")'),
+  && PARSERS_SRC.includes('.replace(/(\\p{Ll})[-\\u2010\\u00AD]\\n(\\p{Ll})/gu, "$1$2")'),
   "…and the join/de-hyphenate steps this file copies still read the same in the source");
 
 console.log("\n## A. The reported passage — seven real pages of the scan");
