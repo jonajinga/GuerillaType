@@ -97,7 +97,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   const mono = cssVar("--font-mono", "ui-monospace, monospace");
   try {
     await Promise.all([
-      document.fonts.load(`600 40px ${sans}`), document.fonts.load(`400 30px ${mono}`),
+      document.fonts.load(`600 40px ${sans}`), document.fonts.load(`400 34px ${mono}`),
     ]);
   } catch {}
   const mark = await loadMark();
@@ -115,14 +115,16 @@ export async function makeRunVideo({ url, onProgress } = {}) {
 
   /* The text block: monospace, wrapped to the width, four lines on show,
      scrolled so the cursor's line is the second. */
-  const FS = 30;
+  const FS = 34;
   ctx.font = `400 ${FS}px ${mono}`;
   const adv = ctx.measureText("M").width || FS * 0.6;
   const perLine = Math.max(8, Math.floor((SIZE - PAD * 2) / adv));
   const lines = wrap(run.target, perLine);
   const LH = Math.round(FS * 1.6);
-  const SHOW = 5;
-  const textTop = 200;
+  const SHOW = Math.min(4, lines.length);
+  /* The block sits in the middle of the frame, between the header and
+     the progress line. */
+  const textTop = Math.round(140 + (440 - SHOW * LH) / 2);
 
   const lineOf = (i) => {
     for (let k = 0; k < lines.length; k++) if (i < lines[k][1]) return k;
@@ -187,7 +189,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
       }
     }
     /* How far through the run, and what kind of test it was. */
-    const barY = SIZE - 120;
+    const barY = SIZE - 112;
     ctx.fillStyle = RULE;
     ctx.fillRect(PAD, barY, SIZE - PAD * 2, 4);
     ctx.fillStyle = INK;
@@ -219,9 +221,6 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     ctx.fillStyle = INK;
     ctx.font = `600 36px ${sans}`;
     ctx.fillText(`${finalAcc}% accuracy`, SIZE / 2, 500);
-    ctx.font = `400 26px ${sans}`;
-    ctx.fillStyle = FAINT;
-    ctx.fillText("Type the same test at guerillatype.com", SIZE / 2, 556);
     ctx.textAlign = "left";
     ctx.globalAlpha = 1;
     drawFooter();

@@ -305,8 +305,15 @@ async function boot() {
   const ghostRun = { model, entries: log ? log.entries : [], target: replayText, prefs };
   const canType = !!(typeBtn && ghostRoot && replayText
     && testFromLink({ model, target: replayText, entries: ghostRun.entries }));
+  /* The blocks under the test step aside while it is in use. By style
+     as well as by attribute: the actions row is a flex box, and a class
+     that sets display wins over [hidden]. */
   const stepAside = (on) => {
-    for (const el of [body, actions, footnote]) if (el) el.hidden = on;
+    for (const el of [body, actions, footnote]) {
+      if (!el) continue;
+      el.hidden = on;
+      el.style.display = on ? "none" : "";
+    }
     if (player && on) player.pause();
   };
   if (canType) {

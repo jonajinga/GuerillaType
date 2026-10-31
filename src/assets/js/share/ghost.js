@@ -61,6 +61,7 @@ const CSS = `
 .ghost-run[hidden]{display:none}
 .ghost-run__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4)}
 .ghost-run__title{margin:0;font-size:var(--fs-500)}
+.ghost-run__title:focus{outline:none}
 .ghost-run__test{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
 .ghost-run__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-3)}
 .ghost-run__them{display:flex;align-items:baseline;gap:.4rem;color:var(--fg-2);font-size:var(--fs-200)}
@@ -86,7 +87,7 @@ const CSS = `
 .ghost-where__words{display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0;list-style:none;font-family:var(--font-mono);font-size:var(--fs-200)}
 .ghost-where__word{padding:.15rem .4rem;border-radius:var(--radius-sm);background:var(--bg-1);color:var(--fg-2)}
 .ghost-where__word--you{background:var(--fg-0);color:var(--bg-0)}
-.ghost-where__word--them{background:var(--bg-2);color:var(--fg-1)}
+.ghost-where__word--them{background:transparent;color:var(--fg-0);box-shadow:inset 0 0 0 1.5px var(--fg-1)}
 .ghost-where__legend{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-2) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
 .ghost-where__swatch{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.3rem}
 .ghost-run__note{margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
@@ -475,7 +476,7 @@ export class GhostTest {
         <h3 class="ghost-where__title">Where each of you was faster</h3>
         <p class="ghost-where__sum">${esc(sum)}</p>
         <ul class="ghost-where__words">${chips}</ul>
-        <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="background:var(--bg-2)"></span>they were faster</span></p>
+        <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="box-shadow:inset 0 0 0 1.5px var(--fg-1)"></span>they were faster</span></p>
       </div>
       <p class="ghost-run__note" data-ghost-saved${res._notSaved ? ' role="alert"' : ""}>${esc(savedLine)}</p>
       <div class="ghost-run__actions">
