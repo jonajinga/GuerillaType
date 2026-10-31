@@ -3273,6 +3273,7 @@ async function boot() {
     theme: (prefs && prefs.soundTheme) || "off",
     errorSound: (prefs && prefs.errorSound) || "thud",
     volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
+    haptics: !!(prefs && prefs.haptics),
   });
   hintEl.textContent = "Loading…";
   try {

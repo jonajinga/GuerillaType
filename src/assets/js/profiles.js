@@ -21,9 +21,13 @@ const DEFAULT_SETTINGS = {
 const DEFAULT_PREFERENCES = {
   stopOnError: false, forgiveErrors: false, spaceSkipsWords: false,
   whitespaceMark: "none", soundTheme: "off", soundVolume: 0.5,
-  // Default the virtual keyboard + finger colors ON. They're the
-  // signature visual aid; users can turn them off in Settings.
-  showVirtualKeyboard: true, keyboardFingerColors: true,
+  // The on-screen keyboard is OFF by default, lessons included (the
+  // owner's decision of 31 October 2026, plans/app.md 39): one click
+  // away on the practice page and in Settings, and remembered. Finger
+  // colors stay on, so the keyboard looks right the day it is turned on.
+  // A profile made before this keeps the value it has stored.
+  showVirtualKeyboard: false, keyboardFingerColors: true,
+  haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
   showTicker: false,
   reportFrequency: "word",
   hideUI: false, hideToolbar: false, autoScroll: true, ignoreCapitalization: false,

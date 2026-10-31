@@ -54,6 +54,10 @@ export const ERROR_SOUNDS = [
 let ctx = null;
 let theme = "off";
 let errorSound = "thud";
+/* A short buzz on a mistake, where the phone supports it (the owner's
+   decision of 31 October 2026, plans/app.md 38). Off unless the person
+   turns it on in Settings; independent of the sound theme. */
+let haptics = false;
 let volume = 0.5;
 let hummer = 0; // running index for the "hum" theme's melody
 
@@ -89,10 +93,11 @@ export function setSoundPrefs(prefs) {
   if (typeof prefs.theme === "string") theme = prefs.theme;
   if (typeof prefs.errorSound === "string") errorSound = prefs.errorSound;
   if (typeof prefs.volume === "number") volume = Math.max(0, Math.min(1, prefs.volume));
+  if (typeof prefs.haptics === "boolean") haptics = prefs.haptics;
 }
 
 export function getSoundPrefs() {
-  return { theme, errorSound, volume };
+  return { theme, errorSound, volume, haptics };
 }
 
 /* Schedule one tone: oscillator -> gain envelope -> destination.
@@ -212,6 +217,7 @@ export function playKey() {
 }
 
 export function playMistake() {
+  if (haptics) { try { if (navigator.vibrate) navigator.vibrate(18); } catch {} }
   if (theme === "off" || volume <= 0 || errorSound === "off") return;
   if (errorSound === "buzz") {
     tone({ freq: 120, type: "sawtooth", attack: 0.002, release: 0.09, peak: 0.16 });

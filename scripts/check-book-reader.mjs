@@ -55,20 +55,12 @@ const shellOf = (html) => {
 {
   if (!existsSync(join(SITE, "library"))) { chk(false, "_site/library exists (build first)"); }
   else {
-    /* roderick-hudson.json holds Ariosto's Orlando Furioso, not Henry
-       James's novel, split into 3,295 one-stanza chapters, and its page
-       carries a 3,295-line chapter list. A fault in the book's data, not
-       the reader's (found 31 October 2026). It is held to the limit
-       separately, and this fails once the book is fixed, so the
-       exception is taken out rather than forgotten. */
-    const KNOWN_BAD = new Set(["roderick-hudson"]);
-    let biggest = { size: 0, slug: "" }, missing = [], noFirst = [], leaks = [], badShell = [], stillBad = [], badYear = [];
+    let biggest = { size: 0, slug: "" }, missing = [], noFirst = [], leaks = [], badShell = [], badYear = [];
     for (const b of books) {
       const file = join(SITE, "library", b.slug, "index.html");
       if (!existsSync(file)) { missing.push(b.slug); continue; }
       const size = statSync(file).size;
-      if (KNOWN_BAD.has(b.slug)) { if (size >= 200 * 1024) stillBad.push(b.slug); }
-      else if (size > biggest.size) biggest = { size, slug: b.slug };
+      if (size > biggest.size) biggest = { size, slug: b.slug };
       const html = readFileSync(file, "utf8");
       // The minifier drops attribute quotes, so the pattern does not ask for them.
       const article = (html.match(/<article[^>]*book-reader__page-content[\s\S]*?<\/article>/) || [""])[0];
@@ -92,7 +84,6 @@ const shellOf = (html) => {
        every page carries (measured 31 October 2026, before the new
        navigation); the book's own share is at most about 60 KB. */
     chk(biggest.size < 200 * 1024, "no book page is over 200 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
-    chk(stillBad.length === KNOWN_BAD.size, "the known bad book is still over it (take it off KNOWN_BAD once fixed)", [...KNOWN_BAD].filter((k) => !stillBad.includes(k)).join(", "));
     chk(noFirst.length === 0, "every page has its first paragraph in the HTML, outside any script", noFirst.slice(0, 5).join(", "));
     chk(leaks.length === 0, "no page holds the second chapter's text", leaks.slice(0, 5).join(", "));
     chk(badYear.length === 0, "every byline gives the year of publication, not the e-text's release date", badYear.slice(0, 3).join(" | "));

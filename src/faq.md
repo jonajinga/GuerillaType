@@ -10,12 +10,14 @@ description: "Short answers about GuerillaType: how practice adapts to you, what
 
 ## How does completion tracking work for books, quotes, idioms, parables, and poems?
 
-A run marks an item complete only when **both** are true:
+A quote, idiom, parable or poem is marked done only when **both** are true:
 
-1. The cursor reached the end of the target (`endCursor >= targetLen`)
-2. Accuracy was at least 80%
+1. You typed all the way to the end.
+2. Your accuracy was at least 80%.
 
-Type two characters and hit Esc, the item stays unticked. Type all the way through at 90%, it gets a green ✓. You can reset one item, or all of them, on every list in the library and on each book's page.
+Type two characters and press Esc, and it stays unmarked. Type all the way through at 90%, and it gets its mark.
+
+A book paragraph is marked when your cursor passes its end, whatever your accuracy. Type part of a page and the paragraphs you finished are marked; the rest are not. You can reset one item, or all of them, on every list in the library and on each book's page.
 
 ## Why no long dashes anywhere?
 

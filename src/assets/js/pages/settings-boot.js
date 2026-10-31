@@ -154,6 +154,7 @@ const PREF_BOOLS = [
   "physicalKeyboard",
   /* M7a live readouts. Accuracy defaults on (it always showed); burst is opt-in. */
   "showLiveAccuracy", "showLiveBurst",
+  "haptics",   // a buzz on a mistake (decision 38)
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
   /* M7a look and feel. */
@@ -429,9 +430,10 @@ if (fontPicker) {
         theme: (document.getElementById("pref-soundTheme") || {}).value || "off",
         errorSound: (document.getElementById("pref-errorSound") || {}).value || "thud",
         volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
+        haptics: !!(document.getElementById("pref-haptics") || {}).checked,
       });
       apply();
-      ["pref-soundTheme", "pref-errorSound", "pref-soundVolume"].forEach((id) => {
+      ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
       });

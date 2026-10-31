@@ -117,19 +117,12 @@ Use these for literary variety. Typing a Frost stanza or a Shakespearean sonnet 
 
 ## Games
 
-Three typing mini-games at [/games/](/games/), all driven by your missed-words list. The picker pulls from your top mistypes (weighted by miss count) so playing is targeted practice.
+The [games page](/games/) holds every typing game the site has, and each one keeps your best score. Press **Play a random game** there if you cannot choose.
 
-### Catch the Word
-
-Words fall from the top of the stage. Type each one before it hits the bottom. Three misses ends the round. A streak multiplier (1.5x to 5x) builds with consecutive catches and color-escalates from accent to orange to red.
-
-### Word Shooter
-
-Words drift across the screen from left to right. Type each to shoot it down before it leaves the frame. Plane-crash explosion animation on catch.
-
-### Endless
-
-Same falling-word mechanic as Catch, but no 3-miss cap. Spawn rate ramps faster. Stops when you stop. Personal high score saved per device.
+- **Falling and flying words:** Catch the Word (three misses end the round), Endless (no miss limit, and it speeds up), Word Shooter, Asteroids and Punctuation Storm.
+- **Against the clock or an opponent:** Typing Race against a ghost at a speed you pick, Boss Battle, Bomb Defuse, Tower Defense and Combo Sprint.
+- **Puzzles and drills:** Hangman Speedrun, Word Snake, Word Tetris, Memory Type, Stroop Type and Bigram Drill.
+- **Story Mode:** public-domain passages, word by word, with your speed shown as you go.
 
 ## Test behavior
 
@@ -369,11 +362,16 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 ### Visual aids
 
-- **Show virtual keyboard** draws a keyboard below the text and lights the next key. It helps in the first weeks; after that, turn it off so your eyes stay on the text.
+- **Show virtual keyboard** draws a keyboard below the text and lights the next key. It starts off; turn it on for the first weeks, then off again so your eyes stay on the text.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 - **Hide UI** hides the toolbar and buttons during a run.
 - **Whitespace mark** shows each space as a small bar or a dot.
+
+### Sounds
+
+- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off.
+- **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
 
 ### Theme
 
@@ -381,10 +379,10 @@ The button in the header (in the menu on a phone) switches between light and dar
 
 **Custom theme** builds your own from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
-### Danger zone
+### Start over
 
-- **Reset model:** clear per-key and bigram data while keeping runs and bests.
-- **Clear all data:** delete everything from this device.
+- **Forget weak keys:** clears what the site has learned about the keys and letter pairs that give you trouble. Your runs and personal bests stay.
+- **Delete everything:** deletes everything this site keeps in this browser.
 
 ## Keyboard shortcuts
 
@@ -450,9 +448,9 @@ Every list in the library has a "Suggest a..." button that opens the contact pag
 
 ## Completion tracking and reset
 
-When you finish typing a quote, idiom, parable, poem, or book paragraph it gets marked complete on your profile, but only if you actually typed all the way through (`endCursor >= targetLen`) at 80%+ accuracy. The two-condition gate prevents partial runs from racking up false ✓ marks.
+A quote, idiom, parable or poem is marked done on your profile when you type all the way through it at 80% accuracy or better, so a run you end early leaves no mark. A book paragraph is marked when your cursor passes its end, whatever your accuracy: type part of a page and the paragraphs you finished are marked, and the rest are not.
 
-- In the library's lists, completed rows show a green ✓, a "Type again" button, and a per-row "Reset" action.
+- In the library's lists, an entry you have typed is marked done, with Type again and Reset beside it.
 - A summary at the top of each list shows total completed and offers a "Reset all (N)" affordance when applicable.
 - On book detail pages, a "Reset progress" button next to "Continue typing" deletes all paragraph progress for that book.
 
