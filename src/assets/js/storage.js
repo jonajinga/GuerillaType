@@ -178,6 +178,10 @@ export function migrate() {
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
   if (meta && from === SCHEMA_VERSION) return;
+  /* A brand-new browser (no marker, no profiles) has nothing to migrate,
+     and a visit stores nothing until the first save, which writes the
+     marker together with the profiles (profiles.js, persistProfiles). */
+  if (!meta && from === SCHEMA_VERSION) return;
   for (const [to, step] of STEPS) {
     if (from >= to) continue;
     step();

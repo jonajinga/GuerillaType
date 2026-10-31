@@ -43,6 +43,7 @@ import { readFile, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, resolve } from "node:path";
 import { chromium } from "playwright";
+import { storeDefault } from "./lib/stored-profile.mjs";
 
 /* Port from the task id. 8080 is never ours and 8765 is the shared
    default half the gates in this repo reach for. */
@@ -502,6 +503,7 @@ const readSession = (pg) => pg.evaluate(() => {
     "C. with the preference off the sprint waits for a tap");
   chk((await focusedId()) !== "tt-input", "C. and takes no focus", String(await focusedId()));
 
+  await storeDefault(kb);   // a visit stores no profile until the first save
   await kb.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
     const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");

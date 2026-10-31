@@ -241,7 +241,9 @@ for (const [junk, label] of JUNK) {
 }
 {
   /* Nothing valid left at all: a fresh Default is the only honest
-     answer, and it has to be saved and made active. */
+     answer. It is held in memory, like a first visitor's, until the
+     first save, which replaces whatever was there and makes it active
+     (a visit stores nothing until the first save: profiles.js). */
   for (const [raw, label] of [
     [[null], "[null]"],
     [[], "[] (empty array)"],
@@ -257,8 +259,11 @@ for (const [junk, label] of JUNK) {
     const ok = r.ok && r.v && typeof r.v.id === "string" && r.v.name === "Default"
       && r.v.lifetime.sessions === 0;
     chk(ok, `${label} yields one fresh Default profile`, r.ok ? JSON.stringify(r.v && r.v.name) : String(r.e));
-    chk(savedList().length === 1 && field(0, "name") === "Default",
-      `${label} is replaced in storage by that profile`,
+    const again = call(() => P.getActive());
+    chk(again.ok && again.v && again.v.id === r.v.id, `${label}: the same Default on the next read`);
+    const saved = call(() => P.updateActive((p) => { p.preferences.sound = "click"; return p; }));
+    chk(saved.ok && saved.v && savedList().length === 1 && field(0, "name") === "Default" && field(0, "id") === r.v.id,
+      `${label} is replaced in storage by that profile at the first save`,
       `stored ${JSON.stringify(stored())}`.slice(0, 80));
     eq(JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"), field(0, "id"),
       `${label} leaves a usable active id`);

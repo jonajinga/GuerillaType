@@ -50,6 +50,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { storeDefault } from "./lib/stored-profile.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -234,6 +235,10 @@ try {
   chk(!(new URL(page.url()).searchParams.has("auth")), "and the marker is stripped from the address", page.url());
   chk((await cardState()).signedOut, "the card still shows signed out");
   chk((await sessionCache()) === null, "and nothing was cached");
+  /* A visit stores no profile until the first save; H compares the
+     stored profile before and after, so store this browser's Default. */
+  chk((await profilesNow()) === null, "the visits stored no profile");
+  await storeDefault(page);
   const profilesBefore = await profilesNow();
 
   /* ---- D ---- */
@@ -434,7 +439,10 @@ try {
       return route.fulfill({ status: 404, headers: cors, body: "{}" });
     });
     // Two profiles with work in them, never in this account: two questions.
+    // A visit stores no profile until the first save, so the page's
+    // Default is stored first, as any first save would.
     await mp.goto(B + "/settings/", { waitUntil: "load" });
+    await storeDefault(mp);
     await mp.evaluate((user) => {
       const ps = JSON.parse(localStorage.getItem("tt:profiles"));
       const worked = (p, name) => ({ ...p, name, lifetime: { ...p.lifetime, sessions: 2 }, sessions: [{ id: name + "-s1", at: "2026-10-01T10:00:00.000Z", wpm: 40 }] });

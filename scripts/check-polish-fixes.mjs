@@ -180,18 +180,42 @@ console.log("\nE. a first visit is not mistaken for old data");
     };
   });
   const p = await ctx.newPage();
-  for (const path of ["/", "/practice/", "/about/"]) {
+  const trace = () => p.evaluate(() => ({
+    upgrades: window.__writes.filter((w) => /migrateV\d/.test(w.stack)).map((w) => w.k),
+    wrote: window.__writes.map((w) => w.k),
+    keys: Object.keys(localStorage).sort(),
+    meta: JSON.parse(localStorage.getItem("tt:meta") || "null"),
+  }));
+  /* A visit stores nothing until the first save (profiles.js,
+     getProfiles): the Default a visitor types into is held in memory. */
+  for (const path of ["/", "/practice/", "/about/", "/inbox/"]) {
     await p.goto(B + path, { waitUntil: "load" });
     await p.waitForTimeout(800);
-    const r = await p.evaluate(() => ({
-      upgrades: window.__writes.filter((w) => /migrateV\d/.test(w.stack)).map((w) => w.k),
-      wrote: window.__writes.map((w) => w.k),
-      meta: JSON.parse(localStorage.getItem("tt:meta") || "null"),
-    }));
-    if (path === "/") chk(r.wrote.includes("tt:profiles"), "the trace sees the first visit write its Default", r.wrote.join(","));
+    const r = await trace();
+    chk(r.wrote.length === 0 && r.keys.length === 0, `${path}: a visit stores nothing`, r.wrote.join(","));
     chk(r.upgrades.length === 0, `${path}: no schema upgrade ran on a brand-new browser`, r.upgrades.join(","));
-    chk(r.meta && typeof r.meta.version === "number", `${path}: the browser carries the current schema marker`, JSON.stringify(r.meta));
   }
+  /* The first save writes the profile, its active id, the schema marker
+     and the device id together, and runs no upgrade; nor does the next
+     load, which finds the marker current. */
+  await p.goto(B + "/practice/", { waitUntil: "load" });
+  const first = await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const id = m.getActive().id;
+    const saved = m.updateActive((q) => { q.preferences = { ...(q.preferences || {}), autoScroll: false }; return q; });
+    return { id, saved: !!saved };
+  });
+  let r = await trace();
+  const stored = await p.evaluate(() => ({ ps: JSON.parse(localStorage.getItem("tt:profiles") || "[]"), active: JSON.parse(localStorage.getItem("tt:active-profile") || "null"), device: localStorage.getItem("tt:device-id") }));
+  chk(first.saved && stored.ps.length === 1 && stored.ps[0].id === first.id && stored.ps[0].preferences.autoScroll === false,
+    "the first save stores the Default the page was using, with the change", JSON.stringify({ first, n: stored.ps.length }));
+  chk(stored.active === first.id && !!stored.device, "with its active id and a device id", JSON.stringify({ active: stored.active, device: !!stored.device }));
+  chk(r.meta && r.meta.version === stored.ps[0].version, "and the current schema marker", JSON.stringify(r.meta));
+  chk(r.upgrades.length === 0, "the first save runs no schema upgrade", r.upgrades.join(","));
+  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.waitForTimeout(800);
+  r = await trace();
+  chk(r.upgrades.length === 0 && r.wrote.length === 0, "the next visit runs no upgrade and writes nothing", r.wrote.join(","));
   await ctx.close();
 }
 

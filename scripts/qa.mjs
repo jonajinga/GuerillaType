@@ -7,6 +7,7 @@
 */
 
 import { chromium } from "playwright";
+import { storeDefault } from "./lib/stored-profile.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 const browser = await chromium.launch({ headless: true });
@@ -139,6 +140,7 @@ check("practice: accuracy in valid range", acc >= 0 && acc <= 100, `acc=${acc}`)
 // toolbar↔ticker sync check too.
 
 console.log("\n## 6. Live keyboard + ticker (when enabled in prefs)\n");
+await storeDefault(page);   // a visit stores no profile until the first save
 await page.evaluate(() => {
   const profiles = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
   if (profiles[0]) {

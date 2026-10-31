@@ -265,8 +265,16 @@ try {
   console.log("\n## B. The phone signs in: the profile arrives, its untouched Default gives way");
   await openSettings(phone);
   let P = await profiles(phone);
-  chk(P.length === 1 && P[0].lifetime.sessions === 0 && P[0].id !== laptopId, "the phone starts with its own empty Default");
-  const phoneDefaultId = P[0].id;
+  /* A browser stores nothing until its first save; the Default it would
+     type into is held by the page (profiles.js, getProfiles). */
+  const phoneDefault = await phone.page.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const p = m.getActive();
+    return { id: p.id, sessions: p.lifetime.sessions, stored: m.hasStoredProfiles() };
+  });
+  chk(P.length === 0 && !phoneDefault.stored && phoneDefault.sessions === 0 && phoneDefault.id !== laptopId,
+    "the phone starts with an empty Default of its own, not yet stored", JSON.stringify({ stored: P.length, ...phoneDefault }));
+  const phoneDefaultId = phoneDefault.id;
   await signIn(phone, EMAIL);
   P = await profiles(phone);
   chk(P.length === 1 && P[0].id === laptopId, "the phone has ONE profile, and it is the laptop's", P.map((p) => p.id).join(","));

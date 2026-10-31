@@ -309,7 +309,9 @@ try {
     await sync(laptop);
     const X = all(laptop)[0].id;
     // The tablet: an untouched Default, and a quota just big enough for it.
-    all(tablet);
+    // A visit stores nothing until the first save, so store it as a
+    // browser from before that change has it.
+    use(tablet); profiles.saveProfiles(profiles.getProfiles());
     const defId = all(tablet)[0].id;
     const room = tablet.ls.getItem("tt:profiles").length + 50;
     const realSet = tablet.ls.setItem.bind(tablet.ls);
