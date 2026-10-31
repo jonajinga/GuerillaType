@@ -27,8 +27,9 @@
    font-family and inherited the page's serif default. Must be Inter.
 
    F8 -- .saved-item__sample ("SAMPLE" badge) on /custom/ had a solid
-   --fg-2 fill. "Borders, not fills": must be transparent with a visible
-   border, like badges.css's .badge.
+   --fg-2 fill. It was then an outline; since the flat look of 31
+   October 2026 (plans/app.md, decision 3) it is a chip: a quiet fill
+   that differs from the card, readable text, and no outline.
 
    F9 -- /settings/: #profile-select and #theme-builder-paste carried a
    --bg-2 fill no sibling control has. Must be transparent, matching
@@ -137,13 +138,19 @@ for (const theme of THEMES) {
 
   const samples = await p.evaluate(() => [...document.querySelectorAll(".saved-item__sample")].map((el) => {
     const cs = getComputedStyle(el);
-    return { bg: cs.backgroundColor, borderWidth: cs.borderTopWidth, borderColor: cs.borderTopColor, text: el.textContent.trim() };
+    const card = el.closest(".saved-item");
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const a = lum(cs.color), b = lum(cs.backgroundColor);
+    return { bg: cs.backgroundColor, cardBg: card ? getComputedStyle(card).backgroundColor : "", ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+      borderWidth: cs.borderTopWidth, borderColor: cs.borderTopColor, text: el.textContent.trim() };
   }));
   chk(samples.length > 0, `/custom/ [${theme}] at least one .saved-item__sample badge is on the page`, `${samples.length} found`);
   for (const s of samples) {
-    chk(s.bg === "rgba(0, 0, 0, 0)", `/custom/ [${theme}] F8: .saved-item__sample "${s.text}" has no fill`, s.bg);
-    chk(parseFloat(s.borderWidth) >= 1 && s.borderColor !== "rgba(0, 0, 0, 0)",
-      `/custom/ [${theme}] F8: .saved-item__sample "${s.text}" carries a visible border instead`, `${s.borderWidth} ${s.borderColor}`);
+    chk(s.bg !== "rgba(0, 0, 0, 0)" && s.bg !== s.cardBg, `/custom/ [${theme}] F8: .saved-item__sample "${s.text}" has a fill of its own`, `${s.bg} on ${s.cardBg}`);
+    chk(s.ratio >= 4.5, `/custom/ [${theme}] F8: and its text is readable on it`, `${s.ratio.toFixed(2)}:1`);
+    chk(parseFloat(s.borderWidth) === 0 || s.borderColor === "rgba(0, 0, 0, 0)",
+      `/custom/ [${theme}] F8: and it has no outline`, `${s.borderWidth} ${s.borderColor}`);
   }
   await p.close();
   await ctx.close();

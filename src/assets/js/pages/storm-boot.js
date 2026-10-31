@@ -365,6 +365,7 @@ resetBtn.addEventListener("click", reset);
 setSoundPrefs({
   theme: (profile.preferences && profile.preferences.soundTheme) || "off",
   volume: (profile.preferences && profile.preferences.soundVolume) || 0.5,
+  haptics: !!(profile.preferences && profile.preferences.haptics),
 });
 
 paintDemo();

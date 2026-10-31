@@ -98,7 +98,9 @@ for (const theme of ["light", "dark"]) {
     const ratio = contrast(got.fg, got.bg);
     chk(ratio >= 4.5, `B2 ${theme}: active chip text is readable on its own fill`,
         `${ratio.toFixed(2)}:1  ${got.fg} on ${got.bg}`);
-    chk(got.radius === "0px", `B3 ${theme}: active chip has square corners`, got.radius);
+    /* Square until the flat look of 31 October 2026, which gives chips
+       a pill shape (decision 3, plans/app.md). */
+    chk(/^(999px|9999px)$/.test(got.radius) || parseFloat(got.radius) >= 100, `B3 ${theme}: active chip is a pill`, got.radius);
     chk(got.size >= 11, `B4 ${theme}: active chip text is at least 11px`, `${got.size}px`);
   }
   await ctx.close();

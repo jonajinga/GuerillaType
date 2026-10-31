@@ -12,6 +12,8 @@ h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:var(--fw-semibold)
 h1{letter-spacing:-.022em}
 /* Long reading keeps the serif: a book's chapters, a poem, a parable. */
 .book-reader,.book-paragraph,.poem-line,.corpus-page__body,.corpus-page__text,.corpus-page__moral,.article-body{font-family:var(--font-reading)}
+/* The reader's page set its own face, which overrode the line above. */
+.book-reader__page-content .book-reader__para{font-family:var(--font-reading)}
 
 /* ---- Sentence case: the spaced capitals go (key caps keep theirs) ---- */
 #library-table .library-row > td.corpus-table__len::before,
@@ -145,6 +147,30 @@ a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.less
 .page__head h1:last-child,.article-head h1:last-child{margin-bottom:0}
 .article-head{margin-bottom:var(--space-6)}
 .page__head .lessons-reading{margin-top:var(--space-2)}
+
+/* ---- The last outlined panels and chips: tinted, no outline ----
+   Found by a sweep of the released pages for boxes still drawn with a
+   full outline (decision 3). Outlines that carry meaning stay: the
+   dashed border of a locked achievement, the dashed file drop zone,
+   the color swatches of the theme builder, the genre badge
+   (check-content-style, H) and the practice page's own parts. */
+.stats-tile,.stats-level,.stats-section .chart,.stats-empty,.mode-bests,
+.book-reader__nav,.book-reader__page-content,
+.about-author,.article-cta,
+.quotes-filter,.quotes-collections,.library-toolbar,
+.saved-item{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.corpus-table__wrap{border-color:transparent}
+.about-author__photo{border-color:transparent;border-radius:var(--radius)}
+.book-reader__chapter-title{border-bottom-color:var(--rule-soft)}
+/* The guide's search box is a field: a fill and a 3:1 boundary. */
+.guide-search{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}
+/* Chips and goal labels: a quiet fill; the chosen one in ink. */
+.tag-chip,.library-toolbar__chip,.saved-item__sample,.challenge-card__goal span{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
+.challenge-card__goal span{border-radius:var(--radius-sm)}
+.tag-chip:hover,.library-toolbar__chip:hover{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
+.tag-chip[aria-pressed="true"],.library-toolbar__chip.is-active,.library-toolbar__chip.is-active:hover{background:var(--fg-0);border-color:transparent;color:var(--bg-0)}
+/* Segmented switches (year, month, week; error rate, speed): one fill. */
+.contrib-toggle,.kb-toggle{background:var(--bg-2);border-color:transparent;border-radius:var(--radius)}
 
 /* ---- Dividers: the quiet hairline ---- */
 hr,.rule::before,.rule::after{border-color:var(--rule-soft)}

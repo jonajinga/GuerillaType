@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Roderick Hudson, a buzz on mistakes, and the last old boxes (2026-11-01)
+
+- Roderick Hudson in the library is Henry James's novel, in its thirteen chapters. The page held Ariosto's Orlando Furioso by mistake, split into 3,295 one-stanza chapters.
+- Settings has Buzz on a mistake: a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
+- The on-screen keyboard starts off for new profiles, lessons included. A profile that already has it keeps its choice.
+- The stats page's tiles and charts, the book reader, the guide's and about page's boxes, the quote and library filters, saved texts and every chip are now tinted surfaces without outlines, like the rest of the new look.
+- The guide and FAQ say how completion really works: a quote, idiom, parable or poem needs 80% accuracy to the end, and a book paragraph is marked once your cursor passes its end. The guide lists every game, and names the Start over buttons as Settings does.
+
 ## The results card on one screen (2026-10-31)
 
 - The card after a test fits on one screen, on a phone or a desktop: your speed, large, with accuracy and time beside it, the speed chart under them, and four buttons: Next test (or press Enter), Repeat, Practice my mistakes and Share. After a run with no mistakes, Practice slow words takes the place of Practice my mistakes.
