@@ -4,7 +4,7 @@
 /* Stat tiles: bordered, no fill; a tracked sans label over a serif numeral. */
 .stats-tile{padding:var(--space-4) var(--space-5);background:transparent;border:1px solid var(--rule);display:flex;flex-direction:column;gap:.35rem}
 .stats-tile__label{display:block;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
-.stats-tile__value{display:block;font-size:var(--fs-800);line-height:1;font-family:var(--font-serif);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.stats-tile__value{display:block;font-size:var(--fs-800);line-height:1;font-family:var(--font-body);font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-tile__sub{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 
 /* Print button slot in the page header. Hides during print so the

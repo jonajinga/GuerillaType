@@ -54,7 +54,7 @@
   [data-rotor-word]{transition:none}
 }
 .hero__subtitle{
-  font-family:var(--font-serif);
+  font-family:var(--font-body);
   color:var(--fg-1);font-size:var(--fs-500);
   max-width:52ch;line-height:1.55;font-weight:var(--fw-regular);
 }

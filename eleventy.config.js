@@ -129,6 +129,10 @@ const CSS_ORDER = [
   "pages/leaderboards.css",
   "components/social.css",
   "components/analytics-charts.css",
+  /* The flat and quiet look (31 October 2026), loaded after everything
+     it restyles; folded into each component's own file with the
+     stylesheet split (plans/app.md, building step 8). */
+  "look.css",
   "print.css",
 ];
 

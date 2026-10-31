@@ -78,7 +78,8 @@ const open = async (path, theme = "light", width = 1280) => {
     /* clamp(4rem, 3rem + 5vw, 7rem) at 1280px = min(7rem, 3rem+64px) =
        7rem = 112px. With the invalid clamp it inherited body size. */
     chk(got.size >= 96, "A2 the 404 code renders at display size", `${got.size}px (body ${got.body}px)`);
-    chk(/Garamond/i.test(got.family), "A3 the 404 code is set in the serif display face", got.family.split(",")[0]);
+    // The display face is the sans since 31 October 2026 (plans/app.md, decision 5).
+    chk(/Inter/i.test(got.family), "A3 the 404 code is set in the display face, Inter", got.family.split(",")[0]);
   }
   await ctx.close();
 }
@@ -145,9 +146,10 @@ for (const theme of ["light", "dark"]) {
   chk(got !== null, "D1 the corpus table has a header row");
   if (got) {
     chk(/Inter/i.test(got.family), "D2 header is Inter", got.family.split(",")[0]);
-    chk(got.tr === "uppercase", "D3 header is uppercase", got.tr);
+    // Sentence case since 31 October 2026 (decision 3): no spaced capitals.
+    chk(got.tr === "none", "D3 header is in sentence case", got.tr);
     chk(got.size >= 11 && got.size <= 13, "D4 header sits at .72rem-ish", `${got.size}px`);
-    chk(got.ls / got.size >= 0.12, "D5 header is tracked at least .12em", `${(got.ls / got.size).toFixed(3)}em`);
+    chk(!(got.ls / got.size > 0.02), "D5 header is not tracked out", `${(got.ls / got.size).toFixed(3)}em`);
     chk(got.weight >= 600, "D6 header is semibold", String(got.weight));
     chk(/rgba\(0, 0, 0, 0\)/.test(got.bg), "D7 header carries no fill", got.bg);
     chk(got.bb === "1px", "D8 header has a 1px hairline below", got.bb);
@@ -206,16 +208,18 @@ for (const [path, theme] of [["/library/", "light"], ["/library/", "dark"], ["/q
   }, sel);
   chk(got !== null, `F1 ${path} ${theme}: a primary row action exists`);
   if (got) {
-    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg),
-        `F2 ${path} ${theme}: the row action is outline at rest`, got.bg);
-    chk(contrast(got.fg, got.bc) < 1.2,
-        `F3 ${path} ${theme}: its label and border are the same ink`, `${got.fg} / ${got.bc}`);
-    chk(got.radius === "0px", `F4 ${path} ${theme}: square corners`, got.radius);
+    /* The flat look of 31 October 2026 (decision 3): a quiet filled
+       button, no outline, the small radius. */
+    chk(!/rgba\(0, 0, 0, 0\)/.test(got.bg),
+        `F2 ${path} ${theme}: the row action is a filled button at rest`, got.bg);
+    chk(/rgba\(0, 0, 0, 0\)/.test(got.bc) || got.bc === got.bg,
+        `F3 ${path} ${theme}: it has no outline`, `${got.bg} / ${got.bc}`);
+    chk(got.radius === "6px", `F4 ${path} ${theme}: the small radius (6 px)`, got.radius);
   }
   await ctx.close();
 }
 
-// ── G. Square corners across the content pages ───────────────────
+// ── G. Only the design's corners across the content pages ────────
 for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open(path);
   const round = await p.evaluate(() => {
@@ -224,15 +228,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
       const c = getComputedStyle(e);
       if (c.display === "none") continue;
       const radii = [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomLeftRadius, c.borderBottomRightRadius];
-      /* A true circle (50% on every corner) is allowed: avatars,
-         swatches, the progress ring. Anything else must be square. */
+      /* The design's corners (31 October 2026, decision 3 and decision
+         29 of 17 October): square, the 6 px or 8 px radius, a pill, or a
+         true circle (avatars, swatches, the progress ring). */
       if (radii.every((r) => r === "50%")) continue;
       const px = radii.map((r) => parseFloat(r) || 0);
-      if (px.some((v) => v > 0)) bad.push(`${e.className || e.tagName}:${radii.join("/")}`);
+      if (px.some((v) => !(v === 0 || v === 6 || v === 8 || v >= 999))) bad.push(`${e.className || e.tagName}:${radii.join("/")}`);
     }
     return [...new Set(bad)].slice(0, 6);
   });
-  chk(round.length === 0, `G ${path}: no rounded corners outside true circles`,
+  chk(round.length === 0, `G ${path}: every corner is one of the design's (0, 6, 8 px, pill, circle)`,
       round.length ? round.join("  ") : "clean");
   await ctx.close();
 }
@@ -448,10 +453,10 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
         "J3 it uses the same face as the card's other eyebrow",
         `${card.weakStyle.family.split(",")[0]} vs ${(card.eyebrowStyle || {}).family?.split(",")[0]}`);
     chk(card.weakStyle.size >= 11, "J3 the weak-keys label is at least 11px", `${card.weakStyle.size}px`);
-    chk(card.weakStyle.tr === "uppercase", "J3 the weak-keys label is uppercase", card.weakStyle.tr);
+    chk(card.weakStyle.tr === "none", "J3 the weak-keys label is in sentence case", card.weakStyle.tr);
     chk(card.weakStyle.weight >= 600, "J3 the weak-keys label is semibold", String(card.weakStyle.weight));
-    chk(card.weakStyle.ls / card.weakStyle.size >= 0.12,
-        "J3 the weak-keys label is tracked at least .12em", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
+    chk(!(card.weakStyle.ls / card.weakStyle.size > 0.02),
+        "J3 the weak-keys label is not tracked out", `${(card.weakStyle.ls / card.weakStyle.size).toFixed(3)}em`);
     chk(card.weakStyle.color === (card.eyebrowStyle || {}).color,
         "J3 the weak-keys label is the same muted ink as the eyebrow", `${card.weakStyle.color} vs ${(card.eyebrowStyle || {}).color}`);
     chk(card.weakInline === null, "J3 it carries no inline style attribute", String(card.weakInline));

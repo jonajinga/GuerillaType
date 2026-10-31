@@ -110,16 +110,19 @@ function ensureContrast(colour, bg, target, toward) {
 const T = (row) => row;
 
 const themes = [
-  /* -- the two originals, unchanged from tokens.css -- */
+  /* -- the two originals, the same as tokens.css. Black and white since
+     31 October 2026 (plans/app.md, decision 4): white paper, neutral
+     grey panels for the flat look, which fills surfaces instead of
+     drawing borders round them; the warm newsprint paper went with it. -- */
   T({ id: "light", name: "Light", mode: "light", family: "GuerillaType",
-    bg: "#F6F5F1", bgAlt: "#F6F5F1", bgInset: "#ECEAE4", bgDeep: "#DEDBD2",
-    fg: "#111111", fgSoft: "#333333", muted: "#5A5A5A", border: "#908E83", borderSoft: "#D5D3C9",
+    bg: "#FFFFFF", bgAlt: "#F4F4F3", bgInset: "#EBEBE9", bgDeep: "#DEDEDB",
+    fg: "#111111", fgSoft: "#333333", muted: "#5C5C5C", border: "#8A8A86", borderSoft: "#E6E6E3",
     accent: "#111111", accentSoft: "#333333", accentDeep: "#000000", secondary: "#5A5A5A", secondarySoft: "#333333",
     good: "#2E6B3F", bad: "#B3261E", warn: "#8A6A1F", focus: "#1E6AE8" }),
   T({ id: "dark", name: "Dark", mode: "dark", family: "GuerillaType",
-    bg: "#12110E", bgAlt: "#12110E", bgInset: "#1D1B17", bgDeep: "#2A2722",
-    fg: "#EEE8D8", fgSoft: "#C9C2B3", muted: "#8E877C", border: "#6E685D", borderSoft: "#38332C",
-    accent: "#EEE8D8", accentSoft: "#C9C2B3", accentDeep: "#FFFFFF", secondary: "#8E877C", secondarySoft: "#C9C2B3",
+    bg: "#111111", bgAlt: "#1B1B1B", bgInset: "#242424", bgDeep: "#2F2F2F",
+    fg: "#EDEDED", fgSoft: "#C8C8C8", muted: "#9B9B9B", border: "#707070", borderSoft: "#2A2A2A",
+    accent: "#EDEDED", accentSoft: "#C8C8C8", accentDeep: "#FFFFFF", secondary: "#8E877C", secondarySoft: "#C9C2B3",
     good: "#8FBF90", bad: "#E06A5E", warn: "#D9B46A", focus: "#4F7FA8" }),
 
   /* -- GuerillaType originals, M7a. Three accessibility-minded

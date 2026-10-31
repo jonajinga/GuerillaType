@@ -1,0 +1,170 @@
+/* The look: flat and quiet. The owner's decisions of 31 October 2026
+   (plans/app.md, decisions 3 to 5): black and white, surfaces told apart
+   by a grey fill instead of a border, one small radius, sentence case,
+   the sans for the interface and headings and the serif only for long
+   reading. Loaded after every partial it restyles; each rule here moves
+   into its component's own file with the stylesheet split (building
+   step 8), and this file then goes. */
+
+/* ---- Type ---- */
+body{font-family:var(--font-body);font-size:var(--fs-300);line-height:1.6}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:var(--fw-semibold);letter-spacing:-.011em}
+h1{letter-spacing:-.022em}
+/* Long reading keeps the serif: a book's chapters, a poem, a parable. */
+.book-reader,.book-paragraph,.poem-line,.corpus-page__body,.corpus-page__text,.corpus-page__moral,.article-body{font-family:var(--font-reading)}
+
+/* ---- Sentence case: the spaced capitals go (key caps keep theirs) ---- */
+#library-table .library-row > td.corpus-table__len::before,
+#library-table .library-row > td.corpus-table__second,
+#library-table .library-row > td.library-row__progress::before,
+.ac-chart__donut-sub,
+.ac-summary__label,
+.ach__group,
+.article-body th,
+.article-toc__title,
+.badge,
+.book-paragraph__cta,
+.book-reader__chapter-label,
+.card__meta,
+.challenge-hud__label,
+.changelog__tag,
+.char-table th,
+.chart-table th,
+.chart__title,
+.chord-chains__col-title,
+.community-hero__label,
+.community-stat__num,
+.contribute-page__guidelines h2,
+.corpus-book__cite,
+.corpus-book__example em,
+.corpus-book__moral em,
+.corpus-book__origin em,
+.corpus-page__done,
+.corpus-page__meaning strong,
+.corpus-page__moral em,
+.corpus-table thead th,
+.day-panel__unit,
+.eyebrow,
+.friends__heading,
+.friends__mutual,
+.game-card__best-label,
+.game-card__meta strong,
+.game-card__tag,
+.game-speed__label,
+.game-stat__label,
+.hero__rule__mark,
+.hero__sidecard__eyebrow,
+.history__field>span,
+.history__pb,
+.home-live__label,
+.home-results__eyebrow,
+.home-results__label,
+.inbox__new,
+.info-modal__label,
+.inside-card__cta,
+.lb__table th,
+.library-card__meta dt,
+.library-toolbar__legend,
+.live-kb__lbl,
+.live-stats__label,
+.mega-featured-lesson__num,
+.mega-featured-note__greeting,
+.mega-featured-stats__label,
+.mega-stats__head-label,
+.mega-stats__label,
+.mega__featured-eyebrow,
+.mega__group h3,
+.memory-phase,
+.mode-bar__dropdown-eyebrow,
+.mode-bar__legend,
+.mode-best__label,
+.mode-best__wpm small,
+.modes-strip__item,
+.nav-panel__foot-link,
+.nav-panel__group-summary,
+.nav-panel__profile-lbl,
+.nav-panel__quick-btn,
+.nav-panel__theme,
+.page__eyebrow,
+.practice-bar .live-stats__label,
+.practice-bar__challenge-eyebrow,
+.pull__cite,
+.quote-card__bucket,
+.quote-card__meaning em,
+.quote-item__meta,
+.quotes-filter__btn,
+.ranked-panel__eyebrow,
+.ranked-result__eyebrow,
+.results__achievements-eyebrow,
+.results__eyebrow,
+.results__label,
+.results__progress,
+.results__weaklabel,
+.ring__caption,
+.rule__mark,
+.run-detail__chars-label,
+.run-detail__legend,
+.run-tags__label,
+.saved-item__pin,
+.saved-item__sample,
+.search-group__title,
+.search-result__kind,
+.section-label,
+.session-row__wpm-label,
+.sessions-table thead th,
+.settings-card__label,
+.shortcuts-group__title,
+.site-brand__sub,
+.site-search__kind,
+.sitemap-section > h3,
+.start-card__cta,
+.start-card__eyebrow,
+.stat-row__cell span,
+.stats-level__label,
+.stats-print-cover__report-eyebrow,
+.stats-tile__label,
+.story-source,
+.theme-builder__swatch span,
+.theme-picker__eyebrow,
+.theme-picker__group,
+.tt-attribution__eyebrow,
+.tt-book-eyebrow,
+.tt-book-page,
+.tt-custom-eyebrow,
+.tt-custom-seg,
+.tt-last-run,
+.tt-stage__hint,
+.u-bests th,
+.u-profile__badges li,
+.wordlist-card__count--accent,
+.wordlist-card__meta dt,
+h6{text-transform:none;letter-spacing:normal}
+
+/* ---- Buttons: filled, no outline ---- */
+.btn{border:1px solid transparent;background:var(--bg-2);color:var(--fg-0);border-radius:var(--radius);letter-spacing:0;font-weight:var(--fw-medium)}
+.btn:hover,.btn:focus-visible{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
+.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
+.btn--small{border-radius:var(--radius-sm)}
+
+/* ---- Fields: a tinted fill, and a boundary at 3:1 (WCAG 1.4.11) ---- */
+input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="password"],select,textarea{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}
+
+/* ---- Cards and panels: a tinted surface, no outline ---- */
+.card,.start-card,.inside-card,.drill-card,.challenge-card,.lesson-card,.wordlist-card,.quote-card,.library-card,.game-card,.contribute-card,.settings-card,.review-card,.thanks-card,.results,.corpus-suggest-cta{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.lesson-card:hover,a.wordlist-card:hover,a.game-card:hover,a.contribute-card:hover,.card--link:hover{background:var(--bg-2);border-color:transparent}
+
+/* ---- Dividers: the quiet hairline ---- */
+hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
+.site-header{border-bottom-color:var(--rule-soft)}
+.site-footer{border-top-color:var(--rule-soft)}
+
+/* ---- Shadows: only under what floats (menus, dialogs, sheets) ---- */
+:root{--shadow-1:0 1px 2px rgba(0,0,0,.06);--shadow-2:0 10px 30px rgba(0,0,0,.10)}
+
+/* ---- Row actions in the item tables: a quiet filled button ---- */
+.corpus-table__actcol .btn--primary,#library-table .corpus-table__actcol .btn--primary{background:var(--bg-2);color:var(--fg-0);border-color:transparent;border-radius:var(--radius-sm)}
+.corpus-table__actcol .btn--primary:hover,#library-table .corpus-table__actcol .btn--primary:hover{background:var(--bg-3);color:var(--fg-0)}
+
+/* ---- Settings fields that carried their own transparent fill ---- */
+.settings-card__select,.theme-builder__import textarea{background:var(--bg-1);border-radius:var(--radius)}

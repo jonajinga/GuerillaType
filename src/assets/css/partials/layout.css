@@ -11,7 +11,7 @@
 .page__head{margin-bottom:var(--space-7);padding-bottom:var(--space-6);border-bottom:1px solid var(--rule);text-align:center}
 .page__head h1{margin-bottom:var(--space-3);max-width:22ch;margin-inline:auto}
 .page__title{margin-bottom:var(--space-3)}
-.page__subtitle{font-family:var(--font-serif);color:var(--fg-1);font-size:var(--fs-500);margin:var(--space-3) auto 0;max-width:52ch;line-height:1.5;font-weight:var(--fw-regular)}
+.page__subtitle{font-family:var(--font-body);color:var(--fg-1);font-size:var(--fs-500);margin:var(--space-3) auto 0;max-width:52ch;line-height:1.5;font-weight:var(--fw-regular)}
 .page__hint{color:var(--fg-2);font-size:var(--fs-300);max-width:52ch;margin:var(--space-2) auto 0;font-family:var(--font-sans)}
 .page__head--left{text-align:left}
 .page__head--left h1,.page__head--left .page__subtitle,.page__head--left .page__hint{margin-inline:0}
@@ -30,7 +30,7 @@
 /* Long-form prose pages (roadmap, why-contribute, essays). The
    reading column is capped near 68 characters; headings get
    scroll-margin so anchors clear the sticky header. */
-.prose{max-width:var(--content-width);color:var(--fg-0);line-height:1.75;font-size:var(--fs-400);font-family:var(--font-serif);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.prose{max-width:var(--content-width);color:var(--fg-0);line-height:1.75;font-size:var(--fs-400);font-family:var(--font-body);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .prose > * + *{margin-top:1em}
 .prose h2{
   font-family:var(--font-display);font-weight:var(--fw-semibold);
