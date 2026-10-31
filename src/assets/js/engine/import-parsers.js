@@ -699,9 +699,11 @@ async function parsePdf(file, onProgress) {
      "Anglo-\nSaxon" and "post-\nOffice" alone; anything this misses is
      closed up by normalizeTypeable() with the hyphen KEPT, so the word
      never gains a space either way -- it just keeps a hyphen that the
-     typesetter meant as a line break. */
+     typesetter meant as a line break. The break may be an ASCII
+     hyphen, the Unicode hyphen U+2010 (Chromium's printed PDFs and many
+     typesetters use it) or a soft hyphen U+00AD; all three are rejoined. */
   const text = stripRunningLines(pages).join("\n\n").replace(/\s+\n/g, "\n")
-    .replace(/(\p{Ll})-\n(\p{Ll})/gu, "$1$2")
+    .replace(/(\p{Ll})[-\u2010\u00AD]\n(\p{Ll})/gu, "$1$2")
     .trim();
   if (!text) {
     throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");

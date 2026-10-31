@@ -146,6 +146,12 @@ h6{text-transform:none;letter-spacing:normal}
 .btn--primary{background:var(--fg-0);color:var(--bg-0)}
 .btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
 .btn--small{border-radius:var(--radius-sm)}
+/* buttons.css made a small primary an outline with no fill, a row
+   action repeated down a list. With the outline gone it was bare text
+   (check-custom-card, B), so it is filled like every other primary.
+   The item tables keep their quieter fill, below. */
+.btn--small.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--small.btn--primary:hover,.btn--small.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
 
 /* ---- Fields: a tinted fill, and a boundary at 3:1 (WCAG 1.4.11) ---- */
 input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="password"],select,textarea{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}
