@@ -43,7 +43,7 @@ Found on the way, for later:
 
 Everything here must be done before 5.
 
-- [ ] Run the three sync review dimensions that a usage limit cut short: the Account card's UX, the schema 6 migration, and engine concurrency. Fix what they confirm.
+- [ ] Make the flush on leaving reach the server from a closing tab (added 2026-10-31). It works for a tab that is hidden and stays open, but `upload()` in `src/assets/js/sync/engine.js` compresses the profile before sending, and the compression finishes in a later task, which a closing page never runs: tested in Chromium, 0 of 6 sends left the browser when the tab closed or navigated away, against 6 of 6 for a send made from the event itself. Nothing is lost (the queue goes on the next visit), but a run typed just before closing the tab reaches the other devices late. Likely fix: keep each queued profile's compressed bytes ready as it is saved, so the flush only has to send them; check that `apiRaw` reaches `fetch` without waiting first.
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
 - [ ] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed).
 - [ ] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute).
