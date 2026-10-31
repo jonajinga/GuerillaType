@@ -207,3 +207,10 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 25. **The replay page offers "Type this test"** with the sharer's run as a ghost cursor, and both runs side by side at the end.
 26. **The link preview shows the speed, the accuracy, the mode and length, and the opening words**, black and white with the mark.
 27. **A short video of the run, in the first release** (the owner chose this over leaving it for later): made in the browser from the replay, a few seconds of typing and then the result, for places that do not show link previews.
+
+**One page for getting in touch**
+
+28. **The full list of nine choices**, as in the table in 4c.
+29. **All on one page**: the choice at the top, its fields below at once, one Send button.
+30. **Email optional**, "only if you want a reply", for every choice.
+31. **Messages go to the owner's inbox through Web3Forms**, as now, with a subject line that names the choice.
