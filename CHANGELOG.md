@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Four places to go, on every screen (with the new look, not yet released)
+
+- The menus are four: Practice, Learn, Library and You. From a tablet up they sit across the top of every page, and each opens a short list when you click it, never when the mouse passes over it. The old menus held 155 links, many of them twice; these hold 27, or 30 with accounts, and none twice.
+- On a phone held upright, a bar along the bottom of the screen holds Practice, Learn, Library, You and Menu, within reach of a thumb. It steps aside while you type, while a form field or a dialog is open, and while the phone's keyboard is up. On a phone turned sideways the Menu button is at the top right instead.
+- The phone menu is one list that scrolls as a whole, so every link can be reached on a phone turned sideways, where the old one could show none. It starts with Start typing and Today's quote, then a search row, every section's links, the site's own pages, a Dark theme switch, and Install the app wherever the browser offers it.
+- Learn starts with Next lesson: the first lesson you have not passed yet, in teaching order, worked out in your browser.
+- Search is at the top right on every screen, phones included, with the word Search and its shortcut on a wide screen.
+- The header's theme button switches between light and dark and keeps the theme you chose for each side. The sixty themes are in Settings. The settings, full screen and streak buttons have left the header: Settings and your streak are under You, and F11 still gives any page the whole screen.
+- Unread announcements show as a dot on You, with the count beside Inbox.
+- While you type, the header fades on a computer and comes back when you move the mouse, Tab into it, or finish; on a phone it scrolls away with the text and comes back at the end.
+- The footer is one line: Guide, FAQ, About, Support, Contact, Privacy, Terms, License and Site map.
+- By keyboard: eight Tab stops before the page, arrow keys inside a menu, and Escape closes it and puts you back on its button. During a test, Escape closes an open menu first and ends the test the second time.
+
 ## The full mark, and pages that draw sooner (2026-10-31)
 
 - New icons everywhere the site appears outside its pages: the browser tab, the home screen and the installed app now show the whole GuerillaType mark, the gorilla carrying the keyboard, in black on white. The tab icon was red, and the installed app showed only the gorilla's face.
