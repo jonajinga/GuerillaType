@@ -11,7 +11,7 @@ version can never be mixed with a cached old one.
 
 | Folder | What loads it |
 |---|---|
-| `satori/` | **Download PNG** in the share sheet, on a result typed from a text of your own (`src/assets/js/share/local-card.js`) |
+| `satori/` | **Save the image** in the share sheet, on a result typed from a text of your own (`src/assets/js/share/local-card.js`) |
 | `d3-7.9.0/` | the stats charts (`src/assets/js/stats/d3-loader.js`) |
 | `tippy-6.3.7/` | tooltips, once a page has one (`src/assets/js/tooltips.js`, `brand-flair.js`) |
 | `fflate-0.8.2/` | importing an EPUB on the your-texts page (`src/assets/js/engine/import-parsers.js`) |
