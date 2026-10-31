@@ -249,7 +249,12 @@ async function inPage(fn, name, fallback) {
    it is on this list, and share-boot.js's own use of labels.js and
    validate.js is NOT, which is why the pattern names the three files
    the renderer adds rather than the directory. */
-const RENDERER_URL = /\/assets\/vendor\/|\/assets\/js\/share\/local-card\.js|\/assets\/js\/og\/(card|render|theme)\.js/;
+/* The renderer is satori and its wasm, local-card.js and three lib/og
+   files. Not the whole vendor folder: since D3 and the tooltip library
+   are served from /assets/vendor/ as well (scripts/vendor-libs.mjs), the
+   practice page's own chart and tooltips load from there before any
+   share, and matching them accused the page of loading the renderer. */
+const RENDERER_URL = /\/assets\/vendor\/satori\/|\/assets\/js\/share\/local-card\.js|\/assets\/js\/og\/(card|render|theme)\.js/;
 
 const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 function pngInfo(buf) {
