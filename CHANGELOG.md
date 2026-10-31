@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The blog folds into the guide (2026-10-31)
+
+- The blog is gone: its posts, its index and tag pages, and its RSS feed. An old blog address shows the not-found page.
+- What the posts taught is in the guide now. A new section for people new to touch typing covers where to start, posture and the keyboard, and accuracy before speed, and the lessons page links straight to it.
+- The guide also has new sections on the library and on using the site offline or installing it, and covers what it had left out: the chapter view of your texts and Save as lesson, backups and what an import keeps, the rest of the stats page, the other word lists, typing fonts, visual aids, the theme builder, the full set of challenges, turning off the ? key, and the game form.
+- The menu, the menu panel and the site map no longer link the blog, and the menu panel's footer no longer has an RSS link.
+
 ## The full mark, and pages that draw sooner (2026-10-31)
 
 - New icons everywhere the site appears outside its pages: the browser tab, the home screen and the installed app now show the whole GuerillaType mark, the gorilla carrying the keyboard, in black on white. The tab icon was red, and the installed app showed only the gorilla's face.
