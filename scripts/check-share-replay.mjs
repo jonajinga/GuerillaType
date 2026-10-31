@@ -653,9 +653,12 @@ console.log("\nF. playback sends nothing anywhere");
     .filter((h) => h && h !== new URL(B).host));
   const baseline = hostsOf(seenD);
   const newHosts = [...hostsOf(seen)].filter((h) => !baseline.has(h));
-  chk(seenD.length > 3 && baseline.size > 0,
-    "F. the no-replay page gave a baseline of hosts to compare against",
-    [...baseline].join(", ") || "(none)");
+  /* The baseline may be empty: since 31 October the fonts come from this
+     site, and the page talks to no other host at all. What the
+     comparison needs is a page that really loaded. */
+  chk(seenD.length > 3,
+    "F. the no-replay page loaded, as a baseline to compare against",
+    `${seenD.length} requests; other hosts: ${[...baseline].join(", ") || "none"}`);
   chk(newHosts.length === 0,
     "F. and the player introduced no host the page did not already use",
     newHosts.join(", ") || `${baseline.size} hosts, all of them the page's own`);

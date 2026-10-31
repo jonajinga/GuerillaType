@@ -190,8 +190,9 @@ console.log("\nH. the home heading settles, silently");
   chk(still.t === "better" && still.o === "1", "before any movement the word holds still, fully shown", JSON.stringify(still));
   await p.mouse.move(200, 200);
   await p.mouse.move(260, 240);
-  await p.waitForTimeout(700);
-  const moved = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
+  // The first change lands about 650 + 160 ms after the start.
+  const moved = await p.waitForFunction(() => document.querySelector("[data-rotor-word]").textContent !== "better", null, { timeout: 3000 })
+    .then(() => p.evaluate(() => document.querySelector("[data-rotor-word]").textContent)).catch(() => "better");
   chk(moved !== "better", "a mouse movement starts it", moved);
   await p.waitForTimeout(5000);
   const w1 = await p.evaluate(() => document.querySelector("[data-rotor-word]").textContent);
