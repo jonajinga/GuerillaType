@@ -10,12 +10,16 @@
       Tab leaves it (the first still arms Tab-then-Enter restart).
    B. The same on /practice/.
    C. The closed menu drawer kept about twenty invisible controls in the
-      Tab order, ahead of the main content on every page. It is inert
-      while closed.
+      Tab order, ahead of the main content on every page. Its successor,
+      the phone menu, is a native dialog: nothing in it is reachable
+      while it is closed, opening it puts focus on its heading, and
+      closing it returns focus to the Menu tab. From 1280 px there is no
+      menu button at all (plans/navigation.md, phases 2 and 3).
    D. On /practice/ the page sent every key to the typing input, arrows
-      included, which broke arrow keys in the theme picker. Only keys
-      that type something are sent now, and never from inside a menu,
-      dialog or the picker.
+      included, which broke arrow keys in the header's menus. Only keys
+      that type something are sent now, and never from inside an open
+      section panel or a dialog. The sixty themes are a list in Settings
+      now (decision 8), and arrow keys work in it.
    E. The 35 switches in Settings had no accessible name and no visible
       focus; text fields lost their focus ring.
    F. The two file pickers (your texts, Import in Settings) could not be
@@ -27,6 +31,13 @@
    I. Shortcuts: ? can be turned off (WCAG 2.1.4); on a Mac, Option+
       letter in the typing surface types instead of navigating.
    J. The features page no longer claims what the site does not do.
+   K. The header's sections are disclosures (navigation.md, section 5):
+      eight Tab stops before the page; Enter opens a panel and nothing
+      opens on hover; Down opens and moves to the first link; Up, Down,
+      Home and End move inside; Escape closes and returns focus to the
+      button; Tab past the last link closes it and goes on to the next.
+   L. During a run, Escape with a panel open closes the panel and the run
+      goes on; a second Escape ends the run.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-keyboard-paths.mjs
    (needs _site served; an OG_SKIP=1 build is fine) */
@@ -45,7 +56,7 @@ const browser = await chromium.launch();
 const fresh = (opts = {}) => browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", ...opts });
 const active = (p) => p.evaluate(() => {
   const a = document.activeElement;
-  return a ? { id: a.id || "", tag: a.tagName, inPanel: !!(a.closest && a.closest("#hamburger-panel")) } : null;
+  return a ? { id: a.id || "", tag: a.tagName, inPanel: !!(a.closest && a.closest("#phone-menu")) } : null;
 });
 
 for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mode=time&duration=30"]]) {
@@ -68,37 +79,65 @@ for (const [label, path] of [["A. home", "/"], ["B. /practice/", "/practice/?mod
   }
 }
 
-console.log("\nC. the closed menu drawer is out of the Tab order");
+console.log("\nC. the closed phone menu is out of the Tab order");
 {
-  const ctx = await fresh();
+  const ctx = await fresh({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
   await p.goto(B + "/about/", { waitUntil: "load" });
-  chk(await p.evaluate(() => document.getElementById("hamburger-panel").inert === true), "the closed drawer is inert");
+  chk(await p.evaluate(() => { const m = document.getElementById("phone-menu"); return m && m.tagName === "DIALOG" && !m.open; }), "the phone menu is a closed native dialog");
   let inPanel = 0;
   for (let i = 0; i < 40; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && a.inPanel) inPanel++; }
   chk(inPanel === 0, "forty Tabs from the top never land inside it", `${inPanel} did`);
-  await p.click("#hamburger-btn");
+  await p.focus(".tab-bar__tab--menu");
+  await p.keyboard.press("Enter");
   await p.waitForTimeout(300);
-  chk(await p.evaluate(() => document.getElementById("hamburger-panel").inert === false), "open, it is reachable");
+  const opened = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, focus: document.activeElement.id, modal: document.getElementById("phone-menu").matches(":modal") }));
+  chk(opened.open && opened.modal, "open, it is a modal dialog", JSON.stringify(opened));
+  chk(opened.focus === "phone-menu-title", "and focus starts on its heading", opened.focus);
   await p.keyboard.press("Escape");
   await p.waitForTimeout(300);
-  chk(await p.evaluate(() => document.getElementById("hamburger-panel").inert === true), "closed again, it is inert again");
+  const closed = await p.evaluate(() => ({ open: document.getElementById("phone-menu").open, back: document.activeElement.classList.contains("tab-bar__tab--menu") }));
+  chk(!closed.open && closed.back, "Escape closes it and focus is back on the Menu tab", JSON.stringify(closed));
   await ctx.close();
+
+  const wide = await fresh();
+  const w = await wide.newPage();
+  await w.goto(B + "/about/", { waitUntil: "load" });
+  const shown = await w.evaluate(() => [...document.querySelectorAll("[data-menu-open]")].filter((b) => b.offsetParent !== null || getComputedStyle(b).position === "fixed" && b.getClientRects().length).length);
+  chk(shown === 0, "at 1280 px no menu button shows", `${shown} shown`);
+  await wide.close();
 }
 
-console.log("\nD. arrow keys stay with the theme picker on /practice/");
+console.log("\nD. arrow keys stay with the header's menus on /practice/, and the theme list is in Settings");
 {
   const ctx = await fresh();
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
-  await p.click("#theme-toggle");
-  await p.waitForTimeout(250);
+  await p.focus("#section-button-learn");
   await p.keyboard.press("ArrowDown");
   await p.keyboard.press("ArrowDown");
-  const a = await p.evaluate(() => ({ id: document.activeElement.id, inPicker: !!document.activeElement.closest("#theme-picker") }));
-  chk(a.inPicker && a.id !== "tt-input", "ArrowDown moves within the picker, not to the typing input", JSON.stringify(a));
+  await p.keyboard.press("ArrowDown");
+  const a = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#section-panel-learn"), state: document.getElementById("tt-stage").dataset.state }));
+  chk(a.inPanel && a.id !== "tt-input", "ArrowDown moves within the open panel, not to the typing input", JSON.stringify(a));
+  await p.keyboard.press("a");
+  const b = await p.evaluate(() => ({ id: document.activeElement.id, state: document.getElementById("tt-stage").dataset.state }));
+  chk(b.id !== "tt-input" && b.state !== "running", "a letter typed in the open panel does not reach the typing input", JSON.stringify(b));
   await ctx.close();
+
+  const sctx = await fresh();
+  const s = await sctx.newPage();
+  await s.goto(B + "/settings/", { waitUntil: "load" });
+  const count = await s.evaluate(() => document.querySelectorAll("#pref-themePreset option[value]:not([value=''])").length);
+  chk(count >= 60, "Settings lists every theme", `${count}`);
+  await s.focus("#pref-themePreset");
+  const before = await s.evaluate(() => document.getElementById("pref-themePreset").selectedIndex);
+  await s.keyboard.press("ArrowDown");
+  await s.waitForTimeout(200);
+  const after = await s.evaluate(() => ({ i: document.getElementById("pref-themePreset").selectedIndex, id: document.activeElement.id }));
+  chk(after.id === "pref-themePreset" && after.i !== before, "arrow keys move through the theme list", JSON.stringify({ before, ...after }));
+  await sctx.close();
+  await ctx.close().catch(() => {});
 }
 
 console.log("\nE. Settings switches and text fields");
@@ -241,6 +280,72 @@ console.log("\nJ. the about page claims only what is true");
   await p.goto(B + "/about/", { waitUntil: "load" });
   const text = await p.evaluate(() => document.body.innerText);
   chk(!/Tested with WAVE/i.test(text) && !/44\s*[×x]\s*44/.test(text), "no claim of a WAVE test or of 44-pixel targets everywhere");
+  await ctx.close();
+}
+
+console.log("\nK. the header's sections are disclosures");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/about/", { waitUntil: "load" });
+  const stops = [];
+  for (let i = 0; i < 9; i++) {
+    await p.keyboard.press("Tab");
+    stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
+  }
+  const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
+  chk(stops[7] === "header-theme" && !header, "eight Tab stops before the page: skip link, logo, four sections, Search, theme", stops.join(" > "));
+  await p.hover("#section-button-library");
+  await p.waitForTimeout(400);
+  chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");
+  await p.focus("#section-button-practice");
+  await p.keyboard.press("Enter");
+  chk(await p.evaluate(() => document.getElementById("section-button-practice").getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden), "Enter opens the panel and says so");
+  await p.keyboard.press("Enter");
+  chk(await p.evaluate(() => document.getElementById("section-panel-practice").hidden), "Enter again closes it");
+  await p.keyboard.press("ArrowDown");
+  const first = await p.evaluate(() => document.activeElement.textContent.trim());
+  chk(first === "Start typing", "Down opens it and moves to the first link", first);
+  await p.keyboard.press("End");
+  const last = await p.evaluate(() => document.activeElement.textContent.trim());
+  await p.keyboard.press("Home");
+  const home = await p.evaluate(() => document.activeElement.textContent.trim());
+  await p.keyboard.press("ArrowDown");
+  const second = await p.evaluate(() => document.activeElement.textContent.trim());
+  chk(last === "All games" && home === "Start typing" && second === "Today's quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  await p.keyboard.press("Escape");
+  const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
+  chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("End");
+  await p.keyboard.press("Tab");
+  const tabbed = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
+  chk(tabbed.hidden && tabbed.focus === "section-button-learn", "Tab past the last link closes it and goes on to Learn", JSON.stringify(tabbed));
+  chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
+  await ctx.close();
+}
+
+console.log("\nL. during a run, Escape closes an open panel first");
+{
+  const ctx = await fresh();
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+  await p.waitForSelector(".tt-char", { timeout: 15000 });
+  await p.waitForTimeout(400);
+  await p.keyboard.type("the", { delay: 60 });
+  const running = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
+  chk(running === "running", "typing starts the run", running);
+  await p.click("#section-button-learn");
+  await p.waitForTimeout(150);
+  chk(await p.evaluate(() => !document.getElementById("section-panel-learn").hidden && document.getElementById("tt-stage").dataset.state === "running"), "a panel opens by click mid-run, and the run goes on");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  const one = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-learn").hidden, state: document.getElementById("tt-stage").dataset.state }));
+  chk(one.hidden && one.state === "running", "the first Escape closes the panel and the run goes on", JSON.stringify(one));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(400);
+  const two = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
+  chk(two !== "running", "the second Escape ends the run", two);
   await ctx.close();
 }
 

@@ -26,7 +26,17 @@ eleventyExcludeFromCollections: true
     exist so a name ("Colemak") can be searched, and carry alias: true
     so the browse-everything list on /search/ and its page count show
     that destination once instead of thirty-two times. -#}
+{#- NAVIGATION. Every place the menus and the footer name comes first,
+    from src/_data/navigation.js, with its section ("Practice", "Learn",
+    "Library", "You", or "More" for the footer) and the old description
+    words, which the menus no longer show and whose filter box is gone:
+    search still finds Privacy by "cookies" and License by "proprietary".
+    search.js lets these give their section and words to a hand-written
+    entry for the same address. -#}
 {%- set entries = [] -%}
+{%- for n in navigation.searchIndex -%}
+  {%- set entries = (entries.push({ title: n.title, url: n.url, section: n.section, keywords: n.keywords, nav: true }), entries) -%}
+{%- endfor -%}
 {%- for list in wordlists -%}
   {%- set entries = (entries.push({ title: list.name + " word list", url: list.permalink, section: "Library" }), entries) -%}
 {%- endfor -%}

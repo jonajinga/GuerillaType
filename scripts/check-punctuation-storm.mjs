@@ -506,7 +506,10 @@ console.log("\n## 8. Prefix lock, and colours that come from theme tokens");
 /* ─────────────────────────────────────────────────────────────
    9. It is reachable. Every other game is linked from two places.
    ───────────────────────────────────────────────────────────── */
-console.log("\n## 9. Linked from the games hub and the megamenu");
+/* The menus name three games and All games (plans/navigation.md,
+   section 4); Punctuation Storm is reached from the hub, two clicks from
+   any page, as every other game is. */
+console.log("\n## 9. Linked from the games hub, which the menus link");
 {
   const p = await newPage();
   await p.goto(B + "/games/", { waitUntil: "domcontentloaded" });
@@ -549,10 +552,11 @@ console.log("\n## 9. Linked from the games hub and the megamenu");
   chk(!!chip && chip.hidden === false && String(chip.score).replace(/,/g, "") === "4321",
     "a stored storm high score shows on the hub card", JSON.stringify(chip));
 
-  const inMenu = await p.evaluate(() =>
-    Array.prototype.filter.call(document.querySelectorAll('a[href="/practice/storm/"]'),
-      (a) => !a.closest(".game-card")).length);
-  chk(inMenu >= 1, "the megamenu links /practice/storm/ outside the hub cards", `${inMenu} link(s)`);
+  const hubInMenus = await p.evaluate(() => ({
+    panel: [...document.querySelectorAll("#section-panel-practice a")].some((a) => a.getAttribute("href") === "/games/" && a.textContent.trim() === "All games"),
+    phone: [...document.querySelectorAll("#phone-menu a")].some((a) => a.getAttribute("href") === "/games/"),
+  }));
+  chk(hubInMenus.panel && hubInMenus.phone, "the Practice panel and the phone menu link the hub (All games)", JSON.stringify(hubInMenus));
 
   await p.close();
 }

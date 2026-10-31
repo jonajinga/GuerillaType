@@ -19,7 +19,7 @@ const TOPICS_DESKTOP = {
         <li>The card on the right is a <strong>15-second sprint</strong>: words scroll past a cursor that stays still. Click it and start typing; the clock starts with your first key.</li>
         <li>Your time left, speed and accuracy sit at the top of the card. When the time is up, the card shows your numbers and offers what to do next: another sprint, a longer one, one without a clock, a 30-second test, or today's quote.</li>
         <li>The two buttons beside the card open the same sprint on the practice page, or today's quote.</li>
-        <li>For everything else, the menus at the top of the page link to every kind of practice: timed tests, word counts, quotes, idioms, poems, books, lessons, drills, challenges and your own texts.</li>
+        <li>For everything else, the four buttons at the top of the page open lists of places: Practice for games and your own texts, Learn for lessons, drills and challenges, Library for books, quotes, poems and word lists, and You for your stats and settings.</li>
         <li>Every test you finish is saved to your profile in this browser, and your <a href="/stats/">stats page</a> shows how you are doing.</li>
       </ul>
       <p class="info-modal__shortcut-row">
@@ -33,8 +33,8 @@ const TOPICS_DESKTOP = {
     title: "The practice page",
     body: `
       <ul class="info-modal__list">
-        <li><strong>Choose what to type</strong> from the Practice menu at the top of the page. It links to every kind of practice, and the menu button at the top right has shortcuts too.</li>
-        <li><strong>The bar</strong> under the menu shows your speed, your accuracy, and the time left or how far you have come. Its buttons restart, pause and end the test, open this help, and send me a note.</li>
+        <li><strong>Choose what to type</strong> from Practice, Learn and Library at the top of the page. The kind of test and its length are in the bar above the text.</li>
+        <li><strong>The bar</strong> under the header shows your speed, your accuracy, and the time left or how far you have come. Its buttons restart, pause and end the test, open this help, and send me a note.</li>
         <li><strong>Pause</strong> stops the clock only when you press it. Clicking away from the text pauses nothing; your next key brings you back.</li>
         <li><strong>As you type</strong>, correct letters change color and mistakes are underlined. Typing sounds can be turned on in <a href="/settings/">Settings</a>.</li>
         <li><strong>When a test ends</strong>, the results card shows your speed, accuracy, weak keys and a chart of each word, and offers what to do next. Turn on <strong>Auto</strong> in the bar and the card is skipped: the next test, lesson or page loads in its place, with one line about the run you just finished.</li>
@@ -56,7 +56,7 @@ const TOPICS_MOBILE = {
         <li>The card on this page is a <strong>15-second sprint</strong>. Tap it and your keyboard comes up; the clock starts with your first key, and the words scroll past a cursor that stays still.</li>
         <li>Your time left, speed and accuracy sit at the top of the card. When the time is up, the card shows your numbers and what to do next.</li>
         <li>The two buttons above the card open the same sprint on the practice page, or today's quote.</li>
-        <li>For everything else, open the menu at the top right. It starts with four shortcuts, and lists every kind of practice below them.</li>
+        <li>For everything else, use Practice, Learn, Library and You. On a phone held upright they are along the bottom of the screen, with Menu beside them for everything in one list; on a wider screen they are at the top.</li>
         <li>Your <a href="/stats/">stats page</a> shows how you are doing.</li>
       </ul>
       <p class="info-modal__shortcut-row">
@@ -67,14 +67,14 @@ const TOPICS_MOBILE = {
     title: "The practice page",
     body: `
       <ul class="info-modal__list">
-        <li><strong>Choose what to type</strong> from the menu at the top right. It starts with shortcuts (a sprint, a 30-second test, today's quote and your stats) and lists every kind of practice below them.</li>
-        <li><strong>The bar</strong> under the menu shows your speed, your accuracy, and the time left or how far you have come, with buttons to restart, pause and end the test. On a phone the help and the note form are left out of it so that it fits on one line; you can write to me from Contact, at the foot of the menu.</li>
+        <li><strong>Choose what to type</strong> from Practice, Learn and Library. On a phone turned sideways they are in Menu, at the top right.</li>
+        <li><strong>The bar</strong> under the header shows your speed, your accuracy, and the time left or how far you have come, with buttons to restart, pause and end the test. On a phone the help and the note form are left out of it so that it fits on one line; you can write to me from Contact, at the foot of every page.</li>
         <li><strong>Tap the text</strong> to bring up your keyboard. Correct letters change color and mistakes are underlined. Typing sounds can be turned on in <a href="/settings/">Settings</a>.</li>
         <li><strong>Pause</strong> stops the clock only when you tap it. Tapping away from the text pauses nothing; your next tap brings you back.</li>
         <li><strong>When a test ends</strong>, a card shows your speed, accuracy and weak keys, and what to do next. Auto-advance can be turned on for each kind of practice in <a href="/settings/">Settings</a>; on a phone the card still shows, so that you can tap to go on, unless you tell Settings that this device has a keyboard.</li>
       </ul>
       <p class="info-modal__shortcut-row">
-        Tap the text to start · tap <strong>Restart</strong> (the circular arrow) to try again · use the menu to choose another kind of practice
+        Tap the text to start · tap <strong>Restart</strong> (the circular arrow) to try again · choose another kind of practice from Practice, Learn or Library
       </p>`,
   },
 };

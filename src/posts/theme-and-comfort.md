@@ -10,7 +10,7 @@ The site comes with {{ themes.length }} themes and {{ typingFonts.length }} typi
 
 ## Light or dark
 
-The first decision is light theme or dark. The toggle is in the header.
+The first decision is light theme or dark. The switch is in the header, or in the menu on a phone.
 
 Most typists prefer dark. It produces less eye strain in low-light rooms, which is where most typing happens. Light is better in direct sunlight or with overhead fluorescents.
 
@@ -18,7 +18,7 @@ If your eyes are tired halfway through your practice, try the other one for a we
 
 ## Themed presets
 
-Beyond light and dark there are named presets in [Settings → Theme](/settings/): Solarized, Dracula, Nord, Gruvbox, One Dark, Tokyo Night, Catppuccin, Rose Pine, GitHub Dark, GitHub Light and many more, each in its light or dark form. The picker in the header previews them as you hover. They are color-palette swaps. They do not change anything functional.
+Beyond light and dark there are named presets in [Settings → Theme](/settings/): Solarized, Dracula, Nord, Gruvbox, One Dark, Tokyo Night, Catppuccin, Rose Pine, GitHub Dark, GitHub Light and many more, each in its light or dark form. They are color-palette swaps. They do not change anything functional.
 
 Pick whichever matches the rest of your tools. If you use Solarized in your terminal, set Solarized here too. The continuity reduces the visual jolt when you switch contexts.
 

@@ -321,12 +321,11 @@ try {
 
   await page.goto(B + "/", { waitUntil: "load" });
   await page.waitForTimeout(700);
-  const navLine = await page.evaluate(() => {
-    window.openNavPanel();
-    const l = document.querySelector("[data-account-line]");
-    return l ? { hidden: l.hidden, text: l.textContent.trim() } : null;
-  });
-  chk(navLine && !navLine.hidden && navLine.text.includes(firstHandle), "the menu says who is signed in", JSON.stringify(navLine));
+  /* Beside Account, in the You panel and in the phone menu. */
+  await page.click("#section-button-you");
+  const navLine = await page.evaluate(() => [...document.querySelectorAll("[data-account-line]")].map((l) => ({ hidden: l.hidden, text: l.textContent.trim(), inPanel: !!l.closest("#section-panel-you"), visible: l.offsetParent !== null })));
+  chk(navLine.length === 2 && navLine.every((l) => !l.hidden && l.text.includes(firstHandle)) && navLine.some((l) => l.inPanel && l.visible), "the You panel and the phone menu say who is signed in", JSON.stringify(navLine));
+  await page.keyboard.press("Escape");
 
   await openSettings();
   st = await cardState();

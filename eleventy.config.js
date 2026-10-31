@@ -61,8 +61,7 @@ const CSS_ORDER = [
   "typography.css",
   "utilities.css",
   "layout.css",
-  "nav.css",
-  "footer.css",
+  "navigation.css",
   "components/buttons.css",
   "components/forms.css",
   "components/cards.css",
@@ -86,7 +85,6 @@ const CSS_ORDER = [
   "components/uploader.css",
   "components/changelog.css",
   "components/shortcuts-overlay.css",
-  "components/streak-chip.css",
   "components/info-modal.css",
   "components/toc.css",
   "components/hero.css",
@@ -300,7 +298,7 @@ export default function (eleventyConfig) {
       const ROOT = resolve(process.cwd(), "_site", "assets", "js");
       const STATIC_IMPORT = /(\bfrom\s+["'])(\.\.?\/[^"'?]+\.js)(["'])/g;
       const DYNAMIC_IMPORT = /(\bimport\s*\(\s*["'])(\.\.?\/[^"'?]+\.js)(["']\s*\))/g;
-      /* `import "./megamenu.js";` -- a module loaded for its side effects.
+      /* `import "./nav.js";` -- a module loaded for its side effects.
          Left unstamped, a browser kept last build's copy beside this
          build's modules, and on 2026-10-08 a returning browser lost
          every menu and mode after a deploy until it was replaced. */
@@ -495,7 +493,7 @@ export default function (eleventyConfig) {
   });
 
   // Pre-bake fixed-name responsive variants of the author photo so
-  // dynamically-rendered HTML (megamenu.js) and Nunjucks macros (which
+  // dynamically-rendered HTML and Nunjucks macros (which
   // can't await the async {% image %} shortcode) can reference a
   // pre-sized sharp source. Hooks the eleventy.before event so files
   // exist before any template tries to read them.

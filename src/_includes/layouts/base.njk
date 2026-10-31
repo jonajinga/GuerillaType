@@ -123,7 +123,11 @@ if (location.search.indexOf("embed=1") !== -1) document.body.classList.add("is-e
 <a class="skip-link" href="#main">Skip to content</a>
 
 {% include "partials/nav/header.njk" %}
-{% include "partials/nav/hamburger-panel.njk" %}
+{#- The bottom bar comes right after the header in the source, so on a
+    phone its five tabs are where the four section buttons are on a
+    computer in the Tab order. -#}
+{% include "partials/nav/tab-bar.njk" %}
+{% include "partials/nav/phone-menu.njk" %}
 
 {% include "partials/nav/breadcrumbs.njk" %}
 <main id="main" class="site-main">

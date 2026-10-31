@@ -67,24 +67,12 @@ h1{letter-spacing:-.022em}
 .library-toolbar__legend,
 .live-kb__lbl,
 .live-stats__label,
-.mega-featured-lesson__num,
-.mega-featured-note__greeting,
-.mega-featured-stats__label,
-.mega-stats__head-label,
-.mega-stats__label,
-.mega__featured-eyebrow,
-.mega__group h3,
 .memory-phase,
 .mode-bar__dropdown-eyebrow,
 .mode-bar__legend,
 .mode-best__label,
 .mode-best__wpm small,
 .modes-strip__item,
-.nav-panel__foot-link,
-.nav-panel__group-summary,
-.nav-panel__profile-lbl,
-.nav-panel__quick-btn,
-.nav-panel__theme,
 .page__eyebrow,
 .practice-bar .live-stats__label,
 .practice-bar__challenge-eyebrow,
@@ -114,7 +102,6 @@ h1{letter-spacing:-.022em}
 .sessions-table thead th,
 .settings-card__label,
 .shortcuts-group__title,
-.site-brand__sub,
 .site-search__kind,
 .sitemap-section > h3,
 .start-card__cta,
@@ -125,8 +112,6 @@ h1{letter-spacing:-.022em}
 .stats-tile__label,
 .story-source,
 .theme-builder__swatch span,
-.theme-picker__eyebrow,
-.theme-picker__group,
 .tt-attribution__eyebrow,
 .tt-book-eyebrow,
 .tt-book-page,
@@ -156,8 +141,6 @@ a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.less
 
 /* ---- Dividers: the quiet hairline ---- */
 hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
-.site-header{border-bottom-color:var(--rule-soft)}
-.site-footer{border-top-color:var(--rule-soft)}
 
 /* ---- Shadows: only under what floats (menus, dialogs, sheets) ---- */
 :root{--shadow-1:0 1px 2px rgba(0,0,0,.06);--shadow-2:0 10px 30px rgba(0,0,0,.10)}

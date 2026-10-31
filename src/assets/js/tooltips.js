@@ -127,7 +127,7 @@ function bindAll(root = document) {
 
 document.addEventListener("DOMContentLoaded", () => bindAll());
 // Re-bind on dynamic DOM changes (e.g. mode-bar variant fieldsets
-// toggling visibility, megamenu featured slots populating).
+// toggling visibility, a results card drawn after a run).
 new MutationObserver(() => bindAll()).observe(document.body, { childList: true, subtree: true });
 // Eager-load if any [data-tip] is already in the DOM.
 if (document.querySelector("[data-tip]")) loadTippy();

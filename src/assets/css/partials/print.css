@@ -41,8 +41,8 @@
      tooltip overlays, instant.page artifacts -- gone. */
   .site-header,
   .site-footer,
-  .nav-panel,
-  .nav-panel__scrim,
+  .tab-bar,
+  .phone-menu,
   .back-to-top,
   .skip-link,
   .pwa-chip,

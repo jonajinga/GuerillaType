@@ -92,26 +92,3 @@
 .inbox__meta{margin:.25rem 0 var(--space-3);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .inbox__new{margin-left:.5rem;padding:0 .4rem;background:var(--accent);color:var(--bg-0);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
 
-/* ---- the unread count on the menu ---- */
-.nav-panel__inbox{
-  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
-  margin:0 var(--space-4) var(--space-3);padding:.55rem .9rem;
-  border:1px solid var(--fg-0);color:var(--fg-0);text-decoration:none;
-  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
-}
-.nav-panel__inbox[hidden]{display:none}
-.nav-panel__badge{
-  display:inline-block;padding:0 .4rem;background:var(--accent);color:var(--bg-0);
-  font-family:var(--font-sans);font-size:.7rem;font-weight:var(--fw-semibold);line-height:1.5;
-}
-.nav-panel__badge[hidden],.nav-panel__badge:empty{display:none}
-/* Beside the Inbox link under Site, over the right end of its row. */
-.nav-panel__item--inbox{position:relative}
-.nav-panel__item--inbox > .nav-panel__badge{position:absolute;right:var(--space-4);top:50%;transform:translateY(-50%);pointer-events:none}
-.hamburger__badge{
-  position:absolute;top:3px;right:3px;min-width:14px;height:14px;padding:0 3px;
-  background:var(--accent);color:var(--bg-0);
-  font-family:var(--font-sans);font-size:9px;font-weight:var(--fw-semibold);line-height:14px;text-align:center;
-  pointer-events:none;
-}
-.hamburger__badge[hidden]{display:none}

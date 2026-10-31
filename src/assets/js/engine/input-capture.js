@@ -115,12 +115,13 @@ export function attachInput(inputEl, host, handlers) {
        dead key starting an accent. Arrow keys, Page Up and Down, Home,
        End and the function keys belong to the page and to whatever has
        focus, and taking them is what broke arrow navigation in the
-       megamenu and the theme picker on this page and scrolled nothing
+       header's menus on this page and scrolled nothing
        by keyboard (accessibility survey, 2026-10-15). */
     if (!(typeof e.key === "string" && (e.key.length === 1 || e.key === "Dead"))) return;
-    /* And never from inside a menu, a dialog or the theme picker: a
-       letter typed there is meant for them. */
-    if (t && t.closest && t.closest('dialog, [role="dialog"], [role="menu"], [role="listbox"], .theme-picker, .nav-panel')) return;
+    /* And never from inside a menu, a dialog or an open section panel
+       of the header (or its button while it is open): a letter typed
+       there is meant for them. */
+    if (t && t.closest && t.closest('dialog, [role="dialog"], [role="menu"], [role="listbox"], .section-panel, .section-nav__item[data-open="true"]')) return;
     focus();
   });
 
