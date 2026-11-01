@@ -9,8 +9,12 @@
    correct letters, wrong ones and the cursor.
 
    How: a canvas, its captureStream(), and MediaRecorder, in real time.
-   The typing is sped up so it lasts six seconds at most, then the
-   result holds for under three. Nothing here makes a request: the text
+   The typing plays at the speed it was typed for up to 20 seconds; a
+   longer run is sped up just enough to fit in 20 (the owner's choice of
+   1 November 2026: a 15-second test plays true, a 60-second one at three
+   times). Then the result holds for under three seconds. The cap keeps
+   the wait for a video, which takes as long to record as it lasts, and
+   the file (about 7 MB at most) within what messaging apps take. Nothing here makes a request: the text
    and the log are already in hand, the mark is the header's own image,
    and the fonts are the page's. share.js offers the button only where
    MediaRecorder and a format it can record in exist, and says why not
@@ -23,9 +27,18 @@ import { videoSupport } from "./share.js";
 export const SIZE = 720;
 const FPS = 30;
 const INTRO_MS = 500;
-const TYPING_MS_MAX = 6000;
+const TYPING_MS_MAX = 20000;
 const RESULT_MS = 2600;
 const PAD = 56;
+
+/* How long each part lasts, for a run of `runMs` of typing: real time up
+   to TYPING_MS_MAX, and only as much faster as a longer run needs. */
+export function videoTiming(runMs) {
+  const ms = Math.max(1, Number(runMs) || 0);
+  const speed = Math.max(1, ms / TYPING_MS_MAX);
+  const typingMs = ms / speed;
+  return { speed, typingMs, totalMs: INTRO_MS + typingMs + RESULT_MS };
+}
 
 /* Black and white, with color only where it means something: red for a
    wrong letter, as on the typing surface. */
@@ -87,9 +100,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   if (!run || !run.log || !run.log.entries.length || !run.target) throw new Error("video: no replay");
   const entries = run.log.entries;
   const runMs = Math.max(1, runMsFor(run.model, entries));
-  const speed = Math.max(1, runMs / TYPING_MS_MAX);
-  const typingMs = runMs / speed;
-  const totalMs = INTRO_MS + typingMs + RESULT_MS;
+  const { speed, typingMs, totalMs } = videoTiming(runMs);
   const test = testFromLink({ model: run.model, target: run.target, entries });
   const label = [run.model.modeLabel, test ? testLabel(test) : null].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
 

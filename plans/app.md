@@ -244,7 +244,7 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 24. **Share opens the system share sheet** on phones, with the replay link and the result image; on a desktop it copies the link and offers "More ways to share".
 25. **The replay page offers "Type this test"** with the sharer's run as a ghost cursor, and both runs side by side at the end.
 26. **The link preview shows the speed, the accuracy, the mode and length, and the opening words**, black and white with the mark.
-27. **A short video of the run, in the first release** (the owner chose this over leaving it for later): made in the browser from the replay, a few seconds of typing and then the result, for places that do not show link previews.
+27. **A short video of the run, in the first release** (the owner chose this over leaving it for later): made in the browser from the replay, a few seconds of typing and then the result, for places that do not show link previews. On 1 November the owner chose how fast it plays: the typing at its real speed for up to 20 seconds, and a longer run sped up just enough to fit in 20 (it had been squeezed into six seconds, so a 60-second test played at ten times).
 
 **One page for getting in touch**
 

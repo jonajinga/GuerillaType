@@ -15,7 +15,8 @@
         open behind it with More ways to share. Closing the system menu
         is not an error; a menu that will not open says so in plain
         words and unfolds the other ways.
-     C. The video: made in the page from the replay, a few seconds long,
+     C. The video: made in the page from the replay, the typing at its
+        real speed up to 20 seconds and only as fast as a longer run needs,
         720 by 720, it plays, and Save the video downloads it. While it
         is made, no request leaves the site and none carries the text or
         the fragment; with the network switched off once the page's code
@@ -136,12 +137,14 @@ async function typeRun(page, words = 10) {
   await page.click(".tt-stage").catch(() => {});
   const target = await page.$$eval("#tt-text .tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  const t0 = Date.now();
   for (let i = 0; i < target.length; i++) await page.keyboard.type(i === 5 ? (target[i] === "q" ? "z" : "q") : target[i], { delay: 70 });
+  const typedMs = Date.now() - t0;
   await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
   await page.waitForFunction(() => (document.getElementById("tt-share").getAttribute("data-share-url") || "").includes("#"), null, { timeout: 15000 });
   const full = await page.getAttribute("#tt-share", "data-share-url");
   const image = await page.getAttribute("#tt-share", "data-share-image");
-  return { target, full, image };
+  return { target, full, image, typedMs };
 }
 
 const sheet = (page) => page.evaluate(() => {
@@ -251,7 +254,16 @@ const clipInfo = await pageA.evaluate(async () => {
   return { dur, w: v.videoWidth, h: v.videoHeight, moved: v.currentTime - t0, src: v.src.slice(0, 5) };
 });
 chk(!!clipInfo && clipInfo.w === 720 && clipInfo.h === 720, "C. 720 by 720", JSON.stringify(clipInfo));
-chk(!!clipInfo && clipInfo.dur >= 2 && clipInfo.dur <= 12, "C. a few seconds long: some typing, then the result", clipInfo && `${clipInfo.dur} s`);
+/* The typing plays at the speed it was typed (this run is well under
+   20 seconds), then the result: half a second before, 2.6 after. */
+const wantC = runA.typedMs / 1000 + 3.1;
+chk(!!clipInfo && Math.abs(clipInfo.dur - wantC) <= 1.5, "C. the typing at its real speed, then the result", clipInfo && `${clipInfo.dur.toFixed(1)} s against ${wantC.toFixed(1)} s`);
+const timing = await pageA.evaluate(async () => {
+  const { videoTiming } = await import("/assets/js/share/run-video.js");
+  return [15000, 20000, 30000, 60000, 120000].map((ms) => ({ ms, ...videoTiming(ms) }));
+});
+chk(timing[0].speed === 1 && timing[1].speed === 1 && timing[0].typingMs === 15000, "C. a run of 20 seconds or less plays in real time", JSON.stringify(timing.slice(0, 2)));
+chk(timing[2].speed === 1.5 && timing[3].speed === 3 && timing[4].speed === 6 && timing.slice(2).every((t) => t.typingMs === 20000), "C. a longer one is sped up just enough to fit in 20 seconds", JSON.stringify(timing.slice(2).map((t) => [t.ms, t.speed])));
 chk(!!clipInfo && clipInfo.moved > 0.3 && clipInfo.src === "blob:", "C. and it plays, from a file in this page", JSON.stringify(clipInfo));
 const duringC = reqC.slice(markC);
 const offC = duringC.filter((r) => !r.url.startsWith(ORIGIN) && !/^(blob|data|about):/.test(r.url));

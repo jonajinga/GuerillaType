@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A share video at the speed you typed (2026-11-01)
+
+- The video of a run now plays the typing at the speed it was typed, for a run of up to 20 seconds. A longer run is sped up only as much as it needs to fit in 20 seconds: a 30-second test plays at one and a half times, a 60-second test at three times. Before, every run was squeezed into six seconds, so a 60-second test played at ten times its real speed.
+- A video takes as long to make as it lasts, so the longest now takes about 23 seconds to make, and its file is about 7 MB.
+- The privacy page describes the video this way.
+
 ## A drill from a visitor, an inbox you can find, and tooltips for a touch screen (2026-11-01)
 
 - A new drill, Top right, suggested by a visitor through the contact page: the symbols at the top right of the keyboard, nearly all under the right ring finger and pinky. Its words are the visitor's, as sent.

@@ -42,7 +42,7 @@ This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev too
 
 **Analytics and the share page.** The page a share link opens loads no analytics at all, so nothing about a shared result is counted or reported. Everywhere else on this site, the analytics script is told to record a page's address without its query and without the part after the `#`. Analytics never hear a short link or its code.
 
-**A video of a run.** Under More ways to share, the sheet can make a short video of a run: a few seconds of the typing, then the result. Your browser draws it from the replay in the link, and nothing is sent anywhere to make it. It goes only where you send the file.
+**A video of a run.** Under More ways to share, the sheet can make a video of a run: the typing at the speed it was typed, sped up only for a run longer than 20 seconds so the video stays short, then the result. Your browser draws it from the replay in the link, and nothing is sent anywhere to make it. It goes only where you send the file.
 
 **Typing a shared test.** On the share page, Type this test lets you type the same text against the sharer's run, shown as a second, fainter cursor. Your run is saved to your profile as your own, like any other run, and never as theirs. The page still loads no analytics.
 
