@@ -1803,6 +1803,7 @@ function failReasonText(f) {
    does not carry them into the profile. No analytics event either:
    the finish events describe completed sessions. */
 function handleFailed(result) {
+  roundRun(result);
   if (srReader) srReader.finish(result);
   result.lang = state.language;
   result.layout = state.layout;
@@ -1814,7 +1815,19 @@ function handleFailed(result) {
   renderResults(result);
 }
 
+/* A finished run's speed, raw speed, accuracy and consistency, to the
+   one decimal the record keeps (session-recorder.js), before anything
+   reads them: the card, the share picture and link, the video, the
+   pace and the bests then all see the same figure, so a run of 158.46
+   wpm cannot show 158 in one place and 159 in another. */
+function roundRun(result) {
+  for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
+    if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
+  }
+}
+
 function handleFinish(result) {
+  roundRun(result);
   /* The recorder and the card's parts load once the first text is
      drawn (loadLate); a run that ends before they arrive, an Escape
      pressed in the first second, waits for them. */
