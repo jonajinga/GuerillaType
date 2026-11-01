@@ -24,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Serbian is written in Cyrillic. Greek is the first list in the Greek alphabet.
 - Crude, sexual and hateful words are kept out of the new lists, as they are out of the others.
 - Settings marks the typing fonts that draw Greek. When a list needs letters your typing font lacks, such as Greek, the Azerbaijani ə or the Esperanto ĉ and ŝ, the practice page shows that list in Noto Sans Mono and says why.
+- In the word-list menus and on the word lists page, the other languages are in the order of their names.
 
 ## Stats that add up: every key's real numbers, a streak that ends, a trend that draws what it says, and a calendar for the keyboard (2026-11-01)
 

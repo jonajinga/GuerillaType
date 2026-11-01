@@ -229,6 +229,10 @@ function groupOf(m) {
   if (m.id.startsWith("code-")) return "Code";
   return "Drills and collections";
 }
+/* Other languages in the order of their names, so a menu of some ninety
+   lists can be scanned (sizes in number order: 1k before 5k before 10k).
+   The table in languages.js keeps its own order, by script. */
+LANG_META.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
 const ALL_META = [...META, ...LANG_META, ...CODE_NEW].map((m) => {
   const group = groupOf(m);
   return group === "English" ? { lang: "en", script: "Latn", ...m, group } : { ...m, group };
