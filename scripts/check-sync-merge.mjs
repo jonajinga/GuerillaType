@@ -415,6 +415,26 @@ test("personal bests per setup: the faster whole run per key, across devices", (
   eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).testBests, a.p.testBests, "idempotent");
 });
 
+test("a quote's own best: the faster whole run per quote, rules and layout, its name with it", () => {
+  /* qid keys share testBests with the setup bests (engine/test-rules.js,
+     quoteBestKey), so they merge the same way: per key, the faster run
+     whole, its first words and author included. */
+  const a = device("devA"), b = device("devB");
+  const qs = "qid:q-do-love|standard|qwerty", qa = "qid:q-do-love|assisted|qwerty", qo = "qid:q-other|standard|qwerty";
+  const rec = (wpm, at, id) => ({ wpm, acc: 97, raw: wpm + 1, cons: 80, at, id, t: "The only way to do great...", by: "Steve Jobs" });
+  a.p.testBests = { [qs]: rec(71, "2026-03-02T10:00:00.000Z", "s_a1"), [qa]: rec(90, "2026-03-02T11:00:00.000Z", "s_a2") };
+  b.p.testBests = { [qs]: rec(77, "2026-03-04T10:00:00.000Z", "s_b1"), [qo]: { ...rec(55, "2026-03-01T10:00:00.000Z", "s_b2"), t: "Another quote", by: "Someone" } };
+  const ba = upload(a), bb = upload(b);
+  catchUp(a, [bb]); catchUp(b, [ba]);
+  eq(a.p.testBests[qs], b.p.testBests[qs], "both devices keep the same record for the quote");
+  assert.equal(a.p.testBests[qs].id, "s_b1", "the faster run, a later one here");
+  assert.equal(a.p.testBests[qs].t, "The only way to do great...", "with the quote's first words");
+  assert.equal(b.p.testBests[qa].wpm, 90, "another rule level is a best of its own, and comes across");
+  assert.equal(a.p.testBests[qo].by, "Someone", "a quote only one device has comes across with its author");
+  eq(comparable(a.p).testBests, comparable(b.p).testBests, "convergent");
+  eq(mergeRemote(b.p, [ba], { deviceId: "devB" }).testBests, b.p.testBests, "idempotent");
+});
+
 test("the old bests never come back: not from an old device's blob, nor from what an old tab wrote here", () => {
   /* Schema 7 removed modeBests and the lifetime best speed and accuracy
      for everyone. A device still on the old build uploads them (`best`,

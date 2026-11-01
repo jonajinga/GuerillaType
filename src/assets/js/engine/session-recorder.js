@@ -12,7 +12,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isCustomBookSlug } from "./book-structure.js";
 import { xpBreakdown, levelFor } from "./xp.js";
 import { bucket as quoteBucket } from "./quotes.js";
-import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun } from "./test-rules.js";
+import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -176,7 +176,7 @@ export function recordSession(result, modelSerialized, link) {
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
 
-  const meta = { newBest: false, bestKey: null, prevBest: null, noBest, achievementsEarned: [], xp: null };
+  const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], xp: null };
   const now = new Date();
 
   const profile = updateActive((p) => {
@@ -215,6 +215,27 @@ export function recordSession(result, modelSerialized, link) {
       }
       if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
       if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
+    }
+    /* The quote's own best (test-rules.js, quoteBestKey): a counted
+       quote test, or a Repeat of one, which sets no length best but
+       may beat its own quote. `quoteId` comes from the page that knew
+       which of the site's quotes this was; the record keeps the
+       quote's opening words and author to name it by. */
+    if (countsForQuoteBest(entry, noBest) && result.quoteId) {
+      const qkey = quoteBestKey({ id: String(result.quoteId), rule: entry.rule, layout: entry.layout });
+      if (qkey) {
+        const cur = p.testBests[qkey];
+        meta.quoteBestKey = qkey;
+        if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
+          const rec = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id, t: quoteOpening(result.target) };
+          if (typeof result.quoteBy === "string" && result.quoteBy.trim()) rec.by = result.quoteBy.trim().slice(0, 80);
+          p.testBests[qkey] = rec;
+          meta.newQuoteBest = true;
+          meta.quoteBest = entry.wpm;
+        } else {
+          meta.quoteBest = Number(cur.wpm) || null;
+        }
+      }
     }
 
     /* The `pb` badge on a share card, decided here because this is
@@ -419,7 +440,7 @@ export function recordSession(result, modelSerialized, link) {
      than hand back a profile and a celebration for a write that never
      landed. The caller tells the person, and files no replay under an
      id that no profile holds. */
-  if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, achievementsEarned: [], xp: null }, id: null, saved: false };
+  if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], xp: null }, id: null, saved: false };
 
   /* `id` is returned as well as stored on the entry: the caller needs
      it to file the keystroke log against this session in

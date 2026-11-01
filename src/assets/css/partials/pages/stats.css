@@ -374,6 +374,9 @@ td .session-row__link{justify-content:flex-end}
 .mode-bests{margin-top:var(--space-3)}
 .mode-bests__group + .mode-bests__group{margin-top:var(--space-4)}
 .mode-bests__kind{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
+/* The bests of single quotes, under the quote lengths' own. */
+.mode-bests__sub{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:500;color:var(--fg-2);margin:var(--space-3) 0 var(--space-2);text-transform:none;letter-spacing:normal}
+.mode-bests__kind + .mode-bests__sub{margin-top:0}
 .mode-bests__list{
   display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
   gap:var(--space-3);

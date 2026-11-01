@@ -366,7 +366,9 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
       title: (document.querySelector("#personal-bests-section h2") || {}).textContent || "",
       groups: [...document.querySelectorAll("#mode-bests .mode-bests__group")].map((g) => ({
         kind: g.querySelector(".mode-bests__kind").textContent.trim(),
-        labels: [...g.querySelectorAll(".mode-best__label")].map((e) => e.textContent.trim()),
+        labels: [...g.querySelectorAll(".mode-bests__list:not([data-by]) .mode-best__label")].map((e) => e.textContent.trim()),
+        sub: (g.querySelector(".mode-bests__sub") || {}).textContent || "",
+        byQuote: [...g.querySelectorAll('.mode-bests__list[data-by="quote"] .mode-best__label')].map((e) => e.textContent.trim()),
         wpms: [...g.querySelectorAll(".mode-best__wpm")].map((e) => parseInt(e.textContent, 10)),
         more: [...g.querySelectorAll(".mode-best__more")].map((e) => e.textContent.trim()),
       })),
@@ -386,6 +388,23 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
   chk(v.tiles[0] === "88" && v.tiles[1] === "99%", "the best speed and accuracy tiles are the counted tests' own", JSON.stringify(v.tiles));
   v = await panel({ ...bests, [K("time:60", "en-1k", "-", "standard", "dvorak")]: rec(52, "2026-10-07T10:00:00.000Z") });
   chk(v.groups[0].labels.some((l) => /Dvorak$/.test(l)) && v.groups[0].labels.every((l) => / · [^·]+$/.test(l)), "with bests on two keyboard layouts, each names its layout", JSON.stringify(v.groups[0].labels));
+  /* A best for each quote (qid keys), under Quotes, named by its first
+     words and author; sorted by name. A profile with quote bests and no
+     other still has the panel. */
+  const qrec = (wpm, t, by) => ({ ...rec(wpm, "2026-10-08T10:00:00.000Z"), t, by });
+  const quoteBests = {
+    "qid:q-do-love|standard|qwerty": qrec(81, "The only way to do great...", "Steve Jobs"),
+    "qid:q-do-love|assisted|qwerty": qrec(92, "The only way to do great...", "Steve Jobs"),
+    "qid:q-aaa|standard|qwerty": qrec(60, "A journey of a thousand miles...", "Lao Tzu"),
+  };
+  v = await panel({ ...bests, ...quoteBests });
+  const qg = v.groups[2] || {};
+  chk(JSON.stringify(qg.labels) === JSON.stringify(["Short quote", "Long quote"]) && qg.sub === "By quote", "the Quotes group keeps its lengths, then a list By quote", JSON.stringify([qg.labels, qg.sub]));
+  chk(JSON.stringify(qg.byQuote) === JSON.stringify(['"A journey of a thousand miles..." · Lao Tzu', '"The only way to do great..." · Steve Jobs', '"The only way to do great..." · Steve Jobs · assisted']),
+    "each quote's best is named by its first words and author, with its rules when not standard", JSON.stringify(qg.byQuote));
+  chk(v.groups.every((g) => g.labels.every((l) => !/qid|\|/.test(l))) && v.tiles[0] === "88", "no key shows as a code, and a quote's best leaves the tiles alone", JSON.stringify(v.tiles));
+  v = await panel(quoteBests);
+  chk(v.groups.length === 1 && v.groups[0].kind === "Quotes" && v.groups[0].byQuote.length === 3 && !v.empty, "with only quote bests, the panel shows them under Quotes", JSON.stringify(v.groups.map((g) => [g.kind, g.byQuote.length])));
   v = await panel({}, { modeBests: { "time:60": { wpm: 150, acc: 99, at: "2026-01-01T00:00:00.000Z" } } });
   chk(v.groups.length === 0 && /^No personal bests yet\./.test(v.empty), "with none it says how one is set, and old mode bests are not shown", v.empty);
 }

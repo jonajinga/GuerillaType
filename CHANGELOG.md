@@ -24,7 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Pause stays. A paused test is saved and sets no best, and neither does a timed test whose last 5 seconds had no keystroke. Repeat, which types the same words again, sets no best, and nor does Type this test, whose words came in a link.
 - When a test sets no best, the results card says why in the line under its heading, and what would set one: "Ended early, so this run sets no best. Finish a test to set one." An idle test says how long the keyboard was quiet.
 - Five-minute mile and the other long-run achievements go by the time a run took, not the length it was set to, so a five-minute test ended after 20 seconds no longer earns one.
-- The pace cursor's "best" races the personal best of the setup about to be typed, and otherwise the fastest run that could set a best. "Best of a tag" leaves out runs that set no best too.
+- The pace cursor's "best" races the personal best of the setup about to be typed (for a quote, that quote's own best first), and otherwise the fastest run that could set a best. "Best of a tag" leaves out runs that set no best too.
 - Every run now keeps its whole setup: besides its word list and keyboard layout, its punctuation and numbers, and its rules, as one of four words: standard, assisted (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode on), expert or master.
 - The results card says what the run was, in words: "60 seconds · English 1k · punctuation", with the rules when they are not standard. It used to say "time · 60s · en-1k".
 - History on the stats page has a Setup column, and its CSV adds punctuation, numbers, rules and why a run set no best. A run from before says its setup was not kept.
@@ -33,13 +33,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The results card has one badge, "New personal best", for the run's setup. "New best for this test" is gone, and a shared run's page says "New personal best" too.
 - The stats page's Personal bests panel lists the bests by kind (timed tests, word tests, quotes), ordered by length, so 15 seconds comes before 120, each named in words, with raw speed and consistency. History marks a run "best" on the same setup.
 - Speed achievements ("Hit 50 wpm in a test") go by the fastest test that could set a best. The accuracy achievements still count any run.
+- Each quote keeps a best of its own, for each set of rules and each keyboard layout, beside the best for its length. A Repeat of a quote sets no best for its length but may set the quote's own, since typing the same quote again is how you beat your time on it. The results card says "A new best on this quote" or "Your best on this quote", and the stats page lists these bests under Quotes, By quote, named by the quote's first words and author. Sync keeps the faster run for each quote.
 - A word test longer than its list repeats the list in a new order: a 1,000-word test on English 1k has 1,000 words, where it had the list's 824.
 - A public profile, for those who turn it on, shows the fastest standard, expert or master best for each timed and word length; an assisted best is left out.
 - The address carries the whole test: the word list, and punctuation and numbers on or off, beside the mode and length, so a bookmark or a link opens the same test. The rules never go in it. An address opens its test and stores nothing until you make a choice; an older address without these still opens with your own list and extras.
 - The mode bar names the rules after the word list, in one word: standard, assisted, expert or master. Press it, or choose Test rules in More, for a Test rules dialog with the assists, difficulty, what a mistake does, backspace, the minimums and strict space. They are the same switches as in Settings, and a change starts the test again, with the same words if it had not begun. On a phone the sheet has the rules too.
 - Zen and adaptive sit after a thin line in the mode bar, and their tooltips say they are practice and set no test best.
 - The mode bar's choices sit a little closer, so the whole test, rules included, stays on one line from 1024 px.
-- The inbox has an announcement that says what a test is now, when a run sets a best, and why every old best was removed.
+- The inbox has an announcement that says what a test is now, when a run sets a best, that each quote keeps a best of its own, and why every old best was removed.
 - With the new settings page: the Typing test, Difficulty and Assists sections say that the rules are also in Test rules beside a test, and that expert, master and assisted tests keep bests of their own. Test rules links to Settings > Typing test.
 
 ## A settings page that is easy to find your way around (2026-11-01)

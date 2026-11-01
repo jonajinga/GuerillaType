@@ -79,6 +79,8 @@ A test sets a personal best only when you type it to its end, it is at least 15 
 
 Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of four words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
 
+A quote also keeps a best of its own, for each set of rules and each layout. The same rules decide it, with one difference: **Repeat** may set it, since typing the same quote again is how you beat your time on it. The results card says your best on the quote, and the stats page lists each quote's best under **Quotes**, by its first words and its author.
+
 ### Time
 
 Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 to 3,600 seconds. The most common test format. Words come from your current language list (default: English 1k common words).
@@ -304,7 +306,7 @@ Up to 30 keys as horizontal bars, slowest first by average press time: the keys 
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
 - **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
 - **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
-- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests and quotes, and ordered by length.
+- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests and quotes, and ordered by length, then a best for each quote you have typed.
 
 ### Run detail
 

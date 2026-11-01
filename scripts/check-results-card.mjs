@@ -37,6 +37,9 @@
         under the heading, in place of "Saved to this profile", and the
         line, the speed and the four buttons still fit the first screen
         at every size (engine/test-rules.js).
+     K. A Repeat of a quote, the fullest card a test makes (its setup,
+        why it set no best for its length, and the quote's own best),
+        still fits the first screen at every size.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -263,6 +266,21 @@ for (const size of [
   chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
   const lowest = Math.max(...Object.values(s4.parts).filter(Boolean).map((b) => b.bottom));
   chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
+
+  // ── K. A quote's Repeat: two more lines, still one screen ────────
+  await typeRun(p, { url: "/practice/?mode=quote&qid=q-do-love" });
+  await p.click("#tt-repeat");
+  await typeRun(p, { go: false });
+  const qlines = await p.evaluate(() => {
+    const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+    const note = document.getElementById("tt-quote-best"), why = document.getElementById("tt-no-best");
+    return { note: box(note), noteText: note ? note.textContent.trim() : "", why: box(why), reason: why ? why.dataset.reason : null };
+  });
+  const s5 = await firstScreen(p);
+  chk(qlines.reason === "repeat" && /^(A new best|Your best) on this quote: \d+ wpm\.$/.test(qlines.noteText), `K. ${size.name}: a quote's Repeat says why and names the quote's best`, JSON.stringify(qlines));
+  chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
+  const qlowest = Math.max(...Object.values(s5.parts).filter(Boolean).map((b) => b.bottom));
+  chk(qlowest <= s5.vh + 1 && s5.labels.length === 4 && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {

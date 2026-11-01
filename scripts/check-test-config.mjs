@@ -43,6 +43,10 @@
         and the card says why in place of "Saved to this profile". A
         run keeps its setup, and a word test longer than its list still
         has every word.
+     Q. A best for each quote: a counted quote test sets its length's
+        best and the quote's own; a Repeat sets the quote's own best
+        only, and only when faster; the card says which; an assisted
+        run keeps a quote best of its own.
 
    Profiles are only ever touched through /assets/js/profiles.js, the
    same door the site uses.
@@ -699,6 +703,91 @@ console.log("\nP. what sets a best");
   await settle();
   r = await lastRun();
   chk(!!r && r.mode === "zen" && r.noBest === null && await bests() === bb && await line() === null, "P. zen is saved as practice and sets no best", JSON.stringify(r));
+}
+
+// ================================================================== Q
+console.log("\nQ. a best for each quote");
+{
+  await page.goto(BASE + "/about/");
+  await page.evaluate(() => localStorage.clear());
+  const QUOTE = "/practice/?mode=quote&qid=q-do-love";
+  const QKEY = "qid:q-do-love|standard|qwerty";
+  const LKEY = "quote:short|-|-|standard|qwerty";
+  const tb = () => page.evaluate(async () => JSON.parse(JSON.stringify((await import("/assets/js/profiles.js")).getActive().testBests || {})));
+  const lastRun = () => page.evaluate(async () => {
+    const s = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0];
+    return s ? { mode: s.mode, wpm: s.wpm, noBest: s.noBest || null } : null;
+  });
+  const note = () => page.evaluate(() => {
+    const el = document.getElementById("tt-quote-best");
+    return el ? `${el.dataset.new}|${el.textContent.trim()}` : null;
+  });
+  const noBestLine = () => page.evaluate(() => { const el = document.getElementById("tt-no-best"); return el ? `${el.dataset.reason}|${el.textContent.trim()}` : null; });
+  const settle = async () => { await card(); await page.waitForTimeout(150); };
+
+  // A counted quote test: both bests.
+  await open(QUOTE);
+  const t = await target();
+  chk(t === "The only way to do great work is to love what you do.", "Q. the quote is pinned by its id", t);
+  await type(t, 75);
+  await settle();
+  let b = await tb();
+  let r = await lastRun();
+  chk(!!b[LKEY] && !!b[QKEY] && b[QKEY].wpm === r.wpm && b[LKEY].wpm === r.wpm, "Q. a counted quote test sets its length's best and the quote's own", JSON.stringify(Object.keys(b)));
+  chk(b[QKEY] && b[QKEY].t === "The only way to do great..." && b[QKEY].by === "Steve Jobs", "Q. the quote's best keeps its first words and its author", JSON.stringify(b[QKEY]));
+  chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. the card says it is a new best on this quote", await note());
+  const first = b;
+
+  // A Repeat, faster (60 ms a key, about 200 wpm, under the 250 wpm
+  // that flags a run): the quote's own best moves, its length's does not.
+  await seen("#tt-repeat");
+  await page.click("#tt-repeat");
+  await seen('#tt-stage[data-state="ready"]');
+  await type(t, 60);
+  await settle();
+  b = await tb();
+  r = await lastRun();
+  chk(!!r && r.noBest === "repeat", "Q. a Repeat of the quote is marked as the same words again", JSON.stringify(r));
+  const lifetime = await page.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().lifetime || {}).bestTestWpm || 0);
+  chk(JSON.stringify(b[LKEY]) === JSON.stringify(first[LKEY]) && lifetime === first[LKEY].wpm, "Q. it sets no best for the quote's length, nor the lifetime best", JSON.stringify([b[LKEY], lifetime]));
+  chk(b[QKEY] && b[QKEY].wpm === r.wpm && r.wpm > first[QKEY].wpm, "Q. but it does set the quote's own best, being faster", `${first[QKEY] && first[QKEY].wpm} -> ${b[QKEY] && b[QKEY].wpm}`);
+  chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. and the card says so", await note());
+  chk(await noBestLine() === "repeat|Saved. The same quote again, so this run sets no best for its length. It still counts for this quote's own best.", "Q. the no-best line says which best a Repeat still counts for", await noBestLine());
+  const fast = b[QKEY];
+
+  // A slower Repeat: nothing moves, and the card names the best to beat.
+  await page.click("#tt-repeat");
+  await seen('#tt-stage[data-state="ready"]');
+  await type(t, 110);
+  await settle();
+  b = await tb();
+  chk(JSON.stringify(b[QKEY]) === JSON.stringify(fast), "Q. a slower Repeat leaves the quote's best alone", JSON.stringify(b[QKEY]));
+  chk(await note() === `false|Your best on this quote: ${Math.round(fast.wpm)} wpm.`, "Q. and the card names the best to beat", await note());
+
+  // An assisted run: the same quote keeps a best of its own under those rules.
+  await open(QUOTE, { forgiveErrors: true });
+  await type(t, 110);
+  await settle();
+  b = await tb();
+  chk(!!b["qid:q-do-love|assisted|qwerty"] && JSON.stringify(b[QKEY]) === JSON.stringify(fast), "Q. an assisted run sets the quote's assisted best and leaves the standard one", JSON.stringify(Object.keys(b)));
+
+  // Not a quote of the site's, or not counted: no quote best.
+  const keys = await page.evaluate(async () => {
+    const m = await import("/assets/js/engine/test-rules.js");
+    return [
+      m.quoteBestKey({ id: "q-do-love", rule: "expert", layout: "colemak" }),
+      m.quoteBestKey({ id: "two words" }), m.quoteBestKey({ id: "a|b" }), m.quoteBestKey({ id: "" }),
+      JSON.stringify(m.parseQuoteKey("qid:q-do-love|standard|qwerty")),
+      m.parseTestKey("qid:q-do-love|standard|qwerty"), m.parseQuoteKey("quote:short|-|-|standard|qwerty"),
+      m.countsForQuoteBest({ mode: "quote" }, "repeat"), m.countsForQuoteBest({ mode: "quote" }, "early"),
+      m.countsForQuoteBest({ mode: "quote", suspect: true }, null), m.countsForQuoteBest({ mode: "words" }, null),
+    ];
+  });
+  chk(JSON.stringify(keys) === JSON.stringify([
+    "qid:q-do-love|expert|colemak", null, null, null,
+    JSON.stringify({ id: "q-do-love", rule: "standard", layout: "qwerty" }),
+    null, null, true, false, false, false,
+  ]), "Q. the key: one id, one rule level, one layout; an early end, a flagged run or a word test sets no quote best", JSON.stringify(keys));
 }
 
 await browser.close();

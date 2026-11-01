@@ -124,14 +124,16 @@ export class PaceCaret {
    idle at the end, repeated or under the floor carries `noBest` and is
    left out, or one six-second sprint would set the ghost for every
    minute after. For a test, "best" is the personal best of the very
-   setup about to be typed (profile.testBests[bestKey]) when there is
-   one; otherwise the fastest such run of the mode. */
+   setup about to be typed (profile.testBests[bestKey]; for a quote,
+   the quote's own best first) when there is one; otherwise the fastest
+   such run of the mode. */
 export function paceTargetWpm(profile, prefs, mode, bestKey = null) {
   const kind = (prefs && prefs.paceCaret) || "off";
   if (kind === "off") return 0;
   if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
   if (kind === "best" && bestKey) {
-    /* One key, or several, most particular first. */
+    /* One key, or several, most particular first (a quote's own best,
+       then its length's). */
     for (const k of Array.isArray(bestKey) ? bestKey : [bestKey]) {
       const rec = profile && profile.testBests && profile.testBests[k];
       if (rec && Number(rec.wpm) > 0) return Math.round(Number(rec.wpm));

@@ -89,7 +89,10 @@ export function noBestText(code, result) {
       return `No key in the last ${s} seconds, so this run sets no best. Keep typing to the end of a test to set one.`;
     }
     case "repeat":
-      return "The same words again, so this run sets no best. Start a new test to set one.";
+      /* A quote's own best still counts on a Repeat (quoteBestKey). */
+      return r.mode === "quote"
+        ? "The same quote again, so this run sets no best for its length. It still counts for this quote's own best."
+        : "The same words again, so this run sets no best. Start a new test to set one.";
     default:
       return null;
   }
@@ -250,4 +253,54 @@ export function setupOfRun(run) {
 export function lifetimeBest(profile) {
   const lt = (profile && profile.lifetime) || {};
   return { wpm: Number(lt.bestTestWpm) || 0, acc: Number(lt.bestTestAcc) || 0 };
+}
+
+/* ── A best for each quote ───────────────────────────────────────────
+   A quote test keeps two bests (the owner's decision of 1 November
+   2026): its length's, under testKey() above ("quote:short|..."), and
+   the quote's own, under quoteBestKey() here, in the same
+   profile.testBests and synced the same way, by the faster whole run
+   per key:
+
+     qid:<quote id>|<rule level>|<keyboard layout>
+
+   A Repeat sets no length best, because the words are no longer fresh,
+   but it may still set the quote's own best: typing the same quote
+   faster is the point of a best for one quote. Everything else that
+   stops a quote test counting (an early end, a pause, a challenge, a
+   link) stops this one too. The record carries the quote's first words
+   and its author, public text both, so the stats page can name it
+   without the quotes file. */
+export function quoteBestKey(q) {
+  const x = q || {};
+  const id = typeof x.id === "string" ? x.id : "";
+  if (!id || id.length > 80 || /[|\s]/.test(id)) return null;
+  return `qid:${id}|${RULE_WORDS.includes(x.rule) ? x.rule : "standard"}|${x.layout || "qwerty"}`;
+}
+export function parseQuoteKey(key) {
+  const m = /^qid:([^|\s]{1,80})\|([a-z]+)\|([^|]+)$/.exec(String(key || ""));
+  return m ? { id: m[1], rule: m[2], layout: m[3] } : null;
+}
+/* May this finished quote run set its quote's own best? A counted quote
+   test, or one whose only fault is being a Repeat. */
+export function countsForQuoteBest(result, noBest) {
+  const r = result || {};
+  return r.mode === "quote" && !r.suspect && (!noBest || noBest === "repeat");
+}
+/* The first words of a quote, to name its best: up to six words, with
+   "..." when there is more. */
+export function quoteOpening(text, words = 6) {
+  const all = String(Array.isArray(text) ? text.join(" ") : text || "").trim().split(/\s+/).filter(Boolean);
+  if (!all.length) return "";
+  return all.length > words ? `${all.slice(0, words).join(" ")}...` : all.join(" ");
+}
+/* A quote's best in words: "Life is what happens..." · John Lennon,
+   then the rules and layout as setupWords() says them. */
+export function quoteBestWords(rec, setup, opts = {}) {
+  const r = rec || {};
+  const s = setup || {};
+  const parts = [r.t ? `"${r.t}"` : "A quote", typeof r.by === "string" && r.by ? r.by : ""];
+  if (s.rule && s.rule !== "standard") parts.push(s.rule);
+  if (opts.layout && s.layout) parts.push(opts.layoutName ? opts.layoutName(s.layout) : s.layout);
+  return parts.filter(Boolean).join(" · ");
 }

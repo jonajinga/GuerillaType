@@ -30,7 +30,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey } from "../engine/test-rules.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -2096,6 +2096,14 @@ function handleFinish(result) {
   result.context = runContext();
   result.rule = state._runRule || "standard";
   result.extras = state._extras || "";
+  /* Which of the site's quotes a quote test typed, for that quote's own
+     best (engine/test-rules.js, quoteBestKey), and its author to name
+     it by. */
+  {
+    const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
+    result.quoteId = qm && typeof qm.sourceId === "string" ? qm.sourceId : null;
+    result.quoteBy = qm && typeof qm.author === "string" ? qm.author : null;
+  }
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -3018,6 +3026,10 @@ function renderResults(r) {
      place of "Saved to this profile" (engine/test-rules.js). Practice
      keeps its own words. */
   const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
+  /* A quote's own best, one quiet line: a new one, or the one to beat. */
+  const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
+    : meta.newQuoteBest ? `A new best on this quote: ${Math.round(r.wpm)} wpm.`
+      : meta.quoteBest ? `Your best on this quote: ${Math.round(meta.quoteBest)} wpm.` : "";
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -3189,6 +3201,7 @@ function renderResults(r) {
       <p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>
       ${segLine}
     </div>
+    ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ""}
     <div class="results__chart" id="results-speed"></div>
@@ -3461,14 +3474,17 @@ document.addEventListener("click", (e) => {
   if (e.target && e.target.closest && e.target.closest("#tt-repeat")) state._repeatPaceWpm = state._lastRunWpm || 0;
 }, true);
 
-/* The personal best the pace cursor's "best" races: for a test, its
-   setup's (engine/test-rules.js). None for practice. */
+/* The personal bests the pace cursor's "best" may race, most particular
+   first: for a test, the quote's own best (a quote), then its setup's
+   (engine/test-rules.js). None for practice. */
 function paceBestKeys(target) {
   if (!(state.mode === "time" || state.mode === "words" || state.mode === "quote")) return null;
   if (ranked || activeChallenge || state._wordPractice || !plainTest()) return null;
   const text = Array.isArray(target) ? target.join(" ") : String(target || "");
   const rule = state._runRule || "standard";
   const keys = [];
+  const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
+  if (qm && qm.sourceId) keys.push(quoteBestKey({ id: qm.sourceId, rule, layout: state.layout }));
   keys.push(testKey({
     mode: state.mode,
     length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : quoteBucket({ text }),

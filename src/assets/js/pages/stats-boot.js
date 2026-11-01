@@ -45,7 +45,7 @@ import { excerptOf } from "../share/result-link.js";
 import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KEPT } from "../engine/replay-store.js";
 import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
-import { parseTestKey, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
+import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 
 const profile = getActive();
 const lt = profile.lifetime || {};
@@ -480,38 +480,40 @@ grid.innerHTML = catalog.map((a) => {
 /* One for each setup a counted test was typed under (profile.testBests,
    engine/test-rules.js), grouped by kind and ordered by length (15
    seconds before 120), each named in words: "60 seconds · English 1k ·
-   punctuation · assisted". The layout is named only when the bests are
-   on more than one. The old mode bests were removed for everyone in
-   schema 7 and are not read. */
+   punctuation · assisted". Under Quotes come the bests of single
+   quotes too (keys "qid:..."), each named by its first words and its
+   author, since a quote's best is about that text. The layout is named
+   only when the bests are on more than one. The old mode bests were
+   removed for everyone in schema 7 and are not read. */
 {
   const mb = $("#mode-bests");
   let names = { lists: {}, layouts: {} };
   try { names = JSON.parse(document.getElementById("mode-bests-names").textContent) || names; } catch {}
-  const rows = Object.entries(profile.testBests || {})
+  const valid = (b) => b && typeof b === "object" && Number.isFinite(Number(b.wpm));
+  const entries = Object.entries(profile.testBests || {});
+  const rows = entries
     .map(([key, b]) => ({ key, b, s: parseTestKey(key) }))
-    .filter((r) => r.s && r.b && typeof r.b === "object" && Number.isFinite(Number(r.b.wpm)));
-  if (!rows.length) {
+    .filter((r) => r.s && valid(r.b));
+  const qrows = entries
+    .map(([key, b]) => ({ key, b, s: parseQuoteKey(key) }))
+    .filter((r) => r.s && valid(r.b));
+  if (!rows.length && !qrows.length) {
     mb.classList.add("stats-empty");
     mb.textContent = "No personal bests yet. Type a test of 15 seconds or 10 words or more to its end, without a pause, and its best appears here.";
   } else {
-    const twoLayouts = new Set(rows.map((r) => r.s.layout)).size > 1;
+    const twoLayouts = new Set([...rows, ...qrows].map((r) => r.s.layout)).size > 1;
+    const layoutName = (id) => (names.layouts && names.layouts[id]) || id;
     const label = (s) => setupWords(s, {
       listName: (id) => (names.lists && names.lists[id]) || id,
       layout: twoLayouts,
-      layoutName: (id) => (names.layouts && names.layouts[id]) || id,
+      layoutName,
     });
     const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : Number(s.length));
     const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
-    const KINDS = [["time", "Timed tests"], ["words", "Word tests"], ["quote", "Quotes"]];
-    mb.innerHTML = KINDS.map(([mode, title]) => {
-      const group = rows.filter((r) => r.s.mode === mode)
-        .map((r) => ({ ...r, name: label(r.s) }))
-        .sort((a, b) => size(a.s) - size(b.s) || a.name.localeCompare(b.name));
-      if (!group.length) return "";
-      return `<div class="mode-bests__group" data-kind="${mode}"><h3 class="mode-bests__kind">${title}</h3><div class="mode-bests__list">${group.map(({ key, b, name }) => {
-        const more = [num(b.raw) != null ? `raw ${num(b.raw)} wpm` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
-        const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
-        return `
+    const card = ({ key, b, name }) => {
+      const more = [num(b.raw) != null ? `raw ${num(b.raw)} wpm` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      return `
         <div class="mode-best" data-best-key="${htmlEscape(key)}">
           <div class="mode-best__label">${htmlEscape(name)}</div>
           <div class="mode-best__values">
@@ -521,7 +523,21 @@ grid.innerHTML = catalog.map((a) => {
           ${more ? `<div class="mode-best__more">${more}</div>` : ""}
           ${when ? `<div class="mode-best__date">${htmlEscape(when)}</div>` : ""}
         </div>`;
-      }).join("")}</div></div>`;
+    };
+    const byQuote = qrows
+      .map((r) => ({ ...r, name: quoteBestWords(r.b, r.s, { layout: twoLayouts, layoutName }) }))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+    const KINDS = [["time", "Timed tests"], ["words", "Word tests"], ["quote", "Quotes"]];
+    mb.innerHTML = KINDS.map(([mode, title]) => {
+      const group = rows.filter((r) => r.s.mode === mode)
+        .map((r) => ({ ...r, name: label(r.s) }))
+        .sort((a, b) => size(a.s) - size(b.s) || a.name.localeCompare(b.name));
+      const quotes = mode === "quote" ? byQuote : [];
+      if (!group.length && !quotes.length) return "";
+      return `<div class="mode-bests__group" data-kind="${mode}"><h3 class="mode-bests__kind">${title}</h3>`
+        + (group.length ? `<div class="mode-bests__list">${group.map(card).join("")}</div>` : "")
+        + (quotes.length ? `<h4 class="mode-bests__sub">By quote</h4><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
+        + `</div>`;
     }).join("");
   }
 }

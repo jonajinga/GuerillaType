@@ -85,7 +85,7 @@ Runs over 250 wpm are flagged as suspect and excluded from "best" totals. If you
 
 ## Why did my run set no personal best?
 
-A personal best belongs to a test: a timed, word or quote test chosen in the mode bar. A test sets one only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none. Neither do Repeat, which types the same words again, and Type this test on a shared run's page, whose words came in the link. Practice sets none either: zen, adaptive, lessons, drills, challenges, books, poems, idioms, parables and your texts. The run is still saved, and its results card says why it set no best.
+A personal best belongs to a test: a timed, word or quote test chosen in the mode bar. A test sets one only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none. Neither do Repeat, which types the same words again (though a Repeat of a quote may still set that quote's own best), and Type this test on a shared run's page, whose words came in the link. Practice sets none either: zen, adaptive, lessons, drills, challenges, books, poems, idioms, parables and your texts. The run is still saved, and its results card says why it set no best.
 
 A best also belongs to one setup: the test's length, word list, punctuation and numbers, rules and your keyboard layout. A test on a new setup sets that setup's first best, and leaves the others as they were. Every best kept before 1 November 2026 was removed, because those were kept by mode and length alone and runs that were not tests could set them.
 
