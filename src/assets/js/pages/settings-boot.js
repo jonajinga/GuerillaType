@@ -773,3 +773,22 @@ import("./settings-personal.js").then((m) => m.mountPersonal({ refresh: refreshA
 /* The Account card is only in builds with accounts switched on, and its
    code is only fetched when the card is on the page. */
 if (document.getElementById("account-card")) import("./account-panel.js").catch(() => {});
+
+/* A #link to a setting (/settings/#result-tags): the browser jumps to it
+   at load, but the page is still filling in then (tags, presets, the
+   theme grid, the rows that show only with another choice), and what
+   grows above the target pushes it under the header. Jump again once it
+   has filled in, unless the person has already moved. */
+(function keepHashTarget() {
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ""; }
+  const target = id && document.getElementById(id);
+  if (!target) return;
+  let moved = false;
+  const stop = () => { moved = true; };
+  for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(ev, stop, { once: true, passive: true });
+  const go = () => { if (!moved && document.contains(target)) target.scrollIntoView({ block: "start" }); };
+  requestAnimationFrame(go);
+  if (document.readyState === "complete") setTimeout(go, 300);
+  else addEventListener("load", () => setTimeout(go, 300), { once: true });
+})();
