@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Ten more key sounds, four recorded sets, and a picture behind the page (2026-11-01)
+
+- Ten new key sounds made in the browser: Spring, Glass, Chime, Kalimba, Chip, Laser, Tick, Rain, Felt and Rim. They are under Settings, Sound theme, with the first ten, and the box under the picker plays each one as you type.
+- Four recorded sets in the same picker: a mechanical keyboard, a slim office keyboard, a typewriter and a laptop. Each key plays one of several real keystrokes, a little faster or slower each time, so a run does not sound like a loop. A set downloads one small file from this site the first time it is chosen. Until the file arrives, or if it cannot, a sound made in the browser plays instead, and Settings says so and what to do. Settings names who made the recording, and the license page credits all four.
+- A picture behind the page, under Settings, Background: ten paintings and prints in the public domain from the Cleveland Museum of Art, from Hokusai's South Wind, Clear Sky to Church's Twilight in the Wilderness. It is off unless you choose one, and no picture is downloaded until you do. The picture fits a computer's screen or a phone held upright, and shows behind the page as soon as you pick it.
+- Dimming (Strong, Medium or Light) sets how much of the page color covers the picture, and Blur softens it. Faint text, the cursor and error colors turn a little brighter, or darker on a light theme, where they need to, so every word keeps the contrast the plain page must meet (4.5 to 1 for text, 3 to 1 for the cursor and rules) over any part of the picture, in every theme and in a theme you built.
+- The picture is left out when you print and in a high contrast mode, and it appears without a fade when your system asks for less motion.
+- The sound and the picture are saved with the profile, like the theme. They are not part of presets, which hold how a test behaves.
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.

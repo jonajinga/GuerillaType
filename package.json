@@ -94,6 +94,7 @@
     "sync-merge": "node scripts/check-sync-merge.mjs",
     "themes": "node scripts/check-themes.mjs",
     "look": "node scripts/check-look.mjs",
+    "sounds-backgrounds": "node scripts/check-sounds-backgrounds.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
     "xp": "node scripts/check-xp.mjs",
