@@ -32,8 +32,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     search words in KEYWORDS there are optional: every setting is found
     by its name, its hint and its choices.
 
-    A new category needs a <section> here and a link in the list of
-    sections below; the gate check-settings-page fails if one is missing.
+    A new category needs a <section> here and an entry in the list of
+    sections below (contents.items); the gates check-settings-page and
+    check-contents fail if one is missing.
     The page's own script is settings-page.js (search, the sections list,
     changed markers, links to a setting, the preview); settings-boot.js
     saves every control. -#}
@@ -41,37 +42,45 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <h1>Settings</h1>
 </header>
 
-<div class="settings-shell">
-<div class="settings-bar" id="settings-bar">
-  <div class="settings-search" role="search">
-    <label for="settings-search" class="visually-hidden">Search settings</label>
-    <span class="settings-search__icon">{% inlineSvg "search" %}</span>
-    <input type="search" id="settings-search" class="settings-search__input" placeholder="Search settings" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="settings-search-status">
-    <kbd class="settings-search__key" id="settings-search-key" aria-hidden="true" hidden>/</kbd>
-    <button type="button" class="settings-search__clear" id="settings-search-clear" aria-label="Clear search" data-tip="Clear search" hidden>{% inlineSvg "x" %}</button>
-  </div>
-  <button type="button" class="settings-bar__toggle" id="settings-sections-toggle" aria-expanded="false" aria-controls="settings-bar-panel">Sections {% inlineSvg "chevron-down" %}</button>
-  <div class="settings-bar__panel" id="settings-bar-panel">
-    <nav class="settings-nav" aria-label="Settings sections">
-      {#- One link for each <section class="settings-section"> below, in
-          the same order. -#}
-      <ul class="settings-nav__list">
-        <li><a class="settings-nav__link" href="#typing-test">Typing test</a></li>
-        <li><a class="settings-nav__link" href="#while-you-type">While you type</a></li>
-        <li><a class="settings-nav__link" href="#look">Look</a></li>
-        <li><a class="settings-nav__link" href="#sound">Sound</a></li>
-        <li><a class="settings-nav__link" href="#keyboard">Keyboard</a></li>
-        <li><a class="settings-nav__link" href="#after-a-run">After a run</a></li>
-        <li><a class="settings-nav__link" href="#accessibility">Accessibility</a></li>
-        <li><a class="settings-nav__link" href="#profile-and-data">Profile and data</a></li>
-        {% if site.accounts.enabled %}<li><a class="settings-nav__link" href="#account">Account</a></li>{% endif %}
-      </ul>
-    </nav>
-    <button type="button" class="settings-bar__changed" id="settings-changed-only" aria-pressed="false">Show only changed <span class="settings-bar__count" id="settings-changed-count"></span></button>
-  </div>
+{#- The list of sections is the shared contents (partials/contents.njk):
+    a sidebar from 1024 px, and below that a bar under the header with a
+    Sections button that opens them in a sheet. The search and Show only
+    changed are this page's own, in the component's two slots: the search
+    before the list, and Show only changed after it, so it goes into the
+    sheet with the list on a phone. One entry in contents.items for each
+    <section class="settings-section"> below, in the same order. -#}
+{%- set contents = {
+  id: "settings",
+  label: "Settings sections",
+  hash: "page",
+  items: [
+    { href: "#typing-test", label: "Typing test" },
+    { href: "#while-you-type", label: "While you type" },
+    { href: "#look", label: "Look" },
+    { href: "#sound", label: "Sound" },
+    { href: "#keyboard", label: "Keyboard" },
+    { href: "#after-a-run", label: "After a run" },
+    { href: "#accessibility", label: "Accessibility" },
+    { href: "#profile-and-data", label: "Profile and data" }
+  ]
+} -%}
+{%- if site.accounts.enabled %}{% set contents = (contents.items.push({ href: "#account", label: "Account" }), contents) %}{% endif -%}
+{%- set contentsLead %}
+<div class="settings-search" role="search">
+  <label for="settings-search" class="visually-hidden">Search settings</label>
+  <span class="settings-search__icon">{% inlineSvg "search" %}</span>
+  <input type="search" id="settings-search" class="settings-search__input" placeholder="Search settings" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="settings-search-status">
+  <kbd class="settings-search__key" id="settings-search-key" aria-hidden="true" hidden>/</kbd>
+  <button type="button" class="settings-search__clear" id="settings-search-clear" aria-label="Clear search" data-tip="Clear search" hidden>{% inlineSvg "x" %}</button>
 </div>
+{%- endset %}
+{%- set contentsExtra %}
+<button type="button" class="settings-changed" id="settings-changed-only" aria-pressed="false">Show only changed <span class="settings-changed__count" id="settings-changed-count"></span></button>
+{%- endset %}
+<div class="contents-layout settings-shell">
+{% include "partials/contents.njk" %}
 
-<div class="settings" id="settings-main">
+<div class="settings contents-main" id="settings-main">
 <div class="settings-filter">
   <p class="settings-status" id="settings-search-status" role="status"></p>
   <button type="button" class="btn btn--small settings-filter__all" id="settings-show-all" hidden>Show all settings</button>

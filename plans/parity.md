@@ -133,6 +133,13 @@ from other sites.
    it). Phones: a slim bar under the header with a Sections button that
    opens a sheet of the sections. Settings already works this way; Stats
    gains the same, and both use the one component.
+   **Built on 1 November** (task/nav-contents): `partials/contents.njk`,
+   `assets/js/contents.js` and `css/partials/pages/contents.css`, with
+   Settings' search and Show only changed in its two slots. The phone's
+   list is a sheet (a modal dialog) that names the section in view on its
+   button; a section chosen stays marked until the page is moved; a
+   section named in the address lands clear of the header while the
+   stats charts fill in. Gate: `check-contents` (`npm run contents`).
 2. **The Learn tab opens a sheet**, like Library's: Next lesson, Lessons,
    Drills, Challenges and Games. Games move from Practice to Learn in every
    menu (the header's menus, the phone menu, search), so no link appears

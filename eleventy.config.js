@@ -113,6 +113,9 @@ const CSS_ORDER = [
   "pages/stats.css",
   "components/xp.css",
   "pages/public-profile.css",
+  /* The contents of Stats and Settings: a component, kept with the page
+     partials so that only those two pages load it. */
+  "pages/contents.css",
   "pages/settings.css",
   "pages/legal.css",
   "pages/404.css",
@@ -167,8 +170,8 @@ const PAGE_BUNDLES = {
   corpus: ["pages/quotes.css"],
   item: ["pages/corpus-detail.css", "pages/library.css"],
   wordlists: ["pages/quotes.css", "pages/wordlists.css"],
-  stats: ["pages/stats.css"],
-  settings: ["pages/settings.css"],
+  stats: ["pages/stats.css", "pages/contents.css"],
+  settings: ["pages/contents.css", "pages/settings.css"],
   custom: ["pages/custom.css"],
   contact: ["pages/contact.css"],
   lessons: ["pages/lessons.css"],

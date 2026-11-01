@@ -363,10 +363,9 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", fitT
    same-document jump: no load, so nothing ever closed the dialog and
    the click seemed to do nothing until Esc. Behind the backdrop the
    native jump had also parked the target at the very top of the
-   viewport, under the sticky header, because auto-toc.js only applies
-   its header offset on load. So a same-page result is handled here:
-   a history entry for the fragment (Back returns, as with a native
-   jump), a scroll that clears the header, and focus on the target if
+   viewport, under the sticky header. So a same-page result is handled
+   here: a history entry for the fragment (Back returns, as with a native
+   jump), a scroll that clears the header and any bar under it, and focus on the target if
    it is a control, so a keyboard user who searched for "Colemak" is
    standing on the layout picker. goTo answers true and the caller
    does nothing more. */
@@ -381,7 +380,11 @@ function goTo(url) {
   if (location.hash !== u.hash) history.pushState(null, "", u.hash);
   const header = document.querySelector(".site-header");
   const headerH = header ? header.getBoundingClientRect().height : 0;
-  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - 24) });
+  /* A page with a bar that stays under the header (the contents of
+     Stats and Settings on a phone) says how much is covered in its
+     scroll padding. */
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - Math.max(headerH + 24, pad)) });
   if (el.matches("a[href], button, input, select, textarea, [tabindex]")) {
     try { el.focus({ preventScroll: true }); } catch {}
   }
