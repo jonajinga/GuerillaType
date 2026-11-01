@@ -336,14 +336,14 @@ await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(4);
 await page.waitForTimeout(1500);
 chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=word-200/.test(page.url()), "K. challenge missed -> still advances to the next challenge", page.url());
-chk(/50 Words missed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "K. strip says missed and why", JSON.stringify(((await page.textContent("#tt-last-run").catch(() => "")) || "").trim()));
+chk(/50 words missed/.test((await page.textContent("#tt-last-run").catch(() => "")) || ""), "K. strip says missed and why", JSON.stringify(((await page.textContent("#tt-last-run").catch(() => "")) || "").trim()));
 // The 100-word challenge the owner reported: missed goal still advances.
 await page.goto(`${B}/practice/?mode=words&words=100&challenge=word-100`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tt-char", { timeout: 8000 });
 await page.click(".tt-stage").catch(() => {});
 await typeWithErrors(5);
 await page.waitForTimeout(1500);
-chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=word-500/.test(page.url()), "K. 100 Words missed -> advances to 500 Words", page.url());
+chk(await page.$eval("#tt-results", (el) => el.hidden) && /challenge=word-500/.test(page.url()), "K. 100 words missed -> advances to 500 words", page.url());
 // Manual Next challenge on the card still exists when the switch is off.
 await setAuto({ challenge: false });
 await page.goto(`${B}/practice/?mode=words&words=50&challenge=word-50`, { waitUntil: "networkidle" });
