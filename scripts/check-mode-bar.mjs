@@ -229,8 +229,15 @@ for (const path of ["/", "/practice/"]) {
   await p.waitForTimeout(200);
   const typed = await p.evaluate(() => ({ cursor: window.__tt.cursor, running: window.__tt.running, same: window.__tt.target }));
   chk(typed.cursor === 6 && typed.running && typed.same.startsWith(pre.slice(0, 20)), "I. keys typed before the page's script loaded count, in the same words", JSON.stringify({ cursor: typed.cursor, running: typed.running }));
-  await p.unroute("**/assets/js/pages/practice-boot.js*");
   await p.keyboard.press("Escape");
+  // And an Escape pressed that early ends the run, as it always does.
+  await p.goto(B + path, { waitUntil: "domcontentloaded" });
+  await p.waitForSelector("#tt-text .tt-char");
+  await p.keyboard.type((await surfaceText(p)).slice(0, 2), { delay: 60 });
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+  chk(await p.evaluate(() => !document.getElementById("tt-results").hidden && /Too short to count/.test(document.getElementById("tt-results").textContent)), "I. an Escape pressed before then ends the run too");
+  await p.unroute("**/assets/js/pages/practice-boot.js*");
 
   // G. During a run.
   await p.goto(B + path + "?mode=time&duration=15", { waitUntil: "load" });

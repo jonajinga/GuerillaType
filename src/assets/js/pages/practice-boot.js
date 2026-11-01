@@ -1158,7 +1158,10 @@ function startEngine(target) {
     onChar: onCharShared,
     nextWords: (n) => {
       const list = wordlistCache[state.language];
-      return list ? decorated(uniformText(list, n)) : null;
+      if (list) return decorated(uniformText(list, n));
+      // The list still on its way (a fast start on a slow connection):
+      // the run's own words, shuffled, for now.
+      return engine && engine.target ? uniformText(engine.target.split(" "), n) : null;
     },
   } : {
     onChar: onCharShared,
@@ -1268,13 +1271,19 @@ function startEngine(target) {
      was pressed: the engine's clock is lent the key's own time. */
   if (early && early.length && adoptedFirst) {
     const realNow = engine.now;
+    let escaped = false;
     try {
       for (const key of early) {
+        /* Escape ends the run (or restarts it, by the setting) the way a
+           real Escape does, through the input's own handler, once this
+           function has finished setting the run up. */
+        if (key.k === "Escape") { escaped = true; break; }
         engine.now = () => key.t;
         if (key.k === "Backspace") engine.onBackspace(false);
         else engine.onChar(key.k, key.t);
       }
     } finally { engine.now = realNow; }
+    if (escaped) setTimeout(() => inputEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })), 0);
   }
   adoptedFirst = false;
   hintEl.textContent = "";
