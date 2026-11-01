@@ -25,6 +25,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Streak tile on the stats page, and the line beside Stats in the menu, kept showing a streak you had lost until your next run. Once a whole day goes by with no run, they now show it has ended.
 - The stats calendar works from the keyboard. Tab reaches it once, the arrow keys move a day or a week at a time, Home and End go to the first and last day, and Enter or Space opens the day. Each square tells a screen reader its date, runs and characters, and its tooltip says the same.
 - The speed trend's heading said it drew your last 30 runs, and it drew 100. It now says 100, as do the site map and the guide. A flagged run (over 250 wpm) is left out of it, as it is from the history chart, so one no longer squashes every real run into a strip at the bottom, and a line beside the heading says how many were left out. A run with no speed no longer pushes your newest run off the right edge.
+- Recent runs listed every run as a 30-second test, because the timer's setting is kept with every run. A timed test still shows the length you chose; any other run shows how long it took, and By duration sorts on that. The little chart in each row, which always said "no per-word data", is gone.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

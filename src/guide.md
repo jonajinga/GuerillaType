@@ -306,7 +306,7 @@ Every run kept on this device, up to 1,000: sort any column, filter by mode, wor
 
 ### Recent runs
 
-Last 12 with mode, speed, accuracy, and consistency.
+Your last 60 runs, each with its mode, its length (the time you chose, for a timed test, and the time it took, for any other), its speed and accuracy, and Share. Sort them by date, speed, accuracy or duration.
 
 ## Settings
 

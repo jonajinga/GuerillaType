@@ -15,7 +15,7 @@ import { renderPerFingerD3 } from "../stats/viz-per-finger-d3.js";
 import { renderCharacterTable } from "../stats/viz-character-table.js";
 import { renderCharacterTableD3 } from "../stats/viz-character-table-d3.js";
 import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
-import { renderSessionsD3 } from "../stats/viz-sessions-d3.js";
+import { renderSessionsD3, runLength } from "../stats/viz-sessions-d3.js";
 import { mountHistory, applyPresetChange, buildRows } from "../stats/history.js";
 import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
 import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
@@ -839,7 +839,7 @@ if (sessions.length) {
         <table class="sessions-table">
           <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">acc</th><th class="r">cons</th><th></th></tr></thead>
           <tbody>
-          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(s.mode)} ${s.duration ? `· ${s.duration}s` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(s.mode)} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
           </tbody></table>`;
       await wireRowShare(sl);
     }

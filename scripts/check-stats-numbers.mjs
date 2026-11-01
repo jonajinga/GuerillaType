@@ -16,6 +16,9 @@
         and the guide name, with the newest inside the chart; flagged and
         empty runs are left out before the runs are numbered, and the
         line beside the heading counts them (B5, B6).
+     E. Recent runs show a timed test's length and every other run's
+        time taken, sort By duration on the time taken, and carry no
+        empty per-word chart (B7, B11).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -280,6 +283,36 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   const guide = await (await fetch(B + "/guide/")).text();
   chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
   chk(/Your last 100 runs plotted/.test(guide) && !/30 runs/.test(guide), "and so does the guide", (guide.match(/Your last \d+ runs[^<]*/) || [""])[0]);
+}
+
+/* ── E. Recent runs: a run's real length ──────────────────────────── */
+console.log("\n## E. Recent runs show a timed test's length and every other run's time taken, and sort on the time taken");
+{
+  /* The engine stores the timer setting (30) as `duration` for every
+     mode; only the timed test's is its length. */
+  const SEED_RECENT = `const now = Date.now();
+    const run = (i, mode, duration, ms) => ({ id: "s_r" + i, at: new Date(now - i * 60e3).toISOString(), mode, duration, wpm: 60 + i, raw: 62, acc: 96, cons: 80, chars: 100, ms });
+    x.sessions = [run(0, "words", 30, 5400), run(1, "time", 60, 60000), run(2, "quote", 30, 125000)];
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 3 });`;
+  await seed(SEED_RECENT);
+  await p.waitForSelector("#sessions-list .session-row", { timeout: 15000 }).catch(() => {});
+  const rows = () => p.evaluate(() => [...document.querySelectorAll("#sessions-list .session-row__mode")].map((e) => e.textContent.trim()));
+  let r = await rows();
+  chk(/^words · 5 s$/i.test(r[0]), "a words run typed in 5.4 seconds says 5 s, not the timer's 30", r[0]);
+  chk(/^time · 1 min$/i.test(r[1]), "a 60-second test says its length", r[1]);
+  chk(/^quote · 2 min 5 s$/i.test(r[2]), "a quote says the time it took", r[2]);
+  const spark = await p.evaluate(() => ({ text: /per-word/.test(document.getElementById("sessions-list").textContent), svgs: document.querySelectorAll("#sessions-list .session-row svg:not(.session-row__share-icon)").length }));
+  chk(!spark.text && spark.svgs === 0, "no row carries an empty per-word chart", JSON.stringify(spark));
+  await p.click('#sessions-list [data-sort="duration"]');
+  await p.waitForTimeout(300);
+  r = await rows();
+  chk(/^quote/i.test(r[0]) && /^time/i.test(r[1]) && /^words/i.test(r[2]), "By duration puts the longest run first, by the time it took", r.join(" | "));
+  await blockD3(true);
+  await seed(SEED_RECENT);
+  await p.waitForSelector("#sessions-list tbody tr", { timeout: 15000 }).catch(() => {});
+  r = await p.evaluate(() => [...document.querySelectorAll("#sessions-list tbody tr")].map((tr) => tr.children[1].textContent.trim().replace(/\s+/g, " ")));
+  chk(/words · 5 s$/i.test(r[0]) && /time · 1 min$/i.test(r[1]), "without d3, the table says the same", r.join(" | "));
+  await blockD3(false);
 }
 
 await b.close();
