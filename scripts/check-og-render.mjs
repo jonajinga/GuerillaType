@@ -317,11 +317,14 @@ const wantParas = book.chapters[0].paragraphs.slice(0, PARAS_PER_PAGE).map((p) =
 chk(!!bk && bk.text === wantParas, `a book page is ${PARAS_PER_PAGE} paragraphs, same as the practice page`);
 
 /* PARAS_PER_PAGE is duplicated: the practice page imports it from
-   engine/chapter-detect.js (it used to be a local const). If the two
-   ever drift, book cards would show a different page than the reader. */
-const detect = readFileSync(join(ROOT, "src", "assets", "js", "engine", "chapter-detect.js"), "utf8");
-const bootParas = /export const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(detect)
-  || /const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(readFileSync(join(ROOT, "src", "assets", "js", "pages", "practice-boot.js"), "utf8"));
+   engine/book-structure.js, which engine/chapter-detect.js passes on
+   (it used to be defined in chapter-detect.js, and before that a local
+   const). If the two ever drift, book cards would show a different page
+   than the reader. */
+const js = (...p) => readFileSync(join(ROOT, "src", "assets", "js", ...p), "utf8");
+const bootParas = /export const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(js("engine", "book-structure.js"))
+  || /export const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(js("engine", "chapter-detect.js"))
+  || /const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(js("pages", "practice-boot.js"));
 chk(!!bootParas && Number(bootParas[1]) === PARAS_PER_PAGE,
   "PARAS_PER_PAGE matches the practice page's constant", bootParas ? bootParas[1] : "not found");
 

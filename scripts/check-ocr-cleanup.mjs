@@ -596,9 +596,14 @@ console.log("\n## G. The practice page really is wired to it");
    targetFor() calls it. A helper wired into the engine and not into
    the page is this codebase's signature failure. */
 const boot = readFileSync(fileURLToPath(new URL("../src/assets/js/pages/practice-boot.js", import.meta.url)), "utf8");
-chk(/import\s*\{[^}]*\bcleanForDisplay\b[^}]*\}\s*from\s*"\.\.\/engine\/custom-text\.js"/.test(boot),
+/* Since 1 November 2026 the page loads the custom-text module when a
+   text of your own needs it (import("../engine/custom-text.js"), into
+   `customText`), not before the first text of every test; either form
+   is the engine's own function. */
+chk(/import\s*\{[^}]*\bcleanForDisplay\b[^}]*\}\s*from\s*"\.\.\/engine\/custom-text\.js"/.test(boot)
+  || (/import\(\s*"\.\.\/engine\/custom-text\.js"\s*\)\.then\(\(m\)\s*=>\s*\(customText\s*=\s*m\)\)/.test(boot)),
   "practice-boot.js imports cleanForDisplay from the engine");
-chk(/return\s+textToParagraphs\(\s*cleanForDisplay\(\s*segments\[idx\]\s*,\s*item\s*\)\s*\)/.test(boot),
+chk(/return\s+textToParagraphs\(\s*(customText\.)?cleanForDisplay\(\s*segments\[idx\]\s*,\s*item\s*\)\s*\)/.test(boot),
   "…and the custom segment it returns goes through it, with the saved record");
 /* Deliberately NOT in the shared helper: book mode uses
    textToParagraphs/normalizeTypeable too, nobody asked for OCR cleanup
