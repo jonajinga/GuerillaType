@@ -1,17 +1,17 @@
 /* The quotes page: the list and your collections (src/quotes.njk).
 
-   One row per quote: the quote, linked to its own page, its author, a
-   check if this profile has typed it, a heart if it is a favorite, and
-   Type. Every row is drawn once; the search and the length filters hide
-   the rows they rule out, so every quote's link stays in the page and
-   focus stays where it was. Favorite, rating, Save to my texts and Share
-   are on the quote's own page.
+   The rows are in the page's HTML: one per quote, the quote linked to its
+   own page, its author, a space kept for its marks, and Type. This adds a
+   check to the quotes this profile has typed and a heart to its
+   favorites, runs the search and the length filters (which hide the rows
+   they rule out, so focus stays where it was), picks one at random, and
+   clears the marks. Favorite, rating, Save to my texts and Share are on
+   the quote's own page.
 
    A collection is a list of quotes you choose, typed in the order you
    set. "Add quotes" on a collection turns each row's Type into Add or
    Remove until Done. */
 
-import { loadQuotes, bucket } from "../engine/quotes.js";
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
   addToCollection, removeFromCollection, reorderCollection, getCollection,
@@ -22,11 +22,11 @@ import { getActive, updateActive, markReset } from "../profiles.js";
 import { favoriteIds, ratingOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
 
-const list = document.getElementById("quotes-list");
 const search = document.getElementById("quote-search");
 const chips = [...document.querySelectorAll(".lib-chip[data-bucket]")];
 const randomBtn = document.getElementById("quote-random");
 const countEl = document.getElementById("quotes-count");
+const emptyEl = document.getElementById("quotes-empty");
 const favLink = document.getElementById("quote-favorites");
 const clearBtn = document.getElementById("quotes-clear-marks");
 const collsGrid = document.getElementById("collections-grid");
@@ -34,57 +34,47 @@ const collsBar = document.getElementById("quotes-collection-bar");
 const activeCollName = document.getElementById("active-collection-name");
 const activeCollCount = document.getElementById("active-collection-count");
 
-let allQuotes = [];
+/* Each row, and what the filters read: its length bucket, and its text,
+   author and tags. */
+const rows = [...document.querySelectorAll("#quotes-list .lib-item")].map((el) => {
+  const title = el.querySelector(".lib-item__title");
+  return {
+    el, id: el.dataset.id, bucket: el.dataset.bucket, text: title.textContent.trim(),
+    marks: el.querySelector(".lib-item__marks"), type: el.querySelector(".lib-item__type"),
+    hay: `${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ").toLowerCase(),
+  };
+});
+const byId = new Map(rows.map((r) => [r.id, r]));
+
 let bucketFilter = "all";
 let q = "";
 let collectingFor = null; // the collection "Add quotes" is filling
 let favSet = new Set();
 
 const progress = () => ((getActive().corpusProgress || {}).quote) || {};
-const typeHref = (id) => `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(id)}&from=quote`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /* "Favorites" is a filter beside the lengths rather than a length: the
    quotes this profile has made favorites, read again on each draw so a
    favorite added on a quote's page shows when you come back. */
-function matches(qt) {
-  if (bucketFilter === "favorites") { if (!favSet.has(qt.id)) return false; }
-  else if (bucketFilter !== "all" && bucket(qt) !== bucketFilter) return false;
-  return !q || qt._hay.includes(q);
+function matches(r) {
+  if (bucketFilter === "favorites") { if (!favSet.has(r.id)) return false; }
+  else if (bucketFilter !== "all" && r.bucket !== bucketFilter) return false;
+  return !q || r.hay.includes(q);
 }
 
-function actionHtml(qt, inColl) {
-  const id = htmlEscape(qt.id);
-  if (collectingFor) {
-    return inColl.has(qt.id)
-      ? `<button type="button" class="btn btn--small lib-item__type" data-action="coll-remove" data-id="${id}" aria-describedby="t-${id}">Remove</button>`
-      : `<button type="button" class="btn btn--small lib-item__type" data-action="coll-add" data-id="${id}" aria-describedby="t-${id}">Add</button>`;
-  }
-  return `<a class="btn btn--small lib-item__type" href="${typeHref(qt.id)}" aria-describedby="t-${id}">Type</a>`;
-}
-
-function rowHtml(qt, done, inColl) {
-  const id = htmlEscape(qt.id);
+/* The marks go in the space each row keeps for them, so nothing moves. */
+function mark() {
   const p = getActive();
-  const r = favSet.has(qt.id) ? ratingOf(p, qt.id) : 0;
-  const marks = (done ? `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>` : "")
-    + (favSet.has(qt.id) ? `<span class="lib-item__mark lib-item__mark--fav" role="img" aria-label="Favorite" data-tip="In your favorites${r ? `, rated ${r} of 5` : ""}">${icon("heart")}</span>` : "");
-  return `<li class="lib-item${done ? " is-done" : ""}" data-id="${id}">
-    <div class="lib-item__main">
-      <a class="lib-item__title" id="t-${id}" href="/quotes/${encodeURIComponent(qt.id)}/">${htmlEscape(qt.text)}</a>
-      ${qt.author ? `<p class="lib-item__line">${htmlEscape(qt.author)}</p>` : ""}
-    </div>
-    <span class="lib-item__marks">${marks}</span>
-    ${actionHtml(qt, inColl)}
-  </li>`;
-}
-
-function render() {
-  favSet = new Set(favoriteIds(getActive()));
+  favSet = new Set(favoriteIds(p));
   const done = progress();
-  const inColl = new Set(collectingFor ? (getCollection(collectingFor) || {}).ids || [] : []);
-  list.innerHTML = `<ul class="lib-list">${allQuotes.map((qt) => rowHtml(qt, !!done[qt.id], inColl)).join("")}</ul>
-    <p class="lib-empty" id="quotes-empty" hidden></p>`;
+  for (const r of rows) {
+    const typed = !!done[r.id], fav = favSet.has(r.id);
+    const rating = fav ? ratingOf(p, r.id) : 0;
+    r.el.classList.toggle("is-done", typed);
+    r.marks.innerHTML = (typed ? `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>` : "")
+      + (fav ? `<span class="lib-item__mark lib-item__mark--fav" role="img" aria-label="Favorite" data-tip="In your favorites${rating ? `, rated ${rating} of 5` : ""}">${icon("heart")}</span>` : "");
+  }
   filter();
 }
 
@@ -92,19 +82,16 @@ function render() {
 function filter() {
   const done = progress();
   let shown = 0, typed = 0;
-  list.querySelectorAll(".lib-item").forEach((li, i) => {
-    const ok = matches(allQuotes[i]);
-    li.hidden = !ok;
-    if (ok) { shown++; if (done[allQuotes[i].id]) typed++; }
-  });
-  countEl.textContent = plural(shown, "quote", "quotes") + (typed ? ` · ${typed} typed` : "");
-  const empty = document.getElementById("quotes-empty");
-  if (empty) {
-    empty.hidden = shown > 0;
-    empty.textContent = bucketFilter === "favorites" && !favSet.size
-      ? "No favorites yet. Open a quote and press its heart, or the heart on a quote's results card."
-      : "No quotes match your search.";
+  for (const r of rows) {
+    const ok = matches(r);
+    r.el.hidden = !ok;
+    if (ok) { shown++; if (done[r.id]) typed++; }
   }
+  countEl.textContent = plural(shown, "quote", "quotes") + (typed ? ` · ${typed} typed` : "");
+  emptyEl.hidden = shown > 0;
+  emptyEl.textContent = shown ? "" : bucketFilter === "favorites" && !favSet.size
+    ? "No favorites yet. Open a quote and press its heart, or the heart on a quote's results card."
+    : "No quotes match. Try fewer letters, or another length.";
   favLink.hidden = !(bucketFilter === "favorites" && favSet.size);
   clearBtn.hidden = Object.keys(done).length === 0;
 }
@@ -117,9 +104,9 @@ chips.forEach((b) => b.addEventListener("click", () => {
 search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); filter(); });
 
 randomBtn.addEventListener("click", () => {
-  const shown = allQuotes.filter(matches);
+  const shown = rows.filter((r) => !r.el.hidden);
   if (!shown.length) return;
-  window.location.href = typeHref(shown[Math.floor(Math.random() * shown.length)].id);
+  window.location.href = shown[Math.floor(Math.random() * shown.length)].type.getAttribute("href");
 });
 
 clearBtn.addEventListener("click", async () => {
@@ -138,26 +125,48 @@ clearBtn.addEventListener("click", async () => {
     return markReset(p, "corpus:quote");
   });
   toast(`Cleared your marks on ${plural(total, "quote", "quotes")}.`);
-  render();
+  mark();
 });
 
-list.addEventListener("click", (e) => {
+/* ── Adding quotes to a collection ───────────────────────────────── */
+
+/* While a collection is being filled, each row's Type is a button that
+   adds the quote to it or removes it; Done puts Type back. */
+function setActions() {
+  const inColl = new Set(collectingFor ? (getCollection(collectingFor) || {}).ids || [] : []);
+  for (const r of rows) {
+    const old = r.el.querySelector(".lib-item__type");
+    let next;
+    if (collectingFor) {
+      next = document.createElement("button");
+      next.type = "button";
+      next.dataset.action = inColl.has(r.id) ? "coll-remove" : "coll-add";
+      next.textContent = inColl.has(r.id) ? "Remove" : "Add";
+    } else {
+      next = r.type;
+    }
+    if (old === next) continue;
+    next.className = "btn btn--small lib-item__type";
+    next.setAttribute("aria-describedby", `t-${r.id}`);
+    old.replaceWith(next);
+  }
+}
+
+document.getElementById("quotes-list").addEventListener("click", (e) => {
   const btn = e.target.closest("[data-action]");
   if (!btn || !collectingFor) return;
   const c = getCollection(collectingFor);
+  const id = btn.closest(".lib-item").dataset.id;
   if (!c) return;
-  if (btn.dataset.action === "coll-add") addToCollection(collectingFor, btn.dataset.id);
-  else removeFromCollection(collectingFor, btn.dataset.id);
-  // Swap the one button, so focus stays on the row.
   const adding = btn.dataset.action === "coll-add";
+  if (adding) addToCollection(collectingFor, id);
+  else removeFromCollection(collectingFor, id);
   btn.dataset.action = adding ? "coll-remove" : "coll-add";
   btn.textContent = adding ? "Remove" : "Add";
   toast(adding ? `Added to "${c.name}".` : `Removed from "${c.name}".`);
   syncCollectingBar();
   renderCollections();
 });
-
-/* ── Adding quotes to a collection ───────────────────────────────── */
 
 function syncCollectingBar() {
   const c = collectingFor && getCollection(collectingFor);
@@ -170,7 +179,7 @@ function syncCollectingBar() {
 function setCollecting(id) {
   collectingFor = id && getCollection(id) ? id : null;
   syncCollectingBar();
-  render();
+  setActions();
   renderCollections();
   if (collectingFor) {
     collsBar.scrollIntoView({ block: "center" });
@@ -180,8 +189,8 @@ function setCollecting(id) {
 document.getElementById("quotes-clear-collection").addEventListener("click", () => {
   const id = collectingFor;
   setCollecting(null);
-  const card = id && collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] [data-coll="edit"]`);
-  if (card) card.focus();
+  const edit = id && collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] [data-coll="edit"]`);
+  if (edit) edit.focus();
 });
 
 /* ── Your collections ─────────────────────────────────────────────── */
@@ -193,7 +202,7 @@ function renderCollections() {
     return;
   }
   collsGrid.innerHTML = colls.map((c) => {
-    const items = c.ids.map((qid) => allQuotes.find((x) => x.id === qid)).filter(Boolean);
+    const items = c.ids.map((qid) => byId.get(qid)).filter(Boolean);
     const id = htmlEscape(c.id);
     return `
       <article class="collection" data-id="${id}">
@@ -225,23 +234,22 @@ function renderCollections() {
 collsGrid.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-coll]");
   if (!btn) return;
-  const card = btn.closest(".collection");
-  const id = card.dataset.id;
+  const id = btn.closest(".collection").dataset.id;
   const li = btn.closest("li[data-qid]");
   const act = btn.dataset.coll;
+  const sel = (s) => collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] ${s}`);
   if (act === "up" || act === "down") {
     const idx = Number(li.dataset.idx);
     reorderCollection(id, idx, act === "up" ? idx - 1 : idx + 1);
     renderCollections();
-    // Keep focus on the same button of the quote that moved.
-    const moved = collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] li[data-qid="${CSS.escape(li.dataset.qid)}"] [data-coll="${act}"]`);
-    if (moved && !moved.disabled) moved.focus();
-    else if (moved) moved.closest("li").querySelector("[data-coll]:not([disabled])").focus();
+    // Focus stays with the quote that moved, on the same button if it can.
+    const moved = sel(`li[data-qid="${CSS.escape(li.dataset.qid)}"]`);
+    if (moved) (moved.querySelector(`[data-coll="${act}"]:not([disabled])`) || moved.querySelector("[data-coll]:not([disabled])")).focus();
   } else if (act === "remove") {
     removeFromCollection(id, li.dataset.qid);
     renderCollections();
-    if (collectingFor === id) { syncCollectingBar(); render(); }
-    const again = collsGrid.querySelector(`.collection[data-id="${CSS.escape(id)}"] [data-coll="edit"]`);
+    if (collectingFor === id) { syncCollectingBar(); setActions(); }
+    const again = sel('[data-coll="edit"]');
     if (again) again.focus();
   } else if (act === "edit") {
     setCollecting(collectingFor === id ? null : id);
@@ -277,16 +285,9 @@ document.getElementById("collection-new").addEventListener("click", async () => 
 });
 
 /* Back to this page from a quote's page or a test: the browser may show
-   it from memory, so draw the marks and favorites again. */
-window.addEventListener("pageshow", (e) => { if (e.persisted && allQuotes.length) { render(); renderCollections(); } });
-
-(async () => {
-  try {
-    allQuotes = await loadQuotes();
-    for (const qt of allQuotes) qt._hay = `${qt.text} ${qt.author || ""} ${(qt.tags || []).join(" ")}`.toLowerCase();
-    render();
-    renderCollections();
-  } catch {
-    list.innerHTML = `<p class="lib-empty">The quotes did not load. Reload the page to try again.</p>`;
-  }
-})();
+   it from memory, so draw the marks, favorites and collections again. A
+   search the browser kept in the field is applied too. */
+window.addEventListener("pageshow", (e) => { if (e.persisted) { mark(); renderCollections(); } });
+q = search.value.trim().toLowerCase();
+mark();
+renderCollections();

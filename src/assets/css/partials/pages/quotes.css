@@ -63,12 +63,9 @@
 .lib-collecting p{margin:0}
 
 /* ── The list ─────────────────────────────────────────────────────── */
-/* A list drawn by its script holds a screen's height until it arrives,
-   so what follows starts below the fold and the list's arrival moves
-   nothing on screen (a layout shift of about 0.19 on a phone without
-   it, Lighthouse, 31 October). */
-#corpus-list:empty,#quotes-list:empty{min-height:100vh}
-
+/* Every list is in its page's HTML (it was drawn by a script from a JSON
+   file until 1 November 2026, which made it a phone's largest paint, two
+   seconds late, and needed a screen-tall placeholder to hold still). */
 .lib-list{list-style:none;margin:0;padding:0}
 .lib-item{
   display:grid;grid-template-columns:minmax(0, 1fr) auto auto;align-items:center;gap:var(--space-3);
@@ -93,7 +90,10 @@
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
   margin:.15rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45;color:var(--fg-2);
 }
-.lib-item__marks{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--fg-1)}
+/* The marks arrive with the script, into a space kept for them (a check,
+   and on a quote a heart), so the title beside them does not rewrap. */
+.lib-item__marks{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--space-2);min-width:16px;color:var(--fg-1)}
+#quotes-list .lib-item__marks{min-width:calc(32px + var(--space-2))}
 .lib-item__mark{display:inline-flex}
 .lib-item__mark .icon{width:16px;height:16px}
 .lib-item__mark--fav .icon{fill:currentColor}
@@ -108,6 +108,10 @@
 /* A book's row: how far you are, in a space kept for it so the
    figure's arrival moves nothing. */
 .library-row{grid-template-columns:minmax(0, 1fr) auto}
+/* One line, cut short if it must: on a phone the line wrapped one way in
+   the stand-in font and another in Inter, and the rows moved when the
+   fonts arrived. */
+.library-row .lib-item__line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .library-row__progress{
   display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem;min-width:4.5rem;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;

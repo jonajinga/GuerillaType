@@ -2,23 +2,24 @@
 layout: layouts/base.njk
 title: "Quotes"
 description: "Browse every quote in the library. Pick the one you want to type, or build a collection of favorites."
-preloadData: ["/data/quotes.json"]
 ---
 <header class="page__head">
   <h1>Quotes</h1>
 </header>
 
 {# A calm list (the owner's request of 1 November 2026): a search, the
-   length filters, a random pick, and one row per quote. A row is the
-   quote, linked to its own page, its author, its marks and Type. The
-   rest of what a quote offers (favorite, rating, Save to my texts,
-   Share) is on its page. quotes-boot.js draws the rows. #}
+   length filters, a random pick, and one row per quote, in the HTML so
+   it shows with the page. A row is the quote, linked to its own page,
+   its author, a space kept for its marks, and Type. The rest of what a
+   quote offers (favorite, rating, Save to my texts, Share) is on its
+   page. quotes-boot.js adds the marks, runs the filters and keeps the
+   collections. #}
 <div class="lib-tools">
   <div class="lib-tools__row">
     <label class="lib-search">
       {% inlineSvg "search" %}
       <span class="visually-hidden">Search quotes</span>
-      <input type="search" id="quote-search" placeholder="Search quotes, authors and tags" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input type="search" id="quote-search" placeholder="Search quotes and authors" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <button type="button" class="btn" id="quote-random" data-tip="Type a quote picked at random from the ones shown">{% inlineSvg "shuffle" %}<span>Random quote</span></button>
   </div>
@@ -32,7 +33,7 @@ preloadData: ["/data/quotes.json"]
 </div>
 
 <div class="lib-summary">
-  <p class="lib-summary__count" id="quotes-count" aria-live="polite"></p>
+  <p class="lib-summary__count" id="quotes-count" aria-live="polite">{{ quotes.length }} quotes</p>
   <a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
   <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>
 </div>
@@ -42,7 +43,23 @@ preloadData: ["/data/quotes.json"]
   <button type="button" class="btn btn--small btn--primary" id="quotes-clear-collection">Done</button>
 </div>
 
-<div id="quotes-list" class="lib-list-host"></div>
+<div id="quotes-list" class="lib-list-host">
+  <ul class="lib-list">
+    {%- for q in quotes %}
+    {#- The practice page's own lengths (engine/quotes.js, bucket). #}
+    {%- set n = q.text | length %}
+    <li class="lib-item" data-id="{{ q.id }}" data-bucket="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}"{% if q.tags and q.tags.length %} data-more="{{ q.tags | join(' ') }}"{% endif %}>
+      <div class="lib-item__main">
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/quotes/{{ q.id }}/">{{ q.text }}</a>
+        {%- if q.author %}<p class="lib-item__line">{{ q.author }}</p>{% endif %}
+      </div>
+      <span class="lib-item__marks"></span>
+      <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote" aria-describedby="t-{{ q.id }}">Type</a>
+    </li>
+    {%- endfor %}
+  </ul>
+  <p class="lib-empty" id="quotes-empty" hidden></p>
+</div>
 
 <p class="lib-suggest">Know a public-domain quote that belongs here? <a href="/contact/?about=type&amp;kind=quote">Suggest a quote</a>.</p>
 

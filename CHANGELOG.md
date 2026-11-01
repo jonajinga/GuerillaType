@@ -20,7 +20,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## A quieter library (2026-11-01)
 
 - The library's lists are lists now, not tables. Books, quotes, poems, idioms, fables and word lists each show one row per piece: its title, which opens its page, one quiet line under it (the author, a meaning, a source), a check if you have typed it, a heart if it is a favorite, and Type. The expanding rows, the column headings, the Open, Save and Reset buttons on every row and the ▸ ▾ ✓ ♥ characters are gone; the icons are Lucide's.
-- The search on the poetry, idioms and parables pages works. It did nothing before.
+- The search on the poetry, idioms and parables pages works: it reads titles, poets, meanings, sources, morals and tags. It did nothing before.
+- The lists of quotes, poems, idioms and parables come with the page instead of a moment after it. A script drew them from a file of every piece, which the browser fetched afresh on every visit (the parables' file is 250 KB); on a phone the list was the page's largest paint, and it arrived two seconds late.
 - The library's 22 genre, era and length buttons are three menus: All genres, All eras, Any length. A book's row shows how far you are once you start it, and a check when you finish.
 - A quote's page shows the quote once, as its title, in the book face. The idiom's page does the same. Under it: Type this, then Save to my texts and Share as small icon buttons that name themselves on hover or focus; on a quote, the heart and the five stars on a line of their own. The rules between the parts are gone.
 - Previous and Next sit at the foot of each piece, and "Typed · 54 wpm" between them when you have typed it, with an eraser that takes the mark off. That eraser takes over from the Reset button the list's rows had; Clear all marks, above each list, still clears them all.

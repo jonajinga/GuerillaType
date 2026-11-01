@@ -220,9 +220,8 @@ const hubs = [...new Set([...one].filter((u) => !u.includes("?")))];
 for (const u of hubs) {
   await page.goto(B + u, { waitUntil: "load" });
   await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
-  if (await page.$("[data-corpus-url]")) {
-    await page.waitForFunction(() => document.querySelector("#corpus-list a[href]"), null, { timeout: 10000 }).catch(() => {});
-  }
+  /* The library's lists are in their pages' HTML since 1 November 2026;
+     they were drawn by a script, which this waited for. */
   const hrefs = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")));
   for (const h of hrefs) { const n = norm(h, u); if (n) two.add(n); }
 }
