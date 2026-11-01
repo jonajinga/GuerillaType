@@ -26,6 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Export settings and Import settings, under Profile, save the settings alone to a small file and load them back, on this device or another.
 - The pace cursor can race your last run, your average today, or your best among the runs that carry a result tag you choose, beside your average, your best and a speed you choose.
 - Race your last try on Repeat, under Settings, Practice: press Repeat and a pace cursor moves at the speed of the try you just finished. It starts off.
+- Settings shows the pace cursor's speed box only when A speed I choose is picked, and its tag only for a tag; the speed box used to show whatever was picked.
 - A new group in Settings, How the text looks, with six choices, all off to start: smooth line scrolling, the current word on a soft band, flipped colors (the text to type bright, the typed text dim), colorful words in the theme's accent, a fade or a glow on each typed letter, and every line of a word test shown at once. None of them moves the text, colorful words stay easy to read in every theme, and a system set to reduce motion gets no sliding, fading or glow.
 - The on-screen keyboard can light each key for a moment as you press it, or nothing at all, besides the next key as before (Settings, Visual aids, What the keyboard lights), and Keyboard size draws it from half its width to all of it.
 
