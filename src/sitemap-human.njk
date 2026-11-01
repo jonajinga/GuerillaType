@@ -76,6 +76,16 @@ description: "Every page on GuerillaType, in one list."
     </ul>
   </details>
 
+  <details class="sitemap-section" open>
+    <summary><h2>Games</h2></summary>
+    <p><a href="/games/">All games</a>: each keeps your best score.</p>
+    <ul>
+      {% for g in games %}
+      <li><a href="{{ g.url }}">{{ g.title }}</a>: {{ g.hook }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+
   {# Only in builds with accounts: the boards live in the account
      service, and a build without it has no /leaderboards/ page. #}
   {% if site.accounts.enabled %}
