@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The header stays put, and a phone's test controls move into it (2026-11-01)
+
+- The header no longer fades or scrolls away when you start typing. On a phone the page used to scroll as the header went, so the text jumped as a run began; now nothing moves.
+- On a phone, the test's controls sit in the header beside the mark: the button that names the test (or the way back to a lesson, book or list), Restart, the keyboard and More. The row they had of their own is gone, so the text starts right under the header, and they stay in view while you type.
+- Search is no longer in a phone's header. It is in the Menu at the bottom of the screen, and on the typing test in More, on a phone and a computer. Ctrl K and / still open it.
+- The counter says "1 second left" and "1 second elapsed", not "1 seconds".
+
 ## A lighter stylesheet for every page (2026-11-01)
 
 - Each page now waits for less styling before it appears: the shared stylesheet holds only what every page uses, and each kind of page adds one small sheet of its own. The home page's styling went from 53 KB to 40 KB, a book or quote page's to 43 KB. Nothing looks different; every kind of page was compared pixel by pixel, at phone and desktop sizes, light and dark.

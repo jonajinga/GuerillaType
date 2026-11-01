@@ -263,7 +263,7 @@ The owner answered these in rounds on 31 October. They settle decision 1 above a
 
 **Behaving like an app on a phone**
 
-36. **The header scrolls away while typing on a phone**, and returns when the run ends (on desktops it fades, decision 18).
+36. **The header scrolls away while typing on a phone**, and returns when the run ends (on desktops it fades, decision 18). *Replaced on 1 November 2026, at the owner's request: the header stays at every width, because letting it go moved the page as a run began. On a phone the test's controls sit in the header's row, and Search moved from a phone's header to the Menu and the test's More menu.*
 37. **The install offer after a finished run, and a permanent "Install the app" row in the menu**; dismissing the offer hides it for good.
 38. **Haptics off by default**, a switch in Settings: a short buzz on a mistake where the phone supports it.
 39. **The on-screen keyboard off by default everywhere**, lessons included (decision 20), one click away and remembered.

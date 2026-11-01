@@ -15,7 +15,6 @@
   position:sticky;top:0;z-index:50;
   background:var(--bg-0);
   border-bottom:1px solid var(--rule-soft);
-  transition:opacity var(--t-fast) var(--ease);
 }
 .site-header__inner{
   display:flex;align-items:center;gap:var(--space-4);
@@ -152,19 +151,20 @@
   .header-menu{display:inline-flex}
 }
 
-/* ---- While a test runs (decision 18 on desktops, 36 on phones) ----
-   body[data-running] is set by the typing engine and every game from
-   the first key to the end of the run (assets/js/util/run-state.js). */
-@media (min-width:768px){
-  body[data-running] .site-header:not(:focus-within):not([data-awake]){opacity:.06}
-}
-/* On a phone the header does not fade: it scrolls away with the page
-   while the text has focus, and comes back when the run ends. */
+/* ---- While a test runs ----
+   The header stays, at every width (the owner's request of 1 November
+   2026). It used to fade on a computer and scroll away on a phone when
+   the text took focus, and the page moved with it as a run began. */
+
+/* ---- A phone's header: the mark, and the test's controls beside it ----
+   The slot holds the typing test's bar below 768 px (typing-shell.njk
+   moves it in); Search lives in the Menu and in the test's More menu. */
+.site-header__slot{display:none}
 @media (max-width:767px){
-  body[data-header-away] .site-header{position:relative}
-}
-@media (prefers-reduced-motion:reduce){
-  .site-header{transition:none}
+  .site-header__inner{gap:var(--space-2)}
+  .site-header__slot{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+  .site-header__slot:empty{display:none}
+  .header-search{display:none}
 }
 
 /* ---- The bottom bar (phones in portrait) ---- */

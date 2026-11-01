@@ -860,8 +860,9 @@ export class TypingEngine {
       if (tel) {
         if (this.mode === "time" || this.mode === "tape" || this.timed) {
           const remain = Math.max(0, this.duration - (ms || 0));
-          tel.textContent = String(Math.ceil(remain / 1000));
-          if (tlb) tlb.textContent = "seconds left";
+          const secs = Math.ceil(remain / 1000);
+          tel.textContent = String(secs);
+          if (tlb) tlb.textContent = secs === 1 ? "second left" : "seconds left";
         } else if (this.mode === "words") {
           /* The words left (plans/app.md, decision 15): the words not yet
              finished, the one under the cursor included. */
@@ -874,8 +875,9 @@ export class TypingEngine {
           tel.textContent = `${pct}%`;
           if (tlb) tlb.textContent = "complete";
         } else {
-          tel.textContent = String(Math.round((ms || 0) / 1000));
-          if (tlb) tlb.textContent = "seconds elapsed";
+          const secs = Math.round((ms || 0) / 1000);
+          tel.textContent = String(secs);
+          if (tlb) tlb.textContent = secs === 1 ? "second elapsed" : "seconds elapsed";
         }
       }
     }

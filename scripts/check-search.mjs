@@ -7,9 +7,10 @@
    What must hold:
      A. The header's Search. From 1024 px a field-like button: one fill
         holding the icon, "Search" and the shortcut, with no border, no
-        outline and no key cap drawn round the shortcut. Below 1024 px an
-        icon button at least 44 by 44, named Search. The phone menu's
-        Search row has no border either.
+        outline and no key cap drawn round the shortcut. From 768 to
+        1023 px an icon button at least 44 by 44, named Search. On a
+        phone none: Search is in the Menu, whose row has no border, and
+        in the test's More menu (the owner's request of 1 November 2026).
      B. Fast to open and type into. Ctrl+K opens the dialog with focus
         already in the field, so the keys typed straight after it land
         there. "/" opens it on a page without a typing test; on the
@@ -111,12 +112,21 @@ console.log("\nA. the header's Search");
       const vis = (el) => getComputedStyle(el).display !== "none";
       return { w: Math.round(r.width), h: Math.round(r.height), label: vis(b.querySelector(".header-search__label")), key: vis(b.querySelector(".header-search__key")), border: getComputedStyle(b).borderTopWidth };
     });
-    chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
+    if (touch) chk(t.w === 0 && t.h === 0, `at ${w} px: no Search in the header (it is in the Menu and the test's More menu)`, JSON.stringify(t));
+    else chk(!t.label && !t.key && t.w >= 44 && t.h >= 44 && t.border === "0px", `at ${w} px: an icon button, at least 44 by 44`, JSON.stringify(t));
     if (touch) {
       await q.click(".tab-bar__tab--menu");
       await q.waitForTimeout(200);
       const row = await q.evaluate(() => { const b = document.querySelector("[data-menu-search]"); const cs = getComputedStyle(b); return { border: cs.borderTopWidth, fill: cs.backgroundColor }; });
       chk(row.border === "0px" && row.fill !== "rgba(0, 0, 0, 0)", "the phone menu's Search row is a fill with no border", JSON.stringify(row));
+      // The test's More menu holds Search too, on a phone and a computer.
+      await q.goto(B + "/practice/", { waitUntil: "load" });
+      await q.tap("#tt-more");
+      await q.waitForTimeout(200);
+      await q.tap("#tt-search");
+      await q.waitForTimeout(300);
+      const fromMore = await q.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement.className }));
+      chk(fromMore.open && /site-search__input/.test(fromMore.focus), "Search in the test's More menu opens it, with focus in the field", JSON.stringify(fromMore));
     }
     await c.close();
   }
@@ -349,7 +359,9 @@ console.log("\nH. on a phone");
   });
   const p = await ctx.newPage(); watch(p, "H");
   await p.goto(B + "/about/", { waitUntil: "load" });
-  await p.tap("#header-search");
+  await p.tap(".tab-bar__tab--menu");
+  await p.waitForTimeout(200);
+  await p.tap("[data-menu-search]");
   await p.waitForTimeout(250);
   const full = await p.evaluate(() => { const r = document.getElementById("site-search").getBoundingClientRect(); const f = document.querySelector(".site-search__input").getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), fieldTop: Math.round(f.top), focus: document.activeElement.className }; });
   chk(full.top === 0 && full.left === 0 && full.w === 390 && full.h === 844 && full.fieldTop < 56 && /site-search__input/.test(full.focus), "it covers the screen, the field at the top with focus", JSON.stringify(full));

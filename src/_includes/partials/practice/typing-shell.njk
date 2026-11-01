@@ -10,8 +10,9 @@
      punctuation and numbers, the word list), and three buttons
      (restart, the on-screen keyboard, and More). On a phone the mode
      bar folds into one button that opens the same groups in a bottom
-     sheet. Quiet until hovered or focused, and gone while a run is
-     going (test-bar.css);
+     sheet, and the bar sits in the header's row. Quiet until hovered
+     or focused; on a computer gone while a run is going, on a phone
+     always there, with the header (test-bar.css);
    - for a lesson, challenge, book, poem or text of your own, its title
      on one line;
    - the text, with the timer or the words left above it while a run is
@@ -220,6 +221,13 @@
             <span class="more-menu__icon">{% inlineSvg "maximize" %}</span>
             <span class="more-menu__label">Full screen</span>
           </button>
+          {#- Search lives here and in the Menu, not in a phone's header
+              (the owner's request of 1 November 2026). Ctrl K and / open
+              it too. -#}
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-search" tabindex="-1" onclick="window.openSearch && window.openSearch()">
+            <span class="more-menu__icon">{% inlineSvg "search" %}</span>
+            <span class="more-menu__label">Search</span>
+          </button>
           <a class="more-menu__item" role="menuitem" href="/settings/" tabindex="-1">
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
             <span class="more-menu__label">Typing settings</span>
@@ -236,6 +244,30 @@
       </div>
     </div>
   </div>
+
+  {# On a phone the bar sits in the header's own row (header.njk, the
+     slot): the room a bar of its own took goes to the text (the owner's
+     request of 1 November 2026). Moved here, before the first paint, and
+     back into the page above 768 px. A comment marks its place in the
+     page. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, bar = d.getElementById("tt-bar"), slot = d.getElementById("header-slot");
+        if (!bar || !slot || !window.matchMedia) return;
+        var mq = window.matchMedia("(max-width: 767px)"), mark = d.createComment("tt-bar");
+        bar.parentNode.insertBefore(mark, bar);
+        bar._ttHome = mark;
+        var place = function(){
+          if (mq.matches) { if (bar.parentNode !== slot) slot.appendChild(bar); }
+          else if (bar.parentNode === slot) mark.parentNode.insertBefore(bar, mark);
+          d.documentElement.toggleAttribute("data-bar-in-header", mq.matches);
+        };
+        place();
+        if (mq.addEventListener) mq.addEventListener("change", place); else mq.addListener(place);
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
 
   {# The test the page will start, before the first paint, so the bar
      never shows one test and then another: the one in the address, or
@@ -323,7 +355,10 @@
           var t = d.createElement("h2"); t.className = "tt-head__title " + titleClass;
           if (title) t.textContent = title; else t.innerHTML = "&nbsp;";
           h.appendChild(t);
-          bar.parentNode.insertBefore(h, bar.nextSibling);
+          /* After the bar's place in the page: on a phone the bar itself
+             is in the header, and its place is marked (the script above). */
+          var at = bar._ttHome && bar.parentNode !== bar._ttHome.parentNode ? bar._ttHome : bar;
+          at.parentNode.insertBefore(h, at.nextSibling);
         };
         if (q.has("ranked")) return;
         if (q.has("challenge")) put("tt-challenge-header", "tt-attribution__title", false, "");

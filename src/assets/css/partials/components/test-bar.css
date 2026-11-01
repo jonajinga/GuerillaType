@@ -59,6 +59,23 @@ body[data-running] .test-bar{opacity:0;pointer-events:none}
 body[data-running] .site-header[data-awake] ~ .site-main .test-bar,
 body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
 
+/* ---- On a phone, in the header's row ----
+   typing-shell.njk moves the bar into the header below 768 px (the
+   owner's request of 1 November 2026): the mark, then the way back or
+   the mode, then restart, the keyboard and More, in one 56 px row, and
+   the text starts right under the header. It stays there, with the
+   header, while a run goes: nothing above the text moves. */
+.site-header__slot .test-bar{width:100%;max-width:none;min-height:44px;margin:0;padding:0;gap:var(--space-2)}
+body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
+.site-header__slot .test-bar__actions{margin-left:auto}
+/* The narrowest phones: room for "Time · 30 s" in full beside the mark
+   and the three buttons, from the header's own padding. */
+@media (max-width:360px){
+  html[data-bar-in-header] .site-header__inner{padding-left:max(var(--space-2), env(safe-area-inset-left));padding-right:max(var(--space-2), env(safe-area-inset-right));gap:var(--space-1)}
+  .site-header__slot .test-bar{gap:var(--space-1)}
+  .site-header__slot .test-bar__actions{gap:0}
+}
+
 /* ---- The mode bar ---- */
 .mode-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-width:0}
 .mode-bar__group,.mode-bar__cluster{display:inline-flex;align-items:center;gap:2px;flex:none}

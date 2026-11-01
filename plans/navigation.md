@@ -301,6 +301,7 @@ From 768 px wide (decision 2's "width where the four sections fit"; see below), 
   - Escape closes the panel and returns focus to its button (today focus falls to the page body).
   - Tab past the last link closes the panel and moves to the next section button.
 - **Tab order from page load:** skip link, logo, Practice, Learn, Library, You, Search, theme, then the page: 8 stops (today 14).
+- **Superseded on 1 November 2026** (the owner's request): the header stays at every width, during a test or not, because letting it go moved the page as a run began. On a phone the test's controls (the way back or the mode, Restart, the keyboard, More) sit in the header's row, and Search is in the Menu and the test's More menu, not a phone's header. The two notes below describe what was built before.
 - **During a test** (decision 18): on the first keystroke the header fades to near invisible. It comes back on mouse movement, when the run ends, and whenever focus enters it (`:focus-within`), so a keyboard user who Shift+Tabs out of the text always sees where focus is (WCAG 2.4.11).
   - Panels still open by click during a run; the run keeps going, as it does today when focus leaves the text.
   - Escape closes an open panel first. Only when nothing is open does Escape end the test.

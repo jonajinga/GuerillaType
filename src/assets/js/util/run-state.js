@@ -3,8 +3,8 @@
 
    The typing engine (practice page, home page) and every game set it
    through here, and the navigation reads it (plans/navigation.md,
-   sections 5 and 7): the desktop header fades, the phone header scrolls
-   away, and the bottom bar steps aside. Nothing else about a run lives
+   sections 5 and 7): a computer's test bar and the phone's bottom bar
+   step aside. The header stays (the owner's request of 1 November 2026). Nothing else about a run lives
    here; the engine and the games keep their own state. */
 export function setRunning(on) {
   const b = typeof document !== "undefined" && document.body;

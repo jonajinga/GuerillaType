@@ -30,12 +30,13 @@
         section's main page; on its own page it scrolls to the top. Menu
         opens the phone menu, marks the tab while open, and returns
         focus to it on close.
-     F. The header while typing. At 1440x900 it fades to at most 0.1 on
-        the first key and comes back to 1 on a mouse move, on Shift+Tab
-        into it, and when the run ends. On a 390x844 phone, once the
-        text has focus the header is scrolled away and the text starts
-        within 8 px of the top of the visible area (below the fixed
-        toolbar); it is back at the end of the run.
+     F. The header while typing (the owner's request of 1 November
+        2026: always shown, so nothing moves as a run begins). At
+        1440x900 it stays at full strength through the first keys, and
+        the test bar, which is in the page, still steps aside and comes
+        back on a mouse move. On a 390x844 phone the test bar is in the
+        header's row; tapping the text and typing moves neither the
+        header nor the text, and the bar stays in view.
      G. The run mark is shared: a game sets body[data-running] while it
         runs, which hides the bar, and clears it when it ends.
      H. The Library tab opens a sheet (the owner's request of 1
@@ -342,28 +343,29 @@ console.log("\nF. the header while typing");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
   const p = await ctx.newPage(); watch(p, "F desktop");
   const op = () => p.evaluate(() => Number(getComputedStyle(document.getElementById("site-header")).opacity));
+  const barOp = () => p.evaluate(() => Number(getComputedStyle(document.getElementById("tt-bar")).opacity));
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
   await p.waitForTimeout(400);
   chk(await op() === 1, "before a run the header is fully there");
+  const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-stage").getBoundingClientRect().top));
   await p.keyboard.type("the", { delay: 60 });
   await p.waitForTimeout(300);
-  const faded = await op();
-  chk(faded <= 0.1, "on the first key it fades to 0.1 or less", faded);
+  chk(await op() === 1, "on the first key it stays at full strength", await op());
+  chk(await p.evaluate(() => !document.querySelector(".site-header #tt-bar")), "on a computer the test bar is in the page, not the header");
+  chk(await barOp() <= 0.1, "and the bar steps aside while the run goes", await barOp());
   await p.mouse.move(300, 300);
   await p.mouse.move(340, 320);
   await p.waitForTimeout(300);
-  chk(await op() === 1, "a mouse move brings it back", await op());
+  chk(await barOp() === 1, "a mouse move brings the bar back", await barOp());
   await p.keyboard.type(" a", { delay: 60 });
   await p.waitForTimeout(300);
-  chk(await op() <= 0.1, "the next key fades it again", await op());
-  await p.evaluate(() => document.getElementById("header-theme").focus());
-  await p.waitForTimeout(300);
-  chk(await op() === 1, "focus inside it brings it back (Shift+Tab out of the text)", await op());
+  const top1 = await p.evaluate(() => Math.round(document.getElementById("tt-stage").getBoundingClientRect().top));
+  chk(await op() === 1 && top1 === top0, "the header stays and the text has not moved", `${await op()} ${top0} -> ${top1}`);
   await p.focus("#tt-input");
   await p.keyboard.press("Escape");
   await p.waitForTimeout(500);
-  chk(await op() === 1 && !(await p.evaluate(() => document.body.hasAttribute("data-running"))), "when the run ends it is fully back", await op());
+  chk(await op() === 1 && !(await p.evaluate(() => document.body.hasAttribute("data-running"))), "when the run ends it is still there", await op());
   await ctx.close();
 
   const ph = await phoneCtx();
@@ -371,28 +373,32 @@ console.log("\nF. the header while typing");
   await q.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await q.waitForSelector(".tt-char", { timeout: 15000 });
   await q.waitForTimeout(300);
+  const where = () => q.evaluate(() => {
+    const h = document.getElementById("site-header").getBoundingClientRect();
+    const bar = document.getElementById("tt-bar");
+    const text = document.getElementById("tt-stage").getBoundingClientRect();
+    return { headerTop: Math.round(h.top), headerBottom: Math.round(h.bottom), text: Math.round(text.top), scroll: Math.round(scrollY),
+      barInHeader: !!document.querySelector(".site-header #tt-bar"), barOp: Number(getComputedStyle(bar).opacity), focus: document.activeElement.id };
+  });
+  const w0 = await where();
+  chk(w0.barInHeader && w0.headerTop === 0, "on a phone the test bar sits in the header's row", JSON.stringify(w0));
   await q.tap("#tt-text");
   await q.waitForTimeout(400);
-  const away = await q.evaluate(() => {
-    const h = document.getElementById("site-header").getBoundingClientRect();
-    const bar = document.querySelector("#tt-bar");
-    const barBottom = bar && getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().bottom : 0;
-    const text = document.getElementById("tt-stage").getBoundingClientRect();
-    return { focus: document.activeElement.id, headerBottom: Math.round(h.bottom), gap: Math.round(text.top - barBottom), away: document.body.hasAttribute("data-header-away") };
-  });
-  chk(away.focus === "tt-input" && away.away && away.headerBottom <= 0, "once the text has focus, the header has scrolled away", JSON.stringify(away));
-  chk(away.gap >= -1 && away.gap <= 8, "and the text starts within 8 px of the top of the visible area", JSON.stringify(away));
+  const w1 = await where();
+  chk(w1.focus === "tt-input" && w1.headerTop === 0 && w1.text === w0.text && w1.scroll === w0.scroll, "tapping the text moves neither the header nor the text", JSON.stringify({ w0, w1 }));
   await q.keyboard.type("the", { delay: 60 });
-  const y1 = await q.evaluate(() => window.scrollY);
+  await q.waitForTimeout(300);
+  const w2 = await where();
+  chk(w2.headerTop === 0 && w2.text === w0.text && w2.scroll === w0.scroll, "nor does the first key", JSON.stringify(w2));
+  chk(w2.barOp === 1, "and the bar stays in view, in the header, while the run goes", JSON.stringify(w2));
   await q.keyboard.type(" of", { delay: 60 });
   const y2 = await q.evaluate(() => window.scrollY);
-  chk(y1 === y2, "nothing moves once typing starts", `${y1} -> ${y2}`);
+  chk(y2 === w0.scroll, "nothing moves once typing starts", `${w0.scroll} -> ${y2}`);
   await q.evaluate(() => document.getElementById("tt-input").blur());
-  // The phone's end button, in the line above the text while a run is going.
   await q.evaluate(() => { const b = document.querySelector("[data-tt-stop]"); if (b) b.click(); });
   await q.waitForTimeout(600);
-  const back = await q.evaluate(() => ({ running: document.body.hasAttribute("data-running"), away: document.body.hasAttribute("data-header-away"), top: Math.round(document.getElementById("site-header").getBoundingClientRect().top), pos: getComputedStyle(document.getElementById("site-header")).position }));
-  chk(!back.running && !back.away && back.pos === "sticky" && back.top === 0, "when the run ends the header is back at the top", JSON.stringify(back));
+  const back = await q.evaluate(() => ({ running: document.body.hasAttribute("data-running"), top: Math.round(document.getElementById("site-header").getBoundingClientRect().top), pos: getComputedStyle(document.getElementById("site-header")).position }));
+  chk(!back.running && back.pos === "sticky" && back.top === 0, "when the run ends the header is where it was", JSON.stringify(back));
   await ph.close();
 }
 

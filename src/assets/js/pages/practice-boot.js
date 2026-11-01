@@ -2299,9 +2299,11 @@ function scrollStageIntoView() {
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
   requestAnimationFrame(() => {
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
-    // The bar sits right above the text: bring both into view.
+    // The bar sits right above the text: bring both into view. On a
+    // phone the bar is in the header (typing-shell.njk), always in view,
+    // so the text is what is brought up.
     const bar = document.getElementById("tt-bar");
-    const anchor = bar && bar.offsetParent ? bar : stage;
+    const anchor = bar && bar.offsetParent && !bar.closest(".site-header") ? bar : stage;
     const top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 12;
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
@@ -3022,7 +3024,7 @@ function renderResults(r) {
     let top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - 12;
     const bar = document.getElementById("tt-bar");
     const actions = resultsEl.querySelector(".results__actions");
-    if (bar && bar.offsetParent && actions) {
+    if (bar && bar.offsetParent && !bar.closest(".site-header") && actions) {
       const barTop = bar.getBoundingClientRect().top + window.scrollY - headerH - 12;
       const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
       if (need <= window.innerHeight - headerH - 24) top = barTop;

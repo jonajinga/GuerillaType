@@ -144,7 +144,7 @@ On the [Custom](/custom/) page, **Word test** turns any saved text into a word l
 
 ## Mobile
 
-On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
+On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart, the keyboard and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
 
 Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 
@@ -479,7 +479,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
 
 ## Announcements
 

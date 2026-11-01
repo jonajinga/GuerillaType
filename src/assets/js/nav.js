@@ -13,11 +13,11 @@
      44) and the unread count beside Inbox and as a dot on You.
    - The phone menu, a native modal dialog.
    - The bottom bar and every rule for stepping aside (section 7).
-   - The header while a test runs: on a desktop it fades almost out and
-     comes back on a mouse move, on focus, or when the run ends; on a
-     phone it scrolls away with the text and comes back at the end
-     (decisions 18 and 36). body[data-running] is the one mark of a run
-     in progress (util/run-state.js). */
+   - The header while a test runs: it stays (the owner's request of 1
+     November 2026; it used to fade or scroll away, and the page moved);
+     a mouse move marks it awake, which brings a computer's test bar
+     back. body[data-running] is the one mark of a run in progress
+     (util/run-state.js). */
 
 import { sectionOf, pageKey } from "./nav-current.js";
 import { getActive } from "./profiles.js";
@@ -525,11 +525,12 @@ if (bar) {
 /* ---------------------------------------------------------------- *
  * The header while a test runs                                       *
  * ---------------------------------------------------------------- */
-const phone = window.matchMedia("(max-width: 767px)");
-const typingInput = (el) => !!el && (el.id === "tt-input" || el.id === "game-input");
-
-/* Desktop: the fade is CSS (body[data-running]); a mouse move brings
-   the header back until the next key. */
+/* The header stays where it is, at every width (the owner's request of
+   1 November 2026): it used to fade on a computer and scroll away on a
+   phone as a run began, and the page moved with it. On a computer the
+   test bar, which is in the page, still steps aside while a run goes;
+   a mouse move marks the header awake, which brings the bar back until
+   the next key (test-bar.css). */
 if (header) {
   doc.addEventListener("mousemove", () => {
     if (body.hasAttribute("data-running") && !header.hasAttribute("data-awake")) header.setAttribute("data-awake", "");
@@ -540,43 +541,3 @@ if (header) {
   new MutationObserver(() => { if (!body.hasAttribute("data-running")) header.removeAttribute("data-awake"); })
     .observe(body, { attributes: true, attributeFilter: ["data-running"] });
 }
-
-/* Phone: when the text takes focus, the page scrolls so the text starts
-   at the top of the screen, and the header scrolls away with it. Nothing
-   moves once typing starts: a run that begins without that focus (the
-   next test, with the text still focused) only lets go of the header,
-   whose place in the page stays where it was. When the run ends, or the
-   text is left before a run begins, the header is back at the top, over
-   the page rather than pushing it down. */
-function stickyOffset() {
-  const bar = doc.querySelector(".practice-bar");
-  if (!bar) return 0;
-  const cs = getComputedStyle(bar);
-  return cs.position === "fixed" && cs.display !== "none" ? bar.getBoundingClientRect().height : 0;
-}
-function sendHeaderAway(input) {
-  if (!phone.matches || body.hasAttribute("data-header-away")) return;
-  body.setAttribute("data-header-away", "");
-  if (!input) return;
-  const target = input.closest(".tt-stage, section, [data-game-root]") || input;
-  requestAnimationFrame(() => {
-    const top = target.getBoundingClientRect().top + window.scrollY - stickyOffset() - 8;
-    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-  });
-}
-function bringHeaderBack() {
-  if (!body.hasAttribute("data-header-away")) return;
-  body.removeAttribute("data-header-away");
-}
-doc.addEventListener("focusin", (e) => { if (typingInput(e.target)) sendHeaderAway(e.target); });
-doc.addEventListener("focusout", (e) => {
-  if (!typingInput(e.target)) return;
-  setTimeout(() => {
-    if (!typingInput(doc.activeElement) && !body.hasAttribute("data-running")) bringHeaderBack();
-  }, 0);
-});
-new MutationObserver(() => {
-  if (body.hasAttribute("data-running")) sendHeaderAway(null);
-  else bringHeaderBack();
-}).observe(body, { attributes: true, attributeFilter: ["data-running"] });
-phone.addEventListener("change", () => { if (!phone.matches) bringHeaderBack(); });

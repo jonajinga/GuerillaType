@@ -3,10 +3,15 @@
     From 768 px: the mark and the name, the four section buttons, Search
     and the light and dark switch. Each button opens a panel of links on
     click, never on hover (the disclosure pattern: a button that shows a
-    list of links, not an ARIA menu). Below 768 px: the mark, Search,
-    and a Menu button only where the bottom bar is not showing (in
-    landscape and on short screens); the bar's Menu tab is the menu
-    button otherwise.
+    list of links, not an ARIA menu). Below 768 px: the mark, the typing
+    test's controls on the pages that have one, and a Menu button only
+    where the bottom bar is not showing (in landscape and on short
+    screens); the bar's Menu tab is the menu button otherwise. Search is
+    not in a phone's header: it is in the Menu, and in the test's More
+    menu (the owner's request of 1 November 2026).
+
+    The header never fades or scrolls away, during a run or otherwise:
+    letting it go moved the page when a run began.
 
     Every list comes from src/_data/navigation.js. The section a page
     belongs to is worked out from its path here and corrected in the
@@ -22,6 +27,13 @@
       <img class="site-brand__mark" src="/assets/img/brand-mark-96.png" alt="" width="32" height="32" loading="eager" decoding="async" data-brand-mark>
       <span class="site-brand__name">{{ site.title }}</span>
     </a>
+
+    {#- On a phone the typing test's controls sit here, in the header's own
+        row (the owner's request of 1 November 2026: save the room a bar of
+        its own took). partials/practice/typing-shell.njk moves its test bar
+        in below 768 px and back out above it; on every other page the slot
+        is empty. -#}
+    <div class="site-header__slot" id="header-slot"></div>
 
     <nav class="section-nav" aria-label="Primary" data-section-nav>
       <ul class="section-nav__list">
