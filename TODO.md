@@ -30,6 +30,21 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 1a. Parity and the test mode (decided 1 November 2026)
+
+The owner's decisions are in [plans/parity.md](plans/parity.md), with the research in `notes/`. In order of work:
+
+1. Stats: the audit fixes (an agent, `task/stats-fixes`), then the summary at the top, one run list, the daily goal ring and Practice these keys.
+2. The test mode: no best from a run that is not a test (early end, pause, idle, repeat, shared link, practice), the setup recorded with every run, bests per setup, rule level and layout, old bests removed with an announcement.
+3. The small settings: readouts and basics, pace cursor, how the text looks, themes and keyboard.
+4. Speed units everywhere.
+5. The command line inside Search.
+6. Test modifiers, the first eight.
+7. Themes to about 190, with a grid, favorites and random.
+8. Sounds (built-in and recorded) and background images.
+9. The medium extras: opposite-hand Shift, delete on error, British spelling, keyboard drawings.
+10. Languages: Latin and Cyrillic first, then every freely licensed left-to-right language, then right-to-left.
+
 ## 2. Donation links (owner)
 
 Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.

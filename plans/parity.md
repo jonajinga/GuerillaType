@@ -1,0 +1,126 @@
+# Parity: the owner's decisions of 1 November 2026
+
+The owner asked for parity with MonkeyType's settings and a test mode of
+our own, then answered a round of questions. These are the decisions,
+in the order they were given. The research behind them is in
+`notes/monkeytype-settings-parity.md` (79 MonkeyType settings: 15 the
+same here, 28 in part, 33 missing, 3 left out by design),
+`notes/test-mode-proposal.md` (MonkeyType and TypeGG, and a proposal for
+our own test) and `notes/stats-audit.md` (19 bugs and the enhancements).
+
+Every rule in CLAUDE.md still holds: donations only, accounts optional,
+nothing public by default, never copy MonkeyType or any GPL or AGPL code
+(learn what a setting does, write every line fresh), Lucide icons only,
+and every sentence true with accounts on and off.
+
+## 1. Small settings (all four groups chosen)
+
+1. **Readouts and basics.** A caps lock warning, on by default. Styles
+   for the live time, speed and accuracy: text, bar, or a small corner
+   version. The average of recent runs beside the timer. Reset settings
+   to defaults (runs kept). Export and import settings as a file.
+2. **Pace cursor.** Pace against the last run, today's average, or the
+   best on a chosen tag, beside the existing choices; on Repeat, a pace
+   cursor at the previous try's speed.
+3. **How the text looks.** Smooth scrolling between lines, the current
+   word highlighted, flipped colors, colorful words in the accent color,
+   a typed-letter effect, and all lines shown on word tests. All off by
+   default; reduced motion respected.
+4. **Themes and keyboard.** Favorite themes with a star; a random theme
+   after each run (any, light, dark or favorites); following the
+   system's light or dark setting; on-screen keyboard modes that light
+   each pressed key or show a static keyboard; a keyboard size.
+
+## 2. Test modifiers
+
+A modifier layer with a first set of eight original modifiers: four that
+change the words (backward, random capitals, more punctuation, numbers
+mixed in) and four that change the view (words fade after typing, the
+next words hidden, one word at a time, a mirrored line). A run with a
+modifier is labeled and sets no test best. Each has a reduced-motion
+version. The word filter still applies.
+
+## 3. Languages
+
+Start with about twenty more languages in Latin and Cyrillic scripts,
+then go as far as free licenses allow: every freely licensed language in
+a left-to-right script, then right-to-left support (Arabic, Hebrew,
+Persian, Urdu) and its languages. Chinese, Japanese and Korean wait for
+input-method support, a separate project. Every source is credited, and
+the word filter covers every language added.
+
+## 4. Speed units
+
+All five units, everywhere: wpm (the default), cpm, wps, cps and wph,
+chosen in Settings and applied to every speed shown to the person: the
+live readout, the results card, stats, history, CSV, achievements text,
+leaderboards and pace settings. Stored runs stay in wpm underneath, so a
+change of unit changes nothing recorded. A shared run shows in each
+reader's own unit (wpm for a new visitor); the ready-made preview images
+stay in wpm. CLAUDE.md's "write wpm after a number" becomes "write the
+person's unit after a number, wpm by default", in the same change.
+
+## 5. Themes
+
+To about 190 presets, matching MonkeyType: about 130 new original
+themes, each passing the contrast gate in every part of the page. A
+theme grid with previews and stars replaces the select in Settings.
+
+## 6. Medium extras (all four chosen)
+
+Opposite-hand Shift; a wrong key that deletes itself (the letter, or the
+word; off by default); British spelling for English word tests; the
+on-screen keyboard drawn as a split board or an ortholinear grid.
+
+## 7. The test mode
+
+A test is a timed, word or quote run whose setup is fixed before the
+first key: length, word list, punctuation, numbers, rules and keyboard
+layout. Zen, adaptive, lessons, drills, challenges, books, your texts,
+poems, idioms, parables and games are practice and never set a test
+best.
+
+1. **When a best counts.** A test sets a best only when it reaches its
+   own end and lasts at least 15 seconds or 10 words. A test ended early
+   is saved to history, sets no best and earns no speed achievement.
+2. **Pause and idle.** Pause stays. A paused test, or a timed test whose
+   last 5 seconds had no keystroke, is saved and sets no best; the card
+   says why and shows the idle time.
+3. **What splits a best.** Every rule level keeps its own bests:
+   standard, assisted (forgive errors, ignore capitals, skip
+   punctuation, space skips words and the like), expert and master.
+4. **Layouts.** Each keyboard layout keeps its own bests.
+5. **Repeats and shared tests.** A Repeat and "Type this test" from a
+   link are saved and marked, and set no test best (a quote's own best
+   can still be set on a repeat).
+6. **Zen and adaptive** stay in the mode bar, after a divider.
+7. **Old bests.** Removed for everyone; bests start fresh. The inbox
+   says why, in plain words, when it ships.
+8. **No ratings or points** for now (TypeGG-style difficulty or
+   performance points).
+9. Taken as recommended: the address carries the word list and the
+   extras, never the rules; one badge, "New personal best", for this
+   setup; the rule levels are named standard, assisted, expert and
+   master, in a dialog titled "Test rules".
+
+## 8. Command line
+
+Inside Search (Ctrl K, or /): it also finds settings and actions, and
+typing "dark", "font", "tape" or "punctuation" offers to change it on the
+spot. It respects "Turn off the one-key shortcuts".
+
+## 9. Stats
+
+A summary at the top (today's runs and minutes, recent average speed and
+accuracy, current and longest streak) with each report folded into a
+section you open; one run list, where any run opens into its card with
+chart, words and Share; a daily goal ring; "Practice these keys" beside
+the slowest keys; and every recommendation in notes/stats-audit.md.
+
+## 10. Look and sound
+
+More built-in key sounds, made in the browser. Recorded key sounds under
+free licenses, credited in THIRD-PARTY-NOTICES.md. A set of background
+images the site may use (public domain or freely licensed, credited),
+with a dimming layer so text keeps its contrast; no image addresses
+from other sites.
