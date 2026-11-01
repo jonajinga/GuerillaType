@@ -286,7 +286,7 @@ export function mountHistory(root, sessions, opts = {}) {
     </div>
     <figure class="history__histogram">
       <figcaption class="chart__title"><span>wpm distribution</span><span data-histogram-note></span></figcaption>
-      <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of wpm across the filtered sessions"></svg>
+      <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of wpm across the filtered runs"></svg>
       <ul class="visually-hidden" data-histogram-list></ul>
     </figure>
     <div class="history__table-wrap">
@@ -333,7 +333,7 @@ export function mountHistory(root, sessions, opts = {}) {
           const o = document.createElement("option");
           o.value = v;
           o.dataset.missing = "";
-          o.textContent = `${k === "len" ? lenLabel(v) : v} (no sessions)`;
+          o.textContent = `${k === "len" ? lenLabel(v) : v} (no runs)`;
           el.appendChild(o);
         }
       }
@@ -350,12 +350,12 @@ export function mountHistory(root, sessions, opts = {}) {
     const page = shown.slice(start, start + PAGE_SIZE);
     tbody.innerHTML = page.length
       ? page.map(rowHtml).join("")
-      : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">No sessions match this filter.</td></tr>`;
+      : `<tr><td colspan="${COLUMNS.length + 1}" class="muted">No runs match this filter.</td></tr>`;
     $("[data-history-count]").textContent = shown.length === rows.length
-      ? `${rows.length} ${rows.length === 1 ? "session" : "sessions"}`
-      : `${shown.length} of ${rows.length} sessions`;
+      ? `${rows.length} ${rows.length === 1 ? "run" : "runs"}`
+      : `${shown.length} of ${rows.length} runs`;
     $("[data-page-info]").textContent = shown.length
-      ? `${start + 1}–${Math.min(shown.length, start + PAGE_SIZE)} of ${shown.length}`
+      ? `${start + 1} to ${Math.min(shown.length, start + PAGE_SIZE)} of ${shown.length}`
       : "0 of 0";
     $("[data-page-prev]").disabled = state.page <= 0;
     $("[data-page-next]").disabled = state.page >= pages - 1;
@@ -372,18 +372,18 @@ export function mountHistory(root, sessions, opts = {}) {
      had lost their Share button. */
   function rowHtml(r) {
     const when = new Date(r.at);
-    const csText = r.cs ? r.cs.join(" / ") : "—";
+    const csText = r.cs ? r.cs.join(" / ") : '<span class="muted">not kept</span>';
     return `<tr data-history-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
       <td>${htmlEscape(r.mode)}</td>
-      <td>${htmlEscape(r.lang) || "—"}</td>
-      <td>${htmlEscape(r.lenLabel) || "—"}</td>
+      <td>${htmlEscape(r.lang)}</td>
+      <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${Math.round(r.wpm)}${r.suspect ? ' <span title="flagged: over 250 wpm">⚠</span>' : ""}</td>
       <td class="r">${Math.round(r.raw)}</td>
       <td class="r">${Math.round(r.acc)}%</td>
       <td class="r">${Math.round(r.cons)}%</td>
       <td class="r">${r.chars}</td>
-      <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A dash means the run was recorded before these were kept.">${csText}</td>
+      <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A run recorded before these were kept says not kept.">${csText}</td>
       <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest clean run of this mode, length and list among the runs kept here.">best</span>' : ""}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
     </tr>`;
@@ -568,8 +568,8 @@ async function drawHistogram(svg, noteEl, rows, listEl) {
      reached somebody hovering with a mouse. */
   const counted = bins.reduce((n, b) => n + b.n, 0);
   svg.setAttribute("aria-label", bins.length
-    ? `wpm distribution of ${counted} ${counted === 1 ? "session" : "sessions"}, ${width} wpm per bar, listed below.`
-    : "wpm distribution: no sessions to show.");
+    ? `wpm distribution of ${counted} ${counted === 1 ? "run" : "runs"}, ${width} wpm per bar, listed below.`
+    : "wpm distribution: no runs to show.");
   if (listEl) listEl.innerHTML = bins.filter((b) => b.n).map((b) => `<li>${b.from} to ${b.to} wpm: ${b.n}</li>`).join("");
   if (!bins.length) { svg.innerHTML = ""; return; }
   const d3 = await loadD3();

@@ -194,9 +194,9 @@ export function renderChains(host, model, ab) {
   if (!model.hasTrigrams) {
     const p = div("chord-chains__empty");
     p.textContent =
-      "No trigram data on this profile yet. Which bigrams chain into which trigrams is not something the "
-      + "per-key or per-bigram counts can be made to answer — the counts do not record it — so it is "
-      + "recorded from now on. Type a session and the chains fill in.";
+      "No trigram data on this profile yet. The counts for each key and each pair of letters cannot say "
+      + "which pairs run on into which three-letter groups, because they do not record it, so it is "
+      + "recorded from now on. Type a test and the chains fill in.";
     host.appendChild(p);
     return;
   }
@@ -314,7 +314,7 @@ export function renderBigramChord(svg, perBigram, perTrigram, opts = {}) {
       "data-n": String(t.total),
     });
     const tip = el("title");
-    tip.textContent = `'${keyLabel(k)}' — ${t.out} samples leaving, ${t.in} arriving`;
+    tip.textContent = `'${keyLabel(k)}': ${t.out} samples leaving, ${t.in} arriving`;
     arc.appendChild(tip);
     gArcs.appendChild(arc);
 
@@ -353,7 +353,7 @@ export function paintShell(svg, model, renderer) {
     const t = el("text", {
       x: VIEW / 2, y: VIEW / 2, class: "chart__tick", "text-anchor": "middle",
     });
-    t.textContent = "Type a couple of sessions and your letter transitions map itself here.";
+    t.textContent = "Type a test or two and the map of your letter pairs fills in here.";
     svg.appendChild(t);
     return;
   }

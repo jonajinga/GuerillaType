@@ -4,6 +4,8 @@ An achievement should be a small, true record of something a person did, kept fo
 
 ## Where things stand
 
+**Progress.** Phase 1 is on main (October 2026; `check-achievements` A to F). Phase 2, item 1 is done (1 November 2026): one definition per id, 204 in all, with an alias table for the three ids that were second names. The rest of phase 2 and phases 3 to 5 are not started. The survey below describes the catalog as it was found.
+
 The survey of 15 October 2026 read every line of `src/assets/js/engine/achievements.js` (the catalog is at lines 49 to 791, the evaluator at 803 to 834) and ran simulations against copies of it. The full table of entries (id, source line, group, name, description, secret flag and condition) is saved in [`notes/achievements-catalogue.tsv`](../notes/achievements-catalogue.tsv).
 
 **The catalog.** It has 249 entries but only 207 distinct ids: 27 ids are defined two or three times. Behind the 207 ids there are only about 171 different conditions, because pairs such as `vol-1k` and `first-1k-chars` test the same thing. Fifteen names are used by two different achievements, among them "Comeback", "Night owl", "Halfway there" and "Weekend warrior". Seventeen are flagged secret, and nothing reads the flag. No achievement has an icon or a tier; the grid shows a star for earned and a dot for locked.
@@ -61,7 +63,7 @@ What was taken away by the old code cannot be recovered from stored data, becaus
 
 ### Phase 2. One honest catalog
 
-1. **One definition per id.** Remove the 42 redundant entries. Where two ids test the same thing, keep one and map the other to it in an alias table, so that anyone who earned the old id keeps it. The count shown anywhere is computed from the catalog, never typed by hand; remove "249" from `megamenu.js:18`, `features.md:105` and `PARITY.md:64`.
+1. **One definition per id.** (Done on 1 November 2026: 204 ids, each defined once; `ALIASES` in `engine/achievements.js` maps time-day-early-bird, time-day-lunch and time-day-night-owl to the ids kept; `check-achievements` G.) Remove the 42 redundant entries. Where two ids test the same thing, keep one and map the other to it in an alias table, so that anyone who earned the old id keeps it. The count shown anywhere is computed from the catalog, never typed by hand; remove "249" from `megamenu.js:18`, `features.md:105` and `PARITY.md:64`.
 2. **Make all sixteen earnable, or retire them.**
    - The easter eggs are judged from the finished run while it is still in memory, and only the achievement id is stored, never the text. Privacy is kept.
    - The drill id is stored on the run.

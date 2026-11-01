@@ -17,7 +17,7 @@ export default [
   },
   {
     id: "word-100",
-    name: "100 Words",
+    name: "100 words",
     blurb: "Type 100 common words. Aim for 70 wpm.",
     mode: "words", words: 100,
     source: { type: "wordlist", id: "en-1k", words: 100 },
@@ -25,7 +25,7 @@ export default [
   },
   {
     id: "word-500",
-    name: "500 Words",
+    name: "500 words",
     blurb: "Endurance. 500 words. 60 wpm to clear it.",
     mode: "words", words: 500,
     source: { type: "wordlist", id: "en-5k", words: 500 },
@@ -33,7 +33,7 @@ export default [
   },
   {
     id: "quote-chase",
-    name: "Quote Chase",
+    name: "Quote chase",
     blurb: "A literary quote. Don't just type it: read it.",
     mode: "quote",
     source: { type: "quote", length: "medium" },
@@ -41,7 +41,7 @@ export default [
   },
   {
     id: "mountain-climb",
-    name: "Mountain Climb",
+    name: "Mountain climb",
     blurb: "Words get harder as you climb. Don't slip.",
     mode: "words", words: 80,
     source: { type: "mountain" },
@@ -49,7 +49,7 @@ export default [
   },
   {
     id: "pangram",
-    name: "Pangram Run",
+    name: "Pangram run",
     blurb: "Every letter, every time. Hit them all.",
     mode: "quote",
     source: { type: "pangrams" },
@@ -57,7 +57,7 @@ export default [
   },
   {
     id: "numbers",
-    name: "Numbers Gauntlet",
+    name: "Numbers gauntlet",
     blurb: "Numbers only. Surprisingly painful.",
     mode: "words", words: 50,
     source: { type: "numbers" },
@@ -66,7 +66,7 @@ export default [
   },
   {
     id: "punctuation",
-    name: "Punctuation Gauntlet",
+    name: "Punctuation gauntlet",
     blurb: "Apostrophes, hyphens, periods. The works.",
     mode: "words", words: 30,
     source: { type: "punctuation" },
@@ -75,7 +75,7 @@ export default [
   },
   {
     id: "code-mode",
-    name: "Code Mode",
+    name: "Code mode",
     blurb: "Function, const, return. Symbols included.",
     mode: "words", words: 40,
     source: { type: "code" },
@@ -108,7 +108,7 @@ export default [
   },
   {
     id: "two-min",
-    name: "Two Minutes",
+    name: "Two minutes",
     blurb: "120 seconds. Hold 65 wpm.",
     mode: "time", durationSec: 120,
     source: { type: "wordlist", id: "en-1k", words: 200 },
@@ -116,7 +116,7 @@ export default [
   },
   {
     id: "ten-min",
-    name: "Ten Minutes",
+    name: "Ten minutes",
     blurb: "600 seconds of sustained focus. 45 wpm at 96%.",
     mode: "time", durationSec: 600,
     source: { type: "wordlist", id: "en-1k", words: 800 },
@@ -126,7 +126,7 @@ export default [
   // ── Word-count challenges
   {
     id: "word-50",
-    name: "50 Words",
+    name: "50 words",
     blurb: "Quick run. 50 words at 65 wpm.",
     mode: "words", words: 50,
     source: { type: "wordlist", id: "en-1k", words: 50 },
@@ -134,7 +134,7 @@ export default [
   },
   {
     id: "word-200",
-    name: "200 Words",
+    name: "200 words",
     blurb: "Mid-distance. 200 words, 60 wpm.",
     mode: "words", words: 200,
     source: { type: "wordlist", id: "en-1k", words: 200 },
@@ -142,7 +142,7 @@ export default [
   },
   {
     id: "word-1000",
-    name: "1000 Words",
+    name: "1000 words",
     blurb: "Pure endurance. A thousand words at 50 wpm.",
     mode: "words", words: 1000,
     source: { type: "wordlist", id: "en-5k", words: 1000 },
@@ -160,7 +160,7 @@ export default [
   },
   {
     id: "precision-50",
-    name: "Precision Run",
+    name: "Precision run",
     blurb: "50 words, 99% accuracy minimum.",
     mode: "words", words: 50,
     source: { type: "wordlist", id: "en-1k", words: 50 },
@@ -168,7 +168,7 @@ export default [
   },
   {
     id: "stop-on-error",
-    name: "Stop on Error",
+    name: "Stop on error",
     blurb: "Cursor halts on every wrong key. 60 words at 96%.",
     mode: "words", words: 60,
     source: { type: "wordlist", id: "en-1k", words: 60 },
@@ -183,7 +183,7 @@ export default [
   // ── Speed-tier challenges
   {
     id: "speed-tier-bronze",
-    name: "Bronze Tier",
+    name: "Bronze tier",
     blurb: "60 seconds. 40 wpm at 92%. The first rung.",
     mode: "time", durationSec: 60,
     source: { type: "wordlist", id: "en-1k", words: 80 },
@@ -191,7 +191,7 @@ export default [
   },
   {
     id: "speed-tier-silver",
-    name: "Silver Tier",
+    name: "Silver tier",
     blurb: "60 seconds. 70 wpm at 95%.",
     mode: "time", durationSec: 60,
     source: { type: "wordlist", id: "en-1k", words: 80 },
@@ -199,7 +199,7 @@ export default [
   },
   {
     id: "speed-tier-gold",
-    name: "Gold Tier",
+    name: "Gold tier",
     blurb: "60 seconds. 90 wpm at 96%.",
     mode: "time", durationSec: 60,
     source: { type: "wordlist", id: "en-1k", words: 80 },
@@ -207,7 +207,7 @@ export default [
   },
   {
     id: "speed-tier-platinum",
-    name: "Platinum Tier",
+    name: "Platinum tier",
     blurb: "60 seconds. 110 wpm at 97%.",
     mode: "time", durationSec: 60,
     source: { type: "wordlist", id: "en-1k", words: 80 },
@@ -215,7 +215,7 @@ export default [
   },
   {
     id: "speed-tier-diamond",
-    name: "Diamond Tier",
+    name: "Diamond tier",
     blurb: "60 seconds. 130 wpm at 98%. Legendary.",
     mode: "time", durationSec: 60,
     source: { type: "wordlist", id: "en-1k", words: 80 },
@@ -225,7 +225,7 @@ export default [
   // ── Content-flavored challenges
   {
     id: "long-quote",
-    name: "Long Quote",
+    name: "Long quote",
     blurb: "A long literary passage. Type carefully.",
     mode: "quote",
     source: { type: "quote", length: "long" },
@@ -233,7 +233,7 @@ export default [
   },
   {
     id: "poetry-run",
-    name: "Poetry Run",
+    name: "Poetry run",
     blurb: "A public-domain poem. Mind the line breaks.",
     mode: "quote",
     source: { type: "poetry" },
@@ -241,7 +241,7 @@ export default [
   },
   {
     id: "speech-run",
-    name: "Famous Speech",
+    name: "Famous speech",
     blurb: "A passage from a public-domain speech.",
     mode: "quote",
     source: { type: "speech" },
@@ -249,7 +249,7 @@ export default [
   },
   {
     id: "code-marathon",
-    name: "Code Marathon",
+    name: "Code marathon",
     blurb: "200 tokens of real code. Symbols matter.",
     mode: "words", words: 200,
     source: { type: "code" },
@@ -257,7 +257,7 @@ export default [
   },
   {
     id: "symbols-only",
-    name: "Symbols Only",
+    name: "Symbols only",
     blurb: "Brackets, quotes, operators, punctuation. Pure symbol drill.",
     mode: "words", words: 30,
     source: { type: "punctuation" },
@@ -266,7 +266,7 @@ export default [
   },
   {
     id: "uppercase-sprint",
-    name: "Uppercase Sprint",
+    name: "Uppercase sprint",
     blurb: "All-caps acronyms and proper nouns. Shift-key gauntlet.",
     mode: "words", words: 40,
     source: { type: "wordlist", id: "acronyms", words: 40 },
@@ -274,7 +274,7 @@ export default [
   },
   {
     id: "numbers-100",
-    name: "100 Numbers",
+    name: "100 numbers",
     blurb: "100 numbers. Years, prices, codes, IDs.",
     mode: "words", words: 100,
     source: { type: "numbers" },
@@ -285,7 +285,7 @@ export default [
   // ── Mastery / hybrid
   {
     id: "alphabet-sprint",
-    name: "Alphabet Sprint",
+    name: "Alphabet sprint",
     blurb: "Type the alphabet five times in a row, no errors.",
     mode: "words", words: 5,
     source: { type: "literal", text: "abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz" },
@@ -293,7 +293,7 @@ export default [
   },
   {
     id: "numbers-alphabet",
-    name: "Numbers + Alphabet",
+    name: "Numbers + alphabet",
     blurb: "Digits 0-9 then A-Z. Shift between rows cleanly.",
     mode: "words", words: 5,
     source: { type: "literal", text: "0123456789 abcdefghijklmnopqrstuvwxyz 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
@@ -301,7 +301,7 @@ export default [
   },
   {
     id: "no-backspace",
-    name: "No Backspace",
+    name: "No backspace",
     blurb: "100 words, but you can't fix mistakes. 95% to clear.",
     mode: "words", words: 100,
     source: { type: "wordlist", id: "en-1k", words: 100 },
@@ -311,7 +311,7 @@ export default [
   },
   {
     id: "comeback",
-    name: "The Comeback",
+    name: "The comeback",
     blurb: "Type for 3 minutes, but only the second half counts.",
     mode: "time", durationSec: 180,
     source: { type: "wordlist", id: "en-1k", words: 240 },
@@ -321,7 +321,7 @@ export default [
   },
   {
     id: "hour-of-power",
-    name: "Hour of Power",
+    name: "Hour of power",
     blurb: "60 minutes of typing. Hold 40 wpm at 96%.",
     mode: "time", durationSec: 3600,
     source: { type: "wordlist", id: "en-1k", words: 4000 },

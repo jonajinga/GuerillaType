@@ -21,8 +21,7 @@ On main since 31 October: everything the session of 17 October left unpushed or 
    - **A minimalist search bar.** The header's search (on a computer a field with "Search" and Ctrl K; on a phone an icon) and the search sheet and page it opens: fewer parts, quieter, and quick to type into.
    - **Fewer parts on the practice modes, a decision on breadcrumbs, and no shifting.** Make the mode bar and each mode's page (lessons, drills, challenges, books, quotes, your texts) quieter still. Decide whether the breadcrumbs earn their place now that the four menus and the bottom bar name every section: keep, redesign or remove, page type by page type. Then remove layout shift as far as it can go on every page and every state (loading, a menu opening, the results card, fonts arriving), measured, not assumed.
    - **The bottom bar's Library tab opens a choice**, not the public-domain books alone: Books, Quotes, Poetry, Idioms, Fables and parables and Word lists, as the Library menu does on a computer.
-   - **On the contact page, choosing what to send moves you to its first field**, with the cursor in it and the field in view. On a click, a tap, Enter or Space; not on the arrow keys, which move between the choices and would otherwise throw a keyboard user out of the group on every step. Smooth only when the system allows motion.
-3. **Copy follow-ups left for the owner** (from the copy pass): keep "Kipling: If—" with its dash (recommended); "Custom text" becomes "Your texts" on the practice page (fold into the redesign); challenge and drill names to sentence case (in the redesign); the terms page's "a gift to the site's maintainer" could become "a gift to me" (legal wording, owner's call); visible strings inside the stats, sync, leaderboard and account scripts are not gated yet.
+3. **Copy follow-ups left for the owner** (from the copy pass): keep "Kipling: If—" with its dash (recommended); the terms page's "a gift to the site's maintainer" could become "a gift to me" (legal wording, owner's call). Done on 1 November: "Your texts" on the practice page, challenge and drill names in sentence case, and the stats, sync, leaderboard and account scripts read by `check-voice` (section J).
 
 Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); the thirteen merged branches are deleted from GitHub; `feat/accounts-and-latency` is kept on purpose (tip f2faee2).
 
@@ -42,19 +41,14 @@ For the owner, by hand (the session of 31 October reached the live site and the 
 
 Found on the way, for later:
 
-- Three achievements are called "Early bird", and two of them share the id `early-bird`. For [achievements phase 2](plans/achievements.md), with the 42 catalog entries that are a second name for one already listed.
-- The stats tables show a dash in an empty cell, which a screen reader reads as "dash".
 - The restart prompt pushes the text down by its own height while it shows, as the old one did. It could float above the text instead.
-- The race game cannot start without esm.sh, where it gets D3, and reports the failure with `alert()`. Recommendation: serve D3 from this site, as the share card's renderer already is.
 - For [lessons phase 2](plans/lessons.md#phase-2-the-content-audit): the punctuation stage opens with the numbers row (lesson 10) and holds capital letters (lesson 15); lesson 9, "Top-row right", drills the whole right hand; the first single-key drill is "f f f f f f ff fff".
-- The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain; worth a look with the lessons' copyright audit.
-- A PDF import keeps a stray hyphen where a typesetter broke a word with U+2010 (‐) and not the ASCII hyphen: "re‐ gard" for "regard". `parsePdf` in `src/assets/js/engine/import-parsers.js` rejoins only `-` at a line end. Chromium 153 hyphenates with U+2010, so `check-import-extraction` fails with a newer browser than the one Playwright pins (147). Added 2026-10-31.
+- The quotes include modern authors whose words are not public domain: see the audit in section 6.
 
 ## 4. Make accounts safe to switch on
 
 Everything here must be done before 5.
 
-- [ ] Make the flush on leaving reach the server from a closing tab (added 2026-10-31). It works for a tab that is hidden and stays open, but `upload()` in `src/assets/js/sync/engine.js` compresses the profile before sending, and the compression finishes in a later task, which a closing page never runs: tested in Chromium, 0 of 6 sends left the browser when the tab closed or navigated away, against 6 of 6 for a send made from the event itself. Nothing is lost (the queue goes on the next visit), but a run typed just before closing the tab reaches the other devices late. Likely fix: keep each queued profile's compressed bytes ready as it is saved, so the flush only has to send them; check that `apiRaw` reaches `fetch` without waiting first.
 - [ ] A bot check (Cloudflare Turnstile) on the email sign-in form, so a program cannot spend the day's sign-in mail budget. Needs a site key and a change to the form and `POST /auth/email`.
 - [ ] Decide the retention rule for reports about a person's entries (they are kept after the entries are removed).
 - [ ] Decide whether Remove my entries should purge the edge cache (a proof stays fetchable for up to a minute).
@@ -75,9 +69,8 @@ These need accounts, money or decisions only the owner can provide. In this orde
 
 The owner put these aside on 31 October for the app work (plans/app.md). Each was found and checked that day; none is started.
 
-- **Quote copyright audit.** The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain. List every quote whose author's work may still be under copyright, with the reason, and remove only what the owner approves. It is on the live site, so it ranks first when this list is picked up.
-- **Four faults visitors meet.** The race game cannot start without esm.sh (D3) and reports it with `alert()`: serve D3 from this site, as the share card does. A PDF printed by Chromium 153 keeps a stray U+2010 hyphen inside words (section 3). The stats tables show a dash in an empty cell, which a screen reader reads as "dash". The restart prompt pushes the text down while it shows.
-- **The flush from a closing tab** (section 4): the last engineering item before accounts can launch.
+- **Quote copyright audit: the list is ready for the owner** (1 November 2026). [notes/quote-copyright-audit.md](notes/quote-copyright-audit.md) judges all 441 quotes by US law (published in 1930 or earlier, a US government work, or an old translation): 204 to remove, 40 to check and 197 to keep, each with its source and reason. It also finds lines worded from modern translations (Tolstoy, Nietzsche, Marcus Aurelius, Lao Tzu, Seneca) and a few misattributions, such as "There is always something left to love", which is Lorraine Hansberry's and not García Márquez's. Nothing is removed until the owner approves; the quotes are on the live site, so this ranks first when the list is picked up.
+- **The restart prompt** pushes the text down while it shows (part of the no-shift work in section 1). The other three faults listed here on 31 October are fixed: D3 is served from the site and a failed load says so on the page (1 November); the PDF hyphen (31 October); the dashes in the stats tables (1 November). The flush from a closing tab is fixed too (1 November; `check-sync-engine` I, `check-sync-e2e` C2).
 
 The sync review findings that used to be listed here are all done or decided; the end-to-end check ran against a local Worker with accounts on, on 17 and 31 October, and passed (57 of 57).
 

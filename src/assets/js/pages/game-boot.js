@@ -11,6 +11,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
+import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
 import { setRunning } from "../util/run-state.js";
 
@@ -1170,10 +1171,7 @@ input.addEventListener("keydown", (e) => {
 startBtn.addEventListener("click", async () => {
   if (!d3) {
     d3 = await loadD3();
-    if (!d3) {
-      alert("The game needs D3, which failed to load. Check your network and refresh.");
-      return;
-    }
+    if (!d3) { toast("The game could not load. Check your connection and press Start again.", "bad"); return; }
     svgSel = d3.select("#game-svg");
   }
   startRound();

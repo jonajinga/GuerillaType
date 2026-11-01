@@ -26,7 +26,7 @@ export async function renderCharacterTableD3(host, perCharDetail, perKey) {
   }).filter((r) => r.n >= 3);
 
   if (!rows.length) {
-    host.innerHTML = `<p class="muted">Type a few sessions and per-character stats will appear here.</p>`;
+    host.innerHTML = `<p class="muted">Type a few tests and the stats for each character appear here.</p>`;
     return true;
   }
 

@@ -58,13 +58,13 @@ export function renderKeyStrip(host, perCharDetail, perKey) {
     const top = topByCh(s);
     const tip = `
       <strong>${s.ch.toUpperCase()}</strong> · ${st}<br>
-      Last speed: ${s.wpm > 0 ? s.wpm.toFixed(1) + " wpm" : "—"}<br>
-      Top speed: ${top > 0 ? top.toFixed(1) + " wpm" : "—"}<br>
+      Last speed: ${s.wpm > 0 ? s.wpm.toFixed(1) + " wpm" : "none yet"}<br>
+      Top speed: ${top > 0 ? top.toFixed(1) + " wpm" : "none yet"}<br>
       Samples: ${s.n}<br>
       Error rate: ${(s.errRate * 100).toFixed(1)}%<br>
       ${s.lastError ? "Last error: " + relativeTime(s.lastError) : "No errors yet"}
     `.trim();
-    return `<button type="button" class="key-strip__tile" data-status="${st}" data-tip="${escapeAttr(tip)}" aria-label="${s.ch.toUpperCase()} — ${st}">${s.ch.toUpperCase()}</button>`;
+    return `<button type="button" class="key-strip__tile" data-status="${st}" data-tip="${escapeAttr(tip)}" aria-label="${s.ch.toUpperCase()}, ${st}">${s.ch.toUpperCase()}</button>`;
   }).join("");
 
   const masteredCount = stats.filter((s) => status(s) === "mastered").length;

@@ -417,7 +417,7 @@ console.log("\n## Anti-vacuity — the chart follows the data, it is not a fixed
   chk(ge.ribbonCount === 0 && ge.ribbons.length === 0, "no history -> no ribbons", String(ge.ribbonCount));
   chk(ge.arcs.length === 0, "…no arcs", String(ge.arcs.length));
   chk(ge.chainCount === 0, "…no chains", String(ge.chainCount));
-  chk(/Type a couple of sessions/.test(ge.svgText), "…and the empty state says so",
+  chk(/Type a test or two/.test(ge.svgText), "…and the empty state says so",
     JSON.stringify(ge.svgText.slice(0, 60)));
 }
 

@@ -49,7 +49,7 @@ export async function renderPerKeyD3(svg, perKey, perCharDetail) {
       .attr("x", W / 2).attr("y", H / 2)
       .attr("text-anchor", "middle")
       .attr("class", "chart__tick")
-      .text("Type a few sessions and per-key stats fill in here.");
+      .text("Type a few tests and the stats for each key appear here.");
     return;
   }
 

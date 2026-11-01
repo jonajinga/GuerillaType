@@ -61,7 +61,7 @@ Last checked: 2026-10-08. GuerillaType from the code on main; MonkeyType and Typ
 | Sync between devices | yes (acct) | yes | yes | yes | yes | yes | yes | yes | yes |
 | Public profile | yes (acct; opt-in) | yes | no | yes | yes | yes | yes | yes | no |
 | XP and levels | yes | yes | partial | ? | partial | no | no | yes | partial |
-| Badges and achievements | yes (249 achievements) | yes | no | ? | partial | no | no | partial | yes |
+| Badges and achievements | yes (204 achievements) | yes | no | ? | partial | no | no | partial | yes |
 | Leaderboards | yes (acct; daily and all-time, replay-verified) | yes (all-time and daily) | no | yes (with performance points) | yes | yes | partial | yes | partial |
 | Real-time multiplayer races | no | no (beta only) | no | yes (Quickplay) | yes | yes | yes | yes (core) | no |
 | Private rooms with friends | no | no | no | ? (custom lobbies planned) | yes | yes | ? | yes | n/a |

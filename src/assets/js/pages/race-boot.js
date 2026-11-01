@@ -7,6 +7,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
+import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
@@ -299,7 +300,7 @@ input.addEventListener("keydown", (e) => {
 startBtn.addEventListener("click", async () => {
   if (!d3) {
     d3 = await loadD3();
-    if (!d3) { alert("Failed to load D3."); return; }
+    if (!d3) { toast("The game could not load. Check your connection and press Start again.", "bad"); return; }
     svgSel = d3.select("#race-svg");
   }
   startRound();

@@ -59,7 +59,7 @@ export function renderPerFinger(svg, perFinger) {
       g.setAttribute("data-tip",
         `${r.label}: ${r.errors} of ${r.n} keys mistyped (${(r.errRate * 100).toFixed(2)}%) · avg ${Math.round(r.avgMs)} ms`);
     } else {
-      g.setAttribute("data-tip", `${r.label}: no samples yet -- this finger hasn't been used in a tracked session.`);
+      g.setAttribute("data-tip", `${r.label}: no samples yet. This finger has not typed in a recorded test.`);
     }
     svg.appendChild(g);
 
@@ -105,10 +105,10 @@ export function summarizePerFinger(perFinger) {
     .filter((r) => r.n >= 50);
   if (!rows.length) return null;
   const worst = rows.reduce((a, b) => (b.rate > a.rate ? b : a));
-  if (worst.rate < 0.01) return { worst: null, message: "All fingers under 1% error rate -- clean across the board." };
+  if (worst.rate < 0.01) return { worst: null, message: "Every finger is under a 1% error rate." };
   return {
     worst,
-    message: `${worst.label} is your weakest finger right now -- ${(worst.rate * 100).toFixed(1)}% error rate over ${worst.n} samples.`,
+    message: `${worst.label} is your weakest finger right now: a ${(worst.rate * 100).toFixed(1)}% error rate over ${worst.n} samples.`,
   };
 }
 

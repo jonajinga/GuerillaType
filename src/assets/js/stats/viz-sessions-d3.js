@@ -55,8 +55,8 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
   host.innerHTML = `
     <div class="sessions-d3__toolbar">
       <button type="button" class="sessions-d3__sort" data-sort="date" data-tip="Most recent first.">By date</button>
-      <button type="button" class="sessions-d3__sort" data-sort="wpm" data-tip="Sort by WPM, fastest first.">By WPM</button>
-      <button type="button" class="sessions-d3__sort" data-sort="acc" data-tip="Sort by accuracy.">By accuracy</button>
+      <button type="button" class="sessions-d3__sort" data-sort="wpm" data-tip="Fastest first.">By speed</button>
+      <button type="button" class="sessions-d3__sort" data-sort="acc" data-tip="Most accurate first.">By accuracy</button>
       <button type="button" class="sessions-d3__sort" data-sort="duration" data-tip="Longest first.">By duration</button>
     </div>
     <div class="sessions-d3__scroll" id="sessions-d3-scroll"></div>

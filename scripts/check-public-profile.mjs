@@ -505,7 +505,7 @@ try {
   chk(row("self", "time:15") && row("self", "words:50") && v.rows.length === 4, "every published best has a row, and nothing else does", v.rows.map((r) => r.kind + ":" + r.key).join(" "));
   chk(v.rows.filter((r) => r.kind === "self").every((r) => !/Verified/.test(r.label)) && v.rows.filter((r) => r.kind === "verified").every((r) => !/browser/.test(r.label)), "the two labels are never mixed up");
   chk(JSON.stringify(v.cells.sort()) === JSON.stringify([`${day(-2)}:4`, `${day(-1)}:1`, `${day(0)}:2`].sort()), "the calendar shades exactly the published days, by session count", v.cells.join(" "));
-  chk(/10 sessions on 3 days in the last year/.test(v.sum), "and sums them", v.sum);
+  chk(/10 tests on 3 days in the last year/.test(v.sum), "and sums them", v.sum);
   chk(!v.text.includes(SECRET_NAME) && !/@example\.com/.test(v.text), "the page shows no profile name and no email");
   chk(vApi.length === 0, "the visitor's browser made NO request to the API: the profile came in the page", vApi.map((c) => c.path).join(" "));
   chk(vJs.length === 0, "and loaded no sync engine, publisher or Account card", vJs.join(" "));

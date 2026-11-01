@@ -31,7 +31,7 @@ export function renderCharacterTable(host, perCharDetail, perKey) {
   }).filter((r) => r.n > 0);
 
   if (!rows.length) {
-    host.innerHTML = `<p class="muted" style="padding:var(--space-3) 0">Type a few sessions to see a per-character breakdown — every key you press lands here with samples, error rate, and average press time.</p>`;
+    host.innerHTML = `<p class="muted" style="padding:var(--space-3) 0">Type a few tests to see every character you press, with its samples, error rate and average press time.</p>`;
     return;
   }
 
@@ -75,8 +75,8 @@ export function renderCharacterTable(host, perCharDetail, perKey) {
         <td class="num tabular">${r.n}</td>
         <td class="num tabular">${r.errors}</td>
         <td class="num tabular">${(r.errRate * 100).toFixed(1)}%</td>
-        <td class="num tabular">${r.avgMs > 0 ? Math.round(r.avgMs) : "—"}</td>
-        <td class="char-table__when">${r.lastError ? relativeTime(r.lastError) : "—"}</td>
+        <td class="num tabular">${r.avgMs > 0 ? Math.round(r.avgMs) : '<span class="muted">not timed</span>'}</td>
+        <td class="char-table__when">${r.lastError ? relativeTime(r.lastError) : '<span class="muted">never</span>'}</td>
       </tr>
     `).join("");
     host.querySelectorAll("th[data-sort]").forEach((th) => {

@@ -111,9 +111,9 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
   cellSel.append("title")
     .text((d) => {
       const dateStr = dayFmt().format(d.date);
-      if (!d.chars) return `${dateStr} -- no activity`;
+      if (!d.chars) return `${dateStr}: no tests`;
       const mins = Math.round(d.timeMs / 60000);
-      return `${dateStr}\n${d.chars.toLocaleString()} chars · ${d.sessions} sessions · ${mins} min`;
+      return `${dateStr}\n${d.chars.toLocaleString()} chars · ${d.sessions} ${d.sessions === 1 ? "test" : "tests"} · ${mins} min`;
     });
 
   // Click handler -- show that day's sessions in the panel.
@@ -236,7 +236,7 @@ function renderDayPanel(panel, dayCell, sessions) {
       <div class="day-panel">
         <header class="day-panel__head">
           <h3 class="day-panel__title">${fmt}</h3>
-          <p class="day-panel__sub muted">No sessions recorded that day.</p>
+          <p class="day-panel__sub muted">No tests recorded that day.</p>
         </header>
       </div>`;
     panel.hidden = false;
@@ -268,7 +268,7 @@ function renderDayPanel(panel, dayCell, sessions) {
       </li>`;
   }).join("");
   const summary = [
-    `${sessions.length} session${sessions.length === 1 ? "" : "s"}`,
+    `${sessions.length} ${sessions.length === 1 ? "test" : "tests"}`,
     `${total.chars.toLocaleString()} chars`,
     total.ms ? `${Math.round(total.ms / 60000)} min` : null,
     `best ${Math.round(total.bestWpm)} wpm`,

@@ -169,8 +169,8 @@ function quoteRow(qt, inColl) {
   return `
     <tr class="corpus-table__row${isOpen ? " is-open" : ""}${done ? " is-done" : ""}" data-id="${htmlEscape(qt.id)}" tabindex="0" role="button" aria-expanded="${isOpen}">
       <td class="corpus-table__chevcol"><span class="corpus-table__chev" aria-hidden="true">${isOpen ? "▾" : "▸"}</span></td>
-      <td class="corpus-table__title">${done ? `<span class="corpus-table__check" aria-label="Completed" data-tip="You typed this">✓</span> ` : ""}${favSet.has(qt.id) ? `<span class="corpus-table__fav" aria-label="Favourite" data-tip="In your favourites${ratingOf(getActive(), qt.id) ? `, rated ${ratingOf(getActive(), qt.id)} of 5` : ""}">♥</span> ` : ""}${htmlEscape(preview)}</td>
-      <td class="corpus-table__second">${htmlEscape(qt.author || "—")}${qt.source ? `<br><span class="corpus-table__source">${htmlEscape(qt.source)}</span>` : ""}</td>
+      <td class="corpus-table__title">${done ? `<span class="corpus-table__check" aria-label="Completed" data-tip="You typed this">✓</span> ` : ""}${favSet.has(qt.id) ? `<span class="corpus-table__fav" aria-label="Favorite" data-tip="In your favorites${ratingOf(getActive(), qt.id) ? `, rated ${ratingOf(getActive(), qt.id)} of 5` : ""}">♥</span> ` : ""}${htmlEscape(preview)}</td>
+      <td class="corpus-table__second">${htmlEscape(qt.author || "")}${qt.source ? `<br><span class="corpus-table__source">${htmlEscape(qt.source)}</span>` : ""}</td>
       <td class="num corpus-table__len">${len}</td>
       <td class="corpus-table__actcol">${actions}</td>
     </tr>
@@ -180,7 +180,7 @@ function quoteRow(qt, inColl) {
           <article class="corpus-detail">
             <p class="corpus-detail__text">${htmlEscape(qt.text)}</p>
             <p class="corpus-detail__meta">
-              ${qt.author ? `<strong>—</strong> ${htmlEscape(qt.author)}` : ""}
+              ${qt.author ? htmlEscape(qt.author) : ""}
               ${qt.year ? ` · ${htmlEscape(qt.year)}` : ""} · ${b} · ${len} chars
             </p>
           </article>
