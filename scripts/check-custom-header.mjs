@@ -148,7 +148,10 @@ async function seed(items) {
   await page.evaluate((list) => localStorage.setItem("tt:custom-texts", JSON.stringify(list)), items);
 }
 
-/* Load a practice session and read back everything above the stage. */
+/* Load a practice session and read back its title line above the text
+   and its caption under it (the owner's request of 1 November 2026:
+   one title line above, one quiet caption below; the author and the
+   segment counter moved from the header into the caption). */
 async function readHeader(url) {
   await page.goto(B + url, { waitUntil: "domcontentloaded" });
   const booted = await page.waitForSelector(".tt-char", { timeout: 20000 }).then(() => true).catch(() => false);
@@ -157,24 +160,28 @@ async function readHeader(url) {
     const custom = document.getElementById("tt-custom-header");
     const attribution = document.getElementById("tt-attribution");
     const book = document.getElementById("tt-book-header");
+    const cap = document.getElementById("tt-caption");
+    const caption = cap && !cap.hidden ? cap : null;
     const txt = (el, sel) => {
       const n = el && el.querySelector(sel);
       return n ? n.textContent.trim() : null;
     };
+    const back = document.getElementById("tt-back-link");
     return {
       booted: true,
       headerCount: [custom, attribution, book].filter(Boolean).length,
       hasCustom: !!custom,
       hasAttribution: !!attribution,
-      eyebrow: txt(custom, ".tt-custom-eyebrow"),
+      back: back && !back.hidden ? back.textContent.trim() : null,
       title: txt(custom, ".tt-custom-title"),
-      author: txt(custom, ".tt-custom-author"),
-      seg: txt(custom, ".tt-custom-seg"),
+      author: custom ? txt(caption, ".tt-custom-author") : null,
+      seg: custom ? txt(caption, ".tt-custom-seg") : null,
       attrTitle: txt(attribution, ".tt-attribution__title"),
-      attrCite: txt(attribution, ".tt-attribution__cite"),
-      // The whole header region as flat text, so "no counter anywhere"
-      // can be asserted without guessing which class it landed in.
-      aboveStage: [custom, attribution]
+      attrCite: txt(caption, ".tt-attribution__cite"),
+      // The title and the caption as flat text, so "no counter
+      // anywhere" can be asserted without guessing which class it
+      // landed in.
+      aboveStage: [custom, attribution, caption]
         .filter(Boolean).map((e) => e.textContent.replace(/\s+/g, " ").trim()).join(" | "),
     };
   });
@@ -192,9 +199,11 @@ chk(s0.hasCustom, "multi-segment import: a header appears above the segment");
 chk(s0.title === "Quarterly Field Notes",
   "multi-segment import: the header shows the text's title", JSON.stringify(s0.title));
 /* "Custom text" until 1 November 2026; the copy guide's word is
-   "your texts" (CLAUDE.md, TODO.md section 1). */
-chk(s0.eyebrow === "Your texts",
-  "multi-segment import: eyebrow reads ‘Your texts’", JSON.stringify(s0.eyebrow));
+   "your texts" (CLAUDE.md, TODO.md section 1). The header's own
+   "Your texts" line went with the quieter title of 1 November: the way
+   back says it. */
+chk(s0.back === "Back to your texts",
+  "multi-segment import: the way back reads ‘Back to your texts’", JSON.stringify(s0.back));
 chk(s0.seg === "Segment 1 of 4",
   "seg=0 reads ‘Segment 1 of 4’", JSON.stringify(s0.seg));
 

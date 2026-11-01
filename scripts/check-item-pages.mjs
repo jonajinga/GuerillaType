@@ -529,9 +529,12 @@ await openAndType(`/idioms/${shortestIdiom.id}/`);
 chk(page.url().includes(`iid=${shortestIdiom.id}`), "idiom: the click landed on an iid deep link", page.url().replace(B, ""));
 const idiomGot = await surfaceText();
 chk(idiomGot === shortestIdiom.text, "idiom: the surface holds THAT idiom", JSON.stringify(idiomGot));
-chk((await attrTitle()) === shortestIdiom.text, "idiom: the attribution names it", JSON.stringify(await attrTitle()));
-const meaning = (await page.textContent("#tt-attribution .tt-attribution__meaning").catch(() => "")) || "";
-chk(meaning.includes(shortestIdiom.meaning), "idiom: its meaning shows above the surface", JSON.stringify(meaning.trim()));
+/* An idiom's title would only repeat the text being typed, so it has
+   none (the owner's request of 1 November 2026: fewer parts); its
+   meaning is the caption under the text. */
+chk((await attrTitle()) === null, "idiom: no title line repeating the idiom above it", JSON.stringify(await attrTitle()));
+const meaning = (await page.textContent("#tt-caption .tt-attribution__meaning").catch(() => "")) || "";
+chk(meaning.includes(shortestIdiom.meaning), "idiom: its meaning shows under the surface", JSON.stringify(meaning.trim()));
 
 // parable — the one that was not an engine mode at all before
 await openAndType(`/parables/${moralParable.id}/`);

@@ -140,11 +140,14 @@ if (!B) {
   await setProfile("p.preferences = p.preferences || {}; p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false });");
   await page.goto(B + "/practice/?lesson=9", { waitUntil: "load" });
   await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  /* One title line above the text, and the keys and the pass rule in the
+     caption under it (the owner's request of 1 November 2026). */
   const head = await page.evaluate(() => { const h = document.getElementById("tt-lesson-header"); return h ? h.textContent.replace(/\s+/g, " ").trim() : ""; });
-  chk(/^Lesson 9 of 500\b/.test(head), "the header gives the lesson's number in the course", head);
-  chk(/Top-row right/.test(head), "and its title", head);
-  chk(/Keys: y u i o p j k l h n m/.test(head), "and its keys", head);
-  chk(/Pass with 90% accuracy at 18 wpm or faster/.test(head), "and the pass rule", head);
+  const cap = await page.evaluate(() => { const c = document.getElementById("tt-caption"); return c && !c.hidden ? c.textContent.replace(/\s+/g, " ").trim() : ""; });
+  chk(/^Lesson 9: /.test(head), "the title gives the lesson's number in the course", head);
+  chk(/^Lesson 9: Top-row right$/.test(head), "and its title", head);
+  chk(/Keys: y u i o p j k l h n m/.test(cap), "the caption gives its keys", cap);
+  chk(/Pass with 90% accuracy at 18 wpm or faster/.test(cap), "and the pass rule", cap);
 
   console.log("\nG. passing lesson 9 offers lesson 81 next");
   await passLesson();
@@ -165,7 +168,7 @@ if (!B) {
   const strip = ((await page.textContent("#tt-last-run").catch(() => "")) || "").replace(/\s+/g, " ");
   chk(/Lesson 9 passed/.test(strip), "the strip says Lesson 9 passed", strip.slice(0, 80));
   const head2 = await page.evaluate(() => ((document.getElementById("tt-lesson-header") || {}).textContent || "").replace(/\s+/g, " ").trim());
-  chk(/^Lesson 10 of 500\b/.test(head2), "and the header now reads Lesson 10", head2.slice(0, 60));
+  chk(/^Lesson 10: /.test(head2), "and the title now reads Lesson 10", head2.slice(0, 60));
   await setProfile("p.preferences.autoAdvance = Object.assign({}, p.preferences.autoAdvance, { lesson: false });");
 
   console.log("\nI. the menu's Next lesson follows the course");

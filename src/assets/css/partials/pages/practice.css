@@ -6,3 +6,9 @@
 @media (max-width:767px),(hover:none) and (pointer:coarse){
   .practice-page > .practice-page__bottom{display:none}
 }
+/* The key hints are for a word test's three lines. Beside a long text
+   (a book page, a quote, a lesson's set text, a text of your own) and
+   under the on-screen keyboard they would only be pushed down the page
+   as the text or the keyboard arrived, so they step aside instead. */
+.practice-page:has(.tt-text--full) > .practice-page__bottom,
+.practice-page:has(> .live-kb:not([hidden])) > .practice-page__bottom{display:none}

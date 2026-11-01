@@ -548,6 +548,10 @@
         };
         var byId = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i]; return null; };
         var LONG = "tt-text--full tt-text--reader";
+        /* Each fetch below is left in window.__ttWait: the page holds the
+           module chain's preloads back until it settles, a second at most
+           (layouts/base.njk), so the small file this text needs does not
+           share a slow connection with sixty modules. */
 
         /* ── A plain test ── */
         var mode = set.mode, tape = false;
@@ -576,7 +580,7 @@
         if (mode === "quote") {
           var qid = q.get("qid"), sel = set.quote;
           if (q.get("collection") || q.get("tag") || q.has("challenge") || (!qid && sel === "favorites")) return;
-          get("/data/quotes.json").then(function (all) {
+          window.__ttWait = get("/data/quotes.json").then(function (all) {
             var it = null, norm = false;
             if (qid) it = byId(all, qid);
             else if (sel === "daily") { it = all[Math.floor(Date.now() / 86400000) % all.length]; norm = true; }
@@ -608,7 +612,7 @@
 
         /* ── A challenge: its name and what clears it ── */
         if (q.has("challenge")) {
-          get("/data/challenges.json").then(function (all) {
+          window.__ttWait = get("/data/challenges.json").then(function (all) {
             var c = byId(all, q.get("challenge"));
             if (!c) return;
             title("tt-challenge-header", c.name);
@@ -626,7 +630,7 @@
            and its text when the lesson sets one ── */
         if (q.has("lesson")) {
           var lid = parseInt(q.get("lesson"), 10);
-          Promise.all([get("/data/lessons.json"), get("/data/course-order.json")]).then(function (r) {
+          window.__ttWait = Promise.all([get("/data/lessons.json"), get("/data/course-order.json")]).then(function (r) {
             var L = byId(r[0], lid);
             if (!L) return;
             title("tt-lesson-header", "Lesson " + ((r[1].indexOf(lid) + 1) || lid) + ": " + (L.title || ""));
@@ -649,7 +653,7 @@
         if (slug && !/^custom:/.test(slug)) {
           var ch = q.get("ch") != null ? parseInt(q.get("ch"), 10) : null, page = q.get("page") != null ? parseInt(q.get("page"), 10) : null, pid = q.get("p");
           var base = "/data/books/" + encodeURIComponent(slug) + "/";
-          get(base + "index.json").then(function (b) {
+          window.__ttWait = get(base + "index.json").then(function (b) {
             var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
             if (!info) return;
             title("tt-book-header", info.title);
@@ -685,7 +689,7 @@
         var cm = q.get("mode"), pin = q.get(cm === "idiom" ? "iid" : "pid");
         var files = { poem: "/data/poetry.json", parable: "/data/parables.json", idiom: "/data/idioms.json" };
         if (files[cm] && pin) {
-          get(files[cm]).then(function (all) {
+          window.__ttWait = get(files[cm]).then(function (all) {
             var it = byId(all, pin);
             if (!it || !it.text) return;
             var target;

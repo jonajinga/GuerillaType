@@ -33,6 +33,13 @@
         returns to its button.
      K. When a run ends the results card takes the text's place, and
         Enter starts the next test.
+     L. Tape is a way of showing a test, not a test (decision 16): More
+        offers it for a timed test, a word test and zen, and nowhere
+        else; one click draws the same words on one line; it is
+        remembered and in the first paint before any module loads; a run
+        on tape is recorded as the test it is; the phone sheet offers it
+        too; and an old ?mode=tape or ?mode=tape-zen link still opens a
+        timed test or zen on tape.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
@@ -415,6 +422,120 @@ for (const path of ["/", "/practice/"]) {
   await p.waitForTimeout(500);
   chk(!(await isOpen()) && p.url() === before, "E. Back closes it, and the page stays where it was", `${before} -> ${p.url()}`);
   chk(errs.length === 0, `${path} on a phone: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* ── L: tape, a way of showing a test ───────────────────────────── */
+{
+  console.log("\nL. Tape as a display option, at 1440x900");
+  const ctx = await browser.newContext(DESK);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const tapeState = () => p.evaluate(() => {
+    const tx = document.getElementById("tt-text");
+    const item = document.getElementById("tt-tape");
+    const tops = new Set([...tx.querySelectorAll(".tt-char")].slice(0, 80).map((c) => Math.round(c.getBoundingClientRect().top)));
+    let pref = null;
+    try { const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"); const a = ps.find((x) => x.id === id) || ps[0]; pref = a && a.preferences ? a.preferences.tapeDisplay : null; } catch {}
+    return {
+      tape: tx.classList.contains("tt-text--tape"), oneLine: tops.size === 1,
+      offered: !item.hidden, checked: item.getAttribute("aria-checked"),
+      mode: window.__tt && window.__tt.mode, pref,
+    };
+  });
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  const words0 = await surfaceText(p);
+  await p.click("#tt-more");
+  const item = await p.evaluate(() => {
+    const i = document.getElementById("tt-tape");
+    return { shown: !i.hidden, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), label: i.querySelector(".more-menu__label").textContent.trim() };
+  });
+  chk(item.shown && item.role === "menuitemcheckbox" && item.checked === "false" && item.label === "Tape", "L. More offers Tape, a checkbox, off, for a timed test", JSON.stringify(item));
+  await p.click("#tt-tape");
+  await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
+  const on = await tapeState();
+  chk(on.tape && on.oneLine && on.mode === "time", "L. one click draws the test on one line, still a timed test", JSON.stringify(on));
+  chk((await surfaceText(p)) === words0, "L. with the same words, since the run had not begun");
+  chk(on.pref === true && on.checked === "true", "L. it is remembered, and More says it is on", JSON.stringify(on));
+  await p.route("**/assets/js/**", (r) => r.abort());
+  await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "load" });
+  const early = await p.evaluate(() => ({ tape: document.getElementById("tt-text").classList.contains("tt-text--tape"), words: document.querySelectorAll("#tt-text .tt-word").length }));
+  chk(early.tape && early.words === 25, "L. a word test opens on tape in the first paint, before any module loads", JSON.stringify(early));
+  await p.unroute("**/assets/js/**");
+  for (const [path, want, label] of [
+    ["/practice/?mode=words&words=25", true, "a word test"],
+    ["/practice/?mode=zen", true, "zen"],
+    ["/practice/?mode=quote&quote=short", false, "a quote"],
+    ["/practice/?mode=adaptive", false, "adaptive practice"],
+    ["/practice/?lesson=1", false, "a lesson"],
+  ]) {
+    await p.goto(B + path, { waitUntil: "load" });
+    await ready(p);
+    const s = await tapeState();
+    chk(s.tape === want && s.offered === want, `L. ${label}: ${want ? "on tape, and More offers it" : "never on tape, and More does not offer it"}`, JSON.stringify(s));
+  }
+  // A run on tape is the timed test it is.
+  await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "load" });
+  await ready(p);
+  await p.keyboard.type((await surfaceText(p)).slice(0, 30), { delay: 45 });
+  await p.waitForTimeout(5200);
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+  const lastMode = await p.evaluate(() => {
+    const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+    const a = ps.find((x) => x.id === id) || ps[0];
+    return a && a.sessions && a.sessions[0] ? a.sessions[0].mode : null;
+  });
+  chk(lastMode === "time", "L. a run on tape is recorded as a timed test", String(lastMode));
+  // Off again: three lines.
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  await p.click("#tt-more");
+  await p.click("#tt-tape");
+  await settled(p, () => !document.getElementById("tt-text").classList.contains("tt-text--tape"));
+  const off = await tapeState();
+  chk(!off.tape && !off.oneLine && off.pref === false && off.checked === "false", "L. a second click puts the three lines back, and that is remembered", JSON.stringify(off));
+  // Old links.
+  await p.goto(B + "/practice/?mode=tape&duration=60", { waitUntil: "load" });
+  await ready(p);
+  const old = await tapeState();
+  const oldBar = await p.evaluate(() => ({ dur: window.__tt.duration, checked: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode, secs: document.querySelector('#tt-mode-bar [data-duration][aria-checked="true"]')?.dataset.duration }));
+  chk(old.tape && old.mode === "time" && oldBar.dur === 60000 && oldBar.checked === "time" && oldBar.secs === "60" && old.checked === "true",
+    "L. an old ?mode=tape link opens a 60-second timed test on tape, and the bar says time, 60", JSON.stringify({ ...old, ...oldBar }));
+  await p.goto(B + "/practice/?mode=tape-zen", { waitUntil: "load" });
+  await ready(p);
+  const oldZen = await tapeState();
+  chk(oldZen.tape && oldZen.mode === "zen", "L. and ?mode=tape-zen opens zen on tape", JSON.stringify(oldZen));
+  chk(errs.length === 0, "L. no page errors", errs.join(" | "));
+  await ctx.close();
+}
+{
+  console.log("\nL. Tape in the phone sheet");
+  const ctx = await browser.newContext(PHONE);
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  await p.tap("#tt-mode-summary");
+  await p.waitForTimeout(300);
+  const opt = await p.evaluate(() => {
+    const o = document.querySelector("#tt-mode-sheet #tt-tape-opt");
+    const g = o && o.closest(".mode-bar__group");
+    return o ? { shown: !!o.offsetParent, pressed: o.getAttribute("aria-pressed"), group: document.getElementById(g.getAttribute("aria-labelledby")).textContent.trim(), h: Math.round(o.getBoundingClientRect().height) } : null;
+  });
+  chk(!!opt && opt.shown && opt.pressed === "false" && opt.group === "Display" && opt.h >= 44, "L. the sheet offers tape under Display, as a large toggle", JSON.stringify(opt));
+  await p.tap("#tt-mode-sheet #tt-tape-opt");
+  await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
+  const after = await p.evaluate(() => ({ pressed: document.getElementById("tt-tape-opt").getAttribute("aria-pressed"), tape: document.getElementById("tt-text").classList.contains("tt-text--tape") }));
+  chk(after.pressed === "true" && after.tape, "L. one tap turns it on", JSON.stringify(after));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(300);
+  await p.goto(B + "/practice/?mode=quote", { waitUntil: "load" });
+  await ready(p);
+  await p.tap("#tt-mode-summary");
+  await p.waitForTimeout(300);
+  chk(await p.evaluate(() => !document.querySelector("#tt-mode-sheet #tt-tape-opt").offsetParent), "L. and not for a quote");
   await ctx.close();
 }
 

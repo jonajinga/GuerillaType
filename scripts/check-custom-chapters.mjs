@@ -315,18 +315,23 @@ const typeAll = async (delay = 70) => {
   return target;
 };
 
+/* The reader's title line (the chapter) above the text, and its
+   caption under it (the text's title, its author, the page): the
+   owner's request of 1 November 2026 put the rest of the old header
+   under the text. */
 const readerHeader = () => page.evaluate(() => {
   const h = document.getElementById("tt-book-header");
-  const t = (sel) => {
-    const n = h && h.querySelector(sel);
+  const c = document.getElementById("tt-caption");
+  const cap = c && !c.hidden ? c : null;
+  const t = (el, sel) => {
+    const n = el && el.querySelector(sel);
     return n ? n.textContent.trim() : null;
   };
   return {
     exists: !!h,
-    eyebrow: t(".tt-book-eyebrow"),
-    chapter: t(".tt-book-chapter"),
-    pageLine: t(".tt-book-page"),
-    flat: h ? h.textContent.replace(/\s+/g, " ").trim() : null,
+    chapter: t(h, ".tt-book-chapter"),
+    pageLine: t(cap, ".tt-book-page"),
+    flat: [h, cap].filter(Boolean).map((e) => e.textContent.replace(/\s+/g, " ").trim()).join(" | ") || null,
   };
 });
 
@@ -435,7 +440,6 @@ await page.click(`#chapters-${id} .seg-picker__item[data-ch="0"]`);
 await need("#tt-text .tt-char", "C. the reader rendered a typing surface for chapter one");
 const h0 = await readerHeader();
 chk(h0.exists, "C. the book reader header is on screen", h0.flat || "");
-eq(h0.eyebrow, "Your texts", "C. the eyebrow says where the text came from");
 eq(h0.chapter, "CHAPTER I. THE ARRIVAL", "C. the chapter title is the document's");
 eq(h0.pageLine, "Page 1 of 2", "C. the page counter is real — 7 paragraphs make 2 pages");
 /* "three chapters", not "three-chapters": a file that supplies no
@@ -454,7 +458,7 @@ const back = await page.evaluate(() => {
   const a = document.getElementById("tt-back-link");
   return a && !a.hidden ? { text: a.textContent.trim(), href: a.getAttribute("href") } : null;
 });
-eq(back && back.text, "← Back to your texts", "C. the back link goes back to /custom/, not the library");
+eq(back && back.text, "Back to your texts", "C. the back link goes back to /custom/, not the library, and says so");
 eq(back && back.href, `/custom/#chapters-${id}`, "C. …straight to this text's chapter list");
 
 // ══════════════════════════════════════════════ D. auto-advance
@@ -613,13 +617,14 @@ await page.goto(`${B}/practice/?mode=custom&custom=${id}&seg=0`, { waitUntil: "d
 await need("#tt-text .tt-char", "H. the segment path still renders a typing surface");
 const segHeader = await page.evaluate(() => {
   const h = document.getElementById("tt-custom-header");
-  const t = (sel) => { const n = h && h.querySelector(sel); return n ? n.textContent.trim() : null; };
-  return { exists: !!h, eyebrow: t(".tt-custom-eyebrow"), seg: t(".tt-custom-seg"), book: !!document.getElementById("tt-book-header") };
+  const c = document.getElementById("tt-caption");
+  const t = (el, sel) => { const n = el && el.querySelector(sel); return n ? n.textContent.trim() : null; };
+  return { exists: !!h, title: t(h, ".tt-custom-title"), seg: t(c && !c.hidden ? c : null, ".tt-custom-seg"), book: !!document.getElementById("tt-book-header") };
 });
-chk(segHeader.exists, "H. the segment reader's own header is back");
-eq(segHeader.eyebrow, "Your texts", "H. with its eyebrow");
+chk(segHeader.exists, "H. the segment reader's own title is back");
+chk(!!segHeader.title, "H. naming the text", JSON.stringify(segHeader.title));
 chk(/^Segment 1 of \d+$/.test(segHeader.seg || ""),
-  "H. and its segment counter", JSON.stringify(segHeader.seg));
+  "H. and its segment counter, under the text", JSON.stringify(segHeader.seg));
 chk(!segHeader.book, "H. the book reader header stood down");
 const segText = await surfaceText();
 chk(segText.startsWith("CHAPTER I. THE ARRIVAL"),
@@ -736,23 +741,25 @@ await page.goto(`${B}/practice/?book=custom:c_meta&ch=0&page=0`, { waitUntil: "d
 await need("#tt-text .tt-char", "M. the reader opened a text whose chapters are inline on the record");
 const mh = await page.evaluate(() => {
   const h = document.getElementById("tt-book-header");
-  const t = (sel) => { const n = h && h.querySelector(sel); return n ? n.textContent.trim() : null; };
+  const c = document.getElementById("tt-caption");
+  const t = (el, sel) => { const n = el && el.querySelector(sel); return n ? n.textContent.trim() : null; };
+  const back = document.getElementById("tt-back-link");
   return {
-    eyebrow: t(".tt-book-eyebrow"),
-    customTitle: t(".tt-custom-title"),
-    customAuthor: t(".tt-custom-author"),
-    bookAuthor: t(".tt-book-author"),
-    chapter: t(".tt-book-chapter"),
-    pageLine: t(".tt-book-page"),
+    back: back && !back.hidden ? back.textContent.trim() : null,
+    bookTitle: t(c, ".tt-book-title"),
+    customAuthor: t(c, ".tt-custom-author"),
+    bookAuthor: t(c, ".tt-book-author"),
+    chapter: t(h, ".tt-book-chapter"),
+    pageLine: t(c, ".tt-book-page"),
   };
 });
-eq(mh.eyebrow, "Your texts", "M. the eyebrow says what kind of text this is");
-eq(mh.customTitle, "A Book Of Mine", "M. the text's title is in .tt-custom-title, as in the segment reader");
+eq(mh.back, "Back to your texts", "M. the way back says what kind of text this is");
+eq(mh.bookTitle, "A Book Of Mine", "M. the text's title is in the caption, where a library book's is");
 eq(mh.customAuthor, "Lewis Carroll · 1865", "M. the author line is in .tt-custom-author");
 chk(mh.bookAuthor === null,
-  "M. and NOT in .tt-book-author, which would render the title in the author's italics",
+  "M. and NOT in .tt-book-author, the library's part, so the title is never taken for the author",
   JSON.stringify(mh.bookAuthor));
-eq(mh.chapter, "CHAPTER ONE", "M. the chapter is still the headline");
+eq(mh.chapter, "CHAPTER ONE", "M. the chapter is the title line");
 eq(mh.pageLine, "Page 1 of 1", "M. and the page counter is there");
 eq(await surfaceText(), CH3[0], "M. the inline chapter's paragraph is what gets typed");
 

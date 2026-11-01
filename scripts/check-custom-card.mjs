@@ -563,10 +563,13 @@ if (!hasRename) {
     "E. the segment reader's header shows the renamed title");
   await page.goto(`${B}/practice/?book=custom:${encodeURIComponent(RID)}&ch=0&page=0`,
     { waitUntil: "domcontentloaded" });
-  await need("#tt-book-header", "E. the chapter reader painted its header");
-  const bookHdr = (await page.textContent("#tt-book-header")).replace(/\s+/g, " ").trim();
+  await need("#tt-book-header", "E. the chapter reader painted its title");
+  /* The chapter is the title line; the text's own title is in the
+     caption under the text (1 November 2026). */
+  await need("#tt-caption .tt-book-title", "E. and its caption");
+  const bookHdr = (await page.textContent("#tt-caption")).replace(/\s+/g, " ").trim();
   chk(bookHdr.includes("Notes On A Borrowed Book"),
-    "E. the chapter reader's header shows it too", JSON.stringify(bookHdr.slice(0, 80)));
+    "E. the chapter reader's caption shows it too", JSON.stringify(bookHdr.slice(0, 80)));
 
   await page.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
   await need(`[data-action="rename"][data-id="${RID}"]`, "E. back on /custom/");
