@@ -124,3 +124,30 @@ free licenses, credited in THIRD-PARTY-NOTICES.md. A set of background
 images the site may use (public domain or freely licensed, credited),
 with a dimming layer so text keeps its contrast; no image addresses
 from other sites.
+
+## 11. Navigation, contents and the test's menu (decided 1 November 2026, evening)
+
+1. **Sticky contents for Stats and Settings**: one shared component. Wide
+   screens: a sticky sidebar listing the sections, the one in view marked,
+   keyboard and screen reader friendly (Settings keeps its search box in
+   it). Phones: a slim bar under the header with a Sections button that
+   opens a sheet of the sections. Settings already works this way; Stats
+   gains the same, and both use the one component.
+2. **The Learn tab opens a sheet**, like Library's: Next lesson, Lessons,
+   Drills, Challenges and Games. Games move from Practice to Learn in every
+   menu (the header's menus, the phone menu, search), so no link appears
+   twice.
+3. **Pause and End test on a phone**: while a run is going, the mode
+   button in the header gives way to Pause and End test beside Restart.
+   Before and after a run the header is as now. Nothing on the page moves.
+4. **The "How this works" help window goes.** More links to the guide in
+   its place, and the "?" key opens a short list of keyboard shortcuts.
+5. **Quick settings in the test's "…" menu**: a group whose items each open
+   a small list in place, so the menu stays short: Theme (light and dark,
+   favorites, More themes), Background picture (with dimming), Key sound
+   (with volume and a sample), Typing font and size (popular fonts, More
+   fonts), Live readouts (speed, accuracy, recent average, and their
+   style), On-screen keyboard (on or off, and its mode), How the text looks
+   (highlight word, flipped colors, colorful words, smooth lines), and Pace
+   cursor (off, best, last run, today's average, a set speed). Each writes
+   the same profile setting as Settings, so the two cannot disagree.
