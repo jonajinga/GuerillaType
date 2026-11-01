@@ -1,47 +1,68 @@
 #!/usr/bin/env node
 /* Fetch and cut the background pictures (src/assets/js/engine/backgrounds.js).
 
-   For each picture: download the museum's own print file (CC0, see
-   THIRD-PARTY-NOTICES.md, "Background pictures"), trim the paper or
-   cloth around the work, crop it to a computer's shape (1920 by 1200)
-   and a phone's (900 by 1600) around the picture's focus, and write
-   each as AVIF and, three quarters the size, as JPEG for a browser
-   without AVIF:
+   For each picture: download the museum's own file (the Cleveland
+   Museum of Art's print file, or the Met's Open Access original; see
+   THIRD-PARTY-NOTICES.md, "Background pictures"), trim the paper, frame
+   or cloth around the work, crop it to a computer's shape (1920 by
+   1200) and a phone's (900 by 1600) around the picture's focus, and
+   write:
 
-     src/assets/img/backgrounds/<id>-<v>-wide.avif   -wide.jpg
-     src/assets/img/backgrounds/<id>-<v>-tall.avif   -tall.jpg
+     src/assets/img/backgrounds/<id>-<v>-wide.avif
+     src/assets/img/backgrounds/<id>-<v>-tall.avif
+     src/assets/img/backgrounds/<id>-<v>-wide.jpg    for a browser without AVIF
+     src/assets/img/backgrounds/thumbs/<id>-<v>.webp  240 by 150, for the picker
 
-   The pictures sit under a layer of the page color (at least 82
-   percent of it), so they are encoded for that: a quality that keeps
-   the shapes and colors and drops the fine grain nobody can see
-   through the layer.
+   The pictures sit under a layer of the page color (none at all only
+   when a person picks None), so they are encoded for that: a quality
+   that keeps the shapes and colors, and a blur of under a pixel that
+   takes out the grain of canvas and paper, which costs the most bytes.
+   The JPEG is half the size (960 by 600; the first ten pictures, cut
+   before this was settled, have one three quarters the size), since
+   only the few browsers without AVIF ever ask for it, and the page
+   stretches it to fit.
 
-   Usage: node scripts/fetch-backgrounds.mjs            download from the museum
-          node scripts/fetch-backgrounds.mjs --from DIR  use DIR/<accession>_print.jpg
-   Files that already exist are rewritten. Change `v` on a picture
-   when its files change, since /assets/img/ is cached for a year. */
+   It also prints each picture's tone, light or dark, from the mean
+   lightness of its wide cut, which is what `tone` in backgrounds.js
+   holds; the picker's Light and Dark filters read it.
+
+   Usage: node scripts/fetch-backgrounds.mjs              download what is missing
+          node scripts/fetch-backgrounds.mjs --from DIR    read DIR/<id>.jpg, or
+                                                         DIR/<ref>_print.jpg
+          node scripts/fetch-backgrounds.mjs --force       rewrite every file
+   A file that already exists is kept unless --force is given, because a
+   file at an address must never change (/assets/img/ is cached for a
+   year): give the picture the next `v` when it has to be cut again. */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { BACKGROUNDS, SIZES, backgroundFiles, museumImage } from "../src/assets/js/engine/backgrounds.js";
+import { BACKGROUNDS, SIZES, THUMB, backgroundFiles, museumImage } from "../src/assets/js/engine/backgrounds.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "src/assets/img/backgrounds");
 const fromIdx = process.argv.indexOf("--from");
 const FROM = fromIdx > 0 ? process.argv[fromIdx + 1] : null;
-fs.mkdirSync(OUT, { recursive: true });
+const FORCE = process.argv.includes("--force");
+fs.mkdirSync(path.join(OUT, "thumbs"), { recursive: true });
+sharp.cache(false);
 
 async function source(b) {
-  if (FROM) return fs.readFileSync(path.join(FROM, `${b.accession}_print.jpg`));
-  const res = await fetch(museumImage(b));
-  if (!res.ok) throw new Error(`${museumImage(b)} answered ${res.status}`);
+  if (FROM) {
+    for (const name of [`${b.id}.jpg`, `${b.ref}_print.jpg`]) {
+      const p = path.join(FROM, name);
+      if (fs.existsSync(p)) return fs.readFileSync(p);
+    }
+  }
+  const url = museumImage(b);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   /* Keep a copy outside the repository, in case of a second run. */
   const keep = path.join(os.tmpdir(), "gt-backgrounds");
   fs.mkdirSync(keep, { recursive: true });
-  fs.writeFileSync(path.join(keep, `${b.accession}_print.jpg`), buf);
+  fs.writeFileSync(path.join(keep, `${b.id}.jpg`), buf);
   return buf;
 }
 
@@ -56,31 +77,50 @@ function cropBox(w, h, [tw, th], [fx, fy]) {
   return { left, top, width: cw, height: ch };
 }
 
-let total = 0;
+const abs = (url) => path.join(ROOT, "src", url);
+let total = 0, made = 0;
+const tones = [];
 for (const b of BACKGROUNDS) {
-  const input = await source(b);
-  const meta = await sharp(input).metadata();
-  const [tt, tr, tb, tl] = b.trim;
-  const trimmed = {
-    left: Math.round(meta.width * tl), top: Math.round(meta.height * tt),
-    width: Math.round(meta.width * (1 - tl - tr)), height: Math.round(meta.height * (1 - tt - tb)),
-  };
-  const base = await sharp(input).rotate().extract(trimmed).toColorspace("srgb").toBuffer();
-  const files = backgroundFiles(b);
-  for (const [shape, [tw, th]] of Object.entries(SIZES)) {
-    const box = cropBox(trimmed.width, trimmed.height, [tw, th], b.focus);
-    /* A blur of under a pixel takes out the grain of canvas and paper,
-       which nobody sees through the layer and which costs the most
-       bytes. The JPEG is only for a browser without AVIF, so it is
-       smaller still; the page stretches it to fit either way. */
-    const cut = sharp(base).extract(box).resize(tw, th, { fit: "fill", kernel: "lanczos3" }).blur(0.8);
-    const avifPath = path.join(ROOT, "src", files[shape + "Avif"]);
-    const jpgPath = path.join(ROOT, "src", files[shape + "Jpg"]);
-    await cut.clone().avif({ quality: 32, effort: 6, chromaSubsampling: "4:2:0" }).toFile(avifPath);
-    await cut.clone().resize(Math.round(tw * 0.75), Math.round(th * 0.75)).jpeg({ quality: 50, mozjpeg: true, progressive: true }).toFile(jpgPath);
-    const a = fs.statSync(avifPath).size, j = fs.statSync(jpgPath).size;
-    total += a + j;
-    console.log(`${b.id} ${shape}: avif ${(a / 1024).toFixed(0)} KB, jpeg ${(j / 1024).toFixed(0)} KB`);
+  const f = backgroundFiles(b);
+  const want = [f.wideAvif, f.tallAvif, f.wideJpg, f.thumb].map(abs);
+  const missing = FORCE || want.some((p) => !fs.existsSync(p));
+  let wideBuf = null;
+  if (missing) {
+    const input = await source(b);
+    const meta = await sharp(input, { limitInputPixels: false }).metadata();
+    const [tt, tr, tb, tl] = b.trim;
+    const trimmed = {
+      left: Math.round(meta.width * tl), top: Math.round(meta.height * tt),
+      width: Math.round(meta.width * (1 - tl - tr)), height: Math.round(meta.height * (1 - tt - tb)),
+    };
+    const base = await sharp(input, { limitInputPixels: false }).rotate().extract(trimmed).toColorspace("srgb").toBuffer();
+    for (const [shape, [tw, th]] of Object.entries(SIZES)) {
+      const box = cropBox(trimmed.width, trimmed.height, [tw, th], b.focus);
+      const cut = await sharp(base, { limitInputPixels: false }).extract(box).resize(tw, th, { fit: "fill", kernel: "lanczos3" }).blur(0.8).toBuffer();
+      const avif = abs(shape === "wide" ? f.wideAvif : f.tallAvif);
+      if (FORCE || !fs.existsSync(avif)) { await sharp(cut).avif({ quality: 32, effort: 6, chromaSubsampling: "4:2:0" }).toFile(avif); made++; }
+      if (shape === "wide") {
+        wideBuf = cut;
+        if (FORCE || !fs.existsSync(abs(f.wideJpg))) {
+          await sharp(cut).resize(Math.round(tw / 2), Math.round(th / 2)).jpeg({ quality: 46, mozjpeg: true, progressive: true }).toFile(abs(f.wideJpg));
+          made++;
+        }
+      }
+    }
+    if (FORCE || !fs.existsSync(abs(f.thumb))) {
+      await sharp(wideBuf).resize(THUMB[0], THUMB[1], { kernel: "lanczos3" }).webp({ quality: 48, effort: 6 }).toFile(abs(f.thumb));
+      made++;
+    }
   }
+  /* The tone, from the wide cut as served. */
+  const stats = await sharp(abs(f.wideAvif)).resize(96, 60).greyscale().stats();
+  const mean = stats.channels[0].mean / 255;
+  const tone = mean >= 0.5 ? "light" : "dark";
+  tones.push({ id: b.id, tone, mean });
+  const sizes = want.map((p) => (fs.existsSync(p) ? fs.statSync(p).size : 0));
+  total += sizes.reduce((a, n) => a + n, 0);
+  console.log(`${b.id.padEnd(22)} ${tone.padEnd(5)} ${mean.toFixed(2)}  wide ${(sizes[0] / 1024).toFixed(0)} KB, tall ${(sizes[1] / 1024).toFixed(0)} KB, jpeg ${(sizes[2] / 1024).toFixed(0)} KB, thumb ${(sizes[3] / 1024).toFixed(1)} KB${tone !== b.tone ? `  (backgrounds.js says ${b.tone})` : ""}`);
 }
-console.log(`total ${(total / 1024).toFixed(0)} KB in ${path.relative(ROOT, OUT)}`);
+console.log(`${made} files written; ${BACKGROUNDS.length} pictures, ${(total / 1024 / 1024).toFixed(2)} MB in ${path.relative(ROOT, OUT)}`);
+const wrong = tones.filter((t) => t.tone !== BACKGROUNDS.find((b) => b.id === t.id).tone);
+if (wrong.length) console.log(`set tone in backgrounds.js: ${wrong.map((t) => `${t.id}=${t.tone}`).join(" ")}`);

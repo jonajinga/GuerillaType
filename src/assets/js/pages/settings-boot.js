@@ -11,6 +11,7 @@ import "../theme-builder.js";
 import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { mountSettingsPage } from "./settings-page.js";
+import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
 import { firstPaintLook } from "../util/text-look.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
@@ -602,13 +603,42 @@ if (fontPicker) {
     }).catch(() => {});
   }
 })();
-/* Background picture: shown live behind this page as soon as it is
-   chosen (bindPreference has saved it by the time this runs, since it
-   was bound first), with its credit under the picker. The dimming and
-   blur rows only matter with a picture, so they show only then. */
+/* Background picture: a grid of small pictures (background-picker.js)
+   that writes the choice to the hidden #pref-background select, which
+   bindPreference saved by the time this runs, since it was bound first.
+   The picture shows live behind this page, with its credit under the
+   grid. The dimming and blur rows only matter with a picture, so they
+   show only then. */
+let syncBackground = () => {};
 (function bindBackground() {
   const pick = document.getElementById("pref-background");
   if (!pick) return;
+  const gridRoot = document.getElementById("bg-grid");
+  /* The cards are drawn when the picker nears the screen, not while the
+     page opens: sixty-three cards are work a phone need not do for a
+     visitor who never scrolls this far. The box keeps its height either
+     way, so drawing them moves nothing. A link to the setting
+     (/settings/#pref-background) focuses the select, which draws them
+     at once and hands the focus to the chosen card. */
+  let picker = null;
+  const draw = () => {
+    if (picker || !gridRoot) return picker;
+    renderBackgroundGrid(gridRoot.querySelector(".bg-grid__scroll"), { idPrefix: "bg" });
+    picker = mountBackgroundPicker(gridRoot, { select: pick });
+    return picker;
+  };
+  if (gridRoot) {
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { near.disconnect(); draw(); }
+      }, { rootMargin: "600px 0px" });
+      near.observe(gridRoot);
+    } else draw();
+    pick.addEventListener("focus", () => { if (!picker && draw()) pick.dispatchEvent(new Event("focus")); });
+    /* The browser may have focused it already, on the way to the link's
+       target, before any of this was listening. */
+    if (document.activeElement === pick && draw()) pick.dispatchEvent(new Event("focus"));
+  }
   const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur"];
   const sync = () => {
     const on = !!pick.value;
@@ -623,6 +653,11 @@ if (fontPicker) {
     });
   });
   sync();
+  syncBackground = () => {
+    pick.value = (getActive().preferences || {}).background || "";
+    sync();
+    if (picker) picker.refresh();
+  };
 })();
 // Quota hint + visual bar (5 MB cap is the typical localStorage origin floor).
 const hint = $("#quota-hint");
@@ -773,6 +808,7 @@ function refreshAll() {
   if (window.applyTypingSizing) window.applyTypingSizing(prefs);
   if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
   patchFirstTest();
+  syncBackground();
   settingsPage.refresh();
 }
 /* Presets and tags fill in after the page has opened; a #link to a
