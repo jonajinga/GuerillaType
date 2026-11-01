@@ -47,8 +47,8 @@ function markCurrent() {
   doc.querySelectorAll(".tab-bar__tab[data-tab]").forEach((tab) => {
     if (tab.dataset.tab === "menu") return;
     if (tab.dataset.tab !== here) { tab.removeAttribute("aria-current"); return; }
-    /* A tab that opens a sheet (Library) is current on every page of its
-       section: it is not itself a page. */
+    /* A tab that opens a sheet (Learn, Library) is current on every page
+       of its section: it is not itself a page. */
     if (tab.tagName === "BUTTON") { tab.setAttribute("aria-current", "true"); return; }
     tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
   });
@@ -370,10 +370,12 @@ if (menu) {
 }
 
 /* ---------------------------------------------------------------- *
- * A tab's sheet (Library)                                            *
+ * A tab's sheet (Learn, Library)                                     *
  * ---------------------------------------------------------------- */
 /* The Library tab opens a sheet of the section's six links (the owner's
-   request of 1 November; plans/navigation.md, section 12). A native
+   request of 1 November; plans/navigation.md, section 12), and the Learn
+   tab one of Next lesson, Lessons, Drills, Challenges and Games (the
+   owner's decision of 1 November, evening; section 13). A native
    modal dialog: the page behind is inert, focus stays inside, Escape
    closes it. On top of that: a tap outside it, a swipe down, the Close
    button, and Back (the button or the gesture) close it too. Back works

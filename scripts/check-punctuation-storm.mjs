@@ -506,9 +506,10 @@ console.log("\n## 8. Prefix lock, and colours that come from theme tokens");
 /* ─────────────────────────────────────────────────────────────
    9. It is reachable. Every other game is linked from two places.
    ───────────────────────────────────────────────────────────── */
-/* The menus name three games and All games (plans/navigation.md,
-   section 4); Punctuation Storm is reached from the hub, two clicks from
-   any page, as every other game is. */
+/* The menus name three games and All games, under Learn since 1
+   November (plans/parity.md, section 11, item 2); Punctuation Storm is
+   reached from the hub, two clicks from any page, as every other game
+   is. */
 console.log("\n## 9. Linked from the games hub, which the menus link");
 {
   const p = await newPage();
@@ -553,10 +554,10 @@ console.log("\n## 9. Linked from the games hub, which the menus link");
     "a stored storm high score shows on the hub card", JSON.stringify(chip));
 
   const hubInMenus = await p.evaluate(() => ({
-    panel: [...document.querySelectorAll("#section-panel-practice a")].some((a) => a.getAttribute("href") === "/games/" && a.textContent.trim() === "All games"),
+    panel: [...document.querySelectorAll("#section-panel-learn a")].some((a) => a.getAttribute("href") === "/games/" && a.textContent.trim() === "All games"),
     phone: [...document.querySelectorAll("#phone-menu a")].some((a) => a.getAttribute("href") === "/games/"),
   }));
-  chk(hubInMenus.panel && hubInMenus.phone, "the Practice panel and the phone menu link the hub (All games)", JSON.stringify(hubInMenus));
+  chk(hubInMenus.panel && hubInMenus.phone, "the Learn panel and the phone menu link the hub (All games)", JSON.stringify(hubInMenus));
 
   await p.close();
 }

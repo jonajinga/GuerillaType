@@ -115,7 +115,7 @@ An idiom (with its meaning) or a public-domain poem is typed from its page: pres
 
 ## Games
 
-The [games page](/games/) holds every typing game the site has, and each one keeps your best score. Press **Play a random game** there if you cannot choose.
+The [games page](/games/) holds every typing game the site has, and each one keeps your best score. It is in the Learn menu, with the lessons, drills and challenges. Press **Play a random game** there if you cannot choose.
 
 - **Falling and flying words:** Catch the Word (three misses end the round), Endless (no miss limit, and it speeds up), Word Shooter, Asteroids and Punctuation Storm.
 - **Against the clock or an opponent:** Typing Race against a ghost at a speed you pick, Boss Battle, Bomb Defuse, Tower Defense and Combo Sprint.
@@ -145,6 +145,8 @@ On the [Custom](/custom/) page, **Word test** turns any saved text into a word l
 ## Mobile
 
 On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
+
+On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library, You and Menu. Learn opens a short list of Next lesson, Lessons, Drills, Challenges and Games, and Library a list of its collections; a tap outside the list, a swipe down or the back gesture closes it.
 
 Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 

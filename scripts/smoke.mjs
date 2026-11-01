@@ -79,7 +79,7 @@ if (trigger) {
   const open = await page.$eval("#section-button-practice", (el) => el.getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden);
   check("section panel: opens on click", open);
   const items = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.length);
-  check("section panel: shows its links", items >= 6, `got ${items}`);
+  check("section panel: shows its links", items >= 4, `got ${items}`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(180);
   check("section panel: Escape closes it", await page.$eval("#section-panel-practice", (el) => el.hidden));

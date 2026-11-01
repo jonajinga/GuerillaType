@@ -24,12 +24,16 @@
      E. The menu links none of the pages taken off the public site.
      F. No address twice on one surface (the panels, the phone menu, the
         footer), and no label that leads to two places.
-     G. At most 8 links per section and 30 in all the panels; at most 11
-        in the footer.
+     G. At most 30 links in all the panels and at most 11 in the footer;
+        at most 8 in a section, or 12 in one of four groups (Learn, since
+        the owner moved Games there on 1 November: Lessons, Drills,
+        Challenges, Games), so a panel stays at most four short lists.
      H. The phone menu holds every panel and footer link, and every tab's
         address is a menu link; the Library tab's sheet holds the Library
-        menu's links (the sheet's links count as first clicks, as a
-        panel's do). Every width offers the same first clicks:
+        menu's links, and the Learn tab's sheet Next lesson and the page
+        of each of Learn's groups, named as the group is: Lessons,
+        Drills, Challenges, Games (the sheets' links count as first
+        clicks, as a panel's do). Every width offers the same first clicks:
         1440x900, 1024x768 and 768x1024 through the header's panels,
         390x844 through the bar and the phone menu, 740x360 through the
         header's Menu button.
@@ -162,14 +166,17 @@ for (const w of WIDTHS) {
   } else {
     if (w.how === "bar") {
       got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
-      /* A tab that opens a sheet (Library): its links are first clicks,
-         as a header panel's are. */
+      /* A tab that opens a sheet (Learn, Library): its links are first
+         clicks, as a header panel's are. */
+      got.sheetOf = {};
       for (const b of await page.$$(".tab-bar button[data-sheet-open]")) {
         if (!(await b.isVisible())) continue;
         await b.click();
         await page.waitForTimeout(200);
         const id = await b.getAttribute("data-sheet-open");
-        got.sheets = (got.sheets || []).concat(await page.$$eval(`#${id}[open] a[href]`, (els) => els.map((a) => a.getAttribute("href"))));
+        const links = await page.$$eval(`#${id}[open] a[href]`, (els) => els.filter((a) => !a.closest("[hidden]")).map((a) => [a.textContent.trim(), a.getAttribute("href")]));
+        got.sheetOf[await b.getAttribute("data-tab")] = links;
+        got.sheets = (got.sheets || []).concat(links.map(([, h]) => h));
         await page.keyboard.press("Escape");
         await page.waitForTimeout(200);
       }
@@ -280,9 +287,9 @@ const twoPlaces = [...labelTo].filter(([, v]) => v.size > 1).map(([k]) => k);
 chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(", "));
 
 // ----------------------------------------------------------- G. counts
-const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.length, 0)]);
+const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = perSection.reduce((n, [, c]) => n + c, 0);
-chk(perSection.every(([, c]) => c <= 8), "G. at most 8 links in each section", perSection.map(([l, c]) => `${l} ${c}`).join(", "));
+chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section, or 12 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
 chk(total <= 30 && desk.menu.length === total, "G. at most 30 in all the panels together, and the panels show them all", `${total} in the data, ${desk.menu.length} shown`);
 chk(nav.footer.length <= 11 && desk.footer.length === nav.footer.length, "G. at most 11 in the footer", `${nav.footer.length}`);
 
@@ -291,11 +298,21 @@ const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));
 const notInPhone = [...desk.menu, ...nav.footer.map((i) => i.href)].filter((u) => !phoneSet.has(norm(u)));
 chk(notInPhone.length === 0, "H. the phone menu holds every panel and footer link", notInPhone.join(" "));
 const tabsOut = (phoneSurf.tabs || []).filter((u) => !phoneSet.has(norm(u)) && !new Set(desk.menu.map((x) => norm(x))).has(norm(u)));
-/* Three tabs are links (Practice, Learn, You); Library opens a sheet of
-   its section's links, which are the Library panel's, in order. */
-const libraryLinks = nav.sections.find((s) => s.id === "library").groups.flatMap((g) => g.items.map((i) => i.href));
-chk((phoneSurf.tabs || []).length === 3 + libraryLinks.length && tabsOut.length === 0, "H. every tab's address, and every link in the Library tab's sheet, is a menu link", `${(phoneSurf.tabs || []).length} tab and sheet links; not in a menu: ${tabsOut.join(" ") || "none"}`);
-chk(JSON.stringify(phoneSurf.sheets || []) === JSON.stringify(libraryLinks), "H. the Library tab's sheet holds the Library menu's links, in order", JSON.stringify(phoneSurf.sheets || []));
+/* Two tabs are links (Practice, You). Library opens a sheet of its
+   section's links, which are the Library panel's, in order. Learn opens
+   a sheet of Next lesson and then each group's own page (its one link to
+   an address of its own), named as the group is. */
+const libraryLinks = nav.sections.find((s) => s.id === "library").groups.flatMap((g) => g.items.map((i) => [i.label, i.href]));
+const learn = nav.sections.find((s) => s.id === "learn");
+const learnLinks = [
+  ...learn.groups.flatMap((g) => g.items).filter((i) => i.id === "next-lesson").map((i) => [i.label, i.href]),
+  ...learn.groups.map((g) => [g.label, (g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href)) || {}).href]),
+];
+const sheetOf = phoneSurf.sheetOf || {};
+chk((phoneSurf.tabs || []).length === 2 + libraryLinks.length + learnLinks.length && tabsOut.length === 0, "H. every tab's address, and every link in the Learn and Library tabs' sheets, is a menu link", `${(phoneSurf.tabs || []).length} tab and sheet links; not in a menu: ${tabsOut.join(" ") || "none"}`);
+chk(JSON.stringify(sheetOf.library || []) === JSON.stringify(libraryLinks), "H. the Library tab's sheet holds the Library menu's links, in order", JSON.stringify(sheetOf.library || []));
+chk(JSON.stringify(sheetOf.learn || []) === JSON.stringify(learnLinks) && learnLinks.map(([l]) => l).join() === "Next lesson,Lessons,Drills,Challenges,Games",
+  "H. the Learn tab's sheet holds Next lesson, Lessons, Drills, Challenges and Games, each to its page in the Learn menu", JSON.stringify(sheetOf.learn || []));
 const key = (g) => [...new Set(allFirst(g).filter((u) => !g.tabs.includes(u) || g.menu.includes(u)).map((u) => norm(u)).filter(Boolean))].sort().join(" ");
 const ref = key(firstByWidth["1440x900"]);
 for (const w of WIDTHS) {

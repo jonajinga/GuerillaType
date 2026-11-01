@@ -144,6 +144,8 @@ from other sites.
    Drills, Challenges and Games. Games move from Practice to Learn in every
    menu (the header's menus, the phone menu, search), so no link appears
    twice.
+   **Built on 1 November** (task/nav-contents): plans/navigation.md,
+   section 13.
 3. **Pause and End test on a phone**: while a run is going, the mode
    button in the header gives way to Pause and End test beside Restart.
    Before and after a run the header is as now. Nothing on the page moves.

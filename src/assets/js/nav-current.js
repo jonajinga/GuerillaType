@@ -7,9 +7,14 @@
 
    No imports, so src/_data/navigation.js and the browser read the same
    file, as engine/course.js is read. Pages about the site (About, the
-   guide, the legal pages) and a person's public page mark no section. */
+   guide, the legal pages) and a person's public page mark no section.
 
-const LEARN = /^\/(lessons|drills|challenges)\//;
+   The games are Learn's since 1 November (plans/parity.md, section 11,
+   item 2): /games/ and every page under /practice/ but the practice
+   page itself, which are the games (/practice/race/, /practice/storm/
+   and the rest). */
+
+const LEARN = /^\/(lessons|drills|challenges|games)\//;
 const LIBRARY = /^\/(library|quotes|poetry|idioms|parables|wordlists)\//;
 const YOU = /^\/(stats|settings|inbox|leaderboards)\//;
 
@@ -21,7 +26,8 @@ export function sectionOf(pathname, search) {
     if (q.has("lesson") || q.has("drill") || q.has("challenge")) return "learn";
     return "practice";
   }
-  if (p.startsWith("/practice/") || p === "/custom/" || p.startsWith("/games/")) return "practice";
+  if (p.startsWith("/practice/")) return "learn";
+  if (p === "/custom/") return "practice";
   if (LEARN.test(p)) return "learn";
   if (LIBRARY.test(p)) return "library";
   if (YOU.test(p)) return "you";

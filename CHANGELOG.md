@@ -17,13 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Contents that stay in view on Stats and Settings (2026-11-01)
+## Contents that stay in view on Stats and Settings, and the games under Learn (2026-11-01)
 
 - The stats page now lists its sections the way Settings lists its categories, and both use the same list. On a wide screen it sits on the left and stays in view, with the section you are reading marked as you scroll. Choose one and the page goes there, with the keyboard's focus on its heading. In a short window the list scrolls on its own.
 - On a phone or tablet, a slim bar under the header names the section you are in. Sections, in that bar, opens the list from the bottom of the screen; choose a section, or close it with Escape, Close, a tap outside it or a swipe down. On Settings the bar keeps the search, and Show only changed is in the list.
 - A section you choose stays marked even when it is too short to reach the top of the window, as the last ones on a page are.
 - A link to part of the stats page, such as Personal bests in the You menu, lands clear of the header and stays there while the charts are drawn. On a phone, a search result on the page you are on lands clear of the bar as well.
 - The list does not move the page as it loads, nothing stays in view on a short screen or at 400% zoom, and a printed report leaves it out.
+- The games are in the Learn menu now, with the lessons, drills and challenges, in the header, the phone menu and search. The Practice menu holds the test, Today's quote, Adaptive practice and Your texts. On a game page and on the games page, Learn is the section marked.
+- On a phone, the Learn tab at the bottom of the screen opens a short list, as Library's does: Next lesson, Lessons, Drills, Challenges and Games. Next lesson is the first lesson you have not passed.
 
 ## A settings page that is easy to find your way around (2026-11-01)
 

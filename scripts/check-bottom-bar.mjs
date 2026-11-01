@@ -12,8 +12,9 @@
         768 px without it, the header carries a Menu button instead.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the tab's own page and "true" deeper in the
-        section; Library, which opens a sheet, is "true" on every library
-        page; pages about the site mark none. With accounts on, the
+        section; Learn and Library, which open a sheet, are "true" on
+        every page of theirs, the games included in Learn's since 1
+        November; pages about the site mark none. With accounts on, the
         leaderboards and a ranked run mark You.
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
@@ -27,9 +28,10 @@
         the bottom by env(safe-area-inset-bottom) (read from the
         stylesheet: a headless browser has no inset).
      E. Pressing a tab: the current tab on a deeper page goes to the
-        section's main page; on its own page it scrolls to the top. Menu
-        opens the phone menu, marks the tab while open, and returns
-        focus to it on close.
+        section's main page; on its own page it scrolls to the top (You,
+        from Settings to Stats; Learn opens a sheet since 1 November, so
+        it no longer shows this). Menu opens the phone menu, marks the
+        tab while open, and returns focus to it on close.
      F. The header while typing (the owner's request of 1 November
         2026: always shown, so nothing moves as a run begins). At
         1440x900 it stays at full strength through the first keys, and
@@ -50,6 +52,15 @@
         entry, so Back returns to the page the sheet was opened on.
         Opening and closing it shift nothing, and a press before the
         page's script has run still reaches the library.
+     I. The Learn tab opens a sheet too (the owner's decision of 1
+        November, evening; plans/parity.md, section 11, item 2): a dialog
+        named Learn holding Next lesson, Lessons, Drills, Challenges and
+        Games, to the pages the Learn menu names, each a 48 px row, the
+        current page's marked. Next lesson follows this browser's
+        progress, as the menus' does. Escape closes it with focus back on
+        the tab; a link opens its page, where Learn is current; a game
+        page marks Learn; and a press before the page's script has run
+        still reaches the lessons.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
@@ -96,7 +107,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
   chk(tabs.map((t) => t.label).join() === "Practice,Learn,Library,You,Menu", `${w}x${h}: five tabs with their names`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 64 && t.h >= 56), `${w}x${h}: every tab is at least 64 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
-  chk(tabs.map((t) => t.tag).join() === "A,A,BUTTON,A,BUTTON", `${w}x${h}: three links and two buttons (Library and Menu open a sheet)`, tabs.map((t) => t.tag).join());
+  chk(tabs.map((t) => t.tag).join() === "A,BUTTON,BUTTON,A,BUTTON", `${w}x${h}: two links and three buttons (Learn, Library and Menu open a sheet)`, tabs.map((t) => t.tag).join());
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
   const hm = await p.evaluate(() => getComputedStyle(document.getElementById("header-menu")).display);
@@ -126,8 +137,8 @@ console.log("\nB. the current tab");
   const quotes = readdirSync(resolve("_site/quotes"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const SAMPLE = [
     ["/", "practice", "page"], ["/practice/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
-    ["/custom/", "practice", "true"], ["/games/", "practice", "true"], ["/practice/race/", "practice", "true"],
-    ["/lessons/", "learn", "page"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
+    ["/custom/", "practice", "true"], ["/games/", "learn", "true"], ["/practice/race/", "learn", "true"], ["/practice/storm/", "learn", "true"],
+    ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
     ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wordlists/", "library", "true"],
@@ -329,13 +340,14 @@ console.log("\nE. pressing a tab");
 {
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "E");
-  await p.goto(B + "/drills/", { waitUntil: "load" });
-  await Promise.all([p.waitForURL(/\/lessons\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="learn"]')]);
-  chk(/\/lessons\/$/.test(p.url()), "the current tab on a deeper page goes to the section's main page", p.url());
+  await p.goto(B + "/settings/", { waitUntil: "load" });
+  await Promise.all([p.waitForURL(/\/stats\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="you"]')]);
+  chk(/\/stats\/$/.test(p.url()), "the current tab on a deeper page goes to the section's main page", p.url());
+  await p.waitForLoadState("load");
   await p.evaluate(() => window.scrollTo(0, 1200));
   await p.waitForTimeout(100);
   const before = p.url();
-  await p.tap('#tab-bar [data-tab="learn"]');
+  await p.tap('#tab-bar [data-tab="you"]');
   await p.waitForTimeout(900);
   const y = await p.evaluate(() => window.scrollY);
   chk(p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y}`);
@@ -579,6 +591,70 @@ console.log("\nH. the Library sheet");
   const anim = await r.evaluate(() => getComputedStyle(document.querySelector("#library-sheet .tab-sheet__inner")).animationName);
   chk(anim === "none", "with reduced motion it appears at once", anim);
   await rm.close();
+}
+
+/* ---------------------------------------------------------------- I */
+console.log("\nI. the Learn sheet");
+{
+  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+  const learn = nav.sections.find((s) => s.id === "learn");
+  const own = (g) => (g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href)) || {}).href;
+  const want = [["Next lesson", `/practice/?lesson=${nav.courseOrder[0]}`], ...learn.groups.map((g) => [g.label, own(g)])];
+  const ctx = await phoneCtx();
+  const p = await ctx.newPage(); watch(p, "I");
+  await p.goto(B + "/drills/", { waitUntil: "load" });
+  await p.waitForTimeout(300);
+  await p.tap('#tab-bar [data-tab="learn"]');
+  await p.waitForTimeout(300);
+  const o = await p.evaluate(() => {
+    const d = document.getElementById("learn-sheet");
+    const links = [...d.querySelectorAll("a[href]")];
+    return {
+      open: d.open, modal: d.matches(":modal"), name: document.getElementById(d.getAttribute("aria-labelledby"))?.textContent.trim(),
+      links: links.map((a) => [a.textContent.trim(), a.getAttribute("href")]), heights: links.map((a) => Math.round(a.getBoundingClientRect().height)),
+      current: links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
+      expanded: document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-expanded"),
+    };
+  });
+  chk(o.open && o.modal && o.name === "Learn" && o.expanded === "true", "the Learn tab opens a modal sheet named Learn, and says it is expanded", JSON.stringify({ open: o.open, modal: o.modal, name: o.name, expanded: o.expanded }));
+  chk(JSON.stringify(o.links) === JSON.stringify(want) && want.map(([l]) => l).join() === "Next lesson,Lessons,Drills,Challenges,Games", "it holds Next lesson, Lessons, Drills, Challenges and Games, to the pages the Learn menu names", JSON.stringify(o.links));
+  chk(o.heights.every((h) => h >= 48), "each a row at least 48 px tall", o.heights.join(" "));
+  chk(JSON.stringify(o.current) === '["/drills/"]', "the current page's link is marked", JSON.stringify(o.current));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(250);
+  const s = await p.evaluate(() => ({ open: document.getElementById("learn-sheet").open, focusTab: document.activeElement === document.querySelector('#tab-bar [data-tab="learn"]') }));
+  chk(!s.open && s.focusTab, "Escape closes it, focus back on the tab", JSON.stringify(s));
+  await p.tap('#tab-bar [data-tab="learn"]');
+  await p.waitForTimeout(300);
+  await Promise.all([p.waitForURL(/\/games\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#learn-sheet a[href="/games/"]')]);
+  await p.waitForLoadState("load");
+  const g = await p.evaluate(() => ({ url: location.pathname, tab: document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-current"), practice: document.querySelector('#tab-bar [data-tab="practice"]').getAttribute("aria-current") }));
+  chk(g.url === "/games/" && g.tab === "true" && g.practice === null, "Games opens the games page, where Learn is the current tab", JSON.stringify(g));
+  await p.goto(B + "/practice/boss/", { waitUntil: "load" });
+  chk(await p.evaluate(() => document.querySelector('#tab-bar [data-tab="learn"]').getAttribute("aria-current")) === "true", "a game page marks Learn too");
+
+  /* Next lesson follows this browser's progress, as the menus' does. */
+  await p.goto(B + "/about/", { waitUntil: "load" });
+  await p.evaluate((first) => {
+    const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [], lessonBests: { [first]: { wpm: 30, acc: 99 } } }];
+    localStorage.setItem("tt:profiles", JSON.stringify(ps));
+    localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
+  }, nav.courseOrder[0]);
+  await p.goto(B + "/about/", { waitUntil: "load" });
+  const next = `/practice/?lesson=${nav.courseOrder[1]}`;
+  await p.waitForFunction((next) => document.querySelector("#learn-sheet [data-next-lesson]").getAttribute("href") === next, next, { timeout: 8000 }).catch(() => {});
+  const nl = await p.evaluate(() => ({ sheet: document.querySelector("#learn-sheet [data-next-lesson]").getAttribute("href"), panel: document.querySelector("#section-panel-learn [data-next-lesson]").getAttribute("href") }));
+  chk(nl.sheet === next && nl.panel === next, "Next lesson in the sheet follows this browser's progress, as the Learn menu's does", JSON.stringify({ ...nl, want: next }));
+  await p.evaluate(() => localStorage.clear());
+  await ctx.close();
+
+  const noJs = await phoneCtx();
+  const q = await noJs.newPage();
+  await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
+  await q.goto(B + "/about/", { waitUntil: "load" });
+  await Promise.all([q.waitForURL(/\/lessons\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="learn"]')]);
+  chk(/\/lessons\/$/.test(q.url()), "without the page's script a press on Learn goes to the lessons", q.url());
+  await noJs.close();
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));

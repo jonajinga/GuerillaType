@@ -13,6 +13,12 @@
    For each section: its label, its id, the Lucide icon its tab uses,
    the address its tab opens, and its groups of links. Which section a
    page belongs to is assets/js/nav-current.js, shared with the browser.
+   A section with `sheet` opens a sheet from its tab on a phone instead
+   of going to its address: `true` lists every link of the section, as
+   its panel does (Library); "groups" lists the links marked sheetTop,
+   then each group's own page under the group's name (Learn: Next
+   lesson, Lessons, Drills, Challenges, Games). The tab bar reads the
+   list from `sheetItems`, worked out at the end of this file.
 
    For each link:
      label     the link's text, and nothing else (check-menu-subtext);
@@ -21,6 +27,7 @@
      phoneTop  one of the two links that become the buttons at the top
                of the phone menu ("Start typing", "Today's quote"), and
                are left out of that menu's Practice list;
+     sheetTop  a link that heads its section's sheet (Next lesson);
      note      plain text the browser writes beside the link, never in
                it: "you" (streak, level and best speed), "account" (who
                is signed in), "inbox" (the unread count);
@@ -43,25 +50,18 @@ const sections = [
     label: "Practice",
     icon: "keyboard",
     href: "/",
+    /* One group since Games moved to Learn (the owner's decision of 1
+       November, evening; plans/parity.md, section 11, item 2), so it
+       goes without a name, as Library's and You's do. */
     groups: [
       {
         id: "type",
-        label: "Type",
+        label: null,
         items: [
           { label: "Start typing", href: "/", phoneTop: true, keywords: "test typing test start begin timed words quote zen tape" },
           { label: "Today's quote", href: "/practice/?mode=quote&quote=daily", phoneTop: true, keywords: "daily quote one quote per day shared" },
           { label: "Adaptive practice", href: "/practice/?mode=adaptive", keywords: "weak keys letter pairs personalized adaptive" },
           { label: "Your texts", href: "/custom/", keywords: "paste upload file chapter your own text" },
-        ],
-      },
-      {
-        id: "games",
-        label: "Games",
-        items: [
-          { label: "Catch the Word", href: "/practice/game/", keywords: "falling words game" },
-          { label: "Typing Race", href: "/practice/race/", keywords: "race ghost game" },
-          { label: "Boss Battle", href: "/practice/boss/", keywords: "boss battle hp game" },
-          { label: "All games", href: "/games/", keywords: "every game mini-games play" },
         ],
       },
     ],
@@ -71,6 +71,10 @@ const sections = [
     label: "Learn",
     icon: "graduation-cap",
     href: "/lessons/",
+    /* On a phone the Learn tab opens a sheet, as Library's does (the
+       owner's decision of 1 November, evening): Next lesson, then
+       Lessons, Drills, Challenges and Games, each to its own page. */
+    sheet: "groups",
     groups: [
       {
         id: "lessons",
@@ -81,7 +85,7 @@ const sections = [
              lesson of the course; once every lesson is passed the link is
              hidden. Worked out from this browser's progress, storing
              nothing (decision 43). */
-          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", keywords: "continue course next lesson" },
+          { label: "Next lesson", href: `/practice/?lesson=${ORDER[0]}`, id: "next-lesson", sheetTop: true, keywords: "continue course next lesson" },
           { label: "All lessons", href: "/lessons/", keywords: "course curriculum home row lessons in order" },
         ],
       },
@@ -101,6 +105,18 @@ const sections = [
         items: [
           { label: "Sprint", href: "/practice/?mode=time&duration=60&challenge=sprint", keywords: "sprint challenge 60 seconds" },
           { label: "All challenges", href: "/challenges/", keywords: "goals speed accuracy stamina challenges" },
+        ],
+      },
+      /* Moved here from Practice on 1 November (plans/parity.md, section
+         11, item 2): games teach the same keys in another form. */
+      {
+        id: "games",
+        label: "Games",
+        items: [
+          { label: "Catch the Word", href: "/practice/game/", keywords: "falling words game" },
+          { label: "Typing Race", href: "/practice/race/", keywords: "race ghost game" },
+          { label: "Boss Battle", href: "/practice/boss/", keywords: "boss battle hp game" },
+          { label: "All games", href: "/games/", keywords: "every game mini-games play" },
         ],
       },
     ],
@@ -172,6 +188,22 @@ const footer = [
   { label: "License", href: "/license/", keywords: "license proprietary copyright code public domain content third party credits" },
   { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list" },
 ];
+
+/* What a tab's sheet lists (see `sheet` above). A group's own page is
+   its one link to an address of its own, such as /drills/. */
+for (const s of sections) {
+  if (!s.sheet) continue;
+  const all = s.groups.flatMap((g) => g.items);
+  s.sheetItems = s.sheet === "groups"
+    ? [
+      ...all.filter((i) => i.sheetTop),
+      ...s.groups.map((g) => {
+        const own = g.items.find((i) => /^\/[a-z-]+\/$/.test(i.href));
+        return own && { ...own, label: g.label, sheetTop: false };
+      }).filter(Boolean),
+    ]
+    : all;
+}
 
 const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));
 

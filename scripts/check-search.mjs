@@ -31,7 +31,8 @@
      E. Every kind of result. For a word taken from the data, a page, a
         quote, a book, a poem, an idiom and a fable each come up, each
         with a title and one line saying what it is, and each opens its
-        own page, which was built.
+        own page, which was built. The games say Learn, the section the
+        menus put them in since 1 November.
      F. Closing. Escape, Close and a click on the dimmed page each close
         it, and focus goes back to the Search button that opened it.
         "See all results" carries the query to the search page.
@@ -343,6 +344,16 @@ console.log("\nE. every kind of result, each opening its own page");
   await p.waitForTimeout(250);
   const loose = await p.$$eval("#site-search [role=option] .site-search__title", (els) => els.map((e) => e.textContent));
   chk(loose.some((t) => /Christmas Carol/.test(t)), "E. a title still comes up with a letter missing", JSON.stringify(loose.slice(0, 3)));
+  /* The games are in Learn since 1 November (plans/parity.md, section
+     11, item 2), and search names the section the menus put them in. */
+  const games = [];
+  for (const [q, url] of [["all games", "/games/"], ["catch the word", "/practice/game/"], ["typing race", "/practice/race/"]]) {
+    await p.fill(".site-search__input", q);
+    await p.waitForTimeout(250);
+    const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), sub: a.querySelector(".site-search__sub")?.textContent || "" })));
+    games.push((rows.find((r) => r.href === url) || { href: url, sub: "missing" }));
+  }
+  chk(games.every((g) => g.sub === "Learn"), "E. the games page and the games the menus name say Learn, the section they are in", JSON.stringify(games));
   await ctx.close();
 }
 
