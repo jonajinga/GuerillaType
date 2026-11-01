@@ -21,6 +21,9 @@
         empty per-word chart (B7, B11).
      F. Keys at a glance shows each letter's average speed and no "top
         speed" made up from it (B8).
+     G. A flagged run is recorded but sets no best accuracy and adds
+        nothing to profile.hourly, as it already set no best speed and
+        added nothing to profile.daily (B9).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -329,6 +332,31 @@ console.log("\n## F. Keys at a glance shows the average speed and no made-up top
   chk(/Average speed: 75\.0 wpm/.test(f.tip) && /Samples: 2,433/.test(f.tip), "E's tooltip gives its average speed (160 ms a press is 75 wpm) and its samples", f.tip.replace(/\s+/g, " "));
   chk(!/top speed|last speed/i.test(f.tip + f.sub), "no top speed and no \"last speed\", in the tooltip or the line under the heading", f.sub.replace(/\s+/g, " "));
   chk(f.touch, "a tap on a touch screen opens the tooltip, as the line under the heading says");
+}
+
+/* ── G. a flagged run counts toward nothing ───────────────────────── */
+console.log("\n## G. A flagged run sets no best accuracy and adds nothing to the hours");
+{
+  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => localStorage.clear());
+  await p.reload({ waitUntil: "domcontentloaded" });
+  const g = await p.evaluate(async () => {
+    const { recordSession } = await import("/assets/js/engine/session-recorder.js");
+    const prof = await import("/assets/js/profiles.js");
+    const result = (over) => ({ mode: "time", duration: 30, wpm: 60, raw: 62, accuracy: 95, consistency: 80, chars: 260, correctChars: 250, errors: 10, ms: 30000, target: "the quick", ...over });
+    recordSession(result({}), null);
+    const before = JSON.parse(JSON.stringify(prof.getActive()));
+    recordSession(result({ wpm: 300, raw: 300, accuracy: 100, errors: 0, correctChars: 260, suspect: true }), null);
+    const after = prof.getActive();
+    const sum = (h) => Object.values(h || {}).reduce((t, x) => t + (x.sessions || 0), 0);
+    return { sessions: after.lifetime.sessions, bestAcc: after.lifetime.bestAccuracy, bestWpm: after.lifetime.bestWpm, hoursBefore: sum(before.hourly), hoursAfter: sum(after.hourly), flagged: !!after.sessions[0].suspect };
+  });
+  chk(g.sessions === 2 && g.flagged, "the flagged run is recorded and listed", JSON.stringify(g));
+  chk(g.bestAcc === 95 && g.bestWpm === 60, "best accuracy stays at the clean run's 95%, as best speed stays at 60", JSON.stringify(g));
+  chk(g.hoursBefore === 1 && g.hoursAfter === 1, "and the hours hold the clean run only, as the days do", JSON.stringify(g));
+  await p.reload({ waitUntil: "networkidle" });
+  const tile = await p.evaluate(() => document.querySelector('[data-tile="bestAcc"]').textContent);
+  chk(tile === "95%", "the best accuracy tile says 95%", tile);
 }
 
 await b.close();
