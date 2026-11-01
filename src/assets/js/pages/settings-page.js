@@ -3,6 +3,12 @@
    "Show only changed", the changed markers with their Reset buttons,
    links to any setting (/settings/#<id>), Start here, and the preview.
 
+   The list of categories is the shared contents (contents.js): it marks
+   the category in view, opens the list in a sheet on a phone, and takes
+   a reader to a category. This page adds what is its own: a category
+   hidden by the search or by Show only changed is shown again before
+   the list goes to it.
+
    It saves nothing itself. Reset sets a control back to its default and
    fires the same input and change events a person's own change fires,
    so settings-boot.js saves it and previews it exactly as it would any
@@ -16,6 +22,7 @@
 import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
+import { contentsOf } from "../contents.js";
 
 /* Each control's default, as the control shows it: what a brand-new
    profile holds (profiles.js, DEFAULT_SETTINGS and DEFAULT_PREFERENCES,
@@ -247,11 +254,10 @@ export function mountSettingsPage() {
   const clearButton = document.getElementById("settings-search-clear");
   const showAll = document.getElementById("settings-show-all");
   const changedCount = document.getElementById("settings-changed-count");
-  const toggle = document.getElementById("settings-sections-toggle");
+  const contents = contentsOf(bar);
+  const toggle = contents.toggle;
   const start = document.getElementById("start-here");
-  const navLinks = [...bar.querySelectorAll(".settings-nav__link")];
   const sections = [...main.querySelectorAll(".settings-section")];
-  const header = document.querySelector(".site-header");
 
   /* ---------------- the settings, one item each ---------------- */
 
@@ -515,6 +521,8 @@ export function mountSettingsPage() {
     const say = () => { status.textContent = line; };
     if (announceNow || !line) say();
     else announceTimer = setTimeout(say, 450);
+    /* Categories came or went: the list marks the one now in view. */
+    contents.update();
     return shown;
   }
 
@@ -545,7 +553,8 @@ export function mountSettingsPage() {
     changedButton.setAttribute("aria-pressed", String(changedOnly));
     apply({ announceNow: true });
     /* On a phone the list covers the page: close it, so the result shows. */
-    if ("open" in bar.dataset) { setOpen(false); toggle.focus(); }
+    if (contents.isOpen()) contents.close();
+    contents.update();
   });
   clearButton.addEventListener("click", () => {
     search.value = "";
@@ -588,61 +597,15 @@ export function mountSettingsPage() {
 
   /* ---------------- the list of categories ---------------- */
 
-  function setOpen(open) {
-    if (open) bar.dataset.open = "";
-    else delete bar.dataset.open;
-    toggle.setAttribute("aria-expanded", String(open));
-  }
-  toggle.addEventListener("click", () => {
-    const open = !("open" in bar.dataset);
-    setOpen(open);
-    if (open) {
-      const cur = navLinks.find((a) => a.getAttribute("aria-current") === "true") || navLinks[0];
-      if (cur) cur.focus();
-    }
+  /* A category the search or Show only changed hides is shown again
+     before the list goes to it. */
+  bar.addEventListener("gt:contents-go", (e) => {
+    const el = e.detail && e.detail.target;
+    if (el && el.closest("[data-settings-hidden]")) clearFilters();
   });
-  bar.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && "open" in bar.dataset) {
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false);
-      toggle.focus();
-    }
-  });
-  document.addEventListener("click", (e) => { if ("open" in bar.dataset && !bar.contains(e.target)) setOpen(false); });
-  bar.addEventListener("focusout", (e) => {
-    if ("open" in bar.dataset && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false);
-  });
-  wide.addEventListener("change", () => setOpen(false));
-
-  /* The category in view is marked in the list. */
-  function obscuredTop() {
-    const h = header ? header.getBoundingClientRect().bottom : 0;
-    const stuck = !wide.matches && getComputedStyle(bar).position === "sticky";
-    return Math.max(0, h) + (stuck ? bar.offsetHeight : 0);
-  }
-  let scrollQueued = false;
-  function markCurrent() {
-    scrollQueued = false;
-    const line = obscuredTop() + 24;
-    let cur = null;
-    for (const s of sections) {
-      if (s.dataset.settingsHidden !== undefined) continue;
-      if (s.getBoundingClientRect().top <= line) cur = s;
-    }
-    if (!cur) cur = sections.find((s) => s.dataset.settingsHidden === undefined) || null;
-    /* At the very bottom the last category is the one being read. */
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-      const visible = sections.filter((s) => s.dataset.settingsHidden === undefined);
-      if (visible.length) cur = visible[visible.length - 1];
-    }
-    for (const a of navLinks) {
-      if (cur && a.hash === "#" + cur.id) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
-    }
-  }
-  window.addEventListener("scroll", () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(markCurrent); } }, { passive: true });
-  window.addEventListener("resize", () => requestAnimationFrame(markCurrent));
+  /* The header, and the bar while it stays in view. */
+  const obscuredTop = () => contents.obscuredTop();
+  const markCurrent = () => contents.update();
 
   /* ---------------- links to a setting ---------------- */
 
@@ -676,7 +639,7 @@ export function mountSettingsPage() {
       try { f.focus({ preventScroll: true }); } catch {}
     }
     if (doFlash && box && !box.matches(".settings-section")) flash(box);
-    requestAnimationFrame(markCurrent);
+    markCurrent();
   }
   const byHash = (hash) => {
     if (!hash || hash.length < 2) return null;
@@ -690,7 +653,7 @@ export function mountSettingsPage() {
     if (!ours(el)) return;
     e.preventDefault();
     if (location.hash !== a.hash) history.pushState(null, "", a.hash);
-    setOpen(false);
+    if (contents.isOpen()) contents.close({ focusToggle: false });
     reveal(el, { smooth: true });
   });
   window.addEventListener("hashchange", () => { const el = byHash(location.hash); if (ours(el)) reveal(el); });

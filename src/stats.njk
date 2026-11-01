@@ -3,8 +3,6 @@ layout: layouts/base.njk
 title: "Stats"
 description: "Your progress: totals, your speed over time, a calendar of the days you practiced, and the keys that slow you down."
 ---
-<div class="toc-host" data-toc-root>
-{% include "partials/page-toc.njk" %}
 <header class="page__head">
   <h1>Stats</h1>
   <p class="page__subtitle" id="stats-summary">Loading your data…</p>
@@ -25,6 +23,38 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     </button>
   </div>
 </header>
+
+{#- The page's contents (partials/contents.njk): a sidebar from 1024 px,
+    and below that a bar under the header whose Sections button opens
+    them in a sheet. One entry for each <section class="stats-section">
+    below, in the same order; check-contents fails if a section is left
+    out. A label may be shorter than its heading, to keep to one line.
+    Each section's heading takes focus from the list (tabindex="-1"); the
+    ids on the headings are the ones the old contents list gave them, so
+    older links still land. -#}
+{%- set contents = {
+  id: "stats",
+  label: "Stats sections",
+  items: [
+    { href: "#contribution", label: "Daily activity" },
+    { href: "#trend", label: "Speed trend" },
+    { href: "#heatmap", label: "Keyboard heatmap" },
+    { href: "#slowest-keys", label: "Slowest keys" },
+    { href: "#keys-at-a-glance", label: "Keys at a glance" },
+    { href: "#per-finger-errors", label: "Per-finger errors" },
+    { href: "#character-report", label: "Character report" },
+    { href: "#lesson-trends", label: "Lesson trends" },
+    { href: "#bigram-chord-section", label: "Bigram chord" },
+    { href: "#missed-words-section", label: "Missed words" },
+    { href: "#achievements", label: "Achievements" },
+    { href: "#personal-bests", label: "Personal bests" },
+    { href: "#history-section", label: "History" },
+    { href: "#recent-runs", label: "Recent runs" }
+  ]
+} -%}
+<div class="contents-layout">
+{% include "partials/contents.njk" %}
+<div class="contents-main" id="stats-main">
 
 {# Print-only cover page. Hidden in normal layout via .print-only;
    shown by the @media print rule in print.css. The cover renders
@@ -65,7 +95,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 
 <section class="stats-section" id="contribution">
   <div class="stats-section__title">
-    <h2>Daily activity</h2>
+    <h2 id="daily-activity" tabindex="-1">Daily activity</h2>
     <span class="contrib-toggle" role="group" aria-label="View">
       <button type="button" class="contrib-toggle__btn" data-view="year" aria-pressed="true">Year</button>
       <button type="button" class="contrib-toggle__btn" data-view="month" aria-pressed="false">12 weeks</button>
@@ -87,7 +117,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 
 <section class="stats-section" id="trend">
   <div class="stats-section__title">
-    <h2>Speed trend (last {{ site.trendRuns }} runs)</h2>
+    <h2 id="speed-trend-last-{{ site.trendRuns }}-runs" tabindex="-1">Speed trend (last {{ site.trendRuns }} runs)</h2>
     <span class="muted" id="trend-note"></span>
   </div>
   <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
@@ -95,7 +125,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 
 <section class="stats-section" id="heatmap">
   <div class="stats-section__title">
-    <h2>Keyboard heatmap</h2>
+    <h2 id="keyboard-heatmap" tabindex="-1">Keyboard heatmap</h2>
     <span class="kb-toggle" role="group" aria-label="Heatmap metric">
       <button class="kb-toggle__btn" data-metric="errorRate" aria-pressed="true" title="Color by error rate">errors</button>
       <button class="kb-toggle__btn" data-metric="avgMs" aria-pressed="false" title="Color by avg key-down time">speed</button>
@@ -109,51 +139,51 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   </div>
 </section>
 
-<section class="stats-section">
-  <div class="stats-section__title"><h2>Slowest keys</h2></div>
+<section class="stats-section" id="slowest-keys">
+  <div class="stats-section__title"><h2 tabindex="-1">Slowest keys</h2></div>
   <div class="chart"><svg id="perkey-svg" class="chart__svg" aria-label="Per-key average time"></svg></div>
 </section>
 
-<section class="stats-section">
+<section class="stats-section" id="keys-at-a-glance">
   <div class="stats-section__title">
-    <h2>Keys at a glance</h2>
+    <h2 tabindex="-1">Keys at a glance</h2>
     <span class="muted">Point at, tap or focus a letter for its average speed, samples, error rate and status.</span>
   </div>
   <div id="key-strip-host"></div>
 </section>
 
-<section class="stats-section">
+<section class="stats-section" id="per-finger-errors">
   <div class="stats-section__title">
-    <h2>Per-finger errors</h2>
+    <h2 tabindex="-1">Per-finger errors</h2>
     <span class="muted">Error rate vs. average key time, per finger.</span>
   </div>
   <p class="stats-section__lede" id="perfinger-summary"></p>
   <div class="chart"><svg id="perfinger-svg" class="chart__svg" aria-label="Per-finger error rate and average key time"></svg></div>
 </section>
 
-<section class="stats-section">
+<section class="stats-section" id="character-report">
   <div class="stats-section__title">
-    <h2>Character report</h2>
+    <h2 tabindex="-1">Character report</h2>
     <span class="muted">Every character you have typed: its samples, errors, error rate and average press time, sortable by each.</span>
   </div>
   <div id="char-table-host"></div>
 </section>
 
-<section class="stats-section">
+<section class="stats-section" id="lesson-trends">
   <div class="stats-section__title">
-    <h2>Lesson trends</h2>
+    <h2 tabindex="-1">Lesson trends</h2>
     <span class="muted">Speed and accuracy across attempts, one panel per lesson you've practiced: your 24 most recent, if you've done more. Every panel uses the same speed scale, so they compare directly.</span>
   </div>
   <div class="chart"><svg id="lesson-trends-svg" class="chart__svg" aria-label="Speed and accuracy trend per lesson"></svg></div>
 </section>
 
-{# The section id must NOT be "bigram-chord": auto-toc.js slugifies each
-   h2 and assigns it as an id, so an <h2>Bigram chord</h2> already claims
-   that string at runtime. Two elements with one id makes the anchor
-   ambiguous and the page invalid. #}
+{# The section id must NOT be "bigram-chord": its heading holds that id,
+   the one the old contents list (auto-toc.js) gave it, so older links
+   still land. Two elements with one id make the anchor ambiguous and the
+   page invalid. #}
 <section class="stats-section" id="bigram-chord-section">
   <div class="stats-section__title">
-    <h2>Bigram chord</h2>
+    <h2 id="bigram-chord" tabindex="-1">Bigram chord</h2>
     <span class="muted">Which letter runs into which, and which trigrams those runs chain into.</span>
   </div>
   <p class="stats-section__lede">Every ribbon is one bigram you have actually typed: it leaves the key you
@@ -174,7 +204,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 
 <section class="stats-section" id="missed-words-section">
   <div class="stats-section__title">
-    <h2>Missed words</h2>
+    <h2 id="missed-words" tabindex="-1">Missed words</h2>
     <div class="stats-section__actions">
       <span class="muted" id="missed-words-summary"></span>
       <a class="btn btn--small btn--primary" href="/practice/?mode=words&words=25&lang=missed" data-tip="Practice the words you mistype most, weighted toward the ones you miss most often.">Practice these</a>
@@ -185,18 +215,18 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <ol class="missed-words" id="missed-words-list"></ol>
 </section>
 
-<section class="stats-section">
+<section class="stats-section" id="achievements">
   <div class="stats-section__title">
-    <h2>Achievements</h2>
+    <h2 tabindex="-1">Achievements</h2>
     <span id="achievements-count" class="muted"></span>
   </div>
   <div id="achievements-grid" class="achievements-grid"></div>
 </section>
 
-{# Not "personal-bests": auto-toc.js gives the <h2>Personal bests</h2>
-   that id, as with History below. #}
-<section class="stats-section" id="personal-bests-section">
-  <div class="stats-section__title"><h2>Personal bests</h2></div>
+{# The heading keeps "personal-bests-by-mode", the id its older title
+   had, so links made before the test mode still land here. #}
+<section class="stats-section" id="personal-bests">
+  <div class="stats-section__title"><h2 id="personal-bests-by-mode" tabindex="-1">Personal bests</h2></div>
   <p class="stats-section__lede">One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. Each quote keeps one of its own too. The guide says <a href="/guide/#tests-and-practice">which runs set a best</a>.</p>
   <div id="mode-bests" class="mode-bests"></div>
   {#- The names of the word lists and keyboard layouts, so a best can be
@@ -204,17 +234,18 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
 </section>
 
-{# Not "history": auto-toc.js gives the <h2>History</h2> that id, and two
-   elements with one id make the anchor ambiguous (the trap the note on
-   the bigram chord's section describes). #}
+{# Not "history": the heading keeps that id, the one the old contents
+   list gave it, and two elements with one id make the anchor ambiguous
+   (the trap the note on the bigram chord's section describes). #}
 <section class="stats-section" id="history-section">
-  <div class="stats-section__title"><h2>History</h2></div>
+  <div class="stats-section__title"><h2 id="history" tabindex="-1">History</h2></div>
   <p class="stats-section__lede">Every run this profile has kept, up to a thousand. Filter it, sort it, save a filter you come back to, or download the rows as a CSV. Failed runs are never saved, so they are not here.</p>
   <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>
 </section>
 
-<section class="stats-section">
-  <div class="stats-section__title"><h2>Recent runs</h2></div>
+<section class="stats-section" id="recent-runs">
+  <div class="stats-section__title"><h2 tabindex="-1">Recent runs</h2></div>
   <div id="sessions-list" class="stats-empty">No runs yet. Your finished tests will be listed here.</div>
 </section>
+</div>
 </div>

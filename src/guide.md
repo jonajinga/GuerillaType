@@ -127,7 +127,7 @@ An idiom (with its meaning) or a public-domain poem is typed from its page: pres
 
 ## Games
 
-The [games page](/games/) holds every typing game the site has, and each one keeps your best score. Press **Play a random game** there if you cannot choose.
+The [games page](/games/) holds every typing game the site has, and each one keeps your best score. It is in the Learn menu, with the lessons, drills and challenges. Press **Play a random game** there if you cannot choose.
 
 - **Falling and flying words:** Catch the Word (three misses end the round), Endless (no miss limit, and it speeds up), Word Shooter, Asteroids and Punctuation Storm.
 - **Against the clock or an opponent:** Typing Race against a ghost at a speed you pick, Boss Battle, Bomb Defuse, Tower Defense and Combo Sprint.
@@ -157,6 +157,8 @@ On the [Custom](/custom/) page, **Word test** turns any saved text into a word l
 ## Mobile
 
 On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
+
+On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library, You and Menu. Learn opens a short list of Next lesson, Lessons, Drills, Challenges and Games, and Library a list of its collections; a tap outside the list, a swipe down or the back gesture closes it.
 
 Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 
@@ -276,7 +278,7 @@ XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 
 
 {% endif %}## Stats
 
-The [stats page](/stats/) summarizes everything you've typed.
+The [stats page](/stats/) summarizes everything you've typed. On a wide screen its sections are listed on the left, with the one you are reading marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
 
 ### Lifetime tiles
 
@@ -325,7 +327,7 @@ Your last 60 runs, each with its mode, its length (the time you chose, for a tim
 The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
 - **Search.** Type in **Search settings**, or press `/` on the page (unless the one-key shortcuts are turned off), and only the settings whose name, explanation or choices match stay on the page, with the words marked. Enter takes you to the first one; Escape clears the search.
-- **Categories.** On a wide screen they are listed on the left, with the one you are reading marked. On a phone or tablet, **Sections** beside the search opens the list.
+- **Categories.** On a wide screen they are listed on the left, with the one you are reading marked. On a phone or tablet, **Sections** beside the search names the one you are in and opens the list, with **Show only changed** under it.
 - **Start here**, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
 - **Changed settings.** A setting you have changed from its default has a bar down its left edge and a **Reset** button that puts it back. **Show only changed** lists only those, with how many there are.
 - **More settings.** In each group, the settings few people change are folded under **More settings**. A search opens the fold when something in it matches.

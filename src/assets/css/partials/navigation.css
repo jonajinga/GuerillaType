@@ -71,6 +71,12 @@
 .section-panel[hidden]{display:none}
 .section-panel__groups{display:flex;gap:var(--space-2);align-items:flex-start}
 .section-panel__group{min-width:12rem}
+/* Four groups (Learn: Lessons, Drills, Challenges and Games) sit two by
+   two, so the panel fits a tablet's width; from 1280 px, in one row. */
+.section-panel--4 .section-panel__groups{display:grid;grid-template-columns:repeat(2, minmax(12rem, auto));gap:var(--space-1) var(--space-2)}
+@media (min-width:1280px){
+  .section-panel--4 .section-panel__groups{grid-template-columns:repeat(4, minmax(12rem, auto))}
+}
 .section-panel__label{
   margin:0;padding:.5rem .75rem .25rem;
   font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);

@@ -27,7 +27,8 @@
      I. The menu's Next lesson follows the course: the first lesson not
         yet passed, in teaching order, worked out in the browser and
         stored nowhere (decision 43 of 31 October); gone once every
-        lesson is passed.
+        lesson is passed. In the Learn panel, the phone menu and the
+        Learn tab's sheet alike.
      J. The lessons page opens on its title and one line for beginners,
         linking the guide; the guide states the rule.
      K. Lesson trends label lesson id 10 as Lesson 175.
@@ -177,13 +178,15 @@ if (!B) {
   await page.goto(B + "/about/", { waitUntil: "load" });
   await page.waitForTimeout(1500);
   const none = await nextHrefs();
-  chk(none.length === 2 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel and the phone menu offer Lesson 1", JSON.stringify(none));
+  /* Three links: the Learn panel, the phone menu and, since 1 November,
+     the Learn tab's sheet (plans/navigation.md, section 13). */
+  chk(none.length === 3 && none.every((h) => h === "/practice/?lesson=1"), "with nothing passed, the panel, the phone menu and the Learn sheet offer Lesson 1", JSON.stringify(none));
   await setProfile("p.lessonBests = {}; for (const id of a) p.lessonBests[id] = { wpm: 40, acc: 97, at: '2026-10-15T00:00:00.000Z' };", order.slice(0, 9));
   const storedBefore = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
   await page.goto(B + "/about/", { waitUntil: "load" });
   await page.waitForFunction(() => [...document.querySelectorAll("[data-next-lesson]")].every((a) => a.getAttribute("href") !== "/practice/?lesson=1"), null, { timeout: 8000 }).catch(() => {});
   const nine = await nextHrefs();
-  chk(nine.length === 2 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
+  chk(nine.length === 3 && nine.every((h) => h === "/practice/?lesson=81"), "with lessons 1 to 9 passed, Next lesson is Lesson 10, id 81", JSON.stringify(nine));
   await page.click("#section-button-learn");
   const label = await page.evaluate(() => document.querySelector("#section-panel-learn [data-next-lesson]").textContent.trim());
   chk(label === "Next lesson" && !/unlock/i.test(label), "the link says Next lesson, with no unlocking", label);
@@ -193,7 +196,7 @@ if (!B) {
   await page.goto(B + "/about/", { waitUntil: "load" });
   await page.waitForFunction(() => [...document.querySelectorAll('[data-nav-item="next-lesson"]')].every((r) => r.hidden), null, { timeout: 8000 }).catch(() => {});
   const all = await nextHrefs();
-  chk(all.length === 2 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
+  chk(all.length === 3 && all.every((h) => h === "hidden"), "with every lesson passed, Next lesson is gone", JSON.stringify(all));
   await setProfile("p.lessonBests = {};");
 
   console.log("\nJ. the lessons page");

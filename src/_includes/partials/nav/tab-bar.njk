@@ -1,12 +1,14 @@
 {#- The bottom bar (plans/navigation.md, section 7; decision 9 of 31
     October): on phones in portrait, narrower than 768 px and at least
-    500 px tall, five tabs. Practice, Learn and You go to their
-    section's main page; Library opens a sheet of its six collections
-    (the owner's request of 1 November, section 12 of the plan); Menu
-    opens the phone menu. Plain links with aria-current, not ARIA tabs:
-    these load pages. The two that open a sheet are buttons, like any
-    control that opens a dialog, and carry aria-current="true" on any
-    page of their section.
+    500 px tall, five tabs. Practice and You go to their section's main
+    page; Learn opens a sheet of Next lesson, Lessons, Drills, Challenges
+    and Games (the owner's decision of 1 November, evening; plans/
+    parity.md, section 11, item 2); Library opens a sheet of its six
+    collections (section 12 of the navigation plan); Menu opens the phone
+    menu. Plain links with aria-current, not ARIA tabs: these load pages.
+    The three that open a sheet or the menu are buttons, like any control
+    that opens a dialog; Learn and Library carry aria-current="true" on
+    any page of their section.
 
     It steps aside, at once and with no slide, whenever a text field,
     text area or select has focus, the visual viewport is under 80% of
@@ -43,10 +45,12 @@
     <span class="tab-bar__label">Menu</span>
   </button>
 </nav>
-{#- A tab's sheet: the section's links, rising from the bottom in the
-    bar's own fill. A native modal <dialog>, so the page behind is inert
-    and Escape closes it; nav.js adds a tap outside, a swipe down and the
-    Back button or gesture, and returns focus to the tab. -#}
+{#- A tab's sheet: the section's links as navigation.js lists them in
+    sheetItems, rising from the bottom in the bar's own fill. A native
+    modal <dialog>, so the page behind is inert and Escape closes it;
+    nav.js adds a tap outside, a swipe down and the Back button or
+    gesture, and returns focus to the tab. Next lesson's address is
+    worked out by nav.js, as it is in the menus. -#}
 {%- for s in navigation.sections %}{% if s.sheet %}
 <dialog class="tab-sheet" id="{{ s.id }}-sheet" aria-labelledby="{{ s.id }}-sheet-title" data-tab-sheet="{{ s.id }}">
   <div class="tab-sheet__inner">
@@ -56,9 +60,9 @@
       <button type="button" class="tab-sheet__close" aria-label="Close" data-sheet-close>{% inlineSvg "x" %}</button>
     </div>
     <ul class="tab-sheet__list">
-      {%- for g in s.groups %}{% for i in g.items %}
-      <li><a class="tab-sheet__link" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
-      {%- endfor %}{% endfor %}
+      {%- for i in s.sheetItems %}
+      <li{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}><a class="tab-sheet__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a></li>
+      {%- endfor %}
     </ul>
   </div>
 </dialog>

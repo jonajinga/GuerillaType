@@ -687,3 +687,14 @@ Measured with a `layout-shift` PerformanceObserver (every entry, with or without
 - The sheet and the search sit in the top layer; the bar hides with `display:none` while a sheet is open and the page keeps its bottom padding, so nothing behind them moves.
 - `check-search` G and `check-bottom-bar` H hold this: no layout shift at all while each opens, fills and closes.
 - The content shifts belong to the "no shifting" work on the pages themselves (TODO.md, section 1).
+
+## 13. The Learn tab opens a sheet, and Games move to Learn (1 November, evening)
+
+The owner's decision (plans/parity.md, section 11, item 2). Built on `task/nav-contents`.
+
+- **Games are in Learn** in every menu: the header's Learn panel, the phone menu and search's section names, all read from `src/_data/navigation.js`, so no link appears twice. Learn holds four groups, in this order: Lessons, Drills, Challenges and Games. Practice keeps Start typing, Today's quote, Adaptive practice and Your texts, as one group without a name, as Library's and You's are.
+- **The Learn panel** shows its four groups two by two, so it fits a tablet's width, and in one row from 1280 px.
+- **The cap on links.** Standard 2 (section 1) asked for at most 8 links in a section. Learn now has 12, in four groups of at most four; the 30 in all the panels together still holds (27). `check-menu-coverage` G allows 12 in a section of four groups and 8 in any other.
+- **Which section a page is in** (`assets/js/nav-current.js`): `/games/` and every page under `/practice/` but the practice page itself (the games) are Learn's. The header underlines Learn there, and the bottom bar marks the Learn tab. The table in section 7, "Marked current on", moves `/games/` and the game pages from Practice to Learn.
+- **The Learn tab** is a button, as Library's and Menu are, and opens a sheet of five rows: Next lesson, Lessons, Drills, Challenges and Games, to the pages the Learn menu names (Next lesson, All lessons, All drills, All challenges, All games). `sheet: "groups"` on the section asks for it: the links marked `sheetTop` (Next lesson), then each group's own page under the group's name. Next lesson follows this browser's progress, as the menus' does. Everything else is the Library sheet's, from section 12: the look, the ways of closing, focus, history, the fallback to `/lessons/` before the page's script has run.
+- **Gates:** `check-bottom-bar` A (two links and three buttons), B (Learn current on the games), E (pressing the current tab, now shown with You) and I, new (the Learn sheet); `check-menu-coverage` G and H (the Learn sheet's links and names); `check-keyboard-paths` (the Practice panel ends at Your texts); `check-punctuation-storm` 9 (the Learn panel links the games page).

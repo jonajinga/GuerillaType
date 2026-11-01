@@ -23,7 +23,10 @@
      D. The list of categories: on a wide screen a link moves focus and
         scroll and marks the category; on a phone, Sections opens the
         list, a choice closes it and lands clear of the bar, Escape
-        closes it and returns focus.
+        closes it and returns focus. The list is the shared contents
+        (partials/contents.njk) since 1 November 2026, so its links are
+        .contents__link and its navigation nav.contents__nav, as on the
+        stats page; check-contents tests the component itself.
      E. Changed markers and Reset, for a list, a switch, a slider with
         Automatic and the theme: the marker shows, Reset puts the default
         back, saves it and puts focus on the control.
@@ -133,7 +136,7 @@ try {
     const s = await p.evaluate(() => {
       const main = document.getElementById("settings-main");
       const sections = [...main.querySelectorAll(":scope > .settings-section")];
-      const links = [...document.querySelectorAll(".settings-nav__link")].map((a) => a.getAttribute("href"));
+      const links = [...document.querySelectorAll(".contents__link")].map((a) => a.getAttribute("href"));
       const rows = [...document.querySelectorAll(".settings__row")];
       const heads = [...document.querySelectorAll("main h1, main h2, main h3, main h4")].filter((h) => !h.closest("dialog"));
       let skip = null;
@@ -150,7 +153,7 @@ try {
         rows: rows.length,
         skip,
         search: !!document.querySelector('[role="search"] input#settings-search') && !!document.querySelector('label[for="settings-search"]'),
-        nav: document.querySelector("nav.settings-nav") && document.querySelector("nav.settings-nav").getAttribute("aria-label"),
+        nav: document.querySelector("nav.contents__nav") && document.querySelector("nav.contents__nav").getAttribute("aria-label"),
         status: (document.getElementById("settings-search-status") || {}).getAttribute && document.getElementById("settings-search-status").getAttribute("role"),
         accounts: !!document.querySelector('meta[name="gt-api"]'),
         account: !!document.getElementById("account"),
@@ -273,15 +276,15 @@ try {
   console.log("\nD. the list of categories");
   {
     const { ctx, p } = await open();
-    chk(await p.isVisible(".settings-nav__link[href='#sound']") && !(await p.isVisible("#settings-sections-toggle")), "on a wide screen the list is shown, without a Sections button");
-    await p.click(".settings-nav__link[href='#sound']");
+    chk(await p.isVisible(".contents__link[href='#sound']") && !(await p.isVisible("#settings-sections-toggle")), "on a wide screen the list is shown, without a Sections button");
+    await p.click(".contents__link[href='#sound']");
     await settle(p);
     const r = await p.evaluate(() => ({
       focus: document.activeElement && document.activeElement.id,
       top: document.getElementById("sound").getBoundingClientRect().top,
       header: document.querySelector(".site-header").getBoundingClientRect().bottom,
       hash: location.hash,
-      current: (document.querySelector(".settings-nav__link[aria-current='true']") || {}).hash,
+      current: (document.querySelector(".contents__link[aria-current='true']") || {}).hash,
     }));
     chk(r.focus === "sound-title", "a link puts focus on the category's heading", r.focus);
     chk(r.top >= r.header && r.top < r.header + 80, "and scrolls it to just under the header", JSON.stringify(r));
@@ -290,12 +293,12 @@ try {
   }
   {
     const { ctx, p } = await open("/settings/", { viewport: PHONE, mobile: true });
-    const before = await p.evaluate(() => ({ toggle: getComputedStyle(document.getElementById("settings-sections-toggle")).display !== "none", list: document.querySelector(".settings-nav__link").getClientRects().length > 0, expanded: document.getElementById("settings-sections-toggle").getAttribute("aria-expanded") }));
+    const before = await p.evaluate(() => ({ toggle: getComputedStyle(document.getElementById("settings-sections-toggle")).display !== "none", list: document.querySelector(".contents__link").getClientRects().length > 0, expanded: document.getElementById("settings-sections-toggle").getAttribute("aria-expanded") }));
     chk(before.toggle && !before.list && before.expanded === "false", "on a phone the list is behind a Sections button", JSON.stringify(before));
     await p.click("#settings-sections-toggle");
-    const opened = await p.evaluate(() => ({ expanded: document.getElementById("settings-sections-toggle").getAttribute("aria-expanded"), list: document.querySelector(".settings-nav__link[href='#keyboard']").getClientRects().length > 0, focus: document.activeElement.className }));
-    chk(opened.expanded === "true" && opened.list && /settings-nav__link/.test(opened.focus), "Sections opens the list and puts focus in it", JSON.stringify(opened));
-    await p.click(".settings-nav__link[href='#keyboard']");
+    const opened = await p.evaluate(() => ({ expanded: document.getElementById("settings-sections-toggle").getAttribute("aria-expanded"), list: document.querySelector(".contents__link[href='#keyboard']").getClientRects().length > 0, focus: document.activeElement.className }));
+    chk(opened.expanded === "true" && opened.list && /contents__link/.test(opened.focus), "Sections opens the list and puts focus in it", JSON.stringify(opened));
+    await p.click(".contents__link[href='#keyboard']");
     await settle(p);
     const r = await p.evaluate(() => ({
       expanded: document.getElementById("settings-sections-toggle").getAttribute("aria-expanded"),
@@ -482,7 +485,7 @@ try {
     chk(r.focus === "settings-search" && !r.dialog, "\"/\" puts focus in the settings search, not the site search", JSON.stringify(r));
     chk(r.hint && r.keys === "/", "the field shows the key and names it for assistive technology", JSON.stringify(r));
     await p.keyboard.press("Tab");
-    chk(await p.evaluate(() => document.activeElement.classList.contains("settings-nav__link")), "Tab goes from the search into the list of categories");
+    chk(await p.evaluate(() => document.activeElement.classList.contains("contents__link")), "Tab goes from the search into the list of categories");
     await ctx.close();
   }
   {
@@ -587,7 +590,7 @@ try {
     await p.fill("#settings-search", "sound");
     await p.waitForTimeout(100);
     await p.keyboard.press("Escape");
-    await p.click(".settings-nav__link[href='#look']");
+    await p.click(".contents__link[href='#look']");
     await p.click("#settings-changed-only");
     await p.click("#settings-changed-only");
     await p.waitForTimeout(300);

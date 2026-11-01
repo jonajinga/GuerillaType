@@ -318,7 +318,9 @@ console.log("\nK. the header's sections are disclosures");
   const home = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.keyboard.press("ArrowDown");
   const second = await p.evaluate(() => document.activeElement.textContent.trim());
-  chk(last === "All games" && home === "Start typing" && second === "Today's quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  /* The Practice panel ends at Your texts since Games moved to Learn
+     (1 November; plans/parity.md, section 11, item 2). */
+  chk(last === "Your texts" && home === "Start typing" && second === "Today's quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));

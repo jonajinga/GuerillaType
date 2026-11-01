@@ -396,7 +396,9 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
     return {
       labels: [...document.querySelectorAll("#mode-bests .mode-best__label")].map((e) => e.textContent.trim()),
       dup,
-      toc: [...document.querySelectorAll(".article-toc__list a")].map((a) => a.textContent.trim()),
+      /* The page's contents are the shared component since 1 November
+         2026 (partials/contents.njk; check-contents tests it). */
+      toc: [...document.querySelectorAll("#stats-bar .contents__link")].map((a) => a.textContent.trim()),
       charSub: (title(/Character report/) || {}).textContent || "",
       firstSlow: ([...document.querySelectorAll("#perkey-svg g title")].map((x) => x.textContent)[0] || "").slice(0, 3),
       finger: document.getElementById("perfinger-svg").textContent,

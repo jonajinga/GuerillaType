@@ -24,6 +24,7 @@ import { getActive } from "./profiles.js";
 import { levelFor } from "./engine/xp.js";
 import { currentStreak } from "./engine/public-summary.js";
 import { Analytics } from "./analytics.js";
+import { swipeToClose } from "./util/sheet-swipe.js";
 
 const doc = document;
 const body = doc.body;
@@ -46,8 +47,8 @@ function markCurrent() {
   doc.querySelectorAll(".tab-bar__tab[data-tab]").forEach((tab) => {
     if (tab.dataset.tab === "menu") return;
     if (tab.dataset.tab !== here) { tab.removeAttribute("aria-current"); return; }
-    /* A tab that opens a sheet (Library) is current on every page of its
-       section: it is not itself a page. */
+    /* A tab that opens a sheet (Learn, Library) is current on every page
+       of its section: it is not itself a page. */
     if (tab.tagName === "BUTTON") { tab.setAttribute("aria-current", "true"); return; }
     tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
   });
@@ -371,10 +372,12 @@ if (menu) {
 }
 
 /* ---------------------------------------------------------------- *
- * A tab's sheet (Library)                                            *
+ * A tab's sheet (Learn, Library)                                     *
  * ---------------------------------------------------------------- */
 /* The Library tab opens a sheet of the section's six links (the owner's
-   request of 1 November; plans/navigation.md, section 12). A native
+   request of 1 November; plans/navigation.md, section 12), and the Learn
+   tab one of Next lesson, Lessons, Drills, Challenges and Games (the
+   owner's decision of 1 November, evening; section 13). A native
    modal dialog: the page behind is inert, focus stays inside, Escape
    closes it. On top of that: a tap outside it, a swipe down, the Close
    button, and Back (the button or the gesture) close it too. Back works
@@ -435,33 +438,7 @@ function wireSheet(sheet) {
   });
   /* Swipe down to close: the sheet follows the finger and closes past
      SHEET_SWIPE px or on a quick flick; otherwise it settles back. */
-  let startY = null, startT = 0, dy = 0;
-  inner.addEventListener("touchstart", (e) => {
-    if (e.touches.length !== 1) { startY = null; return; }
-    startY = e.touches[0].clientY; startT = performance.now(); dy = 0;
-    inner.style.transition = "none";
-  }, { passive: true });
-  inner.addEventListener("touchmove", (e) => {
-    if (startY == null) return;
-    dy = Math.max(0, e.touches[0].clientY - startY);
-    inner.style.transform = dy ? `translateY(${dy}px)` : "";
-  }, { passive: true });
-  const release = () => {
-    if (startY == null) return;
-    const fast = dy > 24 && dy / Math.max(1, performance.now() - startT) > 0.5;
-    startY = null;
-    if (dy > SHEET_SWIPE || fast) {
-      if (reduceMotion()) { close(); return; }
-      inner.style.transition = "transform var(--t-fast) var(--ease)";
-      inner.style.transform = "translateY(100%)";
-      setTimeout(close, 150);
-    } else {
-      inner.style.transition = reduceMotion() ? "none" : "transform var(--t-fast) var(--ease)";
-      inner.style.transform = "";
-    }
-  };
-  inner.addEventListener("touchend", release);
-  inner.addEventListener("touchcancel", release);
+  swipeToClose(inner, close, { distance: SHEET_SWIPE });
   /* Turned to landscape or widened past the bar: the tab is gone, and so
      is its sheet. */
   sheetPhone.addEventListener("change", () => { if (!sheetPhone.matches) close(); });

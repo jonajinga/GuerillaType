@@ -363,7 +363,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
     await p.waitForSelector("#mode-bests", { timeout: 15000 });
     await p.waitForTimeout(300);
     return p.evaluate(() => ({
-      title: (document.querySelector("#personal-bests-section h2") || {}).textContent || "",
+      title: (document.querySelector("#personal-bests h2") || {}).textContent || "",
       groups: [...document.querySelectorAll("#mode-bests .mode-bests__group")].map((g) => ({
         kind: g.querySelector(".mode-bests__kind").textContent.trim(),
         labels: [...g.querySelectorAll(".mode-bests__list:not([data-by]) .mode-best__label")].map((e) => e.textContent.trim()),
