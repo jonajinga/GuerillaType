@@ -35,8 +35,8 @@
    sentences for 1,000 words seen three times); Kabyle, Tatar, Kazakh,
    Kurdish and Turkmen (no word filter written with enough confidence,
    and for Tatar and Kazakh letters most typing fonts lack); Armenian and
-   Georgian (no typing font draws them); Latin and the constructed
-   languages other than Esperanto (not spoken). */
+   Georgian (no typing font draws them); the constructed languages other
+   than Esperanto (little demand, and Toki Pona has too few words). */
 
 const RETRIEVED = "2026-10-06";
 // The languages added on 2026-11-01 were counted from the export of 2026-10-31.
@@ -355,6 +355,18 @@ export default [
     oneLetter: [],
     lists: ["eo-1k", "eo-5k"],
     source: tatoeba("epo", RETRIEVED_2),
+  },
+  {
+    // The classical letters, with u and v told apart as most modern
+    // editions do. j, the macrons (ā ē ī ō ū) and the ligatures æ and œ
+    // are left out: Tatoeba writes them in a minority of sentences, and
+    // keeping them would count one word under two spellings.
+    code: "la", name: "Latin", nativeName: "Latina", script: "Latn",
+    letters: "abcdefghiklmnopqrstuvxyz",
+    marks: "",
+    oneLetter: ["a", "e"],
+    lists: ["la-1k", "la-5k"],
+    source: tatoeba("lat", RETRIEVED_2),
   },
   /* ---- Cyrillic. ---- */
   {

@@ -46,7 +46,7 @@ const NOTICES = readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
 const EXPECTED_LANGS = [
   "es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk",
   // 2026-11-01 (plans/parity.md, section 3).
-  "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "bg", "sr", "mk", "be", "el",
+  "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "la", "bg", "sr", "mk", "be", "el",
 ];
 const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
 /* Licences this project may ship data under. Share-alike, NonCommercial

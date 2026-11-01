@@ -192,6 +192,13 @@ export const BLOCKED_BY_LANG = {
     piĉo piĉon piĉoj puĝo putino putinoj putinon malĉastistino prostituitino prostituitinoj merdo merdon
     seksumi seksumas seksumis seksumado sekso seksa seksan seksaj porno pornografio pornografia
     seksperforti seksperfortis seksperforto seksperfortisto peniso vagino testikoj pederasto pederastoj`),
+  /* Latin "vagina" is a sheath, and "lupa" a she-wolf: both stay. */
+  la: L(`
+    mentula mentulam mentulae cunnus cunnum cunni futuo futuis futuit futuere futue futuisse fututor
+    pedico pedicare pedicabo irrumo irrumare irrumabo fello fellat fellare fellator cinaedus cinaede
+    cinaedi scortum scorta scorti meretrix meretricem meretrices meretricis lupanar lupanaria culus culum
+    culi merda merdam caco cacat cacare landica verpa coleus colei coleos stuprum stupri stuprare
+    stupravit stuprata scortator moechus moecha moechari penis sexus sexualis pornographia`),
 };
 
 /* Lists with no language list of their own (the code lists, country

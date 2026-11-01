@@ -94,6 +94,7 @@ Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekl
 | Malay | `ms-1k` | https://downloads.tatoeba.org/exports/per_language/zsm/zsm_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Swahili | `sw-1k` | https://downloads.tatoeba.org/exports/per_language/swh/swh_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Esperanto | `eo-1k`, `eo-5k` | https://downloads.tatoeba.org/exports/per_language/epo/epo_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Latin | `la-1k`, `la-5k` | https://downloads.tatoeba.org/exports/per_language/lat/lat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Bulgarian | `bg-1k` | https://downloads.tatoeba.org/exports/per_language/bul/bul_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Serbian | `sr-1k` | https://downloads.tatoeba.org/exports/per_language/srp/srp_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Macedonian | `mk-1k`, `mk-5k` | https://downloads.tatoeba.org/exports/per_language/mkd/mkd_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |

@@ -122,7 +122,7 @@ const SOURCES = {
   hr: tatoeba("hrv"), et: tatoeba("est"), eu: tatoeba("eus"), gl: tatoeba("glg"),
   ms: tatoeba("zsm"), sw: tatoeba("swh"), oc: tatoeba("oci"),
   mk: tatoeba("mkd"), sr: tatoeba("srp"), bg: tatoeba("bul"), be: tatoeba("bel"),
-  el: tatoeba("ell"),
+  el: tatoeba("ell"), la: tatoeba("lat"),
 };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -248,6 +248,9 @@ const POLICY = {
   },
   // interreto (the internet) is a common noun that is often capitalised.
   eo: { keep: words("interreto interreton"), stop: words("") },
+  // felix (happy) and corvus (raven) are Latin words as well as Tatoeba's
+  // characters; the moon and the sun are capitalised as heavenly bodies.
+  la: { keep: words("felix corvus luna lunae lunam solis"), stop: words("") },
   // ъ is a vowel in Bulgarian (съм, път, мъж). спри (stop!) and луната
   // (the moon) are everyday words the capitalisation vote catches.
   bg: { syllabic: "ъ", keep: words("спри луната"), stop: words("") },
@@ -275,7 +278,8 @@ const ENGLISH_LEAK = words("the you that with this what your they there would ab
 // capitalisation vote has nothing to go on. A blanket "never seen in lower
 // case" rule was tried instead and dropped mostly real words: imperatives,
 // interjections, Finnish -ko questions and Tagalog verbs all start
-// sentences. Only names that are not a word in any of the languages.
+// sentences. Only names that are not a word in any of the languages, or
+// that a language keeps (Latin felix and corvus).
 const NAMES = words(
   "ann antonio betty claudio corvus dmitri fadil felix fjodor fuji gabriel george georges geogre mayuko mennad nancy " +
   "lukas samis taro tomi vladimir yanni yoko yumi ziri"
@@ -628,7 +632,9 @@ function rankWords(stats, lang, policy) {
   /* The site-wide word filter (engine/wordfilter-langs.js and the English
      words that are no ordinary word anywhere else) as well as SLURS, so
      a rebuilt list comes out clean and still full length. */
-  const stop = new Set([...policy.stop, ...SLURS, ...NAMES, ...(BLOCKED_BY_LANG[lang.code] || []), ...BLOCKED_INTL]);
+  // A name in NAMES that is a word in this language is kept when the
+  // policy says so (Latin felix); the slurs and the word filter never are.
+  const stop = new Set([...policy.stop, ...SLURS, ...NAMES.filter((w) => !keep.has(w)), ...(BLOCKED_BY_LANG[lang.code] || []), ...BLOCKED_INTL]);
   // English is only a leak where the word is not listed as kept vocabulary.
   for (const w of ENGLISH_LEAK) if (!keep.has(w)) stop.add(w);
 
