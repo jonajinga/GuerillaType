@@ -17,7 +17,8 @@
  * any import outside lib/og/{validate,labels,r-meta}.js.
  *
  * Note this Function is not reachable today in any case: src/_routes.json
- * includes only /r and /r/ (and /u, /u/*, for functions/u/[[handle]].js),
+ * includes only /r and /r/ (and /u, /u/*, for functions/u/[[handle]].js,
+ * and /s, /s/*, for functions/s/),
  * so Cloudflare serves every /og/* URL from
  * the static bucket that scripts/gen-og-images.mjs filled at build
  * time. This file is the belt to that pair of braces -- if /og/* is

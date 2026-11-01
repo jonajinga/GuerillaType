@@ -55,7 +55,7 @@ I want everyone who types to be able to use this site. It is not all the way the
 
 The site counts page views with Umami, cookieless and without personal data; the [privacy page](/privacy/) says exactly what it records.
 
-A share link carries numbers and a public content id where a server can see them. The words of one of your texts, a keystroke replay when a run has one, and the seven practice settings the run used ride after the `#`, which browsers never send to this site. They travel with the link, so they go where you send it. [Privacy](/privacy/) has the full account.
+A share link carries numbers and a public content id where a server can see them. The words of one of your texts, a keystroke replay when a run has one, and the seven practice settings the run used ride after the `#`, which browsers never send to this site. They travel with the link, so they go where you send it. A run of a public text may get a short link instead, which keeps the run on this site for a year; a run of your own text never does. [Privacy](/privacy/) has the full account.
 
 ## Nothing hidden from you
 

@@ -138,6 +138,8 @@ A failed run shows its results card with the reason, and is then forgotten: it i
 
 On time and words tests the practice bar has **Punctuation** and **Numbers** toggles, which add sentence punctuation and numbers to whatever word list you chose. The results card offers **Next test** (or press Enter), **Repeat** (the same text again), **Practice my mistakes** (a short run of the words you hit a wrong key in; after a run with none, **Practice slow words** takes its place) and **Share**. Everything else is under **Details**: the characters, raw speed and consistency, XP, the speed of each word, the keys that slowed you down, tags, a replay of the run, and the other actions, such as **Practice weak keys**, your stats and feedback. Details stays closed until you open it, and stays open on later runs if you leave it open. New achievements are one line on the card; press it to see the ones the run earned.
 
+**Share** copies a link to the run on a computer, and opens your phone's share menu on a phone. A run of a public text, such as a word list, a quote or a lesson, may get a short link, which keeps the run on this site for a year; **Delete this link**, in the share sheet or beside the run on your stats page, deletes it sooner. A run of one of your texts keeps the long link, with its words after the #.
+
 On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
 
 ## Mobile
@@ -490,6 +492,7 @@ The [inbox](/inbox/) holds news about the site, from me. Nobody else can post th
 - {% if site.accounts.enabled %}No cookies for tracking or fingerprinting. Signed in, one cookie holds your session; the [privacy page](/privacy/#if-you-sign-in) says what else signing in involves.{% else %}No cookies for tracking, sessions, or fingerprinting.{% endif %}
 - I count visits with Umami, which uses no cookies, collects no personal data, and does not follow you from site to site.
 - Share links: numbers and a public content id in the address; the words of one of your texts, a keystroke replay when a run has one, and the practice settings the run used, only after the `#`, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read it.
+- Short links: a run of a public text may get one, which keeps the run on this site for a year so its link can be short. Delete this link, in the share sheet or on the stats page, deletes it sooner. A run of your own text never gets one.
 
 See [Privacy](/privacy/) for the full breakdown.
 

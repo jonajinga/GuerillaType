@@ -81,6 +81,7 @@
     "share-flow": "node scripts/check-share-flow.mjs",
     "share-replay": "node scripts/check-share-replay.mjs",
     "stats-share": "node scripts/check-stats-share.mjs",
+    "short-links": "node scripts/check-short-links.mjs",
     "menu-subtext": "node scripts/check-menu-subtext.mjs",
     "menu-coverage": "node scripts/check-menu-coverage.mjs",
     "upgrade": "node scripts/check-upgrade.mjs",

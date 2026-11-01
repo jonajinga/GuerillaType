@@ -20,6 +20,12 @@
    An invalid query is a plain sentence, not a crash and not an empty
    card: a link that got cut in half by a chat app is the normal way
    this page is reached in error.
+
+   A short link (/s/<code>, functions/s/[code].js) arrives here as the
+   long link it stands for, with its code added to the fragment as `s`.
+   That run IS kept on the site (its sharer chose a short link), so the
+   footnote says so, and Share this hands on the short link. Nothing on
+   this page ever asks for a short link of its own.
 */
 
 import { validate } from "../og/validate.js";
@@ -35,7 +41,13 @@ import { localeForList } from "../engine/case-fold.js";
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
 import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run-link.js";
+import { CODE_RE, SHORT_PATH } from "../og/short-run.js";
 export { targetFromPiece, runMsFor };
+
+/* What the page says about a run that came by a short link: it is kept
+   on this site, which the default footnote (about a long link) denies. */
+const SHORT_FOOTNOTE = "This run came by a short link, so it is kept on this site for up to a year from the day it was shared. Anyone with the link can open it. It holds no account and no address.";
+const SHORT_SUB = "The run holds their numbers and nothing else about them.";
 
 const $ = (sel) => document.querySelector(sel);
 const byRole = (name) => document.querySelector(`[data-r="${name}"]`);
@@ -209,6 +221,19 @@ async function boot() {
   const meta = rMeta(params, { origin: location.origin });
   const canon = canonicalQuery(params) || params.toString();
   const short = `${location.origin}/r/?${canon}`;
+  /* Opened from a short link (functions/s/[code].js adds its code to
+     the fragment as `s`): the run is kept on this site, so Share this
+     hands on the short link rather than the long one, and the footnote
+     says where the run is. A long link shared again stays long: nothing
+     on this page ever asks for a short link. */
+  const shortCode = frag && CODE_RE.test(frag.get("s") || "") ? frag.get("s") : "";
+  const shortLink = shortCode ? `${location.origin}${SHORT_PATH}${shortCode}` : "";
+  if (shortCode) {
+    const foot = byRole("footnote");
+    if (foot) foot.textContent = SHORT_FOOTNOTE;
+    const sub = $("#tt-shared-sub");
+    if (sub) sub.textContent = sub.textContent.replace("Their numbers are in the link; nothing else about them is.", SHORT_SUB).replace("Their numbers are in the link. Nothing else about them is.", SHORT_SUB);
+  }
   const reshare = $("#tt-reshare");
   if (reshare) {
     reshare.addEventListener("click", () => {
@@ -229,7 +254,9 @@ async function boot() {
         title: meta.title,
         text: `${meta.title} · GuerillaType`,
         shortUrl: short,
-        fullUrl: location.href,
+        fullUrl: shortLink || location.href,
+        runUrl: location.href,
+        sharedShort: !!shortLink,
         imageUrl: location.origin + resultCardPath(model.wpm, model.acc),
         kind: "result",
         mode: model.mode || "",

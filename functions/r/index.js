@@ -2,7 +2,8 @@
  *
  * Cloudflare Pages runs this file for /r and /r/ (and only those: see
  * src/_routes.json, which is copied to the deploy root; the only other
- * routes there are /u and /u/*, for functions/u/[[handle]].js).
+ * routes there are /u and /u/*, for functions/u/[[handle]].js, and /s and
+ * /s/*, for the short links in functions/s/).
  * Everything else on the site is served straight from the static bucket.
  *
  * What it does is small on purpose, because the Workers Free plan

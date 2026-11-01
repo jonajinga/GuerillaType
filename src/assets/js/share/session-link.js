@@ -43,7 +43,7 @@
    `link` key, no stored target and often no replay: they share their
    numbers and their date, which is what they have. */
 
-import { build, buildQuery, shareText, WORD_STREAM, isOwnText, srcFor } from "./result-link.js";
+import { build, buildQuery, shareText, WORD_STREAM, isOwnText, srcFor, mayShorten } from "./result-link.js";
 import { resultImagePath } from "./share.js";
 import { prefsFromMask, prefsMask } from "./codec.js";
 import { get as getReplay, save as saveReplay, textHash as textHashOf } from "../engine/replay-store.js";
@@ -257,6 +257,10 @@ export async function linkForSession(session, opts = {}) {
        typed. */
     target: result.target || "",
     private: isOwnText(state) && !src,
+    /* Whether this run may have a short link (kept on this site): the
+       results card's rule, mayShorten() in result-link.js, so a past run
+       and a fresh one get the same answer. A flag, never the words. */
+    shorten: mayShorten({ state, result }, link.fullUrl, opts.origin),
   };
 }
 
