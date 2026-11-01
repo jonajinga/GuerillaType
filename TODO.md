@@ -43,7 +43,7 @@ Found on the way, for later:
 
 - The restart prompt pushes the text down by its own height while it shows, as the old one did. It could float above the text instead.
 - For [lessons phase 2](plans/lessons.md#phase-2-the-content-audit): the punctuation stage opens with the numbers row (lesson 10) and holds capital letters (lesson 15); lesson 9, "Top-row right", drills the whole right hand; the first single-key drill is "f f f f f f ff fff".
-- The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain; worth a look with the lessons' copyright audit.
+- The quotes include modern authors whose words are not public domain: see the audit in section 6.
 
 ## 4. Make accounts safe to switch on
 
@@ -69,7 +69,7 @@ These need accounts, money or decisions only the owner can provide. In this orde
 
 The owner put these aside on 31 October for the app work (plans/app.md). Each was found and checked that day; none is started.
 
-- **Quote copyright audit.** The quotes include modern authors (Alice Walker, Toni Morrison) whose words are not public domain. List every quote whose author's work may still be under copyright, with the reason, and remove only what the owner approves. It is on the live site, so it ranks first when this list is picked up.
+- **Quote copyright audit: the list is ready for the owner** (1 November 2026). [notes/quote-copyright-audit.md](notes/quote-copyright-audit.md) judges all 441 quotes by US law (published in 1930 or earlier, a US government work, or an old translation): 204 to remove, 40 to check and 197 to keep, each with its source and reason. It also finds lines worded from modern translations (Tolstoy, Nietzsche, Marcus Aurelius, Lao Tzu, Seneca) and a few misattributions, such as "There is always something left to love", which is Lorraine Hansberry's and not García Márquez's. Nothing is removed until the owner approves; the quotes are on the live site, so this ranks first when the list is picked up.
 - **The restart prompt** pushes the text down while it shows (part of the no-shift work in section 1). The other three faults listed here on 31 October are fixed: D3 is served from the site and a failed load says so on the page (1 November); the PDF hyphen (31 October); the dashes in the stats tables (1 November). The flush from a closing tab is fixed too (1 November; `check-sync-engine` I, `check-sync-e2e` C2).
 
 The sync review findings that used to be listed here are all done or decided; the end-to-end check ran against a local Worker with accounts on, on 17 and 31 October, and passed (57 of 57).
