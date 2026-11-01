@@ -349,9 +349,10 @@ if (resetMissedBtn) {
 // ── Achievements grid ────────────────────────────────────────────
 const grid = $("#achievements-grid");
 const earnedSet = new Set(profile.achievements || []);
-/* One tile per achievement. The catalog lists some twice, under two
-   names (byId() and the results card use the first), and a profile may
-   hold ids the catalog has since dropped, which are kept but not shown. */
+/* One tile per achievement. Each id is defined once in the catalog
+   (check-achievements G); the dedupe below stays as a guard. A profile
+   may hold ids the catalog has since dropped or folded into another
+   (ALIASES), which are kept but not shown. */
 const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).keys()].map((id) => ACHIEVEMENTS.find((a) => a.id === id));
 const earnedShown = catalog.filter((a) => earnedSet.has(a.id)).length;
 $("#achievements-count").textContent = `${earnedShown} of ${catalog.length} unlocked`;

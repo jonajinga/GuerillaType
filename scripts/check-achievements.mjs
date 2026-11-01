@@ -16,6 +16,12 @@
         achievement, no XP, no day of activity and so no streak.
      E. A lesson's best is written after recordSession; recheckAchievements
         judges again, so "Clear lesson 1" arrives on the run that cleared it.
+     G. One definition per id (phase 2, item 1; 1 November 2026): the
+        catalog listed 42 ids twice or three times, and three ids were
+        second names for another. Each id is defined once, no two
+        tiles share a name in the time-of-day family, and a profile
+        holding an old second name gains the id kept, dated as the old
+        one was, and keeps the old id.
      F. In a browser (needs BASE_URL and a built _site): a run ended with
         Escape before 20 keystrokes and 5 seconds is shown and not saved,
         while one past both is saved. Skipped, and said so, without a server.
@@ -45,7 +51,7 @@ globalThis.localStorage = store;
 globalThis.window = globalThis.window || globalThis;
 if (typeof globalThis.CustomEvent !== "function") globalThis.CustomEvent = class extends Event { constructor(t, o) { super(t); this.detail = o && o.detail; } };
 
-const { evaluate } = await mod("src/assets/js/engine/achievements.js");
+const { evaluate, ACHIEVEMENTS, ALIASES } = await mod("src/assets/js/engine/achievements.js");
 const profiles = await mod("src/assets/js/profiles.js");
 const storage = await mod("src/assets/js/storage.js");
 const { recordSession, recheckAchievements } = await mod("src/assets/js/engine/session-recorder.js");
@@ -118,6 +124,25 @@ console.log("\nE. a lesson's achievement arrives on the run that cleared it");
   const p = profiles.getActive();
   chk(p.achievements.includes("lesson-first"), "recheckAchievements adds it once the best is written");
   chk(typeof (p.achievementDates || {})["lesson-first"] === "string", "and dates it");
+}
+
+console.log("\nG. one definition per id");
+{
+  const ids = ACHIEVEMENTS.map((a) => a.id);
+  const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+  chk(twice.length === 0, `each of the ${ids.length} ids is defined once`, [...new Set(twice)].join(", "));
+  const names = ACHIEVEMENTS.filter((a) => a.group === "Time of day" || a.group === "Rituals").map((a) => a.name);
+  const sameName = names.filter((n, i) => names.indexOf(n) !== i);
+  chk(sameName.length === 0, "no two time-of-day tiles share a name (there were three called Early bird)", sameName.join(", "));
+  chk(Object.entries(ALIASES).every(([old, kept]) => !ids.includes(old) && ids.includes(kept)), "every old second name points at an id the catalog keeps", JSON.stringify(ALIASES));
+  fresh();
+  profiles.updateActive((p) => { p.achievements = ["time-day-early-bird"]; p.achievementDates = { "time-day-early-bird": "2026-09-01T06:00:00.000Z" }; return p; });
+  recordSession(run({ at: "2026-11-01T15:00:00.000Z" }), null);
+  const a = profiles.getActive();
+  chk(a.achievements.includes("early-bird") && a.achievements.includes("time-day-early-bird"), "a profile holding the old Early bird id gains the kept one and keeps the old", a.achievements.filter((x) => /early/.test(x)).join());
+  chk(a.achievementDates["early-bird"] === "2026-09-01T06:00:00.000Z", "and the kept one takes the old one's date", String(a.achievementDates["early-bird"]));
+  const r = evaluate({ achievements: ["time-day-lunch"], sessions: [], lifetime: {}, daily: {} }, { at: new Date().toISOString() });
+  chk(r.unlocked.includes("lunch-break") && !r.earned.includes("lunch-break"), "the kept id arrives quietly, without a celebration", JSON.stringify(r.earned));
 }
 
 console.log("\nF. in a browser: runs ended early are held to the minimum");

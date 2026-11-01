@@ -7,7 +7,7 @@
 import { lessonPassed } from "./course.js";
 import { updateActive } from "../profiles.js";
 import { todayIso, localHourKey } from "../util/format.js";
-import { evaluate as evaluateAchievements } from "./achievements.js";
+import { evaluate as evaluateAchievements, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
 import { xpBreakdown, levelFor } from "./xp.js";
@@ -476,7 +476,10 @@ function stampUnlocks(p, ids, now) {
   if (!ids || !ids.length) return;
   p.achievementDates = p.achievementDates && typeof p.achievementDates === "object" ? p.achievementDates : {};
   const at = (now instanceof Date ? now : new Date()).toISOString();
-  for (const id of ids) if (!p.achievementDates[id]) p.achievementDates[id] = at;
+  /* An id brought in by an old second name (ALIASES) takes that name's
+     date, so it is not dated today for something earned long ago. */
+  const aliasDate = (id) => { for (const [old, kept] of Object.entries(ACHIEVEMENT_ALIASES)) if (kept === id && p.achievementDates[old]) return p.achievementDates[old]; return null; };
+  for (const id of ids) if (!p.achievementDates[id]) p.achievementDates[id] = aliasDate(id) || at;
 }
 
 /* Judge achievements again, after a page has written what a run earned
