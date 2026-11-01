@@ -6,6 +6,8 @@
         rate and press time on the heatmap, in Slowest keys, in the
         character report and in the keystroke count, rounded, and the
         adaptive model keeps a key's rate when it reaches its cap (B1).
+     B. The Streak tile and the line beside Stats in the menu show the
+        streak as of today, so one that ended shows 0 (B2).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -146,6 +148,29 @@ k = await p.evaluate(() => {
 chk(k.rowE && k.rowE[1] === "2,433" && k.rowE[2] === "221" && k.rowE[3] === "9.1%" && k.rowE[4] === "160", "without d3, the character report's e row is the same", JSON.stringify(k.rowE));
 chk(/^y340 ms · 300/.test(k.perkey), "and the fallback Slowest keys puts y first at 340 ms", k.perkey.slice(0, 40));
 await blockD3(false);
+
+/* ── B. the streak is as of today ─────────────────────────────────── */
+console.log("\n## B. A streak that has ended shows 0, on the tile and in the menu");
+{
+  const SEED_STREAK = `const d = new Date(); d.setDate(d.getDate() - arg);
+    const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 9, streakDays: 9, lastDay: iso, bestWpm: 64, xp: 0 });
+    x.sessions = [{ id: "s_st", at: d.toISOString(), mode: "words", wpm: 64, raw: 66, acc: 97, cons: 80, chars: 200, ms: 20000 }];`;
+  const read = () => p.evaluate(() => ({
+    tile: document.querySelector('[data-tile="streak"]').textContent,
+    menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "),
+  }));
+  await seed(SEED_STREAK, 6);
+  let s = await read();
+  chk(s.tile === "0d", "a nine-day streak whose last day was six days ago shows 0d", s.tile);
+  chk(!/streak/.test(s.menu) && /best 64 wpm/.test(s.menu), "and the line beside Stats in the menu leaves the streak out", s.menu);
+  await seed(SEED_STREAK, 1);
+  s = await read();
+  chk(s.tile === "9d" && /9-day streak/.test(s.menu), "a streak last kept yesterday still counts, on both", JSON.stringify(s));
+  await seed(SEED_STREAK, 0);
+  s = await read();
+  chk(s.tile === "9d" && /9-day streak/.test(s.menu), "and one kept today", JSON.stringify(s));
+}
 
 await b.close();
 chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));

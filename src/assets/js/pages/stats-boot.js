@@ -24,6 +24,7 @@ import { renderKeyStrip } from "../stats/viz-key-strip.js";
 import { keyNumbers } from "../stats/key-numbers.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
+import { currentStreak } from "../engine/public-summary.js";
 import { levelFor } from "../engine/xp.js";
 import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
@@ -65,7 +66,9 @@ if (printProfileEl && profile.name) {
 $('[data-tile="sessions"]').textContent = sessionCount;
 $('[data-tile="bestWpm"]').textContent = Math.round(lt.bestWpm || 0);
 $('[data-tile="bestAcc"]').textContent = Math.round(lt.bestAccuracy || 0) + "%";
-$('[data-tile="streak"]').textContent = (lt.streakDays || 0) + "d";
+/* The streak as of today: lifetime.streakDays is only rewritten when a
+   run is saved, so a streak that ended a week ago would still show. */
+$('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
 
 /* Level and XP. XP counts from the release that introduced it, so a
    profile with years of runs and no XP yet is told why the number is
