@@ -17,6 +17,52 @@
 
 const NS = "http://www.w3.org/2000/svg";
 
+/* The calendar from the keyboard, for both renderers (this one and
+   viz-contribution-d3.js). `cells` are the day squares in date order,
+   oldest first; `isoOf(cell)` gives a square's "YYYY-MM-DD".
+
+   One tab stop for the whole grid, not one per day: the square holding
+   the tab stop has tabindex 0 and every other -1, and the arrow keys
+   move it, Left and Right by a day, Up and Down by a week (staying put
+   at the edge of the grid), Home and End to the first and last day
+   drawn. Enter or Space opens the day, as a
+   click does, and a click moves the tab stop to the square clicked, so
+   the keyboard carries on from there. The grid starts on its last
+   square, today. Each square is a button whose name the caller has set
+   (the date, the runs and the characters), so a screen reader reading
+   the page square by square hears each day, and opens one with Enter. */
+export function wireDayKeys(cells, open, isoOf = (el) => el.getAttribute("data-day")) {
+  const list = Array.from(cells || []);
+  if (!list.length || typeof open !== "function") return;
+  let at = list.length - 1;
+  const move = (i, focus) => {
+    if (i < 0 || i >= list.length) return;
+    if (list[at]) list[at].setAttribute("tabindex", "-1");
+    at = i;
+    list[at].setAttribute("tabindex", "0");
+    if (focus) list[at].focus();
+  };
+  list.forEach((el, i) => {
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", i === at ? "0" : "-1");
+    el.addEventListener("click", () => { move(i, false); open(isoOf(el)); });
+    el.addEventListener("keydown", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      let to = null;
+      if (e.key === "ArrowLeft") to = at - 1;
+      else if (e.key === "ArrowRight") to = at + 1;
+      else if (e.key === "ArrowUp") to = at - 7;
+      else if (e.key === "ArrowDown") to = at + 7;
+      else if (e.key === "Home") to = 0;
+      else if (e.key === "End") to = list.length - 1;
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(isoOf(el)); return; }
+      else return;
+      e.preventDefault();
+      move(to, true);
+    });
+  });
+}
+
 export function renderContribution(svg, dailyMap, opts = {}) {
   const view = opts.view || "year";
   // Build anchor from a YYYY-MM-DD string with LOCAL midnight so the
@@ -28,10 +74,32 @@ export function renderContribution(svg, dailyMap, opts = {}) {
     : new Date();
   const onSelect = opts.onSelect || null;
 
-  if (view === "year") return renderYear(svg, dailyMap, onSelect, anchor, opts);
-  if (view === "month") return renderMonth(svg, dailyMap, onSelect, anchor);
-  if (view === "week") return renderWeek(svg, dailyMap, onSelect, anchor);
-  return renderYear(svg, dailyMap, onSelect, anchor, opts);
+  if (view === "month") renderMonth(svg, dailyMap, onSelect, anchor);
+  else if (view === "week") renderWeek(svg, dailyMap, onSelect, anchor);
+  else renderYear(svg, dailyMap, onSelect, anchor, opts);
+  /* A grid that opens a day (the stats page, when d3 could not load)
+     works from the keyboard as the d3 one does. One with nothing to
+     open (the public profile) is left as it was. */
+  if (onSelect) {
+    const cells = Array.from(svg.querySelectorAll("rect[data-iso]"));
+    for (const c of cells) c.setAttribute("aria-label", dayName(c.getAttribute("data-iso"), (dailyMap || {})[c.getAttribute("data-iso")]));
+    wireDayKeys(cells, onSelect, (el) => el.getAttribute("data-iso"));
+  }
+}
+
+/* A day square's name: its date, its runs and its characters, and its
+   minutes when there is at least one. */
+let _nameFmt = null;
+export function dayName(iso, day) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  const fmt = (_nameFmt ||= new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
+  const date = fmt.format(new Date(y, (m || 1) - 1, d || 1));
+  const runs = Math.round(Number(day && day.sessions) || 0);
+  if (!runs) return `${date}: no runs`;
+  const chars = Math.round(Number(day.chars) || 0);
+  const mins = Math.round((Number(day.timeMs) || 0) / 60000);
+  return `${date}: ${runs} ${runs === 1 ? "run" : "runs"}, ${chars.toLocaleString()} ${chars === 1 ? "character" : "characters"}`
+    + (mins >= 1 ? `, ${mins} ${mins === 1 ? "minute" : "minutes"}` : "");
 }
 
 const bucket = (ms) => {
@@ -79,10 +147,6 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
       rect.setAttribute("data-tip", tipOf ? tipOf(iso, day) : day
         ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
         : `<strong>${iso}</strong><br>No activity`);
-      if (onSelect) {
-        rect.addEventListener("click", () => onSelect(iso));
-        rect.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(iso); } });
-      }
       svg.appendChild(rect);
     }
   }
@@ -134,10 +198,6 @@ function renderMonth(svg, dailyMap, onSelect, anchor) {
     rect.setAttribute("data-tip", day
       ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
       : `<strong>${iso}</strong><br>No activity`);
-    if (onSelect) {
-      rect.addEventListener("click", () => onSelect(iso));
-      rect.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(iso); } });
-    }
     svg.appendChild(rect);
     const lbl = el("text", { x: x + 5, y: y + 14, class: "chart__tick contrib__cell-num" });
     lbl.textContent = String(dayNum);
@@ -172,10 +232,6 @@ function renderWeek(svg, dailyMap, onSelect, anchor) {
     rect.setAttribute("data-tip", day
       ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
       : `<strong>${iso}</strong><br>No activity`);
-    if (onSelect) {
-      rect.addEventListener("click", () => onSelect(iso));
-      rect.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(iso); } });
-    }
     svg.appendChild(rect);
     const lbl = el("text", { x: x + cell / 2, y: 12, class: "chart__tick", "text-anchor": "middle" });
     lbl.textContent = `${dowLabels[c]} ${d.getDate()}`;

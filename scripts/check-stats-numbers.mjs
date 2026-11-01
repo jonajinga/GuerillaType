@@ -8,6 +8,10 @@
         adaptive model keeps a key's rate when it reaches its cap (B1).
      B. The Streak tile and the line beside Stats in the menu show the
         streak as of today, so one that ended shows 0 (B2).
+     C. The calendar is one tab stop; the arrow keys move between days,
+        Home and End go to the ends, Enter or Space opens a day, a click
+        still does, and each square is named by its date, runs and
+        characters, with d3 and without (B4).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -170,6 +174,67 @@ console.log("\n## B. A streak that has ended shows 0, on the tile and in the men
   await seed(SEED_STREAK, 0);
   s = await read();
   chk(s.tile === "9d" && /9-day streak/.test(s.menu), "and one kept today", JSON.stringify(s));
+}
+
+/* ── C. the calendar from the keyboard ────────────────────────────── */
+console.log("\n## C. The calendar is one tab stop, the arrow keys move by day and week, Enter opens a day");
+{
+  const SEED_DAYS = `const iso = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+    const key = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    x.sessions = [0, 1, 8].map((n, i) => ({ id: "s_c" + i, at: iso(n).toISOString(), mode: "words", wpm: 50 + i, raw: 55, acc: 96, cons: 80, chars: 150 + i, ms: 20000 }));
+    x.daily = {}; for (const [i, n] of [0, 1, 8].entries()) x.daily[key(iso(n))] = { sessions: 1, timeMs: 20000, chars: 150 + i };
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 3 });`;
+  const dayKey = (n) => p.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }, n);
+  const focused = () => p.evaluate(() => { const a = document.activeElement; return a && a.getAttribute("data-day") || a && a.getAttribute("data-iso") || (a && a.tagName) || ""; });
+  for (const withD3 of [true, false]) {
+    await blockD3(!withD3);
+    await seed(SEED_DAYS);
+    const sel = withD3 ? "#contrib-svg rect[data-day]" : "#contrib-svg rect[data-iso]";
+    await p.waitForSelector(sel, { timeout: 15000 }).catch(() => {});
+    const how = withD3 ? "" : " (without d3)";
+    const stops = await p.evaluate((sel) => {
+      const cells = [...document.querySelectorAll(sel)];
+      const zero = cells.filter((c) => c.getAttribute("tabindex") === "0");
+      return { cells: cells.length, zero: zero.length, last: zero[0] === cells[cells.length - 1], roles: cells.every((c) => c.getAttribute("role") === "button"), name: (cells[cells.length - 1] || { getAttribute: () => "" }).getAttribute("aria-label") || "" };
+    }, sel);
+    chk(stops.cells > 300 && stops.zero === 1 && stops.last && stops.roles, `${stops.cells} squares, every one a button, and one tab stop, on today${how}`, JSON.stringify(stops));
+    chk(/: 1 run, 150 characters$/.test(stops.name) && /\d{4}/.test(stops.name), `today's square is named by its date, runs and characters${how}`, stops.name);
+    await p.focus('.contrib-toggle__btn[data-view="week"]');
+    await p.keyboard.press("Tab");
+    const today = await dayKey(0);
+    chk((await focused()) === today, `Tab from the view buttons lands on today${how}`, await focused());
+    await p.keyboard.press("ArrowLeft");
+    chk((await focused()) === await dayKey(1), `Left moves back a day${how}`, await focused());
+    await p.keyboard.press("ArrowUp");
+    chk((await focused()) === await dayKey(8), `Up moves back a week${how}`, await focused());
+    await p.keyboard.press("ArrowDown");
+    await p.keyboard.press("ArrowRight");
+    chk((await focused()) === today, `Down and Right come back to today${how}`, await focused());
+    await p.keyboard.press("ArrowRight");
+    chk((await focused()) === today, `Right on the last day stays there${how}`, await focused());
+    await p.keyboard.press("Home");
+    const first = await p.evaluate((sel) => { const c = document.querySelector(sel); return c.getAttribute("data-day") || c.getAttribute("data-iso"); }, sel);
+    chk((await focused()) === first, `Home goes to the first day${how}`, await focused());
+    await p.keyboard.press("End");
+    chk((await focused()) === today, `End goes to the last${how}`, await focused());
+    const tabStops = await p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((c) => c.getAttribute("tabindex") === "0").length, sel);
+    chk(tabStops === 1, `still one tab stop after moving${how}`, String(tabStops));
+    await p.keyboard.press("ArrowLeft");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector("#contrib-detail:not([hidden]) .day-run", { timeout: 8000 }).catch(() => {});
+    let day = await p.evaluate(() => ({ open: !document.getElementById("contrib-detail").hidden, runs: document.querySelectorAll("#contrib-detail .day-run").length, sum: document.getElementById("contrib-detail-sum").textContent }));
+    chk(day.open && day.runs === 1 && /^1 run, 151 characters/.test(day.sum), `Enter opens yesterday, with its one run${how}`, JSON.stringify(day));
+    await p.focus(sel.replace("]", `="${await dayKey(8)}"]`));
+    await p.keyboard.press(" ");
+    await p.waitForTimeout(300);
+    day = await p.evaluate(() => document.getElementById("contrib-detail-sum").textContent);
+    chk(/^1 run, 152 characters/.test(day), `Space opens a day too${how}`, day);
+    await p.click(sel.replace("]", `="${today}"]`));
+    await p.waitForTimeout(300);
+    day = await p.evaluate(() => document.getElementById("contrib-detail-sum").textContent);
+    chk(/^1 run, 150 characters/.test(day), `and a click still opens a day${how}`, day);
+  }
+  await blockD3(false);
 }
 
 await b.close();

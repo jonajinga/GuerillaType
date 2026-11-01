@@ -272,7 +272,7 @@ Total runs completed, best speed, best accuracy, current daily streak.
 
 ### Daily activity grid
 
-GitHub-style heatmap with a Year / Month / Week toggle. Cells are bucketed by total practice time that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed.
+GitHub-style heatmap with a Year / Month / Week toggle. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (left and right) or a week (up and down) at a time, Home and End go to the first and last day, and Enter opens the day.
 
 ### Speed trend
 
