@@ -174,10 +174,11 @@ const META = [
   },
 ];
 
-/* M7b: the twenty non-English languages. Their entries are generated
-   from src/_data/languages.js (one table: alphabet, script, source and
-   licence per language) so a language cannot be registered here without
-   its provenance, and the per-list pages can print it.
+/* The non-English languages (twenty with M7b, more since). Their
+   entries are generated from src/_data/languages.js (one table:
+   alphabet, script, source and licence per language) so a language
+   cannot be registered here without its provenance, and the per-list
+   pages can print it.
    `lang` is a BCP-47 tag: the list id says "no" (what people look
    for), the tag says "nb" (what Bokmal is). */
 const BCP47 = { no: "nb" };

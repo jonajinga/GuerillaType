@@ -75,6 +75,31 @@ Conclusion: a word-frequency list derived from the exports is an adaptation CC B
 | Russian | `ru-1k`, `ru-5k` | https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 
+Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekly export of 2026-10-31 by the same build. The download page still read "These files are released under CC BY 2.0 FR." when it was checked that day.
+
+| Language | Lists | Source (Tatoeba weekly export of 2026-10-31) | Licence | Retrieved |
+|---|---|---|---|---|
+| Lithuanian | `lt-1k`, `lt-5k` | https://downloads.tatoeba.org/exports/per_language/lit/lit_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Latvian | `lv-1k` | https://downloads.tatoeba.org/exports/per_language/lvs/lvs_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Estonian | `et-1k` | https://downloads.tatoeba.org/exports/per_language/est/est_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Slovak | `sk-1k` | https://downloads.tatoeba.org/exports/per_language/slk/slk_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Croatian | `hr-1k` | https://downloads.tatoeba.org/exports/per_language/hrv/hrv_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Catalan | `ca-1k` | https://downloads.tatoeba.org/exports/per_language/cat/cat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Galician | `gl-1k` | https://downloads.tatoeba.org/exports/per_language/glg/glg_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Basque | `eu-1k` | https://downloads.tatoeba.org/exports/per_language/eus/eus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Occitan | `oc-1k` | https://downloads.tatoeba.org/exports/per_language/oci/oci_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Icelandic | `is-1k` | https://downloads.tatoeba.org/exports/per_language/isl/isl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Norwegian Nynorsk | `nn-1k` | https://downloads.tatoeba.org/exports/per_language/nno/nno_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Azerbaijani | `az-1k` | https://downloads.tatoeba.org/exports/per_language/aze/aze_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Malay | `ms-1k` | https://downloads.tatoeba.org/exports/per_language/zsm/zsm_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Swahili | `sw-1k` | https://downloads.tatoeba.org/exports/per_language/swh/swh_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Esperanto | `eo-1k`, `eo-5k` | https://downloads.tatoeba.org/exports/per_language/epo/epo_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Bulgarian | `bg-1k` | https://downloads.tatoeba.org/exports/per_language/bul/bul_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Serbian | `sr-1k` | https://downloads.tatoeba.org/exports/per_language/srp/srp_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Macedonian | `mk-1k`, `mk-5k` | https://downloads.tatoeba.org/exports/per_language/mkd/mkd_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Belarusian | `be-1k` | https://downloads.tatoeba.org/exports/per_language/bel/bel_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Greek | `el-1k` | https://downloads.tatoeba.org/exports/per_language/ell/ell_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+
 ## Colour themes
 
 Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. MonkeyType's themes were not consulted (GPL-3.0).

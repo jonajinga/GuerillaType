@@ -219,9 +219,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <div class="field">
         <label for="pref-typingFont">Typing font</label>
         {# Generated from assets/js/engine/typing-fonts.js via
-           src/_data/typingFonts.js. The script tags tell a Russian,
-           Ukrainian or Vietnamese typist which families will draw
-           their letters. #}
+           src/_data/typingFonts.js. The script tags tell a typist in
+           a Cyrillic, Greek or Vietnamese list which families will
+           draw their letters. #}
         <select id="pref-typingFont">
           {% for f in typingFonts %}
           <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>

@@ -31,7 +31,13 @@
    .cache/lang-corpora/ (gitignored, never commit them) and reused, so the
    output is reproducible for as long as the cache is kept. Delete a cached
    file to pull a newer export; expect the tail of the lists to move a
-   little when you do.
+   little when you do. LANG_CORPORA_DIR points the cache somewhere else,
+   for example a folder of downloads kept outside the repository.
+
+   Rebuild only the languages you mean to change (name them on the command
+   line). The first twenty were counted from the export of 2026-10-03 and
+   the languages added on 2026-11-01 from the export of 2026-10-31; a full
+   rebuild from a newer export moves the tail of every list.
 
    WHY WORDS ARE RANKED BY CONTEXTS, NOT RAW COUNTS
    Tatoeba has contributors who add one sentence pattern tens of thousands
@@ -54,9 +60,13 @@
      (decomposed accents, Romanian cedilla s and t, typographic
      apostrophes). Without folding, one word is counted as two and the
      odd-looking twin leaks into the list.
-   - Locale lowercasing. Turkish lowercases I to dotless i and dotted
-     capital I to i. The default mapping would silently turn half the
-     Turkish vocabulary into words that do not exist.
+   - Locale lowercasing. Turkish and Azerbaijani lowercase I to dotless i
+     and dotted capital I to i. The default mapping would silently turn
+     half their vocabulary into words that do not exist.
+   - Middle dot. Catalan writes l·l inside words (col·legi) and Occitan
+     n·h and s·h. The dot is not one of the ASCII marks a list may hold,
+     so a word that contains one is dropped whole, rather than split into
+     halves that are not words.
    - Proper nouns. A word that is capitalised in the middle of a sentence
      most of the time is a name, a place or a brand. Only mid-sentence
      occurrences vote, because the first word of every sentence is
@@ -79,7 +89,9 @@
    - One-letter tokens are initials, list bullets and fragments, except the
      few real one-letter words listed per language.
    - Vowel. A token with no vowel is an abbreviation or an interjection
-     (km, hmm, pst). Czech is allowed r and l as syllable nuclei (krk, vlk).
+     (km, hmm, pst). Czech, Slovak, Croatian, Serbian and Macedonian are
+     allowed r (and Czech and Slovak l) as syllable nuclei (krk, vlk, срце),
+     and Bulgarian ъ, which is a vowel there (съм, път).
    - Stoplists. Whatever the rules cannot see: fragments left by
      elision, English leaking in through quoted titles, names the vote
      misses, and a short list of slurs that have no place in a drill. They
@@ -104,10 +116,19 @@ const SOURCES = {
   da: tatoeba("dan"), no: tatoeba("nob"), fi: tatoeba("fin"), cs: tatoeba("ces"),
   hu: tatoeba("hun"), ro: tatoeba("ron"), tr: tatoeba("tur"), id: tatoeba("ind"),
   tl: tatoeba("tgl"), vi: tatoeba("vie"), ru: tatoeba("rus"), uk: tatoeba("ukr"),
+  // Added 2026-11-01.
+  lt: tatoeba("lit"), eo: tatoeba("epo"), sk: tatoeba("slk"), lv: tatoeba("lvs"),
+  az: tatoeba("aze"), is: tatoeba("isl"), ca: tatoeba("cat"), nn: tatoeba("nno"),
+  hr: tatoeba("hrv"), et: tatoeba("est"), eu: tatoeba("eus"), gl: tatoeba("glg"),
+  ms: tatoeba("zsm"), sw: tatoeba("swh"), oc: tatoeba("oci"),
+  mk: tatoeba("mkd"), sr: tatoeba("srp"), bg: tatoeba("bul"), be: tatoeba("bel"),
+  el: tatoeba("ell"),
 };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CACHE_DIR = path.join(ROOT, ".cache", "lang-corpora");
+const CACHE_DIR = process.env.LANG_CORPORA_DIR ? path.resolve(process.env.LANG_CORPORA_DIR) : path.join(ROOT, ".cache", "lang-corpora");
+// Dotless and dotted i are two letters in these languages.
+const TURKIC = new Set(["tr", "az"]);
 const OUT_DIR = path.join(ROOT, "src", "data", "words");
 
 // A word that is capitalised mid-sentence more often than this is a name.
@@ -122,13 +143,15 @@ const MIN_COUNT_5K = 5;
 // Per-language policy. Anything not listed falls back to DEFAULT_POLICY.
 //   apostrophe  "drop" | "elide" | "keep"   (see header)
 //   hyphen      "drop" | "split" | "keep"
+//   joiner      a character that joins two halves of one word (the
+//               Catalan middle dot); a word that holds it is dropped
 //   proper      false switches the capitalisation vote off
 //   fold        [from, to] character pairs applied before anything else
 //   syllabic    extra letters that can carry a syllable without a vowel
 //   keep        words that survive the capitalisation vote
 //   stop        words removed by inspection of the output
 // ---------------------------------------------------------------------------
-const DEFAULT_POLICY = { apostrophe: "drop", hyphen: "drop", proper: true, fold: [], syllabic: "", keep: [], stop: [] };
+const DEFAULT_POLICY = { apostrophe: "drop", hyphen: "drop", joiner: "", proper: true, fold: [], syllabic: "", keep: [], stop: [] };
 
 const words = (s) => s.split(/\s+/).filter(Boolean);
 
@@ -190,18 +213,69 @@ const POLICY = {
   // тому and самі are common pronoun forms that the name Tom/Sami outvotes.
   ru: { keep: words("тому"), stop: words("") },
   uk: { apostrophe: "keep", keep: words("тому самі"), stop: words("") },
+
+  // ---- Added 2026-11-01 ----
+  lt: { stop: words("") },
+  // saule (sun) is capitalised in the zodiac and planet sentences.
+  lv: { keep: words("saule saules"), stop: words("") },
+  et: { stop: words("") },
+  // zem (earth, ground) and pán (sir, Mr) are everyday words that the
+  // planet and the Lord outvote.
+  sk: { syllabic: "rlŕĺ", keep: words("zem zeme pán"), stop: words("") },
+  hr: { syllabic: "r", stop: words("") },
+  // com (how, as) is the commonest Catalan adverb, not the web suffix;
+  // día is Spanish.
+  ca: { apostrophe: "elide", hyphen: "split", joiner: "·", keep: words("com"), stop: words("día") },
+  // le is Spanish; Galician writes lle.
+  gl: { stop: words("le") },
+  // samik is the name Sami with the ergative ending, nearly always first.
+  eu: { stop: words("samik") },
+  oc: { apostrophe: "elide", hyphen: "split", joiner: "·", keep: words("com"), stop: words("le") },
+  is: { stop: words("") },
+  nn: { stop: words("") },
+  // con, uilyam and emili are John, William and Emily; ne is Turkish.
+  az: { stop: words("con uilyam emili ne") },
+  // Days and months are capitalised, as in Indonesian; utara (north) is
+  // capitalised inside place names.
+  ms: {
+    keep: words("isnin selasa rabu khamis jumaat sabtu ahad januari februari mac april mei jun julai ogos september oktober november disember utara"),
+    stop: words(""),
+  },
+  // Days and months are capitalised; bwana (sir, mister) is an everyday word.
+  sw: {
+    keep: words("jumatatu jumanne jumatano alhamisi ijumaa jumamosi jumapili januari februari machi aprili mei juni julai agosti septemba oktoba novemba desemba bwana"),
+    stop: words(""),
+  },
+  // interreto (the internet) is a common noun that is often capitalised.
+  eo: { keep: words("interreto interreton"), stop: words("") },
+  // ъ is a vowel in Bulgarian (съм, път, мъж). спри (stop!) and луната
+  // (the moon) are everyday words the capitalisation vote catches.
+  bg: { syllabic: "ъ", keep: words("спри луната"), stop: words("") },
+  sr: { syllabic: "р", stop: words("") },
+  // ве (you) and вашиот (your) are capitalised when they are polite.
+  mk: { syllabic: "р", keep: words("ве вашиот"), stop: words("") },
+  // барковіч is a surname that only opens sentences.
+  be: { apostrophe: "keep", stop: words("барковіч") },
+  // Greek writes languages in lower case and capitalises the days, which
+  // are vocabulary; φυσικά (of course) is caught by the vote too. The
+  // stoplist holds accents on one-syllable words, which monotonic Greek
+  // does not write (μιά, ποιός, τί), and pieces left by elision (γι', απ').
+  el: {
+    keep: words("γαλλικά γερμανικά ισπανικά ιταλικά ιαπωνικά γιαπωνέζικα δευτέρα τρίτη τετάρτη πέμπτη παρασκευή σάββατο κυριακή φυσικά"),
+    stop: words("μιά ποιός ποιά ποιό ποιοί ποιές ποιούς τί γιά πιά πιό τες στε μαι γι απ"),
+  },
 };
 
 // English that leaks in through quoted titles and mis-tagged sentences,
 // and initialisms that happen to contain a vowel. Only words that are not
-// also everyday words in one of the 20 languages.
+// also everyday words in one of the languages (Catalan and Occitan keep com).
 const ENGLISH_LEAK = words("the you that with this what your they there would about tatoeba ok usa ufo vip www http https com pona");
 
 // Tatoeba's stock characters where they only ever open a sentence, so the
 // capitalisation vote has nothing to go on. A blanket "never seen in lower
 // case" rule was tried instead and dropped mostly real words: imperatives,
 // interjections, Finnish -ko questions and Tagalog verbs all start
-// sentences. Only names that are not a word in any of the 20 languages.
+// sentences. Only names that are not a word in any of the languages.
 const NAMES = words(
   "ann antonio betty claudio corvus dmitri fadil felix fjodor fuji gabriel george georges geogre mayuko mennad nancy " +
   "lukas samis taro tomi vladimir yanni yoko yumi ziri"
@@ -439,10 +513,14 @@ function isSentenceInitial(text, start) {
 function countWords(tsv, lang, policy) {
   const allowed = new Set([...lang.letters, ...lang.marks]);
   const oneLetter = new Set(lang.oneLetter);
-  const lower = lang.code === "tr" ? (s) => s.toLocaleLowerCase("tr") : (s) => s.toLowerCase();
-  const upper = lang.code === "tr" ? (s) => s.toLocaleUpperCase("tr") : (s) => s.toUpperCase();
+  const lower = TURKIC.has(lang.code) ? (s) => s.toLocaleLowerCase(lang.code) : (s) => s.toLowerCase();
+  const upper = TURKIC.has(lang.code) ? (s) => s.toLocaleUpperCase(lang.code) : (s) => s.toUpperCase();
+  // With a joiner, the token pattern takes it in, so the word is seen whole and dropped.
+  const tokenRe = policy.joiner
+    ? new RegExp(`[\\p{L}\\p{M}\\p{N}]+(?:['${policy.joiner}-][\\p{L}\\p{M}\\p{N}]+)*`, "gu")
+    : TOKEN;
   const stats = new Map();
-  const dropped = { digit: 0, apostrophe: 0, clitic: 0, hyphen: 0, alphabet: 0, oneLetter: 0 };
+  const dropped = { digit: 0, apostrophe: 0, clitic: 0, hyphen: 0, joiner: 0, alphabet: 0, oneLetter: 0 };
   let sentences = 0, tokens = 0;
 
   // Every (previous word, word, next word) triple seen so far, as a 53-bit
@@ -492,7 +570,7 @@ function countWords(tsv, lang, policy) {
     text = text.normalize("NFC").replace(APOSTROPHES, "'").replace(HYPHENS, "-");
     for (const [from, to] of policy.fold) text = text.replaceAll(from, to);
 
-    const matches = [...text.matchAll(TOKEN)];
+    const matches = [...text.matchAll(tokenRe)];
     const folded = matches.map((m) => lower(m[0]));
     for (let t = 0; t < matches.length; t++) {
       const m = matches[t];
@@ -500,6 +578,7 @@ function countWords(tsv, lang, policy) {
       tokens++;
       let token = m[0];
       if (/\p{N}/u.test(token)) { dropped.digit++; continue; }
+      if (policy.joiner && token.includes(policy.joiner)) { dropped.joiner++; continue; }
       const initial = isSentenceInitial(text, m.index);
       const elidedAfter = text[m.index + token.length] === "'";
       let tokenInitial = initial;
@@ -531,12 +610,13 @@ function countWords(tsv, lang, policy) {
 function vowelTest(lang, policy) {
   // A letter is a vowel if stripping its accents leaves one. This covers
   // every Latin alphabet in the table without a hand-kept list per language.
-  const latin = new Set([..."aeiouyæœøı"]);
+  const latin = new Set([..."aeiouyæœøıə"]);
   const cyrillic = new Set([..."аеёиоуыэюяєії"]);
+  const greek = new Set([..."αεηιουω"]);
   const nucleus = new Set([...policy.syllabic]);
   for (const ch of lang.letters) {
     const bare = ch.normalize("NFD")[0];
-    if (latin.has(bare) || latin.has(ch) || cyrillic.has(ch)) nucleus.add(ch);
+    if (latin.has(bare) || latin.has(ch) || cyrillic.has(ch) || greek.has(bare)) nucleus.add(ch);
   }
   return (word) => { for (const ch of word) if (nucleus.has(ch)) return true; return false; };
 }
@@ -617,7 +697,7 @@ for (const lang of languages) {
     const d = { ...counted.dropped, ...dropped };
     console.log(
       `${lang.code}  ${source.id}  sentences ${counted.sentences}  tokens ${counted.tokens}  types ${counted.stats.size}` +
-      `  dropped tokens: digit ${d.digit} apostrophe ${d.apostrophe} clitic ${d.clitic} hyphen ${d.hyphen} alphabet ${d.alphabet} oneLetter ${d.oneLetter}` +
+      `  dropped tokens: digit ${d.digit} apostrophe ${d.apostrophe} clitic ${d.clitic} hyphen ${d.hyphen} joiner ${d.joiner} alphabet ${d.alphabet} oneLetter ${d.oneLetter}` +
       `  dropped words: proper ${d.proper} stop ${d.stop} noVowel ${d.noVowel} hyphenShape ${d.hyphenShape}` +
       `  wrote ${wrote.join(", ")}`
     );

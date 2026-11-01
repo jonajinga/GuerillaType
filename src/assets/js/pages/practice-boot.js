@@ -298,8 +298,9 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
 })();
 /* Script coverage for the active word list (look.js): a font without
-   Cyrillic or Vietnamese glyphs is swapped for one that has them, and
-   the swap is announced under the surface. */
+   the Cyrillic, Greek or Vietnamese glyphs, or without some letters of
+   the list's language, is swapped for one that has them, and the swap
+   is announced under the surface. */
 function reconcileFont() {
   const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
   const el = document.getElementById("tt-font-notice");
@@ -3353,7 +3354,7 @@ function layoutInputOptions() {
 }
 
 /* The word-list picker in the practice bar (typing-shell.njk). One
-   native select with a group per kind, so forty language lists cost
+   native select with a group per kind, so sixty-odd language lists cost
    one control. It only shows while the text comes from a word list. */
 function syncWordlistPicker() {
   const wrap = document.getElementById("tt-wordlist-pick");

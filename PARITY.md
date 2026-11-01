@@ -36,7 +36,7 @@ Last checked: 2026-10-08. GuerillaType from the code on main; MonkeyType and Typ
 | Punctuation and numbers toggles | yes | yes | n/a | n/a | n/a | ? | ? | no | ? |
 | Stop on error, difficulty, minimum speed, confidence and lazy modes | yes | yes | partial | ? | no | no | ? | no | ? |
 | Test modifiers ("funbox") | no | yes (about 48) | no | no | no | no | no | no | no |
-| Languages | partial (21) | yes (about 119) | partial (9 for books) | no (English) | partial | yes (40+) | partial | no | partial |
+| Languages | partial (41) | yes (about 119) | partial (9 for books) | no (English) | partial | yes (40+) | partial | no | partial |
 | Code word lists | yes (20) | yes (about 68) | no | no | no | no | no | no | no |
 | Keyboard layouts | partial (31, with emulation) | yes (about 197, with emulation) | no | ? | no | no | yes | no | partial (Dvorak) |
 | One-handed courses | no | no | no | no | no | no | no | no | yes |
@@ -97,7 +97,7 @@ Ordered by how much a visitor from another site would miss them. Each has an ent
 
 1. **Real-time races and private rooms.** Five of the eight sites have them; it is the biggest gap. Needs Workers Paid.
 2. **Competitions beyond the daily board.** TypeRacer, TypeGG, 10FastFingers and Nitro Type run weekly, monthly or seasonal ones.
-3. **Languages and layouts.** 21 languages against MonkeyType's 119 and 10FastFingers' 40+; 31 layouts against about 197.
+3. **Languages and layouts.** 41 languages (English and 40 more, 20 of them added on 2026-11-01) against MonkeyType's 119 and 10FastFingers' 40+; 31 layouts against about 197. Right-to-left scripts and Chinese, Japanese and Korean are next (plans/parity.md, section 3).
 4. **Classes and certificates.** The school market (TypingClub, Typing.com, Nitro Type, TypeRacer racetracks).
 5. **Test modifiers.** MonkeyType's funbox has no counterpart here.
 6. **A rating such as performance points** (TypeGG).

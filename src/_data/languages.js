@@ -15,7 +15,7 @@
    oneLetter the real one-letter words; every other single letter in a
              corpus is an initial, a list bullet or a clitic fragment.
    lists     ids of the word lists actually shipped in src/data/words/.
-             Six languages have a 1k only: their corpus is too small for
+             Most languages have a 1k only: their corpus is too small for
              the tail of a 5k to be more than one-off words, and the build
              refuses to write one. Keep this field in step with what the
              build prints.
@@ -24,9 +24,23 @@
 
    Every list is derived from the Tatoeba sentence export for that
    language (CC BY 2.0 FR). See the header of build-lang-lists.mjs for
-   why Tatoeba and not a news corpus. */
+   why Tatoeba and not a news corpus.
+
+   script    "Latn", "Cyrl" or "Grek". The typing fonts that draw each
+             script are recorded in engine/typing-fonts.js (SCRIPT_BY_LANG
+             and each family's `scripts` and `lacks`).
+
+   Languages considered on 2026-11-01 and left out: Afrikaans, Slovenian,
+   Irish, Albanian, Welsh, Bosnian, Uzbek and Mongolian (too few Tatoeba
+   sentences for 1,000 words seen three times); Kabyle, Tatar, Kazakh,
+   Kurdish and Turkmen (no word filter written with enough confidence,
+   and for Tatar and Kazakh letters most typing fonts lack); Armenian and
+   Georgian (no typing font draws them); Latin and the constructed
+   languages other than Esperanto (not spoken). */
 
 const RETRIEVED = "2026-10-06";
+// The languages added on 2026-11-01 were counted from the export of 2026-10-31.
+const RETRIEVED_2 = "2026-11-01";
 const LICENCE_URL = "https://tatoeba.org/en/downloads";
 /* The licence deed itself, and the project home. CC BY asks reusers to
    name the authors, link the licence and say the work was changed, and
@@ -36,7 +50,7 @@ const LICENCE_TEXT_URL = "https://creativecommons.org/licenses/by/2.0/fr/";
 const TATOEBA_URL = "https://tatoeba.org";
 
 // Tatoeba files are named by ISO 639-3 code, the site by ISO 639-1.
-function tatoeba(iso3) {
+function tatoeba(iso3, retrieved = RETRIEVED) {
   return {
     name: `Tatoeba sentence export: ${iso3}_sentences.tsv.bz2`,
     url: `https://downloads.tatoeba.org/exports/per_language/${iso3}/${iso3}_sentences.tsv.bz2`,
@@ -45,7 +59,7 @@ function tatoeba(iso3) {
     licenceTextUrl: LICENCE_TEXT_URL,
     homeUrl: TATOEBA_URL,
     attribution: "the contributors of Tatoeba",
-    retrieved: RETRIEVED,
+    retrieved,
   };
 }
 
@@ -214,6 +228,135 @@ export default [
     lists: ["vi-1k"],
     source: tatoeba("vie"),
   },
+  /* ---- Added 2026-11-01 (plans/parity.md, section 3): Latin script. ---- */
+  {
+    code: "lt", name: "Lithuanian", nativeName: "Lietuvių", script: "Latn",
+    letters: "aąbcčdeęėfghiįyjklmnoprsštuųūvzž",
+    marks: "",
+    oneLetter: ["o", "į"],
+    lists: ["lt-1k", "lt-5k"],
+    source: tatoeba("lit", RETRIEVED_2),
+  },
+  {
+    code: "lv", name: "Latvian", nativeName: "Latviešu", script: "Latn",
+    letters: "aābcčdeēfgģhiījkķlļmnņoprsštuūvzž",
+    marks: "",
+    oneLetter: [],
+    lists: ["lv-1k"],
+    source: tatoeba("lvs", RETRIEVED_2),
+  },
+  {
+    // c q w x y only occur in foreign names and loanwords.
+    code: "et", name: "Estonian", nativeName: "Eesti", script: "Latn",
+    letters: "abdefghijklmnoprsšzžtuvõäöü",
+    marks: "",
+    oneLetter: [],
+    lists: ["et-1k"],
+    source: tatoeba("est", RETRIEVED_2),
+  },
+  {
+    code: "sk", name: "Slovak", nativeName: "Slovenčina", script: "Latn",
+    letters: "aáäbcčdďeéfghiíjklĺľmnňoóôpqrŕsštťuúvwxyýzž",
+    marks: "",
+    oneLetter: ["a", "i", "k", "o", "s", "u", "v", "z"],
+    lists: ["sk-1k"],
+    source: tatoeba("slk", RETRIEVED_2),
+  },
+  {
+    code: "hr", name: "Croatian", nativeName: "Hrvatski", script: "Latn",
+    letters: "abcčćdđefghijklmnoprsštuvzž",
+    marks: "",
+    oneLetter: ["a", "i", "k", "o", "s", "u"],
+    lists: ["hr-1k"],
+    source: tatoeba("hrv", RETRIEVED_2),
+  },
+  {
+    // l·l is written with a middle dot, which no list may hold, so the
+    // build drops those words (col·legi) rather than split them.
+    code: "ca", name: "Catalan", nativeName: "Català", script: "Latn",
+    letters: "abcdefghijklmnopqrstuvwxyzàçèéíïòóúü",
+    marks: "",
+    oneLetter: ["a", "i", "o"],
+    lists: ["ca-1k"],
+    source: tatoeba("cat", RETRIEVED_2),
+  },
+  {
+    // The Galician alphabet has 23 letters; j k w y are for loanwords.
+    code: "gl", name: "Galician", nativeName: "Galego", script: "Latn",
+    letters: "abcdefghilmnñopqrstuvxzáéíóúü",
+    marks: "",
+    oneLetter: ["a", "e", "o", "á", "ó"],
+    lists: ["gl-1k"],
+    source: tatoeba("glg", RETRIEVED_2),
+  },
+  {
+    // c q v w y only occur in loanwords and names.
+    code: "eu", name: "Basque", nativeName: "Euskara", script: "Latn",
+    letters: "abdefghijklmnñoprstuxz",
+    marks: "",
+    oneLetter: [],
+    lists: ["eu-1k"],
+    source: tatoeba("eus", RETRIEVED_2),
+  },
+  {
+    code: "oc", name: "Occitan", nativeName: "Occitan", script: "Latn",
+    letters: "abcdefghijlmnopqrstuvxzàáçèéíïòóúü",
+    marks: "",
+    oneLetter: ["a", "e", "o", "i"],
+    lists: ["oc-1k"],
+    source: tatoeba("oci", RETRIEVED_2),
+  },
+  {
+    code: "is", name: "Icelandic", nativeName: "Íslenska", script: "Latn",
+    letters: "aábdðeéfghiíjklmnoóprstuúvxyýþæö",
+    marks: "",
+    oneLetter: ["á", "í"],
+    lists: ["is-1k"],
+    source: tatoeba("isl", RETRIEVED_2),
+  },
+  {
+    code: "nn", name: "Norwegian Nynorsk", nativeName: "Norsk nynorsk", script: "Latn",
+    letters: "abcdefghijklmnopqrstuvwxyzæøåéêòóô",
+    marks: "",
+    oneLetter: ["i", "å"],
+    lists: ["nn-1k"],
+    source: tatoeba("nno", RETRIEVED_2),
+  },
+  {
+    // Dotted i and dotless ı are different letters, as in Turkish, and the
+    // build lowercases with the Azerbaijani rules.
+    code: "az", name: "Azerbaijani", nativeName: "Azərbaycanca", script: "Latn",
+    letters: "abcçdeəfgğhxıijkqlmnoöprsştuüvyz",
+    marks: "",
+    oneLetter: ["o"],
+    lists: ["az-1k"],
+    source: tatoeba("aze", RETRIEVED_2),
+  },
+  {
+    code: "ms", name: "Malay", nativeName: "Bahasa Melayu", script: "Latn",
+    letters: "abcdefghijklmnopqrstuvwxyz",
+    marks: "",
+    oneLetter: [],
+    lists: ["ms-1k"],
+    source: tatoeba("zsm", RETRIEVED_2),
+  },
+  {
+    code: "sw", name: "Swahili", nativeName: "Kiswahili", script: "Latn",
+    letters: "abcdefghijklmnoprstuvwyz",
+    marks: "",
+    oneLetter: [],
+    lists: ["sw-1k"],
+    source: tatoeba("swh", RETRIEVED_2),
+  },
+  {
+    code: "eo", name: "Esperanto", nativeName: "Esperanto", script: "Latn",
+    letters: "abcĉdefgĝhĥijĵklmnoprsŝtuŭvz",
+    marks: "",
+    oneLetter: [],
+    lists: ["eo-1k", "eo-5k"],
+    source: tatoeba("epo", RETRIEVED_2),
+  },
+  /* ---- Cyrillic. ---- */
   {
     code: "ru", name: "Russian", nativeName: "Русский", script: "Cyrl",
     letters: "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
@@ -230,5 +373,55 @@ export default [
     oneLetter: ["а", "в", "з", "і", "й", "о", "у", "я", "є"],
     lists: ["uk-1k", "uk-5k"],
     source: tatoeba("ukr"),
+  },
+  /* Added 2026-11-01. */
+  {
+    // ѝ (her) is left out: the standard Bulgarian keyboard has no key for it.
+    code: "bg", name: "Bulgarian", nativeName: "Български", script: "Cyrl",
+    letters: "абвгдежзийклмнопрстуфхцчшщъьюя",
+    marks: "",
+    oneLetter: ["а", "в", "и", "с", "у"],
+    lists: ["bg-1k"],
+    source: tatoeba("bul", RETRIEVED_2),
+  },
+  {
+    // Cyrillic, the official script. Tatoeba's Serbian is half Latin; those
+    // sentences are not transliterated, so only the Cyrillic half counts.
+    code: "sr", name: "Serbian", nativeName: "Српски", script: "Cyrl",
+    letters: "абвгдђежзијклљмнњопрстћуфхцчџш",
+    marks: "",
+    oneLetter: ["а", "и", "к", "о", "с", "у"],
+    lists: ["sr-1k"],
+    source: tatoeba("srp", RETRIEVED_2),
+  },
+  {
+    // ѐ and ѝ, accented to tell homographs apart, are left out for the same
+    // reason as Bulgarian ѝ.
+    code: "mk", name: "Macedonian", nativeName: "Македонски", script: "Cyrl",
+    letters: "абвгдѓежзѕијклљмнњопрстќуфхцчџш",
+    marks: "",
+    oneLetter: ["а", "в", "е", "и", "о", "с", "у"],
+    lists: ["mk-1k", "mk-5k"],
+    source: tatoeba("mkd", RETRIEVED_2),
+  },
+  {
+    // The apostrophe is a spelling mark, as in Ukrainian (сям'я, з'ява).
+    code: "be", name: "Belarusian", nativeName: "Беларуская", script: "Cyrl",
+    letters: "абвгдеёжзійклмнопрстуўфхцчшыьэюя",
+    marks: "'",
+    oneLetter: ["а", "з", "і", "у", "ў"],
+    lists: ["be-1k"],
+    source: tatoeba("bel", RETRIEVED_2),
+  },
+  /* ---- Greek (added 2026-11-01). ---- */
+  {
+    // Monotonic Greek, as typed today: one accent (tonos), the diaeresis,
+    // and final sigma ς as its own letter.
+    code: "el", name: "Greek", nativeName: "Ελληνικά", script: "Grek",
+    letters: "αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰ",
+    marks: "",
+    oneLetter: ["η", "ή", "ο"],
+    lists: ["el-1k"],
+    source: tatoeba("ell", RETRIEVED_2),
   },
 ];

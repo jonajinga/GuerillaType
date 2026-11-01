@@ -15,7 +15,7 @@
  * THIS machine, so it is also listed in DEVICE_PREFERENCES in
  * sync/merge.js and never leaves the device. */
 
-import { TYPING_FONTS, FALLBACK_FOR, fontById, fontStack, fontCssUrl, scriptForWordlist, fontCovers } from "./engine/typing-fonts.js";
+import { TYPING_FONTS, FALLBACK_FOR, SCRIPT_NAMES, LANG_NAMES, fontById, fontStack, fontCssUrl, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
 
 const root = document.documentElement;
 
@@ -74,24 +74,31 @@ export function applyTypingSizing(prefs) {
 window.applyTypingSizing = applyTypingSizing;
 
 /* Script coverage. Called by the practice page with the active word
-   list id; when the chosen family lacks the script, the surface is
+   list id; when the chosen family lacks the script, or some letters of
+   the list's language (typing-fonts.js, `lacks`), the surface is
    switched to the covering fallback for this visit and the practice
    page shows a notice. Returns the notice text, or null when the
    chosen font is fine. A local font is assumed to cover everything,
    because there is no way to ask. */
 export function reconcileFontForWordlist(wordlistId, prefs) {
   const script = scriptForWordlist(wordlistId);
+  const lang = langForWordlist(wordlistId);
   const localName = prefs && prefs.typingFontLocal;
   const id = (prefs && prefs.typingFont) || "jetbrains-mono";
   const row = fontById(id);
-  if (!script || localName || !row || fontCovers(row, script)) {
+  if (localName || !row || fontCovers(row, script, lang)) {
     applyTypingFont(id, localName);
     return null;
   }
-  const fb = fontById(FALLBACK_FOR[script]);
+  const noScript = script && !fontCovers(row, script);
+  const fb = fontById(noScript ? FALLBACK_FOR[script] : FALLBACK_FOR.letters);
   applyTypingFont(fb.id, null);
-  const name = script === "cyrillic" ? "Cyrillic" : "Vietnamese";
-  return `${row.family || "The chosen font"} has no ${name} letters, so this list is shown in ${fb.family}. Pick a font marked ${name} in Settings to keep your choice.`;
+  const family = row.family || "The chosen font";
+  if (noScript) {
+    const name = SCRIPT_NAMES[script];
+    return `${family} has no ${name} letters, so this list is shown in ${fb.family}. Pick a font marked ${name} in Settings to keep your choice.`;
+  }
+  return `${family} is missing some ${LANG_NAMES[lang] || "of this list's"} letters, so this list is shown in ${fb.family}.`;
 }
 window.reconcileFontForWordlist = reconcileFontForWordlist;
 

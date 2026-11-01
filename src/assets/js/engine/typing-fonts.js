@@ -24,13 +24,29 @@
  * (css/partials/fonts.css explains).
  *
  * `scripts` lists what the family covers BEYOND Latin and Latin
- * Extended: "cyrillic" (Russian, Ukrainian) and "vietnamese". The
- * word lists added in M7b need those, and a family without the
- * glyphs falls back to the system monospace for every such letter,
- * which looks like a different font mid-word. main.js compares the
- * active word list's script with the chosen family and, when they
- * disagree, switches the surface to the fallback family named in
- * FALLBACK_FOR and says so in a notice on the practice page.
+ * Extended: "cyrillic" (Russian, Ukrainian, Belarusian, Bulgarian,
+ * Serbian, Macedonian), "greek" and "vietnamese". The word lists in
+ * those scripts need them, and a family without the glyphs falls back
+ * to the system monospace for every such letter, which looks like a
+ * different font mid-word. main.js compares the active word list's
+ * script with the chosen family and, when they disagree, switches the
+ * surface to the fallback family named in FALLBACK_FOR and says so in
+ * a notice on the practice page.
+ *
+ * `lacks` lists the languages whose letters a family is missing even
+ * though it covers their script: Azerbaijani ə, the Esperanto
+ * circumflexes, Serbian and Macedonian ђ ј љ њ ћ џ ѓ ѕ ќ, Slovak ĺ,
+ * Turkish İ. A list in one of those languages is shown in the
+ * FALLBACK_FOR.letters family instead, with a notice.
+ *
+ * "greek" and `lacks` were measured on 2026-11-01, when the languages
+ * of plans/parity.md section 3 arrived: every family's weight-400
+ * files were read (the WOFF files Bunny serves, and the self-hosted
+ * Iosevka and JetBrains Mono) and each language's letters, lower and
+ * upper case, looked up in the font's character map. The existing
+ * "cyrillic" and "vietnamese" entries all agreed with that reading.
+ * Capital ΐ and ΰ have no single code point; the combining marks they
+ * decompose to were not required.
  *
  * Two proportional faces are included on purpose, for readers who
  * find monospace hard going: their `advance` is the width of n, which
@@ -47,41 +63,55 @@
  * behaviour). */
 
 export const TYPING_FONTS = [
-  { id: "jetbrains-mono", family: "JetBrains Mono", cssFamily: "JetBrains Mono GT", slug: "jetbrains-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "default" },
-  { id: "fira-code", family: "Fira Code", slug: "fira-code", advance: 0.6, scripts: ["cyrillic"], licence: "OFL-1.1", note: "popular for code" },
-  { id: "fira-mono", family: "Fira Mono", slug: "fira-mono", advance: 0.6, scripts: ["cyrillic"], licence: "OFL-1.1", note: "Fira Code without ligatures" },
+  { id: "jetbrains-mono", family: "JetBrains Mono", cssFamily: "JetBrains Mono GT", slug: "jetbrains-mono", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], licence: "OFL-1.1", note: "default" },
+  { id: "fira-code", family: "Fira Code", slug: "fira-code", advance: 0.6, scripts: ["cyrillic", "greek"], lacks: ["az"], licence: "OFL-1.1", note: "popular for code" },
+  { id: "fira-mono", family: "Fira Mono", slug: "fira-mono", advance: 0.6, scripts: ["cyrillic", "greek"], lacks: ["az"], licence: "OFL-1.1", note: "Fira Code without ligatures" },
   { id: "ibm-plex-mono", family: "IBM Plex Mono", slug: "ibm-plex-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "humanist, warmer" },
   { id: "iosevka", family: "Iosevka", slug: null, advance: 0.5, scripts: [], licence: "OFL-1.1", note: "narrow, fits more per line (self-hosted)" },
-  { id: "cascadia-code", family: "Cascadia Code", slug: "cascadia-code", advance: 0.586, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "the Windows Terminal font" },
-  { id: "roboto-mono", family: "Roboto Mono", slug: "roboto-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "neutral, familiar" },
-  { id: "source-code-pro", family: "Source Code Pro", slug: "source-code-pro", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "Adobe classic" },
-  { id: "ubuntu-mono", family: "Ubuntu Mono", slug: "ubuntu-mono", advance: 0.5, scripts: ["cyrillic"], licence: "UFL-1.0", note: "softer geometry" },
-  { id: "ubuntu-sans-mono", family: "Ubuntu Sans Mono", slug: "ubuntu-sans-mono", advance: 0.56, scripts: ["cyrillic"], licence: "UFL-1.0", note: "the 2024 Ubuntu mono" },
+  { id: "cascadia-code", family: "Cascadia Code", slug: "cascadia-code", advance: 0.586, scripts: ["cyrillic", "greek", "vietnamese"], licence: "OFL-1.1", note: "the Windows Terminal font" },
+  { id: "roboto-mono", family: "Roboto Mono", slug: "roboto-mono", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], lacks: ["az"], licence: "OFL-1.1", note: "neutral, familiar" },
+  { id: "source-code-pro", family: "Source Code Pro", slug: "source-code-pro", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], licence: "OFL-1.1", note: "Adobe classic" },
+  { id: "ubuntu-mono", family: "Ubuntu Mono", slug: "ubuntu-mono", advance: 0.5, scripts: ["cyrillic", "greek"], lacks: ["az"], licence: "UFL-1.0", note: "softer geometry" },
+  { id: "ubuntu-sans-mono", family: "Ubuntu Sans Mono", slug: "ubuntu-sans-mono", advance: 0.56, scripts: ["cyrillic", "greek"], lacks: ["az"], licence: "UFL-1.0", note: "the 2024 Ubuntu mono" },
   { id: "space-mono", family: "Space Mono", slug: "space-mono", advance: 0.612, scripts: ["vietnamese"], licence: "OFL-1.1", note: "quirky, geometric" },
   { id: "inconsolata", family: "Inconsolata", slug: "inconsolata", advance: 0.5, scripts: ["vietnamese"], licence: "OFL-1.1", note: "slim, elegant" },
-  { id: "cousine", family: "Cousine", slug: "cousine", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "Courier successor" },
-  { id: "noto-sans-mono", family: "Noto Sans Mono", slug: "noto-sans-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "widest script coverage" },
+  { id: "cousine", family: "Cousine", slug: "cousine", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], licence: "OFL-1.1", note: "Courier successor" },
+  { id: "noto-sans-mono", family: "Noto Sans Mono", slug: "noto-sans-mono", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], licence: "OFL-1.1", note: "widest script coverage" },
   { id: "geist-mono", family: "Geist Mono", slug: "geist-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "modern, even" },
-  { id: "victor-mono", family: "Victor Mono", slug: "victor-mono", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "tall, condensed" },
-  { id: "lilex", family: "Lilex", slug: "lilex", advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "IBM Plex Mono with ligatures" },
+  { id: "victor-mono", family: "Victor Mono", slug: "victor-mono", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], lacks: ["az"], licence: "OFL-1.1", note: "tall, condensed" },
+  { id: "lilex", family: "Lilex", slug: "lilex", advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], licence: "OFL-1.1", note: "IBM Plex Mono with ligatures" },
   { id: "overpass-mono", family: "Overpass Mono", slug: "overpass-mono", advance: 0.616, scripts: ["cyrillic", "vietnamese"], licence: "OFL-1.1", note: "wide, Highway-Gothic roots" },
-  { id: "pt-mono", family: "PT Mono", slug: "pt-mono", advance: 0.6, scripts: ["cyrillic"], licence: "OFL-1.1", note: "made for Russian" },
-  { id: "anonymous-pro", family: "Anonymous Pro", slug: "anonymous-pro", advance: 0.546, scripts: ["cyrillic"], licence: "OFL-1.1", note: "terminal classic" },
-  { id: "dm-mono", family: "DM Mono", slug: "dm-mono", advance: 0.6, scripts: [], licence: "OFL-1.1", note: "low contrast, calm" },
-  { id: "red-hat-mono", family: "Red Hat Mono", slug: "red-hat-mono", advance: 0.6, scripts: [], licence: "OFL-1.1", note: "open, rounded" },
+  { id: "pt-mono", family: "PT Mono", slug: "pt-mono", advance: 0.6, scripts: ["cyrillic"], lacks: ["az"], licence: "OFL-1.1", note: "made for Russian" },
+  { id: "anonymous-pro", family: "Anonymous Pro", slug: "anonymous-pro", advance: 0.546, scripts: ["cyrillic", "greek"], lacks: ["az"], licence: "OFL-1.1", note: "terminal classic" },
+  { id: "dm-mono", family: "DM Mono", slug: "dm-mono", advance: 0.6, scripts: [], lacks: ["eo"], licence: "OFL-1.1", note: "low contrast, calm" },
+  { id: "red-hat-mono", family: "Red Hat Mono", slug: "red-hat-mono", advance: 0.6, scripts: [], lacks: ["az"], licence: "OFL-1.1", note: "open, rounded" },
   { id: "intel-one-mono", family: "Intel One Mono", slug: "intel-one-mono", advance: 0.614, scripts: ["vietnamese"], licence: "OFL-1.1", note: "designed for low vision" },
-  { id: "atkinson-hyperlegible-mono", family: "Atkinson Hyperlegible Mono", slug: "atkinson-hyperlegible-mono", advance: 0.632, scripts: [], licence: "OFL-1.1", note: "Braille Institute, distinct letterforms" },
-  { id: "martian-mono", family: "Martian Mono", slug: "martian-mono", advance: 0.7, scripts: ["cyrillic"], licence: "OFL-1.1", note: "very wide" },
-  { id: "courier-prime", family: "Courier Prime", slug: "courier-prime", advance: 0.6, scripts: [], licence: "OFL-1.1", note: "screenplay Courier" },
+  { id: "atkinson-hyperlegible-mono", family: "Atkinson Hyperlegible Mono", slug: "atkinson-hyperlegible-mono", advance: 0.632, scripts: [], lacks: ["az", "eo"], licence: "OFL-1.1", note: "Braille Institute, distinct letterforms" },
+  { id: "martian-mono", family: "Martian Mono", slug: "martian-mono", advance: 0.7, scripts: ["cyrillic"], lacks: ["eo", "mk", "sr"], licence: "OFL-1.1", note: "very wide" },
+  { id: "courier-prime", family: "Courier Prime", slug: "courier-prime", advance: 0.6, scripts: [], lacks: ["az"], licence: "OFL-1.1", note: "screenplay Courier" },
   { id: "lexend", family: "Lexend", slug: "lexend", advance: 0.595, scripts: ["vietnamese"], licence: "OFL-1.1", note: "proportional, reading-friendly", proportional: true },
-  { id: "atkinson-hyperlegible", family: "Atkinson Hyperlegible", slug: "atkinson-hyperlegible", advance: 0.546, scripts: [], licence: "OFL-1.1", note: "proportional, low-vision", proportional: true },
-  { id: "system", family: null, slug: null, advance: 0.6, scripts: ["cyrillic", "vietnamese"], licence: null, note: "your OS default (no download)" },
+  { id: "atkinson-hyperlegible", family: "Atkinson Hyperlegible", slug: "atkinson-hyperlegible", advance: 0.546, scripts: [], lacks: ["az", "eo", "sk", "tr"], licence: "OFL-1.1", note: "proportional, low-vision", proportional: true },
+  { id: "system", family: null, slug: null, advance: 0.6, scripts: ["cyrillic", "greek", "vietnamese"], licence: null, note: "your OS default (no download)" },
 ];
 
 /* When the active word list needs a script the chosen font lacks,
    the surface switches to this family for the run. Noto Sans Mono
-   covers both scripts and is the least surprising stand-in. */
-export const FALLBACK_FOR = { cyrillic: "noto-sans-mono", vietnamese: "noto-sans-mono" };
+   covers every script and every language in the table, and is the
+   least surprising stand-in. `letters` is the stand-in for a family
+   that covers the script but `lacks` the language. */
+export const FALLBACK_FOR = { cyrillic: "noto-sans-mono", greek: "noto-sans-mono", vietnamese: "noto-sans-mono", letters: "noto-sans-mono" };
+
+/* What the notices call a script, and the languages a family can lack.
+   scripts/check-word-lists.mjs holds both maps to src/_data/languages.js. */
+export const SCRIPT_NAMES = { cyrillic: "Cyrillic", greek: "Greek", vietnamese: "Vietnamese" };
+export const LANG_NAMES = { az: "Azerbaijani", eo: "Esperanto", mk: "Macedonian", sk: "Slovak", sr: "Serbian", tr: "Turkish" };
+
+/* The script each language list needs beyond Latin, by language code. */
+export const SCRIPT_BY_LANG = {
+  ru: "cyrillic", uk: "cyrillic", be: "cyrillic", bg: "cyrillic", mk: "cyrillic", sr: "cyrillic",
+  el: "greek",
+  vi: "vietnamese",
+};
 
 export function fontById(id) {
   return TYPING_FONTS.find((f) => f.id === id) || null;
@@ -106,17 +136,23 @@ export function fontCssUrl(row) {
   return `https://fonts.bunny.net/css?family=${row.slug}:400&display=swap`;
 }
 
-/* Which script a word list needs, from its id. The M7b lists are
-   named by language; anything else is Latin. */
-export function scriptForWordlist(id) {
-  const s = String(id || "");
-  if (/^(ru|uk|russian|ukrainian)\b/i.test(s) || /ru-|uk-|russian|ukrainian|cyrillic/i.test(s)) return "cyrillic";
-  if (/^(vi|vietnamese)\b/i.test(s) || /vi-|vietnamese/i.test(s)) return "vietnamese";
-  return null;
+/* The language of a word list, from its id ("sr-1k" -> "sr"), or null
+   for anything that is not a language list ("code-js", "numbers"). */
+export function langForWordlist(id) {
+  const m = /^([a-z]{2,3})-\d+k$/.exec(String(id || ""));
+  return m ? m[1] : null;
 }
 
-/* Does this row draw the given script, or is a fallback needed? */
-export function fontCovers(row, script) {
-  if (!script || !row) return true;
-  return row.scripts.indexOf(script) !== -1;
+/* Which script a word list needs, from its id. The language lists are
+   named by language; anything else is Latin. */
+export function scriptForWordlist(id) {
+  return SCRIPT_BY_LANG[langForWordlist(id)] || null;
+}
+
+/* Does this row draw the given script (and, given a language code,
+   every letter of that language), or is a fallback needed? */
+export function fontCovers(row, script, lang) {
+  if (!row) return true;
+  if (script && row.scripts.indexOf(script) === -1) return false;
+  return !(lang && row.lacks && row.lacks.indexOf(lang) !== -1);
 }

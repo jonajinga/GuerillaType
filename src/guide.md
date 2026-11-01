@@ -329,7 +329,9 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 - **English 5k:** top 5,000. Adds vocabulary like *infrastructure*, *paragraph*, *generally*. More variety, slightly slower.
 - **English 10k:** top 10,000. Includes rarer words. Realistic prose-like distribution; harder for raw speed but better for sustained reading-speed typing.
 - **English 20k, 50k and advanced vocabulary:** rarer words still. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
-- **Other languages:** twenty of them: Spanish, Portuguese, French, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Vietnamese, Russian and Ukrainian. Each list holds that language's 1,000 most common words, and fourteen also come as 5,000. The words were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR).
+{#- The count, the names and the number with a 5k come from src/_data/languages.js. -#}
+{%- set fiveK = [] -%}{%- for l in languages -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
+- **Other languages:** {{ languages.length }} of them: {% for l in languages %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. The words were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR).
 - **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
 - **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.

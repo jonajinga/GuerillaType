@@ -40,9 +40,14 @@ const few = (arr, n = 6) => arr.slice(0, n).join(", ") + (arr.length > n ? ` …
 const wordlists = (await import("../src/_data/wordlists.js")).default;
 const LANGUAGES = (await import("../src/_data/languages.js")).default;
 const { validate } = await import("../lib/og/validate.js");
+const FONTS = await import("../src/assets/js/engine/typing-fonts.js");
 const NOTICES = readFileSync("THIRD-PARTY-NOTICES.md", "utf8");
 
-const EXPECTED_LANGS = ["es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk"];
+const EXPECTED_LANGS = [
+  "es", "pt", "fr", "de", "it", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "tr", "id", "tl", "vi", "ru", "uk",
+  // 2026-11-01 (plans/parity.md, section 3).
+  "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "bg", "sr", "mk", "be", "el",
+];
 const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
 /* Licences this project may ship data under. Share-alike, NonCommercial
    and NoDerivatives are refused by name so a careless edit to the
@@ -82,14 +87,15 @@ chk(stale.length === 0, "and every pinned list still needs its pin", few(stale))
 const ungrouped = wordlists.filter((l) => !l.group).map((l) => l.id);
 chk(ungrouped.length === 0, "every list has a group for /wordlists/ and the pickers", few(ungrouped));
 
-console.log("\n## B. The twenty languages");
+console.log("\n## B. The languages");
 const codes = LANGUAGES.map((l) => l.code);
 const absent = EXPECTED_LANGS.filter((c) => !codes.includes(c));
-chk(absent.length === 0, "all twenty languages are in src/_data/languages.js", few(absent));
+chk(absent.length === 0, `all ${EXPECTED_LANGS.length} expected languages are in src/_data/languages.js`, few(absent));
+chk(new Set(codes).size === codes.length, "no language code is in the table twice");
 for (const l of LANGUAGES) {
   const allowed = new Set(Array.from(l.letters + (l.marks || "")));
   const problems = [];
-  if (!["Latn", "Cyrl"].includes(l.script)) problems.push(`script ${l.script}`);
+  if (!["Latn", "Cyrl", "Grek"].includes(l.script)) problems.push(`script ${l.script}`);
   if (l.letters !== l.letters.normalize("NFC")) problems.push("alphabet not NFC");
   if (new Set(Array.from(l.letters)).size !== Array.from(l.letters).length) problems.push("alphabet repeats a letter");
   if (!/^['-]*$/.test(l.marks || "")) problems.push("marks beyond apostrophe and hyphen");
@@ -101,7 +107,7 @@ for (const l of LANGUAGES) {
     const removed = REMOVED[id] || 0;
     if (want && reg.count + removed !== want) problems.push(`${id} has ${reg.count} words${removed ? ` and ${removed} filtered out` : ""}, expected ${want}`);
     if (!reg.lang || reg.script !== l.script) problems.push(`${id} lacks lang/script`);
-    const lower = (w) => (l.code === "tr" ? w.toLocaleLowerCase("tr") : w.toLowerCase());
+    const lower = (w) => (["tr", "az"].includes(l.code) ? w.toLocaleLowerCase(l.code) : w.toLowerCase());
     const notLower = reg.words.filter((w) => w !== lower(w));
     if (notLower.length) problems.push(`${id} not lowercase: ${few(notLower, 3)}`);
     const off = reg.words.filter((w) => Array.from(w).some((ch) => !allowed.has(ch)));
@@ -115,6 +121,32 @@ for (const l of LANGUAGES) {
   const k1 = byId.get(`${l.code}-1k`), k5 = byId.get(`${l.code}-5k`);
   if (k1 && k5 && k1.words.some((w, i) => k5.words[i] !== w)) problems.push("1k is not the first 1,000 of the 5k");
   chk(problems.length === 0, `${l.name} (${l.code}): ${(l.lists || []).join(", ")}`, problems.join("; "));
+}
+
+/* A list in a script the chosen typing font cannot draw is shown in a
+   stand-in family (look.js, reconcileFontForWordlist). That only works
+   if the browser side knows each language's script, and if the
+   stand-in draws everything. typing-fonts.js is a browser module and
+   cannot import this table, so the two are held together here. */
+console.log("\n## B2. Typing fonts know every language's script");
+{
+  const want = (l) => (l.script === "Cyrl" ? "cyrillic" : l.script === "Grek" ? "greek" : l.code === "vi" ? "vietnamese" : null);
+  const wrong = LANGUAGES.filter((l) => FONTS.scriptForWordlist(`${l.code}-1k`) !== want(l)).map((l) => `${l.code}: ${FONTS.scriptForWordlist(`${l.code}-1k`)}`);
+  chk(wrong.length === 0, "scriptForWordlist names the script of every language list", few(wrong));
+  const stray = Object.keys(FONTS.SCRIPT_BY_LANG).filter((c) => !codes.includes(c));
+  chk(stray.length === 0, "and names no language the table lacks", few(stray));
+  const scripts = new Set(LANGUAGES.map(want).filter(Boolean));
+  const noName = [...scripts].filter((sc) => !FONTS.SCRIPT_NAMES[sc] || !FONTS.FALLBACK_FOR[sc]);
+  chk(noName.length === 0, "every script has a name for the notice and a stand-in family", few(noName));
+  const lacked = [...new Set(FONTS.TYPING_FONTS.flatMap((f) => f.lacks || []))];
+  const badLack = lacked.filter((c) => { const l = LANGUAGES.find((x) => x.code === c); return !l || FONTS.LANG_NAMES[c] !== l.name; });
+  chk(lacked.length > 0 && badLack.length === 0, "every language a family lacks is in the table, named as the table names it", few(badLack));
+  const standIns = [...new Set(Object.values(FONTS.FALLBACK_FOR))].map((id) => FONTS.fontById(id));
+  const weak = standIns.filter((f) => !f || (f.lacks || []).length || [...scripts].some((sc) => !f.scripts.includes(sc))).map((f) => (f ? f.id : "missing"));
+  chk(standIns.length > 0 && weak.length === 0, "the stand-in family draws every script and every language", few(weak));
+  const pt = FONTS.fontById("pt-mono"), noto = FONTS.fontById("noto-sans-mono");
+  chk(!FONTS.fontCovers(pt, null, "az") && FONTS.fontCovers(noto, null, "az") && !FONTS.fontCovers(pt, "greek", "el") && FONTS.fontCovers(pt, "cyrillic", "ru"),
+    "fontCovers can refuse a family for a script or for one language's letters (PT Mono: Greek and Azerbaijani)");
 }
 
 console.log("\n## C. Provenance: a source and an allowed licence, recorded");
@@ -162,7 +194,7 @@ chk(relLicence.length === 0, "no deed link is rel=license (the licence covers Ta
    locative of "ten" and Russian/Ukrainian "тому" is a pronoun form, both
    documented in build-lang-lists.mjs, so they are allowed through. */
 console.log("\n## C2. Tatoeba regulars stay out of the head of every list");
-const REGULARS = new Set(["mary", "marie", "maria", "john", "ken", "mike", "jack", "boston", "том", "мэри", "мері", "мері", "tomas", "tomás", "tomek"]);
+const REGULARS = new Set(["mary", "marie", "maria", "john", "ken", "mike", "jack", "boston", "том", "мэри", "мері", "мэры", "мери", "tomas", "tomás", "tomek", "toms", "tomo", "manjo", "τομ", "μαίρη"]);
 const HOMOGRAPHS = new Set(["cs:tom", "ru:тому", "uk:тому"]);
 for (const l of LANGUAGES) {
   const hits = [];

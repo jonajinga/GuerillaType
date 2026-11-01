@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Twenty more languages (2026-11-01)
+
+- Word lists in twenty more languages: Lithuanian, Latvian, Estonian, Slovak, Croatian, Catalan, Galician, Basque, Occitan, Icelandic, Norwegian Nynorsk, Azerbaijani, Malay, Swahili, Esperanto, Bulgarian, Serbian, Macedonian, Belarusian and Greek. With English, the site now has word lists in 41 languages.
+- Each new language has its 1,000 most common words, and Lithuanian, Esperanto and Macedonian also come as 5,000. Like the others, the words were counted from sentences written by the contributors of Tatoeba (tatoeba.org, CC BY 2.0 FR), and each list's page credits them.
+- Serbian is written in Cyrillic. Greek is the first list in the Greek alphabet.
+- Crude, sexual and hateful words are kept out of the new lists, as they are out of the others.
+- Settings marks the typing fonts that draw Greek. When a list needs letters your typing font lacks, such as Greek, the Azerbaijani ə or the Esperanto ĉ and ŝ, the practice page shows that list in Noto Sans Mono and says why.
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.
