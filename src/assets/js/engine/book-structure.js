@@ -29,6 +29,11 @@ export function bookStructureSig(chapters) {
    not a duplication -- a badge saying you read a library book when you
    read your own PDF is wrong, and nothing would report it. */
 export const CUSTOM_BOOK_PREFIX = "custom:";
+
+/* Six paragraphs to a page: the library reader's page size, and the
+   custom reader's. engine/chapter-detect.js explains why there is one
+   copy, and passes this one on. */
+export const PARAS_PER_PAGE = 6;
 export const isCustomBookSlug = (slug) =>
   typeof slug === "string" && slug.startsWith(CUSTOM_BOOK_PREFIX);
 export const customBookSlug = (id) => CUSTOM_BOOK_PREFIX + String(id || "");

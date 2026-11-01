@@ -5,28 +5,34 @@
    From the top:
    - the page's heading, for a screen reader (practice-boot.js renames
      it for each test);
-   - the test bar: the mode bar (mode, the lengths for that mode or a
-     custom value, punctuation and numbers, the word list), and three
-     buttons (restart, the on-screen keyboard, and More). On a phone the
-     mode bar folds into one button that opens the same groups in a
-     bottom sheet. Quiet until hovered or focused, and gone while a run
-     is going (test-bar.css);
+   - the test bar: the way back (a lesson, drill, book and the like),
+     the mode bar (mode, the lengths for that mode or a custom value,
+     punctuation and numbers, the word list), and three buttons
+     (restart, the on-screen keyboard, and More). On a phone the mode
+     bar folds into one button that opens the same groups in a bottom
+     sheet. Quiet until hovered or focused, and gone while a run is
+     going (test-bar.css);
+   - for a lesson, challenge, book, poem or text of your own, its title
+     on one line;
    - the text, with the timer or the words left above it while a run is
-     going;
+     going, and one quiet line under it for what passing takes or where
+     the text is from (the caption);
    - the results card, which takes the text's place when a run ends.
+
+   Nothing above the text changes height once the page is drawn: the
+   title is one line, the caption sits under the text, and the prompts
+   float (owner's request of 1 November 2026: no shifting).
 
    The words of a plain test are drawn by the inline script under the
    stage before any module loads, so the text and the cursor are in the
-   first paint; practice-boot.js then types against those very words. #}
+   first paint; practice-boot.js then types against those very words.
+   A quote, a book page and a lesson's set text are drawn the same way,
+   as soon as their data arrives. #}
 <div class="practice-page">
   {# The page's heading, for a screen reader: it names the test, and
      practice-boot.js rewrites it for each one (and, on the practice
      page, the page title with it). #}
   <h1 id="tt-heading" class="sr-only">{{ testHeading or "Practice" }}</h1>
-  {# Contextual back link -- populated by practice-boot based on the
-     mode/source of the current test (book, quote, idiom, parable,
-     poem, custom). Hidden by default. #}
-  <a id="tt-back-link" class="tt-back-link" hidden></a>
 
   {# Synchronous flip to data-touch="true" on touch devices, before the
      first paint.
@@ -95,6 +101,12 @@
      under the stage corrects it to the remembered one before the first
      paint. #}
   <div class="test-bar" id="tt-bar" data-practice-bar>
+    {# The way back to where the test came from: the lessons, the
+       drills, a book, your texts. Filled before the first paint by the
+       script under the bar, and by practice-boot.js (renderBackLink)
+       after each test; hidden when the test came from nowhere in
+       particular. #}
+    <a id="tt-back-link" class="tt-back-link" hidden>{% inlineSvg "chevron-left" %}<span class="tt-back-link__label"></span></a>
     <button type="button" class="test-bar__summary" id="tt-mode-summary" aria-haspopup="dialog" aria-expanded="false" aria-controls="tt-mode-sheet">
       <span class="test-bar__summary-text" id="tt-mode-summary-text">Time · 30 s</span>
       {% inlineSvg "chevron-down" %}
@@ -153,6 +165,16 @@
            of buttons cannot; a native select also brings type-ahead and
            the phone's own picker. Shown while the words come from a
            list (time, words, zen, adaptive). #}
+        {# Tape (decision 16): one line of words that slides past a
+           still cursor, for a timed test, a word test and zen. A way of
+           showing the test, not a test of its own, so in the bar it
+           lives in More; this group is the phone sheet's copy of it,
+           and the bar hides it (test-bar.css). #}
+        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen">
+          <span class="mode-bar__label" id="tt-mb-display">Display</span>
+          <button type="button" class="mode-bar__opt" id="tt-tape-opt" aria-pressed="false" tabindex="0">tape</button>
+        </div>
+
         <label class="mode-bar__group mode-bar__pick" id="tt-wordlist-pick" data-group="wordlist" data-for="time words zen adaptive">
           <span class="mode-bar__label" id="tt-mb-list">Word list</span>
           <select id="tt-wordlist" class="mode-bar__select" aria-labelledby="tt-mb-list">
@@ -187,6 +209,11 @@
           <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-autoadvance" tabindex="-1" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or End test to see the card.">
             <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
             <span class="more-menu__label">Auto-advance</span>
+            <span class="more-menu__check">{% inlineSvg "check" %}</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-tape" tabindex="-1" hidden data-tip="<strong>Tape</strong><br>One line of words that slides past a still cursor. For timed tests, word tests and zen.">
+            <span class="more-menu__icon">{% inlineSvg "move-horizontal" %}</span>
+            <span class="more-menu__label">Tape</span>
             <span class="more-menu__check">{% inlineSvg "check" %}</span>
           </button>
           <button type="button" class="more-menu__item" role="menuitem" id="tt-fullscreen" tabindex="-1" onclick="window.toggleFullscreen && window.toggleFullscreen()">
@@ -256,6 +283,70 @@
     })();
   </script>
 
+  {# The way back and the title of a lesson, challenge, book, poem,
+     parable or text of your own, before the first paint, so nothing
+     arrives later and pushes the text down. The page's script fills
+     the title seconds later on a phone, in the same elements; the
+     early script under the stage fills it sooner, from the data the
+     page has already asked for. The title is one line whatever it
+     says (test-bar.css), so filling it moves nothing.
+
+     The labels, addresses and the rules for which title shows mirror
+     renderBackLink() and renderHead() in practice-boot.js: change
+     both. #}
+  <script>
+    (function(){
+      try{
+        var d = document, q = new URLSearchParams(location.search), bar = d.getElementById("tt-bar");
+        var from = q.get("from"), book = q.get("book"), mode = q.get("mode"), mine = book && /^custom:/.test(book);
+        var L = "", H = "";
+        if (from === "idiom") { L = "idioms"; H = "/idioms/"; }
+        else if (from === "parable") { L = "parables"; H = "/parables/"; }
+        else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
+        else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
+        else if (book) { if (mine) { L = "your texts"; H = "/custom/#chapters-" + encodeURIComponent(book.slice(7)); } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
+        else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
+        else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
+        else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
+        else if (q.has("challenge")) { L = "challenges"; H = "/challenges/"; }
+        else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; }
+        else if (mode === "poem") { L = "poetry"; H = "/poetry/"; }
+        else if (mode === "parable") { L = "parables"; H = "/parables/"; }
+        var back = d.getElementById("tt-back-link");
+        if (L && back) { back.querySelector(".tt-back-link__label").textContent = "Back to " + L; back.href = H; back.hidden = false; }
+        /* One header, one line: <header id class="tt-head"><h2>. A reader
+           header (a book, a poem) lines up with the reader's box. */
+        var put = function (id, titleClass, reader, title) {
+          if (d.getElementById(id)) return;
+          var h = d.createElement("header"); h.id = id; h.className = "tt-head";
+          if (reader) h.setAttribute("data-reader", "");
+          var t = d.createElement("h2"); t.className = "tt-head__title " + titleClass;
+          if (title) t.textContent = title; else t.innerHTML = "&nbsp;";
+          h.appendChild(t);
+          bar.parentNode.insertBefore(h, bar.nextSibling);
+        };
+        if (q.has("ranked")) return;
+        if (q.has("challenge")) put("tt-challenge-header", "tt-attribution__title", false, "");
+        else if (q.has("lesson")) put("tt-lesson-header", "tt-custom-title", false, "");
+        else if (q.has("drill")) return;
+        else if (book) put("tt-book-header", "tt-book-chapter", true, "");
+        else if (mode === "custom") {
+          /* A text of your own: its title is in this browser already. */
+          var list = []; try { list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]") || []; } catch (e2) {}
+          var id = q.get("custom"), item = null;
+          for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) item = list[i];
+          if (!item) item = list[0];
+          if (!item) return;
+          var kind = item.meta && item.meta.kind;
+          if (/^(quote|idiom|parable|poem)$/.test(kind || "")) { if (kind !== "idiom" && item.title) put("tt-attribution", "tt-attribution__title", true, item.title); }
+          else if (q.get("cm") === "1") { if (item.meta && item.title) put("tt-attribution", "tt-attribution__title", false, item.title); }
+          else put("tt-custom-header", "tt-custom-title", false, item.title || "Untitled");
+        }
+        else if (mode === "poem" || mode === "parable") put("tt-attribution", "tt-attribution__title", true, "");
+      }catch(e){}
+    })();
+  </script>
+
   {# The phone sheet (decision 18): the same groups as large rows. The
      mode bar above moves in here while it is open and back when it
      closes, so there is one set of controls. A choice closes it, and so
@@ -269,9 +360,6 @@
     <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>
   </dialog>
 
-  {# Script-coverage notice (look.js): shown when the chosen typing font
-     lacks the letters of the active word list. #}
-  <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
   <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
     {# Aggressive autofill suppression. iOS Safari ignores plain
        autocomplete="off" on text inputs; pile on every known signal
@@ -299,77 +387,65 @@
     </div>
     {# Said and shown after Tab arms a restart; filled and emptied by the
        engine (typing-engine.js), so it is text a screen reader reads,
-       not CSS content it cannot. #}
+       not CSS content it cannot. It floats over the line above the text
+       (test-bar.css), so the text does not move while it shows. #}
     <p class="tt-restart-prompt" role="status"></p>
     {# One-line summary of the run that just ended, painted by
        auto-advance in place of the results card. Hidden until the
-       first advance; cleared on the first keystroke of the new run. #}
+       first advance; cleared on the first keystroke of the new run.
+       It floats in the line above the text too. #}
     <p id="tt-last-run" class="tt-last-run" aria-live="polite" hidden></p>
     <div id="tt-text" class="tt-text" aria-live="off"></div>
+    {# The caption: what passing takes (a lesson, a challenge), where the
+       text is from (a book, a quote, a poem), or how far through it you
+       are (a page, a segment). Under the text, so filling it or growing
+       it never moves the text. practice-boot.js (renderCaption) fills it
+       after each test, and the early script below fills it first. #}
+    <p id="tt-caption" class="tt-caption" hidden></p>
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
     <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
   </div>
-  {# The first test's words, before any module loads (plans/app.md, 4a:
-     "ready at once"). For a plain time, words or zen test from English
-     1k, the default list, it draws the words the way the practice
-     page's picker does (a shuffle, then the first N), lays them out in
-     the renderer's markup with the cursor on the first letter, and
-     leaves them in window.__ttFirst; practice-boot.js types against
-     those very words, so nothing is redrawn. The test is the one in
-     the address, or the one chosen last (practice-boot.js keeps it in
-     tt:first-test), or the first test of all: 30 seconds, timed
-     (decision 14). Anything else (a quote, a lesson, another list,
-     punctuation) waits for the page's script, in a box of the same
-     height. On a computer the text takes the keyboard at once; on a
-     phone a tap on it opens the keyboard. #}
-  {# What a lesson, challenge, book or quote puts above the text: the back
-     link and a header. The page's script draws them seconds later on a
-     phone, and the text moved down when they arrived (CLS 0.13 to 0.7,
-     1 November 2026). They are laid out now, empty, in the same elements
-     and classes, and the script fills them in place. The labels and
-     addresses mirror renderBackLink() in practice-boot.js, and the
-     shapes mirror renderLessonHeader(), renderChallengeHeader(),
-     renderBookReaderHeader() and renderAttributionHeader(): change both. #}
+  {# Script-coverage notice (look.js): shown when the chosen typing font
+     lacks the letters of the active word list. Under the text, so it
+     moves nothing when it appears. #}
+  <p class="tt-font-notice" id="tt-font-notice" role="status" hidden></p>
+  {% include "partials/practice/live-keyboard.njk" %}
+
+  {# The text, before any module loads (plans/app.md, 4a: "ready at
+     once"), so it is in the first paint, or as soon as its data
+     arrives.
+
+     A plain time, words or zen test from English 1k, the default list:
+     the words drawn the way the practice page's picker does (a
+     shuffle, then the first N). The test is the one in the address, or
+     the one chosen last (practice-boot.js keeps it in tt:first-test),
+     or the first test of all: 30 seconds, timed (decision 14). Tape
+     (decision 16) draws them on one line.
+
+     A test whose text is fixed by its address is drawn from the data
+     the page asked for in its head (src/practice.njk): today's quote,
+     a quote by its id (and a quote of a chosen length, picked here), a
+     book page, a lesson's set text, a poem, parable or idiom by its id.
+     With it come the title above and the caption under the text, which
+     are what a phone painted last (the largest paint at four to five
+     seconds, 1 November 2026). A lesson or challenge whose words are
+     drawn at random gets its title and caption here, and its words
+     from the page's script, in a box that does not change height.
+
+     Each is drawn in the renderer's markup (engine/renderer.js,
+     setText) with the cursor on the first letter, and left in
+     window.__ttFirst; practice-boot.js types against those very
+     words, and keys pressed before it is ready are kept and typed into
+     the test. The titles, captions and choices mirror buildText(),
+     renderHead() and renderCaption() in practice-boot.js: change both.
+     Anything else (another list, punctuation, a text of your own)
+     waits for the page's script, in a box of the same height. On a
+     computer the text takes the keyboard; on a phone a tap on it opens
+     the keyboard. #}
   <script>
     (function(){
       try{
-        var d = document, q = new URLSearchParams(location.search), st = d.getElementById("tt-stage");
-        var from = q.get("from"), book = q.get("book"), mode = q.get("mode"), mine = book && /^custom:/.test(book);
-        var L = "", H = "";
-        if (from === "idiom") { L = "idioms"; H = "/idioms/"; }
-        else if (from === "parable") { L = "parables"; H = "/parables/"; }
-        else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
-        else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
-        else if (book) { if (mine) { L = "your texts"; H = "/custom/"; } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
-        else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
-        else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
-        else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
-        else if (q.has("challenge")) { L = "challenges"; H = "/challenges/"; }
-        else if (mode === "quote") { L = "quotes"; H = "/quotes/"; }
-        var back = d.getElementById("tt-back-link");
-        if (L && back) { back.textContent = "\u2190 Back to " + L; back.href = H; back.hidden = false; }
-        var put = function (id, cls, html) {
-          if (d.getElementById(id)) return;
-          var h = d.createElement("header"); h.id = id; h.className = cls; h.innerHTML = html;
-          st.parentNode.insertBefore(h, st);
-        };
-        var nb = "&nbsp;";
-        if (q.has("lesson")) put("tt-lesson-header", "tt-custom-header tt-lesson-header",
-          '<p class="tt-custom-eyebrow">Lesson</p><h2 class="tt-custom-title">' + nb + '</h2><p class="tt-lesson-keys">Keys: <span class="tt-lesson-keys__set">' + nb + '</span></p><p class="tt-lesson-rule">Pass with {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm or faster.</p>');
-        else if (q.has("challenge")) put("tt-challenge-header", "tt-attribution tt-attribution--challenge",
-          '<p class="tt-attribution__eyebrow">Challenge</p><h2 class="tt-attribution__title">' + nb + '</h2><p class="tt-attribution__cite">' + nb + '</p><p class="tt-attribution__source">' + nb + '</p>');
-        else if (book && !mine) {
-          put("tt-book-header", "tt-book-header",
-            '<p class="tt-book-eyebrow">' + nb + '</p><p class="tt-book-author">' + nb + '</p><h2 class="tt-book-chapter">' + nb + '</h2><p class="tt-book-page">' + nb + '</p>');
-        }
-        else if (mode === "quote") put("tt-attribution", "tt-attribution", '<p class="tt-attribution__cite">' + nb + '</p>');
-      }catch(e){}
-    })();
-  </script>
-  <script>
-    (function(){
-      try{
-        var d = document, st = d.getElementById("tt-stage"), tx = d.getElementById("tt-text"), inp = d.getElementById("tt-input");
+        var d = document, q = new URLSearchParams(location.search), st = d.getElementById("tt-stage"), tx = d.getElementById("tt-text"), inp = d.getElementById("tt-input"), cap = d.getElementById("tt-caption");
         var touch = d.documentElement.getAttribute("data-touch") === "true";
         if (touch) {
           var tap = function (e) {
@@ -384,82 +460,251 @@
         if (!set) return;
         var saved = {};
         try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
-        var mode = set.mode;
-        if (set.lang !== "en-1k") return;
-        if ((saved.p || saved.n) && (mode === "time" || mode === "words")) return;
-        var n;
-        if (mode === "time") n = 80;
-        else if (mode === "zen") n = 50;
-        else if (mode === "words") n = set.words;
-        else return;
-        if (!(n > 0)) return;
-        var words = "{{ practiceShell.firstWords }}".split(" ");
-        for (var k = words.length - 1; k > 0; k--) {
-          var j = Math.floor(Math.random() * (k + 1)), tmp = words[k];
-          words[k] = words[j]; words[j] = tmp;
-        }
-        words = words.slice(0, n);
-        var inner = d.createElement("div");
-        inner.className = "tt-text__inner";
-        for (var w = 0; w < words.length; w++) {
-          var we = d.createElement("span");
-          we.className = "tt-word";
-          for (var c = 0; c < words[w].length; c++) {
-            var ce = d.createElement("span");
-            ce.className = "tt-char";
-            ce.textContent = words[w][c];
-            we.appendChild(ce);
+        /* The on-screen keyboard, when it was left on: its room now. */
+        if (saved.k) { var kb = d.getElementById("tt-live-keyboard"); if (kb) kb.hidden = false; }
+        var shape = /^[a-z]+$/.test(saved.c || "") ? saved.c : "line";
+        var draw = function (target, cls, kind, mode) {
+          var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
+          inner.className = "tt-text__inner";
+          for (var b = 0; b < list.length; b++) {
+            var host = inner;
+            if (blocks) { host = d.createElement("div"); host.className = "tt-paragraph"; }
+            var ws = String(list[b]).split(" ");
+            for (var w = 0; w < ws.length; w++) {
+              var we = d.createElement("span"), cs = Array.from(ws[w]);
+              we.className = "tt-word";
+              for (var c = 0; c < cs.length; c++) { var ce = d.createElement("span"); ce.className = "tt-char"; ce.textContent = cs[c]; we.appendChild(ce); }
+              if (w < ws.length - 1) { var sp = d.createElement("span"); sp.className = "tt-char tt-char--space"; sp.innerHTML = "&nbsp;"; we.appendChild(sp); }
+              host.appendChild(we);
+            }
+            if (blocks) {
+              inner.appendChild(host);
+              if (b < list.length - 1) { var sep = d.createElement("span"); sep.className = "tt-char tt-char--space tt-char--paraspace"; sep.innerHTML = "&nbsp;"; inner.appendChild(sep); }
+            }
           }
-          if (w < words.length - 1) {
-            var sp = d.createElement("span");
-            sp.className = "tt-char tt-char--space";
-            sp.innerHTML = "&nbsp;";
-            we.appendChild(sp);
+          var caret = d.createElement("span");
+          caret.className = "tt-caret tt-caret--" + shape;
+          tx.className = "tt-text" + (cls ? " " + cls : "");
+          if (kind) tx.setAttribute("data-kind", kind); else tx.removeAttribute("data-kind");
+          tx.textContent = "";
+          tx.appendChild(inner);
+          tx.appendChild(caret);
+          st.setAttribute("data-mode", mode);
+          st.setAttribute("data-state", "ready");
+          var first = tx.querySelector(".tt-char");
+          if (first) {
+            var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
+            caret.style.left = (fr.left - cr.left) + "px";
+            caret.style.top = (fr.top - cr.top) + "px";
           }
-          inner.appendChild(we);
-        }
-        var caret = d.createElement("span");
-        caret.className = "tt-caret tt-caret--" + (/^[a-z]+$/.test(saved.c || "") ? saved.c : "line");
-        tx.textContent = "";
-        tx.appendChild(inner);
-        tx.appendChild(caret);
-        st.setAttribute("data-mode", mode);
-        st.setAttribute("data-state", "ready");
-        var first = inner.firstChild && inner.firstChild.firstChild;
-        if (first) {
-          var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
-          caret.style.left = (fr.left - cr.left) + "px";
-          caret.style.top = (fr.top - cr.top) + "px";
-        }
-        window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
-        if (!touch) {
-          inp.focus({ preventScroll: true });
-          if (d.activeElement === inp) st.setAttribute("data-focused", "true");
-          st.addEventListener("mousedown", function (e) {
-            if (e.button === 0 && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); inp.focus({ preventScroll: true }); }
-          });
-        }
+        };
         /* Keys typed before the page's script is ready are kept, with
            their times, and practice-boot.js types them into the test the
            moment it starts (window.__ttEarlyStop), so a quick start
            loses nothing. */
-        var early = [];
-        var keep = function (e) {
-          var a = d.activeElement;
-          if (a !== inp && a !== d.body) return;
-          if (e.ctrlKey || e.metaKey || e.altKey) return;
-          if (!(e.key && (e.key.length === 1 || e.key === "Backspace" || e.key === "Escape"))) return;
-          e.preventDefault();
-          if (a !== inp) inp.focus({ preventScroll: true });
-          early.push({ k: e.key, t: e.timeStamp || performance.now() });
+        var listen = function () {
+          if (window.__ttEarlyStop) return;
+          if (!touch) {
+            var a = d.activeElement;
+            if (!a || a === d.body || a === inp) {
+              inp.focus({ preventScroll: true });
+              if (d.activeElement === inp) st.setAttribute("data-focused", "true");
+            }
+            st.addEventListener("mousedown", function (e) {
+              if (e.button === 0 && !(e.target.closest && e.target.closest("button, a"))) { e.preventDefault(); inp.focus({ preventScroll: true }); }
+            });
+          }
+          var early = [];
+          var keep = function (e) {
+            var a = d.activeElement;
+            if (a !== inp && a !== d.body) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (!(e.key && (e.key.length === 1 || e.key === "Backspace" || e.key === "Escape"))) return;
+            e.preventDefault();
+            if (a !== inp) inp.focus({ preventScroll: true });
+            early.push({ k: e.key, t: e.timeStamp || performance.now() });
+          };
+          d.addEventListener("keydown", keep, true);
+          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); return early; };
         };
-        d.addEventListener("keydown", keep, true);
-        window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); return early; };
+        var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+        var title = function (id, text) {
+          var h = d.getElementById(id), t = h && h.querySelector(".tt-head__title");
+          if (t && text) t.textContent = text;
+        };
+        var caption = function (parts) {
+          var html = "";
+          for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i][1]) html += '<span class="' + parts[i][0] + '">' + parts[i][1] + "</span>";
+          cap.innerHTML = html;
+          cap.hidden = !html;
+        };
+        var cite = function (m) { var a = []; if (m.author) a.push(m.author); if (m.year) a.push(m.year); return esc(a.join(" · ")); };
+        /* Data, unless the page's script has drawn its test in the
+           meantime (practice-boot.js sets __ttBooted as it starts the
+           engine): then this script leaves the surface alone. */
+        var get = function (u) {
+          return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); })
+            .then(function (j) { if (window.__ttBooted) throw new Error("late"); return j; });
+        };
+        var byId = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i]; return null; };
+        var LONG = "tt-text--full tt-text--reader";
+
+        /* ── A plain test ── */
+        var mode = set.mode, tape = false;
+        if (mode === "tape") { mode = "time"; tape = true; }
+        else if (mode === "tape-zen") { mode = "zen"; tape = true; }
+        else if (saved.t && (mode === "time" || mode === "words" || mode === "zen")) tape = true;
+        if (tape) tx.classList.add("tt-text--tape");
+        if (mode === "time" || mode === "words" || mode === "zen") {
+          if (set.lang !== "en-1k") return;
+          if ((saved.p || saved.n) && mode !== "zen") return;
+          var n = mode === "time" ? 80 : mode === "zen" ? 50 : set.words;
+          if (!(n > 0)) return;
+          var words = "{{ practiceShell.firstWords }}".split(" ");
+          for (var k = words.length - 1; k > 0; k--) {
+            var j = Math.floor(Math.random() * (k + 1)), tmp = words[k];
+            words[k] = words[j]; words[j] = tmp;
+          }
+          words = words.slice(0, n);
+          draw(words.join(" "), tape ? "tt-text--tape" : "", "", mode);
+          window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
+          listen();
+          return;
+        }
+
+        /* ── A quote: today's, one by its id, or one of a length ── */
+        if (mode === "quote") {
+          var qid = q.get("qid"), sel = set.quote;
+          if (q.get("collection") || q.get("tag") || q.has("challenge") || (!qid && sel === "favorites")) return;
+          get("/data/quotes.json").then(function (all) {
+            var it = null, norm = false;
+            if (qid) it = byId(all, qid);
+            else if (sel === "daily") { it = all[Math.floor(Date.now() / 86400000) % all.length]; norm = true; }
+            else {
+              var pool = all;
+              if (sel === "short" || sel === "medium" || sel === "long") {
+                pool = [];
+                for (var i = 0; i < all.length; i++) {
+                  var len = all[i].text.length, bk = len < 80 ? "short" : len < 200 ? "medium" : "long";
+                  if (bk === sel) pool.push(all[i]);
+                }
+                norm = true;
+                if (!pool.length) { pool = all; norm = false; }
+              }
+              it = pool[Math.floor(Math.random() * pool.length)];
+            }
+            if (!it || !it.text) return;
+            var text = String(it.text);
+            if (norm) text = text.replace(/^\s+/, "").replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
+            draw(text, LONG, "quote", "quote");
+            caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", it.source ? "from <em>" + esc(it.source) + "</em>" : ""]]);
+            window.__ttFirst = { variant: "quote", sel: qid ? "id" : sel, qid: it.id, target: text };
+            listen();
+          }).catch(function () {});
+          return;
+        }
+        if (mode !== "other") return;
+        if (q.has("ranked")) return;
+
+        /* ── A challenge: its name and what clears it ── */
+        if (q.has("challenge")) {
+          get("/data/challenges.json").then(function (all) {
+            var c = byId(all, q.get("challenge"));
+            if (!c) return;
+            title("tt-challenge-header", c.name);
+            var goal = [];
+            if (c.goal && c.goal.wpm) goal.push(c.goal.wpm + " wpm");
+            if (c.goal && c.goal.acc) goal.push(c.goal.acc + "% accuracy");
+            var rules = (c.rules && Object.keys(c.rules).length) || c.stopOnError === true;
+            if (/^(quote|idiom|poem|parable)$/.test(c.mode || "")) return;
+            caption([["tt-attribution__cite", goal.length ? "Goal: " + goal.join(" · ") : ""], ["tt-attribution__source", (rules || !goal.length) && c.blurb ? esc(c.blurb) : ""]]);
+          }).catch(function () {});
+          return;
+        }
+
+        /* ── A lesson: its number and title, its keys and the pass rule,
+           and its text when the lesson sets one ── */
+        if (q.has("lesson")) {
+          var lid = parseInt(q.get("lesson"), 10);
+          Promise.all([get("/data/lessons.json"), get("/data/course-order.json")]).then(function (r) {
+            var L = byId(r[0], lid);
+            if (!L) return;
+            title("tt-lesson-header", "Lesson " + ((r[1].indexOf(lid) + 1) || lid) + ": " + (L.title || ""));
+            var parts = [["tt-lesson-keys", L.keys ? 'Keys: <span class="tt-lesson-keys__set">' + esc(Array.from(L.keys).join(" ")) + "</span>" : ""], ["tt-lesson-rule", "Pass with {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm or faster."]];
+            if (L.source === "literal" && L.text && !(L.adaptive && !L.keys)) {
+              var text = String(L.text).trim();
+              draw(text, "tt-text--full", "", "lesson");
+              window.__ttFirst = { variant: "lesson", id: lid, target: text };
+              listen();
+            }
+            caption(parts);
+          }).catch(function () {});
+          return;
+        }
+
+        /* ── A book page (one from the library): the chapter above, the
+           book and the page under the text. The book's outline first,
+           then the part of the book that holds the chapter. ── */
+        var slug = q.get("book");
+        if (slug && !/^custom:/.test(slug)) {
+          var ch = q.get("ch") != null ? parseInt(q.get("ch"), 10) : null, page = q.get("page") != null ? parseInt(q.get("page"), 10) : null, pid = q.get("p");
+          var base = "/data/books/" + encodeURIComponent(slug) + "/";
+          get(base + "index.json").then(function (b) {
+            var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
+            if (!info) return;
+            title("tt-book-header", info.title);
+            var bl = d.querySelector("#tt-back-link .tt-back-link__label");
+            if (bl && b.title) bl.textContent = "Back to " + b.title;
+            return get(base + info.part + ".json").then(function (p) {
+              var raw = p.chapters[ci - p.first] || [], paras = [];
+              for (var i = 0; i < raw.length; i++) paras.push(typeof raw[i] === "string" ? { id: "p" + i, text: raw[i] } : raw[i]);
+              var target, counter;
+              if (page != null) {
+                var slice = paras.slice(page * 6, page * 6 + 6);
+                if (!slice.length) return;
+                target = [];
+                for (var s = 0; s < slice.length; s++) target.push(slice[s].text);
+                counter = "Page " + (page + 1) + " of " + Math.max(1, Math.ceil(info.n / 6));
+              } else {
+                var at = 0;
+                if (pid) { at = -1; for (var x = 0; x < paras.length; x++) if (paras[x].id === pid) at = x; }
+                if (at < 0 || !paras[at]) return;
+                target = paras[at].text;
+                counter = "Paragraph " + (at + 1) + " of " + paras.length;
+              }
+              draw(target, LONG, "book", "book");
+              caption([["tt-book-title", esc(b.title)], ["tt-book-author", esc(b.author)], ["tt-book-page", counter]]);
+              window.__ttFirst = { variant: "book", slug: slug, target: target };
+              listen();
+            });
+          }).catch(function () {});
+          return;
+        }
+
+        /* ── A poem, parable or idiom by its id ── */
+        var cm = q.get("mode"), pin = q.get(cm === "idiom" ? "iid" : "pid");
+        var files = { poem: "/data/poetry.json", parable: "/data/parables.json", idiom: "/data/idioms.json" };
+        if (files[cm] && pin) {
+          get(files[cm]).then(function (all) {
+            var it = byId(all, pin);
+            if (!it || !it.text) return;
+            var target;
+            if (cm === "poem") {
+              target = String(it.text).replace(/\r\n?/g, "\n").split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); }).filter(function (l) { return l.trim(); });
+            } else if (cm === "parable") {
+              var body = String(it.text || "").trim();
+              target = it.moral ? [body, String(it.moral).trim()] : body;
+            } else target = it.text;
+            if (cm !== "idiom") title("tt-attribution", it.title);
+            draw(target, LONG, cm, cm);
+            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && it.source ? "from <em>" + esc(it.source) + "</em>" : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
+            window.__ttFirst = { variant: cm, id: pin, target: target };
+            listen();
+          }).catch(function () {});
+        }
       }catch(e){}
     })();
   </script>
-
-  {% include "partials/practice/live-keyboard.njk" %}
 
   {# tabindex="-1" so practice-boot can move focus here the moment the
      card is drawn. It is not in the tab order (-1, not 0); it is a
@@ -487,7 +732,6 @@
     <p class="tt-keys">
       <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
       <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing."><kbd>Esc</kbd> end the test</span>
-      <span class="tt-keys__group" data-tip="<strong>Search the site</strong><br>Find any page, book or quote."><kbd>Ctrl</kbd> <kbd>K</kbd> search</span>
     </p>
   </div>
 </div>

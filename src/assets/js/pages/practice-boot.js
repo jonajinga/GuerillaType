@@ -10,30 +10,17 @@
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
-import { recordSession, recheckAchievements } from "../engine/session-recorder.js";
 import { charStats } from "../engine/metrics.js";
-import { mountRunDetail } from "../stats/run-detail.js";
-/* "+37 XP" on the results card: the recorder works it out, this only
-   draws the line (stats/xp-view.js), so the card and the stats page
-   cannot word it differently. */
-import { xpResultHtml } from "../stats/xp-view.js";
-/* Social-lite (M9): the tag chips and a quote's favourite and rating on
-   the results card, and "My favourite quotes" as a quote source. */
-import { mountRunTags, mountQuoteMarks } from "../marks-ui.js";
-import { favoriteIds } from "../engine/social.js";
-import { buildPlayText, setSegProgress, getSaved as getSavedCustom, listSaved as listSavedCustom, getSegments as getCustomSegments, getChapters as getCustomChapters, normalizeTypeable, cleanForDisplay, saveText as saveCustomText } from "../engine/custom-text.js";
-import { PARAS_PER_PAGE } from "../engine/chapter-detect.js";
-import { byId as achievementById } from "../engine/achievements.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
-import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
+import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "../engine/quotes.js";
 import { getLesson, lessonText, loadCourse } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -41,23 +28,77 @@ import { mountLiveKeyboard, showLiveKeyboard, highlightChar } from "../viz/live-
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
-/* Everything the results-card Share button needs: the /r/ query, the
-   public `src` id, the accuracy band that names the pre-rendered card,
-   and the fragment that carries the text and the keystroke replay.
-   One call, from renderResults, and no share knowledge in this file. */
-import { wireResultShare, isOwnText as isOwnTextOf } from "../share/result-link.js";
-/* The fingerprint of what a run was typed against, for the link
-   record below. The keystrokes themselves are filed by saveRunReplay,
-   imported underneath. */
-import { textHash } from "../engine/replay-store.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-/* What a past run needs to become a share link again: the writer that
-   files its keystrokes (saveRunReplay, which decides what target is
-   worth keeping on this device) and the ids the link is built from.
-   Both rules live next to the adapter that reads them back, in
-   share/session-link.js, not here -- the home page's sprint files its
-   runs through the same function. */
-import { saveRunReplay } from "../share/session-link.js";
+
+/* ── What a run needs only once it has ended ─────────────────────────
+   Loaded after the first text is drawn, not before it: a phone used to
+   load all 65 of this page's modules before it could show a lesson's
+   text (plans/app.md, section 5). Each is the same module, at the same
+   address, that any other page imports, so nothing loads twice.
+
+   - the recorder, and the achievements it judges (engine/
+     session-recorder.js, engine/achievements.js);
+   - the card's run detail (stats/run-detail.js) and its "+37 XP" line
+     (stats/xp-view.js: the recorder works it out, that only draws the
+     line, so the card and the stats page cannot word it differently);
+   - the tag chips and a quote's favourite and rating (marks-ui.js);
+   - everything the card's Share button needs: the /r/ query, the
+     public `src` id, the accuracy band that names the pre-rendered
+     card, and the fragment that carries the text and the keystroke
+     replay (share/result-link.js), with the one rule that says whether
+     a text is the person's own (isOwnText);
+   - the fingerprint of what a run was typed against (engine/
+     replay-store.js) and the writer that files its keystrokes
+     (share/session-link.js, saveRunReplay, which decides what target is
+     worth keeping on this device; the rules live next to the adapter
+     that reads them back).
+
+   handleFinish waits for them in the rare case that a run ends first.
+   The custom-text store (engine/custom-text.js) loads with them, and at
+   once for a text of your own, which needs it to draw anything. */
+let recordSession, recheckAchievements, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
+  achievementById, wireResultShare, isOwnTextOf, textHash, saveRunReplay;
+let lateLoaded = false;
+let lateLoading = null;
+function loadLate() {
+  if (!lateLoading) {
+    lateLoading = Promise.all([
+      import("../engine/session-recorder.js"),
+      import("../stats/run-detail.js"),
+      import("../stats/xp-view.js"),
+      import("../marks-ui.js"),
+      import("../engine/achievements.js"),
+      import("../share/result-link.js"),
+      import("../engine/replay-store.js"),
+      import("../share/session-link.js"),
+      loadCustomText(),
+    ]).then(([rec, detail, xp, marks, ach, link, replay, sess]) => {
+      ({ recordSession, recheckAchievements } = rec);
+      ({ mountRunDetail } = detail);
+      ({ xpResultHtml } = xp);
+      ({ mountRunTags, mountQuoteMarks } = marks);
+      achievementById = ach.byId;
+      ({ wireResultShare } = link);
+      isOwnTextOf = link.isOwnText;
+      ({ textHash } = replay);
+      ({ saveRunReplay } = sess);
+      lateLoaded = true;
+    });
+    lateLoading.catch(() => { lateLoading = null; });
+  }
+  return lateLoading;
+}
+/* The custom-text store: your texts' segments and chapters, the word
+   tests built from them, and the bookmarks. */
+let customText = null;
+let customTextLoading = null;
+function loadCustomText() {
+  if (!customTextLoading) {
+    customTextLoading = import("../engine/custom-text.js").then((m) => (customText = m));
+    customTextLoading.catch(() => { customTextLoading = null; });
+  }
+  return customTextLoading;
+}
 
 /* The ids and settings session-recorder files beside the numbers.
    Everything here is read from `state`, the same object the results
@@ -155,6 +196,56 @@ async function loadChallenges() {
   _challengesCache = await res.json();
   return _challengesCache;
 }
+
+/* A library book, a part at a time (scripts/lib/book-parts.mjs): its
+   outline (title, author, and each chapter's title, paragraph count and
+   part) and the part that holds the open chapter, a few tens of
+   kilobytes where the whole book is up to 3.8 MB. The same shape as the
+   whole file, {title, author, chapters: [{title, paragraphs}]}, except
+   that a chapter not fetched yet has `n` and `part` and no paragraphs;
+   loadBookPart fills one in. Falls back to the whole book when the
+   parts cannot be had (a build from before them, say). */
+async function fetchJson(url) {
+  const res = await fetch(url, { cache: "default" });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res.json();
+}
+async function loadLibraryBook(slug, ch) {
+  const base = `/data/books/${encodeURIComponent(slug)}/`;
+  try {
+    const index = await fetchJson(base + "index.json");
+    const book = {
+      slug, title: index.title, author: index.author || null, year: index.year || null, _base: base,
+      chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part })),
+    };
+    const at = ch != null && book.chapters[ch] ? ch : 0;
+    if (book.chapters[at] && !(await loadBookPart(book, at))) throw new Error("part");
+    return book;
+  } catch {
+    try { return await fetchJson(`/data/books/${encodeURIComponent(slug)}.json`); } catch { return null; }
+  }
+}
+async function loadBookPart(book, ch) {
+  const c = book && book.chapters[ch];
+  if (!c) return false;
+  if (Array.isArray(c.paragraphs)) return true;
+  if (!book._base || c.part == null) return false;
+  try {
+    const part = await fetchJson(`${book._base}${c.part}.json`);
+    part.chapters.forEach((paras, i) => {
+      const into = book.chapters[part.first + i];
+      if (into && !Array.isArray(into.paragraphs)) {
+        into.paragraphs = paras.map((p, k) => (typeof p === "string" ? { id: `p${k}`, text: p } : p));
+      }
+    });
+    return Array.isArray(c.paragraphs);
+  } catch { return false; }
+}
+/* How many paragraphs a chapter has, fetched or not. */
+const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.length : (c.n || 0)) : 0);
+/* The book's structure fingerprint (engine/book-structure.js), from
+   titles and paragraph counts, which the outline has for every chapter. */
+const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -327,6 +418,31 @@ const state = {
   lessonId: params.get("lesson") ? parseInt(params.get("lesson"), 10) : null,
   drillId: publicParam(params.get("drill")),
 };
+/* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
+   a test of its own: one line of words that slides past a still cursor,
+   for a timed test, a word test and zen. It is chosen in More, or in
+   the phone sheet, and remembered in the profile (preferences.
+   tapeDisplay), with a copy in tt:first-test so the first paint draws
+   it (writeFirstTest). An old ?mode=tape address is a timed test on
+   tape, and ?mode=tape-zen is zen on tape, for as long as the page is
+   open; the runs are recorded as what they are, time and zen. */
+const TAPE_MODES = new Set(["time", "words", "zen"]);
+let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
+if (state.mode === "tape") state.mode = "time";
+if (state.mode === "tape-zen") state.mode = "zen";
+function tapePref() {
+  const p = getActive() || profile;
+  return !!(p && p.preferences && p.preferences.tapeDisplay === true);
+}
+function tapeOn() {
+  return TAPE_MODES.has(state.mode) && plainTest() && (tapeFromUrl || tapePref());
+}
+/* Does the lesson set its own text (a poem, a speech, a page of code)
+   rather than drawing keys or words? The same rule as buildText's
+   lesson branch, and the early script's. */
+function lessonSetsText(lesson) {
+  return !!(lesson && lesson.source === "literal" && lesson.text && !(lesson.adaptive && !lesson.keys));
+}
 // If a lesson was requested, override mode to "lesson" so the runner knows.
 if (state.lessonId) state.mode = "lesson";
 if (state.drillId) state.mode = "drill";
@@ -502,6 +618,14 @@ function runConfig() {
    every ordinary run: nobody pays for a snapshot they cannot need. */
 let modelBeforeRun = null;
 
+/* Two targets (a string, or an array of paragraphs) that type the same. */
+function sameTarget(a, b) {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((s, i) => s === b[i]);
+  }
+  return typeof a === "string" && a === b;
+}
+
 /* Punctuation and numbers for the two plain word tests. */
 function decorated(text) {
   const cfg = testConfig(getActive() || profile);
@@ -576,7 +700,21 @@ async function buildText() {
   if (state.mode === "quote") {
     const all = await loadQuotes();
     let q;
-    if (params.get("qid")) {
+    /* The quote the early script drew before this module loaded (today's,
+       one by its id, or one of the chosen length, picked there), when it
+       answers this same choice: the test types the quote on screen. */
+    const early = window.__ttFirst && window.__ttFirst.variant === "quote" ? window.__ttFirst : null;
+    const sel = params.get("qid") ? "id" : state.quote;
+    if (early && early.sel === sel && (sel !== "id" || early.qid === params.get("qid")) && !params.get("collection") && sel !== "favorites") {
+      const hit = all.find((x) => x.id === early.qid);
+      /* Tidied the way dailyQuote and pickQuote tidy theirs; a quote by
+         its id, or one picked from the whole list, stands as stored. */
+      const tidied = sel === "daily" || sel === "short" || sel === "medium" || sel === "long";
+      if (hit) q = tidied ? normalizeQuote(hit) : hit;
+    }
+    if (q) {
+      // Adopted: nothing to pick.
+    } else if (params.get("qid")) {
       q = all.find((x) => x.id === params.get("qid"));
     } else if (params.get("collection")) {
       const { getCollection, getActiveIndex, advanceActiveIndex, setActiveCollection } = await import("../engine/collections.js");
@@ -597,6 +735,7 @@ async function buildText() {
          profile has favourited, never the one just typed when there is
          another. With none favourited yet, any quote, and the person is
          told why, rather than an empty surface. */
+      const { favoriteIds } = await import("../engine/social.js");
       const ids = new Set(favoriteIds(getActive()));
       const pool = all.filter((x) => ids.has(x.id));
       const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
@@ -676,7 +815,7 @@ async function buildText() {
     // spaces and hyphen-broken words. Doing it here too repairs those
     // in place, so nobody has to re-import a 600-page PDF to get a
     // typeable target.
-    const paras = normalizeTypeable(text)
+    const paras = customText.normalizeTypeable(text)
       .replace(/\r\n?/g, "\n")
       .split(/\n[ \t]*\n+/)
       .map((b) => b.replace(/\n/g, " ").replace(/[ \t]{2,}/g, " ").trim())
@@ -684,7 +823,7 @@ async function buildText() {
     if (paras.length > 1) return paras;
     // One block: hand back a plain string, and make sure no stray
     // newline survives to become an untypeable glyph.
-    return paras[0] || normalizeTypeable(text).replace(/\s+/g, " ").trim();
+    return paras[0] || customText.normalizeTypeable(text).replace(/\s+/g, " ").trim();
   }
 
   function pickFresh(all, kind) {
@@ -799,9 +938,10 @@ async function buildText() {
     // The bodies live in IndexedDB now (custom-store.js) -- reading
     // localStorage directly here would see the index record only and
     // report every imported book as empty.
-    const item = getSavedCustom(state.customId) || listSavedCustom()[0];
+    await loadCustomText();
+    const item = customText.getSaved(state.customId) || customText.listSaved()[0];
     if (!item) return "Add a custom text on the /custom/ page first.";
-    const segments = await getCustomSegments(item.id);
+    const segments = await customText.getSegments(item.id);
     if (!segments.length) return "That text could not be read back from this browser's storage. Re-import it on the /custom/ page.";
     // Stash meta + title so renderAttributionHeader can paint
     // author/year/source above the typing surface.
@@ -816,7 +956,7 @@ async function buildText() {
        which is what keeps every word of it out of analytics. */
     state._timeLimitSec = 0;
     if (params.get("cm") === "1" && item.play) {
-      const built = buildPlayText(segments, item.play);
+      const built = customText.buildPlayText(segments, item.play);
       if (built.error) return "This text's word filter is not valid. Fix it on the /custom/ page.";
       if (!built.text) return "No words in this text match its filter. Change it on the /custom/ page.";
       state._timeLimitSec = built.timeSec;
@@ -879,7 +1019,7 @@ async function buildText() {
        Deliberately NOT inside textToParagraphs(): that helper is
        shared with book mode, where nobody asked for this and where
        the off-switch cannot reach. */
-    return textToParagraphs(cleanForDisplay(segments[idx], item));
+    return textToParagraphs(customText.cleanForDisplay(segments[idx], item));
   }
   if (state.mode === "lesson") {
     const lesson = await getLesson(state.lessonId);
@@ -914,8 +1054,9 @@ async function buildText() {
            and auto-advance, is the library code path with no branch in
            it. Only where the chapters come from is different. */
         const cid = customBookId(state.bookSlug);
-        const item = getSavedCustom(cid);
-        const chapters = await getCustomChapters(cid).catch(() => []);
+        await loadCustomText();
+        const item = customText.getSaved(cid);
+        const chapters = await customText.getChapters(cid).catch(() => []);
         if (!chapters.length) {
           return "This text could not be read back from storage. Import it again on the page for your texts.";
         }
@@ -929,13 +1070,18 @@ async function buildText() {
         state._customTitle = state._book.title;
         state._customMeta = (item && item.meta) || null;
       } else {
-        const res = await fetch(`/data/books/${encodeURIComponent(state.bookSlug)}.json`, { cache: "default" }).catch(() => null);
-        if (!res || !res.ok) return "Book not found.";
-        state._book = await res.json();
+        state._book = await loadLibraryBook(state.bookSlug, state.bookCh);
+        if (!state._book) return "Book not found.";
       }
     }
     const book = state._book;
-    const ch = (state.bookCh != null && book.chapters[state.bookCh]) ? book.chapters[state.bookCh] : book.chapters[0];
+    const chIx = (state.bookCh != null && book.chapters[state.bookCh]) ? state.bookCh : 0;
+    // A library book arrives a part at a time: fetch the part that holds
+    // this chapter if it is not here yet (the next chapter, say).
+    if (book.chapters[chIx] && !Array.isArray(book.chapters[chIx].paragraphs)) {
+      if (!(await loadBookPart(book, chIx))) return "Chapter not found.";
+    }
+    const ch = book.chapters[chIx];
     if (!ch) return "Chapter not found.";
     // Cache chapter context so the reader header in renderBookHeader()
     // has it without another lookup.
@@ -1038,21 +1184,8 @@ async function buildText() {
   }
   if (state.mode === "words") return decorated(uniformText(list, state.words));
   if (state.mode === "zen") return uniformText(list, 50);
-  // Tape mode: same word stream as time mode but rendered as a
-  // horizontal scrolling ticker. Default to 15s only if duration
-  // is genuinely missing -- a user's explicit duration=30 / 60 / etc
-  // must NOT be coerced back to 15.
-  if (state.mode === "tape") {
-    if (!state.duration) state.duration = 15;
-    return uniformText(list, 120);  // long stream so it never runs out
-  }
-  // Tape Zen: tape rendering + untimed (zen-like). User stops via
-  // the Stop button or Esc. Long word stream so the ticker can
-  // keep scrolling indefinitely.
-  if (state.mode === "tape-zen") {
-    return uniformText(list, 200);
-  }
-  // time mode — give a long stream that we'll extend if needed
+  // Time mode (on tape too, which is only a way of showing it): a long
+  // stream that the engine extends as the cursor nears its end.
   return decorated(uniformText(list, 80));
 }
 
@@ -1064,6 +1197,9 @@ function startEngine(target) {
      stale one saved a junk session when its old text or timer ran
      out. scripts/check-engine-restart.mjs holds this. */
   if (engine) engine.destroy();
+  /* From here the surface is this module's: the early script in
+     typing-shell.njk draws nothing more, however late its data. */
+  window.__ttBooted = true;
   /* The keys typed before this module was ready (typing-shell.njk keeps
      them), taken now, before the new engine starts listening. */
   const early = typeof window.__ttEarlyStop === "function" ? window.__ttEarlyStop() : null;
@@ -1076,30 +1212,26 @@ function startEngine(target) {
   // Apply layout-affecting classes BEFORE the engine renders, so the
   // first call to renderer.moveCaretTo(0) sees the correct padding /
   // sizing. Otherwise the caret lands at (0,0) of the unstyled box.
-  // target may be a string OR an array of paragraphs (book pages).
-  const targetLen = Array.isArray(target)
-    ? target.reduce((n, s) => n + s.length, 0)
-    : (target || "").length;
+  /* A long text shows whole, with no three-line window. A lesson is one
+     when it sets its own text (a poem, a speech, a page of code); its
+     drills of keys and words keep the window, like any word test. That
+     was decided by the length of the drawn words before (over 200
+     characters), so the box could change height when the words arrived;
+     the lesson itself decides it now, and the early script in
+     partials/practice/typing-shell.njk lays out the same box. */
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
     || state.mode === "quote" || state.mode === "idiom" || state.mode === "poem"
     || state.mode === "parable"
-    || (state.mode === "lesson" && targetLen > 200);
+    || (state.mode === "lesson" && lessonSetsText(state._lesson));
   textEl.classList.toggle("tt-text--full", !!isLongFormPre);
   // Apply the "reader" book-page styling to every literary target:
   // books, quotes, and corpus content (idioms / parables / poems) that
   // the corpus pages route through custom mode with kind metadata.
-  const isLiterary = state.mode === "book"
-    || state.mode === "quote"
-    || state.mode === "idiom"
-    || state.mode === "poem"
-    || state.mode === "parable"
-    || (state.mode === "custom" && state._customMeta && ["quote","idiom","parable","poem"].indexOf(state._customMeta.kind) !== -1);
-  textEl.classList.toggle("tt-text--reader", !!isLiterary);
-  // Tape mode: single horizontal line that scrolls left as the
-  // caret advances. CSS handles the layout via .tt-text--tape.
-  // Both "tape" and "tape-zen" use the same scroll renderer; the
-  // only difference is whether there's a duration deadline.
-  textEl.classList.toggle("tt-text--tape", state.mode === "tape" || state.mode === "tape-zen");
+  textEl.classList.toggle("tt-text--reader", isLiteraryText());
+  /* Tape (decision 16): one line that slides left past a still cursor,
+     a way of showing a timed test, a word test or zen. CSS lays it out
+     (.tt-text--tape); the renderer slides it. */
+  textEl.classList.toggle("tt-text--tape", tapeOn());
   // Tag the typing surface with the literary kind so kind-specific
   // styling (e.g. a centered, italic moral on parables) can target
   // just the last .tt-paragraph block via CSS.
@@ -1288,26 +1420,24 @@ function startEngine(target) {
   adoptedFirst = false;
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
-  renderChallengeHud();
 
   // Each startEngine() reassigns this so the global Stop listener
   // (bound once below at module load) always finds the current
   // engine. Direct closure references would go stale on restart.
   window.__tt = engine;
 
-  // Reader header for book mode (chapter title + page counter).
+  // The title above the text, the way back, and the caption under it.
   // Layout classes were already applied before engine.start() so the
   // caret is positioned correctly within the padded reader card.
-  renderBookReaderHeader();
-  renderCustomHeader();
-  renderLessonHeader();
+  renderHead();
   renderBackLink();
-  renderAttributionHeader();
+  renderCaption();
   /* The page's heading and title name the test, the words of a
      non-English list carry their language, and a screen reader is
      told the word to type, the next one, and how the run went
-     (accessibility plan, phase 2). After the lesson header, so the
-     input can be described by it. */
+     (accessibility plan, phase 2). After the title and caption, so the
+     input can be described by them: a lesson's keys and their fingers,
+     what a challenge takes, the page of a book. */
   {
     const name = testLabel();
     const h = document.getElementById("tt-heading");
@@ -1320,7 +1450,7 @@ function startEngine(target) {
     srReader = attachTestReader(engine, {
       host: stage, input: inputEl, label: name, lang,
       level: readAloudLevel((getActive() || profile).preferences),
-      extraDescribedBy: ["tt-lesson-header"],
+      extraDescribedBy: ["tt-lesson-header", "tt-caption"],
     });
   }
   // The toggle's key depends on what buildText() just resolved (a
@@ -1369,42 +1499,6 @@ function startEngine(target) {
   }
 }
 
-function renderChallengeHud() {
-  // Tear down any old banner / toolbar pill left over from prior
-  // versions. The challenge HUD now renders as a stage-attribution
-  // header above the typing surface (same shelf as the book title
-  // / quote author header) so the toolbar stays narrow.
-  const oldBanner = document.getElementById("tt-challenge-hud");
-  if (oldBanner) oldBanner.remove();
-  const oldPill = document.getElementById("tt-challenge-pill");
-  if (oldPill) oldPill.remove();
-
-  const id = "tt-challenge-header";
-  const existing = document.getElementById(id);
-  if (!activeChallenge) {
-    if (existing) existing.remove();
-    return;
-  }
-  const goalParts = [];
-  if (activeChallenge.goal && activeChallenge.goal.wpm) goalParts.push(`${activeChallenge.goal.wpm} wpm`);
-  if (activeChallenge.goal && activeChallenge.goal.acc) goalParts.push(`${activeChallenge.goal.acc}% accuracy`);
-  const html = `
-    <p class="tt-attribution__eyebrow">Challenge</p>
-    <h2 class="tt-attribution__title">${htmlEscape(activeChallenge.name)}</h2>
-    ${goalParts.length ? `<p class="tt-attribution__cite">Goal: ${goalParts.join(" · ")}</p>` : ""}
-    ${activeChallenge.blurb ? `<p class="tt-attribution__source">${htmlEscape(activeChallenge.blurb)}</p>` : ""}
-  `.trim();
-  if (existing) {
-    existing.innerHTML = html;
-  } else {
-    const wrap = document.createElement("header");
-    wrap.id = id;
-    wrap.className = "tt-attribution tt-attribution--challenge";
-    wrap.innerHTML = html;
-    stage.parentNode.insertBefore(wrap, stage);
-  }
-}
-
 /* For a run too short to count: which of the two it fell short of. */
 function shortfallText(r) {
   const keys = Number(r.failed && r.failed.value) || 0;
@@ -1449,6 +1543,16 @@ function handleFailed(result) {
 }
 
 function handleFinish(result) {
+  /* The recorder and the card's parts load once the first text is
+     drawn (loadLate); a run that ends before they arrive, an Escape
+     pressed in the first second, waits for them. */
+  if (!lateLoaded) {
+    loadLate().then(() => handleFinish(result), (err) => {
+      console.error(err);
+      toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
+    });
+    return;
+  }
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
   result.lang = state.language;
@@ -1518,7 +1622,7 @@ function handleFinish(result) {
   // to a 481-segment import resumes rather than restarting. Best-effort:
   // losing a bookmark must never cost someone the session that earned it.
   if (state.mode === "custom" && state.customId && (state._customSegCount || 0) > 1) {
-    try { setSegProgress(state.customId, (state.customSeg || 0) + 1); } catch {}
+    try { customText.setSegProgress(state.customId, (state.customSeg || 0) + 1); } catch {}
   }
 
   if (state.bookSlug) {
@@ -1670,7 +1774,7 @@ function handleFinish(result) {
       let bp = p.bookProgress[state.bookSlug] = p.bookProgress[state.bookSlug] || { typed: {}, lastChapter: 0, lastParagraphId: null };
       // Same rule as the reader: marks saved against a different chapter
       // structure no longer point at the text they were made for.
-      const sig = state._book ? bookStructureSig(state._book.chapters) : null;
+      const sig = state._book ? bookSig(state._book) : null;
       if (sig && bp.sig !== sig) {
         bp = p.bookProgress[state.bookSlug] = { typed: {}, lastChapter: 0, lastParagraphId: null, sig };
       }
@@ -2082,7 +2186,8 @@ async function applyAdvance(action) {
       url = `/practice/?mode=${kind}&${key}=${encodeURIComponent(next.id)}${fromQ}`;
     } else {
       const title = next.title || (kind === "idiom" ? next.text : kind === "quote" && next.author ? next.author : (next.text || "").slice(0, 60));
-      const item = await saveCustomText({
+      await loadCustomText();
+      const item = await customText.saveText({
         title,
         raw: next.text,
         meta: {
@@ -2201,65 +2306,47 @@ function scrollStageIntoView() {
   });
 }
 
-/* Show a contextual back link above the typing surface so the user
-   can jump back to where they came from — the book reader, the
-   quotes/idioms/parables/poetry index, the lessons grid, the drills
-   grid, the challenges page, or the custom-text manager. Hidden in
-   plain time/words/zen/adaptive modes (no clear source). */
+/* The way back to where the test came from, first in the test bar: the
+   book, the quotes, idioms, parables or poetry, the lessons, the
+   drills, the challenges, or your texts. Hidden for a test chosen in
+   the mode bar, which came from nowhere in particular (a quote chosen
+   there used to say "Back to quotes" all the same). The early script
+   in partials/practice/typing-shell.njk lays out the same link before
+   the first paint: change both. */
 function renderBackLink() {
   const el = document.getElementById("tt-back-link");
   if (!el) return;
-  let label = "";
+  let place = "";
   let href = "";
   // ?from= tells us the corpus page the user came from when they
   // clicked "Type this" — overrides the generic /custom/ fallback.
   const from = params.get("from");
-  if (from === "idiom") { label = "← Back to idioms"; href = "/idioms/"; }
-  else if (from === "parable") { label = "← Back to parables"; href = "/parables/"; }
-  else if (from === "poem") { label = "← Back to poetry"; href = "/poetry/"; }
-  else if (from === "quote") { label = "← Back to quotes"; href = "/quotes/"; }
+  if (from === "idiom") { place = "idioms"; href = "/idioms/"; }
+  else if (from === "parable") { place = "parables"; href = "/parables/"; }
+  else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
+  else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
   else if (state.bookSlug) {
-    if (isCustomBook(state.bookSlug)) {
-      label = "← Back to your texts";
-      href = customChapterListUrl();
-    } else {
-      label = "← Back to book";
-      href = `/library/${encodeURIComponent(state.bookSlug)}/`;
-    }
-  } else if (state.lessonId != null) {
-    label = "← Back to lessons";
-    href = "/lessons/";
-  } else if (state.drillId) {
-    label = "← Back to drills";
-    href = "/drills/";
-  } else if (state.customId) {
-    label = "← Back to your texts";
-    href = "/custom/";
-  } else if (activeChallenge) {
-    label = "← Back to challenges";
-    href = "/challenges/";
-  } else if (state.mode === "quote") {
-    label = "← Back to quotes";
-    href = "/quotes/";
-  } else if (state.mode === "idiom") {
-    label = "← Back to idioms";
-    href = "/idioms/";
-  } else if (state.mode === "poem") {
-    label = "← Back to poetry";
-    href = "/poetry/";
-  } else if (state.mode === "parable") {
-    label = "← Back to parables";
-    href = "/parables/";
-  }
+    if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
+    /* The book by name once it is known, so the page says which book
+       this is without a line of its own. */
+    else { place = state._bookTitle || "book"; href = `/library/${encodeURIComponent(state.bookSlug)}/`; }
+  } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
+  else if (state.drillId) { place = "drills"; href = "/drills/"; }
+  else if (state.customId) { place = "your texts"; href = "/custom/"; }
+  else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
+  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
+  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
+  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  const label = el.querySelector(".tt-back-link__label") || el;
   if (!href) {
     el.hidden = true;
     el.removeAttribute("href");
-    el.textContent = "";
+    label.textContent = "";
     return;
   }
   el.hidden = false;
   el.href = href;
-  el.textContent = label;
+  label.textContent = `Back to ${place}`;
 }
 
 /* Is the active session a user-imported custom text — one that was
@@ -2273,58 +2360,27 @@ function renderBackLink() {
    count IS the distinction, and buildText() clears it up front so a
    leftover value from a previous session cannot fake one.
 
-   This predicate decides which of the two headers owns the space above
-   the typing surface: true → renderCustomHeader, false →
-   renderAttributionHeader. Exactly one of them ever paints. */
+   This predicate decides which title owns the line above the typing
+   surface: true → the text's own title (#tt-custom-header), false →
+   the piece's title (#tt-attribution). Exactly one of them ever paints. */
 function isSegmentedCustom() {
   return state.mode === "custom"
     && typeof state._customSegCount === "number"
     && state._customSegCount > 0;
 }
 
-/* Attribution header — sits above the typing surface for quote /
-   parable / poem / idiom / custom-with-meta sessions. Shows the
-   work title, author, year, and any meaning/source info. Removes
-   itself when the active session has no meta. */
-function renderAttributionHeader() {
-  const id = "tt-attribution";
-  const existing = document.getElementById(id);
-  const meta = state._customMeta;
-  const customTitle = state._customTitle;
-  // Skip when we already have the dedicated book reader header showing.
-  // Same for a segmented import: renderCustomHeader owns that case and
-  // already carries the title, author and source, so painting here too
-  // would stack two headers over the same text. The bundled sample is
-  // exactly such a text (meta.kind "sample", with author + year), so
-  // this is not a hypothetical.
-  if (state.mode === "book" || isSegmentedCustom()
-      || !meta || !(meta.author || meta.year || meta.source || meta.meaning || customTitle)) {
-    if (existing) existing.remove();
-    return;
-  }
-  const title = customTitle || meta.title || "";
-  const cite = [meta.author, meta.year].filter(Boolean).join(" · ");
-  const html = `
-    ${title ? `<p class="tt-attribution__eyebrow">${meta.kind || "Source"}</p>
-               <h2 class="tt-attribution__title">${htmlEscape(title)}</h2>` : ""}
-    ${cite ? `<p class="tt-attribution__cite">${htmlEscape(cite)}</p>` : ""}
-    ${meta.source ? `<p class="tt-attribution__source">from <em>${htmlEscape(meta.source)}</em></p>` : ""}
-    ${meta.meaning ? `<p class="tt-attribution__meaning"><strong>Meaning:</strong> ${htmlEscape(meta.meaning)}</p>` : ""}
-  `.trim();
-  if (existing) {
-    existing.innerHTML = html;
-  } else {
-    const wrap = document.createElement("header");
-    wrap.id = id;
-    wrap.className = "tt-attribution";
-    wrap.innerHTML = html;
-    stage.parentNode.insertBefore(wrap, stage);
-  }
+/* Is the text on the surface one for reading (a book, a quote, a poem,
+   a parable, an idiom, or one of those kept in your texts)? It gets the
+   reader's box, and its title and caption line up with that box. */
+function isLiteraryText() {
+  return state.mode === "book"
+    || state.mode === "quote"
+    || state.mode === "idiom"
+    || state.mode === "poem"
+    || state.mode === "parable"
+    || (state.mode === "custom" && !!state._customMeta && ["quote", "idiom", "parable", "poem"].indexOf(state._customMeta.kind) !== -1);
 }
 
-/* When in book mode, render a clean reader-style header above the
-   typing surface — book + author eyebrow, big chapter title, page
-   counter. Removes itself in non-book modes. */
 /* 1-based position of the open paragraph within its chapter, or null
    when not in the reader's single-paragraph mode. */
 function bookParaPos() {
@@ -2336,63 +2392,130 @@ function bookParaPos() {
   return { n: (i < 0 ? 0 : i) + 1, total: paras.length };
 }
 
-function renderBookReaderHeader() {
-  const id = "tt-book-header";
-  const existing = document.getElementById(id);
-  if (state.mode !== "book") {
-    if (existing) existing.remove();
-    return;
-  }
-  const totalPages = state._totalPages || 1;
-  const pageNum = (state.bookPage != null ? state.bookPage : 0) + 1;
-  // Paragraph mode counts paragraphs within the chapter; page mode
-  // counts pages. Before this, paragraph mode read "Page 1 of N"
-  // whatever paragraph was open.
-  const pos = bookParaPos();
-  const counter = pos ? `Paragraph ${pos.n} of ${pos.total}` : `Page ${pageNum} of ${totalPages}`;
-  /* Two shapes, because the two readers have different things to name.
+/* ── The title and the caption (the owner's request of 1 November
+   2026: fewer parts on the practice modes, and no shifting) ──────────
+   A test that is more than a test (a lesson, a challenge, a book, a
+   poem, a text of your own) gets ONE line above the text, its title,
+   and ONE quiet line under it, the caption: what passing takes, where
+   the text is from, or how far through it you are. Before this a
+   lesson had four lines above the text (its number in the course, its
+   title, its keys, the pass rule), a book four, a text of your own up
+   to five, and a challenge repeated its goal in its blurb.
 
-     A LIBRARY BOOK: the book's title is the eyebrow, the author sits
-     under it in italics, and the chapter is the headline.
+   The title is one line, cut short rather than wrapped, so filling it
+   moves nothing; the caption is under the text, so nothing it does
+   moves the text. A quote, a drill and an idiom have no title: the
+   text says what it is. The early script in
+   partials/practice/typing-shell.njk draws the same title and caption
+   before this module has loaded, from the same data; change both. */
+const HEAD_IDS = ["tt-lesson-header", "tt-challenge-header", "tt-book-header", "tt-custom-header", "tt-attribution"];
 
-     AN IMPORTED TEXT: the eyebrow is "Your texts" -- the file's name
-     is the user's own and means nothing as a label -- so the text's
-     title needs a line of its own. It gets the SAME elements the
-     segment reader's header uses, .tt-custom-title and
-     .tt-custom-author, rather than being squeezed into .tt-book-author:
-     the first version did that and the bundled Alice sample showed its
-     title and "Lewis Carroll" in identical italics, as though the book
-     were written by its own name. The chapter is still the headline;
-     CSS steps the text title down beneath it. */
-  const isCustom = isCustomBook(state.bookSlug);
-  const meta = state._customMeta || {};
-  const cite = isCustom
-    ? [meta.author || state._bookAuthor, meta.year].filter(Boolean).join(" · ")
-    : (state._bookAuthor || "");
-  const html = isCustom
-    ? `
-    <p class="tt-book-eyebrow">Your texts</p>
-    ${state._bookTitle ? `<p class="tt-custom-title">${htmlEscape(state._bookTitle)}</p>` : ""}
-    ${cite ? `<p class="tt-custom-author">${htmlEscape(cite)}</p>` : ""}
-    ${meta.source ? `<p class="tt-custom-source">from <em>${htmlEscape(meta.source)}</em></p>` : ""}
-    <h2 class="tt-book-chapter">${htmlEscape(state._chapterTitle || "")}</h2>
-    <p class="tt-book-page">${counter}</p>
-  `
-    : `
-    <p class="tt-book-eyebrow">${htmlEscape(state._bookTitle || "")}</p>
-    ${cite ? `<p class="tt-book-author">${htmlEscape(cite)}</p>` : ""}
-    <h2 class="tt-book-chapter">${htmlEscape(state._chapterTitle || "")}</h2>
-    <p class="tt-book-page">${counter}</p>
-  `;
-  if (existing) {
-    existing.innerHTML = html;
-  } else {
-    const wrap = document.createElement("header");
-    wrap.id = id;
-    wrap.className = "tt-book-header";
-    wrap.innerHTML = html;
-    stage.parentNode.insertBefore(wrap, stage);
+/* Does a challenge's blurb say something its goal does not? Only when
+   the challenge has rules of its own (no backspace, the cursor stops,
+   only the second half counts) or no goal at all. */
+function challengeBlurbCounts(c) {
+  return !!(c && ((c.rules && Object.keys(c.rules).length) || c.stopOnError === true || !c.goal || !(c.goal.wpm || c.goal.acc)));
+}
+
+function headFor() {
+  if (activeChallenge) return { id: "tt-challenge-header", cls: "tt-attribution__title", title: activeChallenge.name || "" };
+  const lesson = state.lessonId != null ? state._lesson : null;
+  if (lesson && lesson.id === Number(state.lessonId)) return { id: "tt-lesson-header", cls: "tt-custom-title", title: `Lesson ${lessonNumber()}: ${lesson.title || ""}` };
+  if (state.mode === "book") return { id: "tt-book-header", cls: "tt-book-chapter", reader: true, title: state._chapterTitle || "" };
+  if (isSegmentedCustom()) return { id: "tt-custom-header", cls: "tt-custom-title", title: state._customTitle || "Untitled" };
+  const meta = state._customMeta;
+  const title = state._customTitle || (meta && meta.title) || "";
+  if (meta && title && meta.kind !== "idiom") return { id: "tt-attribution", cls: "tt-attribution__title", reader: isLiteraryText(), title };
+  return null;
+}
+
+function renderHead() {
+  const want = headFor();
+  for (const id of HEAD_IDS) {
+    if (want && want.id === id) continue;
+    const old = document.getElementById(id);
+    if (old) old.remove();
   }
+  if (!want) return;
+  let el = document.getElementById(want.id);
+  if (!el) {
+    el = document.createElement("header");
+    el.id = want.id;
+    el.className = "tt-head";
+    stage.parentNode.insertBefore(el, stage);
+  }
+  el.toggleAttribute("data-reader", !!want.reader);
+  const h = el.querySelector("h2") || el.appendChild(document.createElement("h2"));
+  const cls = `tt-head__title ${want.cls}`;
+  if (h.className !== cls) h.className = cls;
+  const text = want.title || " ";
+  if (h.textContent !== text) h.textContent = text;
+}
+
+/* The caption's parts, each [class, html], in order. Empty parts are
+   left out. */
+function captionParts() {
+  const esc = htmlEscape;
+  if (activeChallenge) {
+    const g = activeChallenge.goal || {};
+    const goal = [];
+    if (g.wpm) goal.push(`${g.wpm} wpm`);
+    if (g.acc) goal.push(`${g.acc}% accuracy`);
+    return [
+      ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
+      ["tt-attribution__source", challengeBlurbCounts(activeChallenge) && activeChallenge.blurb ? esc(activeChallenge.blurb) : ""],
+    ];
+  }
+  const lesson = state.lessonId != null ? state._lesson : null;
+  if (lesson && lesson.id === Number(state.lessonId)) {
+    const keys = lesson.keys ? [...lesson.keys] : [];
+    return [
+      ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
+      ["tt-lesson-rule", `Pass with ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster.`],
+    ];
+  }
+  if (state.mode === "book") {
+    /* Paragraph mode counts paragraphs within the chapter; page mode
+       counts pages. */
+    const pos = bookParaPos();
+    const counter = pos ? `Paragraph ${pos.n} of ${pos.total}` : `Page ${(state.bookPage != null ? state.bookPage : 0) + 1} of ${state._totalPages || 1}`;
+    if (isCustomBook(state.bookSlug)) {
+      /* A text of your own read by chapter: its title, and the author
+         when it has one, in the same part the segment reader uses. */
+      const meta = state._customMeta || {};
+      const cite = [meta.author || state._bookAuthor, meta.year].filter(Boolean).join(" · ");
+      return [["tt-book-title", esc(state._bookTitle || "")], ["tt-custom-author", esc(cite)], ["tt-book-page", counter]];
+    }
+    return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
+  }
+  if (isSegmentedCustom()) {
+    /* The counter only when there is more than one segment: "Segment 1
+       of 1" labels navigation that does not exist. */
+    const meta = state._customMeta || {};
+    const total = state._customSegCount;
+    const segNum = Math.min(Math.max(0, state.customSeg || 0), total - 1) + 1;
+    return [
+      ["tt-custom-author", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
+      ["tt-custom-seg", total > 1 ? `Segment ${segNum} of ${total}` : ""],
+    ];
+  }
+  const meta = state._customMeta;
+  if (meta) {
+    return [
+      ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
+      ["tt-attribution__source", meta.source ? `from <em>${esc(meta.source)}</em>` : ""],
+      ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
+    ];
+  }
+  return [];
+}
+
+function renderCaption() {
+  const cap = document.getElementById("tt-caption");
+  if (!cap) return;
+  const html = captionParts().filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
+  cap.innerHTML = html;
+  cap.hidden = !html;
 }
 
 /* The test on the page, in words: the page's heading and title, and
@@ -2404,11 +2527,11 @@ function testLabel() {
   if (state.drillId) return "Drill";
   if (state.bookSlug) return [state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
-  if (state.mode === "time") return `Timed test, ${span(state.duration || 30)}`;
-  if (state.mode === "words") return `Word count test, ${state.words || 25} words`;
-  if (state.mode === "tape") return `Tape, ${span(state.duration || 15)}`;
-  if (state.mode === "tape-zen") return "Tape, with no clock";
-  if (state.mode === "zen") return "Zen, with no clock";
+  /* Tape is a way of showing a test (decision 16), and the name says so. */
+  const tape = tapeOn() ? "on tape" : "";
+  if (state.mode === "time") return [`Timed test, ${span(state.duration || 30)}`, tape].filter(Boolean).join(", ");
+  if (state.mode === "words") return [`Word count test, ${state.words || 25} words`, tape].filter(Boolean).join(", ");
+  if (state.mode === "zen") return [tape ? "Zen on tape" : "Zen", "with no clock"].join(", ");
   if (state.mode === "adaptive") return "Adaptive practice";
   if (state.mode === "quote") return "A quote";
   if (state.mode === "idiom") return "An idiom";
@@ -2430,87 +2553,6 @@ function listLang() {
    has not loaded. */
 function lessonNumber() {
   return (state._course && courseNumber(state.lessonId, state._course)) || state.lessonId;
-}
-
-/* Lesson header: which lesson this is, its title, the keys it uses and
-   what it takes to pass, above the text. Before this a lesson showed
-   nothing but "Back to lessons", so a learner could not tell lesson 9
-   from lesson 90. Same shape and classes as the custom-text header. */
-function renderLessonHeader() {
-  const id = "tt-lesson-header";
-  const existing = document.getElementById(id);
-  const lesson = state.lessonId != null ? state._lesson : null;
-  if (!lesson || lesson.id !== Number(state.lessonId)) {
-    if (existing) existing.remove();
-    return;
-  }
-  const total = state._course ? state._course.length : 0;
-  const keys = lesson.keys ? [...lesson.keys].join(" ") : "";
-  const html = `
-    <p class="tt-custom-eyebrow">Lesson ${lessonNumber()}${total ? ` of ${total}` : ""}</p>
-    <h2 class="tt-custom-title">${htmlEscape(lesson.title || "")}</h2>
-    ${keys ? `<p class="tt-lesson-keys">Keys: <span class="tt-lesson-keys__set">${htmlEscape(keys)}</span><span class="sr-only">. ${htmlEscape([...lesson.keys].map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span></p>` : ""}
-    <p class="tt-lesson-rule">Pass with ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster.</p>
-  `;
-  if (existing) {
-    existing.innerHTML = html;
-  } else {
-    const wrap = document.createElement("header");
-    wrap.id = id;
-    wrap.className = "tt-custom-header tt-lesson-header";
-    wrap.innerHTML = html;
-    stage.parentNode.insertBefore(wrap, stage);
-  }
-}
-
-/* Custom-text reader header — the same shape the library books get,
-   for a text the user imported themselves.
-
-   Before this, an imported PDF showed the segment body with nothing
-   above it but the back link: no title, and no way to tell segment 4
-   of 380 from segment 300. renderAttributionHeader only fired when the
-   text carried author/year/source metadata, which an import never has.
-
-   Mirrors renderBookReaderHeader deliberately — eyebrow, title,
-   counter — so the two readers feel like the same product.
-
-   The counter is suppressed for a single-segment text. "Segment 1 of 1"
-   over a short pasted paragraph is a label for navigation that does not
-   exist; the results screen already takes the same line, showing its
-   "Segment N of M" progress only when _customSegCount > 1. The title
-   and eyebrow still show, which is the part the user asked for.
-
-   Author / source lines appear when the text has metadata (the bundled
-   sample does) so standing renderAttributionHeader down loses nothing. */
-function renderCustomHeader() {
-  const id = "tt-custom-header";
-  const existing = document.getElementById(id);
-  if (!isSegmentedCustom()) {
-    if (existing) existing.remove();
-    return;
-  }
-  const total = state._customSegCount;
-  // customSeg is 0-based and already clamped by targetFor(); clamp again
-  // so a header can never read "Segment 0 of 12" or overshoot the end.
-  const segNum = Math.min(Math.max(0, state.customSeg || 0), total - 1) + 1;
-  const meta = state._customMeta || {};
-  const cite = [meta.author, meta.year].filter(Boolean).join(" · ");
-  const html = `
-    <p class="tt-custom-eyebrow">Your texts</p>
-    <h2 class="tt-custom-title">${htmlEscape(state._customTitle || "Untitled")}</h2>
-    ${cite ? `<p class="tt-custom-author">${htmlEscape(cite)}</p>` : ""}
-    ${meta.source ? `<p class="tt-custom-source">from <em>${htmlEscape(meta.source)}</em></p>` : ""}
-    ${total > 1 ? `<p class="tt-custom-seg">Segment ${segNum} of ${total}</p>` : ""}
-  `;
-  if (existing) {
-    existing.innerHTML = html;
-  } else {
-    const wrap = document.createElement("header");
-    wrap.id = id;
-    wrap.className = "tt-custom-header";
-    wrap.innerHTML = html;
-    stage.parentNode.insertBefore(wrap, stage);
-  }
 }
 
 /* Compute the URL of the next page in the active book, wrapping
@@ -2543,11 +2585,12 @@ function nextBookPos() {
     const i = state.bookParaId ? paras.findIndex((p) => p.id === state.bookParaId) : 0;
     if (i >= 0 && i + 1 < paras.length) return { ch, para: paras[i + 1].id };
     const nextCh = book.chapters[ch + 1];
-    if (nextCh && nextCh.paragraphs && nextCh.paragraphs.length) return { ch: ch + 1, para: nextCh.paragraphs[0].id };
+    // A chapter not fetched yet opens on its first paragraph, p0.
+    if (chapterSize(nextCh) > 0) return { ch: ch + 1, para: Array.isArray(nextCh.paragraphs) ? nextCh.paragraphs[0].id : "p0" };
     return null;
   }
   const page = state.bookPage;
-  const pagesInChapter = Math.max(1, Math.ceil(chapter.paragraphs.length / PARAS_PER_PAGE));
+  const pagesInChapter = Math.max(1, Math.ceil(chapterSize(chapter) / PARAS_PER_PAGE));
   if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
   if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
   return null;
@@ -3266,13 +3309,16 @@ function summaryLabel() {
 function writeFirstTest() {
   const p = getActive() || profile;
   const set = p.settings || {};
+  const pr = p.preferences || {};
   const r = remembered || { m: "time", d: 30 };
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line" };
+  /* t: tape, so the first paint draws the words on one line; k: the
+     on-screen keyboard, so its room is kept from the first paint. */
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
   const json = JSON.stringify(out);
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line";
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -3326,6 +3372,7 @@ function syncModeBar() {
   custom("duration", durHit, state.duration);
   custom("words", wordsHit, state.words);
   syncDecorButtons();
+  syncTapeControls();
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) sum.textContent = summaryLabel();
 }
@@ -3414,6 +3461,7 @@ function bindModeBar() {
     const viaKeyboard = e.detail === 0;
     const decor = e.target.closest("#tt-punct, #tt-nums");
     if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
+    if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
     chooseOption(btn, viaKeyboard);
@@ -3556,6 +3604,7 @@ function closeMoreMenu(returnFocus) {
    or Leave full screen. */
 function syncMoreMenu() {
   if (engine) paintPauseButton(engine);
+  syncTapeControls();
   const fs = document.getElementById("tt-fullscreen");
   if (fs) {
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -3619,11 +3668,46 @@ document.getElementById("tt-keyboard")?.addEventListener("click", () => {
   updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.showVirtualKeyboard = next; return p; });
   prefs.showVirtualKeyboard = next;
   Analytics.prefToggled({ key: "showVirtualKeyboard", value: next });
+  // So the next first paint keeps (or gives back) the keyboard's room.
+  writeFirstTest();
   syncKeyboardButton();
   applyKeyboardPref(next);
   // Keep the keyboard on the text; the click just took it.
   if (engine && engine.capture && !isMobileLike() && stage.dataset.state !== "done") engine.capture.focus();
 });
+
+/* ── Tape (decision 16) ─────────────────────────────────────────────
+   A way of showing a timed test, a word test or zen: one line of words
+   that slides past a still cursor. In More on a computer, and in the
+   phone sheet beside punctuation and numbers; remembered in the profile
+   (tapeOn, near the top of this file). Turning it on or off keeps the
+   words when the run has not begun, and draws them the other way. */
+function syncTapeControls() {
+  const on = tapeOn();
+  const item = document.getElementById("tt-tape");
+  if (item) {
+    item.hidden = !(TAPE_MODES.has(barMode()) && plainTest());
+    item.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  const opt = document.getElementById("tt-tape-opt");
+  if (opt) opt.setAttribute("aria-pressed", on ? "true" : "false");
+}
+async function toggleTape(viaKeyboard = false) {
+  if (!(TAPE_MODES.has(state.mode) && plainTest())) return;
+  const keep = viaKeyboard ? document.activeElement : null;
+  const next = !tapeOn();
+  tapeFromUrl = false;
+  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.tapeDisplay = next; return p; });
+  Analytics.prefToggled({ key: "tapeDisplay", value: next });
+  writeFirstTest();
+  syncTapeControls();
+  if (engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected) keep.focus({ preventScroll: true });
+}
+window.ttToggleTape = toggleTape;
+document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape(false); });
 
 async function boot() {
   if (rankedParam) await loadRanked();
@@ -3648,7 +3732,18 @@ async function boot() {
     if (ranked && engine) engine.destroy();
     const target = ranked ? await ranked.nextText() : await buildText();
     if (target == null) { hintEl.textContent = ""; return; }
+    /* The early script's text (a quote, a book page, a lesson's set
+       text, a poem) is this run's when it is the very same text: the
+       keys pressed while it waited for this module are typed into it.
+       Once only. */
+    const ev = window.__ttFirst && window.__ttFirst.variant ? window.__ttFirst : null;
+    if (ev) {
+      window.__ttFirst = null;
+      if (!ranked && sameTarget(target, ev.target)) adoptedFirst = true;
+    }
     startEngine(target);
+    /* What only the end of a run needs, once the text has been painted. */
+    if (!lateLoading) requestAnimationFrame(() => setTimeout(() => { loadLate().catch(() => {}); }, 0));
     if (ranked) ranked.started(engine);
     Analytics.sessionStart({
       mode: state.mode,

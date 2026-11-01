@@ -44,6 +44,13 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
 .test-bar[data-plain="false"] .test-bar__modes,
 .test-bar[data-plain="false"] .test-bar__summary{display:none}
 .test-bar[data-plain="false"]{justify-content:flex-end}
+/* The way back sits first (typing-surface.css styles it). Beside the
+   phone button of a plain test (a quote opened from the quotes) there
+   is room for its arrow only; its name stays for a screen reader. */
+@media (max-width:479px){
+  .test-bar[data-plain="true"] .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .test-bar[data-plain="true"] .tt-back-link{margin-right:var(--space-1)}
+}
 
 /* While a run is going: gone, and back on a mouse move (nav.js marks
    the header awake) or when focus moves into it. It stays in the Tab
@@ -63,6 +70,8 @@ body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
 .mode-bar[data-mode="zen"] [data-for]:not([data-for~="zen"]),
 .mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
 .mode-bar [hidden]{display:none}
+/* Tape is in More on a computer; this copy of it is for the phone sheet. */
+.test-bar__modes .mode-bar__group--display{display:none}
 /* A group's name is for a screen reader in the bar, and shown in the sheet. */
 .mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
@@ -238,6 +247,10 @@ html:has(.mode-sheet[open]){overflow:hidden}
   position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;
 }
+/* On a touch screen the end button (44 px, while a run is going) would
+   make the line 4 px taller the moment the first key lands, and move
+   the text: the line is that tall from the start. */
+html[data-touch="true"] .tt-live-row{min-height:44px}
 .tt-live-end{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer}
 .tt-live-end .icon{width:18px;height:18px}
 html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{display:inline-flex}

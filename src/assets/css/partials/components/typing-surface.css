@@ -7,34 +7,43 @@
 
 .tt-stage__hint[data-state="ready"]{color:var(--fg-0)}
 /* Last-run strip: auto-advance's replacement for the results card.
-   Sits above the text, reads like the hint, fades in, and is hidden
-   by practice-boot on the first keystroke of the new run. */
+   Floats in the line above the text (the timer's, empty between runs),
+   so the text does not move when it shows; fades in, and is hidden by
+   practice-boot on the first keystroke of the new run. */
 .tt-last-run{
-  text-align:center;margin:0 0 var(--space-3);
+  position:absolute;left:50%;top:0;z-index:2;transform:translateX(-50%);
+  box-sizing:border-box;width:max-content;max-width:100%;min-height:2.5rem;margin:0;padding:0 var(--space-2);
+  display:flex;align-items:center;justify-content:center;text-align:center;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;
   letter-spacing:.14em;
   text-transform:uppercase;color:var(--fg-2);
   animation:ttLastRunIn var(--t-med, 200ms) ease-out;
 }
+.tt-stage:has(> .tt-last-run:not([hidden])) .tt-focus-prompt{visibility:hidden}
 .tt-last-run[hidden]{display:none}
 .tt-last-run__stat{color:var(--fg-2)}
 .tt-last-run__stat b{color:var(--fg-0);font-weight:500}
-@keyframes ttLastRunIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes ttLastRunIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tt-last-run{animation:none}}
 
 /* Restart-armed indicator: when the user presses Tab on the typing
    surface, this banner appears prompting Enter to confirm. It auto-
    dismisses after 2s if Enter doesn't follow (handled in JS). */
 /* The prompt is a real element (.tt-restart-prompt, filled by the
-   engine), so a screen reader reads it; it shows only while filled. */
+   engine), so a screen reader reads it; it shows only while filled.
+   It floats over the line above the text, where the timer is, and
+   takes no room: the text stays where it was (it pushed the text down
+   by its own height until 1 November 2026). */
 .tt-restart-prompt:empty{display:none}
 .tt-restart-prompt{
-  display:block;text-align:center;
-  margin:0 auto var(--space-3);padding:.5rem 1rem;
+  position:absolute;left:50%;top:0;z-index:3;transform:translateX(-50%);
+  display:block;box-sizing:border-box;width:max-content;max-width:min(32rem, 100%);
+  text-align:center;
+  margin:0;padding:.5rem 1rem;
   background:var(--bg-0);
   color:var(--fg-0);border:1px solid var(--fg-0);border-radius:var(--radius);
-  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.02em;
-  max-width:32rem;
+  box-shadow:var(--shadow-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;letter-spacing:.02em;
 }
 
 /* Hidden input absorbs every keystroke, focus is forced. */
@@ -143,6 +152,8 @@
   overflow:hidden !important;
   white-space:nowrap;
   padding:1.4rem 0;
+  /* One line tall before its words arrive, so they move nothing. */
+  min-height:calc(1.4em + 2.8rem);
   font-size:var(--fs-700);
   font-family:var(--font-typing, var(--font-mono));
   letter-spacing:.02em;line-height:1.4;
@@ -188,134 +199,58 @@
    marks the fixed read position; the vertical accent bar was
    redundant chrome that drew the eye away from the words. */
 
-/* Contextual back link — appears above the typing surface, points
-   to the page the user came from (book, quotes, idioms, parables,
-   poetry, lessons, drills, challenges, custom). The underline (when
-   shown on hover) only spans the text via text-decoration, not the
-   full box, so it doesn't draw a long horizontal rule. */
-/* Subtle by default -- the typing surface is the focus, not the
-   back affordance. Mostly invisible until hovered, then lights up
-   in accent. Small, muted, no underline at rest. */
+/* The way back (a lesson's back to the lessons, a book page's back to
+   the book): the first thing in the test bar, quiet until pointed at.
+   It goes with the bar while a run is going (test-bar.css). */
 .tt-back-link{
-  display:inline-block;margin:0 0 var(--space-3);
-  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.02em;
-  color:var(--fg-2);
-  text-decoration:underline;text-decoration-thickness:1px;
-  text-underline-offset:3px;
-  transition:color var(--t-fast);
+  display:inline-flex;align-items:center;gap:.15rem;flex:0 1 auto;min-width:0;
+  min-height:36px;margin:0 auto 0 -.35rem;padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);
+  color:var(--fg-2);text-decoration:none;white-space:nowrap;
+  transition:color var(--t-fast),background var(--t-fast);
 }
-.tt-back-link:hover, .tt-back-link:focus-visible{
-  color:var(--fg-0);
-}
+.tt-back-link .icon{flex:none;width:18px;height:18px}
+.tt-back-link__label{overflow:hidden;text-overflow:ellipsis}
+.tt-back-link:hover,.tt-back-link:focus-visible{color:var(--fg-0);background:var(--bg-1)}
+.tt-back-link:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .tt-back-link[hidden]{display:none}
+@media (hover:none) and (pointer:coarse){.tt-back-link{min-height:44px}}
 
-/* Attribution header for quote / parable / poem / idiom / meta'd
-   custom sessions. Sits above the typing surface, clean centered
-   eyebrow → title → cite → source/meaning stack. */
-.tt-attribution{
-  max-width:780px;margin:0 auto var(--space-4);
-  padding:0 var(--space-3);text-align:center;
+/* The test's title (a lesson, a challenge, a book's chapter, a poem, a
+   text of your own): one line above the text, in line with it, cut
+   short with an ellipsis rather than wrapped. One line whatever it
+   says, so the text never moves when it is filled in, and left-aligned,
+   so filling it moves no letter either (practice-boot.js renderHead,
+   and the early script in partials/practice/typing-shell.njk). Beside
+   a reader (a book, a poem, a quote) it lines up with the reader's box. */
+.tt-head{
+  box-sizing:border-box;width:100%;max-width:1100px;margin:var(--space-2) auto 0;padding:0 var(--space-4);
 }
-.tt-attribution__eyebrow{
-  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-2);margin:0 0 .35rem;
+.tt-head__title{
+  box-sizing:border-box;max-width:var(--typing-max-width, none);margin:0 auto;
+  font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);
+  line-height:1.5;letter-spacing:-.005em;color:var(--fg-0);text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.tt-attribution__title{
-  font-family:var(--font-display);font-size:var(--fs-500);
-  font-weight:500;color:var(--fg-0);margin:0 0 .35rem;letter-spacing:-.005em;
-}
-.tt-attribution__cite{
-  font-family:var(--font-display);font-style:italic;
-  color:var(--fg-1);font-size:var(--fs-300);margin:0;
-}
-.tt-attribution__source{
-  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.01em;
-  color:var(--fg-2);margin:.35rem 0 0;
-}
-.tt-attribution__source em{font-family:var(--font-display);font-style:italic;color:var(--fg-1)}
-.tt-attribution__meaning{
-  font-family:var(--font-sans);font-size:var(--fs-200);
-  color:var(--fg-2);margin:.6rem 0 0;line-height:1.5;
-  max-width:48em;margin-inline:auto;
-}
-.tt-attribution__meaning strong{color:var(--accent);font-weight:600}
+.tt-head[data-reader] .tt-head__title{max-width:780px}
+@media (max-width:480px){.tt-head{padding:0 var(--space-2)}}
 
-/* Book reader header above the typing surface.
-
-   The custom-text reader header (.tt-custom-*) is grouped into every
-   rule below rather than given a type scale of its own: an imported
-   text and a library book are the same reading experience, so they
-   share one set of sizes, colours and gaps. .tt-custom-title tracks
-   .tt-book-chapter, .tt-custom-seg tracks .tt-book-page, and so on.
-   .tt-custom-source is the one addition, and it copies its values
-   from .tt-attribution__source, which is where it came from.
-
-   Vertical rhythm:
-   eyebrow → title → page indicator, with consistent gaps so a
-   long-title chapter (multi-line) doesn't break the layout. The
-   title cap is a max-width-by-character so it wraps at a natural
-   reading measure, not at the surface's full width. */
-.tt-book-header,
-.tt-custom-header{
-  display:flex;flex-direction:column;align-items:center;
-  max-width:780px;margin:0 auto var(--space-5);
-  padding:0 var(--space-3);
-  text-align:center;
-  gap:.5rem;
+/* The caption: one quiet line under the text (it wraps on a phone) for
+   what passing takes, where the text is from, or how far through it
+   you are. Its parts sit side by side with room between them, no
+   separators to read aloud. Under the text, so it can fill in or grow
+   without moving the text. */
+.tt-caption{
+  display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.15rem;
+  box-sizing:border-box;max-width:var(--typing-max-width, none);margin:var(--space-3) auto 0;
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
 }
-.tt-book-eyebrow,
-.tt-custom-eyebrow{
-  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-2);margin:0;
-}
-/* Author -- always its own line, just below the book title eyebrow,
-   in italics so the title|author hierarchy reads at a glance. */
-.tt-book-author,
-.tt-custom-author{
-  font-family:var(--font-display);font-style:italic;
-  font-size:var(--fs-300);color:var(--fg-2);
-  margin:.15rem 0 0;letter-spacing:0;text-transform:none;
-}
-/* Source line — same treatment the attribution header gives it, so a
-   text that moved from one header to the other looks unchanged. */
-.tt-custom-source{
-  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.01em;
-  color:var(--fg-2);margin:0;
-}
-.tt-custom-source em{font-family:var(--font-display);font-style:italic;color:var(--fg-1)}
-.tt-book-chapter,
-.tt-custom-title{
-  font-family:var(--font-display);
-  font-size:clamp(1.4rem, 1rem + 1.6vw, 2rem);
-  font-weight:500;color:var(--fg-0);margin:0;letter-spacing:-.005em;
-  line-height:1.25;max-width:30ch;text-wrap:balance;
-}
-/* An imported text read by chapter carries TWO display lines: the
-   text's own title and the chapter's. The title steps down here so the
-   chapter -- the thing about to be typed -- stays the largest thing on
-   the page. Scoped to the book header, so the segment reader's header
-   (.tt-custom-header), where the title IS the headline, is untouched. */
-.tt-book-header .tt-custom-title{
-  font-size:clamp(1.05rem, .9rem + .7vw, 1.3rem);color:var(--fg-1);
-}
-.tt-book-page,
-.tt-custom-seg{
-  font-family:var(--font-sans);font-size:.75rem;font-weight:600;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-2);margin:0;
-}
-
-/* The lesson header (practice-boot.js renderLessonHeader) uses the
-   custom-text header's eyebrow and title. The keys are keys to press,
-   so they are set in the typing font, upright; the pass rule is a
-   sentence, so it reads as one, not as a label in spaced capitals. */
-.tt-lesson-keys,
-.tt-lesson-rule{
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
-  margin:0;letter-spacing:0;text-transform:none;
-}
-.tt-lesson-keys__set{
-  font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em;
-}
+.tt-caption[hidden]{display:none}
+.tt-text--reader + .tt-caption{max-width:780px}
+.tt-caption em{font-style:italic}
+.tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}
+/* The keys of a lesson are keys to press: the typing font, upright. */
+.tt-lesson-keys__set{font-family:var(--font-typing);color:var(--fg-1);letter-spacing:.06em}
 
 @media (max-width:768px){
   /* Mobile reader sits at --fs-400 (~1-1.125 rem). Still above

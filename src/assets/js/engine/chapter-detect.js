@@ -440,5 +440,9 @@ export function buildChapters(input) {
    and the reader's actual pagination have to be the same number or the
    picker sends people to a page that is not there. practice-boot.js
    and custom-boot.js both import this one. (The Nunjucks template
-   cannot import from here; its copy is still its own.) */
-export const PARAS_PER_PAGE = 6;
+   cannot import from here; its copy is still its own.)
+
+   Defined in book-structure.js, a module of a few lines that the
+   practice page loads before its text, so that page need not load
+   this whole file for one number; this file passes it on. */
+export { PARAS_PER_PAGE } from "./book-structure.js";

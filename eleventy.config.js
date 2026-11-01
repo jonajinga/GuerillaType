@@ -4,6 +4,7 @@ import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
+import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
@@ -173,6 +174,14 @@ export default function (eleventyConfig) {
       fs.cpSync(src, dest, { recursive: true, force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* Each book's outline and its text in parts, so a book page on the
+       practice page fetches one chapter's part, not the whole book
+       (scripts/lib/book-parts.mjs). */
+    try {
+      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"));
+    } catch (e) {
+      console.warn("[book-parts] failed:", e.message);
     }
   });
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });

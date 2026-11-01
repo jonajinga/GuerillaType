@@ -24,7 +24,7 @@ export function filterByBucket(quotes, b) {
 /* Defensive normalization: trim whitespace, force the first letter
    uppercase. Some imported quotes start lowercase or have leading
    spaces — looks unfinished in the UI. Returns a new object. */
-function normalize(q) {
+export function normalize(q) {
   if (!q || !q.text) return q;
   let t = String(q.text).replace(/^\s+/, "");
   t = t.replace(/^([a-z])/, (m) => m.toUpperCase());

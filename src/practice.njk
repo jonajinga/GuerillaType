@@ -11,14 +11,22 @@ preloadPractice: true
    modules deep. Fetching it now, while the page loads, takes that wait
    off the first paint of the text (a lesson's heading painted at six
    seconds on a phone). The script's own fetch then finds it ready. A
-   lesson and a challenge draw on the English 1k list as well. Each
-   address here is the one the script fetches, or the preload is wasted. #}
-<script>(function(){try{var q=new URLSearchParams(location.search),f=[];
-if(q.has("lesson"))f.push("/data/lessons.json","/data/words/en-1k.json");
-else if(q.has("challenge"))f.push("/data/challenges.json","/data/words/en-1k.json");
+   lesson and a challenge draw on the English 1k list as well, and a
+   lesson's number comes from the course order. A book page needs only
+   the book's outline and the part of the book that holds its chapter
+   (eleventy.config.js writes both), not the whole book. Each address
+   here is the one the scripts fetch (the early script in
+   partials/practice/typing-shell.njk and practice-boot.js), or the
+   preload is wasted. #}
+<script>(function(){try{var q=new URLSearchParams(location.search),f=[],m=q.get("mode");
+if(q.has("challenge"))f.push("/data/challenges.json","/data/words/en-1k.json");
+else if(q.has("lesson"))f.push("/data/lessons.json","/data/course-order.json","/data/words/en-1k.json");
 else if(q.has("drill"))f.push("/data/drills.json");
-else if(q.has("book")&&!/^custom:/.test(q.get("book")))f.push("/data/books/"+encodeURIComponent(q.get("book"))+".json");
-else if(q.get("mode")==="quote")f.push("/data/quotes.json");
+else if(q.has("book")&&!/^custom:/.test(q.get("book")))f.push("/data/books/"+encodeURIComponent(q.get("book"))+"/index.json");
+else if(m==="quote")f.push("/data/quotes.json");
+else if(m==="poem"&&q.has("pid"))f.push("/data/poetry.json");
+else if(m==="parable"&&q.has("pid"))f.push("/data/parables.json");
+else if(m==="idiom"&&q.has("iid"))f.push("/data/idioms.json");
 for(var i=0;i<f.length;i++){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=f[i];document.head.appendChild(l);}}catch(e){}})();</script>
 {% include "partials/practice/typing-shell.njk" %}
 
