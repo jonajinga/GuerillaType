@@ -18,7 +18,9 @@
    (check-share-local-png); and anything esbuild cannot parse, which is
    reported and fails the build rather than shipping half-minified.
 
-   Run by `npm run build` after version-js-imports.mjs. */
+   Run inside the build, from Eleventy's eleventy.after hook in
+   eleventy.config.js, after the imports are versioned: Cloudflare Pages
+   runs Eleventy directly, so a package.json step never runs there. */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

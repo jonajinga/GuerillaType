@@ -324,6 +324,22 @@ export default function (eleventyConfig) {
     } catch (e) {
       console.warn("[11ty:version-js-imports] failed:", e?.message || e);
     }
+    /* Minify every script, file by file (scripts/minify-js.mjs), after
+       the versioner has stamped the imports. Here and not in package.json
+       for the reason the cards and the versioner are: Cloudflare Pages
+       runs Eleventy directly, and the first release with the step in
+       `npm run build` shipped every script unminified (1 November 2026).
+       Build mode only, never under --serve. A failure is loud but does
+       not stop the deploy: an unminified script still works. */
+    if (ev.runMode === "build" || ev.runMode == null) {
+      try {
+        const { spawnSync } = await import("node:child_process");
+        const r = spawnSync(process.execPath, ["scripts/minify-js.mjs"], { stdio: "inherit", env: process.env });
+        if (r.status !== 0) console.warn(`[11ty:minify-js] exited ${r.status}; some scripts ship unminified`);
+      } catch (e) {
+        console.warn("[11ty:minify-js] failed:", e && e.message);
+      }
+    }
   });
   eleventyConfig.addGlobalData("buildDate", () => new Date().toISOString().slice(0, 10));
 
