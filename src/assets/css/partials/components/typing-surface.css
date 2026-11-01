@@ -311,6 +311,47 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 [data-whitespace="none"] .tt-char--space::before{display:none}
 .tt-char--space.tt-char--correct::before, .tt-char--space.tt-char--incorrect::before{display:none}
 
+/* ---- How the text looks (Settings; plans/parity.md, section 1) ----
+   Each is a token in the stage's data-look (util/text-look.js), put
+   there before the first paint by the inline script in
+   typing-shell.njk and kept by practice-boot.js. Colors, a background,
+   a text shadow and the slide of the line box: nothing here changes a
+   size or a position, so none of them can move the text, and the
+   renderer's position cache stays good. Every color is one the themes
+   keep at 4.5:1 on the page (check-themes.mjs), or worked out to reach
+   it (--tt-colorful). */
+/* Smooth scrolling between lines: the three-line window slides. Not on
+   tape, which the renderer eases itself, nor on a text shown whole,
+   which never slides. */
+.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 140ms ease-out}
+/* Flipped colors: the text still to type is bright, the typed text dim. */
+.tt-stage[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
+.tt-stage[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}
+/* Colorful words: the bright text in the accent, or the readable color
+   nearest it (practice-boot.js sets --tt-colorful from the theme). */
+.tt-stage[data-look~="colorful"]:not([data-look~="flip"]) .tt-char--correct,
+.tt-stage[data-look~="colorful"][data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--tt-colorful, var(--fg-0))}
+/* The current word sits on a soft band (the raised surface), drawn in
+   the text color, which the themes keep at 4.5:1 on that surface too.
+   The renderer marks it (.tt-word--current). Wrong letters stay red. */
+.tt-stage[data-look~="word"] .tt-word--current{background:var(--bg-2);border-radius:var(--radius-sm);box-shadow:0 0 0 .1em var(--bg-2)}
+.tt-stage[data-look~="word"] .tt-word--current .tt-char:not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
+.tt-stage[data-look~="word"][data-look~="colorful"]:not([data-look~="flip"]) .tt-word--current .tt-char--correct,
+.tt-stage[data-look~="word"][data-look~="colorful"][data-look~="flip"] .tt-word--current .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--tt-colorful, var(--fg-0))}
+/* Typed letters. Fade: each letter eases into its typed color. Glow:
+   each right letter glows in the accent for a moment. */
+.tt-stage[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
+.tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow 420ms ease-out}
+@keyframes ttTypedGlow{from{text-shadow:0 0 .35em var(--accent)}to{text-shadow:0 0 0 transparent}}
+/* Reduced motion: no slide, no fade, no glow (base.css already cuts
+   every transition and animation; said here too, since motion is the
+   whole of these three). */
+@media (prefers-reduced-motion:reduce){
+  .tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:none}
+  .tt-stage[data-look~="fx-fade"] .tt-char{transition:none}
+  .tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:none}
+}
+
 /* Caret -- appears at the leading edge of the current char. Three
    variants:
      --line       thin vertical bar (default, classic blinking

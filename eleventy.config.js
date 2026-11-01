@@ -92,6 +92,7 @@ const CSS_ORDER = [
   "components/tippy.css",
   "components/live-aids.css",
   "components/virtual-keyboard.css",
+  "components/backdrop.css",
   "pages/game.css",
   "pages/games.css",
   "pages/race.css",
@@ -239,6 +240,9 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/assets/fonts/README.md");
   eleventyConfig.ignores.add("src/assets/fonts/og/README.md");
   eleventyConfig.addPassthroughCopy("src/assets/js");
+  /* Recorded key sounds (engine/sounds.js), fetched only when a
+     profile has that set chosen. Credits: THIRD-PARTY-NOTICES.md. */
+  eleventyConfig.addPassthroughCopy("src/assets/sounds");
   /* Vendored third-party code the browser needs but npm cannot deliver:
      the satori bundle and HarfBuzz's wasm, plus their licences. Nothing
      on a page visit touches any of it -- share/local-card.js imports it
@@ -316,6 +320,15 @@ export default function (eleventyConfig) {
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
     } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+    /* Every theme but Light and Dark, one small file each, loaded only
+       while it is in use (see the comment above DEFAULT_THEMES in
+       src/_data/themes.js). Written as generated: each is one rule set
+       already, and a third-party palette's opens with its notice. */
+    try {
+      const dir = path.resolve("_site/assets/css/themes");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [id, css] of Object.entries(themesData.themeFiles())) fs.writeFileSync(path.join(dir, `${id}.css`), css);
+    } catch (e) { console.warn("[11ty:theme-css] failed:", e && e.message); }
   });
 
   // CSS concatenation + minification
@@ -335,15 +348,13 @@ export default function (eleventyConfig) {
         const concatenated = CORE_ORDER.map((partial) => {
           const text = readPartial(partial);
           if (!text) return "";
-          /* The theme presets follow the base tokens so they cascade over
-             them, and precede every component partial so components see
-             the preset values. */
+          /* The two default themes follow the base tokens so they cascade
+             over them, and precede every component partial so components
+             see their values. Every other theme is a file of its own
+             (src/_data/themes.js, DEFAULT_THEMES). */
           return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() : text;
         }).join("\n");
-        /* Prepended after minification, which keeps no comment that is
-           not at the very top; see `notice` in src/_data/themes.js. */
-        const notice = themesData.notice + "\n";
-        if (process.env.NODE_ENV === "development") return notice + concatenated;
+        if (process.env.NODE_ENV === "development") return concatenated;
         try {
           const result = lightningcss.transform({
             filename: "global.css",
@@ -351,10 +362,10 @@ export default function (eleventyConfig) {
             minify: true,
             sourceMap: false,
           });
-          return notice + result.code.toString("utf8");
+          return result.code.toString("utf8");
         } catch (err) {
           console.warn("[lightningcss] minify failed:", err?.message || err);
-          return notice + concatenated;
+          return concatenated;
         }
       };
     },
@@ -609,6 +620,21 @@ export default function (eleventyConfig) {
       .replace(/class="lucide lucide-([a-z0-9-]+)"/, 'class="icon icon--$1" aria-hidden="true" focusable="false"')
       .replace(/\s*\n\s*/g, " ")
       .trim();
+  });
+  /* The same drawing as a <symbol>, for a template that shows one icon
+     many times (the theme grid's star, once per theme): the path is
+     written once and each copy is a short <use href="#id">. The stroke
+     comes from CSS (.icon-use), which reaches into the copy. */
+  eleventyConfig.addShortcode("svgSymbol", (name, id) => {
+    const file = path.join("src/assets/img/icons", `${name}.svg`);
+    if (!fs.existsSync(file)) throw new Error(`svgSymbol: there is no icon named "${name}" in src/assets/img/icons/`);
+    const inner = fs.readFileSync(file, "utf8")
+      .replace(/<!--[\s\S]*?-->\s*/g, "")
+      .replace(/^[\s\S]*?<svg[^>]*>/, "")
+      .replace(/<\/svg>\s*$/, "")
+      .replace(/\s*\n\s*/g, " ")
+      .trim();
+    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="${id}" viewBox="0 0 24 24">${inner}</symbol></svg>`;
   });
 
   // Pre-create every paginated /library/<slug>/ output directory

@@ -125,6 +125,10 @@ for (const theme of THEMES) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
   await p.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
+  /* The sample card is drawn by the page's module, which on a busy
+     machine can take longer than a fixed pause; wait for it (the checks
+     below still require it). */
+  await p.waitForSelector(".saved-item__how", { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(150);
   // The sample card ships statically in the saved-texts list (no upload
   // needed): confirm it is there before trusting a null/empty read.

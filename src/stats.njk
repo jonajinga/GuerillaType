@@ -45,7 +45,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <div class="stats-grid" id="stats-tiles">
   <div class="stats-tile"><span class="stats-tile__label">Runs</span><span class="stats-tile__value" data-tile="sessions">0</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Best wpm</span><span class="stats-tile__value" data-tile="bestWpm">0</span></div>
-  <div class="stats-tile"><span class="stats-tile__label">Best acc</span><span class="stats-tile__value" data-tile="bestAcc">0%</span></div>
+  <div class="stats-tile"><span class="stats-tile__label">Best accuracy</span><span class="stats-tile__value" data-tile="bestAcc">0%</span></div>
   <div class="stats-tile"><span class="stats-tile__label">Streak</span><span class="stats-tile__value" data-tile="streak">0d</span></div>
 </div>
 
@@ -68,8 +68,8 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     <h2>Daily activity</h2>
     <span class="contrib-toggle" role="group" aria-label="View">
       <button type="button" class="contrib-toggle__btn" data-view="year" aria-pressed="true">Year</button>
-      <button type="button" class="contrib-toggle__btn" data-view="month" aria-pressed="false">Month</button>
-      <button type="button" class="contrib-toggle__btn" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" class="contrib-toggle__btn" data-view="month" aria-pressed="false">12 weeks</button>
+      <button type="button" class="contrib-toggle__btn" data-view="week" aria-pressed="false">2 weeks</button>
     </span>
   </div>
   <div class="contrib"><svg id="contrib-svg" class="contrib__svg" aria-label="Daily activity grid"></svg></div>
@@ -86,8 +86,11 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 </section>
 
 <section class="stats-section" id="trend">
-  <div class="stats-section__title"><h2>Speed trend (last 30 runs)</h2></div>
-  <div class="chart"><svg id="trend-svg" class="chart__svg" aria-label="Your speed over recent runs"></svg></div>
+  <div class="stats-section__title">
+    <h2>Speed trend (last {{ site.trendRuns }} runs)</h2>
+    <span class="muted" id="trend-note"></span>
+  </div>
+  <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
 </section>
 
 <section class="stats-section" id="heatmap">
@@ -114,7 +117,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section">
   <div class="stats-section__title">
     <h2>Keys at a glance</h2>
-    <span class="muted">Hover any letter for last speed, top speed, samples, and learning status.</span>
+    <span class="muted">Point at, tap or focus a letter for its average speed, samples, error rate and status.</span>
   </div>
   <div id="key-strip-host"></div>
 </section>
@@ -131,7 +134,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section">
   <div class="stats-section__title">
     <h2>Character report</h2>
-    <span class="muted">Sortable per-character breakdown. Click a column header to sort.</span>
+    <span class="muted">Every character you have typed: its samples, errors, error rate and average press time, sortable by each.</span>
   </div>
   <div id="char-table-host"></div>
 </section>
@@ -156,9 +159,9 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <p class="stats-section__lede">Every ribbon is one bigram you have actually typed: it leaves the key you
     pressed first and lands on the key you pressed next, its width is how many samples the adaptive model
     holds for it, and its color is how often you got that transition wrong. Click a ribbon to see the
-    trigrams it chains into. Counts are rolling samples, not lifetime totals: the model saturates and
-    decays old evidence so recent typing dominates. The space bar is left out; every word boundary runs
-    through it and one node would swallow the diagram.</p>
+    trigrams it chains into. The counts and colors are recent, not lifetime totals: the model keeps
+    about the last 100 samples of each pair, so they show how you type now. The space bar is left out;
+    every word boundary runs through it and one node would swallow the diagram.</p>
   <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
   <div class="chord-legend" aria-hidden="true">
     <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>
@@ -175,7 +178,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     <div class="stats-section__actions">
       <span class="muted" id="missed-words-summary"></span>
       <a class="btn btn--small btn--primary" href="/practice/?mode=words&words=25&lang=missed" data-tip="Practice the words you mistype most, weighted toward the ones you miss most often.">Practice these</a>
-      <button type="button" class="btn btn--small btn--ghost" id="missed-words-reset" data-tip="Clear your missed words. The list starts again with the next word you miss.">Reset</button>
+      <button type="button" class="btn btn--small btn--ghost" id="missed-words-reset" data-tip="Clear your missed words. The list starts again with the next word you miss.">Clear</button>
     </div>
   </div>
   <p class="muted" style="max-width:62ch">Words you've typed wrong in recent runs, weighted by how often and how recently you missed them. The "My missed words" word list draws from these.</p>
@@ -190,7 +193,9 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <div id="achievements-grid" class="achievements-grid"></div>
 </section>
 
-<section class="stats-section" id="personal-bests">
+{# Not "personal-bests": auto-toc.js gives the <h2>Personal bests</h2>
+   that id, as with History below. #}
+<section class="stats-section" id="personal-bests-section">
   <div class="stats-section__title"><h2>Personal bests</h2></div>
   <p class="stats-section__lede">One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. The guide says <a href="/guide/#tests-and-practice">which runs set a best</a>.</p>
   <div id="mode-bests" class="mode-bests"></div>
@@ -199,7 +204,10 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
 </section>
 
-<section class="stats-section" id="history">
+{# Not "history": auto-toc.js gives the <h2>History</h2> that id, and two
+   elements with one id make the anchor ambiguous (the trap the note on
+   the bigram chord's section describes). #}
+<section class="stats-section" id="history-section">
   <div class="stats-section__title"><h2>History</h2></div>
   <p class="stats-section__lede">Every run this profile has kept, up to a thousand. Filter it, sort it, save a filter you come back to, or download the rows as a CSV. Failed runs are never saved, so they are not here.</p>
   <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>

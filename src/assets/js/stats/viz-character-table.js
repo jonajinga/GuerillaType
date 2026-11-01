@@ -1,7 +1,8 @@
-/* Character report — sortable per-character table. Reads from
-   perCharDetail (v2) with a fallback to perKey (v1). Rows show
-   samples, errors, error %, avg ms, last error time. Click any
-   column header to sort by that column; click again to reverse. */
+/* Character report — sortable per-character table, drawn when d3
+   cannot load. `keys` is stats/key-numbers.js's map of lifetime
+   numbers, the one the d3 table reads. Rows show samples, errors,
+   error %, avg ms, last error time. Click any column header to sort by
+   that column; click again to reverse. */
 
 const SORTS = {
   char:    (a, b) => a.ch.localeCompare(b.ch),
@@ -12,22 +13,11 @@ const SORTS = {
   lastErr: (a, b) => (b.lastError || 0) - (a.lastError || 0),
 };
 
-export function renderCharacterTable(host, perCharDetail, perKey) {
+export function renderCharacterTable(host, keys) {
   if (!host) return;
-  const useDetail = perCharDetail && Object.keys(perCharDetail).length > 0;
-  const source = useDetail ? perCharDetail : (perKey || {});
-  const rows = Object.keys(source).map((ch) => {
-    const e = source[ch] || {};
-    const n = e.n || 0;
-    return {
-      ch,
-      n,
-      errors: e.errors || 0,
-      errRate: n > 0 ? (e.errors || 0) / n : 0,
-      avgMs: (n > 0 && e.sumMs > 0) ? e.sumMs / n : 0,
-      lastSeen: e.lastSeen || null,
-      lastError: e.lastError || null,
-    };
+  const rows = Object.keys(keys || {}).map((ch) => {
+    const e = keys[ch];
+    return { ch, n: e.n, errors: e.errors, errRate: e.errorRate, avgMs: e.avgMs, lastError: e.lastError };
   }).filter((r) => r.n > 0);
 
   if (!rows.length) {
@@ -44,7 +34,6 @@ export function renderCharacterTable(host, perCharDetail, perKey) {
   host.innerHTML = `
     <p class="muted" style="margin:0 0 var(--space-3);font-size:var(--fs-200)">
       ${rows.length} characters · ${total.toLocaleString()} total samples · ${totalErr.toLocaleString()} errors (${overall.toFixed(2)}% overall)
-      ${useDetail ? "" : "<span class=\"muted\" style=\"opacity:.7\"> · v1 data (limited fields)</span>"}
     </p>
     <div class="char-table__wrap">
       <table class="char-table">
@@ -72,8 +61,8 @@ export function renderCharacterTable(host, perCharDetail, perKey) {
     tbody.innerHTML = sorted.map((r) => `
       <tr>
         <td class="char-table__char">${escapeHtml(r.ch === " " ? "␣" : r.ch)}</td>
-        <td class="num tabular">${r.n}</td>
-        <td class="num tabular">${r.errors}</td>
+        <td class="num tabular">${r.n.toLocaleString()}</td>
+        <td class="num tabular">${r.errors.toLocaleString()}</td>
         <td class="num tabular">${(r.errRate * 100).toFixed(1)}%</td>
         <td class="num tabular">${r.avgMs > 0 ? Math.round(r.avgMs) : '<span class="muted">not timed</span>'}</td>
         <td class="char-table__when">${r.lastError ? relativeTime(r.lastError) : '<span class="muted">never</span>'}</td>

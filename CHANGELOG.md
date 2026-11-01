@@ -24,7 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Pause stays. A paused test is saved and sets no best, and neither does a timed test whose last 5 seconds had no keystroke. Repeat, which types the same words again, sets no best, and nor does Type this test, whose words came in a link.
 - When a test sets no best, the results card says why in the line under its heading, and what would set one: "Ended early, so this run sets no best. Finish a test to set one." An idle test says how long the keyboard was quiet.
 - Five-minute mile and the other long-run achievements go by the time a run took, not the length it was set to, so a five-minute test ended after 20 seconds no longer earns one.
-- The pace cursor's "best" leaves out runs that set no best.
+- The pace cursor's "best" races the personal best of the setup about to be typed, and otherwise the fastest run that could set a best. "Best of a tag" leaves out runs that set no best too.
 - Every run now keeps its whole setup: besides its word list and keyboard layout, its punctuation and numbers, and its rules, as one of four words: standard, assisted (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode on), expert or master.
 - The results card says what the run was, in words: "60 seconds · English 1k · punctuation", with the rules when they are not standard. It used to say "time · 60s · en-1k".
 - History on the stats page has a Setup column, and its CSV adds punctuation, numbers, rules and why a run set no best. A run from before says its setup was not kept.
@@ -40,6 +40,80 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Zen and adaptive sit after a thin line in the mode bar, and their tooltips say they are practice and set no test best.
 - The mode bar's choices sit a little closer, so the whole test, rules included, stays on one line from 1024 px.
 - The inbox has an announcement that says what a test is now, when a run sets a best, and why every old best was removed.
+- With the new settings page: the Typing test, Difficulty and Assists sections say that the rules are also in Test rules beside a test, and that expert, master and assisted tests keep bests of their own. Test rules links to Settings > Typing test.
+
+## A settings page that is easy to find your way around (2026-11-01)
+
+- The settings are in eight categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data, with Account last when accounts are on. Each category and each group opens with one plain sentence. Every setting is still there and works as before.
+- Search settings filters the page as you type, by a setting's name, its explanation, its choices and a few other words people use for it, such as "caret" or "dark". The words found are marked; a match among a list's choices says which choice. It says how many settings match, says plainly when none do, and Escape clears it. Press / on the page to search, unless the one-key shortcuts are turned off.
+- On a wide screen the categories are listed on the left and stay in view, with the one you are reading marked. On a phone or tablet the search and a Sections button stay under the header.
+- Start here, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
+- A setting changed from its default has a bar down its left edge and a Reset button that puts it back and saves it. Show only changed lists just those, with how many there are.
+- The settings few people change are folded under More settings in each group, and the theme builder under Build a theme. A search opens a fold when something in it matches.
+- Every setting has its own address, such as /settings/#set-layout: the page opens it, scrolls to it, puts focus on it and marks it for a moment. Old links to Test behavior, Result tags and the Account card still work.
+- In Look, a preview shows a few words in your typing font and size, with your cursor, your whitespace mark, how the text looks (the current word, flipped or colorful text, a fade or glow) and a mistake shown your way. After a change to the cursor it types a few letters so you can see the glide; with reduced motion it holds still.
+- The theme grid's row names the theme in use; once you choose another, Reset beside its name puts the site's own Light or Dark back.
+- Accessibility gathers the screen reader and shortcut settings, with links to the settings that make text easier to read.
+- Typing settings, in the More menu above the text, opens Settings at Typing test.
+- On a phone, Export JSON and Import JSON fit the screen; Import JSON ran off its edge.
+
+## Twenty-one more languages (2026-11-01)
+
+- Word lists in twenty-one more languages: Lithuanian, Latvian, Estonian, Slovak, Croatian, Catalan, Galician, Basque, Occitan, Icelandic, Norwegian Nynorsk, Azerbaijani, Malay, Swahili, Esperanto, Latin, Bulgarian, Serbian, Macedonian, Belarusian and Greek. With English, the site now has word lists in 42 languages.
+- Each new language has its 1,000 most common words, and Lithuanian, Esperanto, Latin and Macedonian also come as 5,000. Like the others, the words were counted from sentences written by the contributors of Tatoeba (tatoeba.org, CC BY 2.0 FR), and each list's page credits them.
+- Serbian is written in Cyrillic. Greek is the first list in the Greek alphabet.
+- Crude, sexual and hateful words are kept out of the new lists, as they are out of the others.
+- Settings marks the typing fonts that draw Greek. When a list needs letters your typing font lacks, such as Greek, the Azerbaijani ə or the Esperanto ĉ and ŝ, the practice page shows that list in Noto Sans Mono and says why.
+- In the word-list menus and on the word lists page, the other languages are in the order of their names.
+
+## Stats that add up: every key's real numbers, a streak that ends, a trend that draws what it says, and a calendar for the keyboard (2026-11-01)
+
+- Once you had pressed a key 200 times, the stats page's heatmap, Slowest keys, the character report and the keystroke count showed a tenth of its real error rate, a press time that grew without end, and error counts sixteen decimal places long. They now show every press you have made, as Keys at a glance already did, in whole numbers. The keys that really slow you down come first again.
+- Adaptive practice made the same mistake: a key past 200 presses counted as a tenth as weak as it was, so the letters you type most were drilled least. It now keeps each key's real error rate and speed, and a profile's existing numbers right themselves over the next few hundred presses of each key.
+- The Bigram chord says its widths and colors come from your recent typing, about the last 100 times you typed each pair, and its numbers are whole.
+- The Streak tile on the stats page, and the line beside Stats in the menu, kept showing a streak you had lost until your next run. Once a whole day goes by with no run, they now show it has ended.
+- The stats calendar works from the keyboard. Tab reaches it once, the arrow keys move a day or a week at a time, Home and End go to the first and last day, and Enter or Space opens the day. Each square tells a screen reader its date, runs and characters, and its tooltip says the same.
+- The speed trend's heading said it drew your last 30 runs, and it drew 100. It now says 100, as do the site map and the guide. A flagged run (over 250 wpm) is left out of it, as it is from the history chart, so one no longer squashes every real run into a strip at the bottom, and a line beside the heading says how many were left out, and how many runs the chart holds until it holds 100. A run with no speed no longer pushes your newest run off the right edge.
+- Recent runs listed every run as a 30-second test, because the timer's setting is kept with every run. A timed test still shows the length you chose; any other run shows how long it took, and By duration sorts on that. The little chart in each row, which always said "no per-word data", is gone.
+- Keys at a glance showed a "top speed" for each letter that was only its average times 1.2, a number nobody typed. It is gone, and "last speed", which was the average all along, is called average speed. A tap on a letter opens its numbers on a phone or tablet.
+- A flagged run (over 250 wpm) could set your best accuracy. It no longer can, just as it never could set your best speed, and a day's strip of hours leaves it out, as the day's own count always did. A best accuracy a flagged run set before this change stays as it is.
+- Personal bests by mode name book, idiom, poem and parable bests as Book, Idiom, Poem and Parable, not "book · total".
+- Slowest keys opens slowest first, as its heading says; it opened sorted by error rate. The character report's line no longer tells you to click a column header (it sorts with the buttons above it), and the per-finger chart no longer says its bars are cool and warm colors (the darker a bar, the slower the finger).
+- The calendar's Month and Week buttons say what they draw: 12 weeks and 2 weeks.
+- The stats page's contents no longer start with "Typing statistics", a heading only the printed report shows.
+- A profile backup made in the evening west of UTC is named for that day, not the next.
+- The stats page says what it means. Best accuracy and accuracy where it said "acc"; runs where the day strip's tooltips said sessions; samples where Slowest keys said hits; and each mode by its name, such as Your text or Poem, in History, Recent runs and the speed trend's tooltips, which showed the code's own names, such as "custom". The trend's tooltips read as a sentence, without "--" and "@". The missed words button says Clear, as its tooltip does, and a profile with less than a minute of typing says "under a minute in all", not "0 minutes".
+
+## 190 color themes in a grid, with favorites, a random theme and Follow my system (2026-11-01)
+
+- 130 new color themes, all my own, bring the total to 190: 82 light and 108 dark, from quiet papers and warm browns to cool blues and bright neon. Each one keeps its text readable on its panels and insets as well as on the page.
+- Settings → Look → Theme shows every theme as a card in a grid, in place of the long list. Each card has a small preview: the theme's background, typed text, the cursor in its accent color, text still to type, and its accent and second color. The theme in use has a heavier frame. Show Light, Dark or Favorites, or type part of a name to find one. The arrow keys move between the cards, and Enter or Space chooses one.
+- A star on each card adds the theme to your favorites. Favorites are saved with your profile.
+- Random theme after each run, in Settings, changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. It starts off.
+- Follow my system, in Settings, switches to your light theme or your dark theme when your device switches between light and dark, while the site is open or the next time you visit. It starts off. The button in the header still switches by hand.
+- The stylesheet every page waits for is about a fifth smaller than before, with three times the themes. It now holds only the Light and Dark themes; each other theme is a small file that a page loads only while you use it, before its first frame is drawn, so a page never shows the wrong theme first. The theme you use works offline too.
+
+## Ten more key sounds, four recorded sets, and a picture behind the page (2026-11-01)
+
+- Ten new key sounds made in the browser: Spring, Glass, Chime, Kalimba, Chip, Laser, Tick, Rain, Felt and Rim. They are under Settings, Sound theme, with the first ten, and the box under the picker plays each one as you type.
+- Four recorded sets in the same picker: a mechanical keyboard, a slim office keyboard, a typewriter and a laptop. Each key plays one of several real keystrokes, a little faster or slower each time, so a run does not sound like a loop. A set downloads one small file from this site the first time it is chosen. Until the file arrives, or if it cannot, a sound made in the browser plays instead, and Settings says so and what to do. Settings names who made the recording, and the license page credits all four.
+- A picture behind the page, under Settings, Look, Background: ten paintings and prints in the public domain from the Cleveland Museum of Art, from Hokusai's South Wind, Clear Sky to Church's Twilight in the Wilderness. It is off unless you choose one, and no picture is downloaded until you do. The picture fits a computer's screen or a phone held upright, and shows behind the page as soon as you pick it.
+- Dimming (Strong, Medium or Light) sets how much of the page color covers the picture, and Blur softens it. Faint text, the cursor and error colors turn a little brighter, or darker on a light theme, where they need to, so every word keeps the contrast the plain page must meet (4.5 to 1 for text, 3 to 1 for the cursor and rules) over any part of the picture, in every theme and in a theme you built.
+- The picture is left out when you print and in a high contrast mode, and it appears without a fade when your system asks for less motion.
+- The sound and the picture are saved with the profile, like the theme. They are not part of presets, which hold how a test behaves.
+
+## The small settings: a Caps Lock warning, readout styles, a recent average, reset, a settings file, more pace choices, how the text looks, and the on-screen keyboard (2026-11-01)
+
+- A line above the text says when Caps Lock is on, before a test or during one, and a screen reader says it once. It is on by default; Settings, While you type, Caps Lock warning turns it off.
+- The time, speed and accuracy above the text come in three styles, under Settings, While you type, Readout style: Text, as before; Bar, each number over a short bar that fills; and Corner, small numbers at the right end of the line.
+- Recent average, in the same place, shows your average speed, accuracy or both over your latest runs in that mode, up to ten, beside the timer.
+- Reset settings, under Start over, puts every setting back to its default after asking. Your runs, personal bests, presets, result tags and saved themes stay, and so do the keyboard layout, Emulate this layout and This device has a physical keyboard.
+- Export settings and Import settings, under Profile and data, Backup and transfer, save the settings alone to a small file and load them back, on this device or another.
+- The pace cursor can race your last run, your average today, or your best among the runs that carry a result tag you choose, beside your average, your best and a speed you choose.
+- Race your last try on Repeat, under Settings, While you type, Pace cursor: press Repeat and a pace cursor moves at the speed of the try you just finished. It starts off.
+- Settings shows the pace cursor's speed box only when A speed I choose is picked, and its tag only for a tag; the speed box used to show whatever was picked.
+- A new group in Settings, Look, How the text looks, with six choices, all off to start: smooth line scrolling, the current word on a soft band, flipped colors (the text to type bright, the typed text dim), colorful words in the theme's accent, a fade or a glow on each typed letter, and every line of a word test shown at once. None of them moves the text, colorful words stay easy to read in every theme, and a system set to reduce motion gets no sliding, fading or glow.
+- The on-screen keyboard can light each key for a moment as you press it, or nothing at all, besides the next key as before (Settings, Keyboard, What the keyboard lights), and Keyboard size draws it from half its width to all of it.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

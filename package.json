@@ -41,9 +41,11 @@
     "import-whitespace": "node scripts/check-import-whitespace.mjs",
     "import-extraction": "node scripts/check-import-extraction.mjs",
     "theme-persistence": "node scripts/check-theme-persistence.mjs",
+    "theme-grid": "node scripts/check-theme-grid.mjs",
     "lesson-resume": "node scripts/check-lesson-resume.mjs",
     "lesson-trends": "node scripts/check-lesson-trends.mjs",
     "stats-history": "node scripts/check-stats-history.mjs",
+    "stats-numbers": "node scripts/check-stats-numbers.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",
     "leaderboards": "node scripts/check-leaderboards.mjs",
@@ -94,6 +96,7 @@
     "sync-merge": "node scripts/check-sync-merge.mjs",
     "themes": "node scripts/check-themes.mjs",
     "look": "node scripts/check-look.mjs",
+    "sounds-backgrounds": "node scripts/check-sounds-backgrounds.mjs",
     "auth-session": "node scripts/check-auth-session.mjs",
     "account-card": "node scripts/check-account-card.mjs",
     "xp": "node scripts/check-xp.mjs",
@@ -104,6 +107,7 @@
     "results-card": "node scripts/check-results-card.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",
     "practice-shift": "node scripts/check-practice-shift.mjs",
+    "settings-page": "node scripts/check-settings-page.mjs",
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
     "search": "node scripts/check-search.mjs",
     "voice": "node scripts/check-voice.mjs",
@@ -120,7 +124,8 @@
     "own-text-words": "node scripts/check-own-text-words.mjs",
     "sync-engine": "node scripts/check-sync-engine.mjs",
     "tooltips": "node scripts/check-tooltips.mjs",
-    "resume-spot": "node scripts/check-resume-spot.mjs"
+    "resume-spot": "node scripts/check-resume-spot.mjs",
+    "small-settings": "node scripts/check-small-settings.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

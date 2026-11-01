@@ -1,5 +1,8 @@
 /* Keyboard heatmap — renders an SVG keyboard and colors each key by
-   error-rate or avg key time. Toggle via the `metric` arg. */
+   error-rate or avg key time. Toggle via the `metric` arg.
+
+   `keys` is stats/key-numbers.js's map: each key's lifetime samples,
+   errors and press time, not the adaptive model's capped store. */
 
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
@@ -8,7 +11,8 @@ const KEY_W = 38;
 const KEY_H = 38;
 const GAP = 4;
 
-export function renderKeyboard(svg, perKey, opts = {}) {
+export function renderKeyboard(svg, keys, opts = {}) {
+  const perKey = keys || {};
   const layout = opts.layout || "qwerty";
   const metric = opts.metric || "errorRate"; // errorRate | avgMs
   /* Rows come from the layout registry as cells with an x position in
@@ -38,6 +42,9 @@ export function renderKeyboard(svg, perKey, opts = {}) {
     totalSamples += e.n;
     if (e.n < 2) continue;
     keysWithData++;
+    /* A key with samples but no press time (every press was the first
+       of a run, or followed a long pause) has no speed to color. */
+    if (metric !== "errorRate" && !(e.sumMs > 0)) continue;
     const v = metric === "errorRate" ? (e.errors / e.n) : (e.sumMs / e.n);
     scores[ch] = v;
     if (v > max) max = v;
@@ -126,9 +133,13 @@ export function renderKeyboard(svg, perKey, opts = {}) {
 }
 
 function tipFor(label, e) {
-  return e
-    ? `<strong>${label}</strong><br>${e.n} samples · ${e.errors} errors · avg ${(e.sumMs / Math.max(1, e.n)).toFixed(0)} ms`
-    : `<strong>${label}</strong><br>No samples yet`;
+  if (!e) return `<strong>${label}</strong><br>No samples yet`;
+  const parts = [
+    `${e.n.toLocaleString()} ${e.n === 1 ? "sample" : "samples"}`,
+    `${e.errors.toLocaleString()} ${e.errors === 1 ? "error" : "errors"} (${(e.errorRate * 100).toFixed(1)}%)`,
+  ];
+  if (e.avgMs > 0) parts.push(`${e.avgMs} ms on average`);
+  return `<strong>${label}</strong><br>${parts.join(" · ")}`;
 }
 
 function mix(t) {

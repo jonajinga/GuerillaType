@@ -166,7 +166,7 @@
         </div>
 
         {# The word list. One native select with a group per kind,
-           because the registry carries forty language lists and a row
+           because the registry carries some sixty language lists and a row
            of buttons cannot; a native select also brings type-ahead and
            the phone's own picker. Shown while the words come from a
            list (time, words, zen, adaptive). #}
@@ -240,7 +240,7 @@
             <span class="more-menu__icon">{% inlineSvg "scale" %}</span>
             <span class="more-menu__label">Test rules</span>
           </button>
-          <a class="more-menu__item" role="menuitem" href="/settings/" tabindex="-1">
+          <a class="more-menu__item" role="menuitem" href="/settings/#typing-test" tabindex="-1">
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
             <span class="more-menu__label">Typing settings</span>
           </a>
@@ -476,7 +476,7 @@
         <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Strict space</span><span class="rules-row__hint">A space inside a word is always a mistake on that letter.</span></span><span class="toggle"><input type="checkbox" name="strictSpace"><span class="toggle__track"></span></span></label>
       </fieldset>
 
-      <p class="rules-dialog__foot"><a href="/settings/#test-behaviour">All test settings</a></p>
+      <p class="rules-dialog__foot"><a href="/settings/#typing-test">All test settings</a></p>
     </form>
   </dialog>
 
@@ -501,6 +501,13 @@
     <div class="tt-live-row">
       {% include "partials/practice/live-stats.njk" %}
       <p class="tt-focus-prompt">Click or press a key to start</p>
+      {# Caps Lock (Settings > Practice > Caps Lock warning, on by
+         default; plans/parity.md, section 1): filled by practice-boot.js
+         while Caps Lock is on, before a run or during one, and emptied
+         when it goes off. A status line, so a screen reader says it
+         once, politely; it floats in this line, so the text never
+         moves. #}
+      <p id="tt-caps" class="tt-caps" role="status"></p>
       {# A phone has no Esc key, and while a run is going the bar has
          scrolled away with the header. #}
       <button type="button" class="tt-live-end" data-tt-stop aria-label="End the test and see your results">{% inlineSvg "square" %}</button>
@@ -581,7 +588,19 @@
         var saved = {};
         try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
         /* The on-screen keyboard, when it was left on: its room now. */
-        if (saved.k) { var kb = d.getElementById("tt-live-keyboard"); if (kb) kb.hidden = false; }
+        if (saved.k) {
+          var kb = d.getElementById("tt-live-keyboard");
+          if (kb) {
+            kb.hidden = false;
+            /* Its size (Settings > Visual aids > Keyboard size), so its
+               room is the room it keeps. */
+            if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
+          }
+        }
+        /* How the text looks (util/text-look.js lookTokens): the same
+           tokens practice-boot.js puts on the stage, now, so nothing
+           changes color when it arrives. */
+        if (typeof saved.v === "string" && /^[a-z -]{1,80}$/.test(saved.v)) st.setAttribute("data-look", saved.v);
         var shape = /^[a-z]+$/.test(saved.c || "") ? saved.c : "line";
         var draw = function (target, cls, kind, mode) {
           var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
@@ -702,7 +721,8 @@
             if (words.length && pool.length > 1 && pool[0] === words[words.length - 1]) { tmp = pool[0]; pool[0] = pool[1]; pool[1] = tmp; }
             for (var m = 0; m < pool.length && words.length < n; m++) words.push(pool[m]);
           }
-          draw(words.join(" "), tape ? "tt-text--tape" : "", "", mode);
+          /* Every line of a word test, when Settings says so (a). */
+          draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full" : ""), "", mode);
           window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
           listen();
           return;

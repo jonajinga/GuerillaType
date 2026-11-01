@@ -633,7 +633,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   // The Settings row writes it.
   await kb.goto(`${B}/settings/`, { waitUntil: "networkidle" });
   const hasRow = await kb.isVisible("#pref-physicalKeyboard");
-  chk(hasRow, "P. Settings has the physical-keyboard row in the Auto-advance group");
+  chk(hasRow, "P. Settings has the physical-keyboard row (under Keyboard, This device, since 1 November 2026)");
   /* Everything below needs that row. Without the guard the first
      $eval throws a Playwright stack and the run dies with no counts
      at all, which is what a reverted-change check looks like and the

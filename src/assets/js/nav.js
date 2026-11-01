@@ -22,6 +22,7 @@
 import { sectionOf, pageKey } from "./nav-current.js";
 import { getActive } from "./profiles.js";
 import { levelFor } from "./engine/xp.js";
+import { currentStreak } from "./engine/public-summary.js";
 import { Analytics } from "./analytics.js";
 
 const doc = document;
@@ -243,7 +244,9 @@ function paintYouSummary() {
   const lt = (p && p.lifetime) || {};
   const parts = [];
   if ((lt.sessions || 0) > 0) {
-    const streak = lt.streakDays || 0;
+    /* As of today, not as of the last run: the stored count is only
+       rewritten when a run is saved (engine/public-summary.js). */
+    const streak = currentStreak(p);
     if (streak > 0) parts.push(`${streak}-day streak`);
     const xp = Number(lt.xp) || 0;
     if (xp > 0) parts.push(`level ${levelFor(xp).level.toLocaleString()}`);

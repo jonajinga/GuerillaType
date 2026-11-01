@@ -18,19 +18,19 @@ import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
-import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
+import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey } from "../engine/test-rules.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -189,6 +189,8 @@ function _practiceVolumeBucket(sessions) {
   return "1000+";
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
+import { icon } from "../util/icons.js";
+import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
 
 let _challengesCache = null;
 async function loadChallenges() {
@@ -289,6 +291,8 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
     live.setAttribute("data-show-wpm", liveSpeedOn(profile) ? "true" : "false");
     live.setAttribute("data-show-acc", prefs.showLiveAccuracy === true ? "true" : "false");
     live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
+    /* Readout style (plans/parity.md, section 1): text, bar or corner. */
+    live.setAttribute("data-style", liveStyleOf(prefs));
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
   /* Caret glide: settings.smoothCaret is the switch the Settings page
@@ -297,10 +301,95 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
   const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
+  /* How the text looks (plans/parity.md, section 1, group 3): tokens
+     on the stage that typing-surface.css reads. The inline script in
+     typing-shell.njk has put the same ones there before the first
+     paint (writeFirstTest keeps it told), so this changes nothing on
+     screen unless Settings changed since. */
+  const look = lookTokens(prefs);
+  if (look) stage.setAttribute("data-look", look);
+  else stage.removeAttribute("data-look");
+  if (prefs.colorfulWords === true) paintColorful();
 })();
+/* Colorful words: the accent, or as near to it as reads at 4.5:1 on
+   the page and on the current word's band (util/text-look.js), worked
+   out from the theme in use, and again whenever the theme changes (the
+   header's light and dark button, or a theme built in Settings). */
+function paintColorful() {
+  const read = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (k) => cs.getPropertyValue(k).trim();
+    const c = readableAccent(v("--accent"), v("--fg-0"), [v("--bg-0"), v("--bg-2")]);
+    if (c) stage.style.setProperty("--tt-colorful", c);
+    else stage.style.removeProperty("--tt-colorful");
+  };
+  read();
+  new MutationObserver(read).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+}
+/* Settings > How the text looks > Show all lines in word tests. */
+const allLinesOn = () => ((getActive() || profile).preferences || {}).showAllLines === true;
+function liveStyleOf(p) {
+  const v = p && p.liveStyle;
+  return v === "bar" || v === "corner" ? v : "text";
+}
+/* Caps Lock warning (Settings > Practice, on unless turned off; plans/
+   parity.md, section 1). Every key pressed on the page says whether
+   Caps Lock is on (KeyboardEvent.getModifierState), so the line above
+   the text follows it from the first key, before a run or during one;
+   the results card hides it (test-bar.css). Capture phase, so no other
+   handler can swallow the key first. The switch is read at boot and
+   again at the start of each run, never per key: reading the profile
+   parses all of it. */
+let capsWarn = prefs.capsLockWarning !== false;
+const capsEl = document.getElementById("tt-caps");
+let capsShown = false;
+function showCaps(on) {
+  on = !!(on && capsWarn);
+  if (!capsEl || on === capsShown) return;
+  capsShown = on;
+  capsEl.innerHTML = on ? `${icon("arrow-big-up-dash")}<span>Caps Lock is on</span>` : "";
+}
+if (capsEl) {
+  const fromKey = (e) => { if (e && typeof e.getModifierState === "function") showCaps(e.getModifierState("CapsLock")); };
+  document.addEventListener("keydown", fromKey, true);
+  document.addEventListener("keyup", fromKey, true);
+}
+/* The recent average beside the timer (Settings > Practice > Recent
+   average): the last ten runs in this mode, recorded before this one.
+   Shown only when chosen and when there is a run to average; set
+   before the run starts, while the row above the text is hidden. */
+function paintRecentAverage(p) {
+  const live = liveEl;
+  if (!live) return;
+  const want = (p.preferences || {}).showAverage;
+  const avg = want === "speed" || want === "acc" || want === "both" ? recentAverage(p, state.mode, 10) : null;
+  const acc = avg && avg.acc != null ? `${Math.round(avg.acc)}%` : "";
+  const value = !avg ? "" : want === "speed" ? String(Math.round(avg.wpm)) : want === "acc" ? acc : (acc ? `${Math.round(avg.wpm)} · ${acc}` : String(Math.round(avg.wpm)));
+  const runs = avg ? (avg.count === 1 ? "last run" : `last ${avg.count} runs`) : "";
+  const label = !avg ? "" : want === "speed" ? `wpm, ${runs}` : want === "acc" ? `accuracy, ${runs}` : (acc ? runs : `wpm, ${runs}`);
+  const v = live.querySelector("[data-live='avg']");
+  const l = live.querySelector("[data-live-label='avg']");
+  if (v) v.textContent = value;
+  if (l) l.textContent = label;
+  live.setAttribute("data-show-avg", value ? "true" : "false");
+}
+/* Bar readouts (Readout style: bar). Each bar's fill is a number from
+   0 to 1 in --fill, written only when it moves by a percent. The
+   speed bar fills toward the best speed recorded in this mode, or
+   100 wpm before there is one; set at the start of each run. */
+let barScaleWpm = 100;
+const barLast = { time: -1, wpm: -1, acc: -1 };
+function setBar(key, frac) {
+  const f = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) / 100;
+  if (barLast[key] === f || !liveEl) return;
+  barLast[key] = f;
+  const m = liveEl.querySelector(`.live-stats__metric--${key}`);
+  if (m) m.style.setProperty("--fill", String(f));
+}
 /* Script coverage for the active word list (look.js): a font without
-   Cyrillic or Vietnamese glyphs is swapped for one that has them, and
-   the swap is announced under the surface. */
+   the Cyrillic, Greek or Vietnamese glyphs, or without some letters of
+   the list's language, is swapped for one that has them, and the swap
+   is announced under the surface. */
 function reconcileFont() {
   const note = window.reconcileFontForWordlist ? window.reconcileFontForWordlist(state.language, prefs) : null;
   const el = document.getElementById("tt-font-notice");
@@ -312,7 +401,7 @@ let paceCaret = null;
    trimmed to the window, so the cost per tick is constant. */
 const burstQ = [];
 let warned = false;
-function onEngineTick({ wpm, ms }) {
+function onEngineTick({ wpm, accuracy, ms }) {
   updateTickerWpm(wpm);
   if (!engine) return;
   /* Frame rate, so: no lookup unless the readout is on, and no DOM
@@ -328,6 +417,13 @@ function onEngineTick({ wpm, ms }) {
       const v = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
       if (burstEl.textContent !== v) burstEl.textContent = v;
     }
+  }
+  if (liveEl && liveEl.dataset.style === "bar") {
+    const e = engine;
+    const timed = (e.mode === "time" || e.mode === "tape" || e.timed) && e.duration;
+    setBar("time", timed ? ms / e.duration : (e.targetArr && e.targetArr.length ? e.cursor / e.targetArr.length : 0));
+    setBar("wpm", wpm / barScaleWpm);
+    setBar("acc", (Number(accuracy) || 0) / 100);
   }
   const warnAt = Number(prefs.timeWarning) || 0;
   if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
@@ -1335,7 +1431,11 @@ function startEngine(target) {
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
     || state.mode === "quote" || state.mode === "idiom" || state.mode === "poem"
     || state.mode === "parable"
-    || (state.mode === "lesson" && lessonSetsText(state._lesson));
+    || (state.mode === "lesson" && lessonSetsText(state._lesson))
+    /* A word test shows whole too when Settings says so (How the text
+       looks > Show all lines in word tests); the first paint lays out
+       the same box (typing-shell.njk, tt:first-test "a"). */
+    || (state.mode === "words" && allLinesOn());
   textEl.classList.toggle("tt-text--full", !!isLongFormPre);
   // Apply the "reader" book-page styling to every literary target:
   // books, quotes, and corpus content (idioms / parables / poems) that
@@ -1463,6 +1563,9 @@ function startEngine(target) {
     strictSpace: rc.strictSpace,
     blindMode: rc.blindMode,
     indicateTypos: rc.indicateTypos,
+    /* Display only (How the text looks): the word the cursor is in is
+       marked for CSS. Read at boot, like the rest of that group. */
+    markWord: (profile.preferences || {}).highlightWord === true,
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
@@ -1517,9 +1620,31 @@ function startEngine(target) {
      every practice page on "Could not load". */
   {
     const paceProfile = getActive() || profile;
-    const paceWpm = paceTargetWpm(paceProfile, paceProfile.preferences || {}, state.mode);
+    const pacePrefs = paceProfile.preferences || {};
+    let paceWpm = paceTargetWpm(paceProfile, pacePrefs, state.mode, paceBestKeys(target));
+    /* Repeat with "Race your last try on Repeat" on (plans/parity.md,
+       section 1): this one run races the try just finished, in place of
+       the usual target. One use: the next run, of any kind, is back to
+       the usual one. */
+    const repeatWpm = state._repeatPaceWpm || 0;
+    state._repeatPaceWpm = 0;
+    if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
     if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
     window.__ttPaceCaret = paceCaret;
+  }
+  /* What else depends on the runs recorded so far, read fresh for the
+     same reason: the recent average, the speed bar's scale, and the
+     Caps Lock switch (plans/parity.md, section 1). Before engine.start,
+     while the line above the text is still hidden. */
+  {
+    const fresh = getActive() || profile;
+    capsWarn = (fresh.preferences || {}).capsLockWarning !== false;
+    if (!capsWarn) showCaps(false);
+    paintRecentAverage(fresh);
+    const best = runsInMode(fresh, state.mode).reduce((m, s) => Math.max(m, s.wpm), 0);
+    barScaleWpm = best > 0 ? best : 100;
+    barLast.time = barLast.wpm = barLast.acc = -1;
+    for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target);
   /* Typed into the test they were typed against, each at the moment it
@@ -1593,6 +1718,9 @@ function startEngine(target) {
   const forceVkbd = params.get("vkbd") === "1";
   if (prefs.showVirtualKeyboard) {
     mountLiveKeyboard(state.layout || "qwerty");
+    /* What it lights and how wide it is (Settings > Visual aids). */
+    setKeyboardMode(prefs.keyboardMode);
+    setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
     // target may be a string or paragraph array — derive first char.
     const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
@@ -1685,6 +1813,9 @@ function handleFinish(result) {
     else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen);
     state._spotSaved = reached;
   }
+  /* The speed a Repeat races, when that is turned on: this try's,
+     failed or not, since Repeat is offered either way. */
+  state._lastRunWpm = Number(result.wpm) || 0;
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
   result.lang = state.language;
@@ -3319,8 +3450,32 @@ window.ttRepeat = () => {
   if (state._lastTarget == null) return;
   state._repeatTarget = state._lastTarget;
   state._repeatAsked = true;
+  state._repeatPaceWpm = state._lastRunWpm || 0;
   window.ttRestart();
 };
+/* Every Repeat on the results card, a book page's and a segment's too
+   (they restart the same text their own way), carries the try's speed
+   to the next run for the pace cursor. Capture phase, so it is set
+   before the button's own handler starts that run. */
+document.addEventListener("click", (e) => {
+  if (e.target && e.target.closest && e.target.closest("#tt-repeat")) state._repeatPaceWpm = state._lastRunWpm || 0;
+}, true);
+
+/* The personal best the pace cursor's "best" races: for a test, its
+   setup's (engine/test-rules.js). None for practice. */
+function paceBestKeys(target) {
+  if (!(state.mode === "time" || state.mode === "words" || state.mode === "quote")) return null;
+  if (ranked || activeChallenge || state._wordPractice || !plainTest()) return null;
+  const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+  const rule = state._runRule || "standard";
+  const keys = [];
+  keys.push(testKey({
+    mode: state.mode,
+    length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : quoteBucket({ text }),
+    list: state.language, extras: state._extras || "", rule, layout: state.layout,
+  }));
+  return keys.filter(Boolean);
+}
 
 /* What the run on the page is, for the rules that decide whether it may
    set a personal best (engine/test-rules.js): a ranked run, practice (a
@@ -3457,7 +3612,7 @@ function layoutInputOptions() {
 }
 
 /* The word-list picker in the practice bar (typing-shell.njk). One
-   native select with a group per kind, so forty language lists cost
+   native select with a group per kind, so sixty-odd language lists cost
    one control. It only shows while the text comes from a word list. */
 function syncWordlistPicker() {
   const wrap = document.getElementById("tt-wordlist-pick");
@@ -3554,6 +3709,9 @@ function writeFirstTest() {
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
   const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
+  /* v and a: how the text looks (util/text-look.js), only when chosen,
+     so the record of someone who chose none is the one it always was. */
+  Object.assign(out, firstPaintLook(pr));
   /* u: the rule level when it is not standard, so the first paint names
      it in the bar (typing-shell.njk) rather than "standard" for a moment. */
   const rule = ruleNow();
@@ -3562,7 +3720,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.u;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.u;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}

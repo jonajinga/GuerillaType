@@ -1,6 +1,7 @@
 /* Contribution grid — GitHub-style. Phase 2.3 upgrade:
    - Cells are now interactive (click to drill down).
-   - Year / Month / Week views select what range the grid renders.
+   - The view selects how many weeks the grid draws: a year, 12 weeks or
+     2 weeks, the same spans as the d3 grid and the page's buttons.
    - Hourly heatmap (24×1) shown when a single day is drilled into.
 
    Public API:
@@ -9,13 +10,62 @@
        - dailyMap     profile.daily         { "YYYY-MM-DD": {sessions,timeMs,chars} }
        - onSelect     callback(iso) when a cell is clicked (used to open the
                       drill-down panel below)
-       - view         "year" | "month" | "week"  (default "year")
+       - view         "year" | "month" (12 weeks) | "week" (2 weeks),
+                      default "year"
        - anchorIso    optional anchor date for month/week views; defaults to
                       today
        - hourlyMap    profile.hourly        { "YYYY-MM-DDTHH": {…} }   used
                       by the per-day strip rendered separately. */
 
 const NS = "http://www.w3.org/2000/svg";
+
+/* The calendar from the keyboard, for both renderers (this one and
+   viz-contribution-d3.js). `cells` are the day squares in date order,
+   oldest first; `isoOf(cell)` gives a square's "YYYY-MM-DD".
+
+   One tab stop for the whole grid, not one per day: the square holding
+   the tab stop has tabindex 0 and every other -1, and the arrow keys
+   move it, Left and Right by a day, Up and Down by a week (staying put
+   at the edge of the grid), Home and End to the first and last day
+   drawn. Enter or Space opens the day, as a
+   click does, and a click moves the tab stop to the square clicked, so
+   the keyboard carries on from there. The grid starts on its last
+   square, today. Each square is a button whose name the caller has set
+   (the date, the runs and the characters), so a screen reader reading
+   the page square by square hears each day, and opens one with Enter. */
+export function wireDayKeys(cells, open, isoOf = (el) => el.getAttribute("data-day")) {
+  const list = Array.from(cells || []);
+  if (!list.length || typeof open !== "function") return;
+  let at = list.length - 1;
+  const move = (i, focus) => {
+    if (i < 0 || i >= list.length) return;
+    if (list[at]) list[at].setAttribute("tabindex", "-1");
+    at = i;
+    list[at].setAttribute("tabindex", "0");
+    if (focus) list[at].focus();
+  };
+  list.forEach((el, i) => {
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", i === at ? "0" : "-1");
+    el.addEventListener("click", () => { move(i, false); open(isoOf(el)); });
+    el.addEventListener("keydown", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      let to = null;
+      /* As the grid is drawn: each column is a week, Sunday at the top,
+         so up and down move a day and left and right a week. */
+      if (e.key === "ArrowUp") to = at - 1;
+      else if (e.key === "ArrowDown") to = at + 1;
+      else if (e.key === "ArrowLeft") to = at - 7;
+      else if (e.key === "ArrowRight") to = at + 7;
+      else if (e.key === "Home") to = 0;
+      else if (e.key === "End") to = list.length - 1;
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(isoOf(el)); return; }
+      else return;
+      e.preventDefault();
+      move(to, true);
+    });
+  });
+}
 
 export function renderContribution(svg, dailyMap, opts = {}) {
   const view = opts.view || "year";
@@ -28,10 +78,35 @@ export function renderContribution(svg, dailyMap, opts = {}) {
     : new Date();
   const onSelect = opts.onSelect || null;
 
-  if (view === "year") return renderYear(svg, dailyMap, onSelect, anchor, opts);
-  if (view === "month") return renderMonth(svg, dailyMap, onSelect, anchor);
-  if (view === "week") return renderWeek(svg, dailyMap, onSelect, anchor);
-  return renderYear(svg, dailyMap, onSelect, anchor, opts);
+  /* The page's buttons say "12 weeks" and "2 weeks" for these two, so
+     they draw twelve and two week columns. They drew a calendar month
+     and a calendar week, while the d3 grid drew twelve weeks and the
+     last fourteen days, under buttons that said Month and Week. */
+  const weeks = view === "month" ? 12 : view === "week" ? 2 : 53;
+  renderYear(svg, dailyMap, onSelect, anchor, { ...opts, weeks });
+  /* A grid that opens a day (the stats page, when d3 could not load)
+     works from the keyboard as the d3 one does. One with nothing to
+     open (the public profile) is left as it was. */
+  if (onSelect) {
+    const cells = Array.from(svg.querySelectorAll("rect[data-iso]"));
+    for (const c of cells) c.setAttribute("aria-label", dayName(c.getAttribute("data-iso"), (dailyMap || {})[c.getAttribute("data-iso")]));
+    wireDayKeys(cells, onSelect, (el) => el.getAttribute("data-iso"));
+  }
+}
+
+/* A day square's name: its date, its runs and its characters, and its
+   minutes when there is at least one. */
+let _nameFmt = null;
+export function dayName(iso, day) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  const fmt = (_nameFmt ||= new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
+  const date = fmt.format(new Date(y, (m || 1) - 1, d || 1));
+  const runs = Math.round(Number(day && day.sessions) || 0);
+  if (!runs) return `${date}: no runs`;
+  const chars = Math.round(Number(day.chars) || 0);
+  const mins = Math.round((Number(day.timeMs) || 0) / 60000);
+  return `${date}: ${runs} ${runs === 1 ? "run" : "runs"}, ${chars.toLocaleString()} ${chars === 1 ? "character" : "characters"}`
+    + (mins >= 1 ? `, ${mins} ${mins === 1 ? "minute" : "minutes"}` : "");
 }
 
 const bucket = (ms) => {
@@ -50,13 +125,23 @@ const bucket = (ms) => {
 function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
   const levelOf = typeof opts.levelOf === "function" ? opts.levelOf : (day) => bucket(day?.timeMs);
   const tipOf = typeof opts.tipOf === "function" ? opts.tipOf : null;
-  const cell = 11, gap = 2;
-  const cols = 53, rows = 7;
+  const cols = Math.max(1, Math.min(53, Math.round(Number(opts.weeks) || 53))), rows = 7;
+  /* Fewer weeks, bigger squares, drawn at their own size rather than
+     stretched across the box (the d3 grid does the same). */
+  const cell = cols >= 53 ? 11 : cols >= 12 ? 28 : 40;
+  const gap = cols >= 53 ? 2 : 4;
   const W = cols * (cell + gap) + 30;
   const H = rows * (cell + gap) + 18;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "contrib__svg");
   svg.innerHTML = "";
+  if (cols < 53) {
+    svg.style.width = W + "px";
+    svg.style.height = H + "px";
+    svg.style.maxWidth = "100%";
+  } else {
+    svg.style.width = svg.style.height = svg.style.maxWidth = "";
+  }
 
   // Walk the grid in LOCAL time so cells align with the local calendar
   // and lookup keys match the local-tz dailyMap keys produced by the
@@ -77,12 +162,8 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
       const y = r * (cell + gap);
       const rect = el("rect", { x, y, width: cell, height: cell, class: "contrib__cell", "data-level": String(lvl), "data-iso": iso, role: "button", tabindex: 0 });
       rect.setAttribute("data-tip", tipOf ? tipOf(iso, day) : day
-        ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
+        ? `<strong>${iso}</strong><br>${day.sessions} ${day.sessions === 1 ? "run" : "runs"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} characters`
         : `<strong>${iso}</strong><br>No activity`);
-      if (onSelect) {
-        rect.addEventListener("click", () => onSelect(iso));
-        rect.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(iso); } });
-      }
       svg.appendChild(rect);
     }
   }
@@ -93,94 +174,6 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
     t.textContent = label;
     svg.appendChild(t);
   });
-}
-
-function renderMonth(svg, dailyMap, onSelect, anchor) {
-  // Calendar grid for the anchor's month: 6 rows × 7 cols. Local-tz
-  // throughout so the grid aligns with the user's calendar.
-  const year = anchor.getFullYear();
-  const month = anchor.getMonth();
-  const first = new Date(year, month, 1);
-  const startDow = first.getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const cell = 36, gap = 4;
-  const cols = 7, rows = 6;
-  const W = cols * (cell + gap) + 8;
-  const H = rows * (cell + gap) + 26;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("class", "contrib__svg");
-  svg.innerHTML = "";
-
-  const dowLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  dowLabels.forEach((lbl, i) => {
-    const t = el("text", { x: i * (cell + gap) + cell / 2, y: 12, class: "chart__tick", "text-anchor": "middle" });
-    t.textContent = lbl;
-    svg.appendChild(t);
-  });
-
-  for (let i = 0; i < rows * cols; i++) {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
-    const dayNum = i - startDow + 1;
-    if (dayNum < 1 || dayNum > daysInMonth) continue;
-    const d = new Date(year, month, dayNum);
-    const iso = ymdLocal(d);
-    const day = dailyMap[iso];
-    const lvl = bucket(day?.timeMs);
-    const x = c * (cell + gap);
-    const y = r * (cell + gap) + 18;
-    const rect = el("rect", { x, y, width: cell, height: cell, class: "contrib__cell contrib__cell--lg", "data-level": String(lvl), "data-iso": iso, role: "button", tabindex: 0 });
-    rect.setAttribute("data-tip", day
-      ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
-      : `<strong>${iso}</strong><br>No activity`);
-    if (onSelect) {
-      rect.addEventListener("click", () => onSelect(iso));
-      rect.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(iso); } });
-    }
-    svg.appendChild(rect);
-    const lbl = el("text", { x: x + 5, y: y + 14, class: "chart__tick contrib__cell-num" });
-    lbl.textContent = String(dayNum);
-    svg.appendChild(lbl);
-  }
-}
-
-function renderWeek(svg, dailyMap, onSelect, anchor) {
-  // Anchor week (Sunday → Saturday containing anchor) in local time.
-  const dow = anchor.getDay();
-  const start = new Date(anchor);
-  start.setDate(start.getDate() - dow);
-
-  const cell = 86, gap = 6;
-  const cols = 7, rows = 1;
-  const W = cols * (cell + gap);
-  const H = rows * (cell + gap) + 26;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("class", "contrib__svg");
-  svg.innerHTML = "";
-
-  const dowLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  for (let c = 0; c < 7; c++) {
-    const d = new Date(start);
-    d.setDate(d.getDate() + c);
-    const iso = ymdLocal(d);
-    const day = dailyMap[iso];
-    const lvl = bucket(day?.timeMs);
-    const x = c * (cell + gap);
-    const y = 18;
-    const rect = el("rect", { x, y, width: cell, height: cell * 0.55, class: "contrib__cell contrib__cell--lg", "data-level": String(lvl), "data-iso": iso, role: "button", tabindex: 0 });
-    rect.setAttribute("data-tip", day
-      ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
-      : `<strong>${iso}</strong><br>No activity`);
-    if (onSelect) {
-      rect.addEventListener("click", () => onSelect(iso));
-      rect.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(iso); } });
-    }
-    svg.appendChild(rect);
-    const lbl = el("text", { x: x + cell / 2, y: 12, class: "chart__tick", "text-anchor": "middle" });
-    lbl.textContent = `${dowLabels[c]} ${d.getDate()}`;
-    svg.appendChild(lbl);
-  }
 }
 
 /* Per-day hourly strip — 24 columns, rendered into a separate <svg>
@@ -200,7 +193,7 @@ export function renderDayStrip(svg, hourlyMap, iso) {
     const x = h * (cell + gap);
     const rect = el("rect", { x, y: 0, width: cell, height: cell, class: "contrib__cell", "data-level": String(lvl) });
     rect.setAttribute("data-tip", e
-      ? `<strong>${h}:00</strong><br>${e.sessions} session${e.sessions === 1 ? "" : "s"} · ${(e.timeMs / 60_000).toFixed(0)} min`
+      ? `<strong>${h}:00</strong><br>${e.sessions} ${e.sessions === 1 ? "run" : "runs"} · ${(e.timeMs / 60_000).toFixed(0)} min`
       : `<strong>${h}:00</strong><br>No activity`);
     svg.appendChild(rect);
     if (h % 3 === 0) {

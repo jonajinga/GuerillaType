@@ -196,7 +196,8 @@ export function recordSession(result, modelSerialized, link) {
        the floor, and never a flagged run. A faster run replaces the
        record; a tie stays with the earlier run, as sync/merge.js has
        it. The lifetime best is the fastest counted test of any setup,
-       and the best accuracy of one, under names of their own: the old
+       and the best accuracy of one (a flagged run sets neither, as it
+       sets nothing else), under names of their own: the old
        bestWpm and bestAccuracy, which any run could set and the old
        mode bests beside them, were removed for everyone in schema 7
        (storage.js) and are not read here or anywhere. */
@@ -350,14 +351,18 @@ export function recordSession(result, modelSerialized, link) {
     // Hourly bucket — same shape as daily, keyed by local-tz
     // "YYYY-MM-DDTHH" so the contribution drill-down columns line up
     // with the user's actual clock (a 9 PM local session lands in the
-    // 21:00 column, not 02:00 of the next day).
-    p.hourly = p.hourly || {};
-    const hourKey = localHourKey(new Date(entry.at));
-    const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
-    hr.sessions++;
-    hr.timeMs += result.ms || 0;
-    hr.chars += entry.chars;
-    p.hourly[hourKey] = hr;
+    // 21:00 column, not 02:00 of the next day). Like the daily bucket,
+    // it leaves a flagged run out: the day's hours should add up to the
+    // day.
+    if (!entry.suspect) {
+      p.hourly = p.hourly || {};
+      const hourKey = localHourKey(new Date(entry.at));
+      const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
+      hr.sessions++;
+      hr.timeMs += result.ms || 0;
+      hr.chars += entry.chars;
+      p.hourly[hourKey] = hr;
+    }
 
     // Lesson results — append a per-lesson trend entry when this session
     // came from a lesson. Index it for fast lookup by lessonId.

@@ -25,6 +25,7 @@ import { htmlEscape } from "../util/dom.js";
 import { localDayIso } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
+import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 
 export const PAGE_SIZE = 50;
@@ -42,7 +43,7 @@ const COLUMNS = [
   ["len", "Length", "l"],
   ["wpm", "wpm", "r"],
   ["raw", "raw", "r"],
-  ["acc", "acc", "r"],
+  ["acc", "accuracy", "r"],
   ["cons", "cons", "r"],
   ["chars", "chars", "r"],
   ["cs", "c / i / e / m", "r"],
@@ -278,7 +279,7 @@ export function mountHistory(root, sessions, opts = {}) {
 
   root.innerHTML = `
     <form class="history__filters" data-history-filters aria-label="Filter history">
-      <label class="history__field"><span>Mode</span><select name="mode" data-filter="mode"><option value="">all</option>${modes.map((m) => `<option value="${htmlEscape(m)}">${htmlEscape(m)}</option>`).join("")}</select></label>
+      <label class="history__field"><span>Mode</span><select name="mode" data-filter="mode"><option value="">all</option>${modes.map((m) => `<option value="${htmlEscape(m)}">${htmlEscape(modeName(m))}</option>`).join("")}</select></label>
       <label class="history__field"><span>List</span><select name="lang" data-filter="lang"><option value="">all</option>${langs.map((m) => `<option value="${htmlEscape(m)}">${htmlEscape(m)}</option>`).join("")}</select></label>
       <label class="history__field"><span>Length</span><select name="len" data-filter="len"><option value="">any</option>${lens.map((l) => `<option value="${htmlEscape(l)}">${htmlEscape(lenLabel(l))}</option>`).join("")}</select></label>
       <label class="history__field"><span>From</span><input type="date" name="from" data-filter="from"></label>
@@ -347,7 +348,7 @@ export function mountHistory(root, sessions, opts = {}) {
           const o = document.createElement("option");
           o.value = v;
           o.dataset.missing = "";
-          o.textContent = `${k === "len" ? lenLabel(v) : v} (no runs)`;
+          o.textContent = `${k === "len" ? lenLabel(v) : k === "mode" ? modeName(v) : v} (no runs)`;
           el.appendChild(o);
         }
       }
@@ -389,7 +390,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const csText = r.cs ? r.cs.join(" / ") : '<span class="muted">not kept</span>';
     return `<tr data-history-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
-      <td>${htmlEscape(r.mode)}</td>
+      <td>${htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${Math.round(r.wpm)}${r.suspect ? ' <span title="flagged: over 250 wpm">⚠</span>' : ""}</td>

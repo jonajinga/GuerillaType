@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, setLiveSpeed } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, setLiveSpeed, resetSettings, exportSettings, importSettings } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -8,7 +8,11 @@ import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
+import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
+import { mountSettingsPage } from "./settings-page.js";
+import { TAGS } from "../engine/social.js";
+import { firstPaintLook } from "../util/text-look.js";
 
 Analytics.settingsViewed({});
 
@@ -98,6 +102,53 @@ $("#profile-import").addEventListener("change", async (e) => {
   catch (err) { toast(err.message || "This file could not be imported. Choose a backup saved from GuerillaType.", "bad"); }
 });
 
+/* Settings alone, as a file, and back to the defaults (plans/parity.md,
+   section 1). Both change many settings at once, the theme among them,
+   so the page reloads afterwards: every part of it, the header's theme
+   included, then reads the profile afresh. The sentence that says what
+   happened is kept for the reloaded page (sessionStorage, this tab
+   only) and shown there. */
+const NOTE_KEY = "tt:settings-note";
+function reloadWith(note) {
+  try { sessionStorage.setItem(NOTE_KEY, note); } catch {}
+  patchFirstTest();
+  location.reload();
+}
+/* A theme preset the change cleared or set reaches the key the
+   pre-paint script reads, as a theme from sync does (sync/engine.js,
+   refreshTheme), so the reloaded page paints in it from the first
+   frame. */
+function settleTheme(before) {
+  const now = (getActive().preferences || {}).themePreset || "";
+  if (now === before) return;
+  try {
+    if (now) localStorage.setItem("tt:theme", now);
+    else localStorage.removeItem("tt:theme");
+  } catch {}
+}
+try {
+  const note = sessionStorage.getItem(NOTE_KEY);
+  if (note) { sessionStorage.removeItem(NOTE_KEY); toast(note); }
+} catch {}
+$("#settings-export").addEventListener("click", () => {
+  exportSettings();
+  Analytics.prefToggled({ key: "settingsFile", value: "export" });
+});
+$("#settings-import-button").addEventListener("click", () => $("#settings-import").click());
+$("#settings-import").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  e.target.value = "";
+  const before = (getActive().preferences || {}).themePreset || "";
+  try {
+    const { count } = await importSettings(f);
+    settleTheme(before);
+    Analytics.prefToggled({ key: "settingsFile", value: "import" });
+    reloadWith(`Loaded ${count} setting${count === 1 ? "" : "s"} from the file.`);
+  } catch (err) {
+    toast(err.message || "This file could not be read. Choose a file saved with Export settings.", "bad");
+  }
+});
+
 // Practice settings
 const setLang = $("#set-language");
 const setLayout = $("#set-layout");
@@ -137,13 +188,13 @@ bindSetting(setSmoothCaret, "smoothCaret");
 
 /* v2 preferences — same pattern as settings, but lives in
    profile.preferences instead of profile.settings. Mirrored to the
-   #pref-<key> inputs from the new "Typing assists" / "Visual aids" /
-   "Reporting cadence" / "Sound" sections. */
+   #pref-<key> inputs, wherever on the page their rows sit. */
 /* stopOnError is no longer in this list: it stopped being a boolean
    ("off" | "word" | "letter") and has its own two-control wiring
    further down, bindStopOnError(). */
 const PREF_BOOLS = [
   "forgiveErrors", "spaceSkipsWords",
+  "capsLockWarning",   // on by default: see DEFAULT_ON below
   "singleKeyShortcutsOff",   // the ? and / keys; WCAG 2.1.4
   /* Test behaviour card. */
   "lazyMode", "strictSpace", "blindMode",
@@ -160,6 +211,11 @@ const PREF_BOOLS = [
      decision 15: while typing, only the timer or the words left). */
   "showLiveAccuracy", "showLiveBurst",
   "haptics",   // a buzz on a mistake (decision 38)
+  /* Follow my system (theme-auto.js). Off until turned on. */
+  "themeFollowSystem",
+  "paceRepeat",   // a pace cursor at the last try's speed on Repeat
+  /* How the text looks (util/text-look.js), every one off by default. */
+  "smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines",
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
   /* M7a look and feel. */
@@ -167,16 +223,43 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* Test behaviour card. */
   "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
   /* What a screen reader hears during a test (a11y/test-reader.js). */
-  "readAloud"];
+  "readAloud",
+  /* Random theme after each run (theme-auto.js): "off" until chosen. */
+  "randomTheme",
+  /* The background picture, its dimming and its blur (look.js). */
+  "background", "backgroundDim", "backgroundBlur",
+  /* Readouts (plans/parity.md, section 1): their style, and the recent
+     average beside the timer. */
+  "liveStyle", "showAverage",
+  /* The tag a "best among runs with a tag" pace cursor measures. */
+  "paceCaretTag",
+  /* How the text looks: the effect on each typed letter. */
+  "typedEffect",
+  /* What the on-screen keyboard lights (viz/live-keyboard.js). */
+  "keyboardMode"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
+/* The pace cursor's tag choices are the result tags, in their own
+   order (engine/social.js), so the select is filled from that list
+   before anything reads or binds it. */
+{
+  const tagSel = document.getElementById("pref-paceCaretTag");
+  if (tagSel && !tagSel.options.length) {
+    for (const t of TAGS) {
+      const o = document.createElement("option");
+      o.value = t.id;
+      o.textContent = t.label;
+      tagSel.append(o);
+    }
+  }
+}
 function syncPreferences() {
   const p = getActive();
   const prefs = p.preferences || {};
   // Preferences that default to ON instead of OFF when undefined.
   // Each is true unless explicitly set to false in the profile.
-  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll"]);
+  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll", "capsLockWarning"]);
   PREF_BOOLS.forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (!el) return;
@@ -200,8 +283,8 @@ function syncPreferences() {
     const el = document.getElementById(`pref-${k}`);
     if (el && document.activeElement !== el) el.value = tc[k] ? String(tc[k]) : "";
   });
-  /* One preference, two controls: the old switch under Typing assists
-     (on = "letter") and the three-way select in Test behaviour. */
+  /* One preference, two controls: the old switch, "Stop cursor on
+     error" (on = "letter"), and the three-way select, Stop on error. */
   const soeBox = document.getElementById("pref-stopOnError");
   if (soeBox) soeBox.checked = tc.stopOnError === "letter";
   const soeSel = document.getElementById("pref-stopOnErrorMode");
@@ -240,6 +323,28 @@ function bindPreference(el, key, parse = (v) => v) {
 }
 PREF_BOOLS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
 PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
+/* The practice page draws its first paint before any module loads,
+   from tt:first-test (partials/practice/typing-shell.njk), and keeps
+   that record up to date at every visit. A change made here reaches it
+   at once, so the next practice page paints the text as it will stay,
+   with no color change or growing box when its script arrives. */
+function patchFirstTest() {
+  try {
+    const KEY = "tt:first-test";
+    const had = localStorage.getItem(KEY);
+    const rec = JSON.parse(had || "{}") || {};
+    for (const k of FIRST_PAINT_KEYS) delete rec[k];
+    Object.assign(rec, firstPaintLook(getActive().preferences || {}));
+    const json = JSON.stringify(rec);
+    if (json === (had || "{}") || (had == null && json === "{}")) return;
+    localStorage.setItem(KEY, json);
+  } catch {}
+}
+const FIRST_PAINT_KEYS = ["v", "a", "z"];
+["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard"].forEach((k) => {
+  const el = document.getElementById(`pref-${k}`);
+  if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
+});
 bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
 Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
   const n = parseInt(v, 10);
@@ -308,35 +413,20 @@ AUTO_ADVANCE_KEYS.forEach((k) => {
 });
 syncAutoAdvance();
 
-// Theme preset — persists separately from the light/dark toggle and
-// applies live so the user can preview changes.
-const themePreset = document.getElementById("pref-themePreset");
-const themePresetCurrent = (getActive().preferences || {}).themePreset || "";
-if (themePreset) {
-  themePreset.value = themePresetCurrent;
-  if (themePresetCurrent) document.documentElement.setAttribute("data-theme", themePresetCurrent);
-  themePreset.addEventListener("change", () => {
-    const v = themePreset.value;
-    updateActive((p) => {
-      p.preferences = p.preferences || {};
-      p.preferences.themePreset = v;
-      /* A preset chosen here replaces a built theme, whose inline
-         tokens would otherwise cover it (see util/custom-theme.js). */
-      if (v && isCustomThemeChoice(p.preferences)) p.preferences.theme = null;
-      return p;
-    });
-    if (v) {
-      liftCustomTheme();
-      document.documentElement.setAttribute("data-theme", v);
-      try { localStorage.setItem("tt:theme", v); } catch {}
-    } else {
-      // Revert to the saved light/dark toggle.
-      const sys = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", sys);
-      try { localStorage.removeItem("tt:theme"); } catch {}
-    }
-    Analytics.themeChanged({ theme: v || "system" });
-  });
+/* The theme grid (settings-themes.js). Choosing a card saves it as the
+   profile's theme and puts it on at once, so the page is the preview. */
+const themeGrid = mountThemeGrid({ onChoose: (id) => broadcastPref("themePreset", id) });
+/* A theme built in Settings covers the chosen card; the grid looks
+   again after the builder's buttons have done their work. */
+{
+  const builder = document.getElementById("theme-builder");
+  if (builder && themeGrid) builder.addEventListener("click", () => setTimeout(themeGrid.refresh, 0));
+}
+/* Follow my system acts as soon as it is switched on: theme-auto.js,
+   running on every page, hears this once the switch has saved. */
+{
+  const follow = document.getElementById("pref-themeFollowSystem");
+  if (follow) follow.addEventListener("change", () => setTimeout(() => window.dispatchEvent(new Event("gt:theme-follow")), 0));
 }
 
 // Typing-font preview: apply immediately so the user sees the change
@@ -375,6 +465,24 @@ if (fontPicker) {
     local.addEventListener("change", save);
     local.addEventListener("input", save);
   }
+  /* Keyboard size: a fraction of the keyboard's full width, shown and
+     chosen as a percent. */
+  const kbSize = document.getElementById("pref-keyboardSize");
+  const kbOut = document.getElementById("pref-keyboardSize-out");
+  if (kbSize) {
+    const show = () => { if (kbOut) kbOut.textContent = kbSize.value + "%"; };
+    const cur = Number(prefs().keyboardSize);
+    kbSize.value = String(Math.round((cur >= 0.5 && cur <= 1 ? cur : 1) * 100));
+    show();
+    const save = () => {
+      const v = Math.max(50, Math.min(100, parseInt(kbSize.value, 10) || 100)) / 100;
+      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.keyboardSize = v; return p; });
+      show();
+      patchFirstTest();
+    };
+    kbSize.addEventListener("input", save);
+    kbSize.addEventListener("change", save);
+  }
   const ranges = [["fontSize", (v) => v.toFixed(1) + " rem", 1.8], ["maxLineWidth", (v) => v + " ch", 120]];
   ranges.forEach(([key, fmt, dflt]) => {
     const el = document.getElementById("pref-" + key);
@@ -402,10 +510,25 @@ if (fontPicker) {
       show();
     });
   });
-  /* Pace caret: the custom speed row only matters for "custom". */
+  /* Pace caret: the custom speed row only matters for "custom", and
+     the tag row only for "tag". */
   const pace = document.getElementById("pref-paceCaret");
   const paceRow = document.getElementById("pref-paceCaretWpm-row");
   const paceWpm = document.getElementById("pref-paceCaretWpm");
+  const tagRow = document.getElementById("pref-paceCaretTag-row");
+  const tagSel = document.getElementById("pref-paceCaretTag");
+  if (pace && tagRow && tagSel) {
+    const syncTag = () => {
+      tagRow.hidden = pace.value !== "tag";
+      /* A tag chosen for the first time is saved as it shows, so the
+         pace cursor measures the tag the page names. */
+      if (pace.value === "tag" && !prefs().paceCaretTag && tagSel.value) {
+        updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.paceCaretTag = tagSel.value; return p; });
+      }
+    };
+    syncTag();
+    pace.addEventListener("change", syncTag);
+  }
   if (pace && paceRow && paceWpm) {
     const sync = () => { paceRow.hidden = pace.value !== "custom"; };
     paceWpm.value = String(prefs().paceCaretWpm || 60);
@@ -444,6 +567,33 @@ if (fontPicker) {
       });
       const themeSel = document.getElementById("pref-soundTheme");
       if (themeSel) themeSel.addEventListener("change", () => S.playKey());
+      /* Under the picker: who recorded the chosen set and under which
+         license (CC BY asks for the credit where the sound is used),
+         or, when its file could not be loaded, what plays instead. */
+      const credit = document.getElementById("pref-soundTheme-credit");
+      const paintCredit = async () => {
+        if (!credit || !themeSel) return;
+        const id = themeSel.value;
+        const row = S.SOUND_THEMES.find((t) => t.id === id);
+        if (!row || row.kind !== "recorded") { credit.hidden = true; credit.textContent = ""; return; }
+        const state = await S.loadSoundSet(id);
+        if (themeSel.value !== id) return;
+        credit.textContent = "";
+        if (state === "failed") {
+          const fb = S.SOUND_THEMES.find((t) => t.id === row.fallback);
+          credit.textContent = `This set did not load, so the ${fb ? fb.name : "Click"} sound plays instead. Check your connection, then choose the set again.`;
+        } else {
+          const c = row.credit;
+          const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; a.textContent = text; return a; };
+          credit.append(
+            `Recorded by ${c.by} (`, link(c.url, c.title), " on OpenGameArt), ",
+            link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
+            ". Cut into single keys for this site.");
+        }
+        credit.hidden = false;
+      };
+      if (themeSel) themeSel.addEventListener("change", paintCredit);
+      paintCredit();
       box.addEventListener("keydown", (e) => {
         if (e.key === "Backspace") S.playMistake();
         else if (e.key.length === 1) S.playKey();
@@ -451,18 +601,28 @@ if (fontPicker) {
     }).catch(() => {});
   }
 })();
-// Theme preset: same pattern. When the user picks a preset inside
-// the modal iframe, both iframe and parent update.
-const themePicker = document.getElementById("pref-themePreset");
-if (themePicker) {
-  themePicker.addEventListener("change", () => {
-    const v = themePicker.value || "";
-    if (v) document.documentElement.setAttribute("data-theme", v);
-    else document.documentElement.removeAttribute("data-theme");
-    broadcastPref("themePreset", v);
+/* Background picture: shown live behind this page as soon as it is
+   chosen (bindPreference has saved it by the time this runs, since it
+   was bound first), with its credit under the picker. The dimming and
+   blur rows only matter with a picture, so they show only then. */
+(function bindBackground() {
+  const pick = document.getElementById("pref-background");
+  if (!pick) return;
+  const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur"];
+  const sync = () => {
+    const on = !!pick.value;
+    ["pref-backgroundDim-row", "pref-backgroundBlur-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+    document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
+  };
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => {
+      sync();
+      if (window.applyBackground) window.applyBackground(getActive().preferences || {});
+    });
   });
-}
-
+  sync();
+})();
 // Quota hint + visual bar (5 MB cap is the typical localStorage origin floor).
 const hint = $("#quota-hint");
 const fill = $("#quota-fill");
@@ -474,6 +634,20 @@ hint.textContent = `${usedKb} KB used · ${pct.toFixed(2)}% of ~5 MB cap`;
 if (fill) fill.style.width = Math.max(1.5, pct) + "%";
 
 // Danger zone
+$("#reset-settings").addEventListener("click", async () => {
+  const ok = await confirmModal({
+    title: "Reset every setting?",
+    message: "Every setting on this page goes back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.",
+    confirmLabel: "Reset settings",
+    danger: true,
+  });
+  if (!ok) return;
+  const before = (getActive().preferences || {}).themePreset || "";
+  if (!resetSettings()) { toast("Not reset: this browser has no room left. Export a backup, then delete a profile you no longer need.", "bad"); return; }
+  settleTheme(before);
+  Analytics.prefToggled({ key: "resetSettings", value: true });
+  reloadWith("Every setting is back to its default.");
+});
 $("#reset-model").addEventListener("click", async () => {
   const ok = await confirmModal({
     title: "Forget which keys give you trouble?",
@@ -561,6 +735,11 @@ $("#reset-all").addEventListener("click", async () => {
 syncProfileSelect();
 syncSettings();
 
+/* Search, the list of categories, changed markers and Reset, links to a
+   setting, Start here and the preview (settings-page.js). Mounted now,
+   when every control shows the profile's values. */
+const settingsPage = mountSettingsPage();
+
 /* Presets and result tags (M9). Applying a preset changes a couple of
    dozen settings at once, so the cards get a way to repaint every
    control from the profile: the same sync functions the page runs at
@@ -580,13 +759,25 @@ function refreshAll() {
   }
   const paceWpm = document.getElementById("pref-paceCaretWpm");
   if (paceWpm) paceWpm.value = String(prefs.paceCaretWpm || 60);
+  const kbSize = document.getElementById("pref-keyboardSize");
+  const kbOut = document.getElementById("pref-keyboardSize-out");
+  const kb = Number(prefs.keyboardSize);
+  if (kbSize) kbSize.value = String(Math.round((kb >= 0.5 && kb <= 1 ? kb : 1) * 100));
+  if (kbOut && kbSize) kbOut.textContent = kbSize.value + "%";
   const pace = document.getElementById("pref-paceCaret");
   const paceRow = document.getElementById("pref-paceCaretWpm-row");
   if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
+  const tagRow = document.getElementById("pref-paceCaretTag-row");
+  if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
   if (window.applyTypingSizing) window.applyTypingSizing(prefs);
   if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+  patchFirstTest();
+  settingsPage.refresh();
 }
-import("./settings-personal.js").then((m) => m.mountPersonal({ refresh: refreshAll })).catch((e) => console.warn("[settings] presets and tags", e));
+/* Presets and tags fill in after the page has opened; a #link to a
+   setting below them is settled again once they have (settings-page.js
+   keeps it in place unless the person has moved). */
+import("./settings-personal.js").then((m) => { m.mountPersonal({ refresh: refreshAll }); settingsPage.settle(); }).catch((e) => console.warn("[settings] presets and tags", e));
 
 /* The Account card is only in builds with accounts switched on, and its
    code is only fetched when the card is on the page. */

@@ -8,9 +8,11 @@
  * would have been hopeless. So a theme is now one row of data here,
  * and everything else is generated from it:
  *
- *   - the CSS token block, by eleventy.config.js, which calls
+ *   - the CSS: Light and Dark by eleventy.config.js, which calls
  *     themesCss() and splices the result in right after tokens.css
- *     so the base light/dark tokens cascade underneath;
+ *     so the base light/dark tokens cascade underneath, and every
+ *     other theme as a file of its own, themeFiles(), loaded only
+ *     while it is in use (see DEFAULT_THEMES below);
  *   - both pickers, which loop over `themes` in Nunjucks;
  *   - the brand-mark swap and the picker's light/dark grouping in
  *     main.js, which read the generated data-theme-mode attribute
@@ -109,6 +111,48 @@ function ensureContrast(colour, bg, target, toward) {
    Anything the palette does not supply is derived in expand(). */
 const T = (row) => row;
 
+/* GuerillaType's own palettes (plans/parity.md, section 5; 1 November
+   2026). A row names only what makes the theme itself: the paper, the
+   ink and the accent, a second color when it has one, and its own good,
+   bad or warn where the defaults below would clash with it. own() fills
+   in the rest before expand() ever sees the row:
+     - the panel a small step from the paper toward the ink, and the
+       inset a larger one, so the flat look has surfaces to fill;
+     - secondary text and untyped text strong enough to read on the
+       inset, the surface nearest the ink, and so on every surface (the
+       upstream palettes promise only the paper; check-themes holds our
+       own rows to all three);
+     - the accent and the wrong-key color readable on the panel too;
+     - good, bad, warn and a blue focus ring tuned for light or dark
+       paper.
+   Every name and every color here was chosen for this site. None was
+   taken from MonkeyType or any other site's theme list. */
+const OWN_DEFAULTS = {
+  light: { good: "#2B7A3D", bad: "#B8322A", warn: "#8A6410", focus: "#1F5FD1" },
+  dark: { good: "#7FCB8A", bad: "#F2766B", warn: "#E5BF66", focus: "#6FA4F5" },
+};
+function own(id, name, mode, bg, fg, accent, more = {}) {
+  const dark = mode === "dark";
+  const d = OWN_DEFAULTS[mode];
+  const bgAlt = more.bgAlt || mix(bg, fg, dark ? 0.06 : 0.045);
+  const bgInset = more.bgInset || mix(bg, fg, dark ? 0.11 : 0.09);
+  const onInset = (c) => ensureContrast(c, bgInset, 4.6, fg);
+  const onPanel = (c) => ensureContrast(c, bgAlt, 3.1, fg);
+  return T({
+    id, name, mode, family: "GuerillaType",
+    bg, bgAlt, bgInset, fg,
+    fgSoft: onInset(more.fgSoft || mix(fg, bg, 0.2)),
+    muted: onInset(more.muted || mix(fg, bg, 0.4)),
+    border: onPanel(more.border || mix(bg, fg, 0.42)),
+    accent: onPanel(accent),
+    secondary: more.secondary || d.focus,
+    good: more.good || d.good,
+    bad: onPanel(more.bad || d.bad),
+    warn: more.warn || d.warn,
+    focus: more.focus || d.focus,
+  });
+}
+
 const themes = [
   /* -- the two originals, the same as tokens.css. Black and white since
      31 October 2026 (plans/app.md, decision 4): white paper, neutral
@@ -137,6 +181,144 @@ const themes = [
     bg: "#000000", bgAlt: "#000000", bgInset: "#1C1C1C", fg: "#FFFFFF", fgSoft: "#EAEAEA", muted: "#C0C0C0",
     border: "#9A9A9A", accent: "#FFD700", good: "#3CFF7A", bad: "#FF5C5C", warn: "#FFD700", focus: "#4DA3FF" }),
 
+  /* -- GuerillaType's own palettes, 1 November 2026: light papers.
+     Fields after the id and name: mode, paper, ink, accent, then any
+     extras. Warm papers first, then pinks and lilacs, blues, greens,
+     yellows, grays, and the bold ones last. -- */
+  own("bond-paper", "Bond Paper", "light", "#F7F5EF", "#22201C", "#2F5D8A", { secondary: "#9A4B2F" }),
+  own("oat-milk", "Oat Milk", "light", "#F3EDE2", "#2B2620", "#A0522D", { secondary: "#4A7566" }),
+  own("biscuit-tin", "Biscuit Tin", "light", "#F5E9D3", "#33281C", "#B0442A", { secondary: "#3A6688", bad: "#9E1B46" }),
+  own("rice-paper", "Rice Paper", "light", "#F6F3EA", "#1F2420", "#557A35", { secondary: "#8A4E7A" }),
+  own("parchment-map", "Parchment Map", "light", "#EFE4CC", "#3A2E1E", "#8A3B1E", { secondary: "#2E5E6E" }),
+  own("beeswax-candle", "Beeswax Candle", "light", "#FAF0D2", "#3A2C12", "#A0600E", { secondary: "#5A4A8A" }),
+  own("apricot-jam", "Apricot Jam", "light", "#FCEBDD", "#3A2418", "#C0501C", { secondary: "#356A8C", bad: "#A3173F" }),
+  own("terracotta-pot", "Terracotta Pot", "light", "#F4E3D7", "#3B2219", "#AD4A2A", { secondary: "#44725A", bad: "#A01848" }),
+  own("clay-court", "Clay Court", "light", "#F2DFD0", "#3A231A", "#B0421A", { secondary: "#2B6650", bad: "#9C1745" }),
+  own("cinnamon-toast", "Cinnamon Toast", "light", "#F6E7D8", "#3C2618", "#94461A", { secondary: "#55692A" }),
+  own("persimmon-tree", "Persimmon Tree", "light", "#FCEEE4", "#351E14", "#C9470F", { secondary: "#3B6B5A", bad: "#A3163F" }),
+  own("seashell-cove", "Seashell Cove", "light", "#FBF1EA", "#2E2420", "#BA4F2C", { secondary: "#2B7279", bad: "#A2164A" }),
+  own("driftwood-shore", "Driftwood Shore", "light", "#EDE7DF", "#2E2A25", "#94562B", { secondary: "#3A6879" }),
+  own("sand-dune", "Sand Dune", "light", "#F2E8D5", "#33291A", "#A25B20", { secondary: "#2B6585" }),
+  own("old-paperback", "Old Paperback", "light", "#F4ECD8", "#3B2F20", "#874712", { secondary: "#3B5A76" }),
+  own("vintage-postcard", "Vintage Postcard", "light", "#F0E6D6", "#2E2A2A", "#2B6475", { secondary: "#A8372B" }),
+  own("peony-petal", "Peony Petal", "light", "#FBEDEF", "#3A1F27", "#B53562", { secondary: "#386A8A" }),
+  own("blush-linen", "Blush Linen", "light", "#F6E8E6", "#33242A", "#A8465A", { secondary: "#4A705E" }),
+  own("camellia-garden", "Camellia Garden", "light", "#FDF0F3", "#2E1A22", "#C22A61", { secondary: "#237370" }),
+  own("rhubarb-fool", "Rhubarb Fool", "light", "#F7E6EA", "#3A1E2A", "#A02651", { secondary: "#56722A" }),
+  own("spun-sugar", "Spun Sugar", "light", "#FBF0FA", "#2E1A30", "#B03390", { secondary: "#1F78AA" }),
+  own("orchid-house", "Orchid House", "light", "#F7EEF7", "#2E1D33", "#9229A5", { secondary: "#2B7469" }),
+  own("wisteria-arbor", "Wisteria Arbor", "light", "#F1ECF7", "#2A2338", "#6A42AA", { secondary: "#3A7464" }),
+  own("thistle-down", "Thistle Down", "light", "#EFE9F0", "#2E2533", "#844496", { secondary: "#456A94" }),
+  own("lilac-ink", "Lilac Ink", "light", "#F4F0FB", "#241F33", "#563BBA", { secondary: "#A84366" }),
+  own("heather-moor", "Heather Moor", "light", "#ECE6EE", "#2C2430", "#853C74", { secondary: "#4A6E4C" }),
+  own("hyacinth-bed", "Hyacinth Bed", "light", "#F0EEFA", "#22203A", "#5046C8", { secondary: "#A0561E" }),
+  own("harbor-fog", "Harbor Fog", "light", "#E9EEF1", "#1D2B33", "#276A89", { secondary: "#87552B" }),
+  own("porcelain-vase", "Porcelain Vase", "light", "#F3F6FA", "#1A2433", "#234DA2", { secondary: "#A2402D" }),
+  own("morning-frost", "Morning Frost", "light", "#EEF4F8", "#1C2B38", "#2A6CA6", { secondary: "#744B9A" }),
+  own("cornflower-field", "Cornflower Field", "light", "#EEF1FB", "#1F2540", "#3A56D0", { secondary: "#B04A1B" }),
+  own("delft-tile", "Delft Tile", "light", "#F2F5FA", "#182A4A", "#1D4B9A", { secondary: "#9C6522" }),
+  own("denim-wash", "Denim Wash", "light", "#E6ECF2", "#1A2738", "#315B93", { secondary: "#A04838" }),
+  own("glacier-melt", "Glacier Melt", "light", "#EAF3F5", "#15303A", "#0E7086", { secondary: "#654B9A" }),
+  own("ice-rink", "Ice Rink", "light", "#F0F7FB", "#142838", "#0A6AB0", { secondary: "#B0305A" }),
+  own("blue-note-card", "Blue Note Card", "light", "#E8F0FA", "#102030", "#1D579C", { secondary: "#84471C" }),
+  own("watercolor-wash", "Watercolor Wash", "light", "#F2F4F7", "#232838", "#4A60C2", { secondary: "#B0506E" }),
+  own("sea-glass", "Sea Glass", "light", "#E7F2EF", "#17302B", "#1C7465", { secondary: "#844A96" }),
+  own("celadon-bowl", "Celadon Bowl", "light", "#E9F0E8", "#1E2B22", "#3B7755", { secondary: "#944E30" }),
+  own("sage-bundle", "Sage Bundle", "light", "#EDF0E8", "#252B22", "#567134", { secondary: "#744A69" }),
+  own("fern-hollow", "Fern Hollow", "light", "#EAF2E6", "#1D2E1C", "#38742B", { secondary: "#2B5A85" }),
+  own("pistachio-cream", "Pistachio Cream", "light", "#F0F4E3", "#262E18", "#5C7819", { secondary: "#844766" }),
+  own("tea-ceremony", "Tea Ceremony", "light", "#EEF0E2", "#2A2E1C", "#567326", { secondary: "#85392B" }),
+  own("lichen-rock", "Lichen Rock", "light", "#E8EAE3", "#262A24", "#5C6E32", { secondary: "#565696" }),
+  own("kiwi-slice", "Kiwi Slice", "light", "#F4FAE6", "#1C2A0A", "#457F06", { secondary: "#84399A" }),
+  own("legal-pad", "Legal Pad", "light", "#FBF5C8", "#262416", "#2B59A0", { secondary: "#A0304A" }),
+  own("lemon-curd", "Lemon Curd", "light", "#FBF6D9", "#2E2A12", "#806000", { secondary: "#3A68A8" }),
+  own("mustard-seed", "Mustard Seed", "light", "#F4ECCF", "#2E2814", "#8A6100", { secondary: "#653B84" }),
+  own("butter-churn", "Butter Churn", "light", "#FFF8E1", "#2D2615", "#A85A00", { secondary: "#2B6872" }),
+  own("poured-concrete", "Poured Concrete", "light", "#E9E9E7", "#1E1E1E", "#B83D18", { secondary: "#2C5A94", bad: "#9E1A4C" }),
+  own("pewter-plate", "Pewter Plate", "light", "#E4E6E8", "#22262A", "#43627F", { secondary: "#855636" }),
+  own("fresh-snow", "Fresh Snow", "light", "#FBFCFD", "#1B2129", "#36699E", { secondary: "#9A4266" }),
+  own("silver-birch", "Silver Birch", "light", "#F1F0EB", "#26261F", "#3B664B", { secondary: "#85563B" }),
+  own("large-print", "Large Print", "light", "#FFFEF8", "#000000", "#0040C0", { secondary: "#8A2A00", muted: "#3A3A3A", fgSoft: "#1A1A1A" }),
+  own("cobalt-print", "Cobalt Print", "light", "#F5F7FF", "#0D1A4A", "#1238C8", { secondary: "#C02E38" }),
+  own("signal-red", "Signal Red", "light", "#FFF6F2", "#2A0F0A", "#C42710", { secondary: "#1D5AA0", bad: "#8C1D40" }),
+  own("highlighter-pen", "Highlighter Pen", "light", "#FDFBE6", "#1C1C10", "#BA1580", { secondary: "#00706A" }),
+  own("pop-art", "Pop Art", "light", "#FFFDF5", "#111111", "#D0213A", { secondary: "#1C50C8", bad: "#9A1458" }),
+  own("primary-poster", "Primary Poster", "light", "#F4EFE3", "#171512", "#1C4A9A", { secondary: "#BE3522" }),
+  own("tangram-pieces", "Tangram Pieces", "light", "#FDFDFF", "#1A1A2E", "#CF450E", { secondary: "#2B5FE6" }),
+  own("marigold-parade", "Marigold Parade", "light", "#FFF7E0", "#2A1C05", "#B85A00", { secondary: "#74298A" }),
+  own("swimming-pool", "Swimming Pool", "light", "#E8F7FA", "#08303A", "#007591", { secondary: "#B84A30" }),
+  own("flamingo-lawn", "Flamingo Lawn", "light", "#FFF0F4", "#2E0E1C", "#C82C6B", { secondary: "#1B7552" }),
+  own("electric-lilac", "Electric Lilac", "light", "#F5F0FF", "#1E1240", "#6C25EA", { secondary: "#B8286C" }),
+
+  /* -- GuerillaType's own palettes, 1 November 2026: dark papers.
+     Grays first, then browns, reds, purples, blues, greens, the glowing
+     screens, and the quiet ones last. -- */
+  own("graphite-sketch", "Graphite Sketch", "dark", "#1E1F21", "#E2E2DF", "#E8A33D", { secondary: "#6FA0D0" }),
+  own("slate-roof", "Slate Roof", "dark", "#1F252B", "#DCE2E8", "#7FB2D9", { secondary: "#D99A6C" }),
+  own("ink-well", "Ink Well", "dark", "#14161B", "#E6E8EE", "#8AA8FF", { secondary: "#E39A7A" }),
+  own("coal-seam", "Coal Seam", "dark", "#161514", "#E8E3DA", "#F08A3C", { secondary: "#8FB3C9" }),
+  own("basalt-cliff", "Basalt Cliff", "dark", "#1C1D1F", "#D9D9D6", "#A3C47A", { secondary: "#C79AD9" }),
+  own("late-shift", "Late Shift", "dark", "#121417", "#D8DEE6", "#4FD1C5", { secondary: "#F0A35E" }),
+  own("smoke-ring", "Smoke Ring", "dark", "#232325", "#E4E1DC", "#C8A2C8", { secondary: "#8CC0A0" }),
+  own("onyx-inlay", "Onyx Inlay", "dark", "#0F0F10", "#EDEDED", "#D4AF37", { secondary: "#7FA8D0" }),
+  own("signal-yellow", "Signal Yellow", "dark", "#0A0A0A", "#FFFFFF", "#FFE600", { secondary: "#00C8FF", muted: "#D0D0D0", fgSoft: "#EEEEEE" }),
+  own("espresso-bar", "Espresso Bar", "dark", "#1E1612", "#EADBCB", "#D9965B", { secondary: "#8FB8A8" }),
+  own("walnut-desk", "Walnut Desk", "dark", "#241B15", "#E7D8C5", "#C8873E", { secondary: "#8AAAC8" }),
+  own("leather-bound", "Leather Bound", "dark", "#2A1E17", "#EBDCC6", "#D4A04A", { secondary: "#9DB88A" }),
+  own("hearth-coals", "Hearth Coals", "dark", "#1A1210", "#F0DCC8", "#FF7A3D", { secondary: "#E8C25A" }),
+  own("cocoa-bean", "Cocoa Bean", "dark", "#22170F", "#E8D6C2", "#E0A36B", { secondary: "#A7C49A" }),
+  own("rust-belt", "Rust Belt", "dark", "#241612", "#EED8CC", "#E0673A", { secondary: "#7FB0B8" }),
+  own("mahogany-room", "Mahogany Room", "dark", "#2B1714", "#EFDAD2", "#E8885A", { secondary: "#9CC0A8", bad: "#FF6F91" }),
+  own("peat-bog", "Peat Bog", "dark", "#1A1712", "#DED7C5", "#B5C56A", { secondary: "#C88A6A" }),
+  own("oxblood-leather", "Oxblood Leather", "dark", "#200E10", "#F0DADA", "#E8B86A", { secondary: "#E0525E" }),
+  own("merlot-glass", "Merlot Glass", "dark", "#2A1219", "#F2DCE2", "#E86A8A", { secondary: "#9FC2B0", bad: "#FF5A4E" }),
+  own("pomegranate-seed", "Pomegranate Seed", "dark", "#23101A", "#F4DCE6", "#FF5C8A", { secondary: "#6CC4C0" }),
+  own("brick-kiln", "Brick Kiln", "dark", "#2A1814", "#F0DDD5", "#F07A4E", { secondary: "#8EB4D9", bad: "#FF6F9A" }),
+  own("lantern-festival", "Lantern Festival", "dark", "#1F0F12", "#FBE3D5", "#FF8A3D", { secondary: "#FFD15C" }),
+  own("ripe-aubergine", "Ripe Aubergine", "dark", "#1F1426", "#E8DDF0", "#C08AF0", { secondary: "#F0A06A" }),
+  own("plum-velvet", "Plum Velvet", "dark", "#26152A", "#EEDDF0", "#E07AD0", { secondary: "#8ED0B8" }),
+  own("violet-hour", "Violet Hour", "dark", "#1C1830", "#E2DEF5", "#A98BFF", { secondary: "#FFB37A" }),
+  own("amethyst-geode", "Amethyst Geode", "dark", "#1A1426", "#E6DEF7", "#B57CFF", { secondary: "#5FD3C4" }),
+  own("ultraviolet-lamp", "Ultraviolet Lamp", "dark", "#120A24", "#EDE6FF", "#A066FF", { secondary: "#FF5CB8" }),
+  own("blackberry-bramble", "Blackberry Bramble", "dark", "#1C1220", "#EADCEB", "#D06AB0", { secondary: "#9CC86A" }),
+  own("cathedral-glass", "Cathedral Glass", "dark", "#120F1F", "#EAE6F7", "#F5C451", { secondary: "#5CC8FF" }),
+  own("deep-harbor", "Deep Harbor", "dark", "#0F1A26", "#D8E4EE", "#5AB0E0", { secondary: "#E8A060" }),
+  own("navy-blazer", "Navy Blazer", "dark", "#121B2E", "#E0E6F2", "#E8C35A", { secondary: "#8AB4F8" }),
+  own("cyanotype-print", "Cyanotype Print", "dark", "#12335E", "#E8F0FA", "#F2D06B", { secondary: "#9FD0F0" }),
+  own("lapis-and-gold", "Lapis and Gold", "dark", "#13204A", "#E4E9FA", "#F0C04A", { secondary: "#8FB0FF" }),
+  own("night-ferry", "Night Ferry", "dark", "#0E1620", "#D6E0EA", "#F2B544", { secondary: "#6FC0D8" }),
+  own("low-orbit", "Low Orbit", "dark", "#0B0F1A", "#DCE3F5", "#7AA7FF", { secondary: "#FF8A65" }),
+  own("storm-front", "Storm Front", "dark", "#1A2129", "#D7DEE5", "#6CB4EE", { secondary: "#E6B85C" }),
+  own("thunderhead", "Thunderhead", "dark", "#1B1E26", "#E0E4EC", "#FFD24A", { secondary: "#7FB3FF" }),
+  own("abyssal-plain", "Abyssal Plain", "dark", "#06121C", "#CFE2F0", "#2FC6E8", { secondary: "#F07F6A" }),
+  own("raven-feather", "Raven Feather", "dark", "#101216", "#E1E4EA", "#6E9CFF", { secondary: "#B088FF" }),
+  own("boreal-sky", "Boreal Sky", "dark", "#0D1621", "#DCE8F0", "#5CF2B0", { secondary: "#C38BFF" }),
+  own("monsoon-rain", "Monsoon Rain", "dark", "#142028", "#D4E3EA", "#7FD1C2", { secondary: "#E2B07A" }),
+  own("old-growth", "Old Growth", "dark", "#121C16", "#D9E6DC", "#8CCB7A", { secondary: "#E0B070" }),
+  own("moss-stone", "Moss Stone", "dark", "#1B211A", "#DCE3D5", "#A8C46A", { secondary: "#C99AD0" }),
+  own("kelp-bed", "Kelp Bed", "dark", "#0E1E1C", "#D2E8E2", "#4FD1A5", { secondary: "#F0A86A" }),
+  own("jade-pavilion", "Jade Pavilion", "dark", "#10211D", "#D8EDE6", "#3FCB9B", { secondary: "#F28B82" }),
+  own("spruce-ridge", "Spruce Ridge", "dark", "#142019", "#DCE8DF", "#6FCF97", { secondary: "#F2C46D" }),
+  own("bottle-green", "Bottle Green", "dark", "#0F1F17", "#DDECE2", "#E8C35A", { secondary: "#7FC8B0" }),
+  own("swamp-lantern", "Swamp Lantern", "dark", "#161C12", "#E0E6D2", "#D8E05A", { secondary: "#7AC0B0" }),
+  own("teal-lagoon", "Teal Lagoon", "dark", "#0C2226", "#D4ECEE", "#3CD0C8", { secondary: "#FFB070" }),
+  own("amber-phosphor", "Amber Phosphor", "dark", "#120C02", "#FFB547", "#FFE0A3", { secondary: "#FF8A3D", muted: "#C98A2E", good: "#9BE07A", bad: "#FF6B5A", focus: "#7FB8FF" }),
+  own("green-phosphor", "Green Phosphor", "dark", "#04120A", "#6CF09A", "#C8FFD8", { secondary: "#F0E06A", muted: "#3FA866", good: "#C8F06A", bad: "#FF6A6A", focus: "#6AB8FF" }),
+  own("vector-display", "Vector Display", "dark", "#050608", "#E8F7FF", "#00E5FF", { secondary: "#FF3D9A" }),
+  own("arcade-cabinet", "Arcade Cabinet", "dark", "#14081F", "#F2E8FF", "#FFD400", { secondary: "#00E0FF" }),
+  own("sodium-lamp", "Sodium Lamp", "dark", "#17110A", "#F5D9A8", "#FF9F1C", { secondary: "#8FB8E0" }),
+  own("neon-alley", "Neon Alley", "dark", "#0D0B14", "#F2EEFF", "#FF2E88", { secondary: "#2EF2E0" }),
+  own("glow-stick", "Glow Stick", "dark", "#0A0F0A", "#EAFFEA", "#9DFF3D", { secondary: "#FF4FD8" }),
+  own("hot-sauce", "Hot Sauce", "dark", "#1A0B08", "#FFE8DE", "#FF4A1C", { secondary: "#FFD23D", bad: "#FF7FB0" }),
+  own("electric-eel", "Electric Eel", "dark", "#071419", "#E0F9FF", "#00D9FF", { secondary: "#FFE14D" }),
+  own("disco-ball", "Disco Ball", "dark", "#120F1C", "#F4F0FF", "#FF66C4", { secondary: "#66E0FF" }),
+  own("cassette-deck", "Cassette Deck", "dark", "#18141F", "#EDE6F5", "#FF7A59", { secondary: "#59D6FF", bad: "#FF5C9A" }),
+  own("volcanic-glass", "Volcanic Glass", "dark", "#141018", "#ECE6EE", "#FF6A3D", { secondary: "#9A8CFF" }),
+  own("moth-wing", "Moth Wing", "dark", "#24221F", "#DCD6CC", "#C9B58A", { secondary: "#8AA8B8" }),
+  own("fog-lamp", "Fog Lamp", "dark", "#1E2224", "#D0D6D8", "#E0C27A", { secondary: "#8FB0C0" }),
+  own("dusk-field", "Dusk Field", "dark", "#22202A", "#DAD6E2", "#E2A0A0", { secondary: "#A0C4B0" }),
+  own("barn-swallow", "Barn Swallow", "dark", "#1D1F27", "#DCDDE4", "#E08A5A", { secondary: "#7AA0D0", bad: "#FF6B81" }),
+  own("cellar-door", "Cellar Door", "dark", "#1A1816", "#DDD5C8", "#A8B87A", { secondary: "#C8909A" }),
 
   /* -- third-party palettes, grouped by family -- */
   //@@THIRD_PARTY@@
@@ -363,27 +545,88 @@ function expand(t) {
   return tokens;
 }
 
-/* The CSS block for one theme. The two originals already carry the
-   shadow and colour-scheme declarations in tokens.css; every theme
-   gets them here so a dark preset also darkens shadows and tells
-   the browser which scrollbar and form-control colours to use. */
+/* The CSS block for one theme: its tokens. The two originals already
+   carry the shadow and color-scheme declarations in tokens.css; every
+   theme gets them from modeCss() below, so a dark preset also darkens
+   shadows and tells the browser which scrollbar and form-control colors
+   to use. */
 function themeCss(t) {
   const tok = expand(t);
   const decls = TOKEN_NAMES.map((k) => `--${k}:${tok[k]}`).join(";");
-  const shadows = t.mode === "dark"
-    ? "--shadow-1:0 2px 8px rgba(0,0,0,.40);--shadow-2:0 8px 24px rgba(0,0,0,.50);--shadow-paper:0 1px 2px rgba(0,0,0,.30)"
-    : "--shadow-1:0 2px 8px rgba(20,15,10,.08);--shadow-2:0 8px 24px rgba(20,15,10,.10);--shadow-paper:0 1px 2px rgba(20,15,10,.06)";
+  return `[data-theme="${t.id}"]{${decls}}`;
+}
+
+/* The first line of every third-party theme's file. The MIT and Apache
+   palettes ask for their copyright notices to travel with the work; this
+   line points at them. (It opened global.css while every palette was
+   there; global.css now holds only the site's own Light and Dark.) */
+const notice = "/*! Colour themes include third-party palettes; notices: /assets/vendor/licenses/colour-themes-LICENSES.txt */";
+
+/* Where each theme's CSS goes (1 November 2026). With 190 themes, all of
+   them in global.css cost every page about 12 KB compressed, for
+   palettes most visitors never use. So global.css holds only the two
+   defaults, Light and Dark, and every other theme is a small file of its
+   own, /assets/css/themes/<id>.css, written by eleventy.config.js and
+   loaded only while it is in use: by the pre-paint script in base.njk,
+   as a parser-inserted stylesheet that holds the first paint until it
+   has loaded, and by util/theme-css.js when a theme is chosen later. */
+const DEFAULT_THEMES = ["light", "dark"];
+const defaults = () => themes.filter((t) => DEFAULT_THEMES.includes(t.id));
+
+/* What both defaults share with others of their kind (color-scheme, the
+   shadows, the header toggle's icons) is written once per kind. A
+   selector list keeps each theme's own specificity, one attribute. */
+const MODE_CSS = {
+  dark: {
+    shadows: "--shadow-1:0 2px 8px rgba(0,0,0,.40);--shadow-2:0 8px 24px rgba(0,0,0,.50);--shadow-paper:0 1px 2px rgba(0,0,0,.30)",
+    paper: "--shadow-paper:0 1px 2px rgba(0,0,0,.30)",
+    sun: "block", moon: "none",
+  },
+  light: {
+    shadows: "--shadow-1:0 2px 8px rgba(20,15,10,.08);--shadow-2:0 8px 24px rgba(20,15,10,.10);--shadow-paper:0 1px 2px rgba(20,15,10,.06)",
+    paper: "--shadow-paper:0 1px 2px rgba(20,15,10,.06)",
+    sun: "none", moon: "block",
+  },
+};
+function modeCss(rows, mode) {
+  const sel = rows.filter((t) => t.mode === mode).map((t) => `[data-theme="${t.id}"]`).join(",");
+  if (!sel) return "";
+  const m = MODE_CSS[mode];
   /* The header toggle shows the sun on a dark paper and the moon on a
      light one; theme-toggle.css only knows the two originals, so the
      rule for every other id is generated here. */
-  const icon = t.mode === "dark"
-    ? `[data-theme="${t.id}"] .theme-toggle__sun{display:block}[data-theme="${t.id}"] .theme-toggle__moon{display:none}`
-    : `[data-theme="${t.id}"] .theme-toggle__sun{display:none}[data-theme="${t.id}"] .theme-toggle__moon{display:block}`;
-  return `[data-theme="${t.id}"]{color-scheme:${t.mode};${decls};${shadows}}${icon}`;
+  return `${sel}{color-scheme:${mode};${m.shadows}}`
+    + `:is(${sel}) .theme-toggle__sun{display:${m.sun}}:is(${sel}) .theme-toggle__moon{display:${m.moon}}`;
 }
 
+/* The defaults, for global.css, spliced in right after tokens.css. */
 function themesCss() {
-  return "/* generated from src/_data/themes.js -- do not edit by hand */\n" + themes.map(themeCss).join("\n") + "\n";
+  const rows = defaults();
+  return "/* generated from src/_data/themes.js -- do not edit by hand */\n"
+    + modeCss(rows, "light") + "\n" + modeCss(rows, "dark") + "\n" + rows.map(themeCss).join("\n") + "\n";
+}
+
+/* One theme's own file. The selector is :root[data-theme="id"], one
+   class of specificity above the defaults' :root and [data-theme] rules,
+   so it wins wherever the file lands in the head: the pre-paint script
+   writes it before global.css, so the two download side by side.
+   --shadow-1 and --shadow-2 are left out on purpose: base.css sets both
+   on :root after every theme block, so no theme's own ever showed, and
+   leaving them out keeps every theme looking exactly as it did. A
+   third-party palette's file opens with the pointer to its notice. */
+function themeFileCss(t) {
+  const tok = expand(t);
+  const decls = TOKEN_NAMES.map((k) => `--${k}:${tok[k]}`).join(";");
+  const m = MODE_CSS[t.mode];
+  const sel = `:root[data-theme="${t.id}"]`;
+  return (t.source ? notice + "\n" : "")
+    + `${sel}{color-scheme:${t.mode};${decls};${m.paper}}`
+    + `${sel} .theme-toggle__sun{display:${m.sun}}${sel} .theme-toggle__moon{display:${m.moon}}\n`;
+}
+
+/* The files to write: { id: css } for every theme but the defaults. */
+function themeFiles() {
+  return Object.fromEntries(themes.filter((t) => !DEFAULT_THEMES.includes(t.id)).map((t) => [t.id, themeFileCss(t)]));
 }
 
 /* Nunjucks gets the rows with the expanded tokens attached, so a
@@ -394,10 +637,5 @@ function themesCss() {
    the generator and the helpers hung on the array as properties for
    eleventy.config.js and scripts/check-themes.mjs. */
 const out = themes.map((t) => ({ ...t, tokens: expand(t) }));
-/* The first line of the shipped global.css (eleventy.config.js puts it
-   there, after minification, which drops every comment that is not at
-   the top). The MIT and Apache palettes ask for their copyright notices
-   to travel with the work; this line points at them. */
-const notice = "/*! Colour themes include third-party palettes; notices: /assets/vendor/licenses/colour-themes-LICENSES.txt */";
-Object.assign(out, { rows: themes, expand, themesCss, notice, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
+Object.assign(out, { rows: themes, expand, themesCss, themeFileCss, themeFiles, DEFAULT_THEMES, notice, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
 export default out;

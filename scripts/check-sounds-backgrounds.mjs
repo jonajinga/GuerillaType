@@ -1,0 +1,495 @@
+#!/usr/bin/env node
+/* check-sounds-backgrounds: the key sounds and the background pictures
+   of plans/parity.md, section 10, do what Settings says they do.
+
+   Without a browser (always):
+     - the sound list: at least twenty themes made in the browser and
+       at least three recorded sets, ids unique, every recorded set's
+       file on disk, its credit complete, its licence CC0 or CC BY and
+       its fallback a theme made in the browser; every file in
+       src/assets/sounds/ belongs to a set; the recorded files together
+       well under 1 MB;
+     - the pictures: eight to twelve, each with its four files on disk
+       and within its size budget, and nothing else in the folder;
+     - every recorded file and every picture is credited in
+       THIRD-PARTY-NOTICES.md, with its source page;
+     - contrast, worked out with this file's own arithmetic (a copy, so
+       a bug in engine/backgrounds.js cannot vouch for itself): for
+       every theme and every dimming, the colors contrastPlan() hands
+       the page reach 4.5:1 (text) or 3:1 (the cursor, errors, rules)
+       against the paper mixed with white and with black at that
+       dimming, so over any picture at all; and the dimming offered is
+       the dimming used;
+     - the service worker does not precache a sound or a picture, and
+       src/_headers caches the sound files.
+
+   With BASE_URL (a built site served locally):
+     - every made-in-the-browser theme plays after a gesture without an
+       error, and no two make the same sound (with Math.random pinned);
+     - a recorded set is fetched only when chosen, from this site, once;
+       it decodes, and each key plays one cut that starts at its sound;
+       when the file cannot be had, the fallback plays, the file is not
+       asked for again on each key, and Settings says what happened;
+     - the background is off for a new visitor, with no request for
+       backdrop.js or an image; on, the chosen picture shows from this
+       site (the wide cut on a computer, the tall one on a phone), the
+       body lets it through, and text holds its contrast over it on a
+       light, a dark and a built theme, also after a live theme change;
+     - no fade with reduced motion, no picture on paper, and switching
+       it off in Settings takes it away at once;
+     - with a picture and a recorded set on, no new host is contacted;
+     - Settings and /license/ show the credits.
+
+   Usage: node scripts/check-sounds-backgrounds.mjs
+          BASE_URL=http://127.0.0.1:8778 node scripts/check-sounds-backgrounds.mjs */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const BASE = process.env.BASE_URL || "";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x !== "" ? "  " + String(x).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
+const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+
+const S = await imp("src/assets/js/engine/sounds.js");
+const B = await imp("src/assets/js/engine/backgrounds.js");
+const themesData = (await imp("src/_data/themes.js")).default;
+const notices = fs.readFileSync(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
+
+/* ---------------- sounds, without a browser ---------------- */
+console.log("sounds");
+const synth = S.SOUND_THEMES.filter((t) => t.kind === "synth");
+const recorded = S.SOUND_THEMES.filter((t) => t.kind === "recorded");
+chk(synth.length >= 20, `at least 20 themes made in the browser (${synth.length})`);
+chk(recorded.length >= 3, `at least 3 recorded sets (${recorded.length})`);
+chk(new Set(S.SOUND_THEMES.map((t) => t.id)).size === S.SOUND_THEMES.length, "sound theme ids are unique");
+chk(S.SOUND_THEMES.every((t) => ["off", "synth", "recorded"].includes(t.kind)), "every theme says what kind it is");
+const soundDir = path.join(ROOT, "src/assets/sounds");
+const soundFiles = fs.readdirSync(soundDir);
+let soundBytes = 0;
+for (const t of recorded) {
+  const rel = t.file.replace(/^\/assets\/sounds\//, "");
+  const full = path.join(soundDir, rel);
+  const exists = t.file.startsWith("/assets/sounds/") && fs.existsSync(full);
+  chk(exists, `${t.id}: its file is served from this site (${t.file})`);
+  if (exists) soundBytes += fs.statSync(full).size;
+  chk(/-\d+\.mp3$/.test(rel), `${t.id}: the file name carries a version number`, rel);
+  chk(Array.isArray(t.clips) && t.clips.length >= 4 && t.clips.every(([a, d]) => a >= 0 && d > 0.03 && d <= 0.2), `${t.id}: at least four cuts, each 30 to 200 ms`);
+  const c = t.credit || {};
+  chk(!!(c.by && c.title && /^https:\/\//.test(c.url) && /^https:\/\/creativecommons\.org\//.test(c.licenseUrl)), `${t.id}: credit names author, title, source and licence link`);
+  chk(c.license === "CC0" || /^CC BY \d\.\d$/.test(c.license), `${t.id}: licence is CC0 or CC BY (${c.license})`);
+  chk(synth.some((s) => s.id === t.fallback), `${t.id}: falls back to a theme made in the browser (${t.fallback})`);
+  chk(notices.includes("`" + rel + "`") && notices.includes(c.url) && notices.includes(c.by), `${t.id}: THIRD-PARTY-NOTICES.md lists ${rel} with its source and author`);
+}
+chk(soundFiles.every((f) => recorded.some((t) => t.file === "/assets/sounds/" + f)), "every file in src/assets/sounds belongs to a recorded set", soundFiles.join(" "));
+chk(soundBytes > 0 && soundBytes < 300 * 1024, `the recorded files total well under 1 MB (${(soundBytes / 1024).toFixed(0)} KB)`);
+
+/* ---------------- pictures, without a browser ---------------- */
+console.log("background pictures");
+chk(B.BACKGROUNDS.length >= 8 && B.BACKGROUNDS.length <= 12, `eight to twelve pictures (${B.BACKGROUNDS.length})`);
+chk(new Set(B.BACKGROUNDS.map((b) => b.id)).size === B.BACKGROUNDS.length, "picture ids are unique");
+const imgDir = path.join(ROOT, "src/assets/img/backgrounds");
+const imgFiles = fs.readdirSync(imgDir);
+const BUDGET = { wideAvif: 160, tallAvif: 120, wideJpg: 220, tallJpg: 160 };
+const expected = new Set();
+let imgBytes = 0;
+for (const b of B.BACKGROUNDS) {
+  const f = B.backgroundFiles(b);
+  for (const [k, url] of Object.entries(f)) {
+    const name = url.replace(/^\/assets\/img\/backgrounds\//, "");
+    expected.add(name);
+    const full = path.join(imgDir, name);
+    if (!fs.existsSync(full)) { chk(false, `${b.id}: ${name} exists`); continue; }
+    const kb = fs.statSync(full).size / 1024;
+    imgBytes += kb;
+    chk(kb <= BUDGET[k], `${b.id}: ${name} within ${BUDGET[k]} KB (${kb.toFixed(0)} KB)`);
+  }
+  chk(notices.includes(`\`${b.id}-${b.v}-*\``) && notices.includes(B.museumPage(b)), `${b.id}: THIRD-PARTY-NOTICES.md lists its files and museum page`);
+  chk(b.year && !/[–—]/.test(b.title + b.artist + b.year), `${b.id}: title, artist and date have no dash`);
+}
+chk(imgFiles.every((f) => expected.has(f)), "nothing else in src/assets/img/backgrounds", imgFiles.filter((f) => !expected.has(f)).join(" "));
+console.log(`  (pictures: ${(imgBytes / 1024).toFixed(2)} MB in all; a visitor downloads one file)`);
+
+/* ---------------- contrast, without a browser ---------------- */
+console.log("contrast over any picture");
+function rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function L(c) { const f = (v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+function cr(a, b) { const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+const over = (pic, paper, dim) => pic.map((v, i) => dim * paper[i] + (1 - dim) * v);
+const NEED = [["fg-0", 4.5], ["fg-1", 4.5], ["fg-2", 4.5], ["fg-3", 4.5], ["accent", 3], ["bad", 3], ["good", 3], ["warn", 3], ["focus", 3], ["rule", 3], ["secondary", 3]];
+/* worst: the least ratio of any checked color over white or black at this dimming. */
+function worstRatio(tok, dim) {
+  const paper = rgb(tok["bg-0"]);
+  const backs = [over([255, 255, 255], paper, dim), over([0, 0, 0], paper, dim), paper];
+  let worst = Infinity, which = "";
+  for (const [k, min] of NEED) for (const back of backs) {
+    const r = cr(rgb(tok[k]), back) / min;
+    if (r < worst) { worst = r; which = `${k} ${tok[k]} at ${(r * min).toFixed(2)}:1, needs ${min}`; }
+  }
+  return { ok: worst >= 1, which };
+}
+chk(JSON.stringify(B.CHECKED_TOKENS) === JSON.stringify(NEED), "the plan checks the colors and ratios check-themes.mjs holds the paper to");
+let planFails = [], raised = [], moved = 0, total = 0;
+for (const t of themesData.rows) {
+  const tok = themesData.expand(t);
+  for (const lvl of B.DIM_LEVELS) {
+    const plan = B.contrastPlan(tok, lvl.value);
+    const used = { ...tok, ...plan.overrides };
+    const w = worstRatio(used, plan.dim);
+    if (!w.ok) planFails.push(`${t.id}@${lvl.id}: ${w.which}`);
+    if (plan.dim !== lvl.value) raised.push(`${t.id}@${lvl.id}=${plan.dim}`);
+    moved += Object.keys(plan.overrides).length; total += NEED.length;
+    /* Only colors that needed it moved, and only away from the paper. */
+    for (const [k, v] of Object.entries(plan.overrides)) {
+      const paper = L(rgb(tok["bg-0"]));
+      const before = Math.abs(L(rgb(tok[k])) - paper), after = Math.abs(L(rgb(v)) - paper);
+      if (after < before) planFails.push(`${t.id}@${lvl.id}: ${k} moved toward the paper`);
+    }
+  }
+}
+chk(planFails.length === 0, `every theme at every dimming keeps every color readable over any picture (${themesData.rows.length} themes x ${B.DIM_LEVELS.length} dimmings)`, planFails.slice(0, 4).join("; "));
+chk(raised.length === 0, "no theme needs more dimming than the one chosen", raised.slice(0, 6).join(" "));
+console.log(`  (${moved} of ${total} theme colors moved a little; the rest pass as they are)`);
+chk(B.DIM_LEVELS.every((d) => d.value >= 0.8 && d.value < 1) && B.DEFAULT_DIM === "medium", "dimming choices between 80 and 100 percent, Medium by default");
+chk(B.DEFAULT_BLUR === "off", "blur starts off");
+
+/* ---------------- offline and caching ---------------- */
+console.log("offline and caching");
+const sw = fs.readFileSync(path.join(ROOT, "src/sw.njk"), "utf8");
+const shell = (sw.match(/const SHELL_URLS = \[([\s\S]*?)\];/) || [, ""])[1];
+chk(shell && !/sounds|backgrounds|backdrop/.test(shell), "the service worker precaches no sound, picture or backdrop.js");
+const headers = fs.readFileSync(path.join(ROOT, "src/_headers"), "utf8");
+chk(/\/assets\/sounds\/\*\s*\n\s*Cache-Control: public, max-age=31536000, immutable/.test(headers), "src/_headers caches /assets/sounds/ for a year");
+chk(/\/assets\/img\/\*\s*\n\s*Cache-Control: public, max-age=31536000, immutable/.test(headers), "src/_headers caches /assets/img/ (the pictures) for a year");
+
+/* ---------------- in the browser ---------------- */
+if (!BASE) {
+  console.log("  (no BASE_URL: the browser checks were skipped)");
+} else {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch();
+  const origin = new URL(BASE).origin;
+
+  /* Counts every audio node a page makes, and what each recorded cut
+     looks like as it starts. Installed before any script runs. */
+  const AUDIO_SPY = () => {
+    const spy = window.__audio = { osc: 0, buf: 0, log: [], cuts: [] };
+    const BA = (window.BaseAudioContext || window.AudioContext).prototype;
+    const wrap = (name, fn) => { const o = BA[name]; BA[name] = function (...a) { const n = o.apply(this, a); fn(n, a); return n; }; };
+    wrap("createOscillator", (n) => { spy.osc++; spy.log.push("osc"); const set = n.frequency.setValueAtTime.bind(n.frequency); n.frequency.setValueAtTime = (v, t) => { spy.log.push(`${n.type}:${Math.round(v)}`); return set(v, t); }; });
+    wrap("createBufferSource", (n) => { spy.buf++; spy.log.push("buf"); });
+    wrap("createBiquadFilter", (n) => { spy.log.push("filter"); });
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) {
+      const b = this.buffer;
+      if (b && b.duration > 0.02 && b.numberOfChannels === 1 && b.length < b.sampleRate) {
+        const d = b.getChannelData(0); let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));
+        let i = 0; while (i < d.length && Math.abs(d[i]) < peak * 0.1) i++;
+        spy.cuts.push({ dur: b.duration, onsetMs: (i / b.sampleRate) * 1000, peak });
+      }
+      return start.apply(this, a);
+    };
+  };
+
+  async function fresh(viewport = { width: 1280, height: 900 }) {
+    const context = await browser.newContext({ viewport });
+    await context.addInitScript(AUDIO_SPY);
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const requests = [];
+    page.on("request", (r) => requests.push(r.url()));
+    return { context, page, errors, requests };
+  }
+  async function setPrefs(page, prefs) {
+    if (!page.url().startsWith(origin)) await page.goto(BASE + "/about/");
+    await page.evaluate(async (p) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((prof) => { prof.preferences = prof.preferences || {}; Object.assign(prof.preferences, p); return prof; });
+    }, prefs);
+  }
+  const settled = (page) => page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+
+  /* ---- made in the browser: every theme plays, and each is its own ---- */
+  console.log("sounds in the browser");
+  {
+    const { context, page, errors } = await fresh();
+    await page.goto(BASE + "/about/");
+    await page.mouse.click(5, 300); // a gesture, so the page may make sound
+    const r = await page.evaluate(async () => {
+      const S = await import("/assets/js/engine/sounds.js");
+      const real = Math.random; Math.random = () => 0.37;
+      const out = { themes: {}, threw: null };
+      try {
+        for (const t of S.SOUND_THEMES.filter((x) => x.kind === "synth")) {
+          window.__audio.log = []; const before = window.__audio.osc + window.__audio.buf;
+          S.setSoundPrefs({ theme: t.id, volume: 0.5, errorSound: "thud" });
+          S.playKey();
+          out.themes[t.id] = { nodes: window.__audio.osc + window.__audio.buf - before, sig: window.__audio.log.join(",") };
+        }
+        S.setSoundPrefs({ theme: "click" }); S.playMistake(); S.playFinish(); S.playTimeWarning();
+      } catch (e) { out.threw = String(e); }
+      Math.random = real;
+      return out;
+    });
+    chk(r.threw === null, "every theme made in the browser plays without an error", r.threw || "");
+    const silent = Object.entries(r.themes).filter(([, v]) => v.nodes < 1).map(([k]) => k);
+    chk(silent.length === 0, `every theme made in the browser makes a sound (${Object.keys(r.themes).length})`, silent.join(" "));
+    const sigs = new Map();
+    for (const [id, v] of Object.entries(r.themes)) { const prev = sigs.get(v.sig); if (prev) sigs.set(v.sig, prev + " = " + id); else sigs.set(v.sig, id); }
+    const same = [...sigs.values()].filter((v) => v.includes("="));
+    chk(same.length === 0, "no two themes make the same sound", same.join("; "));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- recorded: fetched only when chosen, once, from this site ---- */
+  {
+    const { context, page, errors, requests } = await fresh();
+    await setPrefs(page, { soundTheme: "click" });
+    await page.goto(BASE + "/practice/");
+    await page.waitForTimeout(800);
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    chk(!requests.some((u) => u.includes("/assets/sounds/")), "with a made-in-the-browser theme, no sound file is fetched");
+    const set = recorded.find((t) => t.id === "rec-typewriter") || recorded[0];
+    await setPrefs(page, { soundTheme: set.id });
+    requests.length = 0;
+    await page.goto(BASE + "/practice/");
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(async (id) => { const S = await import("/assets/js/engine/sounds.js"); return S.soundSetStatus(id).state === "ready"; }, set.id, { timeout: 10000 }).catch(() => {});
+    const fetched = requests.filter((u) => u.includes("/assets/sounds/"));
+    chk(fetched.length === 1 && fetched[0].startsWith(origin + set.file), `with ${set.name} chosen, its one file is fetched from this site, once`, fetched.join(" "));
+    await page.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 12, null, { timeout: 10000 }).catch(() => {});
+    const target = await page.evaluate(() => { const t = window.__tt.target; return (Array.isArray(t) ? t.join("") : String(t)).slice(0, 9); });
+    await page.keyboard.type(target, { delay: 40 });
+    const cuts = await page.evaluate(() => window.__audio.cuts);
+    chk(cuts.length >= 5, `typing plays the recorded cuts (${cuts.length} of 9 keys)`);
+    chk(cuts.every((c) => c.dur > 0.03 && c.dur <= 0.2), "each cut is a single keystroke, 30 to 200 ms long", cuts.map((c) => c.dur.toFixed(3)).join(" "));
+    chk(cuts.every((c) => c.onsetMs <= 5), "each cut starts at its sound, not after silence", cuts.map((c) => c.onsetMs.toFixed(1)).join(" "));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+  /* Every recorded set decodes in this browser and cuts into the number of keys its table lists. */
+  {
+    const { context, page } = await fresh();
+    await page.goto(BASE + "/about/");
+    await page.mouse.click(5, 300);
+    const r = await page.evaluate(async () => {
+      const S = await import("/assets/js/engine/sounds.js");
+      const out = {};
+      for (const t of S.SOUND_THEMES.filter((x) => x.kind === "recorded")) {
+        const state = await S.loadSoundSet(t.id);
+        S.setSoundPrefs({ theme: t.id, volume: 0.5 });
+        const seen = new Set(); window.__audio.cuts = [];
+        for (let i = 0; i < 200; i++) S.playKey();
+        for (const c of window.__audio.cuts) seen.add(c.dur.toFixed(4) + ":" + c.peak.toFixed(4));
+        out[t.id] = { state, distinct: seen.size, want: t.clips.length, late: window.__audio.cuts.filter((c) => c.onsetMs > 5).length };
+      }
+      return out;
+    });
+    for (const [id, v] of Object.entries(r)) {
+      chk(v.state === "ready" && v.distinct === v.want && v.late === 0, `${id} decodes into its ${v.want} keystrokes, each starting at its sound`, JSON.stringify(v));
+    }
+    await context.close();
+  }
+  /* A file that cannot be had: the fallback plays, and keys do not ask again. */
+  {
+    const { context, page, requests } = await fresh();
+    await context.route("**/assets/sounds/**", (route) => route.abort());
+    const set = recorded[0];
+    await setPrefs(page, { soundTheme: set.id });
+    requests.length = 0;
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    await page.waitForFunction(() => { const p = document.getElementById("pref-soundTheme-credit"); return p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {});
+    const said = await page.evaluate(() => document.getElementById("pref-soundTheme-credit").textContent);
+    const fb = synth.find((s) => s.id === set.fallback);
+    chk(said.includes("did not load") && said.includes(fb.name) && /choose the set again/.test(said), "Settings says the set did not load, what plays instead and what to do", said);
+    await page.click("#sound-preview");
+    const before = requests.filter((u) => u.includes("/assets/sounds/")).length;
+    const osc0 = await page.evaluate(() => window.__audio.osc);
+    await page.keyboard.type("abcdefgh", { delay: 30 });
+    const after = requests.filter((u) => u.includes("/assets/sounds/")).length;
+    const osc1 = await page.evaluate(() => window.__audio.osc);
+    chk(osc1 - osc0 >= 8, `the fallback (${fb.name}) plays on each key meanwhile`, `${osc1 - osc0} oscillators for 8 keys`);
+    chk(after === before, "a key does not ask for the missing file again", `${before} then ${after}`);
+    await context.close();
+  }
+
+  /* ---- background: off by default, nothing fetched ---- */
+  console.log("background in the browser");
+  const externalHosts = (reqs) => new Set(reqs.map((u) => new URL(u)).filter((u) => u.origin !== origin && /^https?:$/.test(u.protocol)).map((u) => u.host));
+  let hostsOff;
+  {
+    const { context, page, requests, errors } = await fresh();
+    await page.goto(BASE + "/practice/");
+    await page.waitForTimeout(1200);
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const st = await page.evaluate(() => ({ attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), value: document.getElementById("pref-background").value, dimHidden: document.getElementById("pref-backgroundDim-row").hidden }));
+    chk(st.attr === null && !st.layer && st.value === "", "a new visitor has no background, and None is chosen in Settings");
+    chk(st.dimHidden, "the dimming and blur rows wait until a picture is chosen");
+    chk(!requests.some((u) => /\/assets\/img\/backgrounds\/|backdrop\.js|engine\/backgrounds\.js/.test(u)), "no picture, backdrop.js or picture list is fetched while it is off");
+    hostsOff = externalHosts(requests);
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- background on: computer and phone ---- */
+  async function contrastOnPage(page) {
+    return page.evaluate(() => {
+      const root = document.documentElement;
+      const probe = document.createElement("span"); document.body.appendChild(probe);
+      const get = (name) => { probe.style.color = `var(--${name})`; const m = getComputedStyle(probe).color.match(/[\d.]+/g); return m.slice(0, 3).map(Number); };
+      const names = ["bg-0", "fg-0", "fg-1", "fg-2", "fg-3", "accent", "bad", "good", "warn", "focus", "rule", "secondary"];
+      const tok = Object.fromEntries(names.map((n) => [n, get(n)]));
+      probe.remove();
+      const layer = document.querySelector(".backdrop");
+      const dim = layer ? Number(getComputedStyle(layer, "::after").opacity) : 1;
+      const layerColor = layer ? getComputedStyle(layer, "::after").backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number) : null;
+      return { tok, dim, layerColor, theme: root.getAttribute("data-theme") };
+    });
+  }
+  function judge({ tok, dim, layerColor }) {
+    const paper = tok["bg-0"];
+    const backs = [over([255, 255, 255], paper, dim), over([0, 0, 0], paper, dim)];
+    const bad = [];
+    for (const [k, min] of NEED) for (const back of backs) { const r = cr(tok[k], back); if (r < min) bad.push(`${k} ${r.toFixed(2)}`); }
+    if (layerColor && layerColor.join() !== paper.join()) bad.push("the layer is not the page color");
+    return bad;
+  }
+  {
+    const { context, page, requests, errors } = await fresh();
+    const pick = B.BACKGROUNDS[3];
+    await setPrefs(page, { background: pick.id, backgroundDim: "light", soundTheme: "rec-office" });
+    requests.length = 0;
+    await page.goto(BASE + "/practice/");
+    await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+    const st = await page.evaluate(() => {
+      const img = document.querySelector(".backdrop__img");
+      return {
+        attr: document.documentElement.getAttribute("data-backdrop"), src: img && img.currentSrc, w: img && img.naturalWidth,
+        body: getComputedStyle(document.body).backgroundColor, z: getComputedStyle(document.querySelector(".backdrop")).zIndex,
+        hidden: document.querySelector(".backdrop").getAttribute("aria-hidden"), alt: img && img.getAttribute("alt"),
+      };
+    });
+    const f = B.backgroundFiles(pick);
+    chk(st.attr === pick.id && st.src === origin + f.wideAvif && st.w === 1920, `on a computer, ${pick.title} shows from this site, the wide AVIF`, `${st.src} ${st.w}`);
+    chk(st.body === "rgba(0, 0, 0, 0)" && st.z === "-1", "the picture sits behind the page and the body lets it through", `${st.body} z ${st.z}`);
+    chk(st.hidden === "true" && st.alt === "", "the picture is hidden from screen readers, with an empty alt");
+    const pics = requests.filter((u) => u.includes("/assets/img/backgrounds/"));
+    chk(pics.length === 1, "one picture file is fetched, no more", pics.join(" "));
+    const c = await contrastOnPage(page);
+    const bad = judge(c);
+    chk(c.dim >= 0.82 && bad.length === 0, `light theme: every color holds its contrast over the picture at ${c.dim}`, bad.join(", "));
+    /* A live theme change works the colors out again. */
+    for (const theme of ["dark", "tokyonight-day", "cobalt2", "solarized-dark"]) {
+      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await page.waitForTimeout(150);
+      const ct = await contrastOnPage(page);
+      const b = judge(ct);
+      chk(b.length === 0, `${theme}: every color holds its contrast over the picture after a live switch`, b.join(", "));
+    }
+    /* A theme built in Settings, painted on <html> itself. */
+    await page.evaluate(() => {
+      const s = document.documentElement.style;
+      s.setProperty("--bg-0", "#1d2a24"); s.setProperty("--fg-0", "#d8e2dc"); s.setProperty("--fg-2", "#7d9186"); s.setProperty("--accent", "#c97b4a");
+    });
+    await page.waitForTimeout(150);
+    const cc = await contrastOnPage(page);
+    const bc = judge(cc);
+    chk(bc.length === 0, "a built theme: every color holds its contrast over the picture", bc.join(", "));
+    const hosts = externalHosts(requests);
+    const added = [...hosts].filter((h) => !hostsOff.has(h));
+    chk(added.length === 0, "with a picture and a recorded set on, no new host is contacted", added.join(" "));
+    chk(requests.filter((u) => /\.(mp3|avif|jpe?g)(\?|$)/.test(u)).every((u) => u.startsWith(origin)), "every sound and picture comes from this site");
+    /* Reduced motion and paper. */
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const tr = await page.evaluate(() => getComputedStyle(document.querySelector(".backdrop__img")).transitionDuration);
+    chk(parseFloat(tr) < 0.001, "with reduced motion the picture does not fade in", tr);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const tr2 = await page.evaluate(() => getComputedStyle(document.querySelector(".backdrop__img")).transitionDuration);
+    chk(parseFloat(tr2) >= 0.1, "otherwise it fades in", tr2);
+    await page.emulateMedia({ media: "print" });
+    const pr = await page.evaluate(() => getComputedStyle(document.querySelector(".backdrop")).display);
+    chk(pr === "none", "no picture on paper", pr);
+    await page.emulateMedia({ media: "screen", forcedColors: "active" });
+    const fc = await page.evaluate(() => getComputedStyle(document.querySelector(".backdrop")).display);
+    chk(fc === "none", "no picture in a high contrast mode", fc);
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+  {
+    const { context, page } = await fresh({ width: 390, height: 844 });
+    const pick = B.BACKGROUNDS[0];
+    await setPrefs(page, { background: pick.id, backgroundDim: "strong", backgroundBlur: "soft", themePreset: "dark" });
+    await page.goto(BASE + "/practice/");
+    await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+    const st = await page.evaluate(() => ({ src: document.querySelector(".backdrop__img").currentSrc, filter: getComputedStyle(document.querySelector(".backdrop__img")).filter }));
+    chk(st.src === origin + B.backgroundFiles(pick).tallAvif, "on a phone held upright, the tall cut", st.src);
+    chk(/blur\(6px\)/.test(st.filter), "Soft blur blurs the picture", st.filter);
+    const c = await contrastOnPage(page);
+    chk(Math.abs(c.dim - 0.94) < 0.001 && judge(c).length === 0, "Strong dimming on a dark theme holds every color's contrast", `${c.dim} ${judge(c).join(", ")}`);
+    await context.close();
+  }
+
+  /* ---- Settings: live, credited, and off at once ---- */
+  {
+    const { context, page, requests, errors } = await fresh();
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const pick = B.BACKGROUNDS[1];
+    await page.selectOption("#pref-background", pick.id);
+    await page.waitForFunction(() => !!document.querySelector(".backdrop__img"), null, { timeout: 10000 }).catch(() => {});
+    const on = await page.evaluate(() => ({
+      layer: !!document.querySelector(".backdrop"),
+      credit: [...document.querySelectorAll("[data-background-credit]")].filter((p) => p.offsetParent !== null).map((p) => p.textContent),
+      dimHidden: document.getElementById("pref-backgroundDim-row").hidden,
+    }));
+    chk(on.layer, "choosing a picture in Settings shows it behind the page at once");
+    chk(on.credit.length === 1 && on.credit[0].includes(pick.title) && on.credit[0].includes(pick.artist) && on.credit[0].includes("CC0"), "its credit, and only its credit, shows under the picker", on.credit.join(" | "));
+    chk(!on.dimHidden, "the dimming and blur rows appear");
+    const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences; });
+    chk(prof.background === pick.id, "the choice is saved in the profile");
+    await page.selectOption("#pref-backgroundDim", "strong");
+    await page.waitForTimeout(100);
+    const dim = await page.evaluate(() => document.documentElement.getAttribute("data-backdrop-dim"));
+    chk(dim === "0.94", "changing the dimming applies at once", dim);
+    await page.selectOption("#pref-background", "");
+    await page.waitForTimeout(200);
+    const off = await page.evaluate(() => ({ layer: !!document.querySelector(".backdrop"), attr: document.documentElement.getAttribute("data-backdrop"), style: !!document.getElementById("backdrop-style") }));
+    chk(!off.layer && off.attr === null && !off.style, "choosing None takes the picture and its colors away at once");
+    /* The recorded set's credit. */
+    const cc = recorded.find((t) => t.credit.license !== "CC0") || recorded[0];
+    await page.selectOption("#pref-soundTheme", cc.id);
+    await page.waitForFunction(() => { const p = document.getElementById("pref-soundTheme-credit"); return p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {});
+    const credit = await page.evaluate(() => { const p = document.getElementById("pref-soundTheme-credit"); return { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; });
+    chk(credit.text.includes(cc.credit.by) && credit.text.includes(cc.credit.license) && credit.links.includes(cc.credit.url) && credit.links.includes(cc.credit.licenseUrl) && /Cut into single keys/.test(credit.text),
+      `${cc.name}: Settings credits the author, the work, the licence and the change`, credit.text);
+    await page.selectOption("#pref-soundTheme", "click");
+    await page.waitForTimeout(100);
+    chk(await page.evaluate(() => document.getElementById("pref-soundTheme-credit").hidden), "no credit line for a theme made in the browser");
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    void requests;
+    await context.close();
+  }
+
+  /* ---- /license/ credits every set and picture ---- */
+  {
+    const { context, page } = await fresh();
+    await page.goto(BASE + "/license/");
+    const text = await page.evaluate(() => document.querySelector("main").innerText);
+    const links = await page.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.href));
+    const missing = [];
+    for (const t of recorded) if (!text.includes(t.credit.by) || !links.includes(t.credit.url)) missing.push(t.id);
+    for (const b of B.BACKGROUNDS) if (!text.includes(b.title) || !links.includes(B.museumPage(b))) missing.push(b.id);
+    chk(missing.length === 0, "/license/ credits every recorded set and every picture, with links", missing.join(" "));
+    await context.close();
+  }
+  await browser.close();
+}
+
+console.log(`${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

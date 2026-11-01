@@ -114,7 +114,10 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
      120-character line suit a desk monitor and swamp a phone. A preset
      that holds them still carries them anywhere, because applying one
      is a choice made on that device. */
-  "fontSize", "maxLineWidth"];
+  "fontSize", "maxLineWidth",
+  /* The on-screen keyboard's size, for the same reason: chosen for
+     this screen (plans/parity.md, section 1). */
+  "keyboardSize"];
 
 /* ---------------- rule 1: additive ---------------- */
 

@@ -7,6 +7,8 @@
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 import { localDayIso } from "../util/format.js";
+import { wireDayKeys, dayName } from "./viz-contribution.js";
+import { modeName } from "./mode-names.js";
 
 /* One formatter each, made once. toLocaleDateString with options builds
    a new Intl.DateTimeFormat on every call, and the year view called it
@@ -19,15 +21,20 @@ const monthFmt = () => (_monthFmt ||= new Intl.DateTimeFormat(undefined, { month
 export async function renderContributionD3(svg, daily, panel, opts = {}) {
   const d3 = await loadD3();
   if (!d3) {
+    /* The hand-drawn grid takes the day opener as onSelect. */
     const fallback = await import("./viz-contribution.js");
-    fallback.renderContribution(svg, daily, opts);
+    fallback.renderContribution(svg, daily, { ...opts, onSelect: opts.onSelect || opts.onDay });
     return;
   }
 
-  // Pick the time window. "year" = 365 days, "month" = ~12 weeks
-  // (84 days), "week" = 14 days for a wider visual on phones.
+  // Pick the time window. "year" = 53 week columns (this week and the
+  // 52 before it), "month" = 12 week columns, "week" = the last 14 days
+  // in one row for a wider visual on phones. The page's buttons say
+  // Year, 12 weeks and 2 weeks; they said Month and Week, which none of
+  // these is. 77 days back, then back to a Sunday, is always 12 columns
+  // (84 gave 13).
   const view = opts.view || "year";
-  const span = view === "week" ? 14 : (view === "month" ? 84 : 364);
+  const span = view === "week" ? 14 : (view === "month" ? 77 : 364);
 
   const cells = [];
   const now = new Date();
@@ -100,43 +107,53 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
   // Cell row offset shifts down on Week view so the day-of-week
   // labels above each cell have room.
   const rowOffsetY = view === "week" ? 24 : 4;
-  // Cells.
+  // Cells. Each one's name is its date, runs and characters (dayName),
+  // which the tooltip shows too; data-tip-quiet keeps a screen reader
+  // from hearing it twice. Empty days are paler through fill-opacity,
+  // not opacity, so the focus ring around one is drawn at full strength.
   const cellSel = sel.append("g")
+    .attr("class", "contrib__days")
+    .attr("role", "group")
+    .attr("aria-label", "Days, oldest first")
     .selectAll("rect")
     .data(cells)
     .enter()
     .append("rect")
+    .attr("class", "contrib__day")
     .attr("x", (d, i) => Math.floor(i / ROWS) * (CELL + GAP) + 4)
     .attr("y", (d, i) => (i % ROWS) * (CELL + GAP) + rowOffsetY)
     .attr("width", CELL).attr("height", CELL)
     .attr("data-day", (d) => d.iso)
     .attr("rx", 0).attr("ry", 0)
     .attr("fill", (d) => d.chars > 0 ? color(d.chars) : "var(--bg-2)")
-    .attr("opacity", (d) => d.chars > 0 ? 0.95 : 0.5)
-    .attr("style", "cursor:pointer");
+    .attr("fill-opacity", (d) => d.chars > 0 ? 0.95 : 0.5)
+    .attr("aria-label", (d) => (d.name = dayName(d.iso, (daily || {})[d.iso])))
+    .attr("data-tip", (d) => {
+      const [date, rest] = d.name.split(": ");
+      return `<strong>${date}</strong><br>${rest}`;
+    })
+    .attr("data-tip-quiet", "");
 
-  cellSel.append("title")
-    .text((d) => {
-      const dateStr = dayFmt().format(d.date);
-      if (!d.chars) return `${dateStr}: no tests`;
-      const mins = Math.round(d.timeMs / 60000);
-      return `${dateStr}\n${d.chars.toLocaleString()} chars · ${d.sessions} ${d.sessions === 1 ? "test" : "tests"} · ${mins} min`;
-    });
-
-  /* Click: the page's own day view when it gives one (opts.onDay, the
-     stats page's openDay: the hourly strip, and each run with its
+  /* Opening a day: the page's own day view when it gives one (opts.onDay,
+     the stats page's openDay: the hourly strip, and each run with its
      detail and Share), else a plain list here. A run belongs to the
      day it was typed on where the person is, not the UTC day: an
-     evening run west of UTC used to fall out of its day. */
-  if (panel || typeof opts.onDay === "function") {
-    cellSel.on("click", (event, d) => {
-      if (typeof opts.onDay === "function") { opts.onDay(d.iso); return; }
+     evening run west of UTC used to fall out of its day. A click, or
+     Enter or Space on the square that has the focus (wireDayKeys: one
+     tab stop for the grid, the arrow keys move between days). */
+  const byIso = new Map(cells.map((c) => [c.iso, c]));
+  const open = typeof opts.onDay === "function" ? opts.onDay
+    : panel ? (iso) => {
       const sessionsForDay = (window.__profileSessions || [])
         .filter((s) => {
-          try { return localDayIso(new Date(s.at)) === d.iso; } catch { return false; }
+          try { return localDayIso(new Date(s.at)) === iso; } catch { return false; }
         });
-      renderDayPanel(panel, d, sessionsForDay);
-    });
+      renderDayPanel(panel, byIso.get(iso), sessionsForDay);
+    }
+    : null;
+  if (open) {
+    cellSel.attr("style", "cursor:pointer");
+    wireDayKeys(cellSel.nodes(), open);
   }
 
   const gridBottom = rowOffsetY + ROWS * (CELL + GAP);
@@ -248,7 +265,7 @@ function renderDayPanel(panel, dayCell, sessions) {
       <div class="day-panel">
         <header class="day-panel__head">
           <h3 class="day-panel__title">${fmt}</h3>
-          <p class="day-panel__sub muted">No tests recorded that day.</p>
+          <p class="day-panel__sub muted">No runs recorded that day.</p>
         </header>
       </div>`;
     panel.hidden = false;
@@ -273,18 +290,18 @@ function renderDayPanel(panel, dayCell, sessions) {
     return `
       <li class="day-panel__row">
         <span class="day-panel__time">${t}</span>
-        <span class="day-panel__mode">${escapeText(s.mode || "?")}</span>
+        <span class="day-panel__mode">${escapeText(modeName(s.mode))}</span>
         <span class="day-panel__wpm tabular">${wpm}<span class="day-panel__unit">wpm</span></span>
         <span class="day-panel__acc day-panel__acc--${accClass} tabular">${acc}%</span>
-        <span class="day-panel__chars tabular muted">${chars} <span class="day-panel__unit">chars</span></span>
+        <span class="day-panel__chars tabular muted">${chars.toLocaleString()} <span class="day-panel__unit">characters</span></span>
       </li>`;
   }).join("");
   const summary = [
-    `${sessions.length} ${sessions.length === 1 ? "test" : "tests"}`,
-    `${total.chars.toLocaleString()} chars`,
-    total.ms ? `${Math.round(total.ms / 60000)} min` : null,
+    `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
+    `${total.chars.toLocaleString()} characters`,
+    total.ms >= 60000 ? `${Math.round(total.ms / 60000)} min` : null,
     `best ${Math.round(total.bestWpm)} wpm`,
-    `avg ${Math.round(total.avgAcc)}% acc`,
+    `${Math.round(total.avgAcc)}% accuracy on average`,
   ].filter(Boolean).join(" · ");
   panel.innerHTML = `
     <div class="day-panel">

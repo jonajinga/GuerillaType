@@ -506,7 +506,13 @@ await open(WORDS, { stopOnError: true });
 await page.goto(BASE + "/settings/");
 {
   await seen("#test-behaviour");
-  chk(await page.$$eval("#test-behaviour.settings-card h2", (h) => h.length === 1 && h[0].textContent === "Test behavior"), "O. one Test behavior card");
+  /* Since the settings redesign of 1 November 2026 the old Test behavior
+     card is the Typing test category: its rules are groups in it, and
+     the card's address, #test-behaviour, is its Mistakes group, so the
+     guide's links still land on Stop on error. */
+  chk(await page.$$eval("#typing-test h2", (h) => h.length === 1 && h[0].textContent.trim() === "Typing test")
+    && await page.$$eval("#typing-test #test-behaviour #pref-stopOnErrorMode, #typing-test #pref-difficulty, #typing-test #pref-minAcc", (els) => els.length === 3),
+    "O. one Typing test category holds the test rules, and #test-behaviour is in it");
   chk(await page.inputValue("#pref-stopOnErrorMode") === "letter" && await page.isChecked("#pref-stopOnError"),
     "O. an old boolean true shows as Letter in the select and as on in the old switch");
   await page.selectOption("#pref-stopOnErrorMode", "word");

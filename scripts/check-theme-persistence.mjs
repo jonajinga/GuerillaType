@@ -41,8 +41,11 @@ p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 200)));
    would pass on a completely broken build. */
 const inlineToken = () => p.evaluate((t) => document.documentElement.style.getPropertyValue(t).trim(), PROBE);
 
+/* The builder is folded under "Build a theme" since the settings
+   redesign of 1 November 2026; a link to it (/settings/#theme-builder)
+   opens the fold, as it would for a person following one. */
 async function freshSettings() {
-  await p.goto(B + "/settings/", { waitUntil: "domcontentloaded" });
+  await p.goto(B + "/settings/#theme-builder", { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForSelector("#theme-builder input[data-token]", { timeout: 30000 });
@@ -134,7 +137,7 @@ console.log("\n## A theme cannot smuggle in a network request");
 }
 
 console.log("\n## Reset clears the selection, and it stays cleared");
-await p.goto(B + "/settings/", { waitUntil: "domcontentloaded" });
+await p.goto(B + "/settings/#theme-builder", { waitUntil: "domcontentloaded" });
 await p.waitForSelector("#theme-builder-reset", { timeout: 30000 });
 await p.click("#theme-builder-reset");
 await p.waitForTimeout(300);

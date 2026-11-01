@@ -134,7 +134,7 @@
 }
 .missed-d3__svg{display:block;width:100%}
 
-/* Session row layout. Each row: date + mode + sparkline + wpm + acc. */
+/* Session row layout. Each row: date + mode and length + wpm + acc + Share. */
 .session-row{
   border-bottom:1px solid var(--rule);
   padding:.5rem 0;
@@ -142,14 +142,13 @@
 .session-row:last-child{border-bottom:0}
 .session-row__head{
   display:grid;
-  grid-template-columns:auto auto 1fr auto auto auto;
+  grid-template-columns:auto 1fr auto auto auto;
   align-items:center;gap:.8rem;
 }
 .session-row__when{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-width:60px}
 .session-row__date{font-family:var(--font-sans);font-size:.78rem;color:var(--fg-0)}
 .session-row__time{font-family:var(--font-sans);font-size:.62rem;color:var(--fg-3)}
 .session-row__mode{font-family:var(--font-sans);font-size:.72rem;color:var(--fg-2);min-width:60px}
-.session-row__spark{width:180px;height:32px;display:block}
 .session-row__metric{display:flex;align-items:baseline;gap:.25rem;font-family:var(--font-sans)}
 .session-row__wpm{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
 .session-row__wpm-label{font-size:.55rem;color:var(--fg-3);text-transform:none;letter-spacing:normal}
@@ -182,7 +181,6 @@ td .session-row__link{justify-content:flex-end}
 @media (max-width:640px){
   .session-row__head{grid-template-columns:auto 1fr auto auto;gap:.5rem}
   .session-row__mode{display:none}
-  .session-row__spark{display:none}
   .session-row__share-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 

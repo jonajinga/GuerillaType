@@ -1,0 +1,894 @@
+/* The settings page's own behavior (the redesign of 1 November 2026;
+   notes/settings-redesign.md): the search, the list of categories,
+   "Show only changed", the changed markers with their Reset buttons,
+   links to any setting (/settings/#<id>), Start here, and the preview.
+
+   It saves nothing itself. Reset sets a control back to its default and
+   fires the same input and change events a person's own change fires,
+   so settings-boot.js saves it and previews it exactly as it would any
+   change. Nothing here writes to storage, so a visit still stores
+   nothing (check-polish-fixes E).
+
+   settings-boot.js calls mountSettingsPage() once every control shows
+   the profile's values, and calls refresh() after a preset has changed
+   many of them at once. */
+
+import { getActive } from "../profiles.js";
+import { isCustomThemeChoice } from "../util/custom-theme.js";
+import { readableAccent } from "../util/text-look.js";
+
+/* Each control's default, as the control shows it: what a brand-new
+   profile holds (profiles.js, DEFAULT_SETTINGS and DEFAULT_PREFERENCES,
+   read through settings-boot.js). check-settings-page opens the page
+   with a new profile and fails if any setting shows as changed, so this
+   table cannot drift from the profile's defaults unnoticed. A control
+   that is not listed simply has no marker and no Reset. */
+const AUTO = "auto";   // a size the stylesheet decides; Reset presses Automatic
+/* The choice the page's own markup starts on: the option marked
+   selected, or the first. For lists whose choices come from data (the
+   background's dimming and blur) or are filled in by a script (the
+   pace cursor's tag), so the default is never written twice. */
+const MARKUP = "markup";
+const DEFAULTS = {
+  "set-language": "en-1k",
+  "set-layout": "qwerty",
+  "pref-layoutEmulate": false,
+  "pref-typingFont": "jetbrains-mono",
+  "pref-typingFontLocal": "",
+  "pref-fontSize": AUTO,
+  "pref-maxLineWidth": AUTO,
+  "set-caret": "line",
+  "set-freedom": true,
+  "set-live-wpm": false,
+  "pref-showLiveAccuracy": false,
+  "pref-showLiveBurst": false,
+  "pref-showAverage": "off",
+  "pref-timerStyle": "both",
+  "pref-liveStyle": "text",
+  "set-smooth-caret": true,
+  "pref-caretSmoothSpeed": "medium",
+  "pref-paceCaret": "off",
+  "pref-paceCaretWpm": "60",
+  "pref-paceCaretTag": MARKUP,
+  "pref-paceRepeat": false,
+  "pref-stopOnError": false,
+  "pref-forgiveErrors": false,
+  "pref-spaceSkipsWords": false,
+  "pref-ignoreCapitalization": false,
+  "pref-skipPunctuation": false,
+  "pref-stopOnErrorMode": "off",
+  "pref-difficulty": "normal",
+  "pref-minWpm": "",
+  "pref-minAcc": "",
+  "pref-minBurst": "",
+  "pref-confidenceMode": "off",
+  "pref-lazyMode": false,
+  "pref-strictSpace": false,
+  "pref-blindMode": false,
+  "pref-indicateTypos": "below",
+  "pref-quickRestart": "off",
+  "pref-physicalKeyboard": false,
+  "pref-showVirtualKeyboard": false,
+  "pref-keyboardMode": "next",
+  "pref-keyboardSize": "100",
+  "pref-mobileKeyboard": true,
+  "pref-keyboardFingerColors": true,
+  "pref-showTicker": false,
+  "pref-hideUI": false,
+  "pref-hideToolbar": false,
+  "pref-autoScroll": true,
+  "pref-capsLockWarning": true,
+  "pref-whitespaceMark": "none",
+  "pref-smoothLines": false,
+  "pref-highlightWord": false,
+  "pref-flipColors": false,
+  "pref-colorfulWords": false,
+  "pref-typedEffect": "off",
+  "pref-showAllLines": false,
+  "pref-reportFrequency": "word",
+  "pref-readAloud": "words",
+  "pref-singleKeyShortcutsOff": false,
+  "pref-soundTheme": "off",
+  "pref-errorSound": "thud",
+  "pref-haptics": false,
+  "pref-timeWarning": "0",
+  "pref-soundVolume": "50",
+  "pref-themeFollowSystem": false,
+  "pref-randomTheme": "off",
+  "pref-background": "",
+  "pref-backgroundDim": MARKUP,
+  "pref-backgroundBlur": MARKUP,
+};
+for (const k of ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
+  DEFAULTS[`pref-autoAdvance-${k}`] = false;
+}
+
+/* More words a person might search with, beyond a setting's own name,
+   hint and choices: other sites' names for it, and plain synonyms. Keyed
+   by a control's id or by a group's id. A row may also carry its own
+   words in a data-keywords attribute. */
+const KEYWORDS = {
+  "set-language": "language words vocabulary english code wordlist",
+  "set-layout": "keymap dvorak colemak azerty qwertz workman",
+  "pref-layoutEmulate": "remap keymap emulation",
+  "pref-typingFont": "font family typeface monospace",
+  "pref-typingFontLocal": "font installed local",
+  "pref-fontSize": "font size zoom bigger larger text size",
+  "pref-maxLineWidth": "line length columns wrap width",
+  "set-caret": "caret shape block line underline",
+  "set-smooth-caret": "caret animation glide smooth",
+  "pref-caretSmoothSpeed": "caret animation glide",
+  "pref-paceCaret": "pace caret ghost race target",
+  "pref-paceCaretWpm": "pace caret wpm speed",
+  "set-freedom": "freedom forward",
+  "set-live-wpm": "wpm speed live counter",
+  "pref-showLiveAccuracy": "accuracy live",
+  "pref-showLiveBurst": "burst wpm live",
+  "pref-timerStyle": "timer clock countdown progress bar",
+  "pref-reportFrequency": "refresh update live numbers",
+  "pref-stopOnErrorMode": "stop on letter stop on word strict",
+  "pref-stopOnError": "stop on letter strict",
+  "pref-indicateTypos": "typo show wrong key",
+  "pref-blindMode": "blind hide errors colors",
+  "pref-confidenceMode": "backspace confidence",
+  "pref-difficulty": "expert master fail hard",
+  "pref-minWpm": "minimum fail wpm speed threshold",
+  "pref-minAcc": "minimum fail accuracy threshold",
+  "pref-minBurst": "minimum fail burst threshold",
+  "pref-forgiveErrors": "forgive autocorrect",
+  "pref-ignoreCapitalization": "case capitals shift uppercase",
+  "pref-skipPunctuation": "punctuation",
+  "pref-lazyMode": "accents diacritics",
+  "pref-strictSpace": "space",
+  "pref-quickRestart": "restart tab esc enter quick",
+  "pref-hideUI": "focus zen hide toolbar distraction minimal",
+  "pref-hideToolbar": "mode bar hide toolbar",
+  "pref-autoScroll": "scroll",
+  "pref-showTicker": "ticker strip",
+  "pref-whitespaceMark": "space dot bullet whitespace",
+  "settings-theme-row": "color colour palette dark light mode appearance preset favorite star",
+  "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
+  "pref-randomTheme": "random shuffle surprise",
+  "pref-background": "wallpaper background picture image painting art",
+  "pref-backgroundDim": "wallpaper background dim darken",
+  "pref-backgroundBlur": "wallpaper background blur soften",
+  "pref-capsLockWarning": "caps lock capitals uppercase warning",
+  "pref-showAverage": "average mean recent",
+  "pref-liveStyle": "readout style bar corner",
+  "pref-paceCaretTag": "pace caret tag",
+  "pref-paceRepeat": "pace caret repeat race ghost",
+  "pref-smoothLines": "scroll smooth lines slide",
+  "pref-highlightWord": "highlight current word",
+  "pref-flipColors": "flip invert colors colours",
+  "pref-colorfulWords": "color colour accent colorful",
+  "pref-typedEffect": "fade glow effect animation",
+  "pref-showAllLines": "all lines whole text",
+  "pref-keyboardMode": "keymap react static lights",
+  "pref-keyboardSize": "keymap size scale",
+  "reset-settings": "reset defaults factory restore",
+  "pref-showVirtualKeyboard": "keymap virtual keyboard",
+  "pref-keyboardFingerColors": "finger colors colours",
+  "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard",
+  "pref-physicalKeyboard": "tablet ipad bluetooth keyboard",
+  "pref-soundTheme": "sound click audio noise",
+  "pref-errorSound": "sound mistake audio",
+  "pref-soundVolume": "sound loud quiet audio",
+  "pref-timeWarning": "sound timer",
+  "pref-haptics": "vibration vibrate buzz haptic",
+  "pref-readAloud": "screen reader speech voiceover nvda jaws talkback",
+  "pref-singleKeyShortcutsOff": "shortcuts hotkeys speech input",
+  "own-theme": "custom theme colors builder palette",
+  "look-preview": "preview sample",
+  "profiles": "profile switch rename new",
+  "presets": "preset save load",
+  "result-tags": "tags label",
+  "backup": "export import backup json download transfer storage settings file",
+  "account-card": "sign in login sync friends public page handle",
+};
+for (const k of Object.keys(DEFAULTS)) if (k.startsWith("pref-autoAdvance-")) KEYWORDS[k] = "auto advance next automatic continue";
+
+const SKIP_TEXT = "select, option, script, style, textarea, output, .settings-reset";
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wide = window.matchMedia("(min-width: 1024px)");
+const normalize = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/* Text an element shows, without what its lists and readouts hold. */
+function visibleText(root) {
+  let out = "";
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP_TEXT) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  while (walker.nextNode()) out += " " + walker.currentNode.data;
+  return out;
+}
+
+/* Settings that are not one control. The theme grid: changed when the
+   theme in use is not the site's own Light or Dark (or is one you
+   built); Reset presses the Light or Dark card of the same kind, so the
+   grid itself puts it on and saves it, as a person's press would. */
+const themeNow = () => document.documentElement.getAttribute("data-theme") || "light";
+function themeCard(id) { return document.querySelector(`#theme-grid .theme-card[data-theme-id="${CSS.escape(id)}"]`); }
+function themeName() {
+  try { if (isCustomThemeChoice(getActive().preferences || {})) return "Your own"; } catch {}
+  const card = themeCard(themeNow());
+  return card ? card.querySelector(".theme-card__name").textContent.trim() : themeNow();
+}
+const CUSTOM = {
+  "settings-theme-row": {
+    name: "Theme",
+    changed: () => {
+      try { if (isCustomThemeChoice(getActive().preferences || {})) return true; } catch {}
+      return !["light", "dark"].includes(themeNow());
+    },
+    reset: () => {
+      const card = themeCard(themeNow());
+      const side = card && card.dataset.mode === "dark" ? "dark" : "light";
+      const target = themeCard(side);
+      const pick = target && target.querySelector(".theme-card__pick");
+      if (pick) pick.click();
+      return pick;
+    },
+  },
+};
+
+export function mountSettingsPage() {
+  const main = document.getElementById("settings-main");
+  const bar = document.getElementById("settings-bar");
+  if (!main || !bar) return { refresh() {} };
+  const search = document.getElementById("settings-search");
+  const status = document.getElementById("settings-search-status");
+  const announcer = document.getElementById("settings-announce");
+  const empty = document.getElementById("settings-empty");
+  const emptyText = document.getElementById("settings-empty-text");
+  const emptyButton = document.getElementById("settings-empty-clear");
+  const changedButton = document.getElementById("settings-changed-only");
+  const clearButton = document.getElementById("settings-search-clear");
+  const showAll = document.getElementById("settings-show-all");
+  const changedCount = document.getElementById("settings-changed-count");
+  const toggle = document.getElementById("settings-sections-toggle");
+  const start = document.getElementById("start-here");
+  const navLinks = [...bar.querySelectorAll(".settings-nav__link")];
+  const sections = [...main.querySelectorAll(".settings-section")];
+  const header = document.querySelector(".site-header");
+
+  /* ---------------- the settings, one item each ---------------- */
+
+  /* An item is a row, or a box that is one thing (a card of its own
+     controls, the theme builder, the preview), or a link under Easier
+     to read. */
+  const items = [];
+  for (const section of sections) {
+    const sectionTitle = (section.querySelector("h2") || {}).textContent || "";
+    const els = [...section.querySelectorAll(".settings__row, .settings-card, #own-theme, #look-preview, .settings-links > li")]
+      .filter((el) => el.matches(".settings-card") || !el.closest(".settings-card"));
+    for (const el of els) {
+      const group = el.closest(".settings-group, .settings__group") || el;
+      const groupTitle = (group.querySelector(".settings-group__title") || {}).textContent || "";
+      const control = CUSTOM[el.id] ? null : [...el.querySelectorAll("input, select, textarea")].find((c) => c.id in DEFAULTS) || null;
+      if (el.matches(".settings__row") && el.querySelector(":scope > label.toggle")) el.dataset.kind = "toggle";
+      items.push({ el, section, group, control, custom: CUSTOM[el.id] || null, sectionTitle, groupTitle, reset: null, changed: false, note: null });
+    }
+  }
+  const groupsOf = new Map();
+  for (const it of items) {
+    if (!groupsOf.has(it.group)) groupsOf.set(it.group, []);
+    groupsOf.get(it.group).push(it);
+  }
+  const present = (it) => !(it.el.hidden || it.el.closest("[hidden]:not(details)"));
+
+  function nameOf(it) {
+    if (it.custom) return it.custom.name;
+    const label = it.el.querySelector(".field > label");
+    if (label) {
+      /* Without the live value a slider's label carries ("2.2 rem"). */
+      const c = label.cloneNode(true);
+      c.querySelectorAll("output").forEach((x) => x.remove());
+      return c.textContent.replace(/\s+/g, " ").trim();
+    }
+    const named = it.el.querySelector('[id$="-name"]');
+    if (named) return named.textContent.trim();
+    const h = it.el.querySelector("h2, h3, a");
+    if (h) return h.textContent.trim();
+    return (it.el.textContent || "").trim().split(/\s{2,}/)[0];
+  }
+  function keywordsOf(it) {
+    return [KEYWORDS[it.control && it.control.id] || "", KEYWORDS[it.el.id] || "", it.el.dataset.keywords || ""]
+      .concat([...it.el.querySelectorAll("input, select, button")].map((c) => KEYWORDS[c.id] || "")).join(" ");
+  }
+  function optionsOf(it) {
+    return [...it.el.querySelectorAll("select option")].map((o) => o.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+  }
+
+  /* ---------------- changed markers and Reset ---------------- */
+
+  function profilePrefs() {
+    try { return getActive().preferences || {}; } catch { return {}; }
+  }
+  function defaultOf(c) {
+    const d = DEFAULTS[c.id];
+    if (d !== MARKUP) return d;
+    const o = [...c.options].find((x) => x.defaultSelected) || c.options[0];
+    return o ? o.value : "";
+  }
+  function isChanged(c) {
+    const d = defaultOf(c);
+    if (d === AUTO) return !!profilePrefs()[c.id.replace(/^pref-/, "")];
+    if (c.type === "checkbox") return c.checked !== d;
+    if (c.type === "number") return !["", "0"].includes(String(c.value).trim()) && String(c.value).trim() !== d;
+    return String(c.value) !== String(d);
+  }
+  function fire(c) {
+    c.dispatchEvent(new Event("input", { bubbles: true }));
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function resetItem(it) {
+    if (it.custom) {
+      const f = it.custom.reset();
+      announce(`${nameOf(it)} is back to its default.`);
+      try { if (f) f.focus({ preventScroll: true }); } catch {}
+      return;
+    }
+    const c = it.control;
+    const d = defaultOf(c);
+    if (d === AUTO) {
+      const auto = document.querySelector(`[data-pref-auto="${c.id.replace(/^pref-/, "")}"]`);
+      if (auto) auto.click();
+    } else if (c.type === "checkbox") {
+      c.checked = d;
+      fire(c);
+    } else {
+      c.value = d;
+      fire(c);
+    }
+    refresh();
+    announce(`${nameOf(it)} is back to its default.`);
+    /* With "Show only changed" on, the setting has just left the list:
+       focus goes to the next one still in it, or to the search. */
+    let f = c;
+    if (it.el.closest("[data-settings-hidden]")) {
+      const next = items.slice(items.indexOf(it) + 1).concat(items).find((x) => x.changed && x.reset && !x.el.closest("[data-settings-hidden]"));
+      f = next ? next.reset : search;
+    }
+    try { f.focus({ preventScroll: true }); } catch {}
+  }
+  function resetButton(it) {
+    if (it.reset) return it.reset;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "settings-reset";
+    b.hidden = true;
+    b.append("Reset");
+    const sr = document.createElement("span");
+    sr.className = "visually-hidden";
+    sr.textContent = ` ${nameOf(it)} to its default`;
+    b.append(sr);
+    b.addEventListener("click", () => resetItem(it));
+    it.el.append(b);
+    it.reset = b;
+    return b;
+  }
+  function paintChanged() {
+    let n = 0;
+    for (const it of items) {
+      if (!it.control && !it.custom) continue;
+      const changed = (it.custom ? it.custom.changed() : isChanged(it.control)) && present(it);
+      it.changed = changed;
+      if (changed) n++;
+      if (changed) it.el.dataset.changed = "";
+      else delete it.el.dataset.changed;
+      if (changed || it.reset) resetButton(it).hidden = !changed;
+    }
+    changedCount.textContent = `(${n})`;
+    return n;
+  }
+
+  /* ---------------- search and "Show only changed" ---------------- */
+
+  let changedOnly = false;
+  const openedByFilter = new Set();
+  let announceTimer = 0;
+
+  function clearMarks() {
+    for (const m of main.querySelectorAll("mark.settings-mark")) {
+      const parent = m.parentNode;
+      m.replaceWith(document.createTextNode(m.textContent));
+      parent.normalize();
+    }
+    for (const it of items) if (it.note) { it.note.remove(); it.note = null; }
+  }
+  function mark(root, re) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement && n.parentElement.closest(SKIP_TEXT) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const text = node.data;
+      re.lastIndex = 0;
+      if (!re.test(text)) continue;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      for (let m = re.exec(text); m; m = re.exec(text)) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        if (m.index > last) frag.append(text.slice(last, m.index));
+        const el = document.createElement("mark");
+        el.className = "settings-mark";
+        el.textContent = m[0];
+        frag.append(el);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.append(text.slice(last));
+      node.replaceWith(frag);
+    }
+  }
+  function noteFor(it, choices) {
+    const note = document.createElement("span");
+    note.className = "settings-match-note";
+    const shown = choices.slice(0, 3).map((t) => t.split(":")[0].trim());
+    const more = choices.length - shown.length;
+    note.textContent = `${choices.length === 1 ? "Matching choice" : "Matching choices"}: ${shown.join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
+    (it.el.querySelector(".field") || it.el).append(note);
+    it.note = note;
+  }
+
+  function apply({ announceNow = false } = {}) {
+    const raw = search.value.replace(/\s+/g, " ").trim();
+    const words = normalize(raw).split(" ").filter(Boolean);
+    const filtering = words.length > 0 || changedOnly;
+    clearMarks();
+    const re = words.length ? new RegExp(words.map(escapeRe).join("|"), "gi") : null;
+    let shown = 0;
+    for (const it of items) {
+      let ok = present(it);
+      let onlyChoices = null;
+      if (ok && words.length) {
+        const seen = normalize(visibleText(it.el));
+        const own = seen + " " + normalize([keywordsOf(it), it.groupTitle, it.sectionTitle].join(" "));
+        const opts = optionsOf(it);
+        const optsN = opts.map(normalize);
+        ok = words.every((w) => own.includes(w) || optsN.some((o) => o.includes(w)));
+        /* A word the setting does not show, but one of its choices
+           holds: say which choice, since it cannot be highlighted. */
+        const unseen = words.filter((w) => !seen.includes(w));
+        if (ok && unseen.length) onlyChoices = opts.filter((o, i) => unseen.every((w) => optsN[i].includes(w)));
+      }
+      if (ok && changedOnly) ok = it.changed;
+      if (ok) {
+        delete it.el.dataset.settingsHidden;
+        shown++;
+        if (re) {
+          mark(it.el, re);
+          if (onlyChoices && onlyChoices.length) noteFor(it, onlyChoices);
+        }
+      } else if (present(it)) {
+        it.el.dataset.settingsHidden = "";
+      }
+    }
+    /* A box or a category with nothing left in it goes too. */
+    for (const [group, list] of groupsOf) {
+      if (list.some((it) => it.el === group)) continue;
+      const any = list.some((it) => present(it) && !("settingsHidden" in it.el.dataset));
+      if (filtering && !any) group.dataset.settingsHidden = "";
+      else delete group.dataset.settingsHidden;
+      if (re && any) for (const t of group.querySelectorAll(":scope > .settings-group__title")) mark(t, re);
+    }
+    for (const section of sections) {
+      const any = items.some((it) => it.section === section && present(it) && !("settingsHidden" in it.el.dataset));
+      if (filtering && !any) section.dataset.settingsHidden = "";
+      else delete section.dataset.settingsHidden;
+    }
+    /* Folds open while a match is inside them, and close again after;
+       a fold with no match in it is hidden while the page is filtered. */
+    for (const d of main.querySelectorAll("details.settings-more")) {
+      delete d.dataset.settingsHidden;
+      const hasMatch = filtering && [...d.querySelectorAll(".settings__row, .theme-builder")].some((el) => !el.closest("[data-settings-hidden]"))
+        && !d.closest("[data-settings-hidden]");
+      if (hasMatch && !d.open) { d.open = true; openedByFilter.add(d); }
+      if (!filtering && openedByFilter.has(d)) { d.open = false; }
+      if (filtering && !hasMatch && !d.closest(".settings-card, #own-theme")) d.dataset.settingsHidden = "";
+      else delete d.dataset.settingsHidden;
+    }
+    if (!filtering) openedByFilter.clear();
+    start.hidden = filtering;
+    clearButton.hidden = !search.value;
+    showAll.hidden = !changedOnly || !shown;
+
+    /* What the status line and the empty box say. */
+    const q = `“${raw}”`;
+    let line = "";
+    if (words.length && changedOnly) line = shown ? `${shown} changed ${shown === 1 ? "setting matches" : "settings match"} ${q}.` : `No changed settings match ${q}.`;
+    else if (words.length) line = shown ? `${shown} ${shown === 1 ? "setting matches" : "settings match"} ${q}.` : `No settings match ${q}.`;
+    else if (changedOnly) line = shown ? `${shown} ${shown === 1 ? "setting is" : "settings are"} changed from ${shown === 1 ? "its default" : "their defaults"}.` : "Every setting is at its default.";
+    if (filtering && !shown) {
+      emptyText.textContent = words.length
+        ? `${line} Try a shorter word, or another word for the same thing, such as font, sound or keyboard.`
+        : "Every setting is at its default. Change one and it shows here.";
+      emptyButton.textContent = words.length ? "Clear search" : "Show all settings";
+      empty.hidden = false;
+    } else {
+      empty.hidden = true;
+    }
+    clearTimeout(announceTimer);
+    const say = () => { status.textContent = line; };
+    if (announceNow || !line) say();
+    else announceTimer = setTimeout(say, 450);
+    return shown;
+  }
+
+  function clearFilters() {
+    let changed = false;
+    if (search.value) { search.value = ""; changed = true; }
+    if (changedOnly) { changedOnly = false; changedButton.setAttribute("aria-pressed", "false"); changed = true; }
+    if (changed) apply({ announceNow: true });
+  }
+
+  search.addEventListener("input", () => apply());
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && search.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      search.value = "";
+      apply({ announceNow: true });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const first = items.find((it) => present(it) && !it.el.closest("[data-settings-hidden]"));
+      if (!first || !search.value.trim()) return;
+      const target = first.el.querySelector("input:not([type=hidden]):not([hidden]), select, textarea, button:not(.settings-reset), a[href]") || first.el;
+      reveal(target, { flash: true });
+    }
+  });
+  changedButton.addEventListener("click", () => {
+    changedOnly = !changedOnly;
+    changedButton.setAttribute("aria-pressed", String(changedOnly));
+    apply({ announceNow: true });
+    /* On a phone the list covers the page: close it, so the result shows. */
+    if ("open" in bar.dataset) { setOpen(false); toggle.focus(); }
+  });
+  clearButton.addEventListener("click", () => {
+    search.value = "";
+    apply({ announceNow: true });
+    search.focus();
+  });
+  showAll.addEventListener("click", () => {
+    clearFilters();
+    changedButton.focus({ preventScroll: true });
+    if (!wide.matches) toggle.focus();
+  });
+  emptyButton.addEventListener("click", () => {
+    clearFilters();
+    search.focus();
+  });
+
+  /* "/" puts focus in the search on this page, as Ctrl+K opens the
+     site's own. A one-key shortcut, so the switch that turns those off
+     turns this off too (WCAG 2.1.4). Registered on window, in the
+     capture phase, so it runs before shortcuts.js. */
+  const singleKeyOff = () => !!(document.getElementById("pref-singleKeyShortcutsOff") || {}).checked;
+  const keyHint = document.getElementById("settings-search-key");
+  function paintKeyHint() {
+    const off = singleKeyOff();
+    if (keyHint) keyHint.hidden = off;
+    if (off) search.removeAttribute("aria-keyshortcuts");
+    else search.setAttribute("aria-keyshortcuts", "/");
+  }
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    const tag = (t && t.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    if (singleKeyOff() || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    search.focus();
+    search.select();
+  }, true);
+
+  /* ---------------- the list of categories ---------------- */
+
+  function setOpen(open) {
+    if (open) bar.dataset.open = "";
+    else delete bar.dataset.open;
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+  toggle.addEventListener("click", () => {
+    const open = !("open" in bar.dataset);
+    setOpen(open);
+    if (open) {
+      const cur = navLinks.find((a) => a.getAttribute("aria-current") === "true") || navLinks[0];
+      if (cur) cur.focus();
+    }
+  });
+  bar.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && "open" in bar.dataset) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (e) => { if ("open" in bar.dataset && !bar.contains(e.target)) setOpen(false); });
+  bar.addEventListener("focusout", (e) => {
+    if ("open" in bar.dataset && e.relatedTarget && !bar.contains(e.relatedTarget)) setOpen(false);
+  });
+  wide.addEventListener("change", () => setOpen(false));
+
+  /* The category in view is marked in the list. */
+  function obscuredTop() {
+    const h = header ? header.getBoundingClientRect().bottom : 0;
+    const stuck = !wide.matches && getComputedStyle(bar).position === "sticky";
+    return Math.max(0, h) + (stuck ? bar.offsetHeight : 0);
+  }
+  let scrollQueued = false;
+  function markCurrent() {
+    scrollQueued = false;
+    const line = obscuredTop() + 24;
+    let cur = null;
+    for (const s of sections) {
+      if (s.dataset.settingsHidden !== undefined) continue;
+      if (s.getBoundingClientRect().top <= line) cur = s;
+    }
+    if (!cur) cur = sections.find((s) => s.dataset.settingsHidden === undefined) || null;
+    /* At the very bottom the last category is the one being read. */
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      const visible = sections.filter((s) => s.dataset.settingsHidden === undefined);
+      if (visible.length) cur = visible[visible.length - 1];
+    }
+    for (const a of navLinks) {
+      if (cur && a.hash === "#" + cur.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    }
+  }
+  window.addEventListener("scroll", () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(markCurrent); } }, { passive: true });
+  window.addEventListener("resize", () => requestAnimationFrame(markCurrent));
+
+  /* ---------------- links to a setting ---------------- */
+
+  let flashTimer = 0;
+  function flash(el) {
+    for (const f of main.querySelectorAll(".settings-flash")) f.classList.remove("settings-flash");
+    clearTimeout(flashTimer);
+    void el.offsetWidth;
+    el.classList.add("settings-flash");
+    flashTimer = setTimeout(() => el.classList.remove("settings-flash"), 2600);
+  }
+  /* Open what hides it, scroll it clear of the header and the bar, put
+     focus on it and, for a setting or a box, light it up briefly. */
+  function reveal(target, { focus = true, flash: doFlash = true, smooth = false } = {}) {
+    if (!target || !document.contains(target)) return;
+    if (target.closest("[data-settings-hidden]")) clearFilters();
+    for (let d = target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    const section = target.matches(".settings-section") ? target : null;
+    const box = section ? null : target.closest(".settings__row, .settings-links > li, .settings-card, .settings-group, .settings-start, .settings-section");
+    const anchor = section || box || target;
+    const y = anchor.getBoundingClientRect().top + window.scrollY - obscuredTop() - 12;
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduceMotion() ? "smooth" : "auto" });
+    if (focus) {
+      const FOCUSABLE = "input:not([type=hidden]):not([hidden]), select, textarea, button:not(.settings-reset), a[href], summary";
+      let f = target;
+      if (section || !target.matches(FOCUSABLE + ", [tabindex]")) {
+        f = (box && box.matches(".settings__row, .settings-links > li") && box.querySelector(FOCUSABLE))
+          || anchor.querySelector("h2[tabindex], h3, h2") || anchor;
+        if (!f.matches(FOCUSABLE + ", [tabindex]")) f.setAttribute("tabindex", "-1");
+      }
+      try { f.focus({ preventScroll: true }); } catch {}
+    }
+    if (doFlash && box && !box.matches(".settings-section")) flash(box);
+    requestAnimationFrame(markCurrent);
+  }
+  const byHash = (hash) => {
+    if (!hash || hash.length < 2) return null;
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
+  };
+  const ours = (el) => !!el && (main.contains(el) || bar.contains(el));
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || !ours(a) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const el = byHash(a.hash);
+    if (!ours(el)) return;
+    e.preventDefault();
+    if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+    setOpen(false);
+    reveal(el, { smooth: true });
+  });
+  window.addEventListener("hashchange", () => { const el = byHash(location.hash); if (ours(el)) reveal(el); });
+  window.addEventListener("popstate", () => { const el = byHash(location.hash); if (ours(el)) reveal(el, { flash: false }); });
+
+  /* A focused control is never left under the bar (WCAG 2.4.11); the
+     scroll padding covers Tab, and this covers focus moved by a script,
+     such as the site search's same-page results. */
+  main.addEventListener("focusin", (e) => {
+    requestAnimationFrame(() => {
+      const r = e.target.getBoundingClientRect();
+      const top = obscuredTop();
+      if (r.height && r.top < top) window.scrollBy(0, r.top - top - 12);
+      const row = e.target.closest(".settings__row");
+      if (row && location.hash === "#" + e.target.id && !row.dataset.flashedFor) {
+        row.dataset.flashedFor = location.hash;
+        flash(row);
+      }
+    });
+  });
+
+  /* ---------------- Start here ---------------- */
+
+  function shortValue(c) {
+    if (!c) return "";
+    if (c.type === "checkbox") return c.checked ? "On" : "Off";
+    if (c.tagName === "SELECT") {
+      const o = c.options[c.selectedIndex];
+      return o ? o.textContent.split(":")[0].replace(/\s+/g, " ").trim() : "";
+    }
+    return String(c.value || "");
+  }
+  function paintStart() {
+    for (const v of main.querySelectorAll("[data-start-for]")) {
+      v.textContent = v.dataset.startFor === "theme" ? themeName() : shortValue(document.getElementById(v.dataset.startFor));
+    }
+    const now = document.getElementById("settings-theme-name");
+    if (now) now.textContent = themeName();
+  }
+
+  /* ---------------- the preview ---------------- */
+
+  const preview = mountPreview();
+
+  /* ---------------- one place that repaints ---------------- */
+
+  function announce(msg) {
+    announcer.textContent = "";
+    setTimeout(() => { announcer.textContent = msg; }, 30);
+  }
+  let queued = false;
+  function refresh() {
+    queued = false;
+    paintChanged();
+    paintStart();
+    paintKeyHint();
+    preview.paint();
+    if (search.value.trim() || changedOnly) apply();
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(refresh); } };
+  main.addEventListener("change", queue);
+  main.addEventListener("input", (e) => { if (e.target !== search) queue(); });
+  main.addEventListener("click", (e) => { if (e.target.closest("[data-pref-auto], .toggle")) setTimeout(queue, 0); });
+
+  /* Somebody with themes of their own sees them without opening the fold. */
+  const saved = document.getElementById("theme-builder-saved");
+  const builderFold = document.getElementById("theme-builder-more");
+  if (saved && builderFold && !saved.hidden) builderFold.open = true;
+
+  refresh();
+  markCurrent();
+  /* A link to a setting (/settings/#result-tags): the page is still
+     filling in when it opens (presets and tags, rows that show only for
+     another choice, the fonts), and what grows above the target would
+     push it under the header. Put it back each time something has
+     filled in, until the reader moves the page themselves. */
+  const first = byHash(location.hash);
+  let settle = () => {};
+  if (ours(first)) {
+    reveal(first);
+    let moved = false;
+    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
+    settle = () => requestAnimationFrame(() => { if (!moved && document.contains(first)) reveal(first, { focus: false, flash: false }); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+    if (document.readyState === "complete") setTimeout(settle, 300);
+    else window.addEventListener("load", () => setTimeout(settle, 300), { once: true });
+  }
+
+  /* A theme put on by the grid, the header's button or Follow my
+     system changes the marker, Start here and the preview's colors. */
+  new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  return { refresh, reveal, items, settle: () => settle() };
+}
+
+/* A few words drawn with the practice page's own classes (.tt-char,
+   .tt-caret--<style>), in the typing font and size, so a change to the
+   font, size, line width, cursor, whitespace mark or typo display shows
+   here as it will there. After a change to the cursor it types a few
+   letters, for about two seconds, so the glide can be seen; Play runs it
+   again. With reduced motion it holds still. */
+function mountPreview() {
+  const box = document.getElementById("settings-preview-text");
+  const play = document.getElementById("settings-preview-play");
+  if (!box) return { paint() {} };
+  const SAMPLE = "the quick brown fox jumps over the lazy dog";
+  const WRONG = SAMPLE.indexOf("brown") + 2;   // the "o" of brown, typed as "i"
+  const TYPED_WRONG = "i";
+  const REST = SAMPLE.indexOf("fox");          // where the cursor waits
+  const chars = [];
+  let word = null;
+  for (const ch of SAMPLE) {
+    const s = document.createElement("span");
+    s.className = "tt-char";
+    s.textContent = ch;
+    if (ch === " ") {
+      s.classList.add("tt-char--space");
+      box.append(s);
+      word = null;
+    } else {
+      if (!word) { word = document.createElement("span"); word.className = "tt-word"; box.append(word); }
+      word.append(s);
+    }
+    chars.push(s);
+  }
+  const caret = document.createElement("span");
+  box.append(caret);
+  let pos = REST;
+  let timer = 0;
+  const val = (id) => { const el = document.getElementById(id); return el ? (el.type === "checkbox" ? el.checked : el.value) : null; };
+
+  function place() {
+    const c = chars[Math.min(pos, chars.length - 1)];
+    caret.style.left = c.offsetLeft + "px";
+    caret.style.top = c.offsetTop + "px";
+  }
+  function paintChars() {
+    const typos = val("pref-indicateTypos") || "below";
+    const current = chars[Math.min(pos, chars.length - 1)].closest(".tt-word");
+    for (const w of box.querySelectorAll(".tt-word")) w.classList.toggle("tt-word--current", w === current);
+    chars.forEach((c, i) => {
+      const done = i < pos;
+      const wrong = done && i === WRONG;
+      c.classList.toggle("tt-char--correct", done && !wrong);
+      c.classList.toggle("tt-char--incorrect", wrong);
+      c.textContent = wrong && typos === "replace" ? TYPED_WRONG : SAMPLE[i];
+      if (wrong) c.dataset.typed = TYPED_WRONG;
+      else delete c.dataset.typed;
+    });
+  }
+  function paint() {
+    box.dataset.typos = val("pref-indicateTypos") || "below";
+    box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "medium");
+    caret.className = "tt-caret tt-caret--" + (val("set-caret") || "line");
+    /* How the text looks: the same tokens the practice page puts on its
+       stage (util/text-look.js), and the accent colorful words use. */
+    const look = [];
+    if (val("pref-highlightWord")) look.push("word");
+    if (val("pref-flipColors")) look.push("flip");
+    if (val("pref-colorfulWords")) look.push("colorful");
+    const fx = val("pref-typedEffect");
+    if (fx === "fade" || fx === "glow") look.push("fx-" + fx);
+    box.dataset.look = look.join(" ");
+    if (val("pref-colorfulWords")) {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (k) => cs.getPropertyValue(k).trim();
+      const c = readableAccent(v("--accent"), v("--fg-0"), [v("--bg-0"), v("--bg-1"), v("--bg-2")]);
+      if (c) box.style.setProperty("--tt-colorful", c);
+      else box.style.removeProperty("--tt-colorful");
+    }
+    /* The practice page reads the whitespace mark from <html> (main.js
+       sets it from the profile on every page); set here too, so the
+       preview follows the choice before the next page load. */
+    const ws = val("pref-whitespaceMark");
+    if (ws) document.documentElement.setAttribute("data-whitespace", ws);
+    paintChars();
+    place();
+  }
+  function run() {
+    clearTimeout(timer);
+    if (reduceMotion()) { pos = REST; paint(); return; }
+    pos = 0;
+    paint();
+    const step = () => {
+      pos++;
+      paintChars();
+      place();
+      if (pos < REST) timer = setTimeout(step, 120);
+    };
+    timer = setTimeout(step, 250);
+  }
+  if (play) play.addEventListener("click", run);
+  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed"]) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => requestAnimationFrame(run));
+  }
+  /* A new font or size moves the letters: put the cursor back on its own. */
+  if (window.ResizeObserver) new ResizeObserver(() => place()).observe(box);
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => place());
+  return { paint };
+}

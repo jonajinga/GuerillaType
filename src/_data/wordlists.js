@@ -174,10 +174,11 @@ const META = [
   },
 ];
 
-/* M7b: the twenty non-English languages. Their entries are generated
-   from src/_data/languages.js (one table: alphabet, script, source and
-   licence per language) so a language cannot be registered here without
-   its provenance, and the per-list pages can print it.
+/* The non-English languages (twenty with M7b, more since). Their
+   entries are generated from src/_data/languages.js (one table:
+   alphabet, script, source and licence per language) so a language
+   cannot be registered here without its provenance, and the per-list
+   pages can print it.
    `lang` is a BCP-47 tag: the list id says "no" (what people look
    for), the tag says "nb" (what Bokmal is). */
 const BCP47 = { no: "nb" };
@@ -228,6 +229,10 @@ function groupOf(m) {
   if (m.id.startsWith("code-")) return "Code";
   return "Drills and collections";
 }
+/* Other languages in the order of their names, so a menu of some ninety
+   lists can be scanned (sizes in number order: 1k before 5k before 10k).
+   The table in languages.js keeps its own order, by script. */
+LANG_META.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
 const ALL_META = [...META, ...LANG_META, ...CODE_NEW].map((m) => {
   const group = groupOf(m);
   return group === "English" ? { lang: "en", script: "Latn", ...m, group } : { ...m, group };

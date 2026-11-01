@@ -156,7 +156,9 @@ await p.click("#history-root [data-sort=\"at\"]");
 console.log("\n## Filters");
 await p.selectOption("#history-root [data-filter=\"mode\"]", "time");
 g = await read();
-chk(g.modes.every((m) => m === "time") && /^75 of 300 runs$/.test(g.count), "mode filter: 75 timed runs", g.count);
+/* The Mode column shows each mode by its name (stats/mode-names.js), not
+   its id, since 1 November 2026; the filter's values are still ids. */
+chk(g.modes.every((m) => m === "Time") && /^75 of 300 runs$/.test(g.count), "mode filter: 75 timed runs, named Time", g.count);
 await p.selectOption("#history-root [data-filter=\"len\"]", "d:30");
 g = await read();
 chk(/^25 of 300 runs$/.test(g.count), "length filter narrows to the 30-second runs", g.count);
@@ -205,7 +207,7 @@ g = await read();
 chk(/^300 runs$/.test(g.count), "cleared");
 await p.selectOption("#history-root [data-preset-pick]", "0");
 g = await read();
-chk(/^75 of 300 runs$/.test(g.count) && g.modes.every((m) => m === "quote"), "picking the preset applies its filter", g.count);
+chk(/^75 of 300 runs$/.test(g.count) && g.modes.every((m) => m === "Quote"), "picking the preset applies its filter", g.count);
 await p.click("#history-root [data-preset-delete]");
 g = await read();
 chk(!g.presetOptions.includes("Quotes"), "delete removes it", g.presetOptions.join());
@@ -361,7 +363,7 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
     await p.waitForSelector("#mode-bests", { timeout: 15000 });
     await p.waitForTimeout(300);
     return p.evaluate(() => ({
-      title: (document.querySelector("#personal-bests h2") || {}).textContent || "",
+      title: (document.querySelector("#personal-bests-section h2") || {}).textContent || "",
       groups: [...document.querySelectorAll("#mode-bests .mode-bests__group")].map((g) => ({
         kind: g.querySelector(".mode-bests__kind").textContent.trim(),
         labels: [...g.querySelectorAll(".mode-best__label")].map((e) => e.textContent.trim()),

@@ -33,6 +33,11 @@ export class Renderer {
     // Below is the default (1 November 2026): the letter stays, and the
     // wrong key shows under it. "replace" paints the wrong key instead.
     this.typos = options.typos === "off" || options.typos === "replace" ? options.typos : "below";
+    /* Settings > How the text looks > Highlight the current word: the
+       word the cursor is in carries .tt-word--current (_markWord). Off,
+       nothing is written. */
+    this.markWord = !!options.markWord;
+    this._curWord = null;
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the
@@ -396,6 +401,7 @@ export class Renderer {
     });
 
     this.cursor = 0;
+    this._curWord = null;
     this.scrollPx = 0;
     this._tapeShift = 0;
     this._tapeTarget = 0;
@@ -539,6 +545,7 @@ export class Renderer {
     const cont = this.container;
     const n = this.chars.length;
     if (!n) return;
+    if (this.markWord) this._markWord(i);
 
     // Reads the cache; only measures when something actually reflowed.
     // Nothing below this line touches the DOM for layout, which is what
@@ -624,6 +631,21 @@ export class Renderer {
 
     this.caret.style.left = contX + "px";
     this.caret.style.top = caretViewportTop + "px";
+  }
+
+  /* The word the cursor is in. A word's trailing space lives inside it
+     (setText), so the word stays marked until the space is typed. Only
+     a change of word writes anything: a key inside a word costs one
+     comparison and no DOM work. A class swap changes no size, so the
+     position cache stays good. */
+  _markWord(i) {
+    const c = this.chars[Math.min(i, this.chars.length - 1)];
+    const p = c && c.el.parentNode;
+    const w = p && p.classList && p.classList.contains("tt-word") ? p : null;
+    if (w === this._curWord) return;
+    if (this._curWord) this._curWord.classList.remove("tt-word--current");
+    if (w) w.classList.add("tt-word--current");
+    this._curWord = w;
   }
 
   setCaretStyle(style) {
