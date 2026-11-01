@@ -20,6 +20,7 @@ import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
+import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "../engine/quotes.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
@@ -627,6 +628,51 @@ function runConfig() {
 let modelBeforeRun = null;
 
 /* Two targets (a string, or an array of paragraphs) that type the same. */
+/* Coming back to the spot where a long text was left (the owner's
+   request of 1 November 2026; engine/resume-spot.js). `full` is the
+   whole text; what is returned is the rest of it from the saved spot,
+   or all of it. Only when the page has just opened this text, or moved
+   to it: Restart and Repeat on the same text start it from the top. */
+let lastSpotKey = null;
+function resumeAt(key, full) {
+  state._spotKey = key;
+  state._spotFullLen = targetLength(full);
+  state._resumeFrom = 0;
+  if (!key) return full;
+  const fresh = key !== lastSpotKey;
+  lastSpotKey = key;
+  if (!fresh) return full;
+  const spot = readSpot(key, state._spotFullLen);
+  const cut = spot ? sliceTarget(full, spot.offset) : null;
+  if (!cut) return full;
+  state._resumeFrom = cut.offset;
+  if (Array.isArray(state._pageParaIds) && Array.isArray(state._pageParaEnds) && state._pageParaIds.length === state._pageParaEnds.length) {
+    state._pageParaIds = state._pageParaIds.slice(cut.skip);
+    state._pageParaEnds = state._pageParaEnds.slice(cut.skip).map((e) => e - cut.offset);
+  }
+  const pct = Math.round((cut.offset / state._spotFullLen) * 100);
+  setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  return cut.target;
+}
+
+/* Save where the current run is, if it is a text with a place to come
+   back to and the cursor has moved: called when the page is left and
+   when another text replaces this one before it ends. */
+function saveSpotOfRun() {
+  try {
+    const key = state._spotKey;
+    if (!key || !engine || !state._spotFullLen) return;
+    const st = stage && stage.dataset.state;
+    if (st !== "running" && st !== "ready") return;
+    const cur = Number(engine.cursor) || 0;
+    if (cur <= 0 || cur === state._spotSaved) return;
+    state._spotSaved = cur;
+    saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen);
+  } catch {}
+}
+addEventListener("pagehide", saveSpotOfRun);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
+
 function sameTarget(a, b) {
   if (Array.isArray(a) || Array.isArray(b)) {
     return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((s, i) => s === b[i]);
@@ -642,6 +688,13 @@ function decorated(text) {
 }
 
 async function buildText() {
+  /* Which text this run types, for coming back to the spot where it
+     stops (engine/resume-spot.js). Set below for a book page or
+     paragraph and a poem or parable by its id; null for the rest. */
+  state._spotKey = null;
+  state._spotFullLen = 0;
+  state._resumeFrom = 0;
+  state._spotSaved = 0;
   /* "Repeat test": the identical text again, with everything that
      describes it (title, page, segment) left exactly as it is, which
      is why this sits above the resets below. One use only. */
@@ -905,7 +958,8 @@ async function buildText() {
         // paragraph block -- visual line breaks land in the right
         // places and the user types a space between lines (same
         // mechanic as inter-paragraph spaces in book mode).
-        return poemToLines(item.text);
+        const lines = poemToLines(item.text);
+        return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "poem", id: item.id }), lines) : lines;
       }
     } catch {}
     return "Hope is the thing with feathers";
@@ -937,7 +991,8 @@ async function buildText() {
         // an array into paragraph blocks and the engine joins them
         // with one typed space, exactly as the custom-text route did.
         // 198 of the 269 parables have no moral and stay one block.
-        return parableParts(item.text, item.moral);
+        const parts = parableParts(item.text, item.moral);
+        return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "parable", id: item.id }), parts) : parts;
       }
     } catch {}
     return "The hare, deeming her assertion to be impossible, agreed to the proposal.";
@@ -1122,7 +1177,7 @@ async function buildText() {
         ends.push(acc);
       });
       state._pageParaEnds = ends;
-      return slice.map((p) => p.text);
+      return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.map((p) => p.text));
     }
 
     // Single-paragraph mode (legacy click-a-paragraph).
@@ -1131,7 +1186,11 @@ async function buildText() {
       : ch.paragraphs[0];
     if (!para) return "Paragraph not found.";
     state._pageParaIds = [para.id];
-    return para.text;
+    /* Its end, as on a page. Without it the finish handler read a
+       missing end as 0, and marked the paragraph typed however little
+       of it was (the owner's report of 1 November 2026). */
+    state._pageParaEnds = [para.text.length];
+    return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), para.text);
   }
   if (state.mode === "drill") {
     // Drill content always comes from the drill's own words array. We
@@ -1576,6 +1635,16 @@ function handleFinish(result) {
       toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
     });
     return;
+  }
+  /* Where this run stopped, for coming back to it; a run typed to the
+     end clears the spot. Before anything that may end here: a run too short to
+     count, or failed, still moved the cursor. */
+  if (state._spotKey && state._spotFullLen) {
+    const reached = Number(result.endCursor) || 0;
+    const done = reached >= (Number(result.targetLen) || 0);
+    if (done) saveSpot(state._spotKey, 0, state._spotFullLen);
+    else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen);
+    state._spotSaved = reached;
   }
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
@@ -3773,6 +3842,7 @@ window.ttToggleTape = toggleTape;
 document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape(false); });
 
 async function boot() {
+  saveSpotOfRun();
   if (rankedParam) await loadRanked();
   syncModeBar();
   writeFirstTest();

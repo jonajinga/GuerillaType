@@ -383,6 +383,10 @@ eleventyComputed:
         if (p.bookProgress && p.bookProgress[slug]) {
           p.bookProgress[slug] = { typed: {}, lastChapter: 0, lastParagraphId: null };
         }
+        /* And the spot where a page was left (engine/resume-spot.js):
+           a reset that kept the cursor half way down a page would not
+           be one. */
+        if (p.resume) for (const k of Object.keys(p.resume)) if (k.startsWith(`b:${slug}:`)) delete p.resume[k];
         return markReset(p, `book:${slug}`);
       });
       // Wipe the in-memory copy so the next paint reflects the cleared state.

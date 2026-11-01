@@ -418,6 +418,7 @@ export function toBlob(profile, deviceId, nowIso) {
     lessonResults: arr(p.lessonResults),
     bookProgress: obj(p.bookProgress),
     corpusProgress: obj(p.corpusProgress),
+    resume: obj(p.resume),
     gameStats: obj(p.gameStats),
 
     collections: arr(p.collections),
@@ -644,6 +645,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
      than the reset: the run typed after the reset vanished. */
   let corpus = dropResetCorpus(obj(L.corpusProgress), resets);
   let books = dropResetBooks(obj(L.bookProgress), resets);
+  let resume = obj(L.resume);
   let games = obj(L.gameStats);
   let createdAt = str(L.createdAt), version = num(L.version);
   for (const r of remotes) {
@@ -656,6 +658,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     achievementDates = earliestDates(achievementDates, obj(r.achievementDates));
     corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
     books = mergeBooks(books, dropResetBooks(obj(r.bookProgress), resets));
+    resume = mergeResume(resume, obj(r.resume));
     games = mergeGameStats(games, obj(r.gameStats));
     if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
     version = max(version, r.version);
@@ -671,6 +674,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.achievementDates = Object.fromEntries(Object.entries(achievementDates).filter(([id]) => P.achievements.includes(id)));
   P.corpusProgress = dropResetCorpus(corpus, resets);
   P.bookProgress = dropResetBooks(books, resets);
+  P.resume = dropResetResume(resume, resets);
   P.gameStats = games;
   // The account is as old as its oldest device.
   if (createdAt) P.createdAt = createdAt;
@@ -821,6 +825,36 @@ function indexByLesson(lessonResults) {
     if (!r || r.lessonId == null || r.sessionId == null) continue;
     const list = out[r.lessonId] || (out[r.lessonId] = []);
     if (list.length < SESSIONS_BY_LESSON_CAP) list.push(r.sessionId);
+  }
+  return out;
+}
+
+/* Where a long text was left (engine/resume-spot.js): per text, the
+   spot saved last wins, a cleared one (offset 0) included, so a spot
+   cleared on one device is not brought back by another. A reset of the
+   book, or of the poems or parables, takes its spots with it. */
+function mergeResume(a, b) {
+  const out = { ...a };
+  for (const k of Object.keys(b)) {
+    const y = b[k];
+    if (!y || typeof y !== "object") continue;
+    const x = out[k];
+    if (!x || typeof x !== "object" || str(y.at) > str(x.at)) out[k] = y;
+  }
+  return out;
+}
+function dropResetResume(map, resets) {
+  const out = {};
+  for (const k of Object.keys(map)) {
+    const e = map[k];
+    if (!e || typeof e !== "object") continue;
+    /* "b:<slug>:<chapter>:<page or paragraph>"; a slug of your own
+       ("custom:c_9f3a") holds a colon, so it is what lies between. */
+    const book = k.startsWith("b:") ? k.slice(2, k.lastIndexOf(":", k.lastIndexOf(":") - 1)) : null;
+    const kind = /^(poem|parable):(.+)$/.exec(k);
+    if (book && resetCovers(resets, e.at, "book:" + book)) continue;
+    if (kind && resetCovers(resets, e.at, "corpus:" + kind[1], "corpus:" + kind[1] + ":" + kind[2])) continue;
+    out[k] = e;
   }
   return out;
 }

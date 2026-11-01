@@ -680,6 +680,53 @@
           return;
         }
 
+        /* ── Where this text was left (engine/resume-spot.js): the same
+           key, the same check and the same cut as practice-boot.js, so
+           the text drawn here is the very text the page types, and keys
+           pressed before it loads type into it. A hand copy, because
+           this runs before any module; window.__ttSpotSlice is the cut,
+           which check-resume-spot compares with the module's. ── */
+        var spotCut = function (t, off) {
+          var o = Math.floor(Number(off) || 0), ws = /\s/, at, i, inner, p;
+          if (!(o > 0)) return null;
+          if (Object.prototype.toString.call(t) === "[object Array]") {
+            var paras = [], starts = [], acc = 0;
+            for (i = 0; i < t.length; i++) { paras.push(String(t[i])); starts.push(acc); acc += paras[i].length + 1; }
+            i = 0;
+            while (i < paras.length && o >= starts[i] + paras[i].length + 1) i++;
+            if (i >= paras.length) return null;
+            inner = o - starts[i];
+            for (;;) {
+              p = paras[i];
+              while (inner < p.length && ws.test(p.charAt(inner))) inner++;
+              if (inner < p.length) return { target: [p.slice(inner)].concat(paras.slice(i + 1)), offset: starts[i] + inner, skip: i };
+              i++; inner = 0;
+              if (i >= paras.length) return null;
+            }
+          }
+          if (typeof t !== "string") return null;
+          at = o;
+          while (at < t.length && ws.test(t.charAt(at))) at++;
+          if (at >= t.length) return null;
+          return { target: t.slice(at), offset: at, skip: 0 };
+        };
+        window.__ttSpotSlice = spotCut;
+        var spotFrom = function (key, t) {
+          try {
+            var raw = localStorage.getItem("tt:profiles") || "";
+            if (raw.indexOf('"' + key + '"') === -1) return t;
+            var ps = JSON.parse(raw) || [], id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"), a = null, k, len = 0;
+            for (k = 0; k < ps.length; k++) if (ps[k] && ps[k].id === id) a = ps[k];
+            if (!a) a = ps[0];
+            if (Object.prototype.toString.call(t) === "[object Array]") { for (k = 0; k < t.length; k++) len += String(t[k]).length + (k ? 1 : 0); }
+            else len = String(t).length;
+            var r = a && a.resume && a.resume[key];
+            if (!r || !(Number(r.offset) > 0) || Number(r.offset) >= len || Number(r.len) !== len) return t;
+            var c = spotCut(t, r.offset);
+            return c ? c.target : t;
+          } catch (e) { return t; }
+        };
+
         /* ── A book page (one from the library): the chapter above, the
            book and the page under the text. The book's outline first,
            then the part of the book that holds the chapter. ── */
@@ -702,12 +749,13 @@
                 if (!slice.length) return;
                 target = [];
                 for (var s = 0; s < slice.length; s++) target.push(slice[s].text);
+                target = spotFrom("b:" + slug + ":" + ci + ":p" + page, target);
                 counter = "Page " + (page + 1) + " of " + Math.max(1, Math.ceil(info.n / 6));
               } else {
                 var at = 0;
                 if (pid) { at = -1; for (var x = 0; x < paras.length; x++) if (paras[x].id === pid) at = x; }
                 if (at < 0 || !paras[at]) return;
-                target = paras[at].text;
+                target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, paras[at].text);
                 counter = "Paragraph " + (at + 1) + " of " + paras.length;
               }
               draw(target, LONG, "book", "book");
@@ -733,6 +781,7 @@
               var body = String(it.text || "").trim();
               target = it.moral ? [body, String(it.moral).trim()] : body;
             } else target = it.text;
+            if (cm !== "idiom") target = spotFrom(cm + ":" + pin, target);
             if (cm !== "idiom") title("tt-attribution", it.title);
             draw(target, LONG, cm, cm);
             caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && it.source ? "from <em>" + esc(it.source) + "</em>" : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);

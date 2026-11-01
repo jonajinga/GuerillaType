@@ -84,6 +84,8 @@ if (root) {
     if (!ok) return;
     updateActive((p) => {
       if (p.corpusProgress && p.corpusProgress[kind]) p.corpusProgress[kind] = {};
+      // And where a poem or parable was left, so it starts from the top.
+      if (p.resume) for (const k of Object.keys(p.resume)) if (k.startsWith(`${kind}:`)) delete p.resume[k];
       // So they stay off on the person's other devices too.
       return markReset(p, `corpus:${kind}`);
     });

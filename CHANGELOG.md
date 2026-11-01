@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Books, poems and parables open where you left them (2026-11-01)
+
+- Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.
+- A paragraph is marked typed only once you type it to its end, at any accuracy. A paragraph opened on its own was marked typed however little of it you typed. A page's paragraphs, poems and parables already worked this way, and still do.
+- Reset progress on a book, and Clear marks on the poems or parables, also clear where you left them.
+
 ## Today's runs on the stats calendar, a card for every run of a day, and a clearer Search (2026-11-01)
 
 - The stats page's calendar put each day's runs under the wrong square east of UTC, so today's runs never appeared, and west of UTC an evening run fell out of its day. Each square is now the day where you are.

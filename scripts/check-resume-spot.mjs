@@ -1,0 +1,159 @@
+#!/usr/bin/env node
+/* Coming back to the spot where a long text was left, and marks only
+   for what was typed to its end (engine/resume-spot.js; the owner's
+   request of 1 November 2026).
+
+     A. The early script's cut (window.__ttSpotSlice, a hand copy in
+        partials/practice/typing-shell.njk) and the module's
+        (sliceTarget) agree on strings and paragraph lists, at every
+        offset of each sample.
+     B. A book page: type part of it and leave the page. The spot is in
+        the profile. Open the page again: the text starts at the spot,
+        drawn so before the module loads (the early script) and typed
+        so by the engine, and a note says so. Restart starts the page
+        from the top.
+     C. A book paragraph typed part way and ended with Esc is not marked
+        typed (it was, however little was typed); typed to its end, it
+        is, and its spot is cleared.
+     D. A poem by its id: leave it part way, come back to the spot,
+        finish it, and it is marked typed and its spot cleared.
+
+   Run against a built site:
+     python3 -m http.server 8765 -d _site
+     BASE_URL=http://127.0.0.1:8765 node scripts/check-resume-spot.mjs */
+
+import { chromium } from "playwright";
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+if (!B) { console.log("BASE_URL is not set; skipping (this gate needs a built site served locally)."); process.exit(0); }
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`);
+}
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+const p = await ctx.newPage();
+const errs = [];
+p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+
+const ready = async () => {
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0, null, { timeout: 15000 });
+};
+const target = () => p.evaluate(() => window.__tt.target);
+const typeN = async (n) => {
+  await p.click(".tt-stage").catch(() => {});
+  const t = await target();
+  for (let i = 0; i < n && i < t.length; i++) await p.keyboard.type(t[i], { delay: 25 });
+  return t;
+};
+const resumeMap = () => p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive() || {}).resume || {});
+const firstNonSpace = (t, o) => { while (o < t.length && /\s/.test(t[o])) o++; return o; };
+
+/* ---------------------------------------------------------------- A */
+console.log("\nA. the early script's cut and the module's agree");
+await p.goto(B + "/practice/?book=" + readdirSync(resolve("_site/library"), { withFileTypes: true }).find((d) => d.isDirectory()).name + "&ch=0&page=0", { waitUntil: "load" });
+await ready();
+const agree = await p.evaluate(async () => {
+  const { sliceTarget } = await import("/assets/js/engine/resume-spot.js");
+  const early = window.__ttSpotSlice;
+  if (typeof early !== "function") return { early: false };
+  const samples = ["hello world, again", "  lead and trail  ", ["First paragraph here.", "Second one.", "Third"], ["ab ", " cd", "ef"], ["one"], ""];
+  let n = 0, bad = [];
+  for (const s of samples) {
+    const len = Array.isArray(s) ? s.reduce((t, x, i) => t + x.length + (i ? 1 : 0), 0) : s.length;
+    for (let o = -1; o <= len + 1; o++) {
+      n++;
+      const a = JSON.stringify(sliceTarget(s, o)), b = JSON.stringify(early(s, o));
+      if (a !== b) bad.push([s, o, a, b]);
+    }
+  }
+  return { early: true, n, bad: bad.slice(0, 3) };
+});
+chk(agree.early && agree.n > 50 && agree.bad.length === 0, "A. at every offset of six samples, the two cuts are the same", JSON.stringify(agree));
+
+/* ---------------------------------------------------------------- B */
+console.log("\nB. a book page, left part way, opens at the spot");
+const slug = readdirSync(resolve("_site/library"), { withFileTypes: true }).find((d) => d.isDirectory()).name;
+const pageUrl = `/practice/?book=${encodeURIComponent(slug)}&ch=0&page=0`;
+const key = `b:${slug}:0:p0`;
+await p.goto(B + pageUrl, { waitUntil: "load" });
+await p.evaluate(() => localStorage.clear());
+await p.goto(B + pageUrl, { waitUntil: "load" });
+await ready();
+const full = await typeN(37);
+await p.waitForTimeout(200);
+await p.goto(B + "/about/", { waitUntil: "load" });
+const saved = (await resumeMap())[key];
+chk(saved && saved.offset === 37 && saved.len === full.length, "B. leaving the page saves the spot: 37 characters into the page", JSON.stringify(saved));
+
+await p.goto(B + pageUrl, { waitUntil: "domcontentloaded" });
+const drawnEarly = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+await ready();
+const o = firstNonSpace(full, 37);
+const resumed = await target();
+chk(resumed === full.slice(o), "B. opened again, the page starts at the spot", JSON.stringify({ want: full.slice(o, o + 30), got: resumed.slice(0, 30) }));
+chk(!!drawnEarly && full.slice(o).replace(/\s+/g, " ").startsWith(drawnEarly.replace(/\s+/g, " ").slice(0, 25)), "B. and is drawn from the spot before the page's script loads, so nothing jumps", JSON.stringify((drawnEarly || "").slice(0, 30)));
+const note = await p.evaluate(() => (document.getElementById("toast") || {}).textContent || "");
+chk(/Back where you stopped, \d+% of the way in\./.test(note), "B. a note says it is back where you stopped", note);
+await p.evaluate(() => window.ttRestart && window.ttRestart());
+await ready();
+chk(await target() === full, "B. Restart starts the page from the top");
+
+/* ---------------------------------------------------------------- C */
+console.log("\nC. a paragraph is marked typed only when typed to its end");
+const bookIndex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
+const part = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/${bookIndex.chapters[0].part}.json`), "utf8"));
+const raw = part.chapters[0 - part.first] || [];
+const paras = raw.map((x, i) => (typeof x === "string" ? { id: "p" + i, text: x } : x));
+const short = paras.find((x) => x.text.length > 20 && x.text.length < 160) || paras[0];
+const paraUrl = `/practice/?book=${encodeURIComponent(slug)}&ch=0&p=${encodeURIComponent(short.id)}`;
+const marks = () => p.evaluate((s) => { const bp = (((window.__ttProf = null), JSON.parse(localStorage.getItem("tt:profiles") || "[]"))[0] || {}).bookProgress || {}; return Object.keys((bp[s] || {}).typed || {}); }, slug);
+await p.goto(B + paraUrl, { waitUntil: "load" });
+await ready();
+const pt = await typeN(12);
+await p.keyboard.press("Escape");
+await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+chk(!(await marks()).includes(`0:${short.id}`), "C. twelve characters and Esc: the paragraph is not marked typed", JSON.stringify(await marks()));
+chk(((await resumeMap())[`b:${slug}:0:${short.id}`] || {}).offset === 12, "C. and its spot is saved", JSON.stringify((await resumeMap())[`b:${slug}:0:${short.id}`]));
+await p.goto(B + paraUrl, { waitUntil: "load" });
+await ready();
+const rest = await target();
+chk(rest === pt.slice(firstNonSpace(pt, 12)), "C. opened again, it starts where it was left", JSON.stringify(rest.slice(0, 20)));
+await p.click(".tt-stage").catch(() => {});
+for (const ch of rest) await p.keyboard.type(ch, { delay: 20 });
+await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+await p.waitForTimeout(300);
+chk((await marks()).includes(`0:${short.id}`), "C. typed to its end, it is marked typed", JSON.stringify(await marks()));
+chk(((await resumeMap())[`b:${slug}:0:${short.id}`] || {}).offset === 0, "C. and its spot is cleared", JSON.stringify((await resumeMap())[`b:${slug}:0:${short.id}`]));
+
+/* ---------------------------------------------------------------- D */
+console.log("\nD. a poem by its id");
+const poems = JSON.parse(readFileSync(resolve("_site/data/poetry.json"), "utf8"));
+const poem = poems.filter((x) => x.text && x.text.length > 80 && x.text.length < 400)[0];
+const poemUrl = `/practice/?mode=poem&pid=${encodeURIComponent(poem.id)}`;
+await p.goto(B + poemUrl, { waitUntil: "load" });
+await ready();
+const pfull = await typeN(25);
+await p.goto(B + "/about/", { waitUntil: "load" });
+chk(((await resumeMap())[`poem:${poem.id}`] || {}).offset === 25, "D. leaving a poem part way saves its spot", JSON.stringify((await resumeMap())[`poem:${poem.id}`]));
+await p.goto(B + poemUrl, { waitUntil: "load" });
+await ready();
+const prest = await target();
+chk(prest === pfull.slice(firstNonSpace(pfull, 25)), "D. opened again, it starts at the spot", JSON.stringify(prest.slice(0, 20)));
+await p.click(".tt-stage").catch(() => {});
+for (const ch of prest) await p.keyboard.type(ch, { delay: 20 });
+await p.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 }).catch(() => {});
+await p.waitForTimeout(300);
+const done = await p.evaluate(async (id) => { const a = (await import("/assets/js/profiles.js")).getActive() || {}; return { typed: !!(a.corpusProgress && a.corpusProgress.poem && a.corpusProgress.poem[id]), spot: (a.resume || {})["poem:" + id] }; }, poem.id);
+chk(done.typed && done.spot && done.spot.offset === 0, "D. finished, the poem is marked typed and its spot cleared", JSON.stringify(done));
+
+chk(errs.length === 0, "no page errors", errs.join(" | "));
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

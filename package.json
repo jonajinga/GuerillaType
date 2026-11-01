@@ -119,7 +119,8 @@
     "support-copy": "node scripts/check-support-copy.mjs",
     "own-text-words": "node scripts/check-own-text-words.mjs",
     "sync-engine": "node scripts/check-sync-engine.mjs",
-    "tooltips": "node scripts/check-tooltips.mjs"
+    "tooltips": "node scripts/check-tooltips.mjs",
+    "resume-spot": "node scripts/check-resume-spot.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",
