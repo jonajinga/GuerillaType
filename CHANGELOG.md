@@ -7,7 +7,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.
 - Add a profile to your account and it is kept the same on every device you sign in on: settings, results, personal bests, achievements, lesson and book progress, the adaptive model and your missed words. A new device that has never been used takes the account's profile in place of its empty one, so you do not end up with two.
 - Practice already on a device is never uploaded without asking. The Account card asks, once per profile: add it to your account, or keep it on this device only.
-- Typing never waits on the network. A run is saved in the browser as it always was and uploaded afterwards, on a quiet moment, or when you leave the page. Offline, it waits; nothing is lost.
+- Typing never waits on the network. A run is saved in the browser as it always was and uploaded afterwards, on a quiet moment, or when you leave the page, even if you close the tab straight after the run. Offline, it waits; nothing is lost.
 - Two devices typing on the same day add up once. Each device uploads only what it did itself, and the totals are put together in the browser, never on the server, which holds the copies and merges nothing. Settings follow the last change, field by field, so a theme chosen on the laptop and a sound chosen on the phone both keep.
 - Deleting a profile that is in your account deletes it everywhere, the next time each device syncs, and it stays deleted. Work typed on a device after the deletion wins, and brings the profile back.
 - Three things never leave the device they were made on: keystroke replays, imported texts, and the words you mistype in a text of your own. The keyboard layout and keyboard settings of a device stay with it too.
@@ -16,6 +16,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Leaderboards. With an account at least a day old, play a ranked 15-second, 60-second or 50-word test, or the daily 50 words everyone types the same. The server picks the text and the run uses the default settings. Nothing is sent when a run ends: press Submit to leaderboard, and the server replays your keystrokes and puts its own numbers on the board, with a replay anyone can watch. Report, Block and Remove my entries are on the leaderboards page.
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
+
+## Plain words in the stats, one Early bird, and a contact form that moves with you (2026-11-01)
+
+- On the contact page, choosing what to send puts the cursor in its first field, and on a phone scrolls the fields up under the header. It happens on a click, a tap, Enter or Space; the arrow keys still only move between the choices. Enter on a choice no longer tries to send the form.
+- The stats tables say "never", "not timed" or "not kept" where they used to show a dash, which a screen reader read aloud as "dash"; an empty cell stays empty. The history's pager reads "1 to 50 of 300", and its count says runs, not sessions. The charts' empty states and tooltips say tests and runs too, and "By WPM" is now "By speed".
+- The quote and library tables lose their dashes as well. Parables show their source (Aesop's Fables) under Source, where they showed a dash under Author.
+- Challenge and drill names are in sentence case, like every other name on the site: "Quote chase", "Home row".
+- The achievements list each achievement once. It showed 249 tiles for 207 achievements, three of them called Early bird; it now shows 204, each described by the words it is judged by. Nothing earned is taken away, and an old second name brings the one kept with it. The badge for one weekend run is now "Weekend typist", so it is not confused with Weekend warrior.
+- If Catch the word, Race or Boss cannot load, the page says so and Start tries again, in place of a box that said "Failed to load D3."
 
 ## Lighter scripts, and practice pages that hold still (2026-11-01)
 
