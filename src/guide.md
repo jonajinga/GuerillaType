@@ -272,7 +272,7 @@ Total runs completed, best speed, best accuracy, current daily streak.
 
 ### Daily activity grid
 
-GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (left and right) or a week (up and down) at a time, Home and End go to the first and last day, and Enter opens the day.
+GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (up and down) or a week (left and right) at a time, as the squares are drawn, Home and End go to the first and last day, and Enter opens the day.
 
 ### Speed trend
 

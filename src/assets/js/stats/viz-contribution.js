@@ -51,10 +51,12 @@ export function wireDayKeys(cells, open, isoOf = (el) => el.getAttribute("data-d
     el.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       let to = null;
-      if (e.key === "ArrowLeft") to = at - 1;
-      else if (e.key === "ArrowRight") to = at + 1;
-      else if (e.key === "ArrowUp") to = at - 7;
-      else if (e.key === "ArrowDown") to = at + 7;
+      /* As the grid is drawn: each column is a week, Sunday at the top,
+         so up and down move a day and left and right a week. */
+      if (e.key === "ArrowUp") to = at - 1;
+      else if (e.key === "ArrowDown") to = at + 1;
+      else if (e.key === "ArrowLeft") to = at - 7;
+      else if (e.key === "ArrowRight") to = at + 7;
       else if (e.key === "Home") to = 0;
       else if (e.key === "End") to = list.length - 1;
       else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(isoOf(el)); return; }

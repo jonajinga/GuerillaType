@@ -224,15 +224,17 @@ console.log("\n## C. The calendar is one tab stop, the arrow keys move by day an
     await p.keyboard.press("Tab");
     const today = await dayKey(0);
     chk((await focused()) === today, `Tab from the view buttons lands on today${how}`, await focused());
-    await p.keyboard.press("ArrowLeft");
-    chk((await focused()) === await dayKey(1), `Left moves back a day${how}`, await focused());
+    /* As the grid is drawn: a column is a week, so up and down move a
+       day and left and right a week. */
     await p.keyboard.press("ArrowUp");
-    chk((await focused()) === await dayKey(8), `Up moves back a week${how}`, await focused());
+    chk((await focused()) === await dayKey(1), `Up moves back a day${how}`, await focused());
+    await p.keyboard.press("ArrowLeft");
+    chk((await focused()) === await dayKey(8), `Left moves back a week${how}`, await focused());
+    await p.keyboard.press("ArrowRight");
     await p.keyboard.press("ArrowDown");
-    await p.keyboard.press("ArrowRight");
-    chk((await focused()) === today, `Down and Right come back to today${how}`, await focused());
-    await p.keyboard.press("ArrowRight");
-    chk((await focused()) === today, `Right on the last day stays there${how}`, await focused());
+    chk((await focused()) === today, `Right and Down come back to today${how}`, await focused());
+    await p.keyboard.press("ArrowDown");
+    chk((await focused()) === today, `Down on the last day stays there${how}`, await focused());
     await p.keyboard.press("Home");
     const first = await p.evaluate((sel) => { const c = document.querySelector(sel); return c.getAttribute("data-day") || c.getAttribute("data-iso"); }, sel);
     chk((await focused()) === first, `Home goes to the first day${how}`, await focused());
@@ -240,7 +242,7 @@ console.log("\n## C. The calendar is one tab stop, the arrow keys move by day an
     chk((await focused()) === today, `End goes to the last${how}`, await focused());
     const tabStops = await p.evaluate((sel) => [...document.querySelectorAll(sel)].filter((c) => c.getAttribute("tabindex") === "0").length, sel);
     chk(tabStops === 1, `still one tab stop after moving${how}`, String(tabStops));
-    await p.keyboard.press("ArrowLeft");
+    await p.keyboard.press("ArrowUp");
     await p.keyboard.press("Enter");
     await p.waitForSelector("#contrib-detail:not([hidden]) .day-run", { timeout: 8000 }).catch(() => {});
     let day = await p.evaluate(() => ({ open: !document.getElementById("contrib-detail").hidden, runs: document.querySelectorAll("#contrib-detail .day-run").length, sum: document.getElementById("contrib-detail-sum").textContent }));
