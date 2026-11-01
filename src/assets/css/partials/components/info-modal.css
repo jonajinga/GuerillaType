@@ -190,17 +190,3 @@ body.is-embedded .article-toc,
 body.is-embedded .toc-host > .article-toc{display:none !important}
 body.is-embedded .site-main{margin:0 !important;padding:var(--space-4) !important}
 body.is-embedded .page__head{margin-top:0}
-
-/* Add-to-collection picker */
-.add-coll-list{display:flex;flex-direction:column;gap:.3rem;margin-bottom:var(--space-4);max-height:240px;overflow-y:auto}
-.add-coll-row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:.6rem .8rem;border:1px solid var(--rule);background:transparent;
-  color:var(--fg-0);border-radius:0;cursor:pointer;
-  font-family:var(--font-sans);font-size:var(--fs-300);min-height:44px;
-  transition:border-color var(--t-fast), background var(--t-fast);
-}
-.add-coll-row:hover{border-color:var(--fg-0);background:var(--bg-2)}
-.add-coll-row__name{font-weight:500}
-.add-coll-row__count{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
-.add-coll-new{border-top:1px solid var(--rule);padding-top:var(--space-3)}

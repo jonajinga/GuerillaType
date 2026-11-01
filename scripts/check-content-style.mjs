@@ -14,12 +14,15 @@
         of the rendered pair IN THE DARK THEME.
      3. .contribute-card--accent .contribute-card__chip had the same
         #fff-on-accent pair. Section C.
-     4. The corpus table's header row and row rules. Section D/E.
+     4. The corpus table's header row and row rules. Section D/E. The
+        library's tables became calm lists on 1 November 2026 (the
+        owner's request: cleaner and more minimal), and D/E now hold
+        the lists to that.
 
-   It also pins the rules that are easy to undo by accident: square
-   corners, no accent-tinted washes, Inter labels at a readable size,
-   tabular numerals, and row action buttons that are outline at rest
-   rather than forty solid ink blocks down a page.
+   It also pins the rules that are easy to undo by accident: the
+   design's corners, no accent-tinted washes, Inter labels at a readable
+   size, tabular numerals, and row actions that are quiet at rest rather
+   than forty solid ink blocks down a page.
 
    Usage: node scripts/check-content-style.mjs   (needs _site served)
           BASE_URL=http://127.0.0.1:8623 node scripts/check-content-style.mjs */
@@ -84,11 +87,15 @@ const open = async (path, theme = "light", width = 1280) => {
   await ctx.close();
 }
 
-// ── B. The active library filter chip is legible in BOTH themes ──
+// ── B. The active filter chip is legible in BOTH themes ──────────
+/* On the library's genre, era and length chips until 1 November 2026,
+   when those became three selects (the owner's request: a cleaner,
+   more minimal library) and the chips that stayed are the quotes'
+   lengths and Favorites. The duty is the same. */
 for (const theme of ["light", "dark"]) {
-  const { ctx, p } = await open("/library/", theme);
+  const { ctx, p } = await open("/quotes/", theme);
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".library-toolbar__chip.is-active");
+    const e = document.querySelector(".lib-chip[aria-pressed=\"true\"]");
     if (!e) return null;
     const c = getComputedStyle(e);
     return { fg: c.color, bg: c.backgroundColor, radius: c.borderRadius, size: parseFloat(c.fontSize) };
@@ -133,93 +140,81 @@ for (const theme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// ── D. Corpus table header: Inter, uppercase, tracked, hairline ──
-{
-  const { ctx, p } = await open("/quotes/");
-  const got = await p.evaluate(() => {
-    const e = document.querySelector(".corpus-table thead th");
-    if (!e) return null;
-    const c = getComputedStyle(e);
+// ── D. The library's lists are lists, not tables ─────────────────
+/* The owner's request of 1 November 2026: a cleaner, more minimal
+   library. Each list page is a column of rows, one per piece: the
+   title, linked to its own page, one quiet line, its marks and Type.
+   No table, no expanding rows, and no text glyph (▸ ▾ ✓ ♥ ★) standing in
+   for an icon. */
+for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-list"], ["/library/", "#library-list"]]) {
+  const { ctx, p } = await open(path);
+  await p.waitForSelector(`${sel} .lib-item`, { timeout: 10000 }).catch(() => {});
+  const got = await p.evaluate((s) => {
+    const rows = [...document.querySelectorAll(`${s} .lib-item`)];
+    const t = rows[0] && rows[0].querySelector(".lib-item__title");
+    const c = t && getComputedStyle(t);
     return {
-      family: c.fontFamily, size: parseFloat(c.fontSize), tr: c.textTransform,
-      ls: parseFloat(c.letterSpacing), weight: Number(c.fontWeight),
-      bg: c.backgroundColor, bb: c.borderBottomWidth, bbc: c.borderBottomColor,
-      color: c.color,
-      rule: getComputedStyle(document.documentElement).getPropertyValue("--rule").trim(),
+      rows: rows.length, tables: document.querySelectorAll("main table").length,
+      linked: rows.filter((r) => /^\/[a-z]+\/[^/]+\/$/.test((r.querySelector("a.lib-item__title") || {}).getAttribute?.("href") || "")).length,
+      glyphs: (document.querySelector("main").innerText.match(/[▸▾✓♥♡★☆→←]/g) || []).join(""),
+      family: c ? c.fontFamily : "", tr: c ? c.textTransform : "",
     };
-  });
-  chk(got !== null, "D1 the corpus table has a header row");
-  if (got) {
-    chk(/Inter/i.test(got.family), "D2 header is Inter", got.family.split(",")[0]);
-    // Sentence case since 31 October 2026 (decision 3): no spaced capitals.
-    chk(got.tr === "none", "D3 header is in sentence case", got.tr);
-    chk(got.size >= 11 && got.size <= 13, "D4 header sits at .72rem-ish", `${got.size}px`);
-    chk(!(got.ls / got.size > 0.02), "D5 header is not tracked out", `${(got.ls / got.size).toFixed(3)}em`);
-    chk(got.weight >= 600, "D6 header is semibold", String(got.weight));
-    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg), "D7 header carries no fill", got.bg);
-    chk(got.bb === "1px", "D8 header has a 1px hairline below", got.bb);
-  }
+  }, sel);
+  chk(got.rows > 50 && got.tables === 0, `D1 ${path}: a list of ${got.rows} rows, no table`, `${got.tables} tables`);
+  chk(got.linked === got.rows, `D2 ${path}: every row's title links to the piece's own page`, `${got.linked} of ${got.rows}`);
+  chk(got.glyphs === "", `D3 ${path}: no text glyph stands in for an icon`, got.glyphs);
+  chk(/Inter/i.test(got.family) && got.tr === "none", `D4 ${path}: titles are Inter, in sentence case`, `${got.family.split(",")[0]} ${got.tr}`);
   await ctx.close();
 }
 
-// ── E. Rows: soft rules, no fill darker than --bg-2, tabular nums ─
+// ── E. Rows: no rules, no fill at rest, tabular numerals ─────────
+/* The list's rows are told apart by space, not by a rule between them
+   (the flat look: surfaces by a grey fill, never a border), and carry
+   no fill until pointed at. The count above the list uses tabular
+   numerals. */
 {
   const { ctx, p } = await open("/quotes/");
+  await p.waitForSelector("#quotes-list .lib-item", { timeout: 10000 }).catch(() => {});
   const got = await p.evaluate(() => {
-    const cs = getComputedStyle(document.documentElement);
-    const hex = (n) => cs.getPropertyValue(n).trim();
-    const tds = [...document.querySelectorAll(".corpus-table__row > td")].slice(0, 6);
+    const rows = [...document.querySelectorAll("#quotes-list .lib-item")].slice(0, 12);
+    return {
+      borders: rows.map((r) => { const c = getComputedStyle(r); return [c.borderTopWidth, c.borderBottomWidth].join("/"); }),
+      fills: rows.map((r) => getComputedStyle(r).backgroundColor),
+      tabular: getComputedStyle(document.querySelector(".lib-summary")).fontVariantNumeric,
+    };
+  });
+  chk(got.borders.length > 0, "E1 the quotes list has rows");
+  chk(got.borders.every((b) => b === "0px/0px"), "E2 no rule above or below a row", [...new Set(got.borders)].join(" "));
+  chk(got.fills.every((f) => /rgba\(0, 0, 0, 0\)/.test(f)), "E3 no row carries a fill at rest", [...new Set(got.fills)].join(" "));
+  chk(/tabular-nums/.test(got.tabular), "E4 the count uses tabular numerals", got.tabular);
+  await ctx.close();
+}
+
+// ── F. Row actions are quiet at rest, both themes ────────────────
+/* Type, forty times down a screen: a light fill, no outline, the small
+   radius, and readable text on its fill. Never the page's solid ink
+   primary, which is kept for an item page's one Type this. */
+for (const [path, theme] of [["/quotes/", "light"], ["/quotes/", "dark"], ["/idioms/", "light"], ["/idioms/", "dark"]]) {
+  const { ctx, p } = await open(path, theme);
+  await p.waitForSelector(".lib-item .lib-item__type", { timeout: 10000 }).catch(() => {});
+  const got = await p.evaluate(() => {
+    const e = document.querySelector(".lib-item .lib-item__type");
+    if (!e) return null;
+    const c = getComputedStyle(e);
     const probe = document.createElement("span");
     document.body.appendChild(probe);
-    const resolve = (v) => { probe.style.color = v; return getComputedStyle(probe).color; };
-    const soft = resolve(hex("--rule-soft"));
-    const bg2 = resolve(hex("--bg-2"));
-    const out = {
-      soft, bg2,
-      borders: tds.map((td) => getComputedStyle(td).borderBottomColor),
-      rowFills: [...document.querySelectorAll(".corpus-table__row")].slice(0, 12)
-        .map((r) => getComputedStyle(r).backgroundColor),
-      tabular: getComputedStyle(document.querySelector(".corpus-table")).fontVariantNumeric,
-    };
+    probe.style.color = getComputedStyle(document.documentElement).getPropertyValue("--fg-0").trim();
+    const ink = getComputedStyle(probe).color;
     probe.remove();
-    return out;
+    return { bg: c.backgroundColor, fg: c.color, bc: c.borderTopColor, radius: c.borderRadius, ink, text: e.textContent.trim() };
   });
-  chk(got.borders.length > 0, "E1 the corpus table has rows");
-  chk(got.borders.every((b) => b === got.soft),
-      "E2 rows are separated by --rule-soft", `${[...new Set(got.borders)].join(" / ")} vs ${got.soft}`);
-  const [r2, g2, b2] = rgb(got.bg2);
-  const tooDark = got.rowFills.filter((f) => {
-    if (/rgba\(0, 0, 0, 0\)/.test(f)) return false;
-    return lum(rgb(f)) < lum([r2, g2, b2]) - 0.001;
-  });
-  chk(tooDark.length === 0, "E3 no row fill is darker than --bg-2",
-      tooDark.length ? tooDark.join(" ") : `${got.rowFills.length} rows, all transparent or lighter`);
-  chk(/tabular-nums/.test(got.tabular), "E4 the corpus table uses tabular numerals", got.tabular);
-  await ctx.close();
-}
-
-// ── F. Row actions are outline at rest, solid on hover, both themes ─
-for (const [path, theme] of [["/library/", "light"], ["/library/", "dark"], ["/quotes/", "light"], ["/quotes/", "dark"]]) {
-  const { ctx, p } = await open(path, theme);
-  const sel = path === "/library/"
-    ? "#library-table .corpus-table__actcol .btn--primary"
-    : ".corpus-table__actcol .btn--primary";
-  const got = await p.evaluate((s) => {
-    const e = document.querySelector(s);
-    if (!e) return null;
-    const c = getComputedStyle(e);
-    return { bg: c.backgroundColor, fg: c.color, bc: c.borderTopColor, radius: c.borderRadius,
-             ink: getComputedStyle(document.documentElement).getPropertyValue("--fg-0").trim() };
-  }, sel);
-  chk(got !== null, `F1 ${path} ${theme}: a primary row action exists`);
+  chk(got !== null && got.text === "Type", `F1 ${path} ${theme}: each row offers Type`);
   if (got) {
-    /* The flat look of 31 October 2026 (decision 3): a quiet filled
-       button, no outline, the small radius. */
-    chk(!/rgba\(0, 0, 0, 0\)/.test(got.bg),
-        `F2 ${path} ${theme}: the row action is a filled button at rest`, got.bg);
-    chk(/rgba\(0, 0, 0, 0\)/.test(got.bc) || got.bc === got.bg,
-        `F3 ${path} ${theme}: it has no outline`, `${got.bg} / ${got.bc}`);
+    chk(!/rgba\(0, 0, 0, 0\)/.test(got.bg) && got.bg !== got.ink, `F2 ${path} ${theme}: a light fill at rest, not solid ink`, got.bg);
+    chk(/rgba\(0, 0, 0, 0\)/.test(got.bc) || got.bc === got.bg, `F3 ${path} ${theme}: no outline`, `${got.bg} / ${got.bc}`);
     chk(got.radius === "6px", `F4 ${path} ${theme}: the small radius (6 px)`, got.radius);
+    const ratio = contrast(got.fg, got.bg);
+    chk(ratio >= 4.5, `F5 ${path} ${theme}: its text is readable on its fill`, `${ratio.toFixed(2)}:1`);
   }
   await ctx.close();
 }
@@ -247,25 +242,87 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   await ctx.close();
 }
 
-// ── H. The library genre badge is an Inter badge, not a mono pill ─
+// ── H. A book's genre is a word in its quiet line, not a badge ───
+/* An uppercase outlined badge until 1 November 2026; in sentence case,
+   the genre is one more fact in the line under the title: the author,
+   the year when known, the genre and the length. */
 {
   const { ctx, p } = await open("/library/");
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".library-row__genre");
+    const e = document.querySelector(".library-row .lib-item__line");
     if (!e) return null;
     const c = getComputedStyle(e);
-    return { family: c.fontFamily, radius: c.borderTopLeftRadius, size: parseFloat(c.fontSize),
-             tr: c.textTransform, bg: c.backgroundColor };
+    return { text: e.textContent.trim(), family: c.fontFamily, size: parseFloat(c.fontSize), tr: c.textTransform,
+             badges: document.querySelectorAll(".library-row__genre").length };
   });
-  chk(got !== null, "H1 the library rows carry a genre badge");
+  chk(got !== null, "H1 each book's row has its quiet line");
   if (got) {
-    chk(/Inter/i.test(got.family), "H2 the genre badge is Inter, not mono", got.family.split(",")[0]);
-    chk(got.radius === "0px", "H3 the genre badge is square, not a pill", got.radius);
-    chk(got.size >= 11, "H4 the genre badge is at least 11px", `${got.size}px`);
-    chk(got.tr === "uppercase", "H5 the genre badge is uppercase", got.tr);
-    chk(/rgba\(0, 0, 0, 0\)/.test(got.bg), "H6 the genre badge carries no fill", got.bg);
+    chk(/ · (Fiction|Adventure|Gothic|Mystery|Children's|Play|Essay|Philosophy|Autobiography|Science|Fables) · \d+k characters$/.test(got.text),
+      "H2 it names the genre, in sentence case, and the length", got.text);
+    chk(got.badges === 0 && got.tr === "none", "H3 no badge, no capitals", `${got.badges} badges, ${got.tr}`);
+    chk(/Inter/i.test(got.family) && got.size >= 11, "H4 Inter, at least 11px", `${got.family.split(",")[0]} ${got.size}px`);
   }
   await ctx.close();
+}
+
+// ── L. An item page: its text once, one primary action, quiet icons ─
+/* The owner's request of 1 November 2026. A quote's page printed the
+   first 60 characters as its title and the whole quote again under it,
+   between three rules, with three buttons in a row and glyphs for the
+   heart and the stars. Now: the text once (a quote and an idiom are
+   their own title, in the reading face), one solid button, and the
+   rest icon buttons with a name and a tooltip. No rule anywhere. */
+{
+  const { ctx, p } = await open("/");
+  const pick = async (url) => p.evaluate(async (u) => ((await (await fetch(u)).json())[0] || {}).id, url);
+  const pages = [
+    ["quote", `/quotes/${await pick("/data/quotes.json")}/`],
+    ["idiom", `/idioms/${await pick("/data/idioms.json")}/`],
+    ["poem", `/poetry/${await pick("/data/poetry.json")}/`],
+    ["parable", `/parables/${await pick("/data/parables.json")}/`],
+    ["book", "/library/20000-leagues/"],
+  ];
+  await ctx.close();
+  for (const [kind, path] of pages) {
+    const { ctx: c2, p: q } = await open(path);
+    const got = await q.evaluate(() => {
+      const main = document.querySelector("main");
+      const h1 = main.querySelector("h1");
+      const vis = (e) => e.checkVisibility ? e.checkVisibility() : !!e.offsetParent;
+      const btns = [...main.querySelectorAll("a.btn, button.btn")].filter(vis);
+      const primary = btns.filter((b) => b.classList.contains("btn--primary"));
+      const icons = btns.filter((b) => b.classList.contains("btn--icon"));
+      const rules = [...main.querySelectorAll("*")].filter((e) => {
+        const c = getComputedStyle(e);
+        return vis(e) && ["Top", "Bottom"].some((s) => parseFloat(c[`border${s}Width`]) > 0 && c[`border${s}Style`] !== "none" && !/rgba\(0, 0, 0, 0\)/.test(c[`border${s}Color`]))
+          && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName);
+      }).map((e) => e.className || e.tagName);
+      const text = h1.textContent.trim();
+      // What is on screen: innerText leaves out the page's scripts, which
+      // hold the item as JSON.
+      const shown = main.innerText.replace(/\s+/g, " ");
+      return {
+        h1: text, h1Family: getComputedStyle(h1).fontFamily,
+        repeats: shown.split(text.replace(/\s+/g, " ").slice(0, 40)).length - 1,
+        primary: primary.map((b) => b.textContent.trim()),
+        unnamed: icons.filter((b) => !b.getAttribute("aria-label") || !b.dataset.tip).length,
+        icons: icons.length,
+        rules: [...new Set(rules)].slice(0, 4),
+        glyphs: (shown.match(/[▸▾✓♥♡★☆→←↺]/g) || []).join(""),
+      };
+    });
+    // A poem's first line may be its title, so the count is for the two
+    // pieces that are their own title.
+    if (kind === "quote" || kind === "idiom") {
+      chk(got.repeats === 1, `L1 ${kind}: its text is printed once`, `${got.repeats}x "${got.h1.slice(0, 40)}"`);
+      chk(/Garamond/i.test(got.h1Family), `L2 ${kind}: the text is the title, in the reading face`, got.h1Family.split(",")[0]);
+    }
+    chk(got.primary.length === 1, `L3 ${kind}: one primary action`, got.primary.join(", "));
+    chk(got.icons >= 2 && got.unnamed === 0, `L4 ${kind}: ${got.icons} icon buttons, each named and with a tooltip`, `${got.unnamed} unnamed`);
+    chk(got.rules.length === 0, `L5 ${kind}: no rules or outlines`, got.rules.join(" "));
+    chk(got.glyphs === "", `L6 ${kind}: no text glyph for an icon`, got.glyphs);
+    await c2.close();
+  }
 }
 
 // ── I. The label above an item's title is muted, not ink ─────────

@@ -1,145 +1,113 @@
-/* Per-item corpus pages — /quotes/<id>/, /idioms/<id>/,
-   /parables/<id>/, /poetry/<id>/. One piece of public-domain text per
-   page, printed like a page of a book, with the actions that do
-   something with it underneath.
+/* Per-item pages: /quotes/<id>/, /idioms/<id>/, /parables/<id>/,
+   /poetry/<id>/ (the owner's request of 1 November 2026: cleaner and
+   more minimal). One piece of public-domain text in a centered column:
+   its title, a quiet line under it, the text in the reading face, one
+   primary action, quiet icon buttons beside it, and the pieces either
+   side. No rules, no boxes. The book page (library.css) is set the
+   same way.
 
-   Shares the 880px measure and the serif display face with the
-   library detail pages so a poem and a book chapter feel like the
-   same shelf. */
+   A quote and an idiom are their own title (.corpus-page__title--text),
+   set in the reading face, so they are printed once. */
 
-.corpus-page{
-  max-width:880px;margin:0 auto var(--space-8);
-}
-/* Centred head with a hairline, the same shape as .page__head in
-   layout.css, so an item page and an index page read as one system. */
-.corpus-page__head{
-  padding-bottom:var(--space-5);margin-bottom:var(--space-5);
-  border-bottom:1px solid var(--rule);text-align:center;
-}
-/* 24ch of Inter SemiBold and 52ch of Inter, in em: see layout.css. */
-.corpus-page__title{max-width:15.83em;margin-inline:auto}
-.corpus-page__byline{max-width:32.8em;margin-inline:auto}
+.corpus-page{max-width:42rem;margin:0 auto var(--space-8);text-align:center}
+/* Every paragraph here takes its width from its own rule, in em or rem.
+   The site's default for a paragraph is 68ch, and a ch is the width of
+   the zero in whatever font is drawing: narrower in the stand-in that
+   shows first, so a paragraph capped in ch widened when the fonts
+   arrived, and the text in it moved or rewrapped (layout.css explains
+   the same for headings). */
+.corpus-page__text p,.poem-line,.corpus-page__done{max-width:none}
+
+.corpus-page__head{margin:0 0 var(--space-6)}
+/* Widths in em, not ch: see layout.css. */
 .corpus-page__title{
-  font-family:var(--font-display);font-size:var(--fs-700);
-  line-height:1.15;margin:0 0 .3rem;letter-spacing:-.01em;
+  max-width:15.83em;margin:0 auto var(--space-3);
+  font-size:var(--fs-700);line-height:1.15;
 }
+.corpus-page__title--text{
+  max-width:none;
+  font-family:var(--font-reading);font-weight:var(--fw-regular);
+  font-size:var(--fs-700);line-height:1.35;letter-spacing:0;
+  text-wrap:balance;
+}
+.corpus-page--quote .corpus-page__title--text::before{content:"\201C"}
+.corpus-page--quote .corpus-page__title--text::after{content:"\201D"}
 .corpus-page__byline{
-  font-family:var(--font-display);font-style:italic;color:var(--fg-2);
-  margin:0;
+  max-width:32.8em;margin:0 auto;
+  font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);
 }
-/* `hidden` has to be said out loud here. The UA's [hidden] rule is
-   display:none, but the display declaration below is an author rule of
-   the same specificity and wins -- so without the second rule the tick
-   shows on every page whether or not the piece was ever typed. Every
-   other component in this stylesheet carries the same guard for the
-   same reason (nav.css, live-aids.css, practice-bar.css ...). */
+.corpus-page__meaning{
+  max-width:32.8em;margin:0 auto var(--space-3);
+  font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.55;color:var(--fg-1);
+}
+
+/* The text. A poem is a block of lines centered on the page and read
+   from its left edge; a parable is a column of prose. */
+.corpus-page__text{
+  margin:0 auto var(--space-6);text-align:left;
+  font-family:var(--font-reading);font-size:var(--fs-500);line-height:1.65;color:var(--fg-0);
+}
+.corpus-page__text p{margin:0}
+.corpus-page__text--parable{max-width:34rem}
+/* One <p> per source line, so the line breaks are structural rather
+   than a lucky consequence of the column width. A blank source line
+   becomes an empty line with the same height: the stanza break. */
+.corpus-page__text--poem{width:fit-content;max-width:100%}
+.poem-line{margin:0;white-space:pre-wrap;font-family:var(--font-reading);font-size:var(--fs-500);line-height:1.6}
+.poem-line--break{height:.9em;line-height:.9em}
+/* The moral closes the parable: centered and italic, as the practice
+   page sets it (typing-surface.css, .tt-text[data-kind="parable"]). */
+.corpus-page__moral{
+  max-width:32em;margin:0 auto var(--space-6);
+  font-family:var(--font-reading);font-style:italic;font-size:var(--fs-500);line-height:1.5;color:var(--fg-1);
+}
+
+/* One primary action, then the quiet ones. A quote's favorite and
+   rating sit on a line of their own below, and the line that confirms
+   a press (marks-ui.js) below them. */
+.corpus-page__actions{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-2);
+}
+.corpus-page__actions .btn--primary{margin-right:var(--space-2)}
+.corpus-page__marks.quote-marks{
+  flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--space-1) var(--space-3);
+  margin:var(--space-2) 0 0;
+}
+.corpus-page__marks .quote-marks__fav[aria-pressed="true"]{background:transparent;border-color:transparent;color:var(--fg-0)}
+.corpus-page__marks .quote-marks__fav[aria-pressed="true"]:hover{background:var(--bg-2)}
+.corpus-page__marks .quote-marks__note{text-align:center}
+
+/* Previous and next, with the completion mark between them in a cell
+   of its own, so showing it moves nothing. */
+.corpus-page__nav{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--space-3);
+  margin-top:var(--space-8);
+  font-family:var(--font-sans);font-size:var(--fs-200);
+}
+.corpus-page__prev{grid-column:1;justify-self:start}
+.corpus-page__done{grid-column:2}
+.corpus-page__next{grid-column:3;justify-self:end}
+.corpus-page__nav a{
+  display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding:0 .5rem;
+  border-radius:var(--radius);color:var(--fg-2);text-decoration:none;font-weight:var(--fw-medium);
+}
+.corpus-page__prev a{padding-left:.25rem}
+.corpus-page__next a{padding-right:.25rem}
+.corpus-page__nav a .icon{width:16px;height:16px}
+.corpus-page__nav a:hover{background:var(--bg-1);color:var(--fg-0)}
+/* `hidden` is said out loud: the display rule below is an author rule
+   of the same specificity as the UA's [hidden], and would win. */
 .corpus-page__done[hidden]{display:none}
 .corpus-page__done{
-  display:inline-block;margin:var(--space-3) 0 0;
-  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--good);
-  border:1px solid var(--good);border-radius:0;
-  padding:.2rem .55rem;text-transform:none;letter-spacing:normal}
-
-/* The text itself. `pre-wrap` on every variant: a parable's source
-   keeps its paragraph breaks and a quote may carry a line break the
-   author meant. */
-.corpus-page__text{
-  font-family:var(--font-display);font-size:var(--fs-500);
-  line-height:1.65;color:var(--fg-0);
-  white-space:pre-wrap;
-  margin:0 0 var(--space-5);
+  display:inline-flex;align-items:center;gap:.35rem;margin:0;
+  color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap;
 }
-.corpus-page__text--quote{
-  font-style:italic;
-  border-left:2px solid var(--fg-0);
-  padding-left:var(--space-5);
-}
-/* An idiom is one phrase, so it is centred -- and a centred block
-   with the global blockquote's left accent rule reads as a mistake.
-   Padding goes with the rule. */
-.corpus-page__text--idiom{
-  font-style:italic;text-align:center;
-  font-size:var(--fs-600);
-  border-left:0;padding-left:0;padding-right:0;
-}
-.corpus-page__text--parable{
-  border-left:2px solid var(--rule);
-  padding-left:var(--space-5);
-}
-
-/* Poetry: one <p> per source line, so the line breaks are structural
-   rather than a lucky consequence of the column width. A blank source
-   line becomes an empty line with the same height -- the stanza
-   break. */
-.corpus-page__text--poem{white-space:normal;padding-left:var(--space-5);border-left:2px solid var(--rule)}
-.poem-line{
-  margin:0;white-space:pre-wrap;
-  font-family:var(--font-display);font-size:var(--fs-500);line-height:1.6;
-}
-.poem-line--break{height:.9em;line-height:.9em}
-
-.corpus-page__meaning,
-.corpus-page__moral{
-  margin:0 0 var(--space-5);color:var(--fg-1);
-  font-size:var(--fs-400);line-height:1.6;
-}
-/* The moral is the punchline of the parable: centred, italic, set
-   apart -- the same treatment the typing surface gives it
-   (typing-surface.css, .tt-text[data-kind="parable"]). */
-.corpus-page__moral{
-  text-align:center;font-style:italic;color:var(--fg-2);
-  max-width:60ch;margin-inline:auto;
-}
-.corpus-page__moral em,
-.corpus-page__meaning strong{
-  color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);
-  font-size:.72em;margin-right:.45em;text-transform:none;letter-spacing:normal}
-
-.corpus-page__actions{
-  display:flex;gap:.5rem;flex-wrap:wrap;
-  padding-top:var(--space-4);border-top:1px solid var(--rule);
-}
-
-.corpus-page__nav{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:var(--space-3);flex-wrap:wrap;
-  margin-top:var(--space-5);padding-top:var(--space-4);
-  border-top:1px solid var(--rule);
-  font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.04em;
-}
-/* Previous and next, on the right. The way back to the collection is the
-   link above the title (partials/nav/breadcrumbs.njk), not repeated here. */
-.corpus-page__seq{display:flex;gap:var(--space-4);margin-left:auto}
-.corpus-page__nav a{color:var(--fg-2);text-decoration:none}
-.corpus-page__nav a:hover{color:var(--fg-0)}
-
-/* The "Open" link the client-rendered list rows carry to their item
-   page. Small and quiet: the primary action on a row is still Type. */
-.corpus-table__open,
-.corpus-book__open{
-  font-family:var(--font-sans);font-size:var(--fs-200);
-  color:var(--fg-2);text-decoration:none;white-space:nowrap;
-  padding:0 .35rem;
-  /* 24 px tall at least (WCAG 2.5.8); it was 17. */
-  display:inline-block;min-height:24px;line-height:24px;
-}
-.corpus-table__open:hover,
-.corpus-book__open:hover{color:var(--fg-0);text-decoration:underline;text-underline-offset:3px}
+.corpus-page__done > .icon{width:16px;height:16px}
+.corpus-page__clear.btn--icon{width:36px;height:36px;min-height:36px;color:var(--fg-2)}
+.corpus-page__clear.btn--icon .icon{width:16px;height:16px}
 
 @media (max-width:600px){
-  .corpus-page__title{font-size:var(--fs-600)}
-  .corpus-page__text,.poem-line{font-size:var(--fs-400)}
+  .corpus-page__title,.corpus-page__title--text{font-size:var(--fs-600)}
+  .corpus-page__text,.poem-line,.corpus-page__moral{font-size:var(--fs-400)}
+  .corpus-page__nav{margin-top:var(--space-7)}
 }
-
-/* The lists on the quotes, idioms, parables and poetry pages are drawn by
-   the script into an empty container. Until they are, the container holds
-   a screen's height, so what follows it (the suggestion box, the footer)
-   starts below the fold and the list's arrival moves nothing on screen.
-   Without this, it jumped down by the list's height: a layout shift of
-   about 0.19 on a phone (Lighthouse, 31 October). */
-#corpus-list:empty,
-#quotes-list:empty{min-height:100vh}
-
-/* The flat and quiet look (the owner's decisions of 31 October 2026,
-   plans/app.md 3 to 5), folded in from look.css on 1 November. */
-.poem-line,.corpus-page__body,.corpus-page__text,.corpus-page__moral{font-family:var(--font-reading)}

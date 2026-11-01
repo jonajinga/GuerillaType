@@ -7,19 +7,5 @@ description: "Public-domain poems by Frost, Dickinson, Whitman, Shakespeare, Bla
   <h1>Poetry</h1>
 </header>
 
-<div class="quotes-toolbar">
-  <input type="search" id="corpus-search" class="quotes-search" placeholder="Search title or author…" aria-label="Search poetry">
-  <button type="button" id="corpus-random" class="btn btn--small btn--primary">Random poem →</button>
-</div>
-
-<section class="corpus-list" data-corpus-url="/data/poetry.json" data-corpus-kind="poem" data-corpus-mode="custom" id="corpus-root">
-  <div id="corpus-list" aria-live="polite"></div>
-</section>
-
-<aside class="corpus-suggest-cta">
-  <div class="corpus-suggest-cta__copy">
-    <h2>Have a pre-1929 poem that belongs here?</h2>
-    <p>Send the title, poet, year and full text, with its line breaks.</p>
-  </div>
-  <a class="btn btn--primary" href="/contact/?about=type&amp;kind=poem">Suggest a poem →</a>
-</aside>
+{% set lib = { kind: "poem", url: "/data/poetry.json", search: "Search titles and poets", label: "Search poetry", random: "Random poem", suggest: "Know a public-domain poem that belongs here?", suggestLink: "Suggest a poem" } %}
+{% include "partials/corpus/list.njk" %}

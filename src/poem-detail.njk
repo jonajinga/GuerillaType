@@ -33,7 +33,6 @@ eleventyComputed:
   <header class="corpus-page__head">
     <h1 class="corpus-page__title">{{ poem.title }}</h1>
     <p class="corpus-page__byline">{{ poem.author }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source }}{% endif %}</p>
-    <p class="corpus-page__done" id="corpus-done" hidden>✓ Typed</p>
   </header>
 
   {# One <p> per source line, blank lines kept as stanza breaks. The
@@ -47,11 +46,4 @@ eleventyComputed:
   </div>
 
   {% include "partials/corpus/detail-actions.njk" %}
-
-  <nav class="corpus-page__nav" aria-label="Poem navigation">
-    <span class="corpus-page__seq">
-      {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">← Previous</a>{% endif %}
-      {% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next">Next →</a>{% endif %}
-    </span>
-  </nav>
 </article>

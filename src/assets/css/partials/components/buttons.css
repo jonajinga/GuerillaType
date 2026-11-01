@@ -57,3 +57,13 @@ a.btn--primary,a.btn--primary:visited{color:var(--bg-0)}
 .btn--small{border-radius:var(--radius-sm)}
 .btn--small.btn--primary{background:var(--fg-0);color:var(--bg-0)}
 .btn--small.btn--primary:hover,.btn--small.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
+
+/* An icon button, for a secondary action beside a primary one (the
+   library's pages, 1 November 2026): no fill until pointed at, a 44 px
+   target, and a name for a screen reader (aria-label) and on hover and
+   focus (data-tip). Pressed, its icon fills. */
+.btn--icon{width:44px;height:44px;min-height:44px;padding:0;gap:0;background:transparent;color:var(--fg-1)}
+.btn--icon:hover,.btn--icon:focus-visible{background:var(--bg-2);color:var(--fg-0)}
+.btn--icon .icon{width:20px;height:20px}
+.btn--icon[aria-pressed="true"]{color:var(--fg-0)}
+.btn--icon[aria-pressed="true"] .icon{fill:currentColor}

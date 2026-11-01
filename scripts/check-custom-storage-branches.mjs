@@ -174,12 +174,19 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
 {
   const p = await b.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
   p.on("pageerror", (e) => console.log("  PAGEERROR(corpus):", String(e).slice(0, 160)));
+  /* Save to my texts is on a parable's own page since 1 November 2026
+     (the list's rows carry Type alone); it calls the same saveText. */
   await p.goto(B + "/parables/", { waitUntil: "domcontentloaded" });
+  const first = await p.evaluate(async () => {
+    const r = await fetch("/data/parables.json");
+    return ((await r.json())[0] || {}).id;
+  }).catch(() => null);
+  await p.goto(B + `/parables/${first}/`, { waitUntil: "domcontentloaded" });
   await p.evaluate(() => localStorage.clear());
   await p.reload({ waitUntil: "domcontentloaded" });
-  await p.waitForSelector(".saved-item, .stats-empty", { timeout: 30000 }).catch(() => {});
-  const saveBtn = await p.$('[data-action="save"]');
-  chk(!!saveBtn, "parables: a save control exists");
+  await p.waitForSelector("#corpus-save", { timeout: 30000 }).catch(() => {});
+  const saveBtn = await p.$("#corpus-save");
+  chk(!!saveBtn, "a parable's page: a save control exists");
   if (saveBtn) {
     await saveBtn.click();
     await p.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").length > 0, null, { timeout: 30000 }).catch(() => {});

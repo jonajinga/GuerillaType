@@ -581,18 +581,20 @@ chk(!!rec, "idiom: corpusProgress.idiom[<id>] was written", JSON.stringify(rec))
 chk(!!rec && typeof rec.wpm === "number" && rec.acc >= 80,
   "idiom: the record carries the run's numbers", JSON.stringify(rec));
 
+/* The list's rows since 1 November 2026: the title is the link to the
+   item page, and a typed piece carries a check (.lib-item__mark--done). */
 await page.goto(B + "/idioms/", { waitUntil: "domcontentloaded" });
-chk(await seen(".corpus-table__row"), "/idioms/ renders its rows");
+chk(await seen(".lib-item"), "/idioms/ renders its rows");
 const rowState = await page.evaluate((id) => {
-  const row = document.querySelector(`.corpus-table__row[data-id="${id}"]`);
+  const row = document.querySelector(`.lib-item[data-id="${id}"]`);
   if (!row) return { found: false };
-  const other = [...document.querySelectorAll(".corpus-table__row")].find((r) => r.dataset.id !== id);
+  const other = [...document.querySelectorAll(".lib-item")].find((r) => r.dataset.id !== id);
   return {
     found: true,
-    tick: !!row.querySelector(".corpus-table__check"),
-    open: (row.querySelector(".corpus-table__open") || {}).getAttribute
-      ? row.querySelector(".corpus-table__open").getAttribute("href") : null,
-    otherTick: other ? !!other.querySelector(".corpus-table__check") : null,
+    tick: !!row.querySelector(".lib-item__mark--done"),
+    open: (row.querySelector(".lib-item__title") || {}).getAttribute
+      ? row.querySelector(".lib-item__title").getAttribute("href") : null,
+    otherTick: other ? !!other.querySelector(".lib-item__mark--done") : null,
   };
 }, shortestIdiom.id);
 chk(rowState.found, "the idiom's row is on /idioms/");
@@ -619,6 +621,17 @@ chk(tickVisible === true, "and the tick is actually on screen", `visible=${tickV
    check passes on a page whose tick never appeared. */
 chk(tickHidden === false && /typed/i.test(tickText || "") && /\d+\s*wpm/i.test(tickText || ""),
   "the visible tick names the run", JSON.stringify((tickText || "").trim()));
+
+/* The eraser beside the mark takes it off (1 November 2026: it moved here
+   from the list's rows), and the list agrees. */
+await page.click("#corpus-clear").catch(() => {});
+await page.waitForTimeout(200);
+chk((await progressFor("idiom", shortestIdiom.id)) === null && await page.isHidden("#corpus-done"),
+  "the eraser takes the mark off, and the mark goes");
+await page.goto(B + "/idioms/", { waitUntil: "domcontentloaded" });
+await seen(".lib-item");
+chk(await page.evaluate((id) => !document.querySelector(`.lib-item[data-id="${id}"] .lib-item__mark--done`), shortestIdiom.id),
+  "and the list shows it untyped");
 
 // ── H. Save to my texts ─────────────────────────────────────────────
 console.log("\nH. Save to my texts");

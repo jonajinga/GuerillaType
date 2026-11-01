@@ -1,0 +1,29 @@
+/* Lucide icons (lucide-static 1.57.0, ISC) for markup a script builds:
+   the same drawings as the files in src/assets/img/icons/, which the
+   inlineSvg shortcode puts in templates, copied here path for path
+   (owner's decision of 15 October 2026: Lucide only). Decorative
+   always: hidden from screen readers, because the control or the words
+   beside an icon carry its meaning. */
+
+const PATHS = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  heart: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  "chevron-up": '<path d="m18 15-6-6-6 6"/>',
+  "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  eraser: '<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>',
+};
+
+/* The markup inlineSvg writes, so a script's icon and a template's are
+   styled by the same rules (.icon, .icon--<name>). */
+export function icon(name) {
+  return `<svg class="icon icon--${name}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ""}</svg>`;
+}
+
+/* The same icon as a node, for code that builds with DOM calls. */
+export function iconNode(name) {
+  const t = document.createElement("template");
+  t.innerHTML = icon(name);
+  return t.content.firstChild;
+}

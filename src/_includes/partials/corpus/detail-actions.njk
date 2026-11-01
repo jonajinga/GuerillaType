@@ -1,36 +1,58 @@
-{# Shared action row + client wiring for the four per-item corpus
-   pages (/quotes/<id>/, /idioms/<id>/, /parables/<id>/, /poetry/<id>/).
+{# The actions, the links to the pieces either side, and the client
+   wiring shared by the four per-item pages (/quotes/<id>/,
+   /idioms/<id>/, /parables/<id>/, /poetry/<id>/).
 
-   Expects two variables set by the including template:
+   Expects these variables, set by the including template:
      ITEM      a dict: { kind, id, title, text, author, year, source,
                          meaning, moral, saveTitle }
      typeHref  the practice deep link for this item
+     shareTitle, shareText   what the Share sheet offers
 
-   The Share button carries ONLY data attributes. src/assets/js/share/
-   is owned by another branch; it wires every [data-share] on every
-   page from main.js. Nothing here imports it, so these pages work
-   (minus sharing) whether or not that module has landed. #}
+   One primary action, Type this. The rest are quiet icon buttons, each
+   named for a screen reader (aria-label) and on hover or focus (data-tip,
+   tooltips.js). Every control is in the HTML, so nothing moves when the
+   script below arrives.
+
+   The Share button carries ONLY data attributes: share.js wires every
+   button[data-share] on every page from main.js. #}
+{% set kindName = ITEM.kind %}
 <div class="corpus-page__actions">
   <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
-  <button type="button" class="btn" id="corpus-save">Save to my texts</button>
-  <button type="button" class="btn btn--ghost"
+  <button type="button" class="btn btn--icon" id="corpus-save" aria-label="Save to my texts" data-tip="Save to my texts">{% inlineSvg "file-plus" %}</button>
+  <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this {{ kindName }}"
     data-share
     data-share-title="{{ shareTitle }}"
     data-share-text="{{ shareText }}"
     data-share-url="{{ site.url }}{{ page.url }}"
     data-share-image="{{ site.url }}/og/{{ ITEM.kind }}/{{ ITEM.id }}.png"
-    data-share-kind="{{ ITEM.kind }}">Share</button>
+    data-share-kind="{{ ITEM.kind }}">{% inlineSvg "share-2" %}</button>
+  {% if ITEM.kind == "quote" %}
+  {# Favorite and rating (M9), wired by marks-ui.js from the profile in
+     this browser. Quotes only: the favorites list is a quote source on
+     the practice page, and ratings are kept per quote. #}
+  <div class="corpus-page__marks quote-marks" id="corpus-quote-marks">
+    <button type="button" class="btn btn--icon quote-marks__fav" data-quote-fav aria-pressed="false" aria-label="Favorite" data-tip="Add to favorites">{% inlineSvg "heart" %}</button>
+    <span class="quote-marks__stars" role="radiogroup" aria-label="Your rating of this quote" data-tip="Rate this quote from 1 to 5.">
+      {%- for n in [1, 2, 3, 4, 5] %}
+      <button type="button" class="quote-marks__star" role="radio" data-rate="{{ n }}" aria-checked="false" aria-label="{{ n }} {{ 'star' if n == 1 else 'stars' }}"{% if n != 1 %} tabindex="-1"{% endif %}>{% inlineSvg "star" %}</button>
+      {%- endfor %}
+    </span>
+  </div>
+  {% endif %}
 </div>
-{% if ITEM.kind == "quote" %}
-{# Favourite and rating (M9), drawn by marks-ui.js from the profile in
-   this browser. Quotes only: the favourites list is a quote source on
-   the practice page, and ratings are kept per quote. #}
-<div class="corpus-page__marks" id="corpus-quote-marks"></div>
-{% endif %}
+
+{# Previous and next, with the completion mark between them. The mark
+   is [hidden] until the script reads this browser's runs; it sits in a
+   cell of its own, so showing it moves nothing. #}
+<nav class="corpus-page__nav" aria-label="Other {{ kindName }}s">
+  <span class="corpus-page__prev">{% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}</span>
+  <p class="corpus-page__done" id="corpus-done" hidden>{% inlineSvg "check" %}<span id="corpus-done-text">Typed</span><button type="button" class="btn btn--icon corpus-page__clear" id="corpus-clear" aria-label="Take the typed mark off" data-tip="Take the typed mark off">{% inlineSvg "eraser" %}</button></p>
+  <span class="corpus-page__next">{% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}</span>
+</nav>
 
 <script type="module">
   import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
-  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
   {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
 
@@ -41,15 +63,30 @@
   const ITEM = {{ ITEM | dump | safe }};
   {% if ITEM.kind == "quote" %}mountQuoteMarks(document.getElementById("corpus-quote-marks"), ITEM.id);{% endif %}
 
-  /* Completion tick. corpusProgress[kind][id] is written by
+  /* The completion mark. corpusProgress[kind][id] is written by
      practice-boot's handleFinish when a run reaches the end of the
-     text at >= 80% accuracy -- the same record the list pages read. */
+     text at >= 80% accuracy -- the same record the list pages read.
+     The eraser beside it takes the mark off, here and (after a sync)
+     on the person's other devices, as the list pages' Clear all marks
+     does for every piece at once. */
   const done = (((getActive() || {}).corpusProgress || {})[ITEM.kind] || {})[ITEM.id];
   const tick = document.getElementById("corpus-done");
   if (tick && done) {
     tick.hidden = false;
     const wpm = Math.round(done.wpm || 0);
-    if (wpm) tick.textContent = `✓ Typed · ${wpm} wpm`;
+    if (wpm) document.getElementById("corpus-done-text").textContent = `Typed · ${wpm} wpm`;
+  }
+  const clear = document.getElementById("corpus-clear");
+  if (clear) {
+    clear.addEventListener("click", () => {
+      updateActive((p) => {
+        if (p.corpusProgress && p.corpusProgress[ITEM.kind]) delete p.corpusProgress[ITEM.kind][ITEM.id];
+        return markReset(p, `corpus:${ITEM.kind}:${ITEM.id}`);
+      });
+      tick.hidden = true;
+      toast("The typed mark is off.");
+      document.querySelector("[data-type-this]").focus();
+    });
   }
 
   /* Save to my texts. The meta shape is exactly the one
@@ -75,9 +112,9 @@
             moral: ITEM.moral || null,
           },
         });
-        toast(`Saved "${ITEM.saveTitle || ITEM.title || ITEM.id}" to your texts`);
+        toast(`Saved "${ITEM.saveTitle || ITEM.title || ITEM.id}" to your texts.`);
       } catch (e) {
-        toast((e && e.message) || "Couldn't save that.", "bad");
+        toast((e && e.message) || "That could not be saved to your texts. Try again.", "bad");
       } finally {
         saveBtn.disabled = false;
       }

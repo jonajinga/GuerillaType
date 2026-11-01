@@ -73,7 +73,9 @@ const shellOf = (html) => {
       const meta = bookMeta[b.slug];
       const want = meta && meta.pubYear ? (meta.pubYear > 0 ? String(meta.pubYear) : `${-meta.pubYear} BC`) : null;
       // A release date names a month; a curated year must be the one shown.
-      if (/January|February|March|April|May|June|July|August|September|October|November|December/.test(byline.replace(/^by [^·]*/, ""))
+      // The author comes first, with no "by" since 1 November 2026, and is
+      // left out of the month test: Louisa May Alcott is not a date.
+      if (/January|February|March|April|May|June|July|August|September|October|November|December/.test(byline.replace(/^(?:by )?[^·]*/, ""))
         || (want && !byline.endsWith(`· ${want}`))) badYear.push(`${b.slug}: ${byline}`);
       const shell = shellOf(html);
       if (!shell || shell.chapters.length !== b.chapters.length || shell.chapters.some((c, i) => c.n !== b.chapters[i].paragraphs.length)

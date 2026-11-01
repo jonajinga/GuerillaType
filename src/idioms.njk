@@ -7,19 +7,5 @@ description: "Common English idioms, each with its meaning. Pick one and type it
   <h1>Idioms</h1>
 </header>
 
-<div class="quotes-toolbar">
-  <input type="search" id="corpus-search" class="quotes-search" placeholder="Search idioms or meanings…" aria-label="Search idioms">
-  <button type="button" id="corpus-random" class="btn btn--small btn--primary">Random idiom →</button>
-</div>
-
-<section class="corpus-list" data-corpus-url="/data/idioms.json" data-corpus-kind="idiom" id="corpus-root">
-  <div id="corpus-list" aria-live="polite"></div>
-</section>
-
-<aside class="corpus-suggest-cta">
-  <div class="corpus-suggest-cta__copy">
-    <h2>Know an idiom that belongs here?</h2>
-    <p>Send the phrase, its meaning, and the region where it's used.</p>
-  </div>
-  <a class="btn btn--primary" href="/contact/?about=type&amp;kind=idiom">Suggest an idiom →</a>
-</aside>
+{% set lib = { kind: "idiom", url: "/data/idioms.json", search: "Search idioms and meanings", label: "Search idioms", random: "Random idiom", suggest: "Know an idiom that belongs here?", suggestLink: "Suggest an idiom" } %}
+{% include "partials/corpus/list.njk" %}

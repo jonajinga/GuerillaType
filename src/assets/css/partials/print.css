@@ -53,6 +53,7 @@
   .settings-modal,
   [data-tippy-root],
   .corpus-suggest-cta,
+  .lib-suggest,
   .article-toc,
   .toc-host > .page-toc,
   .page__head-actions,
@@ -102,20 +103,20 @@
   /* The character report's max-height + overflow:auto would print a
      scrollbar with the table cropped at row N. Release both so the
      full table flows across pages. */
-  .char-table__wrap, .corpus-table__wrap{
+  .char-table__wrap{
     max-height:none !important;overflow:visible !important;
     page-break-inside:auto;
   }
-  .char-table, .corpus-table{
+  .char-table{
     page-break-inside:auto;
   }
-  .char-table tr, .corpus-table tr{
+  .char-table tr{
     page-break-inside:avoid;page-break-after:auto;
   }
   /* Repeat table headers across page breaks so the printed report
      stays legible when a table runs longer than one page. */
-  .char-table thead, .corpus-table thead{display:table-header-group}
-  .char-table tfoot, .corpus-table tfoot{display:table-footer-group}
+  .char-table thead{display:table-header-group}
+  .char-table tfoot{display:table-footer-group}
   /* The History table (stats/history.js). Its filters, presets, Export
      CSV button and pager are things to click, not things to read, and
      printed as widgets above and below the table. The table itself
@@ -239,12 +240,9 @@
   .results,
   .ach,
   .missed-word,
-  .corpus-table,
-  .corpus-table__row,
-  .quote-card,
+  .collection,
   .article-body,
-  .post,
-  .book-header{
+  .post{
     border:1px solid #ccc !important;
   }
   /* Each visual unit opts out of mid-element page breaks so the
@@ -256,8 +254,8 @@
   .results,
   .ach,
   .missed-word,
-  .corpus-table__row,
-  .quote-card,
+  .lib-item,
+  .collection,
   .article-body,
   .post,
   .book-header,

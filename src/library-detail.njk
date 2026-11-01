@@ -18,48 +18,44 @@ eleventyComputed:
   ogImage: "/og/book/{{ book.slug }}.png"
   ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }}, to type on GuerillaType"
 ---
+{# Set like the other item pages (corpus-detail.css): a centered title,
+   one quiet line under it, one primary action and quiet icon buttons;
+   then a bar to choose the chapter and turn the page, and the page in
+   the reading face (the owner's request of 1 November 2026). #}
 <header class="book-header">
   <h1 class="book-header__title">{{ book.title }}</h1>
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
-  <p class="book-header__byline">by {{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
-  <div class="book-header__meta">
-    <span><strong>{{ book.chapterCount }}</strong> chapter{% if book.chapterCount != 1 %}s{% endif %}</span>
-    <span><strong>{{ book.paragraphCount }}</strong> paragraphs</span>
-    <span><strong>{{ (book.charCount / 1000) | round }}k</strong> chars</span>
-    <span><strong id="book-progress">0%</strong> read</span>
-  </div>
+  <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
+  {# The book's length in characters is on the list of books. #}
+  <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed</p>
   <div class="book-header__actions">
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
-    <button type="button" class="btn btn--ghost" id="book-reset">Reset progress</button>
-    {# Wired by src/assets/js/share/share.js (owned by another branch),
-       which binds every [data-share] on every page. Data only here. #}
-    <button type="button" class="btn btn--ghost"
+    {# Wired by src/assets/js/share/share.js, which binds every
+       button[data-share] on every page. Data only here. #}
+    <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this book"
       data-share
       data-share-title="{{ book.title }} by {{ book.author }}"
       data-share-text="Type your way through {{ book.title }} by {{ book.author }} on GuerillaType."
       data-share-url="{{ site.url }}{{ page.url }}"
       data-share-image="{{ site.url }}/og/book/{{ book.slug }}.png"
-      data-share-kind="book">Share</button>
+      data-share-kind="book">{% inlineSvg "share-2" %}</button>
+    <button type="button" class="btn btn--icon" id="book-reset" aria-label="Reset progress" data-tip="Reset progress: take the typed mark off every paragraph">{% inlineSvg "eraser" %}</button>
   </div>
 </header>
 
 <div class="book-reader" data-book="{{ book.slug }}">
-  <nav class="book-reader__nav" aria-label="Book navigation">
-    <div class="book-reader__nav-row book-reader__nav-row--chapter">
-      <label class="book-reader__chapter-label" for="book-chapter-select">Chapter</label>
-      <select id="book-chapter-select" class="book-reader__chapter-select">
-        {% for ch in book.chapters %}
-        <option value="{{ loop.index0 }}">{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="book-reader__nav-row book-reader__nav-row--page">
-      {% set firstPages = ((book.chapters[0].paragraphs.length / 6) | round(0, "ceil")) or 1 %}
+  <nav class="book-reader__nav" aria-label="Chapters and pages">
+    <label class="visually-hidden" for="book-chapter-select">Chapter</label>
+    <select id="book-chapter-select" class="book-reader__chapter-select">
+      {% for ch in book.chapters %}
+      <option value="{{ loop.index0 }}">{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}</option>
+      {% endfor %}
+    </select>
+    {% set firstPages = ((book.chapters[0].paragraphs.length / 6) | round(0, "ceil")) or 1 %}
+    <div class="book-reader__pager">
+      <button type="button" class="btn btn--icon" id="book-prev-page" aria-label="Previous page" data-tip="Previous page" disabled>{% inlineSvg "chevron-left" %}</button>
       <span class="book-reader__page" id="book-page-label">Page 1 of {{ firstPages }}</span>
-      <div class="book-reader__page-nav">
-        <button type="button" class="btn btn--small" id="book-prev-page" aria-label="Previous page" disabled>← Prev</button>
-        <button type="button" class="btn btn--small" id="book-next-page" aria-label="Next page"{% if book.chapters.length == 1 and firstPages == 1 %} disabled{% endif %}>Next →</button>
-      </div>
+      <button type="button" class="btn btn--icon" id="book-next-page" aria-label="Next page" data-tip="Next page"{% if book.chapters.length == 1 and firstPages == 1 %} disabled{% endif %}>{% inlineSvg "chevron-right" %}</button>
     </div>
   </nav>
 
@@ -76,18 +72,21 @@ eleventyComputed:
   </article>
 
   <footer class="book-reader__footer">
-    <div class="book-reader__footer-actions">
-      <button type="button" class="btn btn--primary" id="book-type-page">Type this page</button>
-      <button type="button" class="btn btn--ghost" id="book-reset-page" hidden data-tip="Clear progress for every paragraph on this page. The rest of the book is untouched.">Reset page</button>
-    </div>
-    <span class="muted book-reader__hint">Or click any paragraph above to type just that one.</span>
+    <button type="button" class="btn" id="book-type-page">Type this page</button>
+    <button type="button" class="btn btn--icon" id="book-reset-page" hidden aria-label="Reset this page" data-tip="Reset this page: take the typed mark off its paragraphs. The rest of the book keeps its marks.">{% inlineSvg "eraser" %}</button>
+    <span class="book-reader__hint">Or click a paragraph to type just that one.</span>
   </footer>
+  {# What a paragraph's button says beyond its own text, for a screen
+     reader: the text is the button's name, so the book can be read. #}
+  <p class="visually-hidden" id="book-para-to-type">Press Enter to type this paragraph.</p>
+  <p class="visually-hidden" id="book-para-typed">Typed. Press Enter to type it again.</p>
 </div>
 
 <script type="module">
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
   import { bookStructureSig } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
 
   /* Render a public-domain book like TypeLit: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -232,18 +231,17 @@ eleventyComputed:
         const typed = isTyped(chapterIx, p.id);
         return `
         <div class="book-reader__para-wrap${typed ? " is-typed" : ""}">
+          ${typed ? `<span class="book-reader__tick" aria-hidden="true">${icon("check")}</span>` : ""}
           <p class="book-reader__para${typed ? " is-typed" : ""}"
              data-pid="${escape(p.id)}"
              tabindex="0"
              role="button"
-             aria-label="Type this paragraph">${escape(p.text)}</p>
+             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${escape(p.text)}</p>
           ${typed ? `
-            <button type="button" class="book-reader__para-reset"
+            <button type="button" class="btn btn--icon book-reader__para-reset"
               data-pid-reset="${escape(p.id)}"
-              aria-label="Reset progress for this paragraph"
-              data-tip="Clear this paragraph's completion mark so it shows as untyped again.">
-              ↺ Reset
-            </button>` : ""}
+              aria-label="Reset this paragraph"
+              data-tip="Reset this paragraph: take its typed mark off">${icon("eraser")}</button>` : ""}
         </div>`;
       }).join("")}
     `;
@@ -296,7 +294,7 @@ eleventyComputed:
     if (!keys.length) return;
     const ok = await confirmModal({
       title: "Reset this page?",
-      message: `${keys.length} paragraph${keys.length === 1 ? "" : "s"} on this page will be marked untyped. Rest of the book stays.`,
+      message: `This takes the typed mark off ${keys.length} paragraph${keys.length === 1 ? "" : "s"} on this page. The rest of the book keeps its marks.`,
       confirmLabel: "Reset page",
       danger: true,
     });
@@ -375,8 +373,8 @@ eleventyComputed:
   if (resetBtn) {
     resetBtn.addEventListener("click", async () => {
       const ok = await confirmModal({
-        title: "Reset book progress?",
-        message: `All typing progress for "${BOOK.title}" will be cleared. This cannot be undone.`,
+        title: "Reset your progress in this book?",
+        message: `This takes the typed mark off every paragraph of "${BOOK.title}". It cannot be undone.`,
         confirmLabel: "Reset progress",
         danger: true,
       });

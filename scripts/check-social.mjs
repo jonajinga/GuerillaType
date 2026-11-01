@@ -311,6 +311,20 @@ try {
   await page.goto(`${B}/quotes/${q1}/`, { waitUntil: "load" });
   await page.waitForSelector("#corpus-quote-marks [data-quote-fav]", { timeout: 10000 });
   chk((await page.getAttribute("#corpus-quote-marks [data-quote-fav]", "aria-pressed")) === "false", "a quote's page offers Add to favourites");
+  /* Since 1 November 2026 the heart and the stars are in the page's own
+     HTML, Lucide icons in named buttons, so nothing moves when the
+     script arrives, and no text glyph stands in for an icon. */
+  {
+    const raw = await (await page.request.get(`${B}/quotes/${q1}/`)).text();
+    const box = (raw.match(/id="?corpus-quote-marks"?[\s\S]*?<\/div>/) || [""])[0];
+    chk(/data-quote-fav/.test(box) && (box.match(/data-rate=/g) || []).length === 5, "the quote page's heart and five stars are in its HTML");
+    const marks = await page.evaluate(() => {
+      const el = document.getElementById("corpus-quote-marks");
+      const fav = el.querySelector("[data-quote-fav]");
+      return { text: el.textContent, favName: fav.getAttribute("aria-label"), svgs: el.querySelectorAll("svg.icon").length };
+    });
+    chk(!/[★☆♥♡]/.test(marks.text) && marks.svgs === 6 && marks.favName === "Favorite", "they are icons, and the heart is named Favorite", JSON.stringify(marks));
+  }
   await page.click("#corpus-quote-marks [data-quote-fav]");
   chk((await page.getAttribute("#corpus-quote-marks [data-quote-fav]", "aria-pressed")) === "true", "pressing it makes the quote a favourite");
   await page.click('#corpus-quote-marks [data-rate="4"]');
@@ -343,12 +357,16 @@ try {
   pF = await profileOf(page);
   chk(pF.favorites.map((f) => f.id).join() === `${q2},${q1}` && pF.ratings[q2].r === 2, "and they write the same profile fields, newest favourite first", JSON.stringify(pF.favorites.map((f) => f.id)));
 
+  /* The list draws every row once and hides the ones a filter rules
+     out (1 November 2026), so the rows counted are the ones shown. */
   await page.goto(B + "/quotes/", { waitUntil: "load" });
-  await page.waitForSelector("#quotes-list .corpus-table__row", { timeout: 15000 });
-  await page.click('.quotes-filter__btn[data-bucket="favorites"]');
-  const favRows = await page.$$eval("#quotes-list .corpus-table__row", (els) => els.map((e) => e.dataset.id).sort());
+  await page.waitForSelector("#quotes-list .lib-item", { timeout: 15000 });
+  chk(await page.$$eval("#quotes-list .lib-item .lib-item__mark--fav", (els) => els.length) === 2, "the list marks the two favourites with a heart");
+  chk(await page.isHidden("#quote-favorites"), "Type my favorites waits for the Favorites filter");
+  await page.click('.lib-chip[data-bucket="favorites"]');
+  const favRows = await page.$$eval("#quotes-list .lib-item:not([hidden])", (els) => els.map((e) => e.dataset.id).sort());
   chk(JSON.stringify(favRows) === JSON.stringify([q1, q2].sort()), "the quotes page filters to favourites", JSON.stringify(favRows));
-  chk((await page.getAttribute("#quote-favorites", "href")) === "/practice/?mode=quote&quote=favorites", "and links to typing only them");
+  chk(await page.isVisible("#quote-favorites") && (await page.getAttribute("#quote-favorites", "href")) === "/practice/?mode=quote&quote=favorites", "and links to typing only them");
 
   const texts = new Map(QUOTES.map((q) => [q.id, q.text]));
   const favTexts = new Set([q1, q2].map((id) => texts.get(id).replace(/\s+/g, " ").trim().replace(/^([a-z])/, (m) => m.toUpperCase())));

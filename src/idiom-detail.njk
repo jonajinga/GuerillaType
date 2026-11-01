@@ -27,22 +27,15 @@ eleventyComputed:
 {% set shareTitle = idiom.text %}
 {% set shareText = idiom.text + ": " + idiom.meaning %}
 
+{# The idiom is the page's title, set in the reading face, so it is
+   shown once (the old page printed it as a heading and again as a
+   block quote under it); its meaning follows. #}
 <article class="corpus-page corpus-page--idiom" data-corpus-kind="idiom" data-corpus-id="{{ idiom.id }}">
   <header class="corpus-page__head">
-    <h1 class="corpus-page__title">{{ idiom.text }}</h1>
+    <h1 class="corpus-page__title corpus-page__title--text">{{ idiom.text }}</h1>
+    {% if idiom.meaning %}<p class="corpus-page__meaning"><span class="visually-hidden">Meaning: </span>{{ idiom.meaning }}</p>{% endif %}
     <p class="corpus-page__byline">English idiom{% if idiom.tags | length %} · {{ idiom.tags | join(" · ") }}{% endif %}</p>
-    <p class="corpus-page__done" id="corpus-done" hidden>✓ Typed</p>
   </header>
 
-  <blockquote class="corpus-page__text corpus-page__text--idiom">{{ idiom.text }}</blockquote>
-  {% if idiom.meaning %}<p class="corpus-page__meaning"><strong>Meaning.</strong> {{ idiom.meaning }}</p>{% endif %}
-
   {% include "partials/corpus/detail-actions.njk" %}
-
-  <nav class="corpus-page__nav" aria-label="Idiom navigation">
-    <span class="corpus-page__seq">
-      {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">← Previous</a>{% endif %}
-      {% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next">Next →</a>{% endif %}
-    </span>
-  </nav>
 </article>

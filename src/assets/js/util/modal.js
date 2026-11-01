@@ -106,7 +106,9 @@ export function confirmModal({
   okBtn.addEventListener("click", onOk, { once: true });
   cancelBtn.addEventListener("click", onCancel, { once: true });
   el.querySelector("[data-close]").addEventListener("click", onCancel, { once: true });
-  el.addEventListener("click", onBackdrop, { once: true });
+  // Not { once }: a click inside the dialog is not a click on its
+  // backdrop, and must not use the listener up. Removed on close.
+  el.addEventListener("click", onBackdrop);
 
   if (!el.open) el.showModal();
   // Focus the cancel button by default so an accidental Enter doesn't
@@ -157,10 +159,13 @@ export function promptModal({
   const onCancel = () => { result = null; el.close(); };
   const onBackdrop = (e) => { if (e.target === el) { result = null; el.close(); } };
 
-  form.addEventListener("submit", onSubmit, { once: true });
+  /* Not { once }: an empty name keeps the dialog open, and a second
+     press of Save must still land here rather than submit the form and
+     reload the page. Both are removed when the dialog closes. */
+  form.addEventListener("submit", onSubmit);
   el.querySelector("[data-cancel]").addEventListener("click", onCancel, { once: true });
   el.querySelector("[data-close]").addEventListener("click", onCancel, { once: true });
-  el.addEventListener("click", onBackdrop, { once: true });
+  el.addEventListener("click", onBackdrop);
 
   if (!el.open) el.showModal();
   setTimeout(() => { input.focus(); input.select(); }, 30);

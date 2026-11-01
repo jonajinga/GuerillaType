@@ -7,67 +7,52 @@ description: "Every word list on GuerillaType: English by frequency, other langu
   <h1>Word lists</h1>
 </header>
 
-{# One section per group (English, Other languages, Code, Drills and
-   collections). The group order and each list's group come from
-   src/_data/wordlists.js. #}
+{# One group after another (English, Other languages, Code, Drills and
+   collections), each a calm list like the library's (quotes.css): the
+   list's name, linked to its page, what it is, its size, and Practice.
+   A list's flavor and what it is best for are on its page. The group
+   order and each list's group come from src/_data/wordlists.js. #}
 {% for g in wordlistGroups %}
+<section class="wordlist-group" aria-labelledby="group-{{ g | slugify }}">
 <h2 class="wordlist-group__title" id="group-{{ g | slugify }}">{{ g }}</h2>
 {# The language lists are derived from Tatoeba under CC BY 2.0 FR, which
    wants the credit where the lists are offered, not only in the repo.
    The deed link is rel="noopener", NOT rel="license": that keyword
    declares the linked licence to cover the main content of THIS page,
    which here is GuerillaType's own work (the derived list, the
-   summaries, every other card), and would tell any crawler the page is
+   summaries, every other row), and would tell any crawler the page is
    CC BY. It is a credit for a third-party source, not this page's
    licence. #}
 {% if g == "Other languages" %}<p class="wordlist-group__note">Word frequencies counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; each list page names its export.</p>{% endif %}
-<div class="wordlist-grid">
+<ul class="lib-list wordlist-grid">
   {% for list in wordlists %}{% if list.group == g %}
-  <article class="wordlist-card" data-list-id="{{ list.id }}">
-    <header class="wordlist-card__head">
-      <h2 class="wordlist-card__title"><a href="{{ list.permalink }}">{{ list.name }}</a></h2>
-      <span class="wordlist-card__count" data-count-for="{{ list.id }}">{{ list.count }} words</span>
-    </header>
-    <p class="wordlist-card__summary">{{ list.summary }}</p>
-    <dl class="wordlist-card__meta">
-      <div><dt>Flavor</dt><dd>{{ list.flavor }}</dd></div>
-      <div><dt>Best for</dt><dd>{{ list.bestFor }}</dd></div>
-    </dl>
-    <div class="wordlist-card__actions">
-      <a class="btn btn--small btn--primary" href="{{ list.practiceUrl }}">Start practice</a>
-      <a class="btn btn--small" href="{{ list.permalink }}">Browse the list</a>
+  <li class="lib-item wordlist-card" data-list-id="{{ list.id }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title wordlist-card__title" id="wl-{{ list.id }}" href="{{ list.permalink }}">{{ list.name }}</a>
+      <p class="lib-item__line wordlist-card__summary">{{ list.summary }}</p>
     </div>
-  </article>
+    <span class="wordlist-card__count" data-count-for="{{ list.id }}">{{ list.count | num }} words</span>
+    <a class="btn btn--small lib-item__type" href="{{ list.practiceUrl }}" aria-describedby="wl-{{ list.id }}">Practice</a>
+  </li>
   {% endif %}{% endfor %}
-</div>
+</ul>
+</section>
 {% endfor %}
 
 <script type="module">
-  /* Live-update the "My missed words" card with the actual tracked
-     count from the active profile. The static word count comes from
-     the bootstrap JSON which is meaningless for a runtime list -- we
-     replace it with "N words you've struggled with" so users know
-     whether opening the list is worth their time. */
+  /* "My missed words" says how many words this profile has missed, in
+     place of the size of the sample it is built from, which means
+     nothing here; with none yet, Practice says what to do. */
   import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
-  const profile = getActive();
-  const map = (profile && profile.missedWords) || {};
-  const card = document.querySelector('.wordlist-card[data-list-id="missed"]');
-  if (card) {
+  const map = (getActive() || {}).missedWords || {};
+  const row = document.querySelector('.wordlist-card[data-list-id="missed"]');
+  if (row) {
     const count = Object.keys(map).length;
-    const countEl = card.querySelector('[data-count-for="missed"]');
-    if (countEl) {
-      countEl.textContent = count > 0 ? `${count} tracked` : "None yet";
-      countEl.classList.toggle("wordlist-card__count--accent", count > 0);
-    }
+    const countEl = row.querySelector('[data-count-for="missed"]');
+    if (countEl) countEl.textContent = count > 0 ? `${count.toLocaleString("en-US")} missed` : "None yet";
     if (count === 0) {
-      card.dataset.empty = "true";
-      const start = card.querySelector('.wordlist-card__actions .btn--primary');
-      if (start) {
-        start.textContent = "Start tracking";
-        start.setAttribute("data-tip", "Type a test in any mode. The words you miss will start appearing here.");
-      }
-    } else {
-      card.dataset.empty = "false";
+      const start = row.querySelector(".lib-item__type");
+      if (start) start.setAttribute("data-tip", "Type a test in any mode. The words you miss will start appearing here.");
     }
   }
 </script>

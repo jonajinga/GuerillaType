@@ -102,6 +102,8 @@ Add Feather (MIT, © Cole Bemis) and Lucide (ISC) to `THIRD-PARTY-NOTICES.md` an
 5. **The practice bar** gets visible labels at widths where they fit, and a tooltip on every icon at widths where they do not.
 6. **States that need words**: the fullscreen button switches to "Exit fullscreen"; error toasts gain the error icon and the word "Error"; the streak reads "3-day streak" to screen readers.
 
+**The library's pages, done on 1 November** (`task/library-minimal`): the ▸ ▾ disclosures, the ✓ and ♥ marks, the ★ rating, the ⌕ search sign, the ↺ paragraph reset and the arrows in Previous, Next and the pager are Lucide icons (check, heart, star, search, eraser, chevrons), drawn by `inlineSvg` in templates and by `util/icons.js` in scripts. Secondary actions there are icon buttons with a name and a tooltip. The quote marks on the results card use the same heart and star. The × in the shared confirm and prompt dialogs (`util/modal.js`) is still a text character.
+
 ### Phase 4. App and brand icons
 
 From the one master chosen in the design plan, a script (`gen-icons.mjs`) writes:

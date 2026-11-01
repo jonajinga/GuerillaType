@@ -31,21 +31,14 @@ eleventyComputed:
 {% set shareTitle = quote.text | truncate(60) %}
 {% set shareText = quote.text + " (" + quote.author + ")" %}
 
+{# The quote is the page's title, set in the reading face, so it is
+   shown once: the old page printed the first 60 characters as a heading
+   and then the whole quote again under it. #}
 <article class="corpus-page corpus-page--quote" data-corpus-kind="quote" data-corpus-id="{{ quote.id }}">
   <header class="corpus-page__head">
-    <h1 class="corpus-page__title">{{ quote.text | truncate(60) }}</h1>
+    <h1 class="corpus-page__title corpus-page__title--text">{{ quote.text }}</h1>
     <p class="corpus-page__byline">{{ quote.author }}{% if quote.year %} · {{ quote.year }}{% endif %}{% if quote.source %} · {{ quote.source }}{% endif %}</p>
-    <p class="corpus-page__done" id="corpus-done" hidden>✓ Typed</p>
   </header>
 
-  <blockquote class="corpus-page__text corpus-page__text--quote">{{ quote.text }}</blockquote>
-
   {% include "partials/corpus/detail-actions.njk" %}
-
-  <nav class="corpus-page__nav" aria-label="Quote navigation">
-    <span class="corpus-page__seq">
-      {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">← Previous</a>{% endif %}
-      {% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next">Next →</a>{% endif %}
-    </span>
-  </nav>
 </article>

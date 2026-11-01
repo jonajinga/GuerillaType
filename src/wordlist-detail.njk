@@ -13,9 +13,8 @@ eleventyComputed:
 <header class="page__head">
   <h1>{{ list.name }}</h1>
   <div class="wordlist-detail__meta">
-    <span><strong>{{ list.count }}</strong> words</span>
-    <span>{{ list.flavor }}</span>
-    <span>Best for: {{ list.bestFor }}</span>
+    <p>{{ list.count | num }} words · {{ list.flavor }}</p>
+    <p>Best for: {{ list.bestFor }}</p>
   </div>
   {# Attribution the licence asks for, on the page itself: the authors
      (Tatoeba's contributors), a link to the project and to the licence
@@ -30,24 +29,20 @@ eleventyComputed:
      licence. #}
   {% if list.source %}<p class="wordlist-detail__source">Source: {% if list.source.attribution %}sentences by {{ list.source.attribution }}, <a href="{{ list.source.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ list.source.name }}), licensed <a href="{{ list.source.licenceTextUrl or list.source.licenceUrl }}" rel="noopener">{{ list.source.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.{% else %}<a href="{{ list.source.licenceUrl or list.source.url }}" rel="noopener">{{ list.source.name }}</a>, {{ list.source.licence }}. Filtered and ranked by GuerillaType.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
   <div class="wordlist-detail__actions">
-    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Start practice with this list</a>
+    <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
   </div>
 </header>
 
-<section class="wordlist-detail">
+{# The words, in plain columns, under a search held at the top of the
+   screen as the list scrolls. #}
+<section class="wordlist-detail" aria-label="The words">
   <div class="wordlist-detail__bar">
-    <span class="wordlist-detail__icon" aria-hidden="true">⌕</span>
-    <input
-      type="search"
-      class="wordlist-detail__search"
-      id="wordlist-filter"
-      placeholder="Filter the list…"
-      aria-label="Filter words"
-      autocomplete="off"
-      autocapitalize="off"
-      spellcheck="false"
-    >
-    <span class="wordlist-detail__count" id="wordlist-count">{{ list.count }} words</span>
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Search the words</span>
+      <input type="search" id="wordlist-filter" placeholder="Search the words" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <p class="wordlist-detail__count" id="wordlist-count" aria-live="polite">{{ list.count | num }} words</p>
   </div>
   <ul class="wordlist-detail__list" id="wordlist-words"{% if list.lang %} lang="{{ list.lang }}"{% endif %}>
     {% for w in list.words %}<li class="wordlist-detail__word">{{ w }}</li>{% endfor %}
@@ -59,18 +54,19 @@ eleventyComputed:
   const list = document.getElementById("wordlist-words");
   const count = document.getElementById("wordlist-count");
   const total = list.children.length;
+  const fmt = (n) => n.toLocaleString("en-US");
   let timer = null;
   input.addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const q = input.value.trim().toLowerCase();
       let visible = 0;
-      Array.from(list.children).forEach((li) => {
+      for (const li of list.children) {
         const match = !q || li.textContent.toLowerCase().includes(q);
-        li.style.display = match ? "" : "none";
+        li.hidden = !match;
         if (match) visible++;
-      });
-      count.textContent = q ? `${visible} of ${total} match` : `${total} words`;
+      }
+      count.textContent = q ? `${fmt(visible)} of ${fmt(total)} match` : `${fmt(total)} words`;
     }, 60);
   });
 </script>

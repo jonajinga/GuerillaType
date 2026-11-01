@@ -27,21 +27,25 @@
 .run-tags__note,.quote-marks__note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .run-tags__note:empty,.quote-marks__note:empty{display:none}
 
-/* ---- favourite and rating ---- */
+/* ---- favorite and rating ----
+   Lucide's heart and star (util/icons.js, and the quote page's own
+   markup): an outline at rest, filled when on. */
 .quote-marks{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:var(--space-3) 0 0}
+.quote-marks__fav .icon{width:18px;height:18px}
 .quote-marks__fav[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.quote-marks__fav[aria-pressed="true"] .icon{fill:currentColor}
 .quote-marks__stars{display:inline-flex;gap:.1rem}
 .quote-marks__star{
-  width:36px;height:36px;padding:0;
-  font-size:1.25rem;line-height:1;color:var(--fg-3);
-  background:transparent;border:0;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;padding:0;border-radius:var(--radius-sm);
+  color:var(--fg-3);background:transparent;border:0;cursor:pointer;
 }
+.quote-marks__star .icon{width:20px;height:20px}
 .quote-marks__star.is-lit{color:var(--accent)}
+.quote-marks__star.is-lit .icon{fill:currentColor}
 .quote-marks__star:hover{color:var(--fg-0)}
 .quote-marks__star:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .quote-marks .quote-marks__note{flex-basis:100%}
-.corpus-page__marks{padding-top:var(--space-3)}
-.corpus-table__fav{color:var(--accent)}
 
 /* ---- presets (Settings) ---- */
 .presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}

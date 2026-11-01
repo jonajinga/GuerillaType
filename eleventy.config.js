@@ -154,16 +154,18 @@ const CSS_ORDER = [
    kind of page and its states (a game started, a test finished and its
    Details open, the stats page with runs in it), by testing each rule's
    selector against the page. Generic class names tie stats.css to the
-   quotes index, the games index and the supporters walls, so their
-   bundles carry it. */
+   games index and the supporters walls, so their bundles carry it. */
 const PAGE_BUNDLES = {
   practice: ["pages/practice.css"],
   game: ["pages/game.css", "pages/race.css", "pages/boss.css", "pages/snake.css", "pages/storm.css", "pages/story.css",
     "pages/tetris.css", "pages/hangman.css", "pages/memory.css", "pages/bigrams.css"],
   games: ["pages/games.css", "pages/stats.css"],
-  corpus: ["pages/stats.css", "pages/quotes.css", "pages/corpus-detail.css", "pages/library.css", "pages/contribute.css"],
+  /* The library's lists share quotes.css (one row style for books,
+     quotes, poems, idioms, parables and word lists, 1 November 2026);
+     its item pages share corpus-detail.css and library.css. */
+  corpus: ["pages/quotes.css"],
   item: ["pages/corpus-detail.css", "pages/library.css"],
-  wordlists: ["pages/wordlists.css"],
+  wordlists: ["pages/quotes.css", "pages/wordlists.css"],
   stats: ["pages/stats.css"],
   settings: ["pages/settings.css"],
   custom: ["pages/custom.css"],
@@ -512,6 +514,8 @@ export default function (eleventyConfig) {
       .trim()
       .replace(/\s+/g, "-")
   );
+  // A count with thousands separators: "49,906 words", not "49906 words".
+  eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
   eleventyConfig.addFilter("formatDuration", (sec) => {
     const s = Number(sec) || 0;
     if (s < 60) return `${s} s`;
