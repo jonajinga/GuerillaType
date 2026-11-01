@@ -48,7 +48,12 @@
   box-shadow:var(--shadow-2);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;letter-spacing:.02em;
 }
-html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px)}
+/* On a touch screen the line it floats over is 44px tall, and while a
+   run goes the header has scrolled away, so that line can be the top
+   of the screen. Two lines of the desktop size made a box about 57px
+   tall, whose top edge ran off the screen; this size keeps it inside
+   the 44px. */
+html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:44px;padding:.2rem .75rem;font-size:.8125rem;line-height:1.25;letter-spacing:0}
 
 /* Hidden input absorbs every keystroke, focus is forced. */
 .tt-input{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
