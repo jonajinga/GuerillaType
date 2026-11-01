@@ -121,8 +121,10 @@ console.log("\nA. the header's Search");
       chk(row.border === "0px" && row.fill !== "rgba(0, 0, 0, 0)", "the phone menu's Search row is a fill with no border", JSON.stringify(row));
       // The test's More menu holds Search too, on a phone and a computer.
       await q.goto(B + "/practice/", { waitUntil: "load" });
+      // The menu opens once the page's script is running.
+      await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
       await q.tap("#tt-more");
-      await q.waitForTimeout(200);
+      await q.waitForSelector("#tt-more-menu:not([hidden])", { timeout: 5000 });
       await q.tap("#tt-search");
       await q.waitForTimeout(300);
       const fromMore = await q.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement.className }));
