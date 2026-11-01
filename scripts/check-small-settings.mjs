@@ -445,11 +445,12 @@ console.log("G. How the text looks");
   await openLook({ colorfulWords: true, highlightWord: true });
   await page.addStyleTag({ content: ".tt-char{transition:none!important}" });
   await typeRight((await page.evaluate(() => window.__tt.target.indexOf(" "))) + 3);
-  const themes = await page.evaluate(() => {
-    const ids = new Set();
-    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) { const m = String(r.selectorText || "").match(/\[data-theme="?([a-z0-9-]+)"?\]/g) || []; for (const x of m) ids.add(x.replace(/\[data-theme="?|"?\]/g, "")); } }
-    return Array.from(ids);
-  });
+  /* Every theme the site has. Only Light and Dark are in global.css; the
+     rest are loaded first, as the site loads each before putting it on
+     (util/theme-css.js, window.loadThemeCss). */
+  const themes = (await import("../src/_data/themes.js")).default.map((t) => t.id);
+  const loadedThemes = await page.evaluate((ids) => Promise.all(ids.map((id) => window.loadThemeCss ? window.loadThemeCss(id) : true)), themes);
+  chk(loadedThemes.every(Boolean), "G. colorful: every theme's colors load", `${loadedThemes.filter(Boolean).length} of ${themes.length}`);
   const res = await page.evaluate(async (ids) => {
     const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     const rgb = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
@@ -471,7 +472,7 @@ console.log("G. How the text looks");
     }
     return out;
   }, themes);
-  chk(res.n >= 50 && res.bad.length === 0, `G. colorful: typed text reaches 4.5:1 on the page and the band in all ${res.n} themes (worst ${res.worst.toFixed(2)}, ${res.worstId})`, res.bad.join(" "));
+  chk(res.n >= 180 && res.bad.length === 0, `G. colorful: typed text reaches 4.5:1 on the page and the band in all ${res.n} themes (worst ${res.worst.toFixed(2)}, ${res.worstId})`, res.bad.join(" "));
   chk(res.accentKept >= 10, `G. colorful: and is the accent itself wherever that reads (${res.accentKept} themes)`);
   const inWord = await page.evaluate(() => { const a = document.querySelector("#tt-text .tt-word--current .tt-char--correct"); const b = document.querySelector("#tt-text .tt-word:not(.tt-word--current) .tt-char--correct"); return a && b ? [getComputedStyle(a).color, getComputedStyle(b).color] : null; });
   chk(!inWord || inWord[0] === inWord[1], "G. colorful: the same color inside the current word", JSON.stringify(inWord));
