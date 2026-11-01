@@ -26,6 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## A test of our own: bests only from real tests, one for each setup (2026-11-01)
 
+- The results card rounds its speed, raw speed and accuracy from the same one-decimal figures the stats page keeps, so a run can no longer show 189 wpm on its card and 190 wpm in History.
 - A timed, word or quote test chosen in the mode bar is a test. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward stats, XP and streaks as before, and never sets a personal best.
 - A test sets a personal best only when it reaches its own end and is at least 15 seconds or 10 words long (a quote may be any length). A test ended early is still saved once it has 20 keystrokes and 5 seconds of typing, but it sets no best and earns no speed achievement. A 60-second test ended after six seconds used to be called a new personal best for 60 seconds.
 - Pause stays. A paused test is saved and sets no best, and neither does a timed test whose last 5 seconds had no keystroke. Repeat, which types the same words again, sets no best, and nor does Type this test, whose words came in a link.

@@ -192,6 +192,11 @@ import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
 
+/* A speed or a share as the card shows it: the record keeps one decimal
+   (session-recorder.js), so the card rounds that, not the raw measure.
+   Otherwise 189.47 shows as 189 here and 190 on the stats page. */
+const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
+
 let _challengesCache = null;
 async function loadChallenges() {
   if (_challengesCache) return _challengesCache;
@@ -2493,7 +2498,7 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
+  if (meta.newBest) notes.push(`New personal best: ${shownWhole(result.wpm)} wpm`);
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
@@ -3035,7 +3040,7 @@ function renderResults(r) {
   const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
   /* A quote's own best, one quiet line: a new one, or the one to beat. */
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
-    : meta.newQuoteBest ? `A new best on this quote: ${Math.round(r.wpm)} wpm.`
+    : meta.newQuoteBest ? `A new best on this quote: ${shownWhole(r.wpm)} wpm.`
       : meta.quoteBest ? `Your best on this quote: ${Math.round(meta.quoteBest)} wpm.` : "";
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
@@ -3199,10 +3204,10 @@ function renderResults(r) {
       ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
     </header>
     <div class="results__head">
-      <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
+      <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${shownWhole(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
       ${prBadge}
       <div class="results__side">
-        <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
+        <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${shownWhole(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
         <div class="results__metric" data-tip="How long you typed, from your first key to the end, leaving out any pause."><span class="results__value">${timeText}</span><span class="results__label">time</span></div>
       </div>
       <p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>
@@ -3230,7 +3235,7 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${Math.round(r.raw)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${shownWhole(r.raw)}</span><span class="results__label">raw</span></div>
             <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
