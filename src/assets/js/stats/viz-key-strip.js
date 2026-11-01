@@ -1,7 +1,13 @@
 /* "All keys" mastery strip. Each letter A-Z gets a tile coloured by
-   mastery (samples + accuracy + speed). Hover shows a stat popover
-   with last speed, top speed, error rate, samples, and status. Data
-   comes from profile.perCharDetail (v2). */
+   mastery (samples + accuracy + speed). Its tooltip (on hover, focus,
+   or a tap on a touch screen) gives the key's status, average speed,
+   samples, error rate and last error. Data comes from
+   stats/key-numbers.js, the lifetime sums every key chart on the page
+   reads.
+
+   There is no "top speed": a key's fastest presses are not kept, only
+   their sum. It used to be shown as 1.2 times the average, a number
+   nobody had typed, and went on 1 November 2026. */
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
 
@@ -11,10 +17,9 @@ const MIN_SAMPLES_LEARNING = 10;
 const MIN_SAMPLES_MASTERED = 60;
 const ERR_THRESHOLD = 0.05;
 
-export function renderKeyStrip(host, perCharDetail, perKey) {
+export function renderKeyStrip(host, keys) {
   if (!host) return;
-  const useDetail = perCharDetail && Object.keys(perCharDetail).length > 0;
-  const source = useDetail ? perCharDetail : (perKey || {});
+  const source = keys || {};
 
   // Compute per-letter aggregates.
   const stats = ALPHABET.map((ch) => {
@@ -33,12 +38,6 @@ export function renderKeyStrip(host, perCharDetail, perKey) {
     };
   });
 
-  // Top-speed bucket: per-letter max needs more granular history; for
-  // now we approximate "top speed" as a 20% boost over avg (best
-  // recent sample). Once perCharDetail tracks recent windows, this
-  // becomes real data.
-  const topByCh = (s) => s.wpm * 1.2;
-
   // Median wpm across letters that have data — used to color tiles.
   const tracked = stats.filter((s) => s.n >= MIN_SAMPLES_LEARNING);
   const med = tracked.length ? median(tracked.map((s) => s.wpm)) : 0;
@@ -55,16 +54,16 @@ export function renderKeyStrip(host, perCharDetail, perKey) {
   // Build the tile row.
   const tiles = stats.map((s) => {
     const st = status(s);
-    const top = topByCh(s);
     const tip = `
       <strong>${s.ch.toUpperCase()}</strong> · ${st}<br>
-      Last speed: ${s.wpm > 0 ? s.wpm.toFixed(1) + " wpm" : "none yet"}<br>
-      Top speed: ${top > 0 ? top.toFixed(1) + " wpm" : "none yet"}<br>
-      Samples: ${s.n}<br>
+      Average speed: ${s.wpm > 0 ? s.wpm.toFixed(1) + " wpm" : "none yet"}<br>
+      Samples: ${s.n.toLocaleString()}<br>
       Error rate: ${(s.errRate * 100).toFixed(1)}%<br>
       ${s.lastError ? "Last error: " + relativeTime(s.lastError) : "No errors yet"}
     `.trim();
-    return `<button type="button" class="key-strip__tile" data-status="${st}" data-tip="${escapeAttr(tip)}" aria-label="${s.ch.toUpperCase()}, ${st}">${s.ch.toUpperCase()}</button>`;
+    /* data-tip-touch: the tile's only job is its tooltip, so a tap on a
+       touch screen opens it (tooltips.js). */
+    return `<button type="button" class="key-strip__tile" data-status="${st}" data-tip="${escapeAttr(tip)}" data-tip-touch aria-label="${s.ch.toUpperCase()}, ${st}">${s.ch.toUpperCase()}</button>`;
   }).join("");
 
   const masteredCount = stats.filter((s) => status(s) === "mastered").length;

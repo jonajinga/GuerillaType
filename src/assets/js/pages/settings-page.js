@@ -14,6 +14,8 @@
    many of them at once. */
 
 import { getActive } from "../profiles.js";
+import { isCustomThemeChoice } from "../util/custom-theme.js";
+import { readableAccent } from "../util/text-look.js";
 
 /* Each control's default, as the control shows it: what a brand-new
    profile holds (profiles.js, DEFAULT_SETTINGS and DEFAULT_PREFERENCES,
@@ -22,6 +24,11 @@ import { getActive } from "../profiles.js";
    table cannot drift from the profile's defaults unnoticed. A control
    that is not listed simply has no marker and no Reset. */
 const AUTO = "auto";   // a size the stylesheet decides; Reset presses Automatic
+/* The choice the page's own markup starts on: the option marked
+   selected, or the first. For lists whose choices come from data (the
+   background's dimming and blur) or are filled in by a script (the
+   pace cursor's tag), so the default is never written twice. */
+const MARKUP = "markup";
 const DEFAULTS = {
   "set-language": "en-1k",
   "set-layout": "qwerty",
@@ -35,11 +42,15 @@ const DEFAULTS = {
   "set-live-wpm": false,
   "pref-showLiveAccuracy": false,
   "pref-showLiveBurst": false,
+  "pref-showAverage": "off",
   "pref-timerStyle": "both",
+  "pref-liveStyle": "text",
   "set-smooth-caret": true,
   "pref-caretSmoothSpeed": "medium",
   "pref-paceCaret": "off",
   "pref-paceCaretWpm": "60",
+  "pref-paceCaretTag": MARKUP,
+  "pref-paceRepeat": false,
   "pref-stopOnError": false,
   "pref-forgiveErrors": false,
   "pref-spaceSkipsWords": false,
@@ -58,13 +69,22 @@ const DEFAULTS = {
   "pref-quickRestart": "off",
   "pref-physicalKeyboard": false,
   "pref-showVirtualKeyboard": false,
+  "pref-keyboardMode": "next",
+  "pref-keyboardSize": "100",
   "pref-mobileKeyboard": true,
   "pref-keyboardFingerColors": true,
   "pref-showTicker": false,
   "pref-hideUI": false,
   "pref-hideToolbar": false,
   "pref-autoScroll": true,
+  "pref-capsLockWarning": true,
   "pref-whitespaceMark": "none",
+  "pref-smoothLines": false,
+  "pref-highlightWord": false,
+  "pref-flipColors": false,
+  "pref-colorfulWords": false,
+  "pref-typedEffect": "off",
+  "pref-showAllLines": false,
   "pref-reportFrequency": "word",
   "pref-readAloud": "words",
   "pref-singleKeyShortcutsOff": false,
@@ -73,7 +93,11 @@ const DEFAULTS = {
   "pref-haptics": false,
   "pref-timeWarning": "0",
   "pref-soundVolume": "50",
-  "pref-themePreset": "",
+  "pref-themeFollowSystem": false,
+  "pref-randomTheme": "off",
+  "pref-background": "",
+  "pref-backgroundDim": MARKUP,
+  "pref-backgroundBlur": MARKUP,
 };
 for (const k of ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
   DEFAULTS[`pref-autoAdvance-${k}`] = false;
@@ -122,7 +146,26 @@ const KEYWORDS = {
   "pref-autoScroll": "scroll",
   "pref-showTicker": "ticker strip",
   "pref-whitespaceMark": "space dot bullet whitespace",
-  "pref-themePreset": "color colour palette dark light mode appearance",
+  "settings-theme-row": "color colour palette dark light mode appearance preset favorite star",
+  "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
+  "pref-randomTheme": "random shuffle surprise",
+  "pref-background": "wallpaper background picture image painting art",
+  "pref-backgroundDim": "wallpaper background dim darken",
+  "pref-backgroundBlur": "wallpaper background blur soften",
+  "pref-capsLockWarning": "caps lock capitals uppercase warning",
+  "pref-showAverage": "average mean recent",
+  "pref-liveStyle": "readout style bar corner",
+  "pref-paceCaretTag": "pace caret tag",
+  "pref-paceRepeat": "pace caret repeat race ghost",
+  "pref-smoothLines": "scroll smooth lines slide",
+  "pref-highlightWord": "highlight current word",
+  "pref-flipColors": "flip invert colors colours",
+  "pref-colorfulWords": "color colour accent colorful",
+  "pref-typedEffect": "fade glow effect animation",
+  "pref-showAllLines": "all lines whole text",
+  "pref-keyboardMode": "keymap react static lights",
+  "pref-keyboardSize": "keymap size scale",
+  "reset-settings": "reset defaults factory restore",
   "pref-showVirtualKeyboard": "keymap virtual keyboard",
   "pref-keyboardFingerColors": "finger colors colours",
   "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard",
@@ -139,7 +182,7 @@ const KEYWORDS = {
   "profiles": "profile switch rename new",
   "presets": "preset save load",
   "result-tags": "tags label",
-  "backup": "export import backup json download transfer storage",
+  "backup": "export import backup json download transfer storage settings file",
   "account-card": "sign in login sync friends public page handle",
 };
 for (const k of Object.keys(DEFAULTS)) if (k.startsWith("pref-autoAdvance-")) KEYWORDS[k] = "auto advance next automatic continue";
@@ -160,6 +203,35 @@ function visibleText(root) {
   while (walker.nextNode()) out += " " + walker.currentNode.data;
   return out;
 }
+
+/* Settings that are not one control. The theme grid: changed when the
+   theme in use is not the site's own Light or Dark (or is one you
+   built); Reset presses the Light or Dark card of the same kind, so the
+   grid itself puts it on and saves it, as a person's press would. */
+const themeNow = () => document.documentElement.getAttribute("data-theme") || "light";
+function themeCard(id) { return document.querySelector(`#theme-grid .theme-card[data-theme-id="${CSS.escape(id)}"]`); }
+function themeName() {
+  try { if (isCustomThemeChoice(getActive().preferences || {})) return "Your own"; } catch {}
+  const card = themeCard(themeNow());
+  return card ? card.querySelector(".theme-card__name").textContent.trim() : themeNow();
+}
+const CUSTOM = {
+  "settings-theme-row": {
+    name: "Theme",
+    changed: () => {
+      try { if (isCustomThemeChoice(getActive().preferences || {})) return true; } catch {}
+      return !["light", "dark"].includes(themeNow());
+    },
+    reset: () => {
+      const card = themeCard(themeNow());
+      const side = card && card.dataset.mode === "dark" ? "dark" : "light";
+      const target = themeCard(side);
+      const pick = target && target.querySelector(".theme-card__pick");
+      if (pick) pick.click();
+      return pick;
+    },
+  },
+};
 
 export function mountSettingsPage() {
   const main = document.getElementById("settings-main");
@@ -194,9 +266,9 @@ export function mountSettingsPage() {
     for (const el of els) {
       const group = el.closest(".settings-group, .settings__group") || el;
       const groupTitle = (group.querySelector(".settings-group__title") || {}).textContent || "";
-      const control = [...el.querySelectorAll("input, select, textarea")].find((c) => c.id in DEFAULTS) || null;
+      const control = CUSTOM[el.id] ? null : [...el.querySelectorAll("input, select, textarea")].find((c) => c.id in DEFAULTS) || null;
       if (el.matches(".settings__row") && el.querySelector(":scope > label.toggle")) el.dataset.kind = "toggle";
-      items.push({ el, section, group, control, sectionTitle, groupTitle, reset: null, changed: false, note: null });
+      items.push({ el, section, group, control, custom: CUSTOM[el.id] || null, sectionTitle, groupTitle, reset: null, changed: false, note: null });
     }
   }
   const groupsOf = new Map();
@@ -207,6 +279,7 @@ export function mountSettingsPage() {
   const present = (it) => !(it.el.hidden || it.el.closest("[hidden]:not(details)"));
 
   function nameOf(it) {
+    if (it.custom) return it.custom.name;
     const label = it.el.querySelector(".field > label");
     if (label) {
       /* Without the live value a slider's label carries ("2.2 rem"). */
@@ -222,7 +295,7 @@ export function mountSettingsPage() {
   }
   function keywordsOf(it) {
     return [KEYWORDS[it.control && it.control.id] || "", KEYWORDS[it.el.id] || "", it.el.dataset.keywords || ""]
-      .concat([...it.el.querySelectorAll("input, select")].map((c) => KEYWORDS[c.id] || "")).join(" ");
+      .concat([...it.el.querySelectorAll("input, select, button")].map((c) => KEYWORDS[c.id] || "")).join(" ");
   }
   function optionsOf(it) {
     return [...it.el.querySelectorAll("select option")].map((o) => o.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
@@ -233,8 +306,14 @@ export function mountSettingsPage() {
   function profilePrefs() {
     try { return getActive().preferences || {}; } catch { return {}; }
   }
-  function isChanged(c) {
+  function defaultOf(c) {
     const d = DEFAULTS[c.id];
+    if (d !== MARKUP) return d;
+    const o = [...c.options].find((x) => x.defaultSelected) || c.options[0];
+    return o ? o.value : "";
+  }
+  function isChanged(c) {
+    const d = defaultOf(c);
     if (d === AUTO) return !!profilePrefs()[c.id.replace(/^pref-/, "")];
     if (c.type === "checkbox") return c.checked !== d;
     if (c.type === "number") return !["", "0"].includes(String(c.value).trim()) && String(c.value).trim() !== d;
@@ -245,8 +324,14 @@ export function mountSettingsPage() {
     c.dispatchEvent(new Event("change", { bubbles: true }));
   }
   function resetItem(it) {
+    if (it.custom) {
+      const f = it.custom.reset();
+      announce(`${nameOf(it)} is back to its default.`);
+      try { if (f) f.focus({ preventScroll: true }); } catch {}
+      return;
+    }
     const c = it.control;
-    const d = DEFAULTS[c.id];
+    const d = defaultOf(c);
     if (d === AUTO) {
       const auto = document.querySelector(`[data-pref-auto="${c.id.replace(/^pref-/, "")}"]`);
       if (auto) auto.click();
@@ -287,8 +372,8 @@ export function mountSettingsPage() {
   function paintChanged() {
     let n = 0;
     for (const it of items) {
-      if (!it.control) continue;
-      const changed = isChanged(it.control) && present(it);
+      if (!it.control && !it.custom) continue;
+      const changed = (it.custom ? it.custom.changed() : isChanged(it.control)) && present(it);
       it.changed = changed;
       if (changed) n++;
       if (changed) it.el.dataset.changed = "";
@@ -639,7 +724,11 @@ export function mountSettingsPage() {
     return String(c.value || "");
   }
   function paintStart() {
-    for (const v of main.querySelectorAll("[data-start-for]")) v.textContent = shortValue(document.getElementById(v.dataset.startFor));
+    for (const v of main.querySelectorAll("[data-start-for]")) {
+      v.textContent = v.dataset.startFor === "theme" ? themeName() : shortValue(document.getElementById(v.dataset.startFor));
+    }
+    const now = document.getElementById("settings-theme-name");
+    if (now) now.textContent = themeName();
   }
 
   /* ---------------- the preview ---------------- */
@@ -673,17 +762,28 @@ export function mountSettingsPage() {
 
   refresh();
   markCurrent();
+  /* A link to a setting (/settings/#result-tags): the page is still
+     filling in when it opens (presets and tags, rows that show only for
+     another choice, the fonts), and what grows above the target would
+     push it under the header. Put it back each time something has
+     filled in, until the reader moves the page themselves. */
   const first = byHash(location.hash);
+  let settle = () => {};
   if (ours(first)) {
     reveal(first);
-    /* Fonts arriving can move things a little; settle once more unless
-       the reader has already moved on. */
-    const y0 = window.scrollY;
-    const settle = () => { if (Math.abs(window.scrollY - y0) < 2) reveal(first, { focus: false, flash: false }); };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(settle));
+    let moved = false;
+    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
+    settle = () => requestAnimationFrame(() => { if (!moved && document.contains(first)) reveal(first, { focus: false, flash: false }); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+    if (document.readyState === "complete") setTimeout(settle, 300);
+    else window.addEventListener("load", () => setTimeout(settle, 300), { once: true });
   }
 
-  return { refresh, reveal, items };
+  /* A theme put on by the grid, the header's button or Follow my
+     system changes the marker, Start here and the preview's colors. */
+  new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  return { refresh, reveal, items, settle: () => settle() };
 }
 
 /* A few words drawn with the practice page's own classes (.tt-char,
@@ -729,6 +829,8 @@ function mountPreview() {
   }
   function paintChars() {
     const typos = val("pref-indicateTypos") || "below";
+    const current = chars[Math.min(pos, chars.length - 1)].closest(".tt-word");
+    for (const w of box.querySelectorAll(".tt-word")) w.classList.toggle("tt-word--current", w === current);
     chars.forEach((c, i) => {
       const done = i < pos;
       const wrong = done && i === WRONG;
@@ -743,6 +845,22 @@ function mountPreview() {
     box.dataset.typos = val("pref-indicateTypos") || "below";
     box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "medium");
     caret.className = "tt-caret tt-caret--" + (val("set-caret") || "line");
+    /* How the text looks: the same tokens the practice page puts on its
+       stage (util/text-look.js), and the accent colorful words use. */
+    const look = [];
+    if (val("pref-highlightWord")) look.push("word");
+    if (val("pref-flipColors")) look.push("flip");
+    if (val("pref-colorfulWords")) look.push("colorful");
+    const fx = val("pref-typedEffect");
+    if (fx === "fade" || fx === "glow") look.push("fx-" + fx);
+    box.dataset.look = look.join(" ");
+    if (val("pref-colorfulWords")) {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (k) => cs.getPropertyValue(k).trim();
+      const c = readableAccent(v("--accent"), v("--fg-0"), [v("--bg-0"), v("--bg-1"), v("--bg-2")]);
+      if (c) box.style.setProperty("--tt-colorful", c);
+      else box.style.removeProperty("--tt-colorful");
+    }
     /* The practice page reads the whitespace mark from <html> (main.js
        sets it from the profile on every page); set here too, so the
        preview follows the choice before the next page load. */

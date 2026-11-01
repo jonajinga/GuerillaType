@@ -15,9 +15,9 @@
    German sharp s -> "SS" simply do not match and fall back to an exact
    comparison. */
 
-// Locales whose case rules differ from the default mapping. Azerbaijani
-// and Lithuanian are listed for when their lists arrive; Turkish is the
-// one that ships today.
+// Locales whose case rules differ from the default mapping: Turkish and
+// Azerbaijani (dotted and dotless i), and Lithuanian (a dot kept above i
+// under an accent). All three have word lists.
 const SPECIAL = new Set(["tr", "az", "lt"]);
 
 /* The locale to fold with for a word-list id ("tr-1k" -> "tr"), or

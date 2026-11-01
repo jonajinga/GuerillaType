@@ -86,7 +86,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <h2 class="settings-start__title" id="start-here-title">Start here</h2>
   <p class="settings-start__sub">The settings to set first.</p>
   <ul class="settings-start__list">
-    <li><a class="settings-start__item" href="#pref-themePreset"><span class="settings-start__name">Theme</span><span class="settings-start__value" data-start-for="pref-themePreset"></span></a></li>
+    <li><a class="settings-start__item" href="#theme"><span class="settings-start__name">Theme</span><span class="settings-start__value" data-start-for="theme"></span></a></li>
     <li><a class="settings-start__item" href="#set-layout"><span class="settings-start__name">Keyboard layout</span><span class="settings-start__value" data-start-for="set-layout"></span></a></li>
     <li><a class="settings-start__item" href="#set-language"><span class="settings-start__name">Word list</span><span class="settings-start__value" data-start-for="set-language"></span></a></li>
     <li><a class="settings-start__item" href="#pref-typingFont"><span class="settings-start__name">Typing font</span><span class="settings-start__value" data-start-for="pref-typingFont"></span></a></li>
@@ -283,6 +283,18 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
     <div class="settings__row">
       <div class="field">
+        <label for="pref-showAverage">Recent average</label>
+        <select id="pref-showAverage" aria-describedby="pref-showAverage-hint">
+          <option value="off" selected>Off</option>
+          <option value="speed">Speed</option>
+          <option value="acc">Accuracy</option>
+          <option value="both">Speed and accuracy</option>
+        </select>
+        <span class="field__hint" id="pref-showAverage-hint">The average of your latest runs in the mode you are typing, up to ten, shown beside the timer. Nothing shows until that mode has a run.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
         <label for="pref-timerStyle">Timer and progress</label>
         <select id="pref-timerStyle">
           <option value="both">Bar and text: the thin bar and the seconds or percent readout</option>
@@ -291,6 +303,18 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="off">Off: no clock on the surface</option>
         </select>
         <span class="field__hint">How the clock (or progress through the text) is shown while you type.</span>
+      </div>
+    </div>
+    {# Readouts and basics (plans/parity.md, section 1, group 1). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveStyle">Readout style</label>
+        <select id="pref-liveStyle" aria-describedby="pref-liveStyle-hint">
+          <option value="text" selected>Text: the numbers with their labels</option>
+          <option value="bar">Bar: each number over a short bar that fills</option>
+          <option value="corner">Corner: small numbers at the right end of the line</option>
+        </select>
+        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -314,9 +338,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="off">Off</option>
           <option value="average">My average: the mean of my last 20 runs in this mode</option>
           <option value="best">My personal best in this mode</option>
+          <option value="last">My last run in this mode</option>
+          <option value="today">My average today: the mean of today's runs in this mode</option>
+          <option value="tag">My best among runs with a tag I choose</option>
           <option value="custom">A speed I choose</option>
         </select>
-        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded.</span>
+        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded. With no run to measure yet, it moves at 40 wpm.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-paceCaretWpm-row">
@@ -324,6 +351,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <label for="pref-paceCaretWpm">Pace cursor speed (wpm)</label>
         <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric">
       </div>
+    </div>
+    {# The tag a "best among runs with a tag" pace cursor measures. The
+       options are the result tags (engine/social.js TAGS), filled in by
+       settings-boot.js. #}
+    <div class="settings__row" id="pref-paceCaretTag-row" hidden>
+      <div class="field">
+        <label for="pref-paceCaretTag">Pace cursor tag</label>
+        <select id="pref-paceCaretTag" aria-describedby="pref-paceCaretTag-hint"></select>
+        <span class="field__hint" id="pref-paceCaretTag-hint">The pace cursor moves at your best speed among the runs in this mode that carry this tag. Put tags on a run from its results card.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-paceRepeat-name">Race your last try on Repeat</span><span class="field__hint" id="pref-paceRepeat-hint">When you press Repeat, a pace cursor moves at the speed of the try you just finished, in place of the one chosen above, for that run only. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-paceRepeat" aria-labelledby="pref-paceRepeat-name" aria-describedby="pref-paceRepeat-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
 
@@ -336,6 +377,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-autoScroll-name">Auto-scroll</span><span class="field__hint" id="pref-autoScroll-hint">On long passages (books, your texts, poems) the page eases down a line at a time so the cursor stays in the middle band of the screen. Off: the page stays put and you scroll by hand.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-autoScroll" aria-labelledby="pref-autoScroll-name" aria-describedby="pref-autoScroll-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-capsLockWarning-name">Caps Lock warning</span><span class="field__hint" id="pref-capsLockWarning-hint">A line above the text while Caps Lock is on, before a test or during one. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-capsLockWarning" aria-labelledby="pref-capsLockWarning-name" aria-describedby="pref-capsLockWarning-hint"><span class="toggle__track"></span></label>
     </div>
   <details class="settings-more">
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
@@ -365,21 +410,98 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <button type="button" class="btn btn--small" onclick="window.toggleTheme && window.toggleTheme()">Toggle</button>
     </div>
     <div class="settings__row">
+      <span><span id="pref-themeFollowSystem-name">Follow my system</span><span class="field__hint" id="pref-themeFollowSystem-hint">When your device switches between light and dark, the site switches to your light theme or your dark theme with it.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-themeFollowSystem" aria-labelledby="pref-themeFollowSystem-name" aria-describedby="pref-themeFollowSystem-hint"><span class="toggle__track"></span></label>
+    </div>
+  {#- The theme grid is one setting: the row above it says which theme is
+      in use, and carries its changed marker and Reset (settings-page.js);
+      Reset puts on the site's own Light or Dark. -#}
+  <div class="settings__row settings__row--block settings-theme" id="settings-theme-row">
+    <p class="settings-theme__now"><span id="settings-theme-label">Theme in use</span>: <strong id="settings-theme-name"></strong></p>
+    {# Generated from src/_data/themes.js, as the contrast gate reads it.
+       The themes are chosen here (decision 8 of 31 October); the header
+       only switches light and dark. Each swatch carries its theme's five
+       colors inline, the expanded tokens the theme's own file holds, so
+       the grid needs none of the 188 theme files (only Light and Dark are
+       in global.css). settings-themes.js wires the keys, the filter and
+       the stars. #}
+    {% svgSymbol "star", "theme-star" %}
+    <div class="theme-grid" id="theme-grid" data-toc-skip>
+      <div class="theme-grid__tools">
+        <div class="theme-grid__filters" role="group" aria-label="Show">
+          <button type="button" class="tag-chip" data-theme-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="tag-chip" data-theme-filter="light" aria-pressed="false">Light</button>
+          <button type="button" class="tag-chip" data-theme-filter="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="tag-chip" data-theme-filter="favorites" aria-pressed="false">Favorites</button>
+        </div>
+        <input type="search" id="theme-grid-search" class="theme-grid__search" placeholder="Find a theme" aria-label="Find a theme by name" autocomplete="off">
+      </div>
+      <p class="field__hint" id="theme-grid-hint">{{ themes.length }} themes. Arrow keys move between them, and Enter or Space chooses one. The star beside a theme adds it to your favorites.</p>
+      <p class="theme-grid__status" id="theme-grid-status" role="status"></p>
+      <div class="theme-grid__scroll">
+      {% for mode in ["light", "dark"] %}
+      <h4 class="theme-grid__heading" id="theme-grid-{{ mode }}" data-theme-section="{{ mode }}">{{ "Light" if mode == "light" else "Dark" }}</h4>
+      <ul class="theme-grid__list" data-theme-section="{{ mode }}" aria-labelledby="theme-grid-{{ mode }}" aria-describedby="theme-grid-hint">
+        {%- for t in themes %}{% if t.mode == mode %}
+        <li class="theme-card" data-theme-id="{{ t.id }}" data-mode="{{ mode }}"><button type="button" class="theme-card__pick" aria-pressed="false" tabindex="-1"><span class="theme-card__swatch" style="--sw-bg:{{ t.tokens['bg-0'] }};--sw-fg:{{ t.tokens['fg-0'] }};--sw-mute:{{ t.tokens['fg-2'] }};--sw-ac:{{ t.tokens.accent }};--sw-2:{{ t.tokens.secondary }}" aria-hidden="true"><span class="theme-card__typed">ty</span><span class="theme-card__cursor"></span><span class="theme-card__untyped">pe</span><span class="theme-card__chips"><span></span><span></span></span></span><span class="theme-card__name">{{ t.name }}</span></button><button type="button" class="theme-card__star" aria-pressed="false" tabindex="-1" aria-label="Favorite: {{ t.name }}"><svg class="icon icon-use" aria-hidden="true" focusable="false"><use href="#theme-star"/></svg></button></li>
+        {%- endif %}{% endfor %}
+      </ul>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+    <div class="settings__row">
       <div class="field">
-        <label for="pref-themePreset">Preset</label>
-        {# Generated from src/_data/themes.js, as the contrast gate
-           reads it. The sixty themes are chosen here (decision 8 of 31
-           October); the header only switches light and dark. #}
-        <select id="pref-themePreset">
-          <option value="">Default: follow the light or dark toggle</option>
-          <optgroup label="Light">
-            {% for t in themes %}{% if t.mode == "light" %}<option value="{{ t.id }}">{{ t.name }}</option>{% endif %}{% endfor %}
-          </optgroup>
-          <optgroup label="Dark">
-            {% for t in themes %}{% if t.mode == "dark" %}<option value="{{ t.id }}">{{ t.name }}</option>{% endif %}{% endfor %}
-          </optgroup>
+        <label for="pref-randomTheme">Random theme after each run</label>
+        <select id="pref-randomTheme" aria-describedby="pref-randomTheme-hint">
+          <option value="off">Off</option>
+          <option value="any">Any theme</option>
+          <option value="light">A light theme</option>
+          <option value="dark">A dark theme</option>
+          <option value="favorites">One of my favorites</option>
         </select>
-        <span class="field__hint">Switch the entire color palette ({{ themes.length }} themes). Selecting a preset overrides the light/dark toggle.</span>
+        <span class="field__hint" id="pref-randomTheme-hint">Each time a run is saved, the site changes to a theme picked at random from this set. With Follow my system on, it picks only themes of the kind your system shows.</span>
+      </div>
+    </div>
+  </div>
+
+  {# Background picture (plans/parity.md, section 10). The list, the
+     credits and the dimming and blur choices come from
+     engine/backgrounds.js (src/_data/backgrounds.js). Saved per profile
+     like every preference here; look.js shows the picture, live on this
+     page too. Off by default. The dimming and blur rows show only once a
+     picture is chosen (settings-boot.js). #}
+  <div class="settings__group settings-group" id="background-settings">
+    <h3 class="settings-group__title">Background</h3>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-background">Picture behind the page</label>
+        <select id="pref-background" aria-describedby="pref-background-hint">
+          <option value="">None</option>
+          {% for b in backgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-background-hint">A painting or print from the public domain, behind every page. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        {% for b in backgrounds %}
+        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">Cleveland Museum of Art</a>, public domain (CC0).</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundDim-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundDim">Dimming</label>
+        <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundBlur-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundBlur">Blur</label>
+        <select id="pref-backgroundBlur" aria-describedby="pref-backgroundBlur-hint">
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundBlur-hint">Softens the picture, so it pulls the eye away from the text less.</span>
       </div>
     </div>
   </div>
@@ -479,9 +601,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <div class="field">
         <label for="pref-typingFont">Typing font</label>
         {# Generated from assets/js/engine/typing-fonts.js via
-           src/_data/typingFonts.js. The script tags tell a Russian,
-           Ukrainian or Vietnamese typist which families will draw
-           their letters. #}
+           src/_data/typingFonts.js. The script tags tell a typist in
+           a Cyrillic, Greek or Vietnamese list which families will
+           draw their letters. #}
         <select id="pref-typingFont">
           {% for f in typingFonts %}
           <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
@@ -527,6 +649,45 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
   </details>
+  </div>
+
+  {# How the text looks (plans/parity.md, section 1, group 3). Tokens
+     on the stage (util/text-look.js) that typing-surface.css reads; the
+     preview above shows them too. #}
+  <div class="settings__group settings-group" id="text-look">
+    <h3 class="settings-group__title">How the text looks</h3>
+    <p class="settings-group__sub">How the words of a test are drawn. All off by default, and none of them moves the text. A system set to reduce motion gets no sliding, fading or glow.</p>
+    <div class="settings__row">
+      <span><span id="pref-smoothLines-name">Smooth line scrolling</span><span class="field__hint" id="pref-smoothLines-hint">When the cursor reaches a new line, the lines slide up instead of jumping. Tape and texts shown whole never slide, so it changes nothing there.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-smoothLines" aria-labelledby="pref-smoothLines-name" aria-describedby="pref-smoothLines-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-highlightWord-name">Highlight the current word</span><span class="field__hint" id="pref-highlightWord-hint">The word you are typing sits on a soft band, in the text color.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-highlightWord" aria-labelledby="pref-highlightWord-name" aria-describedby="pref-highlightWord-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-flipColors-name">Flip the colors</span><span class="field__hint" id="pref-flipColors-hint">The text still to type is bright and the text you have typed is dim, the reverse of the usual.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-flipColors" aria-labelledby="pref-flipColors-name" aria-describedby="pref-flipColors-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-colorfulWords-name">Colorful words</span><span class="field__hint" id="pref-colorfulWords-hint">The bright text takes the theme's accent color, or the color nearest it that is still easy to read on the page.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-colorfulWords" aria-labelledby="pref-colorfulWords-name" aria-describedby="pref-colorfulWords-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-typedEffect">Typed letters</label>
+        <select id="pref-typedEffect" aria-describedby="pref-typedEffect-hint">
+          <option value="off" selected>No effect</option>
+          <option value="fade">Fade: each letter eases into its typed color</option>
+          <option value="glow">Glow: each right letter glows for a moment</option>
+        </select>
+        <span class="field__hint" id="pref-typedEffect-hint">A small effect on each letter as you type it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showAllLines" aria-labelledby="pref-showAllLines-name" aria-describedby="pref-showAllLines-hint"><span class="toggle__track"></span></label>
+    </div>
   </div>
 
   <div class="settings__group settings-group" id="cursor">
@@ -576,12 +737,22 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <div class="field">
         <label for="pref-soundTheme">Sound theme</label>
-        <select id="pref-soundTheme">
-          {% for s in soundThemes %}
+        {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
+        <select id="pref-soundTheme" aria-describedby="pref-soundTheme-hint">
+          {% for s in soundThemes %}{% if s.kind == "off" %}
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
-          {% endfor %}
+          {% endif %}{% endfor %}
+          <optgroup label="Made in your browser">
+            {% for s in soundThemes %}{% if s.kind == "synth" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
+          </optgroup>
+          <optgroup label="Recorded">
+            {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
+          </optgroup>
         </select>
-        <span class="field__hint">Per-keystroke audio feedback, synthesised in the browser: nothing is downloaded. Pick one and press a key in the box below to hear it.</span>
+        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one and press a key in the box below to hear it.</span>
+        {# The credit for the recorded set that is chosen, and word if
+           its file could not be loaded. Filled by settings-boot.js. #}
+        <p class="field__hint sound-credit" id="pref-soundTheme-credit" role="status" hidden></p>
         <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
       </div>
     </div>
@@ -658,11 +829,31 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-group" id="on-screen-keyboard">
     <h3 class="settings-group__title">On-screen keyboard</h3>
     <div class="settings__row">
-      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press. It starts off.</span></span>
+      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showVirtualKeyboard" aria-labelledby="pref-showVirtualKeyboard-name" aria-describedby="pref-showVirtualKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
+    {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
+       group 4). viz/live-keyboard.js. #}
     <div class="settings__row">
-      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next-expected key. Requires the virtual keyboard to be on.</span></span>
+      <div class="field">
+        <label for="pref-keyboardMode">What the keyboard lights</label>
+        <select id="pref-keyboardMode" aria-describedby="pref-keyboardMode-hint">
+          <option value="next" selected>The next key to press, and the finger for it</option>
+          <option value="react">Each key for a moment as you press it</option>
+          <option value="static">Nothing: a plain keyboard</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardMode-hint">Only matters while the on-screen keyboard is on.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardSize">Keyboard size <output id="pref-keyboardSize-out" class="field__out"></output></label>
+        <input type="range" id="pref-keyboardSize" min="50" max="100" step="5" value="100" aria-describedby="pref-keyboardSize-hint">
+        <span class="field__hint" id="pref-keyboardSize-hint">How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
@@ -791,7 +982,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <li><a href="#pref-fontSize">Typing font size</a><span class="field__hint">Larger text on the practice page.</span></li>
       <li><a href="#pref-maxLineWidth">Line width</a><span class="field__hint">Shorter lines, so the eyes travel less.</span></li>
       {%- set hc = [] %}{% for t in themes %}{% if "contrast" in t.id %}{% set hc = (hc.push(t.name), hc) %}{% endif %}{% endfor %}
-      <li><a href="#pref-themePreset">Theme</a><span class="field__hint">Among them, {{ hc | join(" and ") }}.</span></li>
+      <li><a href="#theme">Theme</a><span class="field__hint">Among them, {{ hc | join(" and ") }}.</span></li>
       <li><a href="#set-smooth-caret">Smooth cursor motion</a><span class="field__hint">Turn it off and the cursor jumps from letter to letter instead of gliding.</span></li>
     </ul>
   </div>
@@ -833,7 +1024,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-group settings-card" id="presets">
     <header class="settings-card__head">
       <h3 class="settings-group__title">Presets</h3>
-      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers and timer, the pace cursor, and the typing font, size, line width and cursor. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
+      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer and the Caps Lock warning, the pace cursor, the typing font, size, line width and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
     </header>
     <div class="presets__save" role="group" aria-label="Save a preset">
       <label class="presets__field"><span>Slot</span>
@@ -881,6 +1072,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
 
+    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    <div class="settings-card__backup" id="settings-file">
+      <div class="settings-card__backup-text">
+        <h4 class="settings-file__title">Settings file</h4>
+        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
+        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
+        <input id="settings-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
     <div class="settings-card__quota">
       <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
       <p class="settings-card__quota-text" id="quota-hint"></p>
@@ -890,6 +1095,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-group settings-group--danger" id="start-over">
     <h3 class="settings-group__title">Start over</h3>
     <p class="settings-group__sub">These cannot be undone.</p>
+    <div class="settings__row">
+      <span>Put every setting back to its default. Your runs, personal bests, presets and result tags stay.</span>
+      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
+    </div>
     <div class="settings__row">
       <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
       <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>

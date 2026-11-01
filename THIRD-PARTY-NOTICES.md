@@ -17,6 +17,8 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 | pdfjs-dist 4.5.136 | Apache-2.0 | `src/assets/vendor/pdfjs-4.5.136/` (unmodified); PDF import |
 | EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), and the other typing fonts via Bunny Fonts | OFL-1.1 | `src/assets/fonts/licenses/` |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |
+| Recorded key sounds: four sets cut from OpenGameArt recordings | CC0 1.0 (three), CC BY 3.0 (one) | `src/assets/sounds/`; see "Recorded key sounds" below |
+| Background pictures: ten works from the Cleveland Museum of Art | CC0 | `src/assets/img/backgrounds/`; see "Background pictures" below |
 | Lucide icons 1.57.0 (lucide-static; some derived from Feather, MIT) | ISC | `src/assets/img/icons/`, each file with its licence line, and drawn inline by the `inlineSvg` shortcode; the race game's car and ghost are inlined in `race-boot.js`. Full licence text, Feather's included, in `src/assets/vendor/licenses/lucide-LICENSE.txt`. Owner's decision of 2026-10-15: icons are Lucide only. Added 2026-10-15; earlier interface icons drawn by hand after Feather and Lucide were never credited, and the icon plan replaces them with this set. |
 
 ## Build-time only (never distributed)
@@ -75,6 +77,32 @@ Conclusion: a word-frequency list derived from the exports is an adaptation CC B
 | Russian | `ru-1k`, `ru-5k` | https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 
+Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekly export of 2026-10-31 by the same build. The download page still read "These files are released under CC BY 2.0 FR." when it was checked that day.
+
+| Language | Lists | Source (Tatoeba weekly export of 2026-10-31) | Licence | Retrieved |
+|---|---|---|---|---|
+| Lithuanian | `lt-1k`, `lt-5k` | https://downloads.tatoeba.org/exports/per_language/lit/lit_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Latvian | `lv-1k` | https://downloads.tatoeba.org/exports/per_language/lvs/lvs_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Estonian | `et-1k` | https://downloads.tatoeba.org/exports/per_language/est/est_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Slovak | `sk-1k` | https://downloads.tatoeba.org/exports/per_language/slk/slk_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Croatian | `hr-1k` | https://downloads.tatoeba.org/exports/per_language/hrv/hrv_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Catalan | `ca-1k` | https://downloads.tatoeba.org/exports/per_language/cat/cat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Galician | `gl-1k` | https://downloads.tatoeba.org/exports/per_language/glg/glg_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Basque | `eu-1k` | https://downloads.tatoeba.org/exports/per_language/eus/eus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Occitan | `oc-1k` | https://downloads.tatoeba.org/exports/per_language/oci/oci_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Icelandic | `is-1k` | https://downloads.tatoeba.org/exports/per_language/isl/isl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Norwegian Nynorsk | `nn-1k` | https://downloads.tatoeba.org/exports/per_language/nno/nno_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Azerbaijani | `az-1k` | https://downloads.tatoeba.org/exports/per_language/aze/aze_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Malay | `ms-1k` | https://downloads.tatoeba.org/exports/per_language/zsm/zsm_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Swahili | `sw-1k` | https://downloads.tatoeba.org/exports/per_language/swh/swh_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Esperanto | `eo-1k`, `eo-5k` | https://downloads.tatoeba.org/exports/per_language/epo/epo_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Latin | `la-1k`, `la-5k` | https://downloads.tatoeba.org/exports/per_language/lat/lat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Bulgarian | `bg-1k` | https://downloads.tatoeba.org/exports/per_language/bul/bul_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Serbian | `sr-1k` | https://downloads.tatoeba.org/exports/per_language/srp/srp_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Macedonian | `mk-1k`, `mk-5k` | https://downloads.tatoeba.org/exports/per_language/mkd/mkd_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Belarusian | `be-1k` | https://downloads.tatoeba.org/exports/per_language/bel/bel_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Greek | `el-1k` | https://downloads.tatoeba.org/exports/per_language/ell/ell_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+
 ## Colour themes
 
 Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the colour values were taken; the CSS, the token derivation and the contrast repair are this site's own. Every licence was read from the upstream repository on the date shown, not assumed. Rows without a source in `themes.js` are GuerillaType originals. MonkeyType's themes were not consulted (GPL-3.0).
@@ -111,9 +139,9 @@ Palettes adopted for the theme presets in `src/_data/themes.js` (M7a). Only the 
 | Andromeda colour palette | https://github.com/EliverLara/Andromeda | MIT | 2026-10-06 | https://raw.githubusercontent.com/EliverLara/Andromeda/master/LICENSE.md |
 | Iceberg colour palette | https://github.com/cocopon/iceberg.vim | MIT | 2026-10-06 | https://raw.githubusercontent.com/cocopon/iceberg.vim/master/LICENSE.txt |
 
-Every row was re-checked on 2026-10-08: each licence file was fetched and compared with the GitHub licence API, and none is copyleft or non-commercial. The MIT licence asks for its copyright notice to travel with the work, and the palettes ship inside `global.css`, so each project's copyright line, the MIT text and the full Apache-2.0 text (Tokyo Night; that project has no NOTICE file) are in `src/assets/vendor/licenses/colour-themes-LICENSES.txt`, published at `/assets/vendor/licenses/colour-themes-LICENSES.txt`, and the built `global.css` opens with a `/*!` comment pointing there (see `notice` in `src/_data/themes.js`). Gruvbox is the weakest row: its repository has no LICENSE file and no copyright line, only "MIT/X11" in the README and `"license": "MIT"` in package.json, so it is credited to its author, Pavel Pertsev (morhetz). Re-read on 2026-10-15 and unchanged. The author has declared MIT twice, in the README and in package.json, and the palette is credited, so it stays; if the author ever adds a LICENSE file with different terms, this row is the one to revisit. The Zenburn values are the base16 scheme by elnawe in tinted-theming/schemes.
+Every row was re-checked on 2026-10-08: each licence file was fetched and compared with the GitHub licence API, and none is copyleft or non-commercial. The MIT licence asks for its copyright notice to travel with the work. Since 1 November 2026 each palette ships in a file of its own, `/assets/css/themes/<id>.css` (before that, all of them were inside `global.css`), so each project's copyright line, the MIT text and the full Apache-2.0 text (Tokyo Night; that project has no NOTICE file) are in `src/assets/vendor/licenses/colour-themes-LICENSES.txt`, published at `/assets/vendor/licenses/colour-themes-LICENSES.txt`, and every third-party theme's file opens with a `/*!` comment pointing there (see `notice` in `src/_data/themes.js`). Gruvbox is the weakest row: its repository has no LICENSE file and no copyright line, only "MIT/X11" in the README and `"license": "MIT"` in package.json, so it is credited to its author, Pavel Pertsev (morhetz). Re-read on 2026-10-15 and unchanged. The author has declared MIT twice, in the README and in package.json, and the palette is credited, so it stays; if the author ever adds a LICENSE file with different terms, this row is the one to revisit. The Zenburn values are the base16 scheme by elnawe in tinted-theming/schemes.
 
-EB Garamond, Inter and JetBrains Mono have been served from this site since 2026-10-31 (`src/assets/fonts/site/`, copied from Bunny Fonts by `scripts/fetch-site-fonts.mjs`, all subsets, WOFF2), under the SIL Open Font License 1.1, whose texts are in `src/assets/fonts/licenses/`. The other typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net), only once somebody picks one, under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`; there are no audio files.
+EB Garamond, Inter and JetBrains Mono have been served from this site since 2026-10-31 (`src/assets/fonts/site/`, copied from Bunny Fonts by `scripts/fetch-site-fonts.mjs`, all subsets, WOFF2), under the SIL Open Font License 1.1, whose texts are in `src/assets/fonts/licenses/`. The other typing fonts (Settings -> Typing font) are served by Bunny Fonts (https://fonts.bunny.net), only once somebody picks one, under their own licences, recorded per family in `src/assets/js/engine/typing-fonts.js`: SIL Open Font License 1.1 for all but Ubuntu Mono and Ubuntu Sans Mono (Ubuntu Font Licence 1.0). Verified against the google/fonts repository METADATA.pb files on 2026-10-07. Iosevka remains self-hosted (see `src/assets/fonts/README.md`). Most keystroke sounds are synthesised in `src/assets/js/engine/sounds.js`, with no audio file; the recorded sets are listed under "Recorded key sounds" below.
 
 ## Keyboard layouts
 
@@ -166,6 +194,47 @@ Workman's terms (https://github.com/workman-layout/Workman, LICENSE, read 2026-1
 Neither requires a public credit. Key positions are facts rather than copied files in every case.
 
 Not verifiable from the named sources: nothing. The eleventh home-row key and the number row of Sturdy, Semimak and Gallium are not shown by their authors (their diagrams stop at 3x10 letters); those caps keep the US QWERTY characters, a choice of this registry rather than something the authors specify.
+
+## Recorded key sounds
+
+Four recorded sets in Settings -> Sound theme (the "Recorded" group), added 2026-11-01 (plans/parity.md, section 10). Each set is one MP3 in `src/assets/sounds/`, fetched only when a profile has that set chosen (`loadSoundSet` in `src/assets/js/engine/sounds.js`). All four sources are on OpenGameArt; each licence was read on the work's own page on 2026-11-01, from the licence block the site prints beside the files. freesound.org refused requests from the machine doing the work that day, so nothing was taken from it.
+
+| Set (file) | Source page | Author | Licence | Checked |
+|---|---|---|---|---|
+| Mechanical keyboard (`mechanical-1.mp3`) | https://opengameart.org/content/mechanical-keyboard-sound ("Mechanical keyboard sound", posted 2016-05-25; "My mechanical code keyboard recorded.") | bluszcz | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) | 2026-11-01 |
+| Office keyboard (`office-1.mp3`) | https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes ("Keyboard Soundpack #1 [Typing and Single Keystrokes]", posted 2021-02-12; keyboard used: Cherry KC 1000; readme: "Free to use however you like.") | unicaegames | CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/) | 2026-11-01 |
+| Typewriter (`typewriter-1.mp3`) | https://opengameart.org/content/typewriter-sounds ("Typewriter sounds", posted 2025-09-06) | Cassie-OrbitGames | CC0 1.0 | 2026-11-01 |
+| Laptop (`laptop-1.mp3`) | https://opengameart.org/content/typing-soundeffect ("typing soundeffect", posted 2026-05-23; "the sound of someone typing on a laptop") | johndekale | CC0 1.0 | 2026-11-01 |
+
+What was changed, for all four: single keystrokes were cut out of the recordings (each starts 2 ms before its first loud sample and is at most 160 ms long, ending 6 ms before the next keystroke, with a 2 ms fade in and a 30 ms fade out), made the same loudness, laid 0.3 s apart in one mono file and encoded as MP3 at 80 kbps. No other sound was added. The cuts, as file and start time in seconds:
+
+- Mechanical keyboard: `keyboard01.ogg` at 0.007, 0.178 and 0.446; `keyboard02.ogg` at 0.036, 0.325 and 0.820.
+- Office keyboard: from the pack's `Single Keys` folder, `keypress-001.wav` at 0.033, `-004` at 0.009, `-006` at 0.005, `-007` at 0.001, `-013` at 0.010, `-017` at 0.004, `-019` at 0.024 and `-030` at 0.017.
+- Typewriter: `typewriter2.wav` at 0.077, `typewriter3.wav` at 0.121, `typewriter4.wav` at 0.066, `typewriter5.wav` at 0.198 and 0.446, `typewriter6.wav` at 0.039, `typewriter8.wav` at 0.045 and 0.284.
+- Laptop: `typing.ogg` at 0.965, 1.501, 2.236, 3.069, 3.400, 3.619, 3.876 and 4.894.
+
+CC0 asks for nothing; the three CC0 sets are credited anyway. CC BY 3.0 asks for the author, the title, a link to the work and to the licence, and a note that the work was changed, given in a way that suits the medium. The site gives all five under the picker in Settings whenever that set is chosen (`pref-soundTheme-credit`, filled by `settings-boot.js` from the `credit` field of the set in `sounds.js`: "Recorded by bluszcz (Mechanical keyboard sound on OpenGameArt), CC BY 3.0. Cut into single keys for this site.") and on `/license/` under Third-party assets. `scripts/check-sounds-backgrounds.mjs` checks that every recorded file is listed here and credited on `/license/`.
+
+## Background pictures
+
+Ten pictures in Settings -> Background, added 2026-11-01 (plans/parity.md, section 10), all from the Cleveland Museum of Art's open access collection. The museum's open access page (https://www.clevelandart.org/open-access, read 2026-11-01) says: "High-resolution images and data related to the CMA's collection are made available under a Creative Commons Zero (CC0) designation", that they "can be used in any application ... all without fees or restriction", and "Works designated as Creative Commons (CC0) do not require attribution or citation." Its fine print: citing the museum "does not imply endorsement by the CMA, nor does it grant permission to use the CMA's trademarks". The site uses no museum mark and names the museum only as the source.
+
+For each picture, the museum's API (https://openaccess-api.clevelandart.org/api/artworks/<accession>) gave `share_license_status: "CC0"` and no copyright line, and the artwork's own page shows the same status and the museum's Public Domain mark; both were read on 2026-11-01. The image is the museum's own print file (https://openaccess-cdn.clevelandart.org/<accession>/<accession>_print.jpg).
+
+| Picture | Files (`src/assets/img/backgrounds/`) | Artist, date | Museum page | Licence | Checked |
+|---|---|---|---|---|---|
+| Twilight in the Wilderness | `twilight-1-*` | Frederic Edwin Church, 1860 | https://clevelandart.org/art/1965.233 | CC0 | 2026-11-01 |
+| Water Lilies (Agapanthus) | `water-lilies-1-*` | Claude Monet, about 1915 to 1926 | https://clevelandart.org/art/1960.81 | CC0 | 2026-11-01 |
+| The Large Plane Trees (Road Menders at Saint-Remy) | `plane-trees-1-*` | Vincent van Gogh, 1889 | https://clevelandart.org/art/1947.209 | CC0 | 2026-11-01 |
+| South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji | `red-fuji-1-*` | Katsushika Hokusai, early 1830s | https://clevelandart.org/art/1930.189 | CC0 | 2026-11-01 |
+| Early Morning After a Storm at Sea | `storm-at-sea-1-*` | Winslow Homer, 1900 to 1903 | https://clevelandart.org/art/1924.195 | CC0 | 2026-11-01 |
+| The Burning of the Houses of Lords and Commons, 16 October 1834 | `parliament-fire-1-*` | Joseph Mallord William Turner, 1835 | https://clevelandart.org/art/1942.647 | CC0 | 2026-11-01 |
+| Strawberry Thief | `strawberry-thief-1-*` | William Morris (design, 1883; this print about 1936) | https://clevelandart.org/art/1937.696 | CC0 | 2026-11-01 |
+| Panoramic View of the Alps, Les Dents du Midi | `alps-1-*` | Gustave Courbet, 1877 | https://clevelandart.org/art/1964.420 | CC0 | 2026-11-01 |
+| Mount Vesuvius at Midnight | `vesuvius-1-*` | Albert Bierstadt, 1868 | https://clevelandart.org/art/1949.541 | CC0 | 2026-11-01 |
+| View of Schroon Mountain, Essex County, New York, After a Storm | `schroon-mountain-1-*` | Thomas Cole, 1838 | https://clevelandart.org/art/1917.1335 | CC0 | 2026-11-01 |
+
+What was changed: `scripts/fetch-backgrounds.mjs` trims the paper or cloth around each work, crops it to 1920 by 1200 (wide) and 900 by 1600 (tall) around a focus point, blurs it by under a pixel and writes AVIF and a three-quarter-size JPEG of each, four files per picture. The trim, focus and file version of each picture are in `src/assets/js/engine/backgrounds.js`. The site credits every picture under the picker in Settings and on `/license/`, though CC0 asks for neither, and `scripts/check-sounds-backgrounds.mjs` checks that every file is listed here.
 
 ## Rules for adding more
 

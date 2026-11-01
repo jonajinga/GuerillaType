@@ -96,6 +96,109 @@ export const BLOCKED_BY_LANG = {
     burat bayag jakol seks`),
   vi: L(`
     địt đụ lồn cặc đĩ buồi đéo`),
+
+  /* Added 2026-11-01 with their word lists. Left out on purpose, as
+     everyday words: Esperanto "penis" (tried, from peni), Icelandic
+     "ríða" (to ride), Croatian "kuja" and Serbian "куја" (a female dog),
+     Swahili "shoga" (a woman's friend), Catalan "marieta" (a ladybird)
+     and "fot" (does), Bulgarian "мамка" (a lure), and the plain names
+     for the Roma in Lithuanian, Latvian and Estonian (čigonas, čigāns,
+     mustlane), which those languages still use without contempt. */
+  lt: L(`
+    bybis bybys pyzda pizda pisti pisa pisk pisu išpisti kurva kurvos kurvą kurvų blet bliat
+    šūdas šūdo šūdą šūdu šūdinas šūdina šikti šika šikna šiknos šikną subinė subinę subinės
+    kekšė kekšės kekše prostitutė prostitutės pydaras pydarai pederastas nigeris nigeriai negras negrai
+    seksas sekso seksą seksu seksualus seksuali seksualinis seksualinė porno pornografija penis vagina
+    išprievartauti išprievartavo išprievartavimas išžagino išžaginti`),
+  lv: L(`
+    pizda pist pisties izpist pisi dirsa dirsā dirst sūds sūdi sūdu sūdīgs sūdīga mauka maukas
+    padauza prostitūta prostitūtas pimpis pauti pidars pidarass pederasts nēģeris nēģeri
+    sekss seksu seksa seksuāls seksuāla seksuāli porno pornogrāfija izvarot izvaroja izvarošana penis vagīna`),
+  et: L(`
+    perse persse persest türa munn vitt lits litsid hoor hoorad sitt sitta sitane putsi nussima nussis
+    keppima pede pederast neeger neegrid seks seksi seksuaalne porno pornograafia vägistama vägistas
+    vägistamine peenis vagiina`),
+  sk: L(`
+    kurva kurvy kurvu kurve kurvou piča piče piču pička kokot kokoti kokotina čurák chuj jebať jebe jebem
+    jebnutý zjebať hovno hovná hovnom sračka sračky srať serie seriem zasraný zasratý riť prdel prdeľ
+    buzerant buzna negr cigán cigáni cigánka kurevník šľapka prostitútka štetka sex sexi sexy sexuálny
+    sexuálne porno pornografia penis vagína znásilniť znásilnil znásilnenie`),
+  hr: L(`
+    kurac kurca kurcu kurčina pička pičke piču pizda pizdu jebem jebati jebe jebote jebiga jebo jeben
+    jebeno jebena zajebati zajebao sjebati sranje sranja srati serem govno govna šupak šupčina guzica
+    guzicu dupe kurva kurve kurvo kurvin drolja drolje peder pederi pederu ciganin cigani ciganka crnčuga
+    drkati drkadžija seks seksa seksu seksualni seksualno seksi porno pornografija penis vagina silovati
+    silovao silovanje`),
+  sr: L(`
+    курац курца курцу курчина пичка пичке пичку пизда пизду јебем јебати јебе јеботе јебига јебо јебен
+    јебено јебена зајебати зајебао сјебати сјебао срање срања срати серем говно говна шупак шупчина
+    гузица гузицу дупе курва курве курво курвин дроља дроље педер педери педеру циганин цигани циганка
+    црнчуга шиптар шиптари дркати дркаџија секс секса сексу сексуални сексуално секси порно порнографија
+    пенис вагина силовати силовао силовање`),
+  mk: L(`
+    курва курви курво курвата кур курот курец курецот пичка пички пичката пизда ебам еби ебе ебеш ебан
+    ебана ебено јебам јеби педер педери педерот педерче говно говна гомно гомна срање сере серам шупак
+    газ газот циганин цигани циганка шиптар шиптари секс сексот сексуален сексуално секси порно
+    порнографија пенис вагина силува силување силуваше`),
+  bg: L(`
+    путка путки путката кур курът кура курва курви курвата еба ебе ебеш ебах ебал ебан ебана ебало
+    ебати шибан шибана шибано шибаняк педал педали педераст лайно лайна лайнар гъз гъза гъзът циганин
+    цигани циганка мангал мангали негър негри секс секса сексът сексуален сексуална сексуално секси
+    порно порнография пенис вагина изнасилване изнасили изнасилен проститутка проститутки`),
+  be: L(`
+    хуй хуя хую хуйня пізда піздзец блядзь бляць бля сука сукі ебаць ебаў ебаны ёбаны курва курвы жопа
+    дупа гаўно гаўна срака сраць мудак гандон шлюха шлюхі прастытутка педык підар підарас жыд жыды
+    чурка секс сэкс сексуальны сэксуальны порна парнаграфія пеніс вагіна згвалтаваць згвалтаванне`),
+  el: L(`
+    μαλάκας μαλάκα μαλάκες μαλακία μαλακίες μαλακισμένος μαλακισμένη γαμώ γαμάω γαμιέται γαμήσου
+    γαμημένο γαμημένος γαμημένη γαμιόλης γαμήσι πουτάνα πουτάνες πουτανάκι πούστης πούστη πούστηδες
+    πουστάρα αρχίδι αρχίδια μουνί μουνιά μουνάρα πούτσα πούτσες καυλί καύλα καυλωμένος σκατά σκατό
+    κώλος κώλο κώλου κωλοπαίδι καριόλης καριόλα κερατάς τσούλα τσούλες πόρνη πόρνες πορνεία πορνό
+    πορνογραφία σεξ σεξουαλικός σεξουαλική σεξουαλικό σέξι πέος αιδοίο βιασμός βιάζω βίασε βιαστής
+    αράπης αράπηδες γύφτος γύφτοι γύφτισσα`),
+  ca: L(`
+    merda merdes puta putes puto putos putada collons colló cony conys polla polles fotre fotut fotuda
+    fotuts cabró cabrona cabrons gilipolles maricó maricons cul culs cagar cagat cagada follar folla
+    follat prostituta prostitutes bagassa meuca sexe sexual sexuals sexualitat sexy porno pornografia
+    penis vagina violar violació violada violador negrata`),
+  gl: L(`
+    merda merdas puta putas puto carallo carallos cona conas coño foder fodido fodida cabrón cabróns
+    maricón maricas pirola collóns cu cus cagar cagado sexo sexual sexuais porno pornografía pene vagina
+    violar violación violada prostituta prostitutas`),
+  eu: L(`
+    puta putak putaseme zakila zakil potorro txortan kabroi marikoi marikoia sexu sexua sexuala sexualki
+    porno pornografia bortxatu bortxaketa bortxatzaile emagaldu emagaldua prostituta`),
+  oc: L(`
+    merda merdas puta putas putan putana putanas colhon colhons colhonada con cons cuol cuols cul fotre
+    fotut fotuda cagar cagat cagada sèxe sexual sexuala pòrno pornografia penis vagina violar violada viòl
+    prostituada prostituta`),
+  is: L(`
+    fokk fokking fokkaðu helvítis andskotans kunta tussa hóra hórur mella mellur skíthæll rassgat
+    hommatittur negri negrar kynlíf kynferðislegt kynferðisleg klám nauðgun nauðga nauðgaði`),
+  nn: L(`
+    faen jævla jævlig helvete fitte fitter kuk kukar hore horer pule pular knulle knullar homse homsar
+    neger negrar rævhòl rasshòl sex sexy seksuell seksuelt porno valdtekt voldtekt valdta voldta`),
+  az: L(`
+    sik sikim siki sikdir siktir sikmək sikiş amcıq göt götü götün qəhbə qəhbələr fahişə fahişələr
+    peysər gijdıllaq dalbayob ibnə seks seksual porno pornoqrafiya zorlamaq zorladı zorlama penis vagina`),
+  ms: L(`
+    bangsat pukimak puki butoh konek pelacur sundal jalang keling seks seksual lucah porno pornografi
+    rogol merogol dirogol zakar faraj`),
+  sw: L(`
+    kuma kumamako mboo msenge wasenge malaya kahaba makahaba tomba kutomba kutombana matako mkundu mavi
+    pumbu nyoko ngono kubaka ubakaji alibaka`),
+  eo: L(`
+    fek feki fekas fekis feku fekaĵo fekaĵon fiki fikas fikis fiku fikado fikulo fikita kaco kacon kacoj
+    piĉo piĉon piĉoj puĝo putino putinoj putinon malĉastistino prostituitino prostituitinoj merdo merdon
+    seksumi seksumas seksumis seksumado sekso seksa seksan seksaj porno pornografio pornografia
+    seksperforti seksperfortis seksperforto seksperfortisto peniso vagino testikoj pederasto pederastoj`),
+  /* Latin "vagina" is a sheath, and "lupa" a she-wolf: both stay. */
+  la: L(`
+    mentula mentulam mentulae cunnus cunnum cunni futuo futuis futuit futuere futue futuisse fututor
+    pedico pedicare pedicabo irrumo irrumare irrumabo fello fellat fellare fellator cinaedus cinaede
+    cinaedi scortum scorta scorti meretrix meretricem meretrices meretricis lupanar lupanaria culus culum
+    culi merda merdam caco cacat cacare landica verpa coleus colei coleos stuprum stupri stuprare
+    stupravit stuprata scortator moechus moecha moechari penis sexus sexualis pornographia`),
 };
 
 /* Lists with no language list of their own (the code lists, country

@@ -25,6 +25,38 @@ const MAX_BG_N = 100;
    a chain wider than the ribbon it hangs off. */
 const MAX_TG_N = 60;
 
+/* One keystroke added to an entry of a capped store (perKey, perBigram,
+   perTrigram). Under the cap it is a plain count. At the cap, n, errors
+   and sumMs are all scaled by (cap - 1) / cap before the new sample is
+   added, so n stays at the cap while errors / n and sumMs / n stay true
+   rates: a sliding window of about `cap` samples in which the newest
+   counts most.
+
+   Until 1 November 2026 only errors and sumMs were scaled (by 0.95) and
+   n stayed put. Their steady state was 20 samples' worth over a count
+   of 200, so a key past its cap showed a tenth of its real error rate
+   and press time (a bigram a fifth), on the stats page and in weak()
+   below, which then drilled the keys typed most the least. An entry
+   saved under the old rule is still a valid count; its rates climb back
+   to the truth over the next few hundred presses of that key.
+
+   A press with no usable time (the first of a run, or one after a pause
+   of two seconds or more) still counts as a sample, as perCharDetail
+   counts it, and adds nothing to sumMs. */
+function addSample(entry, cap, correct, keyMs) {
+  const e = entry || { n: 0, errors: 0, sumMs: 0 };
+  if (e.n >= cap) {
+    const f = (cap - 1) / e.n;
+    e.n = cap - 1;
+    e.errors *= f;
+    e.sumMs *= f;
+  }
+  e.n++;
+  if (!correct) e.errors++;
+  if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) e.sumMs += keyMs;
+  return e;
+}
+
 export class AdaptiveModel {
   constructor(state, opts = {}) {
     this.perKey = state?.perKey || {};
@@ -50,18 +82,7 @@ export class AdaptiveModel {
     if (typeof ch !== "string") return;
     if (!ch || ch === "" ) return;
     // Per-key
-    const e = this.perKey[ch] || { n: 0, errors: 0, sumMs: 0 };
-    if (e.n < MAX_KEY_N) {
-      e.n++;
-      if (!correct) e.errors++;
-      if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) e.sumMs += keyMs;
-    } else {
-      // Rolling: bias old data slightly down, then add new sample.
-      e.n = MAX_KEY_N;
-      e.errors = e.errors * 0.95 + (correct ? 0 : 1);
-      if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) e.sumMs = e.sumMs * 0.95 + keyMs;
-    }
-    this.perKey[ch] = e;
+    this.perKey[ch] = addSample(this.perKey[ch], MAX_KEY_N, correct, keyMs);
     // Per-finger (v2). Maps the char to its 10-bucket finger via the
     // active layout. Skipped for unmapped chars (uppercase, accents,
     // unusual symbols) so the buckets stay clean.
@@ -84,17 +105,7 @@ export class AdaptiveModel {
     // Bigram
     if (prev && typeof prev === "string" && prev.length === 1) {
       const ab = prev + ch;
-      const b = this.perBigram[ab] || { n: 0, errors: 0, sumMs: 0 };
-      if (b.n < MAX_BG_N) {
-        b.n++;
-        if (!correct) b.errors++;
-        if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) b.sumMs += keyMs;
-      } else {
-        b.n = MAX_BG_N;
-        b.errors = b.errors * 0.95 + (correct ? 0 : 1);
-        if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) b.sumMs = b.sumMs * 0.95 + keyMs;
-      }
-      this.perBigram[ab] = b;
+      this.perBigram[ab] = addSample(this.perBigram[ab], MAX_BG_N, correct, keyMs);
 
       /* Trigram — one more char of context. prev2 is threaded in from
          the engine's TARGET array rather than remembered here: the
@@ -104,17 +115,7 @@ export class AdaptiveModel {
          while the passed-in one stays correct. */
       if (prev2 && typeof prev2 === "string" && prev2.length === 1) {
         const abc = prev2 + ab;
-        const t = this.perTrigram[abc] || { n: 0, errors: 0, sumMs: 0 };
-        if (t.n < MAX_TG_N) {
-          t.n++;
-          if (!correct) t.errors++;
-          if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) t.sumMs += keyMs;
-        } else {
-          t.n = MAX_TG_N;
-          t.errors = t.errors * 0.95 + (correct ? 0 : 1);
-          if (Number.isFinite(keyMs) && keyMs > 0 && keyMs < 2000) t.sumMs = t.sumMs * 0.95 + keyMs;
-        }
-        this.perTrigram[abc] = t;
+        this.perTrigram[abc] = addSample(this.perTrigram[abc], MAX_TG_N, correct, keyMs);
       }
     }
   }

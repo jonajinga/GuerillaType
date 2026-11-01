@@ -237,9 +237,10 @@
   }
 }
 
-/* Paper / ink -- DARK, and every other theme: generated at build from
-   src/_data/themes.js and spliced in right after this partial (see
-   eleventy.config.js). Light stays here as the :root default so a
+/* Paper / ink -- DARK: generated at build from src/_data/themes.js and
+   spliced in right after this partial (see eleventy.config.js). Every
+   other theme is a file of its own, /assets/css/themes/<id>.css, loaded
+   only while it is in use. Light stays here as the :root default so a
    page with no data-theme attribute still has every token. */
 [data-theme="light"]{ color-scheme: light; }
 

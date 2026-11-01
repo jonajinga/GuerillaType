@@ -18,8 +18,9 @@
    D. On /practice/ the page sent every key to the typing input, arrows
       included, which broke arrow keys in the header's menus. Only keys
       that type something are sent now, and never from inside an open
-      section panel or a dialog. The sixty themes are a list in Settings
-      now (decision 8), and arrow keys work in it.
+      section panel or a dialog. The themes are a grid in Settings now
+      (decision 8; plans/parity.md, section 5), and arrow keys move
+      through it.
    E. The 35 switches in Settings had no accessible name and no visible
       focus; text fields lost their focus ring.
    F. The two file pickers (your texts, Import in Settings) could not be
@@ -130,14 +131,18 @@ console.log("\nD. arrow keys stay with the header's menus on /practice/, and the
   const sctx = await fresh();
   const s = await sctx.newPage();
   await s.goto(B + "/settings/", { waitUntil: "load" });
-  const count = await s.evaluate(() => document.querySelectorAll("#pref-themePreset option[value]:not([value=''])").length);
-  chk(count >= 60, "Settings lists every theme", `${count}`);
-  await s.focus("#pref-themePreset");
-  const before = await s.evaluate(() => document.getElementById("pref-themePreset").selectedIndex);
-  await s.keyboard.press("ArrowDown");
-  await s.waitForTimeout(200);
-  const after = await s.evaluate(() => ({ i: document.getElementById("pref-themePreset").selectedIndex, id: document.activeElement.id }));
-  chk(after.id === "pref-themePreset" && after.i !== before, "arrow keys move through the theme list", JSON.stringify({ before, ...after }));
+  // The grid is wired once settings-boot.js has run, after the load event.
+  await s.waitForSelector('#theme-grid .theme-card__pick[tabindex="0"]', { timeout: 15000 }).catch(() => {});
+  const count = await s.evaluate(() => document.querySelectorAll("#theme-grid .theme-card__pick").length);
+  chk(count >= 180, "Settings shows every theme", `${count}`);
+  const tabStops = await s.evaluate(() => document.querySelectorAll('#theme-grid .theme-card__pick[tabindex="0"]').length);
+  chk(tabStops === 1, "one theme at a time is in the Tab order", `${tabStops}`);
+  await s.focus('#theme-grid .theme-card__pick[tabindex="0"]');
+  const before = await s.evaluate(() => document.activeElement.closest(".theme-card").dataset.themeId);
+  await s.keyboard.press("ArrowRight");
+  await s.waitForTimeout(100);
+  const after = await s.evaluate(() => ({ id: (document.activeElement.closest(".theme-card") || {}).dataset?.themeId || null, theme: document.documentElement.getAttribute("data-theme") }));
+  chk(after.id && after.id !== before, "arrow keys move through the theme grid", JSON.stringify({ before, ...after }));
   await sctx.close();
   await ctx.close().catch(() => {});
 }

@@ -179,7 +179,7 @@ try {
     }));
     chk(r.changed.length === 0 && r.resets === 0 && r.count === "(0)", "a new profile shows no setting as changed: the defaults table matches the profile's", r.changed.join(", "));
     chk(r.start.length === 6 && r.start.every(([, v]) => v.trim()), "Start here shows six settings, each with its value", JSON.stringify(r.start));
-    chk(JSON.stringify(r.start.map(([, v]) => v)) === JSON.stringify(["Default", "QWERTY (US)", "English 1k", "JetBrains Mono", "Off", "Off"]), "and the values are the defaults", JSON.stringify(r.start.map(([, v]) => v)));
+    chk(JSON.stringify(r.start.map(([, v]) => v)) === JSON.stringify(["Light", "QWERTY (US)", "English 1k", "JetBrains Mono", "Off", "Off"]), "and the values are the defaults (Light: this browser asks for a light page)", JSON.stringify(r.start.map(([, v]) => v)));
     chk(r.folds.length >= 4 && r.folds.every((o) => !o), `every More settings fold starts closed (${r.folds.length})`);
     await ctx.close();
   }
@@ -355,13 +355,35 @@ try {
     const fs = await profile(p);
     chk(!fs.preferences.fontSize && (await p.textContent("#pref-fontSize-out")) === "auto" && !(await rowState("pref-fontSize")).changed, "Reset hands it back to Automatic", JSON.stringify(fs.preferences.fontSize));
 
-    await p.selectOption("#pref-themePreset", "nord");
+    /* The theme grid is one setting: its row names the theme in use. */
+    const themeRow = () => p.evaluate(() => {
+      const row = document.getElementById("settings-theme-row");
+      const b = row.querySelector(".settings-reset");
+      return { changed: row.hasAttribute("data-changed"), reset: !!b && !b.hidden, name: document.getElementById("settings-theme-name").textContent, start: document.querySelector('[data-start-for="theme"]').textContent, attr: document.documentElement.getAttribute("data-theme") };
+    });
+    chk(!(await themeRow()).changed && (await themeRow()).name === "Light", "the theme row names Light and is not marked", JSON.stringify(await themeRow()));
+    await p.click('.theme-card[data-theme-id="nord"] .theme-card__pick');
+    await p.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(150);
-    chk(await p.evaluate(() => document.documentElement.getAttribute("data-theme")) === "nord" && (await rowState("pref-themePreset")).changed, "a theme chosen applies and shows as changed");
-    await p.click("#pref-themePreset >> xpath=ancestor::div[contains(@class,'settings__row')]//button[contains(@class,'settings-reset')]");
+    const nord = await themeRow();
+    chk(nord.attr === "nord" && nord.changed && nord.reset && nord.name === "Nord" && nord.start === "Nord", "a theme chosen in the grid applies, is named, and shows as changed", JSON.stringify(nord));
+    await p.click("#settings-theme-row > .settings-reset");
+    await p.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark", null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(150);
-    const th = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return { pref: m.getActive().preferences.themePreset, attr: document.documentElement.getAttribute("data-theme"), start: document.querySelector('[data-start-for="pref-themePreset"]').textContent }; });
-    chk(th.pref === "" && th.attr !== "nord" && th.start === "Default", "Reset goes back to the default theme, saved, and Start here follows", JSON.stringify(th));
+    const back = await themeRow();
+    const tp = (await profile(p)).preferences.themePreset;
+    chk(back.attr === "dark" && tp === "dark" && !back.changed && back.name === "Dark" && back.start === "Dark", "Reset puts on the site's own theme of the same kind (Dark for Nord), saved, and Start here follows", JSON.stringify({ ...back, tp }));
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.closest(".theme-card") && document.activeElement.closest(".theme-card").dataset.themeId) === "dark", "focus goes to the card it chose");
+
+    /* A row that shows only with another choice: the picture's dimming. */
+    await p.selectOption("#pref-background", { index: 1 });
+    await p.waitForTimeout(150);
+    const bg = await p.evaluate(() => ({ dim: !document.getElementById("pref-backgroundDim-row").hidden, dimChanged: document.getElementById("pref-backgroundDim-row").hasAttribute("data-changed"), changed: document.getElementById("pref-background").closest(".settings__row").hasAttribute("data-changed"), count: document.getElementById("settings-changed-count").textContent }));
+    chk(bg.dim && !bg.dimChanged && bg.changed && bg.count === "(1)", "a picture chosen shows its dimming row at its default, and counts as one change", JSON.stringify(bg));
+    await p.click("#pref-background >> xpath=ancestor::div[contains(@class,'settings__row')]//button[contains(@class,'settings-reset')]");
+    await p.waitForTimeout(150);
+    const bg2 = await p.evaluate(() => ({ value: document.getElementById("pref-background").value, dim: !document.getElementById("pref-backgroundDim-row").hidden, count: document.getElementById("settings-changed-count").textContent }));
+    chk(bg2.value === "" && !bg2.dim && bg2.count === "(0)" && (await profile(p)).preferences.background === "", "Reset takes the picture away, saved, and its dimming row goes", JSON.stringify(bg2));
     await ctx.close();
   }
 

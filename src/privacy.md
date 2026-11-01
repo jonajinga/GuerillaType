@@ -117,6 +117,6 @@ Giving money happens on the processor's own page (Stripe, Ko-fi or GitHub Sponso
 
 - **Export:** Settings → Export JSON gives you your full profile.
 - **Import:** Settings → Import JSON brings it back on another device.
-- **Delete:** Settings → Clear all data deletes everything from this device.
+- **Delete:** Settings → Delete everything deletes everything from this device.
 {% if site.accounts.enabled %}- **Remove my entries:** the leaderboards page takes every entry and keystroke log of yours off every board, immediately.
 - **Delete account:** Settings → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}

@@ -58,21 +58,25 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
 {
   const themes = await (async () => {
     await page.goto(BASE + "/settings/");
-    return page.evaluate(() => Array.from(document.querySelectorAll("#pref-themePreset option")).map((o) => o.value).filter(Boolean));
+    return page.evaluate(() => Array.from(document.querySelectorAll("#theme-grid [data-theme-id]")).map((c) => c.dataset.themeId).filter(Boolean));
   })();
-  chk(themes.length >= 50, `settings lists at least 50 theme presets (${themes.length})`);
+  chk(themes.length >= 180, `settings shows at least 180 themes (${themes.length})`);
   await setPrefs({ themePreset: "nord" });
   await page.evaluate(() => { try { localStorage.setItem("tt:theme", "nord"); } catch {} });
   await page.goto(BASE + "/about/");
   chk((await rootVar("--bg-0")).toLowerCase() === "#2e3440", "nord paper applied after reload");
   const early = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
   chk(early === "nord", "data-theme set by the pre-paint script");
-  // Every generated theme changes the paper.
+  // Every generated theme changes the paper. Only Light and Dark are in
+  // global.css; the rest are loaded first, as the site loads each one
+  // before putting it on (util/theme-css.js).
+  const loaded = await page.evaluate((ids) => Promise.all(ids.map((id) => window.loadThemeCss(id))), themes);
+  chk(loaded.every(Boolean), "every theme's file loads", `${loaded.filter(Boolean).length} of ${themes.length}`);
   const papers = await page.evaluate((ids) => ids.map((id) => { document.documentElement.setAttribute("data-theme", id); return getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); }), themes);
   chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
   const sunDark = await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); return [getComputedStyle(document.querySelector("#header-theme .theme-toggle__sun")).display, getComputedStyle(document.querySelector("#header-theme .theme-toggle__moon")).display]; });
   chk(sunDark[0] !== "none" && sunDark[1] === "none", "a dark preset shows the sun in the header toggle", sunDark.join(" / "));
-  /* The sixty themes are chosen in Settings (decision 8 of 31 October);
+  /* The themes are chosen in Settings (decision 8 of 31 October);
      the header's button only switches light and dark, and never drops
      a chosen theme: each side keeps the theme last used on it. */
   await page.goto(BASE + "/about/");
@@ -87,6 +91,8 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await page.goto(BASE + "/about/");
   chk(await page.evaluate(() => document.documentElement.getAttribute("data-theme")) === "light", "and Light survives the next page");
   await page.click("#header-theme");
+  // Nord is a file of its own: the button switches once it has loaded.
+  await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 5000 }).catch(() => {});
   const back = await page.evaluate(async () => {
     const m = await import("/assets/js/profiles.js");
     return { theme: document.documentElement.getAttribute("data-theme"), preset: m.getActive().preferences.themePreset, pressed: document.getElementById("header-theme").getAttribute("aria-pressed") };

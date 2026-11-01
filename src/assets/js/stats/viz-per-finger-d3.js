@@ -112,5 +112,5 @@ export async function renderPerFingerD3(svg, perFinger) {
     .attr("y", H - 6)
     .attr("text-anchor", "middle")
     .attr("class", "chart__tick")
-    .text("Error rate (%). The color of a bar is its average press time: cool is fast, warm is slow.");
+    .text("Error rate (%). The darker a bar, the slower that finger's average press.");
 }

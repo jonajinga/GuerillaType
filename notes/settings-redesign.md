@@ -75,13 +75,13 @@ A typist thinks about the test first, then what the screen shows while typing, t
 | Category | What it holds | Why here |
 |---|---|---|
 | Typing test | Word list; Mistakes (stop on error, indicate typos, blind mode; more: the old stop switch, forward typing, confidence mode, strict space); Difficulty (difficulty and the three minimums); Assists (forgive errors, space skips words, ignore capitalization, skip punctuation, lazy mode); Restart (quick restart) | The test is why people come. These change what a test is, and they are the settings a preset saves. Assists sit together because the coming "Test rules" dialog (plans/parity.md 7.3) treats them as one level. |
-| While you type | Live numbers (speed, accuracy, burst, the timer, how often they update); Pace cursor; Around the text (hide the bar, auto-scroll; more: hide the mode bar, the ticker) | What the screen shows during a test, apart from the text itself. |
-| Look | Theme (light or dark, the sixty themes); Your own theme (folded); Preview; Text (typing font, size, line width; more: a local font, the whitespace mark); Cursor (style, smooth motion, glide speed) | Everything you see, with a live preview beside the text and cursor settings. |
+| While you type | Live numbers (speed, accuracy, burst, recent average, the timer, readout style, how often they update); Pace cursor (with its tag and Repeat); Around the text (hide the bar, auto-scroll, Caps Lock warning; more: hide the mode bar, the ticker) | What the screen shows during a test, apart from the text itself. |
+| Look | Theme (light or dark, Follow my system, the theme grid, random theme); Background; Your own theme (folded); Preview; Text (typing font, size, line width; more: a local font, the whitespace mark); How the text looks; Cursor (style, smooth motion, glide speed) | Everything you see, with a live preview beside the text and cursor settings. |
 | Sound | Sound theme with its try-it box, error sound, volume, time warning, the buzz on a mistake | One small group, so one box. |
-| Keyboard | Layout (keyboard layout, emulation); On-screen keyboard (show it, finger colors); This device (a physical keyboard, the tap-to-type keyboard) | The keyboard in your hands and the one on the screen. "This device has a physical keyboard" moves here from Auto-advance: it is about the device. |
+| Keyboard | Layout (keyboard layout, emulation); On-screen keyboard (show it, what it lights, its size, finger colors); This device (a physical keyboard, the tap-to-type keyboard) | The keyboard in your hands and the one on the screen. "This device has a physical keyboard" moves here from Auto-advance: it is about the device. |
 | After a run | Auto-advance (twelve modes); Result tags | What happens when a run ends. |
 | Accessibility | Screen reader (read the test aloud); Shortcuts (turn off the one-key shortcuts); Easier to read (links to the typing font, size, line width, the high-contrast themes and smooth cursor motion) | People who need these look for the word "accessibility" first. Settings live in one place only, so this category links to the others rather than repeating them. |
-| Profile and data | Profiles; Presets; Backup and transfer (with storage used); Start over | Managing what is kept: the dangerous actions last, in their own box. |
+| Profile and data | Profiles; Presets; Backup and transfer (with the settings file and storage used); Start over (with Reset settings) | Managing what is kept: the dangerous actions last, in their own box. |
 | Account (accounts on) | Sign-in, sync, public page, friends | Optional, so last; the menu's Account link still lands on it. |
 
 ### Interactions, and why
@@ -125,8 +125,26 @@ Measured on the built site:
 - With the CPU slowed four times: mounting the page script takes 12 to 95 ms (the first load includes compiling it), and one keystroke in the search 7 to 26 ms.
 - Lighthouse itself was not run: the gate fetches it with npx, which this session could not do.
 
-Left for later:
+### Wave 1, merged on 1 November 2026
 
-- The test bar's More menu could link "Typing settings" to `/settings/#typing-test`; not changed here, to keep this branch away from the practice page that other branches are editing.
+`task/wave1` (5883fe9) added settings while this branch was open. Each new row went in verbatim, with its id and name, here:
+
+| Setting | Where |
+|---|---|
+| Theme grid (`#theme-grid`), favorites | Look, Theme, in a row of its own that names the theme in use and carries its marker and Reset (Reset presses the site's own Light or Dark card of the same kind, so the grid saves it) |
+| Follow my system (`themeFollowSystem`), Random theme after each run (`randomTheme`) | Look, Theme, before and after the grid |
+| Background (`background`, `backgroundDim`, `backgroundBlur`) | Look, Background, after Theme; the dimming and blur rows still show only with a picture |
+| Ten more key sounds, four recorded sets, the credit line | Sound, Sound theme (the row as wave 1 wrote it) |
+| Recent average (`showAverage`), Readout style (`liveStyle`) | While you type, Live numbers |
+| Caps Lock warning (`capsLockWarning`) | While you type, Around the text |
+| Pace choices (`paceCaret` last, today, tag), `paceCaretTag`, `paceRepeat` | While you type, Pace cursor |
+| How the text looks (`smoothLines`, `highlightWord`, `flipColors`, `colorfulWords`, `typedEffect`, `showAllLines`) | Look, How the text looks, after Text; the preview shows the current word, flipped and colorful text and the typed-letter effect |
+| What the keyboard lights (`keyboardMode`), Keyboard size (`keyboardSize`) | Keyboard, On-screen keyboard |
+| Export settings, Import settings | Profile and data, Backup and transfer |
+| Reset settings | Profile and data, Start over |
+
+Every new control has its default in `DEFAULTS`; the dimming, the blur and the pace cursor's tag use the choice the page itself starts on, since their lists come from data or a script. Wave 1's `keepHashTarget` was folded into the page script, which already lands a linked setting clear of the header and the bar, and now settles it again when presets and tags fill in, after the load event and when the fonts arrive, until the reader moves. The theme grid's two kind headings became h4, under the group's h3. Typing settings, in the test bar's More menu, now opens `/settings/#typing-test`.
+
+Left for later:
 - The hints themselves still need the copy plan's phase 3 (plain words, one idea each).
 - The parity branches' new rows (theme grid, caps lock warning, readout styles, keyboard modes, speed units, test rules) slot into the categories above: the theme grid replaces the Preset row under Look, Theme; the caps lock warning and readout styles go under While you type, Live numbers; keyboard modes under Keyboard, On-screen keyboard; speed units under While you type; the Test rules dialog belongs beside Typing test, Difficulty.

@@ -9,20 +9,15 @@ import { inkRamp } from "./ink-ramp.js";
 
 let _sortBy = "errorRate";   // errorRate | n | avgMs | char
 
-export async function renderCharacterTableD3(host, perCharDetail, perKey) {
+/* `keys` is stats/key-numbers.js's map: every number in a row comes
+   from the same lifetime store, rounded. */
+export async function renderCharacterTableD3(host, keys) {
   const d3 = await loadD3();
   if (!d3) return false;
 
-  const rows = Object.keys(perKey || {}).map((ch) => {
-    const k = perKey[ch] || { n: 0, errors: 0 };
-    const d = (perCharDetail || {})[ch] || { sumMs: 0 };
-    return {
-      ch,
-      n: k.n || 0,
-      errors: k.errors || 0,
-      errorRate: k.n ? (k.errors / k.n) * 100 : 0,
-      avgMs: k.n && d.sumMs ? Math.round(d.sumMs / k.n) : 0,
-    };
+  const rows = Object.keys(keys || {}).map((ch) => {
+    const k = keys[ch];
+    return { ch, n: k.n, errors: k.errors, errorRate: k.errorRate * 100, avgMs: k.avgMs };
   }).filter((r) => r.n >= 3);
 
   if (!rows.length) {
@@ -70,8 +65,8 @@ export async function renderCharacterTableD3(host, perCharDetail, perKey) {
             return `
               <tr>
                 <td class="chart-table__char">${display}</td>
-                <td class="chart-table__num">${r.n}</td>
-                <td class="chart-table__num" style="color:var(--bad)">${r.errors}</td>
+                <td class="chart-table__num">${r.n.toLocaleString()}</td>
+                <td class="chart-table__num" style="color:var(--bad)">${r.errors.toLocaleString()}</td>
                 <td class="chart-table__bar-cell">
                   <div class="chart-table__bar-row">
                     <span class="chart-table__bar">
@@ -99,7 +94,7 @@ export async function renderCharacterTableD3(host, perCharDetail, perKey) {
     btn.classList.toggle("is-active", btn.dataset.sort === _sortBy);
     btn.addEventListener("click", async () => {
       _sortBy = btn.dataset.sort;
-      await renderCharacterTableD3(host, perCharDetail, perKey);
+      await renderCharacterTableD3(host, keys);
     });
   });
   return true;

@@ -59,7 +59,13 @@ console.log("\nA. whole words only, by language");
   chk(!f.isBlocked("slut", BLOCKED_BY_LANG.sv) && !f.isBlocked("tit", BLOCKED_BY_LANG.da) && !f.isBlocked("dick", BLOCKED_BY_LANG.de) && !f.isBlocked("negro", BLOCKED_BY_LANG.es) && !f.isBlocked("cum", BLOCKED_BY_LANG.ro),
     "a word that is ordinary in its own language passes there (sv slut, da tit, de dick, es negro, ro cum)");
   chk(f.isBlocked("fuck", BLOCKED_BY_LANG.sv) && f.isBlocked("putain", BLOCKED_BY_LANG.fr), "and English swearing is still caught in other languages' lists");
-  chk(Object.keys(BLOCKED_BY_LANG).length >= 20, "every language with a word list has a list of its own", Object.keys(BLOCKED_BY_LANG).join(","));
+  const LANGS = (await mod("src/_data/languages.js")).default;
+  const unfiltered = LANGS.map((l) => l.code).filter((c) => !BLOCKED_BY_LANG[c] || BLOCKED_BY_LANG[c].size < 5);
+  chk(LANGS.length >= 40 && unfiltered.length === 0, `every language with a word list has a list of its own (${LANGS.length} languages)`, unfiltered.join(","));
+  chk(!f.isBlocked("penis", BLOCKED_BY_LANG.eo) && !f.isBlocked("ríða", BLOCKED_BY_LANG.is) && !f.isBlocked("kuja", BLOCKED_BY_LANG.hr) && !f.isBlocked("com", BLOCKED_BY_LANG.ca),
+    "the languages added on 2026-11-01 keep their everyday words (eo penis 'tried', is ríða 'ride', hr kuja 'female dog', ca com 'how')");
+  chk(f.isBlocked("kurac", BLOCKED_BY_LANG.hr) && f.isBlocked("курва", BLOCKED_BY_LANG.mk) && f.isBlocked("μαλάκας", BLOCKED_BY_LANG.el) && f.isBlocked("sikim", BLOCKED_BY_LANG.az),
+    "and their own lists catch their words (hr kurac, mk курва, el μαλάκας, az sikim)");
 }
 
 console.log("\nB. the word lists");

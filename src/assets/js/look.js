@@ -3,8 +3,10 @@
  * main.js imports this on every page. It applies the appearance
  * preferences that live in the profile (typing font, local font, font
  * size, line width) to <html> as CSS variables, fetches the chosen
- * webfont lazily. (It also drove the header's theme picker until the
- * sixty themes moved to Settings alone, decision 8 of 31 October.)
+ * webfont lazily, and puts the chosen background picture behind the
+ * page (backdrop.js, imported only when there is one). (It also drove
+ * the header's theme picker until the themes moved to Settings alone,
+ * decision 8 of 31 October.)
  * Nothing here touches the share codec or the recorder:
  * every setting is cosmetic, and none changes what a keystroke means.
  *
@@ -15,7 +17,7 @@
  * THIS machine, so it is also listed in DEVICE_PREFERENCES in
  * sync/merge.js and never leaves the device. */
 
-import { TYPING_FONTS, FALLBACK_FOR, fontById, fontStack, fontCssUrl, scriptForWordlist, fontCovers } from "./engine/typing-fonts.js";
+import { TYPING_FONTS, FALLBACK_FOR, SCRIPT_NAMES, LANG_NAMES, fontById, fontStack, fontCssUrl, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
 
 const root = document.documentElement;
 
@@ -74,26 +76,50 @@ export function applyTypingSizing(prefs) {
 window.applyTypingSizing = applyTypingSizing;
 
 /* Script coverage. Called by the practice page with the active word
-   list id; when the chosen family lacks the script, the surface is
+   list id; when the chosen family lacks the script, or some letters of
+   the list's language (typing-fonts.js, `lacks`), the surface is
    switched to the covering fallback for this visit and the practice
    page shows a notice. Returns the notice text, or null when the
    chosen font is fine. A local font is assumed to cover everything,
    because there is no way to ask. */
 export function reconcileFontForWordlist(wordlistId, prefs) {
   const script = scriptForWordlist(wordlistId);
+  const lang = langForWordlist(wordlistId);
   const localName = prefs && prefs.typingFontLocal;
   const id = (prefs && prefs.typingFont) || "jetbrains-mono";
   const row = fontById(id);
-  if (!script || localName || !row || fontCovers(row, script)) {
+  if (localName || !row || fontCovers(row, script, lang)) {
     applyTypingFont(id, localName);
     return null;
   }
-  const fb = fontById(FALLBACK_FOR[script]);
+  const noScript = script && !fontCovers(row, script);
+  const fb = fontById(noScript ? FALLBACK_FOR[script] : FALLBACK_FOR.letters);
   applyTypingFont(fb.id, null);
-  const name = script === "cyrillic" ? "Cyrillic" : "Vietnamese";
-  return `${row.family || "The chosen font"} has no ${name} letters, so this list is shown in ${fb.family}. Pick a font marked ${name} in Settings to keep your choice.`;
+  const family = row.family || "The chosen font";
+  if (noScript) {
+    const name = SCRIPT_NAMES[script];
+    return `${family} has no ${name} letters, so this list is shown in ${fb.family}. Pick a font marked ${name} in Settings to keep your choice.`;
+  }
+  return `${family} is missing some ${LANG_NAMES[lang] || "of this list's"} letters, so this list is shown in ${fb.family}.`;
 }
 window.reconcileFontForWordlist = reconcileFontForWordlist;
+
+/* ---------- background picture ---------- */
+
+/* Off by default. With a picture chosen, backdrop.js is imported and
+   puts it behind the page, with its dimming layer and the text colors
+   that keep their contrast over it. Without one, nothing is imported
+   and no image is asked for, unless a picture was on earlier in this
+   page's life (Settings switching it off), when backdrop.js takes it
+   away again. */
+let backdropUsed = false;
+export function applyBackground(prefs) {
+  const on = !!(prefs && prefs.background);
+  if (!on && !backdropUsed) return Promise.resolve();
+  backdropUsed = true;
+  return import("./backdrop.js").then((m) => m.applyBackdrop(prefs || {})).catch(() => {});
+}
+window.applyBackground = applyBackground;
 
 /* Everything the page needs at boot. Called once from main.js with
    the active profile's preferences. */
@@ -101,4 +127,5 @@ export function applyLook(prefs) {
   prefs = prefs || {};
   applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
   applyTypingSizing(prefs);
+  applyBackground(prefs);
 }

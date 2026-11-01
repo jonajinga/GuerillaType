@@ -54,6 +54,24 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
+    /* A theme's own file (/assets/css/themes/<id>.css) is carried over
+       from the caches about to go, under its old ?v=, so that offline a
+       page of the new build still finds the theme in use: the fetch rule
+       below falls back to any build's copy. A theme's colors almost never
+       change between builds, and an old copy is better than none. */
+    try {
+      const runtime = await caches.open(RUNTIME_CACHE);
+      for (const k of keys) {
+        if (k === SHELL_CACHE || k === RUNTIME_CACHE) continue;
+        const old = await caches.open(k);
+        for (const req of await old.keys()) {
+          if (new URL(req.url).pathname.startsWith("/assets/css/themes/")) {
+            const res = await old.match(req);
+            if (res) await runtime.put(req, res);
+          }
+        }
+      }
+    } catch {}
     await Promise.all(
       keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
     );
@@ -170,6 +188,29 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // A theme's own file: cache-first like the rest of the CSS below, and
+  // offline with no copy of this build's, any build's copy of the same
+  // theme (see activate). The theme in use is cached the first time a
+  // page asks for it, and a page tells the worker which theme it is in
+  // (the message below), so even a first visit is kept.
+  if (url.pathname.startsWith("/assets/css/themes/")) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      try {
+        const fresh = await fetch(req);
+        if (fresh.ok) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req, fresh.clone());
+        }
+        return fresh;
+      } catch {
+        return (await caches.match(req, { ignoreSearch: true })) || new Response("", { status: 504 });
+      }
+    })());
+    return;
+  }
+
   // Cache-first for everything else (fonts, images, CSS that carries
   // its own ?v=cssVersion cache-bust on the <link> href).
   event.respondWith((async () => {
@@ -184,6 +225,25 @@ self.addEventListener("fetch", (event) => {
       return fresh;
     } catch {
       return cached || new Response("", { status: 504 });
+    }
+  })());
+});
+
+/* A page names the theme files it uses (main.js, keepThemeOffline): the
+   one it opened in, fetched before this worker controlled the page on a
+   first visit, and the one on the other side of the light and dark
+   button. Each is kept for offline use. Only theme files are accepted. */
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "gt:keep-theme" || !Array.isArray(data.urls)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(RUNTIME_CACHE);
+    for (const u of data.urls.slice(0, 4)) {
+      try {
+        const url = new URL(u, self.location.origin);
+        if (url.origin !== self.location.origin || !/^\/assets\/css\/themes\/[a-z0-9-]+\.css$/.test(url.pathname)) continue;
+        if (!(await cache.match(url.href))) await cache.add(url.href);
+      } catch {}
     }
   })());
 });

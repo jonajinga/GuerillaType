@@ -272,11 +272,11 @@ Total runs completed, best speed, best accuracy, current daily streak.
 
 ### Daily activity grid
 
-GitHub-style heatmap with a Year / Month / Week toggle. Cells are bucketed by total practice time that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed.
+GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (up and down) or a week (left and right) at a time, as the squares are drawn, Home and End go to the first and last day, and Enter opens the day.
 
 ### Speed trend
 
-Last 30 runs plotted as a line chart. Useful for spotting plateaus.
+Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were, and how many runs the chart has until it has {{ site.trendRuns }}.
 
 ### Keyboard heatmap
 
@@ -284,16 +284,16 @@ Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are
 
 ### Slowest keys
 
-Top-12 horizontal bar chart sorted by average key-down time. The keys to focus on next.
+Up to 30 keys as horizontal bars, slowest first by average press time: the keys to focus on next.
 
 ### More on the page
 
-- **Keys at a glance:** hover a letter for its last speed, top speed and sample count.
+- **Keys at a glance:** point at, tap or focus a letter for its average speed, samples and error rate.
 - **Per-finger errors:** the error rate and average key time of each finger, so you can see which finger needs work.
-- **Character report:** every character you have typed, with its samples, error rate and average time. Click a column header to sort.
+- **Character report:** every character you have typed, with its samples, error rate and average time, sortable by each.
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
 - **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
-- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Reset** clears the list.
+- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
 - **Achievements** and **personal bests by mode.**
 
 ### Run detail
@@ -306,7 +306,7 @@ Every run kept on this device, up to 1,000: sort any column, filter by mode, wor
 
 ### Recent runs
 
-Last 12 with mode, speed, accuracy, and consistency.
+Your last 60 runs, each with its mode, its length (the time you chose, for a timed test, and the time it took, for any other), its speed and accuracy, and Share. Sort them by date, speed, accuracy or duration.
 
 ## Settings
 
@@ -331,7 +331,9 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 - **English 5k:** top 5,000. Adds vocabulary like *infrastructure*, *paragraph*, *generally*. More variety, slightly slower.
 - **English 10k:** top 10,000. Includes rarer words. Realistic prose-like distribution; harder for raw speed but better for sustained reading-speed typing.
 - **English 20k, 50k and advanced vocabulary:** rarer words still. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
-- **Other languages:** twenty of them: Spanish, Portuguese, French, German, Italian, Dutch, Polish, Swedish, Danish, Norwegian, Finnish, Czech, Hungarian, Romanian, Turkish, Indonesian, Tagalog, Vietnamese, Russian and Ukrainian. Each list holds that language's 1,000 most common words, and fourteen also come as 5,000. The words were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR).
+{#- The count, the names and the number with a 5k come from src/_data/languages.js. -#}
+{%- set fiveK = [] -%}{%- for l in languages -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
+- **Other languages:** {{ languages.length }} of them: {% for l in languages %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. The words were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR).
 - **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
 - **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
@@ -350,26 +352,39 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 ### While you type
 
 - **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show. Live accuracy and burst can show beside it.
-- **Pace cursor:** a second, fainter cursor that moves at your average, your best, or a speed you choose. Race it; it is never recorded.
+- **Recent average:** your average speed, accuracy or both over your latest runs in the same mode, up to ten, beside the timer while you type.
+- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text.
+- **Pace cursor:** a second, fainter cursor that moves at your average, your best, your last run, your average today, your best among the runs that carry a result tag you choose, or a speed you choose, each measured in the mode you are typing. Race it; it is never recorded. With no run to measure yet, it moves at 40 wpm.
+- **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.
 - **Hide UI** hides the whole bar above the text: the mode, Restart and More.
+- **Caps Lock warning:** a line above the text while Caps Lock is on. It starts on.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 
 ### Look
 
-The button in the header (in the menu on a phone) switches between light and dark, and keeps the theme you last chose for each. The {{ themes.length }} color themes are under Settings → Look → Theme. The first visit follows your system's light or dark setting; your choice is remembered.
+The button in the header (in the menu on a phone) switches between light and dark, and keeps the theme you last chose for each. The first visit follows your system's light or dark setting; your choice is remembered.
+
+Settings → Look → Theme shows all {{ themes.length }} color themes as a grid. Each card has a small preview of the theme: its background, typed text, the cursor in its accent color, text still to type, and its accent and second color as two small squares. Press a card to use that theme; the one in use has a heavier frame, and the line above the grid names it. From the keyboard, the arrow keys move between the cards and Enter or Space chooses one. Show Light, Dark or Favorites to narrow the grid, or type part of a name to find a theme. Reset, beside the theme's name once you have chosen another, puts the site's own Light or Dark back.
+
+- **The star** on a card adds that theme to your favorites, and pressing it again takes it off. Favorites are saved with your profile.
+- **Follow my system** switches to your light theme or your dark theme when your device switches between light and dark. It starts off.
+- **Random theme after each run** changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. With Follow my system on, it picks only themes of the kind your system shows. It starts off.
+
+**Background**: **Picture behind the page** puts a painting or print behind every page of the site: one of {{ backgrounds.length }}, all in the public domain, from the Cleveland Museum of Art. It starts off, and no picture is downloaded until you pick one. **Dimming** sets how much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. **Blur** softens the picture. The picture is left off when you print, and when your system uses a high contrast mode.
 
 **Your own theme** builds a theme from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
-A **preview** shows a few words in your typing font and size, with your cursor and a mistake marked the way you chose. Press **Play** to watch the cursor move.
+A **preview** shows a few words in your typing font and size, with your cursor, the way the text looks and a mistake marked the way you chose. Press **Play** to watch the cursor move.
 
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
 - **Whitespace mark** shows each space as a small bar or a dot.
+- **How the text looks**, six choices that each start off, and none of which moves the text (a system set to reduce motion gets no sliding, fading or glow): **Smooth line scrolling** slides the lines up at a new line instead of jumping; **Highlight the current word** puts the word you are typing on a soft band; **Flip the colors** makes the text still to type bright and the typed text dim; **Colorful words** gives the bright text the theme's accent color, or the nearest color that is still easy to read; **Typed letters** fades each letter into its typed color or makes each right letter glow for a moment; **Show all lines in word tests** shows every line of a word test at once, as a quote does.
 - **Cursor style:** Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
 - **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
 
 ### Sound
 
-- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off.
+- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings of real keyboards and a typewriter; each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Type in the box under the picker to hear a theme before you keep it.
 - **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
 
 ### Keyboard
@@ -385,6 +400,8 @@ With emulation off, typing uses whatever your system produces, so set this to th
 #### On-screen keyboard
 
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
+- **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
+- **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 
 ### After a run
@@ -400,6 +417,8 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Profiles:** switch between profiles (several per device), and make, rename or delete one.
 - **Presets** save your test settings into a slot; see Tags, presets and favorites, above.
 - **Export JSON** downloads every profile as a single file, and **Import JSON** loads one back (merging by id).
+- **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; Your own theme copies those.
+- **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.
 - **Forget weak keys:** clears what the site has learned about the keys and letter pairs that give you trouble. Your runs and personal bests stay.
 - **Delete everything:** deletes everything this site keeps in this browser.
 
