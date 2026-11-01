@@ -44,6 +44,9 @@
 .run-words__word{font:inherit;font-family:var(--font-mono);font-size:var(--fs-200);line-height:1.4;padding:.05em .4em;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--fg-0);cursor:default;max-width:100%;overflow-wrap:anywhere;text-align:start;
   background:color-mix(in oklab, var(--accent) calc(var(--t, 0) * 25%), var(--bg-2))}
 .run-words__word:hover,.run-words__word:focus-visible{border-color:var(--accent);outline:none}
+/* On a touch screen each word is a target a finger can hit: 44 px each
+   way (base.css gives the height), a short word included. */
+html[data-touch="true"] .run-words__word{min-width:44px;text-align:center}
 .run-words__word--err{text-decoration:underline wavy var(--bad);text-decoration-skip-ink:none;text-underline-offset:.15em}
 /* The word the run ended inside. Marked by its dashed border and a
    quieter text colour rather than by fading the whole chip, which took

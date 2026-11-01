@@ -125,7 +125,8 @@
     "sync-engine": "node scripts/check-sync-engine.mjs",
     "tooltips": "node scripts/check-tooltips.mjs",
     "resume-spot": "node scripts/check-resume-spot.mjs",
-    "small-settings": "node scripts/check-small-settings.mjs"
+    "small-settings": "node scripts/check-small-settings.mjs",
+    "combinations": "node scripts/check-combinations.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

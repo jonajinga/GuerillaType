@@ -76,10 +76,10 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 .tt-live-row .live-stats[data-style="bar"] .live-stats__bar{display:block;flex:0 0 100%;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
 .live-stats__bar-fill{display:block;width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--fill, 0))}
 /* corner: small numbers at the right end of the line, the top corner
-   of the text. On a touch screen the end button holds that corner, so
-   they sit just left of it. */
-.tt-live-row .live-stats[data-style="corner"]{position:absolute;right:0;top:50%;transform:translateY(-50%);gap:var(--space-3)}
-html[data-touch="true"] .tt-live-row .live-stats[data-style="corner"]{right:52px}
+   of the text, beside the end button on a touch screen. In the row's
+   flow, like the other styles, so a row of them wraps rather than
+   running off the left of the screen. */
+.tt-live-row .live-stats[data-style="corner"]{justify-content:flex-end;column-gap:var(--space-3)}
 .tt-live-row .live-stats[data-style="corner"] .live-stats__value{font-size:var(--fs-200);color:var(--fg-1)}
 .tt-live-row .live-stats[data-style="corner"] .live-stats__label{font-size:.75rem}
 /* The script-coverage notice: a quiet line above the typing text,

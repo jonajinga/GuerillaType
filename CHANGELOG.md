@@ -32,6 +32,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Typing settings, in the More menu above the text, opens Settings at Typing test.
 - On a phone, Export JSON and Import JSON fit the screen; Import JSON ran off its edge.
 
+## Every display setting on at once, and still nothing cut off (2026-11-01)
+
+- With many readouts on, the numbers above the text ran off a phone's screen: "words left" was cut at the left edge, the recent average broke onto two lines, and the end button was crowded. Each readout now keeps to one line, and the row wraps onto a second or third line as a whole, so nothing is cut off, squeezed or covered, whatever is turned on, on a phone as narrow as 320 px.
+- The recent average reads as one item, "54 wpm · 86%", with "last 10" beside it.
+- The corner style keeps to the right end of its line and wraps there. It used to run off the left edge of a phone.
+- The Caps Lock warning takes the place of the numbers while it shows, instead of lying over them.
+- The text no longer moves as a run starts, or as the page loads, with several readouts on, with Hide UI or Hide the mode bar on, or with the on-screen keyboard under a quote or a book page.
+- On a touch screen, the favorite and rating buttons on a quote's results card, and the words in a run's breakdown, are at least 44 px each way.
+
 ## Twenty-one more languages (2026-11-01)
 
 - Word lists in twenty-one more languages: Lithuanian, Latvian, Estonian, Slovak, Croatian, Catalan, Galician, Basque, Occitan, Icelandic, Norwegian Nynorsk, Azerbaijani, Malay, Swahili, Esperanto, Latin, Bulgarian, Serbian, Macedonian, Belarusian and Greek. With English, the site now has word lists in 42 languages.

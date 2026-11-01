@@ -46,6 +46,9 @@
 .quote-marks__star:hover{color:var(--fg-0)}
 .quote-marks__star:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .quote-marks .quote-marks__note{flex-basis:100%}
+/* On a touch screen, targets a finger can hit: 44 px each way. */
+html[data-touch="true"] .quote-marks__fav{min-height:44px}
+html[data-touch="true"] .quote-marks__star{width:44px;height:44px}
 
 /* ---- presets (Settings) ---- */
 .presets__save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem .9rem;margin:.25rem 0 var(--space-4)}

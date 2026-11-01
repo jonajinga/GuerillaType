@@ -295,12 +295,36 @@ html:has(.mode-sheet[open]){overflow:hidden}
   position:relative;display:flex;align-items:center;gap:var(--space-3);
   min-height:2.5rem;margin:0 auto var(--space-1);max-width:var(--typing-max-width, none);
 }
-.tt-live-row .live-stats{justify-content:flex-start;align-items:baseline;gap:var(--space-5);min-height:0}
-.tt-live-row .live-stats__metric{flex-direction:row;align-items:baseline;gap:.35rem;padding:0}
+/* The readouts take the room beside the end button and wrap as a whole
+   when they do not fit on one line (a phone with every readout on):
+   each readout keeps to one line and is never squeezed, so nothing is
+   cut off, wraps inside itself or runs under its neighbor (the owner's
+   report of 1 November 2026). */
+.tt-live-row .live-stats{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;column-gap:var(--space-5);row-gap:.3rem;min-height:0}
+.tt-live-row .live-stats__metric{flex:none;flex-direction:row;align-items:baseline;gap:.35rem;padding:0;white-space:nowrap}
 .tt-live-row .live-stats__metric + .live-stats__metric::before{display:none}
 .tt-live-row .live-stats__value{min-width:0;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em;text-align:left}
 .tt-live-row .live-stats__label{margin:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .tt-live-row .live-stats__suffix{font-size:.7em}
+/* Room held for the widest value, so a number that grows or shrinks
+   (9 to 10 words left, 100% to 98%, "second left" at the end) never
+   moves a readout to another line, which would move the text. The
+   widest value sits under the real one at no height and unseen. */
+.tt-live-row [data-reserve]{display:inline-flex;flex-direction:column}
+.tt-live-row [data-reserve]::after{content:attr(data-reserve);height:0;overflow:hidden;visibility:hidden;white-space:nowrap}
+.tt-live-row .live-stats__reserve{height:0;overflow:hidden;visibility:hidden;white-space:nowrap}
+.tt-stage[data-mode="zen"] .tt-live-row [data-reserve-zen]::after{content:attr(data-reserve-zen)}
+.tt-live-row #tt-live:not([data-avg="speed"]) .live-stats__reserve[data-for="speed"],
+.tt-live-row #tt-live:not([data-avg="acc"]) .live-stats__reserve[data-for="acc"],
+.tt-live-row #tt-live:not([data-avg="both"]) .live-stats__reserve[data-for="both"]{display:none}
+.tt-live-row [data-reserve-also]::before{content:attr(data-reserve-also);order:1;height:0;overflow:hidden;visibility:hidden;white-space:nowrap}
+/* Chosen, but no run in this mode yet: its room stays, empty, so the
+   row is the same height for every mode. */
+.tt-live-row #tt-live[data-avg-empty="true"] .live-stats__metric--avg{visibility:hidden}
+@media (max-width:640px){
+  .tt-live-row .live-stats{column-gap:var(--space-4)}
+  .tt-live-row .live-stats__value{font-size:var(--fs-400)}
+}
 /* Only while a run is going (paused included); its room is kept. */
 .tt-stage:not([data-state="running"]) .tt-live-row .live-stats{visibility:hidden}
 /* "Click or press a key to start", on a computer, when the text does
@@ -309,25 +333,31 @@ html:has(.mode-sheet[open]){overflow:hidden}
   position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;
 }
-/* Caps Lock is on (practice-boot.js fills it). Centered in this line,
-   over whatever else is there, and gone the moment Caps Lock is off;
-   empty, it is an empty status line with no box at all. */
+/* Caps Lock is on (practice-boot.js fills it). It takes the place of
+   the readouts while it shows, at the start of this line, and the
+   readouts come back the moment Caps Lock is off: laid over them it
+   covered them. Empty, it is an empty status line with no box at all. */
 .tt-live-row .tt-caps{
-  position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);
+  position:absolute;left:0;top:50%;z-index:2;transform:translateY(-50%);max-width:100%;
   display:flex;align-items:center;gap:.4em;margin:0;padding:0;white-space:nowrap;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0);
 }
 .tt-live-row .tt-caps:not(:empty){padding:.25rem .75rem;background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius-sm)}
 .tt-live-row .tt-caps .icon{width:1.1em;height:1.1em}
-.tt-live-row:has(.tt-caps:not(:empty)) .tt-focus-prompt{visibility:hidden}
+.tt-live-row:has(.tt-caps:not(:empty)) .tt-focus-prompt,
+.tt-live-row:has(.tt-caps:not(:empty)) .live-stats{visibility:hidden}
 .tt-stage[data-state="done"] .tt-caps{display:none}
 /* On a touch screen the end button (44 px, while a run is going) would
    make the line 4 px taller the moment the first key lands, and move
    the text: the line is that tall from the start. */
 html[data-touch="true"] .tt-live-row{min-height:44px}
-.tt-live-end{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer}
+.tt-live-end{display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer}
 .tt-live-end .icon{width:18px;height:18px}
-html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{display:inline-flex}
+/* Its room is kept before the run too, unseen: appearing with the first
+   key, it took width from the readouts beside it, which could then
+   wrap onto one more line and push the text down. */
+html[data-touch="true"] .tt-live-end{display:inline-flex;visibility:hidden}
+html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:visible}
 
 /* The thin progress line under the text, while a run is going. */
 .tt-progress{height:2px;margin:var(--space-2) auto 0;max-width:var(--typing-max-width, none);background:transparent;overflow:hidden}

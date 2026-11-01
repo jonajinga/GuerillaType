@@ -353,11 +353,11 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 
 - **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show. Live accuracy and burst can show beside it.
 - **Recent average:** your average speed, accuracy or both over your latest runs in the same mode, up to ten, beside the timer while you type.
-- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text.
+- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text. On a narrow screen with several on, the numbers take two or three lines, each one whole.
 - **Pace cursor:** a second, fainter cursor that moves at your average, your best, your last run, your average today, your best among the runs that carry a result tag you choose, or a speed you choose, each measured in the mode you are typing. Race it; it is never recorded. With no run to measure yet, it moves at 40 wpm.
 - **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.
 - **Hide UI** hides the whole bar above the text: the mode, Restart and More.
-- **Caps Lock warning:** a line above the text while Caps Lock is on. It starts on.
+- **Caps Lock warning:** a line above the text, in place of the numbers there, while Caps Lock is on. It starts on.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 
 ### Look

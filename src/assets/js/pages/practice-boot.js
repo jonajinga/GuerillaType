@@ -354,23 +354,29 @@ if (capsEl) {
   document.addEventListener("keyup", fromKey, true);
 }
 /* The recent average beside the timer (Settings > Practice > Recent
-   average): the last ten runs in this mode, recorded before this one.
-   Shown only when chosen and when there is a run to average; set
-   before the run starts, while the row above the text is hidden. */
+   average): the last ten runs in this mode, recorded before this one,
+   as one readout, "54 wpm · 86%", labeled "last 10". Its room is kept
+   whenever the setting is on (data-avg), even in a mode with no run
+   yet, where it stays empty: that way the line above the text is as
+   tall in every mode and at the first paint (typing-shell.njk). */
 function paintRecentAverage(p) {
   const live = liveEl;
   if (!live) return;
   const want = (p.preferences || {}).showAverage;
-  const avg = want === "speed" || want === "acc" || want === "both" ? recentAverage(p, state.mode, 10) : null;
-  const acc = avg && avg.acc != null ? `${Math.round(avg.acc)}%` : "";
-  const value = !avg ? "" : want === "speed" ? String(Math.round(avg.wpm)) : want === "acc" ? acc : (acc ? `${Math.round(avg.wpm)} · ${acc}` : String(Math.round(avg.wpm)));
-  const runs = avg ? (avg.count === 1 ? "last run" : `last ${avg.count} runs`) : "";
-  const label = !avg ? "" : want === "speed" ? `wpm, ${runs}` : want === "acc" ? `accuracy, ${runs}` : (acc ? runs : `wpm, ${runs}`);
+  const kind = want === "speed" || want === "acc" || want === "both" ? want : "";
+  const avg = kind ? recentAverage(p, state.mode, 10) : null;
+  const unit = (u) => `<span class="live-stats__suffix">${u}</span>`;
+  const w = avg ? `${Math.round(avg.wpm)}${unit(" wpm")}` : "";
+  const a = avg && avg.acc != null ? `${Math.round(avg.acc)}${unit("%")}` : "";
+  const value = !avg ? "" : kind === "speed" ? w : kind === "acc" ? a : (a ? `${w} · ${a}` : w);
   const v = live.querySelector("[data-live='avg']");
   const l = live.querySelector("[data-live-label='avg']");
-  if (v) v.textContent = value;
-  if (l) l.textContent = label;
-  live.setAttribute("data-show-avg", value ? "true" : "false");
+  /* Empty, it keeps an unseen stand-in, so it is as tall as when full. */
+  if (v) v.innerHTML = value || "0";
+  if (l) l.textContent = !value ? "last 10" : avg.count === 1 ? "last run" : `last ${avg.count}`;
+  live.setAttribute("data-show-avg", kind ? "true" : "false");
+  if (kind) live.setAttribute("data-avg", kind); else live.removeAttribute("data-avg");
+  live.setAttribute("data-avg-empty", value ? "false" : "true");
 }
 /* Bar readouts (Readout style: bar). Each bar's fill is a number from
    0 to 1 in --fill, written only when it moves by a percent. The
@@ -1683,6 +1689,7 @@ function startEngine(target) {
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
+    rememberKeyboardBox(state.layout || "qwerty");
     // target may be a string or paragraph array — derive first char.
     const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
     highlightChar(firstCh || null);
@@ -3589,16 +3596,42 @@ function writeFirstTest() {
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
   const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
-  /* v and a: how the text looks (util/text-look.js), only when chosen,
-     so the record of someone who chose none is the one it always was. */
-  Object.assign(out, firstPaintLook(pr));
+  /* v, a, z, r, h, b: how the text, the readouts, the keyboard and the
+     bar look (util/text-look.js), only when chosen, so the record of
+     someone who chose none is the one it always was. */
+  Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    /* kv, kl: the on-screen keyboard's drawing box, kept from when it
+       was last drawn for this layout (rememberKeyboardBox). */
+    const prev = had ? JSON.parse(had) : null;
+    if (out.k && prev && prev.kv && prev.kl === (set.layout || "qwerty")) { out.kv = prev.kv; out.kl = prev.kl; }
+  } catch {}
   const json = JSON.stringify(out);
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
+  } catch {}
+}
+
+/* The keyboard's drawing box depends on the layout (an ISO board, the
+   numpad), and the markup can only guess it, so the box the keyboard
+   was last drawn in is kept for the first paint (tt:first-test kv, kl),
+   which draws the keyboard's room at its true height. */
+function rememberKeyboardBox(layout) {
+  const svgEl = document.getElementById("tt-live-keyboard-svg");
+  const vb = svgEl && svgEl.getAttribute("viewBox");
+  if (!vb) return;
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    const rec = had ? JSON.parse(had) : null;
+    if (!rec || typeof rec !== "object" || (rec.kv === vb && rec.kl === layout)) return;
+    rec.kv = vb;
+    rec.kl = layout;
+    localStorage.setItem(FIRST_TEST_KEY, JSON.stringify(rec));
   } catch {}
 }
 
