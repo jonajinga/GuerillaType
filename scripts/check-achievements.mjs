@@ -200,6 +200,13 @@ if (!B) {
     }
     await p.keyboard.press("Escape");
     await p.waitForTimeout(700);
+    /* On a busy machine the card can be drawn after the fixed wait:
+       give a run that was ended early up to five seconds to say why. */
+    await p.waitForFunction(() => {
+      const st = document.getElementById("tt-stage");
+      if (!st || !st.dataset.failed) return true;
+      return !!((document.getElementById("tt-failed") || {}).textContent || "").trim();
+    }, null, { timeout: 5000 }).catch(() => {});
     const out = await p.evaluate(() => ({
       failed: document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.failed || "",
       heading: (document.getElementById("tt-failed") || {}).textContent || "",
