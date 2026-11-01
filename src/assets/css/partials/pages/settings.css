@@ -7,6 +7,9 @@
 .settings__row > .field{flex:1;margin:0}
 .settings__row .toggle{margin-left:auto}
 .settings__row .field__hint{display:block;font-size:var(--fs-200);color:var(--fg-2);margin-top:.2rem}
+/* A hint shown only sometimes (the credit of the chosen recorded sound) is hidden with the attribute, which the
+   display above would otherwise overrule. */
+.settings__row .field__hint[hidden]{display:none}
 
 /* Phone-portrait: hint text wraps into a tight column on the left
    and the toggle pin on the right. Keep the toggle locked to the

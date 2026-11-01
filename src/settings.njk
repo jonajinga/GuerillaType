@@ -648,12 +648,22 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <div class="field">
         <label for="pref-soundTheme">Sound theme</label>
-        <select id="pref-soundTheme">
-          {% for s in soundThemes %}
+        {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
+        <select id="pref-soundTheme" aria-describedby="pref-soundTheme-hint">
+          {% for s in soundThemes %}{% if s.kind == "off" %}
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
-          {% endfor %}
+          {% endif %}{% endfor %}
+          <optgroup label="Made in your browser">
+            {% for s in soundThemes %}{% if s.kind == "synth" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
+          </optgroup>
+          <optgroup label="Recorded">
+            {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
+          </optgroup>
         </select>
-        <span class="field__hint">Per-keystroke audio feedback, synthesised in the browser: nothing is downloaded. Pick one and press a key in the box below to hear it.</span>
+        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one and press a key in the box below to hear it.</span>
+        {# The credit for the recorded set that is chosen, and word if
+           its file could not be loaded. Filled by settings-boot.js. #}
+        <p class="field__hint sound-credit" id="pref-soundTheme-credit" role="status" hidden></p>
         <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
       </div>
     </div>

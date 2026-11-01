@@ -444,6 +444,33 @@ if (fontPicker) {
       });
       const themeSel = document.getElementById("pref-soundTheme");
       if (themeSel) themeSel.addEventListener("change", () => S.playKey());
+      /* Under the picker: who recorded the chosen set and under which
+         license (CC BY asks for the credit where the sound is used),
+         or, when its file could not be loaded, what plays instead. */
+      const credit = document.getElementById("pref-soundTheme-credit");
+      const paintCredit = async () => {
+        if (!credit || !themeSel) return;
+        const id = themeSel.value;
+        const row = S.SOUND_THEMES.find((t) => t.id === id);
+        if (!row || row.kind !== "recorded") { credit.hidden = true; credit.textContent = ""; return; }
+        const state = await S.loadSoundSet(id);
+        if (themeSel.value !== id) return;
+        credit.textContent = "";
+        if (state === "failed") {
+          const fb = S.SOUND_THEMES.find((t) => t.id === row.fallback);
+          credit.textContent = `This set did not load, so the ${fb ? fb.name : "Click"} sound plays instead. Check your connection, then choose the set again.`;
+        } else {
+          const c = row.credit;
+          const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; a.textContent = text; return a; };
+          credit.append(
+            `Recorded by ${c.by} (`, link(c.url, c.title), " on OpenGameArt), ",
+            link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
+            ". Cut into single keys for this site.");
+        }
+        credit.hidden = false;
+      };
+      if (themeSel) themeSel.addEventListener("change", paintCredit);
+      paintCredit();
       box.addEventListener("keydown", (e) => {
         if (e.key === "Backspace") S.playMistake();
         else if (e.key.length === 1) S.playKey();

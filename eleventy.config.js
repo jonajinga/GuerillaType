@@ -239,6 +239,9 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/assets/fonts/README.md");
   eleventyConfig.ignores.add("src/assets/fonts/og/README.md");
   eleventyConfig.addPassthroughCopy("src/assets/js");
+  /* Recorded key sounds (engine/sounds.js), fetched only when a
+     profile has that set chosen. Credits: THIRD-PARTY-NOTICES.md. */
+  eleventyConfig.addPassthroughCopy("src/assets/sounds");
   /* Vendored third-party code the browser needs but npm cannot deliver:
      the satori bundle and HarfBuzz's wasm, plus their licences. Nothing
      on a page visit touches any of it -- share/local-card.js imports it

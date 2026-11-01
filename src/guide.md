@@ -370,7 +370,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 ### Sounds
 
-- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off.
+- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings of real keyboards and a typewriter; each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Type in the box under the picker to hear a theme before you keep it.
 - **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
 
 ### Theme
