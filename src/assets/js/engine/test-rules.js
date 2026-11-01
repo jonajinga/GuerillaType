@@ -94,3 +94,74 @@ export function noBestText(code, result) {
       return null;
   }
 }
+
+/* ── The setup, recorded with every run and said in words ────────────
+   A test's setup is its kind and length, its word list, its extras
+   (punctuation and numbers), its rules and the keyboard layout. The
+   list and the layout were always stored with a run; the extras and
+   the rules are stored from now on (session-recorder.js: `extras`, a
+   code, and `rule`, a word). */
+
+/* The five assists. Any of them makes a run "assisted": each can only
+   make a test easier, and an assisted test keeps bests of its own. */
+export const ASSISTS = ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation", "lazyMode"];
+
+/* The rule level, one word (the owner's decision of 1 November 2026):
+   "assisted" when any assist is on; otherwise "expert" or "master" by
+   difficulty; otherwise "standard". `cfg` is the run's settings, the
+   shape testConfig() and the practice page's runConfig() give. */
+export const RULE_WORDS = ["standard", "assisted", "expert", "master"];
+export function ruleWord(cfg) {
+  const c = cfg || {};
+  if (ASSISTS.some((k) => !!c[k])) return "assisted";
+  if (c.difficulty === "expert" || c.difficulty === "master") return c.difficulty;
+  return "standard";
+}
+
+/* The extras as stored: "p", "n", "pn", or "" for neither. */
+export function extrasCode(x) {
+  const e = x || {};
+  return `${e.punctuation ? "p" : ""}${e.numbers ? "n" : ""}`;
+}
+export function extrasWords(code) {
+  const c = String(code || "");
+  const p = c.includes("p"), n = c.includes("n");
+  return p && n ? "punctuation and numbers" : p ? "punctuation" : n ? "numbers" : "";
+}
+
+const count = (n) => Number(n).toLocaleString("en-US");
+/* A test's length in words: "60 seconds", "25 words", "medium quote". */
+export function lengthWords(mode, length) {
+  const n = Number(length);
+  if (mode === "time") return n === 1 ? "1 second" : `${count(n)} seconds`;
+  if (mode === "words") return n === 1 ? "1 word" : `${count(n)} words`;
+  if (mode === "quote") return `${length || "any"} quote`;
+  return "";
+}
+
+/* A setup in words, the way the results card and the stats page say
+   it: "60 seconds · English 1k · punctuation · assisted". The rules
+   are said only when they are not standard, and the layout only when
+   asked for (opts.layout), so the common case stays short. `listName`
+   and `layoutName` turn ids into names where the page has them. */
+export function setupWords(s, opts = {}) {
+  const setup = s || {};
+  const parts = [lengthWords(setup.mode, setup.length)];
+  if (setup.mode !== "quote" && setup.list) parts.push(opts.listName ? opts.listName(setup.list) : setup.list);
+  parts.push(extrasWords(setup.extras));
+  if (setup.rule && setup.rule !== "standard") parts.push(setup.rule);
+  if (opts.layout && setup.layout) parts.push(opts.layoutName ? opts.layoutName(setup.layout) : setup.layout);
+  const text = parts.filter(Boolean).join(" · ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/* The extras and rules of a stored run, for a table: "punctuation ·
+   assisted", or "standard" when there is nothing more to say. A run
+   recorded before these were kept has no `rule`, and gets "". */
+export function setupNote(run) {
+  const r = run || {};
+  if (typeof r.rule !== "string" || !r.rule) return "";
+  const parts = [extrasWords(r.extras)];
+  if (r.rule !== "standard") parts.push(r.rule);
+  return parts.filter(Boolean).join(" · ") || "standard";
+}

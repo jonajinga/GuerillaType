@@ -42,6 +42,7 @@ import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
 import { testFromLink, testLabel, TIMED } from "./run-link.js";
+import { ruleWord } from "../engine/test-rules.js";
 
 /* Which public piece a `src` names, as the practice page's state names
    it, so the viewer's run is filed against the same quote or book page
@@ -249,6 +250,8 @@ export class GhostTest {
       lazyMode: cfg.lazyMode,
       strictSpace: cfg.strictSpace,
     };
+    /* The viewer's rule level, kept with the run (engine/test-rules.js). */
+    this.viewerRule = ruleWord({ ...this.viewerPrefs, difficulty: cfg.difficulty });
     const t = this.test;
     const lang = this.run.model && this.run.model.lang;
     this.ghost = new HeadlessRun({ entries: this.run.entries, text: t.target, prefs: this.sharerPrefs, model: this.run.model });
@@ -379,6 +382,7 @@ export class GhostTest {
        is the viewer's own, saved like any other, and sets no personal
        best (engine/test-rules.js). */
     res.context = "link";
+    res.rule = this.viewerRule || "standard";
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
     let rec = null;
     try {

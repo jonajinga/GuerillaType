@@ -382,6 +382,20 @@ test("sessions are a union by id, newest first, capped; nothing is counted twice
   assert.equal(a.p.sessions[0].at.slice(0, 10), "2026-03-03");
 });
 
+test("a run's setup and its reason for no best travel with it, untouched by a fold", () => {
+  const a = device("devA");
+  const b = device("devB");
+  const run = { id: "s_setup", at: "2026-03-04T10:00:00.000Z", mode: "time", duration: 60, wpm: 70, acc: 97, chars: 350, correctChars: 340, ms: 60000, suspect: false, lang: "en-5k", layout: "dvorak", extras: "pn", rule: "assisted" };
+  const early = { id: "s_early", at: "2026-03-04T11:00:00.000Z", mode: "time", duration: 60, wpm: 90, acc: 98, chars: 60, correctChars: 59, ms: 6600, suspect: false, rule: "standard", noBest: "early" };
+  b.p.sessions = [early, run];
+  catchUp(a, [upload(b)]);
+  const got = Object.fromEntries(a.p.sessions.map((s) => [s.id, s]));
+  eq(got.s_setup, run, "the extras, the rule level, the list and the layout arrive as they left");
+  eq(got.s_early, early, "and so does why a run set no best");
+  const again = mergeRemote(a.p, [upload(b)], { deviceId: "devA" });
+  eq(again.sessions, a.p.sessions, "a second fold changes nothing");
+});
+
 test("a personal best is one whole run, never the best wpm glued to the best accuracy", () => {
   const x = { "time:60": { wpm: 80, acc: 97, at: "2026-03-02T10:00:00.000Z" } };
   const y = { "time:60": { wpm: 70, acc: 99, at: "2026-03-03T10:00:00.000Z" }, "time:30": { wpm: 55, acc: 90, at: "2026-03-01T00:00:00.000Z" } };

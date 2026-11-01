@@ -21,7 +21,7 @@ import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
-import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "../engine/quotes.js";
+import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -30,7 +30,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords } from "../engine/test-rules.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -681,11 +681,16 @@ function sameTarget(a, b) {
   return typeof a === "string" && a === b;
 }
 
-/* Punctuation and numbers for the two plain word tests. */
-function decorated(text) {
+/* Punctuation and numbers for the two plain word tests: the ones in
+   force for this visit. */
+function extrasNow() {
   const cfg = testConfig(getActive() || profile);
-  if (!cfg.punctuation && !cfg.numbers) return text;
-  return decorate(String(text).split(" "), { punctuation: cfg.punctuation, numbers: cfg.numbers }).join(" ");
+  return { punctuation: !!cfg.punctuation, numbers: !!cfg.numbers };
+}
+function decorated(text) {
+  const x = extrasNow();
+  if (!x.punctuation && !x.numbers) return text;
+  return decorate(String(text).split(" "), { punctuation: x.punctuation, numbers: x.numbers }).join(" ");
 }
 
 async function buildText() {
@@ -714,6 +719,9 @@ async function buildText() {
   state._isRepeat = false;
   state._repeatAsked = false;
   state._wordPractice = false;
+  /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
+     with the run; set below for the two tests that use them. */
+  state._extras = "";
   // Clear stale per-source metadata before resolving a fresh target.
   // _customMeta + _customTitle are only repopulated inside the
   // corpus-mode branches (quote/custom/idiom/parable/poem/book);
@@ -1250,10 +1258,10 @@ async function buildText() {
   adoptedFirst = false;
   if (first) {
     window.__ttFirst = null;
-    const cfg = testConfig(getActive() || profile);
+    const x = extrasNow();
     const fits = first.mode === state.mode && first.lang === state.language
       && (state.mode !== "words" || first.n === state.words)
-      && (state.mode === "zen" || (!cfg.punctuation && !cfg.numbers));
+      && (state.mode === "zen" || (!x.punctuation && !x.numbers));
     if (fits && typeof first.text === "string" && first.text) {
       loadWordlist(state.language).catch(() => {});
       adoptedFirst = true;
@@ -1265,8 +1273,9 @@ async function buildText() {
     const picker = buildPicker(list, model);
     return picker.next(60);
   }
-  if (state.mode === "words") return decorated(uniformText(list, state.words));
   if (state.mode === "zen") return uniformText(list, 50);
+  state._extras = extrasCode(extrasNow());
+  if (state.mode === "words") return decorated(uniformText(list, state.words));
   // Time mode (on tape too, which is only a way of showing it): a long
   // stream that the engine extends as the cursor nears its end.
   return decorated(uniformText(list, 80));
@@ -1411,6 +1420,9 @@ function startEngine(target) {
     strictSpace: rc.strictSpace,
   };
   modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
+  /* The rule level this run is typed under (engine/test-rules.js):
+     part of its setup, and of the key its best is kept under. */
+  state._runRule = ruleWord(rc);
   /* What "Repeat test" types again. */
   state._lastTarget = target;
 
@@ -1938,6 +1950,8 @@ function handleFinish(result) {
      a stored session has room for. */
   try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
   result.context = runContext();
+  result.rule = state._runRule || "standard";
+  result.extras = state._extras || "";
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -2866,11 +2880,9 @@ function renderResults(r) {
   const whole = Math.round(secs);
   const timeText = secs < 9.95 ? `${Math.round(secs * 10) / 10}s`
     : whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-  /* The kind of test, its length and its word list. A words test is as
-     long as its words, not its timer. */
-  const length = (r.mode === "time" || r.mode === "tape") && r.duration ? `${r.duration}s`
-    : r.mode === "words" && state.words ? `${state.words} words` : "";
-  const testLine = [r.mode, length, r.lang, r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
+  /* The run's setup in words: "60 seconds · English 1k · punctuation",
+     with the rules when they are not standard. */
+  const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
   const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
 
@@ -3030,7 +3042,7 @@ function renderResults(r) {
         <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
         <div class="results__metric" data-tip="How long you typed, from your first key to the end, leaving out any pause."><span class="results__value">${timeText}</span><span class="results__label">time</span></div>
       </div>
-      <p class="results__meta" data-tip="The kind of test, its length and its word list.">${htmlEscape(testLine)}</p>
+      <p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>
       ${segLine}
     </div>
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ""}
@@ -3187,6 +3199,45 @@ function renderResults(r) {
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
+}
+
+/* What a run was, in words, for the line under the speed on its card
+   (engine/test-rules.js, setupWords): a test by its setup ("60 seconds
+   · English 1k · punctuation · assisted"), anything else by what it
+   is, with the rules when they are not standard. A list is named as
+   the word list picker names it. */
+function setupLineFor(r) {
+  const rule = r.rule && r.rule !== "standard" ? r.rule : "";
+  const listName = (id) => {
+    let opt = null;
+    try { opt = document.querySelector(`#tt-wordlist option[value="${CSS.escape(id || "")}"]`); } catch {}
+    return opt ? opt.textContent.trim() : id;
+  };
+  const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
+  const plainRun = !activeChallenge && !state._wordPractice && (ranked || plainTest());
+  if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote")) {
+    return setupWords({
+      mode: r.mode,
+      length: r.mode === "time" ? r.duration : r.mode === "words" ? state.words : quoteBucket({ text: target }),
+      list: state.language,
+      extras: state._extras || "",
+      rule: r.rule,
+    }, { listName });
+  }
+  let what;
+  if (activeChallenge) what = "Challenge";
+  else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
+  else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
+  else if (state.drillId) what = "Drill";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : "Book";
+  else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
+  else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
+  else if (state.mode === "custom") {
+    const kind = state._customMeta && state._customMeta.kind;
+    what = kind === "quote" || kind === "idiom" || kind === "poem" || kind === "parable" ? kind.charAt(0).toUpperCase() + kind.slice(1) : "Your text";
+  } else if (state.mode === "idiom" || state.mode === "poem" || state.mode === "parable") what = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+  else what = "Practice";
+  return [what, rule].filter(Boolean).join(" · ");
 }
 
 /* The words of a finished run that are worth another go.

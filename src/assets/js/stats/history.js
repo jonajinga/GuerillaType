@@ -25,6 +25,7 @@ import { htmlEscape } from "../util/dom.js";
 import { localDayIso } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
+import { setupNote } from "../engine/test-rules.js";
 
 export const PAGE_SIZE = 50;
 export const PRESETS_MAX = 8;
@@ -46,6 +47,7 @@ const COLUMNS = [
   ["chars", "chars", "r"],
   ["cs", "c / i / e / m", "r"],
   ["pb", "best", "l"],
+  ["setup", "Setup", "l"],
 ];
 
 /* One row per stored session, with the derived fields the table sorts
@@ -84,6 +86,14 @@ export function buildRows(sessions) {
       cs,
       suspect: !!s.suspect,
       tags: cleanTags(s.tags),
+      /* The rest of the setup (engine/test-rules.js): the extras and the
+         rule level, in words, and why the run set no best. A run from
+         before they were kept has no `rule`, and its setup reads
+         "not kept". */
+      setup: setupNote(s),
+      rule: typeof s.rule === "string" ? s.rule : "",
+      extras: typeof s.rule === "string" && (s.mode === "time" || s.mode === "words") ? String(s.extras || "") : null,
+      noBest: typeof s.noBest === "string" ? s.noBest : "",
       pb: false,
     };
   });
@@ -160,6 +170,7 @@ export function sortRows(rows, key, dir) {
     if (k === "csSum") return r.cs ? r.cs[1] + r.cs[2] + r.cs[3] : null;
     if (k === "pb") return r.pb ? 1 : 0;
     if (k === "len") return r.len || null;
+    if (k === "setup") return r.setup || null;
     return r[k];
   };
   return rows.slice().sort((a, b) => {
@@ -185,7 +196,7 @@ export function sortRows(rows, key, dir) {
    =HYPERLINK that sends the row to somebody's server. Numbers are
    left alone, so a negative number stays a number. */
 export function toCsv(rows) {
-  const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", "wpm", "raw", "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged", "tags"];
+  const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", "wpm", "raw", "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged", "tags", "punctuation", "numbers", "rules", "no_best"];
   const cell = (v) => {
     if (v === null || v === undefined) return "";
     let s = String(v);
@@ -201,6 +212,11 @@ export function toCsv(rows) {
       r.pb ? 1 : 0, r.suspect ? 1 : 0,
       // Tag ids, space-separated: slugs from a fixed list, so no quoting.
       (r.tags || []).join(" "),
+      // The setup, where the run kept it: 1 or 0 for a timed or word
+      // run's extras, the rule level, and why it set no best.
+      r.extras == null ? "" : r.extras.includes("p") ? 1 : 0,
+      r.extras == null ? "" : r.extras.includes("n") ? 1 : 0,
+      r.rule || "", r.noBest || "",
     ].map(cell).join(","));
   }
   return lines.join("\r\n") + "\r\n";
@@ -385,6 +401,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="r">${r.chars}</td>
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A run recorded before these were kept says not kept.">${csText}</td>
       <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest clean run of this mode, length and list among the runs kept here.">best</span>' : ""}</td>
+      <td class="history__setup">${r.setup ? htmlEscape(r.setup) : '<span class="muted" data-tip="This run was recorded before its extras and rules were kept.">not kept</span>'}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
     </tr>`;
   }

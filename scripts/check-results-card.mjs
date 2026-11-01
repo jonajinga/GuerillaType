@@ -9,6 +9,8 @@
         the four buttons (Next test, Repeat, Practice my mistakes,
         Share), all inside the window and none under the sticky header
         or the practice bar, with no scrolling of our own.
+     The line under the speed says the setup in words ("10 words ·
+     English 1k"), on the first screen, at every size.
      B. The card is about one screen tall: with Details closed it is no
         taller than the window.
      C. New achievements are one line, "N new achievements", closed,
@@ -128,6 +130,16 @@ for (const size of [
   chk(JSON.stringify(s.labels) === JSON.stringify(["Next test", "Repeat", "Practice my mistakes", "Share"]),
     `A. ${size.name}: four buttons, in order: Next test, Repeat, Practice my mistakes, Share`, JSON.stringify(s.labels));
   chk(!!s.primary && s.primary.primary && s.primary.keys === "Enter", `A. ${size.name}: Next test is the first action, on Enter`, JSON.stringify(s.primary));
+  const setupLine = await p.evaluate(() => {
+    const el = document.getElementById("tt-setup-line");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent.trim(), top: r.top, bottom: r.bottom, h: r.height, fs: parseFloat(getComputedStyle(el).fontSize) };
+  });
+  chk(!!setupLine && setupLine.text === "10 words · English 1k", `A. ${size.name}: the line under the speed says the setup in words`, JSON.stringify(setupLine));
+  chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2, `A. ${size.name}: on one line, on the first screen`, JSON.stringify(setupLine));
+  const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
+  chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
   chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^[\d.:]+s?$/.test(s.timeText || ""),
     `A. ${size.name}: speed, accuracy and time read as numbers`, JSON.stringify([s.speedText, s.accText, s.timeText]));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);

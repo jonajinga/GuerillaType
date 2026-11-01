@@ -25,6 +25,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - When a test sets no best, the results card says why in the line under its heading, and what would set one: "Ended early, so this run sets no best. Finish a test to set one." An idle test says how long the keyboard was quiet.
 - Five-minute mile and the other long-run achievements go by the time a run took, not the length it was set to, so a five-minute test ended after 20 seconds no longer earns one.
 - The pace cursor's "best" leaves out runs that set no best.
+- Every run now keeps its whole setup: besides its word list and keyboard layout, its punctuation and numbers, and its rules, as one of four words: standard, assisted (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode on), expert or master.
+- The results card says what the run was, in words: "60 seconds · English 1k · punctuation", with the rules when they are not standard. It used to say "time · 60s · en-1k".
+- History on the stats page has a Setup column, and its CSV adds punctuation, numbers, rules and why a run set no best. A run from before says its setup was not kept.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

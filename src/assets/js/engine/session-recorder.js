@@ -12,7 +12,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isCustomBookSlug } from "./book-structure.js";
 import { xpBreakdown, levelFor } from "./xp.js";
 import { bucket as quoteBucket } from "./quotes.js";
-import { noBestReason, TEST_MODES } from "./test-rules.js";
+import { noBestReason, TEST_MODES, RULE_WORDS } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -159,6 +159,14 @@ export function recordSession(result, modelSerialized, link) {
     if (four.some((n) => n > 0)) entry.cs = four;
   }
   if (link) entry.link = linkRecord(result, link);
+  /* The rest of the setup (engine/test-rules.js): the rule level, one
+     word, on every run, since every run is typed under some rules; and
+     the extras, "p", "n" or "pn", on a timed or word run that had any,
+     the only two that draw from the word list with them. The list and
+     the layout are above. A run recorded before these existed has no
+     `rule`, and the stats page says its setup was not kept. */
+  if (RULE_WORDS.includes(result.rule)) entry.rule = result.rule;
+  if ((entry.mode === "time" || entry.mode === "words") && /^p?n?$/.test(result.extras || "") && result.extras) entry.extras = result.extras;
   /* Why this run sets no personal best, when it sets none
      (engine/test-rules.js): ended early, paused, idle at the end, a
      repeat, shorter than the floor, from a link, ranked, or practice.

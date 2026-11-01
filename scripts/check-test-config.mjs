@@ -642,6 +642,18 @@ console.log("\nP. what sets a best");
   r = await lastRun();
   chk(!!r && r.mode === "words" && r.noBest === "practice" && await bests() === bb && await line() === null, "P. a challenge typed to its end sets no test best", JSON.stringify(r));
 
+  // The setup, kept with the run and said on the card.
+  await open(WORDS, { forgiveErrors: true }, { punctuation: true });
+  await type(await target(), SLOW);
+  await settle();
+  const kept = await page.evaluate(async () => { const s = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { extras: s.extras || null, rule: s.rule || null }; });
+  chk(kept.extras === "p" && kept.rule === "assisted", "P. a run keeps its extras and its rule level", JSON.stringify(kept));
+  chk(await page.textContent("#tt-setup-line") === "10 words · English 1k · punctuation · assisted", "P. and the card says its setup in words", await page.textContent("#tt-setup-line"));
+  await open(WORDS, { difficulty: "expert" });
+  await type(await target(), SLOW);
+  await settle();
+  chk(await page.textContent("#tt-setup-line") === "10 words · English 1k · expert", "P. a harder rule level is said too", await page.textContent("#tt-setup-line"));
+
   // Zen: practice by its mode, and nothing extra stored on the run.
   await open("/practice/?mode=zen");
   bb = await bests();

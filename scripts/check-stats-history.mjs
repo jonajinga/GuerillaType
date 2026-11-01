@@ -5,8 +5,9 @@
    (never the raw localStorage key), a third of them in the shape the
    recorder wrote before `cs` existed, then checks the filters, the
    sort, the paging, the presets round trip through
-   preferences.historyPresets, the CSV download, the histogram, and
-   that a thousand rows render in reasonable time.
+   preferences.historyPresets, the CSV download, the histogram, the
+   Setup column (extras and rule level, "not kept" for older runs),
+   and that a thousand rows render in reasonable time.
 
    Run against a static build: BASE_URL=http://localhost:8765 node
    scripts/check-stats-history.mjs */
@@ -49,8 +50,14 @@ function synth(n, startDay = Date.UTC(2026, 0, 1)) {
     };
     if (mode === "words") s.link = { v: 1, exact: {}, words: WORDS[i % 2] };
     if (mode === "time") s.link = { v: 1, exact: {}, dur: s.duration };
-    /* Every third row is an old record: no cs, no ms, no link. */
-    if (i % 3 === 0) { delete s.link; delete s.ms; } else s.cs = [chars - 12, 4, 3, 5];
+    /* Every third row is an old record: no cs, no ms, no link, and no
+       setup. The rest keep their rule level, and every fifth of them
+       was assisted, with punctuation on a timed or word run. */
+    if (i % 3 === 0) { delete s.link; delete s.ms; } else {
+      s.cs = [chars - 12, 4, 3, 5];
+      s.rule = i % 5 === 0 ? "assisted" : "standard";
+      if (i % 5 === 0 && (mode === "time" || mode === "words")) s.extras = "p";
+    }
     out.push(s);
   }
   return out.reverse(); // newest first, as the recorder keeps them
@@ -99,6 +106,8 @@ const read = () => p.evaluate(() => {
     wpms: rows.map((r) => Number(r.children[4].textContent)),
     modes: rows.map((r) => r.children[1].textContent.trim()),
     cs: rows.map((r) => r.children[9].textContent.trim()),
+    setup: rows.map((r) => r.children[11].textContent.trim()),
+    head: [...root.querySelectorAll("[data-history-table] thead th")].map((t) => t.textContent.trim()),
     pbs: rows.filter((r) => r.hasAttribute("data-pb")).length,
     bars: root.querySelectorAll("[data-histogram] rect").length,
     histNote: (root.querySelector("[data-histogram-note]") || {}).textContent || "",
@@ -117,6 +126,9 @@ chk(g.pageInfo === "1 to 50 of 300", "the pager says where we are, in words and 
 chk(g.sortState.join() === "at:descending", "sorted newest first by default", g.sortState.join());
 chk(g.first && g.first[0].length > 6, "the first row carries a date", String(g.first && g.first[0]));
 chk(g.cs.some((c) => c === "not kept") && g.cs.some((c) => /\d+ \/ \d+ \/ \d+ \/ \d+/.test(c)), "old rows say the character counts were not kept (no dash, which a screen reader reads as \"dash\"), new rows show the four numbers", g.cs.slice(0, 4).join(" | "));
+chk(g.head[11] === "Setup", "a Setup column", g.head.join("|"));
+chk(g.setup.some((c) => c === "not kept") && g.setup.some((c) => c === "standard") && g.setup.some((c) => c === "punctuation · assisted"),
+  "it says a run's extras and rule level in words, standard when there is nothing more, and not kept for a run from before", [...new Set(g.setup)].join(" | "));
 chk(g.bars >= 4, "the histogram has bars", String(g.bars));
 chk(/wpm per bar/.test(g.histNote), "and says how wide a bar is", g.histNote);
 chk(g.pbs >= 0, "best markers are drawn without error");
@@ -290,6 +302,9 @@ chk(lines[0].startsWith("id,at,day,mode,list,layout,length,elapsed_ms,wpm"), "he
 chk(lines.length === 76, "75 filtered rows, every page, not just the one on screen", String(lines.length));
 chk(lines.slice(1).every((l) => l.split(",")[3] === "time"), "every exported row is a timed run");
 chk(lines.some((l) => /,4,3,5,/.test(l)) && lines.some((l) => /,,,,/.test(l)), "character counts where kept, blanks where not");
+chk(lines[0].endsWith(",tags,punctuation,numbers,rules,no_best"), "the setup columns close the header", lines[0].slice(-60));
+chk(lines.some((l) => l.endsWith(",1,0,assisted,")) && lines.some((l) => l.endsWith(",0,0,standard,")) && lines.some((l) => l.endsWith(",,,,")),
+  "each row's extras and rule level where kept, blanks where not", lines.slice(1, 4).map((l) => l.slice(-24)).join(" | "));
 
 console.log("\n## A thousand runs");
 const ms = await seed(synth(1000));
@@ -318,7 +333,7 @@ const a11y = await p.evaluate(() => {
     live: !!root.querySelector("[data-history-count][aria-live]"),
   };
 });
-chk(a11y.buttons === 11, "eleven sortable headers, each a real button", String(a11y.buttons));
+chk(a11y.buttons === 12, "twelve sortable headers, each a real button (Setup is the twelfth)", String(a11y.buttons));
 chk(a11y.labelled && a11y.nav && a11y.live, "fields are labelled, the pager is a nav, the count is a live region");
 
 console.log("\n## Empty profile");

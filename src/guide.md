@@ -308,7 +308,7 @@ Under the numbers, the results card draws your speed second by second. The solid
 
 ### History
 
-Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. Failed runs are never saved, so they are not in History.
+Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. The Setup column says a run's extras and its rules, such as "punctuation · assisted", or "standard" when there is nothing more to say; a run from before these were kept says "not kept". Failed runs are never saved, so they are not in History.
 
 ### Recent runs
 
