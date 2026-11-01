@@ -149,7 +149,7 @@ const KEYWORDS = {
   "settings-theme-row": "color colour palette dark light mode appearance preset favorite star",
   "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
   "pref-randomTheme": "random shuffle surprise",
-  "pref-background": "wallpaper background picture image painting art",
+  "pref-background": "wallpaper background picture image painting art museum print textile pattern photo gallery",
   "pref-backgroundDim": "wallpaper background dim darken",
   "pref-backgroundBlur": "wallpaper background blur soften",
   "pref-capsLockWarning": "caps lock capitals uppercase warning",

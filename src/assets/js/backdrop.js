@@ -111,12 +111,12 @@ function showPicture(b) {
   img.alt = "";
   img.decoding = "async";
   img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
-  /* The first source that matches wins: AVIF before JPEG, and the tall
-     cut on a screen taller than it is wide. */
+  /* The first source that matches wins: the tall cut on a screen taller
+     than it is wide, then the wide one. A browser without AVIF takes the
+     one JPEG, the wide cut, which the page crops to fit. */
   picture.append(
     source("image/avif", "(orientation: portrait)", f.tallAvif),
     source("image/avif", "", f.wideAvif),
-    source("image/jpeg", "(orientation: portrait)", f.tallJpg),
     img,
   );
   img.src = f.wideJpg;
