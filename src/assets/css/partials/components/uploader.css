@@ -100,12 +100,12 @@
 .saved-item__rename[hidden]{display:none}
 .saved-item__renamefield{flex:1 1 9rem;width:auto;min-width:0;min-height:0;padding:.35rem .5rem;font-size:var(--fs-300)}
 
-.saved-item__pin,.saved-item__sample{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.saved-item__pin{color:var(--bg-0);background:var(--fg-0)}
+.saved-item__pin,.saved-item__sample{padding:.05rem .4rem;font-size:var(--fs-200);font-weight:600;font-family:var(--font-sans);white-space:nowrap}
+.saved-item__pin{color:var(--bg-0);background:var(--fg-0);text-transform:none;letter-spacing:normal}
 /* Borders, not fills: SAMPLE is informational, not an active/pinned
    state, so it gets the badge treatment (badges.css .badge) instead
    of the pin's inverted fill. */
-.saved-item__sample{color:var(--fg-1);background:transparent;border:1px solid var(--rule)}
+.saved-item__sample{color:var(--fg-1);background:transparent;border:1px solid var(--rule);text-transform:none;letter-spacing:normal}
 
 /* Segment picker. A 600-page import is thousands of segments, so the
    open card takes the full grid width and pages through them rather
@@ -130,3 +130,8 @@
 .seg-picker__pager{display:flex;gap:var(--space-2);align-items:center;justify-content:space-between;flex-wrap:wrap}
 .seg-picker__page{color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
 .saved-item__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.saved-item{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.saved-item__sample{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}

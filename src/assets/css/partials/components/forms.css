@@ -26,3 +26,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--fg-0)}
 .contact-status--pending{color:var(--fg-2)}
 .contact-status--ok{color:var(--good)}
 .contact-status--bad{color:var(--bad)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="number"],input[type="password"],select,textarea{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}

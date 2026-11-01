@@ -126,12 +126,104 @@ const CSS_ORDER = [
   "pages/leaderboards.css",
   "components/social.css",
   "components/analytics-charts.css",
-  /* The flat and quiet look (31 October 2026), loaded after everything
-     it restyles; folded into each component's own file with the
-     stylesheet split (plans/app.md, building step 8). */
-  "look.css",
   "print.css",
 ];
+
+/* The stylesheet split (plans/app.md, building step 8; 1 November 2026).
+
+   Every page used to block its first paint on all of CSS_ORDER, 312 KB
+   (53 KB compressed), of which the page partials, used one page at a
+   time, were about half. Now global.css holds everything except the
+   partials named in PAGE_BUNDLES, and each kind of page links one more
+   stylesheet, /assets/css/page-<name>.css, with the partials it uses.
+
+   The cascade is exactly what it was. A bundle holds its partials and,
+   after them, a copy of every partial that is not a page partial and
+   comes later in CSS_ORDER (components/xp.css, social.css,
+   analytics-charts.css and print.css), in CSS_ORDER's order. So
+   for any two rules on a page, the later one in CSS_ORDER is still the
+   later one in what the browser reads, and wins as it always did; the
+   duplicated rules are identical to the ones in global.css. look.css,
+   which came last and overrode every partial it restyled, is folded into
+   those partials, so it no longer rides in every bundle. A page whose
+   address matches no rule below gets the "all" bundle, every page
+   partial: a new page can look wrong only by being slower, never by
+   losing its styles.
+
+   Which partials a kind of page uses was measured in a browser, every
+   kind of page and its states (a game started, a test finished and its
+   Details open, the stats page with runs in it), by testing each rule's
+   selector against the page. Generic class names tie stats.css to the
+   quotes index, the games index and the supporters walls, so their
+   bundles carry it. */
+const PAGE_BUNDLES = {
+  practice: ["pages/practice.css"],
+  game: ["pages/game.css", "pages/race.css", "pages/boss.css", "pages/snake.css", "pages/storm.css", "pages/story.css",
+    "pages/tetris.css", "pages/hangman.css", "pages/memory.css", "pages/bigrams.css"],
+  games: ["pages/games.css", "pages/stats.css"],
+  corpus: ["pages/stats.css", "pages/quotes.css", "pages/corpus-detail.css", "pages/library.css", "pages/contribute.css"],
+  item: ["pages/corpus-detail.css", "pages/library.css"],
+  wordlists: ["pages/wordlists.css"],
+  stats: ["pages/stats.css"],
+  settings: ["pages/settings.css"],
+  custom: ["pages/custom.css"],
+  contact: ["pages/contact.css"],
+  lessons: ["pages/lessons.css"],
+  drills: ["pages/drills.css", "pages/contribute.css"],
+  challenges: ["pages/challenges.css"],
+  support: ["pages/contribute.css"],
+  walls: ["pages/stats.css"],
+  article: ["pages/article.css"],
+  notfound: ["pages/404.css"],
+};
+/* Every page partial is one: none stays in global.css. */
+const PAGE_PARTIALS = new Set(CSS_ORDER.filter((f) => f.startsWith("pages/")));
+PAGE_BUNDLES.all = [...PAGE_PARTIALS];
+const CORE_ORDER = CSS_ORDER.filter((f) => !PAGE_PARTIALS.has(f));
+function bundleOrder(name) {
+  const own = new Set(PAGE_BUNDLES[name]);
+  const first = CSS_ORDER.findIndex((f) => own.has(f));
+  return CSS_ORDER.filter((f, i) => i >= first && (own.has(f) || !PAGE_PARTIALS.has(f)));
+}
+/* The bundle for a page's address; "" for a page with no page partial. */
+const PAGE_CSS_RULES = [
+  [/^\/(practice\/)?$/, "practice"],
+  [/^\/practice\/(game|race|boss|snake|storm|story|tetris|hangman|memory|bigrams)\/$/, "game"],
+  [/^\/games\/$/, "games"],
+  [/^\/(library|quotes|poetry|idioms|parables)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables)\/[^/]+\/$/, "item"],
+  [/^\/wordlists\//, "wordlists"],
+  [/^\/stats\/$/, "stats"],
+  [/^\/settings\/$/, "settings"],
+  [/^\/custom\/$/, "custom"],
+  [/^\/contact\/$/, "contact"],
+  [/^\/lessons\/$/, "lessons"],
+  [/^\/drills\/$/, "drills"],
+  [/^\/challenges\/$/, "challenges"],
+  [/^\/support\/$/, "support"],
+  [/^\/(supporters|reviews|thanks-wall)\/$/, "walls"],
+  [/^\/(about|guide|license|contact-thanks)\/$/, "article"],
+  [/^\/(404\.html|s\/)$/, "notfound"],
+  [/^\/(faq|privacy|terms|sitemap|search|inbox|offline|why-contribute|r|sw-reset)\/$/, ""],
+];
+export function pageCssFor(url) {
+  const u = String(url || "");
+  for (const [re, name] of PAGE_CSS_RULES) if (re.test(u)) return name;
+  return "all";
+}
+function minifyCss(filename, css) {
+  if (process.env.NODE_ENV === "development") return css;
+  try {
+    return lightningcss.transform({ filename, code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
+  } catch (err) {
+    console.warn(`[lightningcss] ${filename} minify failed:`, err?.message || err);
+    return css;
+  }
+}
+const readPartial = (partial) => {
+  const full = path.join(CSS_DIR, partial);
+  return fs.existsSync(full) ? `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n` : "";
+};
 
 export default function (eleventyConfig) {
   // Passthrough
@@ -210,6 +302,20 @@ export default function (eleventyConfig) {
     eleventyConfig.addPlugin(pluginTinyHtml);
   }
 
+  /* The page bundles (see PAGE_BUNDLES above): written once the build
+     is done, beside global.css, and named by base.njk through pageCss. */
+  eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
+  eleventyConfig.on("eleventy.after", async () => {
+    try {
+      const dir = path.resolve("_site/assets/css");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const name of Object.keys(PAGE_BUNDLES)) {
+        const css = bundleOrder(name).map(readPartial).join("\n");
+        fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
+      }
+    } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+  });
+
   // CSS concatenation + minification
   eleventyConfig.addTemplateFormats("css");
   eleventyConfig.addExtension("css", {
@@ -224,10 +330,9 @@ export default function (eleventyConfig) {
           if (process.env.NODE_ENV === "development") return css;
           return lightningcss.transform({ filename: "fonts.css", code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
         }
-        const concatenated = CSS_ORDER.map((partial) => {
-          const full = path.join(CSS_DIR, partial);
-          if (!fs.existsSync(full)) return "";
-          const text = `/* ${partial} */\n${fs.readFileSync(full, "utf8")}\n`;
+        const concatenated = CORE_ORDER.map((partial) => {
+          const text = readPartial(partial);
+          if (!text) return "";
           /* The theme presets follow the base tokens so they cascade over
              them, and precede every component partial so components see
              the preset values. */

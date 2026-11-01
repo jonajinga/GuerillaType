@@ -31,8 +31,7 @@
 .live-kb__lbl{
   font-family:var(--font-mono);font-size:18px;
   fill:var(--fg-1);dominant-baseline:central;
-  pointer-events:none;text-transform:uppercase;font-weight:500;
-}
+  pointer-events:none;font-weight:500;text-transform:none;letter-spacing:normal}
 .live-kb__lbl--big{font-size:22px;fill:var(--fg-0)}
 .live-kb__key.is-next .live-kb__cap{
   fill:var(--bg-3);

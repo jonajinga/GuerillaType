@@ -8,3 +8,10 @@
 .challenge-card__goal{display:flex;gap:.4rem;flex-wrap:wrap;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .challenge-card__goal span{padding:.1em .4em;border:1px solid var(--rule);background:var(--bg-2)}
 .challenge-card__best{margin-top:auto;padding-top:var(--space-2);border-top:1px solid var(--rule);color:var(--fg-2);font-size:var(--fs-200);font-family:var(--font-sans)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.challenge-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+a.challenge-card:hover{background:var(--bg-2);border-color:transparent}
+.challenge-card__goal span{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
+.challenge-card__goal span{border-radius:var(--radius-sm)}

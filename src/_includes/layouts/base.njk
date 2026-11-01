@@ -88,6 +88,10 @@ document.documentElement.setAttribute("data-theme", t);
 {%- if headScript %}
 {% include headScript %}{% endif %}
 <link rel="stylesheet" href="/assets/css/global.css?v={{ cssVersion }}">
+{#- The page's own partials (eleventy.config.js, PAGE_BUNDLES), after the
+    shared sheet. A page that matches no rule there gets them all. -#}
+{%- set pageCssName = page.url | pageCss %}{% if pageCssName %}
+<link rel="stylesheet" href="/assets/css/page-{{ pageCssName }}.css?v={{ cssVersion }}">{% endif %}
 {#- Data a page's script will fetch first, named in its front matter
     (preloadData: ["/data/quotes.json"]), so the fetch starts with the
     page instead of after the script chain has loaded. The page's

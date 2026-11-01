@@ -26,11 +26,13 @@
   border:1px solid var(--rule);
 }
 .stats-level__label{
-  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);
-  text-transform:uppercase;letter-spacing:.14em;
-}
+  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .stats-level__value{font-family:var(--font-body);font-size:var(--fs-700);line-height:1;font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-level__body{display:flex;flex-direction:column;gap:.35rem;flex:1 1 16rem;min-width:0}
 .stats-level__line{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .stats-level__sub{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.stats-level{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}

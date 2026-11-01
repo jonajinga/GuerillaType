@@ -47,3 +47,13 @@ a.btn--primary,a.btn--primary:visited{color:var(--bg-0)}
 .btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;pointer-events:none}
 
 .site-footer a.btn--primary{color:var(--bg-0)}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.btn{border:1px solid transparent;background:var(--bg-2);color:var(--fg-0);border-radius:var(--radius);letter-spacing:0;font-weight:var(--fw-medium)}
+.btn:hover,.btn:focus-visible{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
+.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--primary:hover,.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}
+.btn--small{border-radius:var(--radius-sm)}
+.btn--small.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--small.btn--primary:hover,.btn--small.btn--primary:focus-visible{background:var(--accent-deep);color:var(--bg-0)}

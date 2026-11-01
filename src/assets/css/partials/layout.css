@@ -30,9 +30,7 @@
 
 .page__eyebrow{
   font-family:var(--font-sans);font-size:.75rem;
-  letter-spacing:.16em;text-transform:uppercase;
-  color:var(--fg-2);margin:0 0 var(--space-2);font-weight:var(--fw-semibold);
-}
+  color:var(--fg-2);margin:0 0 var(--space-2);font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
 
 /* Long-form prose pages (roadmap, why-contribute, essays). The
    reading column is capped near 68 characters; headings get
@@ -63,3 +61,10 @@
 .prose strong{color:var(--fg-0);font-weight:var(--fw-bold)}
 .prose img{margin-block:1.5em}
 .prose hr{border:0;border-top:1px solid var(--rule);margin:2.5em 0}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.page__head{margin-bottom:var(--space-6);padding-bottom:var(--space-5)}
+.page__head h1:last-child{margin-bottom:0}
+.page__head .lessons-reading{margin-top:var(--space-2)}
+.page__head{border-bottom-color:var(--rule-soft)}

@@ -47,7 +47,6 @@
 }
 .article-toc__title{
   font-family:var(--font-sans);font-size:.75rem;
-  text-transform:uppercase;letter-spacing:.16em;
   color:var(--fg-2);font-weight:var(--fw-semibold);
   margin-bottom:.6rem;padding-bottom:.45rem;border-bottom:1px solid var(--rule);
 }
@@ -79,7 +78,7 @@
 .article-body li{margin-bottom:.4em}
 .article-body table{width:100%;border-collapse:collapse;margin:var(--space-4) 0;font-size:var(--fs-300)}
 .article-body th,.article-body td{padding:.55rem .8rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
-.article-body th{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.article-body th{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:500;text-transform:none;letter-spacing:normal}
 .article-body figure{margin:var(--space-5) 0}
 .article-body figcaption{font-size:var(--fs-200);color:var(--fg-2);margin-top:.4em}
 
@@ -94,8 +93,7 @@
    behavior site-wide. */
 .article-toc__title{
   display:flex;align-items:center;justify-content:space-between;
-  cursor:pointer;user-select:none;
-}
+  cursor:pointer;user-select:none;text-transform:none;letter-spacing:normal}
 .article-toc__title::after{
   content:"−";
   display:inline-flex;align-items:center;justify-content:center;
@@ -144,10 +142,8 @@
 .sitemap-section > p{margin:.4rem 0;color:var(--fg-2)}
 .sitemap-section > h3{
   margin:var(--space-3) 0 .4rem;
-  font-size:.75rem;font-family:var(--font-sans);
-  text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);
-  font-weight:var(--fw-semibold);
-}
+  font-size:.75rem;font-family:var(--font-sans);color:var(--fg-2);
+  font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
 .sitemap-section li{margin:.25rem 0;line-height:1.45;color:var(--fg-1)}
 .sitemap-section li::marker{color:var(--fg-2)}
 .sitemap-section a{color:var(--fg-1);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--rule)}
@@ -196,4 +192,10 @@
   padding:var(--space-3) var(--space-4);background:transparent;border:1px solid var(--rule);border-radius:0;
 }
 .stat-row__cell strong{display:block;font-family:var(--font-display);font-size:var(--fs-600);color:var(--fg-0);font-weight:var(--fw-semibold);line-height:1}
-.stat-row__cell span{display:block;font-family:var(--font-sans);color:var(--fg-2);font-size:.75rem;font-weight:var(--fw-semibold);text-transform:uppercase;letter-spacing:.16em;margin-top:.4em}
+.stat-row__cell span{display:block;font-family:var(--font-sans);color:var(--fg-2);font-size:.75rem;font-weight:var(--fw-semibold);margin-top:.4em;text-transform:none;letter-spacing:normal}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.article-body{font-family:var(--font-reading)}
+.article-head h1:last-child{margin-bottom:0}
+.article-head{margin-bottom:var(--space-6)}

@@ -27,11 +27,9 @@
 .game-card__tag{
   display:inline-block;margin-left:.4rem;
   font-family:var(--font-sans);font-size:.7rem;
-  letter-spacing:.14em;text-transform:uppercase;
   padding:.15rem .45rem;border:1px solid var(--rule);
   border-radius:var(--radius);color:var(--fg-2);font-weight:600;
-  vertical-align:middle;
-}
+  vertical-align:middle;text-transform:none;letter-spacing:normal}
 .game-card__desc{
   color:var(--fg-1);margin:0;line-height:1.5;font-size:var(--fs-300);
 }
@@ -42,9 +40,7 @@
 }
 .game-card__meta strong{
   color:var(--fg-2);font-weight:600;
-  letter-spacing:.12em;text-transform:uppercase;
-  font-size:.7rem;margin-right:.4rem;display:inline-block;min-width:6em;
-}
+  font-size:.7rem;margin-right:.4rem;display:inline-block;min-width:6em;text-transform:none;letter-spacing:normal}
 .game-card .btn{margin-top:auto;align-self:flex-start}
 
 /* Personal-best chip on each game card. Painted at boot by an
@@ -60,9 +56,7 @@
 .game-card__best[hidden]{display:none}
 .game-card__best-label{
   font-family:var(--font-sans);font-size:.7rem;
-  letter-spacing:.16em;text-transform:uppercase;
-  color:var(--fg-2);font-weight:600;
-}
+  color:var(--fg-2);font-weight:600;text-transform:none;letter-spacing:normal}
 .game-card__best-score{
   font-family:var(--font-display);font-size:var(--fs-500);
   font-weight:500;color:var(--accent);line-height:1;
@@ -101,3 +95,8 @@
 
 /* A Lucide icon (src/assets/img/icons/), drawn in the card's ink. */
 .game-card__icon .icon{width:32px;height:32px;stroke-width:1.75}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.game-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+a.game-card:hover{background:var(--bg-2);border-color:transparent}

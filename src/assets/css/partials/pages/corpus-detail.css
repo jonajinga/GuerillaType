@@ -36,12 +36,9 @@
 .corpus-page__done[hidden]{display:none}
 .corpus-page__done{
   display:inline-block;margin:var(--space-3) 0 0;
-  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);
-  letter-spacing:.1em;
-  text-transform:uppercase;color:var(--good);
+  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--good);
   border:1px solid var(--good);border-radius:0;
-  padding:.2rem .55rem;
-}
+  padding:.2rem .55rem;text-transform:none;letter-spacing:normal}
 
 /* The text itself. `pre-wrap` on every variant: a parable's source
    keeps its paragraph breaks and a quote may carry a line break the
@@ -96,8 +93,7 @@
 .corpus-page__moral em,
 .corpus-page__meaning strong{
   color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);
-  font-size:.72em;letter-spacing:.14em;text-transform:uppercase;margin-right:.45em;
-}
+  font-size:.72em;margin-right:.45em;text-transform:none;letter-spacing:normal}
 
 .corpus-page__actions{
   display:flex;gap:.5rem;flex-wrap:wrap;
@@ -143,3 +139,7 @@
    about 0.19 on a phone (Lighthouse, 31 October). */
 #corpus-list:empty,
 #quotes-list:empty{min-height:100vh}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.poem-line,.corpus-page__body,.corpus-page__text,.corpus-page__moral{font-family:var(--font-reading)}

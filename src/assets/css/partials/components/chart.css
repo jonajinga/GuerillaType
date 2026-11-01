@@ -1,5 +1,5 @@
 .chart{width:100%;background:transparent;border:1px solid var(--rule);padding:var(--space-3)}
-.chart__title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em}
+.chart__title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .chart__svg{width:100%;display:block}
 .chart__line{fill:none;stroke:var(--accent);stroke-width:1.5}
 .chart__area{fill:var(--accent);opacity:.12}
@@ -36,11 +36,10 @@
 .char-table tbody tr:last-child td{border-bottom:0}
 .char-table tbody tr:hover{background:var(--bg-2)}
 .char-table th{
-  font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.14em;
+  font-family:var(--font-sans);
   color:var(--fg-2);font-weight:600;cursor:pointer;user-select:none;font-size:.72rem;
   background:var(--bg-0);position:sticky;top:0;z-index:1;
-  border-bottom:2px solid var(--rule);
-}
+  border-bottom:2px solid var(--rule);text-transform:none;letter-spacing:normal}
 .char-table th:hover{color:var(--fg-0);background:var(--bg-2)}
 .char-table th.num, .char-table td.num{text-align:right}
 .char-table th.is-asc::after{content:" ↑";color:var(--accent)}
@@ -152,9 +151,7 @@
 .chord-chains__cols{display:grid;grid-template-columns:1fr;gap:var(--space-4);margin-top:var(--space-3)}
 @media (min-width:640px){.chord-chains__cols{grid-template-columns:1fr 1fr}}
 .chord-chains__col-title{
-  margin:0 0 .4rem;font-size:var(--fs-200);font-weight:600;color:var(--fg-2);
-  text-transform:uppercase;letter-spacing:.14em;
-}
+  margin:0 0 .4rem;font-size:var(--fs-200);font-weight:600;color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .chord-chains__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.3rem}
 .chord-chains__empty{color:var(--fg-3);font-size:var(--fs-200);line-height:1.5;max-width:62ch}
 .chord-chain{display:grid;grid-template-columns:5.5em 1fr 3.5em;align-items:center;gap:.5rem}

@@ -192,10 +192,9 @@
   }
   .stats-print-cover__report-eyebrow{
     font-family:"JetBrains Mono GT", ui-monospace, monospace !important;
-    font-size:9pt !important;letter-spacing:.32em !important;
-    color:#555 !important;text-transform:uppercase !important;
-    margin:0 0 .15in !important;
-  }
+    font-size:9pt !important;
+    color:#555 !important;
+    margin:0 0 .15in !important;text-transform:none;letter-spacing:normal}
   .stats-print-cover__report-title{
     font-size:28pt !important;font-weight:500 !important;
     margin:0 0 .55in !important;
@@ -282,8 +281,7 @@
   h1, h2, h3, h4, h5, h6{
     page-break-after:avoid !important;
     break-after:avoid !important;
-    page-break-inside:avoid !important;
-  }
+    page-break-inside:avoid !important;text-transform:none;letter-spacing:normal}
   p, li{orphans:3;widows:3}
   .stats-section{margin-block:8pt;padding:8pt}
   .stats-section__title{margin-bottom:6pt;border-bottom:1px solid #888;padding-bottom:3pt}

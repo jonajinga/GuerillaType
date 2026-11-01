@@ -91,8 +91,7 @@
 }
 .contribute-page__guidelines h2{
   margin:0 0 .6rem;font-family:var(--font-sans);font-size:.75rem;
-  font-weight:var(--fw-semibold);text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);
-}
+  font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .contribute-page__guidelines ul{margin:0;padding-left:1.4em;line-height:1.55;color:var(--fg-1);font-size:var(--fs-300);list-style:disc}
 .contribute-page__guidelines ul li{margin:0 0 .4rem;padding-left:.2em;text-indent:0}
 .contribute-page__guidelines ul li::marker{color:var(--fg-2)}
@@ -295,3 +294,8 @@
   .contribute-hub__grid, .reviews-grid, .thanks-wall{grid-template-columns:1fr}
   .corpus-suggest-cta{flex-direction:column;align-items:flex-start}
 }
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.contribute-card,.review-card,.thanks-card,.corpus-suggest-cta{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+a.contribute-card:hover{background:var(--bg-2);border-color:transparent}

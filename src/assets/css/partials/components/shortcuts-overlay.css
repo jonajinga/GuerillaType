@@ -24,10 +24,8 @@
 
 .shortcuts-group + .shortcuts-group{margin-top:var(--space-5)}
 .shortcuts-group__title{
-  font-family:var(--font-sans);font-size:.75rem;
-  text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);
-  font-weight:var(--fw-semibold);margin-bottom:var(--space-3);padding-bottom:.4rem;border-bottom:1px solid var(--rule);
-}
+  font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);
+  font-weight:var(--fw-semibold);margin-bottom:var(--space-3);padding-bottom:.4rem;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
 .shortcuts-list{
   display:grid;grid-template-columns:auto 1fr;gap:.6rem var(--space-4);
   margin:0;align-items:baseline;

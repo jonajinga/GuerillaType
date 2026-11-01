@@ -58,8 +58,7 @@
 }
 .ac-chart__donut-sub{
   font-family:var(--font-sans);font-size:10px;
-  fill:var(--fg-3);letter-spacing:.16em;text-transform:uppercase;
-}
+  fill:var(--fg-3);text-transform:none;letter-spacing:normal}
 
 /* ── Donut layout: chart + legend side-by-side ──────────────────── */
 .ac-donut{
@@ -140,9 +139,7 @@
 }
 .ac-summary__label{
   font-family:var(--font-sans);font-size:.72rem;
-  letter-spacing:.16em;text-transform:uppercase;
-  color:var(--fg-2);font-weight:600;
-}
+  color:var(--fg-2);font-weight:600;text-transform:none;letter-spacing:normal}
 .ac-summary__value{
   font-family:var(--font-display);
   font-size:var(--fs-700);font-weight:500;

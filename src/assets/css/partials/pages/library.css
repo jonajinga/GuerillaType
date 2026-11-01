@@ -51,7 +51,7 @@
     flex-direction:row;align-items:baseline;gap:.25rem;
   }
   .library-card__meta dt{
-    font-size:.72rem;letter-spacing:.14em;
+    font-size:.72rem;
   }
   .library-card__meta dd{font-size:.8125rem}
   /* Action button gets visible breathing room and full-width feel. */
@@ -60,7 +60,7 @@
   }
 }
 .library-card__meta > div{display:flex;flex-direction:column;gap:.15rem}
-.library-card__meta dt{font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.14em;color:var(--fg-2);font-size:.72rem;font-weight:var(--fw-semibold)}
+.library-card__meta dt{font-family:var(--font-sans);color:var(--fg-2);font-size:.72rem;font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
 .library-card__meta dd{margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:.8125rem;font-variant-numeric:tabular-nums}
 .library-card__progress{display:flex;flex-direction:column;gap:.3rem}
 .library-card__progress-num{font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);font-variant-numeric:tabular-nums}
@@ -91,8 +91,7 @@
   gap:.3rem;padding:.2rem 0;
 }
 .library-toolbar__legend{
-  flex:0 0 auto;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);
-  text-transform:uppercase;letter-spacing:.14em;color:var(--fg-2);
+  flex:0 0 auto;font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);
   width:6em;
 }
 .library-toolbar__chip{
@@ -169,10 +168,8 @@
 }
 .book-reader__nav-row--page .book-reader__page-nav{margin-left:0}
 .book-reader__chapter-label{
-  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);text-transform:uppercase;
-  letter-spacing:.14em;color:var(--fg-2);margin:0;
-  flex-shrink:0;
-}
+  font-family:var(--font-sans);font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);margin:0;
+  flex-shrink:0;text-transform:none;letter-spacing:normal}
 /* Chapter dropdown -- spans the full row; font sized small enough
    that long treatise titles ("Of the Origin and Design of Government
    in General with Concise Remarks on the English Constitution")
@@ -316,8 +313,7 @@
   .library-toolbar__group::-webkit-scrollbar{display:none}
   .library-toolbar__legend{
     width:auto;font-size:.72rem;flex-shrink:0;
-    padding-right:.2rem;
-  }
+    padding-right:.2rem;text-transform:none;letter-spacing:normal}
   .library-toolbar__chip{
     padding:.4rem .75rem;font-size:.8125rem;
     min-height:36px;display:inline-flex;align-items:center;
@@ -362,8 +358,7 @@
   #library-table .library-row > td.corpus-table__second{
     order:2;
     color:var(--fg-2);font-family:var(--font-sans);
-    font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;
-  }
+    font-size:.75rem;text-transform:none;letter-spacing:normal}
   /* Meta row -- inline pills with explicit labels. Genre / year /
      length / progress laid out as a single flex row with mid-dot
      separators. */
@@ -384,9 +379,7 @@
   #library-table .library-row > td.corpus-table__len::before{
     content:attr(data-label) "";
     color:var(--fg-2);font-size:.72rem;font-weight:var(--fw-semibold);
-    letter-spacing:.12em;text-transform:uppercase;
-    margin-right:.4rem;
-  }
+    margin-right:.4rem;text-transform:none;letter-spacing:normal}
   /* Wrap the two len cells side-by-side via flex on the parent.
      The grid already sets one column; switch year + length to
      inline-flex chips that sit in a wrapped row. */
@@ -399,9 +392,7 @@
   #library-table .library-row > td.library-row__progress::before{
     content:"Progress ";
     color:var(--fg-2);font-size:.72rem;font-weight:var(--fw-semibold);
-    letter-spacing:.12em;text-transform:uppercase;
-    margin-right:.4rem;
-  }
+    margin-right:.4rem;text-transform:none;letter-spacing:normal}
   /* Open button spans the full card width along the bottom. */
   #library-table .library-row > td.corpus-table__actcol{
     order:99;
@@ -458,7 +449,7 @@
 .book-paragraph[data-done="true"] .book-paragraph__num::after{content:" ✓";color:var(--good)}
 .book-paragraph__num{font-family:var(--font-sans);font-size:.78rem;color:var(--fg-2);letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .book-paragraph__preview{color:var(--fg-1);font-size:var(--fs-300);line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.book-paragraph__cta{font-family:var(--font-sans);font-size:.78rem;color:var(--fg-0);letter-spacing:.1em;text-transform:uppercase;font-weight:var(--fw-semibold);white-space:nowrap}
+.book-paragraph__cta{font-family:var(--font-sans);font-size:.78rem;color:var(--fg-0);font-weight:var(--fw-semibold);white-space:nowrap;text-transform:none;letter-spacing:normal}
 .lib-book{
   background:transparent;border:1px solid var(--rule);
   border-radius:0;padding:var(--space-5);
@@ -476,3 +467,17 @@
 .lib-passage__text{margin:0;color:var(--fg-1);font-family:var(--font-display);font-style:italic;line-height:1.55}
 .lib-passage__actions{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
 .lib-passage__len{margin-left:auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.book-reader,.book-paragraph{font-family:var(--font-reading)}
+.book-reader__page-content .book-reader__para{font-family:var(--font-reading)}
+.library-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.book-reader__nav,.book-reader__page-content,.library-toolbar{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.corpus-table__wrap{border-color:transparent}
+.book-reader__chapter-title{border-bottom-color:var(--rule-soft)}
+.library-toolbar__chip{background:var(--bg-2);border-color:transparent;border-radius:var(--radius-pill);color:var(--fg-0)}
+.library-toolbar__chip:hover{background:var(--bg-3);border-color:transparent;color:var(--fg-0)}
+.library-toolbar__chip.is-active,.library-toolbar__chip.is-active:hover{background:var(--fg-0);border-color:transparent;color:var(--bg-0)}
+.corpus-table__actcol .btn--primary,#library-table .corpus-table__actcol .btn--primary{background:var(--bg-2);color:var(--fg-0);border-color:transparent;border-radius:var(--radius-sm)}
+.corpus-table__actcol .btn--primary:hover,#library-table .corpus-table__actcol .btn--primary:hover{background:var(--bg-3);color:var(--fg-0)}

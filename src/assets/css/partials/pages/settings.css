@@ -38,7 +38,7 @@
   border:1px solid var(--rule);border-radius:0;
   font-size:var(--fs-200);color:var(--fg-1);cursor:pointer;min-height:44px;
 }
-.theme-builder__swatch span{flex:1;font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.14em;font-weight:var(--fw-semibold);font-size:.75rem;color:var(--fg-2)}
+.theme-builder__swatch span{flex:1;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75rem;color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .theme-builder__swatch input[type="color"]{
   width:32px;height:32px;border:0;padding:0;background:transparent;cursor:pointer;
   border-radius:0;
@@ -117,9 +117,7 @@
 }
 .settings-card__label{
   font-family:var(--font-sans);font-size:.75rem;
-  text-transform:uppercase;letter-spacing:.16em;
-  color:var(--fg-2);font-weight:var(--fw-semibold);min-width:8rem;margin:0;
-}
+  color:var(--fg-2);font-weight:var(--fw-semibold);min-width:8rem;margin:0;text-transform:none;letter-spacing:normal}
 .settings-card__select{
   flex:1;max-width:320px;padding:.55rem .8rem;
   background:transparent;color:var(--fg-0);
@@ -218,3 +216,8 @@
 /* The profile list and its Switch button share a line. */
 .settings-card__select-row{display:flex;gap:var(--space-2);align-items:stretch;flex:1 1 auto;width:100%;max-width:420px}
 .settings-card__select-row .settings-card__select{flex:1;min-width:0;max-width:none}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.settings-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.settings-card__select,.theme-builder__import textarea{background:var(--bg-1);border-radius:var(--radius)}

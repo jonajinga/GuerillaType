@@ -10,10 +10,8 @@
 .quotes-filter{display:inline-flex;background:transparent;border:1px solid var(--rule);border-radius:0;padding:.2rem;gap:.2rem}
 .quotes-filter__btn{
   padding:.45rem .85rem;font-size:var(--fs-200);color:var(--fg-2);
-  background:transparent;border:0;font-family:var(--font-sans);font-weight:var(--fw-semibold);
-  text-transform:uppercase;letter-spacing:.12em;cursor:pointer;border-radius:0;
-  transition:background var(--t-fast), color var(--t-fast);
-}
+  background:transparent;border:0;font-family:var(--font-sans);font-weight:var(--fw-semibold);cursor:pointer;border-radius:0;
+  transition:background var(--t-fast), color var(--t-fast);text-transform:none;letter-spacing:normal}
 .quotes-filter__btn:hover{background:var(--bg-2);color:var(--fg-0)}
 .quotes-filter__btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
 .quotes-filter__btn[aria-pressed="true"]:hover{background:var(--accent-deep);color:var(--bg-0)}
@@ -88,9 +86,8 @@
   display:flex;flex-wrap:wrap;align-items:baseline;gap:.6em;
 }
 .quote-item__meta{
-  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);letter-spacing:.14em;
-  color:var(--fg-2);text-transform:uppercase;font-style:normal;
-}
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);
+  color:var(--fg-2);font-style:normal;text-transform:none;letter-spacing:normal}
 .quote-item__actions{display:flex;gap:.4rem;flex-shrink:0}
 .quote-item__actions .btn{
   height:34px;min-height:34px;padding:0 .9rem;
@@ -141,10 +138,7 @@
 .corpus-book__quote::after{content:close-quote;color:var(--fg-2);margin-left:.1em}
 .corpus-book__cite{
   margin:0 0 var(--space-3);
-  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
-  letter-spacing:.14em;color:var(--fg-2);
-  text-transform:uppercase;
-}
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 
 /* Idiom entries -- glossary-style: phrase as h3, meaning beneath. */
 .corpus-book__entry--idiom{text-align:left}
@@ -156,7 +150,7 @@
 .corpus-book__origin,
 .corpus-book__example{margin:0 0 .4rem;color:var(--fg-2);font-size:var(--fs-300)}
 .corpus-book__origin em,
-.corpus-book__example em{color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;margin-right:.4em}
+.corpus-book__example em{color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75em;margin-right:.4em;text-transform:none;letter-spacing:normal}
 
 /* Parable / poem entries -- title + body + optional moral. */
 .corpus-book__entry--parable,
@@ -175,7 +169,7 @@
   margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-300);
   border-left:2px solid var(--rule);padding-left:.8rem;
 }
-.corpus-book__moral em{color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;margin-right:.4em}
+.corpus-book__moral em{color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75em;margin-right:.4em;text-transform:none;letter-spacing:normal}
 
 .corpus-book__actions{
   display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;
@@ -220,10 +214,8 @@
 .corpus-table thead th{
   padding:.7rem .9rem;text-align:left;
   font-family:var(--font-sans);font-size:.72rem;
-  text-transform:uppercase;letter-spacing:.14em;
   color:var(--fg-2);font-weight:var(--fw-semibold);
-  background:transparent;border-bottom:1px solid var(--rule);
-}
+  background:transparent;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
 .corpus-table th.num, .corpus-table td.num{text-align:right}
 .corpus-table .corpus-table__chevcol{width:2rem;text-align:center}
 .corpus-table .corpus-table__actcol{width:18rem;text-align:right;white-space:nowrap}
@@ -396,12 +388,12 @@
   border-top:1px solid var(--rule-soft);
   border-bottom:1px solid var(--rule-soft);
 }
-.quote-card__meaning em{color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75em;letter-spacing:.14em;text-transform:uppercase;margin-right:.4em}
+.quote-card__meaning em{color:var(--fg-2);font-style:normal;font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:.75em;margin-right:.4em;text-transform:none;letter-spacing:normal}
 .quote-card__meta{
   display:flex;justify-content:space-between;gap:var(--space-2);
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
 }
-.quote-card__bucket{text-transform:uppercase;letter-spacing:.14em;font-weight:var(--fw-semibold)}
+.quote-card__bucket{font-weight:var(--fw-semibold);text-transform:none;letter-spacing:normal}
 /* Action buttons — equal-width pair so "Type this" and "Save" render
    at identical dimensions regardless of label length. */
 .quote-card__actions{
@@ -448,3 +440,9 @@
 .collection__empty{color:var(--fg-2);text-align:center;padding:var(--space-4) 0;background:transparent}
 .collection__actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule-soft)}
 .btn--disabled{opacity:.4;pointer-events:none;cursor:not-allowed}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.quote-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.quotes-filter,.quotes-collections{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
+.quotes-collections[hidden]{display:none}

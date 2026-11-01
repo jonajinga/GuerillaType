@@ -25,9 +25,8 @@
   min-width:64px;
 }
 .game-stat__label{
-  font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--fg-2);font-weight:600;
-}
+  font-size:.7rem;
+  color:var(--fg-2);font-weight:600;text-transform:none;letter-spacing:normal}
 .game-stat__value{
   font-family:var(--font-display);font-size:var(--fs-500);
   color:var(--accent);font-variant-numeric:tabular-nums;
@@ -138,9 +137,7 @@
   border:1px solid var(--rule);border-radius:var(--radius);
 }
 .game-speed__label{
-  font-family:var(--font-sans);font-size:.72rem;font-weight:600;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);
-}
+  font-family:var(--font-sans);font-size:.72rem;font-weight:600;color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .game-speed__range{
   flex:1 1 0;min-width:0;accent-color:var(--accent);
 }

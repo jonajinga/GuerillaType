@@ -128,8 +128,7 @@
 .search-group{display:flex;flex-direction:column;gap:var(--space-1)}
 .search-group__title{
   display:flex;align-items:baseline;gap:.5rem;margin:0 0 var(--space-1);padding:0 .75rem;
-  font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-semibold);color:var(--fg-0);
-}
+  font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-semibold);color:var(--fg-0);text-transform:none;letter-spacing:normal}
 .search-group__count{color:var(--fg-2);font-weight:400}
 .search-group__list{margin:0;padding:0;list-style:none}
 .search-result{
@@ -188,3 +187,7 @@ mark.guide-hit{
   color:inherit;border-radius:0;padding:0 .15em;
 }
 .article-toc__list a.is-dimmed{opacity:.35}
+
+/* The flat and quiet look (the owner's decisions of 31 October 2026,
+   plans/app.md 3 to 5), folded in from look.css on 1 November. */
+.guide-search{background:var(--bg-1);border:1px solid var(--rule);border-radius:var(--radius)}

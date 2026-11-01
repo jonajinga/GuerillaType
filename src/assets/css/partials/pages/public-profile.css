@@ -12,9 +12,8 @@
 .u-profile__sub{color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);margin:0}
 .u-profile__badges{list-style:none;display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--space-3) 0 0;padding:0}
 .u-profile__badges li{
-  font-family:var(--font-sans);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
-  padding:.2rem .55rem;border:1px solid var(--accent);color:var(--accent);
-}
+  font-family:var(--font-sans);font-size:.72rem;
+  padding:.2rem .55rem;border:1px solid var(--accent);color:var(--accent);text-transform:none;letter-spacing:normal}
 .u-profile__tiles .xp-meter{margin-top:.35rem}
 .u-profile__label{margin:var(--space-2) 0 var(--space-5);font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .u-profile__foot{margin-top:var(--space-6);font-size:var(--fs-200);line-height:1.7}
@@ -31,9 +30,7 @@
 
 .u-bests{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:var(--fs-300)}
 .u-bests th{
-  text-align:left;font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);
-  text-transform:uppercase;letter-spacing:.12em;padding:.4rem .5rem;border-bottom:1px solid var(--rule);
-}
+  text-align:left;font-size:.72rem;font-weight:var(--fw-semibold);color:var(--fg-2);padding:.4rem .5rem;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
 .u-bests td{padding:.5rem;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;vertical-align:baseline}
 @media (max-width:560px){
   .u-bests th:nth-child(4), .u-bests td:nth-child(4){display:none}

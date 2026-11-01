@@ -63,9 +63,7 @@
 }
 .info-modal__label{
   display:block;margin-bottom:.4rem;
-  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);
-  text-transform:uppercase;letter-spacing:.16em;color:var(--fg-2);
-}
+  font-family:var(--font-sans);font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-transform:none;letter-spacing:normal}
 .info-modal__input{
   width:100%;padding:.55rem .7rem;
   background:var(--bg-2);border:1px solid var(--rule);
