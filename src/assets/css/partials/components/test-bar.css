@@ -119,7 +119,9 @@ body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
 .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){color:var(--accent);background:var(--bg-2)}
 
 /* The word list: a native select, dressed as one more quiet choice. */
-.mode-bar__pick{position:relative;cursor:pointer}
+/* A label, so the site's label rule gave it a bottom margin that lifted
+   the word list 3 px above the buttons beside it. */
+.mode-bar__pick{position:relative;cursor:pointer;margin-bottom:0}
 .mode-bar select.mode-bar__select{
   field-sizing:content;
   height:32px;min-height:0;max-width:11rem;margin:0;padding:0 .4rem;

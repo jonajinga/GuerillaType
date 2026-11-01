@@ -642,7 +642,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     chk(false, "P. SKIPPED — every assertion below needs the physical-keyboard row");
   } else {
     const rowText = (await kb.$eval("#pref-physicalKeyboard", (el) => el.closest(".settings__row").textContent)) || "";
-    chk(/physical keyboard/i.test(rowText) && /auto-advance will work/i.test(rowText),
+    chk(/physical keyboard/i.test(rowText) && /takes your keys at once/i.test(rowText) && !/auto-advance will work/i.test(rowText),
       "P. and it explains what turning it on does", JSON.stringify(rowText.replace(/\s+/g, " ").trim().slice(0, 120)));
     chk(!(await kb.isChecked("#pref-physicalKeyboard")), "P. the row starts unchecked");
     await kb.$eval("#pref-physicalKeyboard", (el) => el.closest("label").click());

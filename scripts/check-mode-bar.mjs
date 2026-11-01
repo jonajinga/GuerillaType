@@ -333,6 +333,18 @@ for (const path of ["/", "/practice/"]) {
     chk(look.skip || (look.app === "base-select" && look.bg === look.want && look.border === "0px" && look.bold >= 600),
       "I2. the word list opens as a panel like the header's menus", JSON.stringify(look));
   }
+  /* I3. It sits on the row's center line, with the buttons: its group
+     is a <label>, and the site's label rule gave it a bottom margin
+     that lifted it 3 px (an owner's report of 1 November 2026). */
+  {
+    const line = await p.evaluate(() => {
+      const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      const sel = document.getElementById("tt-wordlist");
+      const btn = [...document.querySelectorAll(".mode-bar button")].find((b) => b.offsetParent && b.getBoundingClientRect().height > 0);
+      return { sel: mid(sel), btn: btn ? mid(btn) : null, margin: getComputedStyle(sel.closest("label")).marginBottom };
+    });
+    chk(line.btn !== null && Math.abs(line.sel - line.btn) <= 0.5 && line.margin === "0px", "I3. the word list lines up with the buttons beside it", JSON.stringify(line));
+  }
 
   // J. More.
   await p.click("#tt-more");

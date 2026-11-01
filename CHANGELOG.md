@@ -20,6 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Auto-advance on a phone, and a wrong key shown under its letter (2026-11-01)
 
 - Auto-advance works on phones and tablets. It used to be refused there, with a greyed-out switch and "Auto-advance needs a keyboard". If the phone's keyboard is still up when a run ends, the next run takes your next key; otherwise one tap on the text starts it. The "This device has a physical keyboard" switch in Settings now only decides whether a run takes your keys without that first tap.
+- The word list in the test bar lines up with the buttons beside it; it sat 3 px high.
 - A wrong key now shows under the letter you missed, which stays in place, rather than taking the letter's place. This is Below in Settings, Indicate typos; Replace is still there for anyone who prefers it, and a profile that chose either keeps its choice.
 
 ## A results card that speaks each test's language, and words with tooltips (2026-11-01)
