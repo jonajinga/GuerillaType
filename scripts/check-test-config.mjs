@@ -751,7 +751,11 @@ console.log("\nQ. a best for each quote");
   const lifetime = await page.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().lifetime || {}).bestTestWpm || 0);
   chk(JSON.stringify(b[LKEY]) === JSON.stringify(first[LKEY]) && lifetime === first[LKEY].wpm, "Q. it sets no best for the quote's length, nor the lifetime best", JSON.stringify([b[LKEY], lifetime]));
   chk(b[QKEY] && b[QKEY].wpm === r.wpm && r.wpm > first[QKEY].wpm, "Q. but it does set the quote's own best, being faster", `${first[QKEY] && first[QKEY].wpm} -> ${b[QKEY] && b[QKEY].wpm}`);
-  chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. and the card says so", await note());
+  /* The card's own speed, not the record's: the record keeps one
+     decimal (189.5) and the card rounds the speed it measured (189.47),
+     so rounding the record again can land one higher. */
+  const shown = await page.evaluate(() => (document.querySelector(".results__title-num") || {}).textContent || "");
+  chk(await note() === `true|A new best on this quote: ${shown} wpm.` && Math.abs(Number(shown) - r.wpm) <= 0.5, "Q. and the card says so, with the card's speed", `${await note()} / ${shown}`);
   chk(await noBestLine() === "repeat|Saved. The same quote again, so this run sets no best for its length. It still counts for this quote's own best.", "Q. the no-best line says which best a Repeat still counts for", await noBestLine());
   const fast = b[QKEY];
 
