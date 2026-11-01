@@ -276,7 +276,7 @@ GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The dark
 
 ### Speed trend
 
-Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were.
+Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were, and how many runs the chart has until it has {{ site.trendRuns }}.
 
 ### Keyboard heatmap
 

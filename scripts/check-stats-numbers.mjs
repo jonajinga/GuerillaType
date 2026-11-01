@@ -293,6 +293,12 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
     chk(/1 flagged run \(over 250 wpm\) left out/.test(t.note) && /1 run with no speed left out/.test(t.note), `the line beside the heading says what was left out${how}`, t.note);
   }
   await blockD3(false);
+  /* Fewer runs than the heading names: the line says how many. */
+  await seed(`const now = Date.now(); x.sessions = Array.from({ length: 12 }, (_, i) => ({ id: "s_f" + i, at: new Date(now - i * 3600e3).toISOString(), mode: "time", duration: 30, wpm: 50 + i, raw: 60, acc: 95, cons: 80, chars: 200, ms: 30000 }));
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 12 });`);
+  await p.waitForSelector("#trend-svg circle", { timeout: 15000 }).catch(() => {});
+  const few = await p.evaluate(() => ({ note: document.getElementById("trend-note").textContent, dots: document.querySelectorAll("#trend-svg circle").length }));
+  chk(few.note === "12 runs so far" && few.dots === 12, "with twelve runs, the line beside the heading says so", JSON.stringify(few));
   const sitemap = await (await fetch(B + "/sitemap/")).text();
   const guide = await (await fetch(B + "/guide/")).text();
   chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);

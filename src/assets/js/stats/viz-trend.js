@@ -30,9 +30,12 @@ export function trendRuns(sessions, n = TREND_RUNS) {
   return { runs: kept.reverse(), flagged, empty };
 }
 
-/* "2 flagged runs left out", for the line beside the heading. */
-export function trendNote({ flagged, empty }) {
+/* "2 flagged runs left out", for the line beside the heading, and how
+   many runs there are while there are fewer than the heading names. */
+export function trendNote({ runs, flagged, empty }, n = TREND_RUNS) {
   const bits = [];
+  const drawn = Array.isArray(runs) ? runs.length : 0;
+  if (drawn && drawn < n) bits.push(`${drawn} ${drawn === 1 ? "run" : "runs"} so far`);
   if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over 250 wpm) left out`);
   if (empty) bits.push(`${empty} ${empty === 1 ? "run" : "runs"} with no speed left out`);
   return bits.join(" · ");
@@ -41,7 +44,7 @@ export function trendNote({ flagged, empty }) {
 export function renderTrend(svg, sessions, opts = {}) {
   const W = 600, H = 160, PAD_L = 36, PAD_R = 12, PAD_T = 12, PAD_B = 22;
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
-  if (opts.noteEl) opts.noteEl.textContent = trendNote(picked);
+  if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
   const data = picked.runs;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "chart__svg");
