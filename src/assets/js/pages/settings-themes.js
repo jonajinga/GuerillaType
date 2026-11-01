@@ -16,11 +16,16 @@
 
    Favorites are preferences.themeFavorites, a map of theme id to true or
    false (see theme-auto.js, favoriteThemes), so with an account they
-   follow the profile to other devices like every other setting. */
+   follow the profile to other devices like every other setting.
+
+   Each swatch carries its theme's five colors inline (settings.njk), so
+   the grid shows all 190 without loading 188 theme files; a theme's file
+   is fetched only when its card is chosen. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { rememberSide, modeNow } from "../util/theme-pair.js";
+import { loadThemeCss } from "../util/theme-css.js";
 import { favoriteThemes } from "../theme-auto.js";
 import { Analytics } from "../analytics.js";
 
@@ -81,7 +86,22 @@ export function mountThemeGrid({ onChoose } = {}) {
   }
 
   /* ---- choosing ---- */
+  /* A theme other than Light and Dark is a file of its own
+     (util/theme-css.js): the page keeps its theme until the file has
+     arrived, then switches in one step. When two cards are pressed in
+     quick succession, the later one wins. */
+  let wanted = null;
   function choose(card) {
+    const id = card.dataset.themeId;
+    wanted = id;
+    loadThemeCss(id).then((ok) => {
+      if (wanted !== id) return;
+      if (!ok) { status.textContent = "This theme could not be loaded. Check your connection, then choose it again."; return; }
+      if (status.textContent.startsWith("This theme could not")) status.textContent = "";
+      putOn(card);
+    });
+  }
+  function putOn(card) {
     const id = card.dataset.themeId;
     const p0 = prefs();
     const before = modeNow();

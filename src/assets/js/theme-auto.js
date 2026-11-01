@@ -90,7 +90,9 @@ async function randomAfterRun() {
   const before = modeNow();
   const prev = root.getAttribute("data-theme");
   const prevCustom = isCustomThemeChoice(p) ? p.theme : null;
-  window.setTheme(pick.id);
+  /* setTheme waits for the theme's file (util/theme-css.js); the theme
+     on screen stays until it has arrived. */
+  if (!(await window.setTheme(pick.id))) return;
   if (pick.mode !== before && prev) rememberSide(before, prev, prevCustom);
   rememberSide(pick.mode, pick.id, null);
 }

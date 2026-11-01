@@ -704,9 +704,11 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
     {# Generated from src/_data/themes.js, as the contrast gate reads it.
        The themes are chosen here (decision 8 of 31 October); the header
-       only switches light and dark. Each swatch carries the theme's own
-       data-theme, so the generated CSS paints it: nothing here repeats a
-       color. settings-themes.js wires the keys, the filter and the stars. #}
+       only switches light and dark. Each swatch carries its theme's five
+       colors inline, the expanded tokens the theme's own file holds, so
+       the grid needs none of the 188 theme files (only Light and Dark are
+       in global.css). settings-themes.js wires the keys, the filter and
+       the stars. #}
     {% svgSymbol "star", "theme-star" %}
     <div class="theme-grid" id="theme-grid" data-toc-skip>
       <div class="theme-grid__tools">
@@ -725,7 +727,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <h3 class="theme-grid__heading" id="theme-grid-{{ mode }}" data-theme-section="{{ mode }}">{{ "Light" if mode == "light" else "Dark" }}</h3>
       <ul class="theme-grid__list" data-theme-section="{{ mode }}" aria-labelledby="theme-grid-{{ mode }}" aria-describedby="theme-grid-hint">
         {%- for t in themes %}{% if t.mode == mode %}
-        <li class="theme-card" data-theme-id="{{ t.id }}" data-mode="{{ mode }}"><button type="button" class="theme-card__pick" aria-pressed="false" tabindex="-1"><span class="theme-card__swatch" data-theme="{{ t.id }}" aria-hidden="true"><span class="theme-card__typed">ty</span><span class="theme-card__cursor"></span><span class="theme-card__untyped">pe</span><span class="theme-card__chips"><span></span><span></span></span></span><span class="theme-card__name">{{ t.name }}</span></button><button type="button" class="theme-card__star" aria-pressed="false" tabindex="-1" aria-label="Favorite: {{ t.name }}"><svg class="icon icon-use" aria-hidden="true" focusable="false"><use href="#theme-star"/></svg></button></li>
+        <li class="theme-card" data-theme-id="{{ t.id }}" data-mode="{{ mode }}"><button type="button" class="theme-card__pick" aria-pressed="false" tabindex="-1"><span class="theme-card__swatch" style="--sw-bg:{{ t.tokens['bg-0'] }};--sw-fg:{{ t.tokens['fg-0'] }};--sw-mute:{{ t.tokens['fg-2'] }};--sw-ac:{{ t.tokens.accent }};--sw-2:{{ t.tokens.secondary }}" aria-hidden="true"><span class="theme-card__typed">ty</span><span class="theme-card__cursor"></span><span class="theme-card__untyped">pe</span><span class="theme-card__chips"><span></span><span></span></span></span><span class="theme-card__name">{{ t.name }}</span></button><button type="button" class="theme-card__star" aria-pressed="false" tabindex="-1" aria-label="Favorite: {{ t.name }}"><svg class="icon icon-use" aria-hidden="true" focusable="false"><use href="#theme-star"/></svg></button></li>
         {%- endif %}{% endfor %}
       </ul>
       {% endfor %}

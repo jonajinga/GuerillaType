@@ -40,7 +40,7 @@ The owner's decisions are in [plans/parity.md](plans/parity.md), with the resear
 4. Speed units everywhere.
 5. The command line inside Search.
 6. Test modifiers, the first eight.
-7. Themes to about 190, with a grid, favorites and random. Done on `task/themes` (1 November): 130 new themes of the site's own (190 in all), the grid in Settings, stars, a random theme after each run and Follow my system, pinned by `check-themes` and `check-theme-grid`. The 130 cost about 12 KB more compressed in global.css on every page; loading the themes only when one is in use is left for later.
+7. Themes to about 190, with a grid, favorites and random. Done on `task/themes` (1 November): 130 new themes of the site's own (190 in all), the grid in Settings, stars, a random theme after each run and Follow my system, pinned by `check-themes` and `check-theme-grid`. Every theme but Light and Dark is now a small file of its own, loaded only while it is in use, so global.css is 30 KB compressed again (it was 49 KB with all 190, 37 KB with 60).
 8. Sounds (built-in and recorded) and background images.
 9. The medium extras: opposite-hand Shift, delete on error, British spelling, keyboard drawings.
 10. Languages: Latin and Cyrillic first, then every freely licensed left-to-right language, then right-to-left.
