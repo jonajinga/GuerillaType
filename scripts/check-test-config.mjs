@@ -310,7 +310,7 @@ for (const strict of [false, true]) {
 
 // ================================================================== H
 console.log("\nH. blind mode and indicate typos");
-for (const [prefs, label] of [[{}, "default"], [{ blindMode: true }, "blind"], [{ indicateTypos: "off" }, "off"], [{ indicateTypos: "below" }, "below"]]) {
+for (const [prefs, label] of [[{}, "default"], [{ blindMode: true }, "blind"], [{ indicateTypos: "off" }, "off"], [{ indicateTypos: "below" }, "below"], [{ indicateTypos: "replace" }, "replace"]]) {
   await open(WORDS, prefs);
   await setText("hello there");
   await type("x");
@@ -319,7 +319,8 @@ for (const [prefs, label] of [[{}, "default"], [{ blindMode: true }, "blind"], [
     return { text: el.textContent, bad: el.classList.contains("tt-char--incorrect"), typed: el.dataset.typed || "",
       after: getComputedStyle(el, "::after").content, errors: window.__tt.errors };
   });
-  if (label === "default") chk(got.bad && got.text === "x", "H. default (replace): the wrong key is painted in place of the letter", JSON.stringify(got));
+  if (label === "default") chk(got.bad && got.text === "h" && got.after.includes("x"), "H. default (below, since 1 November 2026): the letter stays and the typed key shows under it", JSON.stringify(got));
+  if (label === "replace") chk(got.bad && got.text === "x", "H. replace: the wrong key is painted in place of the letter", JSON.stringify(got));
   if (label === "blind") chk(!got.bad && got.text === "h" && got.errors === 1, "H. blind: nothing is painted wrong, and the error is still counted", JSON.stringify(got));
   if (label === "off") chk(got.bad && got.text === "h" && !got.after.includes("x"), "H. typos off: the letter stays, colour only", JSON.stringify(got));
   if (label === "below") chk(got.bad && got.text === "h" && got.after.includes("x"), "H. typos below: the letter stays and the typed key hangs under it", JSON.stringify(got));

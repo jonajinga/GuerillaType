@@ -1819,16 +1819,15 @@ function handleFinish(result) {
   }
   // Auto-advance is an opt-in, per-mode preference (the Auto button
   // in the toolbar, or /settings/). Never on a run the user ended
-  // with Esc/Stop -- they asked to see the card -- never on a result
-  // the engine flagged as suspect, and never on a phone or tablet
-  // (isMobileLike: touch-first media query or a mobile user agent,
-  // nothing weaker), where the next run cannot take focus without a
-  // tap and the card is the only way to see the numbers. A narrow or
-  // zoomed desktop window and a desktop with a touch monitor are not
-  // that; they have keyboards, and the switch works there. The old
-  // 10 s countdown is gone: when it fires, the next run loads in place
-  // and waits for a keystroke.
-  result._autoAdvance = !ranked && !stopped && !result.suspect && !isMobileLike() && autoAdvanceOn();
+  // with Esc/Stop -- they asked to see the card -- and never on a
+  // result the engine flagged as suspect. Phones and tablets have it
+  // too (the owner's decision of 1 November 2026; it used to be
+  // refused there): when the text still has the phone's keyboard, the
+  // engine keeps it and the next key types (TypingEngine.start), and
+  // otherwise one tap on the text starts the next run. The old 10 s
+  // countdown is gone: when it fires, the next run loads in place and
+  // waits for a keystroke.
+  result._autoAdvance = !ranked && !stopped && !result.suspect && autoAdvanceOn();
   // Corpus item completion (quotes / idioms / parables / poetry).
   // Recorded only when the user typed all the way through AND
   // accuracy was at least 80% — same threshold as book auto-advance.
@@ -2040,17 +2039,7 @@ function syncAutoAdvanceButton() {
   const key = autoAdvanceKey();
   btn.hidden = !key;
   if (!key) return;
-  // Phones and tablets never auto-advance (the next run cannot take
-  // focus without a tap), so the button stays visible with the rest of
-  // the row but reads as unavailable instead of as a switch that does
-  // nothing. Desktops always get the live switch, whatever the window
-  // width or the touch hardware attached (see isMobileLike).
-  if (isMobileLike()) {
-    btn.setAttribute("aria-disabled", "true");
-    btn.setAttribute("aria-checked", "false");
-    btn.dataset.tip = "<strong>Auto-advance</strong><br>Needs a physical keyboard: on a phone the next run waits for a tap, so the results card shows instead. If this device has a keyboard attached, say so in Settings and the switch works here.";
-    return;
-  }
+  // A live switch on every device, phones and tablets included.
   btn.removeAttribute("aria-disabled");
   const on = autoAdvanceOn();
   btn.setAttribute("aria-checked", on ? "true" : "false");
@@ -2058,10 +2047,6 @@ function syncAutoAdvanceButton() {
 window.ttToggleAutoAdvance = () => {
   const key = autoAdvanceKey();
   if (!key) return;
-  if (isMobileLike()) {
-    toast("Auto-advance needs a keyboard. On a phone the results card shows after each run. If this device has one, say so in Settings.");
-    return;
-  }
   const next = !autoAdvanceOn();
   setAutoAdvance(next);
   syncAutoAdvanceButton();

@@ -20,10 +20,9 @@ export class Renderer {
 
        typos: what a wrong key shows.
          "replace"  the typed character takes the place of the target
-                    glyph. This is what the surface has always done, so
-                    it is the default.
+                    glyph. It was the default until 1 November 2026.
          "off"      the target glyph stays; only the colour changes.
-         "below"    the target glyph stays and the typed character is
+         "below"    the default: the target glyph stays and the typed character is
                     drawn under it by CSS (an absolutely positioned
                     ::after reading data-typed), which takes no room in
                     the line. Neither "off" nor "below" ever changes a
@@ -31,7 +30,9 @@ export class Renderer {
                     touches the position cache below: they are, if
                     anything, cheaper per keystroke than "replace". */
     this.blind = !!options.blind;
-    this.typos = options.typos === "off" || options.typos === "below" ? options.typos : "replace";
+    // Below is the default (1 November 2026): the letter stays, and the
+    // wrong key shows under it. "replace" paints the wrong key instead.
+    this.typos = options.typos === "off" || options.typos === "replace" ? options.typos : "below";
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the

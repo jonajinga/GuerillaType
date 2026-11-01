@@ -64,7 +64,7 @@ const DEFAULT_PREFERENCES = {
   lazyMode: false,
   strictSpace: false,
   blindMode: false,
-  indicateTypos: "replace",   // replace | below | off
+  indicateTypos: "below",     // below | replace | off (below by default since 1 November 2026)
   quickRestart: "off",        // off | tab | esc | enter
 };
 
@@ -96,7 +96,7 @@ export function testConfig(profile) {
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
     blindMode: !!(prefs.blindMode || settings.blindMode),
-    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "replace"),
+    indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),
     punctuation: !!settings.punctuation,
     numbers: !!settings.numbers,

@@ -18,7 +18,10 @@
      G. With the switch off, the card shows as before (#tt-next-seg).
      H. Words mode: the same switch restarts with fresh text in place.
      ...
-     L. Phones get the card and an unavailable button.
+     L. Phones and tablets have auto-advance too (the owner's decision of
+        1 November 2026): a live Auto button, a run that flows into the
+        next one, the phone's keyboard kept, and a tap that flips the
+        stored switch.
      O. Desktops that used to be mistaken for phones (a window under
         768 px, a touch monitor with a mouse) get the live switch, the
         header agrees with Settings, and the next run takes focus.
@@ -27,8 +30,9 @@
         case) gets everything a desktop gets: a live Auto button, a run
         that flows into the next one, and a surface that takes focus by
         itself. The hardware signals are identical to a phone's, so
-        nothing but the preference can tell them apart -- which is why
-        L, unchanged, still has to pass.
+        nothing but the preference can tell them apart. Since auto-
+        advance works on any device, what the preference still decides
+        is whether the surface takes focus by itself.
 
    Section D is the one a lazy implementation fails: a swap with no
    guard would mark a wrong first character before the user even looks.
@@ -454,8 +458,8 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   chk(!!nextHref && nextHref.includes(`p=${encodeURIComponent(book.second)}`), "M. card's next link points at the next paragraph", nextHref || "(missing)");
 }
 
-// L. Touch devices always get the card: the next run cannot take
-//    focus without a tap, so there is nothing smooth to swap to.
+// L. Touch devices auto-advance too. With the text holding the phone's
+//    keyboard, the next run keeps it, so the next key types.
 {
   const mobile = await browser.newPage({ viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   await mobile.goto(`${B}/practice/?mode=words&words=10`, { waitUntil: "networkidle" });
@@ -472,10 +476,12 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   const mt = await mobile.$$eval(".tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   for (const ch of mt) await mobile.keyboard.type(ch, { delay: 60 });
   await mobile.waitForTimeout(1500);
-  chk(!(await mobile.$eval("#tt-results", (el) => el.hidden)), "L. touch device still shows the card with the switch on");
-  chk((await mobile.getAttribute("#tt-autoadvance", "aria-disabled")) === "true", "L. and the Auto button reads as unavailable there");
+  chk(await mobile.$eval("#tt-results", (el) => el.hidden), "L. a touch device flows into the next run with the switch on, with no card");
+  chk(await mobile.evaluate((old) => !!window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", mt), "L. the next run is loaded and waiting");
+  chk(await mobile.evaluate(() => document.activeElement && document.activeElement.id === "tt-input"), "L. and the text keeps the phone's keyboard, so the next key types");
+  chk((await mobile.getAttribute("#tt-autoadvance", "aria-disabled")) !== "true", "L. the Auto button is a live switch there");
   chk((await mobile.getAttribute("html", "data-touch")) === "true", "L. the page is stamped data-touch, so the surface says tap");
-  // A tap on the unavailable button must not flip the stored switch.
+  // A tap on the button flips the stored switch, as a click does.
   await mobile.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
     ps[0].preferences.autoAdvance = {};
@@ -483,13 +489,11 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   });
   await mobile.reload({ waitUntil: "networkidle" });
   await mobile.waitForSelector("#tt-autoadvance", { state: "attached", timeout: 8000 });
-  // force: Playwright refuses to tap an aria-disabled element; a real
-  // finger does not, since aria-disabled is not the disabled property.
   await pressAuto(mobile, { tap: true });
   await mobile.waitForTimeout(300);
   const tapped = await mobile.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.autoAdvance);
-  chk(!tapped || tapped.words !== true, "L. a tap on it writes nothing", JSON.stringify(tapped));
-  chk((await mobile.getAttribute("#tt-autoadvance", "aria-checked")) === "false", "L. and does not light it");
+  chk(tapped && tapped.words === true, "L. a tap on it turns the switch on for word tests", JSON.stringify(tapped));
+  chk((await mobile.getAttribute("#tt-autoadvance", "aria-checked")) === "true", "L. and lights it");
   await mobile.close();
 }
 
@@ -624,7 +628,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
   }));
   chk(hw.coarse && hw.ua, "P. the device still reports itself as touch-first in every way a browser can", JSON.stringify(hw));
   chk((await kbPrefs()).physicalKeyboard !== true, "P. and the preference starts off");
-  chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) === "true", "P. so the Auto button starts unavailable, exactly as in L");
+  chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) !== "true", "P. the Auto button is live from the start, as in L");
 
   // The Settings row writes it.
   await kb.goto(`${B}/settings/`, { waitUntil: "networkidle" });
@@ -743,8 +747,8 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
       const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
       return ps.some((x) => x.preferences && x.preferences.physicalKeyboard === true);
     })), "P. the other profile still has the switch on, so only 'active' can decide");
-    chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) === "true",
-      "P. switching to the profile without it makes the button unavailable again");
+    chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) !== "true",
+      "P. switching to the profile without it leaves the button live");
     chk((await kb.getAttribute("html", "data-touch")) === "true",
       "P. and the data-touch stamp comes back");
     chk(await kb.evaluate(() => document.activeElement && document.activeElement.id !== "tt-input"),
@@ -771,7 +775,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     });
     await kb.reload({ waitUntil: "networkidle" });
     await kb.waitForSelector(".tt-char", { timeout: 8000 });
-    chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) === "true", "P. off again: the Auto button is unavailable");
+    chk((await kb.getAttribute("#tt-autoadvance", "aria-disabled")) !== "true", "P. off again: the Auto button is still live");
     chk(await kb.evaluate(() => document.activeElement && document.activeElement.id !== "tt-input"),
       "P. off again: the surface waits for a tap");
     await kb.tap(".tt-stage").catch(() => {});
@@ -779,7 +783,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     const t3 = await kbText();
     for (const ch of t3) await kb.keyboard.type(ch, { delay: 70 });
     await kb.waitForTimeout(1500);
-    chk(!(await kb.$eval("#tt-results", (el) => el.hidden)), "P. off again: the results card is back");
+    chk(await kb.$eval("#tt-results", (el) => el.hidden), "P. off again: after one tap, the run still flows into the next with no card");
   }
   await kb.close();
 }

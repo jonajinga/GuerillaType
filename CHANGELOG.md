@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Auto-advance on a phone, and a wrong key shown under its letter (2026-11-01)
+
+- Auto-advance works on phones and tablets. It used to be refused there, with a greyed-out switch and "Auto-advance needs a keyboard". If the phone's keyboard is still up when a run ends, the next run takes your next key; otherwise one tap on the text starts it. The "This device has a physical keyboard" switch in Settings now only decides whether a run takes your keys without that first tap.
+- A wrong key now shows under the letter you missed, which stays in place, rather than taking the letter's place. This is Below in Settings, Indicate typos; Replace is still there for anyone who prefers it, and a profile that chose either keeps its choice.
+
 ## A results card that speaks each test's language, and words with tooltips (2026-11-01)
 
 - The results card's first button says what comes next in that kind of test, in place of "Next test" for everything: Next quote, Next idiom, Next poem or Next parable for another piece, Drill again, New words for a lesson, Try again for a challenge. A timed or word test still says Next test, and a book still says Next page or Next paragraph.

@@ -433,8 +433,8 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <div class="field">
         <label for="pref-indicateTypos">Indicate typos</label>
         <select id="pref-indicateTypos">
-          <option value="replace" selected>Replace: show what you typed in place of the letter</option>
-          <option value="below">Below: keep the letter, show what you typed under it</option>
+          <option value="replace">Replace: show what you typed in place of the letter</option>
+          <option value="below" selected>Below: keep the letter, show what you typed under it</option>
           <option value="off">Off: color only</option>
         </select>
         <span class="field__hint">What a wrong key looks like on the surface.</span>
@@ -506,9 +506,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   <div class="settings__group">
     <h2>Auto-advance</h2>
-    <p class="muted" style="margin:0 0 var(--space-3)">Skip the results card and flow straight into the next run. Off by default. Your stats are saved either way; pressing <kbd>Esc</kbd> or End test always shows the card. <strong>Auto-advance</strong>, in the More menu above the text, flips the switch for whichever mode you are in. On phones and tablets the card still shows, since the next run needs a tap to start, unless you turn on the switch just below. Zen and tape zen are endless and only end when you stop them, so they always show the card.</p>
+    <p class="muted" style="margin:0 0 var(--space-3)">Skip the results card and flow straight into the next run. Off by default. Your stats are saved either way; pressing <kbd>Esc</kbd> or End test always shows the card. <strong>Auto-advance</strong>, in the More menu above the text, flips the switch for whichever mode you are in. It works on phones and tablets too: if the phone's keyboard is still up, the next run takes your next key, and otherwise one tap on the text starts it. Zen and tape zen are endless and only end when you stop them, so they always show the card.</p>
     <div class="settings__row">
-      <span><span id="pref-physicalKeyboard-name">This device has a physical keyboard</span><span class="field__hint" id="pref-physicalKeyboard-hint">On a phone or tablet the site waits for a tap before each run and shows the results card. Turn this on if you type on a physical keyboard here, and auto-advance will work.</span></span>
+      <span><span id="pref-physicalKeyboard-name">This device has a physical keyboard</span><span class="field__hint" id="pref-physicalKeyboard-hint">On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. Turn this on if you type on a physical keyboard here, and each run takes your keys at once.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-physicalKeyboard" aria-labelledby="pref-physicalKeyboard-name" aria-describedby="pref-physicalKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
