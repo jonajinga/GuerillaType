@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A quieter library (2026-11-01)
+
+- The library's lists are lists now, not tables. Books, quotes, poems, idioms, fables and word lists each show one row per piece: its title, which opens its page, one quiet line under it (the author, a meaning, a source), a check if you have typed it, a heart if it is a favorite, and Type. The expanding rows, the column headings, the Open, Save and Reset buttons on every row and the ▸ ▾ ✓ ♥ characters are gone; the icons are Lucide's.
+- The search on the poetry, idioms and parables pages works. It did nothing before.
+- The library's 22 genre, era and length buttons are three menus: All genres, All eras, Any length. A book's row shows how far you are once you start it, and a check when you finish.
+- A quote's page shows the quote once, as its title, in the book face. The idiom's page does the same. Under it: Type this, then Save to my texts and Share as small icon buttons that name themselves on hover or focus; on a quote, the heart and the five stars on a line of their own. The rules between the parts are gone.
+- Previous and Next sit at the foot of each piece, and "Typed · 54 wpm" between them when you have typed it, with an eraser that takes the mark off. That eraser takes over from the Reset button the list's rows had; Clear all marks, above each list, still clears them all.
+- A book's page is one column: the title, the author and year, how much you have typed, Continue typing, and Share and Reset progress as icon buttons. Then the chapter menu and the pager on one line, held at the top as you read, and the page in the book face, with no box around it. A typed paragraph is grey with a check in the margin.
+- A word list's page lists its words in plain columns under a search, without a box round each word. The word lists page is a list in two columns, each with its size and Practice; what a list is best for is on its page.
+- Each list ends with one line to suggest a piece, in place of a box with a heading and a button.
+- Quote collections keep every feature: Type collection, Add quotes, Rename, Delete, and moving a quote up or down, now with icons. Adding a quote is one way, Add quotes on the collection: the Save to collection button on every row, which did the same through a dialog, is gone.
+- Nothing on these pages moves while they load, including when the fonts arrive. A paragraph's width was set in a unit that changes with the font, so the text rewrapped as the fonts came; a Spanish word list moved by 0.05 and now by 0.0001.
+- Two sentences that were not true are gone: "Collections live in your browser only" (with an account, they follow you) and, on the parables page, "build a collection" (collections hold quotes).
+
 ## Tape for every test, the keyboard in Settings, and a More menu that holds still (2026-11-01)
 
 - Tape, the one line that slides past a still cursor, now works for every test but a ranked run: quotes, lessons, drills, challenges, book pages, poems, idioms, parables and your own texts, as well as timed and word tests, zen and adaptive practice. A text of paragraphs runs on along the line.
