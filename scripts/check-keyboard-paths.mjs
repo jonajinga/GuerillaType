@@ -233,7 +233,10 @@ console.log("\nH. the home page is the test, and nothing on it moves by itself")
   const h = await p.evaluate(() => ({
     rotor: !!document.querySelector("[data-hero-rotor], [data-rotor-word]"),
     lives: [...document.querySelectorAll("[aria-live]:not([aria-live='off'])")]
-      .filter((el) => !el.closest("#tt-stage, #toast, #tt-results"))
+      /* A closed dialog is not drawn, so a live region inside it (the
+         Test rules dialog names the rule level as it changes) says
+         nothing until the person opens that dialog. */
+      .filter((el) => !el.closest("#tt-stage, #toast, #tt-results, dialog:not([open])"))
       .map((el) => el.id || el.className),
     h1: [...document.querySelectorAll("h1")].map((x) => x.textContent.trim()),
     test: !!document.getElementById("tt-stage") && !!document.getElementById("tt-mode-bar"),
