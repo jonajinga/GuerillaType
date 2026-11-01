@@ -59,13 +59,21 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/gt-apple-touch-180.png?v={{ cssVersion }}">
 <link rel="manifest" href="/site.webmanifest">
 
-{# No-flash theme — runs synchronously before paint. #}
+{# No-flash theme — runs synchronously before paint. Light and Dark are in
+   global.css; every other theme is a file of its own (src/_data/themes.js,
+   DEFAULT_THEMES), written here with document.write so that it is a
+   parser-inserted stylesheet: the browser holds the first paint until it
+   has loaded, so the page never shows the wrong theme first. Written
+   before global.css so the two download side by side; the file's
+   :root[data-theme] rules outrank the defaults wherever they land. The id
+   is checked before it goes into a URL. #}
 <script>
 (function(){try{
 var saved = localStorage.getItem("tt:theme");
 var sys = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 var t = saved && saved !== "system" ? saved : sys;
 document.documentElement.setAttribute("data-theme", t);
+if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) document.write('<link rel="stylesheet" href="/assets/css/themes/' + t + '.css?v={{ cssVersion }}" data-theme-css="' + t + '">');
 }catch(e){}})();
 </script>
 

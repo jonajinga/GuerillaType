@@ -28,7 +28,12 @@
      promise only the paper, so they are held to the paper;
    - names are unique, since the grid in Settings shows them side by
      side, and there are about 190 themes, a fair share of each kind
-     (plans/parity.md, section 5). */
+     (plans/parity.md, section 5);
+   - global.css holds only Light and Dark, and every other theme is a
+     small file of its own that the pre-paint script loads as a
+     render-blocking stylesheet, so 188 palettes no longer weigh on
+     every page (check-theme-grid measures the built global.css and
+     watches the first frame). */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -95,14 +100,38 @@ const light = themes.filter((t) => t.mode === "light").length;
 const dark = themes.length - light;
 ok(light >= 60 && dark >= 60, `at least 60 light and 60 dark themes (have ${light} and ${dark})`);
 
-// The generated CSS: every theme's tokens, and every theme in its kind's
-// shared block (color-scheme, shadows, the header toggle's icons).
+// The generated CSS. global.css holds Light and Dark only, in their
+// kinds' shared blocks; every other theme is a file of its own, loaded
+// only while it is in use (themes.js, DEFAULT_THEMES), with its tokens,
+// its color-scheme, the header toggle's icons, and, for a third-party
+// palette, the pointer to its notice on the first line.
 {
   const css = themesData.themesCss();
-  const lists = Object.fromEntries(["light", "dark"].map((m) => [m, (css.match(new RegExp(`^(\\[data-theme="[^"]+"\\](?:,\\[data-theme="[^"]+"\\])*)\\{color-scheme:${m};`, "m")) || [])[1] || ""]));
-  const missing = themes.filter((t) => !css.includes(`[data-theme="${t.id}"]{--bg-0:`) || !lists[t.mode].split(",").includes(`[data-theme="${t.id}"]`));
-  ok(missing.length === 0, "the generated CSS has every theme's tokens and puts it in its kind's block", missing.map((t) => t.id).join(", "));
-  ok(/:is\([^)]*\[data-theme="dracula"\][^)]*\) \.theme-toggle__sun\{display:block\}/.test(css), "a dark theme shows the sun in the header toggle");
+  const files = themesData.themeFiles();
+  const defaults = themesData.DEFAULT_THEMES || [];
+  ok(JSON.stringify(defaults) === JSON.stringify(["light", "dark"]), "Light and Dark are the defaults kept in global.css", JSON.stringify(defaults));
+  const strays = themes.filter((t) => !defaults.includes(t.id) && css.includes(`"${t.id}"`)).map((t) => t.id);
+  ok(strays.length === 0, "global.css carries no theme but the defaults", strays.slice(0, 5).join(", "));
+  for (const id of defaults) {
+    const t = themes.find((x) => x.id === id);
+    ok(css.includes(`[data-theme="${id}"]{--bg-0:`) && new RegExp(`\\[data-theme="${id}"\\][^{]*\\{color-scheme:${t.mode};`).test(css), `global.css has ${id}'s tokens and color-scheme`);
+  }
+  const want = themes.filter((t) => !defaults.includes(t.id));
+  ok(Object.keys(files).length === want.length, "every other theme has a file of its own", `${Object.keys(files).length} files, ${want.length} themes`);
+  const bad = [];
+  for (const t of want) {
+    const f = files[t.id] || "";
+    const sel = `:root[data-theme="${t.id}"]`;
+    const sun = t.mode === "dark" ? "block" : "none";
+    const good = f.includes(`${sel}{color-scheme:${t.mode};--bg-0:${expand(t)["bg-0"]};`)
+      && f.includes(`${sel} .theme-toggle__sun{display:${sun}}`)
+      && !/--shadow-[12]:/.test(f)
+      && f.startsWith(themesData.notice) === !!t.source;
+    if (!good) bad.push(t.id);
+  }
+  ok(bad.length === 0, "each file holds its theme's tokens and icons under :root[data-theme], no --shadow-1/2, and a third-party palette's opens with its notice", bad.slice(0, 5).join(", "));
+  const biggest = Math.max(...Object.values(files).map((f) => f.length));
+  ok(biggest < 1400, "each theme's file is small", `largest ${biggest} bytes`);
 }
 
 // The pickers and the generator must agree with the data file.
@@ -111,8 +140,11 @@ const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/heade
    header keeps only the light and dark switch, and no list of its own. */
 ok(header.includes('id="header-theme"') && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the light and dark switch and no theme list of its own");
 const settings = fs.readFileSync(path.join(root, "src/settings.njk"), "utf8");
-ok(settings.includes('id="theme-grid"') && settings.includes("{%- for t in themes %}") && settings.includes('data-theme="{{ t.id }}"') && !settings.includes('id="pref-themePreset"'),
-  "the theme grid in Settings is generated from the data file, a swatch per theme, in place of the old select");
+ok(settings.includes('id="theme-grid"') && settings.includes("{%- for t in themes %}") && settings.includes("--sw-bg:{{ t.tokens['bg-0'] }}") && !settings.includes('data-theme="{{ t.id }}"') && !settings.includes('id="pref-themePreset"'),
+  "the theme grid in Settings is generated from the data file, a swatch per theme with its colors inline, in place of the old select");
+const base = fs.readFileSync(path.join(root, "src/_includes/layouts/base.njk"), "utf8");
+const prePaint = base.indexOf("document.write('<link rel=\"stylesheet\" href=\"/assets/css/themes/'");
+ok(prePaint > 0 && prePaint < base.indexOf('href="/assets/css/global.css'), "the pre-paint script writes the theme's file as a parser-inserted stylesheet, ahead of global.css");
 const themeJson = fs.readFileSync(path.join(root, "src/themes-data.njk"), "utf8");
 ok(themeJson.includes("permalink: /data/themes.json") && themeJson.includes("{% for t in themes %}"), "the list the random theme picks from is generated from the data file");
 const tokensCss = fs.readFileSync(path.join(root, "src/assets/css/partials/tokens.css"), "utf8");
@@ -120,5 +152,6 @@ ok(!/\[data-theme="(dracula|nord|solarized-dark)"\]/.test(tokensCss), "tokens.cs
 
 ok(/Apache License\s+Version 2\.0/.test(shippedNotices) && /Permission is hereby granted/.test(shippedNotices), "colour-themes-LICENSES.txt carries the MIT and Apache-2.0 texts");
 ok(/^\/\*! .*\/assets\/vendor\/licenses\/colour-themes-LICENSES\.txt \*\/$/.test(themesData.notice || "")
-  && fs.readFileSync(path.join(root, "eleventy.config.js"), "utf8").includes("themesData.notice"), "global.css opens with a pointer to the shipped notices");console.log(`${pass} passed, ${fail} failed`);
+  && fs.readFileSync(path.join(root, "eleventy.config.js"), "utf8").includes("themesData.themeFiles()"), "the theme files are written at build, a third-party palette's with a pointer to the shipped notices");
+console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

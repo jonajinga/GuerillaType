@@ -20,10 +20,17 @@
       setting switches to the person's theme of that kind, live and
       between visits; a side chosen by hand stays until the system changes
       again; switching it on in Settings acts at once.
+   H. Page weight: global.css is under 40 KB compressed and holds only
+      Light and Dark; every other theme is a file of its own, which a page
+      in Light never asks for. The theme a page opens in is in its very
+      first frame, even with its file held back. The other side of the
+      light and dark button is loaded while idle, and the service worker
+      keeps the theme in use for offline.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-theme-grid.mjs
    (needs _site served; an OG_SKIP=1 build is fine) */
 import { chromium } from "playwright";
+import zlib from "node:zlib";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -54,6 +61,7 @@ async function openSettings(p) {
   await p.goto(B + "/settings/", { waitUntil: "load" });
   await p.waitForSelector('#theme-grid .theme-card__pick[tabindex="0"]', { timeout: 15000 });
 }
+const waitTheme = (p, id) => p.waitForFunction((id) => document.documentElement.getAttribute("data-theme") === id, id, { timeout: 5000 }).catch(() => {});
 const focusedCard = (p) => p.evaluate(() => { const c = document.activeElement && document.activeElement.closest(".theme-card"); return c ? c.dataset.themeId : null; });
 const focusedKind = (p) => p.evaluate(() => { const a = document.activeElement; return a ? a.className : null; });
 
@@ -73,23 +81,34 @@ console.log("\nA. a card for every theme");
   await openSettings(page);
   const cards = await page.$$eval("#theme-grid .theme-card", (els) => els.map((c) => ({
     id: c.dataset.themeId, mode: c.dataset.mode,
-    swatch: (c.querySelector(".theme-card__swatch") || {}).dataset?.theme || null,
+    swatch: ((c.querySelector(".theme-card__swatch") || { getAttribute: () => "" }).getAttribute("style") || "").match(/--sw-bg:(#[0-9a-fA-F]{6})/)?.[1] || null,
     name: (c.querySelector(".theme-card__name") || {}).textContent || "",
     star: (c.querySelector(".theme-card__star") || { getAttribute: () => null }).getAttribute("aria-label"),
   })));
   chk(cards.length === list.length, "one card per theme", `${cards.length} cards, ${list.length} themes`);
-  chk(cards.every((c) => c.swatch === c.id && modeOf[c.id] === c.mode && c.name.trim()), "each card has its theme's swatch, kind and name");
+  chk(cards.every((c) => c.swatch && modeOf[c.id] === c.mode && c.name.trim()), "each card has a swatch with its colors inline, its theme's kind and its name");
+  chk(!(await page.$("#theme-grid [data-theme]")), "no swatch carries a theme id, so the grid needs none of the theme files");
   chk(cards.every((c) => c.star === `Favorite: ${c.name}`), "each star is named for its theme");
   chk(!(await page.$("#pref-themePreset")), "the old select is gone");
-  const paints = await page.evaluate(() => ["nord", "bond-paper", "neon-alley"].map((id) => {
-    const sw = document.querySelector(`.theme-card[data-theme-id="${id}"] .theme-card__swatch`);
-    const cs = getComputedStyle(sw);
-    const cur = getComputedStyle(sw.querySelector(".theme-card__cursor"));
-    const v = (n) => cs.getPropertyValue(n).trim().toLowerCase();
-    return { id, bg: cs.backgroundColor, paper: v("--bg-0"), cursor: cur.backgroundColor, accent: v("--accent"), page: getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase() };
-  }));
+  /* The swatch's inline colors are the ones the theme's own file puts
+     on the page: read off the file, not taken on trust. */
+  const fileTokens = async (id) => {
+    const css = await (await ctx.request.get(`${B}/assets/css/themes/${id}.css`)).text();
+    const v = (n) => ((css.match(new RegExp(`--${n}:(#[0-9a-fA-F]{6})`)) || [])[1] || "").toLowerCase();
+    return { paper: v("bg-0"), accent: v("accent") };
+  };
+  const paints = [];
+  for (const id of ["nord", "bond-paper", "neon-alley"]) {
+    const drawn = await page.evaluate((id) => {
+      const sw = document.querySelector(`.theme-card[data-theme-id="${id}"] .theme-card__swatch`);
+      return { bg: getComputedStyle(sw).backgroundColor, cursor: getComputedStyle(sw.querySelector(".theme-card__cursor")).backgroundColor, page: getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase() };
+    }, id);
+    paints.push({ id, ...drawn, ...(await fileTokens(id)) });
+  }
   const hex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
-  chk(paints.every((x) => hex(x.bg) === x.paper && hex(x.cursor) === x.accent && x.paper !== x.page), "a swatch is painted in its own theme's paper and accent, not the page's", JSON.stringify(paints.map((x) => [x.id, hex(x.bg), hex(x.cursor)])));
+  chk(paints.every((x) => x.paper && hex(x.bg) === x.paper && hex(x.cursor) === x.accent && x.paper !== x.page), "a swatch is painted in its own theme's paper and accent, as its file has them, not the page's", JSON.stringify(paints.map((x) => [x.id, hex(x.bg), hex(x.cursor), x.paper, x.accent])));
+  const files = await page.evaluate(() => [...document.querySelectorAll('link[href*="/assets/css/themes/"]')].length);
+  chk(files === 0, "the grid loaded no theme file", `${files}`);
   chk(paints[0].paper === "#2e3440", "Nord's swatch is Nord's paper", paints[0].paper);
   await ctx.close();
 }
@@ -137,7 +156,7 @@ console.log("\nB and C. the theme in use is marked; keys move and choose");
   for (let k = 0; k < nordIdx; k++) await page.keyboard.press("ArrowRight");
   chk(await focusedCard(page) === "nord", "the arrows reach Nord");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(100);
+  await waitTheme(page, "nord");
   let p = await prefs(page);
   chk(await theme(page) === "nord" && p.themePreset === "nord", "Enter chooses it: the page is in Nord and the profile says so", `${await theme(page)} / ${p.themePreset}`);
   chk(JSON.stringify(await pressed()) === JSON.stringify(["nord"]), "and the mark moves to it");
@@ -147,7 +166,7 @@ console.log("\nB and C. the theme in use is marked; keys move and choose");
   await page.keyboard.press("ArrowRight");
   const next = await focusedCard(page);
   await page.keyboard.press(" ");
-  await page.waitForTimeout(100);
+  await waitTheme(page, next);
   chk(await theme(page) === next, "Space chooses as well", `${await theme(page)} / ${next}`);
   await page.reload({ waitUntil: "load" });
   await page.waitForSelector('#theme-grid .theme-card__pick[tabindex="0"]');
@@ -156,6 +175,7 @@ console.log("\nB and C. the theme in use is marked; keys move and choose");
   chk(JSON.stringify(stop) === JSON.stringify([next]), "and the card in use is the one in the Tab order");
   // A click chooses, and the header's button follows the pair.
   await page.click('.theme-card[data-theme-id="bond-paper"] .theme-card__pick');
+  await waitTheme(page, "bond-paper");
   chk(await theme(page) === "bond-paper", "a click chooses");
   await page.evaluate(() => window.toggleTheme());
   chk(await theme(page) === next, "the light and dark switch goes back to the dark theme chosen before", `${await theme(page)}`);
@@ -281,7 +301,9 @@ console.log("\nG. follow my system");
   await page.emulateMedia({ colorScheme: "light" });
   // Choose a light and a dark theme, so the pair holds both.
   await page.click('.theme-card[data-theme-id="nord"] .theme-card__pick');
+  await waitTheme(page, "nord");
   await page.click('.theme-card[data-theme-id="bond-paper"] .theme-card__pick');
+  await waitTheme(page, "bond-paper");
   chk(await theme(page) === "bond-paper", "Bond Paper chosen, Nord kept as the dark theme");
   // Switching it on acts at once: the system is dark now.
   await page.emulateMedia({ colorScheme: "dark" });
@@ -299,6 +321,7 @@ console.log("\nG. follow my system");
   // A side chosen by hand stays until the system changes.
   await page.goto(B + "/about/", { waitUntil: "load" });
   await page.click("#header-theme");
+  await waitTheme(page, "bond-paper");
   chk(await theme(page) === "bond-paper", "the header's button still switches by hand", await theme(page));
   await page.goto(B + "/practice/", { waitUntil: "load" });
   chk(await theme(page) === "bond-paper", "and the hand's choice holds on the next page while the system stays dark", await theme(page));
@@ -322,6 +345,119 @@ console.log("\nG. follow my system");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.waitForTimeout(300);
   chk(await theme(page) === "bond-paper", "and the system's change no longer moves the theme", await theme(page));
+  await ctx.close();
+}
+
+console.log("\nH. page weight, the first paint, and offline");
+{
+  /* global.css holds only Light and Dark; every other theme is a file of
+     its own, loaded only while it is in use. */
+  const { ctx, page } = await fresh();
+  const globalCss = await (await ctx.request.get(`${B}/assets/css/global.css`)).body();
+  const gz = zlib.gzipSync(globalCss).length;
+  chk(gz < 40 * 1024, "global.css is under 40 KB compressed", `${(gz / 1024).toFixed(1)} KB`);
+  const strays = ["nord", "dracula", "bond-paper", "neon-alley"].filter((id) => new RegExp(`data-theme="?${id}"?\\]`).test(globalCss.toString()));
+  chk(strays.length === 0, "and carries no theme but Light and Dark", strays.join(", "));
+  const missing = [];
+  for (const t of list) {
+    if (t.id === "light" || t.id === "dark") continue;
+    const r = await ctx.request.get(`${B}/assets/css/themes/${t.id}.css`);
+    if (!r.ok() || !(await r.text()).includes(`:root[data-theme="${t.id}"]{color-scheme:${t.mode};`)) missing.push(t.id);
+  }
+  chk(missing.length === 0, "every other theme has its own file", missing.slice(0, 5).join(", "));
+  // A page in Light asks for no theme file at all.
+  const asked = [];
+  page.on("request", (r) => { if (r.url().includes("/assets/css/themes/")) asked.push(r.url()); });
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForTimeout(2500);
+  chk(asked.length === 0, "a page in Light loads no theme file", asked.join(", "));
+  await ctx.close();
+}
+{
+  /* The theme a page opens in is there in its first frame. Its file is
+     held back 800 ms: a stylesheet that did not hold the first paint
+     would let a frame of Light through first. */
+  for (const id of ["nord", "bond-paper"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    await ctx.addInitScript((id) => {
+      try { localStorage.setItem("tt:theme", id); } catch {}
+      window.__frames = [];
+      const tick = () => {
+        window.__frames.push(getComputedStyle(document.documentElement).backgroundColor);
+        if (window.__frames.length < 3) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, id);
+    await ctx.route(/\/assets\/css\/themes\//, async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+    await page.goto(B + "/about/", { waitUntil: "commit" });
+    const shot = await page.screenshot();
+    await page.waitForLoadState("load");
+    const paper = ((await (await ctx.request.get(`${B}/assets/css/themes/${id}.css`)).text()).match(/--bg-0:(#[0-9a-fA-F]{6})/) || [])[1].toLowerCase();
+    const rgb = "rgb(" + [1, 3, 5].map((i) => parseInt(paper.slice(i, i + 2), 16)).join(", ") + ")";
+    const frames = await page.evaluate(() => window.__frames);
+    chk(frames.length > 0 && frames[0] === rgb, `${id}: the first frame drawn already has the theme's paper`, `${frames[0]} / ${rgb}`);
+    const dec = await browser.newPage();
+    const px = await dec.evaluate(async (b64) => {
+      const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      return [[5, 450], [1270, 850], [640, 885]].map(([x, y]) => "rgb(" + Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join(", ") + ")");
+    }, shot.toString("base64"));
+    await dec.close();
+    chk(px.every((c) => c === rgb), `${id}: the first screenshot after navigation has the theme's background`, px.join(" "));
+    const order = await page.evaluate(() => {
+      const links = [...document.head.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href") || "");
+      return { theme: links.findIndex((h) => h.includes("/assets/css/themes/")), global: links.findIndex((h) => h.includes("global.css")) };
+    });
+    chk(order.theme >= 0 && order.theme < order.global, `${id}: its file is a stylesheet in the head, ahead of global.css, so both load at once`, JSON.stringify(order));
+    await ctx.close();
+  }
+}
+{
+  /* The theme on the other side of the light and dark button is loaded
+     while the page is idle, so the switch is immediate. */
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem("tt:theme", "bond-paper");
+      localStorage.setItem("tt:theme-pair", JSON.stringify({ light: { theme: "bond-paper", custom: null }, dark: { theme: "nord", custom: null } }));
+    } catch {}
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForFunction(() => { const l = document.querySelector('link[data-theme-css="nord"]'); return !!(l && l.sheet); }, null, { timeout: 8000 }).catch(() => {});
+  chk(await theme(page) === "bond-paper" && await page.evaluate(() => !!document.querySelector('link[data-theme-css="nord"]')), "the other side's theme is loaded while idle, and nothing on screen changes");
+  const now = await page.evaluate(() => { document.getElementById("header-theme").click(); return document.documentElement.getAttribute("data-theme"); });
+  chk(now === "nord", "so the light and dark button switches to it at once", now);
+  await ctx.close();
+}
+{
+  /* Offline: the service worker keeps the theme in use, even from a
+     first visit, and any build's copy of it will do. */
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem("tt:theme")) localStorage.setItem("tt:theme", "nord"); } catch {} });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 }).catch(() => {});
+  const v = await page.evaluate(() => window.__cssVersion);
+  let kept = false;
+  for (let k = 0; k < 30 && !kept; k++) {
+    kept = await page.evaluate(async (v) => !!(await caches.match(`/assets/css/themes/nord.css?v=${v}`)), v);
+    if (!kept) await page.waitForTimeout(500);
+  }
+  chk(kept, "the worker keeps the file of the theme a first visit opened in");
+  await page.goto(B + "/about/", { waitUntil: "load" });   // kept for offline, under the worker
+  await ctx.setOffline(true);
+  await page.reload({ waitUntil: "load" }).catch(() => {});
+  const off = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim().toLowerCase());
+  chk(off === "#2e3440", "offline, the page opens in Nord", off);
+  const older = await page.evaluate(async () => { try { const r = await fetch("/assets/css/themes/nord.css?v=an-older-build"); return r.ok && (await r.text()).includes('data-theme="nord"'); } catch { return false; } });
+  chk(older, "offline, a page from another build still gets the theme's file");
+  await ctx.setOffline(false);
   await ctx.close();
 }
 

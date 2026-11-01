@@ -320,6 +320,15 @@ export default function (eleventyConfig) {
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
     } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+    /* Every theme but Light and Dark, one small file each, loaded only
+       while it is in use (see the comment above DEFAULT_THEMES in
+       src/_data/themes.js). Written as generated: each is one rule set
+       already, and a third-party palette's opens with its notice. */
+    try {
+      const dir = path.resolve("_site/assets/css/themes");
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [id, css] of Object.entries(themesData.themeFiles())) fs.writeFileSync(path.join(dir, `${id}.css`), css);
+    } catch (e) { console.warn("[11ty:theme-css] failed:", e && e.message); }
   });
 
   // CSS concatenation + minification
@@ -339,15 +348,13 @@ export default function (eleventyConfig) {
         const concatenated = CORE_ORDER.map((partial) => {
           const text = readPartial(partial);
           if (!text) return "";
-          /* The theme presets follow the base tokens so they cascade over
-             them, and precede every component partial so components see
-             the preset values. */
+          /* The two default themes follow the base tokens so they cascade
+             over them, and precede every component partial so components
+             see their values. Every other theme is a file of its own
+             (src/_data/themes.js, DEFAULT_THEMES). */
           return partial === "tokens.css" ? text + "\n/* themes (generated) */\n" + themesCss() : text;
         }).join("\n");
-        /* Prepended after minification, which keeps no comment that is
-           not at the very top; see `notice` in src/_data/themes.js. */
-        const notice = themesData.notice + "\n";
-        if (process.env.NODE_ENV === "development") return notice + concatenated;
+        if (process.env.NODE_ENV === "development") return concatenated;
         try {
           const result = lightningcss.transform({
             filename: "global.css",
@@ -355,10 +362,10 @@ export default function (eleventyConfig) {
             minify: true,
             sourceMap: false,
           });
-          return notice + result.code.toString("utf8");
+          return result.code.toString("utf8");
         } catch (err) {
           console.warn("[lightningcss] minify failed:", err?.message || err);
-          return notice + concatenated;
+          return concatenated;
         }
       };
     },

@@ -8,9 +8,11 @@
  * would have been hopeless. So a theme is now one row of data here,
  * and everything else is generated from it:
  *
- *   - the CSS token block, by eleventy.config.js, which calls
+ *   - the CSS: Light and Dark by eleventy.config.js, which calls
  *     themesCss() and splices the result in right after tokens.css
- *     so the base light/dark tokens cascade underneath;
+ *     so the base light/dark tokens cascade underneath, and every
+ *     other theme as a file of its own, themeFiles(), loaded only
+ *     while it is in use (see DEFAULT_THEMES below);
  *   - both pickers, which loop over `themes` in Nunjucks;
  *   - the brand-mark swap and the picker's light/dark grouping in
  *     main.js, which read the generated data-theme-mode attribute
@@ -554,23 +556,41 @@ function themeCss(t) {
   return `[data-theme="${t.id}"]{${decls}}`;
 }
 
-/* What every theme of one kind shares is written once for the kind,
-   not once per theme: with 190 themes the copies were a third of the
-   generated CSS, on every page. A selector list keeps each theme's own
-   specificity, one attribute, exactly as when the declarations sat in
-   its own block; :is() does the same for the header toggle's rules. */
+/* The first line of every third-party theme's file. The MIT and Apache
+   palettes ask for their copyright notices to travel with the work; this
+   line points at them. (It opened global.css while every palette was
+   there; global.css now holds only the site's own Light and Dark.) */
+const notice = "/*! Colour themes include third-party palettes; notices: /assets/vendor/licenses/colour-themes-LICENSES.txt */";
+
+/* Where each theme's CSS goes (1 November 2026). With 190 themes, all of
+   them in global.css cost every page about 12 KB compressed, for
+   palettes most visitors never use. So global.css holds only the two
+   defaults, Light and Dark, and every other theme is a small file of its
+   own, /assets/css/themes/<id>.css, written by eleventy.config.js and
+   loaded only while it is in use: by the pre-paint script in base.njk,
+   as a parser-inserted stylesheet that holds the first paint until it
+   has loaded, and by util/theme-css.js when a theme is chosen later. */
+const DEFAULT_THEMES = ["light", "dark"];
+const defaults = () => themes.filter((t) => DEFAULT_THEMES.includes(t.id));
+
+/* What both defaults share with others of their kind (color-scheme, the
+   shadows, the header toggle's icons) is written once per kind. A
+   selector list keeps each theme's own specificity, one attribute. */
 const MODE_CSS = {
   dark: {
     shadows: "--shadow-1:0 2px 8px rgba(0,0,0,.40);--shadow-2:0 8px 24px rgba(0,0,0,.50);--shadow-paper:0 1px 2px rgba(0,0,0,.30)",
+    paper: "--shadow-paper:0 1px 2px rgba(0,0,0,.30)",
     sun: "block", moon: "none",
   },
   light: {
     shadows: "--shadow-1:0 2px 8px rgba(20,15,10,.08);--shadow-2:0 8px 24px rgba(20,15,10,.10);--shadow-paper:0 1px 2px rgba(20,15,10,.06)",
+    paper: "--shadow-paper:0 1px 2px rgba(20,15,10,.06)",
     sun: "none", moon: "block",
   },
 };
-function modeCss(mode) {
-  const sel = themes.filter((t) => t.mode === mode).map((t) => `[data-theme="${t.id}"]`).join(",");
+function modeCss(rows, mode) {
+  const sel = rows.filter((t) => t.mode === mode).map((t) => `[data-theme="${t.id}"]`).join(",");
+  if (!sel) return "";
   const m = MODE_CSS[mode];
   /* The header toggle shows the sun on a dark paper and the moon on a
      light one; theme-toggle.css only knows the two originals, so the
@@ -579,9 +599,34 @@ function modeCss(mode) {
     + `:is(${sel}) .theme-toggle__sun{display:${m.sun}}:is(${sel}) .theme-toggle__moon{display:${m.moon}}`;
 }
 
+/* The defaults, for global.css, spliced in right after tokens.css. */
 function themesCss() {
+  const rows = defaults();
   return "/* generated from src/_data/themes.js -- do not edit by hand */\n"
-    + modeCss("light") + "\n" + modeCss("dark") + "\n" + themes.map(themeCss).join("\n") + "\n";
+    + modeCss(rows, "light") + "\n" + modeCss(rows, "dark") + "\n" + rows.map(themeCss).join("\n") + "\n";
+}
+
+/* One theme's own file. The selector is :root[data-theme="id"], one
+   class of specificity above the defaults' :root and [data-theme] rules,
+   so it wins wherever the file lands in the head: the pre-paint script
+   writes it before global.css, so the two download side by side.
+   --shadow-1 and --shadow-2 are left out on purpose: base.css sets both
+   on :root after every theme block, so no theme's own ever showed, and
+   leaving them out keeps every theme looking exactly as it did. A
+   third-party palette's file opens with the pointer to its notice. */
+function themeFileCss(t) {
+  const tok = expand(t);
+  const decls = TOKEN_NAMES.map((k) => `--${k}:${tok[k]}`).join(";");
+  const m = MODE_CSS[t.mode];
+  const sel = `:root[data-theme="${t.id}"]`;
+  return (t.source ? notice + "\n" : "")
+    + `${sel}{color-scheme:${t.mode};${decls};${m.paper}}`
+    + `${sel} .theme-toggle__sun{display:${m.sun}}${sel} .theme-toggle__moon{display:${m.moon}}\n`;
+}
+
+/* The files to write: { id: css } for every theme but the defaults. */
+function themeFiles() {
+  return Object.fromEntries(themes.filter((t) => !DEFAULT_THEMES.includes(t.id)).map((t) => [t.id, themeFileCss(t)]));
 }
 
 /* Nunjucks gets the rows with the expanded tokens attached, so a
@@ -592,10 +637,5 @@ function themesCss() {
    the generator and the helpers hung on the array as properties for
    eleventy.config.js and scripts/check-themes.mjs. */
 const out = themes.map((t) => ({ ...t, tokens: expand(t) }));
-/* The first line of the shipped global.css (eleventy.config.js puts it
-   there, after minification, which drops every comment that is not at
-   the top). The MIT and Apache palettes ask for their copyright notices
-   to travel with the work; this line points at them. */
-const notice = "/*! Colour themes include third-party palettes; notices: /assets/vendor/licenses/colour-themes-LICENSES.txt */";
-Object.assign(out, { rows: themes, expand, themesCss, notice, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
+Object.assign(out, { rows: themes, expand, themesCss, themeFileCss, themeFiles, DEFAULT_THEMES, notice, TOKEN_NAMES, contrast, luminance, mix, ensureContrast });
 export default out;

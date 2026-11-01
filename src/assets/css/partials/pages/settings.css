@@ -231,10 +231,11 @@
 .settings-card__select,.theme-builder__import textarea{background:var(--bg-1);border-radius:var(--radius)}
 
 /* ── Theme grid (plans/parity.md, section 5) ─────────────────────
-   One card per theme. The swatch carries the theme's own data-theme,
-   so the tokens inside it are that theme's: the paper, typed text, the
-   cursor in the accent, and untyped text, as the theme draws a test.
-   Everything outside the swatch is in the page's own theme. */
+   One card per theme. The swatch carries its theme's colors inline
+   (--sw-*, written by settings.njk from src/_data/themes.js): the paper,
+   typed text, the cursor in the accent, untyped text, and the accent
+   and second color, as the theme draws a test. Everything outside the
+   swatch is in the page's own theme. */
 .theme-grid{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) 0}
 .theme-grid__tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;justify-content:space-between}
 .theme-grid__filters{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -265,15 +266,15 @@
 .theme-card__pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);color:var(--fg-0)}
 .theme-card__swatch{
   display:flex;align-items:center;height:2.3rem;padding:0 .6rem;
-  background:var(--bg-0);color:var(--fg-0);border:1px solid var(--rule-soft);
+  background:var(--sw-bg);color:var(--sw-fg);border:1px solid var(--rule-soft);
   font-family:var(--font-mono);font-size:1.05rem;line-height:1;
 }
-.theme-card__untyped{color:var(--fg-2)}
-.theme-card__cursor{display:inline-block;width:2px;height:1.15em;margin:0 1px;background:var(--accent)}
+.theme-card__untyped{color:var(--sw-mute)}
+.theme-card__cursor{display:inline-block;width:2px;height:1.15em;margin:0 1px;background:var(--sw-ac)}
 /* The accent and the second color, as two small blocks at the end. */
 .theme-card__chips{display:flex;gap:3px;margin-left:auto}
-.theme-card__chips > span{width:10px;height:10px;background:var(--accent)}
-.theme-card__chips > span + span{background:var(--secondary)}
+.theme-card__chips > span{width:10px;height:10px;background:var(--sw-ac)}
+.theme-card__chips > span + span{background:var(--sw-2)}
 .theme-card__name{
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.3;
   padding-right:1.9rem;overflow-wrap:anywhere;

@@ -16,6 +16,7 @@ import "./debug-overlay.js";
 import { applyLook } from "./look.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
 import { readPair, writePair, modeNow } from "./util/theme-pair.js";
+import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
 import { initThemeAuto } from "./theme-auto.js";
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
@@ -100,12 +101,19 @@ wireShareButtons();
   // Theme preset: only override the no-flash script's choice if the
   // user explicitly picked one.
   if (prefs.themePreset) {
-    root.setAttribute("data-theme", prefs.themePreset);
     /* The no-flash script in base.njk can only read localStorage. A
        preset that arrived another way (sync from another device, an
        import) is copied there, so the next page paints in it from the
-       first frame instead of flashing the old theme first. */
-    try { if (localStorage.getItem("tt:theme") !== prefs.themePreset) localStorage.setItem("tt:theme", prefs.themePreset); } catch {}
+       first frame instead of flashing the old theme first. On this page
+       it goes on once its file has loaded (util/theme-css.js), unless
+       something else has changed the theme in the meantime. */
+    const want = prefs.themePreset;
+    try { if (localStorage.getItem("tt:theme") !== want) localStorage.setItem("tt:theme", want); } catch {}
+    const before = root.getAttribute("data-theme");
+    if (before !== want) {
+      if (themeCssReady(want)) root.setAttribute("data-theme", want);
+      else loadThemeCss(want).then((ok) => { if (ok && root.getAttribute("data-theme") === before) root.setAttribute("data-theme", want); });
+    }
   }
   /* A theme built on /settings/ is stored as preferences.theme =
      "custom:<id>", with its tokens in preferences.customThemes[].
@@ -157,7 +165,7 @@ window.addEventListener("message", (e) => {
   if (data.name === "typingFont") {
     window.applyTypingFont(data.value || "jetbrains-mono", "");
   } else if (data.name === "themePreset") {
-    if (data.value) root.setAttribute("data-theme", data.value);
+    if (data.value) loadThemeCss(data.value).then((ok) => { if (ok) root.setAttribute("data-theme", data.value); });
     else root.removeAttribute("data-theme");
   }
 });
@@ -198,26 +206,44 @@ window.toggleTheme = function () {
   const kept = pair[other];
   const want = kept && typeof kept.theme === "string" && kept.theme ? kept : { theme: other, custom: null };
   writePair(pair);
-  window.setTheme(want.theme);
-  /* A theme that no longer exists, or is not of the other kind, gives
-     way to the plain Light or Dark. */
-  if (modeNow() !== other) window.setTheme(other);
-  else if (want.custom) {
-    try {
-      const id = String(want.custom).slice(7);
-      const saved = ((getActive() || {}).preferences || {}).customThemes || [];
-      const t = Array.isArray(saved) ? saved.find((x) => x && x.id === id) : null;
-      if (t) {
-        updateActive((q) => { q.preferences = q.preferences || {}; q.preferences.theme = want.custom; return q; });
-        paintCustomTheme(t.tokens || null);
-      }
-    } catch {}
-  }
+  /* The kept theme's file is usually here already (preloadOtherSide,
+     below), and then this all happens at once. A theme that no longer
+     exists, whose file cannot be had, or that is not of the other kind
+     gives way to the plain Light or Dark. */
+  return window.setTheme(want.theme).then((ok) => {
+    if (!ok || modeNow() !== other) return window.setTheme(other);
+    if (want.custom) {
+      try {
+        const id = String(want.custom).slice(7);
+        const saved = ((getActive() || {}).preferences || {}).customThemes || [];
+        const t = Array.isArray(saved) ? saved.find((x) => x && x.id === id) : null;
+        if (t) {
+          updateActive((q) => { q.preferences = q.preferences || {}; q.preferences.theme = want.custom; return q; });
+          paintCustomTheme(t.tokens || null);
+        }
+      } catch {}
+    }
+    return true;
+  });
 };
 
-// Apply a named theme and persist it.
+/* Apply a named theme and persist it. Returns a promise of whether it
+   went on. Light, Dark and any theme whose file is already on the page
+   go on at once, before this returns; any other waits for its file
+   (util/theme-css.js), and the theme on screen stays until then. When
+   two calls overlap, the later one wins. */
+let themeWanted = null;
 window.setTheme = function (theme) {
-  if (!theme) return;
+  if (!theme) return Promise.resolve(false);
+  themeWanted = theme;
+  if (themeCssReady(theme)) { putTheme(theme); return Promise.resolve(true); }
+  return loadThemeCss(theme).then((ok) => {
+    if (!ok || themeWanted !== theme) return false;
+    putTheme(theme);
+    return true;
+  });
+};
+function putTheme(theme) {
   const root = document.documentElement;
   root.setAttribute("data-theme", theme);
   try { localStorage.setItem("tt:theme", theme); } catch {}
@@ -242,7 +268,10 @@ window.setTheme = function (theme) {
     }
   } catch {}
   syncBrandMarkTheme();
-};
+}
+/* For the gates and the console: load a theme's file without putting
+   it on. */
+window.loadThemeCss = loadThemeCss;
 
 // ── Brand mark theme swap ────────────────────────────────────────
 // The header + footer brand <img> elements have data-brand-mark.
@@ -280,6 +309,29 @@ new MutationObserver(syncBrandMarkTheme).observe(document.documentElement, {
    was applied above, and in the same task: a switch made now is made
    before the page is painted again. */
 initThemeAuto();
+
+/* The theme on the other side of the light and dark button, loaded once
+   the page is idle, so the button and Follow my system switch to it at
+   once instead of waiting for its file. Nothing changes on screen: a
+   theme's rules apply only while <html> carries its id. */
+function preloadOtherSide() {
+  const other = modeNow() === "dark" ? "light" : "dark";
+  const kept = readPair()[other];
+  if (kept && typeof kept.theme === "string") loadThemeCss(kept.theme);
+  keepThemeOffline([document.documentElement.getAttribute("data-theme"), kept && kept.theme]);
+}
+/* The service worker keeps these theme files for offline use (sw.njk,
+   "gt:keep-theme"). The file this page opened with was fetched before
+   the worker controlled the page on a first visit, so it would not
+   otherwise be kept. Light and Dark are in global.css, which it keeps
+   anyway. */
+function keepThemeOffline(ids) {
+  const urls = ids.filter((id) => typeof id === "string" && id !== "light" && id !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)).map(themeCssUrl);
+  if (!urls.length || !("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.ready.then((reg) => { if (reg.active) reg.active.postMessage({ type: "gt:keep-theme", urls }); }).catch(() => {});
+}
+if ("requestIdleCallback" in window) requestIdleCallback(preloadOtherSide, { timeout: 4000 });
+else setTimeout(preloadOtherSide, 2000);
 
 // Full screen is the browser's own (F11): the site's button, and the
 // More menu item that called it, were removed on 1 November 2026.

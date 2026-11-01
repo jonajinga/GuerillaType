@@ -51,6 +51,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A star on each card adds the theme to your favorites. Favorites are saved with your profile.
 - Random theme after each run, in Settings, changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. It starts off.
 - Follow my system, in Settings, switches to your light theme or your dark theme when your device switches between light and dark, while the site is open or the next time you visit. It starts off. The button in the header still switches by hand.
+- The stylesheet every page waits for is about a fifth smaller than before, with three times the themes. It now holds only the Light and Dark themes; each other theme is a small file that a page loads only while you use it, before its first frame is drawn, so a page never shows the wrong theme first. The theme you use works offline too.
 
 ## Ten more key sounds, four recorded sets, and a picture behind the page (2026-11-01)
 

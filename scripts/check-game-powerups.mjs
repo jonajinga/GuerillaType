@@ -392,6 +392,10 @@ console.log("\n## 5. Legibility across every bundled theme");
 chk(themes.length >= 8, "the theme list was read off the settings page", `${themes.length} themes`);
 
 async function sweepThemes(label, token) {
+  /* Only Light and Dark are in global.css; every other theme is a file
+     of its own, loaded here first, as the site loads one before putting
+     it on (util/theme-css.js). */
+  await page.evaluate((ids) => Promise.all(ids.filter(Boolean).map((id) => window.loadThemeCss(id))), themes);
   const rows = [];
   for (const t of themes) {
     const r = await page.evaluate(([theme, tok]) => {
