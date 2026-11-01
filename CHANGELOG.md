@@ -20,7 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## A settings page that is easy to find your way around (2026-11-01)
 
 - The settings are in eight categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data, with Account last when accounts are on. Each category and each group opens with one plain sentence. Every setting is still there and works as before.
-- Search settings filters the page as you type, by a setting's name, its explanation, its choices and a few other words people use for it, such as "caret" or "dark". The words found are marked; a match among a list's choices says which choice. It says how many settings match, says plainly when none do, and Escape clears it. Press / on the page to search.
+- Search settings filters the page as you type, by a setting's name, its explanation, its choices and a few other words people use for it, such as "caret" or "dark". The words found are marked; a match among a list's choices says which choice. It says how many settings match, says plainly when none do, and Escape clears it. Press / on the page to search, unless the one-key shortcuts are turned off.
 - On a wide screen the categories are listed on the left and stay in view, with the one you are reading marked. On a phone or tablet the search and a Sections button stay under the header.
 - Start here, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
 - A setting changed from its default has a bar down its left edge and a Reset button that puts it back and saves it. Show only changed lists just those, with how many there are.

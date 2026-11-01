@@ -312,7 +312,7 @@ Last 12 with mode, speed, accuracy, and consistency.
 
 The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
-- **Search.** Type in **Search settings**, or press `/` anywhere on the page, and only the settings whose name, explanation or choices match stay on the page, with the words marked. Enter takes you to the first one; Escape clears the search.
+- **Search.** Type in **Search settings**, or press `/` on the page (unless the one-key shortcuts are turned off), and only the settings whose name, explanation or choices match stay on the page, with the words marked. Enter takes you to the first one; Escape clears the search.
 - **Categories.** On a wide screen they are listed on the left, with the one you are reading marked. On a phone or tablet, **Sections** beside the search opens the list.
 - **Start here**, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
 - **Changed settings.** A setting you have changed from its default has a bar down its left edge and a **Reset** button that puts it back. **Show only changed** lists only those, with how many there are.

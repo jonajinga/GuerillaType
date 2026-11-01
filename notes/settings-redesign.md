@@ -111,7 +111,19 @@ A typist thinks about the test first, then what the screen shows while typing, t
 
 ## 3. What was built
 
-See the commit messages on `task/settings-redesign` and `CHANGELOG.md` (1 November 2026). The gate is `scripts/check-settings-page.mjs` (`npm run settings-page`).
+On `task/settings-redesign`, 1 November 2026; the visitor's view is in `CHANGELOG.md`.
+
+- `src/settings.njk`: the categories, groups and folds above, the bar (search, Sections, Show only changed), Start here, the status line and the empty box, and the preview. The sixty-six rows were lifted out of the old page by script and placed verbatim; the only row edited is Stop on error (one word, "above" to "below").
+- `src/assets/js/pages/settings-page.js` (new): search, the list of categories, changed markers and Reset, Show only changed, links to a setting, Start here values, the "/" key, and the preview. Mounted by `settings-boot.js` once the controls show the profile, and refreshed after a preset is applied.
+- `src/assets/css/partials/pages/settings.css`: the layout and every new part; the theme builder and card rules kept.
+- `src/guide.md` (Settings, and the links into it), `src/assets/js/shortcuts.js` (what "/" does on this page).
+- Gates: `scripts/check-settings-page.mjs` (new, `npm run settings-page`, 85 checks with a built site, 6 without); `check-test-config` O, `check-theme-persistence` and `check-auto-advance` P changed with it, each with its reason in a comment.
+
+Measured on the built site:
+
+- Layout shift while the page loads: 0 at 390 px and 1440 px, with a new profile and with changed settings (the gate's section J). Two causes were found and fixed on the way: a Start here name that wrapped before the site's font arrived and not after, and hints measured in `ch`, whose width changes with the font.
+- With the CPU slowed four times: mounting the page script takes 12 to 95 ms (the first load includes compiling it), and one keystroke in the search 7 to 26 ms.
+- Lighthouse itself was not run: the gate fetches it with npx, which this session could not do.
 
 Left for later:
 
