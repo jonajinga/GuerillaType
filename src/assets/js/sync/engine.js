@@ -275,13 +275,57 @@ async function fetchBlobs(profileId, devices) {
 async function upload(profile, deviceId, resurrect, keepalive) {
   const body = await pack(JSON.stringify(toBlob(profile, deviceId)));
   if (keepalive && body.byteLength > KEEPALIVE_MAX) return false;
-  const q = new URLSearchParams({ device: deviceId, name: String(profile.name || "").slice(0, 120) });
-  if (resurrect) q.set("resurrect", "1");
-  await apiRaw(`/sync/${enc(profile.id)}?${q}`, {
-    method: "PUT", body, quiet: true, keepalive: !!keepalive,
-    headers: { "Content-Type": "application/gzip" },
-  });
+  await send(profile.id, profile.name, deviceId, body, resurrect, keepalive);
   return true;
+}
+/* The request itself. apiRaw reaches fetch() in the same task it is
+   called in, with nothing awaited first, which is what lets a closing
+   tab's send leave the browser (flushOnHide). */
+function send(profileId, name, deviceId, body, resurrect, keepalive) {
+  const q = new URLSearchParams({ device: deviceId, name: String(name || "").slice(0, 120) });
+  if (resurrect) q.set("resurrect", "1");
+  const gz = body[0] === 0x1f && body[1] === 0x8b;
+  return apiRaw(`/sync/${enc(profileId)}?${q}`, {
+    method: "PUT", body, quiet: true, keepalive: !!keepalive,
+    headers: { "Content-Type": gz ? "application/gzip" : "application/json" },
+  });
+}
+
+/* ---------------- ready for a closing tab ---------------- */
+
+/* Each queued profile, already packed: { profileId: { stamp, body, name } }.
+
+   A tab that is closing runs nothing that waits for a later task, and
+   compressing a profile does (CompressionStream answers in a later
+   task). Packed at the moment of closing, 0 of 6 sends left the browser
+   in Chromium on 31 October. So the bytes are made ready shortly after
+   each change, while the page is open, and the flush only sends them.
+   They are used only if their stamp is still the queued one: older
+   bytes could replace a newer copy this tab already uploaded. */
+const ready = new Map();
+let readyTimer = null;
+const READY_DELAY_MS = 1000;
+function prepareSoon() {
+  clearTimeout(readyTimer);
+  readyTimer = setTimeout(() => { void prepareNow(); }, READY_DELAY_MS);
+}
+async function prepareNow() {
+  if (!user) { ready.clear(); return; }
+  const dirty = readDirty();
+  for (const id of [...ready.keys()]) if (!(id in dirty)) ready.delete(id);
+  const deviceId = getDeviceId();
+  const list = getProfiles();
+  for (const [id, stamp] of Object.entries(dirty)) {
+    const have = ready.get(id);
+    if (have && have.stamp === stamp) continue;
+    const p = list.find((x) => x.id === id);
+    if (!p || !isMine(p)) { ready.delete(id); continue; }
+    try {
+      const body = await pack(JSON.stringify(toBlob(p, deviceId)));
+      // Changed again while it was being packed: the next pass packs that.
+      if (readDirty()[id] === stamp) ready.set(id, { stamp, body, name: p.name });
+    } catch {}
+  }
 }
 
 /* ---------------- one cycle ---------------- */
@@ -671,6 +715,7 @@ function onProfilesSaved(ev) {
   const mine = getProfiles().filter(isMine).map((p) => p.id);
   markDirty(id ? mine.filter((x) => x === id) : mine);
   schedule(false);
+  prepareSoon();
 }
 
 /* A profile made while signed in belongs to the account from the start;
@@ -693,6 +738,7 @@ function onProfileAdded(ev) {
   }
   markDirty([id]);
   schedule(false);
+  prepareSoon();
 }
 
 function onProfileDeleted() {
@@ -728,7 +774,15 @@ function flushOnHide() {
     if (!p || !isMine(p)) continue;
     const stamp = dirty[id];
     const keep = sendingElsewhere(id);
-    upload(p, deviceId, false, true).then((sent) => { if (sent && !keep) clearDirty(id, stamp); }, () => {});
+    /* The bytes packed for this very stamp if there are any; if not
+       (a change in the last second), the profile as plain JSON, which
+       needs no later task and which every reader accepts. Either way
+       the request is made here, in the event itself. */
+    const r = ready.get(id);
+    let body = r && r.stamp === stamp ? r.body : null;
+    if (!body) { try { body = new TextEncoder().encode(JSON.stringify(toBlob(p, deviceId))); } catch { continue; } }
+    if (body.byteLength > KEEPALIVE_MAX) continue;
+    send(id, p.name, deviceId, body, false, true).then(() => { if (!keep) clearDirty(id, stamp); }, () => {});
   }
 }
 function lookOnReturn() {
@@ -752,6 +806,8 @@ export function startSync(account, opts = {}) {
     window.addEventListener("online", () => { if (user) void syncNow(); });
     document.addEventListener("visibilitychange", () => { flushOnHide(); lookOnReturn(); });
   }
+  // Anything queued from an earlier visit is made ready for a closing tab too.
+  if (hasWork()) prepareSoon();
   if (same && !opts.now) return;
   if (!same) setState({ status: "idle", at: null, message: "", pending: [], failed: [] });
   /* Not every page load asks the server. One does when there is
@@ -769,6 +825,8 @@ export function startSync(account, opts = {}) {
 export function stopSync() {
   user = null;
   if (timer) { clearTimeout(timer); timer = null; }
+  clearTimeout(readyTimer);
+  ready.clear();
   runAgain = false;
   mustRun = false;
   setState({ status: "off", at: null, message: "", pending: [], failed: [] });

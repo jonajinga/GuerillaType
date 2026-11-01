@@ -25,6 +25,12 @@
         "unchanged" and planned from the copy held here, while waiting
         runs still upload, queued deletions are still delivered, and a
         failed download is still retried.
+     H. Two tabs: one is still uploading when the other is hidden.
+     I. A closing tab (1 November 2026): its send is made in the event
+        itself, before anything is awaited, because a closing page runs
+        no later task. A change a second old goes as the gzip bytes made
+        ready after it; a change too recent for that goes as plain JSON.
+        Either way the newest run reaches the account.
 
    (The harness grew out of the reviewers' scripts.) */
 
@@ -470,6 +476,62 @@ try {
     dirty = JSON.parse(pc.ls.getItem("tt:sync-dirty") || "{}");
     inAccount = (await runsIn("hal", X)).ids.length;
     chk(inAccount === 3 && local === 3 && !(X in dirty), "and it put the newest run in the account and emptied the queue", JSON.stringify({ inAccount, local, queued: X in dirty }));
+  }
+
+  /* ============================================================ I */
+  console.log("\nI. A closing tab: the send is made in the event itself");
+  {
+    const lap = browser("closing-i");
+    typeRun(lap);
+    await signIn(lap, "ivy");
+    const X = all(lap)[0].id;
+    use(lap); engine.startSync({ id: "ivy" }); await engine.decide(X, "account");
+    await sync(lap);
+    engine.stopSync();
+    // The tab that will close: its own engine, with its page-hide handler caught.
+    const docHandlers = [];
+    const realAdd = globalThis.document.addEventListener;
+    globalThis.document.addEventListener = (t, fn) => docHandlers.push([t, fn]);
+    const tabI = await import("../src/assets/js/sync/engine.js?tab=i");
+    tabI.startSync({ id: "ivy", handle: "Hivy" });
+    globalThis.document.addEventListener = realAdd;
+    const hide = () => { globalThis.document.visibilityState = "hidden"; for (const [t, fn] of docHandlers) if (t === "visibilitychange") fn(); };
+    const settle = () => new Promise((r) => realSetTimeout(r, 60));
+
+    // 1. A run, and a second later its bytes are made ready.
+    const timers = [];
+    globalThis.setTimeout = (fn, ms) => { timers.push([fn, ms]); return timers.length; };
+    typeRun(lap, 60, { keepEngine: true });
+    globalThis.setTimeout = () => 0;
+    const prep = timers.find(([, ms]) => ms === 1000);
+    chk(!!prep, "a change sets its bytes to be made ready a second later", JSON.stringify(timers.map(([, ms]) => ms)));
+    if (prep) prep[0]();
+    await settle();
+    let at = requests.length;
+    hide();
+    const inEvent = requests.slice(at);   // read before anything is awaited
+    chk(inEvent.some((r) => r.method === "PUT" && r.keepalive), "the send is made inside the event, before anything is awaited", JSON.stringify(inEvent));
+    await settle();
+    globalThis.document.visibilityState = "visible";
+    let blob = acct("ivy").blobs.get(X + "/" + getDevice(lap));
+    let local = all(lap).find((p) => p.id === X).lifetime.sessions;
+    chk(blob && blob.bytes[0] === 0x1f && blob.bytes[1] === 0x8b, "it sent the gzip bytes made ready earlier");
+    chk((await runsIn("ivy", X)).ids.length === local, "and the newest run is in the account", JSON.stringify({ inAccount: (await runsIn("ivy", X)).ids.length, local }));
+
+    // 2. A run too recent to have been packed: plain JSON, still in the event.
+    typeRun(lap, 70, { keepEngine: true });   // its timer is recorded, never run
+    at = requests.length;
+    hide();
+    const inEvent2 = requests.slice(at);
+    chk(inEvent2.some((r) => r.method === "PUT" && r.keepalive), "a change too recent to pack is still sent inside the event", JSON.stringify(inEvent2));
+    await settle();
+    globalThis.document.visibilityState = "visible";
+    blob = acct("ivy").blobs.get(X + "/" + getDevice(lap));
+    local = all(lap).find((p) => p.id === X).lifetime.sessions;
+    chk(blob && blob.bytes[0] === 0x7b, "as plain JSON, which every reader accepts");
+    chk((await runsIn("ivy", X)).ids.length === local, "and that newest run is in the account too", JSON.stringify({ inAccount: (await runsIn("ivy", X)).ids.length, local }));
+    chk(!(X in JSON.parse(lap.ls.getItem("tt:sync-dirty") || "{}")), "and the queue is empty once it lands");
+    tabI.stopSync();
   }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));

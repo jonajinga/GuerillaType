@@ -16,6 +16,10 @@
         its untouched Default, so there is one profile, not two.
      C. A run typed on one device reaches the other, and going round
         again inflates nothing (the round-trip law, in the browser).
+     C2. A run typed just before the page goes away reaches the account
+        from the closing page itself, whether it is left for another
+        address or its tab is closed (1 November 2026). Checked from the
+        other device, before any later page could send it instead.
      D. Settings follow the last change, field by field; a device-only
         setting stays put.
      E. A profile deleted on one device goes on the other, and stays
@@ -315,6 +319,43 @@ try {
   chk((L[0].daily[isoDay] || {}).sessions === 2 && (P[0].daily[isoDay] || {}).sessions === 2, "the day bucket did not inflate");
   const finger = (p) => sum(Object.values(p.perFinger || {}).map((f) => f.n || 0));
   chk(finger(L[0]) === finger(P[0]) && finger(L[0]) > 0, "per-finger counts agree", `${finger(L[0])} / ${finger(P[0])}`);
+
+  /* ================================================================ C2 */
+  console.log("\n## C2. A run typed just before the page goes away still reaches the account");
+  {
+    const phoneDevice = await phone.page.evaluate(() => localStorage.getItem("tt:device-id"));
+    const stampOf = async () => {
+      const mm = await manifest(laptop);
+      const dev = ((mm.profiles || [])[0] || { devices: [] }).devices.find((x) => x.deviceId === phoneDevice);
+      return dev ? dev.updatedAt : "";
+    };
+    // Left for another address, a few seconds after the run (its bytes are ready).
+    let before = await stampOf();
+    await typeRun(phone);
+    await settle(1500);
+    await phone.page.goto("about:blank");
+    await settle(1500);
+    let after = await stampOf();
+    chk(after && after > before, "leaving the page for another address sent the run from the page itself", `${before} -> ${after}`);
+    // The tab closed at once, before the bytes could be made ready.
+    before = after;
+    await typeRun(phone);
+    await phone.page.close({ runBeforeUnload: false });
+    await settle(1500);
+    after = await stampOf();
+    chk(after && after > before, "closing the tab right after the run sent it too", `${before} -> ${after}`);
+    // The laptop now has all four runs; the phone gets a fresh tab for what follows.
+    phone.page = await phone.ctx.newPage();
+    phone.page.on("pageerror", (e) => errors.phone.push(String(e)));
+    await openSettings(laptop);
+    await syncNow(laptop);
+    L = await profiles(laptop);
+    chk(L[0].lifetime.sessions === 4, "and the laptop folds in both, four runs in all", `${L[0].lifetime.sessions}`);
+    await openSettings(phone);
+    await syncNow(phone);
+    P = await profiles(phone);
+    chk(P[0].lifetime.sessions === 4 && (await dirty(phone)) === null, "the phone agrees, with nothing left queued", `${P[0].lifetime.sessions}`);
+  }
 
   /* ================================================================ D */
   console.log("\n## D. Settings follow the last change, field by field");
