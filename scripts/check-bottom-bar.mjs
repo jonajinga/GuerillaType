@@ -353,6 +353,8 @@ console.log("\nF. the header while typing");
   await p.waitForTimeout(300);
   chk(await op() === 1, "on the first key it stays at full strength", await op());
   chk(await p.evaluate(() => !document.querySelector(".site-header #tt-bar")), "on a computer the test bar is in the page, not the header");
+  // The fade takes a moment, longer on a busy machine: wait for it to end.
+  await p.waitForFunction(() => Number(getComputedStyle(document.getElementById("tt-bar")).opacity) <= 0.1, null, { timeout: 1500 }).catch(() => {});
   chk(await barOp() <= 0.1, "and the bar steps aside while the run goes", await barOp());
   await p.mouse.move(300, 300);
   await p.mouse.move(340, 320);
