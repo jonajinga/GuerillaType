@@ -92,6 +92,7 @@ const CSS_ORDER = [
   "components/tippy.css",
   "components/live-aids.css",
   "components/virtual-keyboard.css",
+  "components/backdrop.css",
   "pages/game.css",
   "pages/games.css",
   "pages/race.css",

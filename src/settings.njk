@@ -728,6 +728,46 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
+  {# Background picture (plans/parity.md, section 10). The list, the
+     credits and the dimming and blur choices come from
+     engine/backgrounds.js (src/_data/backgrounds.js). Saved per profile
+     like every preference here; look.js shows the picture, live on this
+     page too. Off by default. #}
+  <div class="settings__group" id="background-settings">
+    <h2>Background</h2>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-background">Picture behind the page</label>
+        <select id="pref-background" aria-describedby="pref-background-hint">
+          <option value="">None</option>
+          {% for b in backgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-background-hint">A painting or print from the public domain, behind every page. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        {% for b in backgrounds %}
+        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">Cleveland Museum of Art</a>, public domain (CC0).</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundDim-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundDim">Dimming</label>
+        <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundBlur-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundBlur">Blur</label>
+        <select id="pref-backgroundBlur" aria-describedby="pref-backgroundBlur-hint">
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundBlur-hint">Softens the picture, so it pulls the eye away from the text less.</span>
+      </div>
+    </div>
+  </div>
+
   <div class="settings__group">
     <h2>Custom theme</h2>
     <p class="muted" style="margin:0 0 var(--space-3)">Build your own palette. Changes apply live; save when you like what you see.</p>

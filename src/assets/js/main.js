@@ -92,7 +92,8 @@ wireShareButtons();
   if (prefs.cursorStyle) root.setAttribute("data-cursor", prefs.cursorStyle);
   /* Typing font, local font, font size and line width: look.js
      turns them into CSS variables on <html> and fetches the one
-     webfont the person chose. */
+     webfont the person chose. It also puts the background picture
+     behind the page, when one is chosen. */
   applyLook(prefs);
   // Theme preset: only override the no-flash script's choice if the
   // user explicitly picked one.

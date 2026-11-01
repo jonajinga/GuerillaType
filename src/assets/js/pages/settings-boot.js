@@ -167,7 +167,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* Test behaviour card. */
   "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
   /* What a screen reader hears during a test (a11y/test-reader.js). */
-  "readAloud"];
+  "readAloud",
+  /* The background picture, its dimming and its blur (look.js). */
+  "background", "backgroundDim", "backgroundBlur"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -477,6 +479,28 @@ if (fontPicker) {
       });
     }).catch(() => {});
   }
+})();
+/* Background picture: shown live behind this page as soon as it is
+   chosen (bindPreference has saved it by the time this runs, since it
+   was bound first), with its credit under the picker. The dimming and
+   blur rows only matter with a picture, so they show only then. */
+(function bindBackground() {
+  const pick = document.getElementById("pref-background");
+  if (!pick) return;
+  const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur"];
+  const sync = () => {
+    const on = !!pick.value;
+    ["pref-backgroundDim-row", "pref-backgroundBlur-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+    document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
+  };
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => {
+      sync();
+      if (window.applyBackground) window.applyBackground(getActive().preferences || {});
+    });
+  });
+  sync();
 })();
 // Theme preset: same pattern. When the user picks a preset inside
 // the modal iframe, both iframe and parent update.

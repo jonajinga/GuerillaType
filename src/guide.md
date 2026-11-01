@@ -379,6 +379,10 @@ The button in the header (in the menu on a phone) switches between light and dar
 
 **Custom theme** builds your own from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
+### Background
+
+**Picture behind the page** puts a painting or print behind every page of the site: one of {{ backgrounds.length }}, all in the public domain, from the Cleveland Museum of Art. It starts off, and no picture is downloaded until you pick one. **Dimming** sets how much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. **Blur** softens the picture. The picture is left off when you print, and when your system uses a high contrast mode.
+
 ### Start over
 
 - **Forget weak keys:** clears what the site has learned about the keys and letter pairs that give you trouble. Your runs and personal bests stay.

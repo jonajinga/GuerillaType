@@ -18,6 +18,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 | EB Garamond, Inter, JetBrains Mono and Iosevka (self-hosted since 2026-10-31), and the other typing fonts via Bunny Fonts | OFL-1.1 | `src/assets/fonts/licenses/` |
 | Umami tracking script | MIT (hosted service) | cloud.umami.is |
 | Recorded key sounds: four sets cut from OpenGameArt recordings | CC0 1.0 (three), CC BY 3.0 (one) | `src/assets/sounds/`; see "Recorded key sounds" below |
+| Background pictures: ten works from the Cleveland Museum of Art | CC0 | `src/assets/img/backgrounds/`; see "Background pictures" below |
 | Lucide icons 1.57.0 (lucide-static; some derived from Feather, MIT) | ISC | `src/assets/img/icons/`, each file with its licence line, and drawn inline by the `inlineSvg` shortcode; the race game's car and ghost are inlined in `race-boot.js`. Full licence text, Feather's included, in `src/assets/vendor/licenses/lucide-LICENSE.txt`. Owner's decision of 2026-10-15: icons are Lucide only. Added 2026-10-15; earlier interface icons drawn by hand after Feather and Lucide were never credited, and the icon plan replaces them with this set. |
 
 ## Build-time only (never distributed)
@@ -187,6 +188,27 @@ What was changed, for all four: single keystrokes were cut out of the recordings
 - Laptop: `typing.ogg` at 0.965, 1.501, 2.236, 3.069, 3.400, 3.619, 3.876 and 4.894.
 
 CC0 asks for nothing; the three CC0 sets are credited anyway. CC BY 3.0 asks for the author, the title, a link to the work and to the licence, and a note that the work was changed, given in a way that suits the medium. The site gives all five under the picker in Settings whenever that set is chosen (`pref-soundTheme-credit`, filled by `settings-boot.js` from the `credit` field of the set in `sounds.js`: "Recorded by bluszcz (Mechanical keyboard sound on OpenGameArt), CC BY 3.0. Cut into single keys for this site.") and on `/license/` under Third-party assets. `scripts/check-sounds-backgrounds.mjs` checks that every recorded file is listed here and credited on `/license/`.
+
+## Background pictures
+
+Ten pictures in Settings -> Background, added 2026-11-01 (plans/parity.md, section 10), all from the Cleveland Museum of Art's open access collection. The museum's open access page (https://www.clevelandart.org/open-access, read 2026-11-01) says: "High-resolution images and data related to the CMA's collection are made available under a Creative Commons Zero (CC0) designation", that they "can be used in any application ... all without fees or restriction", and "Works designated as Creative Commons (CC0) do not require attribution or citation." Its fine print: citing the museum "does not imply endorsement by the CMA, nor does it grant permission to use the CMA's trademarks". The site uses no museum mark and names the museum only as the source.
+
+For each picture, the museum's API (https://openaccess-api.clevelandart.org/api/artworks/<accession>) gave `share_license_status: "CC0"` and no copyright line, and the artwork's own page shows the same status and the museum's Public Domain mark; both were read on 2026-11-01. The image is the museum's own print file (https://openaccess-cdn.clevelandart.org/<accession>/<accession>_print.jpg).
+
+| Picture | Files (`src/assets/img/backgrounds/`) | Artist, date | Museum page | Licence | Checked |
+|---|---|---|---|---|---|
+| Twilight in the Wilderness | `twilight-1-*` | Frederic Edwin Church, 1860 | https://clevelandart.org/art/1965.233 | CC0 | 2026-11-01 |
+| Water Lilies (Agapanthus) | `water-lilies-1-*` | Claude Monet, about 1915 to 1926 | https://clevelandart.org/art/1960.81 | CC0 | 2026-11-01 |
+| The Large Plane Trees (Road Menders at Saint-Remy) | `plane-trees-1-*` | Vincent van Gogh, 1889 | https://clevelandart.org/art/1947.209 | CC0 | 2026-11-01 |
+| South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji | `red-fuji-1-*` | Katsushika Hokusai, early 1830s | https://clevelandart.org/art/1930.189 | CC0 | 2026-11-01 |
+| Early Morning After a Storm at Sea | `storm-at-sea-1-*` | Winslow Homer, 1900 to 1903 | https://clevelandart.org/art/1924.195 | CC0 | 2026-11-01 |
+| The Burning of the Houses of Lords and Commons, 16 October 1834 | `parliament-fire-1-*` | Joseph Mallord William Turner, 1835 | https://clevelandart.org/art/1942.647 | CC0 | 2026-11-01 |
+| Strawberry Thief | `strawberry-thief-1-*` | William Morris (design, 1883; this print about 1936) | https://clevelandart.org/art/1937.696 | CC0 | 2026-11-01 |
+| Panoramic View of the Alps, Les Dents du Midi | `alps-1-*` | Gustave Courbet, 1877 | https://clevelandart.org/art/1964.420 | CC0 | 2026-11-01 |
+| Mount Vesuvius at Midnight | `vesuvius-1-*` | Albert Bierstadt, 1868 | https://clevelandart.org/art/1949.541 | CC0 | 2026-11-01 |
+| View of Schroon Mountain, Essex County, New York, After a Storm | `schroon-mountain-1-*` | Thomas Cole, 1838 | https://clevelandart.org/art/1917.1335 | CC0 | 2026-11-01 |
+
+What was changed: `scripts/fetch-backgrounds.mjs` trims the paper or cloth around each work, crops it to 1920 by 1200 (wide) and 900 by 1600 (tall) around a focus point, blurs it by under a pixel and writes AVIF and a three-quarter-size JPEG of each, four files per picture. The trim, focus and file version of each picture are in `src/assets/js/engine/backgrounds.js`. The site credits every picture under the picker in Settings and on `/license/`, though CC0 asks for neither, and `scripts/check-sounds-backgrounds.mjs` checks that every file is listed here.
 
 ## Rules for adding more
 
