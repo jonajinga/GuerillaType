@@ -345,6 +345,12 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 @media (hover:none) and (pointer:coarse){
   .qs-panel .qs-chip{min-height:44px;min-width:44px}
 }
+/* High contrast takes the fills away; the chosen short choice keeps a
+   frame. */
+@media (forced-colors:active){
+  .qs-panel .qs-chip{border:1px solid CanvasText}
+  .qs-panel .qs-chip[aria-checked="true"]{border:3px solid Highlight}
+}
 @media (min-width:640px){
   .more-menu{flex-direction:row;align-items:stretch;overflow-y:auto}
   .more-menu__col--main{min-width:14rem}

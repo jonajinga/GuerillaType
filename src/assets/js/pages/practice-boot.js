@@ -4210,9 +4210,9 @@ async function rebootForQuick() {
 }
 
 /* The on-screen keyboard is off by default everywhere (decision 39) and
-   turned on in Settings only (the owner's request of 1 November 2026:
-   not a button in the bar); each test reads the preference as it starts
-   (the live aids, in startSession). */
+   turned on in Settings or in More's Quick settings, never by a button
+   in the bar (the owner's request of 1 November 2026); each test reads
+   the preference as it starts (the live aids, in startSession). */
 
 /* ── Tape (decision 16) ─────────────────────────────────────────────
    A way of showing any test but a ranked run: one line of words that
