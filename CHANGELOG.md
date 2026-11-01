@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A lighter stylesheet for every page (2026-11-01)
+
+- Each page now waits for less styling before it appears: the shared stylesheet holds only what every page uses, and each kind of page adds one small sheet of its own. The home page's styling went from 53 KB to 40 KB, a book or quote page's to 43 KB. Nothing looks different; every kind of page was compared pixel by pixel, at phone and desktop sizes, light and dark.
+
 ## Quieter practice modes that hold still, and tape as a display (2026-11-01)
 
 - A lesson, challenge, book page, poem or text of your own now has one line above its text, its title, and one quiet line under it: the keys and what it takes to pass, a challenge's goal, the book and the page, where a quote or poem is from. The old headers had up to five lines (a label, a number in the course, the title, the keys, the pass rule). A quote, a drill and an idiom have no title at all: the text says what it is.

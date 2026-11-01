@@ -56,6 +56,7 @@
     "custom-lesson-progress": "node scripts/check-custom-lesson-progress.mjs",
     "game-powerups": "node scripts/check-game-powerups.mjs",
     "game-d3": "node scripts/check-game-d3.mjs",
+    "css-split": "node scripts/check-css-split.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",

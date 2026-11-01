@@ -291,4 +291,4 @@ On `task/redesign`, each step shown as desktop and phone screenshots before the 
 5. The results card.
 6. The page for getting in touch.
 7. Sharing: the share button, the replay page with "Type this test" and the ghost, the preview image, the video.
-8. Speed: the stylesheet split, outside code served from the site, book chapters on demand, the practice page's modules up front, the stats charts on demand, robots.txt; `check-lighthouse` must pass everywhere before the release.
+8. Speed: the stylesheet split (done 1 November: global.css and one page bundle per kind of page, look.css folded in; `check-css-split`), outside code served from the site, book chapters on demand, the practice page's modules up front, the stats charts on demand, robots.txt; `check-lighthouse` must pass everywhere before the release.
