@@ -78,7 +78,7 @@ export function mountRunDetail(host, input) {
     </figure>`;
   const wordsHtml = run.words.length ? `
     <ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed. Use the arrow keys to move between words.">${run.words.map(wordHtml).join("")}</ol>
-    <p class="run-words__detail" data-run-word-detail aria-live="polite">${htmlEscape(WORD_HINT)}</p>` : "";
+    <p class="run-words__detail" data-run-word-detail aria-live="polite"${noTips() ? "" : " hidden"}>${htmlEscape(WORD_HINT)}</p>` : "";
   if (slots) {
     for (const [el, html] of [[slots.chars, charsHtml], [slots.chart, chartHtml], [slots.words, wordsHtml]]) {
       if (!el) continue;
@@ -141,10 +141,12 @@ function chartLabel(run) {
 /* One word of the strip. The tint is a 0..1 share of the fastest word
    in the run, handed to CSS as a custom property so every theme mixes
    its own accent into it; a word with no burst (the one the run ended
-   inside) sits at zero. What the word's tint means, and what was typed
-   when it had an error, is said in the line under the strip
-   (wireWords) and in the word's own name: a tooltip was the only place
-   it appeared, and on /r/ no tooltip was ever drawn.
+   inside) sits at zero. Its speed, and what was typed when it had an
+   error, is in the word's own name and in its tooltip, which a tap
+   opens on a phone, like the keys that slowed you down (the owner's
+   request of 1 November 2026). /r/ draws no tooltips (it runs no
+   script it does not need), so there the same words show in a line
+   under the strip instead (wireWords).
 
    Each word is a button whose action is to show that detail, and the
    strip is ONE tab stop: the first word takes the tab, the arrow keys
@@ -157,13 +159,27 @@ function wordHtml(w, i, all) {
   if (w.errors) cls.push("run-words__word--err");
   if (w.partial) cls.push("run-words__word--partial");
   const detail = wordDetail(w);
-  return `<li><button type="button" class="${cls.join(" ")}" style="--t:${t.toFixed(3)}" tabindex="${i === 0 ? 0 : -1}" data-detail="${htmlEscape(w.word + ": " + detail)}" aria-label="${htmlEscape(w.word + ": " + detail)}">${htmlEscape(w.word)}</button></li>`;
+  const said = htmlEscape(w.word + ": " + detail);
+  /* data-tip-touch: the word's only job is to show this, so a tap opens
+     it on a touch screen, as for any element that is not a control.
+     data-tip-quiet: its name already says it, so the tooltip is not
+     read a second time. */
+  /* A tooltip's text is read as HTML, and a word left wrong holds what
+     was typed, which may hold a "<": escaped once more for that. */
+  const tip = noTips() ? "" : ` data-tip="${htmlEscape(htmlEscape(w.word + ": " + detail))}" data-tip-touch data-tip-quiet`;
+  return `<li><button type="button" class="${cls.join(" ")}" style="--t:${t.toFixed(3)}" tabindex="${i === 0 ? 0 : -1}" data-detail="${said}" aria-label="${said}"${tip}>${htmlEscape(w.word)}</button></li>`;
 }
+/* "59 wpm", "59 wpm, 1 wrong key, fixed", or, when the word was left
+   wrong, "59 wpm, 1 wrong key: typed "actualy"". */
 function wordDetail(w) {
   const speed = w.burst ? `${Math.round(w.burst)} wpm` : "not finished";
-  return w.errors
-    ? `${speed} · ${w.errors} wrong ${w.errors === 1 ? "key" : "keys"} · typed ${JSON.stringify(w.typed)}`
-    : speed;
+  if (!w.errors) return speed;
+  const keys = `${w.errors} wrong ${w.errors === 1 ? "key" : "keys"}`;
+  return w.typed === w.word ? `${speed}, ${keys}, fixed` : `${speed}, ${keys}: typed ${JSON.stringify(w.typed)}`;
+}
+/* /r/ refuses every script it does not need, tooltips included. */
+function noTips() {
+  try { return !!(document.body && document.body.dataset.noThirdParty !== undefined); } catch { return false; }
 }
 
 function wireWords(host) {

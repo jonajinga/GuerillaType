@@ -6,6 +6,8 @@
      A. A tap on an element with a tooltip opens it at once: the larger,
         outlined touch tooltip, with an X at least 44 px square, inside
         the screen, and its element marked.
+        The results card's slow keys and its words in Each word do the
+        same.
      B. It stays up: after a pause, and after the page scrolls a little.
      C. Its X closes it, and the mark goes.
      D. A tap anywhere else closes it; a tap on another tooltip's
@@ -184,6 +186,17 @@ if (chip) {
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await p.tap("[data-tippy-root] .tip-touch__close"); await settle(p);
   chk((await shown(p)).n === 0, "C. and its X closes it");
+  /* Each word in the strip: a button, but its only job is its numbers,
+     so a tap opens them, the same way. */
+  const word = await p.$("#tt-results .run-words__word");
+  await word.scrollIntoViewIfNeeded();
+  const wtext = (await word.textContent()).trim();
+  await word.tap(); await settle(p);
+  s = await shown(p);
+  chk(s.n === 1 && s.boxes[0].text.startsWith(wtext + ": ") && /\d+ wpm|not finished/.test(s.boxes[0].text) && s.boxes[0].x, "A. a word in the Each word strip opens its speed on a tap, with an X", JSON.stringify(s));
+  const line = await p.$eval("#tt-results [data-run-word-detail]", (el) => el.hidden);
+  chk(line, "A. and the line that used to say it under the strip is gone");
+  await p.tap("[data-tippy-root] .tip-touch__close"); await settle(p);
 } else {
   chk(false, "A. the run left a slow key to tap", "no .results__weakkey on the card");
 }

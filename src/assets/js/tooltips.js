@@ -19,7 +19,9 @@
    touch screen where they get in the way: on buttons, links and form
    fields, whose tap does something else and whose label already says
    what they do, and while a test is under way. A control whose only job
-   is its tooltip can ask for it with data-tip-touch. */
+   is its tooltip can ask for it with data-tip-touch, and one whose name
+   already says what its tooltip says can keep a screen reader from
+   hearing it twice with data-tip-quiet. */
 
 import { icon } from "./util/icons.js";
 
@@ -96,7 +98,9 @@ function baseProps(el) {
     hideOnClick: true,
     appendTo: () => document.body,
     touch: false,
-    aria: { content: "describedby", expanded: "auto" },
+    // data-tip-quiet: the element's own name already says what the
+    // tooltip says, so a screen reader is not told it twice.
+    aria: { content: el.hasAttribute("data-tip-quiet") ? null : "describedby", expanded: "auto" },
     onHidden() {},
   };
 }
@@ -200,7 +204,7 @@ function touchProps(el) {
     duration: [160, 100],
     maxWidth: Math.min(320, Math.max(200, window.innerWidth - 24)),
     offset: [0, 10],
-    aria: { content: "describedby", expanded: false },
+    aria: { content: el.hasAttribute("data-tip-quiet") ? null : "describedby", expanded: false },
     popperOptions: {
       modifiers: [
         { name: "preventOverflow", options: { padding: 12 } },

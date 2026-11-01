@@ -12,7 +12,9 @@
    The typing plays at the speed it was typed for up to 20 seconds; a
    longer run is sped up just enough to fit in 20 (the owner's choice of
    1 November 2026: a 15-second test plays true, a 60-second one at three
-   times). Then the result holds for under three seconds. The cap keeps
+   times), with the speed printed on the frame ("3× speed") so nobody
+   takes it for the typist's own pace. Then the result holds for under
+   three seconds. The cap keeps
    the wait for a video, which takes as long to record as it lasts, and
    the file (about 7 MB at most) within what messaging apps take. Nothing here makes a request: the text
    and the log are already in hand, the mark is the header's own image,
@@ -37,7 +39,11 @@ export function videoTiming(runMs) {
   const ms = Math.max(1, Number(runMs) || 0);
   const speed = Math.max(1, ms / TYPING_MS_MAX);
   const typingMs = ms / speed;
-  return { speed, typingMs, totalMs: INTRO_MS + typingMs + RESULT_MS };
+  /* Said on the frame whenever the typing is faster than it was typed,
+     to one decimal place: "1.5× speed", "3× speed". */
+  const shown = Math.round(speed * 10) / 10;
+  const label = speed > 1 ? `${shown}× speed` : null;
+  return { speed, typingMs, totalMs: INTRO_MS + typingMs + RESULT_MS, label };
 }
 
 /* Black and white, with color only where it means something: red for a
@@ -100,7 +106,7 @@ export async function makeRunVideo({ url, onProgress } = {}) {
   if (!run || !run.log || !run.log.entries.length || !run.target) throw new Error("video: no replay");
   const entries = run.log.entries;
   const runMs = Math.max(1, runMsFor(run.model, entries));
-  const { speed, typingMs, totalMs } = videoTiming(runMs);
+  const { speed, typingMs, totalMs, label: speedLabel } = videoTiming(runMs);
   const test = testFromLink({ model: run.model, target: run.target, entries });
   const label = [run.model.modeLabel, test ? testLabel(test) : null].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
 
@@ -205,7 +211,25 @@ export async function makeRunVideo({ url, onProgress } = {}) {
     ctx.fillRect(PAD, barY, SIZE - PAD * 2, 4);
     ctx.fillStyle = INK;
     ctx.fillRect(PAD, barY, (SIZE - PAD * 2) * Math.min(1, t / runMs), 4);
+    if (speedLabel) drawSpeed(barY - 18);
     drawFooter();
+  }
+
+  /* The playback speed, in a solid tag at the right end of the progress
+     line, for as long as the typing plays faster than it was typed. */
+  function drawSpeed(bottom) {
+    ctx.font = `600 24px ${sans}`;
+    ctx.textBaseline = "alphabetic";
+    const w = Math.ceil(ctx.measureText(speedLabel).width) + 28;
+    const h = 38;
+    const x = SIZE - PAD - w, y = bottom - h;
+    ctx.fillStyle = INK;
+    if (typeof ctx.roundRect === "function") { ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); }
+    else ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = PAPER;
+    ctx.textAlign = "center";
+    ctx.fillText(speedLabel, x + w / 2, y + 27);
+    ctx.textAlign = "left";
   }
 
   function drawFooter() {

@@ -264,6 +264,7 @@ const timing = await pageA.evaluate(async () => {
 });
 chk(timing[0].speed === 1 && timing[1].speed === 1 && timing[0].typingMs === 15000, "C. a run of 20 seconds or less plays in real time", JSON.stringify(timing.slice(0, 2)));
 chk(timing[2].speed === 1.5 && timing[3].speed === 3 && timing[4].speed === 6 && timing.slice(2).every((t) => t.typingMs === 20000), "C. a longer one is sped up just enough to fit in 20 seconds", JSON.stringify(timing.slice(2).map((t) => [t.ms, t.speed])));
+chk(timing[0].label === null && timing[1].label === null && timing[2].label === "1.5× speed" && timing[3].label === "3× speed" && timing[4].label === "6× speed", "C. a sped-up video says its speed on the frame; a real-time one says nothing", JSON.stringify(timing.map((t) => [t.ms, t.label])));
 chk(!!clipInfo && clipInfo.moved > 0.3 && clipInfo.src === "blob:", "C. and it plays, from a file in this page", JSON.stringify(clipInfo));
 const duringC = reqC.slice(markC);
 const offC = duringC.filter((r) => !r.url.startsWith(ORIGIN) && !/^(blob|data|about):/.test(r.url));

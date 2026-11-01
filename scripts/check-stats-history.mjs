@@ -372,7 +372,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   });
   chk(/correct.*incorrect.*extra.*missed/.test(d.chars), "the character line names all four counts", d.chars.slice(0, 60));
   chk(d.words === 10 && d.errWords === 1, "ten words in the strip, one marked with an error", `${d.words} ${d.errWords}`);
-  chk(/wrong key/.test(d.label) && /typed/.test(d.label), "the marked word says what was typed", d.label);
+  chk(/wrong key/.test(d.label) && /(typed ".*"|fixed)$/.test(d.label), "the marked word says what was typed, or that it was fixed", d.label);
   chk(d.errs === 1, "one error cross on the chart", String(d.errs));
   chk(Array.isArray(d.cs) && d.cs.length === 4 && d.cs.join() === d.vals.join(), "the recorded cs matches the card", JSON.stringify([d.cs, d.vals]));
   chk(d.perWord, "the per-word chart is still there");
@@ -389,12 +389,17 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   chk(strip.stops === 1, "the word strip is one tab stop, not one per word", String(strip.stops));
   await p.focus("#results-detail .run-words__word");
   await p.keyboard.press("ArrowRight");
-  const wd = await p.evaluate(() => ({
-    focused: document.activeElement && document.activeElement.textContent,
-    second: document.querySelectorAll("#results-detail .run-words__word")[1].textContent,
-    detail: document.querySelector("#results-detail [data-run-word-detail]").textContent,
-  }));
-  chk(wd.focused === wd.second && wd.detail.startsWith(wd.second + ":") && /wpm/.test(wd.detail), "an arrow key moves along the words, and the line under them says the word's speed", JSON.stringify(wd));
+  await p.waitForTimeout(400);
+  const wd = await p.evaluate(() => {
+    const box = [...document.querySelectorAll("[data-tippy-root] .tippy-box")].find((b) => b.getAttribute("data-state") === "visible");
+    return {
+      focused: document.activeElement && document.activeElement.textContent,
+      second: document.querySelectorAll("#results-detail .run-words__word")[1].textContent,
+      tip: box ? box.textContent.trim() : "",
+      line: !document.querySelector("#results-detail [data-run-word-detail]").hidden,
+    };
+  });
+  chk(wd.focused === wd.second && wd.tip.startsWith(wd.second + ":") && /wpm/.test(wd.tip) && !wd.line, "an arrow key moves along the words, and the word's tooltip says its speed (no line under them)", JSON.stringify(wd));
   const share = await p.evaluate(async () => {
     const btn = document.querySelector("#tt-share");
     for (let k = 0; k < 40 && btn && !btn.dataset.shareReady; k++) await new Promise((r) => setTimeout(r, 200));

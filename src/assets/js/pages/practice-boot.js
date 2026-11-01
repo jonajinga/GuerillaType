@@ -2691,7 +2691,7 @@ document.addEventListener("keydown", (e) => {
 }, true);
 
 /* Enter on the results card presses its first action: Next test, or
-   the next page, segment or quote. Only when focus is on nothing that
+   whatever comes next in that kind of test (nextAction). Only when focus is on nothing that
    takes Enter itself: the card's heading (where focus lands when the
    card appears), the card, or the page. A focused button, link, field
    or disclosure keeps its own Enter. */
@@ -2815,6 +2815,43 @@ function renderResults(r) {
   const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
     && !state.customId && state.mode !== "custom" && !state._customLessonId;
   const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
+  /* The first action names what comes next in the words of the test
+     (the owner's request of 1 November 2026): another quote, idiom,
+     poem or parable; the same drill, lesson or challenge again; or a
+     new test. A piece opened from its own page is pinned by its id in
+     the address, and Restart would bring the same one back, so there
+     it is a link to a fresh one of the same kind. Where Restart can
+     only bring back the same text (a lesson that sets its text, a text
+     of your own in one part), the first action is Repeat itself. */
+  const repeatAttrs = `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"`;
+  function nextAction() {
+    const fresh = (label, tip) => ({ icon: ICONS.next, label, tip, attrs: restartAttrs });
+    const link = (label, href, tip) => ({ icon: ICONS.next, label, tip, href });
+    const again = (tip) => ({ icon: ICONS.repeat, label: "Repeat", tip, attrs: repeatAttrs, repeat: true });
+    if (ranked) return fresh("Next test", "Start again, with the same kind of test, length and word list.");
+    // A challenge, lesson or drill is what the run is, whatever text it uses.
+    if (activeChallenge) return fresh("Try again", "Take the same challenge again.");
+    if (state.lessonId) {
+      return lessonSetsText(state._lesson) ? again("Type this lesson again from the start.") : fresh("New words", "The same lesson again, with new words.");
+    }
+    if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
+    if (state.mode === "quote") {
+      if (state.quote === "daily" || params.get("qid")) return link("Next quote", "/practice/?mode=quote&quote=random", "Type another quote, chosen at random.");
+      if (params.get("collection")) return fresh("Next quote", "Type the next quote in this collection.");
+      if (state.quote === "favorites") return fresh("Next quote", "Type another of your favorite quotes.");
+      if (/^(short|medium|long)$/.test(state.quote || "")) return fresh("Next quote", `Type another ${state.quote} quote.`);
+      return fresh("Next quote", "Type another quote, chosen at random.");
+    }
+    for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
+      if (state.mode !== mode) continue;
+      const tip = `Type another ${noun}, chosen at random.`;
+      return params.get(pin) ? link(`Next ${noun}`, `/practice/?mode=${mode}`, tip) : fresh(`Next ${noun}`, tip);
+    }
+    if (state.mode === "custom") {
+      return params.get("cm") === "1" ? fresh("New words", "Another draw of words from this text.") : again("Type this text again from the start.");
+    }
+    return fresh("Next test", "Start again, with the same kind of test, length and word list.");
+  }
   const row = [];
   const more = [];
   /* Share. The button is emitted bare; every data-share-* attribute on
@@ -2848,12 +2885,9 @@ function renderResults(r) {
     more.push(moreBtn("Choose a segment", { attrs: `id="tt-pick-seg" href="/custom/#pick-${encodeURIComponent(state.customId)}"` }, "Jump to any segment of this text."));
     more.push(moreBtn("All saved texts", { attrs: `href="/custom/"` }, "Back to your saved texts."));
   } else {
-    // Daily-quote mode: the next thing is a fresh random quote.
-    const isDaily = state.mode === "quote" && state.quote === "daily";
-    row.push(isDaily
-      ? wrap(ICONS.next, "Next quote", { tag: "a", attrs: `href="/practice/?mode=quote&quote=random"` }, "Type another quote, chosen at random.", true)
-      : wrap(ICONS.next, "Next test", { attrs: restartAttrs }, "Start again, with the same kind of test, length and word list.", true));
-    if (!ranked) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
+    const nx = nextAction();
+    row.push(wrap(nx.icon, nx.label, { tag: nx.href ? "a" : "button", attrs: nx.href ? `href="${nx.href}"` : nx.attrs }, nx.tip, true));
+    if (!ranked && !nx.repeat) row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" type="button" onclick="window.ttRepeat && window.ttRepeat()"` }, "Type exactly the same text again."));
     const nextLesson = state.lessonId && state._course ? nextInCourse(state.lessonId, state._course) : null;
     if (state.lessonId) {
       if (nextLesson != null) row.push(wrap(ICONS.skip, "Next lesson", { tag: "a", attrs: `href="/practice/?lesson=${nextLesson}"` }, "Move on to the next lesson in the course."));

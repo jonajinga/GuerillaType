@@ -17,9 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A results card that speaks each test's language, and words with tooltips (2026-11-01)
+
+- The results card's first button says what comes next in that kind of test, in place of "Next test" for everything: Next quote, Next idiom, Next poem or Next parable for another piece, Drill again, New words for a lesson, Try again for a challenge. A timed or word test still says Next test, and a book still says Next page or Next paragraph.
+- A quote, idiom, poem or parable opened from its own page used to come back the same on Next test, since its address names it; Next quote and the others now bring a different one. Where only the same text can come next (a lesson that sets its own text, a text of yours in one part), the first button is Repeat, and there is no second Repeat beside it.
+- Each word in Each word, under Details, shows its numbers in a tooltip, like the keys that slowed you down: its speed, and how many wrong keys it had and whether they were fixed ("59 wpm, 1 wrong key, fixed", or what was typed if it was left wrong). On a phone a tap opens it, with an X to close it. The line that said the same under the words is gone, except on a shared run's page, which draws no tooltips.
+
 ## A share video at the speed you typed (2026-11-01)
 
-- The video of a run now plays the typing at the speed it was typed, for a run of up to 20 seconds. A longer run is sped up only as much as it needs to fit in 20 seconds: a 30-second test plays at one and a half times, a 60-second test at three times. Before, every run was squeezed into six seconds, so a 60-second test played at ten times its real speed.
+- The video of a run now plays the typing at the speed it was typed, for a run of up to 20 seconds. A longer run is sped up only as much as it needs to fit in 20 seconds: a 30-second test plays at one and a half times, a 60-second test at three times. A sped-up video says so on the frame, "3× speed", beside the progress line, so nobody takes it for the typist's own pace. Before, every run was squeezed into six seconds, so a 60-second test played at ten times its real speed.
 - A video takes as long to make as it lasts, so the longest now takes about 23 seconds to make, and its file is about 7 MB.
 - The privacy page describes the video this way.
 

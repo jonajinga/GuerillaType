@@ -314,6 +314,31 @@ for (const size of [
   await ctx.close();
 }
 
+/* I. The first action names what comes next in the test's own words. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const firstAction = async (url) => {
+    await typeRun(p, { url, wrong: false });
+    return p.evaluate(() => {
+      const b = document.querySelector("#tt-results .results__actions .btn--primary");
+      return b ? { label: b.getAttribute("aria-label"), href: b.getAttribute("href"), tag: b.tagName, repeats: document.querySelectorAll("#tt-results .results__actions [id=tt-repeat]").length } : null;
+    });
+  };
+  const q = await firstAction("/practice/?mode=quote&quote=short");
+  chk(q && q.label === "Next quote" && q.tag === "BUTTON", "I. a quote's first action is Next quote", JSON.stringify(q));
+  const qid = await p.evaluate(async () => ((await (await fetch("/data/quotes.json")).json()).find((x) => x.text.length < 90) || {}).id);
+  const pinned = await firstAction(`/practice/?mode=quote&qid=${encodeURIComponent(qid)}`);
+  chk(pinned && pinned.label === "Next quote" && /mode=quote&quote=random/.test(pinned.href || ""), "I. a quote opened from its page links to a fresh one, not the same again", JSON.stringify(pinned));
+  const dr = await firstAction("/practice/?mode=words&words=10&drill=home-row");
+  chk(dr && dr.label === "Drill again", "I. a drill's is Drill again", JSON.stringify(dr));
+  const le = await firstAction("/practice/?lesson=1");
+  chk(le && (le.label === "New words" || (le.label === "Repeat" && le.repeats === 1)), "I. a lesson's is New words (or Repeat, alone, for a lesson that sets its text)", JSON.stringify(le));
+  const w = await firstAction("/practice/?mode=words&words=10");
+  chk(w && w.label === "Next test", "I. a words test's is still Next test", JSON.stringify(w));
+  await ctx.close();
+}
+
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
