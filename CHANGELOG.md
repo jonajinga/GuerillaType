@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## True numbers for every key on the stats page (2026-11-01)
+## Stats that add up: every key's real numbers, a streak that ends, a trend that draws what it says, and a calendar for the keyboard (2026-11-01)
 
 - Once you had pressed a key 200 times, the stats page's heatmap, Slowest keys, the character report and the keystroke count showed a tenth of its real error rate, a press time that grew without end, and error counts sixteen decimal places long. They now show every press you have made, as Keys at a glance already did, in whole numbers. The keys that really slow you down come first again.
 - Adaptive practice made the same mistake: a key past 200 presses counted as a tenth as weak as it was, so the letters you type most were drilled least. It now keeps each key's real error rate and speed, and a profile's existing numbers right themselves over the next few hundred presses of each key.

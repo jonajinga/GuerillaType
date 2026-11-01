@@ -127,9 +127,9 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
     .attr("rx", 0).attr("ry", 0)
     .attr("fill", (d) => d.chars > 0 ? color(d.chars) : "var(--bg-2)")
     .attr("fill-opacity", (d) => d.chars > 0 ? 0.95 : 0.5)
-    .attr("aria-label", (d) => dayName(d.iso, (daily || {})[d.iso]))
+    .attr("aria-label", (d) => (d.name = dayName(d.iso, (daily || {})[d.iso])))
     .attr("data-tip", (d) => {
-      const [date, rest] = dayName(d.iso, (daily || {})[d.iso]).split(": ");
+      const [date, rest] = d.name.split(": ");
       return `<strong>${date}</strong><br>${rest}`;
     })
     .attr("data-tip-quiet", "");

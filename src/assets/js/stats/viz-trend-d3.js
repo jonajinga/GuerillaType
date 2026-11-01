@@ -28,7 +28,6 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
      the newest dot was drawn off the right edge. */
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
   if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
-  svg.dataset.drawn = String(picked.runs.length);
   const data = picked.runs.map((s, i) => ({
     idx: i,
     wpm: Number(s.wpm) || 0,
