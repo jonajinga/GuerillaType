@@ -43,7 +43,7 @@ The owner's decisions are in [plans/parity.md](plans/parity.md), with the resear
 7. Themes to about 190, with a grid, favorites and random.
 8. Sounds (built-in and recorded) and background images.
 9. The medium extras: opposite-hand Shift, delete on error, British spelling, keyboard drawings.
-10. Languages: Latin and Cyrillic first, then every freely licensed left-to-right language, then right-to-left.
+10. Languages: Latin and Cyrillic first, then every freely licensed left-to-right language, then right-to-left. First phase done on `task/languages` (1 November): 21 more, in Latin, Cyrillic and Greek script, for 42 with English. Still to do for left-to-right: a word filter someone can vouch for in Kabyle, Tatar, Kazakh, Kurdish and Turkmen; a typing font for Armenian and Georgian; and a typing surface that keeps a letter and its marks together, which Hindi, Marathi, Bengali and the other Indic scripts need. `src/_data/languages.js` lists what was left out and why.
 
 ## 2. Donation links (owner)
 
