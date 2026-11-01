@@ -221,3 +221,65 @@
    plans/app.md 3 to 5), folded in from look.css on 1 November. */
 .settings-card{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
 .settings-card__select,.theme-builder__import textarea{background:var(--bg-1);border-radius:var(--radius)}
+
+/* ── Theme grid (plans/parity.md, section 5) ─────────────────────
+   One card per theme. The swatch carries the theme's own data-theme,
+   so the tokens inside it are that theme's: the paper, typed text, the
+   cursor in the accent, and untyped text, as the theme draws a test.
+   Everything outside the swatch is in the page's own theme. */
+.theme-grid{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-2) 0}
+.theme-grid__tools{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;justify-content:space-between}
+.theme-grid__filters{display:flex;flex-wrap:wrap;gap:.4rem}
+.theme-grid input.theme-grid__search{flex:1 1 12rem;width:auto;max-width:18rem;min-height:36px;padding:.35rem .6rem;font-size:var(--fs-200)}
+.theme-grid > .field__hint{display:block;margin:0;font-size:var(--fs-200);color:var(--fg-2)}
+.theme-grid__status{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.theme-grid__status:empty{display:none}
+/* 190 cards are four thousand pixels of page, more on a phone, and the
+   Custom theme and Start over sections sit below them. The cards scroll
+   in a box of their own; focus moving with the arrow keys brings each
+   card into view, and the kind's heading stays at the top. */
+.theme-grid__scroll{max-height:min(70vh,36rem);overflow-y:auto;overscroll-behavior:contain;padding:0 .5rem .5rem 0;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+.theme-grid__heading{position:sticky;top:0;z-index:1;margin:0;padding:var(--space-2) 0 .4rem;background:var(--bg-0);font-size:var(--fs-300)}
+.theme-grid__list{padding:4px 4px var(--space-2)}
+.theme-grid__heading[hidden],.theme-grid__list[hidden]{display:none}
+.theme-grid__list{list-style:none;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+.theme-card{position:relative;display:flex;min-width:0}
+.theme-card[hidden]{display:none}
+.theme-card__pick{
+  flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:.35rem;
+  padding:.35rem .35rem .4rem;background:transparent;border:1px solid var(--rule-soft);border-radius:0;
+  color:var(--fg-1);font:inherit;text-align:left;cursor:pointer;
+}
+.theme-card__pick:hover{border-color:var(--fg-2);color:var(--fg-0)}
+.theme-card__pick:focus-visible,.theme-card__star:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* The chosen theme: a heavier frame in the accent, a change of shape
+   as well as of color, and aria-pressed for a screen reader. */
+.theme-card__pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);color:var(--fg-0)}
+.theme-card__swatch{
+  display:flex;align-items:center;height:2.3rem;padding:0 .6rem;
+  background:var(--bg-0);color:var(--fg-0);border:1px solid var(--rule-soft);
+  font-family:var(--font-mono);font-size:1.05rem;line-height:1;
+}
+.theme-card__untyped{color:var(--fg-2)}
+.theme-card__cursor{display:inline-block;width:2px;height:1.15em;margin:0 1px;background:var(--accent)}
+/* The accent and the second color, as two small blocks at the end. */
+.theme-card__chips{display:flex;gap:3px;margin-left:auto}
+.theme-card__chips > span{width:10px;height:10px;background:var(--accent)}
+.theme-card__chips > span + span{background:var(--secondary)}
+.theme-card__name{
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.3;
+  padding-right:1.9rem;overflow-wrap:anywhere;
+}
+.theme-card__star{
+  position:absolute;right:.2rem;bottom:.1rem;
+  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;
+  background:transparent;border:0;border-radius:0;color:var(--fg-2);cursor:pointer;
+}
+.theme-card__star:hover{color:var(--fg-0)}
+.theme-card__star .icon{width:18px;height:18px}
+.icon-use{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-card__star[aria-pressed="true"]{color:var(--accent)}
+.theme-card__star[aria-pressed="true"] .icon-use{fill:currentColor}
+@media (max-width:480px){
+  .theme-grid__list{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}

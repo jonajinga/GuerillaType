@@ -15,6 +15,8 @@ import "./pwa.js";
 import "./debug-overlay.js";
 import { applyLook } from "./look.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
+import { readPair, writePair, modeNow } from "./util/theme-pair.js";
+import { initThemeAuto } from "./theme-auto.js";
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
@@ -182,15 +184,8 @@ window.openSettingsModal = function (e) {
    one (plans/navigation.md, section 5; design system phase 2, item 1):
    each side remembers the theme last used on it, a built theme
    included, so a reader on Nord who switches to light and back is on
-   Nord again. The sixty themes are chosen in Settings (decision 8). */
-const PAIR_KEY = "tt:theme-pair";
-function readPair() {
-  try {
-    const v = JSON.parse(localStorage.getItem(PAIR_KEY) || "null");
-    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  } catch { return {}; }
-}
-const modeNow = () => (getComputedStyle(document.documentElement).colorScheme === "dark" ? "dark" : "light");
+   Nord again. The themes are chosen in Settings (decision 8). The pair
+   itself is kept by util/theme-pair.js. */
 window.toggleTheme = function () {
   const root = document.documentElement;
   const mode = modeNow();
@@ -201,7 +196,7 @@ window.toggleTheme = function () {
   pair[mode] = { theme: root.getAttribute("data-theme") || mode, custom: isCustomThemeChoice(prefs) ? prefs.theme : null };
   const kept = pair[other];
   const want = kept && typeof kept.theme === "string" && kept.theme ? kept : { theme: other, custom: null };
-  try { localStorage.setItem(PAIR_KEY, JSON.stringify(pair)); } catch {}
+  writePair(pair);
   window.setTheme(want.theme);
   /* A theme that no longer exists, or is not of the other kind, gives
      way to the plain Light or Dark. */
@@ -260,7 +255,7 @@ window.setTheme = function (theme) {
 // presets in tokens.css.
 /* Whether the paper is light is no longer a hand-kept list: every
    theme block generated from src/_data/themes.js declares
-   color-scheme, so the computed value answers for all sixty. A style
+   color-scheme, so the computed value answers for every one. A style
    read, not a layout read. */
 function syncBrandMarkTheme() {
   const isLightBg = getComputedStyle(document.documentElement).colorScheme !== "dark";
@@ -278,6 +273,12 @@ syncBrandMarkTheme();
 new MutationObserver(syncBrandMarkTheme).observe(document.documentElement, {
   attributes: true, attributeFilter: ["data-theme"],
 });
+
+/* Follow my system, and a random theme after each run (theme-auto.js).
+   Here, after toggleTheme and setTheme exist and after the saved preset
+   was applied above, and in the same task: a switch made now is made
+   before the page is painted again. */
+initThemeAuto();
 
 // Full screen is the browser's own (F11): the site's button, and the
 // More menu item that called it, were removed on 1 November 2026.

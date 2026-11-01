@@ -1,7 +1,7 @@
 /* The light and dark switch's two icons (the header button, from
    768 px). In a light theme it shows the moon, in a dark one the sun.
    Light and Dark are set here; every other theme's pair of rules is
-   generated in global.css from src/_data/themes.js. The sixty themes
+   generated in global.css from src/_data/themes.js. The themes
    themselves are chosen in Settings (decision 8 of 31 October). */
 .theme-toggle__sun,.theme-toggle__moon{display:flex;align-items:center;justify-content:center}
 [data-theme="dark"] .theme-toggle__sun{display:flex}

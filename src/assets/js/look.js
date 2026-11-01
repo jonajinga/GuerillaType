@@ -4,7 +4,7 @@
  * preferences that live in the profile (typing font, local font, font
  * size, line width) to <html> as CSS variables, fetches the chosen
  * webfont lazily. (It also drove the header's theme picker until the
- * sixty themes moved to Settings alone, decision 8 of 31 October.)
+ * themes moved to Settings alone, decision 8 of 31 October.)
  * Nothing here touches the share codec or the recorder:
  * every setting is cosmetic, and none changes what a keystroke means.
  *

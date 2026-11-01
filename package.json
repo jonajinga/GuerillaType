@@ -41,6 +41,7 @@
     "import-whitespace": "node scripts/check-import-whitespace.mjs",
     "import-extraction": "node scripts/check-import-extraction.mjs",
     "theme-persistence": "node scripts/check-theme-persistence.mjs",
+    "theme-grid": "node scripts/check-theme-grid.mjs",
     "lesson-resume": "node scripts/check-lesson-resume.mjs",
     "lesson-trends": "node scripts/check-lesson-trends.mjs",
     "stats-history": "node scripts/check-stats-history.mjs",

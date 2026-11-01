@@ -36,11 +36,11 @@ The owner's decisions are in [plans/parity.md](plans/parity.md), with the resear
 
 1. Stats: the audit fixes (an agent, `task/stats-fixes`), then the summary at the top, one run list, the daily goal ring and Practice these keys.
 2. The test mode: no best from a run that is not a test (early end, pause, idle, repeat, shared link, practice), the setup recorded with every run, bests per setup, rule level and layout, old bests removed with an announcement.
-3. The small settings: readouts and basics, pace cursor, how the text looks, themes and keyboard.
+3. The small settings: readouts and basics, pace cursor, how the text looks, themes and keyboard. The theme half (favorites, a random theme after each run, Follow my system) is done with item 7; the keyboard half is not.
 4. Speed units everywhere.
 5. The command line inside Search.
 6. Test modifiers, the first eight.
-7. Themes to about 190, with a grid, favorites and random.
+7. Themes to about 190, with a grid, favorites and random. Done on `task/themes` (1 November): 130 new themes of the site's own (190 in all), the grid in Settings, stars, a random theme after each run and Follow my system, pinned by `check-themes` and `check-theme-grid`. The 130 cost about 12 KB more compressed in global.css on every page; loading the themes only when one is in use is left for later.
 8. Sounds (built-in and recorded) and background images.
 9. The medium extras: opposite-hand Shift, delete on error, British spelling, keyboard drawings.
 10. Languages: Latin and Cyrillic first, then every freely licensed left-to-right language, then right-to-left. First phase done on `task/languages` (1 November): 21 more, in Latin, Cyrillic and Greek script, for 42 with English. Still to do for left-to-right: a word filter someone can vouch for in Kabyle, Tatar, Kazakh, Kurdish and Turkmen; a typing font for Armenian and Georgian; and a typing surface that keeps a letter and its marks together, which Hindi, Marathi, Bengali and the other Indic scripts need. `src/_data/languages.js` lists what was left out and why.

@@ -154,11 +154,10 @@ const cfg = await (async () => {
    pasted here, so a theme added later is covered automatically. */
 const themes = await (async () => {
   await page.goto(`${B}/settings/`, { waitUntil: "domcontentloaded" });
-  const opts = await page.$$eval("#pref-themePreset option", (els) => els.map((e) => e.value));
-  // "" is the preset-less default; the light/dark pair lives on its own
-  // toggle, so both are named explicitly. null = no data-theme at all,
-  // which is the :root (dark) palette.
-  return [null, "dark", "light", ...opts.filter(Boolean)];
+  const opts = await page.$$eval("#theme-grid [data-theme-id]", (els) => els.map((e) => e.dataset.themeId));
+  // The grid holds Light and Dark among the rest; they are named first
+  // as well. null = no data-theme at all, the :root palette.
+  return [null, "dark", "light", ...opts.filter((id) => id && id !== "dark" && id !== "light")];
 })();
 
 // Errors from /settings/ (visited only to read the theme list) are not

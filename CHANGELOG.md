@@ -43,6 +43,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A profile backup made in the evening west of UTC is named for that day, not the next.
 - The stats page says what it means. Best accuracy and accuracy where it said "acc"; runs where the day strip's tooltips said sessions; samples where Slowest keys said hits; and each mode by its name, such as Your text or Poem, in History, Recent runs and the speed trend's tooltips, which showed the code's own names, such as "custom". The trend's tooltips read as a sentence, without "--" and "@". The missed words button says Clear, as its tooltip does, and a profile with less than a minute of typing says "under a minute in all", not "0 minutes".
 
+## 190 color themes in a grid, with favorites, a random theme and Follow my system (2026-11-01)
+
+- 130 new color themes, all my own, bring the total to 190: 82 light and 108 dark, from quiet papers and warm browns to cool blues and bright neon. Each one keeps its text readable on its panels and insets as well as on the page.
+- Settings → Theme shows every theme as a card in a grid, in place of the long list. Each card has a small preview: the theme's background, typed text, the cursor in its accent color, text still to type, and its accent and second color. The theme in use has a heavier frame. Show Light, Dark or Favorites, or type part of a name to find one. The arrow keys move between the cards, and Enter or Space chooses one.
+- A star on each card adds the theme to your favorites. Favorites are saved with your profile.
+- Random theme after each run, in Settings, changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. It starts off.
+- Follow my system, in Settings, switches to your light theme or your dark theme when your device switches between light and dark, while the site is open or the next time you visit. It starts off. The button in the header still switches by hand.
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.

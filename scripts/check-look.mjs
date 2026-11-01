@@ -58,9 +58,9 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
 {
   const themes = await (async () => {
     await page.goto(BASE + "/settings/");
-    return page.evaluate(() => Array.from(document.querySelectorAll("#pref-themePreset option")).map((o) => o.value).filter(Boolean));
+    return page.evaluate(() => Array.from(document.querySelectorAll("#theme-grid [data-theme-id]")).map((c) => c.dataset.themeId).filter(Boolean));
   })();
-  chk(themes.length >= 50, `settings lists at least 50 theme presets (${themes.length})`);
+  chk(themes.length >= 180, `settings shows at least 180 themes (${themes.length})`);
   await setPrefs({ themePreset: "nord" });
   await page.evaluate(() => { try { localStorage.setItem("tt:theme", "nord"); } catch {} });
   await page.goto(BASE + "/about/");
@@ -72,7 +72,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
   const sunDark = await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); return [getComputedStyle(document.querySelector("#header-theme .theme-toggle__sun")).display, getComputedStyle(document.querySelector("#header-theme .theme-toggle__moon")).display]; });
   chk(sunDark[0] !== "none" && sunDark[1] === "none", "a dark preset shows the sun in the header toggle", sunDark.join(" / "));
-  /* The sixty themes are chosen in Settings (decision 8 of 31 October);
+  /* The themes are chosen in Settings (decision 8 of 31 October);
      the header's button only switches light and dark, and never drops
      a chosen theme: each side keeps the theme last used on it. */
   await page.goto(BASE + "/about/");

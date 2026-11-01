@@ -610,6 +610,21 @@ export default function (eleventyConfig) {
       .replace(/\s*\n\s*/g, " ")
       .trim();
   });
+  /* The same drawing as a <symbol>, for a template that shows one icon
+     many times (the theme grid's star, once per theme): the path is
+     written once and each copy is a short <use href="#id">. The stroke
+     comes from CSS (.icon-use), which reaches into the copy. */
+  eleventyConfig.addShortcode("svgSymbol", (name, id) => {
+    const file = path.join("src/assets/img/icons", `${name}.svg`);
+    if (!fs.existsSync(file)) throw new Error(`svgSymbol: there is no icon named "${name}" in src/assets/img/icons/`);
+    const inner = fs.readFileSync(file, "utf8")
+      .replace(/<!--[\s\S]*?-->\s*/g, "")
+      .replace(/^[\s\S]*?<svg[^>]*>/, "")
+      .replace(/<\/svg>\s*$/, "")
+      .replace(/\s*\n\s*/g, " ")
+      .trim();
+    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="${id}" viewBox="0 0 24 24">${inner}</symbol></svg>`;
+  });
 
   // Pre-create every paginated /library/<slug>/ output directory
   // up-front. Eleventy v3 on Windows + OneDrive intermittently

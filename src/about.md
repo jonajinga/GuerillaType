@@ -34,7 +34,7 @@ GuerillaType is the typing tutor I wanted to use: instant practice, structured l
 - **Adaptive mode** that watches every keystroke and generates targeted practice from your weakest keys.
 - **Stats** that show where you are and where you are improving: a chart of every run, a heatmap of the keys you miss, and your full history, exportable as CSV.
 - **Languages and keyboard layouts.** Word lists in {{ languages.length + 1 }} languages, and 31 keyboard layouts that you can practice even on a machine set to QWERTY.
-- **Themes and fonts.** Sixty color themes, a builder for your own, and 29 typing fonts.
+- **Themes and fonts.** A choice of {{ themes.length }} color themes, a builder for your own, and 29 typing fonts.
 
 The full list of what each part does is in the [guide](/guide/). It is kept up to date, and it is where the details live.
 

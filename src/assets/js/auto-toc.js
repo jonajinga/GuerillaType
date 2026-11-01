@@ -12,12 +12,14 @@ if (tocEl && body) {
   /* Only headings with words in them. The stats page holds an empty
      heading that its contribution detail fills in later; listed, it made
      a link with no name in the contents, which a screen reader announces
-     as nothing at all. */
-  /* Nor a heading nobody can see or hear: the stats page's print cover
-     (.print-only, aria-hidden) has an <h2> of its own, which led the
-     contents with a link to nothing. */
+     as nothing at all. A heading inside [data-toc-skip] labels part of a
+     control, not a section of the page (the Light and Dark lists of the
+     theme grid in Settings), and is left out too. Nor a heading nobody
+     can see or hear: the stats page's print cover (.print-only,
+     aria-hidden) has an <h2> of its own, which led the contents with a
+     link to nothing. */
   const heads = Array.from(body.querySelectorAll("h2, h3"))
-    .filter((h) => h.textContent.trim() && !h.closest('[aria-hidden="true"], .print-only'));
+    .filter((h) => h.textContent.trim() && !h.closest('[data-toc-skip], [aria-hidden="true"], .print-only'));
   if (heads.length === 0) {
     const wrap = document.querySelector(".article-toc");
     if (wrap) wrap.style.display = "none";

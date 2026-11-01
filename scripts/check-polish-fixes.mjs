@@ -14,7 +14,7 @@
    B. A link to #something landed the target under the sticky header
       (the global :target rule in base.css).
    C. Tabbing out of the theme picker left it open. The picker is gone
-      (the sixty themes are in Settings, decision 8 of 31 October); the
+      (the themes are in Settings, decision 8 of 31 October); the
       header's section panels hold the same promise: focus leaving one
       closes it and says so.
    D. With a theme built in Settings, choosing a preset from the header

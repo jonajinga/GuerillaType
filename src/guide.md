@@ -377,7 +377,13 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 ### Theme
 
-The button in the header (in the menu on a phone) switches between light and dark, and keeps the theme you last chose for each. Sixty color themes are under Settings → Preset. The first visit follows your system's light or dark setting; your choice is remembered.
+The button in the header (in the menu on a phone) switches between light and dark, and keeps the theme you last chose for each. The first visit follows your system's light or dark setting; your choice is remembered.
+
+Settings → Theme shows all {{ themes.length }} color themes as a grid. Each card has a small preview of the theme: its background, typed text, the cursor in its accent color, text still to type, and its accent and second color as two small squares. Press a card to use that theme; the one in use has a heavier frame. From the keyboard, the arrow keys move between the cards and Enter or Space chooses one. Show Light, Dark or Favorites to narrow the grid, or type part of a name to find a theme.
+
+- **The star** on a card adds that theme to your favorites, and pressing it again takes it off. Favorites are saved with your profile.
+- **Follow my system** switches to your light theme or your dark theme when your device switches between light and dark. It starts off.
+- **Random theme after each run** changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. With Follow my system on, it picks only themes of the kind your system shows. It starts off.
 
 **Custom theme** builds your own from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
