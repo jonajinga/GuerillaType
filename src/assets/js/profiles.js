@@ -73,6 +73,10 @@ const DEFAULT_PREFERENCES = {
   capsLockWarning: true,
   liveStyle: "text",          // text | bar | corner: how the live numbers look
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
+  /* How the text looks (group 3; util/text-look.js). Every one off. */
+  smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,
+  typedEffect: "off",         // off | fade | glow
+  showAllLines: false,        // every line of a word test, not three
 };
 
 /* stopOnError, whatever shape the profile holds it in. */

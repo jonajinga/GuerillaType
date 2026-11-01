@@ -365,6 +365,17 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
 
+### How the text looks
+
+Each of these starts off, and none of them moves the text. A system set to reduce motion gets no sliding, fading or glow.
+
+- **Smooth line scrolling:** when the cursor reaches a new line, the lines slide up instead of jumping.
+- **Highlight the current word:** the word you are typing sits on a soft band, in the text color.
+- **Flip the colors:** the text still to type is bright and the text you have typed is dim.
+- **Colorful words:** the bright text takes the theme's accent color, or the color nearest it that is still easy to read.
+- **Typed letters:** Fade eases each letter into its typed color; Glow lights each right letter for a moment.
+- **Show all lines in word tests:** a word test shows every line at once, as a quote does, in place of three lines that slide.
+
 ### Visual aids
 
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.

@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## The small settings: a Caps Lock warning, readout styles, a recent average, reset, a settings file, and more pace choices (2026-11-01)
+## The small settings: a Caps Lock warning, readout styles, a recent average, reset, a settings file, more pace choices, and how the text looks (2026-11-01)
 
 - A line above the text says when Caps Lock is on, before a test or during one, and a screen reader says it once. It is on by default; Settings, Practice, Caps Lock warning turns it off.
 - The time, speed and accuracy above the text come in three styles, under Settings, Practice, Readout style: Text, as before; Bar, each number over a short bar that fills; and Corner, small numbers at the right end of the line.
@@ -26,6 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Export settings and Import settings, under Profile, save the settings alone to a small file and load them back, on this device or another.
 - The pace cursor can race your last run, your average today, or your best among the runs that carry a result tag you choose, beside your average, your best and a speed you choose.
 - Race your last try on Repeat, under Settings, Practice: press Repeat and a pace cursor moves at the speed of the try you just finished. It starts off.
+- A new group in Settings, How the text looks, with six choices, all off to start: smooth line scrolling, the current word on a soft band, flipped colors (the text to type bright, the typed text dim), colorful words in the theme's accent, a fade or a glow on each typed letter, and every line of a word test shown at once. None of them moves the text, colorful words stay easy to read in every theme, and a system set to reduce motion gets no sliding, fading or glow.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

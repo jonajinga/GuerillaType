@@ -189,6 +189,7 @@ function _practiceVolumeBucket(sessions) {
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
+import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
 
 let _challengesCache = null;
 async function loadChallenges() {
@@ -299,7 +300,33 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
   const smooth = settings.smoothCaret !== false ? (prefs.caretSmoothSpeed || "medium") : "off";
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
+  /* How the text looks (plans/parity.md, section 1, group 3): tokens
+     on the stage that typing-surface.css reads. The inline script in
+     typing-shell.njk has put the same ones there before the first
+     paint (writeFirstTest keeps it told), so this changes nothing on
+     screen unless Settings changed since. */
+  const look = lookTokens(prefs);
+  if (look) stage.setAttribute("data-look", look);
+  else stage.removeAttribute("data-look");
+  if (prefs.colorfulWords === true) paintColorful();
 })();
+/* Colorful words: the accent, or as near to it as reads at 4.5:1 on
+   the page and on the current word's band (util/text-look.js), worked
+   out from the theme in use, and again whenever the theme changes (the
+   header's light and dark button, or a theme built in Settings). */
+function paintColorful() {
+  const read = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (k) => cs.getPropertyValue(k).trim();
+    const c = readableAccent(v("--accent"), v("--fg-0"), [v("--bg-0"), v("--bg-2")]);
+    if (c) stage.style.setProperty("--tt-colorful", c);
+    else stage.style.removeProperty("--tt-colorful");
+  };
+  read();
+  new MutationObserver(read).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+}
+/* Settings > How the text looks > Show all lines in word tests. */
+const allLinesOn = () => ((getActive() || profile).preferences || {}).showAllLines === true;
 function liveStyleOf(p) {
   const v = p && p.liveStyle;
   return v === "bar" || v === "corner" ? v : "text";
@@ -1367,7 +1394,11 @@ function startEngine(target) {
   const isLongFormPre = state.mode === "custom" || state.mode === "book"
     || state.mode === "quote" || state.mode === "idiom" || state.mode === "poem"
     || state.mode === "parable"
-    || (state.mode === "lesson" && lessonSetsText(state._lesson));
+    || (state.mode === "lesson" && lessonSetsText(state._lesson))
+    /* A word test shows whole too when Settings says so (How the text
+       looks > Show all lines in word tests); the first paint lays out
+       the same box (typing-shell.njk, tt:first-test "a"). */
+    || (state.mode === "words" && allLinesOn());
   textEl.classList.toggle("tt-text--full", !!isLongFormPre);
   // Apply the "reader" book-page styling to every literary target:
   // books, quotes, and corpus content (idioms / parables / poems) that
@@ -1492,6 +1523,9 @@ function startEngine(target) {
     strictSpace: rc.strictSpace,
     blindMode: rc.blindMode,
     indicateTypos: rc.indicateTypos,
+    /* Display only (How the text looks): the word the cursor is in is
+       marked for CSS. Read at boot, like the rest of that group. */
+    markWord: (profile.preferences || {}).highlightWord === true,
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
@@ -3551,11 +3585,14 @@ function writeFirstTest() {
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
   const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
+  /* v and a: how the text looks (util/text-look.js), only when chosen,
+     so the record of someone who chose none is the one it always was. */
+  Object.assign(out, firstPaintLook(pr));
   const json = JSON.stringify(out);
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}

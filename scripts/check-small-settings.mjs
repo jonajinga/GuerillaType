@@ -18,6 +18,12 @@
      F. Pace cursor: last run, today's average and the best on a tag
         each set the right target; Repeat, with its switch on, races the
         try just finished, once, and with it off does nothing.
+     G. How the text looks: smooth line scrolling, the current word,
+        flipped colors, colorful words, the typed-letter effects and all
+        lines on word tests each apply; colorful words reach 4.5:1 on
+        the page and on the current word's band in every theme; reduced
+        motion stops the motion; and none of them shifts the layout,
+        loading or typing, Settings keeping the first paint told.
 
    Each setting is written the way Settings writes it (profiles.js
    updateActive), and every page load is a real one, so a value that
@@ -351,6 +357,145 @@ console.log("F. Pace cursor");
   await page.click("label:has(#pref-paceRepeat)");
   await page.waitForTimeout(100);
   chk((await profile()).preferences.paceRepeat === true, "F. Settings: the Repeat switch is saved");
+}
+
+/* ---- G. How the text looks ---- */
+console.log("G. How the text looks");
+{
+  const LOOK_OFF = { smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false, typedEffect: "off", showAllLines: false };
+  /* Every layout shift since the page began, input or not. */
+  await page.addInitScript(() => {
+    window.__lsAll = 0;
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lsAll += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
+  });
+  /* Open a test twice: the first visit brings tt:first-test up to date,
+     as any visit does; the second is measured. */
+  async function openLook(prefs, url = "/practice/?mode=words&words=60") {
+    await setPrefs({ ...LOOK_OFF, ...prefs });
+    await openPractice(url);
+    await openPractice(url);
+    await page.waitForTimeout(400);
+  }
+  const color = (sel) => page.evaluate((q) => { const e = document.querySelector(q); return e ? getComputedStyle(e).color : ""; }, sel);
+  const token = (k) => page.evaluate((v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), k);
+  /* A theme color as the browser draws it, for comparing with a computed one. */
+  const asRgb = (v) => page.evaluate((c) => { const x = document.createElement("canvas").getContext("2d"); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]}, ${d[1]}, ${d[2]})`; }, v);
+  const typeRight = async (n) => { const t = await page.evaluate(() => window.__tt.target); await page.keyboard.type(t.slice(0, n), { delay: 35 }); await page.waitForTimeout(450); };
+
+  await fresh();
+  /* Off: nothing on the stage. */
+  await openLook({});
+  chk(await page.evaluate(() => !document.getElementById("tt-stage").hasAttribute("data-look") && !document.querySelector(".tt-word--current") && !document.getElementById("tt-text").classList.contains("tt-text--full")), "G. all off: no tokens, no marked word, three lines");
+
+  /* Smooth line scrolling. */
+  await openLook({ smoothLines: true });
+  const sm = await page.evaluate(() => ({ look: document.getElementById("tt-stage").dataset.look, dur: getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionDuration, prop: getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionProperty }));
+  chk(sm.look === "smooth" && sm.dur === "0.14s" && /transform/.test(sm.prop), "G. smooth: the line window slides (a transform transition)", JSON.stringify(sm));
+  const before = await page.evaluate(() => document.querySelector("#tt-text .tt-text__inner").style.transform);
+  await page.evaluate(() => { const e = window.__tt; for (let i = 0; i < 160 && i < e.target.length; i++) e.onChar(e.target[i]); });
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() => document.querySelector("#tt-text .tt-text__inner").style.transform);
+  chk(before === "" && /translateY\(-/.test(after), "G. smooth: and still moves up a line as the cursor wraps", `${before} -> ${after}`);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const smr = await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionDuration);
+  chk(parseFloat(smr) <= 0.0001, "G. smooth: reduced motion, no slide", smr);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  /* The current word. */
+  await openLook({ highlightWord: true });
+  const w0 = await page.evaluate(() => { const c = document.querySelectorAll("#tt-text .tt-word--current"); return { n: c.length, first: c[0] === document.querySelector("#tt-text .tt-word") }; });
+  chk(w0.n === 1 && w0.first, "G. word: the first word is marked, and only it", JSON.stringify(w0));
+  const firstWord = await page.evaluate(() => window.__tt.target.split(" ")[0]);
+  await page.keyboard.type(firstWord + " ", { delay: 35 });
+  await page.waitForTimeout(250);
+  const w1 = await page.evaluate(() => { const c = document.querySelectorAll("#tt-text .tt-word--current"); return { n: c.length, second: c[0] === document.querySelectorAll("#tt-text .tt-word")[1], bg: c[0] && getComputedStyle(c[0]).backgroundColor }; });
+  chk(w1.n === 1 && w1.second, "G. word: after a space the mark moves to the next word", JSON.stringify(w1));
+  chk(w1.bg === await asRgb(await token("--bg-2")), "G. word: on the raised surface's color", `${w1.bg}`);
+  chk(await color("#tt-text .tt-word--current .tt-char:not(.tt-char--correct)") === await asRgb(await token("--fg-0")), "G. word: its letters in the text color");
+
+  /* Flipped colors. */
+  await openLook({ flipColors: true });
+  await typeRight(3);
+  chk(await color("#tt-text .tt-char--correct") === await asRgb(await token("--fg-2")) && await color("#tt-text .tt-char:not(.tt-char--correct)") === await asRgb(await token("--fg-0")), "G. flip: typed letters dim, letters to type bright");
+
+  /* Typed-letter effects. */
+  await openLook({ typedEffect: "fade" });
+  chk(await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-char")).transitionDuration) === "0.32s", "G. fade: each letter eases into its color (0.32s)");
+  await openLook({ typedEffect: "glow" });
+  await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]), { delay: 20 });
+  chk(await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-char--correct")).animationName) === "ttTypedGlow", "G. glow: a right letter glows");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openLook({ typedEffect: "glow" });
+  await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]), { delay: 20 });
+  chk(await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-char--correct")).animationName) === "none", "G. glow: reduced motion, no glow");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  /* All lines. */
+  await openLook({ showAllLines: true });
+  const al = await page.evaluate(() => { const t = document.getElementById("tt-text"); const lh = parseFloat(getComputedStyle(t).lineHeight); return { full: t.classList.contains("tt-text--full"), lines: Math.round(t.getBoundingClientRect().height / lh) }; });
+  chk(al.full && al.lines > 3, "G. all lines: a 60-word test shows every line", JSON.stringify(al));
+  await openPractice("/practice/?mode=time&duration=30");
+  chk(await page.evaluate(() => !document.getElementById("tt-text").classList.contains("tt-text--full")), "G. all lines: a timed test keeps its three lines");
+
+  /* Colorful words, in every theme. */
+  await openLook({ colorfulWords: true, highlightWord: true });
+  await page.addStyleTag({ content: ".tt-char{transition:none!important}" });
+  await typeRight((await page.evaluate(() => window.__tt.target.indexOf(" "))) + 3);
+  const themes = await page.evaluate(() => {
+    const ids = new Set();
+    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) { const m = String(r.selectorText || "").match(/\[data-theme="?([a-z0-9-]+)"?\]/g) || []; for (const x of m) ids.add(x.replace(/\[data-theme="?|"?\]/g, "")); } }
+    return Array.from(ids);
+  });
+  const res = await page.evaluate(async (ids) => {
+    const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const rgb = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+    const L = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const p = L(a), q = L(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+    const root = document.documentElement, out = { worst: 99, worstId: "", accentKept: 0, n: 0, bad: [] };
+    const typed = document.querySelector("#tt-text .tt-word:not(.tt-word--current) .tt-char--correct") || document.querySelector("#tt-text .tt-char--correct");
+    for (const id of ids) {
+      root.setAttribute("data-theme", id);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const cs = getComputedStyle(root);
+      const c = rgb(getComputedStyle(typed).color);
+      const r0 = ratio(c, rgb(cs.getPropertyValue("--bg-0").trim())), r2 = ratio(c, rgb(cs.getPropertyValue("--bg-2").trim()));
+      const r = Math.min(r0, r2);
+      out.n++;
+      if (r < out.worst) { out.worst = r; out.worstId = id; }
+      if (r < 4.49) out.bad.push(`${id}:${r.toFixed(2)}`);
+      if (rgb(cs.getPropertyValue("--accent").trim()).join() === c.join()) out.accentKept++;
+    }
+    return out;
+  }, themes);
+  chk(res.n >= 50 && res.bad.length === 0, `G. colorful: typed text reaches 4.5:1 on the page and the band in all ${res.n} themes (worst ${res.worst.toFixed(2)}, ${res.worstId})`, res.bad.join(" "));
+  chk(res.accentKept >= 10, `G. colorful: and is the accent itself wherever that reads (${res.accentKept} themes)`);
+  const inWord = await page.evaluate(() => { const a = document.querySelector("#tt-text .tt-word--current .tt-char--correct"); const b = document.querySelector("#tt-text .tt-word:not(.tt-word--current) .tt-char--correct"); return a && b ? [getComputedStyle(a).color, getComputedStyle(b).color] : null; });
+  chk(!inWord || inWord[0] === inWord[1], "G. colorful: the same color inside the current word", JSON.stringify(inWord));
+
+  /* No shift: everything on, a words test loaded and typed into, with
+     all lines; then a timed test that slides. */
+  const ALL = { smoothLines: true, highlightWord: true, flipColors: true, colorfulWords: true, typedEffect: "glow", showAllLines: true };
+  for (const url of ["/practice/?mode=words&words=60", "/practice/?mode=time&duration=30"]) {
+    await openLook(ALL, url);
+    const load = await page.evaluate(() => window.__lsAll);
+    const top0 = await textTop();
+    await typeRight(40);
+    chk(load < 0.01 && await textTop() === top0, `G. everything on, ${url.includes("words") ? "a word test with all lines" : "a timed test"}: no layout shift loading or typing`, `load ${load.toFixed(4)}, top ${top0} -> ${await textTop()}`);
+  }
+  /* Settings keeps the first paint told. */
+  await setPrefs(LOOK_OFF);
+  await page.goto(BASE + "/settings/");
+  await settingsReady();
+  await page.click("label:has(#pref-showAllLines)");
+  await page.click("label:has(#pref-flipColors)");
+  await page.waitForTimeout(200);
+  const ft = await page.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}"));
+  chk(ft.a === 1 && ft.v === "flip", "G. a change in Settings reaches the first paint at once", JSON.stringify(ft));
+  await page.goto(BASE + "/practice/?mode=words&words=60");
+  await page.waitForSelector('#tt-stage[data-state="ready"]');
+  await page.waitForTimeout(600);
+  chk(await page.evaluate(() => window.__lsAll) < 0.01, "G. so the very next test loads with no layout shift", String(await page.evaluate(() => window.__lsAll)));
+  await setPrefs(LOOK_OFF);
 }
 
 await browser.close();

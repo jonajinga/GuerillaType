@@ -1,0 +1,69 @@
+/* How the text looks: Settings > How the text looks (plans/parity.md,
+   section 1, group 3, the owner's decision of 1 November 2026).
+
+   Every one of these is display only: a token in the stage's data-look
+   attribute that CSS reads (typing-surface.css), or, for all lines, a
+   class the practice page already has. None changes what a key means,
+   what is recorded or what a share link carries.
+
+   Used by the practice page (practice-boot.js, which applies them), by
+   Settings (settings-boot.js, which keeps the first paint up to date),
+   and read back by the inline script in typing-shell.njk, which puts
+   the same tokens on the stage before any module loads. */
+
+const EFFECTS = ["fade", "glow"];
+
+/* The data-look tokens for a profile's preferences, in a fixed order:
+   "smooth word flip colorful fx-fade". Empty when every one is off. */
+export function lookTokens(prefs) {
+  const p = prefs || {};
+  const out = [];
+  if (p.smoothLines === true) out.push("smooth");
+  if (p.highlightWord === true) out.push("word");
+  if (p.flipColors === true) out.push("flip");
+  if (p.colorfulWords === true) out.push("colorful");
+  if (EFFECTS.includes(p.typedEffect)) out.push("fx-" + p.typedEffect);
+  return out.join(" ");
+}
+
+/* What the first paint needs to draw the text as the page's script
+   will (the inline script in typing-shell.njk reads these from
+   tt:first-test): v, the tokens; a, every line of a word test shown. */
+export function firstPaintLook(prefs) {
+  const p = prefs || {};
+  const out = {};
+  const v = lookTokens(p);
+  if (v) out.v = v;
+  if (p.showAllLines === true) out.a = 1;
+  return out;
+}
+
+/* Colorful words: the bright text in the theme's accent, or as near to
+   it as still reads at 4.5:1 on every surface it can sit on (the page,
+   and the current word's band). Mixed step by step toward the text
+   color, which every theme already keeps at 4.5:1 (check-themes.mjs);
+   a built theme whose own text is fainter than that gets its text
+   color, the best there is. Tokens are 6-digit hex in every theme and
+   in the theme builder; anything else returns null and the CSS keeps
+   the text color. */
+const hex = (v) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(v || "").trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const lum = (c) => {
+  const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+};
+export const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+export function readableAccent(accent, text, papers) {
+  const a = hex(accent), t = hex(text), bgs = (papers || []).map(hex).filter(Boolean);
+  if (!a || !t || !bgs.length) return null;
+  for (let i = 20; i >= 0; i--) {
+    const k = i / 20;
+    const c = a.map((v, j) => Math.round(v * k + t[j] * (1 - k)));
+    if (bgs.every((bg) => contrast(c, bg) >= 4.5)) return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  }
+  return "#" + t.map((v) => v.toString(16).padStart(2, "0")).join("");
+}

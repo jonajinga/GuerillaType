@@ -10,6 +10,7 @@ import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { TAGS } from "../engine/social.js";
+import { firstPaintLook } from "../util/text-look.js";
 
 Analytics.settingsViewed({});
 
@@ -108,6 +109,7 @@ $("#profile-import").addEventListener("change", async (e) => {
 const NOTE_KEY = "tt:settings-note";
 function reloadWith(note) {
   try { sessionStorage.setItem(NOTE_KEY, note); } catch {}
+  patchFirstTest();
   location.reload();
 }
 /* A theme preset the change cleared or set reaches the key the
@@ -209,6 +211,8 @@ const PREF_BOOLS = [
   "showLiveAccuracy", "showLiveBurst",
   "haptics",   // a buzz on a mistake (decision 38)
   "paceRepeat",   // a pace cursor at the last try's speed on Repeat
+  /* How the text looks (util/text-look.js), every one off by default. */
+  "smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines",
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
   /* M7a look and feel. */
@@ -221,7 +225,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
      average beside the timer. */
   "liveStyle", "showAverage",
   /* The tag a "best among runs with a tag" pace cursor measures. */
-  "paceCaretTag"];
+  "paceCaretTag",
+  /* How the text looks: the effect on each typed letter. */
+  "typedEffect"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -308,6 +314,28 @@ function bindPreference(el, key, parse = (v) => v) {
 }
 PREF_BOOLS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
 PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
+/* The practice page draws its first paint before any module loads,
+   from tt:first-test (partials/practice/typing-shell.njk), and keeps
+   that record up to date at every visit. A change made here reaches it
+   at once, so the next practice page paints the text as it will stay,
+   with no color change or growing box when its script arrives. */
+function patchFirstTest() {
+  try {
+    const KEY = "tt:first-test";
+    const had = localStorage.getItem(KEY);
+    const rec = JSON.parse(had || "{}") || {};
+    for (const k of FIRST_PAINT_KEYS) delete rec[k];
+    Object.assign(rec, firstPaintLook(getActive().preferences || {}));
+    const json = JSON.stringify(rec);
+    if (json === (had || "{}") || (had == null && json === "{}")) return;
+    localStorage.setItem(KEY, json);
+  } catch {}
+}
+const FIRST_PAINT_KEYS = ["v", "a"];
+["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect"].forEach((k) => {
+  const el = document.getElementById(`pref-${k}`);
+  if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
+});
 bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
 Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
   const n = parseInt(v, 10);
@@ -684,6 +712,7 @@ function refreshAll() {
   if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
   if (window.applyTypingSizing) window.applyTypingSizing(prefs);
   if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+  patchFirstTest();
 }
 import("./settings-personal.js").then((m) => m.mountPersonal({ refresh: refreshAll })).catch((e) => console.warn("[settings] presets and tags", e));
 

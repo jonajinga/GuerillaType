@@ -499,6 +499,10 @@
         try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
         /* The on-screen keyboard, when it was left on: its room now. */
         if (saved.k) { var kb = d.getElementById("tt-live-keyboard"); if (kb) kb.hidden = false; }
+        /* How the text looks (util/text-look.js lookTokens): the same
+           tokens practice-boot.js puts on the stage, now, so nothing
+           changes color when it arrives. */
+        if (typeof saved.v === "string" && /^[a-z -]{1,80}$/.test(saved.v)) st.setAttribute("data-look", saved.v);
         var shape = /^[a-z]+$/.test(saved.c || "") ? saved.c : "line";
         var draw = function (target, cls, kind, mode) {
           var inner = d.createElement("div"), blocks = Array.isArray(target), list = blocks ? target : [target];
@@ -611,7 +615,8 @@
             words[k] = words[j]; words[j] = tmp;
           }
           words = words.slice(0, n);
-          draw(words.join(" "), tape ? "tt-text--tape" : "", "", mode);
+          /* Every line of a word test, when Settings says so (a). */
+          draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full" : ""), "", mode);
           window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
           listen();
           return;
