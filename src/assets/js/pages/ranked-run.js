@@ -120,7 +120,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
     show(`
       <p class="ranked-panel__eyebrow">Ranked run</p>
       <h2 class="ranked-panel__title" id="tt-ranked-title">${htmlEscape(title)}</h2>
-      <p class="ranked-panel__body">The server picks the text when you press Start, and the run uses the default settings, whatever yours are.${dailyLine} There is no pause. Esc or Stop ends the run, and a stopped run cannot be submitted.</p>
+      <p class="ranked-panel__body">The server picks the text when you press Start, and the run uses the default settings, whatever yours are.${dailyLine} There is no pause. Esc or End test ends the run, and a run ended early cannot be submitted.</p>
       <p class="ranked-panel__body">Nothing is sent when the run ends. To put it on the board, press Submit on the results card: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay.</p>
       ${note ? `<p class="ranked-panel__note" id="tt-ranked-note" role="alert">${htmlEscape(note)}</p>` : ""}
       <p class="ranked-panel__actions">

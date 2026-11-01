@@ -255,6 +255,14 @@ page.on("pageerror", (e) => pageErrors.push(String(e).slice(0, 200)));
    Playwright stack trace tells a verifier nothing about how far it
    got. Every wait that the rest of the run depends on goes through
    here: it records a FAIL, prints the counts so far, and stops. */
+/* Auto-advance is an item in the More menu above the text (plans/app.md,
+   4b): open the menu, then press it. */
+async function pressAuto() {
+  if (await page.$eval("#tt-more-menu", (m) => m.hidden).catch(() => true)) await page.click("#tt-more");
+  await page.click("#tt-autoadvance");
+  await page.waitForTimeout(50);
+}
+const autoOffered = () => page.$eval("#tt-autoadvance", (el) => !el.hidden).catch(() => false);
 async function need(selector, why, timeout = 30000) {
   const el = await page.waitForSelector(selector, { timeout }).catch(() => null);
   if (el) return el;
@@ -451,9 +459,9 @@ eq(back && back.href, `/custom/#chapters-${id}`, "C. …straight to this text's 
 
 // ══════════════════════════════════════════════ D. auto-advance
 console.log("\n## D. Auto-advance through the pages and into the next chapter");
-chk(await page.isVisible("#tt-autoadvance"), "D. the Auto switch is offered");
-eq(await page.getAttribute("#tt-autoadvance", "aria-pressed"), "false", "D. it starts off");
-await page.click("#tt-autoadvance");
+chk(await autoOffered(), "D. the Auto switch is offered");
+eq(await page.getAttribute("#tt-autoadvance", "aria-checked"), "false", "D. it starts off");
+await pressAuto();
 const map = await autoMap();
 chk(map.custom === true,
   "D. the switch it turns on is the CUSTOM one, not the library's", JSON.stringify(map));
@@ -510,9 +518,10 @@ eq(await page.getAttribute(`.saved-item [data-action="chapter-resume"]`, "href")
 // ═══════════════════════════ F. the card, and the way back
 console.log("\n## F. With the switch off, the card and its ‘Back to chapter list’");
 await page.goto(`${B}/practice/?book=custom:${id}&ch=1&page=0`, { waitUntil: "domcontentloaded" });
-await need("#tt-autoadvance", "F. the Auto switch is on the reader page", 20000);
-await page.click("#tt-autoadvance");
-eq(await page.getAttribute("#tt-autoadvance", "aria-pressed"), "false", "F. switched off again");
+await page.waitForSelector("#tt-autoadvance", { state: "attached", timeout: 20000 }).catch(() => null);
+chk(await autoOffered(), "F. the Auto switch is on the reader page");
+await pressAuto();
+eq(await page.getAttribute("#tt-autoadvance", "aria-checked"), "false", "F. switched off again");
 await page.goto(`${B}/practice/?book=custom:${id}&ch=2&page=0`, { waitUntil: "domcontentloaded" });
 await need("#tt-text .tt-char", "F. chapter three rendered a typing surface");
 const h3 = await readerHeader();

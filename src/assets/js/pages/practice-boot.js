@@ -32,7 +32,7 @@ import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote } from "../engine/quotes.js";
 import { getLesson, lessonText, loadCourse } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
@@ -189,10 +189,12 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
    and live-stats.css hides by these attributes. */
 (function applyLookPrefs() {
   const body = document.body;
+  /* While typing, only the timer or the words left (plans/app.md,
+     decision 15); speed and accuracy too when turned on in Settings. */
   const live = document.getElementById("tt-live");
   if (live) {
-    live.setAttribute("data-show-wpm", settings.showLiveWPM !== false ? "true" : "false");
-    live.setAttribute("data-show-acc", prefs.showLiveAccuracy !== false ? "true" : "false");
+    live.setAttribute("data-show-wpm", liveSpeedOn(profile) ? "true" : "false");
+    live.setAttribute("data-show-acc", prefs.showLiveAccuracy === true ? "true" : "false");
     live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
@@ -282,11 +284,29 @@ const publicParam = (v, fallback = "other") => {
   const s = String(v);
   return PUBLIC_PARAM.test(s) ? s : fallback;
 };
+/* The test the page starts with (plans/app.md, decision 14): the one
+   in the address; or, with none there, the one last chosen in the mode
+   bar on this browser; or the first test of all, 30 seconds, timed.
+   The choice is kept in localStorage under tt:first-test, beside what
+   the inline script in typing-shell.njk needs to draw the same test's
+   words before this module loads (see writeFirstTest below); the two
+   read it by the same rules. */
+const FIRST_TEST_KEY = "tt:first-test";
+const PLAIN_MODES = new Set(["time", "words", "quote", "zen", "adaptive"]);
+let remembered = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem(FIRST_TEST_KEY) || "null");
+    if (v && typeof v === "object" && PLAIN_MODES.has(v.m)) return v;
+  } catch {}
+  return null;
+})();
+const fromUrl = params.has("mode");
+const startMode = fromUrl ? params.get("mode") : ((remembered && remembered.m) || "time");
 const state = {
-  mode: publicParam(params.get("mode")) || "time",
-  duration: parseInt(params.get("duration") || "30", 10),
-  words: parseInt(params.get("words") || "25", 10),
-  quote: publicParam(params.get("quote")) || "medium",
+  mode: publicParam(startMode) || "time",
+  duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
+  words: parseInt((fromUrl ? params.get("words") : remembered && remembered.w) || "25", 10) || 25,
+  quote: publicParam(fromUrl ? params.get("quote") : remembered && remembered.q) || "medium",
   quoteTag: params.get("tag") || "",
   language: publicParam(params.get("lang")) || settings.language || "en-1k",
   layout: settings.layout || "qwerty",
@@ -319,7 +339,7 @@ if (state.bookSlug) state.mode = "book";
 const CORPUS_MODES = new Set(["idiom", "quote", "parable", "poem", "book", "custom", "lesson", "drill", "fable"]);
 document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
 
-const challengeId = params.get("challenge");
+let challengeId = params.get("challenge");
 let activeChallenge = null;
 
 /* Ranked mode (M5 leaderboards): /practice/?ranked=<board>.
@@ -441,6 +461,10 @@ function isOwnText() {
 }
 
 let engine = null;
+/* True while the run about to start types against the words the inline
+   script drew before this module loaded (see buildText), so the keys
+   typed in that time belong to it (see startEngine). */
+let adoptedFirst = false;
 /* What a screen reader hears during the run (a11y/test-reader.js);
    attached to each engine as it starts, detached from the last. */
 let srReader = null;
@@ -988,6 +1012,25 @@ async function buildText() {
     // to the active language.
     return uniformText((await loadWordlist("en-1k")), 25);
   }
+  /* The first test's words, drawn before this module loaded (the inline
+     script in typing-shell.njk), when they are this test's: the same
+     mode, list and count, and no punctuation or numbers to add. Typed
+     against as they stand, so nothing on screen is redrawn. Once only.
+     The list itself still loads, for the words a run streams in. */
+  const first = window.__ttFirst;
+  adoptedFirst = false;
+  if (first) {
+    window.__ttFirst = null;
+    const cfg = testConfig(getActive() || profile);
+    const fits = first.mode === state.mode && first.lang === state.language
+      && (state.mode !== "words" || first.n === state.words)
+      && (state.mode === "zen" || (!cfg.punctuation && !cfg.numbers));
+    if (fits && typeof first.text === "string" && first.text) {
+      loadWordlist(state.language).catch(() => {});
+      adoptedFirst = true;
+      return first.text;
+    }
+  }
   const list = await loadWordlist(state.language);
   if (state.mode === "adaptive") {
     const picker = buildPicker(list, model);
@@ -1021,6 +1064,10 @@ function startEngine(target) {
      stale one saved a junk session when its old text or timer ran
      out. scripts/check-engine-restart.mjs holds this. */
   if (engine) engine.destroy();
+  /* The keys typed before this module was ready (typing-shell.njk keeps
+     them), taken now, before the new engine starts listening. */
+  const early = typeof window.__ttEarlyStop === "function" ? window.__ttEarlyStop() : null;
+  window.__ttEarlyStop = null;
   dropResultsReplay();
   resultsEl.hidden = true;
   resultsEl.innerHTML = "";
@@ -1102,6 +1149,19 @@ function startEngine(target) {
       if (!list) return null;
       const picker = buildPicker(list, model);
       return picker.next(n);
+    },
+  } : state.mode === "time" && !activeChallenge && !ranked ? {
+    /* A timed test streams more words as the cursor nears the end, so a
+       120-second test (or a custom hour) never runs out of text. The
+       same draw as its first words: the list, shuffled, with
+       punctuation and numbers if they are on. */
+    onChar: onCharShared,
+    nextWords: (n) => {
+      const list = wordlistCache[state.language];
+      if (list) return decorated(uniformText(list, n));
+      // The list still on its way (a fast start on a slow connection):
+      // the run's own words, shuffled, for now.
+      return engine && engine.target ? uniformText(engine.target.split(" "), n) : null;
     },
   } : {
     onChar: onCharShared,
@@ -1207,6 +1267,25 @@ function startEngine(target) {
     window.__ttPaceCaret = paceCaret;
   }
   engine.start(target);
+  /* Typed into the test they were typed against, each at the moment it
+     was pressed: the engine's clock is lent the key's own time. */
+  if (early && early.length && adoptedFirst) {
+    const realNow = engine.now;
+    let escaped = false;
+    try {
+      for (const key of early) {
+        /* Escape ends the run (or restarts it, by the setting) the way a
+           real Escape does, through the input's own handler, once this
+           function has finished setting the run up. */
+        if (key.k === "Escape") { escaped = true; break; }
+        engine.now = () => key.t;
+        if (key.k === "Backspace") engine.onBackspace(false);
+        else engine.onChar(key.k, key.t);
+      }
+    } finally { engine.now = realNow; }
+    if (escaped) setTimeout(() => inputEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })), 0);
+  }
+  adoptedFirst = false;
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
   renderChallengeHud();
@@ -1233,7 +1312,8 @@ function startEngine(target) {
     const name = testLabel();
     const h = document.getElementById("tt-heading");
     if (h) h.textContent = name;
-    document.title = `${name} | GuerillaType`;
+    /* The home page keeps its own title; the practice page's names the test. */
+    if (document.body.dataset.page !== "home") document.title = `${name} | GuerillaType`;
     const lang = listLang();
     if (lang) textEl.setAttribute("lang", lang); else textEl.removeAttribute("lang");
     if (srReader) srReader.detach();
@@ -1258,6 +1338,7 @@ function startEngine(target) {
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const forceVkbd = params.get("vkbd") === "1";
+  syncKeyboardButton();
   if (prefs.showVirtualKeyboard) {
     mountLiveKeyboard(state.layout || "qwerty");
     showLiveKeyboard(true);
@@ -1838,15 +1919,13 @@ function syncAutoAdvanceButton() {
   // width or the touch hardware attached (see isMobileLike).
   if (isMobileLike()) {
     btn.setAttribute("aria-disabled", "true");
-    btn.setAttribute("aria-pressed", "false");
-    btn.classList.remove("is-active");
+    btn.setAttribute("aria-checked", "false");
     btn.dataset.tip = "<strong>Auto-advance</strong><br>Needs a physical keyboard: on a phone the next run waits for a tap, so the results card shows instead. If this device has a keyboard attached, say so in Settings and the switch works here.";
     return;
   }
   btn.removeAttribute("aria-disabled");
   const on = autoAdvanceOn();
-  btn.setAttribute("aria-pressed", on ? "true" : "false");
-  btn.classList.toggle("is-active", on);
+  btn.setAttribute("aria-checked", on ? "true" : "false");
 }
 window.ttToggleAutoAdvance = () => {
   const key = autoAdvanceKey();
@@ -1860,7 +1939,7 @@ window.ttToggleAutoAdvance = () => {
   syncAutoAdvanceButton();
   Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
   const what = AUTO_ADVANCE_LABELS[key] || key;
-  toast(next ? `Auto-advance on for ${what}. Esc or Stop still shows your results.` : `Auto-advance off for ${what}.`);
+  toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
   if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
 };
@@ -2113,10 +2192,12 @@ function scrollStageIntoView() {
   if (engine && engine.renderer && engine.renderer.resetFollow) engine.renderer.resetFollow();
   requestAnimationFrame(() => {
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
-    const bar = document.querySelector(".practice-bar");
-    const barH = bar ? bar.offsetHeight : 0;
-    const top = stage.getBoundingClientRect().top + window.scrollY - headerH - barH - 12;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    // The bar sits right above the text: bring both into view.
+    const bar = document.getElementById("tt-bar");
+    const anchor = bar && bar.offsetParent ? bar : stage;
+    const top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
 
@@ -2890,9 +2971,17 @@ function renderResults(r) {
   // for less motion.
   requestAnimationFrame(() => {
     const headerH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 58;
-    const bar = document.querySelector(".practice-bar");
-    const barH = bar ? bar.offsetHeight : 0;
-    const top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - barH - 12;
+    /* The card takes the text's place, under the test bar. The bar stays
+       in view with it when the card's first screen still fits below it;
+       otherwise the card comes first. */
+    let top = resultsEl.getBoundingClientRect().top + window.scrollY - headerH - 12;
+    const bar = document.getElementById("tt-bar");
+    const actions = resultsEl.querySelector(".results__actions");
+    if (bar && bar.offsetParent && actions) {
+      const barTop = bar.getBoundingClientRect().top + window.scrollY - headerH - 12;
+      const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
+      if (need <= window.innerHeight - headerH - 24) top = barTop;
+    }
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
@@ -2983,9 +3072,13 @@ function syncDecorButtons() {
     btn.classList.toggle("is-active", !!on);
   }
 }
-window.ttToggleDecor = (key) => {
+/* `viaKeyboard`: pressed with Enter or Space, so focus stays on the
+   switch (as in the rest of the mode bar); a click hands the keyboard
+   to the new text. */
+window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (key !== "punctuation" && key !== "numbers") return;
   if (!decorApplies()) return;
+  const keep = viaKeyboard ? document.activeElement : null;
   const next = !testConfig(getActive() || profile)[key];
   updateActive((p) => {
     p.settings = p.settings || {};
@@ -2995,7 +3088,9 @@ window.ttToggleDecor = (key) => {
   Analytics.prefToggled({ key, value: next });
   syncDecorButtons();
   // New text for the new setting.
-  boot();
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected) keep.focus({ preventScroll: true });
 };
 
 function drawSessionChart(svg, samples) {
@@ -3109,163 +3204,431 @@ function syncListCredit(sel) {
   const more = document.getElementById("tt-list-credit-more");
   if (on && more) more.setAttribute("href", href);
 }
+/* ── The mode bar (plans/app.md, 4b; decisions 15 to 19) ─────────────
+   One quiet line above the text: the mode (time, words, quote, zen,
+   adaptive), the lengths for that mode with a custom value, punctuation
+   and numbers, the word list. Markup and the first paint's state are in
+   partials/practice/typing-shell.njk; looks in test-bar.css.
+
+   - Each group is a radio group: one Tab stop (the checked option), and
+     the arrow keys, Home and End move inside it and choose, as the ARIA
+     radio group pattern has it. The two extras are toggle buttons in a
+     group, and the arrows move between them too.
+   - A choice starts a new test at once, puts the test in the address
+     (/?mode=time&duration=60, so it can be bookmarked and shared) and is
+     remembered on this browser for the next visit (decision 14).
+   - A choice made by mouse hands the keyboard to the text; one made
+     from the keyboard leaves focus where it was, so the arrows can go
+     on moving.
+   - Tape is a display, not a mode (decision 16): an old ?mode=tape
+     address still types as tape, and the bar shows it as a time test.
+   - A lesson, drill, book, text of your own, challenge or ranked run has
+     no mode to choose, and the bar shows only restart, the keyboard and
+     More. */
+const modeBar = document.getElementById("tt-mode-bar");
+const testBar = document.getElementById("tt-bar");
+const PRESET_DURATIONS = new Set([15, 30, 60, 120]);
+const PRESET_WORDS = new Set([10, 25, 50, 100]);
+const CUSTOM_LIMITS = { duration: [5, 3600], words: [1, 1000] };
+const QUOTE_LENGTHS = new Set(["short", "medium", "long", "any"]);
+
+/* The mode as the bar shows it: tape is a time test on one line. */
+function barMode() {
+  if (state.mode === "tape") return "time";
+  if (state.mode === "tape-zen") return "zen";
+  return state.mode;
+}
+/* Is this a test the bar can describe? Not a lesson, drill, book, text
+   of your own, challenge or ranked run, nor an idiom, poem or parable. */
+function plainTest() {
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  if (state.lessonId != null || state.drillId || state.bookSlug || state.customId) return false;
+  return PLAIN_MODES.has(barMode());
+}
+/* "Time · 30 s": the phone button's words for the current test. */
+function summaryLabel() {
+  const m = barMode();
+  if (m === "time") return `Time · ${state.duration} s`;
+  if (m === "words") return `Words · ${state.words}`;
+  if (m === "quote") return `Quote · ${state.quote === "daily" ? "today's" : (QUOTE_LENGTHS.has(state.quote) ? state.quote : "chosen")}`;
+  if (m === "zen") return "Zen";
+  if (m === "adaptive") return "Adaptive";
+  return "Test settings";
+}
+
+/* What the inline script needs on the next visit: the remembered
+   test, and the list, the two extras and the cursor's shape from the
+   profile, so its words and its cursor are the ones this module would
+   draw. Brought up to date at every boot, so a change made in Settings
+   reaches the next first paint; but a visit stores nothing until there
+   is something to keep (profiles.js holds the same rule), so with
+   nothing chosen and every setting at its default it writes nothing. */
+function writeFirstTest() {
+  const p = getActive() || profile;
+  const set = p.settings || {};
+  const r = remembered || { m: "time", d: 30 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line" };
+  const json = JSON.stringify(out);
+  try {
+    const had = localStorage.getItem(FIRST_TEST_KEY);
+    if (had === json) return;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line";
+    if (plain && had == null) return;
+    localStorage.setItem(FIRST_TEST_KEY, json);
+  } catch {}
+}
+
+/* The address for the current test, and only what describes it: any
+   other part of the address (a quote's id, a challenge, a word list in
+   ?lang=) belonged to the test that came before. */
+function addressFor() {
+  const q = new URLSearchParams();
+  const m = barMode();
+  q.set("mode", m);
+  if (m === "time") q.set("duration", String(state.duration));
+  if (m === "words") q.set("words", String(state.words));
+  if (m === "quote") q.set("quote", state.quote);
+  return `${location.pathname}?${q.toString()}${location.hash}`;
+}
+
+/* Draw the bar from `state`. */
+function syncModeBar() {
+  wireWordlistPicker();
+  syncWordlistPicker();
+  if (!modeBar || !testBar) return;
+  const plain = plainTest();
+  testBar.dataset.plain = plain ? "true" : "false";
+  const m = barMode();
+  modeBar.dataset.mode = plain ? m : "";
+  const check = (attr, val) => {
+    const opts = modeBar.querySelectorAll(`[role="radio"][${attr}]`);
+    let hit = null;
+    opts.forEach((o) => {
+      const on = plain && o.getAttribute(attr) === String(val);
+      o.setAttribute("aria-checked", on ? "true" : "false");
+      o.tabIndex = on ? 0 : -1;
+      if (on) hit = o;
+    });
+    if (!hit && opts.length) opts[0].tabIndex = 0;
+    return hit;
+  };
+  check("data-mode", m);
+  const durHit = check("data-duration", state.duration);
+  const wordsHit = check("data-words", state.words);
+  check("data-quote", state.quote);
+  const custom = (kind, hit, val) => {
+    const inp = modeBar.querySelector(`.mode-bar__custom[data-custom="${kind}"]`);
+    if (!inp || document.activeElement === inp) return;
+    const active = plain && !hit;
+    inp.value = active ? String(val) : "";
+    inp.dataset.active = active ? "true" : "false";
+  };
+  custom("duration", durHit, state.duration);
+  custom("words", wordsHit, state.words);
+  syncDecorButtons();
+  const sum = document.getElementById("tt-mode-summary-text");
+  if (sum) sum.textContent = summaryLabel();
+}
+
+/* A choice from the bar or the sheet. `change` holds what changed:
+   mode, duration, words, quote or language. */
+async function applyChoice(change, { viaKeyboard = false } = {}) {
+  const keep = viaKeyboard ? document.activeElement : null;
+  // Whatever the page was showing, it is now a plain test.
+  activeChallenge = null;
+  challengeId = null;
+  state.lessonId = null;
+  state.drillId = null;
+  state.bookSlug = null;
+  state.customId = null;
+  state._repeatTarget = null;
+  state._oneShotText = null;
+  state.quoteTag = "";
+  if (state.mode === "tape") state.mode = "time";
+  if (state.mode === "tape-zen") state.mode = "zen";
+  if (change.mode) { state.mode = change.mode; Analytics.modeSelected({ mode: state.mode }); }
+  if (change.duration) { state.duration = change.duration; Analytics.variantSelected({ kind: "duration", value: state.duration }); }
+  if (change.words) { state.words = change.words; Analytics.variantSelected({ kind: "words", value: state.words }); }
+  if (change.quote) { state.quote = change.quote; Analytics.variantSelected({ kind: "quote", value: state.quote }); }
+  if (change.language) {
+    state.language = change.language;
+    Analytics.sourceSelected({ lang: state.language, mode: state.mode });
+    // Remembered like the rest of the choice: the profile's word list.
+    updateActive((p) => { p.settings = p.settings || {}; p.settings.language = state.language; return p; });
+  }
+  if (!QUOTE_LENGTHS.has(state.quote)) state.quote = "medium";
+  document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
+  // The address, and nothing left over from the test before it.
+  await closeModeSheet();
+  const keys = [...params.keys()];
+  keys.forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", addressFor()); } catch {}
+  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
+  remembered = { m: barMode(), d: state.duration, w: state.words, q: state.quote };
+  writeFirstTest();
+  syncModeBar();
+  resultsEl.hidden = true;
+  await boot();
+  if (keep && keep.isConnected && document.contains(keep)) keep.focus({ preventScroll: true });
+}
+
+/* Roving focus inside a group: the arrows, Home and End. */
+function moveInGroup(e) {
+  const group = e.target.closest(".mode-bar__group");
+  if (!group) return;
+  const opts = [...group.querySelectorAll(".mode-bar__opt")];
+  const i = opts.indexOf(e.target);
+  if (i < 0) return;
+  let j = null;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % opts.length;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + opts.length) % opts.length;
+  else if (e.key === "Home") j = 0;
+  else if (e.key === "End") j = opts.length - 1;
+  if (j == null) return;
+  e.preventDefault();
+  const next = opts[j];
+  if (next.getAttribute("role") === "radio") {
+    // A radio group chooses as it moves; focus goes first, so it is
+    // where focus returns once the new test has started.
+    next.focus();
+    chooseOption(next, true);
+  } else {
+    opts.forEach((o) => { o.tabIndex = o === next ? 0 : -1; });
+    next.focus();
+  }
+}
+
+function chooseOption(btn, viaKeyboard) {
+  const d = btn.dataset;
+  if (d.mode) { if (d.mode !== barMode() || !plainTest()) applyChoice({ mode: d.mode }, { viaKeyboard }); return; }
+  if (d.duration) { applyChoice({ duration: parseInt(d.duration, 10) }, { viaKeyboard }); return; }
+  if (d.words) { applyChoice({ words: parseInt(d.words, 10) }, { viaKeyboard }); return; }
+  if (d.quote) applyChoice({ quote: d.quote }, { viaKeyboard });
+}
+
+function bindModeBar() {
+  if (!modeBar || modeBar.dataset.wired) return;
+  modeBar.dataset.wired = "1";
+  modeBar.addEventListener("click", (e) => {
+    // e.detail is 0 for a click made with Enter or Space.
+    const viaKeyboard = e.detail === 0;
+    const decor = e.target.closest("#tt-punct, #tt-nums");
+    if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
+    const btn = e.target.closest(".mode-bar__opt[role='radio']");
+    if (!btn) return;
+    chooseOption(btn, viaKeyboard);
+  });
+  modeBar.addEventListener("keydown", (e) => {
+    if (e.target.classList && e.target.classList.contains("mode-bar__opt")) moveInGroup(e);
+  });
+  /* The custom value: applied on Enter or when the field is left, kept
+     within its limits; Escape puts back the value in use. */
+  modeBar.querySelectorAll(".mode-bar__custom").forEach((inp) => {
+    const kind = inp.dataset.custom;
+    const apply = (viaKeyboard) => {
+      const raw = parseInt(String(inp.value).replace(/\D+/g, ""), 10);
+      if (!Number.isFinite(raw)) { syncModeBar(); return; }
+      const [min, max] = CUSTOM_LIMITS[kind];
+      const v = Math.min(max, Math.max(min, raw));
+      const same = kind === "duration" ? state.duration === v && barMode() === "time" : state.words === v && barMode() === "words";
+      if (same && plainTest()) { syncModeBar(); return; }
+      applyChoice(kind === "duration" ? { mode: "time", duration: v } : { mode: "words", words: v }, { viaKeyboard });
+    };
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); inp.dataset.applied = "1"; apply(false); inp.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); inp.value = ""; inp.blur(); }
+    });
+    inp.addEventListener("blur", () => {
+      if (inp.dataset.applied) { delete inp.dataset.applied; return; }
+      if (inp.value) apply(true); else syncModeBar();
+    });
+  });
+}
+
+/* The word list: one native select. */
 function wireWordlistPicker() {
   const sel = document.getElementById("tt-wordlist");
   if (!sel || sel.dataset.wired) return;
   sel.dataset.wired = "1";
   sel.addEventListener("change", () => {
-    if (!sel.value) return;
-    state.language = sel.value;
-    Analytics.sourceSelected({ lang: state.language, mode: state.mode });
-    sel.blur();   // hand the keyboard back to the typing surface
-    boot();
+    if (!sel.value || sel.value === state.language) return;
+    applyChoice({ language: sel.value });
   });
 }
-/* ── end M7b ─────────────────────────────────────────────────────── */
 
-function syncModeBar() {
-  wireWordlistPicker();
-  syncWordlistPicker();
-  const presetDurations = new Set([15, 30, 60, 120, 300]);
-  const presetWords = new Set([10, 25, 50, 100]);
-  document.querySelectorAll('.mode-bar__btn[data-mode]').forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
-  });
-  document.querySelectorAll('.mode-bar__btn[data-duration]').forEach((b) => {
-    b.setAttribute("aria-pressed", String(parseInt(b.dataset.duration, 10) === state.duration));
-  });
-  document.querySelectorAll('.mode-bar__btn[data-words]').forEach((b) => {
-    b.setAttribute("aria-pressed", String(parseInt(b.dataset.words, 10) === state.words));
-  });
-  document.querySelectorAll('.mode-bar__btn[data-quote]').forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.quote === state.quote));
-  });
-  document.querySelectorAll('.mode-bar__btn[data-lang]').forEach((b) => {
-    b.setAttribute("aria-pressed", String(b.dataset.lang === state.language));
-  });
-  document.querySelectorAll('.mode-bar__btn[data-tag]').forEach((b) => {
-    b.setAttribute("aria-pressed", String((b.dataset.tag || "") === (state.quoteTag || "")));
-  });
-  // Reflect custom values in the inputs when the preset buttons don't
-  // match -- so a user who set duration to 45s sees "45" in the input
-  // and no preset button shows as active.
-  const dInput = document.querySelector('.mode-bar__custom[data-custom="duration"]');
-  if (dInput) dInput.value = presetDurations.has(state.duration) ? "" : String(state.duration);
-  const wInput = document.querySelector('.mode-bar__custom[data-custom="words"]');
-  if (wInput) wInput.value = presetWords.has(state.words) ? "" : String(state.words);
+/* ── The phone sheet (decision 18) ─────────────────────────────────
+   One button ("Time · 30 s") opens the same groups as large rows: the
+   mode bar itself moves into the sheet, and back when it closes. It
+   closes on a choice, on Escape (the dialog's own), on a swipe down,
+   and on the phone's back gesture: opening it adds an entry to the
+   history, so Back closes the sheet instead of leaving the page. */
+const sheet = document.getElementById("tt-mode-sheet");
+const sheetBody = document.getElementById("tt-mode-sheet-body");
+const modeSlot = document.getElementById("tt-mode-slot");
+const summaryBtn = document.getElementById("tt-mode-summary");
+let sheetHistory = false;
+let sheetClosed = null;
+function openModeSheet() {
+  if (!sheet || !modeBar || sheet.open) return;
+  closeMoreMenu(false);
+  sheetBody.appendChild(modeBar);
+  sheet.showModal();
+  summaryBtn && summaryBtn.setAttribute("aria-expanded", "true");
+  try { history.pushState({ ttSheet: true }, "", location.href); sheetHistory = true; } catch { sheetHistory = false; }
+  const first = modeBar.querySelector('[role="radio"][aria-checked="true"]') || modeBar.querySelector(".mode-bar__opt");
+  if (first) first.focus();
 }
-
-function bindModeBar() {
-  document.querySelectorAll('.mode-bar__btn').forEach((b) => {
-    b.addEventListener("click", () => {
-      // Mobile: chips with a data-section-url (quote / idiom /
-      // poem) navigate to the dedicated index page instead of
-      // starting a practice session. Lets the user browse the
-      // full library on phones where the small screen makes the
-      // chevron dropdown experience less useful.
-      if (b.dataset.sectionUrl &&
-          window.matchMedia && window.matchMedia("(max-width: 768px)").matches) {
-        window.location.href = b.dataset.sectionUrl;
-        return;
-      }
-      // Switching to any mode chip ends the active challenge --
-      // otherwise the CHALLENGE banner persists across non-
-      // challenge sessions even though the engine has moved on.
-      if (b.dataset.mode) {
-        activeChallenge = null;
-        state.mode = b.dataset.mode;
-        Analytics.modeSelected({ mode: state.mode });
-      }
-      else if (b.dataset.duration) { state.duration = parseInt(b.dataset.duration, 10); Analytics.variantSelected({ kind: "duration", value: state.duration }); }
-      else if (b.dataset.words) { state.words = parseInt(b.dataset.words, 10); Analytics.variantSelected({ kind: "words", value: state.words }); }
-      else if (b.dataset.quote) { state.quote = b.dataset.quote; Analytics.variantSelected({ kind: "quote", value: state.quote }); }
-      else if (b.dataset.lang !== undefined) { state.language = b.dataset.lang; Analytics.sourceSelected({ lang: state.language, mode: state.mode }); }
-      else if (b.dataset.tag !== undefined) { state.quoteTag = b.dataset.tag; Analytics.variantSelected({ kind: "tag", value: state.quoteTag }); }
-      syncModeBar();
-      boot();
-    });
-  });
-  // Custom number inputs: apply on Enter or blur. Clamp to [min, max].
-  document.querySelectorAll('.mode-bar__custom').forEach((inp) => {
-    function apply() {
-      const raw = parseInt(inp.value, 10);
-      if (!Number.isFinite(raw)) return;
-      const min = parseInt(inp.min, 10) || 1;
-      const max = parseInt(inp.max, 10) || 99999;
-      const v = Math.min(max, Math.max(min, raw));
-      if (inp.dataset.custom === "duration") state.duration = v;
-      else if (inp.dataset.custom === "words") state.words = v;
-      syncModeBar();
-      boot();
+/* Closes the sheet, and settles once the history entry it added is
+   gone, so the address a choice writes lands on the page's own entry. */
+function closeModeSheet() {
+  if (!sheet || !sheet.open) return Promise.resolve();
+  return new Promise((resolve) => { sheetClosed = resolve; sheet.close(); });
+}
+if (sheet) {
+  sheet.addEventListener("close", () => {
+    if (modeSlot && modeBar && modeBar.parentNode !== modeSlot) modeSlot.appendChild(modeBar);
+    summaryBtn && summaryBtn.setAttribute("aria-expanded", "false");
+    const settle = () => { if (sheetClosed) { const done = sheetClosed; sheetClosed = null; done(); } };
+    if (sheetHistory && history.state && history.state.ttSheet) {
+      sheetHistory = false;
+      const onPop = () => { window.removeEventListener("popstate", onPop); settle(); };
+      window.addEventListener("popstate", onPop);
+      history.back();
+      setTimeout(onPop, 500);
+    } else {
+      sheetHistory = false;
+      settle();
     }
-    inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); apply(); inp.blur(); }
-    });
-    inp.addEventListener("blur", () => { if (inp.value) apply(); });
+    const a = document.activeElement;
+    if (summaryBtn && (!a || a === document.body || sheet.contains(a))) summaryBtn.focus({ preventScroll: true });
   });
-  // Wire dropdown chevrons.
-  bindModeDropdowns();
+  // A tap on the dimmed page around the sheet closes it.
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) closeModeSheet(); });
+  document.getElementById("tt-mode-sheet-close")?.addEventListener("click", () => { closeModeSheet(); });
+  /* A swipe down from the top of the sheet. */
+  let y0 = null;
+  sheet.addEventListener("touchstart", (e) => {
+    y0 = sheet.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+  }, { passive: true });
+  sheet.addEventListener("touchmove", (e) => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0;
+    sheet.style.transform = dy > 0 ? `translateY(${dy}px)` : "";
+  }, { passive: true });
+  sheet.addEventListener("touchend", (e) => {
+    if (y0 == null) return;
+    const dy = (e.changedTouches[0] ? e.changedTouches[0].clientY : y0) - y0;
+    y0 = null;
+    sheet.style.transform = "";
+    if (dy > 80) closeModeSheet();
+  });
+  // The phone's back gesture: the sheet's history entry is gone.
+  window.addEventListener("popstate", () => {
+    if (sheet.open && sheetHistory) { sheetHistory = false; sheet.close(); }
+  });
 }
+summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 
-/* Dropdown open/close. Exposed as window.ttToggleDropdown so the
-   inline onclick on each chevron can call it directly -- bypasses
-   any addEventListener timing/scope quirks that were preventing the
-   panel from opening on mobile. */
-function closeAllDropdowns() {
-  document.querySelectorAll('.mode-bar__chev[data-dropdown-trigger]').forEach((t) => t.setAttribute("aria-expanded", "false"));
-  document.querySelectorAll('.mode-bar__dropdown[data-dropdown]').forEach((p) => { p.hidden = true; });
+/* ── More (decision 17) ────────────────────────────────────────────
+   A menu button: Enter, Space or Down opens it on the first item, Up
+   on the last; the arrows, Home and End move; Escape closes it and
+   returns to the button; Tab or a click outside closes it; choosing an
+   item closes it. */
+const moreBtn = document.getElementById("tt-more");
+const moreMenu = document.getElementById("tt-more-menu");
+const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden) : [];
+function openMoreMenu(focusLast) {
+  if (!moreMenu || !moreMenu.hidden) return;
+  syncMoreMenu();
+  moreMenu.hidden = false;
+  moreBtn.setAttribute("aria-expanded", "true");
+  const items = moreItems();
+  const target = focusLast ? items[items.length - 1] : items[0];
+  if (target) target.focus({ preventScroll: true });
 }
-window.ttToggleDropdown = function(mode, event) {
-  if (event) {
-    event.preventDefault();
-    event.stopPropagation();
+function closeMoreMenu(returnFocus) {
+  if (!moreMenu || moreMenu.hidden) return;
+  moreMenu.hidden = true;
+  moreBtn.setAttribute("aria-expanded", "false");
+  if (returnFocus) moreBtn.focus({ preventScroll: true });
+}
+/* The labels that depend on the moment: Pause or Resume, Full screen
+   or Leave full screen. */
+function syncMoreMenu() {
+  if (engine) paintPauseButton(engine);
+  const fs = document.getElementById("tt-fullscreen");
+  if (fs) {
+    const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    fs.querySelector(".more-menu__label").textContent = on ? "Leave full screen" : "Full screen";
+    fs.hidden = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
   }
-  const trigger = document.querySelector(`.mode-bar__chev[data-dropdown-trigger="${mode}"]`);
-  const panel = document.querySelector(`.mode-bar__dropdown[data-dropdown="${mode}"]`);
-  if (!trigger || !panel) return;
-  const isOpen = trigger.getAttribute("aria-expanded") === "true";
-  closeAllDropdowns();
-  if (isOpen) return;
-  trigger.setAttribute("aria-expanded", "true");
-  panel.hidden = false;
-  Analytics.dropdownOpened({ mode });
-  // Wipe ALL inline styles first so a previous open-position from
-  // a different viewport (e.g. desktop -> rotated to portrait)
-  // can't carry over and shove the panel under the header. Then
-  // apply the right anchoring for the current viewport.
-  panel.removeAttribute("style");
-  const isMobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
-  if (!isMobile) {
-    const r = trigger.getBoundingClientRect();
-    const panelW = Math.min(420, window.innerWidth * 0.92);
-    panel.style.top = (r.bottom + 6) + "px";
-    panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - panelW - 8)) + "px";
-    panel.style.right = "auto";
-    panel.style.bottom = "auto";
-  }
-};
-
-function bindModeDropdowns() {
-  // Click outside any panel closes all.
+}
+if (moreBtn && moreMenu) {
+  moreBtn.addEventListener("click", () => { if (moreMenu.hidden) openMoreMenu(false); else closeMoreMenu(false); });
+  moreBtn.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openMoreMenu(e.key === "ArrowUp"); }
+  });
+  moreMenu.addEventListener("keydown", (e) => {
+    const items = moreItems();
+    const i = items.indexOf(document.activeElement);
+    let j = null;
+    if (e.key === "ArrowDown") j = (i + 1) % items.length;
+    else if (e.key === "ArrowUp") j = (i - 1 + items.length) % items.length;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = items.length - 1;
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMoreMenu(true); return; }
+    else if (e.key === "Tab") { closeMoreMenu(false); return; }
+    if (j == null) return;
+    e.preventDefault();
+    items[j].focus({ preventScroll: true });
+  });
+  // A choice closes the menu. Auto-advance and Pause say what they did
+  // in the menu's own labels, so the menu closes after them too.
+  moreMenu.addEventListener("click", (e) => {
+    if (e.target.closest(".more-menu__item")) setTimeout(() => closeMoreMenu(false), 0);
+  });
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".mode-bar__dropdown")) return;
-    if (e.target.closest(".mode-bar__chev")) return;
-    closeAllDropdowns();
+    if (moreMenu.hidden) return;
+    if (e.target.closest("#tt-more-menu, #tt-more")) return;
+    closeMoreMenu(false);
   });
-  // Esc closes.
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    const anyOpen = document.querySelector('.mode-bar__chev[data-dropdown-trigger][aria-expanded="true"]');
-    if (anyOpen) {
-      e.stopPropagation();
-      closeAllDropdowns();
-    }
-  });
+  document.addEventListener("fullscreenchange", syncMoreMenu);
 }
+
+/* ── The on-screen keyboard button ────────────────────────────────
+   Off by default everywhere (decision 39), one press away and
+   remembered: profile.preferences.showVirtualKeyboard. It shows or goes
+   at once, without a new test. */
+function syncKeyboardButton() {
+  const btn = document.getElementById("tt-keyboard");
+  if (!btn) return;
+  const on = !!(((getActive() || profile).preferences || {}).showVirtualKeyboard);
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+}
+function applyKeyboardPref(on) {
+  if (on) {
+    mountLiveKeyboard(state.layout || "qwerty");
+    showLiveKeyboard(true);
+    highlightChar(engine && engine.targetArr ? (engine.targetArr[engine.cursor] || null) : null);
+  } else {
+    showLiveKeyboard(false);
+  }
+}
+document.getElementById("tt-keyboard")?.addEventListener("click", () => {
+  const next = !(((getActive() || profile).preferences || {}).showVirtualKeyboard);
+  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.showVirtualKeyboard = next; return p; });
+  prefs.showVirtualKeyboard = next;
+  Analytics.prefToggled({ key: "showVirtualKeyboard", value: next });
+  syncKeyboardButton();
+  applyKeyboardPref(next);
+  // Keep the keyboard on the text; the click just took it.
+  if (engine && engine.capture && !isMobileLike() && stage.dataset.state !== "done") engine.capture.focus();
+});
 
 async function boot() {
   if (rankedParam) await loadRanked();
   syncModeBar();
+  writeFirstTest();
   reconcileFont();
   // Refresh sound preferences from the live profile each boot so
   // a change made in Settings is picked up without a page reload.
@@ -3275,7 +3638,10 @@ async function boot() {
     volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
     haptics: !!(prefs && prefs.haptics),
   });
-  hintEl.textContent = "Loading…";
+  /* No "Loading": the text of a plain test is already on screen (the
+     inline script in typing-shell.njk), and anything else arrives in
+     a box of the same height. */
+  hintEl.textContent = "";
   try {
     /* A ranked run waits for its Start button and a ticket; until
        then the previous run must not keep typing on a hidden surface. */
@@ -3369,11 +3735,13 @@ window.ttPause = () => {
 function paintPauseButton(eng) {
   const btn = document.getElementById("tt-pause");
   if (!btn || !eng) return;
-  btn.setAttribute("aria-pressed", eng._userPaused ? "true" : "false");
-  const label = btn.querySelector(".practice-bar__action-label, .tt-actions__label");
+  btn.dataset.paused = eng._userPaused ? "true" : "false";
+  const label = btn.querySelector(".more-menu__label");
   if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";
-  btn.classList.toggle("is-paused", !!eng._userPaused);
-  btn.classList.toggle("is-active", !!eng._userPaused);
+  /* Pause means something only once a run is going; a ranked run never
+     pauses. */
+  const can = !ranked && stage.dataset.state === "running";
+  if (can) btn.removeAttribute("aria-disabled"); else btn.setAttribute("aria-disabled", "true");
 }
 
 window.ttFinish = () => {
@@ -3410,8 +3778,10 @@ bindModeBar();
    restarts. Three event types in case one of them gets eaten on a
    given platform: click (desktop + most mobile), touchend (iOS
    sometimes prefers it), pointerup (Android Chrome edge cases). */
-(function wireStopButton() {
-  const stopBtn = document.getElementById("tt-stop");
+(function wireStopButtons() {
+  document.querySelectorAll("#tt-stop, [data-tt-stop]").forEach(wireStopButton);
+})();
+function wireStopButton(stopBtn) {
   if (!stopBtn) return;
   // Desktop: prevent input blur on mousedown so the engine doesn't
   // pause when clicking the chip. Don't preventDefault on
@@ -3436,7 +3806,7 @@ bindModeBar();
   stopBtn.addEventListener("click", doFinish);
   stopBtn.addEventListener("touchend", doFinish, { passive: false });
   stopBtn.addEventListener("pointerup", doFinish);
-})();
+}
 
 /* Random Mode button -- presents the user with a random mode +
    variant combo to keep practice fresh. Hooked to the toolbar. */
@@ -3474,6 +3844,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!engine) return;
+  /* An Escape inside a dialog or a menu (the phone sheet, More) closes
+     that, and nothing else. */
+  if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
   const st = stage.dataset.state;
   /* Quick restart on Esc. Esc then RESTARTS and must not also end the
      run: ending is what saves a session. The typing input handles its

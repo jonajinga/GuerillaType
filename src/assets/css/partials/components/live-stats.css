@@ -44,21 +44,19 @@
    first paint until practice-boot.js ran (a dynamic import from
    main.js, so always after first paint) and then pulled the row in:
    a layout shift on every load, for everyone who never asked for it.
-   !important because the toolbar (practice-bar.css) forces
-   display:inline-flex !important on every metric to hold its one-row
-   layout, and an ordinary declaration loses to that whatever its
-   selector. Between two !important declarations specificity decides
-   again, and each selector here outranks `.practice-bar
-   .live-stats__metric`. */
-.live-stats[data-show-wpm="false"] .live-stats__metric:nth-child(1){display:none !important}
-.live-stats[data-show-acc="false"] .live-stats__metric:nth-child(2){display:none !important}
+   !important so no layout rule for the row can bring one back. */
+/* Speed and accuracy are off unless turned on (decision 15 of 31
+   October 2026: while typing, only the timer or the words left), so
+   they too are hidden unless the attribute says "true". */
+.live-stats[data-show-wpm]:not([data-show-wpm="true"]) .live-stats__metric--wpm{display:none !important}
+.live-stats[data-show-acc]:not([data-show-acc="true"]) .live-stats__metric--acc{display:none !important}
 .live-stats:not([data-show-burst="true"]) .live-stats__metric--burst{display:none !important}
 body[data-timer-style="bar"] .live-stats__metric--time,
 body[data-timer-style="off"] .live-stats__metric--time{display:none !important}
 body[data-timer-style="text"] .timer-bar,
 body[data-timer-style="off"] .timer-bar,
-body[data-timer-style="text"] .practice-bar__progress,
-body[data-timer-style="off"] .practice-bar__progress{visibility:hidden}
+body[data-timer-style="text"] .tt-progress,
+body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 .live-stats__metric:first-child::before{display:none}
 /* The script-coverage notice: a quiet line above the typing text,
    occupying no space while hidden. It sits above the stage (see

@@ -392,8 +392,10 @@ const map = {
   "practice-hangman": () => import("./pages/hangman-boot.js" + _v),
   "practice-memory": () => import("./pages/memory-boot.js" + _v),
   "practice-bigrams": () => import("./pages/bigrams-boot.js" + _v),
-  index: () => import("./pages/home-boot.js" + _v),
-  home: () => import("./pages/home-boot.js" + _v),
+  /* The home page is the typing test (plans/app.md, decision 13): the
+     same partial as /practice/, booted by the same script. */
+  index: () => import("./pages/practice-boot.js" + _v),
+  home: () => import("./pages/practice-boot.js" + _v),
   lessons: () => import("./pages/lessons-boot.js" + _v),
   challenges: () => import("./pages/challenges-boot.js" + _v),
   drills: () => import("./pages/drills-boot.js" + _v),

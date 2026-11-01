@@ -1,0 +1,277 @@
+/* The test bar, the phone sheet and the More menu (plans/app.md, 4a and
+   4b; decisions 13 to 19 of 31 October 2026). Markup in
+   partials/practice/typing-shell.njk, behavior in
+   pages/practice-boot.js (the mode bar section).
+
+   - One quiet line directly above the text: the mode, the lengths for
+     that mode and a custom value, punctuation and numbers, the word
+     list, then restart, the keyboard and More. Text in the muted grey
+     until hovered or focused; the current choice in the accent, on a
+     tinted fill, so it is told apart by more than its color.
+   - Below 1024 px the mode bar folds into one button ("Time · 30 s")
+     that opens the same groups in a bottom sheet, as large rows.
+   - While a run is going the bar is gone (decision 15); a mouse move,
+     or focus inside it, brings it back.
+   - When a run ends the results card takes the text's place. */
+
+/* ---- Hidden by preference (Settings, Visual aids) ---- */
+body.is-hide-toolbar .test-bar__modes,
+body.is-hide-toolbar .test-bar__summary,
+body.is-hide-ui .test-bar{display:none}
+
+/* The text sits right under the bar: the line between them is the
+   timer's, kept empty before a run. */
+.practice-page > .tt-stage{margin-top:0;padding-top:0}
+/* The test sits close under the header: the text is the page. */
+body[data-page="practice"] .site-main,
+body[data-page="home"] .site-main{padding-top:var(--space-4)}
+
+/* ---- The bar ---- */
+.test-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
+  box-sizing:border-box;width:100%;max-width:1100px;min-height:44px;
+  margin:var(--space-3) auto 0;padding:0 var(--space-4);
+  font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;
+  transition:opacity var(--t-fast) var(--ease);
+}
+@media (max-width:480px){.test-bar{padding:0 var(--space-2);margin-top:var(--space-2)}}
+/* The narrowest phones: room for "Time · 30 s" in full beside the three buttons. */
+@media (max-width:360px){
+  .test-bar{padding:0;gap:var(--space-2)}
+  .test-bar .test-bar__summary{padding:0 .5rem 0 .7rem;font-size:var(--fs-200);gap:.3rem}
+}
+.test-bar__modes{display:flex;align-items:center;min-width:0}
+.test-bar[data-plain="false"] .test-bar__modes,
+.test-bar[data-plain="false"] .test-bar__summary{display:none}
+.test-bar[data-plain="false"]{justify-content:flex-end}
+
+/* While a run is going: gone, and back on a mouse move (nav.js marks
+   the header awake) or when focus moves into it. It stays in the Tab
+   order, so Shift+Tab from the text still reaches it. */
+body[data-running] .test-bar{opacity:0;pointer-events:none}
+body[data-running] .site-header[data-awake] ~ .site-main .test-bar,
+body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
+
+/* ---- The mode bar ---- */
+.mode-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-width:0}
+.mode-bar__group,.mode-bar__cluster{display:inline-flex;align-items:center;gap:2px;flex:none}
+.mode-bar > * + *{margin-left:var(--space-2);padding-left:var(--space-2);border-left:1px solid var(--rule-soft)}
+/* Each mode shows only the groups it uses. */
+.mode-bar[data-mode="time"] [data-for]:not([data-for~="time"]),
+.mode-bar[data-mode="words"] [data-for]:not([data-for~="words"]),
+.mode-bar[data-mode="quote"] [data-for]:not([data-for~="quote"]),
+.mode-bar[data-mode="zen"] [data-for]:not([data-for~="zen"]),
+.mode-bar[data-mode="adaptive"] [data-for]:not([data-for~="adaptive"]),
+.mode-bar [hidden]{display:none}
+/* A group's name is for a screen reader in the bar, and shown in the sheet. */
+.mode-bar__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.mode-bar__opt{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:32px;min-height:32px;padding:0 .55rem;margin:0;
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
+  font:inherit;font-weight:var(--fw-medium);white-space:nowrap;cursor:pointer;
+  touch-action:manipulation;
+  transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
+}
+.mode-bar__opt:hover{color:var(--fg-0);background:var(--bg-1)}
+.mode-bar__opt:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.mode-bar__opt[aria-checked="true"],
+.mode-bar__opt[aria-pressed="true"]{color:var(--accent);background:var(--bg-2)}
+
+/* The custom value: one more choice at rest ("custom"), a field once
+   it has focus, and in the accent while the test uses it. */
+.mode-bar input.mode-bar__custom{
+  box-sizing:border-box;width:4.75rem;height:32px;min-height:0;margin:0 0 0 2px;padding:0 .4rem;line-height:30px;
+  border:1px solid transparent;border-radius:var(--radius-sm);background:transparent;
+  color:var(--fg-2);font:inherit;font-weight:var(--fw-medium);text-align:center;
+}
+.mode-bar input.mode-bar__custom::placeholder{color:var(--fg-2);opacity:1}
+.mode-bar input.mode-bar__custom:hover{background:var(--bg-1)}
+.mode-bar input.mode-bar__custom:focus{background:var(--bg-0);border-color:var(--rule);color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.mode-bar input.mode-bar__custom:focus::placeholder{color:transparent}
+.mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){color:var(--accent);background:var(--bg-2)}
+
+/* The word list: a native select, dressed as one more quiet choice. */
+.mode-bar__pick{position:relative;cursor:pointer}
+.mode-bar select.mode-bar__select{
+  field-sizing:content;
+  height:32px;min-height:0;max-width:11rem;margin:0;padding:0 .4rem;
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
+  font:inherit;font-weight:var(--fw-medium);cursor:pointer;
+}
+.mode-bar select.mode-bar__select:hover{background:var(--bg-1);color:var(--fg-0)}
+.mode-bar select.mode-bar__select:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.mode-bar__select option,.mode-bar__select optgroup{color:var(--fg-0);background:var(--bg-0)}
+
+/* ---- The phone button: "Time · 30 s" ---- */
+.test-bar__summary{
+  display:none;align-items:center;gap:.4rem;flex:0 1 auto;min-width:0;
+  min-height:44px;padding:0 .75rem 0 .9rem;margin:0;
+  border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);
+  font:inherit;font-size:var(--fs-300);font-weight:var(--fw-medium);cursor:pointer;
+  touch-action:manipulation;
+}
+.test-bar__summary:hover{background:var(--bg-2)}
+.test-bar__summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.test-bar__summary-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.test-bar__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+@media (max-width:1023px){
+  .test-bar__summary{display:inline-flex}
+  .test-bar__modes{display:none}
+}
+
+/* ---- Restart, the keyboard, More ---- */
+.test-bar__actions{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+.test-bar__btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;padding:0;margin:0;
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);
+  cursor:pointer;touch-action:manipulation;
+  transition:color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
+}
+.test-bar__btn .icon{width:18px;height:18px}
+.test-bar__btn:hover{color:var(--fg-0);background:var(--bg-1)}
+.test-bar__btn:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
+.test-bar__btn[aria-pressed="true"],
+.test-bar__btn[aria-expanded="true"]{color:var(--accent);background:var(--bg-2)}
+/* Touch screens: every control at least 44 px (plans/app.md). */
+@media (hover:none) and (pointer:coarse){
+  .test-bar__btn{width:44px;height:44px}
+  .mode-bar__opt{min-height:44px}
+}
+
+/* ---- The More menu ---- */
+.test-bar__more{position:relative}
+.more-menu{
+  position:absolute;right:0;top:calc(100% + 4px);z-index:60;
+  display:flex;flex-direction:column;min-width:15rem;padding:4px;
+  background:var(--bg-0);border-radius:var(--radius);box-shadow:var(--shadow-2);
+  font-family:var(--font-sans);font-size:var(--fs-300);
+}
+.more-menu[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .more-menu:not([hidden]){animation:more-menu-in var(--t-fast) var(--ease)}
+}
+@keyframes more-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.more-menu__item{
+  display:flex;align-items:center;gap:.7rem;min-height:40px;padding:0 .75rem;margin:0;
+  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);
+  font:inherit;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap;
+}
+.more-menu__item:hover,.more-menu__item:focus{background:var(--bg-1);color:var(--fg-0);outline:none}
+.more-menu__item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.more-menu__item[aria-disabled="true"]{color:var(--fg-2);cursor:not-allowed}
+.more-menu__icon{display:inline-flex;color:var(--fg-2)}
+.more-menu__icon .icon{width:18px;height:18px}
+.more-menu__label{flex:1 1 auto}
+.more-menu__check{display:inline-flex;visibility:hidden;color:var(--fg-0)}
+.more-menu__check .icon{width:18px;height:18px}
+.more-menu__item[aria-checked="true"] .more-menu__check{visibility:visible}
+.more-menu__icon--resume,
+#tt-pause[data-paused="true"] .more-menu__icon--pause{display:none}
+#tt-pause[data-paused="true"] .more-menu__icon--resume{display:inline-flex}
+/* On a phone the menu rises from the bottom, in large rows. */
+@media (max-width:639px){
+  .more-menu{
+    position:fixed;left:0;right:0;top:auto;bottom:0;min-width:0;
+    padding:var(--space-2) max(var(--space-2), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
+    border-radius:var(--radius) var(--radius) 0 0;
+  }
+  .more-menu__item{min-height:48px}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:639px){
+  .more-menu:not([hidden]){animation:sheet-in var(--t-fast) var(--ease)}
+}
+
+/* ---- The phone sheet ---- */
+.mode-sheet{
+  position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:85vh;margin:0;
+  padding:0 0 env(safe-area-inset-bottom);border:0;border-radius:var(--radius) var(--radius) 0 0;
+  background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
+  overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+.mode-sheet::backdrop{background:rgba(0,0,0,.35)}
+html:has(.mode-sheet[open]){overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .mode-sheet[open]{animation:sheet-in var(--t-fast) var(--ease)}
+}
+@keyframes sheet-in{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.mode-sheet__grip{width:36px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--rule-soft)}
+.mode-sheet__top{display:flex;align-items:center;justify-content:space-between;padding:var(--space-1) max(var(--space-2), env(safe-area-inset-right)) var(--space-1) max(var(--space-4), env(safe-area-inset-left))}
+.mode-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.mode-sheet__close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
+.mode-sheet__close:hover{background:var(--bg-1);color:var(--fg-0)}
+.mode-sheet__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.mode-sheet__close .icon{width:22px;height:22px}
+.mode-sheet__body{padding:0 max(var(--space-4), env(safe-area-inset-right)) var(--space-4) max(var(--space-4), env(safe-area-inset-left))}
+/* The mode bar, moved in: one group per row, a heading over each. */
+.mode-sheet .mode-bar{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+.mode-sheet .mode-bar > * + *{margin:var(--space-3) 0 0;padding:var(--space-3) 0 0;border-left:0;border-top:1px solid var(--rule-soft)}
+.mode-sheet .mode-bar__cluster{display:flex;flex-direction:column;align-items:stretch}
+.mode-sheet .mode-bar__group{display:grid;grid-template-columns:repeat(auto-fill, minmax(5.5rem, 1fr));gap:var(--space-1)}
+.mode-sheet .mode-bar__label{position:static;width:auto;height:auto;margin:0 0 var(--space-1);clip:auto;overflow:visible;grid-column:1 / -1;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-medium)}
+.mode-sheet .mode-bar__opt{min-height:48px;font-size:var(--fs-300);background:var(--bg-1);color:var(--fg-1)}
+.mode-sheet .mode-bar__opt[aria-checked="true"],
+.mode-sheet .mode-bar__opt[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
+.mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:48px;line-height:46px;margin:var(--space-1) 0 0;background:var(--bg-1);border-color:var(--rule);font-size:var(--fs-300)}
+.mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background:var(--fg-0);color:var(--bg-0)}
+.mode-sheet .mode-bar__pick{display:flex;flex-direction:column;align-items:stretch}
+.mode-sheet .mode-bar select.mode-bar__select{width:100%;max-width:none;height:48px;background:var(--bg-1);border:1px solid var(--rule);color:var(--fg-0);font-size:var(--fs-300)}
+
+/* ---- The line above the text ---- */
+.tt-live-row{
+  position:relative;display:flex;align-items:center;gap:var(--space-3);
+  min-height:2.5rem;margin:0 auto var(--space-1);max-width:var(--typing-max-width, none);
+}
+.tt-live-row .live-stats{justify-content:flex-start;align-items:baseline;gap:var(--space-5);min-height:0}
+.tt-live-row .live-stats__metric{flex-direction:row;align-items:baseline;gap:.35rem;padding:0}
+.tt-live-row .live-stats__metric + .live-stats__metric::before{display:none}
+.tt-live-row .live-stats__value{min-width:0;font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em;text-align:left}
+.tt-live-row .live-stats__label{margin:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.tt-live-row .live-stats__suffix{font-size:.7em}
+/* Only while a run is going (paused included); its room is kept. */
+.tt-stage:not([data-state="running"]) .tt-live-row .live-stats{visibility:hidden}
+/* "Click or press a key to start", on a computer, when the text does
+   not have the keyboard before a run. In this line, not over the text. */
+.tt-live-row .tt-focus-prompt{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;
+}
+.tt-live-end{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--fg-2);cursor:pointer}
+.tt-live-end .icon{width:18px;height:18px}
+html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{display:inline-flex}
+
+/* The thin progress line under the text, while a run is going. */
+.tt-progress{height:2px;margin:var(--space-2) auto 0;max-width:var(--typing-max-width, none);background:transparent;overflow:hidden}
+.tt-progress__fill{width:0;height:100%;background:var(--accent);transition:width 120ms linear}
+.tt-stage:not([data-state="running"]) .tt-progress{visibility:hidden}
+
+/* ---- The results card takes the text's place ---- */
+/* (The word list's credit stays, under the card: CC BY asks for it
+   wherever the words are used.) */
+.practice-page:has(> #tt-results:not([hidden])) > :is(.live-kb, .live-ticker, .tt-font-notice, .practice-page__bottom){display:none!important}
+.practice-page:has(> #tt-results:not([hidden])) > .tt-stage{margin:0;padding:0}
+/* The stage's spoken lines stay, so the end of the run is still said. */
+.practice-page:has(> #tt-results:not([hidden])) > .tt-stage > :not(.tt-sr-live):not(.tt-sr-words){display:none!important}
+
+/* ---- The key hints under the text (computers only; pages/practice.css) ---- */
+.tt-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.25rem;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}
+.tt-keys__group{display:inline-flex;align-items:center;gap:.3rem}
+.tt-keys kbd{font-family:var(--font-sans);font-size:.8125rem;line-height:1.4;padding:0 .35rem;border:0;border-radius:4px;background:var(--bg-2);color:var(--fg-1)}
+
+/* ---- The word list's source credit, under the text ---- */
+.tt-list-credit{
+  margin:var(--space-3) auto 0;max-width:60rem;padding:0 var(--space-3);
+  text-align:center;color:var(--fg-2);
+  font-family:var(--font-sans);font-size:var(--fs-200);
+}
+.tt-list-credit[hidden]{display:none}
+.tt-list-credit a{color:inherit}
+
+@media (prefers-reduced-motion:reduce){
+  .test-bar,.mode-bar__opt,.test-bar__btn{transition:none}
+}
+@media print{
+  .test-bar,.mode-sheet,.more-menu{display:none!important}
+}

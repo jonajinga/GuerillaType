@@ -994,16 +994,17 @@ if (hOk) {
 }
 
 // =============================================================== I
-console.log("\nI. the home page's 15-second sprint is a session like any other");
-/* recordSession has two call sites. The home page's tape sprint lands
-   in the profile, on the contribution grid and in Recent sessions, so
-   its rows sat on /stats/ with no Share button at all while every
-   other row had one: it was passing two arguments to a function that
-   had grown a third. */
+console.log("\nI. the home page's test is a run like any other");
+/* The home page once ran a tape sprint of its own, whose rows sat on
+   /stats/ with no Share button at all while every other row had one: it
+   was passing two arguments to a function that had grown a third. The
+   home page is now the practice page's own test (plans/app.md, decision
+   13), and its runs must still land with a link record, keystrokes and
+   a Share button. */
 await page.goto(B + "/", { waitUntil: "domcontentloaded" });
 {
   const painted = await page.waitForSelector("#tt-stage .tt-char", { timeout: 12000 }).then(() => true).catch(() => false);
-  chk(painted, "I. the home sprint painted a target");
+  chk(painted, "I. the home page's test painted a target");
   if (painted) {
     await page.click("#tt-stage").catch(() => {});
     const homeTarget = (await page.$$eval("#tt-stage .tt-char", (els) =>
@@ -1014,9 +1015,9 @@ await page.goto(B + "/", { waitUntil: "domcontentloaded" });
     await page.keyboard.press("Escape");
     await page.waitForTimeout(400);
     const sess = await newestSession();
-    chk(!!(sess && sess.link && sess.link.exact), "I. the sprint stored a link record",
+    chk(!!(sess && sess.link && sess.link.exact), "I. the run stored a link record",
       sess && sess.link ? Object.keys(sess.link).join(",") : "no link record");
-    chk(!!(sess && sess.mode === "tape" && Number(sess.ms) > 0),
+    chk(!!(sess && sess.mode === "time" && Number(sess.ms) > 0),
       "I. with its mode and its elapsed time", sess ? `${sess.mode} ${Math.round(sess.ms)}ms` : "");
     await waitForReplay(sess.id);
     const rec = await page.evaluate(async (id) => {
@@ -1026,10 +1027,10 @@ await page.goto(B + "/", { waitUntil: "domcontentloaded" });
     }, sess.id);
     chk(!!rec && rec.keys > 0, "I. and filed its keystrokes", rec ? `${rec.keys} keys` : "no replay record");
     const row = await shareFromStats(sess.id);
-    if (!row) { chk(false, "I. the home sprint's row has a Share button"); }
+    if (!row) { chk(false, "I. the run's row has a Share button"); }
     else {
       const q = qOf(row.ds.shareShortUrl), f = fragOf(row.ds.shareUrl);
-      chk(q.get("mode") === "tape" && Number(q.get("wpm")) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || ""),
+      chk(q.get("mode") === "time" && Number(q.get("wpm")) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(q.get("d") || ""),
         "I. and its row shares a valid link", q.toString());
       chk(!!f.get("t") && homeTarget.startsWith(f.get("t").slice(0, 12)),
         "I. carrying the word stream it generated", `${(f.get("t") || "").slice(0, 30)}…`);

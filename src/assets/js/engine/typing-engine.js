@@ -366,11 +366,17 @@ export class TypingEngine {
     if (!this.capturing) {
       /* capture:false -- nothing to focus and nobody to ask for a key. */
     } else if (this.softKeyboardOnly()) {
-      this.host.dataset.mobileWaiting = "true";
-      this.host.dataset.focused = "false";
-      try {
-        if (document.activeElement === this.inputEl) this.inputEl.blur();
-      } catch {}
+      /* The text already has the keyboard (a tap on it before the
+         page's script had loaded, or a new test while typing): keep
+         it, so the phone's keyboard stays up and the next key types.
+         Otherwise wait for a tap. */
+      if (document.activeElement === this.inputEl) {
+        delete this.host.dataset.mobileWaiting;
+        this.host.dataset.focused = "true";
+      } else {
+        this.host.dataset.mobileWaiting = "true";
+        this.host.dataset.focused = "false";
+      }
       this.setHint("");
     } else {
       this.setHint("Press any key to start");
@@ -592,8 +598,9 @@ export class TypingEngine {
         this.mode === "tape") {
       if (this.cursor >= this.targetArr.length) this.finish();
     }
-    // Zen: stream more words as we approach the end.
-    if (this.mode === "zen" && this.adaptive && this.adaptive.nextWords && this.targetArr.length - this.cursor < 30) {
+    // Zen, and a timed test: stream more words as we approach the end
+    // (a timed test only when the page hands over nextWords).
+    if ((this.mode === "zen" || this.mode === "time") && this.adaptive && this.adaptive.nextWords && this.targetArr.length - this.cursor < 30) {
       const more = this.adaptive.nextWords(20);
       if (more) this.appendStream(more);
     }
@@ -856,9 +863,12 @@ export class TypingEngine {
           tel.textContent = String(Math.ceil(remain / 1000));
           if (tlb) tlb.textContent = "seconds left";
         } else if (this.mode === "words") {
+          /* The words left (plans/app.md, decision 15): the words not yet
+             finished, the one under the cursor included. */
           const wordsDone = this.targetArr.slice(0, this.cursor).join("").split(/\s+/).filter(Boolean).length;
-          tel.textContent = `${wordsDone}/${this.wordsTarget}`;
-          if (tlb) tlb.textContent = "words typed";
+          const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
+          tel.textContent = String(Math.min(this.wordsTarget, left));
+          if (tlb) tlb.textContent = left === 1 ? "word left" : "words left";
         } else if (this.mode === "quote" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
           const pct = this.targetArr.length ? Math.round((this.cursor / this.targetArr.length) * 100) : 0;
           tel.textContent = `${pct}%`;

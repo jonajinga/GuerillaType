@@ -377,8 +377,10 @@
   pointer-events:none;
   z-index:0;
 }
-/* Hide the caret when the surface is unfocused. */
-.tt-stage[data-focused="false"] .tt-caret{display:none}
+/* Without the keyboard the cursor still shows where typing will start
+   (plans/app.md, 4a: text and cursor in the first paint), but holds
+   still: a blink says "type here now". */
+.tt-stage[data-focused="false"] .tt-caret{animation:none}
 
 /* Line caret: explicit class to win cascades when tape/reader
    contexts try to apply their own caret rules. */
@@ -458,56 +460,13 @@ html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180
 .tt-caret[data-state="active"]{animation:none;opacity:1}
 @keyframes tt-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 
-/* Focus prompt -- ONLY shown pre-session (idle/ready/done). Once a
-   session is running, focus loss is silent: no blur, no overlay,
-   no fake "paused" reads. The engine never pauses on focus loss
-   (only the Pause button can pause), and the next keystroke
-   automatically refocuses the input via the document-level
-   keydown handler in input-capture.js. */
-.tt-stage[data-focused="false"]:not([data-state="running"]) .tt-text{filter:blur(2px)}
-/* The focus prompt is a real element (.tt-focus-prompt in the page),
-   shown here only while the text waits for focus, and worded for a
-   pointer or for touch. */
-.tt-focus-prompt{display:none;margin:0}
-.tt-focus-prompt__tap{display:none}
-html[data-touch="true"] .tt-focus-prompt__click{display:none}
-html[data-touch="true"] .tt-focus-prompt__tap{display:inline}
-.tt-stage[data-focused="false"]:not([data-state="running"]) .tt-focus-prompt,
-.tt-stage[data-mobile-waiting="true"] .tt-focus-prompt,
-html[data-touch="true"] .tt-stage[data-state="idle"] .tt-focus-prompt{
-  display:block;z-index:2;
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  background:var(--bg-0);border:1px solid var(--rule);box-shadow:var(--shadow-2);padding:.45rem .85rem;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);
-  pointer-events:none;border-radius:var(--radius);
-}
-/* Touch devices: force the unfocused state from the very first paint.
-   The inline script in typing-shell.njk flips
-   <html data-touch="true"> before the body renders, so this rule is
-   in effect before any JS module loads. Also swap the prompt copy
-   for a tap-friendlier line. */
-html[data-touch="true"] .tt-stage[data-state="idle"] .tt-text{filter:blur(2px)}
-html[data-touch="true"] .tt-stage[data-state="idle"] .tt-caret{display:none}
-/* The engine flips state to "ready" the moment a session arms (which
-   happens automatically on every page boot / restart). On mobile we
-   don't want a blinking caret in that pre-tap window -- the user
-   hasn't agreed to start typing yet. data-mobile-waiting is the
-   engine's signal that it's holding for a real tap; while it's
-   set, suppress the caret AND keep the surface visually blurred so
-   the "Tap here to start typing" prompt reads as the only call. */
-.tt-stage[data-mobile-waiting="true"] .tt-caret{display:none!important}
-.tt-stage[data-mobile-waiting="true"] .tt-text{filter:blur(2px)}
-/* (The touch prompts, "Tap here to start typing", are the same
-   .tt-focus-prompt element, shown by the rule above.) */
-/* Touch + running: don't show any overlay -- the engine doesn't
-   pause on focus loss, and the next tap on the surface refocuses
-   the input automatically via input-capture's touchend handler. */
-html[data-touch="true"] .tt-stage[data-focused="false"][data-state="running"]::after{
-  content:none;
-  display:none;
-}
-html[data-touch="true"] .tt-stage[data-focused="false"][data-state="running"] .tt-text{
-  filter:none;
-}
+/* No blur and no bubble (plans/app.md, 4a). The text is ready to read
+   before it has the keyboard; on a computer the line above it says how
+   to start (.tt-focus-prompt, test-bar.css), and on a phone one tap on
+   the text opens the keyboard. The prompt shows only before a run, and
+   only where a key can start one. */
+.tt-focus-prompt{display:none}
+html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="running"]):not([data-state="done"]) .tt-focus-prompt{display:block}
 
 /* Toolbar above the surface */
 .tt-toolbar{display:flex;justify-content:center;align-items:center;gap:.65rem;flex-wrap:wrap;color:var(--fg-2);font-size:var(--fs-200);margin-bottom:var(--space-3)}

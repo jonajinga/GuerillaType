@@ -26,8 +26,9 @@
      J. A Spanish list marks its words as Spanish.
      K. A lesson's description gives its keys and their fingers.
      L. The restart and focus prompts are in the page, not in CSS.
-     M. The home page's sprint is read the same way, and a restarted
-        sprint is described before its first key.
+     M. The home page is the same test (plans/app.md, decision 13),
+        read the same way, and the next test is described before its
+        first key.
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
@@ -236,15 +237,15 @@ if (!B) {
   await page.waitForTimeout(200);
   const unfocused = await page.evaluate(() => {
     const p = document.querySelector("#tt-stage .tt-focus-prompt");
-    return p ? { visible: [...p.children].filter((c) => getComputedStyle(c).display !== "none" && getComputedStyle(p).display !== "none").map((c) => c.textContent).join(" ") } : null;
+    return p ? { visible: getComputedStyle(p).display !== "none" ? p.textContent.trim() : "" } : null;
   });
   chk(unfocused && unfocused.visible === "Click or press a key to start", "out of focus, the stage says how to start, in text", unfocused && unfocused.visible);
 
-  console.log("\nM. the home page's sprint");
+  console.log("\nM. the home page's test");
   await page.goto(B + "/", { waitUntil: "load" });
   await setLevel("words");
   await page.goto(B + "/", { waitUntil: "load" });
-  await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+  await page.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
   await page.click("#tt-stage");
   await settle();
   const homeText = await surfaceText();
@@ -255,18 +256,19 @@ if (!B) {
   await settle();
   s = await sr();
   chk(s.live === h2w, "the second word is spoken as you reach it", JSON.stringify(s.live));
-  await page.waitForSelector("#home-results:not([hidden])", { timeout: 22000 }).catch(() => {});
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(600);
   s = await sr();
-  chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the sprint is said", JSON.stringify(s.live));
-  const again = await page.$("#home-results-again");
-  chk(!!again, "the card has a button for another sprint");
+  chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
+  const again = await page.$("#tt-results .results__actions .btn--primary");
+  chk(!!again, "the card has a button for the next test");
   if (again) {
     await again.click();
     await page.waitForTimeout(400);
     const t2 = await surfaceText();
     s = await sr();
-    chk(t2 !== homeText && s.words === `Type: ${words(t2)[0]}. Next: ${words(t2)[1]}.`, "a new sprint is described before its first key", JSON.stringify(s.words));
+    chk(t2 !== homeText && s.words === `Type: ${words(t2)[0]}. Next: ${words(t2)[1]}.`, "the next test is described before its first key", JSON.stringify(s.words));
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

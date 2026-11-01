@@ -141,7 +141,10 @@ chk(info.paragraphs === 3, "three paragraph blocks rendered", `paragraphs=${info
 chk(info.breaks.length === 2, "two paragraph breaks in the passage", `breaks=${JSON.stringify(info.breaks)}`);
 chk(samples[samples.length - 1].scrollY > samples[0].scrollY + info.lineH * 2, "A. the page did follow the caret down", `scrollY ${Math.round(samples[0].scrollY)} -> ${Math.round(samples[samples.length - 1].scrollY)}`);
 let drops = 0, worstDrop = 0, biggest = 0, biggestAt = -1;
-for (let k = 1; k < samples.length; k++) {
+/* The last keystroke ends the run, and the results card takes the
+   text's place (plans/app.md, 4a): the page moves up to it. That is the
+   card's move, not the follow's, so A and B judge the typing samples. */
+for (let k = 1; k < samples.length - 1; k++) {
   const d = samples[k].scrollY - samples[k - 1].scrollY;
   if (d < -0.5) { drops++; worstDrop = Math.min(worstDrop, d); }
   if (d > biggest) { biggest = d; biggestAt = samples[k].i; }

@@ -42,6 +42,8 @@ async function setPrefs(prefs = {}, settings = {}) {
       prof.settings.punctuation = false; prof.settings.numbers = false;
       return prof;
     });
+    /* Live speed counts as on only when chosen (profiles.js, liveSpeedOn). */
+    if ("showLiveWPM" in s) m.setLiveSpeed(s.showLiveWPM);
   }, [prefs, settings]);
 }
 async function openPractice(url = "/practice/?mode=words&words=30") {
@@ -124,7 +126,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   await page.waitForTimeout(200);
   const place = await page.evaluate(() => {
     const n = document.getElementById("tt-font-notice");
-    const bar = document.querySelector(".practice-bar");
+    const bar = document.getElementById("tt-bar");
     return { inBar: !!(bar && bar.contains(n)), barH: bar ? Math.round(bar.getBoundingClientRect().height) : 0, textTop: Math.round(document.getElementById("tt-text").getBoundingClientRect().top) };
   });
   chk(!place.inBar && place.barH < 120 && place.textTop < 400, "the font notice sits outside the toolbar and leaves the text on screen at 390 px", JSON.stringify(place));
@@ -210,8 +212,10 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
 {
   await setPrefs({ showLiveAccuracy: false, showLiveBurst: true, timerStyle: "bar" }, { showLiveWPM: true });
   await openPractice();
-  const vis = await page.evaluate(() => Array.from(document.querySelectorAll("#tt-live .live-stats__metric")).map((m) => getComputedStyle(m).display !== "none"));
-  chk(vis[0] === true && vis[1] === false && vis[2] === true && vis[3] === false, "readout visibility follows the preferences", vis.join(","));
+  /* time, speed, accuracy, burst: the time first (plans/app.md,
+     decision 15), hidden here by "bar only". */
+  const vis = await page.evaluate(() => ["time", "wpm", "acc", "burst"].map((k) => getComputedStyle(document.querySelector(`#tt-live .live-stats__metric--${k}`)).display !== "none"));
+  chk(vis[0] === false && vis[1] === true && vis[2] === false && vis[3] === true, "readout visibility follows the preferences", vis.join(","));
   const h0 = await page.evaluate(() => document.getElementById("tt-live").getBoundingClientRect().height);
   await page.keyboard.type("the ", { delay: 30 });
   await page.waitForTimeout(500);
@@ -221,8 +225,8 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk(/^\d+$/.test(burst), "burst readout shows a number", burst);
   await setPrefs({ timerStyle: "off" }, { showLiveWPM: false });
   await openPractice();
-  const wpmHidden = await page.evaluate(() => getComputedStyle(document.querySelector("#tt-live .live-stats__metric")).display === "none");
-  const barHidden = await page.evaluate(() => getComputedStyle(document.querySelector(".timer-bar")).visibility === "hidden");
+  const wpmHidden = await page.evaluate(() => getComputedStyle(document.querySelector("#tt-live .live-stats__metric--wpm")).display === "none");
+  const barHidden = await page.evaluate(() => getComputedStyle(document.querySelector(".tt-progress")).visibility === "hidden");
   chk(wpmHidden && barHidden, "showLiveWPM off and timer off hide the wpm readout and the bar");
   await setPrefs({ showLiveAccuracy: true, showLiveBurst: false, timerStyle: "both" }, { showLiveWPM: true });
 }

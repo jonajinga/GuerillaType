@@ -1,3 +1,8 @@
-.practice-page{display:flex;flex-direction:column;gap:var(--space-3);padding-block:var(--space-5);min-height:60vh}
-.practice-page__top{display:flex;flex-direction:column;gap:var(--space-3);align-items:center}
+/* The typing test (home page and practice page): one column, the bar
+   above the text, the key hints at the foot. test-bar.css styles the
+   parts. */
+.practice-page{display:flex;flex-direction:column;gap:var(--space-3);padding-block:var(--space-2) var(--space-5);min-height:60vh}
 .practice-page__bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-3)}
+@media (max-width:767px),(hover:none) and (pointer:coarse){
+  .practice-page > .practice-page__bottom{display:none}
+}

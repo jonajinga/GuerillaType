@@ -158,7 +158,6 @@
    while the text has focus, and comes back when the run ends. */
 @media (max-width:767px){
   body[data-header-away] .site-header{position:relative}
-  body[data-header-away] .practice-bar{top:0!important}
 }
 @media (prefers-reduced-motion:reduce){
   .site-header{transition:none}

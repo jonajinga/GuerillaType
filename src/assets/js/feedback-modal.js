@@ -11,7 +11,9 @@
    (building steps 4 and 5). */
 
 function describeTest() {
-  const name = String(document.title || "").split(/\s[·|–-]\s/)[0].trim();
+  /* The test's own heading first: the home page keeps the site's title. */
+  const heading = document.getElementById("tt-heading");
+  const name = (heading && heading.textContent.trim()) || String(document.title || "").split(/\s[·|–-]\s/)[0].trim();
   const parts = name && !/^GuerillaType$/i.test(name) ? [name] : [];
   const results = document.getElementById("tt-results");
   if (results && !results.hidden) {

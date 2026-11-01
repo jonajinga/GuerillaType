@@ -1,23 +1,21 @@
 /* Two follow-ups found while Part D was merged, and the gate that
    keeps them fixed.
 
-   A. The home page's sprint is 15 seconds, and says so in three
-      places: the hero button ("15-second sprint",
-      ?mode=tape&duration=15), the sidecard eyebrow (a "15" that
-      counts down) and the comment at the top of home-boot.js. It ran
-      for 30. The engine option is `durationSec`; home-boot passed
-      `duration`, which the engine ignores, so every home sprint took
-      the engine's 30-second default while result.duration was
-      overwritten with 15 on the way out. The card said 15, the record
-      said 15, the clock said 30, and the share link built from that
-      record said dur=30.
+   A. The home page's test runs for the time it says. It began as a
+      15-second sprint whose clock ran for 30: the engine option is
+      `durationSec`, the old home script passed `duration`, which the
+      engine ignores, and the card, the record and the share link all
+      said 15 against a 30-second clock. The home page is now the
+      practice page's own test (plans/app.md, decision 13), whose first
+      test is 30 seconds, timed (decision 14); the mode bar says so,
+      and the clock, the stored run and its share link must agree.
 
       Driven on a scaled clock (performance.now runs CLOCK_SCALE times
-      faster), so 15 engine-seconds cost about four real ones and the
-      stored session still reports the milliseconds the engine
-      measured. The run has to END on its own: the target is 80 words,
-      far more than anyone types in 15 seconds, so the only thing that
-      can stop it is the deadline.
+      faster), so 30 engine-seconds cost about eight real ones and the
+      stored run still reports the milliseconds the engine measured.
+      The run has to END on its own: the text is far more than anyone
+      types in that time at this pace, so only the deadline can stop
+      it.
 
    B. Enter and Space did nothing on the results-card buttons. The
       document-level keydown in engine/input-capture.js pulls focus
@@ -53,10 +51,10 @@ const PORT = Number(process.env.PORT)
 const ROOT = resolve("_site");
 
 /* How much faster than real time the browser's clock runs in section
-   A. Four is a compromise: high enough that a 15-second sprint costs
-   under four real seconds, low enough that one animation frame is
+   A. Four is a compromise: high enough that a 30-second test costs
+   under eight real seconds, low enough that one animation frame is
    64 virtual milliseconds, so the measured run cannot overshoot far
-   enough to round to 16. */
+   enough to round to 31. */
 const CLOCK_SCALE = 4;
 
 let pass = 0, fail = 0;
@@ -119,12 +117,12 @@ const B = `http://127.0.0.1:${PORT}`;
 const home = await fetch(B + "/").then((r) => r.text()).catch(() => "");
 const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(home)
   /* The built HTML is minified and loses its attribute quotes. */
-  && /id=["']?home-typing-card["'\s>]/.test(home);
+  && /id=["']?tt-mode-bar["'\s>]/.test(home);
 chk(isThisProject, `server on ${PORT} is this project's home page`);
-const servedJs = await fetch(B + "/assets/js/pages/home-boot.js").then((r) => r.arrayBuffer()).catch(() => null);
-const diskJs = await readFile(join(ROOT, "assets/js/pages/home-boot.js")).catch(() => null);
+const servedJs = await fetch(B + "/assets/js/pages/practice-boot.js").then((r) => r.arrayBuffer()).catch(() => null);
+const diskJs = await readFile(join(ROOT, "assets/js/pages/practice-boot.js")).catch(() => null);
 const sameJs = !!servedJs && !!diskJs && md5(Buffer.from(servedJs)) === md5(diskJs);
-chk(sameJs, "the home-boot.js it serves is the one in this worktree's _site",
+chk(sameJs, "the practice-boot.js it serves is the one in this worktree's _site",
   sameJs ? md5(diskJs).slice(0, 12) : `served=${servedJs ? md5(Buffer.from(servedJs)).slice(0, 12) : "none"} disk=${diskJs ? md5(diskJs).slice(0, 12) : "none"}`);
 if (!isThisProject || !sameJs) {
   console.log("\nRUN ABORTED — refusing to test something that is not this build.");
@@ -145,7 +143,7 @@ const readSession = (pg) => pg.evaluate(() => {
 });
 
 // ==================================================================== A
-// The home sprint is 15 seconds of clock, not 15 seconds of copy.
+// The home page's first test is 30 seconds of clock, not 30 seconds of copy.
 {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block", hasTouch: false });
   page.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
@@ -166,20 +164,21 @@ const readSession = (pg) => pg.evaluate(() => {
   chk(await page.evaluate(() => window.__ttClockScale === 4 && performance.now() > 0),
     "A. the scaled clock is installed");
 
-  /* The premise, not the fix: these two are static copy and pass
-     either way. They are the argument for 15 over 30 -- if this copy
-     ever changes, the number asserted below has to change with it. */
-  const ctaHref = await page.getAttribute(".hero__cta a.btn--primary", "href");
-  const ctaText = ((await page.textContent(".hero__cta a.btn--primary")) || "").trim();
-  chk(/duration=15\b/.test(ctaHref || ""), "A. the hero button links a 15-second sprint", String(ctaHref));
-  chk(/15-second sprint/i.test(ctaText), "A. and calls it a 15-second sprint", JSON.stringify(ctaText));
-  /* This one is NOT static copy and NOT a premise: the markup ships a
-     "15" but the engine overwrites it from its own duration the moment
-     it boots (updateLive -> ceil(duration/1000)), so with the bug the
-     page repaints it as 30 before anybody types. It fails on the
-     revert, and it is the first thing a visitor would have seen. */
-  chk((await page.textContent('[data-live="time"]')) === "15",
-    "A. the sidecard counter still reads 15 after the engine boots",
+  /* The premise, not the fix: the mode bar says what the first test is
+     (decision 14 of 31 October 2026: 30 seconds, timed). If this ever
+     changes, the number asserted below has to change with it. */
+  const bar = await page.evaluate(() => ({
+    mode: document.querySelector('#tt-mode-bar [data-mode][aria-checked="true"]')?.dataset.mode,
+    dur: document.querySelector('#tt-mode-bar [data-duration][aria-checked="true"]')?.dataset.duration,
+  }));
+  chk(bar.mode === "time" && bar.dur === "30", "A. the home page's mode bar says 30 seconds, timed", JSON.stringify(bar));
+  /* Not static copy: the markup ships a "30" but the engine overwrites
+     it from its own duration the moment it boots (updateLive ->
+     ceil(duration/1000)), so an engine that took its default from
+     anywhere else would repaint it before anybody types. */
+  await page.waitForFunction(() => window.__tt && window.__tt.target);
+  chk((await page.textContent('[data-live="time"]')) === "30",
+    "A. the counter still reads 30 after the engine boots",
     await page.textContent('[data-live="time"]'));
 
   await page.waitForSelector("#tt-text .tt-char", { timeout: 8000 });
@@ -187,85 +186,42 @@ const readSession = (pg) => pg.evaluate(() => {
   const target = await page.$$eval("#tt-text .tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   chk(target.split(/\s+/).filter(Boolean).length >= 60,
-    "A. the sprint text is far longer than 15 seconds of typing, so only the clock can end it",
+    "A. the text is far longer than 30 seconds of typing at this pace, so only the clock can end it",
     `${target.split(/\s+/).filter(Boolean).length} words`);
 
-  /* 25 characters is a couple of virtual seconds. The rest of the
-     sprint runs itself: the engine's frame loop ends it at the
-     deadline whether or not anybody is still typing. */
+  /* 25 characters is a couple of virtual seconds. The rest of the run
+     runs itself: the engine's frame loop ends it at the deadline
+     whether or not anybody is still typing. */
   for (const ch of target.slice(0, 25)) await page.keyboard.type(ch, { delay: 30 });
   const shown = Number(await page.textContent('[data-live="time"]'));
-  chk(Number.isFinite(shown) && shown <= 15,
-    "A. the countdown never shows more than 15 seconds left", `showing ${shown}`);
+  chk(Number.isFinite(shown) && shown <= 30,
+    "A. the countdown never shows more than 30 seconds left", `showing ${shown}`);
 
-  const appeared = await page.waitForSelector("#home-results:not([hidden])", { timeout: 20000 }).then(() => true).catch(() => false);
-  chk(appeared, "A. the sprint ends by itself and the results popup opens");
+  const appeared = await page.waitForSelector("#tt-results:not([hidden])", { timeout: 30000 }).then(() => true).catch(() => false);
+  chk(appeared, "A. the test ends by itself and the results card takes the text's place");
   if (!appeared) {
-    console.log("\nRUN ABORTED — the home sprint never finished; nothing below can be measured.");
+    console.log("\nRUN ABORTED — the home page's test never finished; nothing below can be measured.");
     await browser.close();
     server.close();
     console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(1);
   }
 
-  const wpmShown = (await page.textContent('#home-results [data-metric="wpm"]')) || "";
-  chk(/^\d+$/.test(wpmShown.trim()), "A. the popup shows a wpm number", JSON.stringify(wpmShown.trim()));
-
   const sess = await readSession(page);
-  chk(!!sess && sess.mode === "tape", "A. the sprint was recorded as a tape session", JSON.stringify(sess && sess.mode));
+  chk(!!sess && sess.mode === "time", "A. the run was recorded as a timed test", JSON.stringify(sess && sess.mode));
   const ms = (sess && sess.ms) || 0;
-  chk(ms >= 14500 && ms <= 16400,
-    "A. the stored session ran for about 15,000 ms", `ms=${ms}`);
-  chk(sess && sess.duration === 15,
-    "A. the stored session's duration setting is 15", `duration=${sess && sess.duration}`);
+  chk(ms >= 29500 && ms <= 31400,
+    "A. the stored run lasted about 30,000 ms", `ms=${ms}`);
+  chk(sess && sess.duration === 30,
+    "A. the stored run's duration setting is 30", `duration=${sess && sess.duration}`);
   chk(sess && Math.abs(sess.duration * 1000 - ms) <= 1500,
-    "A. the setting and the clock agree (the bug was 15 against 30,010)",
+    "A. the setting and the clock agree",
     `duration=${sess && sess.duration}s ms=${ms}`);
-
-  /* The home sprint's popup has six controls and, until the Tab
-     release in engine/input-capture.js, none of them could be reached
-     without a mouse either: the run ends with focus still in the
-     typing input, whose keydown handler swallowed Tab to arm the
-     restart chord. This page has no results-card focus call, so the
-     release is the only thing carrying it here -- restore the capture
-     and this check fails while everything in section B still passes.
-
-     Not asserted as a fixed list: the popup is copy, and the point is
-     that Tab gets INTO it. */
-  chk(await page.evaluate(() => document.activeElement && document.activeElement.id === "tt-input"),
-    "A. the sprint ends with focus still in the typing input");
   chk((await page.getAttribute("#tt-stage", "data-state")) === "done", "A. and the stage says the run is done");
-  const popupOrder = await page.$$eval("#home-results a[href], #home-results button",
-    (els) => els.map((el) => el.id || (el.tagName + ":" + (el.textContent || "").trim().slice(0, 20))));
-  const popupWalk = [];
-  for (let i = 0; i < popupOrder.length; i++) {
-    await page.keyboard.press("Tab");
-    popupWalk.push(await page.evaluate(() => {
-      const el = document.activeElement;
-      if (!el || el === document.body) return "(body)";
-      return el.id || (el.tagName + ":" + (el.textContent || "").trim().slice(0, 20));
-    }));
-  }
-  chk(JSON.stringify(popupWalk) === JSON.stringify(popupOrder),
-    "A. Tab alone reaches every control in the results popup, in order",
-    `walked ${JSON.stringify(popupWalk)} wanted ${JSON.stringify(popupOrder)}`);
-  /* And one of them does something: Enter on "Run another sprint".
-     Counted, not searched: focus is on the last control after the walk
-     above, so the distance back is known. A search loop here ran off
-     the end of the popup and walked the whole page backwards. */
-  const againAt = popupOrder.indexOf("home-results-again");
-  for (let i = popupOrder.length - 1; i > againAt; i--) await page.keyboard.press("Shift+Tab");
-  chk(await page.evaluate(() => document.activeElement && document.activeElement.id === "home-results-again"),
-    "A. Shift+Tab walks back to \"Run another sprint\"");
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(400);
-  chk(await page.$eval("#home-results", (el) => el.hidden), "A. Enter on \"Run another sprint\" starts another one");
-  chk((await page.getAttribute("#tt-stage", "data-state")) === "ready", "A. with a fresh sprint armed",
-    `state=${await page.getAttribute("#tt-stage", "data-state")}`);
 
   /* The share link is built from that record by share/session-link.js,
      the same path a Share button on /stats/ takes, and `dur` in it is
-     the elapsed time. It said 30 for a sprint advertised as 15. */
+     the elapsed time. */
   const link = await page.evaluate(async () => {
     const m = await import("/assets/js/share/session-link.js");
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
@@ -274,9 +230,17 @@ const readSession = (pg) => pg.evaluate(() => {
     const l = m.shortLinkForSession(p.sessions[0], { origin: "https://guerillatype.com" });
     return l ? { query: l.query, url: l.shortUrl, text: l.text } : null;
   });
-  chk(!!link, "A. a share link can be built for the sprint");
+  chk(!!link, "A. a share link can be built for the run");
   const dur = link ? new URLSearchParams(link.query).get("dur") : null;
-  chk(dur === "15", "A. and it reports dur=15", `dur=${dur}`);
+  chk(dur === "30", "A. and it reports dur=30", `dur=${dur}`);
+
+  /* The card's first action is Next test, on Enter. */
+  await page.waitForTimeout(1100);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  chk(await page.$eval("#tt-results", (el) => el.hidden), "A. Enter on the card starts another test");
+  chk((await page.getAttribute("#tt-stage", "data-state")) === "ready", "A. with a fresh one armed",
+    `state=${await page.getAttribute("#tt-stage", "data-state")}`);
 
   await page.close();
 }
@@ -308,7 +272,7 @@ const readSession = (pg) => pg.evaluate(() => {
      two elements and "Shift+Tab goes back one action" passed while
      focus had actually jumped out of the card entirely -- the exact
      shape of a check that cannot fail. */
-  const KEY = (el) => (el.closest("#tt-results") ? "card/" : el.closest(".practice-bar") ? "bar/" : "")
+  const KEY = (el) => (el.closest("#tt-results") ? "card/" : el.closest("#tt-bar") ? "bar/" : "")
     + (el.id || (el.tagName + ":" + (el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 24))));
   const active = () => page.evaluate((keySrc) => {
     const key = new Function("el", "return (" + keySrc + ")(el)");
@@ -499,12 +463,13 @@ const readSession = (pg) => pg.evaluate(() => {
 }
 
 // ==================================================================== C
-// The home page's tape sprint builds a TypingEngine of its own. It was
-// the one call site that never learned about "This device has a
-// physical keyboard" (verifier round 1, a fifth call site), so on an
-// iPad with the switch on /practice/ focused itself and the home page
-// still sat behind "tap to start". Same page, same device, preference
-// off then on.
+// The home page's test once built a TypingEngine of its own (a tape
+// sprint). It was the one call site that never learned about "This
+// device has a physical keyboard" (verifier round 1, a fifth call
+// site), so on an iPad with the switch on /practice/ focused itself and
+// the home page still sat behind "tap to start". The home page is now
+// the practice page's own test; this keeps it honest there. Same page,
+// same device, preference off then on.
 {
   /* A real iPad user agent as well as touch: both halves of
      isMobileLike() have to say soft keyboard, or the preference is not
@@ -521,7 +486,7 @@ const readSession = (pg) => pg.evaluate(() => {
   chk(await kb.evaluate(() => matchMedia("(hover: none) and (pointer: coarse)").matches
     && /ipad/i.test(navigator.userAgent)), "C. the home page is on a touch-first tablet");
   chk((await kb.getAttribute("#tt-stage", "data-mobile-waiting")) === "true",
-    "C. with the preference off the sprint waits for a tap");
+    "C. with the preference off the test waits for a tap");
   chk((await focusedId()) !== "tt-input", "C. and takes no focus", String(await focusedId()));
 
   await storeDefault(kb);   // a visit stores no profile until the first save
@@ -535,7 +500,7 @@ const readSession = (pg) => pg.evaluate(() => {
   });
   await kb.reload({ waitUntil: "networkidle" });
   await kb.waitForSelector("#tt-text .tt-char", { timeout: 8000 });
-  chk((await focusedId()) === "tt-input", "C. with it on the home sprint focuses itself", String(await focusedId()));
+  chk((await focusedId()) === "tt-input", "C. with it on the home page's test focuses itself", String(await focusedId()));
   chk((await kb.getAttribute("#tt-stage", "data-mobile-waiting")) !== "true", "C. and is not waiting for a tap");
 
   /* Focus is not the point on its own -- being typable is. */
@@ -544,7 +509,7 @@ const readSession = (pg) => pg.evaluate(() => {
   for (const ch of target.slice(0, 5)) await kb.keyboard.type(ch, { delay: 70 });
   await kb.waitForTimeout(150);
   chk((await kb.getAttribute("#tt-stage", "data-state")) === "running",
-    "C. and the first key starts the sprint with no tap at all",
+    "C. and the first key starts the run with no tap at all",
     `state=${await kb.getAttribute("#tt-stage", "data-state")}`);
   chk(await kb.$$eval("#tt-text .tt-char--incorrect", (els) => els.length) === 0, "C. with no stray errors");
   await kb.close();
