@@ -5,30 +5,16 @@ description: "Choose a timed test, a set number of words, a quote, a poem, your 
 hideBreadcrumbs: true
 hidePageHeader: true
 preloadPractice: true
+headScript: "partials/practice/early-data.njk"
 ---
 {# A lesson, challenge, drill, quote or book page needs its data before
-   it can draw anything, and the script that asks for it is several
-   modules deep. Fetching it now, while the page loads, takes that wait
-   off the first paint of the text (a lesson's heading painted at six
-   seconds on a phone). The script's own fetch then finds it ready. A
-   lesson and a challenge draw on the English 1k list as well; a lesson
-   needs only its own small file (src/lesson-item-data.njk) and the
-   course order, not the list of all 500. A book page needs only
-   the book's outline and the part of the book that holds its chapter
-   (eleventy.config.js writes both), not the whole book. Each address
-   here is the one the scripts fetch (the early script in
-   partials/practice/typing-shell.njk and practice-boot.js), or the
-   preload is wasted. #}
-<script>(function(){try{var q=new URLSearchParams(location.search),f=[],m=q.get("mode");
-if(q.has("challenge"))f.push("/data/challenges.json","/data/words/en-1k.json");
-else if(q.has("lesson")&&/^\d+$/.test(q.get("lesson")))f.push("/data/lessons/"+parseInt(q.get("lesson"),10)+".json","/data/course-order.json","/data/words/en-1k.json");
-else if(q.has("drill"))f.push("/data/drills.json");
-else if(q.has("book")&&!/^custom:/.test(q.get("book")))f.push("/data/books/"+encodeURIComponent(q.get("book"))+"/index.json");
-else if(m==="quote")f.push("/data/quotes.json");
-else if(m==="poem"&&q.has("pid"))f.push("/data/poetry.json");
-else if(m==="parable"&&q.has("pid"))f.push("/data/parables.json");
-else if(m==="idiom"&&q.has("iid"))f.push("/data/idioms.json");
-for(var i=0;i<f.length;i++){var l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href=f[i];document.head.appendChild(l);}}catch(e){}})();</script>
+   it can draw anything. partials/practice/early-data.njk asks for it in
+   the head, beside the stylesheet, so the early script in the shell can
+   draw the title, the caption and (where the address fixes it) the text
+   in the first paint, and practice-boot.js finds it in the browser's
+   cache. A lesson needs only its own small file (src/lesson-item-data.njk)
+   and the course order, and a book page the book's outline and the part
+   of the book that holds its chapter (scripts/lib/book-parts.mjs). #}
 {% include "partials/practice/typing-shell.njk" %}
 
 <script type="module" src="/assets/js/feedback-modal.js?v={{ cssVersion }}"></script>

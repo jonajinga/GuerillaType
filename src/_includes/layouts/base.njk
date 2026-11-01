@@ -79,6 +79,14 @@ document.documentElement.setAttribute("data-theme", t);
    and only for somebody who picks one: look.js adds that family's
    stylesheet at boot, so nobody pays for fonts they never chose. #}
 
+{#- A page's own script for the head, named in its front matter
+    (headScript: "partials/..."). Before the stylesheet, because an
+    inline script after a stylesheet waits for it, and what this one
+    asks for should travel beside the stylesheet, not after it. The
+    typing test asks for the data its text is drawn from
+    (partials/practice/early-data.njk). -#}
+{%- if headScript %}
+{% include headScript %}{% endif %}
 <link rel="stylesheet" href="/assets/css/global.css?v={{ cssVersion }}">
 {#- Data a page's script will fetch first, named in its front matter
     (preloadData: ["/data/quotes.json"]), so the fetch starts with the

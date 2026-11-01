@@ -543,7 +543,8 @@
            meantime (practice-boot.js sets __ttBooted as it starts the
            engine): then this script leaves the surface alone. */
         var get = function (u) {
-          return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); })
+          var pend = window.__ttPend && window.__ttPend[u];
+          return (pend || fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }))
             .then(function (j) { if (window.__ttBooted) throw new Error("late"); return j; });
         };
         var byId = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i]; return null; };
