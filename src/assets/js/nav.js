@@ -271,11 +271,27 @@ function paintInboxCount() {
     readAt = read > born ? read : born;
   }
   const n = dates.filter((d) => d > readAt).length;
+  const what = `${n} unread ${n === 1 ? "announcement" : "announcements"}`;
   doc.querySelectorAll("[data-inbox-count]").forEach((el) => { el.textContent = n ? `${n} new` : ""; el.hidden = !n; });
   doc.querySelectorAll("[data-inbox-dot]").forEach((el) => { el.hidden = !n; });
-  const name = n ? `You, ${n} unread ${n === 1 ? "announcement" : "announcements"}` : null;
-  doc.querySelectorAll("[data-you-button], [data-you-tab]").forEach((el) => {
-    if (name) el.setAttribute("aria-label", name); else el.removeAttribute("aria-label");
+  /* The phone menu's first line says what is new and opens the inbox,
+     so the dot on Menu leads somewhere at a glance. */
+  doc.querySelectorAll("[data-inbox-news]").forEach((el) => {
+    const t = el.querySelector("[data-inbox-news-text]");
+    if (t) t.textContent = n ? `${n} new ${n === 1 ? "announcement" : "announcements"} in your inbox` : "";
+    el.hidden = !n;
+  });
+  // On a computer the dot is on You, whose menu holds the Inbox.
+  doc.querySelectorAll("[data-you-button]").forEach((el) => {
+    if (n) el.setAttribute("aria-label", `You, ${what}`); else el.removeAttribute("aria-label");
+  });
+  // On a phone it is on Menu, the bottom bar's or the header's.
+  doc.querySelectorAll("[data-inbox-menu]").forEach((el) => {
+    if (!("baseLabel" in el.dataset)) el.dataset.baseLabel = el.getAttribute("aria-label") || "";
+    const base = el.dataset.baseLabel;
+    if (n) el.setAttribute("aria-label", `Menu, ${what}`);
+    else if (base) el.setAttribute("aria-label", base);
+    else el.removeAttribute("aria-label");
   });
 }
 function paintProfileLines() { paintYouSummary(); paintInboxCount(); }

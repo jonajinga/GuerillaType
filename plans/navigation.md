@@ -401,7 +401,7 @@ Add the bar on phones and small tablets in portrait, with strict rules for stepp
 
 - Footer pages (About, Blog and the rest) mark no tab.
 - The icon plan's table of meanings must give `circle-user` the one meaning "You". Signing in, inside You, uses `log-in`.
-- **The unread inbox count** shows as a dot on You, with "You, 2 unread announcements" as its name.
+- **The unread inbox count** shows as a dot on Menu, with "Menu, 2 unread announcements" as its name, and the phone menu starts with a line, "2 new announcements in your inbox", that opens the inbox. (Changed on 1 November 2026, at the owner's request that people can find the inbox and see what is new: the dot first sat on You, but You opens the stats page, which has no way to the inbox, while the Inbox is in the menu. The header's Menu button, shown where the bar is not, carries the same dot. On a computer the dot stays on the header's You, whose panel holds the Inbox.)
 - **Pressing the current tab again** goes to that tab's main page if you are deeper in the section, and scrolls to the top if you are already there (smoothly, unless reduced motion is on). This is the iPhone convention, and it makes the back-to-top button unnecessary while the bar shows, so that button hides then.
 
 **The current tab.** Its icon and label take the full text color, the label is semibold, and a tinted pill (56 by 32 px, the small radius of decision 29) sits behind the icon. The other tabs are in the secondary text color, which must pass 4.5:1 in all sixty themes (`check-themes`). Shape and weight change, not only color (WCAG 1.4.1). In Windows High Contrast the pill becomes an outline.

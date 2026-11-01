@@ -294,7 +294,8 @@ console.log("\nD. living with it");
   });
   chk(inset, "its CSS pads the bar and the page by env(safe-area-inset-bottom)");
 
-  /* An unread announcement: the dot, with the count in the name. */
+  /* An unread announcement: the dot on Menu, which holds the Inbox, with
+     the count in the name; You opens the stats page and has neither. */
   await p.evaluate(() => {
     const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [] }];
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
@@ -302,11 +303,23 @@ console.log("\nD. living with it");
   });
   await p.goto(B + "/about/", { waitUntil: "load" });
   const dot = await p.evaluate(() => {
-    const tab = document.querySelector("[data-you-tab]");
+    const tab = document.querySelector('#tab-bar [data-tab="menu"]');
+    const you = document.querySelector("[data-you-tab]");
     const n = (document.getElementById("site-header").getAttribute("data-inbox-dates") || "").split(" ").filter(Boolean).length;
-    return { n, shown: !tab.querySelector("[data-inbox-dot]").hidden, name: tab.getAttribute("aria-label") };
+    const d = tab.querySelector("[data-inbox-dot]");
+    return { n, shown: !!d && !d.hidden && d.getBoundingClientRect().width > 0, name: tab.getAttribute("aria-label"), youDot: !!you.querySelector("[data-inbox-dot]"), youName: you.getAttribute("aria-label") };
   });
-  chk(dot.shown && dot.name === `You, ${dot.n} unread ${dot.n === 1 ? "announcement" : "announcements"}`, "the unread dot on You carries its count in the tab's name", JSON.stringify(dot));
+  chk(dot.shown && dot.name === `Menu, ${dot.n} unread ${dot.n === 1 ? "announcement" : "announcements"}` && !dot.youDot && dot.youName === null, "the unread dot is on Menu, with its count in the tab's name, and not on You", JSON.stringify(dot));
+  await p.tap('#tab-bar [data-tab="menu"]');
+  await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
+  const news = await p.evaluate(() => {
+    const a = document.querySelector("#phone-menu [data-inbox-news]");
+    const r = a && a.getBoundingClientRect();
+    return a ? { hidden: a.hidden, text: a.textContent.replace(/\s+/g, " ").trim(), href: a.getAttribute("href"), inView: r.top >= 0 && r.bottom <= innerHeight, h: Math.round(r.height) } : null;
+  });
+  chk(news && !news.hidden && news.href === "/inbox/" && /^\d+ new announcements? in your inbox$/.test(news.text) && news.inView && news.h >= 44, "the menu it opens shows, without scrolling, a line naming the new announcements that opens the inbox", JSON.stringify(news));
+  await Promise.all([p.waitForURL(/\/inbox\/$/, { timeout: 8000 }).catch(() => {}), p.tap("#phone-menu [data-inbox-news]")]);
+  chk(/\/inbox\/$/.test(p.url()), "and a tap on it opens the inbox", p.url());
   await p.evaluate(() => localStorage.clear());
   await ctx.close();
 }

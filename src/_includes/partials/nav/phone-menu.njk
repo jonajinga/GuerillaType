@@ -23,6 +23,12 @@
       {%- endif %}{% endfor %}{% endfor %}{% endfor %}
     </div>
 
+    {#- Shown only when an announcement is unread (nav.js paintInboxCount),
+        so the dot on Menu leads somewhere in one look. -#}
+    <a class="phone-menu__news" href="/inbox/" data-inbox-news hidden>
+      {% inlineSvg "inbox" %}<span data-inbox-news-text></span>
+    </a>
+
     <button type="button" class="phone-menu__search" data-menu-search>
       {% inlineSvg "search" %}<span>Search</span>
     </button>

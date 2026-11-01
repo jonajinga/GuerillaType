@@ -30,6 +30,20 @@ const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
 
 const ANNOUNCEMENTS = [
   {
+    id: "new-look-and-a-visitors-drill",
+    date: "2026-11-01",
+    title: "A new look, four menus, and a drill from a visitor",
+    body: [
+      "There is a new drill, Top right, suggested by a visitor through the contact page. It works the symbols at the top right of the keyboard, nearly all of them under the right ring finger and pinky, where few home keys are near enough to help you feel the distance. It is on the drills page, and that page has a link for sending a drill of your own.",
+      "Much else has changed since the inbox opened. The site has a new look, ink on paper with flat gray panels, and four menus: Practice, Learn, Library and You. On a phone held upright they sit in a bar along the bottom of the screen, within reach of a thumb, and the Menu there holds search and this inbox.",
+      "The home page is now the typing test itself. A quiet line above the text chooses the test, and the page no longer jumps while it loads or when you start to type. The header stays where it is while you type, and on a phone the test's controls sit in it.",
+      "After a test, the results card fits on one screen. Under Details, the keys that slowed you down show their average time in milliseconds and how often you missed them. Share copies a link to the run, or opens a phone's share menu, and whoever opens the link can type the same test with your run as a second cursor beside theirs.",
+      ACCOUNTS
+        ? "The library is quieter: one row for each book, quote, poem, idiom or fable, and a plainer page for each. Tape, the single line that slides past a still cursor, now works for every test but a ranked run, and the on-screen keyboard is a switch in Settings."
+        : "The library is quieter: one row for each book, quote, poem, idiom or fable, and a plainer page for each. Tape, the single line that slides past a still cursor, now works for every test, and the on-screen keyboard is a switch in Settings.",
+    ],
+  },
+  {
     id: "welcome",
     date: "2026-10-08",
     title: "Welcome to the inbox",

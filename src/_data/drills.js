@@ -220,6 +220,14 @@ export default [
   { id: "finger-r-pinky",  name: "Right pinky finger",    keys: "p;/P:?",
     desc: "Right pinky, the trickiest finger. Outer column with semicolons, colons, slashes.",
     words: [";; ;;", "// //", "p; p; p;", "p/ p/ p/", ";/ /; ;/", "p;p; /p/p", "p:p p:; p?p", "/p/p/p ;p;p;p"] },
+  /* Suggested by a visitor through the contact page on 1 November 2026,
+     as a symbol drill. Their words are kept exactly as sent, cut into
+     pieces after each comma or semicolon so the shuffle moves whole
+     phrases. `keys` lists the keys the drill is for; the words also hold
+     the letters that carry them. */
+  { id: "top-right", name: "Top right", keys: "90-=()_+p[]\\{}|;':\"/?<>",
+    desc: "The symbols at the top right of the keyboard, nearly all under the right ring finger and pinky. Few home keys are near them, so this drill builds a feel for the reach.",
+    words: ["jon,", "[jon];", "pony,", "(pony-pony);", "p - m = pm,", "p + m = pm;", "pom: pom,", "pom;pom;", "kiln | kiln,", "kiln|kiln;", "Jill {Jill},", "Jill [Jill];", "Jon <Jon>,", "\"Jump\"\\Jump,", "Jump/'Jump',", "pump-09,", "pump_0_9,", "Lump? lump. Lump\\lump,", "Lump/lump;", "[{p+p=pp}*p],", "p],", "p[,", "p0,", "p-,", "p_,", "p=,", "p+"] },
 
   // ── Bigram targeted drills
   { id: "bigram-th", name: "Bigram: th", keys: "abcdefghijklmnopqrstuvwxyz ",

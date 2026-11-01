@@ -366,7 +366,7 @@ const customChapterListUrl = () =>
    value ENTERS the page rather than at the analytics call, because
    state.mode alone is echoed by a dozen later events and patching one
    call site would have left the other eleven. Every id the site itself
-   ships passes it: 23 wordlists, 71 drills, every mode, every book slug.
+   ships passes it: 23 wordlists, 72 drills, every mode, every book slug.
    An unknown value behaves exactly as it did before -- "other" resolves
    to no wordlist and no drill, same as the garbage did. */
 const PUBLIC_PARAM = /^[a-z0-9-]{1,80}$/;
