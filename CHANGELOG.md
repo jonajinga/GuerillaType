@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A word-list menu like the header's, keys that show why they slowed you, and no Full screen (2026-11-01)
+
+- The word-list menu in the test bar opens as a panel like the header's menus: a tinted panel, small grey group names, rows that fill on hover, and the chosen list in bold. It keeps the keyboard, typing to jump, and a phone's own picker where the browser has no customizable menu.
+- Keys that slowed you down now come from the run you just typed, and each shows why: its average time in milliseconds, and how often you missed it. The tooltip compares it with the run's average for all your keys, and a line under them gives that average. Spaces are left out, since a pause before a word is reading, not the key.
+- Full screen is gone from More. Your browser's own full screen (F11, or Control, Command and F on a Mac) works on every page.
+
 ## A quieter library (2026-11-01)
 
 - The library's lists are lists now, not tables. Books, quotes, poems, idioms, fables and word lists each show one row per piece: its title, which opens its page, one quiet line under it (the author, a meaning, a source), a check if you have typed it, a heart if it is a favorite, and Type. The expanding rows, the column headings, the Open, Save and Reset buttons on every row and the ▸ ▾ ✓ ♥ characters are gone; the icons are Lucide's.

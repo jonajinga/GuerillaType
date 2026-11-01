@@ -65,7 +65,7 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, full screen, search, typing settings, help and feedback. The on-screen keyboard is turned on in Settings. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, typing settings, help and feedback. The on-screen keyboard is turned on in Settings. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
 
 While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
 

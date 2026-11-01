@@ -129,6 +129,49 @@ body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
 .mode-bar select.mode-bar__select:hover{background:var(--bg-1);color:var(--fg-0)}
 .mode-bar select.mode-bar__select:focus-visible{color:var(--fg-0);outline:2px solid var(--focus);outline-offset:1px}
 .mode-bar__select option,.mode-bar__select optgroup{color:var(--fg-0);background:var(--bg-0)}
+/* Open, the list looks like the header's menus (the owner's request of
+   1 November 2026): a tinted panel with a faint shadow, small grey group
+   names, rows that fill on hover, the chosen list in bold on the fill,
+   and the same chevron, turned while open. A customizable select
+   (appearance: base-select) keeps everything a native one has: the
+   keyboard, type-ahead and the phone's own picker where the browser has
+   no customizable one. A browser without it shows its own list, as it
+   did before. */
+@supports (appearance: base-select) {
+  .mode-bar select.mode-bar__select,
+  .mode-bar select.mode-bar__select::picker(select){appearance:base-select}
+  .mode-bar select.mode-bar__select{display:inline-flex;align-items:center;gap:.3rem;max-width:none}
+  .mode-bar select.mode-bar__select::picker-icon{
+    content:"";width:16px;height:16px;flex:none;background:var(--fg-2);
+    -webkit-mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
+    mask:url(/assets/img/icons/chevron-down.svg) center/contain no-repeat;
+    transition:rotate var(--t-fast) var(--ease);
+  }
+  .mode-bar select.mode-bar__select:open::picker-icon{rotate:180deg}
+  .mode-bar select.mode-bar__select:open{background:var(--bg-1);color:var(--fg-0)}
+  .mode-bar .mode-bar__select::picker(select){
+    border:0;border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);
+    box-shadow:var(--shadow-2);padding:var(--space-2);margin-top:6px;
+    min-width:max(14rem, anchor-size(width));max-height:min(30rem, calc(100dvh - 140px));
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  .mode-bar .mode-bar__select optgroup{
+    display:block;margin:0;padding:0;background:transparent;
+    font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);
+  }
+  .mode-bar .mode-bar__select optgroup::label{display:block;padding:.5rem .75rem .25rem}
+  .mode-bar .mode-bar__select optgroup + optgroup{margin-top:var(--space-1)}
+  .mode-bar .mode-bar__select option{
+    display:flex;align-items:center;min-height:44px;margin:0;padding:0 .75rem;
+    border-radius:var(--radius-sm);background:transparent;color:var(--fg-0);
+    font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;cursor:pointer;
+  }
+  .mode-bar .mode-bar__select option:hover,
+  .mode-bar .mode-bar__select option:focus-visible{background:var(--bg-2);outline:none}
+  .mode-bar .mode-bar__select option:checked{background:var(--bg-2);font-weight:var(--fw-semibold)}
+  .mode-bar .mode-bar__select option::checkmark{display:none}
+  @media (prefers-reduced-motion:reduce){.mode-bar select.mode-bar__select::picker-icon{transition:none}}
+}
 
 /* ---- The phone button: "Time · 30 s" ---- */
 .test-bar__summary{

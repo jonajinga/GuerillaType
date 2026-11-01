@@ -1199,6 +1199,14 @@ async function buildText() {
   return decorated(uniformText(list, 80));
 }
 
+/* This run's own keys: for each expected character, how often it came
+   up, how often it was missed, and the time it took (the gap since the
+   key before it; a gap over two seconds is a pause, not the key, and is
+   left out of the time). Reset as each test starts; read by the results
+   card's "Keys that slowed you down", which shows these numbers. */
+let runKeyStats = {};
+const KEY_PAUSE_MS = 2000;
+
 function startEngine(target) {
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
@@ -1263,8 +1271,15 @@ function startEngine(target) {
   // Wrap the per-keystroke callback so it also drives the live aids:
   // the model still gets every sample, the ticker pushes a green/red
   // cell, and the live keyboard re-highlights the next expected char.
+  runKeyStats = {};
   const onCharShared = (prev, ch, ok, ms, prev2) => {
     model.record(prev, ch, ok, ms, prev2);
+    if (typeof ch === "string" && ch.length === 1) {
+      const e = runKeyStats[ch] || (runKeyStats[ch] = { n: 0, missed: 0, timed: 0, sumMs: 0 });
+      e.n++;
+      if (!ok) e.missed++;
+      if (ms > 0 && ms <= KEY_PAUSE_MS) { e.timed++; e.sumMs += ms; }
+    }
     recordKeystroke(ok, ms);
     // The last-run strip belongs to the gap between runs; the first
     // keystroke of the new one clears it.
@@ -2706,19 +2721,36 @@ document.addEventListener("keydown", (e) => {
    rest of the actions) is in a Details section, closed until the
    person opens it, and open on later runs if they left it open. A new
    personal best is said once, beside the speed. */
+/* The keys that slowed this run down, from its own numbers (runKeyStats):
+   a key typed at least twice, ranked by how often it was missed and how
+   much slower than the run's average key it was (the same weighting as
+   the adaptive model, 0.6 and 0.4), keeping those missed at least once
+   or at least 15% slower than average; eight at most. Spaces and line
+   ends are left out: a pause before a word is reading, not the key. */
+function slowKeysOfRun() {
+  const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 2);
+  const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
+  if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
+  const meanMs = timed.reduce((a, b) => a + b, 0) / timed.length;
+  const sd = Math.sqrt(timed.reduce((a, b) => a + (b - meanMs) ** 2, 0) / timed.length) || 1;
+  const keys = rows.map(([ch, e]) => {
+    const avg = e.timed ? e.sumMs / e.timed : 0;
+    const z = avg ? Math.max(0, Math.min(3, (avg - meanMs) / sd)) / 3 : 0;
+    return { ch, ms: Math.round(avg), n: e.n, missed: e.missed, score: 0.6 * (e.missed / e.n) + 0.4 * z };
+  }).filter((k) => k.missed > 0 || k.ms >= meanMs * 1.15)
+    .sort((a, b) => b.score - a.score || b.ms - a.ms)
+    .slice(0, 8);
+  return { keys, meanMs: Math.round(meanMs) };
+}
+
 function renderResults(r) {
   dropResultsReplay();
-  // Restrict the weak-keys callout to characters that actually appeared
-  // in this run's target. The lifetime perKey store would otherwise
-  // surface keys (e.g. digits) the user never even saw in this run,
-  // which makes the feedback feel broken. Practice weak keys, in
-  // Details, is the place for lifetime weak-key practice.
+  // "Keys that slowed you down" comes from this run's own keys
+  // (slowKeysOfRun), each shown with its time and misses. Practice weak
+  // keys, in Details, is the place for lifetime weak-key practice.
   const targetStr = Array.isArray(r.target) ? r.target.join(" ") : (r.target || "");
-  const inSession = new Set(targetStr.split(""));
-  const weak = model.weakChars(40)
-    .filter(([ch]) => inSession.has(ch))
-    .slice(0, 8)
-    .map(([ch]) => ch);
+  const slowKeys = slowKeysOfRun();
+  const weak = slowKeys.keys;
   const meta = r._meta || {};
   const earned = Array.isArray(r._earnedAchievements) ? r._earnedAchievements : [];
   // Human-readable key labels used in weak-key tooltips. Falls back to
@@ -2918,7 +2950,12 @@ function renderResults(r) {
         ${detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word" data-tip="Your speed on each word. Peaks are fast stretches; dips are where you slowed or stumbled."><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
           <div id="results-words"></div>`, `id="results-words-row"`)}
-        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed most, in this run. Adaptive practice gives you more of them.">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((c) => `<span class="results__weakkey" data-tip="You were slow on '${htmlEscape(keyLabel(c))}', or missed it, in this run.">${htmlEscape(keyLabel(c))}</span>`).join("")}</div></div></div>` : ""}
+        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel" data-tip="The keys you were slowest on, or missed, in this run, each with its average time. Adaptive practice gives you more of them.">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
+          const name = htmlEscape(keyLabel(k.ch));
+          const miss = k.missed ? `Missed ${k.missed} of ${k.n} times.` : `Typed ${k.n} times, never missed.`;
+          const time = k.ms ? `${k.ms} ms on average, against ${slowKeys.meanMs} ms for all your keys.` : "";
+          return `<span class="results__weakkey" data-tip="'${name}': ${time} ${miss}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+        }).join("")}</div><p class="results__weakavg">All your keys averaged ${slowKeys.meanMs} ms in this run.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
@@ -3640,17 +3677,12 @@ function closeMoreMenu(returnFocus) {
   pinPage(false);
   if (returnFocus) moreBtn.focus({ preventScroll: true });
 }
-/* The labels that depend on the moment: Pause or Resume, Full screen
-   or Leave full screen. */
+/* The labels that depend on the moment: Pause or Resume, and tape.
+   (Full screen was here until 1 November 2026; the owner removed it:
+   the browser's own, F11, works on every page.) */
 function syncMoreMenu() {
   if (engine) paintPauseButton(engine);
   syncTapeControls();
-  const fs = document.getElementById("tt-fullscreen");
-  if (fs) {
-    const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    fs.querySelector(".more-menu__label").textContent = on ? "Leave full screen" : "Full screen";
-    fs.hidden = !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-  }
 }
 if (moreBtn && moreMenu) {
   moreBtn.addEventListener("click", () => { if (moreMenu.hidden) openMoreMenu(false); else closeMoreMenu(false); });
@@ -3681,7 +3713,6 @@ if (moreBtn && moreMenu) {
     if (e.target.closest("#tt-more-menu, #tt-more")) return;
     closeMoreMenu(false);
   });
-  document.addEventListener("fullscreenchange", syncMoreMenu);
 }
 
 /* The on-screen keyboard is off by default everywhere (decision 39) and

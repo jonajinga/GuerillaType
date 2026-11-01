@@ -26,6 +26,11 @@
         presses Next test.
      G. (at 1440x900) A failed run and a run too short to count keep
         their own words: what happened, that it was not saved, no Share.
+     H. (at 1440x900) Keys that slowed you down come from this run and
+        show why (the owner's request of 1 November 2026): a key typed
+        slowly carries its time in ms, a key missed says how often, the
+        tooltip names the run's average, and so does the line under
+        them.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -269,6 +274,43 @@ for (const size of [
   }
 
   chk(errs.length === 0, `${size.name}: no page errors`, errs.join(" | "));
+  await ctx.close();
+}
+
+/* H. The keys that slowed this run down, with their evidence. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target);
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  /* Every "o" slow, and every third "e" first mistyped then fixed. */
+  let eSeen = 0;
+  for (const ch of t) {
+    if (ch === "e" && eSeen++ % 3 === 0) { await p.keyboard.type("x"); await p.keyboard.press("Backspace"); }
+    await p.waitForTimeout(ch === "o" ? 450 : 80);
+    await p.keyboard.type(ch);
+  }
+  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  const row = await p.evaluate(() => {
+    const keys = [...document.querySelectorAll(".results__weakkey")].map((k) => ({
+      key: k.querySelector(".results__weakkey-key")?.textContent.trim(),
+      ms: k.querySelector(".results__weakkey-ms")?.textContent.trim(),
+      missed: k.querySelector(".results__weakkey-miss")?.textContent.trim() || "",
+      tip: k.dataset.tip || "",
+    }));
+    return { keys, avg: document.querySelector(".results__weakavg")?.textContent.trim() || "" };
+  });
+  const o = row.keys.find((k) => k.key === "o");
+  const e = row.keys.find((k) => k.key === "e");
+  const hasO = t.includes("o"), hasE = (t.match(/e/g) || []).length >= 2;
+  chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
+  chk(!hasE || (e && /^\d+ missed$/.test(e.missed) && /Missed \d+ of \d+ times/.test(e.tip)), "H. a key missed says how often", JSON.stringify(e || row));
+  chk(row.keys.every((k) => /against \d+ ms for all your keys/.test(k.tip)), "H. each tooltip names the run's average", JSON.stringify(row.keys.map((k) => k.tip)));
+  chk(/^All your keys averaged \d+ ms in this run\.$/.test(row.avg), "H. and the line under them says it too", row.avg);
+  chk(row.keys.every((k) => k.key && k.key.trim() !== ""), "H. no space or line end is listed: a pause before a word is reading", JSON.stringify(row.keys.map((k) => k.key)));
   await ctx.close();
 }
 

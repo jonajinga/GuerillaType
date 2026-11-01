@@ -279,89 +279,9 @@ new MutationObserver(syncBrandMarkTheme).observe(document.documentElement, {
   attributes: true, attributeFilter: ["data-theme"],
 });
 
-// ── Fullscreen toggle ────────────────────────────────────────────
-// Uses the standard Fullscreen API. The button's icons swap via the
-// fullscreenchange event so the indicator stays accurate even when
-// the user exits via Esc or F11. Fails silently when the API is
-// unavailable (some embedded browsers / iframes).
-//
-// Browsers exit fullscreen on every cross-document navigation, so we
-// persist the user's intent in sessionStorage. On the next page load
-// the first user interaction (click, key, touch) re-enters fullscreen
-// -- we can't do it automatically since requestFullscreen requires a
-// fresh user gesture. The flag is cleared whenever the user exits
-// fullscreen on purpose (button click or Esc).
-const FS_INTENT_KEY = "tt:fullscreen-intent";
-function fsIsActive() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
-}
-function fsRequest(root) {
-  const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen;
-  if (!fn) return Promise.reject(new Error("no-api"));
-  try {
-    const p = fn.call(root);
-    return (p && typeof p.then === "function") ? p : Promise.resolve();
-  } catch (e) { return Promise.reject(e); }
-}
-function fsExit() {
-  const fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen;
-  if (fn) try { fn.call(document); } catch {}
-}
-window.toggleFullscreen = function () {
-  if (fsIsActive()) {
-    try { sessionStorage.removeItem(FS_INTENT_KEY); } catch {}
-    fsExit();
-  } else {
-    try { sessionStorage.setItem(FS_INTENT_KEY, "1"); } catch {}
-    fsRequest(document.documentElement).catch(() => {
-      try { sessionStorage.removeItem(FS_INTENT_KEY); } catch {}
-    });
-  }
-};
-function syncFullscreenIcon() {
-  const btn = document.getElementById("header-fullscreen");
-  if (!btn) return;
-  const isFs = fsIsActive();
-  btn.setAttribute("aria-label", isFs ? "Exit fullscreen" : "Toggle fullscreen");
-  btn.setAttribute("title", isFs ? "Exit fullscreen" : "Fullscreen (F11 also works)");
-}
-function onFullscreenChange() {
-  // Same-page exit (Esc, F11, programmatic exit) -- clear the intent
-  // flag. Cross-document navigation exits don't fire this event on
-  // the current document, so the flag survives the page transition
-  // for the restore step below to pick up.
-  if (!fsIsActive()) {
-    try { sessionStorage.removeItem(FS_INTENT_KEY); } catch {}
-  }
-  syncFullscreenIcon();
-}
-document.addEventListener("fullscreenchange", onFullscreenChange);
-document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+// Full screen is the browser's own (F11): the site's button, and the
+// More menu item that called it, were removed on 1 November 2026.
 
-// Restore fullscreen on the next user interaction if the previous
-// page had it active. Safe to call multiple times -- the listeners
-// are one-shot.
-(function restoreFullscreenIntent() {
-  let want = false;
-  try { want = sessionStorage.getItem(FS_INTENT_KEY) === "1"; } catch {}
-  if (!want || fsIsActive()) return;
-  function attempt(e) {
-    // Don't grab fullscreen on Esc -- user is trying to escape.
-    if (e && e.type === "keydown" && e.key === "Escape") { cleanup(); return; }
-    cleanup();
-    fsRequest(document.documentElement).catch(() => {
-      try { sessionStorage.removeItem(FS_INTENT_KEY); } catch {}
-    });
-  }
-  function cleanup() {
-    window.removeEventListener("pointerdown", attempt, true);
-    window.removeEventListener("keydown", attempt, true);
-    window.removeEventListener("touchstart", attempt, true);
-  }
-  window.addEventListener("pointerdown", attempt, true);
-  window.addEventListener("keydown", attempt, true);
-  window.addEventListener("touchstart", attempt, true);
-})();
 
 // ── Back to top ──────────────────────────────────────────────────
 const back = document.getElementById("back-to-top");

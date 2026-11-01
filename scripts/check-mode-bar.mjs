@@ -29,8 +29,9 @@
      I. Ready at once: with every module blocked, the page still shows
         the text and the cursor, no "Loading" and no blur; on a phone no
         "Tap here" bubble.
-     J. More is a menu: pause, end the test, auto-advance, full screen,
-        typing settings, how it works, feedback; Escape closes it and
+     J. More is a menu: pause, end the test, auto-advance, search,
+        typing settings, how it works, feedback (no full screen since 1
+        November 2026); Escape closes it and
         returns to its button.
      K. When a run ends the results card takes the text's place, and
         Enter starts the next test.
@@ -317,6 +318,22 @@ for (const path of ["/", "/practice/"]) {
   await p.reload({ waitUntil: "load" });
   await ready(p);
 
+  // I2. The word list, open, looks like the header's menus (the owner's
+  //     request of 1 November 2026): a customizable select, a tinted
+  //     panel with no border, the chosen list in bold.
+  {
+    const look = await p.evaluate(() => {
+      const sel = document.getElementById("tt-wordlist");
+      if (!CSS.supports("appearance", "base-select")) return { skip: true };
+      const panel = getComputedStyle(sel, "::picker(select)");
+      const cur = sel.options[sel.selectedIndex];
+      return { app: getComputedStyle(sel).appearance, bg: panel.backgroundColor, border: panel.borderTopWidth,
+        want: getComputedStyle(document.querySelector(".section-panel")).backgroundColor, bold: Number(getComputedStyle(cur).fontWeight) };
+    });
+    chk(look.skip || (look.app === "base-select" && look.bg === look.want && look.border === "0px" && look.bold >= 600),
+      "I2. the word list opens as a panel like the header's menus", JSON.stringify(look));
+  }
+
   // J. More.
   await p.click("#tt-more");
   const menu = await p.evaluate(() => {
@@ -327,9 +344,10 @@ for (const path of ["/", "/practice/"]) {
       focus: document.activeElement.closest("#tt-more-menu") ? document.activeElement.textContent.trim() : null,
     };
   });
-  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Typing settings", "menuitem:How it works", "menuitem:Send feedback"];
+  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Search", "menuitem:Typing settings", "menuitem:How it works", "menuitem:Send feedback"];
   chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
-  chk(want.every((w) => menu.items.includes(w)) && menu.items.some((i) => /Full screen/.test(i)), "J. holding pause, end test, auto-advance, full screen, typing settings, how it works and feedback", menu.items.join(", "));
+  chk(want.every((w) => menu.items.includes(w)), "J. holding pause, end test, auto-advance, search, typing settings, how it works and feedback", menu.items.join(", "));
+  chk(!menu.items.some((i) => /full screen/i.test(i)), "J. and no Full screen: the browser's own (F11) works on every page (the owner, 1 November 2026)", menu.items.join(", "));
   chk(!!menu.focus, "J. focus moves into it", menu.focus);
   await p.keyboard.press("ArrowDown");
   await p.keyboard.press("Escape");
