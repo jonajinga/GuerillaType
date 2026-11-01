@@ -163,7 +163,7 @@ function paintBests(bests, verified, handle) {
     inline.classList.add("u-bests__src-inline");
     name.append(inline);
     const wpm = document.createElement("td"); wpm.textContent = fmt(r.wpm); wpm.dataset.col = "wpm";
-    const acc = document.createElement("td"); acc.textContent = r.acc == null ? "–" : fmtAcc(r.acc); acc.dataset.col = "acc";
+    const acc = document.createElement("td"); acc.textContent = r.acc == null ? "" : fmtAcc(r.acc); acc.dataset.col = "acc";
     const src = document.createElement("td"); src.append(tag(r.kind));
     if (r.proof && handle) src.append(" ", watchButton(r.proof, handle));
     tr.append(name, wpm, acc, src);
@@ -221,11 +221,11 @@ function paintActivity(activity) {
     const n = d ? d.sessions : 0;
     return n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
   };
-  const tip = (iso, d) => `<strong>${iso}</strong><br>${d ? `${d.sessions} session${d.sessions === 1 ? "" : "s"}` : "No activity"}`;
+  const tip = (iso, d) => `<strong>${iso}</strong><br>${d ? `${d.sessions} ${d.sessions === 1 ? "test" : "tests"}` : "No activity"}`;
   renderContribution($("u-activity"), daily, { view: "year", anchorIso: localDayIso(new Date()), levelOf: level, tipOf: tip });
   $("u-activity-sum").textContent = days
-    ? `${fmt(sessions)} session${sessions === 1 ? "" : "s"} on ${fmt(days)} day${days === 1 ? "" : "s"} in the last year. Recorded in the owner’s browser.`
-    : "No sessions published for the last year.";
+    ? `${fmt(sessions)} ${sessions === 1 ? "test" : "tests"} on ${fmt(days)} day${days === 1 ? "" : "s"} in the last year. Recorded in the owner’s browser.`
+    : "No tests published for the last year.";
 }
 
 async function boot() {

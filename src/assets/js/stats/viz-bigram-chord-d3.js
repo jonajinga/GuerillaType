@@ -89,7 +89,7 @@ export async function renderBigramChordD3(svg, perBigram, perTrigram, opts = {})
     .each(function (g) {
       const t = model.nodeTotals[g.index];
       const el = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      el.textContent = `'${keyLabel(t.key)}' — ${t.out} samples leaving, ${t.in} arriving`;
+      el.textContent = `'${keyLabel(t.key)}': ${t.out} samples leaving, ${t.in} arriving`;
       this.appendChild(el);
     });
 

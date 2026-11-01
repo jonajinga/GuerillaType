@@ -187,15 +187,15 @@ Challenges are practice tests with concrete goals: each has a target speed and a
 - **Sprint:** 60 seconds, 60 wpm, 95% accuracy.
 - **Marathon:** 5 minutes, 50 wpm, 96%.
 - **100 Words / 500 Words:** endurance.
-- **Quote Chase:** type a literary quote at speed.
-- **Mountain Climb:** words get progressively harder as you climb.
-- **Pangram Run:** every letter in the alphabet, in one sentence.
-- **Numbers Gauntlet:** numbers only.
-- **Punctuation Gauntlet:** apostrophes, hyphens, periods.
-- **Code Mode:** function, const, return.
+- **Quote chase:** type a literary quote at speed.
+- **Mountain climb:** words get progressively harder as you climb.
+- **Pangram run:** every letter in the alphabet, in one sentence.
+- **Numbers gauntlet:** numbers only.
+- **Punctuation gauntlet:** apostrophes, hyphens, periods.
+- **Code mode:** function, const, return.
 - **Zen:** no goal, no end.
 
-There are {{ challenges.length }} in all. The rest include five speed tiers, each 60 seconds, from Bronze (40 wpm at 92%) to Diamond (130 wpm at 98%); endurance runs as long as the Hour of Power; and precision runs such as Perfect 100, Stop on Error and No Backspace. If you are new to them, start with Sprint. Then work the precision runs while your accuracy is under 95%, the speed tiers once it is steady, and the endurance runs when a one-minute test goes well but a five-minute one does not.
+There are {{ challenges.length }} in all. The rest include five speed tiers, each 60 seconds, from Bronze (40 wpm at 92%) to Diamond (130 wpm at 98%); endurance runs as long as the Hour of power; and precision runs such as Perfect 100, Stop on error and No backspace. If you are new to them, start with Sprint. Then work the precision runs while your accuracy is under 95%, the speed tiers once it is steady, and the endurance runs when a one-minute test goes well but a five-minute one does not.
 
 Open the [challenges page](/challenges/) to see goals and your current bests.
 

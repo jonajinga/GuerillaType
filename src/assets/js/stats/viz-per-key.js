@@ -18,7 +18,7 @@ export function renderPerKey(svg, perKey, opts = {}) {
 
   if (!top.length) {
     const t = el("text", { x: W / 2, y: 24, "text-anchor": "middle", class: "chart__tick" });
-    t.textContent = "Type a few sessions to see per-key data";
+    t.textContent = "Type a few tests to see the stats for each key";
     svg.appendChild(t);
     return;
   }

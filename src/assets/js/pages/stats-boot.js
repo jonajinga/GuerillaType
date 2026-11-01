@@ -306,7 +306,7 @@ function renderMissedWords() {
         <span class="missed-word__bar" aria-hidden="true">
           <span class="missed-word__bar-fill" style="width:${pct}%"></span>
         </span>
-        <span class="missed-word__count" data-tip="Times missed across all sessions"><strong>${r.n}</strong> miss${r.n === 1 ? "" : "es"}</span>
+        <span class="missed-word__count" data-tip="Times missed across all your tests"><strong>${r.n}</strong> miss${r.n === 1 ? "" : "es"}</span>
         <span class="missed-word__age muted">${ago}</span>
       </li>
     `;
@@ -375,7 +375,7 @@ const bests = profile.modeBests || {};
 const keys = Object.keys(bests).sort();
 if (!keys.length) {
   mb.classList.add("stats-empty");
-  mb.innerHTML = "Personal bests appear here after you complete a session in any mode.";
+  mb.innerHTML = "Personal bests appear here after you finish a test in any mode.";
 } else {
   mb.innerHTML = keys.map((k) => {
     const b = bests[k];
@@ -548,7 +548,7 @@ async function settleReplays() {
     if (!s || !s.id || !s.at) continue;
     if (!newest || String(s.at) > String(newest.at)) newest = s;
   }
-  if (!newest) return "no sessions";
+  if (!newest) return "no runs";
   /* Read before the freshness test, not after it. list() is also
      where engine/replay-store.js catches up with records written
      before its text cap existed, and a /stats/ visit is the one

@@ -178,7 +178,7 @@ if (root) {
   }
 
   function renderTable(rows) {
-    const labelCol2 = kind === "idiom" ? "Meaning" : "Author";
+    const labelCol2 = kind === "idiom" ? "Meaning" : kind === "parable" ? "Source" : "Author";
     const progress = getCorpusProgress(kind);
     const doneCount = rows.filter((it, ix) => !!progress[it.id || `r${ix}`]).length;
     const totalDone = Object.keys(progress).length;
@@ -221,7 +221,12 @@ if (root) {
 
   function rowMarkup(it, ix) {
     const title = rowTitle(it);
-    const second = kind === "idiom" ? (it.meaning || "—") : ([it.author, it.year].filter(Boolean).join(" · ") || "—");
+    /* Parables carry a source, not an author ("Aesop's Fables"); the
+       note in brackets about the translation is left for the page. An
+       empty cell stays empty: a dash is read aloud as "dash". */
+    const second = kind === "idiom" ? (it.meaning || "")
+      : kind === "parable" ? String(it.source || "").replace(/\s*\([^)]*\)\s*$/, "")
+      : [it.author, it.year].filter(Boolean).join(" · ");
     const len = (it.text || "").length;
     const id = it.id || `r${ix}`;
     const isOpen = expanded.has(id);

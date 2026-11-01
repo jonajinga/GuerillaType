@@ -52,7 +52,7 @@ export async function renderPerFingerD3(svg, perFinger) {
       .attr("x", W / 2).attr("y", H / 2)
       .attr("text-anchor", "middle")
       .attr("class", "chart__tick")
-      .text("Type a session or two -- per-finger stats appear here.");
+      .text("Type a test or two and the stats for each finger appear here.");
     return;
   }
 
@@ -112,5 +112,5 @@ export async function renderPerFingerD3(svg, perFinger) {
     .attr("y", H - 6)
     .attr("text-anchor", "middle")
     .attr("class", "chart__tick")
-    .text("Error rate (%) -- bar color encodes avg keystroke ms (cool = fast, warm = slow)");
+    .text("Error rate (%). The color of a bar is its average press time: cool is fast, warm is slow.");
 }

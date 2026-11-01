@@ -107,16 +107,16 @@ const read = () => p.evaluate(() => {
   };
 });
 
-console.log("\n## Three hundred sessions, a third of them old records");
+console.log("\n## Three hundred runs, a third of them old records");
 const THREE = synth(300);
 await seed(THREE);
 let g = await read();
 chk(g.rows === 50, "the first page holds fifty rows", String(g.rows));
-chk(/^300 sessions$/.test(g.count), "the count names every session", g.count);
-chk(g.pageInfo === "1–50 of 300", "the pager says where we are", g.pageInfo);
+chk(/^300 runs$/.test(g.count), "the count names every run", g.count);
+chk(g.pageInfo === "1 to 50 of 300", "the pager says where we are, in words and not with a dash", g.pageInfo);
 chk(g.sortState.join() === "at:descending", "sorted newest first by default", g.sortState.join());
 chk(g.first && g.first[0].length > 6, "the first row carries a date", String(g.first && g.first[0]));
-chk(g.cs.some((c) => c === "—") && g.cs.some((c) => /\d+ \/ \d+ \/ \d+ \/ \d+/.test(c)), "old rows show a dash for the character counts, new rows the four numbers", g.cs.slice(0, 4).join(" | "));
+chk(g.cs.some((c) => c === "not kept") && g.cs.some((c) => /\d+ \/ \d+ \/ \d+ \/ \d+/.test(c)), "old rows say the character counts were not kept (no dash, which a screen reader reads as \"dash\"), new rows show the four numbers", g.cs.slice(0, 4).join(" | "));
 chk(g.bars >= 4, "the histogram has bars", String(g.bars));
 chk(/wpm per bar/.test(g.histNote), "and says how wide a bar is", g.histNote);
 chk(g.pbs >= 0, "best markers are drawn without error");
@@ -124,12 +124,12 @@ chk(g.pbs >= 0, "best markers are drawn without error");
 console.log("\n## Paging");
 await p.click("#history-root [data-page-next]");
 g = await read();
-chk(g.pageInfo === "51–100 of 300", "next page", g.pageInfo);
+chk(g.pageInfo === "51 to 100 of 300", "next page", g.pageInfo);
 const prevDisabled = await p.$eval("#history-root [data-page-prev]", (b) => b.disabled);
 chk(prevDisabled === false, "previous is enabled off the first page");
 await p.click("#history-root [data-page-prev]");
 g = await read();
-chk(g.pageInfo === "1–50 of 300", "and back", g.pageInfo);
+chk(g.pageInfo === "1 to 50 of 300", "and back", g.pageInfo);
 
 console.log("\n## Sorting");
 await p.click("#history-root [data-sort=\"wpm\"]");
@@ -144,15 +144,15 @@ await p.click("#history-root [data-sort=\"at\"]");
 console.log("\n## Filters");
 await p.selectOption("#history-root [data-filter=\"mode\"]", "time");
 g = await read();
-chk(g.modes.every((m) => m === "time") && /^75 of 300 sessions$/.test(g.count), "mode filter: 75 timed runs", g.count);
+chk(g.modes.every((m) => m === "time") && /^75 of 300 runs$/.test(g.count), "mode filter: 75 timed runs", g.count);
 await p.selectOption("#history-root [data-filter=\"len\"]", "d:30");
 g = await read();
-chk(/^25 of 300 sessions$/.test(g.count), "length filter narrows to the 30-second runs", g.count);
+chk(/^25 of 300 runs$/.test(g.count), "length filter narrows to the 30-second runs", g.count);
 await p.selectOption("#history-root [data-filter=\"len\"]", "");
 await p.selectOption("#history-root [data-filter=\"mode\"]", "words");
 await p.selectOption("#history-root [data-filter=\"len\"]", "w:50");
 g = await read();
-chk(/^50 of 300 sessions$/.test(g.count), "a words length comes from the link record: 75 word runs, a third of them old records without one", g.count);
+chk(/^50 of 300 runs$/.test(g.count), "a words length comes from the link record: 75 word runs, a third of them old records without one", g.count);
 await p.click("#history-root [data-history-clear]");
 await p.selectOption("#history-root [data-filter=\"lang\"]", "de-1k");
 g = await read();
@@ -175,7 +175,7 @@ g = await read();
 chk(g.bars >= 1, "the histogram follows the filter", String(g.bars));
 await p.click("#history-root [data-history-clear]");
 g = await read();
-chk(/^300 sessions$/.test(g.count), "clear restores every row", g.count);
+chk(/^300 runs$/.test(g.count), "clear restores every row", g.count);
 
 console.log("\n## Presets");
 await p.selectOption("#history-root [data-filter=\"mode\"]", "quote");
@@ -190,10 +190,10 @@ let stored = await p.evaluate(async () => {
 chk(Array.isArray(stored) && stored.length === 1 && stored[0].name === "Quotes" && stored[0].f.mode === "quote", "and stored in preferences.historyPresets through the profile API", JSON.stringify(stored));
 await p.click("#history-root [data-history-clear]");
 g = await read();
-chk(/^300 sessions$/.test(g.count), "cleared");
+chk(/^300 runs$/.test(g.count), "cleared");
 await p.selectOption("#history-root [data-preset-pick]", "0");
 g = await read();
-chk(/^75 of 300 sessions$/.test(g.count) && g.modes.every((m) => m === "quote"), "picking the preset applies its filter", g.count);
+chk(/^75 of 300 runs$/.test(g.count) && g.modes.every((m) => m === "quote"), "picking the preset applies its filter", g.count);
 await p.click("#history-root [data-preset-delete]");
 g = await read();
 chk(!g.presetOptions.includes("Quotes"), "delete removes it", g.presetOptions.join());
@@ -220,14 +220,14 @@ console.log("\n## Picking \"none\" is no preset at all (it used to apply, and ar
 await seed(THREE, [{ name: "German only", f: { lang: "de-1k" } }, { name: "Timed", f: { mode: "time" } }, { name: "Old zen", f: { mode: "zen" } }]);
 await p.selectOption("#history-root [data-preset-pick]", "1");
 g = await read();
-chk(/^75 of 300 sessions$/.test(g.count), "the second preset applies", g.count);
+chk(/^75 of 300 runs$/.test(g.count), "the second preset applies", g.count);
 await p.selectOption("#history-root [data-preset-pick]", "");
 g = await read();
 const noneState = await p.evaluate(() => ({
   del: document.querySelector("#history-root [data-preset-delete]").disabled,
   lang: document.querySelector("#history-root [data-filter=\"lang\"]").value,
 }));
-chk(/^75 of 300 sessions$/.test(g.count) && noneState.lang === "", "picking none leaves the table as it was, not filtered to the first preset", `${g.count} lang=${noneState.lang}`);
+chk(/^75 of 300 runs$/.test(g.count) && noneState.lang === "", "picking none leaves the table as it was, not filtered to the first preset", `${g.count} lang=${noneState.lang}`);
 chk(noneState.del === true, "and Delete is disabled");
 await p.click("#history-root [data-preset-delete]", { force: true }).catch(() => {});
 stored = await p.evaluate(async () => {
@@ -253,7 +253,7 @@ let zen = await p.evaluate(() => {
   const sel = document.querySelector("#history-root [data-filter=\"mode\"]");
   return { value: sel.value, label: sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : "", count: document.querySelector("#history-root [data-history-count]").textContent };
 });
-chk(zen.value === "zen" && /no sessions/.test(zen.label) && /^0 of 300/.test(zen.count), "a preset for a mode with no kept runs shows that mode in its dropdown, marked as having none", JSON.stringify(zen));
+chk(zen.value === "zen" && /no runs/.test(zen.label) && /^0 of 300/.test(zen.count), "a preset for a mode with no kept runs shows that mode in its dropdown, marked as having none", JSON.stringify(zen));
 await p.selectOption("#history-root [data-filter=\"len\"]", "d:30");
 zen = await p.evaluate(() => ({ value: document.querySelector("#history-root [data-filter=\"mode\"]").value, count: document.querySelector("#history-root [data-history-count]").textContent }));
 chk(zen.value === "zen" && /^0 of 300/.test(zen.count), "and changing another filter keeps that condition rather than dropping it", JSON.stringify(zen));
@@ -270,10 +270,10 @@ const pager = await p.evaluate(() => ({
   histLabel: document.querySelector("#history-root [data-histogram]").getAttribute("aria-label"),
   histItems: document.querySelectorAll("#history-root [data-histogram-list] li").length,
 }));
-chk(pager.info === "251–300 of 300" && pager.focused, "pressing Next to the last page moves the focus to Previous instead of dropping it", JSON.stringify(pager));
+chk(pager.info === "251 to 300 of 300" && pager.focused, "pressing Next to the last page moves the focus to Previous instead of dropping it", JSON.stringify(pager));
 chk(pager.role === "status", "the page range is announced");
 chk(pager.nameAttr === null, "the Save as field takes its name from its visible label");
-chk(/sessions/.test(pager.histLabel) && pager.histItems > 0, "the histogram's bars are listed for a screen reader", `${pager.histLabel} / ${pager.histItems}`);
+chk(/\d+ runs?,/.test(pager.histLabel) && pager.histItems > 0, "the histogram's bars are listed for a screen reader", `${pager.histLabel} / ${pager.histItems}`);
 
 console.log("\n## CSV export");
 await p.selectOption("#history-root [data-filter=\"mode\"]", "time");
@@ -291,11 +291,11 @@ chk(lines.length === 76, "75 filtered rows, every page, not just the one on scre
 chk(lines.slice(1).every((l) => l.split(",")[3] === "time"), "every exported row is a timed run");
 chk(lines.some((l) => /,4,3,5,/.test(l)) && lines.some((l) => /,,,,/.test(l)), "character counts where kept, blanks where not");
 
-console.log("\n## A thousand sessions");
+console.log("\n## A thousand runs");
 const ms = await seed(synth(1000));
 g = await read();
-chk(/^1000 sessions$/.test(g.count), "all thousand are counted", g.count);
-chk(g.rows === 50 && g.pageInfo === "1–50 of 1000", "and paged", g.pageInfo);
+chk(/^1000 runs$/.test(g.count), "all thousand are counted", g.count);
+chk(g.rows === 50 && g.pageInfo === "1 to 50 of 1000", "and paged", g.pageInfo);
 chk(ms < 8000, `the page is interactive in under eight seconds (${ms} ms)`);
 const t0 = Date.now();
 await p.click("#history-root [data-sort=\"acc\"]");
@@ -304,7 +304,7 @@ await p.selectOption("#history-root [data-filter=\"mode\"]", "lesson");
 g = await read();
 const t1 = Date.now() - t0;
 chk(t1 < 2000, `a sort and a filter over a thousand rows take under two seconds (${t1} ms)`);
-chk(/^250 of 1000 sessions$/.test(g.count), "and the filter is right", g.count);
+chk(/^250 of 1000 runs$/.test(g.count), "and the filter is right", g.count);
 
 console.log("\n## Keyboard: the sort headers are buttons, the filters are labelled fields");
 const a11y = await p.evaluate(() => {

@@ -25,7 +25,10 @@
      H. every other page and template, front matter and macro
         arguments included;
      I. the catalogs: challenge, drill, word-list, lesson, stage and
-        achievement names and descriptions.
+        achievement names and descriptions;
+     J. every string a reader sees in the stats, sync, leaderboard and
+        account scripts (1 November 2026): not only their messages, as
+        in F, but their table cells, tooltips, empty states and labels.
    Public-domain texts, quotes, lesson texts, word lists and the like are
    never checked: they are typed as their authors wrote them. A phrase
    that only looks like a broken rule (a sign-in session, a proper name)
@@ -86,6 +89,8 @@ const ALLOWED = [
   "Sessions may be ended",                    // terms: sign-ins may be ended
   "No cookies for tracking, sessions, or",    // guide, privacy (no session cookie when signed out)
   "every profile copy, every session, every link", // privacy: what deleting an account deletes
+  "could not be reached to confirm this session", // account panel: the sign-in could not be checked
+  "Ends your session on every device",        // account panel: Sign out everywhere
   // An analytics visit, in Umami's own words, on the privacy page.
   "Umami uses anonymous hash-based session keys",
   // Proper names and real file names, spelled as their owners spell them.
@@ -306,6 +311,24 @@ console.log("\nI. the catalogs");
   chk(items.length > 1000, `catalog names and descriptions are read (${items.length})`);
   area("challenges, drills, word lists, lessons, stages and achievements keep the voice", items);
   if (REPORT) for (const [where, text] of items) { const pr = problems(text); if (pr.length) console.log(`        ${where} :: ${pr.join(", ")} :: ${text.slice(0, 200)}`); }
+}
+
+console.log("\nJ. the stats, sync, leaderboard and account scripts");
+{
+  /* Every string in these scripts that reads as words, not only the
+     messages F reads: a table cell, a tooltip, an empty state. A class
+     list ("btn btn--small session-row__share") is code, not copy. */
+  const files = walk("src/assets/js").filter((p) => p.endsWith(".js") && (/\/(sync|lb|viz|stats|auth)\//.test(p)
+    || /\/(account|pages\/account-panel|pages\/leaderboards-boot|pages\/ranked-run|pages\/stats-boot|pages\/u-boot)\.js$/.test(p)));
+  const classList = (t) => /^[\w-]+(?:\s+[\w-]+)*$/.test(t.trim()) && /__|--/.test(t);
+  const items = files.flatMap((p) => strings(read(p)).filter(isCopy).filter((t) => !classList(t)).map((t) => [p.replace("src/assets/js/", ""), htmlText(t)]));
+  chk(files.length >= 30 && items.length > 300, `their strings are read (${items.length} in ${files.length} files)`);
+  area("what they show keeps the voice", items);
+  /* A dash alone in a cell or a tooltip ("—" where there is no number)
+     is not a sentence, so the rules above never see it; a screen reader
+     reads it aloud as "dash". An empty cell, or a word, says it better. */
+  const lone = files.flatMap((p) => strings(read(p)).filter((t) => /^\s*[—–]\s*$/.test(t)).map(() => p.replace("src/assets/js/", "")));
+  chk(lone.length === 0, "no dash stands alone for a missing value", lone.join(", "));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
