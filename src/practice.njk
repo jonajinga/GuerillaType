@@ -11,8 +11,9 @@ preloadPractice: true
    modules deep. Fetching it now, while the page loads, takes that wait
    off the first paint of the text (a lesson's heading painted at six
    seconds on a phone). The script's own fetch then finds it ready. A
-   lesson and a challenge draw on the English 1k list as well, and a
-   lesson's number comes from the course order. A book page needs only
+   lesson and a challenge draw on the English 1k list as well; a lesson
+   needs only its own small file (src/lesson-item-data.njk) and the
+   course order, not the list of all 500. A book page needs only
    the book's outline and the part of the book that holds its chapter
    (eleventy.config.js writes both), not the whole book. Each address
    here is the one the scripts fetch (the early script in
@@ -20,7 +21,7 @@ preloadPractice: true
    preload is wasted. #}
 <script>(function(){try{var q=new URLSearchParams(location.search),f=[],m=q.get("mode");
 if(q.has("challenge"))f.push("/data/challenges.json","/data/words/en-1k.json");
-else if(q.has("lesson"))f.push("/data/lessons.json","/data/course-order.json","/data/words/en-1k.json");
+else if(q.has("lesson")&&/^\d+$/.test(q.get("lesson")))f.push("/data/lessons/"+parseInt(q.get("lesson"),10)+".json","/data/course-order.json","/data/words/en-1k.json");
 else if(q.has("drill"))f.push("/data/drills.json");
 else if(q.has("book")&&!/^custom:/.test(q.get("book")))f.push("/data/books/"+encodeURIComponent(q.get("book"))+"/index.json");
 else if(m==="quote")f.push("/data/quotes.json");

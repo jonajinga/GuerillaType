@@ -612,6 +612,12 @@ export default function (eleventyConfig) {
 
   // kbd paired shortcode
   eleventyConfig.addPairedShortcode("kbd", (content) => `<kbd>${content}</kbd>`);
+  /* A lesson's own data file (src/lesson-item-data.njk): the record as
+     /data/lessons.json has it, and its number in the course. */
+  eleventyConfig.addFilter("lessonRecord", (lesson, order) => {
+    const i = Array.isArray(order) ? order.indexOf(Number(lesson.id)) : -1;
+    return Object.assign({}, lesson, { n: i >= 0 ? i + 1 : null });
+  });
   /* An inline script, minified at build: {% minscript %}...{% endminscript %}
      around the body of a <script>. The typing test's inline scripts
      (partials/practice/typing-shell.njk) are in every load of "/" and

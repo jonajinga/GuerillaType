@@ -199,6 +199,46 @@ export async function getLesson(id) {
   return list.find((l) => l.id === n) || null;
 }
 
+/* One lesson from its own file, /data/lessons/<id>.json (src/
+   lesson-item-data.njk): the same record, plus its number in the course
+   (n), at half a kilobyte where the whole list is 148 KB. The practice
+   page reads this one; it falls back to the whole list when the file
+   cannot be had. */
+const _lessonById = new Map();
+export async function getLessonById(id) {
+  const n = parseInt(id, 10);
+  if (!Number.isFinite(n)) return null;
+  if (_lessonById.has(n)) return _lessonById.get(n);
+  try {
+    const res = await fetch(`/data/lessons/${n}.json`, { cache: "default" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const lesson = await res.json();
+    if (!lesson || lesson.id !== n) throw new Error("not that lesson");
+    _lessonById.set(n, lesson);
+    return lesson;
+  } catch {
+    return getLesson(n);
+  }
+}
+
+/* Every lesson id in teaching order, from /data/course-order.json (2 KB,
+   written from the same courseOrder() at build time), falling back to
+   working it out from the whole list. */
+let _orderCache = null;
+export async function loadCourseOrder() {
+  if (_orderCache) return _orderCache;
+  try {
+    const res = await fetch("/data/course-order.json", { cache: "default" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const order = await res.json();
+    if (!Array.isArray(order) || !order.length) throw new Error("empty");
+    _orderCache = order.map(Number);
+  } catch {
+    _orderCache = await loadCourse();
+  }
+  return _orderCache;
+}
+
 /* Every lesson id in teaching order (engine/course.js). */
 export async function loadCourse() {
   return courseOrder((await loadLessons()).map((l) => l.id));

@@ -21,7 +21,7 @@ import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from
 import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "../engine/quotes.js";
-import { getLesson, lessonText, loadCourse } from "../engine/lesson-text.js";
+import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar } from "../viz/live-keyboard.js";
@@ -1022,12 +1022,14 @@ async function buildText() {
     return textToParagraphs(customText.cleanForDisplay(segments[idx], item));
   }
   if (state.mode === "lesson") {
-    const lesson = await getLesson(state.lessonId);
+    /* The lesson's own small file and the course order (2 KB), not the
+       whole list of 500 lessons. */
+    const [lesson, order] = await Promise.all([getLessonById(state.lessonId), loadCourseOrder()]);
     if (!lesson) return "Lesson not found.";
     /* Kept for the lesson header, the "Lesson n passed" strip and the
        Next lesson link, which all go by the course, not the id. */
     state._lesson = lesson;
-    state._course = await loadCourse();
+    state._course = order;
     const list = await loadWordlist("en-1k");
     // Pure-adaptive lesson (no key restriction): bias across the whole
     // wordlist via the engine's adaptive model.
@@ -2119,7 +2121,7 @@ async function applyAdvance(action) {
       url = `/practice/?book=${encodeURIComponent(state.bookSlug)}&ch=${action.ch}&page=${action.page}`;
     }
   } else if (action.kind === "lesson") {
-    const lesson = await getLesson(action.id);
+    const lesson = await getLessonById(action.id);
     if (!lesson) return false;
     state.lessonId = action.id;
     state.mode = "lesson";
