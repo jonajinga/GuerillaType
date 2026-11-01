@@ -144,7 +144,7 @@ bindSetting(setSmoothCaret, "smoothCaret");
    further down, bindStopOnError(). */
 const PREF_BOOLS = [
   "forgiveErrors", "spaceSkipsWords",
-  "singleKeyShortcutsOff",   // the ? key; WCAG 2.1.4
+  "singleKeyShortcutsOff",   // the ? and / keys; WCAG 2.1.4
   /* Test behaviour card. */
   "lazyMode", "strictSpace", "blindMode",
   "ignoreCapitalization", "skipPunctuation",

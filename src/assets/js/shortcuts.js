@@ -31,6 +31,7 @@ const SHORTCUTS = [
     { keys: ["Shift", "?"], desc: "Open this shortcuts overlay" },
     { keys: ["Ctrl", "/"], desc: "Open this shortcuts overlay (alternate)" },
     { keys: ["Ctrl", "K"], desc: "Open site search" },
+    { keys: ["/"], desc: "Open site search, on pages without a typing test" },
     { keys: ["Esc"], desc: "Close any open overlay or modal" },
     { keys: [ALT_LABEL, "T"], desc: "Toggle day / night theme" },
   ]},
@@ -111,6 +112,18 @@ document.addEventListener("keydown", (e) => {
 
   // Cmd/Ctrl+K opens site search palette.
   if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey) && !e.altKey) {
+    e.preventDefault(); e.stopPropagation();
+    if (window.openSearch) window.openSearch();
+    return;
+  }
+
+  /* "/" opens search as well, as on many sites, wherever it cannot be
+     meant as typing: not in a field or a list, not on a page with a
+     typing test or a game (where any key goes to the text, and "/" may
+     be its first character), not over an open dialog, and not with the
+     one-key shortcuts turned off (WCAG 2.1.4). */
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !editable && tag !== "SELECT" && !singleKeyOff()
+      && !document.getElementById("tt-input") && !document.getElementById("game-input") && !document.querySelector("dialog[open]")) {
     e.preventDefault(); e.stopPropagation();
     if (window.openSearch) window.openSearch();
     return;

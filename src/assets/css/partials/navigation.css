@@ -118,10 +118,13 @@
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
 .header-button .icon{width:20px;height:20px}
+/* Search: an icon below 1024 px; from there a quiet field-like button,
+   one tinted fill holding the icon, the word and the shortcut, with no
+   outline and no key cap drawn around the shortcut. */
 .header-search__label,.header-search__key{display:none}
 .header-search__key{
-  font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);
-  padding:.1rem .4rem;border-radius:var(--radius-sm);background:var(--bg-2);border:0;box-shadow:none;
+  font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);letter-spacing:.02em;
+  padding:0;border:0;border-radius:0;background:none;box-shadow:none;
 }
 .header-theme{display:none}
 .header-menu{display:none}
@@ -133,8 +136,9 @@
 }
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
-  .header-search{padding:0 .5rem 0 .75rem;background:var(--bg-1);min-width:11rem;justify-content:flex-start}
+  .header-search{gap:.5rem;padding:0 .875rem 0 .75rem;background:var(--bg-1);min-width:12rem;justify-content:flex-start}
   .header-search:hover{background:var(--bg-2)}
+  .header-search .icon{width:18px;height:18px;color:var(--fg-2)}
   .header-search__label{display:inline;color:var(--fg-2)}
   .header-search__key{display:inline;margin-left:auto}
 }
@@ -210,6 +214,61 @@
 @media (forced-colors:active){
   .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
   .section-nav__button[aria-current="true"]::after{background:CanvasText}
+  /* Fills are dropped in forced colors; a field-like button keeps its shape. */
+  .phone-menu__search{border:1px solid ButtonText}
+}
+@media (forced-colors:active) and (min-width:1024px){
+  .header-search{border:1px solid ButtonText}
+}
+
+/* ---- A tab's sheet (Library) ----
+   Rises from the bottom edge in the bar's own fill, with the same 48 px
+   rows as the phone menu. The <dialog> is only the box the sheet sits
+   in, so a tap on the dimmed page lands on it and closes it (nav.js). */
+.tab-sheet{
+  position:fixed;inset:auto 0 0 0;
+  width:100%;max-width:none;max-height:calc(100dvh - 48px);
+  margin:0;padding:0;border:0;background:transparent;color:var(--fg-0);
+  overflow:visible;
+}
+.tab-sheet::backdrop{background:rgba(0,0,0,.35)}
+html:has(.tab-sheet[open]){overflow:hidden}
+.tab-sheet__inner{
+  max-width:40rem;margin:0 auto;
+  max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
+  padding:var(--space-1) max(var(--space-3), env(safe-area-inset-right)) calc(var(--space-3) + env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+  background:var(--bg-1);border-top:1px solid var(--rule-soft);
+  border-radius:var(--radius) var(--radius) 0 0;box-shadow:var(--shadow-2);
+  touch-action:pan-y;
+}
+@media (prefers-reduced-motion:no-preference){
+  .tab-sheet[open] .tab-sheet__inner{animation:tab-sheet-in var(--t-fast) var(--ease)}
+}
+@keyframes tab-sheet-in{from{transform:translateY(100%)}to{transform:none}}
+.tab-sheet__handle{display:block;width:36px;height:4px;margin:var(--space-2) auto var(--space-1);border-radius:var(--radius-pill);background:var(--rule)}
+.tab-sheet__top{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:var(--space-3)}
+.tab-sheet__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.tab-sheet__title:focus{outline:none}
+.tab-sheet__title:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:2px}
+.tab-sheet__close{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border:0;border-radius:var(--radius);
+  background:transparent;color:var(--fg-1);cursor:pointer;
+}
+.tab-sheet__close .icon{width:22px;height:22px}
+.tab-sheet__close:hover{background:var(--bg-2);color:var(--fg-0)}
+.tab-sheet__list{margin:0;padding:0;list-style:none}
+.tab-sheet__link{
+  display:flex;align-items:center;min-height:48px;padding:0 var(--space-3);
+  border-radius:var(--radius);color:var(--fg-0);text-decoration:none;
+  font-family:var(--font-sans);font-size:1rem;
+}
+.tab-sheet__link:hover{background:var(--bg-2);color:var(--fg-0)}
+.tab-sheet__link[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
+@media (forced-colors:active){
+  .tab-sheet__inner{border:1px solid CanvasText}
+  .tab-sheet__handle{background:CanvasText}
+  .tab-sheet__link[aria-current="page"]{outline:2px solid CanvasText;outline-offset:-2px}
 }
 
 /* ---- The phone menu ---- */
@@ -258,7 +317,7 @@ html:has(.phone-menu[open]){overflow:hidden}
 .phone-menu__action--primary:hover{background:var(--accent-deep);color:var(--bg-0)}
 .phone-menu__search{
   display:flex;align-items:center;gap:.6rem;width:100%;min-height:48px;margin-top:var(--space-3);padding:0 var(--space-3);
-  border:1px solid var(--rule);border-radius:var(--radius);
+  border:0;border-radius:var(--radius);
   background:var(--bg-1);color:var(--fg-2);cursor:pointer;
   font-family:var(--font-sans);font-size:1rem;text-align:left;
 }
@@ -329,6 +388,7 @@ html:has(.phone-menu[open]){overflow:hidden}
   .phone-menu__close:hover,
   .phone-menu__row:not(:has(> [aria-current])):hover,
   .phone-menu__switch:hover,.phone-menu__install:hover,
+  .tab-sheet__close:hover,.tab-sheet__link:not([aria-current]):hover,
   .section-panel__row:not(:has(> [aria-current])):hover{background:transparent}
   .tab-bar__tab:not([aria-current]):not([aria-expanded="true"]):hover{color:var(--fg-2)}
 }
@@ -341,5 +401,5 @@ body.is-embedded .tab-bar{display:none!important}
 
 /* ---- Printing: no navigation on paper ---- */
 @media print{
-  .tab-bar,.phone-menu,.section-panel,.site-header__tools{display:none!important}
+  .tab-bar,.tab-sheet,.phone-menu,.section-panel,.site-header__tools{display:none!important}
 }

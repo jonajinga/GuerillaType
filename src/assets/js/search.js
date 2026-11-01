@@ -1,12 +1,24 @@
-/* Site search — powers two surfaces:
-   (The sections are the navigation's: Practice, Learn, Library, You,
-   and More for the footer's pages. Every place the menus name also
-   arrives from /data/search-pages.json with the menus' own section and
-   the old description words, so a page is found by a word its menu
-   link no longer shows.)
-   1. A modal palette (Cmd/Ctrl+K from anywhere) with up to 12 quick hits.
-   2. The dedicated /search/ page with full-page card results, grouped
-      by kind, no truncation. Activated when #search-page-input exists. */
+/* Site search: the dialog (Ctrl K or ⌘K, "/" on pages without a
+   typing test, or the header's Search) and the /search/ page
+   (plans/navigation.md, section 12; the owner's request of 1 November
+   for a quiet search, fast to type into).
+
+   The dialog is a field and nothing else until something is typed;
+   then a list of up to twelve results under it, each a title and one
+   line saying what it is, and "See all results" for the page. A
+   combobox over a listbox: focus stays in the field, Up and Down move
+   the highlighted result (aria-activedescendant), Enter opens it,
+   Shift+Enter opens the search page, Escape closes, and focus goes back
+   to what opened it. The list has a fixed height once shown, so results
+   arriving late (the texts load on first use) never move anything.
+
+   What is searched: every page (the hand-written PAGES below, then the
+   generated /data/search-pages.json, which also gives each place the
+   menus name its section, Practice, Learn, Library, You or More, and the
+   old description words), and every quote, book, poem, idiom and fable,
+   each opening its own page. Long texts match only where they hold the
+   words as typed; titles, authors and sections also match letters in
+   order, so "chrstmas" still finds A Christmas Carol. */
 
 const PAGES = [
   { title: "Practice page", url: "/practice/", section: "Practice" },
@@ -26,7 +38,7 @@ const PAGES = [
   { title: "Books", url: "/library/", section: "Library" },
   { title: "Idioms", url: "/idioms/", section: "Library" },
   { title: "Poetry", url: "/poetry/", section: "Library" },
-  { title: "Fables & parables", url: "/parables/", section: "Library" },
+  { title: "Fables and parables", url: "/parables/", section: "Library" },
   { title: "Word lists", url: "/wordlists/", section: "Library" },
   { title: "English 1k", url: "/wordlists/en-1k/", section: "Library" },
   { title: "English 5k", url: "/wordlists/en-5k/", section: "Library" },
@@ -80,189 +92,251 @@ const PAGES = [
   { title: "Contact", url: "/contact/", section: "More" },
 ];
 
-let modal = null;
-let input = null;
-let resultsEl = null;
-let allResults = [];
-let activeIdx = 0;
-let corpus = null;
+/* How many results the dialog lists; the search page lists them all. */
+const SHOWN = 12;
+/* A loose match (letters in order, not side by side) is tried only on a
+   field this short: on a sentence nearly any word would match. */
+const LOOSE_MAX = 40;
+/* The kinds, in the order the search page groups them, with the names
+   of its group headings. */
+const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Poem", "Poems"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
+
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const low = (s) => String(s || "").toLowerCase();
+const short = (t, n) => {
+  const s = String(t || "").replace(/\s+/g, " ").trim();
+  return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s;
+};
+
+/* ---------------------------------------------------------------- *
+ * The index                                                          *
+ * ---------------------------------------------------------------- */
+/* One entry per result: what it shows (title, a line saying what it is,
+   and on the search page a short excerpt), where it goes, and the
+   fields it is matched on, each [text in lower case, weight, loose?].
+   Pages are read afresh at each search, since their sections and words
+   arrive with the texts; the texts join the index once loaded. */
+let extraPages = [];
+let texts = [];
+let loading = null;
+let loaded = false;
+const allPages = () => PAGES.concat(extraPages);
+
+const pageEntry = (p) => ({
+  kind: "Page", title: p.title, sub: p.section || "", url: p.url, alias: !!p.alias,
+  f: [[low(p.title), 1, true], [low(p.section), 0.5, true]], kw: low(p.keywords),
+});
+
+function textEntries({ quotes, library, idioms, parables, poetry }) {
+  const out = [];
+  const by = (...parts) => parts.filter(Boolean).join(" · ");
+  /* sub: what it is beyond its kind (an author and a year, a source, a
+     meaning); the dialog puts the kind in front, the page's groups say it. */
+  for (const q of quotes) out.push({
+    kind: "Quote", title: q.text, sub: q.author || "", url: `/quotes/${encodeURIComponent(q.id)}/`,
+    f: [[low(q.text), 1, false], [low(q.author), 1, true]], mult: 0.7,
+  });
+  /* A book's author alone: the index's "year" is often the date Project
+     Gutenberg released the e-text, not when the book came out (the book
+     page takes its year from _data/bookMeta.js). */
+  for (const b of library) out.push({
+    kind: "Book", title: b.title, sub: b.author || "", url: `/library/${encodeURIComponent(b.slug)}/`,
+    f: [[low(b.title), 1, true], [low(b.author), 1, true]],
+  });
+  for (const p of poetry) out.push({
+    kind: "Poem", title: p.title, sub: by(p.author, p.year), body: short(p.text, 200), url: `/poetry/${encodeURIComponent(p.id)}/`,
+    f: [[low(p.title), 1, true], [low(p.author), 1, true], [low(p.text), 0.3, false]],
+  });
+  for (const p of parables) out.push({
+    kind: "Fable", title: p.title, sub: p.source || "Aesop", body: short(p.text, 200), url: `/parables/${encodeURIComponent(p.id)}/`,
+    f: [[low(p.title), 1, true], [low(p.text), 1, false]],
+  });
+  for (const i of idioms) out.push({
+    kind: "Idiom", title: i.text, sub: i.meaning || "", url: `/idioms/${encodeURIComponent(i.id)}/`,
+    f: [[low(i.text), 1, true], [low(i.meaning), 1, false]],
+  });
+  return out;
+}
+
+/* The texts and the generated pages, fetched once, on the first sign
+   that search is wanted (a hover over or focus on Search, or opening
+   it). The pages are searchable before they arrive. */
+function loadTexts() {
+  if (loading) return loading;
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  loading = Promise.all(["/data/quotes.json", "/data/library.json", "/data/idioms.json", "/data/parables.json", "/data/poetry.json", "/data/search-pages.json"].map(get))
+    .then(([quotes, library, idioms, parables, poetry, generated]) => {
+      const list = (v) => (Array.isArray(v) ? v : []);
+      const byUrl = new Map(PAGES.map((p) => [p.url, p]));
+      /* A navigation entry for an address PAGES already has gives it the
+         menu's section and its words, and is not listed twice. */
+      for (const n of list(generated)) {
+        if (!n || !n.nav || !byUrl.has(n.url)) continue;
+        const p = byUrl.get(n.url);
+        p.section = n.section;
+        p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
+      }
+      extraPages = list(generated).filter((p) => p && p.title && p.url && !byUrl.has(p.url));
+      texts = textEntries({ quotes: list(quotes), library: list(library), idioms: list(idioms), parables: list(parables), poetry: list(poetry) });
+      loaded = true;
+    });
+  return loading;
+}
+
+/* ---------------------------------------------------------------- *
+ * Matching                                                           *
+ * ---------------------------------------------------------------- */
+/* 100 for a field that starts with the words, 50 to 80 for one that
+   holds them (earlier is better), 10 for a short field holding their
+   letters in order, else 0. */
+function fieldScore(n, h, loose) {
+  if (!h) return 0;
+  const i = h.indexOf(n);
+  if (i === 0) return 100;
+  if (i > 0) return 50 + Math.max(0, 30 - i);
+  if (!loose || h.length > LOOSE_MAX) return 0;
+  let k = 0;
+  for (const c of h) { if (c === n[k]) k++; if (k === n.length) return 10; }
+  return 0;
+}
+function search(q) {
+  const n = low(q).trim();
+  if (!n) return [];
+  const out = [];
+  for (const e of allPages().map(pageEntry).concat(texts)) {
+    let s = 0;
+    for (const [h, w, loose] of e.f) s += w * fieldScore(n, h, loose);
+    /* The old description words count only as a whole phrase. */
+    if (e.kw && e.kw.includes(n)) s += 40;
+    if (s > 0) out.push({ ...e, score: s * (e.mult || 1) });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out;
+}
+
+/* ---------------------------------------------------------------- *
+ * The dialog                                                         *
+ * ---------------------------------------------------------------- */
+let modal = null, input = null, panel = null, listbox = null, none = null, status = null, seeAll = null;
+let shown = [];
+let active = -1;
+let statusTimer = 0;
+
+function searchIcon() {
+  const svg = document.querySelector("#header-search svg");
+  return svg ? svg.outerHTML : "";
+}
 
 function build() {
   if (modal) return modal;
   const el = document.createElement("dialog");
   el.id = "site-search";
   el.className = "site-search";
-  el.setAttribute("aria-label", "Site search");
+  el.setAttribute("aria-label", "Search");
   el.innerHTML = `
     <div class="site-search__head">
-      <span class="site-search__icon" aria-hidden="true">⌕</span>
-      <input type="search" class="site-search__input" aria-label="Search the site" placeholder="Search pages, quotes, books, idioms, poetry…" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <kbd class="site-search__esc">Esc</kbd>
+      ${searchIcon()}
+      <input type="search" class="site-search__input" id="site-search-input" role="combobox" aria-expanded="false" aria-controls="site-search-results" aria-autocomplete="list" aria-label="Search the site" placeholder="Search the site" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus>
+      <button type="button" class="site-search__close">Close</button>
     </div>
-    <div class="site-search__results" role="listbox" aria-label="Search results"></div>
-    <div class="site-search__foot">
-      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-      <span><kbd>Enter</kbd> open</span>
-      <a class="site-search__see-all" href="/search/">See all results →</a>
+    <div class="site-search__panel" hidden>
+      <div class="site-search__results" id="site-search-results" role="listbox" aria-label="Results"></div>
+      <p class="site-search__none" hidden></p>
+      <div class="site-search__foot"><a class="site-search__see-all" href="/search/">See all results</a></div>
     </div>
+    <p class="sr-only" role="status" aria-live="polite"></p>
   `;
   document.body.appendChild(el);
   input = el.querySelector(".site-search__input");
-  resultsEl = el.querySelector(".site-search__results");
-  const seeAll = el.querySelector(".site-search__see-all");
-  input.addEventListener("input", () => render());
-  input.addEventListener("keydown", onInputKey);
+  panel = el.querySelector(".site-search__panel");
+  listbox = el.querySelector(".site-search__results");
+  none = el.querySelector(".site-search__none");
+  status = el.querySelector("[role=status]");
+  seeAll = el.querySelector(".site-search__see-all");
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", onKey);
+  el.querySelector(".site-search__close").addEventListener("click", () => el.close());
+  /* A click on the dimmed page around the dialog lands on the dialog. */
   el.addEventListener("click", (e) => { if (e.target === el) el.close(); });
-  el.addEventListener("close", () => { input.value = ""; });
-  seeAll.addEventListener("click", (e) => {
-    const q = (input.value || "").trim();
-    if (q) { e.preventDefault(); window.location.href = `/search/?q=${encodeURIComponent(q)}`; }
+  el.addEventListener("close", () => {
+    input.value = "";
+    render();
+    document.documentElement.style.removeProperty("--search-vh");
+  });
+  listbox.addEventListener("mousemove", (e) => {
+    const row = e.target.closest(".site-search__row");
+    if (row) setActive(Number(row.dataset.idx), false);
+  });
+  listbox.addEventListener("click", (e) => {
+    const row = e.target.closest(".site-search__row");
+    // A new tab or window is the browser's business; leave it alone.
+    if (!row || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (goTo(row.getAttribute("href"))) e.preventDefault();
   });
   modal = el;
   return el;
 }
 
-/* Pages generated at build time (every word list and keyboard layout,
-   from /data/search-pages.json, see src/search-pages.njk). They sit
-   behind the hand-written PAGES so the curated entries keep their
-   order in the empty-query lists, and a URL PAGES already has is not
-   added twice. */
-let extraPages = [];
-const allPages = () => PAGES.concat(extraPages);
-
-async function loadCorpus() {
-  if (corpus) return corpus;
-  try {
-    const [quotes, library, idioms, parables, poetry, generated] = await Promise.all([
-      fetch("/data/quotes.json").then((r) => r.json()).catch(() => []),
-      fetch("/data/library.json").then((r) => r.json()).catch(() => []),
-      fetch("/data/idioms.json").then((r) => r.json()).catch(() => []),
-      fetch("/data/parables.json").then((r) => r.json()).catch(() => []),
-      fetch("/data/poetry.json").then((r) => r.json()).catch(() => []),
-      fetch("/data/search-pages.json").then((r) => r.json()).catch(() => []),
-    ]);
-    const byUrl = new Map(PAGES.map((p) => [p.url, p]));
-    const list = Array.isArray(generated) ? generated : [];
-    /* A navigation entry for an address PAGES already has gives it the
-       menu's section and its words, and is not listed twice. */
-    for (const n of list) {
-      if (!n || !n.nav || !byUrl.has(n.url)) continue;
-      const p = byUrl.get(n.url);
-      p.section = n.section;
-      p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
-    }
-    const known = new Set(PAGES.map((p) => p.url));
-    extraPages = list.filter((p) => p && p.title && p.url && !known.has(p.url));
-    corpus = { quotes, library, idioms, parables, poetry };
-  } catch { corpus = { quotes: [], library: [], idioms: [], parables: [], poetry: [] }; }
-  return corpus;
-}
-
-function score(needle, hay) {
-  if (!needle) return 1;
-  const h = String(hay || "").toLowerCase();
-  const n = needle.toLowerCase();
-  if (h.includes(n)) {
-    if (h.startsWith(n)) return 100;
-    return 50 + Math.max(0, 30 - h.indexOf(n));
-  }
-  let i = 0;
-  for (const c of h) { if (c === n[i]) i++; if (i === n.length) return 10; }
-  return 0;
-}
-
-/* The old description words count only as whole substrings: a loose
-   letter-by-letter match over a line of words would match nearly any
-   query. */
-function wordScore(needle, words) {
-  if (!needle || !words) return 0;
-  return String(words).toLowerCase().includes(needle.toLowerCase()) ? 40 : 0;
-}
-
-function search(q) {
-  const out = [];
-  for (const p of allPages()) {
-    const s = score(q, p.title) + 0.5 * score(q, p.section) + wordScore(q, p.keywords);
-    if (s > 0) out.push({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: s });
-  }
-  if (corpus) {
-    for (const it of corpus.quotes) {
-      const s = score(q, it.text) + score(q, it.author || "");
-      if (s > 0) out.push({ kind: "Quote", title: it.author || "Quote", sub: "", body: it.text, url: `/practice/?mode=quote&qid=${encodeURIComponent(it.id)}`, score: s * 0.7 });
-    }
-    for (const it of corpus.library) {
-      const s = score(q, it.title) + score(q, it.author || "");
-      if (s > 0) out.push({ kind: "Book", title: it.title, sub: it.author + (it.year ? " · " + it.year : ""), body: it.summary || "", url: "/library/", score: s });
-    }
-    for (const it of corpus.idioms) {
-      const s = score(q, it.text) + score(q, it.meaning || "");
-      if (s > 0) out.push({ kind: "Idiom", title: it.text, sub: "", body: it.meaning || "", url: "/idioms/", score: s });
-    }
-    for (const it of corpus.parables) {
-      const s = score(q, it.title) + score(q, it.text);
-      if (s > 0) out.push({ kind: "Fable", title: it.title, sub: it.source || "Aesop", body: shortText(it.text, 220), url: "/parables/", score: s });
-    }
-    for (const it of corpus.poetry) {
-      const s = score(q, it.title) + score(q, it.author || "") + 0.3 * score(q, it.text);
-      if (s > 0) out.push({ kind: "Poem", title: it.title, sub: it.author + (it.year ? " · " + it.year : ""), body: shortText(it.text, 220), url: "/poetry/", score: s });
-    }
-  }
-  out.sort((a, b) => b.score - a.score);
-  return out;
-}
-
-function shortText(t, n = 80) {
-  const s = String(t || "").replace(/\s+/g, " ").trim();
-  return s.length > n ? s.slice(0, n) + "…" : s;
-}
+/* The line under a result's title: a page's section; for a text, its
+   kind and then what else is known ("Quote · Robert Frost"). */
+const meta = (r) => (r.kind === "Page" ? r.sub : [r.kind, r.sub].filter(Boolean).join(" · "));
 
 function render() {
+  if (!modal) return;
   const q = input.value.trim();
-  const allHits = q ? search(q) : PAGES.slice(0, 12).map((p) => ({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: 1 }));
-  allResults = allHits.slice(0, 12);
-  activeIdx = 0;
-  if (!allResults.length) {
-    resultsEl.innerHTML = `<p class="site-search__empty">No matches.</p>`;
+  seeAll.href = q ? `/search/?q=${encodeURIComponent(q)}` : "/search/";
+  if (!q) {
+    shown = [];
+    active = -1;
+    panel.hidden = true;
+    listbox.innerHTML = "";
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    announce("");
     return;
   }
-  resultsEl.innerHTML = allResults.map((r, i) => `
-    <a class="site-search__row${i === 0 ? " is-active" : ""}" href="${r.url}" data-idx="${i}" role="option">
-      <span class="site-search__kind">${escapeHtml(r.kind)}</span>
-      <span class="site-search__body">
-        <span class="site-search__title">${escapeHtml(r.title)}</span>
-        ${r.sub ? `<span class="site-search__sub">${escapeHtml(r.sub)}</span>` : ""}
-        ${r.body ? `<span class="site-search__excerpt">${escapeHtml(r.body)}</span>` : ""}
-      </span>
-    </a>
-  `).join("");
-  resultsEl.querySelectorAll(".site-search__row").forEach((row, i) => {
-    row.addEventListener("mouseenter", () => setActive(i));
-    row.addEventListener("click", (e) => {
-      // A new tab or window is the browser's business; leave it alone.
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (goTo(row.getAttribute("href"))) e.preventDefault();
-    });
-  });
+  const all = search(q);
+  shown = all.slice(0, SHOWN);
+  active = shown.length ? 0 : -1;
+  panel.hidden = false;
+  listbox.innerHTML = shown.map((r, i) => `<a class="site-search__row" id="site-search-opt-${i}" role="option" aria-selected="${i === active}" tabindex="-1" href="${esc(r.url)}" data-idx="${i}"><span class="site-search__title">${esc(r.title)}</span>${meta(r) ? `<span class="site-search__sub">${esc(meta(r))}</span>` : ""}</a>`).join("");
+  none.hidden = shown.length > 0;
+  none.textContent = shown.length ? "" : (loaded ? `Nothing matches "${q}". Try another word.` : "Searching…");
+  input.setAttribute("aria-expanded", shown.length ? "true" : "false");
+  if (active >= 0) input.setAttribute("aria-activedescendant", `site-search-opt-${active}`);
+  else input.removeAttribute("aria-activedescendant");
+  listbox.scrollTop = 0;
+  if (loaded) announce(all.length ? `${all.length} ${all.length === 1 ? "result" : "results"}` : "No results");
 }
 
-function setActive(i) {
-  if (i < 0 || i >= allResults.length) return;
-  activeIdx = i;
-  resultsEl.querySelectorAll(".site-search__row").forEach((r, idx) => r.classList.toggle("is-active", idx === i));
-  const active = resultsEl.querySelector(".site-search__row.is-active");
-  if (active) active.scrollIntoView({ block: "nearest" });
+/* Said once typing pauses, not at every key. */
+function announce(text) {
+  clearTimeout(statusTimer);
+  if (!text) { status.textContent = ""; return; }
+  statusTimer = setTimeout(() => { status.textContent = text; }, 500);
 }
 
-function onInputKey(e) {
-  if (e.key === "ArrowDown") { e.preventDefault(); setActive((activeIdx + 1) % allResults.length); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); setActive((activeIdx - 1 + allResults.length) % allResults.length); }
-  else if (e.key === "Enter") {
+function setActive(i, scroll = true) {
+  if (i < 0 || i >= shown.length || i === active) return;
+  const rows = listbox.querySelectorAll(".site-search__row");
+  if (rows[active]) rows[active].setAttribute("aria-selected", "false");
+  active = i;
+  rows[i].setAttribute("aria-selected", "true");
+  input.setAttribute("aria-activedescendant", rows[i].id);
+  if (scroll) rows[i].scrollIntoView({ block: "nearest" });
+}
+
+function onKey(e) {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!shown.length) return;
     e.preventDefault();
-    if (e.shiftKey) {
-      const q = (input.value || "").trim();
-      if (q) { window.location.href = `/search/?q=${encodeURIComponent(q)}`; return; }
-    }
-    const r = allResults[activeIdx];
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    setActive((active + step + shown.length) % shown.length);
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (e.shiftKey && q) { window.location.href = `/search/?q=${encodeURIComponent(q)}`; return; }
+    const r = shown[active];
     if (r && !goTo(r.url)) window.location.href = r.url;
   } else if (e.key === "Escape") {
     e.preventDefault();
@@ -270,9 +344,16 @@ function onInputKey(e) {
   }
 }
 
-function escapeHtml(s){return String(s == null ? "" : s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+/* On a phone the dialog covers the screen; its height follows the
+   visible part of it, so the list ends above the phone's keyboard. */
+function fitToViewport() {
+  const vv = window.visualViewport;
+  if (!vv || !modal || !modal.open || !window.matchMedia("(max-width: 767px)").matches) return;
+  document.documentElement.style.setProperty("--search-vh", `${Math.round(vv.height)}px`);
+}
+if (window.visualViewport) window.visualViewport.addEventListener("resize", fitToViewport);
 
-/* Where a picked result goes. Closes the palette first, every time.
+/* Where a picked result goes. Closes the dialog first, every time.
    For a result on ANOTHER page that is housekeeping (the page is about
    to unload) and the caller navigates as before; goTo answers false.
 
@@ -307,27 +388,33 @@ function goTo(url) {
   return true;
 }
 
-window.openSearch = async function () {
+window.openSearch = function () {
   const el = build();
-  if (!el.open) el.showModal();
-  loadCorpus().then(() => render());
+  if (!el.open) {
+    el.showModal();
+    fitToViewport();
+  }
+  input.focus();
+  if (!loaded) loadTexts().then(render);
   render();
-  setTimeout(() => input.focus(), 30);
 };
 
-/* ────────────────────────────────────────────────────────────────────
-   Dedicated /search/ page — full-page interface with grouped cards.
-   ─────────────────────────────────────────────────────────────────── */
+/* The texts start loading the moment search looks wanted, so results
+   are complete by the time the first word is typed. */
+for (const b of document.querySelectorAll("#header-search, [data-menu-search]")) {
+  for (const ev of ["pointerenter", "focus", "touchstart"]) b.addEventListener(ev, () => { loadTexts(); }, { once: true, passive: true });
+}
 
+/* ---------------------------------------------------------------- *
+ * The /search/ page                                                  *
+ * ---------------------------------------------------------------- */
 const pageInput = document.getElementById("search-page-input");
 const pageOut = document.getElementById("search-page-results");
 const pageSummary = document.getElementById("search-page-summary");
 
 if (pageInput && pageOut) {
-  const KINDS = ["Page", "Quote", "Book", "Poem", "Fable", "Idiom"];
   const params = new URLSearchParams(location.search);
-  const initial = params.get("q") || "";
-  pageInput.value = initial;
+  pageInput.value = params.get("q") || "";
 
   const renderPage = () => {
     const q = pageInput.value.trim();
@@ -336,46 +423,34 @@ if (pageInput && pageOut) {
        the "Keyboard layouts" entry already lists, and counting them
        made the summary claim 32 more pages than there are. A query
        still searches the aliases, so a layout is found by its name. */
-    const hits = q ? search(q) : allPages().filter((p) => !p.alias).map((p) => ({ kind: "Page", title: p.title, sub: p.section, body: "", url: p.url, score: 1 }));
+    const hits = q ? search(q) : allPages().filter((p) => !p.alias).map(pageEntry);
     if (pageSummary) {
       pageSummary.textContent = q
-        ? `${hits.length} match${hits.length === 1 ? "" : "es"} for "${q}"`
-        : `Showing all ${hits.length} pages. Type to filter across pages, quotes, books, idioms, poetry, and fables.`;
+        ? (hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for "${q}"` : (loaded ? "" : "Searching…"))
+        : `Showing all ${hits.length} pages.`;
     }
     if (!hits.length) {
-      pageOut.innerHTML = `<p class="search-page__empty">No matches found. Try a different word, or browse from the <a href="/sitemap/">sitemap</a>.</p>`;
+      pageOut.innerHTML = loaded || !q
+        ? `<p class="search-page__empty">Nothing matches "${esc(q)}". Try another word, or look through the <a href="/sitemap/">site map</a>.</p>`
+        : "";
       return;
     }
-    const grouped = {};
-    KINDS.forEach((k) => { grouped[k] = []; });
-    hits.forEach((h) => { (grouped[h.kind] || (grouped[h.kind] = [])).push(h); });
-
-    pageOut.innerHTML = KINDS.filter((k) => grouped[k] && grouped[k].length).map((k) => `
-      <section class="search-group">
-        <h2 class="search-group__title">${escapeHtml(k)}s <span class="search-group__count">${grouped[k].length}</span></h2>
-        <div class="search-group__list">
-          ${grouped[k].map((r) => `
-            <a class="search-result" href="${r.url}">
-              <span class="search-result__kind">${escapeHtml(r.kind)}</span>
-              <span class="search-result__title">${escapeHtml(r.title)}</span>
-              ${r.sub ? `<span class="search-result__sub">${escapeHtml(r.sub)}</span>` : ""}
-              ${r.body ? `<p class="search-result__excerpt">${escapeHtml(r.body)}</p>` : ""}
-              <span class="search-result__cta">Open →</span>
-            </a>
-          `).join("")}
-        </div>
-      </section>
-    `).join("");
+    const groups = KINDS.map(([kind, name]) => [kind, name, hits.filter((h) => h.kind === kind)]).filter(([, , list]) => list.length);
+    pageOut.innerHTML = groups.map(([kind, name, list]) => `
+      <section class="search-group" aria-labelledby="search-group-${kind.toLowerCase()}">
+        <h2 class="search-group__title" id="search-group-${kind.toLowerCase()}">${name} <span class="search-group__count">${list.length}</span></h2>
+        <ul class="search-group__list">
+          ${list.map((r) => `<li><a class="search-result" href="${esc(r.url)}"><span class="search-result__title">${esc(r.title)}</span>${r.sub ? `<span class="search-result__sub">${esc(r.sub)}</span>` : ""}${r.body ? `<span class="search-result__excerpt">${esc(r.body)}</span>` : ""}</a></li>`).join("")}
+        </ul>
+      </section>`).join("");
   };
 
   pageInput.addEventListener("input", () => {
     renderPage();
     const q = pageInput.value.trim();
-    const url = q ? `?q=${encodeURIComponent(q)}` : location.pathname;
-    history.replaceState(null, "", url);
+    history.replaceState(null, "", q ? `?q=${encodeURIComponent(q)}` : location.pathname);
   });
   pageInput.focus();
-
-  loadCorpus().then(() => renderPage());
+  loadTexts().then(renderPage);
   renderPage();
 }

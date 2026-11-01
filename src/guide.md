@@ -403,6 +403,7 @@ The button in the header (in the menu on a phone) switches between light and dar
 | `Shift + ?` | Open the keyboard shortcuts overlay |
 | `Ctrl + /` | Open the keyboard shortcuts overlay (alternate) |
 | `Ctrl + K` | Open site search |
+| `/` | Open site search, on pages without a typing test |
 | `Esc` | Close any open overlay or modal |
 | `Alt + T` | Toggle day / night theme |
 
@@ -478,7 +479,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
 
 ## Announcements
 

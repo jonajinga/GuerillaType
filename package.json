@@ -103,6 +103,7 @@
     "results-card": "node scripts/check-results-card.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
+    "search": "node scripts/check-search.mjs",
     "voice": "node scripts/check-voice.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",
