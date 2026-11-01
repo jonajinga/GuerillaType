@@ -481,3 +481,7 @@
 .library-toolbar__chip.is-active,.library-toolbar__chip.is-active:hover{background:var(--fg-0);border-color:transparent;color:var(--bg-0)}
 .corpus-table__actcol .btn--primary,#library-table .corpus-table__actcol .btn--primary{background:var(--bg-2);color:var(--fg-0);border-color:transparent;border-radius:var(--radius-sm)}
 .corpus-table__actcol .btn--primary:hover,#library-table .corpus-table__actcol .btn--primary:hover{background:var(--bg-3);color:var(--fg-0)}
+
+/* Sentence case at every width, as look.css set it (folded 1 November):
+   the rules above that say so sit inside media queries. */
+#library-table .library-row > td.corpus-table__len::before,#library-table .library-row > td.corpus-table__second,#library-table .library-row > td.library-row__progress::before,.library-toolbar__legend{text-transform:none;letter-spacing:normal}

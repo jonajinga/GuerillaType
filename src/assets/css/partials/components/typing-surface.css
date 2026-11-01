@@ -466,3 +466,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
 
 /* When session is done, fade text but keep visible. */
 .tt-stage[data-state="done"] .tt-text{opacity:.55;pointer-events:none}
+
+/* Sentence case at every width, as look.css set it (folded 1 November):
+   the rules above that say so sit inside media queries. */
+.tt-last-run,.tt-stage__hint{text-transform:none;letter-spacing:normal}

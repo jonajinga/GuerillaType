@@ -64,3 +64,7 @@ body{font-family:var(--font-body);font-size:var(--fs-300);line-height:1.6}
 h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:var(--fw-semibold);letter-spacing:-.011em}
 h1{letter-spacing:-.022em}
 hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
+
+/* Sentence case at every width, as look.css set it (folded 1 November):
+   the rules above that say so sit inside media queries. */
+h6{text-transform:none;letter-spacing:normal}

@@ -69,3 +69,7 @@
   .lb__table td,.lb__table th{padding:.5rem .45rem;text-transform:none;letter-spacing:normal}
   .lb__actions .btn{margin:.15rem 0 .15rem .25rem}
 }
+
+/* Sentence case at every width, as look.css set it (folded 1 November):
+   the rules above that say so sit inside media queries. */
+.lb__table th{text-transform:none;letter-spacing:normal}
