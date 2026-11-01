@@ -156,9 +156,9 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <p class="stats-section__lede">Every ribbon is one bigram you have actually typed: it leaves the key you
     pressed first and lands on the key you pressed next, its width is how many samples the adaptive model
     holds for it, and its color is how often you got that transition wrong. Click a ribbon to see the
-    trigrams it chains into. Counts are rolling samples, not lifetime totals: the model saturates and
-    decays old evidence so recent typing dominates. The space bar is left out; every word boundary runs
-    through it and one node would swallow the diagram.</p>
+    trigrams it chains into. The counts and colors are recent, not lifetime totals: the model keeps
+    about the last 100 samples of each pair, so they show how you type now. The space bar is left out;
+    every word boundary runs through it and one node would swallow the diagram.</p>
   <div class="chart"><svg id="bigram-chord-svg" class="chart__svg" aria-label="Chord diagram of your letter-to-letter transitions"></svg></div>
   <div class="chord-legend" aria-hidden="true">
     <span class="chord-legend__item"><span class="chord-legend__swatch" data-sev="clean"></span>no errors</span>

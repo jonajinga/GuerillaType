@@ -16,10 +16,17 @@
      profile that predates that recording shows an honest empty state,
      not a plausible-looking guess.
 
-   Counts on both stores are ROLLING samples, not lifetime totals — the
-   model saturates a bigram at 100 and a trigram at 60, then decays old
-   evidence 5% per new sample so recent typing dominates. The chart says
-   "samples" everywhere for that reason.
+   Counts on both stores are ROLLING samples, not lifetime totals: the
+   model holds a bigram at 100 samples and a trigram at 60, and past
+   that each new sample scales the old ones down by one part in the cap
+   (engine/adaptive.js, addSample), so the count stays at the cap and the
+   error rate is the rate of about the last 100 (or 60) presses. No
+   lifetime sums exist for pairs, as perCharDetail does for single keys,
+   so this chart says its numbers are recent (the panel's line, each
+   ribbon's tooltip and the section's lede) rather than mixing the two
+   kinds the way the key charts once did. Until 1 November 2026 n stayed
+   at the cap while the errors decayed by 5% a sample, which showed a
+   pair past its cap at a fifth of its real error rate.
 
    The space bar is excluded. Every word boundary runs through it, so a
    space node carries more traffic than the rest of the keyboard put
@@ -187,7 +194,7 @@ export function renderChains(host, model, ab) {
   head.appendChild(big);
   const meta = document.createElement("span");
   meta.className = "chord-chains__meta";
-  meta.textContent = `${cell.n} samples · ${(cell.errRate * 100).toFixed(1)}% of them wrong`;
+  meta.textContent = `${Math.round(cell.n)} samples of your recent typing · ${(cell.errRate * 100).toFixed(1)}% of them wrong`;
   head.appendChild(meta);
   host.appendChild(head);
 
@@ -440,7 +447,7 @@ function f(n) { return Math.round(n * 100) / 100; }
 export function titleFor(c) {
   const t = document.createElementNS(NS, "title");
   t.textContent = `'${keyLabel(c.a)}' → '${keyLabel(c.b)}'  (${c.ab})\n`
-    + `samples: ${c.n}\nerrors: ${Math.round(c.errors * 10) / 10}\n`
+    + `recent samples: ${Math.round(c.n)}\nerrors among them: ${Math.round(c.errors)}\n`
     + `error rate: ${(c.errRate * 100).toFixed(1)}%`;
   return t;
 }

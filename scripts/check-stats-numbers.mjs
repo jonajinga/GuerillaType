@@ -1,0 +1,153 @@
+/* check-stats-numbers: the numbers on the stats page are the profile's
+   own, worked out the way the page says (the audit of 1 November 2026,
+   notes/stats-audit.md).
+
+     A. A key typed more than 200 times shows its lifetime samples, error
+        rate and press time on the heatmap, in Slowest keys, in the
+        character report and in the keystroke count, rounded, and the
+        adaptive model keeps a key's rate when it reaches its cap (B1).
+
+   Half of A runs in node against the source; the rest drives a built
+   site in a real browser, seeding profiles through the real profile API
+   (never the raw localStorage key).
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-stats-numbers.mjs
+          (npm run stats-numbers) */
+
+import { chromium } from "playwright";
+import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
+
+const B = process.env.BASE_URL || "http://localhost:8765";
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => {
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${ok || !x ? "" : "  -- " + x}`);
+  ok ? pass++ : fail++;
+};
+
+/* ── A. node: the model's decay keeps the rate ────────────────────── */
+console.log("\n## A. The adaptive model keeps a key's rate past its cap");
+{
+  /* Deterministic: every twelfth press of "e" is wrong (8.3%), every
+     press takes 160 ms. 3,000 presses is fifteen times the cap. */
+  const m = new AdaptiveModel({});
+  for (let i = 0; i < 3000; i++) m.record("t", "e", i % 12 !== 0, 160, "h");
+  const e = m.perKey.e;
+  chk(e.n === 200, "the count stays at the cap of 200", String(e.n));
+  chk(Math.abs(e.errors / e.n - 1 / 12) < 0.01, "errors / n is still the error rate (8.3%), not a tenth of it", (e.errors / e.n * 100).toFixed(2) + "%");
+  chk(Math.abs(e.sumMs / e.n - 160) < 1, "sumMs / n is still the press time (160 ms)", (e.sumMs / e.n).toFixed(1));
+  const bg = m.perBigram.te;
+  chk(bg.n === 100 && Math.abs(bg.errors / bg.n - 1 / 12) < 0.015, "a bigram past its cap of 100 keeps its rate too", `${bg.n} ${(bg.errors / bg.n * 100).toFixed(2)}%`);
+  const tg = m.perTrigram.hte;
+  chk(tg.n === 60 && Math.abs(tg.errors / tg.n - 1 / 12) < 0.02, "and a trigram past its cap of 60", `${tg.n} ${(tg.errors / tg.n * 100).toFixed(2)}%`);
+  /* What practice reads: the same 8.3% on a key typed 3,000 times must
+     weigh as much as on a key typed 100 times. Under the old rule the
+     busy key read as a tenth as weak. */
+  const busy = new AdaptiveModel({});
+  for (let i = 0; i < 3000; i++) busy.record(null, "e", i % 12 !== 0, 160, null);
+  for (let i = 0; i < 120; i++) busy.record(null, "q", i % 12 !== 0, 160, null);
+  const we = busy.weak("e"), wq = busy.weak("q");
+  chk(Math.abs(we - wq) < 0.02, "a busy key and a quiet key with the same error rate weigh the same in practice", `e ${we.toFixed(3)} q ${wq.toFixed(3)}`);
+  /* An entry saved under the old rule (n at 200, errors and time a tenth
+     of the truth) is still a count, and climbs back. */
+  const old = new AdaptiveModel({ perKey: { e: { n: 200, errors: 1.7, sumMs: 3200 } } });
+  for (let i = 0; i < 1500; i++) old.record(null, "e", i % 12 !== 0, 160, null);
+  chk(Math.abs(old.perKey.e.sumMs / old.perKey.e.n - 160) < 5 && old.perKey.e.n === 200, "an entry saved under the old rule recovers its press time within 1,500 presses", (old.perKey.e.sumMs / old.perKey.e.n).toFixed(1));
+}
+
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 1366, height: 1200 }, serviceWorkers: "block" });
+const p = await ctx.newPage();
+const errors = [];
+p.on("pageerror", (e) => { errors.push(String(e)); console.log("  PAGEERROR:", String(e).slice(0, 200)); });
+
+let blocked = false;
+async function blockD3(on) {
+  if (on && !blocked) { await p.route("**/assets/vendor/d3-*/**", (r) => r.abort()); blocked = true; }
+  if (!on && blocked) { await p.unroute("**/assets/vendor/d3-*/**"); blocked = false; }
+}
+
+/* `fill(profile)` runs inside updateActive, in the page. */
+async function seed(fill, arg = null) {
+  await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => localStorage.clear());
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.evaluate(async ({ src, arg }) => {
+    const prof = await import("/assets/js/profiles.js");
+    const f = new Function("x", "arg", src);
+    prof.updateActive((x) => { f(x, arg); return x; });
+  }, { src: fill, arg });
+  await p.reload({ waitUntil: "networkidle" });
+}
+
+/* ── A. browser: every key chart reads the lifetime numbers ───────── */
+console.log("\n## A. A key past 200 samples shows its lifetime numbers");
+const KEYS = {
+  /* perCharDetail: the truth. e is typed 2,433 times, 9.1% wrong, at
+     160 ms; y is the slow one. perKey: the capped store as the old rule
+     left it, a tenth of e's rate and time under a count of 200. */
+  detail: {
+    e: { n: 2433, errors: 221, sumMs: 2433 * 160, lastSeen: 1, lastError: 1 },
+    t: { n: 1800, errors: 54, sumMs: 1800 * 150, lastSeen: 1, lastError: 1 },
+    y: { n: 300, errors: 9, sumMs: 300 * 340, lastSeen: 1, lastError: 1 },
+    q: { n: 40, errors: 1, sumMs: 40 * 200, lastSeen: 1, lastError: 1 },
+  },
+  perKey: {
+    e: { n: 200, errors: 2.6391304762895818, sumMs: 3204.5 },
+    t: { n: 200, errors: 0.6, sumMs: 3000.25 },
+    y: { n: 200, errors: 0.6, sumMs: 6800.75 },
+    q: { n: 40, errors: 1, sumMs: 8000 },
+  },
+};
+const SEED_KEYS = `x.perCharDetail = arg.detail; x.perKey = arg.perKey; x.lifetime = x.lifetime || {}; x.lifetime.sessions = 40;
+  x.sessions = [{ id: "s_k1", at: new Date().toISOString(), mode: "words", wpm: 60, raw: 62, acc: 96, cons: 80, chars: 200, ms: 20000 }];`;
+await seed(SEED_KEYS, KEYS);
+await p.waitForSelector("#perkey-svg g rect", { timeout: 15000 }).catch(() => {});
+await p.waitForSelector("#char-table-host tbody tr", { timeout: 15000 }).catch(() => {});
+let k = await p.evaluate(() => {
+  const tip = (ch) => { const r = document.querySelector(`#kb-svg rect[data-ch="${ch}"]`); return r ? r.parentNode.getAttribute("data-tip") || "" : ""; };
+  const row = (ch) => {
+    const tr = [...document.querySelectorAll("#char-table-host tbody tr")].find((t) => t.children[0].textContent.trim() === ch);
+    return tr ? [...tr.children].map((td) => td.textContent.trim()) : null;
+  };
+  const bar = (ch) => {
+    const g = [...document.querySelectorAll("#perkey-svg g")].find((x) => x.querySelector("title") && x.querySelector("title").textContent.startsWith(`'${ch}'`));
+    return g ? g.querySelector("title").textContent : "";
+  };
+  return {
+    tipE: tip("e"), rowE: row("e"), barE: bar("e"),
+    summary: document.getElementById("kb-summary").textContent,
+    perkeyText: document.getElementById("perkey-svg").textContent,
+    tableText: document.getElementById("char-table-host").textContent,
+    kbTips: [...document.querySelectorAll("#kb-svg [data-tip]")].map((g) => g.getAttribute("data-tip")).join(" "),
+  };
+});
+chk(/2,433 samples/.test(k.tipE) && /221 errors \(9\.1%\)/.test(k.tipE) && /160 ms/.test(k.tipE), "the heatmap's e says 2,433 samples, 221 errors (9.1%) and 160 ms", k.tipE);
+chk(k.rowE && k.rowE[1] === "2,433" && k.rowE[2] === "221" && /^9\.1%/.test(k.rowE[3]) && /^160ms/.test(k.rowE[4]), "the character report's e row is 2,433, 221, 9.1% and 160 ms", JSON.stringify(k.rowE));
+chk(/samples: 2433\b/.test(k.barE) && /avg keystroke: 160ms/.test(k.barE), "Slowest keys says the same for e", k.barE.replace(/\n/g, " | "));
+chk(/^4,573 keystrokes across 4 keys/.test(k.summary), "the keystroke count is the lifetime one (2,433 + 1,800 + 300 + 40)", k.summary);
+const longDecimal = /\d\.\d{3,}/;
+chk(![k.kbTips, k.perkeyText, k.tableText].some((t) => longDecimal.test(t)), "no number on the three charts has more than two decimals", [k.kbTips, k.perkeyText, k.tableText].map((t) => (t.match(longDecimal) || [""])[0]).join(" "));
+await p.click('#perkey-svg text:text("Avg ms")').catch(() => {});
+await p.waitForTimeout(300);
+const slowFirst = await p.evaluate(() => {
+  const t = [...document.querySelectorAll("#perkey-svg g title")].map((x) => x.textContent.match(/^'(.)'/)[1]);
+  return t.join("");
+});
+chk(slowFirst.startsWith("y"), "sorted by time, the slow key comes first (it came below every busy key)", slowFirst);
+
+/* With d3 refused, the hand-drawn fallbacks read the same map. */
+await blockD3(true);
+await seed(SEED_KEYS, KEYS);
+await p.waitForSelector("#char-table-host tbody tr", { timeout: 15000 }).catch(() => {});
+k = await p.evaluate(() => {
+  const tr = [...document.querySelectorAll("#char-table-host tbody tr")].find((t) => t.children[0].textContent.trim() === "e");
+  return { rowE: tr ? [...tr.children].map((td) => td.textContent.trim()) : null, perkey: document.getElementById("perkey-svg").textContent };
+});
+chk(k.rowE && k.rowE[1] === "2,433" && k.rowE[2] === "221" && k.rowE[3] === "9.1%" && k.rowE[4] === "160", "without d3, the character report's e row is the same", JSON.stringify(k.rowE));
+chk(/^y340 ms · 300/.test(k.perkey), "and the fallback Slowest keys puts y first at 340 ms", k.perkey.slice(0, 40));
+await blockD3(false);
+
+await b.close();
+chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

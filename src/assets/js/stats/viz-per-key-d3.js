@@ -9,24 +9,21 @@ import { inkRamp } from "./ink-ramp.js";
 
 let _sortBy = "errorRate";
 
-export async function renderPerKeyD3(svg, perKey, perCharDetail) {
+/* `keys` is stats/key-numbers.js's map: lifetime samples, errors and
+   press time for each key, all from one store. This chart used to take
+   samples and errors from the adaptive model's capped store and the
+   time from the lifetime one, so a key's average climbed without limit
+   once it passed 200 samples. */
+export async function renderPerKeyD3(svg, keys) {
   const d3 = await loadD3();
   if (!d3) {
     const fallback = await import("./viz-per-key.js");
-    fallback.renderPerKey(svg, perKey || {});
+    fallback.renderPerKey(svg, keys || {});
     return;
   }
-  // Combine perKey (count + errors) with perCharDetail (sumMs).
-  const rows = Object.keys(perKey || {}).map((ch) => {
-    const k = perKey[ch] || { n: 0, errors: 0 };
-    const d = (perCharDetail || {})[ch] || { sumMs: 0 };
-    return {
-      ch,
-      n: k.n || 0,
-      errors: k.errors || 0,
-      errorRate: k.n ? (k.errors / k.n) * 100 : 0,
-      avgMs: k.n && d.sumMs ? Math.round(d.sumMs / k.n) : 0,
-    };
+  const rows = Object.keys(keys || {}).map((ch) => {
+    const k = keys[ch];
+    return { ch, n: k.n, errors: k.errors, errorRate: k.errorRate * 100, avgMs: k.avgMs };
   }).filter((r) => r.n >= 5);  // hide barely-typed keys
 
   rows.sort((a, b) => {
@@ -69,7 +66,7 @@ export async function renderPerKeyD3(svg, perKey, perCharDetail) {
       .text(label);
     t.on("click", async () => {
       _sortBy = key;
-      await renderPerKeyD3(svg, perKey, perCharDetail);
+      await renderPerKeyD3(svg, keys);
     });
     xOff += label.length * 7 + 18;
   });

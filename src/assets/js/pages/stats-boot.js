@@ -21,6 +21,7 @@ import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
 import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { renderKeyStrip } from "../stats/viz-key-strip.js";
+import { keyNumbers } from "../stats/key-numbers.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
 import { levelFor } from "../engine/xp.js";
@@ -273,19 +274,25 @@ function escapeText(s) {
 // fails to load (offline, blocked CDN, etc.).
 renderTrendD3(document.getElementById("trend-svg"), profile.sessions || []);
 
+/* Samples, errors and press time for each key, from the lifetime sums
+   (stats/key-numbers.js). The heatmap, Slowest keys, the character
+   report and the keystroke count below all read this one map, so they
+   agree with each other and with Keys at a glance. */
+const keyStats = keyNumbers(profile.perCharDetail, profile.perKey);
+
 // Keyboard heatmap
 const kbSvg = document.getElementById("kb-svg");
 const kbSum = document.getElementById("kb-summary");
 let kbMetric = "errorRate";
 function paintKb() {
-  renderKeyboard(kbSvg, profile.perKey || {}, { layout: profile.settings.layout, metric: kbMetric });
+  renderKeyboard(kbSvg, keyStats, { layout: profile.settings.layout, metric: kbMetric });
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
     if (total === 0) {
       kbSum.textContent = "No keystrokes yet. Type a test, and they will appear here.";
     } else if (keys === 0) {
-      kbSum.textContent = `${total} keystrokes so far. Type a few more, so that each key has enough to measure.`;
+      kbSum.textContent = `${total.toLocaleString()} keystrokes so far. Type a few more, so that each key has enough to measure.`;
     } else {
       kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
     }
@@ -302,7 +309,7 @@ document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
 });
 
 // Per-key bars
-renderPerKeyD3(document.getElementById("perkey-svg"), profile.perKey || {}, profile.perCharDetail || {});
+renderPerKeyD3(document.getElementById("perkey-svg"), keyStats);
 
 // New v2 reports — per-finger errors, character table, lesson trends.
 renderKeyStrip(document.getElementById("key-strip-host"), profile.perCharDetail || {}, profile.perKey || {});
@@ -317,8 +324,8 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
 (async () => {
   const host = document.getElementById("char-table-host");
   if (!host) return;
-  const ok = await renderCharacterTableD3(host, profile.perCharDetail || {}, profile.perKey || {});
-  if (!ok) renderCharacterTable(host, profile.perCharDetail || {}, profile.perKey || {});
+  const ok = await renderCharacterTableD3(host, keyStats);
+  if (!ok) renderCharacterTable(host, keyStats);
 })();
 (async () => {
   // Titles for any custom text pinned as a lesson, so its panel reads
