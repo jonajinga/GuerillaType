@@ -31,7 +31,7 @@ cta:
 If you want to skip ahead, here are the three fastest ways to begin.
 
 - **Beginner:** open the [lessons](/lessons/), start with Lesson 1. Each lesson restricts the keyboard to a small key set so you can build muscle memory without distraction.
-- **Casual:** hit the home page and type today's quote, or run a 30-second test from the top toolbar.
+- **Casual:** open the [home page](/) and start typing. The first test is 30 seconds, timed; the mode bar above the text changes it, and your last choice is kept for next time.
 - **Pro:** jump into [adaptive mode](/practice/?mode=adaptive). The engine builds a model from a handful of runs and starts targeting your weakest keys.
 
 The site never asks you to sign up. Everything you do is saved to your browser's localStorage on this device.
@@ -65,23 +65,25 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The practice page lives at [/practice/](/practice/). The toolbar above the text lets you switch modes without reloading.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart, the on-screen keyboard and More, which holds pause, end test, auto-advance, full screen, typing settings, help and feedback. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
+
+While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart, the keyboard and More.
 
 ### Time
 
-Type for a fixed duration (15, 30, 60, 120, or 300 seconds). The most common test format. Words come from your current language list (default: English 1k common words).
+Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 to 3,600 seconds. The most common test format. Words come from your current language list (default: English 1k common words).
 
 Use this mode to measure your current speed.
 
 ### Words
 
-Type a fixed count of words: 10, 25, 50, or 100. Ends after you finish the last word.
+Type a fixed count of words: 10, 25, 50 or 100, or a custom count from 1 to 1,000. Ends after you finish the last word.
 
 Use this mode when you want a defined finish line rather than a clock.
 
 ### Quote
 
-Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote rotates per day across all visitors on the home page.
+Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote a day is the same for everyone: Today's quote, in the Practice menu.
 
 Use this mode when you want a more rewarding text than random words.
 
@@ -105,15 +107,11 @@ Use this once you've done a few runs in any other mode and want to drill your we
 
 ### Tape
 
-Single horizontal line of words that scrolls left as the cursor advances. Reads like a ticker: your eye locks onto the current word and the next one slides into the anchor position. 15-second sprint by default.
+A single line of words that scrolls left as the cursor advances, like a ticker. It is not in the mode bar; an older link with `?mode=tape` still opens it.
 
-Use this when you want a focused, fast-burst run without the visual noise of multi-line wrapping.
+### Idioms and poems
 
-### Idiom + Poem
-
-Random English idiom (with meaning and region) or random public-domain poem. Each run draws a fresh item; tap the chevron next to the chip to open a length or era filter.
-
-Use these for literary variety. Typing a Frost stanza or a Shakespearean sonnet beats yet another lorem-ipsum drill.
+An idiom (with its meaning) or a public-domain poem is typed from its page: press Type on any entry on the [idioms](/idioms/) or [poetry](/poetry/) page.
 
 ## Games
 
@@ -144,7 +142,7 @@ On the [Custom](/custom/) page, **Word test** turns any saved text into a word l
 
 ## Mobile
 
-On phones, the practice toolbar shrinks to two rows: live stats on top, a single "current mode" summary chip below (e.g. `time · 30s · en-1k`). Tap the chip to open a full bottom sheet with every mode, variant, and source on tap-friendly 44 px chips. Tap the chevron next to time, words or quote in the sheet to expand its options inline.
+On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
 
 Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 
@@ -355,7 +353,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 - **Cursor style:** Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
 - **Allow forward typing past errors:** when off, you must correct mistakes before advancing.
-- **Show live speed during test:** toggle the live counter in the toolbar.
+- **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show.
 - **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
 - **Pace cursor:** a second, fainter cursor that moves at your average, your best, or a speed you choose. Race it; it is never recorded.
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
@@ -365,7 +363,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Show virtual keyboard** draws a keyboard below the text and lights the next key. It starts off; turn it on for the first weeks, then off again so your eyes stay on the text.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
-- **Hide UI** hides the toolbar and buttons during a run.
+- **Hide UI** hides the whole bar above the text: the mode, Restart, the keyboard and More.
 - **Whitespace mark** shows each space as a small bar or a dot.
 
 ### Sounds
@@ -391,7 +389,7 @@ The button in the header (in the menu on a phone) switches between light and dar
 | Shortcut | Action |
 | --- | --- |
 | `Tab` then `Enter` | Restart current test. Tab arms a "press Enter to restart" prompt; Enter within 2 seconds confirms; any other key cancels, and a second Tab moves on through the page |
-| `Esc` | End the run, save it, return to the toolbar |
+| `Esc` | End the run and save it |
 | `Backspace` | Rewind one character |
 | `Ctrl + Backspace` | Rewind whole word |
 | any printable key | Refocus the typing input |
