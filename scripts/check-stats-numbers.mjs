@@ -444,7 +444,10 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
     await p.waitForTimeout(150);
     const r = await p.evaluate(() => {
       const root = document.querySelector(".article-body, [data-toc-root]");
-      const heads = root ? [...root.querySelectorAll("h2, h3")].filter((x) => x.textContent.trim()).length : 0;
+      /* A heading inside [data-toc-skip] labels part of a control (the
+         theme grid's Light and Dark lists in Settings) and is left out of
+         the contents on purpose, as auto-toc.js says. */
+      const heads = root ? [...root.querySelectorAll("h2, h3")].filter((x) => x.textContent.trim() && !x.closest("[data-toc-skip]")).length : 0;
       return { heads, links: document.querySelectorAll(".article-toc__list a").length, has: !!document.querySelector(".article-toc__list") };
     });
     if (r.has && r.heads !== r.links) lost.push(`${path} ${r.links} of ${r.heads}`);
