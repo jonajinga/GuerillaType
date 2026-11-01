@@ -16,7 +16,7 @@ import { renderCharacterTable } from "../stats/viz-character-table.js";
 import { renderCharacterTableD3 } from "../stats/viz-character-table-d3.js";
 import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
 import { renderSessionsD3 } from "../stats/viz-sessions-d3.js";
-import { mountHistory, applyPresetChange } from "../stats/history.js";
+import { mountHistory, applyPresetChange, buildRows } from "../stats/history.js";
 import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
 import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
@@ -39,7 +39,9 @@ import { setLocalCard } from "../share/share.js";
 import { excerptOf } from "../share/result-link.js";
 /* Read directly, and only to answer one question: is a write from a
    run that has just finished still in the air? See settleReplays(). */
-import { get as getReplay, list as listReplays, idbSupported } from "../engine/replay-store.js";
+import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KEPT } from "../engine/replay-store.js";
+import { prefsFromMask } from "../share/codec.js";
+import { localeForList } from "../engine/case-fold.js";
 
 const profile = getActive();
 const lt = profile.lifetime || {};
@@ -112,8 +114,22 @@ function paintContrib() {
   try { window.__profileSessions = profile.sessions || []; } catch {}
   renderContributionD3(contribSvg, profile.daily || {}, detailPanel, {
     view: contribView,
+    onDay: openDay,
   });
 }
+
+/* A day of the calendar (the owner's request of 1 November 2026): the
+   day's hourly strip, a line that sums the day up, and each run as a
+   row that opens into its card: every number the run kept, the chart
+   of each second and the speed of each word when this browser still
+   has its keystrokes, and Share, the same button the recent runs carry. */
+const MODE_NAMES = {
+  time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive",
+  lesson: "Lesson", drill: "Drill", challenge: "Challenge", book: "Book", custom: "Your text",
+  idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
+};
+const modeName = (m) => MODE_NAMES[m] || (m ? m[0].toUpperCase() + m.slice(1) : "Test");
+const detailSum = document.getElementById("contrib-detail-sum");
 
 function openDay(iso) {
   if (!detailPanel) return;
@@ -127,31 +143,103 @@ function openDay(iso) {
   // those sessions; convert each session's timestamp to the local
   // date before filtering.
   const sessions = (profile.sessions || []).filter((s) => {
-    if (!s.at) return false;
+    if (!s || !s.at) return false;
     try { return localDayIso(new Date(s.at)) === iso; }
     catch { return false; }
-  });
+  }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   if (!sessions.length) {
+    if (detailSum) detailSum.textContent = "";
     detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">No runs that day.</li>`;
-  } else {
-    detailSessions.innerHTML = sessions.map((s) => {
-      // Time-of-day in local tz, matching the day strip's 24-hour buckets.
-      let hhmm = "";
-      try {
-        const d = new Date(s.at);
-        hhmm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-      } catch { hhmm = ""; }
-      return `
-      <li class="contrib-detail__session">
-        <span class="contrib-detail__time">${hhmm}</span>
-        <span class="contrib-detail__mode">${escapeText(s.mode)}${s.duration ? ` · ${s.duration}s` : ""}</span>
-        <span class="tabular">${s.wpm} wpm</span>
-        <span class="tabular muted">${s.acc}% acc</span>
-      </li>
-    `;
-    }).join("");
+    detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
   }
+  const rows = new Map(buildRows(sessions).map((r) => [r.id, r]));
+  const ms = sessions.reduce((t, s) => t + (Number(s.ms) || 0), 0);
+  const chars = sessions.reduce((t, s) => t + (Number(s.chars) || 0), 0);
+  const best = Math.max(...sessions.map((s) => Number(s.wpm) || 0));
+  const acc = sessions.reduce((t, s) => t + (Number(s.acc) || 0), 0) / sessions.length;
+  if (detailSum) {
+    detailSum.textContent = [
+      `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
+      `${chars.toLocaleString()} characters`,
+      ms >= 60000 ? `${Math.round(ms / 60000)} min` : null,
+      `best ${Math.round(best)} wpm`,
+      `${Math.round(acc)}% accuracy on average`,
+    ].filter(Boolean).join(", ");
+  }
+  detailSessions.innerHTML = sessions.map((s) => dayRunHtml(s, rows.get(s.id))).join("");
+  detailSessions.querySelectorAll(".day-run__details").forEach((d) => {
+    d.addEventListener("toggle", () => { if (d.open) mountDayRun(d.closest(".day-run")); });
+  });
+  wireRowShare(detailSessions);
   detailPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function dayRunHtml(s, r) {
+  let hhmm = "";
+  try { hhmm = new Date(s.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); } catch {}
+  const kind = [modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
+  const fact = (k, v) => (v === "" || v == null ? "" : `<div class="day-run__fact"><dt>${htmlEscape(k)}</dt><dd>${htmlEscape(v)}</dd></div>`);
+  const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
+  const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
+  const facts = [
+    fact("speed", `${Math.round(Number(s.wpm) || 0)} wpm`),
+    fact("raw", Number(s.raw) > 0 ? `${Math.round(Number(s.raw))} wpm` : ""),
+    fact("accuracy", `${Math.round(Number(s.acc) || 0)}%`),
+    fact("consistency", Number(s.cons) > 0 ? `${Math.round(Number(s.cons))}%` : ""),
+    fact("time", secs),
+    fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
+    fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
+    fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
+    fact("note", s.suspect ? "Over 250 wpm, so it counts toward nothing." : ""),
+  ].join("");
+  return `
+    <li class="day-run" data-session-id="${htmlEscape(s.id || "")}">
+      <details class="day-run__details">
+        <summary class="day-run__summary">
+          <span class="day-run__time">${htmlEscape(hhmm)}</span>
+          <span class="day-run__kind">${htmlEscape(kind)}</span>
+          <span class="day-run__wpm tabular"><strong>${Math.round(Number(s.wpm) || 0)}</strong> wpm</span>
+          <span class="day-run__acc tabular">${Math.round(Number(s.acc) || 0)}%</span>
+        </summary>
+        <div class="day-run__body">
+          <dl class="day-run__facts">${facts}</dl>
+          <div class="day-run__detail" data-day-run-detail></div>
+          <div class="day-run__actions" data-share-slot></div>
+        </div>
+      </details>
+    </li>`;
+}
+const LIST_MODE_SET = new Set(["time", "words", "zen", "adaptive", "tape", "tape-zen"]);
+
+/* The chart and the word strip need the run's keystrokes and its text,
+   which the replay store keeps for the last REPLAYS_KEPT runs; drawn the
+   first time the row is opened, not for every row of the day. */
+async function mountDayRun(li) {
+  if (!li || li.dataset.mounted) return;
+  li.dataset.mounted = "1";
+  const host = li.querySelector("[data-day-run-detail]");
+  const s = sessionsById.get(li.getAttribute("data-session-id") || "");
+  if (!host || !s) return;
+  let replay = null;
+  try { replay = await getReplay(s.id); } catch { replay = null; }
+  const th = s.link && s.link.th;
+  const trusted = replay && !(th && replay.textHash && replay.textHash !== th);
+  if (trusted && Array.isArray(replay.keylog) && replay.keylog.length && typeof replay.text === "string" && replay.text) {
+    try {
+      const { mountRunDetail } = await import("../stats/run-detail.js");
+      const drawn = mountRunDetail(host, {
+        keylog: replay.keylog,
+        target: replay.text,
+        ms: Number(s.ms) || undefined,
+        prefs: s.link && s.link.prefs != null ? prefsFromMask(s.link.prefs) : {},
+        locale: localeForList(s.lang),
+      });
+      if (drawn !== null) return;
+    } catch (err) { console.warn("[stats] run detail", err); }
+  }
+  host.hidden = false;
+  host.innerHTML = `<p class="muted day-run__gone">The chart of each second and the speed of each word need the run's keystrokes, which this browser keeps for its last ${REPLAYS_KEPT} runs.</p>`;
 }
 
 document.querySelectorAll(".contrib-toggle__btn").forEach((btn) => {

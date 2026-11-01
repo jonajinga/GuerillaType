@@ -6,6 +6,7 @@
 
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
+import { localDayIso } from "../util/format.js";
 
 /* One formatter each, made once. toLocaleDateString with options builds
    a new Intl.DateTimeFormat on every call, and the year view called it
@@ -35,7 +36,12 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
   // Align start to Sunday so all 7-day rows line up.
   while (start.getDay() !== 0) start.setDate(start.getDate() - 1);
   for (let d = new Date(start); d <= now; d.setDate(d.getDate() + 1)) {
-    const iso = d.toISOString().slice(0, 10);
+    /* The local date, as profile.daily is keyed (session-recorder.js,
+       todayIso). toISOString gave the UTC date of local midnight, which
+       east of UTC is the day before: every cell showed the previous
+       day's runs, and today's never appeared (the owner's report of
+       1 November 2026). */
+    const iso = localDayIso(d);
     const entry = (daily || {})[iso] || { sessions: 0, chars: 0, timeMs: 0 };
     cells.push({
       iso, date: new Date(d),
@@ -103,6 +109,7 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
     .attr("x", (d, i) => Math.floor(i / ROWS) * (CELL + GAP) + 4)
     .attr("y", (d, i) => (i % ROWS) * (CELL + GAP) + rowOffsetY)
     .attr("width", CELL).attr("height", CELL)
+    .attr("data-day", (d) => d.iso)
     .attr("rx", 0).attr("ry", 0)
     .attr("fill", (d) => d.chars > 0 ? color(d.chars) : "var(--bg-2)")
     .attr("opacity", (d) => d.chars > 0 ? 0.95 : 0.5)
@@ -116,12 +123,17 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
       return `${dateStr}\n${d.chars.toLocaleString()} chars · ${d.sessions} ${d.sessions === 1 ? "test" : "tests"} · ${mins} min`;
     });
 
-  // Click handler -- show that day's sessions in the panel.
-  if (panel) {
+  /* Click: the page's own day view when it gives one (opts.onDay, the
+     stats page's openDay: the hourly strip, and each run with its
+     detail and Share), else a plain list here. A run belongs to the
+     day it was typed on where the person is, not the UTC day: an
+     evening run west of UTC used to fall out of its day. */
+  if (panel || typeof opts.onDay === "function") {
     cellSel.on("click", (event, d) => {
+      if (typeof opts.onDay === "function") { opts.onDay(d.iso); return; }
       const sessionsForDay = (window.__profileSessions || [])
         .filter((s) => {
-          try { return new Date(s.at).toISOString().slice(0, 10) === d.iso; } catch { return false; }
+          try { return localDayIso(new Date(s.at)) === d.iso; } catch { return false; }
         });
       renderDayPanel(panel, d, sessionsForDay);
     });

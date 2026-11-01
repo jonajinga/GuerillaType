@@ -6,8 +6,9 @@
 
    What must hold:
      A. The header's Search. From 1024 px a field-like button: one fill
-        holding the icon, "Search" and the shortcut, with no border, no
-        outline and no key cap drawn round the shortcut. From 768 to
+        holding the icon, "Search" and the shortcut, with the field's
+        boundary line in a light theme (none in a dark one), no outline
+        and no key cap drawn round the shortcut. From 768 to
         1023 px an icon button at least 44 by 44, named Search. On a
         phone none: Search is in the Menu, whose row has no border, and
         in the test's More menu (the owner's request of 1 November 2026).
@@ -90,14 +91,15 @@ console.log("\nA. the header's Search");
     const r = b.getBoundingClientRect();
     return {
       name: b.getAttribute("aria-label"), w: r.width, h: r.height, fill: cs.backgroundColor,
-      border: cs.borderTopWidth, outline: cs.outlineStyle, shadow: cs.boxShadow,
+      border: cs.borderTopWidth, outline: cs.outlineStyle, shadow: cs.boxShadow, borderColor: cs.borderTopColor,
+      rule: (() => { const t = document.createElement("i"); t.style.color = "var(--rule)"; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c; })(),
       label: b.querySelector(".header-search__label").textContent.trim(), labelShown: getComputedStyle(b.querySelector(".header-search__label")).display !== "none",
       key: key.textContent.trim(), keyShown: kc.display !== "none", keyFill: kc.backgroundColor, keyBorder: kc.borderTopWidth, keyShadow: kc.boxShadow,
       icon: !!b.querySelector("svg.icon--search"),
     };
   });
   chk(s.icon && s.labelShown && s.label === "Search" && s.keyShown && s.key === "Ctrl K", "at 1440 px: the icon, \"Search\" and the shortcut", JSON.stringify({ label: s.label, key: s.key }));
-  chk(s.fill !== "rgba(0, 0, 0, 0)" && s.border === "0px" && s.outline === "none" && s.shadow === "none", "one tinted fill, with no border, outline or shadow", JSON.stringify({ fill: s.fill, border: s.border, outline: s.outline, shadow: s.shadow }));
+  chk(s.fill !== "rgba(0, 0, 0, 0)" && s.border === "1px" && s.borderColor === s.rule && s.outline === "none" && s.shadow === "none", "in the light theme, a tinted fill with the field's boundary line (--rule), no outline or shadow", JSON.stringify({ fill: s.fill, border: s.border, color: s.borderColor, rule: s.rule, outline: s.outline, shadow: s.shadow }));
   chk(s.keyFill === "rgba(0, 0, 0, 0)" && s.keyBorder === "0px" && s.keyShadow === "none", "no key cap drawn round the shortcut", JSON.stringify({ fill: s.keyFill, border: s.keyBorder }));
   chk(s.name === "Search" && s.h >= 44, "named Search, 44 px tall", JSON.stringify({ name: s.name, h: s.h }));
   await ctx.close();

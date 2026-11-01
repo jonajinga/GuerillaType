@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Today's runs on the stats calendar, a card for every run of a day, and a clearer Search (2026-11-01)
+
+- The stats page's calendar put each day's runs under the wrong square east of UTC, so today's runs never appeared, and west of UTC an evening run fell out of its day. Each square is now the day where you are.
+- Clicking a day opens that day's view again: its hours, one line that sums it up, and its runs. The calendar had been drawing a plain list over it. Each run opens into a card with every number it kept (speed, raw, accuracy, consistency, time, the four character counts, the word list and its tags), the chart of each second and the speed of each word for the runs whose keystrokes this browser still keeps (its last 50), and Share, the same button the recent runs carry.
+- In a light theme, the header's Search field has a boundary line, as a field should; the tint alone barely showed on white. Dark themes are unchanged.
+
 ## Auto-advance on a phone, and a wrong key shown under its letter (2026-11-01)
 
 - Auto-advance works on phones and tablets. It used to be refused there, with a greyed-out switch and "Auto-advance needs a keyboard". If the phone's keyboard is still up when a run ends, the next run takes your next key; otherwise one tap on the text starts it. The "This device has a physical keyboard" switch in Settings now only decides whether a run takes your keys without that first tap.

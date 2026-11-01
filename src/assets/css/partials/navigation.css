@@ -139,6 +139,12 @@
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
   .header-search{gap:.5rem;padding:0 .875rem 0 .75rem;background:var(--bg-1);min-width:12rem;justify-content:flex-start}
+  /* In a light theme the tint alone barely parts from the paper (the
+     owner's request of 1 November 2026), so the field takes the
+     boundary line every field has (--rule, 3:1 or more on paper). A
+     dark theme's tint stands out on its own, and keeps no line. A
+     browser without light-dark() keeps the transparent border. */
+  .header-search{border:1px solid transparent;border-color:light-dark(var(--rule), transparent)}
   .header-search:hover{background:var(--bg-2)}
   .header-search .icon{width:18px;height:18px;color:var(--fg-2)}
   .header-search__label{display:inline;color:var(--fg-2)}

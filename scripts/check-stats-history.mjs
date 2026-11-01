@@ -419,6 +419,69 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   }
 }
 
+/* The calendar's day (the owner's report and request of 1 November
+   2026): today's square holds today's runs, in the person's own time
+   zone, and each run opens into its card with the chart, the counts,
+   the words and Share. The run typed just above is today's. */
+console.log("\n## The calendar's day: today's runs, each with its card and Share");
+{
+  await p.goto(B + "/stats/", { waitUntil: "networkidle" });
+  const today = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+  const cell = await p.waitForSelector(`#contrib-svg [data-day="${today}"]`, { timeout: 15000 }).catch(() => null);
+  chk(!!cell, "the calendar has a square for today, by the local date", today);
+  if (cell) {
+    await cell.click();
+    await p.waitForSelector("#contrib-detail:not([hidden]) .day-run", { timeout: 8000 }).catch(() => {});
+    const day = await p.evaluate(() => ({
+      runs: document.querySelectorAll("#contrib-detail .day-run").length,
+      sum: (document.getElementById("contrib-detail-sum") || {}).textContent || "",
+      strip: !!document.querySelector("#contrib-day-svg rect, #contrib-day-svg path"),
+      close: !!document.getElementById("contrib-detail-close"),
+    }));
+    chk(day.runs >= 1 && /^\d+ runs?, /.test(day.sum) && day.close, "today's square opens the day: its runs, a line that sums it up, and Close", JSON.stringify(day));
+    await p.click("#contrib-detail .day-run__summary");
+    const opened = await p.waitForSelector("#contrib-detail .day-run [data-day-run-detail] path.run-chart__wpm", { timeout: 15000 }).then(() => true).catch(() => false);
+    const card = await p.evaluate(() => {
+      const li = document.querySelector("#contrib-detail .day-run");
+      return {
+        facts: [...li.querySelectorAll(".day-run__fact dt")].map((e) => e.textContent),
+        words: li.querySelectorAll(".run-words__word").length,
+        share: !!li.querySelector("button[data-share]"),
+      };
+    });
+    chk(opened && card.words === 10, "a run opens into its card: the chart of each second and the speed of each word (the run's ten words)", JSON.stringify(card));
+    chk(["speed", "accuracy", "characters"].every((f) => card.facts.includes(f)), "with every number the run kept", JSON.stringify(card.facts));
+    chk(card.share, "and Share, as the recent runs have");
+  }
+  /* East of UTC, where the calendar used to be a day off. Asia/Tokyo is
+     UTC+9: a run typed at 08:00 there is still the day before in UTC. */
+  const tz = await b.newContext({ timezoneId: "Asia/Tokyo", viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const tp = await tz.newPage();
+  await tp.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+  const seeded = await tp.evaluate(async () => {
+    const now = new Date(); now.setHours(8, 0, 0, 0);
+    const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const prof = await import("/assets/js/profiles.js");
+    prof.updateActive((x) => {
+      x.sessions = [{ id: "s_tz1", at: now.toISOString(), mode: "words", wpm: 61, raw: 63, acc: 97, cons: 80, chars: 120, ms: 20000, lang: "en-1k" }];
+      x.lifetime = x.lifetime || {}; x.lifetime.sessions = 1;
+      x.daily = { [iso]: { sessions: 1, timeMs: 20000, chars: 120 } };
+      return x;
+    });
+    return iso;
+  });
+  await tp.reload({ waitUntil: "networkidle" });
+  const tcell = await tp.waitForSelector(`#contrib-svg [data-day="${seeded}"]`, { timeout: 15000 }).catch(() => null);
+  const filled = tcell ? await tcell.evaluate((el) => el.getAttribute("fill") !== "var(--bg-2)") : false;
+  chk(!!tcell && filled, "in Tokyo, today's square is today and is filled", seeded);
+  if (tcell) {
+    await tcell.click();
+    await tp.waitForSelector("#contrib-detail .day-run", { timeout: 8000 }).catch(() => {});
+    chk(await tp.evaluate(() => document.querySelectorAll("#contrib-detail .day-run").length === 1), "and its day lists the run typed at 8 in the morning there");
+  }
+  await tz.close();
+}
+
 /* A poem or a parable is shared by its public id, so the link carries
    the keystrokes and not the text, and /r/ has to rebuild the very
    string the engine typed. It used to rebuild something else (the
