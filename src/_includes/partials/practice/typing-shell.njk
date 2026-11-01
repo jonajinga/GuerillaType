@@ -411,6 +411,13 @@
     <div class="tt-live-row">
       {% include "partials/practice/live-stats.njk" %}
       <p class="tt-focus-prompt">Click or press a key to start</p>
+      {# Caps Lock (Settings > Practice > Caps Lock warning, on by
+         default; plans/parity.md, section 1): filled by practice-boot.js
+         while Caps Lock is on, before a run or during one, and emptied
+         when it goes off. A status line, so a screen reader says it
+         once, politely; it floats in this line, so the text never
+         moves. #}
+      <p id="tt-caps" class="tt-caps" role="status"></p>
       {# A phone has no Esc key, and while a run is going the bar has
          scrolled away with the header. #}
       <button type="button" class="tt-live-end" data-tt-stop aria-label="End the test and see your results">{% inlineSvg "square" %}</button>

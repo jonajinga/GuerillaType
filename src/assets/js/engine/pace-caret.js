@@ -113,10 +113,30 @@ export function paceTargetWpm(profile, prefs, mode) {
   const kind = (prefs && prefs.paceCaret) || "off";
   if (kind === "off") return 0;
   if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
-  const sessions = (profile && Array.isArray(profile.sessions) ? profile.sessions : [])
-    .filter((s) => s && !s.suspect && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
+  const sessions = runsInMode(profile, mode);
   if (!sessions.length) return 40;
   if (kind === "best") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
   const recent = sessions.slice(0, 20);
   return Math.round(recent.reduce((a, s) => a + s.wpm, 0) / recent.length);
+}
+
+/* The recorded runs a pace cursor or an average may be measured
+   against: this mode's, newest first, without the suspect ones (see
+   paceTargetWpm above for both rules). */
+export function runsInMode(profile, mode) {
+  return (profile && Array.isArray(profile.sessions) ? profile.sessions : [])
+    .filter((s) => s && !s.suspect && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
+}
+
+/* The average of the last `n` runs in this mode, for the readout
+   beside the timer (Settings > Practice > Recent average). `count` is
+   how many runs it really covers, which can be fewer than `n`; null
+   when there are none. Accuracy averages only the runs that carry it. */
+export function recentAverage(profile, mode, n = 10) {
+  const runs = runsInMode(profile, mode).slice(0, n);
+  if (!runs.length) return null;
+  const wpm = runs.reduce((a, s) => a + s.wpm, 0) / runs.length;
+  const withAcc = runs.filter((s) => typeof s.acc === "number" && isFinite(s.acc));
+  const acc = withAcc.length ? withAcc.reduce((a, s) => a + s.acc, 0) / withAcc.length : null;
+  return { count: runs.length, wpm, acc };
 }

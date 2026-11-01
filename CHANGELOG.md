@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The small settings: a Caps Lock warning, readout styles, a recent average, reset, and a settings file (2026-11-01)
+
+- A line above the text says when Caps Lock is on, before a test or during one, and a screen reader says it once. It is on by default; Settings, Practice, Caps Lock warning turns it off.
+- The time, speed and accuracy above the text come in three styles, under Settings, Practice, Readout style: Text, as before; Bar, each number over a short bar that fills; and Corner, small numbers at the right end of the line.
+- Recent average, in the same place, shows your average speed, accuracy or both over your latest runs in that mode, up to ten, beside the timer.
+- Reset settings, under Start over, puts every setting back to its default after asking. Your runs, personal bests, presets, result tags and saved themes stay, and so do the keyboard layout settings.
+- Export settings and Import settings, under Profile, save the settings alone to a small file and load them back, on this device or another.
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.

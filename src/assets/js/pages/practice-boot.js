@@ -18,7 +18,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
-import { PaceCaret, paceTargetWpm } from "../engine/pace-caret.js";
+import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "../engine/quotes.js";
@@ -188,6 +188,7 @@ function _practiceVolumeBucket(sessions) {
   return "1000+";
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
+import { icon } from "../util/icons.js";
 
 let _challengesCache = null;
 async function loadChallenges() {
@@ -288,6 +289,8 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
     live.setAttribute("data-show-wpm", liveSpeedOn(profile) ? "true" : "false");
     live.setAttribute("data-show-acc", prefs.showLiveAccuracy === true ? "true" : "false");
     live.setAttribute("data-show-burst", prefs.showLiveBurst === true ? "true" : "false");
+    /* Readout style (plans/parity.md, section 1): text, bar or corner. */
+    live.setAttribute("data-style", liveStyleOf(prefs));
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
   /* Caret glide: settings.smoothCaret is the switch the Settings page
@@ -297,6 +300,64 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
   if (smooth === "off") document.documentElement.removeAttribute("data-caret-smooth");
   else document.documentElement.setAttribute("data-caret-smooth", smooth);
 })();
+function liveStyleOf(p) {
+  const v = p && p.liveStyle;
+  return v === "bar" || v === "corner" ? v : "text";
+}
+/* Caps Lock warning (Settings > Practice, on unless turned off; plans/
+   parity.md, section 1). Every key pressed on the page says whether
+   Caps Lock is on (KeyboardEvent.getModifierState), so the line above
+   the text follows it from the first key, before a run or during one;
+   the results card hides it (test-bar.css). Capture phase, so no other
+   handler can swallow the key first. The switch is read at boot and
+   again at the start of each run, never per key: reading the profile
+   parses all of it. */
+let capsWarn = prefs.capsLockWarning !== false;
+const capsEl = document.getElementById("tt-caps");
+let capsShown = false;
+function showCaps(on) {
+  on = !!(on && capsWarn);
+  if (!capsEl || on === capsShown) return;
+  capsShown = on;
+  capsEl.innerHTML = on ? `${icon("arrow-big-up-dash")}<span>Caps Lock is on</span>` : "";
+}
+if (capsEl) {
+  const fromKey = (e) => { if (e && typeof e.getModifierState === "function") showCaps(e.getModifierState("CapsLock")); };
+  document.addEventListener("keydown", fromKey, true);
+  document.addEventListener("keyup", fromKey, true);
+}
+/* The recent average beside the timer (Settings > Practice > Recent
+   average): the last ten runs in this mode, recorded before this one.
+   Shown only when chosen and when there is a run to average; set
+   before the run starts, while the row above the text is hidden. */
+function paintRecentAverage(p) {
+  const live = liveEl;
+  if (!live) return;
+  const want = (p.preferences || {}).showAverage;
+  const avg = want === "speed" || want === "acc" || want === "both" ? recentAverage(p, state.mode, 10) : null;
+  const acc = avg && avg.acc != null ? `${Math.round(avg.acc)}%` : "";
+  const value = !avg ? "" : want === "speed" ? String(Math.round(avg.wpm)) : want === "acc" ? acc : (acc ? `${Math.round(avg.wpm)} · ${acc}` : String(Math.round(avg.wpm)));
+  const runs = avg ? (avg.count === 1 ? "last run" : `last ${avg.count} runs`) : "";
+  const label = !avg ? "" : want === "speed" ? `wpm, ${runs}` : want === "acc" ? `accuracy, ${runs}` : (acc ? runs : `wpm, ${runs}`);
+  const v = live.querySelector("[data-live='avg']");
+  const l = live.querySelector("[data-live-label='avg']");
+  if (v) v.textContent = value;
+  if (l) l.textContent = label;
+  live.setAttribute("data-show-avg", value ? "true" : "false");
+}
+/* Bar readouts (Readout style: bar). Each bar's fill is a number from
+   0 to 1 in --fill, written only when it moves by a percent. The
+   speed bar fills toward the best speed recorded in this mode, or
+   100 wpm before there is one; set at the start of each run. */
+let barScaleWpm = 100;
+const barLast = { time: -1, wpm: -1, acc: -1 };
+function setBar(key, frac) {
+  const f = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) / 100;
+  if (barLast[key] === f || !liveEl) return;
+  barLast[key] = f;
+  const m = liveEl.querySelector(`.live-stats__metric--${key}`);
+  if (m) m.style.setProperty("--fill", String(f));
+}
 /* Script coverage for the active word list (look.js): a font without
    Cyrillic or Vietnamese glyphs is swapped for one that has them, and
    the swap is announced under the surface. */
@@ -311,7 +372,7 @@ let paceCaret = null;
    trimmed to the window, so the cost per tick is constant. */
 const burstQ = [];
 let warned = false;
-function onEngineTick({ wpm, ms }) {
+function onEngineTick({ wpm, accuracy, ms }) {
   updateTickerWpm(wpm);
   if (!engine) return;
   /* Frame rate, so: no lookup unless the readout is on, and no DOM
@@ -327,6 +388,13 @@ function onEngineTick({ wpm, ms }) {
       const v = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
       if (burstEl.textContent !== v) burstEl.textContent = v;
     }
+  }
+  if (liveEl && liveEl.dataset.style === "bar") {
+    const e = engine;
+    const timed = (e.mode === "time" || e.mode === "tape" || e.timed) && e.duration;
+    setBar("time", timed ? ms / e.duration : (e.targetArr && e.targetArr.length ? e.cursor / e.targetArr.length : 0));
+    setBar("wpm", wpm / barScaleWpm);
+    setBar("acc", (Number(accuracy) || 0) / 100);
   }
   const warnAt = Number(prefs.timeWarning) || 0;
   if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
@@ -1481,6 +1549,20 @@ function startEngine(target) {
     const paceWpm = paceTargetWpm(paceProfile, paceProfile.preferences || {}, state.mode);
     if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
     window.__ttPaceCaret = paceCaret;
+  }
+  /* What else depends on the runs recorded so far, read fresh for the
+     same reason: the recent average, the speed bar's scale, and the
+     Caps Lock switch (plans/parity.md, section 1). Before engine.start,
+     while the line above the text is still hidden. */
+  {
+    const fresh = getActive() || profile;
+    capsWarn = (fresh.preferences || {}).capsLockWarning !== false;
+    if (!capsWarn) showCaps(false);
+    paintRecentAverage(fresh);
+    const best = runsInMode(fresh, state.mode).reduce((m, s) => Math.max(m, s.wpm), 0);
+    barScaleWpm = best > 0 ? best : 100;
+    barLast.time = barLast.wpm = barLast.acc = -1;
+    for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target);
   /* Typed into the test they were typed against, each at the moment it

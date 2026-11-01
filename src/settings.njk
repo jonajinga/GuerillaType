@@ -166,6 +166,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
 
+    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    <div class="settings-card__backup" id="settings-file">
+      <div class="settings-card__backup-text">
+        <h3>Settings file</h3>
+        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Custom theme.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
+        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
+        <input id="settings-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
     <div class="settings-card__quota">
       <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
       <p class="settings-card__quota-text" id="quota-hint"></p>
@@ -284,6 +298,34 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <span><span id="pref-showLiveBurst-name">Show live burst</span><span class="field__hint" id="pref-showLiveBurst-hint">Your speed over the last two seconds, next to the run average. Off by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showLiveBurst" aria-labelledby="pref-showLiveBurst-name" aria-describedby="pref-showLiveBurst-hint"><span class="toggle__track"></span></label>
+    </div>
+    {# Readouts and basics (plans/parity.md, section 1, group 1). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveStyle">Readout style</label>
+        <select id="pref-liveStyle" aria-describedby="pref-liveStyle-hint">
+          <option value="text" selected>Text: the numbers with their labels</option>
+          <option value="bar">Bar: each number over a short bar that fills</option>
+          <option value="corner">Corner: small numbers at the right end of the line</option>
+        </select>
+        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-showAverage">Recent average</label>
+        <select id="pref-showAverage" aria-describedby="pref-showAverage-hint">
+          <option value="off" selected>Off</option>
+          <option value="speed">Speed</option>
+          <option value="acc">Accuracy</option>
+          <option value="both">Speed and accuracy</option>
+        </select>
+        <span class="field__hint" id="pref-showAverage-hint">The average of your latest runs in the mode you are typing, up to ten, shown beside the timer. Nothing shows until that mode has a run.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-capsLockWarning-name">Caps Lock warning</span><span class="field__hint" id="pref-capsLockWarning-hint">A line above the text while Caps Lock is on, before a test or during one. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-capsLockWarning" aria-labelledby="pref-capsLockWarning-name" aria-describedby="pref-capsLockWarning-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
@@ -791,6 +833,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   <div class="settings__group">
     <h2>Start over</h2>
+    <div class="settings__row">
+      <span>Put every setting back to its default. Your runs, personal bests, presets and result tags stay.</span>
+      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
+    </div>
     <div class="settings__row">
       <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
       <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>

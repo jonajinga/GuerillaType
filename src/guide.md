@@ -318,6 +318,7 @@ The [settings page](/settings/) groups everything tunable. {% if site.accounts.e
 - **New / Rename / Delete:** basic profile management.
 - **Export JSON:** download your full profile as a single file.
 - **Import JSON:** load a previously exported profile (merges by id).
+- **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; the Custom theme card copies those.
 
 ### Practice
 
@@ -356,6 +357,9 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Cursor style:** Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
 - **Allow forward typing past errors:** when off, you must correct mistakes before advancing.
 - **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show.
+- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text.
+- **Recent average:** your average speed, accuracy or both over your latest runs in the same mode, up to ten, beside the timer while you type.
+- **Caps Lock warning:** a line above the text while Caps Lock is on. It starts on.
 - **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
 - **Pace cursor:** a second, fainter cursor that moves at your average, your best, or a speed you choose. Race it; it is never recorded.
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
@@ -381,6 +385,7 @@ The button in the header (in the menu on a phone) switches between light and dar
 
 ### Start over
 
+- **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.
 - **Forget weak keys:** clears what the site has learned about the keys and letter pairs that give you trouble. Your runs and personal bests stay.
 - **Delete everything:** deletes everything this site keeps in this browser.
 

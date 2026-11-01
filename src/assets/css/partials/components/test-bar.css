@@ -309,6 +309,18 @@ html:has(.mode-sheet[open]){overflow:hidden}
   position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;
   font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;
 }
+/* Caps Lock is on (practice-boot.js fills it). Centered in this line,
+   over whatever else is there, and gone the moment Caps Lock is off;
+   empty, it is an empty status line with no box at all. */
+.tt-live-row .tt-caps{
+  position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:.4em;margin:0;padding:0;white-space:nowrap;
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0);
+}
+.tt-live-row .tt-caps:not(:empty){padding:.25rem .75rem;background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius-sm)}
+.tt-live-row .tt-caps .icon{width:1.1em;height:1.1em}
+.tt-live-row:has(.tt-caps:not(:empty)) .tt-focus-prompt{visibility:hidden}
+.tt-stage[data-state="done"] .tt-caps{display:none}
 /* On a touch screen the end button (44 px, while a run is going) would
    make the line 4 px taller the moment the first key lands, and move
    the text: the line is that tall from the start. */

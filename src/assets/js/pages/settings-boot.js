@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, setLiveSpeed } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, setLiveSpeed, resetSettings, exportSettings, importSettings } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -98,6 +98,52 @@ $("#profile-import").addEventListener("change", async (e) => {
   catch (err) { toast(err.message || "This file could not be imported. Choose a backup saved from GuerillaType.", "bad"); }
 });
 
+/* Settings alone, as a file, and back to the defaults (plans/parity.md,
+   section 1). Both change many settings at once, the theme among them,
+   so the page reloads afterwards: every part of it, the header's theme
+   included, then reads the profile afresh. The sentence that says what
+   happened is kept for the reloaded page (sessionStorage, this tab
+   only) and shown there. */
+const NOTE_KEY = "tt:settings-note";
+function reloadWith(note) {
+  try { sessionStorage.setItem(NOTE_KEY, note); } catch {}
+  location.reload();
+}
+/* A theme preset the change cleared or set reaches the key the
+   pre-paint script reads, as a theme from sync does (sync/engine.js,
+   refreshTheme), so the reloaded page paints in it from the first
+   frame. */
+function settleTheme(before) {
+  const now = (getActive().preferences || {}).themePreset || "";
+  if (now === before) return;
+  try {
+    if (now) localStorage.setItem("tt:theme", now);
+    else localStorage.removeItem("tt:theme");
+  } catch {}
+}
+try {
+  const note = sessionStorage.getItem(NOTE_KEY);
+  if (note) { sessionStorage.removeItem(NOTE_KEY); toast(note); }
+} catch {}
+$("#settings-export").addEventListener("click", () => {
+  exportSettings();
+  Analytics.prefToggled({ key: "settingsFile", value: "export" });
+});
+$("#settings-import-button").addEventListener("click", () => $("#settings-import").click());
+$("#settings-import").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  e.target.value = "";
+  const before = (getActive().preferences || {}).themePreset || "";
+  try {
+    const { count } = await importSettings(f);
+    settleTheme(before);
+    Analytics.prefToggled({ key: "settingsFile", value: "import" });
+    reloadWith(`Loaded ${count} setting${count === 1 ? "" : "s"} from the file.`);
+  } catch (err) {
+    toast(err.message || "This file could not be read. Choose a file saved with Export settings.", "bad");
+  }
+});
+
 // Practice settings
 const setLang = $("#set-language");
 const setLayout = $("#set-layout");
@@ -144,6 +190,7 @@ bindSetting(setSmoothCaret, "smoothCaret");
    further down, bindStopOnError(). */
 const PREF_BOOLS = [
   "forgiveErrors", "spaceSkipsWords",
+  "capsLockWarning",   // on by default: see DEFAULT_ON below
   "singleKeyShortcutsOff",   // the ? and / keys; WCAG 2.1.4
   /* Test behaviour card. */
   "lazyMode", "strictSpace", "blindMode",
@@ -167,7 +214,10 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* Test behaviour card. */
   "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
   /* What a screen reader hears during a test (a11y/test-reader.js). */
-  "readAloud"];
+  "readAloud",
+  /* Readouts (plans/parity.md, section 1): their style, and the recent
+     average beside the timer. */
+  "liveStyle", "showAverage"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -176,7 +226,7 @@ function syncPreferences() {
   const prefs = p.preferences || {};
   // Preferences that default to ON instead of OFF when undefined.
   // Each is true unless explicitly set to false in the profile.
-  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll"]);
+  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll", "capsLockWarning"]);
   PREF_BOOLS.forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (!el) return;
@@ -474,6 +524,20 @@ hint.textContent = `${usedKb} KB used · ${pct.toFixed(2)}% of ~5 MB cap`;
 if (fill) fill.style.width = Math.max(1.5, pct) + "%";
 
 // Danger zone
+$("#reset-settings").addEventListener("click", async () => {
+  const ok = await confirmModal({
+    title: "Reset every setting?",
+    message: "Every setting on this page goes back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.",
+    confirmLabel: "Reset settings",
+    danger: true,
+  });
+  if (!ok) return;
+  const before = (getActive().preferences || {}).themePreset || "";
+  if (!resetSettings()) { toast("Not reset: this browser has no room left. Export a backup, then delete a profile you no longer need.", "bad"); return; }
+  settleTheme(before);
+  Analytics.prefToggled({ key: "resetSettings", value: true });
+  reloadWith("Every setting is back to its default.");
+});
 $("#reset-model").addEventListener("click", async () => {
   const ok = await confirmModal({
     title: "Forget which keys give you trouble?",

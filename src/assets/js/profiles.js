@@ -66,6 +66,13 @@ const DEFAULT_PREFERENCES = {
   blindMode: false,
   indicateTypos: "below",     // below | replace | off (below by default since 1 November 2026)
   quickRestart: "off",        // off | tab | esc | enter
+  /* Readouts and basics (plans/parity.md, section 1, group 1, the
+     owner's decision of 1 November 2026). The caps lock warning is the
+     one new setting that starts ON: a line above the text while Caps
+     Lock is on, which costs nothing until it is needed. */
+  capsLockWarning: true,
+  liveStyle: "text",          // text | bar | corner: how the live numbers look
+  showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
 };
 
 /* stopOnError, whatever shape the profile holds it in. */
@@ -594,13 +601,138 @@ export function upgradeProfile(p) {
    keystroke replays, which never leave the device they were typed on. */
 export function exportJson() {
   const ps = getProfiles().map((p) => { const { sync, ...rest } = p; return rest; });
-  const blob = new Blob([JSON.stringify({ version: SCHEMA_VERSION, profiles: ps }, null, 2)], { type: "application/json" });
+  downloadJson({ version: SCHEMA_VERSION, profiles: ps }, `typing-tutor-profiles-${new Date().toISOString().slice(0, 10)}.json`);
+}
+function downloadJson(data, name) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `typing-tutor-profiles-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = name;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/* ── Reset settings, and the settings file ───────────────────────
+   Settings > Start over > Reset settings, and Settings > Profile >
+   Settings file (plans/parity.md, section 1, group 1).
+
+   A reset writes every setting the profile holds back to its default
+   instead of deleting it. The difference matters once the profile
+   syncs: the fold settles settings key by key, newest stamp wins
+   (sync/merge.js, lwwFields), and a key that is simply missing never
+   wins, so a deletion would stay on this device while the account
+   kept the old value. A key with a default here gets the default; a
+   key without one (the many readers that default in code) gets null,
+   which every one of them reads as "not chosen", or an empty list for
+   a list. A map of switches (auto-advance, one per mode) keeps its
+   parts, each turned off, for the same reason.
+
+   Kept through a reset: the keyboard layout and its emulation, and
+   whether this device has a physical keyboard, which describe the
+   machine rather than a taste; and the things a person made rather
+   than set: saved themes and the stats page's saved filters. Runs,
+   bests, presets and result tags live outside settings and preferences
+   and are never touched. */
+const KEEP_ON_RESET = {
+  settings: ["layout"],
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets"],
+};
+function resetGroup(cur, defaults, keep) {
+  const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
+  const isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const out = {};
+  for (const k of new Set([...Object.keys(defaults), ...Object.keys(now)])) {
+    if (keep.includes(k) && k in now) { out[k] = now[k]; continue; }
+    const d = k in defaults ? defaults[k] : undefined;
+    if (isMap(d)) out[k] = Object.fromEntries(Object.keys(isMap(now[k]) ? now[k] : {}).map((s) => [s, false]));
+    else if (Array.isArray(d)) out[k] = d.slice();
+    else if (d !== undefined) out[k] = d;
+    else out[k] = Array.isArray(now[k]) ? [] : null;
+  }
+  return out;
+}
+export function resetSettings() {
+  return updateActive((p) => {
+    p.settings = resetGroup(p.settings, DEFAULT_SETTINGS, KEEP_ON_RESET.settings);
+    p.preferences = resetGroup(p.preferences, DEFAULT_PREFERENCES, KEEP_ON_RESET.preferences);
+    return p;
+  });
+}
+
+/* The settings file: the active profile's settings and preferences,
+   nothing else. No runs, no stats, no presets. Left out: saved themes
+   (the Custom theme card copies and imports those on their own), a
+   built theme chosen as the theme (its colors are not in the file),
+   and two pieces of page state that are not settings at all. */
+export const SETTINGS_FILE_KIND = "guerillatype-settings";
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen"];
+const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
+/* A value a setting can hold: a switch, a number, null, a short string,
+   or a small list or map of those (auto-advance). Anything larger is
+   no setting and is not carried in, whatever the file says. */
+function fileValue(v, nested = false) {
+  if (v === null || typeof v === "boolean") return true;
+  if (typeof v === "number") return Number.isFinite(v);
+  if (typeof v === "string") return v.length <= 120;
+  if (nested || !v || typeof v !== "object") return false;
+  if (Array.isArray(v)) return v.length <= 100 && v.every((x) => fileValue(x, true));
+  const ks = Object.keys(v);
+  return ks.length <= 100 && ks.every((k) => FILE_KEY.test(k) && fileValue(v[k], true));
+}
+function fileGroup(src, leave) {
+  const out = {};
+  if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+  for (const k of Object.keys(src).slice(0, 300)) {
+    if (leave.includes(k) || !FILE_KEY.test(k) || !fileValue(src[k])) continue;
+    out[k] = src[k];
+  }
+  return out;
+}
+const isBuiltThemePointer = (v) => typeof v === "string" && v.indexOf("custom:") === 0;
+export function settingsFile(profile) {
+  const p = profile || getActive() || {};
+  const settings = fileGroup(p.settings, []);
+  /* Live speed counts only when chosen (liveSpeedOn, below), so the
+     file says what the person sees, not the bare stored value. */
+  settings.showLiveWPM = liveSpeedOn(p);
+  const preferences = fileGroup(p.preferences, LEAVE_OUT_OF_FILE);
+  if (isBuiltThemePointer(preferences.theme)) delete preferences.theme;
+  return { kind: SETTINGS_FILE_KIND, version: 1, savedAt: new Date().toISOString(), settings, preferences };
+}
+export function exportSettings() {
+  downloadJson(settingsFile(), `guerillatype-settings-${new Date().toISOString().slice(0, 10)}.json`);
+}
+/* Load a settings file into the active profile. Each setting in the
+   file replaces this profile's; a setting the file does not mention
+   (one added to the site after it was saved) stays as it is. Resolves
+   to the number of settings read; throws with a sentence to show. */
+export async function importSettings(file) {
+  let data = null;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (data && Array.isArray(data.profiles)) throw new Error("This is a profile backup, not a settings file. Load it with Import JSON, above.");
+  if (!data || data.kind !== SETTINGS_FILE_KIND) throw new Error("This is not a GuerillaType settings file. Choose a file saved with Export settings.");
+  const settings = fileGroup(data.settings, []);
+  const preferences = fileGroup(data.preferences, LEAVE_OUT_OF_FILE);
+  const count = Object.keys(settings).length + Object.keys(preferences).length;
+  if (!count) throw new Error("This settings file holds no settings. Choose a file saved with Export settings.");
+  const saved = updateActive((p) => {
+    p.settings = { ...(p.settings || {}), ...settings };
+    p.preferences = p.preferences || {};
+    for (const k of Object.keys(preferences)) {
+      /* A built theme named by the file but not saved here would leave
+         the page with no theme at all: keep the current choice. */
+      if (k === "theme" && isBuiltThemePointer(preferences.theme)) continue;
+      p.preferences[k] = preferences[k];
+    }
+    /* A preset theme from the file replaces a built one chosen here,
+       whose colors would otherwise cover it (util/custom-theme.js). */
+    if (preferences.themePreset && isBuiltThemePointer(p.preferences.theme)) p.preferences.theme = null;
+    if (settings.showLiveWPM === true) p.settingsAt = { ...(p.settingsAt || {}), showLiveWPM: new Date().toISOString() };
+    return p;
+  });
+  if (!saved) throw new Error(NO_ROOM_MESSAGE);
+  return { count };
 }
 
 /* Import a backup. Resolves to { added, merged, skipped }.
