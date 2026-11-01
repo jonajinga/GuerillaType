@@ -349,6 +349,13 @@ export class TypingEngine {
     this._lastTypedAt = 0;
     this._pauseAt = 0;
     this._userPaused = false;
+    /* For the results card and the recorder: whether this run was
+       paused (a paused test sets no best, engine/test-rules.js), and
+       when the last key of any kind was pressed, so a timed test left
+       to the clock can be told from one typed to its end. */
+    this._pauses = 0;
+    this._pausedMs = 0;
+    this._lastKeyAt = 0;
     this._erroredCursorSet = new Set();
     this.failed = null;
     this._wordsDone = 0;
@@ -401,6 +408,7 @@ export class TypingEngine {
     // mobile soft-keyboard tap accidentally hitting the Pause button)
     // can short-circuit when the user was clearly mid-typing.
     this._lastTypedAt = ts;
+    this._lastKeyAt = ts;
     if (!this.running && !this.finished) this.beginRunning(ts);
     if (this.finished) return;
     this._resumeOnKey();
@@ -713,6 +721,8 @@ export class TypingEngine {
 
   onBackspace(wholeWord = false) {
     if (this.finished) return;
+    /* A key pressed, whatever comes of it below. */
+    if (this.running) this._lastKeyAt = this.now();
     if (this.cursor === 0) return;
     /* Confidence mode. Checked before the log on purpose: a refused
        backspace never happened as far as the keystroke log is
@@ -811,6 +821,8 @@ export class TypingEngine {
       if (this.running) {
         this._klog(MARK_PAUSE, this._pauseAt);
         this._keylogTs = now;
+        this._pauses++;
+        this._pausedMs += delta;
       }
       this.startTs += delta;
       this._pauseAt = 0;
@@ -894,7 +906,12 @@ export class TypingEngine {
 
   finish() {
     if (this.finished) return;
-    const ms = this.now() - this.startTs;
+    const endTs = this.now();
+    const ms = endTs - this.startTs;
+    /* How long the end of the run went without a key: the bell of a
+       timed test that rang over a quiet keyboard. engine/test-rules.js
+       decides what that means. */
+    const idleEndMs = this.running ? Math.max(0, endTs - (this._lastKeyAt || this.startTs)) : 0;
     /* _stopped is set by the page (Esc, the Stop button) immediately
        before finish(). Recording it means a replay can tell "they ran
        out of text" from "they stopped here", which are different
@@ -981,6 +998,15 @@ export class TypingEngine {
          dropped: never recorded, never a best, never shared. */
       failed: this.failed,
       afterSplit,
+      /* How the run ended, for the rules that decide whether it may set
+         a personal best (engine/test-rules.js): ended early with Esc or
+         End test; paused at least once (and for how long, which the
+         clock above already leaves out); and the quiet stretch at its
+         end. */
+      stopped: !!this._stopped,
+      paused: (this._pauses || 0) > 0,
+      pausedMs: Math.round(this._pausedMs || 0),
+      idleEndMs: Math.round(idleEndMs),
     });
   }
 

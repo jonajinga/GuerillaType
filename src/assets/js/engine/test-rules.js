@@ -1,0 +1,96 @@
+/* What a test is, and when a run may set a personal best (the owner's
+   decisions of 1 November 2026, plans/parity.md section 7, and
+   notes/test-mode-proposal.md section 4.3).
+
+   A TEST is a timed, word or quote run from the mode bar, with a setup
+   fixed before the first key. Everything else is practice: zen,
+   adaptive, lessons, drills, challenges, books, your texts, poems,
+   idioms, parables, Practice my mistakes and slow words, a ranked run
+   (which has its own board) and "Type this test" from a link. Practice
+   is saved and counts for stats, XP and streaks as before; it never
+   sets a test best.
+
+   A test sets a best only when every one of these holds:
+
+     - it reached its own end (the bell, the last word, the end of the
+       quote), not Esc or End test;
+     - it is at least 15 seconds or 10 words long (a quote, any length);
+     - it was not paused;
+     - for a timed test, a key was pressed in its last 5 seconds;
+     - it is not a Repeat of the words just typed.
+
+   A run that fails one is still saved (a run ended early, as before,
+   once it has 20 keystrokes and 5 seconds) and carries the reason, so
+   the results card and the stats page can say why it set no best.
+
+   Pure: a result in, a code out. No storage, no page. The recorder
+   (session-recorder.js) asks it for every run, the results card asks
+   it what to say, and the gates read it directly. */
+
+/* The three kinds of run that are tests. */
+export const TEST_MODES = new Set(["time", "words", "quote"]);
+
+export const MIN_BEST_SECONDS = 15;
+export const MIN_BEST_WORDS = 10;
+/* A timed test whose last 5 seconds had no key in them was left to the
+   clock, and is no measure of anything. */
+export const IDLE_END_MS = 5000;
+
+/* Why a run set no best. The first three say it was not a test at all;
+   the rest say which rule a test broke, in the order they are checked. */
+export const NO_BEST_REASONS = ["practice", "ranked", "link", "short", "early", "paused", "idle", "repeat"];
+
+export function wordCount(target) {
+  const t = Array.isArray(target) ? target.join(" ") : String(target || "");
+  return t.split(/\s+/).filter(Boolean).length;
+}
+
+/* The reason a finished run sets no best, or null when it may set one.
+
+   `result` is what the engine hands the page (mode, duration, target,
+   stopped, paused, idleEndMs), with `context` added by the page:
+   "practice", "ranked", "link" or "repeat" for a run that came from one
+   of those, and nothing for a test chosen in the mode bar.
+
+   The order matters only for what the card says. A setup shorter than
+   the floor comes before an early end, because finishing it would not
+   help; an early end comes before a pause, because it is the plainer
+   fact; a repeat comes last, because a new test is the cure for it. */
+export function noBestReason(result) {
+  const r = result || {};
+  if (!TEST_MODES.has(r.mode)) return "practice";
+  const ctx = r.context || null;
+  if (ctx === "practice" || ctx === "ranked" || ctx === "link") return ctx;
+  if (r.mode === "time" && !(Number(r.duration) >= MIN_BEST_SECONDS)) return "short";
+  if (r.mode === "words" && wordCount(r.target) < MIN_BEST_WORDS) return "short";
+  if (r.stopped) return "early";
+  if (r.paused) return "paused";
+  if (r.mode === "time" && Number(r.idleEndMs) >= IDLE_END_MS) return "idle";
+  if (ctx === "repeat") return "repeat";
+  return null;
+}
+
+/* What the results card says in place of "Saved to this profile" when a
+   test set no best: what happened, then what to do to set one. Null for
+   a run that was not a test, which keeps the card's own words. */
+export function noBestText(code, result) {
+  const r = result || {};
+  switch (code) {
+    case "short":
+      return r.mode === "words"
+        ? `Fewer than ${MIN_BEST_WORDS} words, so this run sets no best. Choose ${MIN_BEST_WORDS} words or more to set one.`
+        : `Shorter than ${MIN_BEST_SECONDS} seconds, so this run sets no best. Choose ${MIN_BEST_SECONDS} seconds or more to set one.`;
+    case "early":
+      return "Ended early, so this run sets no best. Finish a test to set one.";
+    case "paused":
+      return "Paused, so this run sets no best. Type a test from start to end without a pause to set one.";
+    case "idle": {
+      const s = Math.max(Math.round(IDLE_END_MS / 1000), Math.floor((Number(r.idleEndMs) || 0) / 1000));
+      return `No key in the last ${s} seconds, so this run sets no best. Keep typing to the end of a test to set one.`;
+    }
+    case "repeat":
+      return "The same words again, so this run sets no best. Start a new test to set one.";
+    default:
+      return null;
+  }
+}

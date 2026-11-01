@@ -198,11 +198,11 @@
         {# The rest of what a test can do (decision 17), as a menu:
            Up and Down move, Escape closes, a choice closes it. #}
         <div class="more-menu" id="tt-more-menu" role="menu" aria-labelledby="tt-more" hidden>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()">
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best.">
             <span class="more-menu__icon more-menu__icon--pause">{% inlineSvg "pause" %}</span><span class="more-menu__icon more-menu__icon--resume">{% inlineSvg "play" %}</span>
             <span class="more-menu__label">Pause</span>
           </button>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing.">
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">
             <span class="more-menu__icon">{% inlineSvg "square" %}</span>
             <span class="more-menu__label">End test</span>
           </button>
@@ -818,7 +818,7 @@
   <div class="practice-page__bottom">
     <p class="tt-keys">
       <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
-      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing."><kbd>Esc</kbd> end the test</span>
+      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best."><kbd>Esc</kbd> end the test</span>
     </p>
   </div>
 </div>

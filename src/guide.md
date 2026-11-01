@@ -69,6 +69,12 @@ The [home page](/) and the [practice page](/practice/) hold the same test. The m
 
 While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
 
+### Tests and practice
+
+A timed, word or quote test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP and streak, but it never sets a personal best.
+
+A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
+
 ### Time
 
 Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 to 3,600 seconds. The most common test format. Words come from your current language list (default: English 1k common words).
@@ -91,7 +97,7 @@ Use this mode when you want a more rewarding text than random words.
 
 Untimed and endless. Stops only when you press `Escape` or close the page. No score pressure, no goal.
 
-Use this for warm-ups, recovery runs, or just typing for its own sake.
+Use this for warm-ups, recovery runs, or just typing for its own sake. Zen is practice, so it sets no personal best.
 
 ### Custom
 
@@ -103,7 +109,7 @@ Use this when you want to practice on something you actually want to read.
 
 The engine watches every keystroke you've ever typed on this device and generates words biased toward the keys and bigrams you struggle with most. Cold start (no data yet) falls back to uniform sampling.
 
-Use this once you've done a few runs in any other mode and want to drill your weak spots.
+Use this once you've done a few runs in any other mode and want to drill your weak spots. Adaptive is practice, so it sets no personal best.
 
 ### Tape
 
@@ -132,7 +138,7 @@ The [games page](/games/) holds every typing game the site has, and each one kee
 - **Confidence mode** takes backspace away: *on* stops it at the start of the current word, *max* removes it.
 - **Lazy mode** lets you type `e` for `é`. **Strict space** makes a stray space always a mistake, even with Space skips words or Forgive errors switched on. **Blind mode** hides right-and-wrong coloring until the results card.
 - **Indicate typos** chooses whether a wrong key replaces the letter on screen, appears beneath it, or is not shown.
-- **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use Stop for that.
+- **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
 
 A failed run shows its results card with the reason, and is then forgotten: it is not saved, sets no best, clears no lesson or challenge, and cannot be shared.
 
@@ -184,7 +190,7 @@ Each drill runs in words mode with its own word set. Use drills as warm-ups (30 
 
 ## Challenges
 
-Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Bests are kept on this device, for each profile. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
+Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Each challenge keeps its own best, on this device and for each profile; a challenge is practice, so it sets no personal best for a test. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
 
 - **Sprint:** 60 seconds, 60 wpm, 95% accuracy.
 - **Marathon:** 5 minutes, 50 wpm, 96%.
@@ -256,7 +262,7 @@ XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 
 
 {% if site.accounts.enabled %}## Leaderboards and public profiles
 
-**Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or Stop. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused.
+**Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or End test. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device.
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 

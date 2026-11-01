@@ -35,7 +35,8 @@
         and length; the sharer's run as a ghost cursor that is, at every
         event, where the replay's cursor is; and a finished run that is
         the viewer's own, saved with the viewer's numbers and keys and
-        never the sharer's, with no request off this site meanwhile.
+        never the sharer's, with no request off this site meanwhile. It
+        sets no personal best, because its text came from a link.
 
    Usage:
      OG_SKIP=1 npm run build && npm run share-replay
@@ -1114,7 +1115,8 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
     const vs = document.querySelector("[data-ghost-vs]");
     const shareBtn = document.getElementById("tt-ghost-share");
     return {
-      st, sessions: sessions.map((x) => ({ id: x.id, wpm: x.wpm, acc: x.acc, mode: x.mode, len: x.len, link: x.link || null })),
+      st, sessions: sessions.map((x) => ({ id: x.id, wpm: x.wpm, acc: x.acc, mode: x.mode, len: x.len, link: x.link || null, noBest: x.noBest || null })),
+      bests: (() => { const p = ps[0] || {}, lt = p.lifetime || {}; return { tests: Object.keys(p.testBests || {}).length, modes: Object.keys(p.modeBests || {}).length, best: lt.bestTestWpm || lt.bestWpm || 0 }; })(),
       storedKeys: stored ? (stored.keylog || []).length : -1,
       youWpm: vs ? Number(vs.querySelector('[data-ghost-side="you"] [data-ghost-wpm]').textContent) : null,
       themWpm: vs ? Number(vs.querySelector('[data-ghost-side="them"] [data-ghost-wpm]').textContent) : null,
@@ -1152,6 +1154,12 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   chk(done.where && done.st.compare && done.st.compare.youFaster + done.st.compare.themFaster <= TARGET.split(" ").length,
     "K. and where each of them was faster, word by word", JSON.stringify(done.st.compare && { you: done.st.compare.youFaster, them: done.st.compare.themFaster }));
   chk(/Saved to your profile, as your own run/.test(done.savedLine), "K. the page says it is saved as the viewer's own", done.savedLine);
+  /* The text came in a link, and a link can carry any text: the run is
+     saved, marked, and sets no personal best (the owner's decision of
+     1 November 2026, engine/test-rules.js). */
+  chk(rec.noBest === "link" && done.bests.tests === 0 && done.bests.modes === 0 && done.bests.best === 0,
+    "K. it sets no personal best, and is marked as typed from a link", JSON.stringify({ noBest: rec.noBest, bests: done.bests }));
+  chk(/it sets no personal best/.test(done.savedLine), "K. and the page says so", done.savedLine);
   const shareQ = done.shareUrl ? new URLSearchParams(new URL(done.shareUrl.split("#")[0]).search) : null;
   chk(!!shareQ && Number(shareQ.get("wpm")) === viewer.wpm,
     "K. and its Share button shares the viewer's run, not the sharer's", done.shareUrl ? done.shareUrl.slice(0, 90) : "(no button)");

@@ -22,6 +22,12 @@
         tiles share a name in the time-of-day family, and a profile
         holding an old second name gains the id kept, dated as the old
         one was, and keeps the old id.
+     H. A run that is not a test (the owner's decisions of 1 November
+        2026, engine/test-rules.js): a 300-second test ended after six
+        seconds is saved and sets no best, so it earns neither
+        Five-minute PR nor a speed badge, and a run is as long as it
+        took, so not Five-minute mile either; a paused run earns no
+        speed badge; the same test typed to its end earns all of them.
      F. In a browser (needs BASE_URL and a built _site): a run ended with
         Escape before 20 keystrokes and 5 seconds is shown and not saved,
         while one past both is saved. Skipped, and said so, without a server.
@@ -143,6 +149,33 @@ console.log("\nG. one definition per id");
   chk(a.achievementDates["early-bird"] === "2026-09-01T06:00:00.000Z", "and the kept one takes the old one's date", String(a.achievementDates["early-bird"]));
   const r = evaluate({ achievements: ["time-day-lunch"], sessions: [], lifetime: {}, daily: {} }, { at: new Date().toISOString() });
   chk(r.unlocked.includes("lunch-break") && !r.earned.includes("lunch-break"), "the kept id arrives quietly, without a celebration", JSON.stringify(r.earned));
+}
+
+console.log("\nH. a run that is not a test earns no best and no speed badge");
+{
+  const speedBadges = (ids) => ids.filter((id) => /^(wpm-|sustain-|speed-)/.test(id));
+  const bestOf = (p) => JSON.stringify({ t: p.testBests || {}, m: p.modeBests || {}, w: (p.lifetime || {}).bestTestWpm || (p.lifetime || {}).bestWpm || 0 });
+  const none = JSON.stringify({ t: {}, m: {}, w: 0 });
+  fresh();
+  const r = recordSession(run({ duration: 300, ms: 6600, wpm: 150, raw: 152, chars: 90, correctChars: 88, errors: 2, stopped: true }), null);
+  let p = profiles.getActive();
+  chk(r.meta.noBest === "early" && p.sessions.length === 1 && p.sessions[0].noBest === "early", "a 300-second test ended after 6.6 seconds is saved, marked as ended early", JSON.stringify(p.sessions[0]));
+  chk(bestOf(p) === none, "it sets no best, not for 300 seconds and not of any kind", bestOf(p));
+  chk(!p.achievements.includes("pr-time-300") && !p.achievements.includes("all-time-prs"), "so it does not earn Five-minute PR", p.achievements.join(","));
+  chk(!p.achievements.includes("endurance-5") && !p.achievements.includes("endurance-5min"), "a run is as long as it took: not Five-minute mile", p.achievements.join(","));
+  chk(speedBadges(p.achievements).length === 0, "and it earns no speed badge", speedBadges(p.achievements).join(","));
+  chk(p.achievements.includes("first-session"), "but it is a run, and counts as one");
+
+  fresh();
+  recordSession(run({ duration: 60, ms: 60000, wpm: 130, raw: 131, chars: 2600, correctChars: 2590, errors: 10, paused: true }), null);
+  p = profiles.getActive();
+  chk(p.sessions[0].noBest === "paused" && bestOf(p) === none && speedBadges(p.achievements).length === 0, "a paused run sets no best and earns no speed badge", speedBadges(p.achievements).join(",") || p.sessions[0].noBest);
+
+  fresh();
+  recordSession(run({ duration: 300, ms: 300000, wpm: 65, raw: 66, chars: 1700, correctChars: 1690, errors: 10 }), null);
+  p = profiles.getActive();
+  chk(!p.sessions[0].noBest && bestOf(p) !== none, "the same test typed to its end sets a best", bestOf(p));
+  chk(["pr-time-300", "endurance-5", "wpm-60", "sustain-60-500"].every((id) => p.achievements.includes(id)), "and earns Five-minute PR, Five-minute mile and the speed badges", ["pr-time-300", "endurance-5", "wpm-60", "sustain-60-500"].filter((id) => !p.achievements.includes(id)).join(",") || "all four");
 }
 
 console.log("\nF. in a browser: runs ended early are held to the minimum");

@@ -116,7 +116,14 @@ export function paceTargetWpm(profile, prefs, mode) {
   const sessions = (profile && Array.isArray(profile.sessions) ? profile.sessions : [])
     .filter((s) => s && !s.suspect && typeof s.wpm === "number" && s.wpm > 0 && (!mode || !s.mode || s.mode === mode));
   if (!sessions.length) return 40;
-  if (kind === "best") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
+  /* "Best" is a run that could set a personal best: a test ended early,
+     paused or repeated (`noBest`, engine/test-rules.js) is left out, or
+     one six-second sprint would set the ghost for every minute after. */
+  if (kind === "best") {
+    const counted = sessions.filter((s) => !s.noBest);
+    if (!counted.length) return 40;
+    return Math.round(counted.reduce((m, s) => Math.max(m, s.wpm), 0));
+  }
   const recent = sessions.slice(0, 20);
   return Math.round(recent.reduce((a, s) => a + s.wpm, 0) / recent.length);
 }

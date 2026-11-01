@@ -31,6 +31,10 @@
         slowly carries its time in ms, a key missed says how often, the
         tooltip names the run's average, and so does the line under
         them.
+     J. A run that sets no best (here a Repeat) says why in the line
+        under the heading, in place of "Saved to this profile", and the
+        line, the speed and the four buttons still fit the first screen
+        at every size (engine/test-rules.js).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -231,6 +235,22 @@ for (const size of [
   await p.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", r3.target, { timeout: 6000 }).catch(() => {});
   const after = await p.evaluate(() => ({ hidden: document.getElementById("tt-results").hidden, state: document.getElementById("tt-stage").dataset.state }));
   chk(after.hidden && after.state === "ready", `F. ${size.name}: Enter on the card starts the next test`, JSON.stringify(after));
+
+  // ── J. A Repeat sets no best, and the card says why ──────────────
+  await typeRun(p, { go: false });
+  await p.click("#tt-repeat");
+  await typeRun(p, { go: false });
+  const why = await p.evaluate(() => {
+    const line = document.getElementById("tt-no-best");
+    const r = line ? line.getBoundingClientRect() : null;
+    return { reason: line ? line.dataset.reason : null, text: line ? line.textContent.trim() : "", top: r ? r.top : null, bottom: r ? r.bottom : null, pr: document.querySelectorAll("#tt-results .results__pr").length };
+  });
+  const s4 = await firstScreen(p);
+  chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(why.text) && why.pr === 0,
+    `J. ${size.name}: a Repeat says why it set no best, with no best badge`, JSON.stringify(why));
+  chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
+  const lowest = Math.max(...Object.values(s4.parts).filter(Boolean).map((b) => b.bottom));
+  chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {

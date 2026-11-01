@@ -83,6 +83,10 @@ Reading speed for long-form content (the lessons, FAQ, about) is highest with se
 
 Runs over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast (legend), please [write to me](/contact/) and I'll raise the cap.
 
+## Why did my run set no personal best?
+
+A personal best belongs to a test: a timed, word or quote test chosen in the mode bar. A test sets one only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none. Neither do Repeat, which types the same words again, and Type this test on a shared run's page, whose words came in the link. Practice sets none either: zen, adaptive, lessons, drills, challenges, books, poems, idioms, parables and your texts. The run is still saved, and its results card says why it set no best.
+
 ## Does the adaptive engine actually work?
 
 Yes. Type a few runs and check `/stats/`. The keyboard heatmap will visibly redden the keys you struggle with most. Switch to `/practice/?mode=adaptive` and the words generated will be heavily weighted toward those keys. It uses a per-character and per-bigram rolling model, EMA-blended with Laplace smoothing for keys with few samples.

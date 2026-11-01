@@ -30,6 +30,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
+import { noBestText } from "../engine/test-rules.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -701,8 +702,18 @@ async function buildText() {
   if (state._repeatTarget != null) {
     const again = state._repeatTarget;
     state._repeatTarget = null;
+    /* Repeat (ttRepeat) makes this run the same words again, which sets
+       no best (engine/test-rules.js). A change of display (tape) keeps
+       the words of a run not yet begun, and whatever that run was. */
+    if (state._repeatAsked) state._isRepeat = true;
+    state._repeatAsked = false;
     return again;
   }
+  /* A fresh text: not a repeat, and not word practice until the branch
+     below says so. */
+  state._isRepeat = false;
+  state._repeatAsked = false;
+  state._wordPractice = false;
   // Clear stale per-source metadata before resolving a fresh target.
   // _customMeta + _customTitle are only repopulated inside the
   // corpus-mode branches (quote/custom/idiom/parable/poem/book);
@@ -734,6 +745,9 @@ async function buildText() {
   if (state._oneShotText) {
     const text = state._oneShotText;
     state._oneShotText = null;
+    /* Practice, though it runs as a word test: its words are the ones
+       this person just missed, so it sets no test best. */
+    state._wordPractice = true;
     return text;
   }
 
@@ -1923,6 +1937,7 @@ function handleFinish(result) {
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
   try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
+  result.context = runContext();
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -2307,6 +2322,10 @@ async function autoAdvance(result) {
   const notes = [];
   if (meta.newOverallBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
   else if (meta.newModeBest) notes.push(`New best for this test: ${Math.round(result.wpm)} wpm`);
+  /* With no card to say it, the first sentence of why a test set no
+     best ("Paused, so this run sets no best."). */
+  const why = noBestText(meta.noBest, result);
+  if (why) notes.push(why.slice(0, why.indexOf(".") + 1));
   if (earned.length) notes.push(`★ ${earned.map((a) => a.name).join(", ")}`);
   if (notes.length) toast(notes.join(" · "));
   resultsEl.hidden = true;
@@ -2833,10 +2852,14 @@ function renderResults(r) {
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
   };
   const prBadge = meta.newOverallBest
-    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest run yet, of any kind.">${ICONS.ribbon}New personal best</span>`
+    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest test yet.">${ICONS.ribbon}New personal best</span>`
     : meta.newModeBest
-      ? `<span class="results__pr" data-tip="Your fastest run yet in this kind of test, at this length, on this word list.">${ICONS.ribbon}New best for this test</span>`
+      ? `<span class="results__pr" data-tip="Your fastest test yet of this kind and length.">${ICONS.ribbon}New best for this test</span>`
       : "";
+  /* A test that set no best says why, and what would set one, in the
+     place of "Saved to this profile" (engine/test-rules.js). Practice
+     keeps its own words. */
+  const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -2998,7 +3021,7 @@ function renderResults(r) {
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
       <p class="results__eyebrow">Finished</p>
       <h2 class="results__heading">Here's how you did</h2>
-      <p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}
+      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
     </header>
     <div class="results__head">
       <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
@@ -3231,8 +3254,20 @@ function startWordPractice(list) {
 window.ttRepeat = () => {
   if (state._lastTarget == null) return;
   state._repeatTarget = state._lastTarget;
+  state._repeatAsked = true;
   window.ttRestart();
 };
+
+/* What the run on the page is, for the rules that decide whether it may
+   set a personal best (engine/test-rules.js): a ranked run, practice (a
+   challenge, Practice my mistakes or slow words, or anything that is not
+   a test from the mode bar), the same words again, or a test (null). */
+function runContext() {
+  if (ranked || rankedParam) return "ranked";
+  if (activeChallenge || state._wordPractice || !plainTest()) return "practice";
+  if (state._isRepeat) return "repeat";
+  return null;
+}
 
 /* The two word-test toggles in the practice bar. They show only where
    they do something: a plain time or words test (a challenge builds

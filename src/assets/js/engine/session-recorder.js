@@ -12,6 +12,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isCustomBookSlug } from "./book-structure.js";
 import { xpBreakdown, levelFor } from "./xp.js";
 import { bucket as quoteBucket } from "./quotes.js";
+import { noBestReason, TEST_MODES } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -158,8 +159,16 @@ export function recordSession(result, modelSerialized, link) {
     if (four.some((n) => n > 0)) entry.cs = four;
   }
   if (link) entry.link = linkRecord(result, link);
+  /* Why this run sets no personal best, when it sets none
+     (engine/test-rules.js): ended early, paused, idle at the end, a
+     repeat, shorter than the floor, from a link, ranked, or practice.
+     Kept on the run for a timed, word or quote run only: every other
+     mode is practice by its name, and a session record is uploaded
+     whole by sync, so the word it would carry is left off. */
+  const noBest = noBestReason(result);
+  if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
 
-  const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [], xp: null };
+  const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, noBest, achievementsEarned: [], xp: null };
   const now = new Date();
 
   const profile = updateActive((p) => {
@@ -172,7 +181,9 @@ export function recordSession(result, modelSerialized, link) {
     p.lifetime.chars += entry.chars;
     p.lifetime.correctChars += entry.correctChars;
     p.lifetime.totalMs += result.ms || 0;
-    if (!entry.suspect && entry.wpm > (p.lifetime.bestWpm || 0)) {
+    /* Only a test that counts sets a best: never practice, an early
+       end, a pause, a repeat or a run from a link (test-rules.js). */
+    if (!entry.suspect && !noBest && entry.wpm > (p.lifetime.bestWpm || 0)) {
       p.lifetime.bestWpm = entry.wpm;
       meta.newOverallBest = true;
     }
@@ -180,7 +191,7 @@ export function recordSession(result, modelSerialized, link) {
 
     // Per-mode bests: keyed by "<mode>:<key>" where key is duration|words|quoteBucket
     p.modeBests = p.modeBests || {};
-    const modeBestKey = bestKey(result);
+    const modeBestKey = noBest ? null : bestKey(result);
     if (modeBestKey && !entry.suspect) {
       const cur = p.modeBests[modeBestKey];
       if (!cur || entry.wpm > cur.wpm) {

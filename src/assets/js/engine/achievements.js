@@ -35,6 +35,24 @@ function nextDay(iso) {
   return t.toISOString().slice(0, 10);
 }
 const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean));
+/* A run whose speed is no fair measure: a test ended early (a sprint of
+   a few seconds can be very fast) or paused (two short runs with a rest
+   between). It is saved and listed, and earns no speed achievement
+   (the owner's decision of 1 November 2026; engine/test-rules.js). Runs
+   from before the reason was kept have none, and count as before. */
+const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused";
+const speedRuns = (p) => (p.sessions || []).filter(fairSpeed);
+/* How long a run lasted, in seconds: the time it took, which a run keeps
+   as `ms`. `duration` is only the length a timed test was SET to (and,
+   for the other modes, whatever the timed setting was at the time), so
+   a 5-minute test ended after 20 seconds, or a zen run started while an
+   hour was chosen, used to count as five minutes or an hour. A run from
+   before `ms` was kept falls back to its timed length, as before. */
+const ranFor = (s) => {
+  if (!s) return 0;
+  if (s.ms != null && Number.isFinite(Number(s.ms))) return Number(s.ms) / 1000;
+  return s.mode === "time" ? Number(s.duration) || 0 : 0;
+};
 const modeBests = (p) => p.modeBests || {};
 const challengesWon = (p) => Object.keys(p.challengeBests || {}).length;
 /* Lesson bests are in the profile since schema 6. They used to be one
@@ -191,13 +209,13 @@ export const ACHIEVEMENTS = [
   { id: "five-modes", name: "Mode explorer", desc: "Use five different modes.", group: "Modes",
     test: (p) => new Set((p.sessions || []).map((s) => s.mode)).size >= 5 },
   { id: "code-mode-50", name: "Code monkey", desc: "Hit 50 wpm in code mode.", group: "Modes",
-    test: (p) => (p.sessions || []).some((s) => /code/.test(s.lang || "") && s.wpm >= 50) },
+    test: (p) => speedRuns(p).some((s) => /code/.test(s.lang || "") && s.wpm >= 50) },
   { id: "code-mode-80", name: "Code maestro", desc: "Hit 80 wpm in code mode.", group: "Modes",
-    test: (p) => (p.sessions || []).some((s) => /code/.test(s.lang || "") && s.wpm >= 80) },
+    test: (p) => speedRuns(p).some((s) => /code/.test(s.lang || "") && s.wpm >= 80) },
   { id: "numbers-master", name: "Numbers master", desc: "Hit 50 wpm on the numbers gauntlet.", group: "Modes",
-    test: (p) => (p.sessions || []).some((s) => /numbers/.test(s.lang || "") && s.wpm >= 50) },
+    test: (p) => speedRuns(p).some((s) => /numbers/.test(s.lang || "") && s.wpm >= 50) },
   { id: "punctuation-master", name: "Punctuation master", desc: "Hit 60 wpm on the punctuation gauntlet.", group: "Modes",
-    test: (p) => (p.sessions || []).some((s) => /punctuation/.test(s.lang || "") && s.wpm >= 60) },
+    test: (p) => speedRuns(p).some((s) => /punctuation/.test(s.lang || "") && s.wpm >= 60) },
   { id: "zen-1k", name: "Zen mile", desc: "Type 1,000 characters in a single Zen run.", group: "Modes",
     test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && s.chars >= 1000) },
 
@@ -246,8 +264,8 @@ export const ACHIEVEMENTS = [
   // (night-owl + early-bird previously here; canonical entries with
   // requires-hooks live in the Time of day group below.)
   { id: "speed-and-acc", name: "Speed and grace", desc: "Hit 80 wpm at 98% accuracy in the same run.", group: "Special",
-    test: (p) => (p.sessions || []).some((s) => s.wpm >= 80 && s.acc >= 98),
-    requires: (s) => s.wpm >= 80 && s.acc >= 98 },
+    test: (p) => speedRuns(p).some((s) => s.wpm >= 80 && s.acc >= 98),
+    requires: (s) => fairSpeed(s) && s.wpm >= 80 && s.acc >= 98 },
   { id: "epic-quote", name: "Epic-quote tamer", desc: "Type a quote of 500 characters or more.", group: "Special",
     test: (p) => (p.sessions || []).some((s) => s.mode === "quote" && s.chars >= 500),
     requires: (s) => s.mode === "quote" && s.chars >= 500 },
@@ -385,14 +403,14 @@ export const ACHIEVEMENTS = [
   // Endurance: a single long session without bail. Celebrate only on
   // the session that crosses the threshold for the first time.
   { id: "endurance-5", name: "Five-minute mile", desc: "Complete a single run lasting 5 minutes.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 300),
-    requires: (s) => (s.duration || 0) >= 300 },
+    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 300),
+    requires: (s) => ranFor(s) >= 300 },
   { id: "endurance-15", name: "Quarter hour", desc: "Complete a single run lasting 15 minutes.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 900),
-    requires: (s) => (s.duration || 0) >= 900 },
+    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 900),
+    requires: (s) => ranFor(s) >= 900 },
   { id: "endurance-30", name: "Half hour", desc: "Complete a single run lasting 30 minutes.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 1800),
-    requires: (s) => (s.duration || 0) >= 1800 },
+    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 1800),
+    requires: (s) => ranFor(s) >= 1800 },
 
   // Missed-words mastery. "Cleaning house" now uses the persistent
   // missedWordsPeak counter (recorded in session-recorder) so it
@@ -437,8 +455,8 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "")),
     requires: (s) => /a.*b.*c.*d.*e.*f.*g.*h.*i.*j.*k.*l.*m.*n.*o.*p.*q.*r.*s.*t.*u.*v.*w.*x.*y.*z/i.test(s.target || "") },
   { id: "speed-300-chars", name: "Sprint demon", desc: "Hit 100 wpm on a run of 300+ characters.", group: "Speed",
-    test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300),
-    requires: (s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300 },
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 300),
+    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && (s.chars || 0) >= 300 },
 
   // ── Speed milestones (5-wpm increments)
   { id: "wpm-25", name: "25 wpm",  desc: "Hit 25 wpm.",  group: "Speed", test: (p) => bestWpm(p) >= 25 },
@@ -448,17 +466,17 @@ export const ACHIEVEMENTS = [
 
   // ── Sustained-speed milestones (require N+ chars for credit)
   { id: "sustain-60-500", name: "Sustained 60", desc: "60 wpm on a 500+ char run.", group: "Speed",
-    test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500),
-    requires: (s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500 },
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 60 && (s.chars || 0) >= 500),
+    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 60 && (s.chars || 0) >= 500 },
   { id: "sustain-80-500", name: "Sustained 80", desc: "80 wpm on a 500+ char run.", group: "Speed",
-    test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500),
-    requires: (s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500 },
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 80 && (s.chars || 0) >= 500),
+    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 80 && (s.chars || 0) >= 500 },
   { id: "sustain-100-1000", name: "Sustained 100", desc: "100 wpm on a 1,000+ char run.", group: "Speed",
-    test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000),
-    requires: (s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000 },
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000),
+    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && (s.chars || 0) >= 1000 },
   { id: "sustain-120-2000", name: "Sustained 120", desc: "120 wpm on a 2,000+ char run.", group: "Speed",
-    test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000),
-    requires: (s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000 },
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000),
+    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 120 && (s.chars || 0) >= 2000 },
 
   // ── Streak extensions
   { id: "streak-180", name: "Half year",         desc: "180-day streak.", group: "Streaks",  test: (p) => streak(p) >= 180 },
@@ -481,11 +499,11 @@ export const ACHIEVEMENTS = [
 
   // ── Single-session endurance (consecutive minutes typing)
   { id: "endurance-10", name: "Ten-minute focus",    desc: "Type for 10 minutes in a single run.", group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 600),
-    requires: (s) => (s.duration || 0) >= 600 },
+    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 600),
+    requires: (s) => ranFor(s) >= 600 },
   { id: "endurance-60", name: "Hour of typing",      desc: "Type for an entire hour in one run.",  group: "Endurance",
-    test: (p) => (p.sessions || []).some((s) => (s.duration || 0) >= 3600),
-    requires: (s) => (s.duration || 0) >= 3600 },
+    test: (p) => (p.sessions || []).some((s) => ranFor(s) >= 3600),
+    requires: (s) => ranFor(s) >= 3600 },
 
   // ── Time-of-day flavor
   { id: "time-day-weekend", name: "Weekend typist", desc: "Complete a run on a Saturday or Sunday.", group: "Time of day",
@@ -578,8 +596,8 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => /sphinx of black quartz/i.test(s.target || "")),
     requires: (s) => /sphinx of black quartz/i.test(s.target || "") },
   { id: "easter-100-on-fox", name: "Fox runner", desc: "Hit 100 wpm on a pangram run.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
-    requires: (s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
+    test: (p) => speedRuns(p).some((s) => (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "")),
+    requires: (s) => fairSpeed(s) && (s.wpm || 0) >= 100 && /quick brown fox jumps over the lazy dog/i.test(s.target || "") },
   { id: "easter-leetspeak", name: "Pi mind", desc: "Type a run whose target contains the first 50 digits of pi.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "")),
     requires: (s) => /3\.14159265358979323846264338327950288419716939937510/.test(s.target || "") },
@@ -587,19 +605,19 @@ export const ACHIEVEMENTS = [
     test: (p) => (p.sessions || []).some((s) => /^Call me Ishmael/.test(s.target || "")),
     requires: (s) => /^Call me Ishmael/.test(s.target || "") },
   { id: "easter-zen-master", name: "Zen master", desc: "Complete a 30+ minute Zen run.", group: "Special", secret: true,
-    test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && (s.duration || 0) >= 1800),
-    requires: (s) => s.mode === "zen" && (s.duration || 0) >= 1800 },
+    test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && ranFor(s) >= 1800),
+    requires: (s) => s.mode === "zen" && ranFor(s) >= 1800 },
   { id: "easter-no-mistakes-1k", name: "Untouchable", desc: "1000+ chars at 100% accuracy with zero backspaces.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0),
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0 },
   { id: "easter-three-in-row", name: "Hat trick", desc: "Three runs in a row at 90+ wpm and 95+ accuracy.", group: "Special", secret: true,
     test: (p) => {
       const recent = (p.sessions || []).slice(0, 3);
-      return recent.length === 3 && recent.every((s) => (s.wpm || 0) >= 90 && (s.acc || 0) >= 95);
+      return recent.length === 3 && recent.every((s) => fairSpeed(s) && (s.wpm || 0) >= 90 && (s.acc || 0) >= 95);
     },
     requires: (s, p) => {
       const recent = (p.sessions || []).slice(0, 3);
-      return recent.length === 3 && recent.every((x) => (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
+      return recent.length === 3 && recent.every((x) => fairSpeed(x) && (x.wpm || 0) >= 90 && (x.acc || 0) >= 95);
     } },
 
   // ── Phase 2 expansion — 56 → ~120 ──────────────────────────────
