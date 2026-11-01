@@ -19,6 +19,8 @@
      E. Recent runs show a timed test's length and every other run's
         time taken, sort By duration on the time taken, and carry no
         empty per-word chart (B7, B11).
+     F. Keys at a glance shows each letter's average speed and no "top
+        speed" made up from it (B8).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -313,6 +315,20 @@ console.log("\n## E. Recent runs show a timed test's length and every other run'
   r = await p.evaluate(() => [...document.querySelectorAll("#sessions-list tbody tr")].map((tr) => tr.children[1].textContent.trim().replace(/\s+/g, " ")));
   chk(/words · 5 s$/i.test(r[0]) && /time · 1 min$/i.test(r[1]), "without d3, the table says the same", r.join(" | "));
   await blockD3(false);
+}
+
+/* ── F. Keys at a glance: only what was measured ──────────────────── */
+console.log("\n## F. Keys at a glance shows the average speed and no made-up top speed");
+{
+  await seed(SEED_KEYS, KEYS);
+  const f = await p.evaluate(() => {
+    const tile = [...document.querySelectorAll("#key-strip-host .key-strip__tile")].find((t) => t.textContent.trim() === "E");
+    const sub = [...document.querySelectorAll(".stats-section__title")].find((t) => /Keys at a glance/.test(t.textContent));
+    return { tip: tile ? tile.getAttribute("data-tip") : "", touch: tile ? tile.hasAttribute("data-tip-touch") : false, sub: sub ? sub.textContent : "" };
+  });
+  chk(/Average speed: 75\.0 wpm/.test(f.tip) && /Samples: 2,433/.test(f.tip), "E's tooltip gives its average speed (160 ms a press is 75 wpm) and its samples", f.tip.replace(/\s+/g, " "));
+  chk(!/top speed|last speed/i.test(f.tip + f.sub), "no top speed and no \"last speed\", in the tooltip or the line under the heading", f.sub.replace(/\s+/g, " "));
+  chk(f.touch, "a tap on a touch screen opens the tooltip, as the line under the heading says");
 }
 
 await b.close();

@@ -288,7 +288,7 @@ Top-12 horizontal bar chart sorted by average key-down time. The keys to focus o
 
 ### More on the page
 
-- **Keys at a glance:** hover a letter for its last speed, top speed and sample count.
+- **Keys at a glance:** point at, tap or focus a letter for its average speed, samples and error rate.
 - **Per-finger errors:** the error rate and average key time of each finger, so you can see which finger needs work.
 - **Character report:** every character you have typed, with its samples, error rate and average time. Click a column header to sort.
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.

@@ -323,7 +323,7 @@ document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
 renderPerKeyD3(document.getElementById("perkey-svg"), keyStats);
 
 // New v2 reports — per-finger errors, character table, lesson trends.
-renderKeyStrip(document.getElementById("key-strip-host"), profile.perCharDetail || {}, profile.perKey || {});
+renderKeyStrip(document.getElementById("key-strip-host"), keyStats);
 renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger || {});
 {
   const sum = summarizePerFinger(profile.perFinger || {});
