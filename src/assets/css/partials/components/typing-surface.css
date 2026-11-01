@@ -35,8 +35,11 @@
    takes no room: the text stays where it was (it pushed the text down
    by its own height until 1 November 2026). */
 .tt-restart-prompt:empty{display:none}
+/* Its foot sits on the foot of that line, so a prompt that wraps to two
+   lines on a phone grows upward, over the bar (gone while a run is
+   going), and never over the line being typed. */
 .tt-restart-prompt{
-  position:absolute;left:50%;top:0;z-index:3;transform:translateX(-50%);
+  position:absolute;left:50%;top:auto;bottom:calc(100% - 2.5rem);z-index:3;transform:translateX(-50%);
   display:block;box-sizing:border-box;width:max-content;max-width:min(32rem, 100%);
   text-align:center;
   margin:0;padding:.5rem 1rem;
@@ -45,6 +48,7 @@
   box-shadow:var(--shadow-2);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;letter-spacing:.02em;
 }
+html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px)}
 
 /* Hidden input absorbs every keystroke, focus is forced. */
 .tt-input{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

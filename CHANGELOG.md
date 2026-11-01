@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Quieter practice modes that never move, and tape as a display (2026-11-01)
+
+- A lesson, challenge, book page, poem or text of your own now has one line above its text, its title, and one quiet line under it: the keys and what it takes to pass, a challenge's goal, the book and the page, where a quote or poem is from. The old headers had up to five lines (a label, a number in the course, the title, the keys, the pass rule). A quote, a drill and an idiom have no title at all: the text says what it is.
+- The way back (Back to lessons, Back to Pride and Prejudice, Back to your texts) sits at the left of the bar above the text, and goes with the bar while you type. A quote chosen in the mode bar or the menu has none, since it came from nowhere in particular.
+- Nothing on the practice page moves any more: not while it loads, not when the first key lands on a phone, not when "Press Enter to restart" shows (it floats over the line above the text and used to push the text down), not when the on-screen keyboard opens, and not when the last run's summary appears in auto-advance.
+- A lesson's drill of keys or words keeps the three-line window of a word test; only a lesson with a set text (a poem, a speech, a page of code) shows it whole.
+- Tape, one line of words that slides past a still cursor, is now a way of showing a timed test, a word test or zen, not a mode of its own: More, then Tape, or Display in the phone's sheet. It is remembered, and the page opens on it. An old tape link still opens a timed test on tape.
+- On a phone, today's quote, a book page and a lesson's set text appear a few seconds sooner: the page draws them from their data before the rest of its scripts load. A book page fetches the part of the book that holds its chapter, a few tens of kilobytes, not the whole book.
+- The search shortcut is gone from the key hints under the text; the search box in the header shows it.
+
 ## A quieter search, a Library sheet, and one link back (2026-11-01)
 
 - Search is quieter. On a computer the header's Search is one tinted field holding the word and the shortcut, with no key cap drawn round it; on a phone it is an icon. It opens a field and its Close button, nothing else, and results appear under it as you type: a title, and one line that says what it is ("Quote · Robert Frost").

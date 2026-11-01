@@ -5,6 +5,7 @@ import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
+import * as esbuild from "esbuild";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
@@ -611,6 +612,20 @@ export default function (eleventyConfig) {
 
   // kbd paired shortcode
   eleventyConfig.addPairedShortcode("kbd", (content) => `<kbd>${content}</kbd>`);
+  /* An inline script, minified at build: {% minscript %}...{% endminscript %}
+     around the body of a <script>. The typing test's inline scripts
+     (partials/practice/typing-shell.njk) are in every load of "/" and
+     "/practice/", and carry the comments that explain them; the page
+     needs neither the comments nor the spaces. Syntax is left as it is
+     (no target), and a script esbuild cannot read ships as written. */
+  eleventyConfig.addPairedShortcode("minscript", (content) => {
+    try {
+      return esbuild.transformSync(content, { loader: "js", minify: true, legalComments: "none" }).code.trim();
+    } catch (e) {
+      console.warn("[minscript] left as written:", e && e.message ? e.message.split("\n")[0] : e);
+      return content;
+    }
+  });
 
   return {
     dir: {

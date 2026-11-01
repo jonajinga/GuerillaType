@@ -54,7 +54,7 @@
      Change all three together (here, typing-engine.js,
      practice-boot.js); check-auto-advance.mjs sections L, O and P fail
      when they disagree. #}
-  <script>
+  <script>{% minscript %}
     (function(){
       try{
         var w = window;
@@ -86,7 +86,7 @@
         if (touch) document.documentElement.setAttribute("data-touch", "true");
       }catch(e){}
     })();
-  </script>
+  {% endminscript %}</script>
 
   {# ── The test bar ─────────────────────────────────────────────────
      Above the text, in this order: the mode, the lengths for that mode
@@ -244,7 +244,7 @@
      lesson, drill, book, text of your own, challenge or ranked run has
      no mode to choose, and the mode bar steps aside for it. The same
      rules as practice-boot.js's initial state; change both. #}
-  <script>
+  <script>{% minscript %}
     (function(){
       try{
         var d = document, q = new URLSearchParams(location.search);
@@ -281,7 +281,7 @@
         d.getElementById("tt-mode-summary-text").textContent = label;
       }catch(e){}
     })();
-  </script>
+  {% endminscript %}</script>
 
   {# The way back and the title of a lesson, challenge, book, poem,
      parable or text of your own, before the first paint, so nothing
@@ -294,7 +294,7 @@
      The labels, addresses and the rules for which title shows mirror
      renderBackLink() and renderHead() in practice-boot.js: change
      both. #}
-  <script>
+  <script>{% minscript %}
     (function(){
       try{
         var d = document, q = new URLSearchParams(location.search), bar = d.getElementById("tt-bar");
@@ -345,7 +345,7 @@
         else if (mode === "poem" || mode === "parable") put("tt-attribution", "tt-attribution__title", true, "");
       }catch(e){}
     })();
-  </script>
+  {% endminscript %}</script>
 
   {# The phone sheet (decision 18): the same groups as large rows. The
      mode bar above moves in here while it is open and back when it
@@ -442,7 +442,7 @@
      waits for the page's script, in a box of the same height. On a
      computer the text takes the keyboard; on a phone a tap on it opens
      the keyboard. #}
-  <script>
+  <script>{% minscript %}
     (function(){
       try{
         var d = document, q = new URLSearchParams(location.search), st = d.getElementById("tt-stage"), tx = d.getElementById("tt-text"), inp = d.getElementById("tt-input"), cap = d.getElementById("tt-caption");
@@ -708,7 +708,7 @@
         }
       }catch(e){}
     })();
-  </script>
+  {% endminscript %}</script>
 
   {# tabindex="-1" so practice-boot can move focus here the moment the
      card is drawn. It is not in the tab order (-1, not 0); it is a
