@@ -24,6 +24,10 @@
         the page and on the current word's band in every theme; reduced
         motion stops the motion; and none of them shifts the layout,
         loading or typing, Settings keeping the first paint told.
+     H. On-screen keyboard: next lights the next key and names its
+        finger, react lights each pressed key for a moment, static
+        lights nothing; the size draws it narrower, from the first paint
+        with no layout shift, and stays on the device (sync leaves it).
 
    Each setting is written the way Settings writes it (profiles.js
    updateActive), and every page load is a real one, so a value that
@@ -496,6 +500,91 @@ console.log("G. How the text looks");
   await page.waitForTimeout(600);
   chk(await page.evaluate(() => window.__lsAll) < 0.01, "G. so the very next test loads with no layout shift", String(await page.evaluate(() => window.__lsAll)));
   await setPrefs(LOOK_OFF);
+}
+
+/* ---- H. On-screen keyboard ---- */
+console.log("H. On-screen keyboard");
+{
+  const KB = { showVirtualKeyboard: true, keyboardMode: "next", keyboardSize: 1 };
+  /* Every cap that is lit while the keys are typed, and how it is lit. */
+  const watchKeys = () => page.evaluate(() => {
+    window.__lit = { next: new Set(), pressed: new Set() };
+    new MutationObserver((ms) => { for (const m of ms) { const g = m.target; if (!g.classList) continue; if (g.classList.contains("is-next")) window.__lit.next.add(g.dataset.key); if (g.classList.contains("is-pressed")) window.__lit.pressed.add(g.dataset.key); } })
+      .observe(document.getElementById("tt-live-keyboard-svg"), { attributes: true, attributeFilter: ["class"], subtree: true });
+  });
+  const lit = () => page.evaluate(() => ({ next: Array.from(window.__lit.next), pressed: Array.from(window.__lit.pressed), nowNext: document.querySelectorAll("#tt-live-keyboard .is-next").length, nowPressed: document.querySelectorAll("#tt-live-keyboard .is-pressed").length, finger: document.getElementById("tt-live-keyboard-finger").textContent.trim(), mode: document.getElementById("tt-live-keyboard").dataset.mode }));
+  await fresh();
+
+  await setPrefs({ ...KB });
+  await openPractice("/practice/?mode=words&words=25");
+  await watchKeys();
+  let first = await page.evaluate(() => window.__tt.target.slice(0, 3));
+  await page.keyboard.type(first, { delay: 60 });
+  await page.waitForTimeout(250);
+  let r = await lit();
+  chk(r.mode === "next" && r.nowNext === 1 && /^Use .+ for /.test(r.finger) && r.pressed.length === 0, "H. next: the next key is lit and its finger named; nothing lights on a press", JSON.stringify(r));
+
+  await setPrefs({ ...KB, keyboardMode: "react" });
+  await openPractice("/practice/?mode=words&words=25");
+  await watchKeys();
+  first = await page.evaluate(() => window.__tt.target.slice(0, 3));
+  await page.keyboard.type(first + " ", { delay: 60 });
+  r = await lit();
+  const want = Array.from(first.toLowerCase());
+  chk(r.mode === "react" && want.every((c) => r.pressed.includes(c)) && r.pressed.includes("_space"), "H. react: each pressed key lights, the space bar too", JSON.stringify(r.pressed) + " want " + want.join(""));
+  chk(r.next.length === 0 && r.nowNext === 0 && r.finger === "", "H. react: the next key is never lit and no finger is named", JSON.stringify(r));
+  await page.waitForTimeout(400);
+  chk((await lit()).nowPressed === 0, "H. react: a lit key goes dark again in a moment");
+  /* A key typed into another field is not the test's. */
+  await page.evaluate(() => { const i = document.createElement("input"); i.id = "gt-other"; document.body.append(i); i.focus(); });
+  await watchKeys();
+  await page.keyboard.type("q", { delay: 30 });
+  chk((await lit()).pressed.length === 0, "H. react: a key typed into another field lights nothing");
+
+  await setPrefs({ ...KB, keyboardMode: "static" });
+  await openPractice("/practice/?mode=words&words=25");
+  await watchKeys();
+  first = await page.evaluate(() => window.__tt.target.slice(0, 3));
+  await page.keyboard.type(first, { delay: 60 });
+  await page.waitForTimeout(250);
+  r = await lit();
+  chk(r.mode === "static" && r.next.length === 0 && r.pressed.length === 0 && r.nowNext === 0 && r.finger === "", "H. static: nothing lights and no finger is named", JSON.stringify(r));
+
+  /* Size. */
+  await page.addInitScript(() => {
+    window.__lsKb = 0;
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lsKb += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
+  });
+  const width = () => page.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); const s = document.getElementById("tt-live-keyboard-svg"); const cs = getComputedStyle(h); const inner = h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return { svg: s.getBoundingClientRect().width, inner, h: Math.round(h.getBoundingClientRect().height) }; });
+  await setPrefs({ ...KB, keyboardSize: 1 });
+  await openPractice("/practice/?mode=words&words=25");
+  const full = await width();
+  await setPrefs({ ...KB, keyboardSize: 0.6 });
+  await openPractice("/practice/?mode=words&words=25");
+  await openPractice("/practice/?mode=words&words=25");
+  await page.waitForTimeout(400);
+  const small = await width();
+  chk(Math.abs(small.svg / small.inner - 0.6) < 0.02 && Math.abs(full.svg / full.inner - 1) < 0.02, "H. size: 60% draws the keyboard at 60% of its full width", `${(small.svg / small.inner).toFixed(3)} vs ${(full.svg / full.inner).toFixed(3)}`);
+  chk(small.h < full.h, "H. size: and shorter", `${small.h} vs ${full.h}`);
+  chk(await page.evaluate(() => window.__lsKb) < 0.01, "H. size: the page loads with no layout shift", String(await page.evaluate(() => window.__lsKb)));
+  chk(await page.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}").z) === 0.6, "H. size: the first paint is told");
+  /* Settings. */
+  await page.goto(BASE + "/settings/");
+  await settingsReady();
+  const ui = await page.evaluate(() => ({ v: document.getElementById("pref-keyboardSize").value, out: document.getElementById("pref-keyboardSize-out").textContent, mode: document.getElementById("pref-keyboardMode").value }));
+  chk(ui.v === "60" && ui.out === "60%" && ui.mode === "next", "H. Settings shows the size as a percent, and the mode", JSON.stringify(ui));
+  await page.fill("#pref-keyboardSize", "80");
+  await page.dispatchEvent("#pref-keyboardSize", "change");
+  await page.selectOption("#pref-keyboardMode", "react");
+  const pk = await profile();
+  chk(pk.preferences.keyboardSize === 0.8 && pk.preferences.keyboardMode === "react" && JSON.parse(await page.evaluate(() => localStorage.getItem("tt:first-test"))).z === 0.8, "H. Settings saves both, and tells the first paint", JSON.stringify([pk.preferences.keyboardSize, pk.preferences.keyboardMode]));
+  /* Sync keeps the size on the device; the mode travels. */
+  const dev = await page.evaluate(async () => { const m = await import("/assets/js/sync/merge.js"); return { size: m.DEVICE_PREFERENCES.includes("keyboardSize"), mode: m.DEVICE_PREFERENCES.includes("keyboardMode") }; });
+  chk(dev.size && !dev.mode, "H. sync leaves the size on this device and carries the mode", JSON.stringify(dev));
+  /* Presets carry both. */
+  const pre = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); return ["keyboardMode", "keyboardSize", "capsLockWarning", "liveStyle", "showAverage", "paceCaretTag", "paceRepeat", "smoothLines", "highlightWord", "flipColors", "colorfulWords", "typedEffect", "showAllLines"].filter((k) => !s.PRESET_PREFERENCES.includes(k)); });
+  chk(pre.length === 0, "H. presets hold every new setting", pre.join(","));
+  await setPrefs({ showVirtualKeyboard: false, keyboardMode: "next", keyboardSize: 1 });
 }
 
 await browser.close();

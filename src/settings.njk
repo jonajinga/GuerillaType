@@ -557,7 +557,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-card" id="presets">
     <header class="settings-card__head">
       <h2>Presets</h2>
-      <p class="settings-card__sub">Save the Practice, How the text looks, Typing assists and Test behavior settings as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
+      <p class="settings-card__sub">Save the Practice, How the text looks, Typing assists and Test behavior settings, and what the on-screen keyboard lights and its size, as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
     </header>
     <div class="presets__save" role="group" aria-label="Save a preset">
       <label class="presets__field"><span>Slot</span>
@@ -662,15 +662,35 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <h2>Visual aids</h2>
     <p class="muted" style="margin:0 0 var(--space-3)">Optional overlays during practice. Default off.</p>
     <div class="settings__row">
-      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press. It starts off.</span></span>
+      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showVirtualKeyboard" aria-labelledby="pref-showVirtualKeyboard-name" aria-describedby="pref-showVirtualKeyboard-hint"><span class="toggle__track"></span></label>
+    </div>
+    {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
+       group 4). viz/live-keyboard.js. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardMode">What the keyboard lights</label>
+        <select id="pref-keyboardMode" aria-describedby="pref-keyboardMode-hint">
+          <option value="next" selected>The next key to press, and the finger for it</option>
+          <option value="react">Each key for a moment as you press it</option>
+          <option value="static">Nothing: a plain keyboard</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardMode-hint">Only matters while the on-screen keyboard is on.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardSize">Keyboard size <output id="pref-keyboardSize-out" class="field__out"></output></label>
+        <input type="range" id="pref-keyboardSize" min="50" max="100" step="5" value="100" aria-describedby="pref-keyboardSize-hint">
+        <span class="field__hint" id="pref-keyboardSize-hint">How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.</span>
+      </div>
     </div>
     <div class="settings__row">
       <span><span id="pref-mobileKeyboard-name">Tap-to-type keyboard (mobile)</span><span class="field__hint" id="pref-mobileKeyboard-hint">On phones, replaces the OS soft keyboard with a built-in one. No autocorrect, no predictive text. Every keystroke is exactly what you tap.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next-expected key. Requires the virtual keyboard to be on.</span></span>
+      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">

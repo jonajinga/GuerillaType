@@ -498,7 +498,15 @@
         var saved = {};
         try { saved = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch (e1) {}
         /* The on-screen keyboard, when it was left on: its room now. */
-        if (saved.k) { var kb = d.getElementById("tt-live-keyboard"); if (kb) kb.hidden = false; }
+        if (saved.k) {
+          var kb = d.getElementById("tt-live-keyboard");
+          if (kb) {
+            kb.hidden = false;
+            /* Its size (Settings > Visual aids > Keyboard size), so its
+               room is the room it keeps. */
+            if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
+          }
+        }
         /* How the text looks (util/text-look.js lookTokens): the same
            tokens practice-boot.js puts on the stage, now, so nothing
            changes color when it arrives. */

@@ -25,7 +25,7 @@ import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
@@ -1678,6 +1678,9 @@ function startEngine(target) {
   const forceVkbd = params.get("vkbd") === "1";
   if (prefs.showVirtualKeyboard) {
     mountLiveKeyboard(state.layout || "qwerty");
+    /* What it lights and how wide it is (Settings > Visual aids). */
+    setKeyboardMode(prefs.keyboardMode);
+    setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
     // target may be a string or paragraph array — derive first char.
     const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
@@ -3592,7 +3595,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}

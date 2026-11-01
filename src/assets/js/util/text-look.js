@@ -28,13 +28,17 @@ export function lookTokens(prefs) {
 
 /* What the first paint needs to draw the text as the page's script
    will (the inline script in typing-shell.njk reads these from
-   tt:first-test): v, the tokens; a, every line of a word test shown. */
+   tt:first-test): v, the tokens; a, every line of a word test shown;
+   z, the on-screen keyboard's size when it is on and smaller than its
+   full width, so its room is right from the first paint. */
 export function firstPaintLook(prefs) {
   const p = prefs || {};
   const out = {};
   const v = lookTokens(p);
   if (v) out.v = v;
   if (p.showAllLines === true) out.a = 1;
+  const z = Number(p.keyboardSize);
+  if (p.showVirtualKeyboard && Number.isFinite(z) && z >= 0.5 && z < 1) out.z = Math.round(z * 100) / 100;
   return out;
 }
 

@@ -227,7 +227,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* The tag a "best among runs with a tag" pace cursor measures. */
   "paceCaretTag",
   /* How the text looks: the effect on each typed letter. */
-  "typedEffect"];
+  "typedEffect",
+  /* What the on-screen keyboard lights (viz/live-keyboard.js). */
+  "keyboardMode"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -331,8 +333,8 @@ function patchFirstTest() {
     localStorage.setItem(KEY, json);
   } catch {}
 }
-const FIRST_PAINT_KEYS = ["v", "a"];
-["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect"].forEach((k) => {
+const FIRST_PAINT_KEYS = ["v", "a", "z"];
+["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard"].forEach((k) => {
   const el = document.getElementById(`pref-${k}`);
   if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
 });
@@ -470,6 +472,24 @@ if (fontPicker) {
     };
     local.addEventListener("change", save);
     local.addEventListener("input", save);
+  }
+  /* Keyboard size: a fraction of the keyboard's full width, shown and
+     chosen as a percent. */
+  const kbSize = document.getElementById("pref-keyboardSize");
+  const kbOut = document.getElementById("pref-keyboardSize-out");
+  if (kbSize) {
+    const show = () => { if (kbOut) kbOut.textContent = kbSize.value + "%"; };
+    const cur = Number(prefs().keyboardSize);
+    kbSize.value = String(Math.round((cur >= 0.5 && cur <= 1 ? cur : 1) * 100));
+    show();
+    const save = () => {
+      const v = Math.max(50, Math.min(100, parseInt(kbSize.value, 10) || 100)) / 100;
+      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.keyboardSize = v; return p; });
+      show();
+      patchFirstTest();
+    };
+    kbSize.addEventListener("input", save);
+    kbSize.addEventListener("change", save);
   }
   const ranges = [["fontSize", (v) => v.toFixed(1) + " rem", 1.8], ["maxLineWidth", (v) => v + " ch", 120]];
   ranges.forEach(([key, fmt, dflt]) => {
@@ -705,6 +725,11 @@ function refreshAll() {
   }
   const paceWpm = document.getElementById("pref-paceCaretWpm");
   if (paceWpm) paceWpm.value = String(prefs.paceCaretWpm || 60);
+  const kbSize = document.getElementById("pref-keyboardSize");
+  const kbOut = document.getElementById("pref-keyboardSize-out");
+  const kb = Number(prefs.keyboardSize);
+  if (kbSize) kbSize.value = String(Math.round((kb >= 0.5 && kb <= 1 ? kb : 1) * 100));
+  if (kbOut && kbSize) kbOut.textContent = kbSize.value + "%";
   const pace = document.getElementById("pref-paceCaret");
   const paceRow = document.getElementById("pref-paceCaretWpm-row");
   if (pace && paceRow) paceRow.hidden = pace.value !== "custom";

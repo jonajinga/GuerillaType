@@ -379,6 +379,8 @@ Each of these starts off, and none of them moves the text. A system set to reduc
 ### Visual aids
 
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
+- **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
+- **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 - **Hide UI** hides the whole bar above the text: the mode, Restart and More.

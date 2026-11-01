@@ -77,6 +77,10 @@ const DEFAULT_PREFERENCES = {
   smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,
   typedEffect: "off",         // off | fade | glow
   showAllLines: false,        // every line of a word test, not three
+  /* The on-screen keyboard (group 4): what it lights, and how wide it
+     is drawn (a fraction of its full width, 0.5 to 1). */
+  keyboardMode: "next",       // next | react | static
+  keyboardSize: 1,
 };
 
 /* stopOnError, whatever shape the profile holds it in. */

@@ -161,8 +161,9 @@ export function practiceUrl(id) {
 }
 
 /* The settings a preset captures: the Practice card, How the text
-   looks, Typing assists and Test behaviour, the things that change what
-   a test is like. Not the
+   looks, Typing assists and Test behaviour, and the on-screen
+   keyboard's mode and size, the things that change what a test is
+   like. Not the
    keyboard layout and not a locally installed font (they describe the
    machine, DEVICE_SETTINGS in sync/merge.js), not the theme or the
    sounds (how the site looks is not part of "my 60-second settings"),
@@ -176,10 +177,13 @@ export const PRESET_PREFERENCES = [
   "blindMode", "indicateTypos", "quickRestart",
   /* The small settings of 1 November 2026 (plans/parity.md, section 1),
      every one of them part of what a test is like: the readouts, what
-     the pace cursor races, and how the text looks. */
+     the pace cursor races, how the text looks, and what the on-screen
+     keyboard lights and its size (only applied, so it never travels on
+     its own: see DEVICE_PREFERENCES in sync/merge.js). */
   "capsLockWarning", "liveStyle", "showAverage",
   "paceCaretTag", "paceRepeat",
   "smoothLines", "highlightWord", "flipColors", "colorfulWords", "typedEffect", "showAllLines",
+  "keyboardMode", "keyboardSize",
 ];
 
 /* A setting's value as a preset may hold it: a switch, a number, an
