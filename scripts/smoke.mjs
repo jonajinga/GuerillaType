@@ -214,7 +214,9 @@ check("practice: words mode renders typeable text", wordsChars > 0, `${wordsChar
 // as a typed char per WCAG / a11y).
 await page.goto(BASE + "/about/");
 await page.waitForTimeout(400);
-await page.keyboard.press("Shift+/");
+/* Shift+Slash types "?" on the US layout Playwright uses; "Shift+/"
+   sends a "/" with Shift held, which is search on this page. */
+await page.keyboard.press("Shift+Slash");
 await page.waitForTimeout(300);
 const overlayOpen = await page.evaluate(() => {
   const el = document.getElementById("shortcuts-overlay");

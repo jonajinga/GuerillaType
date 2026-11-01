@@ -146,7 +146,9 @@ document.addEventListener("keydown", (e) => {
      the typing input, not while a run or a game is going (whatever has
      focus, the next key is meant for it), not in a menu or over another
      dialog, and not with the one-key shortcuts turned off. */
-  const isQuestionMark = (e.key === "?" || (e.shiftKey && e.key === "/")) && !e.ctrlKey && !e.metaKey && !e.altKey;
+  /* By the character, not the key: on many layouts "/" itself takes
+     Shift (Shift+7 on a German keyboard), and must not open the list. */
+  const isQuestionMark = e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey;
   if (isQuestionMark && !editable && tag !== "SELECT" && !singleKeyOff() && !document.body.hasAttribute("data-running")
       && !(e.target && e.target.closest && e.target.closest('[role="menu"], [role="listbox"]'))
       && !document.querySelector("dialog[open]:not(#shortcuts-overlay)")) {
