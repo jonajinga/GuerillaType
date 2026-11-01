@@ -39,6 +39,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The mode bar names the rules after the word list, in one word: standard, assisted, expert or master. Press it, or choose Test rules in More, for a Test rules dialog with the assists, difficulty, what a mistake does, backspace, the minimums and strict space. They are the same switches as in Settings, and a change starts the test again, with the same words if it had not begun. On a phone the sheet has the rules too.
 - Zen and adaptive sit after a thin line in the mode bar, and their tooltips say they are practice and set no test best.
 - The mode bar's choices sit a little closer, so the whole test, rules included, stays on one line from 1024 px.
+- The inbox has an announcement that says what a test is now, when a run sets a best, and why every old best was removed.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 
