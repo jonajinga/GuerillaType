@@ -32,6 +32,8 @@
         limits, the filter and its error, and the form on /custom/.
      N. The share mask: old masks decode unchanged, lazy mode travels.
      O. Settings: one card, and the two stop-on-error controls agree.
+        Test rules, beside the test, writes the same fields: a switch
+        there changes the run as the same switch in Settings does.
      P. What sets a best, and what a test is made of (the owner's
         decisions of 1 November 2026,
         engine/test-rules.js): a test typed to its end sets one; an
@@ -514,6 +516,24 @@ await page.goto(BASE + "/settings/");
   const p = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
   chk(p.stopOnError === "word" && p.difficulty === "expert" && p.minAcc === 95, "O. the controls write the profile", JSON.stringify([p.stopOnError, p.difficulty, p.minAcc]));
   chk(!(await page.isChecked("#pref-stopOnError")), "O. and the old switch follows the select (word is not letter)");
+}
+/* Test rules, beside the test: the same fields, the same runs. */
+await open(WORDS);
+{
+  await page.click("#tt-rules");
+  await seen("#tt-rules-dialog[open]");
+  await page.check('#tt-rules-dialog input[name="stopOnError"][value="letter"]');
+  await page.check('#tt-rules-dialog input[name="confidenceMode"][value="max"]');
+  await page.keyboard.press("Escape");
+  await until(() => window.__tt && window.__tt.freedom === false);
+  const p = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
+  chk(p.stopOnError === "letter" && p.confidenceMode === "max", "O. Test rules writes the very fields Settings writes, as Settings writes them", JSON.stringify([p.stopOnError, p.confidenceMode]));
+  const t = await target();
+  await type(wrongFor(t[0]));
+  chk(await eng("e.cursor") === 0 && await eng("e.errors") === 1, "O. letter, chosen there: the caret waits for the right key, as in B");
+  await type(t[0] + t[1]);
+  await page.keyboard.press("Backspace");
+  chk(await eng("e.confidenceMode") === "max" && await eng("e.cursor") === 2, "O. no backspace, chosen there: backspace does nothing, as in E");
 }
 
 // ================================================================== P

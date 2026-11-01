@@ -46,6 +46,22 @@
      M. While More is open the page holds still (the owner's request of
         1 November 2026): a wheel and a touch drag do not scroll it, and
         once More closes the page scrolls again.
+     N. The address carries the test whole (the owner's decisions of 1
+        November 2026): the word list and the extras, on or off, never
+        the rules. An address opens that test and stores nothing; a
+        choice in the bar keeps them in the address, a toggle stores its
+        own choice, and an address from before still opens with the
+        visitor's own list and extras.
+     O. Test rules: a quiet button after the word list names the rule
+        level and opens a dialog named Test rules, one click away, from
+        More too; its switches write the profile as Settings does, a
+        change starts the test again (the same words if it had not
+        begun) and the button follows; the arrow keys move inside a
+        group and Escape closes, back on the button. Zen and adaptive sit
+        after a thin line and say they set no test best. On a phone the
+        sheet holds the button, and it opens the same dialog.
+     P. With the rules button in it the bar is still one line at 1024
+        px, and the sheet fits 320 px.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
@@ -356,9 +372,9 @@ for (const path of ["/", "/practice/"]) {
       focus: document.activeElement.closest("#tt-more-menu") ? document.activeElement.textContent.trim() : null,
     };
   });
-  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Search", "menuitem:Typing settings", "menuitem:How it works", "menuitem:Send feedback"];
+  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Search", "menuitem:Test rules", "menuitem:Typing settings", "menuitem:How it works", "menuitem:Send feedback"];
   chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
-  chk(want.every((w) => menu.items.includes(w)), "J. holding pause, end test, auto-advance, search, typing settings, how it works and feedback", menu.items.join(", "));
+  chk(want.every((w) => menu.items.includes(w)), "J. holding pause, end test, auto-advance, search, test rules, typing settings, how it works and feedback", menu.items.join(", "));
   chk(!menu.items.some((i) => /full screen/i.test(i)), "J. and no Full screen: the browser's own (F11) works on every page (the owner, 1 November 2026)", menu.items.join(", "));
   chk(!!menu.focus, "J. focus moves into it", menu.focus);
   await p.keyboard.press("ArrowDown");
@@ -610,6 +626,181 @@ for (const path of ["/", "/practice/"]) {
   const y3 = await p.evaluate(() => Math.round(scrollY));
   chk(y3 > y0, "M. once More closes, the page scrolls again", `${y0} -> ${y3}`);
   await ctx.close();
+}
+
+/* ── N: the address carries the test whole ─────────────────────── */
+{
+  console.log("\nN. the address carries the word list and the extras, never the rules");
+  const ctx = await browser.newContext(DESK);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  const stored = () => p.evaluate(() => ({
+    profiles: localStorage.getItem("tt:profiles"),
+    first: localStorage.getItem("tt:first-test"),
+    settings: (() => { try { const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); return ps[0] ? ps[0].settings : null; } catch { return null; } })(),
+  }));
+  await p.goto(B + "/practice/?mode=words&words=25&lang=en-5k&punctuation=1&numbers=0", { waitUntil: "load" });
+  await ready(p);
+  const opened = await p.evaluate(() => ({
+    words: window.__tt.wordsTarget, lang: document.getElementById("tt-wordlist").value,
+    punct: document.getElementById("tt-punct").getAttribute("aria-pressed"), nums: document.getElementById("tt-nums").getAttribute("aria-pressed"),
+    capital: /^[A-Z"]/.test(window.__tt.target), digits: /\d/.test(window.__tt.target),
+  }));
+  chk(opened.words === 25 && opened.lang === "en-5k" && opened.punct === "true" && opened.nums === "false" && opened.capital && !opened.digits,
+    "N. an address opens its test: the list and the extras it names", JSON.stringify(opened));
+  let st = await stored();
+  chk(st.profiles === null && st.first === null, "N. and stores nothing", JSON.stringify(st));
+  await p.click('#tt-mode-bar [data-words="50"]');
+  await settled(p, () => window.__tt && window.__tt.wordsTarget === 50);
+  let q = await query(p);
+  chk(q.mode === "words" && q.words === "50" && q.lang === "en-5k" && q.punctuation === "1" && q.numbers === "0" && Object.keys(q).length === 5,
+    "N. a choice keeps the list and the extras in the address, and nothing else", JSON.stringify(q));
+  st = await stored();
+  chk(!st.settings || (st.settings.language === "en-1k" && !st.settings.punctuation), "N. the list and the extras the address named are still not stored", JSON.stringify(st.settings));
+  await p.click("#tt-nums");
+  await settled(p, () => /\d/.test(window.__tt.target));
+  q = await query(p);
+  st = await stored();
+  chk(q.numbers === "1" && st.settings && st.settings.numbers === true, "N. a toggle in the bar stores its own choice, and the address follows", JSON.stringify({ q, settings: st.settings }));
+  await p.reload({ waitUntil: "load" });
+  await ready(p);
+  const again = await p.evaluate(() => ({ words: window.__tt.wordsTarget, lang: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-pressed"), nums: document.getElementById("tt-nums").getAttribute("aria-pressed") }));
+  chk(again.words === 50 && again.lang === "en-5k" && again.punct === "true" && again.nums === "true", "N. the address opens the same test again", JSON.stringify(again));
+  // An address from before: no list, no extras. The visitor's own.
+  await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
+  await ready(p);
+  const old = await p.evaluate(() => ({ lang: document.getElementById("tt-wordlist").value, punct: document.getElementById("tt-punct").getAttribute("aria-pressed"), nums: document.getElementById("tt-nums").getAttribute("aria-pressed"), dur: window.__tt.duration }));
+  chk(old.dur === 60000 && old.lang === "en-1k" && old.punct === "false" && old.nums === "true", "N. an address from before opens with the visitor's own list and extras", JSON.stringify(old));
+  // The rules never travel.
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.forgiveErrors = true; pr.preferences.difficulty = "expert"; return pr; }); });
+  await p.click('#tt-mode-bar [data-duration="30"]');
+  await settled(p, () => window.__tt && window.__tt.duration === 30000);
+  q = await query(p);
+  chk(!Object.keys(q).some((k) => /forgive|difficulty|rule|assist|lazy|stop|confidence|min|strict/i.test(k)), "N. and never the rules", JSON.stringify(q));
+  chk(errs.length === 0, "N. no page errors", errs.join(" | "));
+  await ctx.close();
+}
+
+/* ── O: Test rules ─────────────────────────────────────────────── */
+{
+  console.log("\nO. Test rules");
+  const ctx = await browser.newContext(DESK);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  const btn = await p.evaluate(() => {
+    const b = document.getElementById("tt-rules");
+    const list = document.getElementById("tt-wordlist-pick");
+    return { word: b.textContent.trim(), name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"), after: !!(list.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), shown: !!b.offsetParent };
+  });
+  chk(btn.word === "standard" && btn.name === "Test rules: standard" && btn.popup === "dialog" && btn.after && btn.shown, "O. a button after the word list names the rule level", JSON.stringify(btn));
+  const order = await p.evaluate(() => {
+    const g = document.querySelector('#tt-mode-bar [data-group="mode"]');
+    const kids = [...g.children].filter((c) => !c.classList.contains("mode-bar__label")).map((c) => c.dataset.mode || (c.classList.contains("mode-bar__divider") ? "|" : "?"));
+    const tip = (m) => (g.querySelector(`[data-mode="${m}"]`).getAttribute("data-tip") || "");
+    return { kids: kids.join(" "), zen: tip("zen"), adaptive: tip("adaptive") };
+  });
+  chk(order.kids === "time words quote | zen adaptive" && /practice/i.test(order.zen) && /sets no test best/.test(order.zen) && /sets no test best/.test(order.adaptive),
+    "O. zen and adaptive sit after a thin line, and their tooltips say they are practice and set no test best", JSON.stringify(order));
+  const before = await p.evaluate(() => window.__tt.target);
+  await p.click("#tt-rules");
+  const dlg = await p.evaluate(() => {
+    const d = document.getElementById("tt-rules-dialog");
+    return { open: d.open, name: document.getElementById(d.getAttribute("aria-labelledby")).textContent.trim(), expanded: document.getElementById("tt-rules").getAttribute("aria-expanded"),
+      focus: d.contains(document.activeElement), boxes: d.querySelectorAll('input[type="checkbox"]').length, radios: d.querySelectorAll('input[type="radio"]').length, nums: d.querySelectorAll('input[type="number"]').length,
+      legends: [...d.querySelectorAll("legend")].map((l) => l.textContent.trim()) };
+  });
+  chk(dlg.open && dlg.name === "Test rules" && dlg.expanded === "true" && dlg.focus, "O. one click opens a dialog named Test rules, with focus inside it", JSON.stringify(dlg));
+  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Spaces"]) && dlg.boxes === 6 && dlg.radios === 9 && dlg.nums === 3,
+    "O. holding the assists, difficulty, mistakes, backspace, the minimums and strict space", JSON.stringify(dlg));
+  await p.click('#tt-rules-dialog input[name="forgiveErrors"] + .toggle__track');
+  const saved = await p.evaluate(async () => ({ prefs: (await import("/assets/js/profiles.js")).getActive().preferences, now: document.querySelector("[data-rules-now]").textContent }));
+  chk(saved.prefs.forgiveErrors === true && saved.now === "assisted", "O. a switch writes the profile at once, and the dialog says the new level", JSON.stringify({ f: saved.prefs.forgiveErrors, now: saved.now }));
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
+  await settled(p, () => window.__tt && window.__tt.forgiveErrors === true);
+  const after = await p.evaluate(() => ({ word: document.getElementById("tt-rules").textContent.trim(), name: document.getElementById("tt-rules").getAttribute("aria-label"), forgive: window.__tt.forgiveErrors, target: window.__tt.target }));
+  chk(after.word === "assisted" && after.name === "Test rules: assisted" && after.forgive, "O. Escape closes it, the button says assisted, and the test runs with the assist", JSON.stringify(after));
+  chk(after.target === before, "O. the test had not begun, so it keeps its words");
+  // The keyboard: arrows inside a group, Escape back to the button.
+  await p.focus("#tt-rules");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => document.getElementById("tt-rules-dialog").open);
+  await p.focus('#tt-rules-dialog input[name="difficulty"][value="normal"]');
+  await p.keyboard.press("ArrowDown");
+  const arrow = await p.evaluate(async () => ({ focus: document.activeElement.value, checked: document.querySelector('#tt-rules-dialog input[name="difficulty"]:checked').value, pref: (await import("/assets/js/profiles.js")).getActive().preferences.difficulty }));
+  chk(arrow.focus === "expert" && arrow.checked === "expert" && arrow.pref === "expert", "O. Down moves to the next choice in a group, chooses it and writes it", JSON.stringify(arrow));
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(() => !document.getElementById("tt-rules-dialog").open);
+  await p.waitForTimeout(500);
+  chk(await p.evaluate(() => document.activeElement && document.activeElement.id) === "tt-rules", "O. opened from the keyboard, Escape returns focus to the button", await p.evaluate(() => document.activeElement && document.activeElement.id));
+  // The first paint names the level too, before any module loads.
+  await p.reload({ waitUntil: "load" });
+  await ready(p);
+  await p.route("**/assets/js/**", (r) => r.abort());
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  const early = await p.evaluate(() => ({ word: document.getElementById("tt-rules-word").textContent, name: document.getElementById("tt-rules").getAttribute("aria-label") }));
+  chk(early.word === "assisted" && early.name === "Test rules: assisted", "O. the first paint names the rule level, before any module loads", JSON.stringify(early));
+  await p.unroute("**/assets/js/**");
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  // From More.
+  await p.click("#tt-more");
+  await p.click("#tt-rules-item");
+  chk(await p.evaluate(() => document.getElementById("tt-rules-dialog").open && document.getElementById("tt-more-menu").hidden), "O. More's Test rules opens the same dialog, and the menu closes");
+  await p.click("#tt-rules-close");
+  // As Settings: the same fields, the same values.
+  await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.waitForSelector("#test-behaviour");
+  const set = await p.evaluate(() => ({ forgive: document.getElementById("pref-forgiveErrors").checked, diff: document.getElementById("pref-difficulty").value }));
+  chk(set.forgive && set.diff === "expert", "O. Settings shows what the dialog chose: the same profile fields", JSON.stringify(set));
+  chk(errs.length === 0, "O. no page errors", errs.join(" | "));
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext(PHONE);
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p);
+  await p.tap("#tt-mode-summary");
+  await p.waitForTimeout(300);
+  const inSheet = await p.evaluate(() => { const b = document.querySelector("#tt-mode-sheet #tt-rules"); return { here: !!b && !!b.offsetParent, h: b ? Math.round(b.getBoundingClientRect().height) : 0, label: (document.querySelector("#tt-mode-sheet #tt-mb-rules") || {}).textContent }; });
+  chk(inSheet.here && inSheet.h >= 44 && inSheet.label === "Rules", "O. on a phone the sheet holds the rules, as a large row under its name", JSON.stringify(inSheet));
+  await p.tap("#tt-mode-sheet #tt-rules");
+  await p.waitForFunction(() => document.getElementById("tt-rules-dialog").open, null, { timeout: 5000 }).catch(() => {});
+  const ph = await p.evaluate(() => ({ dialog: document.getElementById("tt-rules-dialog").open, sheet: document.getElementById("tt-mode-sheet").open, right: Math.round(document.getElementById("tt-rules-dialog").getBoundingClientRect().right), vw: innerWidth }));
+  chk(ph.dialog && !ph.sheet && ph.right <= ph.vw, "O. and it opens the same dialog, in place of the sheet, inside the screen", JSON.stringify(ph));
+  await ctx.close();
+}
+
+/* ── P: still one line ─────────────────────────────────────────── */
+{
+  console.log("\nP. the bar still fits");
+  const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+  const p = await ctx.newPage();
+  for (const url of ["/practice/?mode=time&duration=30", "/practice/?mode=words&words=100", "/practice/?mode=quote&quote=medium"]) {
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready(p);
+    const fit = await p.evaluate(() => {
+      const mb = document.getElementById("tt-mode-bar"), bar = document.getElementById("tt-bar");
+      const tops = [...new Set([...mb.children].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().top)))];
+      return { scroll: mb.scrollWidth, client: mb.clientWidth, tops: tops.length, bar: Math.round(bar.getBoundingClientRect().height), rules: !!document.getElementById("tt-rules").offsetParent, page: document.scrollingElement.scrollWidth, vw: innerWidth };
+    });
+    chk(fit.rules && fit.scroll <= fit.client + 1 && fit.tops === 1 && fit.bar <= 48 && fit.page <= fit.vw, `P. ${url} at 1024 px: the bar, rules included, on one line`, JSON.stringify(fit));
+  }
+  await ctx.close();
+  const c2 = await browser.newContext({ ...PHONE, viewport: { width: 320, height: 640 } });
+  const p2 = await c2.newPage();
+  await p2.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(p2);
+  await p2.tap("#tt-mode-summary");
+  await p2.waitForTimeout(300);
+  const sh = await p2.evaluate(() => { const s = document.getElementById("tt-mode-sheet"); return { open: s.open, scroll: s.scrollWidth, client: s.clientWidth, rules: !!document.querySelector("#tt-mode-sheet #tt-rules").offsetParent }; });
+  chk(sh.open && sh.rules && sh.scroll <= sh.client + 1, "P. the sheet fits 320 px, rules included", JSON.stringify(sh));
+  await c2.close();
 }
 
 await browser.close();

@@ -395,6 +395,14 @@ let remembered = (() => {
 })();
 const fromUrl = params.has("mode");
 const startMode = fromUrl ? params.get("mode") : ((remembered && remembered.m) || "time");
+/* Punctuation and numbers named in the address (?punctuation=1), for
+   this visit only, as the word list in ?lang= always was: an address
+   opens that test and stores nothing until the person makes a choice
+   (notes/test-mode-proposal.md, 4.6). null where the address says
+   nothing, and the profile's own choice stands. A toggle in the bar
+   stores its choice and drops the address's for it (ttToggleDecor). */
+const flagParam = (k) => { const v = params.get(k); return v === "1" ? true : v === "0" ? false : null; };
+const urlExtras = { punctuation: flagParam("punctuation"), numbers: flagParam("numbers") };
 const state = {
   mode: publicParam(startMode) || "time",
   duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
@@ -685,7 +693,10 @@ function sameTarget(a, b) {
    force for this visit. */
 function extrasNow() {
   const cfg = testConfig(getActive() || profile);
-  return { punctuation: !!cfg.punctuation, numbers: !!cfg.numbers };
+  return {
+    punctuation: urlExtras.punctuation != null ? urlExtras.punctuation : !!cfg.punctuation,
+    numbers: urlExtras.numbers != null ? urlExtras.numbers : !!cfg.numbers,
+  };
 }
 function decorated(text) {
   const x = extrasNow();
@@ -3330,8 +3341,8 @@ function decorApplies() {
   return !ranked && !activeChallenge && (state.mode === "time" || state.mode === "words");
 }
 function syncDecorButtons() {
-  const cfg = testConfig(getActive() || profile);
-  for (const [id, on] of [["tt-punct", cfg.punctuation], ["tt-nums", cfg.numbers]]) {
+  const x = extrasNow();
+  for (const [id, on] of [["tt-punct", x.punctuation], ["tt-nums", x.numbers]]) {
     const btn = document.getElementById(id);
     if (!btn) continue;
     btn.hidden = !decorApplies();
@@ -3346,7 +3357,10 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (key !== "punctuation" && key !== "numbers") return;
   if (!decorApplies()) return;
   const keep = viaKeyboard ? document.activeElement : null;
-  const next = !testConfig(getActive() || profile)[key];
+  /* From what the test shows, which may be the address's choice. The
+     person's choice is stored, and the address's gives way to it. */
+  const next = !extrasNow()[key];
+  urlExtras[key] = null;
   updateActive((p) => {
     p.settings = p.settings || {};
     p.settings[key] = next;
@@ -3354,6 +3368,8 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
   });
   Analytics.prefToggled({ key, value: next });
   syncDecorButtons();
+  /* The address carries the extras, so it follows the switch. */
+  rewriteAddress();
   // New text for the new setting.
   resultsEl.hidden = true;
   await boot();
@@ -3538,19 +3554,29 @@ function writeFirstTest() {
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
   const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
+  /* u: the rule level when it is not standard, so the first paint names
+     it in the bar (typing-shell.njk) rather than "standard" for a moment. */
+  const rule = ruleNow();
+  if (rule !== "standard") out.u = rule;
   const json = JSON.stringify(out);
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.u;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
 }
 
 /* The address for the current test, and only what describes it: any
-   other part of the address (a quote's id, a challenge, a word list in
-   ?lang=) belonged to the test that came before. */
+   other part of the address (a quote's id, a challenge) belonged to the
+   test that came before. It names the whole test the text is drawn
+   for (the owner's decision of 1 November 2026): the mode and length,
+   the word list where the words come from one, and punctuation and
+   numbers for a timed or word test, on or off, so a bookmark or a link
+   opens the same test. Never the rules: a link must not switch on
+   somebody's assists. An address from before, without these, still
+   opens with the visitor's own list and extras. */
 function addressFor() {
   const q = new URLSearchParams();
   const m = barMode();
@@ -3558,7 +3584,19 @@ function addressFor() {
   if (m === "time") q.set("duration", String(state.duration));
   if (m === "words") q.set("words", String(state.words));
   if (m === "quote") q.set("quote", state.quote);
+  if (WORD_STREAM_MODES.has(m) && state.language) q.set("lang", state.language);
+  if (m === "time" || m === "words") {
+    const x = extrasNow();
+    q.set("punctuation", x.punctuation ? "1" : "0");
+    q.set("numbers", x.numbers ? "1" : "0");
+  }
   return `${location.pathname}?${q.toString()}${location.hash}`;
+}
+/* Put the current test in the address, and nothing left over. */
+function rewriteAddress() {
+  [...params.keys()].forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", addressFor()); } catch {}
+  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
 }
 
 /* Draw the bar from `state`. */
@@ -3597,6 +3635,7 @@ function syncModeBar() {
   custom("words", wordsHit, state.words);
   syncDecorButtons();
   syncTapeControls();
+  syncRulesButton();
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) sum.textContent = summaryLabel();
 }
@@ -3631,10 +3670,7 @@ async function applyChoice(change, { viaKeyboard = false } = {}) {
   document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
   // The address, and nothing left over from the test before it.
   await closeModeSheet();
-  const keys = [...params.keys()];
-  keys.forEach((k) => params.delete(k));
-  try { history.replaceState(history.state, "", addressFor()); } catch {}
-  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
+  rewriteAddress();
   remembered = { m: barMode(), d: state.duration, w: state.words, q: state.quote };
   writeFirstTest();
   syncModeBar();
@@ -3685,6 +3721,7 @@ function bindModeBar() {
     const viaKeyboard = e.detail === 0;
     const decor = e.target.closest("#tt-punct, #tt-nums");
     if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
+    if (e.target.closest("#tt-rules")) { openRules(e.target.closest("#tt-rules"), viaKeyboard); return; }
     if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
@@ -3929,8 +3966,137 @@ async function toggleTape(viaKeyboard = false) {
 window.ttToggleTape = toggleTape;
 document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape(false); });
 
+/* ── Test rules (the owner's decision of 1 November 2026) ──────────────
+   The switches that decide how a test judges your keys, one press from
+   the test: a quiet button after the word list that names the rule
+   level (engine/test-rules.js: standard, assisted, expert or master),
+   the same button in the phone sheet, and "Test rules" in More. Each
+   opens one dialog (typing-shell.njk), whose controls write the very
+   profile fields Settings writes, the way Settings writes them. A
+   change takes effect when the dialog closes: the test starts again,
+   with the same words if it had not begun. */
+const rulesBtn = document.getElementById("tt-rules");
+const rulesItem = document.getElementById("tt-rules-item");
+const rulesDialog = document.getElementById("tt-rules-dialog");
+const rulesForm = document.getElementById("tt-rules-form");
+const RULE_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
+let rulesOpener = null;
+let rulesByKeyboard = false;
+let rulesChanged = false;
+
+/* The four assists the page keeps in `state` (runConfig reads them
+   there), read fresh from the profile, so a change made here or in
+   Settings applies to the next test without a reload. */
+function refreshAssists() {
+  const pr = ((getActive() || profile).preferences) || {};
+  state.spaceSkipsWords = !!pr.spaceSkipsWords;
+  state.forgiveErrors = !!pr.forgiveErrors;
+  state.ignoreCapitalization = !!pr.ignoreCapitalization;
+  state.skipPunctuation = !!pr.skipPunctuation;
+}
+/* The rule level a new test would be typed under. */
+function ruleNow() {
+  const cfg = testConfig(getActive() || profile);
+  const pr = ((getActive() || profile).preferences) || {};
+  return ruleWord({ ...cfg, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
+}
+function syncRulesButton() {
+  const word = ruleNow();
+  if (rulesBtn) {
+    const w = document.getElementById("tt-rules-word");
+    if (w && w.textContent !== word) w.textContent = word;
+    rulesBtn.setAttribute("aria-label", `Test rules: ${word}`);
+    rulesBtn.dataset.rule = word;
+  }
+  /* A ranked run uses the default settings whatever these say. */
+  if (rulesItem) rulesItem.hidden = !!(ranked || rankedParam);
+  const now = rulesDialog && rulesDialog.querySelector("[data-rules-now]");
+  if (now && now.textContent !== word) now.textContent = word;
+}
+function fillRules() {
+  if (!rulesForm) return;
+  const cfg = testConfig(getActive() || profile);
+  const pr = ((getActive() || profile).preferences) || {};
+  const box = (name, on) => { const el = rulesForm.elements.namedItem(name); if (el) el.checked = !!on; };
+  for (const k of ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation"]) box(k, pr[k]);
+  box("lazyMode", cfg.lazyMode);
+  box("strictSpace", cfg.strictSpace);
+  for (const [name, value] of [["difficulty", cfg.difficulty], ["stopOnError", cfg.stopOnError], ["confidenceMode", cfg.confidenceMode]]) {
+    for (const r of rulesForm.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value;
+  }
+  for (const k of Object.keys(RULE_FLOORS)) {
+    const el = rulesForm.elements.namedItem(k);
+    if (el) el.value = cfg[k] ? String(cfg[k]) : "";
+  }
+  syncRulesButton();
+}
+/* One control's value into the profile, as Settings writes it: the
+   switches as booleans, the three choices as their words, a minimum as
+   a whole number within its limit, 0 for off. */
+function saveRule(el) {
+  if (!el || !el.name) return;
+  const key = el.name;
+  let value;
+  if (el.type === "checkbox") value = !!el.checked;
+  else if (el.type === "radio") { if (!el.checked) return; value = el.value; }
+  else if (el.type === "number") {
+    const n = parseInt(el.value, 10);
+    value = Number.isFinite(n) && n > 0 ? Math.min(RULE_FLOORS[key] || 400, n) : 0;
+  } else return;
+  const pr = ((getActive() || profile).preferences) || {};
+  const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
+  if (JSON.stringify(before) === JSON.stringify(value)) return;
+  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = value; return p; });
+  Analytics.prefToggled({ key, value });
+  rulesChanged = true;
+  syncRulesButton();
+}
+async function openRules(opener, viaKeyboard = false) {
+  if (!rulesDialog || rulesDialog.open || ranked || rankedParam) return;
+  closeMoreMenu(false);
+  /* From the phone sheet: the sheet closes first, and focus comes back
+     to the button that opens it. */
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  rulesOpener = opener || null;
+  rulesByKeyboard = !!viaKeyboard;
+  rulesChanged = false;
+  fillRules();
+  rulesDialog.showModal();
+  if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "true");
+  const first = rulesForm && rulesForm.querySelector("input");
+  if (first) first.focus({ preventScroll: true });
+}
+if (rulesDialog && rulesForm) {
+  rulesForm.addEventListener("change", (e) => saveRule(e.target));
+  rulesForm.addEventListener("submit", (e) => e.preventDefault());
+  document.getElementById("tt-rules-close")?.addEventListener("click", () => rulesDialog.close());
+  // A click on the dimmed page around the dialog closes it.
+  rulesDialog.addEventListener("click", (e) => { if (e.target === rulesDialog) rulesDialog.close(); });
+  rulesDialog.addEventListener("close", async () => {
+    if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "false");
+    /* A minimum typed and not yet left still counts. */
+    for (const k of Object.keys(RULE_FLOORS)) saveRule(rulesForm.elements.namedItem(k));
+    const changed = rulesChanged;
+    rulesChanged = false;
+    syncRulesButton();
+    const back = rulesOpener && rulesOpener.isConnected && rulesOpener.offsetParent ? rulesOpener : null;
+    if (changed) {
+      refreshAssists();
+      /* The words of a run not yet begun stay; a run under way, or a
+         finished one, makes way for a new test. */
+      if (engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+      resultsEl.hidden = true;
+      await boot();
+    }
+    if (rulesByKeyboard && back) back.focus({ preventScroll: true });
+    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  });
+}
+rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
+
 async function boot() {
   saveSpotOfRun();
+  refreshAssists();
   if (rankedParam) await loadRanked();
   syncModeBar();
   writeFirstTest();

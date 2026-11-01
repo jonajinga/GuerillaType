@@ -35,6 +35,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Speed achievements ("Hit 50 wpm in a test") go by the fastest test that could set a best. The accuracy achievements still count any run.
 - A word test longer than its list repeats the list in a new order: a 1,000-word test on English 1k has 1,000 words, where it had the list's 824.
 - A public profile, for those who turn it on, shows the fastest standard, expert or master best for each timed and word length; an assisted best is left out.
+- The address carries the whole test: the word list, and punctuation and numbers on or off, beside the mode and length, so a bookmark or a link opens the same test. The rules never go in it. An address opens its test and stores nothing until you make a choice; an older address without these still opens with your own list and extras.
+- The mode bar names the rules after the word list, in one word: standard, assisted, expert or master. Press it, or choose Test rules in More, for a Test rules dialog with the assists, difficulty, what a mistake does, backspace, the minimums and strict space. They are the same switches as in Settings, and a change starts the test again, with the same words if it had not begun. On a phone the sheet has the rules too.
+- Zen and adaptive sit after a thin line in the mode bar, and their tooltips say they are practice and set no test best.
+- The mode bar's choices sit a little closer, so the whole test, rules included, stays on one line from 1024 px.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

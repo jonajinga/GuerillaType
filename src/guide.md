@@ -65,7 +65,9 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, typing settings, help and feedback. The on-screen keyboard is turned on in Settings. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen and adaptive, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, expert or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, help and feedback. The on-screen keyboard is turned on in Settings.
+
+The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
 
 While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
 
@@ -132,7 +134,7 @@ The [games page](/games/) holds every typing game the site has, and each one kee
 
 ## Test behavior
 
-[Settings → Test behavior](/settings/#test-behaviour) decides how strict a run is. Nothing here is on unless you turn it on.
+[Settings → Test behavior](/settings/#test-behaviour) decides how strict a run is. Nothing here is on unless you turn it on. The same rules, and the assists from Typing assists, are one press from a test in **Test rules**: press the rules word in the mode bar, or choose Test rules in More. A change there is a change in Settings, and the test starts again with it.
 
 - **Stop on error** has two strengths. *Letter* holds the cursor until you hit the right key. *Word* lets you keep typing but will not let you leave the word until it is right.
 - **Difficulty.** *Expert* fails a run when you leave a word with a mistake in it; *master* fails it on the first wrong key.
