@@ -259,10 +259,10 @@ try {
     ids: [...document.querySelectorAll("#history-root tbody tr[data-history-id]")].map((r) => r.dataset.historyId),
     tags: [...document.querySelectorAll("#history-root tbody tr[data-history-id]")].map((r) => r.querySelector(".history__tags").textContent.trim()),
   }));
-  chk(hist.count === "2 of 3 sessions" && hist.ids.includes(taggedId) && hist.ids.includes("s_gate1"), "filtering by a tag keeps the runs that carry it", JSON.stringify(hist));
+  chk(hist.count === "2 of 3 runs" && hist.ids.includes(taggedId) && hist.ids.includes("s_gate1"), "filtering by a tag keeps the runs that carry it", JSON.stringify(hist));
   chk(hist.tags.some((t) => /tired/.test(t) && /travel/.test(t)), "and the table shows each run's tags", JSON.stringify(hist.tags));
   await page.selectOption('#history-root [data-filter="tag"]', "travel");
-  chk((await page.textContent("#history-root [data-history-count]")) === "1 of 3 sessions", "another tag, another set");
+  chk((await page.textContent("#history-root [data-history-count]")) === "1 of 3 runs", "another tag, another set");
 
   /* ---- P. presets ---- */
   console.log("\n## P. Presets");
