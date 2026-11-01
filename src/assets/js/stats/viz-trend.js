@@ -1,3 +1,5 @@
+import { modeName } from "./mode-names.js";
+
 /* Trend line — last N sessions, plot WPM over index. The legacy
    renderer, drawn when d3 cannot load; it draws the same runs as the d3
    chart (trendRuns below). */
@@ -85,7 +87,7 @@ export function renderTrend(svg, sessions, opts = {}) {
   // tooltip styling matches the rest of the stats page.
   data.forEach((s, i) => {
     const c = el("circle", { cx: x(i), cy: y(s.wpm), r: 2.5, fill: "currentColor", class: "chart__line" });
-    c.setAttribute("data-tip", `${s.wpm} wpm · ${s.acc}% · ${s.mode}`);
+    c.setAttribute("data-tip", `${Math.round(s.wpm)} wpm · ${Math.round(s.acc)}% accuracy · ${modeName(s.mode)}`);
     svg.appendChild(c);
   });
 }

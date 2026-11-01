@@ -33,6 +33,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The calendar's Month and Week buttons say what they draw: 12 weeks and 2 weeks.
 - The stats page's contents no longer start with "Typing statistics", a heading only the printed report shows.
 - A profile backup made in the evening west of UTC is named for that day, not the next.
+- The stats page says what it means. Best accuracy and accuracy where it said "acc"; runs where the day strip's tooltips said sessions; samples where Slowest keys said hits; and each mode by its name, such as Your text or Poem, in History, Recent runs and the speed trend's tooltips, which showed the code's own names, such as "custom". The trend's tooltips read as a sentence, without "--" and "@". The missed words button says Clear, as its tooltip does, and a profile with less than a minute of typing says "under a minute in all", not "0 minutes".
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

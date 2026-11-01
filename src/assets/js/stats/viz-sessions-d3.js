@@ -11,6 +11,7 @@
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 import { fmtDuration } from "../util/format.js";
+import { modeName } from "./mode-names.js";
 
 /* How long a run was, for its row. `duration` is the timer setting,
    and the engine stores it for every mode (a words run typed in five
@@ -99,7 +100,7 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
           <div class="session-row__date">${DATE_FMT.format(s.at)}</div>
           <div class="session-row__time">${TIME_FMT.format(s.at)}</div>
         </div>
-        <div class="session-row__mode">${escape(s.mode)}${s.length ? ` · ${escape(s.length)}` : ""}</div>
+        <div class="session-row__mode">${escape(modeName(s.mode))}${s.length ? ` · ${escape(s.length)}` : ""}</div>
         <div class="session-row__metric">
           <span class="session-row__wpm" style="color:var(--accent)">${Math.round(s.wpm)}</span>
           <span class="session-row__wpm-label">wpm</span>

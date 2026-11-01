@@ -37,8 +37,8 @@ export async function renderPerKeyD3(svg, keys) {
 
   const W = 720, H = Math.max(280, 22 + top.length * 16);
   // Right margin is wide enough to fit the longest value label
-  // ("100.0% · 9999 hits") without clipping the trailing chars.
-  const M = { top: 32, right: 150, bottom: 8, left: 36 };
+  // ("100.0% · 9,999 samples") without clipping the trailing chars.
+  const M = { top: 32, right: 180, bottom: 8, left: 36 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = "";
   const sel = d3.select(svg);
@@ -106,9 +106,9 @@ export async function renderPerKeyD3(svg, keys) {
     .attr("y", (d) => y(d.ch) + y.bandwidth() / 2 + 4)
     .attr("class", "chart__tick")
     .text((d) => {
-      if (_sortBy === "n") return `${d.n} hits`;
+      if (_sortBy === "n") return `${d.n.toLocaleString()} samples`;
       if (_sortBy === "avgMs") return `${d.avgMs}ms`;
-      return `${d.errorRate.toFixed(1)}%  ·  ${d.n} hits`;
+      return `${d.errorRate.toFixed(1)}%  ·  ${d.n.toLocaleString()} samples`;
     });
   bar.append("title")
     .text((d) => `'${d.ch}'\nsamples: ${d.n}\nerrors: ${d.errors}\nerror rate: ${d.errorRate.toFixed(2)}%\navg keystroke: ${d.avgMs}ms`);

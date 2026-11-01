@@ -30,6 +30,9 @@
         the character report, Slowest keys and the per-finger chart are
         true (B16); the calendar's buttons say what they draw (B17); the
         backup is named for the local day (B19).
+     I. The page's words: accuracy not "acc", run not "session", samples
+        not "hits", Clear not Reset, "under a minute", the modes by name,
+        and trend tooltips with no "--" or "@" (the audit's section 2).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -453,6 +456,72 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   const name = dl ? dl.suggestedFilename() : "";
   chk(name === "typing-tutor-profiles-2026-10-31.json", "a backup made at 8 PM in Denver on 31 October is named for 31 October", name);
   await dctx.close();
+}
+
+/* ── I. the page's words ──────────────────────────────────────────── */
+console.log("\n## I. The page says accuracy, run, samples and Clear, and names modes rather than printing their ids");
+{
+  /* Short runs, so the summary has under a minute in all; one of each
+     of a few modes, a flagged one for the trend, an hour for the strip. */
+  const SEED_WORDS = `const now = new Date(); const at = (i) => new Date(now.getTime() - i * 60e3).toISOString();
+    const iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    const run = (i, mode, extra) => Object.assign({ id: "s_w" + i, at: at(i), mode, duration: 30, wpm: 50 + i, raw: 55, acc: 95, cons: 80, chars: 15, ms: 5000 }, extra || {});
+    x.sessions = [run(0, "custom"), run(1, "words"), run(2, "time"), run(3, "quote"), run(4, "poem")];
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 5, chars: 75, totalMs: 25000, bestAccuracy: 95 });
+    x.daily = { [iso]: { sessions: 5, timeMs: 25000, chars: 75 } };
+    x.hourly = { [iso + "T" + String(now.getHours()).padStart(2, "0")]: { sessions: 5, timeMs: 25000, chars: 75 } };
+    x.perCharDetail = arg.detail; x.perKey = arg.perKey;
+    x.missedWords = { their: { n: 3, last: Date.now(), since: Date.now() } };`;
+  const words = () => p.evaluate(() => {
+    /* Everything but the achievements, whose names and descriptions are
+       the catalog's (engine/achievements.js, read by the voice gate's
+       area I), not this page's. */
+    const ach = document.getElementById("achievements-grid");
+    const mine = (e) => !ach || !ach.contains(e);
+    const attrs = [...document.querySelectorAll("[data-tip], [aria-label], title")].filter(mine).map((e) => e.tagName === "title" ? e.textContent : (e.getAttribute("data-tip") || "") + " " + (e.getAttribute("aria-label") || ""));
+    const blocks = [...document.querySelectorAll(".page__head, #stats-tiles, #stats-level, .stats-section")].filter((e) => !e.contains(ach));
+    return {
+      text: blocks.map((e) => e.innerText).join("\n") + "\n" + attrs.join("\n"),
+      summary: document.getElementById("stats-summary").textContent,
+      tile: document.querySelector('[data-tile="bestAcc"]').previousElementSibling.textContent,
+      clear: document.getElementById("missed-words-reset").textContent.trim(),
+      histHead: [...document.querySelectorAll("#history-root th[data-col]")].map((t) => t.textContent.trim()),
+      histModes: [...document.querySelectorAll("#history-root tbody tr")].map((r) => r.children[1].textContent.trim()),
+      modeOpts: [...document.querySelectorAll('#history-root [data-filter="mode"] option')].map((o) => o.textContent),
+      recent: [...document.querySelectorAll("#sessions-list .session-row__mode, #sessions-list tbody td:nth-child(2)")].map((e) => e.textContent.trim().replace(/\s+/g, " ")),
+      dots: [...document.querySelectorAll("#trend-svg circle")].map((c) => (c.querySelector("title") || {}).textContent || c.getAttribute("data-tip") || ""),
+    };
+  });
+  const banned = (t) => {
+    const out = [];
+    for (const [re, why] of [[/\bsessions?\b/i, "session"], [/\s--\s/, "--"], [/@/, "@"], [/\bhits\b/, "hits"], [/\bacc\b/, "acc"], [/\b(custom|tape-zen)\b/, "a mode id"]]) {
+      const m = t.match(re); if (m) out.push(`${why}: …${t.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\s+/g, " ")}…`);
+    }
+    return out;
+  };
+  for (const withD3 of [true, false]) {
+    await blockD3(!withD3);
+    await seed(SEED_WORDS, KEYS);
+    await p.waitForSelector("#history-root tbody tr", { timeout: 15000 }).catch(() => {});
+    await p.waitForSelector("#trend-svg circle", { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const how = withD3 ? "" : " (without d3)";
+    /* Open today, so the day's strip of hours and its runs are drawn too. */
+    const today = await p.$(withD3 ? "#contrib-svg rect[data-day]:last-of-type" : "#contrib-svg rect[data-iso]:last-of-type");
+    if (today) { await today.click(); await p.waitForTimeout(400); }
+    const w = await words();
+    chk(banned(w.text).length === 0, `nothing on the page says session, --, @, hits or acc, or prints a mode id${how}`, banned(w.text).join(" | "));
+    if (withD3) {
+      chk(/under a minute in all\.$/.test(w.summary), "five runs of five seconds are under a minute in all, not 0 minutes", w.summary);
+      chk(w.tile === "Best accuracy", "the tile says Best accuracy", w.tile);
+      chk(w.clear === "Clear", "the missed words button says Clear, as its tooltip does", w.clear);
+      chk(w.histHead.includes("accuracy") && !w.histHead.includes("acc"), "History's column says accuracy", w.histHead.join(" "));
+      chk(w.histModes.includes("Your text") && w.histModes.includes("Poem") && w.modeOpts.includes("Your text"), "History names the modes, in the rows and the filter", w.histModes.join(" "));
+    }
+    chk(w.recent.some((r) => /^Your text · /.test(r)) && w.recent.some((r) => /^Words · /.test(r)), `Recent runs name the modes${how}`, w.recent.join(" | "));
+    chk(w.dots.length > 0 && w.dots.every((d) => /accuracy/.test(d) && !/--|@/.test(d)) && w.dots.some((d) => /Your text/.test(d)), `the trend's tooltips read as words${how}`, w.dots[0]);
+  }
+  await blockD3(false);
 }
 
 await b.close();

@@ -293,7 +293,7 @@ Up to 30 keys as horizontal bars, slowest first by average press time: the keys 
 - **Character report:** every character you have typed, with its samples, error rate and average time, sortable by each.
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
 - **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
-- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Reset** clears the list.
+- **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
 - **Achievements** and **personal bests by mode.**
 
 ### Run detail

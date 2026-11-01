@@ -160,7 +160,7 @@ function renderYear(svg, dailyMap, onSelect, today, opts = {}) {
       const y = r * (cell + gap);
       const rect = el("rect", { x, y, width: cell, height: cell, class: "contrib__cell", "data-level": String(lvl), "data-iso": iso, role: "button", tabindex: 0 });
       rect.setAttribute("data-tip", tipOf ? tipOf(iso, day) : day
-        ? `<strong>${iso}</strong><br>${day.sessions} session${day.sessions === 1 ? "" : "s"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} chars`
+        ? `<strong>${iso}</strong><br>${day.sessions} ${day.sessions === 1 ? "run" : "runs"} · ${(day.timeMs / 60_000).toFixed(0)} min · ${day.chars.toLocaleString()} characters`
         : `<strong>${iso}</strong><br>No activity`);
       svg.appendChild(rect);
     }
@@ -191,7 +191,7 @@ export function renderDayStrip(svg, hourlyMap, iso) {
     const x = h * (cell + gap);
     const rect = el("rect", { x, y: 0, width: cell, height: cell, class: "contrib__cell", "data-level": String(lvl) });
     rect.setAttribute("data-tip", e
-      ? `<strong>${h}:00</strong><br>${e.sessions} session${e.sessions === 1 ? "" : "s"} · ${(e.timeMs / 60_000).toFixed(0)} min`
+      ? `<strong>${h}:00</strong><br>${e.sessions} ${e.sessions === 1 ? "run" : "runs"} · ${(e.timeMs / 60_000).toFixed(0)} min`
       : `<strong>${h}:00</strong><br>No activity`);
     svg.appendChild(rect);
     if (h % 3 === 0) {

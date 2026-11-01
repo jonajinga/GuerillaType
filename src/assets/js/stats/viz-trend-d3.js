@@ -11,6 +11,7 @@
 
 import { loadD3 } from "./d3-loader.js";
 import { trendRuns, trendNote, TREND_RUNS } from "./viz-trend.js";
+import { modeName } from "./mode-names.js";
 
 /* `opts.n`: how many runs (the page passes site.trendRuns, which its
    heading names). `opts.noteEl`: where to say what was left out. */
@@ -147,7 +148,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   // One formatter for every dot; toLocaleDateString builds one per call.
   const dotFmt = new Intl.DateTimeFormat();
   dots.append("title")
-    .text((d) => `${dotFmt.format(d.at)} -- ${Math.round(d.wpm)} wpm @ ${Math.round(d.acc)}% (${d.mode})`);
+    .text((d) => `${dotFmt.format(d.at)}: ${Math.round(d.wpm)} wpm, ${Math.round(d.acc)}% accuracy, ${modeName(d.mode)}`);
 
   // X-axis label: range of dates.
   const first = data[0].at;

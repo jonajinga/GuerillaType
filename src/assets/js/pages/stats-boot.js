@@ -22,6 +22,7 @@ import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { renderKeyStrip } from "../stats/viz-key-strip.js";
 import { keyNumbers } from "../stats/key-numbers.js";
+import { modeName } from "../stats/mode-names.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
 import { currentStreak } from "../engine/public-summary.js";
@@ -95,7 +96,8 @@ if (sessionCount === 0) {
   summary.innerHTML = `Type your first test and your stats will appear here. <a href="/practice/?mode=time&duration=30" class="stats-cta">Start a 30-second test →</a>`;
 } else {
   const totalMin = Math.floor((lt.totalMs || 0) / 60_000);
-  summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${totalMin} minutes in all.`;
+  const time = totalMin < 1 ? "under a minute" : `${totalMin.toLocaleString()} ${totalMin === 1 ? "minute" : "minutes"}`;
+  summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${time} in all.`;
 }
 
 // If empty profile, dim/hide the heavy viz and show a friendly empty hero.
@@ -127,12 +129,6 @@ function paintContrib() {
    row that opens into its card: every number the run kept, the chart
    of each second and the speed of each word when this browser still
    has its keystrokes, and Share, the same button the recent runs carry. */
-const MODE_NAMES = {
-  time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive",
-  lesson: "Lesson", drill: "Drill", challenge: "Challenge", book: "Book", custom: "Your text",
-  idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
-};
-const modeName = (m) => MODE_NAMES[m] || (m ? m[0].toUpperCase() + m.slice(1) : "Test");
 const detailSum = document.getElementById("contrib-detail-sum");
 
 function openDay(iso) {
@@ -838,9 +834,9 @@ if (sessions.length) {
          answers is not a claim worth publishing. */
       sl.innerHTML = `
         <table class="sessions-table">
-          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">acc</th><th class="r">cons</th><th></th></tr></thead>
+          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
           <tbody>
-          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(s.mode)} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
           </tbody></table>`;
       await wireRowShare(sl);
     }

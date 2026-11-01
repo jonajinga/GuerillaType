@@ -8,6 +8,7 @@ import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 import { localDayIso } from "../util/format.js";
 import { wireDayKeys, dayName } from "./viz-contribution.js";
+import { modeName } from "./mode-names.js";
 
 /* One formatter each, made once. toLocaleDateString with options builds
    a new Intl.DateTimeFormat on every call, and the year view called it
@@ -264,7 +265,7 @@ function renderDayPanel(panel, dayCell, sessions) {
       <div class="day-panel">
         <header class="day-panel__head">
           <h3 class="day-panel__title">${fmt}</h3>
-          <p class="day-panel__sub muted">No tests recorded that day.</p>
+          <p class="day-panel__sub muted">No runs recorded that day.</p>
         </header>
       </div>`;
     panel.hidden = false;
@@ -289,18 +290,18 @@ function renderDayPanel(panel, dayCell, sessions) {
     return `
       <li class="day-panel__row">
         <span class="day-panel__time">${t}</span>
-        <span class="day-panel__mode">${escapeText(s.mode || "?")}</span>
+        <span class="day-panel__mode">${escapeText(modeName(s.mode))}</span>
         <span class="day-panel__wpm tabular">${wpm}<span class="day-panel__unit">wpm</span></span>
         <span class="day-panel__acc day-panel__acc--${accClass} tabular">${acc}%</span>
-        <span class="day-panel__chars tabular muted">${chars} <span class="day-panel__unit">chars</span></span>
+        <span class="day-panel__chars tabular muted">${chars.toLocaleString()} <span class="day-panel__unit">characters</span></span>
       </li>`;
   }).join("");
   const summary = [
-    `${sessions.length} ${sessions.length === 1 ? "test" : "tests"}`,
-    `${total.chars.toLocaleString()} chars`,
-    total.ms ? `${Math.round(total.ms / 60000)} min` : null,
+    `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
+    `${total.chars.toLocaleString()} characters`,
+    total.ms >= 60000 ? `${Math.round(total.ms / 60000)} min` : null,
     `best ${Math.round(total.bestWpm)} wpm`,
-    `avg ${Math.round(total.avgAcc)}% acc`,
+    `${Math.round(total.avgAcc)}% accuracy on average`,
   ].filter(Boolean).join(" · ");
   panel.innerHTML = `
     <div class="day-panel">
