@@ -26,6 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The list does not move the page as it loads, nothing stays in view on a short screen or at 400% zoom, and a printed report leaves it out.
 - The games are in the Learn menu now, with the lessons, drills and challenges, in the header, the phone menu and search. The Practice menu holds the test, Today's quote, Adaptive practice and Your texts. On a game page and on the games page, Learn is the section marked.
 - On a phone, the Learn tab at the bottom of the screen opens a short list, as Library's does: Next lesson, Lessons, Drills, Challenges and Games. Next lesson is the first lesson you have not passed.
+- The site map lists the games page and every game, from the same list the games page uses.
 
 ## Sixty-two background pictures in a grid, and a None choice for dimming (2026-11-01)
 
