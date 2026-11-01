@@ -281,8 +281,8 @@ for (const path of ["/", "/practice/"]) {
   const grown = await p.evaluate(() => {
     const e = window.__tt;
     const before = e.target.split(" ").length;
-    // Type the first 75 words straight into the engine.
-    const upto = e.target.split(" ").slice(0, 75).join(" ").length + 1;
+    // Type straight into the engine until twenty characters are left.
+    const upto = e.target.length - 20;
     for (let i = 0; i < upto; i++) e.onChar(e.target[i]);
     return { before, after: e.target.split(" ").length };
   });
