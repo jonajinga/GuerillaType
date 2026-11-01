@@ -28,6 +28,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Recent runs listed every run as a 30-second test, because the timer's setting is kept with every run. A timed test still shows the length you chose; any other run shows how long it took, and By duration sorts on that. The little chart in each row, which always said "no per-word data", is gone.
 - Keys at a glance showed a "top speed" for each letter that was only its average times 1.2, a number nobody typed. It is gone, and "last speed", which was the average all along, is called average speed. A tap on a letter opens its numbers on a phone or tablet.
 - A flagged run (over 250 wpm) could set your best accuracy. It no longer can, just as it never could set your best speed, and a day's strip of hours leaves it out, as the day's own count always did. A best accuracy a flagged run set before this change stays as it is.
+- Personal bests by mode name book, idiom, poem and parable bests as Book, Idiom, Poem and Parable, not "book · total".
+- Slowest keys opens slowest first, as its heading says; it opened sorted by error rate. The character report's line no longer tells you to click a column header (it sorts with the buttons above it), and the per-finger chart no longer says its bars are cool and warm colors (the darker a bar, the slower the finger).
+- The calendar's Month and Week buttons say what they draw: 12 weeks and 2 weeks.
+- The stats page's contents no longer start with "Typing statistics", a heading only the printed report shows.
+- A profile backup made in the evening west of UTC is named for that day, not the next.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

@@ -6,11 +6,13 @@ export function renderPerKey(svg, keys, opts = {}) {
   const data = [];
   for (const ch of Object.keys(keys || {})) {
     const e = keys[ch];
-    if (!e || e.n < 2 || !(e.avgMs > 0)) continue;
+    if (!e || e.n < 5 || !(e.avgMs > 0)) continue;
     data.push({ ch, avg: e.avgMs, n: e.n, errors: e.errors });
   }
   data.sort((a, b) => b.avg - a.avg);
-  const top = data.slice(0, opts.n || 12);
+  /* The same keys as the d3 chart: those with five samples or more,
+     thirty at most. */
+  const top = data.slice(0, opts.n || 30);
 
   const W = 600, BAR_H = 18, GAP = 6, PAD_L = 26, PAD_R = 50;
   const H = top.length * (BAR_H + GAP) + 4;

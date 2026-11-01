@@ -272,7 +272,7 @@ Total runs completed, best speed, best accuracy, current daily streak.
 
 ### Daily activity grid
 
-GitHub-style heatmap with a Year / Month / Week toggle. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (left and right) or a week (up and down) at a time, Home and End go to the first and last day, and Enter opens the day.
+GitHub-style heatmap, with buttons to show a year, 12 weeks or 2 weeks. The darker a square, the more you typed that day. Click any cell to drill into that day's run list with an hourly heat strip showing exactly when you typed. From the keyboard, Tab reaches the grid once, the arrow keys move a day (left and right) or a week (up and down) at a time, Home and End go to the first and last day, and Enter opens the day.
 
 ### Speed trend
 
@@ -284,13 +284,13 @@ Per-key error rate or speed (toggle), rendered on a layout matrix. Pale keys are
 
 ### Slowest keys
 
-Top-12 horizontal bar chart sorted by average key-down time. The keys to focus on next.
+Up to 30 keys as horizontal bars, slowest first by average press time: the keys to focus on next.
 
 ### More on the page
 
 - **Keys at a glance:** point at, tap or focus a letter for its average speed, samples and error rate.
 - **Per-finger errors:** the error rate and average key time of each finger, so you can see which finger needs work.
-- **Character report:** every character you have typed, with its samples, error rate and average time. Click a column header to sort.
+- **Character report:** every character you have typed, with its samples, error rate and average time, sortable by each.
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
 - **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
 - **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Reset** clears the list.

@@ -68,8 +68,8 @@ description: "Your progress: totals, your speed over time, a calendar of the day
     <h2>Daily activity</h2>
     <span class="contrib-toggle" role="group" aria-label="View">
       <button type="button" class="contrib-toggle__btn" data-view="year" aria-pressed="true">Year</button>
-      <button type="button" class="contrib-toggle__btn" data-view="month" aria-pressed="false">Month</button>
-      <button type="button" class="contrib-toggle__btn" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" class="contrib-toggle__btn" data-view="month" aria-pressed="false">12 weeks</button>
+      <button type="button" class="contrib-toggle__btn" data-view="week" aria-pressed="false">2 weeks</button>
     </span>
   </div>
   <div class="contrib"><svg id="contrib-svg" class="contrib__svg" aria-label="Daily activity grid"></svg></div>
@@ -134,7 +134,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 <section class="stats-section">
   <div class="stats-section__title">
     <h2>Character report</h2>
-    <span class="muted">Sortable per-character breakdown. Click a column header to sort.</span>
+    <span class="muted">Every character you have typed: its samples, errors, error rate and average press time, sortable by each.</span>
   </div>
   <div id="char-table-host"></div>
 </section>
@@ -198,7 +198,10 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <div id="mode-bests" class="mode-bests"></div>
 </section>
 
-<section class="stats-section" id="history">
+{# Not "history": auto-toc.js gives the <h2>History</h2> that id, and two
+   elements with one id make the anchor ambiguous (the trap the note on
+   the bigram chord's section describes). #}
+<section class="stats-section" id="history-section">
   <div class="stats-section__title"><h2>History</h2></div>
   <p class="stats-section__lede">Every run this profile has kept, up to a thousand. Filter it, sort it, save a filter you come back to, or download the rows as a CSV. Failed runs are never saved, so they are not here.</p>
   <div id="history-root" class="history stats-empty">No runs yet. Your finished tests will be listed here.</div>

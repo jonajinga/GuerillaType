@@ -19,7 +19,7 @@
 .contrib__day:focus-visible{stroke:var(--focus, var(--fg-0));stroke-width:2}
 .contrib__cell-num{fill:var(--fg-2);font-size:9px;pointer-events:none;font-family:var(--font-sans)}
 
-/* Y/M/W toggle */
+/* Year / 12 weeks / 2 weeks toggle */
 .contrib-toggle{display:inline-flex;border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
 .contrib-toggle__btn{
   height:30px;padding:0 .8rem;min-height:0;

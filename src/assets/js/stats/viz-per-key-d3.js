@@ -7,7 +7,9 @@
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 
-let _sortBy = "errorRate";
+/* Opens slowest first, as the section's heading says; Error rate and
+   Samples re-sort it. */
+let _sortBy = "avgMs";
 
 /* `keys` is stats/key-numbers.js's map: lifetime samples, errors and
    press time for each key, all from one store. This chart used to take

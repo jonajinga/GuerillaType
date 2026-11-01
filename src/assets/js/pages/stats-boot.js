@@ -502,16 +502,17 @@ if (!keys.length) {
   }).join("");
 }
 
+/* A best is keyed "<mode>:<length>" for the modes with a length and
+   "<mode>:total" for the rest (session-recorder.js, bestKey), so any
+   mode without a length, book, idiom, poem and parable included, reads
+   as its name and nothing else. */
 function formatModeKey(mode, key) {
   if (mode === "time") return `Time · ${key}s`;
   if (mode === "words") return `Words · ${key}`;
   if (mode === "quote") return `Quote · ${key}`;
-  if (mode === "zen") return "Zen";
-  if (mode === "adaptive") return "Adaptive";
-  if (mode === "lesson") return "Lesson";
-  if (mode === "drill") return "Drill";
   if (mode === "custom") return "Your texts";
-  return `${mode} · ${key}`;
+  if (key === "total" || !key) return modeName(mode);
+  return `${modeName(mode)} · ${key}`;
 }
 
 // ── History: every stored session, filtered, sorted, exported ─────

@@ -26,10 +26,14 @@ export async function renderContributionD3(svg, daily, panel, opts = {}) {
     return;
   }
 
-  // Pick the time window. "year" = 365 days, "month" = ~12 weeks
-  // (84 days), "week" = 14 days for a wider visual on phones.
+  // Pick the time window. "year" = 53 week columns (this week and the
+  // 52 before it), "month" = 12 week columns, "week" = the last 14 days
+  // in one row for a wider visual on phones. The page's buttons say
+  // Year, 12 weeks and 2 weeks; they said Month and Week, which none of
+  // these is. 77 days back, then back to a Sunday, is always 12 columns
+  // (84 gave 13).
   const view = opts.view || "year";
-  const span = view === "week" ? 14 : (view === "month" ? 84 : 364);
+  const span = view === "week" ? 14 : (view === "month" ? 77 : 364);
 
   const cells = [];
   const now = new Date();

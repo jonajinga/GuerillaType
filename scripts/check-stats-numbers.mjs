@@ -24,6 +24,12 @@
      G. A flagged run is recorded but sets no best accuracy and adds
         nothing to profile.hourly, as it already set no best speed and
         added nothing to profile.daily (B9).
+     H. Book, idiom, poem and parable bests are named (B12); no two
+        elements share an id (B14); the contents skip the hidden print
+        heading and no other page loses an entry (B15); the captions of
+        the character report, Slowest keys and the per-finger chart are
+        true (B16); the calendar's buttons say what they draw (B17); the
+        backup is named for the local day (B19).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -357,6 +363,96 @@ console.log("\n## G. A flagged run sets no best accuracy and adds nothing to the
   await p.reload({ waitUntil: "networkidle" });
   const tile = await p.evaluate(() => document.querySelector('[data-tile="bestAcc"]').textContent);
   chk(tile === "95%", "the best accuracy tile says 95%", tile);
+}
+
+/* ── H. the smaller fixes ─────────────────────────────────────────── */
+console.log("\n## H. Mode names in the bests, one id per element, the contents, the captions, the calendar's spans, the backup's date");
+{
+  const SEED_BESTS = `const at = new Date().toISOString();
+    x.modeBests = { "book:total": { wpm: 51, acc: 97, at }, "idiom:total": { wpm: 52, acc: 97, at }, "poem:total": { wpm: 53, acc: 97, at },
+      "parable:total": { wpm: 54, acc: 97, at }, "time:30": { wpm: 70, acc: 98, at } };
+    x.sessions = [{ id: "s_h1", at, mode: "time", duration: 30, wpm: 70, raw: 72, acc: 98, cons: 80, chars: 200, ms: 30000 }];
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1 });
+    x.perCharDetail = arg.detail; x.perKey = arg.perKey;
+    x.perFinger = { L_middle: { n: 300, errors: 12, sumMs: 300 * 170 }, R_middle: { n: 280, errors: 6, sumMs: 280 * 150 } };`;
+  await seed(SEED_BESTS, KEYS);
+  await p.waitForSelector("#perkey-svg g title", { timeout: 15000 }).catch(() => {});
+  const h = await p.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
+    const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+    const title = (re) => [...document.querySelectorAll(".stats-section__title")].find((t) => re.test(t.textContent));
+    return {
+      labels: [...document.querySelectorAll("#mode-bests .mode-best__label")].map((e) => e.textContent.trim()),
+      dup,
+      toc: [...document.querySelectorAll(".article-toc__list a")].map((a) => a.textContent.trim()),
+      charSub: (title(/Character report/) || {}).textContent || "",
+      firstSlow: ([...document.querySelectorAll("#perkey-svg g title")].map((x) => x.textContent)[0] || "").slice(0, 3),
+      finger: document.getElementById("perfinger-svg").textContent,
+      views: [...document.querySelectorAll(".contrib-toggle__btn")].map((x) => x.textContent.trim()),
+    };
+  });
+  chk(["Book", "Idiom", "Parable", "Poem"].every((l) => h.labels.includes(l)) && !h.labels.some((l) => /total/.test(l)), "book, idiom, poem and parable bests are named, with no \"total\"", h.labels.join(" | "));
+  chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
+  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Daily activity", "the page contents start at Daily activity, without the hidden print heading", h.toc.slice(0, 3).join(" | "));
+  chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
+  chk(h.firstSlow === "'y'", "Slowest keys opens with the slowest key", h.firstSlow);
+  chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);
+  chk(h.views.join("|") === "Year|12 weeks|2 weeks", "the calendar's buttons say what they draw", h.views.join("|"));
+
+  /* The spans the buttons name, with d3 and without. */
+  for (const withD3 of [true, false]) {
+    await blockD3(!withD3);
+    await seed(SEED_BESTS, KEYS);
+    const how = withD3 ? "" : " (without d3)";
+    const cellSel = withD3 ? "#contrib-svg rect[data-day]" : "#contrib-svg rect[data-iso]";
+    await p.waitForSelector(cellSel, { timeout: 15000 }).catch(() => {});
+    const span = async (view) => {
+      await p.click(`.contrib-toggle__btn[data-view="${view}"]`);
+      await p.waitForTimeout(400);
+      return p.evaluate((sel) => {
+        const cells = [...document.querySelectorAll(sel)];
+        const ys = new Set(cells.map((c) => c.getAttribute("y")));
+        const xs = new Set(cells.map((c) => c.getAttribute("x")));
+        return { cells: cells.length, cols: ys.size === 1 ? Math.ceil(cells.length / 7) : xs.size };
+      }, cellSel);
+    };
+    const twelve = await span("month");
+    chk(twelve.cols === 12, `12 weeks draws twelve week columns${how}`, JSON.stringify(twelve));
+    const two = await span("week");
+    chk(two.cells <= 14 && two.cells >= 8 && two.cols === 2, `2 weeks draws two weeks of days${how}`, JSON.stringify(two));
+    const year = await span("year");
+    chk(year.cols === 53, `Year draws 53${how}`, JSON.stringify(year));
+  }
+  await blockD3(false);
+
+  /* No other page with a contents list loses an entry to the new rule:
+     every heading with words in it is listed, except the hidden ones. */
+  const lost = [];
+  for (const path of ["/sitemap/", "/settings/", "/terms/", "/license/", "/guide/", "/privacy/", "/why-contribute/", "/about/", "/faq/", "/contact-thanks/"]) {
+    await p.goto(B + path, { waitUntil: "domcontentloaded" });
+    await p.waitForTimeout(150);
+    const r = await p.evaluate(() => {
+      const root = document.querySelector(".article-body, [data-toc-root]");
+      const heads = root ? [...root.querySelectorAll("h2, h3")].filter((x) => x.textContent.trim()).length : 0;
+      return { heads, links: document.querySelectorAll(".article-toc__list a").length, has: !!document.querySelector(".article-toc__list") };
+    });
+    if (r.has && r.heads !== r.links) lost.push(`${path} ${r.links} of ${r.heads}`);
+  }
+  chk(lost.length === 0, "the other pages with contents still list every heading", lost.join(", "));
+
+  /* The backup is named for the local day: 8 PM in Denver on 31 October
+     is already 1 November in UTC. */
+  const dctx = await b.newContext({ timezoneId: "America/Denver", acceptDownloads: true, serviceWorkers: "block" });
+  const dp = await dctx.newPage();
+  await dp.clock.setFixedTime(new Date("2026-11-01T02:00:00Z"));
+  await dp.goto(B + "/settings/", { waitUntil: "domcontentloaded" });
+  const [dl] = await Promise.all([
+    dp.waitForEvent("download", { timeout: 10000 }).catch(() => null),
+    dp.evaluate(async () => { const prof = await import("/assets/js/profiles.js"); prof.getActive(); prof.exportJson(); }),
+  ]);
+  const name = dl ? dl.suggestedFilename() : "";
+  chk(name === "typing-tutor-profiles-2026-10-31.json", "a backup made at 8 PM in Denver on 31 October is named for 31 October", name);
+  await dctx.close();
 }
 
 await b.close();
