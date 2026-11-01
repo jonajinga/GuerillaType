@@ -25,6 +25,24 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Crude, sexual and hateful words are kept out of the new lists, as they are out of the others.
 - Settings marks the typing fonts that draw Greek. When a list needs letters your typing font lacks, such as Greek, the Azerbaijani ə or the Esperanto ĉ and ŝ, the practice page shows that list in Noto Sans Mono and says why.
 
+## Stats that add up: every key's real numbers, a streak that ends, a trend that draws what it says, and a calendar for the keyboard (2026-11-01)
+
+- Once you had pressed a key 200 times, the stats page's heatmap, Slowest keys, the character report and the keystroke count showed a tenth of its real error rate, a press time that grew without end, and error counts sixteen decimal places long. They now show every press you have made, as Keys at a glance already did, in whole numbers. The keys that really slow you down come first again.
+- Adaptive practice made the same mistake: a key past 200 presses counted as a tenth as weak as it was, so the letters you type most were drilled least. It now keeps each key's real error rate and speed, and a profile's existing numbers right themselves over the next few hundred presses of each key.
+- The Bigram chord says its widths and colors come from your recent typing, about the last 100 times you typed each pair, and its numbers are whole.
+- The Streak tile on the stats page, and the line beside Stats in the menu, kept showing a streak you had lost until your next run. Once a whole day goes by with no run, they now show it has ended.
+- The stats calendar works from the keyboard. Tab reaches it once, the arrow keys move a day or a week at a time, Home and End go to the first and last day, and Enter or Space opens the day. Each square tells a screen reader its date, runs and characters, and its tooltip says the same.
+- The speed trend's heading said it drew your last 30 runs, and it drew 100. It now says 100, as do the site map and the guide. A flagged run (over 250 wpm) is left out of it, as it is from the history chart, so one no longer squashes every real run into a strip at the bottom, and a line beside the heading says how many were left out, and how many runs the chart holds until it holds 100. A run with no speed no longer pushes your newest run off the right edge.
+- Recent runs listed every run as a 30-second test, because the timer's setting is kept with every run. A timed test still shows the length you chose; any other run shows how long it took, and By duration sorts on that. The little chart in each row, which always said "no per-word data", is gone.
+- Keys at a glance showed a "top speed" for each letter that was only its average times 1.2, a number nobody typed. It is gone, and "last speed", which was the average all along, is called average speed. A tap on a letter opens its numbers on a phone or tablet.
+- A flagged run (over 250 wpm) could set your best accuracy. It no longer can, just as it never could set your best speed, and a day's strip of hours leaves it out, as the day's own count always did. A best accuracy a flagged run set before this change stays as it is.
+- Personal bests by mode name book, idiom, poem and parable bests as Book, Idiom, Poem and Parable, not "book · total".
+- Slowest keys opens slowest first, as its heading says; it opened sorted by error rate. The character report's line no longer tells you to click a column header (it sorts with the buttons above it), and the per-finger chart no longer says its bars are cool and warm colors (the darker a bar, the slower the finger).
+- The calendar's Month and Week buttons say what they draw: 12 weeks and 2 weeks.
+- The stats page's contents no longer start with "Typing statistics", a heading only the printed report shows.
+- A profile backup made in the evening west of UTC is named for that day, not the next.
+- The stats page says what it means. Best accuracy and accuracy where it said "acc"; runs where the day strip's tooltips said sessions; samples where Slowest keys said hits; and each mode by its name, such as Your text or Poem, in History, Recent runs and the speed trend's tooltips, which showed the code's own names, such as "custom". The trend's tooltips read as a sentence, without "--" and "@". The missed words button says Clear, as its tooltip does, and a profile with less than a minute of typing says "under a minute in all", not "0 minutes".
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.

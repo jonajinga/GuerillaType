@@ -13,7 +13,11 @@ if (tocEl && body) {
      heading that its contribution detail fills in later; listed, it made
      a link with no name in the contents, which a screen reader announces
      as nothing at all. */
-  const heads = Array.from(body.querySelectorAll("h2, h3")).filter((h) => h.textContent.trim());
+  /* Nor a heading nobody can see or hear: the stats page's print cover
+     (.print-only, aria-hidden) has an <h2> of its own, which led the
+     contents with a link to nothing. */
+  const heads = Array.from(body.querySelectorAll("h2, h3"))
+    .filter((h) => h.textContent.trim() && !h.closest('[aria-hidden="true"], .print-only'));
   if (heads.length === 0) {
     const wrap = document.querySelector(".article-toc");
     if (wrap) wrap.style.display = "none";

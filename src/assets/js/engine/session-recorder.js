@@ -176,7 +176,9 @@ export function recordSession(result, modelSerialized, link) {
       p.lifetime.bestWpm = entry.wpm;
       meta.newOverallBest = true;
     }
-    if (entry.acc > (p.lifetime.bestAccuracy || 0)) p.lifetime.bestAccuracy = entry.acc;
+    /* A flagged run counts toward nothing (the owner's rule, below), so
+       it sets no best accuracy either, as it sets no best speed. */
+    if (!entry.suspect && entry.acc > (p.lifetime.bestAccuracy || 0)) p.lifetime.bestAccuracy = entry.acc;
 
     // Per-mode bests: keyed by "<mode>:<key>" where key is duration|words|quoteBucket
     p.modeBests = p.modeBests || {};
@@ -326,14 +328,18 @@ export function recordSession(result, modelSerialized, link) {
     // Hourly bucket — same shape as daily, keyed by local-tz
     // "YYYY-MM-DDTHH" so the contribution drill-down columns line up
     // with the user's actual clock (a 9 PM local session lands in the
-    // 21:00 column, not 02:00 of the next day).
-    p.hourly = p.hourly || {};
-    const hourKey = localHourKey(new Date(entry.at));
-    const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
-    hr.sessions++;
-    hr.timeMs += result.ms || 0;
-    hr.chars += entry.chars;
-    p.hourly[hourKey] = hr;
+    // 21:00 column, not 02:00 of the next day). Like the daily bucket,
+    // it leaves a flagged run out: the day's hours should add up to the
+    // day.
+    if (!entry.suspect) {
+      p.hourly = p.hourly || {};
+      const hourKey = localHourKey(new Date(entry.at));
+      const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
+      hr.sessions++;
+      hr.timeMs += result.ms || 0;
+      hr.chars += entry.chars;
+      p.hourly[hourKey] = hr;
+    }
 
     // Lesson results — append a per-lesson trend entry when this session
     // came from a lesson. Index it for fast lookup by lessonId.

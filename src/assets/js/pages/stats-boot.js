@@ -15,14 +15,17 @@ import { renderPerFingerD3 } from "../stats/viz-per-finger-d3.js";
 import { renderCharacterTable } from "../stats/viz-character-table.js";
 import { renderCharacterTableD3 } from "../stats/viz-character-table-d3.js";
 import { renderMissedWordsD3 } from "../stats/viz-missed-words-d3.js";
-import { renderSessionsD3 } from "../stats/viz-sessions-d3.js";
+import { renderSessionsD3, runLength } from "../stats/viz-sessions-d3.js";
 import { mountHistory, applyPresetChange, buildRows } from "../stats/history.js";
 import { renderLessonTrends } from "../stats/viz-lesson-trends.js";
 import { renderBigramChordD3 } from "../stats/viz-bigram-chord-d3.js";
 import { listLessonPinned } from "../engine/custom-text.js";
 import { renderKeyStrip } from "../stats/viz-key-strip.js";
+import { keyNumbers } from "../stats/key-numbers.js";
+import { modeName } from "../stats/mode-names.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
+import { currentStreak } from "../engine/public-summary.js";
 import { levelFor } from "../engine/xp.js";
 import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
@@ -64,7 +67,9 @@ if (printProfileEl && profile.name) {
 $('[data-tile="sessions"]').textContent = sessionCount;
 $('[data-tile="bestWpm"]').textContent = Math.round(lt.bestWpm || 0);
 $('[data-tile="bestAcc"]').textContent = Math.round(lt.bestAccuracy || 0) + "%";
-$('[data-tile="streak"]').textContent = (lt.streakDays || 0) + "d";
+/* The streak as of today: lifetime.streakDays is only rewritten when a
+   run is saved, so a streak that ended a week ago would still show. */
+$('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
 
 /* Level and XP. XP counts from the release that introduced it, so a
    profile with years of runs and no XP yet is told why the number is
@@ -91,7 +96,8 @@ if (sessionCount === 0) {
   summary.innerHTML = `Type your first test and your stats will appear here. <a href="/practice/?mode=time&duration=30" class="stats-cta">Start a 30-second test →</a>`;
 } else {
   const totalMin = Math.floor((lt.totalMs || 0) / 60_000);
-  summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${totalMin} minutes in all.`;
+  const time = totalMin < 1 ? "under a minute" : `${totalMin.toLocaleString()} ${totalMin === 1 ? "minute" : "minutes"}`;
+  summary.textContent = `${sessionCount} ${sessionCount === 1 ? "run" : "runs"} · ${(lt.chars || 0).toLocaleString()} characters typed · ${time} in all.`;
 }
 
 // If empty profile, dim/hide the heavy viz and show a friendly empty hero.
@@ -123,12 +129,6 @@ function paintContrib() {
    row that opens into its card: every number the run kept, the chart
    of each second and the speed of each word when this browser still
    has its keystrokes, and Share, the same button the recent runs carry. */
-const MODE_NAMES = {
-  time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive",
-  lesson: "Lesson", drill: "Drill", challenge: "Challenge", book: "Book", custom: "Your text",
-  idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
-};
-const modeName = (m) => MODE_NAMES[m] || (m ? m[0].toUpperCase() + m.slice(1) : "Test");
 const detailSum = document.getElementById("contrib-detail-sum");
 
 function openDay(iso) {
@@ -271,21 +271,35 @@ function escapeText(s) {
 // per-point hover). Lazy-loads d3 (served from this site) on first call. The
 // legacy renderTrend fallback fires inside renderTrendD3 if D3
 // fails to load (offline, blocked CDN, etc.).
-renderTrendD3(document.getElementById("trend-svg"), profile.sessions || []);
+{
+  /* As many runs as the heading names (site.trendRuns, put on the svg by
+     the template), and a line saying which runs were left out. */
+  const trendSvg = document.getElementById("trend-svg");
+  renderTrendD3(trendSvg, profile.sessions || [], {
+    n: Number(trendSvg && trendSvg.dataset.runs) || undefined,
+    noteEl: document.getElementById("trend-note"),
+  });
+}
+
+/* Samples, errors and press time for each key, from the lifetime sums
+   (stats/key-numbers.js). The heatmap, Slowest keys, the character
+   report and the keystroke count below all read this one map, so they
+   agree with each other and with Keys at a glance. */
+const keyStats = keyNumbers(profile.perCharDetail, profile.perKey);
 
 // Keyboard heatmap
 const kbSvg = document.getElementById("kb-svg");
 const kbSum = document.getElementById("kb-summary");
 let kbMetric = "errorRate";
 function paintKb() {
-  renderKeyboard(kbSvg, profile.perKey || {}, { layout: profile.settings.layout, metric: kbMetric });
+  renderKeyboard(kbSvg, keyStats, { layout: profile.settings.layout, metric: kbMetric });
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
     if (total === 0) {
       kbSum.textContent = "No keystrokes yet. Type a test, and they will appear here.";
     } else if (keys === 0) {
-      kbSum.textContent = `${total} keystrokes so far. Type a few more, so that each key has enough to measure.`;
+      kbSum.textContent = `${total.toLocaleString()} keystrokes so far. Type a few more, so that each key has enough to measure.`;
     } else {
       kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
     }
@@ -302,10 +316,10 @@ document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
 });
 
 // Per-key bars
-renderPerKeyD3(document.getElementById("perkey-svg"), profile.perKey || {}, profile.perCharDetail || {});
+renderPerKeyD3(document.getElementById("perkey-svg"), keyStats);
 
 // New v2 reports — per-finger errors, character table, lesson trends.
-renderKeyStrip(document.getElementById("key-strip-host"), profile.perCharDetail || {}, profile.perKey || {});
+renderKeyStrip(document.getElementById("key-strip-host"), keyStats);
 renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger || {});
 {
   const sum = summarizePerFinger(profile.perFinger || {});
@@ -317,8 +331,8 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
 (async () => {
   const host = document.getElementById("char-table-host");
   if (!host) return;
-  const ok = await renderCharacterTableD3(host, profile.perCharDetail || {}, profile.perKey || {});
-  if (!ok) renderCharacterTable(host, profile.perCharDetail || {}, profile.perKey || {});
+  const ok = await renderCharacterTableD3(host, keyStats);
+  if (!ok) renderCharacterTable(host, keyStats);
 })();
 (async () => {
   // Titles for any custom text pinned as a lesson, so its panel reads
@@ -484,16 +498,17 @@ if (!keys.length) {
   }).join("");
 }
 
+/* A best is keyed "<mode>:<length>" for the modes with a length and
+   "<mode>:total" for the rest (session-recorder.js, bestKey), so any
+   mode without a length, book, idiom, poem and parable included, reads
+   as its name and nothing else. */
 function formatModeKey(mode, key) {
   if (mode === "time") return `Time · ${key}s`;
   if (mode === "words") return `Words · ${key}`;
   if (mode === "quote") return `Quote · ${key}`;
-  if (mode === "zen") return "Zen";
-  if (mode === "adaptive") return "Adaptive";
-  if (mode === "lesson") return "Lesson";
-  if (mode === "drill") return "Drill";
   if (mode === "custom") return "Your texts";
-  return `${mode} · ${key}`;
+  if (key === "total" || !key) return modeName(mode);
+  return `${modeName(mode)} · ${key}`;
 }
 
 // ── History: every stored session, filtered, sorted, exported ─────
@@ -819,9 +834,9 @@ if (sessions.length) {
          answers is not a claim worth publishing. */
       sl.innerHTML = `
         <table class="sessions-table">
-          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">acc</th><th class="r">cons</th><th></th></tr></thead>
+          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
           <tbody>
-          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(s.mode)} ${s.duration ? `· ${s.duration}s` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
           </tbody></table>`;
       await wireRowShare(sl);
     }

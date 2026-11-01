@@ -1,5 +1,6 @@
 import { read, write, writeText, getMeta, setMeta, getDeviceId, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
+import { localDayIso } from "./util/format.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -598,7 +599,9 @@ export function exportJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `typing-tutor-profiles-${new Date().toISOString().slice(0, 10)}.json`;
+  /* Named for the day where you are, as the history CSV is: the UTC
+     date named an evening backup west of UTC for the next day. */
+  a.download = `typing-tutor-profiles-${localDayIso(new Date())}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

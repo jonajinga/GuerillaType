@@ -7,26 +7,25 @@
 import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 
-let _sortBy = "errorRate";
+/* Opens slowest first, as the section's heading says; Error rate and
+   Samples re-sort it. */
+let _sortBy = "avgMs";
 
-export async function renderPerKeyD3(svg, perKey, perCharDetail) {
+/* `keys` is stats/key-numbers.js's map: lifetime samples, errors and
+   press time for each key, all from one store. This chart used to take
+   samples and errors from the adaptive model's capped store and the
+   time from the lifetime one, so a key's average climbed without limit
+   once it passed 200 samples. */
+export async function renderPerKeyD3(svg, keys) {
   const d3 = await loadD3();
   if (!d3) {
     const fallback = await import("./viz-per-key.js");
-    fallback.renderPerKey(svg, perKey || {});
+    fallback.renderPerKey(svg, keys || {});
     return;
   }
-  // Combine perKey (count + errors) with perCharDetail (sumMs).
-  const rows = Object.keys(perKey || {}).map((ch) => {
-    const k = perKey[ch] || { n: 0, errors: 0 };
-    const d = (perCharDetail || {})[ch] || { sumMs: 0 };
-    return {
-      ch,
-      n: k.n || 0,
-      errors: k.errors || 0,
-      errorRate: k.n ? (k.errors / k.n) * 100 : 0,
-      avgMs: k.n && d.sumMs ? Math.round(d.sumMs / k.n) : 0,
-    };
+  const rows = Object.keys(keys || {}).map((ch) => {
+    const k = keys[ch];
+    return { ch, n: k.n, errors: k.errors, errorRate: k.errorRate * 100, avgMs: k.avgMs };
   }).filter((r) => r.n >= 5);  // hide barely-typed keys
 
   rows.sort((a, b) => {
@@ -38,8 +37,8 @@ export async function renderPerKeyD3(svg, perKey, perCharDetail) {
 
   const W = 720, H = Math.max(280, 22 + top.length * 16);
   // Right margin is wide enough to fit the longest value label
-  // ("100.0% · 9999 hits") without clipping the trailing chars.
-  const M = { top: 32, right: 150, bottom: 8, left: 36 };
+  // ("100.0% · 9,999 samples") without clipping the trailing chars.
+  const M = { top: 32, right: 180, bottom: 8, left: 36 };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = "";
   const sel = d3.select(svg);
@@ -69,7 +68,7 @@ export async function renderPerKeyD3(svg, perKey, perCharDetail) {
       .text(label);
     t.on("click", async () => {
       _sortBy = key;
-      await renderPerKeyD3(svg, perKey, perCharDetail);
+      await renderPerKeyD3(svg, keys);
     });
     xOff += label.length * 7 + 18;
   });
@@ -107,9 +106,9 @@ export async function renderPerKeyD3(svg, perKey, perCharDetail) {
     .attr("y", (d) => y(d.ch) + y.bandwidth() / 2 + 4)
     .attr("class", "chart__tick")
     .text((d) => {
-      if (_sortBy === "n") return `${d.n} hits`;
+      if (_sortBy === "n") return `${d.n.toLocaleString()} samples`;
       if (_sortBy === "avgMs") return `${d.avgMs}ms`;
-      return `${d.errorRate.toFixed(1)}%  ·  ${d.n} hits`;
+      return `${d.errorRate.toFixed(1)}%  ·  ${d.n.toLocaleString()} samples`;
     });
   bar.append("title")
     .text((d) => `'${d.ch}'\nsamples: ${d.n}\nerrors: ${d.errors}\nerror rate: ${d.errorRate.toFixed(2)}%\navg keystroke: ${d.avgMs}ms`);
