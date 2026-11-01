@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A settings page that is easy to find your way around (2026-11-01)
+
+- The settings are in eight categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data, with Account last when accounts are on. Each category and each group opens with one plain sentence. Every setting is still there and works as before.
+- Search settings filters the page as you type, by a setting's name, its explanation, its choices and a few other words people use for it, such as "caret" or "dark". The words found are marked; a match among a list's choices says which choice. It says how many settings match, says plainly when none do, and Escape clears it. Press / on the page to search.
+- On a wide screen the categories are listed on the left and stay in view, with the one you are reading marked. On a phone or tablet the search and a Sections button stay under the header.
+- Start here, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
+- A setting changed from its default has a bar down its left edge and a Reset button that puts it back and saves it. Show only changed lists just those, with how many there are.
+- The settings few people change are folded under More settings in each group, and the theme builder under Build a theme. A search opens a fold when something in it matches.
+- Every setting has its own address, such as /settings/#set-layout: the page opens it, scrolls to it, puts focus on it and marks it for a moment. Old links to Test behavior, Result tags and the Account card still work.
+- In Look, a preview shows a few words in your typing font and size, with your cursor, your whitespace mark and a mistake shown your way. After a change to the cursor it types a few letters so you can see the glide; with reduced motion it holds still.
+- Accessibility gathers the screen reader and shortcut settings, with links to the settings that make text easier to read.
+- On a phone, Export JSON and Import JSON fit the screen; Import JSON ran off its edge.
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.

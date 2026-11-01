@@ -31,7 +31,7 @@ const SHORTCUTS = [
     { keys: ["Shift", "?"], desc: "Open this shortcuts overlay" },
     { keys: ["Ctrl", "/"], desc: "Open this shortcuts overlay (alternate)" },
     { keys: ["Ctrl", "K"], desc: "Open site search" },
-    { keys: ["/"], desc: "Open site search, on pages without a typing test" },
+    { keys: ["/"], desc: "Open site search, on pages without a typing test (on Settings, search the settings)" },
     { keys: ["Esc"], desc: "Close any open overlay or modal" },
     { keys: [ALT_LABEL, "T"], desc: "Toggle day / night theme" },
   ]},

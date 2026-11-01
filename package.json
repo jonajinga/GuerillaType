@@ -104,6 +104,7 @@
     "results-card": "node scripts/check-results-card.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",
     "practice-shift": "node scripts/check-practice-shift.mjs",
+    "settings-page": "node scripts/check-settings-page.mjs",
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
     "search": "node scripts/check-search.mjs",
     "voice": "node scripts/check-voice.mjs",

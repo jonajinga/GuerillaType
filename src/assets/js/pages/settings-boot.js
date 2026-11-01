@@ -9,6 +9,7 @@ import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
+import { mountSettingsPage } from "./settings-page.js";
 
 Analytics.settingsViewed({});
 
@@ -137,8 +138,7 @@ bindSetting(setSmoothCaret, "smoothCaret");
 
 /* v2 preferences — same pattern as settings, but lives in
    profile.preferences instead of profile.settings. Mirrored to the
-   #pref-<key> inputs from the new "Typing assists" / "Visual aids" /
-   "Reporting cadence" / "Sound" sections. */
+   #pref-<key> inputs, wherever on the page their rows sit. */
 /* stopOnError is no longer in this list: it stopped being a boolean
    ("off" | "word" | "letter") and has its own two-control wiring
    further down, bindStopOnError(). */
@@ -200,8 +200,8 @@ function syncPreferences() {
     const el = document.getElementById(`pref-${k}`);
     if (el && document.activeElement !== el) el.value = tc[k] ? String(tc[k]) : "";
   });
-  /* One preference, two controls: the old switch under Typing assists
-     (on = "letter") and the three-way select in Test behaviour. */
+  /* One preference, two controls: the old switch, "Stop cursor on
+     error" (on = "letter"), and the three-way select, Stop on error. */
   const soeBox = document.getElementById("pref-stopOnError");
   if (soeBox) soeBox.checked = tc.stopOnError === "letter";
   const soeSel = document.getElementById("pref-stopOnErrorMode");
@@ -561,6 +561,11 @@ $("#reset-all").addEventListener("click", async () => {
 syncProfileSelect();
 syncSettings();
 
+/* Search, the list of categories, changed markers and Reset, links to a
+   setting, Start here and the preview (settings-page.js). Mounted now,
+   when every control shows the profile's values. */
+const settingsPage = mountSettingsPage();
+
 /* Presets and result tags (M9). Applying a preset changes a couple of
    dozen settings at once, so the cards get a way to repaint every
    control from the profile: the same sync functions the page runs at
@@ -585,6 +590,7 @@ function refreshAll() {
   if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
   if (window.applyTypingSizing) window.applyTypingSizing(prefs);
   if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
+  settingsPage.refresh();
 }
 import("./settings-personal.js").then((m) => m.mountPersonal({ refresh: refreshAll })).catch((e) => console.warn("[settings] presets and tags", e));
 
