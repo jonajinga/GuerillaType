@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A quieter search, a Library sheet, and one link back (2026-11-01)
+
+- Search is quieter. On a computer the header's Search is one tinted field holding the word and the shortcut, with no key cap drawn round it; on a phone it is an icon. It opens a field and its Close button, nothing else, and results appear under it as you type: a title, and one line that says what it is ("Quote · Robert Frost").
+- Each result opens its own page: a book, a poem, an idiom, a fable or a quote opens where you can read it and type it, not the list it sits in. A quote used to start a test at once; its page has Type this.
+- Fewer stray results. A long text comes up only when it holds your words as typed, so "frost" finds 35 things instead of 548; a title, an author or a section still comes up with a letter missing.
+- "/" opens search on any page without a typing test, as Ctrl K does on every page. The Settings switch that turned off the ? shortcut is now called "Turn off the one-key shortcuts", and turns off both.
+- On a phone, search covers the screen, and its list ends above the phone's keyboard.
+- The search page is one field and plain rows of results under a heading for each kind, with no outlined cards.
+- On a phone, the Library tab opens a sheet with Books, Quotes, Poetry, Idioms, Fables and parables, and Word lists, as the Library menu does on a computer. A tap outside it, a swipe down, Escape, Close or Back closes it, and the tab is marked on every library page.
+- The band of "Home | section | page" under the header is gone: the menus and the bottom bar already show where every page sits. A book, a quote, a poem, an idiom, a fable or a word list opens with one quiet link back to its collection, in place of the label above its title and the "All books" or "All quotes" link further down.
+
 ## Short links for shared runs (2026-11-01)
 
 - Sharing a run of a public text (a word list, a quote, a lesson, a book page, a drill or a challenge) copies a short link, guerillatype.com/s/ and ten letters and digits, in place of a link of a few kilobytes. The run is kept on the site for a year. The record holds the run as its long link carries it, and nothing about who made it: no account, no address. This works once the store is bound in Cloudflare (TODO.md, section 1); until then every share copies the long link, as before.

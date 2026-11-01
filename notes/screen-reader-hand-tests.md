@@ -96,6 +96,28 @@ Before each test, open Settings, find Screen reader, and choose the level the te
    Each time you should land on the Menu tab.
 4. Double-tap the typing text.
    The bar should go before the keyboard rises, and come back when the test ends.
+5. Open `/quotes/` and double-tap Library in the bar.
+   You should hear "Library, heading", then six links, Quotes marked as the current page, and swiping should stay inside the sheet.
+6. Close it with Close, with the VoiceOver escape gesture (two fingers, a quick Z), and with the system back gesture (TalkBack).
+   Each time you should land on the Library tab, and stay on the quotes page.
+
+## 11. Search (NVDA, JAWS, VoiceOver on a Mac; VoiceOver on an iPhone)
+
+1. On `/about/`, press Ctrl K (Command K on a Mac), or "/".
+   You should hear a dialog named Search and "Search the site, combo box, collapsed", in an edit field.
+2. Type `frost` and wait a moment.
+   You should hear how many results there are, such as "35 results".
+3. Press Down twice.
+   You should hear each result's title and the line under it ("Quote · Robert Frost"), without leaving the field.
+4. Press Escape.
+   You should land on Search in the header.
+5. On a phone, double-tap Search, type a word, then swipe right through the results.
+   The list should end above the keyboard.
+
+## 12. The link back on an item page
+
+1. Open a book, such as `/library/a-christmas-carol/`, and list the landmarks.
+   You should find a navigation named Breadcrumb holding one link, "Books", before the main content; the skip link should pass it.
 
 ## What to send back
 

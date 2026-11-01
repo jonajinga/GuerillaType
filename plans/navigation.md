@@ -348,7 +348,7 @@ From top to bottom:
 ### Section links and breadcrumbs (all widths)
 
 - **Section links.** Each index page shows one quiet row of text links to its section's other index pages, under the page title: Learn pages show "Lessons, Drills, Challenges"; Library pages show "Books, Quotes, Poetry, Idioms, Fables and parables, Word lists"; You pages show "Stats, Settings, Inbox" (and "Leaderboards" with accounts). The current one is marked. The row wraps; it never scrolls sideways, so nothing hides. It makes each section, and each tab in section 7, a real hub: a sibling page is one click away. (Decision 7 below.)
-- **Breadcrumbs only on item pages** (a book, a chapter, a quote, a poem, a word list, a blog post, a contribute form), with the parent named as the menu names it: "Library", "Word lists", "Blog", "Contribute". Never "Insights", "Project" or "Legal". Index pages have the section links instead.
+- **Breadcrumbs only on item pages** (a book, a chapter, a quote, a poem, a word list, a blog post, a contribute form), with the parent named as the menu names it: "Library", "Word lists", "Blog", "Contribute". Never "Insights", "Project" or "Legal". Index pages have the section links instead. (Built on 1 November as one link back on item pages, with no trail anywhere else: section 12.)
 
 ## 7. The bottom navigation bar
 
@@ -578,7 +578,7 @@ With the minimal UI plan's phase 3 (focus mode, decision 18):
 
 ### Phase 6. Names and wayfinding
 
-- Breadcrumbs only on item pages, with menu names.
+- Breadcrumbs only on item pages, with menu names. (Done on 1 November, as one link back: section 12.)
 - The section links on index pages (if approved).
 - One name for the site map ("Site map").
 - The guide's description of the menus, if it has one by then.
@@ -624,5 +624,65 @@ Phases 1 to 5 were built on `task/navigation` on 31 October, with the owner's de
 - **Escape during a run**: with a panel open it closes the panel; with focus in the header and nothing open, it hands Escape to the typing input, which ends the run (section 8, Escape order).
 - **The phone header during a test** scrolls away when the text takes focus, as planned; a run that starts without that focus (the next test, the text still focused) lets go of the header without moving the page, and it comes back over the page when the run ends.
 - **The new gate is `check-bottom-bar`** (`npm run bottom-bar`), not `check-app-nav`; it holds phase 4 and phase 5's checks. The check that every mode is one click from the home page leaves `check-menu-coverage` for the mode bar's gate, which comes with the home page and mode bar step.
-- **Not built here**: phase 6 (breadcrumbs only on item pages, section links on index pages, one name for the site map in the breadcrumbs), Alt P going to `/`, and the screen reader hand tests of section 8. The practice page's toolbar still hides its mode chips on phones; the mode bar's phone sheet (plans/app.md, 4b) replaces them.
+- **Not built here**: phase 6 (section links on index pages; breadcrumbs followed on 1 November, section 12), Alt P going to `/`, and the screen reader hand tests of section 8. The practice page's toolbar still hides its mode chips on phones; the mode bar's phone sheet (plans/app.md, 4b) replaces them.
 - **The shortcut links** (three drills, Sprint, three games) are this plan's picks; Umami's page counts were not checked (section 10, decision 9).
+
+## 12. Refinements of 1 November: search, breadcrumbs, the Library tab, shift
+
+The owner's next round (TODO.md, section 1, item 2) asked for four things here: a minimalist search bar, a decision on breadcrumbs page type by page type, a Library tab that opens a choice, and no shifting from the navigation. Built on `task/nav-refine`. Screenshots before and after, at 1440x900 and 390x844 in light and dark, are in `audit/nav2/` (git-ignored).
+
+### Search
+
+- **The header's Search.** From 1024 px a field-like button: one tinted fill holding the icon, "Search" and "Ctrl K" (⌘K on a Mac), with the key cap round the shortcut taken away. Below 1024 px an icon button, 44 by 44. The phone menu's Search row lost its outline and keeps its fill.
+- **The dialog is a field until you type.** Its parts were a heavy top border, a "⌕" glyph, a field with a ring, an Esc key cap, a kind column, an inset bar on the highlighted row, a footer of key caps, and twelve pages listed before anything was typed. Now: the Lucide search icon, the field and a Close button; once something is typed, a list under them and "See all results", which carries the query. A result is two lines: its title, then what it is ("Library" for a page; "Quote · Robert Frost", "Poem · Thomas Hardy · 1900", "Idiom · die"). A quote's title is its words, not its author, so seven Frost quotes no longer read as seven rows of "Robert Frost".
+- **No outlines.** The field has no border, fill or ring; its focus is a 2 px line in ink under the whole row. There is no clear button in the field beside Close.
+- **Fast to type into.** The field carries `autofocus`, so `showModal()` puts focus in it at once and keys typed straight after Ctrl K land there (focus used to move 30 ms later). The texts (about 600 KB of quotes, books, idioms, fables and poems) start loading on the first sign that search is wanted: a hover over or focus on Search, a touch, or opening it.
+- **Results that read cleanly.** A long text (a quote, a poem, a fable, an idiom's meaning) matches only where it holds the words as typed; the loose match, letters in order, is kept for fields of 40 characters or fewer (titles, authors, sections), so "chrstmas" still finds A Christmas Carol. "frost" went from 548 results to 35. Every result opens its own page: books, poems, idioms and fables used to open their index, and a quote used to start a test at once; each now opens its item page, where Type this is one click. A book shows its author only: the index's "year" is often Project Gutenberg's release date ("August 11, 2004" for Dickens).
+- **Semantics.** The field is a combobox (`aria-controls` naming the listbox, `aria-expanded`, `aria-autocomplete="list"`); Up and Down move `aria-activedescendant` and the one `aria-selected` option while focus stays in the field; options are out of the Tab order, so Tab goes from the field to Close and to See all results; Enter opens the highlighted result and Shift+Enter the search page; Escape, Close and a click on the dimmed page close it, and focus returns to what opened it. A polite status says how many results there are once typing pauses for half a second.
+- **"/" opens it too**, on any page without a typing test (on the practice page and in the games "/" may be the first character of the text, and every key goes to it), never from a field or a list and never over an open dialog. It was not wired before; the request took it as given. It is a one-key shortcut, so the Settings switch that turned off "?" (WCAG 2.1.4) now turns off both and is called "Turn off the one-key shortcuts". The guide's table and the shortcut list name it.
+- **On a phone** it covers the screen, the field where the header was, and its height follows the visual viewport, so the list ends above the phone's keyboard instead of running on behind it.
+- **The search page** is the same in a page: one filled field that stays under the header, a count, and plain rows under a heading per kind with its count (Pages, Quotes, Books, Poems, Fables, Idioms). The outlined cards, the kind label on every card, "Open →" and the Ctrl K hint are gone; a poem or a fable adds a two-line excerpt. A search with no results says so and points to the site map.
+- **Gate:** `check-search` (`npm run search`), new, sections A to I.
+
+### Breadcrumbs: one link back, on item pages only
+
+The trail was "Home | section | page" in a band under the header on nearly every page. The four menus and the bottom bar now name every section and mark the one a page is in, the logo goes home, and every page opens on its own title. Page type by page type:
+
+| Pages | Before | Now | Why |
+|---|---|---|---|
+| Home, `/practice/` | none | none | The test is the page. |
+| The games, `/r/`, `/u/`, offline | none (`hideBreadcrumbs`) | none | A game is a tool, not a document; the Practice section is marked. |
+| The pages the menus list: Your texts, All games, Lessons, Drills, Challenges, Books, Quotes, Poetry, Idioms, Fables and parables, Word lists, Stats, Settings, Inbox, Leaderboards | Home, a section, the page | none | The header marks the section with an underline and its panel marks the page; on a phone the tab is marked. The trail's "Learn" and "You" linked to /lessons/ and /stats/, so a section's name led to one of its pages. |
+| The footer's pages: Guide, FAQ, About, Support, Contact, Privacy, Terms, License, Site map | Home, the page | none | "Home" repeated the logo and the page's name repeated its heading: two links that said nothing new. |
+| Search, Why contribute, the supporters and thanks walls, Reviews, the contact thank-you page, 404 | Home, the page | none | The same. |
+| **Item pages: a book (271), a quote (441), a poem (122), an idiom (715), a fable or parable (269), a word list (69)** | Home, Library and the title for a book; Home, Word lists and the title for a word list; Home and the title for a quote, a poem, an idiom or a fable, with no parent at all | **one quiet link back to the collection**, named as its menu link is: Books, Quotes, Poetry, Idioms, Fables and parables, Word lists | These are the pages a visitor reaches without a menu having named them (from a search engine, a shared link or a search result), and the one place where nothing on screen named the collection a page belongs to: the menus mark only its section, Library. The title is the heading, so the link does not repeat it. |
+
+- **How it looks.** A chevron (Lucide `chevron-left`, added) and the collection's name, centered above the centered title in the muted ink: 14 px Inter, a 44 px target, no band and no hairline. It takes the place of the eyebrow ("Quote", "Poem", "Public-domain library"), which said less, and of each page's second way back: "← All books" among the book's buttons, "All word lists" beside Start practice, and "← All quotes" (poetry, idioms, parables) beside Previous and Next, which stay.
+- **Where it comes from.** `navigation.parentOf(url)` in `src/_data/navigation.js`: an address one level under a page the menus link. It follows the menus, so a new collection in the Library menu gets its item pages' links for free, and nothing can name a section the menus do not use (the "Insights", "Project" and "Legal" of section 2 cannot come back).
+- **Markup.** `<nav aria-label="Breadcrumb">` holding the one link, outside `<main>`, so the skip link passes it and a screen reader finds it among the landmarks.
+- **For search engines.** The BreadcrumbList stays where it is used. Google still shows a site's breadcrumbs in desktop results, and took them out of phone results early in 2025 (general knowledge, not checked today). Each item page's list is Home, the collection and the item, the visible trail, with the collection named as the menu names it and linked (it said "library" and "quotes", the address's own words, before). Pages without a visible trail carry none: Google asks that structured data describe what is on the page, and one level down the address already says as much. The `breadcrumbItems` filter in `eleventy.config.js` went with it.
+- **Gates:** `check-menu-coverage` I reads every built page: one link back on each item page, to its collection, named as the menu names it; none anywhere else; the BreadcrumbList matches and appears nowhere else. `check-content-style` I measures the link where it measured the book page's eyebrow.
+
+### The Library tab opens a sheet
+
+- On a phone the Library tab opens a sheet of the Library menu's six links (Books, Quotes, Poetry, Idioms, Fables and parables, Word lists), read from `src/_data/navigation.js` like the panel (`sheet: true` on the section), so the two cannot drift. Practice, Learn and You still go to their main page.
+- **In the bar's style:** its fill, a hairline on top, the small radius on the top corners, a faint shadow (it floats), a grab handle, the title "Library" and a Close button, and the phone menu's 48 px rows, the current page's filled and semibold. It rises in 150 ms, at once with reduced motion.
+- **Closing:** a tap outside it, a swipe down (past 64 px or a quick flick; a shorter one settles back), Escape, Close, and Back. Back works through one history entry added when it opens and taken away when it closes any other way, as the mode sheet's does (practice-boot.js); a link in it replaces that entry with its page, so Back from there returns to the page it was opened on, never to the sheet. Focus goes to the heading on open and back to the tab on close. Turned to landscape or widened past 767 px, it closes with the bar.
+- **The tab** is a button, as Menu is (it opens a dialog), with `aria-expanded`, and `aria-current="true"` on every library page, `/library/` included (a button is not a page). Until the page's script has run, a press on it goes to `/library/`.
+- **Gates:** `check-bottom-bar` A (three links and two buttons), B (Library current on every library page) and H, new (contents and order, rows, the current link, every way of closing, focus, history, no shift, the fallback, reduced motion); `check-menu-coverage` H counts the sheet's links as first clicks, as a panel's are, and checks they are the Library menu's.
+
+### Shift
+
+Measured with a `layout-shift` PerformanceObserver (every entry, with or without recent input) on 38 page types and four practice addresses, at 390x844 (touch) and 1440x900, with the font files held back 900 ms so they arrive after the first paint; on each page every menu, the search (typing "frost") and, on a phone, the Library sheet were opened and closed. Each shift was put down to the part of the page its moved nodes sit in. Run at full speed and with the CPU slowed six times. Tool: `audit/nav2/tools/cls.mjs`; results in `audit/nav2/cls-*`.
+
+| | Before | After |
+|---|---|---|
+| Loading: shifts in the header, bar, breadcrumbs, search or menus | 0 at full speed; 0.0004 in all at 6x slowdown (the breadcrumb band's items moving 26 px sideways when Inter arrived; the header's tools moving 48 px once) | 0 at full speed; 0.0003 in all at 6x: three entries of 0.0001 over 84 loads (a bar icon moving 8 px on two pages, the link back once), none of which came back when the page was loaded alone; a bar icon moved the same way in a first, interrupted run on the old build |
+| Opening and closing the menus, the search and the sheet | 0.0264 in all over 76 loads in one run (0.0144 on one page), 0.0231 on one page at 6x: the search's footer moving down as late results arrived; 0 in another run: it depended on timing | 0 in every run |
+| The pages' own content, for the record | 0.18 over 76 loads | 0.21 over the same loads: the same shifts (the inbox list, the reviews page's empty state, the library table, a quote page's action row, paragraphs rewrapping when the fonts arrive), a little larger because more of each page is in view with the band gone |
+
+- The search list has a fixed height once shown (min(460 px, 62vh) on a computer, the rest of the screen on a phone), so results arriving late, or more or fewer of them, move nothing; until then the dialog is the field alone.
+- The breadcrumb band is gone, and with it a line of text whose wrapping (a long title on a phone took two lines) depended on the font.
+- The sheet and the search sit in the top layer; the bar hides with `display:none` while a sheet is open and the page keeps its bottom padding, so nothing behind them moves.
+- `check-search` G and `check-bottom-bar` H hold this: no layout shift at all while each opens, fills and closes.
+- The content shifts belong to the "no shifting" work on the pages themselves (TODO.md, section 1).
