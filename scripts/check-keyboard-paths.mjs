@@ -190,9 +190,13 @@ for (const [path, sel] of [["/custom/", ".uploader__browse"], ["/settings/", "#p
   const tag = await p.evaluate((s) => { const el = document.querySelector(s); return el ? el.tagName : null; }, sel);
   chk(tag === "BUTTON", `${path}: the picker is a real button`, String(tag));
   if (tag) {
+    /* The button is wired by a module that can arrive after "load" on
+       a busy machine: wait for the network to settle first, then give
+       the chooser up to four seconds to open. */
+    await p.waitForLoadState("networkidle").catch(() => {});
     await p.focus(sel);
     await p.keyboard.press("Enter");
-    await p.waitForTimeout(800);
+    for (let i = 0; i < 20 && choosers === 0; i++) await p.waitForTimeout(200);
     chk(choosers > 0, `${path}: Enter on it opens the file chooser`, `${choosers}`);
   }
   await ctx.close();
