@@ -388,8 +388,12 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const url = B + "/assets/js/pages/practice-boot.js";
   const res = await fetch(url);
   chk(res.ok, "J2 the built practice-boot module is served", `${res.status} ${url}`);
-  const js = res.ok ? await res.text() : "";
-  chk(js.length > 50000, "J2 it is the whole module", `${js.length} bytes`);
+  const served = res.ok ? await res.text() : "";
+  chk(served.length > 20000, "J2 it is the whole module", `${served.length} bytes`);
+  /* The checks below read the source: since 1 November 2026 the build
+     minifies every script (scripts/minify-js.mjs), which renames the
+     locals some of them name, such as earned. */
+  const js = await (await import("node:fs/promises")).readFile(new URL("../src/assets/js/pages/practice-boot.js", import.meta.url), "utf8");
 
   /* What must be gone. */
   chk(!js.includes("— Session complete"),

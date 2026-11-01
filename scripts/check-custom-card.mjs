@@ -670,9 +670,12 @@ if (typeof cleanFilenameTitle === "function") {
    into #paste-title, with its own copy of the strip-the-extension
    rule. A sweep that only looks where the author was looking cannot
    find the one they missed, so this one names both files. */
+/* The source, not _site: since 1 November 2026 the build minifies every
+   script (scripts/minify-js.mjs), which renames the locals this sweep
+   reads. */
 const SWEEP = [
-  ["engine/import-parsers.js", join(ROOT, "assets", "js", "engine", "import-parsers.js")],
-  ["pages/custom-boot.js", join(ROOT, "assets", "js", "pages", "custom-boot.js")],
+  ["engine/import-parsers.js", resolve("src", "assets", "js", "engine", "import-parsers.js")],
+  ["pages/custom-boot.js", resolve("src", "assets", "js", "pages", "custom-boot.js")],
 ];
 let wiredTotal = 0;
 for (const [label, file] of SWEEP) {
