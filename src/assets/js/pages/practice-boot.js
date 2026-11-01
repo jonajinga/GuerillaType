@@ -917,10 +917,10 @@ async function buildText() {
         const item = getSavedCustom(cid);
         const chapters = await getCustomChapters(cid).catch(() => []);
         if (!chapters.length) {
-          return "This text could not be read back from storage. Re-import it on the custom text page.";
+          return "This text could not be read back from storage. Import it again on the page for your texts.";
         }
         state._book = {
-          title: (item && item.title) || "Custom text",
+          title: (item && item.title) || "Your text",
           author: (item && item.meta && item.meta.author) || null,
           chapters,
         };
@@ -2220,7 +2220,7 @@ function renderBackLink() {
   else if (from === "quote") { label = "← Back to quotes"; href = "/quotes/"; }
   else if (state.bookSlug) {
     if (isCustomBook(state.bookSlug)) {
-      label = "← Back to your custom texts";
+      label = "← Back to your texts";
       href = customChapterListUrl();
     } else {
       label = "← Back to book";
@@ -2233,7 +2233,7 @@ function renderBackLink() {
     label = "← Back to drills";
     href = "/drills/";
   } else if (state.customId) {
-    label = "← Back to your custom texts";
+    label = "← Back to your texts";
     href = "/custom/";
   } else if (activeChallenge) {
     label = "← Back to challenges";
@@ -2355,7 +2355,7 @@ function renderBookReaderHeader() {
      A LIBRARY BOOK: the book's title is the eyebrow, the author sits
      under it in italics, and the chapter is the headline.
 
-     AN IMPORTED TEXT: the eyebrow is "Custom text" -- the file's name
+     AN IMPORTED TEXT: the eyebrow is "Your texts" -- the file's name
      is the user's own and means nothing as a label -- so the text's
      title needs a line of its own. It gets the SAME elements the
      segment reader's header uses, .tt-custom-title and
@@ -2371,7 +2371,7 @@ function renderBookReaderHeader() {
     : (state._bookAuthor || "");
   const html = isCustom
     ? `
-    <p class="tt-book-eyebrow">Custom text</p>
+    <p class="tt-book-eyebrow">Your texts</p>
     ${state._bookTitle ? `<p class="tt-custom-title">${htmlEscape(state._bookTitle)}</p>` : ""}
     ${cite ? `<p class="tt-custom-author">${htmlEscape(cite)}</p>` : ""}
     ${meta.source ? `<p class="tt-custom-source">from <em>${htmlEscape(meta.source)}</em></p>` : ""}
@@ -2496,7 +2496,7 @@ function renderCustomHeader() {
   const meta = state._customMeta || {};
   const cite = [meta.author, meta.year].filter(Boolean).join(" · ");
   const html = `
-    <p class="tt-custom-eyebrow">Custom text</p>
+    <p class="tt-custom-eyebrow">Your texts</p>
     <h2 class="tt-custom-title">${htmlEscape(state._customTitle || "Untitled")}</h2>
     ${cite ? `<p class="tt-custom-author">${htmlEscape(cite)}</p>` : ""}
     ${meta.source ? `<p class="tt-custom-source">from <em>${htmlEscape(meta.source)}</em></p>` : ""}

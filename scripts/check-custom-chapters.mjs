@@ -435,7 +435,7 @@ await page.click(`#chapters-${id} .seg-picker__item[data-ch="0"]`);
 await need("#tt-text .tt-char", "C. the reader rendered a typing surface for chapter one");
 const h0 = await readerHeader();
 chk(h0.exists, "C. the book reader header is on screen", h0.flat || "");
-eq(h0.eyebrow, "Custom text", "C. the eyebrow says where the text came from");
+eq(h0.eyebrow, "Your texts", "C. the eyebrow says where the text came from");
 eq(h0.chapter, "CHAPTER I. THE ARRIVAL", "C. the chapter title is the document's");
 eq(h0.pageLine, "Page 1 of 2", "C. the page counter is real — 7 paragraphs make 2 pages");
 /* "three chapters", not "three-chapters": a file that supplies no
@@ -454,7 +454,7 @@ const back = await page.evaluate(() => {
   const a = document.getElementById("tt-back-link");
   return a && !a.hidden ? { text: a.textContent.trim(), href: a.getAttribute("href") } : null;
 });
-eq(back && back.text, "← Back to your custom texts", "C. the back link goes back to /custom/, not the library");
+eq(back && back.text, "← Back to your texts", "C. the back link goes back to /custom/, not the library");
 eq(back && back.href, `/custom/#chapters-${id}`, "C. …straight to this text's chapter list");
 
 // ══════════════════════════════════════════════ D. auto-advance
@@ -617,7 +617,7 @@ const segHeader = await page.evaluate(() => {
   return { exists: !!h, eyebrow: t(".tt-custom-eyebrow"), seg: t(".tt-custom-seg"), book: !!document.getElementById("tt-book-header") };
 });
 chk(segHeader.exists, "H. the segment reader's own header is back");
-eq(segHeader.eyebrow, "Custom text", "H. with its eyebrow");
+eq(segHeader.eyebrow, "Your texts", "H. with its eyebrow");
 chk(/^Segment 1 of \d+$/.test(segHeader.seg || ""),
   "H. and its segment counter", JSON.stringify(segHeader.seg));
 chk(!segHeader.book, "H. the book reader header stood down");
@@ -746,7 +746,7 @@ const mh = await page.evaluate(() => {
     pageLine: t(".tt-book-page"),
   };
 });
-eq(mh.eyebrow, "Custom text", "M. the eyebrow says what kind of text this is");
+eq(mh.eyebrow, "Your texts", "M. the eyebrow says what kind of text this is");
 eq(mh.customTitle, "A Book Of Mine", "M. the text's title is in .tt-custom-title, as in the segment reader");
 eq(mh.customAuthor, "Lewis Carroll · 1865", "M. the author line is in .tt-custom-author");
 chk(mh.bookAuthor === null,

@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Lighter scripts, and practice pages that hold still (2026-11-01)
+
+- Every script the site sends is now minified at build time, file by file: about half the size over the wire (from 564 KB to 284 KB compressed for all of them; the practice page's own script from 50 KB to 22 KB).
+- A lesson, challenge, book page or quote no longer jumps down when its heading arrives. Its back link and an empty heading are laid out at once, and fill in place.
+- A drill, challenge, book page or quote starts fetching its text as the page loads, as a lesson already did.
+- "Custom text" and "Back to your custom texts" on the practice page now say "Your texts" and "Back to your texts".
+
 ## The home page is the typing test, with a new mode bar (2026-11-01)
 
 - The home page is now the typing test, the same one the practice page shows, with the footer below and nothing else. The first test is 30 seconds, timed; after that, the page opens on the test you chose last.

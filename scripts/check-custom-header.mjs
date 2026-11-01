@@ -191,8 +191,10 @@ chk(s0.booted, "multi-segment import: the typing surface rendered");
 chk(s0.hasCustom, "multi-segment import: a header appears above the segment");
 chk(s0.title === "Quarterly Field Notes",
   "multi-segment import: the header shows the text's title", JSON.stringify(s0.title));
-chk(s0.eyebrow === "Custom text",
-  "multi-segment import: eyebrow reads ‘Custom text’", JSON.stringify(s0.eyebrow));
+/* "Custom text" until 1 November 2026; the copy guide's word is
+   "your texts" (CLAUDE.md, TODO.md section 1). */
+chk(s0.eyebrow === "Your texts",
+  "multi-segment import: eyebrow reads ‘Your texts’", JSON.stringify(s0.eyebrow));
 chk(s0.seg === "Segment 1 of 4",
   "seg=0 reads ‘Segment 1 of 4’", JSON.stringify(s0.seg));
 

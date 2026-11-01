@@ -322,6 +322,50 @@
      punctuation) waits for the page's script, in a box of the same
      height. On a computer the text takes the keyboard at once; on a
      phone a tap on it opens the keyboard. #}
+  {# What a lesson, challenge, book or quote puts above the text: the back
+     link and a header. The page's script draws them seconds later on a
+     phone, and the text moved down when they arrived (CLS 0.13 to 0.7,
+     1 November 2026). They are laid out now, empty, in the same elements
+     and classes, and the script fills them in place. The labels and
+     addresses mirror renderBackLink() in practice-boot.js, and the
+     shapes mirror renderLessonHeader(), renderChallengeHeader(),
+     renderBookReaderHeader() and renderAttributionHeader(): change both. #}
+  <script>
+    (function(){
+      try{
+        var d = document, q = new URLSearchParams(location.search), st = d.getElementById("tt-stage");
+        var from = q.get("from"), book = q.get("book"), mode = q.get("mode"), mine = book && /^custom:/.test(book);
+        var L = "", H = "";
+        if (from === "idiom") { L = "idioms"; H = "/idioms/"; }
+        else if (from === "parable") { L = "parables"; H = "/parables/"; }
+        else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
+        else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
+        else if (book) { if (mine) { L = "your texts"; H = "/custom/"; } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
+        else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
+        else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
+        else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
+        else if (q.has("challenge")) { L = "challenges"; H = "/challenges/"; }
+        else if (mode === "quote") { L = "quotes"; H = "/quotes/"; }
+        var back = d.getElementById("tt-back-link");
+        if (L && back) { back.textContent = "\u2190 Back to " + L; back.href = H; back.hidden = false; }
+        var put = function (id, cls, html) {
+          if (d.getElementById(id)) return;
+          var h = d.createElement("header"); h.id = id; h.className = cls; h.innerHTML = html;
+          st.parentNode.insertBefore(h, st);
+        };
+        var nb = "&nbsp;";
+        if (q.has("lesson")) put("tt-lesson-header", "tt-custom-header tt-lesson-header",
+          '<p class="tt-custom-eyebrow">Lesson</p><h2 class="tt-custom-title">' + nb + '</h2><p class="tt-lesson-keys">Keys: <span class="tt-lesson-keys__set">' + nb + '</span></p><p class="tt-lesson-rule">Pass with {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm or faster.</p>');
+        else if (q.has("challenge")) put("tt-challenge-header", "tt-attribution tt-attribution--challenge",
+          '<p class="tt-attribution__eyebrow">Challenge</p><h2 class="tt-attribution__title">' + nb + '</h2><p class="tt-attribution__cite">' + nb + '</p><p class="tt-attribution__source">' + nb + '</p>');
+        else if (book && !mine) {
+          put("tt-book-header", "tt-book-header",
+            '<p class="tt-book-eyebrow">' + nb + '</p><p class="tt-book-author">' + nb + '</p><h2 class="tt-book-chapter">' + nb + '</h2><p class="tt-book-page">' + nb + '</p>');
+        }
+        else if (mode === "quote") put("tt-attribution", "tt-attribution", '<p class="tt-attribution__cite">' + nb + '</p>');
+      }catch(e){}
+    })();
+  </script>
   <script>
     (function(){
       try{

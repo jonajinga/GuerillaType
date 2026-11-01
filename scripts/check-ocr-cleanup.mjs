@@ -754,10 +754,15 @@ chk(/<h1>Your texts<\/h1>/.test(shellHtml) && hasId("ocr-panel"),
 chk(hasId("ocr-clean") && hasId("paste-text") && shellHtml.includes("ocr-panel__hint"),
   "…and the shell has the off-switch, the textarea and the hint line this section drives");
 
+/* Against the build's copy, not the source: since 1 November 2026 the
+   build minifies every script (scripts/minify-js.mjs), so the served
+   file is the source as built, never byte for byte the source. The
+   build being current is what this asks. */
+const BOOT_BUILT = join(SITE_DIR, "assets", "js", "pages", "custom-boot.js");
 const servedBoot = await (await fetch(BASE + "/assets/js/pages/custom-boot.js")).text();
-chk(servedBoot === readFileSync(BOOT_SRC, "utf8"),
-  "the browser is served the custom-boot.js that is on disk right now, byte for byte",
-  servedBoot === readFileSync(BOOT_SRC, "utf8") ? ""
+chk(servedBoot === readFileSync(BOOT_BUILT, "utf8"),
+  "the browser is served the custom-boot.js this build wrote, byte for byte",
+  servedBoot === readFileSync(BOOT_BUILT, "utf8") ? ""
     : "the overlay is not live — this section would be testing a stale _site copy");
 
 const browser = await chromium.launch();

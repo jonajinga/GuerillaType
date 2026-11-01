@@ -402,7 +402,7 @@ function formatModeKey(mode, key) {
   if (mode === "adaptive") return "Adaptive";
   if (mode === "lesson") return "Lesson";
   if (mode === "drill") return "Drill";
-  if (mode === "custom") return "Custom text";
+  if (mode === "custom") return "Your texts";
   return `${mode} · ${key}`;
 }
 
