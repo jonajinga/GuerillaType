@@ -160,3 +160,10 @@ from other sites.
    (highlight word, flipped colors, colorful words, smooth lines), and Pace
    cursor (off, best, last run, today's average, a set speed). Each writes
    the same profile setting as Settings, so the two cannot disagree.
+
+Items 3, 4 and 5 were built on `task/practice-menu` (1 November 2026):
+the header's Pause and End test, the guide in More with a short list of
+shortcuts on "?", and Quick settings, whose choices go through the code
+Settings uses (util/pref-write.js, util/theme-choose.js). Quick settings
+is not in the menu during a run, so nothing moves under the typist.
+`check-quick-menu` pins all three. Items 1 and 2 are still to do.

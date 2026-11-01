@@ -30,9 +30,9 @@
         the text and the cursor, no "Loading" and no blur; on a phone no
         "Tap here" bubble.
      J. More is a menu: pause, end the test, auto-advance, search,
-        typing settings, how it works, feedback (no full screen since 1
-        November 2026); Escape closes it and
-        returns to its button.
+        typing settings, the guide (in place of the help window since 1
+        November 2026), feedback (no full screen since the same day);
+        Escape closes it and returns to its button.
      K. When a run ends the results card takes the text's place, and
         Enter starts the next test.
      L. Tape is a way of showing a test, not a test (decision 16): More
@@ -372,9 +372,13 @@ for (const path of ["/", "/practice/"]) {
       focus: document.activeElement.closest("#tt-more-menu") ? document.activeElement.textContent.trim() : null,
     };
   });
-  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Search", "menuitem:Test rules", "menuitem:Typing settings", "menuitem:How it works", "menuitem:Send feedback"];
+  /* The guide in the place of the "How it works" window (plans/parity.md,
+     section 11, item 4), and Quick settings after the rest (item 5;
+     check-quick-menu.mjs tests it). */
+  const want = ["menuitem:Pause", "menuitem:End test", "menuitemcheckbox:Auto-advance", "menuitem:Search", "menuitem:Test rules", "menuitem:Typing settings", "menuitem:Guide", "menuitem:Send feedback"];
   chk(menu.open && menu.role === "menu" && menu.expanded === "true", "J. More opens a menu", JSON.stringify(menu));
-  chk(want.every((w) => menu.items.includes(w)), "J. holding pause, end test, auto-advance, search, test rules, typing settings, how it works and feedback", menu.items.join(", "));
+  chk(want.every((w) => menu.items.includes(w)), "J. holding pause, end test, auto-advance, search, test rules, typing settings, the guide and feedback", menu.items.join(", "));
+  chk(!menu.items.some((i) => /how it works/i.test(i)), "J. and no How it works: the help window is gone", menu.items.join(", "));
   chk(!menu.items.some((i) => /full screen/i.test(i)), "J. and no Full screen: the browser's own (F11) works on every page (the owner, 1 November 2026)", menu.items.join(", "));
   chk(!!menu.focus, "J. focus moves into it", menu.focus);
   await p.keyboard.press("ArrowDown");

@@ -1,11 +1,23 @@
-/* Keyboard-shortcuts overlay. Open with ? or Ctrl+/.
+/* The keyboard shortcuts, and the short list of them that ? opens
+   (plans/parity.md, section 11, item 4: it took the place of the "How
+   it works" window, whose place in More went to the guide). Ctrl+/ and
+   Cmd+/ open the list too.
+
+   The list names only shortcuts this site has, read from the code that
+   handles them: this file (search, the list, Alt and a letter), the
+   typing input (engine/input-capture.js: Tab then Enter, Esc, Enter,
+   Ctrl+Backspace) and the practice page (pages/practice-boot.js: Enter
+   on the results card). It is drawn each time it opens, so it follows
+   Quick restart and the one-key switch in Settings. The guide's
+   Keyboard shortcuts section has the whole table.
 
    Navigation shortcuts use Alt+letter so they coexist with active typing
    on the practice surface — single-letter shortcuts would be eaten by
    the input-capture's "any printable key refocuses the typing input"
    behavior. Alt+key combinations don't conflict and work everywhere. */
 
-import { getActive } from "./profiles.js";
+import { getActive, testConfig } from "./profiles.js";
+import { icon } from "./util/icons.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
 
@@ -16,38 +28,34 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
 function singleKeyOff() {
   try { const p = getActive(); return !!(p && p.preferences && p.preferences.singleKeyShortcutsOff); } catch { return false; }
 }
+function quickRestart() {
+  try { return testConfig(getActive()).quickRestart || "off"; } catch { return "off"; }
+}
 const ALT_LABEL = isMac ? "⌥" : "Alt";
+const MOD_LABEL = isMac ? "⌘" : "Ctrl";
 
-const SHORTCUTS = [
-  { group: "Practice page", items: [
-    { keys: ["Tab", "Enter"], desc: "Restart current test (Tab arms, Enter within 2s confirms)" },
-    { keys: ["Esc"], desc: "End the test, save the run, return to the toolbar" },
-    { keys: ["Enter"], desc: "On the results card: the next test" },
-    { keys: ["Backspace"], desc: "Rewind one character" },
-    { keys: ["Ctrl", "Backspace"], desc: "Rewind whole word" },
-    { keys: ["any printable key"], desc: "Refocus the typing input" },
-  ]},
-  { group: "Site (works anywhere)", items: [
-    { keys: ["Shift", "?"], desc: "Open this shortcuts overlay" },
-    { keys: ["Ctrl", "/"], desc: "Open this shortcuts overlay (alternate)" },
-    { keys: ["Ctrl", "K"], desc: "Open site search" },
-    { keys: ["/"], desc: "Open site search, on pages without a typing test (on Settings, search the settings)" },
-    { keys: ["Esc"], desc: "Close any open overlay or modal" },
-    { keys: [ALT_LABEL, "T"], desc: "Toggle day / night theme" },
-  ]},
-  { group: "Quick navigation", items: [
-    { keys: [ALT_LABEL, "H"], desc: "Home" },
-    { keys: [ALT_LABEL, "P"], desc: "Practice page" },
-    { keys: [ALT_LABEL, "L"], desc: "Lessons" },
-    { keys: [ALT_LABEL, "D"], desc: "Drills" },
-    { keys: [ALT_LABEL, "C"], desc: "Challenges" },
-    { keys: [ALT_LABEL, "Q"], desc: "Quotes" },
-    { keys: [ALT_LABEL, "B"], desc: "Library (books)" },
-    { keys: [ALT_LABEL, "S"], desc: "Stats" },
-    { keys: [ALT_LABEL, "U"], desc: "User guide" },
-    { keys: [ALT_LABEL, "X"], desc: "Your texts" },
-  ]},
-];
+/* The rows, as the shortcuts stand now. keys: a list of keys pressed
+   together, or `then` for one after the other. */
+function rows() {
+  const quick = quickRestart();
+  const off = singleKeyOff();
+  const test = [];
+  if (quick === "tab") test.push({ keys: ["Tab"], desc: "Restart the test" });
+  else test.push({ keys: ["Tab"], then: ["Enter"], desc: "Restart the test. A second Tab leaves the text instead." });
+  if (quick === "enter") test.push({ keys: ["Enter"], desc: "Restart the test" });
+  if (quick === "esc") test.push({ keys: ["Esc"], desc: "Restart the test. End test, in More, shows your results." });
+  else test.push({ keys: ["Esc"], desc: "End the test and see your results" });
+  test.push({ keys: ["Enter"], desc: "The next test, on the results card" });
+  test.push({ keys: isMac ? ["⌥", "Delete"] : ["Ctrl", "Backspace"], desc: "Go back a whole word" });
+  const site = [
+    { keys: [MOD_LABEL, "K"], desc: "Search" },
+    { keys: ["/"], desc: off ? "Search, on a page without a test: turned off" : "Search, on a page without a test" },
+    { keys: ["?"], desc: off ? `This list: turned off, so press ${MOD_LABEL} / instead` : `This list, as does ${MOD_LABEL} /` },
+    { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
+    { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
+  ];
+  return { test, site, off };
+}
 
 const ROUTES = {
   h: "/", p: "/practice/", l: "/lessons/", d: "/drills/",
@@ -55,35 +63,31 @@ const ROUTES = {
   s: "/stats/", u: "/guide/", x: "/custom/",
 };
 
+const kbd = (k) => `<kbd>${escapeHtml(k)}</kbd>`;
+const keysHtml = (r) => r.keys.map(kbd).join(`<span class="shortcuts__plus" aria-hidden="true">+</span>`)
+  + (r.then ? `<span class="shortcuts__then">then</span>${r.then.map(kbd).join("")}` : "");
+const listHtml = (title, list) => `
+  <section class="shortcuts-group">
+    <h3 class="shortcuts-group__title">${title}</h3>
+    <dl class="shortcuts-list">
+      ${list.map((r) => `<dt>${keysHtml(r)}</dt><dd>${escapeHtml(r.desc)}</dd>`).join("")}
+    </dl>
+  </section>`;
+
 let overlay = null;
 function build() {
   if (overlay) return overlay;
   const el = document.createElement("dialog");
   el.id = "shortcuts-overlay";
   el.className = "shortcuts-overlay";
-  el.setAttribute("aria-label", "Keyboard shortcuts");
+  el.setAttribute("aria-labelledby", "shortcuts-overlay-title");
   el.innerHTML = `
     <div class="shortcuts-overlay__head">
-      <h2 class="shortcuts-overlay__title">Keyboard shortcuts</h2>
-      <button type="button" class="shortcuts-overlay__close" aria-label="Close">×</button>
+      <h2 class="shortcuts-overlay__title" id="shortcuts-overlay-title">Keyboard shortcuts</h2>
+      <button type="button" class="shortcuts-overlay__close" aria-label="Close">${icon("x")}</button>
     </div>
-    <div class="shortcuts-overlay__body">
-      ${SHORTCUTS.map((g) => `
-        <section class="shortcuts-group">
-          <h3 class="shortcuts-group__title">${g.group}</h3>
-          <dl class="shortcuts-list">
-            ${g.items.map((item) => `
-              <dt>${item.keys.map((k) => `<kbd>${escapeHtml(k)}</kbd>`).join("<span class=\"shortcuts__plus\">+</span>")}</dt>
-              <dd>${escapeHtml(item.desc)}</dd>
-            `).join("")}
-          </dl>
-        </section>
-      `).join("")}
-    </div>
-    <div class="shortcuts-overlay__foot">
-      <span>Press <kbd>Shift</kbd>+<kbd>?</kbd> any time to reopen this overlay.</span>
-      <a href="/guide/" class="muted">Open the user guide →</a>
-    </div>
+    <div class="shortcuts-overlay__body" data-shortcuts-body></div>
+    <div class="shortcuts-overlay__foot" data-shortcuts-foot></div>
   `;
   document.body.appendChild(el);
   el.querySelector(".shortcuts-overlay__close").addEventListener("click", () => close());
@@ -92,8 +96,17 @@ function build() {
   overlay = el;
   return el;
 }
+function fill(el) {
+  const { test, site, off } = rows();
+  el.querySelector("[data-shortcuts-body]").innerHTML = listHtml("In a test", test) + listHtml("Anywhere", site);
+  el.querySelector("[data-shortcuts-foot]").innerHTML = (off
+    ? `<p>The one-key shortcuts, <kbd>?</kbd> and <kbd>/</kbd>, are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
+    : `<p><kbd>?</kbd> and <kbd>/</kbd> act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)
+    + `<p><a href="/guide/#keyboard-shortcuts">Every shortcut, in the guide</a></p>`;
+}
 function open() {
   const el = build();
+  fill(el);
   if (!el.open) el.showModal();
   el.classList.add("is-open");
 }
@@ -106,7 +119,7 @@ document.addEventListener("keydown", (e) => {
   const tag = (e.target && e.target.tagName) || "";
   const editable = tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable);
 
-  // Ctrl/Cmd+/ opens shortcuts overlay from anywhere — including while typing.
+  // Ctrl/Cmd+/ opens the list from anywhere — including while typing.
   const isCtrlSlash = e.key === "/" && (e.ctrlKey || e.metaKey);
   if (isCtrlSlash) { e.preventDefault(); e.stopPropagation(); open(); return; }
 
@@ -129,10 +142,18 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  // Plain `?` opens shortcuts — but ONLY when not focused on an input,
-  // so typing "?" inside the typing surface or a search box passes through.
-  const isQuestionMark = !editable && !singleKeyOff() && (e.key === "?" || (e.shiftKey && e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey));
-  if (isQuestionMark) { e.preventDefault(); e.stopPropagation(); open(); return; }
+  /* A plain "?" opens the list, but never as typing: not in a field or
+     the typing input, not while a run or a game is going (whatever has
+     focus, the next key is meant for it), not in a menu or over another
+     dialog, and not with the one-key shortcuts turned off. */
+  /* By the character, not the key: on many layouts "/" itself takes
+     Shift (Shift+7 on a German keyboard), and must not open the list. */
+  const isQuestionMark = e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey;
+  if (isQuestionMark && !editable && tag !== "SELECT" && !singleKeyOff() && !document.body.hasAttribute("data-running")
+      && !(e.target && e.target.closest && e.target.closest('[role="menu"], [role="listbox"]'))
+      && !document.querySelector("dialog[open]:not(#shortcuts-overlay)")) {
+    e.preventDefault(); e.stopPropagation(); open(); return;
+  }
 
   // Esc closes any open dialog (shortcuts overlay, search palette).
   if (e.key === "Escape") {

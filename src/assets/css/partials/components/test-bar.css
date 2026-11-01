@@ -76,6 +76,33 @@ body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
   .site-header__slot .test-bar__actions{gap:0}
 }
 
+/* ---- Pause and End test, in a phone's header while a run goes ----
+   plans/parity.md, section 11, item 3. The mode button (or the way
+   back's name) gives way to them, beside Restart; before and after a
+   run the row is as it was. They sit in the actions group, which is
+   pushed to the right, so they take the room the mode button leaves
+   and Restart and More do not move; every button is 44 px, the height
+   of the mode button, so the row keeps its height. The pair stands
+   just left of Restart without taking room in the group, so the group's
+   own box does not grow, which the browser would count as a shift. */
+.test-bar__runs{display:contents}
+html[data-bar-in-header] .site-header__slot .test-bar__actions{position:relative}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{position:absolute;top:50%;right:100%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:2px}
+@media (max-width:360px){html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{gap:0;padding-right:0}}
+.test-bar .test-bar__run{display:none}
+.test-bar__run-icon{display:inline-flex}
+.test-bar__run-icon--resume,
+#tt-bar-pause[data-paused="true"] .test-bar__run-icon--pause{display:none}
+#tt-bar-pause[data-paused="true"] .test-bar__run-icon--resume{display:inline-flex}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__run:not([hidden]){display:inline-flex;width:44px;height:44px}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__summary{display:none}
+html[data-bar-in-header] body[data-running] .site-header__slot .tt-back-link__label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* With the header's End test there, the end button in the line above
+   the text would be a second one; it stays for Hide UI, which takes
+   the bar away, and on a tablet, whose bar is above the text. Gone
+   from the first paint, so nothing moves. */
+html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
+
 /* ---- The mode bar ---- */
 .mode-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:0;min-width:0}
 .mode-bar__group,.mode-bar__cluster{display:inline-flex;align-items:center;gap:2px;flex:none}
@@ -272,6 +299,70 @@ body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:639px){
   .more-menu:not([hidden]){animation:sheet-in var(--t-fast) var(--ease)}
+}
+
+/* ---- Two columns, and Quick settings (quick-settings.js) ----
+   From 640 px the menu drops down in two columns: what a test can do,
+   then Quick settings. On a phone it is one column, rising from the
+   bottom, and scrolls within itself on a short screen. An item of Quick
+   settings opens its list in its own place: the other items step aside
+   (on a phone, the first column too), and the item stays at the top of
+   its list, with an arrow back. While a run is going the group is
+   hidden and the menu is one column, as it was. */
+.more-menu__col{display:flex;flex-direction:column;min-width:0}
+.more-menu__col[hidden]{display:none}
+.more-menu__heading{display:block;padding:.55rem .75rem .3rem;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.qs-item{display:flex;flex-direction:column;min-width:0}
+.qs-item__chev{display:inline-flex;margin-left:auto;color:var(--fg-2)}
+.qs-item__chev .icon{width:16px;height:16px}
+.qs-item__back{display:none}
+.qs-item.is-open .qs-item__icon,
+.qs-item.is-open .qs-item__chev{display:none}
+.qs-item.is-open .qs-item__back{display:inline-flex;color:var(--fg-0)}
+.qs-item.is-open > .qs-item__open{font-weight:var(--fw-semibold)}
+.more-menu[data-qs-open] .qs-item:not(.is-open){display:none}
+.qs-panel{display:flex;flex-direction:column;padding:0 0 4px}
+.qs-panel[hidden]{display:none}
+.qs-group{display:flex;flex-direction:column;min-width:0}
+.qs-group + .qs-group{margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
+.qs-group__label{display:block;padding:.35rem .75rem .2rem 2.65rem;font-size:var(--fs-200);color:var(--fg-2)}
+/* The choices line up under the item's name; a long one (a picture's
+   title) wraps rather than widen the menu. */
+.qs-panel .qs-opt{padding-left:2.65rem;white-space:normal;line-height:1.3}
+.qs-panel .qs-opt .more-menu__label{min-width:0;overflow-wrap:anywhere}
+.qs-panel .qs-opt--action:not(.qs-chip) .more-menu__icon{margin-left:-1.75rem;width:18px}
+.qs-opt__end{margin-left:auto}
+.qs-opt__end .icon{width:16px;height:16px}
+/* Short choices side by side (volume, size, dimming, readout style). */
+.qs-chips{display:flex;flex-wrap:wrap;gap:4px;padding:2px .75rem 4px 2.65rem}
+.qs-panel .qs-chip{flex:0 0 auto;justify-content:center;min-height:34px;padding:0 .55rem;background:var(--bg-1);color:var(--fg-1);line-height:1.2}
+.qs-panel .qs-chip:hover,.qs-panel .qs-chip:focus{background:var(--bg-2);color:var(--fg-0)}
+.qs-panel .qs-chip[aria-checked="true"],
+.qs-panel .qs-chip[aria-checked="true"]:hover,
+.qs-panel .qs-chip[aria-checked="true"]:focus{background:var(--fg-0);color:var(--bg-0)}
+.qs-panel .qs-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.qs-panel .qs-chip .more-menu__icon{color:inherit}
+@media (hover:none) and (pointer:coarse){
+  .qs-panel .qs-chip{min-height:44px;min-width:44px}
+}
+/* High contrast takes the fills away; the chosen short choice keeps a
+   frame. */
+@media (forced-colors:active){
+  .qs-panel .qs-chip{border:1px solid CanvasText}
+  .qs-panel .qs-chip[aria-checked="true"]{border:3px solid Highlight}
+}
+@media (min-width:640px){
+  .more-menu{flex-direction:row;align-items:stretch;overflow-y:auto}
+  .more-menu__col--main{min-width:14rem}
+  .more-menu__col--quick{width:18rem;margin-left:4px;padding-left:4px;border-left:1px solid var(--rule-soft)}
+  .qs-panel .more-menu__item{min-height:36px}
+}
+@media (max-width:639px){
+  .more-menu{max-height:calc(100dvh - var(--header-h, 56px) - 8px);overflow-y:auto;border-top:1px solid var(--rule-soft)}
+  .more-menu__col--quick{margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
+  .more-menu[data-qs-open] .more-menu__col--main{display:none}
+  .more-menu[data-qs-open] .more-menu__col--quick{margin-top:0;padding-top:0;border-top:0}
+  .qs-panel .qs-chip{min-height:44px}
 }
 
 /* ---- The phone sheet ---- */

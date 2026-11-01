@@ -65,7 +65,9 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen and adaptive, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, expert or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, help and feedback. The on-screen keyboard is turned on in Settings.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen and adaptive, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, expert or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, this guide and feedback.
+
+More also holds **Quick settings**: the theme, the background picture, the key sound, the typing font and size, the live readouts, the on-screen keyboard, how the text looks, and the pace cursor. Each opens a short list in its place, with the common choices; Settings has all of them. A choice there is the same setting as in Settings, saved and shown at once. Quick settings is in the menu before and after a run, not during one, so nothing moves under your fingers. With the keyboard, the right arrow opens a list, Escape closes it, and Escape again closes the menu.
 
 The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
 
@@ -156,7 +158,7 @@ On the [Custom](/custom/) page, **Word test** turns any saved text into a word l
 
 ## Mobile
 
-On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
+On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. While you type, the button that names the test gives way to Pause and End test, beside Restart, and comes back when the run ends; a phone has no Esc key. Where the bar sits above the text instead (on a tablet, or a phone held sideways), and with Hide UI on, an End test button sits beside the time left while you type.
 
 On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library, You and Menu. Learn opens a short list of Next lesson, Lessons, Drills, Challenges and Games, and Library a list of its collections; a tap outside the list, a swipe down or the back gesture closes it.
 
@@ -444,6 +446,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 | --- | --- |
 | `Tab` then `Enter` | Restart current test. Tab arms a "press Enter to restart" prompt; Enter within 2 seconds confirms; any other key cancels, and a second Tab moves on through the page |
 | `Esc` | End the run and save it |
+| `Enter` | On the results card, start the next test |
 | `Backspace` | Rewind one character |
 | `Ctrl + Backspace` | Rewind whole word |
 | any printable key | Refocus the typing input |
@@ -452,8 +455,8 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 | Shortcut | Action |
 | --- | --- |
-| `Shift + ?` | Open the keyboard shortcuts overlay |
-| `Ctrl + /` | Open the keyboard shortcuts overlay (alternate) |
+| `Shift + ?` | Open a short list of the keyboard shortcuts, when you are not typing |
+| `Ctrl + /` | Open the same list, even while you type |
 | `Ctrl + K` | Open site search |
 | `/` | Open site search, on pages without a typing test; on the settings page, search the settings |
 | `Esc` | Close any open overlay or modal |
@@ -478,7 +481,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 On a Mac, use Option for Alt. In a text box or on the practice page, Option and a letter types the letter (that is how accents are typed on a Mac) instead of going anywhere.
 
-The `?` and `/` keys work only when you are not typing. If they get in your way, or you use speech input, turn them off under [Settings → Accessibility](/settings/#pref-singleKeyShortcutsOff); `Ctrl + /` and `Ctrl + K` still work.
+The `?` and `/` keys work only when you are not typing: not in a text box, and not while a test or a game is going. If they get in your way, or you use speech input, turn them off under [Settings → Accessibility](/settings/#pref-singleKeyShortcutsOff); `Ctrl + /` and `Ctrl + K` still work. On a Mac, `Command + /` and `Command + K` work as well.
 
 ## Fullscreen
 

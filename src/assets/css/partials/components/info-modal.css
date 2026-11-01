@@ -1,4 +1,7 @@
-/* Info modal — small contextual popup. Triggered by an i-icon button. */
+/* The site's small dialogs: confirmations and prompts (util/modal.js),
+   the feedback form and the leaderboards' report. (The "How it works"
+   window that gave it its name was removed on 1 November 2026: More
+   links to the guide, and ? lists the keyboard shortcuts.) */
 
 .hero__info-link{
   display:inline-flex;align-items:center;
@@ -42,16 +45,6 @@
 .info-modal__close{width:36px;height:36px;font-size:1.3rem;line-height:1;border-radius:0;color:var(--fg-0);background:transparent;border:1px solid transparent}
 .info-modal__close:hover{color:var(--bg-0);background:var(--fg-0);border-color:var(--fg-0)}
 .info-modal__body{padding:var(--space-4);color:var(--fg-1)}
-.info-modal__list{list-style:disc;padding-left:1.4em;margin:0 0 var(--space-3) 0}
-.info-modal__list li{margin-bottom:.5em;line-height:1.5}
-.info-modal__shortcut-row{
-  margin-top:var(--space-3);padding-top:var(--space-3);
-  border-top:1px solid var(--rule);
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);
-  display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;
-}
-.info-modal__shortcut-row kbd{margin-right:.2rem}
-
 /* Confirm + prompt modals (built by util/modal.js) ─────────────── */
 .info-modal__message{
   margin:0 0 var(--space-4);color:var(--fg-1);

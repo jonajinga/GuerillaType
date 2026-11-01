@@ -191,6 +191,7 @@ function _practiceVolumeBucket(sessions) {
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
+import { mountQuickSettings } from "./quick-settings.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -286,8 +287,11 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
    boot, before the first paint of the surface, so turning a readout
    on or off never moves anything mid-run. The live-stats markup
    (partials/practice/live-stats.njk) carries one metric per readout
-   and live-stats.css hides by these attributes. */
-(function applyLookPrefs() {
+   and live-stats.css hides by these attributes. Run again when Quick
+   settings, in More, changes one of them before a run (quickChanged,
+   below), which is the person's own doing and never mid-run. */
+let colorfulWatch = null;   // paintColorful's one observer of the theme
+function applyLookPrefs() {
   const body = document.body;
   /* While typing, only the timer or the words left (plans/app.md,
      decision 15); speed and accuracy too when turned on in Settings. */
@@ -315,7 +319,8 @@ document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
   if (look) stage.setAttribute("data-look", look);
   else stage.removeAttribute("data-look");
   if (prefs.colorfulWords === true) paintColorful();
-})();
+}
+applyLookPrefs();
 /* Colorful words: the accent, or as near to it as reads at 4.5:1 on
    the page and on the current word's band (util/text-look.js), worked
    out from the theme in use, and again whenever the theme changes (the
@@ -329,7 +334,9 @@ function paintColorful() {
     else stage.style.removeProperty("--tt-colorful");
   };
   read();
-  new MutationObserver(read).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+  if (colorfulWatch) return;
+  colorfulWatch = new MutationObserver(read);
+  colorfulWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
 }
 /* Settings > How the text looks > Show all lines in word tests. */
 const allLinesOn = () => ((getActive() || profile).preferences || {}).showAllLines === true;
@@ -1684,6 +1691,9 @@ function startEngine(target) {
   // (bound once below at module load) always finds the current
   // engine. Direct closure references would go stale on restart.
   window.__tt = engine;
+  /* A new run is not paused: Pause, in More and in a phone's header,
+     says so again after a run that ended paused. */
+  paintPauseButton(engine);
 
   // The title above the text, the way back, and the caption under it.
   // Layout classes were already applied before engine.start() so the
@@ -4054,10 +4064,15 @@ summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
    A menu button: Enter, Space or Down opens it on the first item, Up
    on the last; the arrows, Home and End move; Escape closes it and
    returns to the button; Tab or a click outside closes it; choosing an
-   item closes it. */
+   item closes it. Quick settings, its second group, opens lists of its
+   own in place (quick-settings.js): a choice there leaves the menu
+   open, and Escape closes the list before the menu. */
 const moreBtn = document.getElementById("tt-more");
 const moreMenu = document.getElementById("tt-more-menu");
-const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden) : [];
+/* The items Up and Down move between: those shown, and not the ones in
+   an open Quick settings list, which moves within itself. */
+const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden && !el.closest("[hidden]") && !el.closest(".qs-panel") && el.getClientRects().length > 0) : [];
+const quick = moreMenu ? mountQuickSettings({ menu: moreMenu, change: (key) => quickChanged(key) }) : null;
 /* While the menu is open the page does not scroll (the owner's request
    of 1 November 2026: a thumb resting on the screen, or a wheel, moved
    the page under the menu). A wheel or a touch drag is let through only
@@ -4088,19 +4103,32 @@ function pinPage(on) {
 function openMoreMenu(focusLast) {
   if (!moreMenu || !moreMenu.hidden) return;
   syncMoreMenu();
+  moreMenu.style.maxHeight = "";
   moreMenu.hidden = false;
   moreBtn.setAttribute("aria-expanded", "true");
   pinPage(true);
+  fitMoreMenu();
   const items = moreItems();
   const target = focusLast ? items[items.length - 1] : items[0];
   if (target) target.focus({ preventScroll: true });
 }
+/* Where the menu drops down from the bar, it ends above the bottom of
+   the window and scrolls within itself, since the page is held still
+   while it is open. On a phone it rises from the bottom, and its CSS
+   keeps it under the header. */
+function fitMoreMenu() {
+  if (getComputedStyle(moreMenu).position !== "absolute") return;
+  const top = moreMenu.getBoundingClientRect().top;
+  moreMenu.style.maxHeight = Math.max(160, Math.floor(window.innerHeight - top - 12)) + "px";
+}
 function closeMoreMenu(returnFocus) {
   if (!moreMenu || moreMenu.hidden) return;
+  if (quick) quick.close(false);
   moreMenu.hidden = true;
   moreBtn.setAttribute("aria-expanded", "false");
   pinPage(false);
   if (returnFocus) moreBtn.focus({ preventScroll: true });
+  if (quickReboot) { quickReboot = false; rebootForQuick(); }
 }
 /* The labels that depend on the moment: Pause or Resume, and tape.
    (Full screen was here until 1 November 2026; the owner removed it:
@@ -4108,6 +4136,7 @@ function closeMoreMenu(returnFocus) {
 function syncMoreMenu() {
   if (engine) paintPauseButton(engine);
   syncTapeControls();
+  if (quick) quick.sync();
 }
 if (moreBtn && moreMenu) {
   moreBtn.addEventListener("click", () => { if (moreMenu.hidden) openMoreMenu(false); else closeMoreMenu(false); });
@@ -4122,16 +4151,24 @@ if (moreBtn && moreMenu) {
     else if (e.key === "ArrowUp") j = (i - 1 + items.length) % items.length;
     else if (e.key === "Home") j = 0;
     else if (e.key === "End") j = items.length - 1;
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMoreMenu(true); return; }
+    else if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation();
+      /* A Quick settings list goes first, then the menu. */
+      if (quick && quick.isOpen()) quick.close(true); else closeMoreMenu(true);
+      return;
+    }
     else if (e.key === "Tab") { closeMoreMenu(false); return; }
     if (j == null) return;
     e.preventDefault();
     items[j].focus({ preventScroll: true });
+    // The menu scrolls within itself on a short screen.
+    try { items[j].scrollIntoView({ block: "nearest" }); } catch {}
   });
   // A choice closes the menu. Auto-advance and Pause say what they did
-  // in the menu's own labels, so the menu closes after them too.
+  // in the menu's own labels, so the menu closes after them too. Quick
+  // settings stays open, to show what was chosen and to try another.
   moreMenu.addEventListener("click", (e) => {
-    if (e.target.closest(".more-menu__item")) setTimeout(() => closeMoreMenu(false), 0);
+    if (e.target.closest(".more-menu__item") && !e.target.closest("#tt-qs")) setTimeout(() => closeMoreMenu(false), 0);
   });
   document.addEventListener("click", (e) => {
     if (moreMenu.hidden) return;
@@ -4140,10 +4177,47 @@ if (moreBtn && moreMenu) {
   });
 }
 
+/* ── Quick settings (plans/parity.md, section 11, item 5) ─────────
+   quick-settings.js has saved the choice, as Settings saves it, and put
+   on the page what the page shows at once (the theme, the picture, the
+   sound, the font). What the test reads for itself is brought up to
+   date here: this page's copy of the preferences, the readouts and the
+   look of the text now, and the next first paint. A new font, size,
+   keyboard or pace cursor needs the test drawn again: that waits until
+   the menu closes, so focus stays in the menu, and keeps the words of a
+   run not yet begun. A finished run's card stays; the next test has the
+   change. The group is not shown during a run, so none of this happens
+   under the person typing. */
+let quickReboot = false;
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
+const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
+function quickChanged(key) {
+  const fresh = getActive() || profile;
+  /* The module's own copy, read at load, is what the rest of this file
+     reads (the readouts, the sounds at each boot, the font check). */
+  Object.assign(prefs, fresh.preferences || {});
+  if (settings && fresh.settings) Object.assign(settings, fresh.settings);
+  if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
+  if (key === "typingFont") reconcileFont();
+  if (QUICK_LOOK.has(key)) {
+    applyLookPrefs();
+    paintRecentAverage(fresh);
+  }
+  if (QUICK_REDRAW.has(key)) quickReboot = true;
+  writeFirstTest();
+}
+async function rebootForQuick() {
+  if (!engine || engine.running || stage.dataset.state === "done") return;
+  const keep = document.activeElement;
+  if (state._lastTarget != null) state._repeatTarget = state._lastTarget;
+  await boot();
+  if (keep && keep !== document.body && keep !== inputEl && keep.isConnected) keep.focus({ preventScroll: true });
+}
+
 /* The on-screen keyboard is off by default everywhere (decision 39) and
-   turned on in Settings only (the owner's request of 1 November 2026:
-   not a button in the bar); each test reads the preference as it starts
-   (the live aids, in startSession). */
+   turned on in Settings or in More's Quick settings, never by a button
+   in the bar (the owner's request of 1 November 2026); each test reads
+   the preference as it starts (the live aids, in startSession). */
 
 /* ── Tape (decision 16) ─────────────────────────────────────────────
    A way of showing any test but a ranked run: one line of words that
@@ -4427,8 +4501,17 @@ window.ttPause = () => {
    _resumeOnKey), so the button never offers "Resume" on a run that is
    already running. */
 function paintPauseButton(eng) {
+  if (!eng) return;
+  /* The phone header's copy (shown only while a run is going): its
+     icon and its name say the same. */
+  const bar = document.getElementById("tt-bar-pause");
+  if (bar) {
+    bar.dataset.paused = eng._userPaused ? "true" : "false";
+    bar.setAttribute("aria-label", eng._userPaused ? "Resume the test" : "Pause the test");
+    bar.hidden = !!ranked;
+  }
   const btn = document.getElementById("tt-pause");
-  if (!btn || !eng) return;
+  if (!btn) return;
   btn.dataset.paused = eng._userPaused ? "true" : "false";
   const label = btn.querySelector(".more-menu__label");
   if (label) label.textContent = eng._userPaused ? "Resume" : "Pause";

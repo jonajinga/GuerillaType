@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, setLiveSpeed, resetSettings, exportSettings, importSettings } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -14,6 +14,7 @@ import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
 import { firstPaintLook } from "../util/text-look.js";
+import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
 
 Analytics.settingsViewed({});
 
@@ -180,10 +181,11 @@ bindSetting(setLang, "language");
 bindSetting(setLayout, "layout");
 bindSetting(setCaret, "caret");
 bindSetting(setFreedom, "freedom");
-/* Live speed: off unless chosen (profiles.js, liveSpeedOn). */
+/* Live speed: off unless chosen (profiles.js, liveSpeedOn). Saved by
+   util/pref-write.js, as Live readouts in the test's Quick settings
+   saves it. */
 setLiveWpm.addEventListener("change", () => {
-  setLiveSpeed(setLiveWpm.checked);
-  Analytics.prefToggled({ key: "showLiveWPM", value: setLiveWpm.checked });
+  writeLiveSpeed(setLiveWpm.checked);
   /* Defined further down; runs after the page has loaded. */
   patchFirstTest();
 });
@@ -299,15 +301,10 @@ function bindPreference(el, key, parse = (v) => v) {
   // checkboxes (the label wraps the box; tap registers on the
   // label, not the input). Listen on change + input + click so
   // every reasonable interaction path saves the preference.
+  /* util/pref-write.js saves it, the same code Quick settings in the
+     test's More menu uses, so the two cannot disagree. */
   const save = () => {
-    const val = parse(el.type === "checkbox" ? el.checked : el.value);
-    updateActive((p) => {
-      p.preferences = p.preferences || {};
-      p.preferences[key] = val;
-      return p;
-    });
-    if (key === "typingFont") Analytics.fontChanged({ font: val });
-    else Analytics.prefToggled({ key, value: val });
+    writePreference(key, parse(el.type === "checkbox" ? el.checked : el.value));
   };
   el.addEventListener("change", save);
   el.addEventListener("input", save);
@@ -450,8 +447,7 @@ const fontPicker = document.getElementById("pref-typingFont");
 if (fontPicker) {
   fontPicker.addEventListener("change", () => {
     const v = fontPicker.value || "jetbrains-mono";
-    const local = (document.getElementById("pref-typingFontLocal") || {}).value || "";
-    if (window.applyTypingFont) window.applyTypingFont(v, local);
+    applyPreference("typingFont");
     broadcastPref("typingFont", v);
   });
 }
@@ -500,7 +496,7 @@ if (fontPicker) {
     show();
     const save = () => {
       const v = Number(el.value);
-      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = v; return p; });
+      writePreference(key, v, { quiet: true });
       if (window.applyTypingSizing) window.applyTypingSizing(getActive().preferences);
       show();
     };
@@ -510,7 +506,7 @@ if (fontPicker) {
        touched there was no other way to get "auto" back. */
     const auto = document.querySelector(`[data-pref-auto="${key}"]`);
     if (auto) auto.addEventListener("click", () => {
-      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = null; return p; });
+      writePreference(key, null, { quiet: true });
       if (window.applyTypingSizing) window.applyTypingSizing(getActive().preferences);
       el.value = String(dflt);
       show();
@@ -542,7 +538,7 @@ if (fontPicker) {
     pace.addEventListener("change", sync);
     const saveWpm = () => {
       const v = Math.max(5, Math.min(300, parseInt(paceWpm.value, 10) || 60));
-      updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.paceCaretWpm = v; return p; });
+      writePreference("paceCaretWpm", v, { quiet: true });
     };
     paceWpm.addEventListener("change", saveWpm);
     paceWpm.addEventListener("input", saveWpm);
@@ -653,7 +649,7 @@ let syncBackground = () => {};
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => {
       sync();
-      if (window.applyBackground) window.applyBackground(getActive().preferences || {});
+      applyPreference(id.slice(5));
     });
   });
   sync();
