@@ -17,6 +17,11 @@
      G. Without a script, choosing still shows the right fields (:has).
      H. The old addresses redirect to the matching choice (src/_redirects),
         and nothing in the site links to them any more.
+     I. Choosing a type with a click, a tap, Enter or Space puts the
+        cursor in its first field, and a phone scrolls the fields up
+        under the header; the arrow keys only move between the types,
+        and Enter on a type never sends the form (the owner's request
+        of 1 November 2026).
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-contact.mjs */
 import { chromium } from "playwright";
@@ -159,6 +164,50 @@ console.log("\nG. without a script");
   chk(shown.length === 1 && shown[0] === "problem", "choosing shows that choice's fields", JSON.stringify(shown));
   chk(await page.locator(".contact__send").isVisible(), "and Send");
   await ctx.close();
+}
+
+console.log("\nI. choosing a type goes to its first field");
+{
+  const { ctx, page, sent } = await fresh();
+  await page.goto(B + "/contact/", { waitUntil: "load" });
+  const focused = () => page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.name + ":" + document.activeElement.value));
+  await page.click('.contact__choice:has(input[value="idea"])');
+  await page.waitForTimeout(150);
+  chk(await focused() === "c-idea", "a click on Suggest an idea puts the cursor in Your idea", await focused());
+  await page.click('.contact__choice:has(input[value="type"])');
+  await page.waitForTimeout(150);
+  chk(await focused() === "c-kind", "a click on Suggest something to type goes to What kind?", await focused());
+
+  // The keyboard: arrows move between the types and stay there.
+  await page.focus('input[name="about"][value="problem"]');
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(150);
+  chk(await focused() === "about:idea", "an arrow key chooses the next type and stays on the types", await focused());
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(150);
+  chk(await focused() === "c-idea", "Space on a type goes to its first field", await focused());
+  await page.focus('input[name="about"][value="idea"]');
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  chk(await focused() === "c-test", "Enter on a type goes to its first field", await focused());
+  chk(sent.length === 0 && !(await page.textContent("#contact-status")).trim(), "and does not send the form or complain", String(sent.length));
+  await ctx.close();
+
+  // A phone: the fields come up under the header.
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block", reducedMotion: "reduce" });
+  const p2 = await phone.newPage();
+  await p2.goto(B + "/contact/", { waitUntil: "load" });
+  await p2.tap('.contact__choice:has(input[value="game"])');
+  await p2.waitForTimeout(300);
+  const r = await p2.evaluate(() => {
+    const g = document.querySelector('[data-for="game"]').getBoundingClientRect();
+    const h = document.querySelector(".site-header").getBoundingClientRect();
+    return { focus: document.activeElement.id, top: Math.round(g.top), header: Math.round(h.bottom), inner: innerHeight };
+  });
+  chk(r.focus === "c-game-name", "a tap on Suggest a game puts the cursor in its name", r.focus);
+  chk(r.top >= r.header && r.top < r.inner / 2, "and the fields sit just under the header", JSON.stringify(r));
+  await phone.close();
 }
 
 console.log("\nH. the old addresses");

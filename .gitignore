@@ -20,3 +20,4 @@ audit/
 # Claude Code's agent worktrees: whole checkouts of this repository on
 # other branches, created and removed by the tool. Never commit them.
 .claude/worktrees/
+.tmp-dbg/

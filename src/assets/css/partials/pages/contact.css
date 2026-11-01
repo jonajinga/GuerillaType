@@ -22,7 +22,8 @@
 
 /* Only the chosen group, and only the chosen kind of suggestion. */
 .contact__group,.contact__kind,.contact__common,[data-kind-check]{display:none}
-.contact .contact__group{gap:var(--space-4);padding:var(--space-5);background:var(--bg-1);border-radius:var(--radius)}
+.contact .contact__group{gap:var(--space-4);padding:var(--space-5);background:var(--bg-1);border-radius:var(--radius);
+  scroll-margin-top:calc(var(--header-h, 64px) + var(--space-4))}
 /* Fields on the grey panel are white, so they still stand out from it. */
 .contact .contact__group input[type="text"],.contact .contact__group input[type="email"],.contact .contact__group input[type="url"],.contact .contact__group select,.contact .contact__group textarea{background:var(--bg-0)}
 .contact:has(input[name="about"]:checked) .contact__common{display:grid;gap:var(--space-4)}

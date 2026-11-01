@@ -10,6 +10,11 @@
      addresses redirect here (src/_redirects);
    - the page and the browser are offered for a problem report, and the
      test for test feedback (the practice page passes it as ?test=);
+   - choosing a type with a click, a tap, Enter or Space moves the
+     cursor to that type's first field, and brings the fields into view
+     on a small screen (the owner's request of 1 November 2026). The
+     arrow keys only move between the types, as a radio group should,
+     so a keyboard user can look through them without being carried off;
    - a question shows the three FAQ answers most like it;
    - the form is sent in place and the answer appears on this page. */
 
@@ -79,9 +84,60 @@ if (form) {
     if (e.target.name === "about" || e.target === kindSelect) sync();
   });
   sync();
+
+  /* The first field of the chosen type, for the cursor. */
+  const firstField = () => {
+    const c = choice();
+    if (!c) return null;
+    const group = form.querySelector(`[data-for="${CSS.escape(c)}"]`);
+    return group && [...group.querySelectorAll("input, textarea, select")].find((el) => !el.disabled && el.type !== "hidden" && el.offsetParent !== null);
+  };
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* Move the cursor to the chosen type's first field. The fields are
+     scrolled up only when their top is not already in the upper half of
+     the window, so on a large screen the types stay where they were. */
+  function goToFields() {
+    const first = firstField();
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    const group = first.closest("[data-for]");
+    const header = document.querySelector(".site-header");
+    const top = group.getBoundingClientRect().top;
+    const floor = header ? header.getBoundingClientRect().bottom : 0;
+    if (top < floor || top > floor + (window.innerHeight - floor) / 2) {
+      group.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" });
+    }
+  }
+
+  /* A click or a tap on a type goes to its fields, and so do Enter and
+     Space; the arrow keys do not. A pointer and an arrow key both reach
+     the radio as a click, so the pointer is noted first. The two keys
+     are handled here: Enter would otherwise send the form, and Space on
+     the type already chosen sends no click at all. */
+  const choices = form.querySelector(".contact__choices");
+  let go = false;
+  choices.addEventListener("pointerdown", () => { go = true; });
+  choices.addEventListener("keydown", (e) => {
+    const radio = e.target.closest('input[name="about"]');
+    go = false;
+    if (!radio || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    if (!radio.checked) { radio.checked = true; sync(); }
+    goToFields();
+  });
+  choices.addEventListener("click", (e) => {
+    if (!e.target.closest('input[name="about"]')) return;
+    const wanted = go;
+    go = false;
+    if (!wanted) return;
+    sync();
+    goToFields();
+  });
+
   // Arriving with a choice in the address: start at its first field.
   if (about && choice()) {
-    const first = [...form.querySelectorAll(`[data-for="${CSS.escape(choice())}"] input, [data-for="${CSS.escape(choice())}"] textarea, [data-for="${CSS.escape(choice())}"] select`)].find((el) => !el.disabled && el.type !== "hidden");
+    const first = firstField();
     if (first && !first.value) first.focus({ preventScroll: true });
   }
 
