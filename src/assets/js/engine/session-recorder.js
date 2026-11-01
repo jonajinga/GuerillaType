@@ -1,8 +1,8 @@
 /* Session recorder — merges a finished session into the active profile,
    updating lifetime totals, daily buckets, perKey/perBigram/perTrigram from the
-   model, per-mode personal bests, and achievements. Returns the updated
-   profile + a `meta` object with PR + achievement information so the
-   results card can celebrate. */
+   model, personal bests (one per test setup, engine/test-rules.js), and
+   achievements. Returns the updated profile + a `meta` object with the
+   best and achievement information so the results card can celebrate. */
 
 import { lessonPassed } from "./course.js";
 import { updateActive } from "../profiles.js";
@@ -12,7 +12,7 @@ import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_
 import { isCustomBookSlug } from "./book-structure.js";
 import { xpBreakdown, levelFor } from "./xp.js";
 import { bucket as quoteBucket } from "./quotes.js";
-import { noBestReason, TEST_MODES, RULE_WORDS } from "./test-rules.js";
+import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -176,7 +176,7 @@ export function recordSession(result, modelSerialized, link) {
   const noBest = noBestReason(result);
   if (noBest && TEST_MODES.has(entry.mode)) entry.noBest = noBest;
 
-  const meta = { newOverallBest: false, newModeBest: false, modeBestKey: null, noBest, achievementsEarned: [], xp: null };
+  const meta = { newBest: false, bestKey: null, prevBest: null, noBest, achievementsEarned: [], xp: null };
   const now = new Date();
 
   const profile = updateActive((p) => {
@@ -184,40 +184,45 @@ export function recordSession(result, modelSerialized, link) {
     p.sessions.unshift(entry);
     if (p.sessions.length > SESSIONS_CAP) p.sessions.length = SESSIONS_CAP;
 
-    p.lifetime = p.lifetime || { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestWpm: 0, bestAccuracy: 0, streakDays: 0, lastDay: null };
+    p.lifetime = p.lifetime || { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null };
     p.lifetime.sessions += 1;
     p.lifetime.chars += entry.chars;
     p.lifetime.correctChars += entry.correctChars;
     p.lifetime.totalMs += result.ms || 0;
-    /* Only a test that counts sets a best: never practice, an early
-       end, a pause, a repeat or a run from a link (test-rules.js). */
-    if (!entry.suspect && !noBest && entry.wpm > (p.lifetime.bestWpm || 0)) {
-      p.lifetime.bestWpm = entry.wpm;
-      meta.newOverallBest = true;
-    }
-    if (entry.acc > (p.lifetime.bestAccuracy || 0)) p.lifetime.bestAccuracy = entry.acc;
 
-    // Per-mode bests: keyed by "<mode>:<key>" where key is duration|words|quoteBucket
-    p.modeBests = p.modeBests || {};
-    const modeBestKey = noBest ? null : bestKey(result);
-    if (modeBestKey && !entry.suspect) {
-      const cur = p.modeBests[modeBestKey];
-      if (!cur || entry.wpm > cur.wpm) {
-        p.modeBests[modeBestKey] = { wpm: entry.wpm, acc: entry.acc, at: entry.at };
-        meta.newModeBest = true;
-        meta.modeBestKey = modeBestKey;
+    /* Personal bests, one per setup (engine/test-rules.js, testKey).
+       Only a test that counts sets one: never practice, an early end,
+       a pause, an idle end, a repeat, a run from a link or a run under
+       the floor, and never a flagged run. A faster run replaces the
+       record; a tie stays with the earlier run, as sync/merge.js has
+       it. The lifetime best is the fastest counted test of any setup,
+       and the best accuracy of one, under names of their own: the old
+       bestWpm and bestAccuracy, which any run could set and the old
+       mode bests beside them, were removed for everyone in schema 7
+       (storage.js) and are not read here or anywhere. */
+    p.testBests = p.testBests && typeof p.testBests === "object" ? p.testBests : {};
+    if (!entry.suspect && !noBest) {
+      const key = testKey(setupOfRun(entry));
+      if (key) {
+        const cur = p.testBests[key];
+        meta.bestKey = key;
+        meta.prevBest = cur && Number.isFinite(Number(cur.wpm)) ? Number(cur.wpm) : null;
+        if (!cur || entry.wpm > (Number(cur.wpm) || 0)) {
+          p.testBests[key] = { wpm: entry.wpm, acc: entry.acc, raw: entry.raw, cons: entry.cons, at: entry.at, id: entry.id };
+          meta.newBest = true;
+        }
       }
+      if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
+      if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
     }
 
     /* The `pb` badge on a share card, decided here because this is
        where a best is decided. It has to be written INSIDE this
        callback: updateActive persists when the callback returns, so an
-       entry mutated afterwards is only mutated in memory. 2 beats 1,
-       the same order share/result-link.js uses. */
-    if (entry.link) {
-      const pb = meta.newOverallBest ? 2 : meta.newModeBest ? 1 : 0;
-      if (pb) entry.link.pb = pb;
-    }
+       entry mutated afterwards is only mutated in memory. One badge
+       now, "New personal best", which share/result-link.js writes as
+       2; a run stored before with 1 keeps it. */
+    if (entry.link && meta.newBest) entry.link.pb = 2;
 
     /* XP (engine/xp.js). Worked out here, from the profile as it was
        before this run touched the day bucket and the streak, because
@@ -409,7 +414,7 @@ export function recordSession(result, modelSerialized, link) {
      than hand back a profile and a celebration for a write that never
      landed. The caller tells the person, and files no replay under an
      id that no profile holds. */
-  if (!profile) return { profile: null, meta: { newOverallBest: false, newModeBest: false, modeBestKey: null, achievementsEarned: [], xp: null }, id: null, saved: false };
+  if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, achievementsEarned: [], xp: null }, id: null, saved: false };
 
   /* `id` is returned as well as stored on the entry: the caller needs
      it to file the keystroke log against this session in
@@ -476,17 +481,6 @@ function addCounts(stored, counted) {
   return out;
 }
 
-function bestKey(result) {
-  if (result.mode === "time") return `time:${result.duration}`;
-  if (result.mode === "words") {
-    const w = result.target ? result.target.split(/\s+/).filter(Boolean).length : 0;
-    return `words:${w}`;
-  }
-  if (result.mode === "quote") return `quote:${bucketLength(result.target || "")}`;
-  if (result.mode === "challenge") return null;
-  return `${result.mode}:total`;
-}
-
 /* When each achievement was first earned, as an ISO time. Kept beside
    the plain list of ids, which stays as it was for the public count and
    for sync; a date already there is never moved. Achievements earned
@@ -526,14 +520,6 @@ function lengthTag(result) {
   }
   if (result.mode === "quote") return `q:${quoteBucket({ text: t })}`;
   return null;
-}
-
-function bucketLength(s) {
-  const n = s.length;
-  if (n < 80) return "short";
-  if (n < 200) return "medium";
-  if (n < 500) return "long";
-  return "epic";
 }
 
 /* Keep the TRIGRAM_CAP most-sampled trigrams. Ranked by sample count

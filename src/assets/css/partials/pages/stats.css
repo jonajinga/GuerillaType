@@ -365,25 +365,33 @@ td .session-row__link{justify-content:flex-end}
 .ach__desc{color:var(--fg-2);font-size:var(--fs-200);line-height:1.4}
 .ach__group{font-family:var(--font-sans);font-size:.7rem;color:var(--fg-3);margin-top:.2rem;text-transform:none;letter-spacing:normal}
 
-/* Mode bests grid. Cards size to fit the wpm + accuracy + date stack;
-   220px min keeps the big numerals from overflowing on narrow viewports.
-   min-width:0 on the card itself + flex-wrap on the values row means
-   accuracy can drop to a second line at small widths instead of clipping. */
-.mode-bests{
+/* Personal bests: a group for each kind of test (timed, words,
+   quotes), each a grid of cards ordered by length. Cards size to fit
+   the wpm + accuracy + date stack; 220px min keeps the big numerals
+   from overflowing on narrow viewports. min-width:0 on the card itself
+   + flex-wrap on the values row means accuracy can drop to a second
+   line at small widths instead of clipping. A setup's name wraps
+   rather than being cut, since its last words (the rules, the layout)
+   are the ones that tell two bests apart. */
+.mode-bests{margin-top:var(--space-3)}
+.mode-bests__group + .mode-bests__group{margin-top:var(--space-4)}
+.mode-bests__kind{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:500;color:var(--fg-1);margin:0 0 var(--space-2);text-transform:none;letter-spacing:normal}
+.mode-bests__list{
   display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
-  gap:var(--space-3);margin-top:var(--space-3);
+  gap:var(--space-3);
 }
 .mode-best{
   display:flex;flex-direction:column;gap:.4rem;min-width:0;
   padding:var(--space-3);background:var(--bg-1);border:1px solid var(--rule);
   border-radius:var(--radius);overflow:hidden;
 }
-.mode-best__label{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:normal}
+.mode-best__label{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);overflow-wrap:anywhere;text-transform:none;letter-spacing:normal}
 .mode-best__values{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;color:var(--fg-0);font-family:var(--font-display);font-feature-settings:"tnum"}
 .mode-best__wpm{font-size:var(--fs-700);color:var(--accent);font-weight:500;line-height:1}
 .mode-best__wpm small{font-family:var(--font-sans);font-size:.36em;color:var(--fg-2);margin-left:.2em;text-transform:none;letter-spacing:normal}
 .mode-best__acc{font-size:var(--fs-500);color:var(--fg-1);font-weight:500;line-height:1}
 .mode-best__acc small{font-family:var(--font-sans);font-size:.42em;color:var(--fg-2);margin-left:.15em}
+.mode-best__more{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .mode-best__date{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-3)}
 
 /* Sessions table */

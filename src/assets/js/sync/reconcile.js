@@ -46,7 +46,7 @@ export function isEmptyProfile(p) {
   const lt = obj(p.lifetime);
   if ((lt.sessions || 0) > 0 || arr(p.sessions).length) return false;
   if (Object.keys(obj(p.lessonBests)).length || arr(p.lessonResults).length) return false;
-  if (Object.keys(obj(p.modeBests)).length || Object.keys(obj(p.challengeBests)).length) return false;
+  if (Object.keys(obj(p.testBests)).length || Object.keys(obj(p.challengeBests)).length) return false;
   if (Object.keys(obj(p.missedWords)).length || Object.keys(obj(p.perKey)).length) return false;
   if (arr(p.collections).length || arr(obj(p.preferences).customThemes).length) return false;
   /* Social-lite (M9): a favourite quote, a rating, a saved preset or a
@@ -88,7 +88,7 @@ export function lastActivity(p) {
   later(p && p.nameAt);
   later(p && p.collectionsAt);
   for (const m of [obj(p && p.settingsAt), obj(p && p.preferencesAt), obj(p && p.resets)]) for (const v of Object.values(m)) later(v);
-  for (const m of [obj(p && p.lessonBests), obj(p && p.modeBests), obj(p && p.challengeBests)]) for (const v of Object.values(m)) later(v && v.at);
+  for (const m of [obj(p && p.lessonBests), obj(p && p.testBests), obj(p && p.challengeBests)]) for (const v of Object.values(m)) later(v && v.at);
   for (const bp of Object.values(obj(p && p.bookProgress))) for (const v of Object.values(obj(bp && bp.typed))) later(v && v.at);
   for (const kind of Object.values(obj(p && p.corpusProgress))) for (const v of Object.values(obj(kind))) later(v && v.at);
   // A game played after a deletion is newer work too.

@@ -32,12 +32,15 @@
         limits, the filter and its error, and the form on /custom/.
      N. The share mask: old masks decode unchanged, lazy mode travels.
      O. Settings: one card, and the two stop-on-error controls agree.
-     P. What sets a best (the owner's decisions of 1 November 2026,
+     P. What sets a best, and what a test is made of (the owner's
+        decisions of 1 November 2026,
         engine/test-rules.js): a test typed to its end sets one; an
         early end, a Repeat, a pause, a timed test left idle for its
         last 5 seconds, a test under 10 words, Practice my mistakes, a
         challenge and zen are saved, carry the reason, and set none,
-        and the card says why in place of "Saved to this profile".
+        and the card says why in place of "Saved to this profile". A
+        run keeps its setup, and a word test longer than its list still
+        has every word.
 
    Profiles are only ever touched through /assets/js/profiles.js, the
    same door the site uses.
@@ -653,6 +656,14 @@ console.log("\nP. what sets a best");
   await type(await target(), SLOW);
   await settle();
   chk(await page.textContent("#tt-setup-line") === "10 words · English 1k · expert", "P. a harder rule level is said too", await page.textContent("#tt-setup-line"));
+
+  // A word test longer than its list still gets every word it asks for.
+  await open("/practice/?mode=words&words=1000");
+  const long = (await target()).split(" ");
+  const kinds = new Set(long).size;
+  chk(long.length === 1000 && kinds < 1000 && long.every((w, i) => i === 0 || w !== long[i - 1]),
+    "P. a 1,000-word test on English 1k, a shorter list, has all 1,000 words, the list shuffled again, never a word twice in a row", `${long.length} words, ${kinds} different`);
+  chk(await page.textContent('#tt-live [data-live="time"]') === "1000", "P. and the counter says 1,000 words left", await page.textContent('#tt-live [data-live="time"]'));
 
   // Zen: practice by its mode, and nothing extra stored on the run.
   await open("/practice/?mode=zen");

@@ -71,7 +71,7 @@ function valid(id = "p_keep", name = "Keeper") {
   const p = P.newProfile(name);
   p.id = id;
   p.lifetime.sessions = 17;
-  p.lifetime.bestWpm = 63;
+  p.lifetime.bestTestWpm = 63;
   p.preferences.physicalKeyboard = true;
   return p;
 }
@@ -106,7 +106,7 @@ console.log("\n## A. A null element no longer takes the page down");
   chk(r.ok, "getActive() does not throw on [null, valid]", r.ok ? "" : String(r.e));
   eq(r.ok && r.v && r.v.id, "p_keep", "getActive() returns the real profile, not a fresh default");
   eq(r.ok && r.v && r.v.lifetime.sessions, 17, "the returned profile still carries its history");
-  eq(r.ok && r.v && r.v.lifetime.bestWpm, 63, "and its best wpm");
+  eq(r.ok && r.v && r.v.lifetime.bestTestWpm, 63, "and its best wpm");
 }
 {
   seed([valid(), null], "p_keep");
@@ -333,7 +333,7 @@ console.log("\n## G. Census: who reads the raw storage key");
     "settings-boot.js never reads the raw key; it wipes through clearAllAppData() and reads profiles through getProfiles()");
   const storage = readFileSync(join(ROOT, "src/assets/js/storage.js"), "utf8");
   const guards = (storage.match(/if \(!p \|\| typeof p !== "object"\) continue;/g) || []).length;
-  eq(guards, 5, "all five storage.js migrations skip non-object entries");
+  eq(guards, 6, "all six storage.js migrations skip non-object entries");
 }
 
 function execList(root) {

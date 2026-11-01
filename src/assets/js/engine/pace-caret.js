@@ -107,7 +107,7 @@ export class PaceCaret {
 
    A run the engine flagged as suspect (over 250 wpm; see finish() in
    typing-engine.js) is left out of both, for the same reason it never
-   becomes lifetime.bestWpm: one such run would set a ghost nobody
+   sets a personal best: one such run would set a ghost nobody
    can catch. */
 export function paceTargetWpm(profile, prefs, mode) {
   const kind = (prefs && prefs.paceCaret) || "off";

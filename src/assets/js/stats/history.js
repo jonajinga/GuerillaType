@@ -25,7 +25,7 @@ import { htmlEscape } from "../util/dom.js";
 import { localDayIso } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
-import { setupNote } from "../engine/test-rules.js";
+import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 
 export const PAGE_SIZE = 50;
 export const PRESETS_MAX = 8;
@@ -94,6 +94,11 @@ export function buildRows(sessions) {
       rule: typeof s.rule === "string" ? s.rule : "",
       extras: typeof s.rule === "string" && (s.mode === "time" || s.mode === "words") ? String(s.extras || "") : null,
       noBest: typeof s.noBest === "string" ? s.noBest : "",
+      /* The personal-best key this run could hold (engine/test-rules.js):
+         a test that counted, with its setup kept. Null for practice, for
+         a run that set no best, and for a run from before setups were
+         kept, whose best schema 7 removed. */
+      bestKey: typeof s.rule === "string" && !s.noBest && !s.suspect ? testKey(setupOfRun(s)) : null,
       pb: false,
     };
   });
@@ -101,35 +106,28 @@ export function buildRows(sessions) {
   return rows;
 }
 
-/* The modes whose words come from the word list. Every other mode
-   (quote, lesson, drill, book, custom, idiom, poem, parable) types a
-   text of its own, and the list that happened to be selected at the
-   time is recorded with the run but had nothing to do with it. */
-const LIST_MODES = new Set(["time", "words", "zen", "adaptive", "tape", "tape-zen"]);
-
-/* A best is the fastest clean run of its kind among the runs kept
-   here, where "kind" is mode, length and word list together: a
-   30-second English test and a 60-second one are different records,
-   as they are in the mode-bests panel. The list counts only for the
-   modes that type from it; a quote typed with German selected is the
-   same kind of run as one typed with English selected, and keying it
-   by list split one quote best into two. A flagged run (over 250 wpm)
-   never holds one. A tie goes to the earlier run, as it does
-   everywhere else a best is decided (session-recorder.js replaces a
-   best only on a faster run, and sync/merge.js says the same): the
-   rows arrive newest first, so the order alone would have given it
-   to the later one.
+/* A best is the fastest counted test of its setup among the runs kept
+   here, on the same key as the Personal bests panel (engine/
+   test-rules.js, testKey): length, word list, extras, rules and
+   keyboard layout. A quote's list is not part of it, since its text
+   does not come from the list. Practice, a run that set no best (ended
+   early, paused, repeated and the rest), a flagged run and a run from
+   before setups were kept never hold one. A tie goes to the earlier
+   run, as it does everywhere else a best is decided (session-
+   recorder.js replaces a best only on a faster run, and sync/merge.js
+   says the same): the rows arrive newest first, so the order alone
+   would have given it to the later one.
 
    "Among the runs kept here" is the honest limit. A profile keeps its
-   last thousand runs and its bests separately (profile.modeBests), so
-   a record set further back than that is in the mode-bests panel and
-   not in this table, and the fastest kept run of that kind is marked
-   instead. The badge and the filter say so. */
+   last thousand runs and its bests separately (profile.testBests), so
+   a record set further back than that is in the panel and not in this
+   table, and the fastest kept run of that setup is marked instead. The
+   badge and the filter say so. */
 function markBests(rows) {
   const best = new Map();
   for (const r of rows) {
-    if (r.suspect) continue;
-    const key = `${r.mode}|${r.len}|${LIST_MODES.has(r.mode) ? r.lang : ""}`;
+    const key = r.bestKey;
+    if (!key) continue;
     const cur = best.get(key);
     if (!cur || r.wpm > cur.wpm || (r.wpm === cur.wpm && r.ts < cur.ts)) best.set(key, r);
   }
@@ -286,7 +284,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <label class="history__field"><span>From</span><input type="date" name="from" data-filter="from"></label>
       <label class="history__field"><span>To</span><input type="date" name="to" data-filter="to"></label>
       <label class="history__field"><span>Tag</span><select name="tag" data-filter="tag"><option value="">any</option>${tags.map((t) => `<option value="${htmlEscape(t)}">${htmlEscape(tagLabel(t))}</option>`).join("")}</select></label>
-      <label class="history__field history__field--check" data-tip="The fastest clean run of each mode, length and list among the runs kept here. A best set more than a thousand runs ago is in the mode-bests panel above, not in this table."><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
+      <label class="history__field history__field--check" data-tip="The fastest test of each setup among the runs kept here. A best set more than a thousand runs ago is in Personal bests above, not in this table."><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
       <button type="button" class="btn btn--small btn--ghost" data-history-clear>Clear</button>
     </form>
     <div class="history__presets" data-history-presets>
@@ -400,7 +398,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="r">${Math.round(r.cons)}%</td>
       <td class="r">${r.chars}</td>
       <td class="r history__cs" data-tip="correct / incorrect / extra / missed, as the text stood when the run ended. A run recorded before these were kept says not kept.">${csText}</td>
-      <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest clean run of this mode, length and list among the runs kept here.">best</span>' : ""}</td>
+      <td>${r.pb ? '<span class="history__pb" data-tip="Your fastest test with this setup (length, word list, extras, rules and keyboard layout) among the runs kept here.">best</span>' : ""}</td>
       <td class="history__setup">${r.setup ? htmlEscape(r.setup) : '<span class="muted" data-tip="This run was recorded before its extras and rules were kept.">not kept</span>'}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
     </tr>`;

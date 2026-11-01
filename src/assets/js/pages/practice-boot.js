@@ -9,7 +9,7 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
-import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
+import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
@@ -1273,12 +1273,14 @@ async function buildText() {
     const picker = buildPicker(list, model);
     return picker.next(60);
   }
-  if (state.mode === "zen") return uniformText(list, 50);
+  if (state.mode === "zen") return testText(list, 50);
   state._extras = extrasCode(extrasNow());
-  if (state.mode === "words") return decorated(uniformText(list, state.words));
+  /* Every word the test asks for, the list shuffled again once it runs
+     out (engine/wordpicker.js, testText). */
+  if (state.mode === "words") return decorated(testText(list, state.words));
   // Time mode (on tape too, which is only a way of showing it): a long
   // stream that the engine extends as the cursor nears its end.
-  return decorated(uniformText(list, 80));
+  return decorated(testText(list, 80));
 }
 
 /* This run's own keys: for each expected character, how often it came
@@ -1397,10 +1399,10 @@ function startEngine(target) {
     onChar: onCharShared,
     nextWords: (n) => {
       const list = wordlistCache[state.language];
-      if (list) return decorated(uniformText(list, n));
+      if (list) return decorated(testText(list, n));
       // The list still on its way (a fast start on a slow connection):
       // the run's own words, shuffled, for now.
-      return engine && engine.target ? uniformText(engine.target.split(" "), n) : null;
+      return engine && engine.target ? testText(engine.target.split(" "), n) : null;
     },
   } : {
     onChar: onCharShared,
@@ -2334,8 +2336,7 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newOverallBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
-  else if (meta.newModeBest) notes.push(`New best for this test: ${Math.round(result.wpm)} wpm`);
+  if (meta.newBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
@@ -2865,11 +2866,12 @@ function renderResults(r) {
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
   };
-  const prBadge = meta.newOverallBest
-    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest test yet.">${ICONS.ribbon}New personal best</span>`
-    : meta.newModeBest
-      ? `<span class="results__pr" data-tip="Your fastest test yet of this kind and length.">${ICONS.ribbon}New best for this test</span>`
-      : "";
+  /* One badge (the owner's decision of 1 November 2026): a new best for
+     this setup, the length, word list, extras, rules and keyboard layout
+     together (engine/test-rules.js). */
+  const prBadge = meta.newBest
+    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest test yet with this setup: this length, word list, extras, rules and keyboard layout.">${ICONS.ribbon}New personal best</span>`
+    : "";
   /* A test that set no best says why, and what would set one, in the
      place of "Saved to this profile" (engine/test-rules.js). Practice
      keeps its own words. */

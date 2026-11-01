@@ -165,3 +165,89 @@ export function setupNote(run) {
   if (r.rule !== "standard") parts.push(r.rule);
   return parts.filter(Boolean).join(" · ") || "standard";
 }
+
+/* ── Personal bests, one per setup ───────────────────────────────────
+   profile.testBests holds the best counted test for each setup, under
+   a key that names it whole: kind and length, word list, extras, rule
+   level and keyboard layout (the owner's decisions of 1 November 2026:
+   every rule level and every layout keeps its own bests). A quote's
+   text is not drawn from a list and has no extras, so those two parts
+   are "-" for it:
+
+     time:60|en-1k|-|standard|qwerty
+     words:25|en-5k|pn|assisted|colemak
+     quote:short|-|-|standard|qwerty
+
+   Each value is the whole run that set it, { wpm, acc, raw, cons, at,
+   id }, never the best of each number glued together; sync keeps the
+   faster record per key, and a tie stays with the earlier run. */
+export const QUOTE_LENGTHS = ["short", "medium", "long"];
+
+export function testKey(setup) {
+  const s = setup || {};
+  if (!TEST_MODES.has(s.mode) || s.length == null || s.length === "") return null;
+  const quote = s.mode === "quote";
+  return [
+    `${s.mode}:${s.length}`,
+    quote ? "-" : (s.list || "-"),
+    quote ? "-" : (s.extras || "-"),
+    RULE_WORDS.includes(s.rule) ? s.rule : "standard",
+    s.layout || "qwerty",
+  ].join("|");
+}
+
+export function parseTestKey(key) {
+  const parts = String(key || "").split("|");
+  if (parts.length !== 5) return null;
+  const [kindLength, list, extras, rule, layout] = parts;
+  const at = kindLength.indexOf(":");
+  const mode = kindLength.slice(0, at);
+  const length = kindLength.slice(at + 1);
+  if (at < 1 || !TEST_MODES.has(mode) || !length) return null;
+  return {
+    mode,
+    length: mode === "quote" ? length : Number(length),
+    list: list === "-" ? "" : list,
+    extras: extras === "-" ? "" : extras,
+    rule,
+    layout,
+  };
+}
+
+/* The setup of a stored run, as the key above needs it, or null when
+   the run is not a test or its length is not known. A run recorded
+   before setups were kept has no `rule`; it is read as standard here,
+   but such a run never reaches testBests (the recorder only files a
+   run it has just written, and History leaves them out). */
+export function setupOfRun(run) {
+  const r = run || {};
+  if (!TEST_MODES.has(r.mode)) return null;
+  let length = null;
+  if (r.mode === "time") length = Number(r.duration) > 0 ? Number(r.duration) : null;
+  else if (r.mode === "words") {
+    const m = /^w:(\d+)$/.exec(r.len || "");
+    length = m ? Number(m[1]) : (r.link && Number(r.link.words) > 0 ? Number(r.link.words) : null);
+  } else {
+    const m = /^q:([a-z]+)$/.exec(r.len || "");
+    length = m ? m[1] : null;
+  }
+  if (length == null) return null;
+  return {
+    mode: r.mode,
+    length,
+    list: r.mode === "quote" ? "" : (r.lang || ""),
+    extras: r.mode === "quote" ? "" : (r.extras || ""),
+    rule: RULE_WORDS.includes(r.rule) ? r.rule : "standard",
+    layout: r.layout || "qwerty",
+  };
+}
+
+/* The lifetime best: the fastest counted test of any setup, and the
+   best accuracy of a counted test. Kept in lifetime under names of
+   their own (bestTestWpm, bestTestAcc), so nothing an older build
+   writes (it wrote bestWpm and bestAccuracy from any run) can stand in
+   for them. */
+export function lifetimeBest(profile) {
+  const lt = (profile && profile.lifetime) || {};
+  return { wpm: Number(lt.bestTestWpm) || 0, acc: Number(lt.bestTestAcc) || 0 };
+}

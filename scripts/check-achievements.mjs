@@ -176,6 +176,9 @@ console.log("\nH. a run that is not a test earns no best and no speed badge");
   p = profiles.getActive();
   chk(!p.sessions[0].noBest && bestOf(p) !== none, "the same test typed to its end sets a best", bestOf(p));
   chk(["pr-time-300", "endurance-5", "wpm-60", "sustain-60-500"].every((id) => p.achievements.includes(id)), "and earns Five-minute PR, Five-minute mile and the speed badges", ["pr-time-300", "endurance-5", "wpm-60", "sustain-60-500"].filter((id) => !p.achievements.includes(id)).join(",") || "all four");
+  chk(Object.keys(p.testBests || {}).some((k) => k.startsWith("time:300|")) && !("modeBests" in p), "the personal-best badges read the bests per setup (testBests), not the old mode bests", Object.keys(p.testBests || {}).join());
+  const kept = evaluate({ achievements: ["pr-time-60", "all-time-prs", "wpm-100"], testBests: {}, lifetime: {}, sessions: [], daily: {} }, null);
+  chk(["pr-time-60", "all-time-prs", "wpm-100"].every((id) => kept.unlocked.includes(id)), "a badge earned under the old bests is kept, though those bests are gone", kept.unlocked.join(","));
 }
 
 console.log("\nF. in a browser: runs ended early are held to the minimum");

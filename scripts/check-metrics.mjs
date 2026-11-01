@@ -335,18 +335,18 @@ console.log("\n## The engine on the reviewed cases");
 console.log("\n## History rows, filters, CSV, histogram (node side)");
 {
   const sessions = [
-    { id: "a", at: "2026-03-01T10:00:00.000Z", mode: "time", duration: 30, wpm: 60, raw: 65, acc: 97, cons: 70, chars: 300, correctChars: 290, errors: 10, lang: "en-1k", cs: [290, 5, 2, 3], link: { dur: 30 } },
-    { id: "b", at: "2026-03-02T10:00:00.000Z", mode: "time", duration: 30, wpm: 70, raw: 75, acc: 98, cons: 72, chars: 350, correctChars: 340, errors: 10, lang: "en-1k" },
-    { id: "c", at: "2026-03-03T10:00:00.000Z", mode: "words", wpm: 50, raw: 55, acc: 95, cons: 60, chars: 250, correctChars: 240, errors: 10, lang: "de-1k", link: { words: 50 } },
-    { id: "d", at: "2026-03-04T10:00:00.000Z", mode: "time", duration: 60, wpm: 300, raw: 310, acc: 99, cons: 90, chars: 1500, correctChars: 1490, errors: 10, lang: "en-1k", suspect: true },
-    { id: "e", at: "2026-03-05T10:00:00.000Z", mode: "quote", wpm: 55, raw: 60, acc: 96, cons: 65, chars: 120, correctChars: 115, errors: 5, lang: "en" },
+    { id: "a", at: "2026-03-01T10:00:00.000Z", mode: "time", duration: 30, wpm: 60, raw: 65, acc: 97, cons: 70, chars: 300, correctChars: 290, errors: 10, lang: "en-1k", rule: "standard", cs: [290, 5, 2, 3], link: { dur: 30 } },
+    { id: "b", at: "2026-03-02T10:00:00.000Z", mode: "time", duration: 30, wpm: 70, raw: 75, acc: 98, cons: 72, chars: 350, correctChars: 340, errors: 10, lang: "en-1k", rule: "standard" },
+    { id: "c", at: "2026-03-03T10:00:00.000Z", mode: "words", wpm: 50, raw: 55, acc: 95, cons: 60, chars: 250, correctChars: 240, errors: 10, lang: "de-1k", rule: "standard", link: { words: 50 } },
+    { id: "d", at: "2026-03-04T10:00:00.000Z", mode: "time", duration: 60, wpm: 300, raw: 310, acc: 99, cons: 90, chars: 1500, correctChars: 1490, errors: 10, lang: "en-1k", rule: "standard", suspect: true },
+    { id: "e", at: "2026-03-05T10:00:00.000Z", mode: "quote", wpm: 55, raw: 60, acc: 96, cons: 65, chars: 120, correctChars: 115, errors: 5, lang: "en", rule: "standard", len: "q:short" },
   ];
   const rows = buildRows(sessions);
   chk(rows.length === 5, "one row per session");
   chk(rows.find((r) => r.id === "b").pb && !rows.find((r) => r.id === "a").pb, "the faster 30 s run is the best, the slower is not");
   chk(rows.find((r) => r.id === "c").pb && rows.find((r) => r.id === "e").pb, "a different mode or length is its own record");
   chk(!rows.find((r) => r.id === "d").pb, "a flagged run never holds a best");
-  chk(rows.find((r) => r.id === "a").len === "d:30" && rows.find((r) => r.id === "c").len === "w:50" && rows.find((r) => r.id === "e").len === "", "length keys: seconds, words, or none");
+  chk(rows.find((r) => r.id === "a").len === "d:30" && rows.find((r) => r.id === "c").len === "w:50" && rows.find((r) => r.id === "e").len === "q:short", "length keys: seconds, words, or a quote's length");
   chk(rows.find((r) => r.id === "b").cs === null, "a session without cs is carried, not dropped");
   chk(applyFilter(rows, { mode: "time" }).length === 3, "filter by mode");
   chk(applyFilter(rows, { lang: "de-1k" }).length === 1, "filter by list");
@@ -372,7 +372,7 @@ console.log("\n## History rows, filters, CSV, histogram (node side)");
 
 console.log("\n## History: the reviewed cases");
 {
-  const S = (id, at, over) => ({ id, at, mode: "time", duration: 30, wpm: 60, raw: 62, acc: 97, cons: 70, chars: 300, correctChars: 290, errors: 10, lang: "en-1k", ...over });
+  const S = (id, at, over) => ({ id, at, mode: "time", duration: 30, wpm: 60, raw: 62, acc: 97, cons: 70, chars: 300, correctChars: 290, errors: 10, lang: "en-1k", rule: "standard", ...over });
   // Length sorts by number, seconds before words, and rows with no length go last both ways.
   const lens = buildRows([
     S("a", "2026-03-01T00:00:00Z", { duration: 120, link: { dur: 120 } }),
@@ -394,13 +394,28 @@ console.log("\n## History: the reviewed cases");
   chk(tie.find((r) => r.id === "old").pb && !tie.find((r) => r.id === "new").pb, "a tie for a best goes to the earlier run, as on the results card");
   // The word list is part of a best only where the text came from it.
   const q = buildRows([
-    S("q1", "2026-03-01T00:00:00Z", { mode: "quote", duration: null, wpm: 90, lang: "en-1k" }),
-    S("q2", "2026-03-02T00:00:00Z", { mode: "quote", duration: null, wpm: 60, lang: "de-1k" }),
+    S("q1", "2026-03-01T00:00:00Z", { mode: "quote", duration: null, wpm: 90, lang: "en-1k", len: "q:short" }),
+    S("q2", "2026-03-02T00:00:00Z", { mode: "quote", duration: null, wpm: 60, lang: "de-1k", len: "q:short" }),
     S("t1", "2026-03-03T00:00:00Z", { wpm: 90, lang: "en-1k" }),
     S("t2", "2026-03-04T00:00:00Z", { wpm: 60, lang: "de-1k" }),
   ]);
   chk(q.find((r) => r.id === "q1").pb && !q.find((r) => r.id === "q2").pb, "two quotes typed under different lists are one kind of run: one best");
   chk(q.find((r) => r.id === "t1").pb && q.find((r) => r.id === "t2").pb, "two timed tests under different lists are two kinds: two bests");
+  /* The rest of the setup splits a best too, on the Personal bests
+     panel's own key (engine/test-rules.js); a run that set no best, or
+     one recorded before setups were kept, holds none. */
+  const split = buildRows([
+    S("s1", "2026-03-01T00:00:00Z", { wpm: 80 }),
+    S("s2", "2026-03-02T00:00:00Z", { wpm: 70, extras: "p" }),
+    S("s3", "2026-03-03T00:00:00Z", { wpm: 75, rule: "assisted" }),
+    S("s4", "2026-03-04T00:00:00Z", { wpm: 72, layout: "dvorak" }),
+    S("s5", "2026-03-05T00:00:00Z", { wpm: 90, noBest: "early" }),
+    S("s6", "2026-03-06T00:00:00Z", { wpm: 95, rule: undefined }),
+    S("s7", "2026-03-07T00:00:00Z", { mode: "zen", duration: null, wpm: 99 }),
+  ]);
+  const pbOf = (id) => split.find((r) => r.id === id).pb;
+  chk(["s1", "s2", "s3", "s4"].every(pbOf), "extras, the rule level and the keyboard layout each keep a best of their own", split.filter((r) => r.pb).map((r) => r.id).join());
+  chk(!pbOf("s5") && !pbOf("s6") && !pbOf("s7"), "a run that set no best, a run from before setups were kept, and practice hold none", JSON.stringify(split.map((r) => [r.id, r.pb])));
   // Spreadsheet formulas are neutralised; numbers are not touched.
   const evil = toCsv([{ ...cs[0], mode: "-1-1", lang: "=HYPERLINK(\"https://x.invalid/?\"&A2,\"x\")", layout: "@SUM(1+1)", id: "+cmd", wpm: -3 }]).split("\r\n")[1];
   chk(evil.startsWith("'+cmd,") && evil.includes(",'-1-1,") && evil.includes("\"'=HYPERLINK(") && evil.includes(",'@SUM(1+1),") && evil.includes(",-3,"), "CSV text that a spreadsheet would run as a formula starts with an apostrophe; a negative number stays a number", evil.slice(0, 160));

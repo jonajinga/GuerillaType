@@ -121,8 +121,10 @@ function paintNumbers(model) {
 
   const pb = byRole("pb");
   if (pb && model.pb) {
-    // The results card's words, in sentence case like the rest of the look.
-    pb.textContent = model.pb === 2 ? "New personal best" : "New best for this test";
+    /* The results card's words, in sentence case like the rest of the
+       look. One badge (the owner's decision of 1 November 2026): an
+       older link may say 1, which meant a best for its kind and length. */
+    pb.textContent = "New personal best";
     pb.hidden = false;
   }
   const ok = byRole("ok");

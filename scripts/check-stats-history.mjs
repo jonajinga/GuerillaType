@@ -181,7 +181,7 @@ await p.click("#history-root [data-history-clear]");
 await p.check("#history-root [data-filter=\"pb\"]");
 g = await read();
 const pbCount = Number((g.count.match(/^(\d+) of/) || [])[1]);
-chk(pbCount > 0 && pbCount <= 30 && g.pbs === Math.min(50, pbCount), "personal bests only: one per mode, length and list", g.count);
+chk(pbCount > 0 && pbCount <= 30 && g.pbs === Math.min(50, pbCount), "personal bests only: one per setup, from the runs that kept one", g.count);
 await p.waitForFunction(() => document.querySelectorAll("#history-root [data-histogram] rect").length > 0, null, { timeout: 10000 }).catch(() => {});
 g = await read();
 chk(g.bars >= 1, "the histogram follows the filter", String(g.bars));
@@ -335,6 +335,58 @@ const a11y = await p.evaluate(() => {
 });
 chk(a11y.buttons === 12, "twelve sortable headers, each a real button (Setup is the twelfth)", String(a11y.buttons));
 chk(a11y.labelled && a11y.nav && a11y.live, "fields are labelled, the pager is a nav, the count is a live region");
+
+console.log("\n## Personal bests: one per setup, by kind and length, named in words");
+{
+  const K = (kl, list, extras, rule, layout) => `${kl}|${list}|${extras}|${rule}|${layout}`;
+  const rec = (wpm, at) => ({ wpm, acc: 96, raw: wpm + 3, cons: 80, at, id: "s_" + wpm });
+  const bests = {
+    [K("time:120", "en-1k", "-", "standard", "qwerty")]: rec(61, "2026-10-03T10:00:00.000Z"),
+    [K("time:15", "en-1k", "-", "standard", "qwerty")]: rec(88, "2026-10-01T10:00:00.000Z"),
+    [K("time:60", "en-5k", "pn", "assisted", "qwerty")]: rec(70, "2026-10-02T10:00:00.000Z"),
+    [K("time:60", "en-1k", "-", "standard", "qwerty")]: rec(74, "2026-10-02T11:00:00.000Z"),
+    [K("words:25", "en-1k", "p", "expert", "qwerty")]: rec(66, "2026-10-04T10:00:00.000Z"),
+    [K("quote:long", "-", "-", "standard", "qwerty")]: rec(58, "2026-10-05T10:00:00.000Z"),
+    [K("quote:short", "-", "-", "standard", "qwerty")]: rec(64, "2026-10-06T10:00:00.000Z"),
+  };
+  const panel = async (testBests, extra = {}) => {
+    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await p.evaluate(() => localStorage.clear());
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await p.evaluate(async ({ testBests, extra }) => {
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((x) => { x.testBests = testBests; x.lifetime = { ...(x.lifetime || {}), sessions: 3, bestTestWpm: 88, bestTestAcc: 99 }; Object.assign(x, extra); return x; });
+    }, { testBests, extra });
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await p.waitForSelector("#mode-bests", { timeout: 15000 });
+    await p.waitForTimeout(300);
+    return p.evaluate(() => ({
+      title: (document.querySelector("#personal-bests h2") || {}).textContent || "",
+      groups: [...document.querySelectorAll("#mode-bests .mode-bests__group")].map((g) => ({
+        kind: g.querySelector(".mode-bests__kind").textContent.trim(),
+        labels: [...g.querySelectorAll(".mode-best__label")].map((e) => e.textContent.trim()),
+        wpms: [...g.querySelectorAll(".mode-best__wpm")].map((e) => parseInt(e.textContent, 10)),
+        more: [...g.querySelectorAll(".mode-best__more")].map((e) => e.textContent.trim()),
+      })),
+      empty: document.getElementById("mode-bests").classList.contains("stats-empty") ? document.getElementById("mode-bests").textContent.trim() : "",
+      tiles: [document.querySelector('[data-tile="bestWpm"]').textContent, document.querySelector('[data-tile="bestAcc"]').textContent],
+    }));
+  };
+  let v = await panel(bests);
+  chk(v.title === "Personal bests", "the panel is called Personal bests", v.title);
+  chk(JSON.stringify(v.groups.map((g) => g.kind)) === JSON.stringify(["Timed tests", "Word tests", "Quotes"]), "grouped by kind: timed, words, quotes", JSON.stringify(v.groups.map((g) => g.kind)));
+  const timed = v.groups[0] || { labels: [] };
+  chk(JSON.stringify(timed.labels) === JSON.stringify(["15 seconds · English 1k", "60 seconds · English 1k", "60 seconds · English 5k · punctuation and numbers · assisted", "120 seconds · English 1k"]),
+    "ordered by length (15 before 120), each named in words, the rules only when not standard", JSON.stringify(timed.labels));
+  chk(JSON.stringify((v.groups[1] || {}).labels) === JSON.stringify(["25 words · English 1k · punctuation · expert"]), "a word test with its extras and rule level", JSON.stringify((v.groups[1] || {}).labels));
+  chk(JSON.stringify((v.groups[2] || {}).labels) === JSON.stringify(["Short quote", "Long quote"]), "quotes from short to long, with no word list", JSON.stringify((v.groups[2] || {}).labels));
+  chk(JSON.stringify(timed.wpms) === JSON.stringify([88, 74, 70, 61]) && /^raw 91 wpm · consistency 80%$/.test((timed.more || [])[0] || ""), "with speed, accuracy, raw and consistency", JSON.stringify([timed.wpms, timed.more && timed.more[0]]));
+  chk(v.tiles[0] === "88" && v.tiles[1] === "99%", "the best speed and accuracy tiles are the counted tests' own", JSON.stringify(v.tiles));
+  v = await panel({ ...bests, [K("time:60", "en-1k", "-", "standard", "dvorak")]: rec(52, "2026-10-07T10:00:00.000Z") });
+  chk(v.groups[0].labels.some((l) => /Dvorak$/.test(l)) && v.groups[0].labels.every((l) => / · [^·]+$/.test(l)), "with bests on two keyboard layouts, each names its layout", JSON.stringify(v.groups[0].labels));
+  v = await panel({}, { modeBests: { "time:60": { wpm: 150, acc: 99, at: "2026-01-01T00:00:00.000Z" } } });
+  chk(v.groups.length === 0 && /^No personal bests yet\./.test(v.empty), "with none it says how one is set, and old mode bests are not shown", v.empty);
+}
 
 console.log("\n## Empty profile");
 await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });

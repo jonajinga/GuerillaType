@@ -1,4 +1,4 @@
-import { read, write, writeText, getMeta, setMeta, getDeviceId, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
@@ -117,7 +117,10 @@ export function newProfile(name = "Default") {
     preferences: { ...DEFAULT_PREFERENCES },
     lifetime: {
       sessions: 0, chars: 0, correctChars: 0, totalMs: 0,
-      bestWpm: 0, bestAccuracy: 0, streakDays: 0, lastDay: null,
+      /* The fastest counted test of any setup, and the best accuracy of
+         one (engine/test-rules.js). Schema 7 removed the old bestWpm and
+         bestAccuracy, which any run could set. */
+      bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null,
     },
     perKey: {},
     perBigram: {},
@@ -134,14 +137,17 @@ export function newProfile(name = "Default") {
     sessionsByLesson: {},
     bookProgress: {},
     corpusProgress: {},
-    // These three used to be created lazily at their write sites
-    // (session-recorder for the first two, the game boots for the
-    // third) and were absent here, so every reader defended with
-    // "|| {}". Merging can't reason about a field that may or may not
-    // exist, so the shape is declared in one place. See storage.js
-    // migrateV4ToV5, which backfills them for existing profiles.
-    modeBests: {},
+    // These used to be created lazily at their write sites
+    // (session-recorder, the game boots) and were absent here, so every
+    // reader defended with "|| {}". Merging can't reason about a field
+    // that may or may not exist, so the shape is declared in one place.
+    // See storage.js migrateV4ToV5, which backfills them for existing
+    // profiles.
     missedWordsPeak: 0,
+    /* Schema 7: personal bests, one per test setup, keyed by
+       engine/test-rules.js testKey(). It replaces modeBests, which
+       schema 7 removed for everyone (storage.js migrateV6ToV7). */
+    testBests: {},
     gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
     // Schema 6. Both used to be device-wide localStorage keys shared by
     // every profile: tt:lesson-best-<n> and tt:collections.
@@ -582,6 +588,10 @@ export function upgradeProfile(p) {
   out.preferences = { ...fresh.preferences, ...(p.preferences || {}) };
   out.lifetime = { ...fresh.lifetime, ...(p.lifetime || {}) };
   out.gameStats = { ...fresh.gameStats, ...(p.gameStats || {}) };
+  /* A backup or a device from before schema 7 still has the old bests;
+     they were removed for everyone, and an import must not bring them
+     back (storage.js migrateV6ToV7). */
+  clearOldBests(out);
   out.version = SCHEMA_VERSION;
   return out;
 }

@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## A test of our own: a personal best only from a test typed to its end (2026-11-01)
+## A test of our own: bests only from real tests, one for each setup (2026-11-01)
 
 - A timed, word or quote test chosen in the mode bar is a test. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward stats, XP and streaks as before, and never sets a personal best.
 - A test sets a personal best only when it reaches its own end and is at least 15 seconds or 10 words long (a quote may be any length). A test ended early is still saved once it has 20 keystrokes and 5 seconds of typing, but it sets no best and earns no speed achievement. A 60-second test ended after six seconds used to be called a new personal best for 60 seconds.
@@ -28,6 +28,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Every run now keeps its whole setup: besides its word list and keyboard layout, its punctuation and numbers, and its rules, as one of four words: standard, assisted (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode on), expert or master.
 - The results card says what the run was, in words: "60 seconds · English 1k · punctuation", with the rules when they are not standard. It used to say "time · 60s · en-1k".
 - History on the stats page has a Setup column, and its CSV adds punctuation, numbers, rules and why a run set no best. A run from before says its setup was not kept.
+- Each setup keeps its own personal best: the length, word list, punctuation and numbers, rules and keyboard layout together. A test on English 5k with punctuation no longer shares a best with one on English 1k, and an assisted test no longer shares one with a standard test.
+- Every old personal best was removed, for every profile, and bests start fresh. The old ones were kept by mode and length alone, and runs that were not tests could set them. The best speed and best accuracy on the stats page now come from tests that could set a best. Achievements already earned stay, and so do lesson and challenge bests.
+- The results card has one badge, "New personal best", for the run's setup. "New best for this test" is gone, and a shared run's page says "New personal best" too.
+- The stats page's Personal bests panel lists the bests by kind (timed tests, word tests, quotes), ordered by length, so 15 seconds comes before 120, each named in words, with raw speed and consistency. History marks a run "best" on the same setup.
+- Speed achievements ("Hit 50 wpm in a test") go by the fastest test that could set a best. The accuracy achievements still count any run.
+- A word test longer than its list repeats the list in a new order: a 1,000-word test on English 1k has 1,000 words, where it had the list's 824.
+- A public profile, for those who turn it on, shows the fastest standard, expert or master best for each timed and word length; an assisted best is left out.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 

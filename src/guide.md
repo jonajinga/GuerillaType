@@ -75,6 +75,8 @@ A timed, word or quote test chosen in the mode bar is a test, and a test keeps a
 
 A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
 
+Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of four words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
+
 ### Time
 
 Type for a fixed duration: 15, 30, 60 or 120 seconds, or a custom length from 5 to 3,600 seconds. The most common test format. Words come from your current language list (default: English 1k common words).
@@ -274,7 +276,7 @@ The [stats page](/stats/) summarizes everything you've typed.
 
 ### Lifetime tiles
 
-Total runs completed, best speed, best accuracy, current daily streak.
+Total runs completed, best speed and best accuracy (of tests that could set a personal best), current daily streak.
 
 ### Daily activity grid
 
@@ -300,7 +302,7 @@ Top-12 horizontal bar chart sorted by average key-down time. The keys to focus o
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
 - **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
 - **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Reset** clears the list.
-- **Achievements** and **personal bests by mode.**
+- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests and quotes, and ordered by length.
 
 ### Run detail
 
@@ -468,7 +470,7 @@ All confirmation prompts use the styled modal system (focus-trapped, theme-aware
 Multiple profiles per device. Each profile has its own:
 
 - Settings (theme, layout, language, freedom, cursor style)
-- Lifetime totals (runs, characters, time, best speed, streaks)
+- Lifetime totals (runs, characters, time, best speed, streaks), and a personal best for each setup
 - Per-key and per-bigram timing model
 - Run history (last 1,000)
 - Daily activity buckets

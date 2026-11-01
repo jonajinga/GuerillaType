@@ -247,7 +247,9 @@ function paintYouSummary() {
     if (streak > 0) parts.push(`${streak}-day streak`);
     const xp = Number(lt.xp) || 0;
     if (xp > 0) parts.push(`level ${levelFor(xp).level.toLocaleString()}`);
-    const best = Math.round(lt.bestWpm || 0);
+    /* The fastest counted test (engine/test-rules.js); schema 7 removed
+       the old lifetime best, which any run could set. */
+    const best = Math.round(lt.bestTestWpm || 0);
     if (best > 0) parts.push(`best ${best} wpm`);
   }
   const text = parts.join(", ");

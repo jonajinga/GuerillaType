@@ -598,12 +598,17 @@
           if ((saved.p || saved.n) && mode !== "zen") return;
           var n = mode === "time" ? 80 : mode === "zen" ? 50 : set.words;
           if (!(n > 0)) return;
-          var words = "{{ practiceShell.firstWords }}".split(" ");
-          for (var k = words.length - 1; k > 0; k--) {
-            var j = Math.floor(Math.random() * (k + 1)), tmp = words[k];
-            words[k] = words[j]; words[j] = tmp;
+          /* The list shuffled, and shuffled again once it runs out, so a
+             test gets every word it asks for (wordpicker.js testText). */
+          var pool = "{{ practiceShell.firstWords }}".split(" "), words = [];
+          while (words.length < n) {
+            for (var k = pool.length - 1; k > 0; k--) {
+              var j = Math.floor(Math.random() * (k + 1)), tmp = pool[k];
+              pool[k] = pool[j]; pool[j] = tmp;
+            }
+            if (words.length && pool.length > 1 && pool[0] === words[words.length - 1]) { tmp = pool[0]; pool[0] = pool[1]; pool[1] = tmp; }
+            for (var m = 0; m < pool.length && words.length < n; m++) words.push(pool[m]);
           }
-          words = words.slice(0, n);
           draw(words.join(" "), tape ? "tt-text--tape" : "", "", mode);
           window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
           listen();

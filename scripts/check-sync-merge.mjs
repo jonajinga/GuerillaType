@@ -25,13 +25,13 @@ const eq = (a, b, msg) => assert.deepEqual(clone(a), clone(b), msg);
 
 function blank(id = "11111111-2222-4333-8444-555555555555", name = "Default") {
   return {
-    version: 6, id, name, createdAt: "2026-01-01T00:00:00.000Z",
+    version: 7, id, name, createdAt: "2026-01-01T00:00:00.000Z",
     settings: { layout: "qwerty", language: "en-1k" },
     preferences: { soundTheme: "off", physicalKeyboard: false },
-    lifetime: { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestWpm: 0, bestAccuracy: 0, streakDays: 0, lastDay: null },
+    lifetime: { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null },
     perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {},
     missedWords: {}, missedWordsPeak: 0, sessions: [], daily: {}, hourly: {},
-    achievements: [], modeBests: {}, challengeBests: {}, lessonBests: {}, lessonResults: [],
+    achievements: [], testBests: {}, challengeBests: {}, lessonBests: {}, lessonResults: [],
     sessionsByLesson: {}, bookProgress: {}, corpusProgress: {},
     gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
     collections: [],
@@ -50,7 +50,10 @@ function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 300
   const stamp = at || `${day}T${hour}:00:${String(seq++ % 60).padStart(2, "0")}.000Z`;
   p.sessions.unshift({ id: `s_${dev.id}_${seq}`, at: stamp, mode: "time", wpm, acc, chars, correctChars: chars - 3, ms, suspect: false });
   p.lifetime.sessions += 1; p.lifetime.chars += chars; p.lifetime.correctChars += chars - 3; p.lifetime.totalMs += ms;
-  p.lifetime.bestWpm = Math.max(p.lifetime.bestWpm, wpm); p.lifetime.bestAccuracy = Math.max(p.lifetime.bestAccuracy, acc);
+  p.lifetime.bestTestWpm = Math.max(p.lifetime.bestTestWpm, wpm); p.lifetime.bestTestAcc = Math.max(p.lifetime.bestTestAcc, acc);
+  // The setup's personal best, as the recorder keeps it (engine/test-rules.js).
+  const bk = "time:30|en-1k|-|standard|qwerty";
+  if (!p.testBests[bk] || wpm > p.testBests[bk].wpm) p.testBests[bk] = { wpm, acc, raw: wpm + 2, cons: 80, at: stamp, id: `s_${dev.id}_${seq}` };
   const d = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 }; d.sessions++; d.timeMs += ms; d.chars += chars; p.daily[day] = d;
   // XP the way session-recorder.js adds it: only when there is some, so
   // a day and a lifetime that never earned any have no `xp` key at all.
@@ -177,7 +180,7 @@ test("a contribution is never negative, even from totals somebody edited by hand
   assert.equal(ownOf(a.p).daily["2026-03-01"].chars, 0);
 });
 
-test("lifetime bests are the best anywhere; the streak is recomputed across devices", () => {
+test("lifetime bests of counted tests are the best anywhere; the streak is recomputed across devices", () => {
   // Laptop Monday and Tuesday, phone Wednesday. Each alone thinks the
   // streak broke; together it is three days.
   const laptop = type(type(device("devA"), { day: "2026-03-02", wpm: 80, acc: 95 }), { day: "2026-03-03", wpm: 70 });
@@ -185,8 +188,8 @@ test("lifetime bests are the best anywhere; the streak is recomputed across devi
   catchUp(laptop, [upload(phone)]);
   assert.equal(laptop.p.lifetime.streakDays, 3);
   assert.equal(laptop.p.lifetime.lastDay, "2026-03-04");
-  assert.equal(laptop.p.lifetime.bestWpm, 80);
-  assert.equal(laptop.p.lifetime.bestAccuracy, 99);
+  assert.equal(laptop.p.lifetime.bestTestWpm, 80);
+  assert.equal(laptop.p.lifetime.bestTestAcc, 99);
   eq(recomputeStreak({ "2026-03-01": { sessions: 1 }, "2026-03-02": { sessions: 1 }, "2026-03-05": { sessions: 1 }, "2026-03-06": { sessions: 1 } }),
     { streakDays: 2, lastDay: "2026-03-06" });
 });
@@ -396,6 +399,45 @@ test("a run's setup and its reason for no best travel with it, untouched by a fo
   eq(again.sessions, a.p.sessions, "a second fold changes nothing");
 });
 
+test("personal bests per setup: the faster whole run per key, across devices", () => {
+  const a = device("devA"), b = device("devB");
+  const k60 = "time:60|en-1k|-|standard|qwerty", k60p = "time:60|en-1k|p|standard|qwerty", kq = "quote:short|-|-|assisted|dvorak";
+  a.p.testBests = { [k60]: { wpm: 80, acc: 96, raw: 82, cons: 78, at: "2026-03-02T10:00:00.000Z", id: "s_a1" }, [k60p]: { wpm: 61, acc: 95, raw: 63, cons: 75, at: "2026-03-02T11:00:00.000Z", id: "s_a2" } };
+  b.p.testBests = { [k60]: { wpm: 84, acc: 94, raw: 86, cons: 70, at: "2026-03-03T10:00:00.000Z", id: "s_b1" }, [kq]: { wpm: 66, acc: 99, raw: 67, cons: 81, at: "2026-03-01T10:00:00.000Z", id: "s_b2" } };
+  const ba = upload(a), bb = upload(b);
+  eq(ba.testBests, a.p.testBests, "a blob carries the bests per setup");
+  catchUp(a, [bb]); catchUp(b, [ba]);
+  eq(a.p.testBests[k60], b.p.testBests[k60], "both devices keep the same record for a setup");
+  assert.equal(a.p.testBests[k60].id, "s_b1", "the faster run, whole");
+  assert.equal(a.p.testBests[k60p].wpm, 61, "a setup only one device has comes across");
+  assert.equal(a.p.testBests[kq].wpm, 66);
+  eq(comparable(a.p).testBests, comparable(b.p).testBests, "convergent");
+  eq(mergeRemote(a.p, [bb], { deviceId: "devA" }).testBests, a.p.testBests, "idempotent");
+});
+
+test("the old bests never come back: not from an old device's blob, nor from what an old tab wrote here", () => {
+  /* Schema 7 removed modeBests and the lifetime best speed and accuracy
+     for everyone. A device still on the old build uploads them (`best`,
+     `modeBests`) and may have written them into this browser's profile
+     from a tab that was open across the deploy. */
+  const a = type(device("devA"), { day: "2026-03-05", wpm: 61, acc: 95 });
+  a.p.modeBests = { "time:60": { wpm: 190, acc: 100, at: "2026-01-01T00:00:00.000Z" } };
+  a.p.lifetime.bestWpm = 190; a.p.lifetime.bestAccuracy = 100;
+  const old = { ...upload(type(device("devOld"), { day: "2026-03-04", wpm: 50, acc: 90 })) };
+  delete old.testBest; delete old.testBests;
+  old.best = { bestWpm: 210, bestAccuracy: 100 };
+  old.modeBests = { "time:15": { wpm: 210, acc: 100, at: "2026-01-02T00:00:00.000Z" } };
+  catchUp(a, [old]);
+  assert.ok(!("modeBests" in a.p), "no mode bests after a fold, from either side");
+  assert.ok(!("bestWpm" in a.p.lifetime) && !("bestAccuracy" in a.p.lifetime), "and no old lifetime best");
+  assert.equal(a.p.lifetime.bestTestWpm, 61, "the lifetime best is the counted tests' own");
+  assert.equal(a.p.lifetime.bestTestAcc, 95);
+  const blob = upload(a);
+  assert.ok(!("modeBests" in blob) && !("best" in blob), "and a blob no longer carries them");
+  const restored = mergeSnapshot(blank(), { ...clone(a.p), modeBests: { "time:60": { wpm: 300 } }, lifetime: { ...a.p.lifetime, bestWpm: 300 } });
+  assert.ok(!("modeBests" in restored) && !("bestWpm" in restored.lifetime), "nor does a backup file that has them");
+});
+
 test("a personal best is one whole run, never the best wpm glued to the best accuracy", () => {
   const x = { "time:60": { wpm: 80, acc: 97, at: "2026-03-02T10:00:00.000Z" } };
   const y = { "time:60": { wpm: 70, acc: 99, at: "2026-03-03T10:00:00.000Z" }, "time:30": { wpm: 55, acc: 90, at: "2026-03-01T00:00:00.000Z" } };
@@ -559,7 +601,7 @@ test("a backup that holds more than the browser restores the difference", () => 
   const restored = mergeSnapshot(blank(), backup);
   assert.equal(restored.lifetime.chars, 150);
   assert.equal(restored.lifetime.sessions, 2);
-  assert.equal(restored.lifetime.bestWpm, 72);
+  assert.equal(restored.lifetime.bestTestWpm, 72);
   assert.equal(restored.lifetime.streakDays, 2);
   assert.equal(restored.sessions.length, 2);
   eq(restored.daily, backup.daily);
@@ -582,7 +624,7 @@ test("a backup imported into a SYNCING profile joins its history and leaves the 
   eq(ownOf(merged), ownOf(before), "what this device would upload as its own has not grown");
   // History and bests are not sums, so they join as they always do.
   assert.equal(merged.sessions.length, 4);
-  assert.equal(merged.lifetime.bestWpm, 99);
+  assert.equal(merged.lifetime.bestTestWpm, 99);
 });
 
 test("a quote re-typed after a reset survives a faster record from before it on another device", () => {

@@ -215,21 +215,29 @@ console.log("\n## E. The public summary");
   daily[dayOff(now, -365)] = { sessions: 9, timeMs: 1, chars: 1 };
   daily[dayOff(now, 1)] = { sessions: 9, timeMs: 1, chars: 1 };
   daily[dayOff(now, -5)] = { sessions: 0, timeMs: 0, chars: 0 };
-  const modeBests = {
-    "time:60": { wpm: 81.25, acc: 97.4, at: "x" },
-    "time:15": { wpm: 90, acc: 95, at: "x" },
-    "words:50": { wpm: 77, acc: 99, at: "x" },
-    "quote:short": { wpm: 70, acc: 96, at: "x" },
+  /* Bests per setup (engine/test-rules.js): several setups at one
+     length, an assisted one, a quote, and keys that are not a timed or
+     word test of up to four digits. */
+  const k = (kl, rule = "standard", list = "en-1k", extras = "-", layout = "qwerty") => `${kl}|${list}|${extras}|${rule}|${layout}`;
+  const testBests = {
+    [k("time:60")]: { wpm: 81.25, acc: 97.4, at: "2026-06-01T00:00:00.000Z" },
+    [k("time:60", "expert", "en-5k", "p")]: { wpm: 70, acc: 99, at: "2026-06-02T00:00:00.000Z" },
+    [k("time:60", "assisted")]: { wpm: 120, acc: 99, at: "2026-06-03T00:00:00.000Z" },
+    [k("time:15")]: { wpm: 90, acc: 95, at: "x" },
+    [k("words:50", "standard", "en-1k", "-", "dvorak")]: { wpm: 77, acc: 99, at: "x" },
+    "quote:short|-|-|standard|qwerty": { wpm: 70, acc: 96, at: "x" },
+    [k("time:9999")]: { wpm: 10, acc: 50 },
+    [k("time:12345")]: { wpm: 10, acc: 50 },
+    [k("words:bad")]: { wpm: 10, acc: 50 },
     "custom:total": { wpm: 70, acc: 96, at: "x" },
-    "time:9999": { wpm: 10, acc: 50 },
-    "time:12345": { wpm: 10, acc: 50 },
-    "words:bad": { wpm: 10, acc: 50 },
   };
-  for (let i = 1; i <= 20; i++) modeBests[`words:${200 + i}`] = { wpm: i, acc: 90 };
+  for (let i = 1; i <= 20; i++) testBests[k(`words:${200 + i}`)] = { wpm: i, acc: 90 };
   const profile = {
     id: "11111111-2222-4333-8444-555555555555", name: "My secret profile name",
     lifetime: { xp: 1234, streakDays: 7, lastDay: today, sessions: 99 },
-    modeBests, daily, achievements: ["first-run", "ten-runs", 7, null],
+    testBests, daily, achievements: ["first-run", "ten-runs", 7, null],
+    // Removed for everyone in schema 7, and never read again.
+    modeBests: { "time:30": { wpm: 99, acc: 99, at: "x" } },
     collections: [{ name: "a list name" }],
   };
   const s = buildSummary(profile, now);
@@ -251,6 +259,8 @@ console.log("\n## E. The public summary");
   chk(keys.slice(0, 3).join() === "time:15,time:60,words:50", "the standard tests first", keys.slice(0, 4).join());
   chk(keys.every((k) => /^(time|words):\d{1,4}$/.test(k)), "only timed and word-count tests: no quote, custom or malformed key", keys.filter((k) => !/^(time|words):\d{1,4}$/.test(k)).join());
   chk(same(s.bests["time:60"], { wpm: 81.25, acc: 97.4 }), "a best is its wpm and accuracy and nothing else (no date)", JSON.stringify(s.bests["time:60"]));
+  chk(s.bests["time:60"].wpm === 81.25, "of several setups at one length, the fastest is published, and an assisted one is left out", JSON.stringify(s.bests["time:60"]));
+  chk(!("time:30" in s.bests), "the old mode bests are never read", keys.join());
   chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()), "activity: the last 365 days, today included, days with sessions only", Object.keys(s.activity).join(","));
   chk(s.activity[today] === 3 && same(Object.values(s.activity).map((v) => typeof v), ["number", "number", "number"]), "each day is its session count, nothing about time or characters");
 

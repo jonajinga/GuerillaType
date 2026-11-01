@@ -205,6 +205,28 @@ export function uniformText(words, n) {
   return shuffle(words).slice(0, n).join(" ");
 }
 
+/* The words of a timed or word test: the list, shuffled, and once it
+   runs out, shuffled again, so a test always gets every word it asks
+   for. uniformText() above stops at the end of the list, which made a
+   1,000-word test on the 824 words of English 1k a test of 824 words,
+   while the counter said 1,000 and the best was filed under 824 (notes/
+   test-mode-proposal.md, finding 6). The seam between two shuffles
+   never puts the same word twice in a row when the list has a choice.
+   The inline script in partials/practice/typing-shell.njk draws the
+   first test the same way, by hand: change both. */
+export function testText(words, n) {
+  const list = Array.isArray(words) ? words.filter(Boolean) : [];
+  const want = Math.max(0, Math.floor(Number(n) || 0));
+  if (!list.length || !want) return "";
+  const out = [];
+  while (out.length < want) {
+    const round = shuffle(list);
+    if (out.length && round.length > 1 && round[0] === out[out.length - 1]) [round[0], round[1]] = [round[1], round[0]];
+    for (let i = 0; i < round.length && out.length < want; i++) out.push(round[i]);
+  }
+  return out.join(" ");
+}
+
 /* decorate(words, { punctuation, numbers }, rng) -> words
 
    The punctuation and numbers toggles of a plain word test. Takes the
