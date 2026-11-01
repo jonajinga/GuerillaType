@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## 190 color themes in a grid, with favorites, a random theme and Follow my system (2026-11-01)
+
+- 130 new color themes, all my own, bring the total to 190: 82 light and 108 dark, from quiet papers and warm browns to cool blues and bright neon. Each one keeps its text readable on its panels and insets as well as on the page.
+- Settings → Theme shows every theme as a card in a grid, in place of the long list. Each card has a small preview: the theme's background, typed text, the cursor in its accent color, text still to type, and its accent and second color. The theme in use has a heavier frame. Show Light, Dark or Favorites, or type part of a name to find one. The arrow keys move between the cards, and Enter or Space chooses one.
+- A star on each card adds the theme to your favorites. Favorites are saved with your profile.
+- Random theme after each run, in Settings, changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. It starts off.
+- Follow my system, in Settings, switches to your light theme or your dark theme when your device switches between light and dark, while the site is open or the next time you visit. It starts off. The button in the header still switches by hand.
+
 ## Books, poems and parables open where you left them (2026-11-01)
 
 - Stop a book page or paragraph, a poem or a parable anywhere, by ending the test, leaving the page or closing it, and when you open it again it starts at that very spot, with a note that says so. Restart begins it from the top. The spot is kept per profile, and with an account it follows you to your other devices.

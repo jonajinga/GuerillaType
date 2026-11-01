@@ -12,8 +12,10 @@ if (tocEl && body) {
   /* Only headings with words in them. The stats page holds an empty
      heading that its contribution detail fills in later; listed, it made
      a link with no name in the contents, which a screen reader announces
-     as nothing at all. */
-  const heads = Array.from(body.querySelectorAll("h2, h3")).filter((h) => h.textContent.trim());
+     as nothing at all. A heading inside [data-toc-skip] labels part of a
+     control, not a section of the page (the Light and Dark lists of the
+     theme grid in Settings), and is left out too. */
+  const heads = Array.from(body.querySelectorAll("h2, h3")).filter((h) => h.textContent.trim() && !h.closest("[data-toc-skip]"));
   if (heads.length === 0) {
     const wrap = document.querySelector(".article-toc");
     if (wrap) wrap.style.display = "none";

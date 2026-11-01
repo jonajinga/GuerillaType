@@ -8,7 +8,7 @@ import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
-import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
+import { mountThemeGrid } from "./settings-themes.js";
 
 Analytics.settingsViewed({});
 
@@ -160,6 +160,8 @@ const PREF_BOOLS = [
      decision 15: while typing, only the timer or the words left). */
   "showLiveAccuracy", "showLiveBurst",
   "haptics",   // a buzz on a mistake (decision 38)
+  /* Follow my system (theme-auto.js). Off until turned on. */
+  "themeFollowSystem",
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
   /* M7a look and feel. */
@@ -167,7 +169,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* Test behaviour card. */
   "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
   /* What a screen reader hears during a test (a11y/test-reader.js). */
-  "readAloud"];
+  "readAloud",
+  /* Random theme after each run (theme-auto.js): "off" until chosen. */
+  "randomTheme"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -308,35 +312,20 @@ AUTO_ADVANCE_KEYS.forEach((k) => {
 });
 syncAutoAdvance();
 
-// Theme preset — persists separately from the light/dark toggle and
-// applies live so the user can preview changes.
-const themePreset = document.getElementById("pref-themePreset");
-const themePresetCurrent = (getActive().preferences || {}).themePreset || "";
-if (themePreset) {
-  themePreset.value = themePresetCurrent;
-  if (themePresetCurrent) document.documentElement.setAttribute("data-theme", themePresetCurrent);
-  themePreset.addEventListener("change", () => {
-    const v = themePreset.value;
-    updateActive((p) => {
-      p.preferences = p.preferences || {};
-      p.preferences.themePreset = v;
-      /* A preset chosen here replaces a built theme, whose inline
-         tokens would otherwise cover it (see util/custom-theme.js). */
-      if (v && isCustomThemeChoice(p.preferences)) p.preferences.theme = null;
-      return p;
-    });
-    if (v) {
-      liftCustomTheme();
-      document.documentElement.setAttribute("data-theme", v);
-      try { localStorage.setItem("tt:theme", v); } catch {}
-    } else {
-      // Revert to the saved light/dark toggle.
-      const sys = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", sys);
-      try { localStorage.removeItem("tt:theme"); } catch {}
-    }
-    Analytics.themeChanged({ theme: v || "system" });
-  });
+/* The theme grid (settings-themes.js). Choosing a card saves it as the
+   profile's theme and puts it on at once, so the page is the preview. */
+const themeGrid = mountThemeGrid({ onChoose: (id) => broadcastPref("themePreset", id) });
+/* A theme built in Settings covers the chosen card; the grid looks
+   again after the builder's buttons have done their work. */
+{
+  const builder = document.getElementById("theme-builder");
+  if (builder && themeGrid) builder.addEventListener("click", () => setTimeout(themeGrid.refresh, 0));
+}
+/* Follow my system acts as soon as it is switched on: theme-auto.js,
+   running on every page, hears this once the switch has saved. */
+{
+  const follow = document.getElementById("pref-themeFollowSystem");
+  if (follow) follow.addEventListener("change", () => setTimeout(() => window.dispatchEvent(new Event("gt:theme-follow")), 0));
 }
 
 // Typing-font preview: apply immediately so the user sees the change
@@ -451,18 +440,6 @@ if (fontPicker) {
     }).catch(() => {});
   }
 })();
-// Theme preset: same pattern. When the user picks a preset inside
-// the modal iframe, both iframe and parent update.
-const themePicker = document.getElementById("pref-themePreset");
-if (themePicker) {
-  themePicker.addEventListener("change", () => {
-    const v = themePicker.value || "";
-    if (v) document.documentElement.setAttribute("data-theme", v);
-    else document.documentElement.removeAttribute("data-theme");
-    broadcastPref("themePreset", v);
-  });
-}
-
 // Quota hint + visual bar (5 MB cap is the typical localStorage origin floor).
 const hint = $("#quota-hint");
 const fill = $("#quota-fill");

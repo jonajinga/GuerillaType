@@ -111,7 +111,10 @@ const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/heade
    header keeps only the light and dark switch, and no list of its own. */
 ok(header.includes('id="header-theme"') && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the light and dark switch and no theme list of its own");
 const settings = fs.readFileSync(path.join(root, "src/settings.njk"), "utf8");
-ok(settings.includes('<select id="pref-themePreset">') && settings.includes("{% for t in themes %}"), "settings preset select is generated from the data file");
+ok(settings.includes('id="theme-grid"') && settings.includes("{%- for t in themes %}") && settings.includes('data-theme="{{ t.id }}"') && !settings.includes('id="pref-themePreset"'),
+  "the theme grid in Settings is generated from the data file, a swatch per theme, in place of the old select");
+const themeJson = fs.readFileSync(path.join(root, "src/themes-data.njk"), "utf8");
+ok(themeJson.includes("permalink: /data/themes.json") && themeJson.includes("{% for t in themes %}"), "the list the random theme picks from is generated from the data file");
 const tokensCss = fs.readFileSync(path.join(root, "src/assets/css/partials/tokens.css"), "utf8");
 ok(!/\[data-theme="(dracula|nord|solarized-dark)"\]/.test(tokensCss), "tokens.css carries no hand-written presets");
 

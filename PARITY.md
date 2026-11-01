@@ -77,7 +77,7 @@ Last checked: 2026-10-08. GuerillaType from the code on main; MonkeyType and Typ
 
 | Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
 |---|---|---|---|---|---|---|---|---|---|
-| Themes | yes (60 and a builder) | yes (about 187) | partial (17, premium) | ? | partial | no | partial | partial (cosmetics) | partial |
+| Themes | yes (190, favorites, random after a run, follow the system, and a builder) | yes (about 187) | partial (17, premium) | ? | partial | no | partial | partial (cosmetics) | partial |
 | Typing fonts | yes (29 and a local font) | yes (about 43) | partial (23, premium) | ? | no | no | ? | no | no |
 | Caret shapes and a pace caret | yes (8 and a pace caret) | yes (8 and a pace caret) | no | ? | no | no | no | no | no |
 | Key sounds | yes (10 synthesised) | yes (about 26 packs) | no | ? | no | no | ? | partial | partial |
