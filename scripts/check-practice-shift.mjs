@@ -12,7 +12,7 @@
         browser reports while the page loads add up to less than 0.01.
      B. The states of a run, on a phone and a computer: the first keys,
         the restart prompt (Tab), its going away, pausing and resuming,
-        the on-screen keyboard on and off, and the results card. None of
+        and the results card. None of
         them moves the text, and none adds a layout shift. The restart
         prompt floats over the line above the text, where it shows.
      C. The phone sheet opens and closes without moving the page.
@@ -144,8 +144,8 @@ for (const [vpName, vp] of [["phone", PHONE], ["computer", DESK]]) {
       await state("the prompt going", () => p.keyboard.type(target[5] || "a"));
       await state("pause", () => p.evaluate(() => { window.__tt._lastTypedAt = 0; window.ttPause(); }));
       await state("resume", () => p.evaluate(() => window.ttPause()));
-      await state("the keyboard on", () => p.evaluate(() => document.getElementById("tt-keyboard").click()));
-      await state("the keyboard off", () => p.evaluate(() => document.getElementById("tt-keyboard").click()));
+      /* The on-screen keyboard is a setting now (1 November 2026), read as a
+         test starts, so it never appears or goes in the middle of one. */
       /* The card takes the text's place, so the page below it can come
          up (after a long text, the footer comes into view): that follows
          the key that ended the run, and the browser does not count it as

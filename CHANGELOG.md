@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Tape for every test, the keyboard in Settings, and a More menu that holds still (2026-11-01)
+
+- Tape, the one line that slides past a still cursor, now works for every test but a ranked run: quotes, lessons, drills, challenges, book pages, poems, idioms, parables and your own texts, as well as timed and word tests, zen and adaptive practice. A text of paragraphs runs on along the line.
+- The on-screen keyboard is no longer a button in the test bar. Turn it on in Settings, where it is now called On-screen keyboard.
+- While More is open, the page under it no longer scrolls when a thumb or a wheel moves.
+
 ## The header stays put, and a phone's test controls move into it (2026-11-01)
 
 - The header no longer fades or scrolls away when you start typing. On a phone the page used to scroll as the header went, so the text jumped as a run began; now nothing moves.

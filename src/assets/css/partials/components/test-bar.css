@@ -305,3 +305,8 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{display:inl
 @media print{
   .test-bar,.mode-sheet,.more-menu{display:none!important}
 }
+
+/* While More is open the page holds still (practice-boot.js, pinPage):
+   no scroll chaining from the menu to the page, and no pull-to-refresh. */
+html[data-menu-open]{overscroll-behavior:none}
+.more-menu{overscroll-behavior:contain}

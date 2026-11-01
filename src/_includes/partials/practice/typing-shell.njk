@@ -167,11 +167,11 @@
            the phone's own picker. Shown while the words come from a
            list (time, words, zen, adaptive). #}
         {# Tape (decision 16): one line of words that slides past a
-           still cursor, for a timed test, a word test and zen. A way of
+           still cursor, for any test but a ranked run. A way of
            showing the test, not a test of its own, so in the bar it
            lives in More; this group is the phone sheet's copy of it,
            and the bar hides it (test-bar.css). #}
-        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen">
+        <div class="mode-bar__group mode-bar__group--display" role="group" aria-labelledby="tt-mb-display" data-group="display" data-for="time words zen quote adaptive">
           <span class="mode-bar__label" id="tt-mb-display">Display</span>
           <button type="button" class="mode-bar__opt" id="tt-tape-opt" aria-pressed="false" tabindex="0">tape</button>
         </div>
@@ -193,7 +193,6 @@
 
     <div class="test-bar__actions" role="group" aria-label="Test actions">
       <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
-      <button type="button" class="test-bar__btn" id="tt-keyboard" aria-pressed="false" aria-label="On-screen keyboard" data-tip="<strong>On-screen keyboard</strong><br>Shows which finger types each key, and the next key to press.">{% inlineSvg "keyboard" %}</button>
       <div class="test-bar__more">
         <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
         {# The rest of what a test can do (decision 17), as a menu:
@@ -212,7 +211,7 @@
             <span class="more-menu__label">Auto-advance</span>
             <span class="more-menu__check">{% inlineSvg "check" %}</span>
           </button>
-          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-tape" tabindex="-1" hidden data-tip="<strong>Tape</strong><br>One line of words that slides past a still cursor. For timed tests, word tests and zen.">
+          <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-tape" tabindex="-1" hidden data-tip="<strong>Tape</strong><br>One line of words that slides past a still cursor, for any test but a ranked one.">
             <span class="more-menu__icon">{% inlineSvg "move-horizontal" %}</span>
             <span class="more-menu__label">Tape</span>
             <span class="more-menu__check">{% inlineSvg "check" %}</span>
@@ -519,6 +518,7 @@
           }
           var caret = d.createElement("span");
           caret.className = "tt-caret tt-caret--" + shape;
+          if (tape) cls = "tt-text--tape";
           tx.className = "tt-text" + (cls ? " " + cls : "");
           if (kind) tx.setAttribute("data-kind", kind); else tx.removeAttribute("data-kind");
           tx.textContent = "";
@@ -590,10 +590,12 @@
            share a slow connection with sixty modules. */
 
         /* ── A plain test ── */
+        /* Tape is for every test but a ranked run (practice-boot.js,
+           tapeAllowed): the first paint draws whatever it draws on tape. */
         var mode = set.mode, tape = false;
         if (mode === "tape") { mode = "time"; tape = true; }
         else if (mode === "tape-zen") { mode = "zen"; tape = true; }
-        else if (saved.t && (mode === "time" || mode === "words" || mode === "zen")) tape = true;
+        else if (saved.t && !q.has("ranked")) tape = true;
         if (tape) tx.classList.add("tt-text--tape");
         if (mode === "time" || mode === "words" || mode === "zen") {
           if (set.lang !== "en-1k") return;

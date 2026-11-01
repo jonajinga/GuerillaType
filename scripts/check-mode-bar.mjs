@@ -23,8 +23,9 @@
      G. While a run is going only the timer or the words left show: the
         bar is gone (and comes back when the run ends), speed and
         accuracy stay hidden unless turned on in Settings.
-     H. The on-screen keyboard button: a toggle that shows or hides the
-        keyboard at once and is remembered.
+     H. The on-screen keyboard is a setting, not a button in the bar (the
+        owner's request of 1 November 2026): no button, off by default, and
+        shown under the text when Settings turns it on.
      I. Ready at once: with every module blocked, the page still shows
         the text and the cursor, no "Loading" and no blur; on a phone no
         "Tap here" bubble.
@@ -34,12 +35,16 @@
      K. When a run ends the results card takes the text's place, and
         Enter starts the next test.
      L. Tape is a way of showing a test, not a test (decision 16): More
-        offers it for a timed test, a word test and zen, and nowhere
-        else; one click draws the same words on one line; it is
+        offers it for every test but a ranked run (since 1 November
+        2026: a quote, a lesson, a drill, a challenge, a book page and a
+        poem too, their paragraphs on the one line); one click draws the same words on one line; it is
         remembered and in the first paint before any module loads; a run
         on tape is recorded as the test it is; the phone sheet offers it
         too; and an old ?mode=tape or ?mode=tape-zen link still opens a
         timed test or zen on tape.
+     M. While More is open the page holds still (the owner's request of
+        1 November 2026): a wheel and a touch drag do not scroll it, and
+        once More closes the page scrolls again.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
@@ -296,21 +301,21 @@ for (const path of ["/", "/practice/"]) {
   chk(grown.after > grown.before, "G. a timed test adds words as the cursor nears the end", JSON.stringify(grown));
   await p.keyboard.press("Escape");
 
-  // H. The keyboard button.
+  // H. The on-screen keyboard is a setting, not a button in the bar
+  //    (the owner's request of 1 November 2026).
   await p.goto(B + path + "?mode=time&duration=30", { waitUntil: "load" });
   await ready(p);
-  const kb0 = await p.evaluate(() => ({ pressed: document.getElementById("tt-keyboard").getAttribute("aria-pressed"), shown: !document.getElementById("tt-live-keyboard").hidden }));
-  chk(kb0.pressed === String(kb0.shown), "H. the keyboard button says whether the keyboard shows", JSON.stringify(kb0));
-  await p.click("#tt-keyboard");
-  await p.waitForTimeout(200);
-  const kb1 = await p.evaluate(() => ({ pressed: document.getElementById("tt-keyboard").getAttribute("aria-pressed"), shown: !document.getElementById("tt-live-keyboard").hidden, name: document.getElementById("tt-keyboard").getAttribute("aria-label"), focus: document.activeElement.id }));
-  chk(kb1.pressed === String(!kb0.shown) && kb1.shown === !kb0.shown && kb1.name === "On-screen keyboard", "H. one press shows or hides it at once", JSON.stringify(kb1));
-  chk(kb1.focus === "tt-input", "H. and the text keeps the keyboard", kb1.focus);
+  const kb0 = await p.evaluate(() => ({ button: !!document.getElementById("tt-keyboard"), shown: !document.getElementById("tt-live-keyboard").hidden,
+    actions: [...document.querySelectorAll("#tt-bar .test-bar__actions > *")].map((e) => e.id || e.className) }));
+  chk(!kb0.button && !kb0.shown, "H. no keyboard button in the bar, and no keyboard by default", JSON.stringify(kb0));
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.showVirtualKeyboard = true; return pr; }); });
   await p.reload({ waitUntil: "load" });
   await ready(p);
-  const kb2 = await p.evaluate(() => ({ pressed: document.getElementById("tt-keyboard").getAttribute("aria-pressed"), shown: !document.getElementById("tt-live-keyboard").hidden }));
-  chk(kb2.shown === kb1.shown && kb2.pressed === kb1.pressed, "H. and it is remembered", JSON.stringify(kb2));
-  if (kb2.shown) { await p.click("#tt-keyboard"); await p.waitForTimeout(150); }
+  const kb1 = await p.evaluate(() => !document.getElementById("tt-live-keyboard").hidden);
+  chk(kb1, "H. turned on in Settings (showVirtualKeyboard), the keyboard shows under the text", String(kb1));
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.showVirtualKeyboard = false; return pr; }); });
+  await p.reload({ waitUntil: "load" });
+  await ready(p);
 
   // J. More.
   await p.click("#tt-more");
@@ -464,17 +469,24 @@ for (const path of ["/", "/practice/"]) {
   const early = await p.evaluate(() => ({ tape: document.getElementById("tt-text").classList.contains("tt-text--tape"), words: document.querySelectorAll("#tt-text .tt-word").length }));
   chk(early.tape && early.words === 25, "L. a word test opens on tape in the first paint, before any module loads", JSON.stringify(early));
   await p.unroute("**/assets/js/**");
+  /* Every test but a ranked run (the owner's request of 1 November
+     2026), a text of paragraphs included: they run on along the line. */
   for (const [path, want, label] of [
     ["/practice/?mode=words&words=25", true, "a word test"],
     ["/practice/?mode=zen", true, "zen"],
-    ["/practice/?mode=quote&quote=short", false, "a quote"],
-    ["/practice/?mode=adaptive", false, "adaptive practice"],
-    ["/practice/?lesson=1", false, "a lesson"],
+    ["/practice/?mode=quote&quote=short", true, "a quote"],
+    ["/practice/?mode=adaptive", true, "adaptive practice"],
+    ["/practice/?lesson=1", true, "a lesson"],
+    ["/practice/?drill=home-row", true, "a drill"],
+    ["/practice/?challenge=sprint", true, "a challenge"],
+    ["/practice/?book=pride-and-prejudice", true, "a book page"],
+    ["/practice/?mode=poem&pid=po-whitman-myself", true, "a poem"],
   ]) {
     await p.goto(B + path, { waitUntil: "load" });
     await ready(p);
+    await settled(p, () => document.getElementById("tt-text").classList.contains("tt-text--tape"));
     const s = await tapeState();
-    chk(s.tape === want && s.offered === want, `L. ${label}: ${want ? "on tape, and More offers it" : "never on tape, and More does not offer it"}`, JSON.stringify(s));
+    chk(s.tape === want && s.offered === want && s.oneLine, `L. ${label}: on tape, on one line, and More offers it`, JSON.stringify(s));
   }
   // A run on tape is the timed test it is.
   await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "load" });
@@ -535,7 +547,38 @@ for (const path of ["/", "/practice/"]) {
   await ready(p);
   await p.tap("#tt-mode-summary");
   await p.waitForTimeout(300);
-  chk(await p.evaluate(() => !document.querySelector("#tt-mode-sheet #tt-tape-opt").offsetParent), "L. and not for a quote");
+  chk(await p.evaluate(() => !!document.querySelector("#tt-mode-sheet #tt-tape-opt").offsetParent), "L. and for a quote too");
+  await ctx.close();
+}
+
+{
+  console.log("\nM. More holds the page still while it is open");
+  const ctx = await browser.newContext(PHONE);
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/?book=pride-and-prejudice", { waitUntil: "load" });
+  await ready(p);
+  await p.evaluate(() => window.scrollTo(0, 200));
+  await p.waitForTimeout(200);
+  const y0 = await p.evaluate(() => Math.round(scrollY));
+  await p.tap("#tt-more");
+  await p.waitForTimeout(200);
+  await p.mouse.wheel(0, 600);
+  await p.waitForTimeout(300);
+  const y1 = await p.evaluate(() => Math.round(scrollY));
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 600 }] });
+  for (let i = 1; i <= 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: 600 - i * 40 }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await p.waitForTimeout(400);
+  const y2 = await p.evaluate(() => Math.round(scrollY));
+  const open = await p.evaluate(() => !document.getElementById("tt-more-menu").hidden);
+  chk(open && y1 === y0 && y2 === y0, "M. with More open, neither a wheel nor a touch drag moves the page", JSON.stringify({ y0, y1, y2, open }));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  await p.mouse.wheel(0, 300);
+  await p.waitForTimeout(300);
+  const y3 = await p.evaluate(() => Math.round(scrollY));
+  chk(y3 > y0, "M. once More closes, the page scrolls again", `${y0} -> ${y3}`);
   await ctx.close();
 }
 

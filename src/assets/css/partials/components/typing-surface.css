@@ -189,6 +189,12 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   display:inline-block;white-space:nowrap;
 }
 .tt-text.tt-text--tape .tt-char{display:inline-block}
+/* A text of paragraphs (a book page, a poem, a parable, a lesson's set
+   text) runs on along the one line: each paragraph is inline, and the
+   space between two, hidden where paragraphs stack, is shown as the
+   space it is (tape for every test, 1 November 2026). */
+.tt-text.tt-text--tape .tt-paragraph{display:inline;margin:0}
+.tt-text.tt-text--tape .tt-char--paraspace{display:inline-block}
 /* Tape caret -- only apply the height tweak for the LINE caret.
    Block / underline variants need their own dimensions to keep
    their distinctive shape; the previous rule clobbered them all
@@ -240,6 +246,9 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .tt-head[data-reader] .tt-head__title{max-width:780px}
+/* On tape the text runs the stage's full width, so a reader's title
+   lines up with it and the counter, not with the narrower reading box. */
+.practice-page:has(.tt-text--tape) .tt-head[data-reader] .tt-head__title{max-width:var(--typing-max-width, none)}
 @media (max-width:480px){.tt-head{padding:0 var(--space-2)}}
 
 /* The caption: one quiet line under the text (it wraps on a phone) for

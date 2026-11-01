@@ -65,9 +65,9 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart, the on-screen keyboard and More, which holds pause, end test, auto-advance, full screen, typing settings, help and feedback. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, full screen, search, typing settings, help and feedback. The on-screen keyboard is turned on in Settings. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
 
-While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart, the keyboard and More.
+While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
 
 ### Time
 
@@ -107,7 +107,7 @@ Use this once you've done a few runs in any other mode and want to drill your we
 
 ### Tape
 
-A single line of words that scrolls left as the cursor advances, like a ticker. It is not in the mode bar; an older link with `?mode=tape` still opens it.
+A single line of words that scrolls left as the cursor advances, like a ticker. It is a way of showing a test, not a test of its own, so it is in More (and in the phone's sheet, under Display), and it is remembered. It works for every test but a ranked run: a timed or word test, zen, adaptive practice, a quote, a lesson, a drill, a challenge, a book page, a poem, idiom or parable, and your own texts, whose paragraphs run on along the line. An older link with `?mode=tape` still opens a timed test on tape.
 
 ### Idioms and poems
 
@@ -144,7 +144,7 @@ On the [Custom](/custom/) page, **Word test** turns any saved text into a word l
 
 ## Mobile
 
-On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart, the keyboard and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
+On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. With no Esc key on a phone, an End test button sits beside the time left while you type.
 
 Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 
@@ -362,10 +362,10 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 ### Visual aids
 
-- **Show virtual keyboard** draws a keyboard below the text and lights the next key. It starts off; turn it on for the first weeks, then off again so your eyes stay on the text.
+- **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
-- **Hide UI** hides the whole bar above the text: the mode, Restart, the keyboard and More.
+- **Hide UI** hides the whole bar above the text: the mode, Restart and More.
 - **Whitespace mark** shows each space as a small bar or a dot.
 
 ### Sounds

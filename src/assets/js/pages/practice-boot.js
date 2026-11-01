@@ -419,14 +419,18 @@ const state = {
   drillId: publicParam(params.get("drill")),
 };
 /* Tape (decision 16 of 31 October 2026) is a way of showing a test, not
-   a test of its own: one line of words that slides past a still cursor,
-   for a timed test, a word test and zen. It is chosen in More, or in
-   the phone sheet, and remembered in the profile (preferences.
-   tapeDisplay), with a copy in tt:first-test so the first paint draws
-   it (writeFirstTest). An old ?mode=tape address is a timed test on
-   tape, and ?mode=tape-zen is zen on tape, for as long as the page is
-   open; the runs are recorded as what they are, time and zen. */
-const TAPE_MODES = new Set(["time", "words", "zen"]);
+   a test of its own: one line of words that slides past a still cursor.
+   Since 1 November 2026 (the owner's request) it is for every test but
+   a ranked run, which always uses the default settings: a quote, a
+   lesson, a drill, a challenge, a book page, a poem, idiom or parable,
+   a text of your own, as well as a timed test, a word test, zen and
+   adaptive practice. Paragraphs run on along the one line. It is chosen
+   in More, or in the phone sheet, and remembered in the profile
+   (preferences.tapeDisplay), with a copy in tt:first-test so the first
+   paint draws it (writeFirstTest). An old ?mode=tape address is a timed
+   test on tape, and ?mode=tape-zen is zen on tape, for as long as the
+   page is open; the runs are recorded as what they are, time and zen. */
+const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
 let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
 if (state.mode === "tape") state.mode = "time";
 if (state.mode === "tape-zen") state.mode = "zen";
@@ -434,8 +438,12 @@ function tapePref() {
   const p = getActive() || profile;
   return !!(p && p.preferences && p.preferences.tapeDisplay === true);
 }
+/* May this test be shown on tape? Any test but a ranked run. */
+function tapeAllowed() {
+  return TAPE_MODES.has(state.mode) && !(ranked || rankedParam);
+}
 function tapeOn() {
-  return TAPE_MODES.has(state.mode) && plainTest() && (tapeFromUrl || tapePref());
+  return tapeAllowed() && (tapeFromUrl || tapePref());
 }
 /* Does the lesson set its own text (a poem, a speech, a page of code)
    rather than drawing keys or words? The same rule as buildText's
@@ -1470,7 +1478,6 @@ function startEngine(target) {
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const forceVkbd = params.get("vkbd") === "1";
-  syncKeyboardButton();
   if (prefs.showVirtualKeyboard) {
     mountLiveKeyboard(state.layout || "qwerty");
     showLiveKeyboard(true);
@@ -3589,11 +3596,39 @@ summaryBtn && summaryBtn.addEventListener("click", openModeSheet);
 const moreBtn = document.getElementById("tt-more");
 const moreMenu = document.getElementById("tt-more-menu");
 const moreItems = () => moreMenu ? [...moreMenu.querySelectorAll(".more-menu__item")].filter((el) => !el.hidden) : [];
+/* While the menu is open the page does not scroll (the owner's request
+   of 1 November 2026: a thumb resting on the screen, or a wheel, moved
+   the page under the menu). A wheel or a touch drag is let through only
+   where the menu itself can scroll that way; nothing changes size, so
+   hiding the page's scroll bar never shifts it. */
+function menuCanScroll(e) {
+  if (!moreMenu.contains(e.target)) return false;
+  if (moreMenu.scrollHeight <= moreMenu.clientHeight) return false;
+  const dy = e.type === "wheel" ? e.deltaY : 0;
+  if (dy < 0) return moreMenu.scrollTop > 0;
+  if (dy > 0) return moreMenu.scrollTop + moreMenu.clientHeight < moreMenu.scrollHeight;
+  return true;
+}
+function holdScroll(e) { if (!menuCanScroll(e)) e.preventDefault(); }
+const SCROLL_KEYS = new Set(["PageUp", "PageDown", " ", "Spacebar"]);
+function holdScrollKeys(e) {
+  if (!SCROLL_KEYS.has(e.key) || moreMenu.contains(e.target)) return;
+  e.preventDefault();
+}
+function pinPage(on) {
+  const opts = { passive: false, capture: true };
+  const fn = on ? "addEventListener" : "removeEventListener";
+  document[fn]("wheel", holdScroll, opts);
+  document[fn]("touchmove", holdScroll, opts);
+  document[fn]("keydown", holdScrollKeys, true);
+  document.documentElement.toggleAttribute("data-menu-open", on);
+}
 function openMoreMenu(focusLast) {
   if (!moreMenu || !moreMenu.hidden) return;
   syncMoreMenu();
   moreMenu.hidden = false;
   moreBtn.setAttribute("aria-expanded", "true");
+  pinPage(true);
   const items = moreItems();
   const target = focusLast ? items[items.length - 1] : items[0];
   if (target) target.focus({ preventScroll: true });
@@ -3602,6 +3637,7 @@ function closeMoreMenu(returnFocus) {
   if (!moreMenu || moreMenu.hidden) return;
   moreMenu.hidden = true;
   moreBtn.setAttribute("aria-expanded", "false");
+  pinPage(false);
   if (returnFocus) moreBtn.focus({ preventScroll: true });
 }
 /* The labels that depend on the moment: Pause or Resume, Full screen
@@ -3648,56 +3684,29 @@ if (moreBtn && moreMenu) {
   document.addEventListener("fullscreenchange", syncMoreMenu);
 }
 
-/* ── The on-screen keyboard button ────────────────────────────────
-   Off by default everywhere (decision 39), one press away and
-   remembered: profile.preferences.showVirtualKeyboard. It shows or goes
-   at once, without a new test. */
-function syncKeyboardButton() {
-  const btn = document.getElementById("tt-keyboard");
-  if (!btn) return;
-  const on = !!(((getActive() || profile).preferences || {}).showVirtualKeyboard);
-  btn.setAttribute("aria-pressed", on ? "true" : "false");
-}
-function applyKeyboardPref(on) {
-  if (on) {
-    mountLiveKeyboard(state.layout || "qwerty");
-    showLiveKeyboard(true);
-    highlightChar(engine && engine.targetArr ? (engine.targetArr[engine.cursor] || null) : null);
-  } else {
-    showLiveKeyboard(false);
-  }
-}
-document.getElementById("tt-keyboard")?.addEventListener("click", () => {
-  const next = !(((getActive() || profile).preferences || {}).showVirtualKeyboard);
-  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.showVirtualKeyboard = next; return p; });
-  prefs.showVirtualKeyboard = next;
-  Analytics.prefToggled({ key: "showVirtualKeyboard", value: next });
-  // So the next first paint keeps (or gives back) the keyboard's room.
-  writeFirstTest();
-  syncKeyboardButton();
-  applyKeyboardPref(next);
-  // Keep the keyboard on the text; the click just took it.
-  if (engine && engine.capture && !isMobileLike() && stage.dataset.state !== "done") engine.capture.focus();
-});
+/* The on-screen keyboard is off by default everywhere (decision 39) and
+   turned on in Settings only (the owner's request of 1 November 2026:
+   not a button in the bar); each test reads the preference as it starts
+   (the live aids, in startSession). */
 
 /* ── Tape (decision 16) ─────────────────────────────────────────────
-   A way of showing a timed test, a word test or zen: one line of words
-   that slides past a still cursor. In More on a computer, and in the
-   phone sheet beside punctuation and numbers; remembered in the profile
-   (tapeOn, near the top of this file). Turning it on or off keeps the
+   A way of showing any test but a ranked run: one line of words that
+   slides past a still cursor. In More, and in the phone sheet beside
+   punctuation and numbers for the tests the sheet sets up; remembered
+   in the profile (tapeOn, near the top of this file). Turning it on or off keeps the
    words when the run has not begun, and draws them the other way. */
 function syncTapeControls() {
   const on = tapeOn();
   const item = document.getElementById("tt-tape");
   if (item) {
-    item.hidden = !(TAPE_MODES.has(barMode()) && plainTest());
+    item.hidden = !tapeAllowed();
     item.setAttribute("aria-checked", on ? "true" : "false");
   }
   const opt = document.getElementById("tt-tape-opt");
   if (opt) opt.setAttribute("aria-pressed", on ? "true" : "false");
 }
 async function toggleTape(viaKeyboard = false) {
-  if (!(TAPE_MODES.has(state.mode) && plainTest())) return;
+  if (!tapeAllowed()) return;
   const keep = viaKeyboard ? document.activeElement : null;
   const next = !tapeOn();
   tapeFromUrl = false;
