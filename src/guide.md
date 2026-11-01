@@ -318,6 +318,7 @@ The [settings page](/settings/) groups everything tunable. {% if site.accounts.e
 - **New / Rename / Delete:** basic profile management.
 - **Export JSON:** download your full profile as a single file.
 - **Import JSON:** load a previously exported profile (merges by id).
+- **Export settings** and **Import settings:** the settings alone, as a small file, without runs or stats. Load one on another device or another profile, or keep it to come back to. Saved themes are not in it; the Custom theme card copies those.
 
 ### Practice
 
@@ -358,13 +359,30 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Cursor style:** Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
 - **Allow forward typing past errors:** when off, you must correct mistakes before advancing.
 - **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show.
+- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text.
+- **Recent average:** your average speed, accuracy or both over your latest runs in the same mode, up to ten, beside the timer while you type.
+- **Caps Lock warning:** a line above the text while Caps Lock is on. It starts on.
 - **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
-- **Pace cursor:** a second, fainter cursor that moves at your average, your best, or a speed you choose. Race it; it is never recorded.
+- **Pace cursor:** a second, fainter cursor that moves at your average, your best, your last run, your average today, your best among the runs that carry a result tag you choose, or a speed you choose, each measured in the mode you are typing. Race it; it is never recorded. With no run to measure yet, it moves at 40 wpm.
+- **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
+
+### How the text looks
+
+Each of these starts off, and none of them moves the text. A system set to reduce motion gets no sliding, fading or glow.
+
+- **Smooth line scrolling:** when the cursor reaches a new line, the lines slide up instead of jumping.
+- **Highlight the current word:** the word you are typing sits on a soft band, in the text color.
+- **Flip the colors:** the text still to type is bright and the text you have typed is dim.
+- **Colorful words:** the bright text takes the theme's accent color, or the color nearest it that is still easy to read.
+- **Typed letters:** Fade eases each letter into its typed color; Glow lights each right letter for a moment.
+- **Show all lines in word tests:** a word test shows every line at once, as a quote does, in place of three lines that slide.
 
 ### Visual aids
 
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
+- **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
+- **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
 - **Hide UI** hides the whole bar above the text: the mode, Restart and More.
@@ -393,6 +411,7 @@ Settings → Theme shows all {{ themes.length }} color themes as a grid. Each ca
 
 ### Start over
 
+- **Reset settings:** puts every setting back to its default, the theme included. The keyboard layout, Emulate this layout and This device has a physical keyboard stay as they are, and so do your runs, personal bests, presets, result tags and saved themes.
 - **Forget weak keys:** clears what the site has learned about the keys and letter pairs that give you trouble. Your runs and personal bests stay.
 - **Delete everything:** deletes everything this site keeps in this browser.
 

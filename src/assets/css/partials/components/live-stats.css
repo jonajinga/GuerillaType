@@ -56,6 +56,32 @@ body[data-timer-style="off"] .timer-bar,
 body[data-timer-style="text"] .tt-progress,
 body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 .live-stats__metric:first-child::before{display:none}
+/* The recent average (Settings > Practice > Recent average): only when
+   chosen and when this mode has runs to average, decided before the
+   run starts, while the row is still hidden. */
+.live-stats:not([data-show-avg="true"]) .live-stats__metric--avg{display:none !important}
+
+/* Readout style (Settings > Practice; plans/parity.md, section 1).
+   "text" is the row as it always was. Both other styles stay inside
+   the line above the text, whose height is fixed (test-bar.css), so a
+   style never moves the text.
+   bar: each number sits over a short bar. The time bar fills as the
+   test goes, the speed bar toward the best speed in this mode, and the
+   accuracy bar shows the percent (practice-boot.js sets --fill). One
+   transform per bar, so a frame's update touches no layout. */
+.live-stats__bar{display:none}
+.tt-live-row .live-stats[data-style="bar"]{align-items:center}
+.tt-live-row .live-stats[data-style="bar"] .live-stats__metric{flex-wrap:wrap;row-gap:.3rem;min-width:6rem}
+.tt-live-row .live-stats[data-style="bar"] .live-stats__value{font-size:var(--fs-300)}
+.tt-live-row .live-stats[data-style="bar"] .live-stats__bar{display:block;flex:0 0 100%;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
+.live-stats__bar-fill{display:block;width:100%;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--fill, 0))}
+/* corner: small numbers at the right end of the line, the top corner
+   of the text. On a touch screen the end button holds that corner, so
+   they sit just left of it. */
+.tt-live-row .live-stats[data-style="corner"]{position:absolute;right:0;top:50%;transform:translateY(-50%);gap:var(--space-3)}
+html[data-touch="true"] .tt-live-row .live-stats[data-style="corner"]{right:52px}
+.tt-live-row .live-stats[data-style="corner"] .live-stats__value{font-size:var(--fs-200);color:var(--fg-1)}
+.tt-live-row .live-stats[data-style="corner"] .live-stats__label{font-size:.75rem}
 /* The script-coverage notice: a quiet line above the typing text,
    occupying no space while hidden. It sits above the stage (see
    practice/typing-shell.njk), not in the toolbar. */

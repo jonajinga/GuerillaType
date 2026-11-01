@@ -166,6 +166,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
 
+    {# Settings alone, as a file (plans/parity.md, section 1). Wired by
+       settings-boot.js; the file is profiles.js settingsFile(). #}
+    <div class="settings-card__backup" id="settings-file">
+      <div class="settings-card__backup-text">
+        <h3>Settings file</h3>
+        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Custom theme.</p>
+      </div>
+      <div class="settings-card__backup-actions">
+        <button type="button" class="btn btn--small" id="settings-export">Export settings</button>
+        <button type="button" class="btn btn--small" id="settings-import-button">Import settings</button>
+        <input id="settings-import" type="file" accept="application/json" hidden>
+      </div>
+    </div>
+
     <div class="settings-card__quota">
       <div class="settings-card__quota-bar"><div class="settings-card__quota-fill" id="quota-fill"></div></div>
       <p class="settings-card__quota-text" id="quota-hint"></p>
@@ -285,6 +299,34 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <span><span id="pref-showLiveBurst-name">Show live burst</span><span class="field__hint" id="pref-showLiveBurst-hint">Your speed over the last two seconds, next to the run average. Off by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showLiveBurst" aria-labelledby="pref-showLiveBurst-name" aria-describedby="pref-showLiveBurst-hint"><span class="toggle__track"></span></label>
     </div>
+    {# Readouts and basics (plans/parity.md, section 1, group 1). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveStyle">Readout style</label>
+        <select id="pref-liveStyle" aria-describedby="pref-liveStyle-hint">
+          <option value="text" selected>Text: the numbers with their labels</option>
+          <option value="bar">Bar: each number over a short bar that fills</option>
+          <option value="corner">Corner: small numbers at the right end of the line</option>
+        </select>
+        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-showAverage">Recent average</label>
+        <select id="pref-showAverage" aria-describedby="pref-showAverage-hint">
+          <option value="off" selected>Off</option>
+          <option value="speed">Speed</option>
+          <option value="acc">Accuracy</option>
+          <option value="both">Speed and accuracy</option>
+        </select>
+        <span class="field__hint" id="pref-showAverage-hint">The average of your latest runs in the mode you are typing, up to ten, shown beside the timer. Nothing shows until that mode has a run.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-capsLockWarning-name">Caps Lock warning</span><span class="field__hint" id="pref-capsLockWarning-hint">A line above the text while Caps Lock is on, before a test or during one. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-capsLockWarning" aria-labelledby="pref-capsLockWarning-name" aria-describedby="pref-capsLockWarning-hint"><span class="toggle__track"></span></label>
+    </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-timerStyle">Timer and progress</label>
@@ -319,9 +361,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="off">Off</option>
           <option value="average">My average: the mean of my last 20 runs in this mode</option>
           <option value="best">My personal best in this mode</option>
+          <option value="last">My last run in this mode</option>
+          <option value="today">My average today: the mean of today's runs in this mode</option>
+          <option value="tag">My best among runs with a tag I choose</option>
           <option value="custom">A speed I choose</option>
         </select>
-        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded.</span>
+        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded. With no run to measure yet, it moves at 40 wpm.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-paceCaretWpm-row">
@@ -329,6 +374,58 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <label for="pref-paceCaretWpm">Pace cursor speed (wpm)</label>
         <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric">
       </div>
+    </div>
+    {# The tag a "best among runs with a tag" pace cursor measures. The
+       options are the result tags (engine/social.js TAGS), filled in by
+       settings-boot.js. #}
+    <div class="settings__row" id="pref-paceCaretTag-row" hidden>
+      <div class="field">
+        <label for="pref-paceCaretTag">Pace cursor tag</label>
+        <select id="pref-paceCaretTag" aria-describedby="pref-paceCaretTag-hint"></select>
+        <span class="field__hint" id="pref-paceCaretTag-hint">The pace cursor moves at your best speed among the runs in this mode that carry this tag. Put tags on a run from its results card.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-paceRepeat-name">Race your last try on Repeat</span><span class="field__hint" id="pref-paceRepeat-hint">When you press Repeat, a pace cursor moves at the speed of the try you just finished, in place of the one chosen above, for that run only. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-paceRepeat" aria-labelledby="pref-paceRepeat-name" aria-describedby="pref-paceRepeat-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
+  {# How the text looks (plans/parity.md, section 1, group 3). Tokens
+     on the stage (util/text-look.js) that typing-surface.css reads. #}
+  <div class="settings__group" id="text-look">
+    <h2>How the text looks</h2>
+    <p class="muted" style="margin:0 0 var(--space-3)">How the words of a test are drawn. All off by default, and none of them moves the text. A system set to reduce motion gets no sliding, fading or glow.</p>
+    <div class="settings__row">
+      <span><span id="pref-smoothLines-name">Smooth line scrolling</span><span class="field__hint" id="pref-smoothLines-hint">When the cursor reaches a new line, the lines slide up instead of jumping. Tape and texts shown whole never slide, so it changes nothing there.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-smoothLines" aria-labelledby="pref-smoothLines-name" aria-describedby="pref-smoothLines-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-highlightWord-name">Highlight the current word</span><span class="field__hint" id="pref-highlightWord-hint">The word you are typing sits on a soft band, in the text color.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-highlightWord" aria-labelledby="pref-highlightWord-name" aria-describedby="pref-highlightWord-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-flipColors-name">Flip the colors</span><span class="field__hint" id="pref-flipColors-hint">The text still to type is bright and the text you have typed is dim, the reverse of the usual.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-flipColors" aria-labelledby="pref-flipColors-name" aria-describedby="pref-flipColors-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-colorfulWords-name">Colorful words</span><span class="field__hint" id="pref-colorfulWords-hint">The bright text takes the theme's accent color, or the color nearest it that is still easy to read on the page.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-colorfulWords" aria-labelledby="pref-colorfulWords-name" aria-describedby="pref-colorfulWords-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-typedEffect">Typed letters</label>
+        <select id="pref-typedEffect" aria-describedby="pref-typedEffect-hint">
+          <option value="off" selected>No effect</option>
+          <option value="fade">Fade: each letter eases into its typed color</option>
+          <option value="glow">Glow: each right letter glows for a moment</option>
+        </select>
+        <span class="field__hint" id="pref-typedEffect-hint">A small effect on each letter as you type it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showAllLines" aria-labelledby="pref-showAllLines-name" aria-describedby="pref-showAllLines-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
 
@@ -460,7 +557,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-card" id="presets">
     <header class="settings-card__head">
       <h2>Presets</h2>
-      <p class="settings-card__sub">Save the Practice, Typing assists and Test behavior settings as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
+      <p class="settings-card__sub">Save the Practice, How the text looks, Typing assists and Test behavior settings, and what the on-screen keyboard lights and its size, as they are now, and put them all back with one press. Up to eight, in slots A to H.</p>
     </header>
     <div class="presets__save" role="group" aria-label="Save a preset">
       <label class="presets__field"><span>Slot</span>
@@ -565,15 +662,35 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <h2>Visual aids</h2>
     <p class="muted" style="margin:0 0 var(--space-3)">Optional overlays during practice. Default off.</p>
     <div class="settings__row">
-      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press. It starts off.</span></span>
+      <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showVirtualKeyboard" aria-labelledby="pref-showVirtualKeyboard-name" aria-describedby="pref-showVirtualKeyboard-hint"><span class="toggle__track"></span></label>
+    </div>
+    {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
+       group 4). viz/live-keyboard.js. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardMode">What the keyboard lights</label>
+        <select id="pref-keyboardMode" aria-describedby="pref-keyboardMode-hint">
+          <option value="next" selected>The next key to press, and the finger for it</option>
+          <option value="react">Each key for a moment as you press it</option>
+          <option value="static">Nothing: a plain keyboard</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardMode-hint">Only matters while the on-screen keyboard is on.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardSize">Keyboard size <output id="pref-keyboardSize-out" class="field__out"></output></label>
+        <input type="range" id="pref-keyboardSize" min="50" max="100" step="5" value="100" aria-describedby="pref-keyboardSize-hint">
+        <span class="field__hint" id="pref-keyboardSize-hint">How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.</span>
+      </div>
     </div>
     <div class="settings__row">
       <span><span id="pref-mobileKeyboard-name">Tap-to-type keyboard (mobile)</span><span class="field__hint" id="pref-mobileKeyboard-hint">On phones, replaces the OS soft keyboard with a built-in one. No autocorrect, no predictive text. Every keystroke is exactly what you tap.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next-expected key. Requires the virtual keyboard to be on.</span></span>
+      <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -869,6 +986,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   <div class="settings__group">
     <h2>Start over</h2>
+    <div class="settings__row">
+      <span>Put every setting back to its default. Your runs, personal bests, presets and result tags stay.</span>
+      <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
+    </div>
     <div class="settings__row">
       <span>Forget which keys give you trouble. Your runs and personal bests stay.</span>
       <button type="button" class="btn btn--small" id="reset-model">Forget weak keys</button>

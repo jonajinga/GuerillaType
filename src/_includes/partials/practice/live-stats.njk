@@ -3,22 +3,35 @@
    speed, accuracy and burst only when turned on in Settings. The
    engine writes the [data-live] values; practice-boot.js sets the
    data-show-* attributes once, at boot, so the row never changes shape
-   during a run. #}
-<div id="tt-live" class="live-stats" role="group" aria-live="off" aria-label="Live stats" data-show-wpm="false" data-show-acc="false" data-show-burst="false">
+   during a run.
+
+   data-style is Settings > Practice > Readout style (plans/parity.md,
+   section 1): text, bar (each number over a short bar that fills,
+   live-stats__bar, filled by practice-boot.js) or corner (small, at
+   the right end of the line). The recent average (--avg) is filled at
+   the start of each run from the runs already recorded. #}
+<div id="tt-live" class="live-stats" role="group" aria-live="off" aria-label="Live stats" data-style="text" data-show-wpm="false" data-show-acc="false" data-show-burst="false" data-show-avg="false">
   <div class="live-stats__metric live-stats__metric--time" data-tip="<strong>Time or progress</strong><br>Seconds left in a timed test, words left in a word test, how much of the text is done in the rest.">
     <span class="live-stats__value tabular" data-live="time">30</span>
     <span class="live-stats__label" data-live-label="time">seconds left</span>
+    <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
   <div class="live-stats__metric live-stats__metric--wpm" data-tip="<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.">
     <span class="live-stats__value tabular" data-live="wpm">0</span>
     <span class="live-stats__label">wpm</span>
+    <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
   <div class="live-stats__metric live-stats__metric--acc" data-tip="<strong>Accuracy</strong><br>Correct keystrokes ÷ total keystrokes. Backspaces don't undo the original press.">
     <span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span>
     <span class="live-stats__label">accuracy</span>
+    <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
   <div class="live-stats__metric live-stats__metric--burst" data-tip="<strong>Burst</strong><br>Your speed over the last two seconds. Shows what you can hit in a sprint, as opposed to the run average.">
     <span class="live-stats__value tabular" data-live="burst">0</span>
     <span class="live-stats__label">burst</span>
+  </div>
+  <div class="live-stats__metric live-stats__metric--avg" data-tip="<strong>Recent average</strong><br>Your average over your last runs in this mode, up to ten, from before this run.">
+    <span class="live-stats__value tabular" data-live="avg"></span>
+    <span class="live-stats__label" data-live-label="avg"></span>
   </div>
 </div>

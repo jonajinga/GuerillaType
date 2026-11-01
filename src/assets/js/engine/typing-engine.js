@@ -115,6 +115,8 @@ export class TypingEngine {
          way whatever the surface shows. See Renderer.setIncorrect. */
       blind: !!opts.blindMode,
       typos: opts.indicateTypos,
+      /* Settings > How the text looks > Highlight the current word. */
+      markWord: !!opts.markWord,
     });
 
     this.target = "";       // chars (string)
