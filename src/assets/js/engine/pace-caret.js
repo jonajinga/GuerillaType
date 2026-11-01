@@ -108,17 +108,35 @@ export class PaceCaret {
    A run the engine flagged as suspect (over 250 wpm; see finish() in
    typing-engine.js) is left out of both, for the same reason it never
    becomes lifetime.bestWpm: one such run would set a ghost nobody
-   can catch. */
+   can catch.
+
+   Three more choices (plans/parity.md, section 1, group 2), measured
+   against the same runs of the same mode, with the same 40 wpm when
+   there is nothing to measure:
+     "last"   the newest run;
+     "today"  the mean of the runs typed today, by this device's clock;
+     "tag"    the best among the runs carrying the result tag chosen in
+              prefs.paceCaretTag (engine/social.js TAGS; a run's tags
+              are in session.tags). */
 export function paceTargetWpm(profile, prefs, mode) {
   const kind = (prefs && prefs.paceCaret) || "off";
   if (kind === "off") return 0;
   if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
-  const sessions = runsInMode(profile, mode);
+  let sessions = runsInMode(profile, mode);
+  if (kind === "today") {
+    const today = localDay(new Date());
+    sessions = sessions.filter((s) => typeof s.at === "string" && localDay(new Date(s.at)) === today);
+  } else if (kind === "tag") {
+    const tag = prefs.paceCaretTag;
+    sessions = sessions.filter((s) => Array.isArray(s.tags) && s.tags.includes(tag));
+  }
   if (!sessions.length) return 40;
-  if (kind === "best") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
-  const recent = sessions.slice(0, 20);
+  if (kind === "best" || kind === "tag") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
+  if (kind === "last") return Math.round(sessions[0].wpm);
+  const recent = kind === "today" ? sessions : sessions.slice(0, 20);
   return Math.round(recent.reduce((a, s) => a + s.wpm, 0) / recent.length);
 }
+const localDay = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 /* The recorded runs a pace cursor or an average may be measured
    against: this mode's, newest first, without the suspect ones (see

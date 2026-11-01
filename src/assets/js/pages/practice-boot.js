@@ -1546,7 +1546,15 @@ function startEngine(target) {
      every practice page on "Could not load". */
   {
     const paceProfile = getActive() || profile;
-    const paceWpm = paceTargetWpm(paceProfile, paceProfile.preferences || {}, state.mode);
+    const pacePrefs = paceProfile.preferences || {};
+    let paceWpm = paceTargetWpm(paceProfile, pacePrefs, state.mode);
+    /* Repeat with "Race your last try on Repeat" on (plans/parity.md,
+       section 1): this one run races the try just finished, in place of
+       the usual target. One use: the next run, of any kind, is back to
+       the usual one. */
+    const repeatWpm = state._repeatPaceWpm || 0;
+    state._repeatPaceWpm = 0;
+    if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
     if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
     window.__ttPaceCaret = paceCaret;
   }
@@ -1728,6 +1736,9 @@ function handleFinish(result) {
     else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen);
     state._spotSaved = reached;
   }
+  /* The speed a Repeat races, when that is turned on: this try's,
+     failed or not, since Repeat is offered either way. */
+  state._lastRunWpm = Number(result.wpm) || 0;
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
   result.lang = state.language;
@@ -3313,8 +3324,16 @@ function startWordPractice(list) {
 window.ttRepeat = () => {
   if (state._lastTarget == null) return;
   state._repeatTarget = state._lastTarget;
+  state._repeatPaceWpm = state._lastRunWpm || 0;
   window.ttRestart();
 };
+/* Every Repeat on the results card, a book page's and a segment's too
+   (they restart the same text their own way), carries the try's speed
+   to the next run for the pace cursor. Capture phase, so it is set
+   before the button's own handler starts that run. */
+document.addEventListener("click", (e) => {
+  if (e.target && e.target.closest && e.target.closest("#tt-repeat")) state._repeatPaceWpm = state._lastRunWpm || 0;
+}, true);
 
 /* The two word-test toggles in the practice bar. They show only where
    they do something: a plain time or words test (a challenge builds

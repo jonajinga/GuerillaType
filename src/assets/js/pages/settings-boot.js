@@ -9,6 +9,7 @@ import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
+import { TAGS } from "../engine/social.js";
 
 Analytics.settingsViewed({});
 
@@ -207,6 +208,7 @@ const PREF_BOOLS = [
      decision 15: while typing, only the timer or the words left). */
   "showLiveAccuracy", "showLiveBurst",
   "haptics",   // a buzz on a mistake (decision 38)
+  "paceRepeat",   // a pace cursor at the last try's speed on Repeat
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
   /* M7a look and feel. */
@@ -217,10 +219,26 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   "readAloud",
   /* Readouts (plans/parity.md, section 1): their style, and the recent
      average beside the timer. */
-  "liveStyle", "showAverage"];
+  "liveStyle", "showAverage",
+  /* The tag a "best among runs with a tag" pace cursor measures. */
+  "paceCaretTag"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
+/* The pace cursor's tag choices are the result tags, in their own
+   order (engine/social.js), so the select is filled from that list
+   before anything reads or binds it. */
+{
+  const tagSel = document.getElementById("pref-paceCaretTag");
+  if (tagSel && !tagSel.options.length) {
+    for (const t of TAGS) {
+      const o = document.createElement("option");
+      o.value = t.id;
+      o.textContent = t.label;
+      tagSel.append(o);
+    }
+  }
+}
 function syncPreferences() {
   const p = getActive();
   const prefs = p.preferences || {};
@@ -452,10 +470,25 @@ if (fontPicker) {
       show();
     });
   });
-  /* Pace caret: the custom speed row only matters for "custom". */
+  /* Pace caret: the custom speed row only matters for "custom", and
+     the tag row only for "tag". */
   const pace = document.getElementById("pref-paceCaret");
   const paceRow = document.getElementById("pref-paceCaretWpm-row");
   const paceWpm = document.getElementById("pref-paceCaretWpm");
+  const tagRow = document.getElementById("pref-paceCaretTag-row");
+  const tagSel = document.getElementById("pref-paceCaretTag");
+  if (pace && tagRow && tagSel) {
+    const syncTag = () => {
+      tagRow.hidden = pace.value !== "tag";
+      /* A tag chosen for the first time is saved as it shows, so the
+         pace cursor measures the tag the page names. */
+      if (pace.value === "tag" && !prefs().paceCaretTag && tagSel.value) {
+        updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.paceCaretTag = tagSel.value; return p; });
+      }
+    };
+    syncTag();
+    pace.addEventListener("change", syncTag);
+  }
   if (pace && paceRow && paceWpm) {
     const sync = () => { paceRow.hidden = pace.value !== "custom"; };
     paceWpm.value = String(prefs().paceCaretWpm || 60);
@@ -647,6 +680,8 @@ function refreshAll() {
   const pace = document.getElementById("pref-paceCaret");
   const paceRow = document.getElementById("pref-paceCaretWpm-row");
   if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
+  const tagRow = document.getElementById("pref-paceCaretTag-row");
+  if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
   if (window.applyTypingSizing) window.applyTypingSizing(prefs);
   if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
 }

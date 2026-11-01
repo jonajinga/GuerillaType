@@ -174,8 +174,10 @@ export const PRESET_PREFERENCES = [
   "difficulty", "minWpm", "minAcc", "minBurst", "confidenceMode", "lazyMode", "strictSpace",
   "blindMode", "indicateTypos", "quickRestart",
   /* The small settings of 1 November 2026 (plans/parity.md, section 1),
-     every one of them part of what a test is like: the readouts. */
+     every one of them part of what a test is like: the readouts, and
+     what the pace cursor races. */
   "capsLockWarning", "liveStyle", "showAverage",
+  "paceCaretTag", "paceRepeat",
 ];
 
 /* A setting's value as a preset may hold it: a switch, a number, an

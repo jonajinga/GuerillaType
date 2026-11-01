@@ -15,6 +15,9 @@
         and keeps the runs, presets, result tags and the layout.
      E. Export settings and Import settings round-trip, and a profile
         backup is refused with a sentence that says what to do.
+     F. Pace cursor: last run, today's average and the best on a tag
+        each set the right target; Repeat, with its switch on, races the
+        try just finished, once, and with it off does nothing.
 
    Each setting is written the way Settings writes it (profiles.js
    updateActive), and every page load is a real one, so a value that
@@ -273,6 +276,81 @@ console.log("E. Export and import settings");
   await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.setInputFiles("#settings-import", bad)]);
   const q = await profile();
   chk(q.preferences.liveStyle === "bar" && q.settings.caret === "block" && !("bad key" in q.preferences) && !("huge" in q.preferences) && !("nested" in q.preferences), "E. only values a setting can hold are read");
+}
+
+/* ---- F. Pace cursor ---- */
+console.log("F. Pace cursor");
+{
+  const day = 86400000;
+  const ago = (ms) => new Date(Date.now() - ms).toISOString();
+  const runs = [
+    run("words", 70, 97, { at: ago(60000), tags: ["focused"] }),
+    run("words", 50, 95, { at: ago(120000) }),
+    run("words", 60, 96, { at: ago(180000), tags: ["tired"] }),
+    run("words", 95, 99, { at: ago(3 * day), tags: ["focused"] }),
+    run("words", 120, 99, { at: ago(4 * day), tags: ["tired"], suspect: true }),
+    run("time", 150, 99, { at: ago(60000), tags: ["focused"] }),
+  ];
+  await fresh();
+  await setPrefs({}, {}, { sessions: runs });
+  const target = async (prefs) => {
+    await setPrefs({ paceCaret: "off", paceCaretTag: null, paceRepeat: false, ...prefs });
+    await openPractice("/practice/?mode=words&words=25");
+    return page.evaluate(() => (window.__ttPaceCaret ? window.__ttPaceCaret.wpm : 0));
+  };
+  chk(await target({ paceCaret: "last" }) === 70, "F. last: the newest run in this mode (70)");
+  /* Today, by this machine's clock: the three runs of the last few
+     minutes, unless the gate runs just after midnight. */
+  const todayWant = await page.evaluate((rs) => {
+    const d = (x) => { const t = new Date(x); return `${t.getFullYear()}-${t.getMonth()}-${t.getDate()}`; };
+    const now = d(Date.now());
+    const today = rs.filter((r) => r.mode === "words" && !r.suspect && d(r.at) === now);
+    return today.length ? Math.round(today.reduce((a, r) => a + r.wpm, 0) / today.length) : 40;
+  }, runs);
+  chk(await target({ paceCaret: "today" }) === todayWant, `F. today: the mean of today's runs in this mode (${todayWant})`);
+  chk(await target({ paceCaret: "tag", paceCaretTag: "focused" }) === 95, "F. tag: the best run in this mode with the tag (95, not the 150 of a timed test)");
+  chk(await target({ paceCaret: "tag", paceCaretTag: "tired" }) === 60, "F. tag: a suspect run is left out (60, not 120)");
+  chk(await target({ paceCaret: "tag", paceCaretTag: "travel" }) === 40, "F. tag: no run with the tag, 40 wpm");
+  chk(await target({ paceCaret: "best" }) === 95 && await target({ paceCaret: "average" }) === 69, "F. best and average still work (95, 69)");
+
+  /* Repeat. */
+  const typeAll = async () => {
+    const t = await page.evaluate(() => window.__tt.target);
+    await page.keyboard.type(t, { delay: 45 });
+    await page.waitForSelector("#tt-results:not([hidden]) #tt-repeat", { timeout: 15000 });
+  };
+  await setPrefs({ paceCaret: "off", paceRepeat: true });
+  await openPractice("/practice/?mode=words&words=5");
+  chk(await page.evaluate(() => !window.__ttPaceCaret), "F. repeat: no pace cursor on a first try with the pace cursor off");
+  await typeAll();
+  const tried = Math.round((await profile()).sessions[0].wpm);
+  await page.click("#tt-repeat");
+  await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
+  const rep = await page.evaluate(() => (window.__ttPaceCaret ? window.__ttPaceCaret.wpm : 0));
+  chk(Math.abs(rep - tried) <= 1, `F. repeat: the pace cursor races the try just finished (${rep} vs ${tried})`);
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+  await page.evaluate(() => window.ttRestart());
+  await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
+  chk(await page.evaluate(() => !window.__ttPaceCaret), "F. repeat: once only; the next test has the usual target (none)");
+  await setPrefs({ paceCaret: "custom", paceCaretWpm: 33, paceRepeat: false });
+  await openPractice("/practice/?mode=words&words=5");
+  await typeAll();
+  await page.click("#tt-repeat");
+  await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
+  chk(await page.evaluate(() => window.__ttPaceCaret && window.__ttPaceCaret.wpm) === 33, "F. repeat with the switch off: the usual target (33)");
+
+  /* Settings. */
+  await setPrefs({ paceCaret: "tag", paceCaretTag: "tired" });
+  await page.goto(BASE + "/settings/");
+  await settingsReady();
+  const ui = await page.evaluate(() => ({ row: !document.getElementById("pref-paceCaretTag-row").hidden, n: document.getElementById("pref-paceCaretTag").options.length, v: document.getElementById("pref-paceCaretTag").value }));
+  chk(ui.row && ui.n === 24 && ui.v === "tired", "F. Settings: the tag row shows for the tag choice, with every result tag, on the chosen one", JSON.stringify(ui));
+  await page.selectOption("#pref-paceCaret", "last");
+  chk(await page.evaluate(() => document.getElementById("pref-paceCaretTag-row").hidden) && (await profile()).preferences.paceCaret === "last", "F. Settings: another choice hides it and is saved");
+  await page.click("label:has(#pref-paceRepeat)");
+  await page.waitForTimeout(100);
+  chk((await profile()).preferences.paceRepeat === true, "F. Settings: the Repeat switch is saved");
 }
 
 await browser.close();
