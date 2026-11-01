@@ -359,11 +359,12 @@ for (const path of ["/", "/practice/"]) {
       scroll: document.scrollingElement.scrollWidth, vw: innerWidth,
       barRight: bar.right, barHeight: bar.height,
       summary: getComputedStyle(sum).display !== "none" ? document.getElementById("tt-mode-summary-text").textContent : null,
+      whole: (() => { const t = document.getElementById("tt-mode-summary-text"); return t.scrollWidth <= t.clientWidth + 1; })(),
       actions: [...document.querySelectorAll(".test-bar__actions .test-bar__btn")].map((b) => Math.round(b.getBoundingClientRect().right)),
     };
   });
   chk(fit.scroll <= fit.vw && fit.barRight <= fit.vw && fit.actions.every((r) => r <= fit.vw), `D. ${path} at 320 px: the bar fits, with no sideways scroll`, JSON.stringify(fit));
-  chk(fit.summary === "Time · 30 s" && fit.barHeight <= 60, `D. ${path}: one line, folded into "Time · 30 s"`, JSON.stringify(fit));
+  chk(fit.summary === "Time · 30 s" && fit.whole && fit.barHeight <= 60, `D. ${path}: one line, folded into "Time · 30 s", shown in full`, JSON.stringify(fit));
   await ctx.close();
 }
 
