@@ -1,0 +1,39 @@
+/* The background picture (look.js, backdrop.js; plans/parity.md,
+   section 10). Off unless chosen in Settings. The picture sits behind
+   everything, fixed to the screen, under a layer of the page color
+   whose opacity is the dimming. backdrop.js moves the text colors so
+   every word keeps its contrast over any picture at that dimming. */
+.backdrop{
+  position:fixed;inset:0;z-index:-1;
+  overflow:hidden;pointer-events:none;
+  background:var(--bg-0);
+}
+.backdrop picture{display:contents}
+.backdrop__img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:0;
+}
+.backdrop__img.is-loaded{opacity:1}
+/* Blurred, the picture is drawn a little larger, so its soft edges
+   stay off the screen. */
+html[data-backdrop-blur] .backdrop__img{filter:blur(var(--backdrop-blur,0px));transform:scale(1.08)}
+.backdrop::after{
+  content:"";position:absolute;inset:0;
+  background:var(--bg-0);opacity:var(--backdrop-dim,.88);
+}
+/* The page is one paper (base.css); with a picture on, the paper is
+   the layer above it, so <body> lets it through. */
+html[data-backdrop] body{background:transparent}
+/* A short fade as the picture arrives, unless motion is to be kept
+   down, when it simply appears. */
+@media (prefers-reduced-motion:no-preference){
+  .backdrop__img{transition:opacity .4s ease}
+}
+/* High contrast mode draws its own colors; a picture under them only
+   gets in the way. On paper, no picture either. */
+@media (forced-colors:active){
+  .backdrop{display:none}
+}
+@media print{
+  .backdrop{display:none !important}
+}

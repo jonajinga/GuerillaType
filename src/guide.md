@@ -372,7 +372,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 
 ### Sounds
 
-- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off.
+- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings of real keyboards and a typewriter; each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Type in the box under the picker to hear a theme before you keep it.
 - **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
 
 ### Theme
@@ -386,6 +386,10 @@ Settings → Theme shows all {{ themes.length }} color themes as a grid. Each ca
 - **Random theme after each run** changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. With Follow my system on, it picks only themes of the kind your system shows. It starts off.
 
 **Custom theme** builds your own from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
+
+### Background
+
+**Picture behind the page** puts a painting or print behind every page of the site: one of {{ backgrounds.length }}, all in the public domain, from the Cleveland Museum of Art. It starts off, and no picture is downloaded until you pick one. **Dimming** sets how much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. **Blur** softens the picture. The picture is left off when you print, and when your system uses a high contrast mode.
 
 ### Start over
 

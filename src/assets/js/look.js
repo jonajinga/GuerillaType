@@ -3,8 +3,10 @@
  * main.js imports this on every page. It applies the appearance
  * preferences that live in the profile (typing font, local font, font
  * size, line width) to <html> as CSS variables, fetches the chosen
- * webfont lazily. (It also drove the header's theme picker until the
- * themes moved to Settings alone, decision 8 of 31 October.)
+ * webfont lazily, and puts the chosen background picture behind the
+ * page (backdrop.js, imported only when there is one). (It also drove
+ * the header's theme picker until the themes moved to Settings alone,
+ * decision 8 of 31 October.)
  * Nothing here touches the share codec or the recorder:
  * every setting is cosmetic, and none changes what a keystroke means.
  *
@@ -102,10 +104,28 @@ export function reconcileFontForWordlist(wordlistId, prefs) {
 }
 window.reconcileFontForWordlist = reconcileFontForWordlist;
 
+/* ---------- background picture ---------- */
+
+/* Off by default. With a picture chosen, backdrop.js is imported and
+   puts it behind the page, with its dimming layer and the text colors
+   that keep their contrast over it. Without one, nothing is imported
+   and no image is asked for, unless a picture was on earlier in this
+   page's life (Settings switching it off), when backdrop.js takes it
+   away again. */
+let backdropUsed = false;
+export function applyBackground(prefs) {
+  const on = !!(prefs && prefs.background);
+  if (!on && !backdropUsed) return Promise.resolve();
+  backdropUsed = true;
+  return import("./backdrop.js").then((m) => m.applyBackdrop(prefs || {})).catch(() => {});
+}
+window.applyBackground = applyBackground;
+
 /* Everything the page needs at boot. Called once from main.js with
    the active profile's preferences. */
 export function applyLook(prefs) {
   prefs = prefs || {};
   applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
   applyTypingSizing(prefs);
+  applyBackground(prefs);
 }

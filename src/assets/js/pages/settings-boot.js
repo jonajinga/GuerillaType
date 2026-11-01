@@ -171,7 +171,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* What a screen reader hears during a test (a11y/test-reader.js). */
   "readAloud",
   /* Random theme after each run (theme-auto.js): "off" until chosen. */
-  "randomTheme"];
+  "randomTheme",
+  /* The background picture, its dimming and its blur (look.js). */
+  "background", "backgroundDim", "backgroundBlur"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -433,12 +435,61 @@ if (fontPicker) {
       });
       const themeSel = document.getElementById("pref-soundTheme");
       if (themeSel) themeSel.addEventListener("change", () => S.playKey());
+      /* Under the picker: who recorded the chosen set and under which
+         license (CC BY asks for the credit where the sound is used),
+         or, when its file could not be loaded, what plays instead. */
+      const credit = document.getElementById("pref-soundTheme-credit");
+      const paintCredit = async () => {
+        if (!credit || !themeSel) return;
+        const id = themeSel.value;
+        const row = S.SOUND_THEMES.find((t) => t.id === id);
+        if (!row || row.kind !== "recorded") { credit.hidden = true; credit.textContent = ""; return; }
+        const state = await S.loadSoundSet(id);
+        if (themeSel.value !== id) return;
+        credit.textContent = "";
+        if (state === "failed") {
+          const fb = S.SOUND_THEMES.find((t) => t.id === row.fallback);
+          credit.textContent = `This set did not load, so the ${fb ? fb.name : "Click"} sound plays instead. Check your connection, then choose the set again.`;
+        } else {
+          const c = row.credit;
+          const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; a.textContent = text; return a; };
+          credit.append(
+            `Recorded by ${c.by} (`, link(c.url, c.title), " on OpenGameArt), ",
+            link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
+            ". Cut into single keys for this site.");
+        }
+        credit.hidden = false;
+      };
+      if (themeSel) themeSel.addEventListener("change", paintCredit);
+      paintCredit();
       box.addEventListener("keydown", (e) => {
         if (e.key === "Backspace") S.playMistake();
         else if (e.key.length === 1) S.playKey();
       });
     }).catch(() => {});
   }
+})();
+/* Background picture: shown live behind this page as soon as it is
+   chosen (bindPreference has saved it by the time this runs, since it
+   was bound first), with its credit under the picker. The dimming and
+   blur rows only matter with a picture, so they show only then. */
+(function bindBackground() {
+  const pick = document.getElementById("pref-background");
+  if (!pick) return;
+  const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur"];
+  const sync = () => {
+    const on = !!pick.value;
+    ["pref-backgroundDim-row", "pref-backgroundBlur-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+    document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
+  };
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", () => {
+      sync();
+      if (window.applyBackground) window.applyBackground(getActive().preferences || {});
+    });
+  });
+  sync();
 })();
 // Quota hint + visual bar (5 MB cap is the typical localStorage origin floor).
 const hint = $("#quota-hint");
