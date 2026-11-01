@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Short links for shared runs (2026-11-01)
+
+- Sharing a run of a public text (a word list, a quote, a lesson, a book page, a drill or a challenge) copies a short link, guerillatype.com/s/ and ten letters and digits, in place of a link of a few kilobytes. The run is kept on the site for a year. The record holds the run as its long link carries it, and nothing about who made it: no account, no address. This works once the store is bound in Cloudflare (TODO.md, section 1); until then every share copies the long link, as before.
+- A short link shows the same title and result card in a preview as the long one, and opens the same replay, with Type this test and the ghost. Share this on that page hands on the same short link.
+- After a short link is made, the share sheet shows it, says what it is and how long it lasts, and offers Delete this link. The stats page shows the run's short link with Delete link. A deleted, expired or mistyped link opens a page that says so and what to do.
+- A run of your own text never gets a short link: its words still travel only in the link, after the #.
+- If a short link cannot be made (no store, a day's writes used up, no connection), Share copies the long link and says nothing about it.
+- The privacy page, the FAQ, the guide and the about page say all of this, and the Share buttons' tooltips no longer say the text always sits after the #.
+
 ## Lighter scripts, and practice pages that hold still (2026-11-01)
 
 - Every script the site sends is now minified at build time, file by file: about half the size over the wire (from 564 KB to 284 KB compressed for all of them; the practice page's own script from 50 KB to 22 KB).

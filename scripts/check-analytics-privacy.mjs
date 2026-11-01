@@ -487,6 +487,12 @@ const BANNED = [
   [/customBookId\s*\(/, "customBookId()"],
   [/\.title\b/, ".title"],
   [/\bCUSTOM_BOOK_PREFIX\b/, "CUSTOM_BOOK_PREFIX"],
+  /* Short links (1 November 2026): a share's urls, the short link and
+     its code, and the deletion token are never analytics props. The
+     short link holds a whole run, and its code opens it. */
+  [/\b(fullUrl|runUrl|shortUrl)\b/, "a share url"],
+  [/\.short\b|\bshortLink\b|\bshortCode\b|\.code\b/, "a short link or its code"],
+  [/\btoken\b/, "a deletion token"],
 ];
 async function jsFiles(dir) {
   const out = [];

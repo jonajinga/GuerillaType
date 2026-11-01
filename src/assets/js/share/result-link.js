@@ -33,6 +33,9 @@ import { buildFragment, prefsMask } from "./codec.js";
    missing in the other. */
 import { MODES, LANGS, LAYOUTS } from "../og/labels.js";
 import { isCustomBookSlug } from "../engine/book-structure.js";
+/* Which runs may have a short link: one rule, shared with the Pages
+   Function that keeps them (functions/s/index.js). */
+import { splitRunLink } from "../og/short-run.js";
 
 /* Must stay identical to ID in lib/og/validate.js. Lowercase, digits,
    hyphen: no dots, so "q:../../x" cannot survive; no slashes, so an id
@@ -288,6 +291,22 @@ export function excerptOf(result) {
   return String(Array.isArray(t) ? t.join(" ") : t).slice(0, 600);
 }
 
+/* May this run's link be shortened (kept on this site, share/short-link.js)?
+
+   Never for a text of your own with no public id: those words never
+   leave the device, and the long link is the only thing that carries
+   them. A poem, idiom or parable typed through custom mode is "own text"
+   by isOwnText() and has a public id by srcFor(), and it is public: its
+   link names the piece and carries none of its words. Past that, the
+   link itself decides, by lib/og/short-run.js, which the Pages Function
+   runs again on whatever it is sent. */
+export function mayShorten(ctx, fullUrl, origin) {
+  const c = ctx || {};
+  if (isOwnText(c.state || {}) && !srcFor(c)) return false;
+  const o = origin || (typeof location !== "undefined" ? location.origin : "");
+  return !!splitRunLink(fullUrl, o);
+}
+
 export function wireResultShare(btn, ctx) {
   /* Cleared before anything can throw, so a share that fails to build
      cannot leave the PREVIOUS run's text sitting in the renderer. */
@@ -325,6 +344,11 @@ export function wireResultShare(btn, ctx) {
     const ownPrivate = isOwnText(c.state) && !srcFor(c);
     if (ownPrivate) btn.setAttribute("data-share-private", "1");
     if (ownPrivate) setLocalCard({ text: excerptOf(c.result), stats: query.toString() });
+    /* A short link is offered only once the whole link exists (below),
+       and never for a text of your own. Cleared here so a button reused
+       for the next run cannot carry the last run's answer. */
+    btn.removeAttribute("data-share-shorten");
+    btn.removeAttribute("data-share-run");
   } catch (err) {
     /* A share button that cannot be built must not take the results
        card down with it. */
@@ -336,6 +360,15 @@ export function wireResultShare(btn, ctx) {
     btn.setAttribute("data-share-url", link.fullUrl);
     btn.setAttribute("data-share-short-url", link.shortUrl);
     if (link.dropped && link.dropped.length) btn.setAttribute("data-share-dropped", link.dropped.join(","));
+    /* May this run be kept on the site for a short link? Not a text of
+       your own, ever; otherwise lib/og/short-run.js decides, from the
+       link itself, the same rule the server applies. The run's id is
+       the profile's own, for the stats page's Delete this link. */
+    if (mayShorten(c, link.fullUrl)) {
+      btn.setAttribute("data-share-shorten", "1");
+      const id = c.result && c.result._sessionId;
+      if (typeof id === "string" && id) btn.setAttribute("data-share-run", id);
+    }
     return link;
   }).catch((err) => {
     console.warn("[share] result fragment", err);

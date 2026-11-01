@@ -2740,7 +2740,7 @@ function renderResults(r) {
      module, next to the validator that has to accept them. A failed
      run is not shareable: a link says "this is a run I did", and this
      one does not count. */
-  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.");
+  const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.");
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
   if (state.bookSlug) {
     // A book: the next page or paragraph, the same passage again, and

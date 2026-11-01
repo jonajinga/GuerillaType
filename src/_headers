@@ -75,5 +75,11 @@
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=300
 
+# Short links (functions/s/). The Functions set their own headers
+# (no-store, noindex); this covers the static expired-link page behind
+# them, which the Function serves for a code it does not know.
+/s/*
+  X-Robots-Tag: noindex
+
 /*.html
   Cache-Control: public, max-age=300, must-revalidate

@@ -311,7 +311,7 @@ const MUST = [
   ["/privacy/", "It never carries the text you typed, the title of one of your texts, or your keystrokes."],
   ["/privacy/", "every whole number of wpm up to 200, one card for anything faster"],
   ["/privacy/", "Browsers never send that part to this site"],
-  ["/privacy/", "It travels with the link itself, though, so it reaches whoever you send the link to, and whatever service carries it on the way."],
+  ["/privacy/", "The fragment travels with the link, though, so it reaches whoever you send the link to, and whatever service carries it on the way."],
   ["/privacy/", "A share link is public."],
   ["/privacy/", "Nothing is drawn per visitor"],
   ["/privacy/", "Cloudflare's standard edge logs record the request for a share link"],
@@ -326,7 +326,7 @@ const MUST = [
   ["/about/", "ride after the #, which browsers never send to this site. They travel with the link, so they go where you send it."],
   ["/faq/", "What is in a share link?"],
   ["/faq/", "Can I share one of my texts?"],
-  ["/faq/", "So this site never sees your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
+  ["/faq/", "So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it."],
   ["/faq/", "Nothing goes anywhere unless you press Share"],
   ["/faq/", "the mode, the word list, the keyboard layout, whether it was a personal best, whether a challenge was cleared, the date, a version number for the link format"],
   ["/faq/", "The page that opens a share link loads no analytics at all, so nothing about the run is counted or reported."],
@@ -339,6 +339,29 @@ const MUST = [
   ["/settings/", "until you export it, or share a result"],
   ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share"],
   ["/guide/", "the words ride in the part of the link after the #"],
+  /* Short links (1 November 2026): a run of a public text may be kept
+     on this site so its link can be short. Every one of these is true
+     with the store bound and without it: "may", and the fallback said
+     out loud. scripts/check-short-links.mjs holds the behavior. */
+  ["/privacy/", "A short link, for a run of a public text."],
+  ["/privacy/", "Share may ask this site to keep the run so that its link can be short"],
+  ["/privacy/", "To make one, your browser sends this site everything the long link carries, the part after the # included"],
+  ["/privacy/", "The site keeps exactly that for a year, and then deletes it."],
+  ["/privacy/", "Nothing kept with it says who made it: no account, no IP address, no name."],
+  ["/privacy/", "Anyone with the short link can open the run, as with the long one; it is listed nowhere, and nobody can find it without the link."],
+  ["/privacy/", "When a short link cannot be made, Share uses the long link instead."],
+  ["/privacy/", "The one exception is a short link, below, which Share makes by sending the run to this site itself."],
+  ["/privacy/", "When this browser makes a short link, it keeps a key that can delete it, in localStorage and nowhere else."],
+  ["/privacy/", "deletes the run from this site at once; for about a minute after, a copy can still open in other parts of Cloudflare's network."],
+  ["/privacy/", "A run of one of your texts never gets a short link, so its words never reach this site."],
+  ["/privacy/", "Analytics never hear a short link or its code."],
+  ["/faq/", "if Share keeps a run of a public text so its link can be short, the whole run; a text of your own never reaches it."],
+  ["/faq/", "and the site keeps it for a year so that the short link can open it. It holds no account and no address."],
+  ["/faq/", "A run of one of your texts never gets one."],
+  ["/faq/", "A run of your own text never gets a short link."],
+  ["/about/", "A run of a public text may get a short link instead, which keeps the run on this site for a year; a run of your own text never does."],
+  ["/guide/", "A run of one of your texts keeps the long link, with its words after the #."],
+  ["/guide/", "Short links: a run of a public text may get one, which keeps the run on this site for a year so its link can be short."],
 ];
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
@@ -522,6 +545,25 @@ for (const cs of CALL_SITES) {
       ? "neither the fullUrl nor the shortUrl form of that call site is in share.js -- refusing to guess"
       : `share.js: ${side}; /privacy/: ${onFull ? "with the whole link" : onShort ? "with the short link" : "not named at all"}`);
 }
+
+/* The short link's two numbers, read out of the file that sets them
+   rather than trusted: how long a run is kept, and how long a code is.
+   Change LIFETIME_DAYS to 90 and every page that says "for a year"
+   would be wrong, so this fails until they say something else. */
+{
+  const shortSrc = readFileSync(resolve(ROOT, "lib/og/short-run.js"), "utf8");
+  const days = Number((shortSrc.match(/export const LIFETIME_DAYS = (\d+);/) || [])[1]);
+  const codeLen = Number((shortSrc.match(/export const CODE_LENGTH = (\d+);/) || [])[1]);
+  chk(days > 0 && codeLen > 0, "read the short link's lifetime and code length out of lib/og/short-run.js", `${days} days, ${codeLen} characters`);
+  const yearWords = days === 365 ? "for a year" : null;
+  const codeWords = `${NUMWORDS[codeLen] || codeLen} letters and digits`;
+  const shortPages = [["/privacy/", priv], ["/faq/", pageText("/faq/") || ""], ["/about/", about0()], ["/guide/", pageText("/guide/") || ""]];
+  for (const [route, t] of shortPages) {
+    chk(!!yearWords && t.includes(yearWords), `${route} says how long a short link lasts in the words the code allows ("${yearWords}")`);
+  }
+  chk(priv.includes(codeWords) && (pageText("/faq/") || "").includes(codeWords), `the privacy page and the FAQ say a code is ${codeWords}`);
+}
+function about0() { return pageText("/about/") || ""; }
 
 /* about.md's stale analytics claim, checked on its own because it is the
    one the task names. */

@@ -29,7 +29,7 @@ Use the [contact page](/contact/?about=type) and choose "Suggest something to ty
 
 ## Where is my data stored?
 
-In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share, and then a server sees numbers and a public content id, never what you typed.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data, so export to JSON first if you want a backup. See the [privacy page](/privacy/) for the full data story.
+In your browser's `localStorage` on this device{% if site.accounts.enabled %}, and in your account as well if you sign in and add a profile to it{% else %} only{% endif %}. Nothing goes anywhere unless you press Share. Then a server sees the numbers and a public content id, and, if Share keeps a run of a public text so its link can be short, the whole run; a text of your own never reaches it.{% if site.accounts.enabled %} If you sign in, the profiles you add to your account are kept there too; the [privacy page](/privacy/#if-you-sign-in) lists exactly what that includes.{% endif %} Clearing browser storage clears your data, so export to JSON first if you want a backup. See the [privacy page](/privacy/) for the full data story.
 
 ## What is in a share link?
 
@@ -39,11 +39,13 @@ Before the `#` come the numbers and a public id: wpm, raw wpm, accuracy, consist
 
 After the `#` comes anything the site cannot look up for itself: the words of one of your texts, the keystroke replay when a run has one, and the seven practice settings the run used (stop cursor on error, space skips words, forgive errors, ignore capitalization, skip punctuation, lazy mode, strict space), so the same keys replay into the same screen. Browsers never send that part to this site. It is decoded in the browser of whoever opens the link, and it travels with the link, so it goes wherever you send it.
 
-So this site never sees your words. Where you send the link is your choice, and whoever opens it sees everything in it. A share link is public. Nothing is shared until you press Share.
+So a long link never shows this site your words. Where you send the link is your choice, and whoever opens it sees everything in it. A share link is public. Nothing is shared until you press Share.
+
+A run of a public text, such as a word list, a quote or a lesson, may get a short link instead: guerillatype.com/s/ and ten letters and digits. To make it, Share sends this site the whole run, the part after the `#` included, and the site keeps it for a year so that the short link can open it. It holds no account and no address. Delete this link, in the share sheet or beside the run on the stats page, deletes it sooner. A run of one of your texts never gets one.
 
 ## Can I share one of my texts?
 
-Yes, and the words travel in the part of the link after the `#`. The site keeps no copy of your text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. The preview image that social apps show is built ahead of time from public content, so it can never contain your text. Anyone with the link can read the whole thing, so do not share a text you would not publish.
+Yes, and the words travel in the part of the link after the `#`. The site keeps no copy of your text, so the link is the only thing carrying it, and it is read back in the browser of whoever opens it. A run of your own text never gets a short link. The preview image that social apps show is built ahead of time from public content, so it can never contain your text. Anyone with the link can read the whole thing, so do not share a text you would not publish.
 
 ## Why does the heatmap show wrong keys for Dvorak / Colemak?
 

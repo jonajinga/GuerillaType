@@ -40,6 +40,16 @@
        image as a file where the browser takes files;
      - anywhere else, it copies the full link and says so.
 
+   A run of a public text may get a short link (the owner's decision of
+   1 November 2026): when the button carries data-share-shorten="1", the
+   press asks this site to keep the run (share/short-link.js) and shares
+   guerillatype.com/s/<code> in place of the long link. The press waits
+   for the answer only briefly, and any failure (no store bound, a day's
+   writes used up, no network) shares the long link with nothing said.
+   A run of your own text never carries the flag. The social intents
+   keep the query-only link either way, so the keystrokes still reach
+   only the people a link is sent to.
+
    Either way the sheet opens small, behind the system menu on a phone,
    with one button, "More ways to share", which unfolds everything else:
    the system menu again, the picture, a short video of the run
@@ -81,7 +91,7 @@ export function resultImagePath(wpm, acc) {
 
 /* ── icons ─────────────────────────────────────────────────────────
    Lucide only (CLAUDE.md), drawn inline at 20px in currentColor:
-   share, link, download, chevron-down, image and video. The
+   share, link, download, chevron-down, image, video and trash-2. The
    destinations (X, Facebook, Email and the rest) are named, not drawn: Lucide
    has no marks for most of them, and hand-drawn copies of other
    companies' logos were neither Lucide nor theirs (1 November 2026). */
@@ -95,6 +105,7 @@ const ICONS = {
   more: S(`<path d="m6 9 6 6 6-6"/>`),
   image: S(`<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`),
   video: S(`<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>`),
+  trash: S(`<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>`),
 };
 
 /* ── intents ───────────────────────────────────────────────────────
@@ -212,6 +223,135 @@ export function setLocalCard(src) {
     : null;
 }
 
+/* ── what the sheet says a run's link holds ────────────────────────
+   Three cases, and the sheet says only the one that is true for the
+   link on screen:
+     plain   a link this site was never sent: a run of your own text,
+             a run with nothing after the "#" worth keeping, or a long
+             link shared again from /r/;
+     public  a run of a public text whose link stayed long, because no
+             short link could be made (for any reason) or it was deleted;
+     short   a short link: the run is kept on this site. */
+const RUN_NOTE = {
+  plain: "The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.",
+  public: "The whole run travels in the link: the numbers, and after the #, what you typed. Anyone with the link can read it.",
+  shortMade: (until) => `This link opens a copy of the run kept on this site${until ? ` until ${until}` : " for a year"}. Anyone with the link can open it. It holds no account and no address.`,
+  shortShared: "This link opens a copy of the run kept on this site for up to a year. Anyone with the link can open it. It holds no account and no address.",
+};
+
+/* "November 1, 2027". */
+function dayLabel(ms) {
+  try {
+    const d = new Date(ms);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+  } catch { return ""; }
+}
+
+/* share/short-link.js, imported on the first press that needs it (or a
+   moment before, on pointerdown), so a page that never shares a run
+   never loads it. */
+let shortModP = null;
+function loadShort() {
+  if (!shortModP) {
+    shortModP = import("./short-link.js").catch((err) => { shortModP = null; throw err; });
+  }
+  return shortModP;
+}
+
+/* How long a press waits for a short link before it shares the long
+   one. A phone's share menu refuses to open once the press is more
+   than a moment old, so it waits less; a computer hands the clipboard
+   a promise (see writeClipboard), so it can wait a little longer. */
+const DESKTOP_SHORT_WAIT_MS = 1500;
+const PHONE_SHORT_WAIT_MS = 900;
+
+/* c -> Promise<the url to share>. Starts making a short link for the
+   run on screen and resolves with whatever is ready when the wait is
+   up: the short link, or the long one. A short link that lands after
+   that is still applied to the sheet, so Copy link and Delete this link
+   see it. Never rejects. */
+function shareUrlFor(c, waitMs) {
+  if (!c || !c.shorten || c.short) return Promise.resolve(c ? c.fullUrl : location.href);
+  const made = loadShort()
+    .then((m) => m.makeShortLink(c.runUrl, { run: c.run }))
+    .then((link) => { if (link) applyShort(c, link); return link; })
+    .catch(() => null)
+    .then((link) => { c.settled = true; if (!link && ctx === c) paintLinkInfo(); return link; });
+  return Promise.race([made, later(waitMs)]).then(() => c.fullUrl);
+}
+
+function applyShort(c, link) {
+  c.short = { code: link.code, url: link.url, until: dayLabel(link.expires), mine: true };
+  c.fullUrl = link.url;
+  if (ctx === c) paintLinkInfo();
+}
+
+/* The link line, the note and Delete this link, for the link on screen. */
+function paintLinkInfo() {
+  if (!sheetEl || !ctx) return;
+  const c = ctx;
+  const isRun = c.kind === "result";
+  const line = sheetEl.querySelector("[data-share-link]");
+  const runNote = sheetEl.querySelector("[data-share-run-note]");
+  const shortBox = sheetEl.querySelector("[data-share-short]");
+  const shortNote = sheetEl.querySelector("[data-share-short-note]");
+  const del = sheetEl.querySelector("[data-share-delete]");
+  const short = c.short || null;
+  line.hidden = !short;
+  line.textContent = short ? short.url.replace(/^https?:\/\//, "") : "";
+  shortBox.hidden = !(isRun && short);
+  del.hidden = !(short && short.mine);
+  shortNote.textContent = !short ? "" : (short.mine ? RUN_NOTE.shortMade(short.until) : RUN_NOTE.shortShared);
+  /* While a short link is being asked for, neither note: the answer
+     decides which one is true. */
+  const pending = c.shorten && !short && !c.settled;
+  runNote.textContent = c.shorten || c.deleted ? RUN_NOTE.public : RUN_NOTE.plain;
+  runNote.hidden = !isRun || !!short || pending;
+  sheetEl.dataset.link = short ? "short" : (pending ? "pending" : "long");
+  paintGrid();
+}
+
+async function onDeleteShort() {
+  const c = ctx;
+  if (!c || !c.short || !c.short.mine) return;
+  const code = c.short.code;
+  let ok = false;
+  try {
+    const mod = await import("../util/modal.js");
+    ok = await mod.confirmModal({
+      title: "Delete this link?",
+      message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. This cannot be undone.",
+      confirmLabel: "Delete link",
+      danger: true,
+    });
+  } catch {
+    try { ok = window.confirm("Delete this link? The run is deleted from this site and the link stops working."); } catch { ok = false; }
+  }
+  const del = sheetEl.querySelector("[data-share-delete]");
+  /* Kept, or the sheet moved on: focus goes back to the button, not to
+     the top of the page. */
+  if (!ok || ctx !== c || !c.short || c.short.code !== code) {
+    if (ctx === c && !del.hidden) { try { del.focus(); } catch {} }
+    return;
+  }
+  del.disabled = true;
+  let res = { ok: false };
+  try { res = await (await loadShort()).deleteShortLink(code); } catch { res = { ok: false }; }
+  del.disabled = false;
+  if (ctx !== c) return;
+  if (res.ok) {
+    c.short = null;
+    c.fullUrl = c.runUrl;
+    c.shorten = false;
+    c.deleted = true;
+    paintLinkInfo();
+    setStatus("Link deleted. Copy link now copies the long link, with the whole run in it.");
+    try { sheetEl.querySelector("[data-share-more]").focus(); } catch {}
+  } else {
+    setStatus("The link could not be deleted. Check your connection and try again.");
+  }
+}
+
 /* ── the dialog ────────────────────────────────────────────────── */
 let sheetEl = null;
 let ctx = null;        // the share currently on screen
@@ -230,6 +370,7 @@ function ensureSheet() {
     </div>
     <div class="share-sheet__body">
       <p class="share-sheet__status" data-share-status role="status" aria-live="polite"></p>
+      <p class="share-sheet__link" data-share-link hidden></p>
       <p class="share-sheet__preview" data-share-preview></p>
       <button type="button" class="btn share-sheet__more" data-share-more aria-expanded="false" aria-controls="share-sheet-more" hidden>
         <span>More ways to share</span>${ICONS.more}
@@ -254,7 +395,11 @@ function ensureSheet() {
         </div>
         <div class="share-sheet__grid" data-share-grid></div>
       </div>
-      <p class="share-sheet__note" data-share-run-note>The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.</p>
+      <p class="share-sheet__note" data-share-run-note>${RUN_NOTE.plain}</p>
+      <div class="share-sheet__short" data-share-short hidden>
+        <p class="share-sheet__note" data-share-short-note></p>
+        <button type="button" class="btn btn--small share-sheet__delete" data-share-delete hidden>${ICONS.trash}<span>Delete this link</span></button>
+      </div>
       <p class="share-sheet__note share-sheet__note--local" data-share-local-note hidden>The picture includes your text and is made on your device</p>
     </div>
   `;
@@ -298,6 +443,7 @@ function ensureSheet() {
   el.querySelector("[data-share-video-make]").addEventListener("click", onMakeVideo);
   el.querySelector("[data-share-video-save]").addEventListener("click", onSaveVideo);
   el.querySelector("[data-share-video-share]").addEventListener("click", onShareVideo);
+  el.querySelector("[data-share-delete]").addEventListener("click", onDeleteShort);
   return el;
 }
 
@@ -482,12 +628,18 @@ async function onNativeShare() {
 async function shareRunNatively() {
   const c = ctx;
   const payload = { title: ctx.title, text: ctx.text, url: ctx.fullUrl };
+  /* The picture and the short link are waited for side by side, each
+     with its own short ceiling, so the menu opens while the press still
+     counts. Whichever is not ready is left out: no file, or the long
+     link. */
+  const urlReady = shareUrlFor(c, PHONE_SHORT_WAIT_MS);
   try {
     if (typeof navigator.canShare === "function") {
       const file = await Promise.race([prepareFile(c), later(PHONE_FILE_WAIT_MS)]);
       if (file && navigator.canShare({ files: [file] })) payload.files = [file];
     }
   } catch {}
+  payload.url = await urlReady;
   try {
     await navigator.share(payload);
     if (ctx === c) setStatus("Shared.");
@@ -504,20 +656,44 @@ function fileName(c) {
   return `guerillatype-${(c && c.kind) || "share"}.png`;
 }
 
+/* A clipboard write that starts now and finishes when `pending` (a
+   promise of the text) settles. Safari allows a write only inside the
+   press itself, and a short link takes a round trip to make; handing
+   the clipboard a promise is how the two fit together. Resolves false
+   where the browser has no such write, or refuses it, and the caller
+   falls back to writeText with the settled text. */
+async function writePromised(pending) {
+  try {
+    if (typeof ClipboardItem !== "function" || !navigator.clipboard || typeof navigator.clipboard.write !== "function") return false;
+    const blob = Promise.resolve(pending).then((s) => new Blob([String(s)], { type: "text/plain" }));
+    await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+    return true;
+  } catch { return false; }
+}
+
 /* opts.quiet: say nothing in a toast. The run's one-press share says
-   it in the sheet instead, where the person is looking. */
+   it in the sheet instead, where the person is looking.
+   opts.pending: a promise of the link to copy, when it is still being
+   made (a short link); it settles to the short link or the long one. */
 export async function copyLink(c, opts = {}) {
   const url = (c && c.fullUrl) || location.href;
   let ok = false;
-  try {
-    await navigator.clipboard.writeText(url);
+  if (opts.pending) ok = await writePromised(opts.pending);
+  const text = ok ? "" : String(opts.pending ? await opts.pending : url);
+  if (!ok) try {
+    await navigator.clipboard.writeText(text);
     ok = true;
   } catch {
     /* Safari without permission, and any non-secure context. A
        textarea + execCommand still works in both. */
+    /* Selecting the textarea takes focus, and removing it drops focus
+       on the page body. The copy can now land after the sheet has put
+       focus on More ways to share (a short link takes a moment), so
+       focus is handed back to wherever it was. */
+    const had = document.activeElement;
     try {
       const ta = document.createElement("textarea");
-      ta.value = url;
+      ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;top:0;left:-9999px";
       /* Inside the open dialog when there is one: a modal dialog makes
@@ -528,6 +704,9 @@ export async function copyLink(c, opts = {}) {
       ok = document.execCommand("copy");
       ta.remove();
     } catch { ok = false; }
+    if (had && had !== document.body && document.contains(had) && typeof had.focus === "function") {
+      try { had.focus(); } catch { /* it went away */ }
+    }
   }
   if (ok) {
     if (!opts.quiet) toast("Link copied.");
@@ -616,7 +795,23 @@ function makeCtx(o) {
     title: o.title || document.title,
     text: o.text || o.title || document.title,
     shortUrl: o.shortUrl || full,
+    /* What goes to a person: the long link, or the short link once one
+       is made (applyShort). */
     fullUrl: full,
+    /* The long link, always, whatever is shared: the video is made from
+       the run it carries. */
+    runUrl: o.runUrl || full,
+    /* Ask for a short link: only a run of a public text, and only when
+       its link has a run worth keeping after the "#" (the caller sets
+       data-share-shorten="1"; short-link.js checks again). */
+    shorten: !!o.shorten,
+    /* The profile's id for the run, so the stats page can find its link. */
+    run: typeof o.run === "string" && o.run ? o.run : null,
+    /* A short link that is already the link being shared (the replay
+       page, opened from one): no new one is made, and none is deleted. */
+    short: o.sharedShort ? { code: "", url: full, until: "", mine: false } : null,
+    settled: false,
+    deleted: false,
     imageUrl: o.imageUrl || "",
     kind: o.kind || "page",
     mode: o.mode || "",
@@ -654,8 +849,8 @@ const VIDEO_WHY = {
 };
 
 /* What the panel knows about the video for the link on screen. */
-const videoCache = new Map();   // fullUrl -> { blob, type, ext, url }
-let videoBusy = null;           // the fullUrl being recorded, if any
+const videoCache = new Map();   // runUrl -> { blob, type, ext, url }
+let videoBusy = null;           // the runUrl being recorded, if any
 
 function linkHasReplay(full) {
   const i = String(full || "").indexOf("#");
@@ -680,9 +875,9 @@ function paintVideo() {
   if (box.hidden) return;
   const why = (msg) => { note.textContent = msg; note.hidden = !msg; };
   const support = videoSupport();
-  const made = videoCache.get(ctx.fullUrl);
-  prog.hidden = videoBusy !== ctx.fullUrl;
-  if (!support.ok || !linkHasReplay(ctx.fullUrl)) {
+  const made = videoCache.get(ctx.runUrl);
+  prog.hidden = videoBusy !== ctx.runUrl;
+  if (!support.ok || !linkHasReplay(ctx.runUrl)) {
     make.hidden = true; clip.hidden = true; actions.hidden = true;
     why(!support.ok ? VIDEO_WHY[support.reason] : VIDEO_WHY.noreplay);
     box.dataset.video = "unavailable";
@@ -706,9 +901,9 @@ function paintVideo() {
   clip.hidden = true; actions.hidden = true;
   if (clip.dataset.src) { clip.removeAttribute("src"); delete clip.dataset.src; }
   make.hidden = false;
-  make.disabled = videoBusy === ctx.fullUrl;
-  label.textContent = videoBusy === ctx.fullUrl ? "Making the video…" : "Make a video";
-  box.dataset.video = videoBusy === ctx.fullUrl ? "making" : "ready";
+  make.disabled = videoBusy === ctx.runUrl;
+  label.textContent = videoBusy === ctx.runUrl ? "Making the video…" : "Make a video";
+  box.dataset.video = videoBusy === ctx.runUrl ? "making" : "ready";
 }
 
 function videoName(v) {
@@ -718,7 +913,7 @@ function videoName(v) {
 async function onMakeVideo() {
   if (!ctx || videoBusy) return;
   const c = ctx;
-  const key = c.fullUrl;
+  const key = c.runUrl;
   videoBusy = key;
   paintVideo();
   const prog = sheetEl.querySelector("[data-share-video-progress]");
@@ -751,7 +946,7 @@ async function onMakeVideo() {
 }
 
 function onSaveVideo() {
-  const v = ctx && videoCache.get(ctx.fullUrl);
+  const v = ctx && videoCache.get(ctx.runUrl);
   if (!v) return;
   const a = document.createElement("a");
   a.href = v.url;
@@ -763,7 +958,7 @@ function onSaveVideo() {
 }
 
 async function onShareVideo() {
-  const v = ctx && videoCache.get(ctx.fullUrl);
+  const v = ctx && videoCache.get(ctx.runUrl);
   if (!v || typeof navigator.share !== "function") return;
   const file = new File([v.blob], videoName(v), { type: v.type });
   try {
@@ -792,13 +987,13 @@ export function openShareSheet(opts) {
   const dl = el.querySelector("[data-share-download]");
   dl.hidden = !ctx.imageUrl;
   el.querySelector("[data-share-local-note]").hidden = !ctx.private;
-  /* What a run's link carries. A book, quote, poem or the like carries
-     neither numbers nor anything typed, so the note is for runs only. */
-  el.querySelector("[data-share-run-note]").hidden = ctx.kind !== "result";
   const more = el.querySelector("[data-share-more]");
   more.hidden = !runFlow;
   setStatus("");
-  paintGrid();
+  /* What a run's link carries, and the grid. A book, quote, poem or the
+     like carries neither numbers nor anything typed, so the notes are
+     for runs only. */
+  paintLinkInfo();
   opener = o.opener || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
 
   if (runFlow) {
@@ -813,7 +1008,11 @@ export function openShareSheet(opts) {
       shareRunNatively();
     } else {
       const c = ctx;
-      copyLink(c, { quiet: true }).then((ok) => {
+      /* A run that may have a short link hands the clipboard a promise
+         of it, settled by the short link or, after a moment, the long
+         one. Every other run copies its link at once. */
+      const pending = c.shorten && !c.short ? shareUrlFor(c, DESKTOP_SHORT_WAIT_MS) : null;
+      copyLink(c, { quiet: true, pending }).then((ok) => {
         if (ctx !== c) return;
         if (ok) setStatus("Link copied. Paste it anywhere to share this run.");
         else {
@@ -838,9 +1037,12 @@ export function openShareSheet(opts) {
    the one place the first press has to carry the file. */
 export function prepareShare(opts) {
   try {
-    if (!isPhoneShare()) return;
     const o = opts || {};
     if ((o.kind || "page") !== "result") return;
+    /* The short-link module, fetched before the press needs it. This
+       loads code and nothing else: no run is sent until the press. */
+    if (o.shorten) loadShort().catch(() => {});
+    if (!isPhoneShare()) return;
     prepareFile(makeCtx(o));
   } catch {}
 }
@@ -865,6 +1067,10 @@ export function shareOptsFrom(el) {
     surface: d.shareSurface || (document.body && document.body.dataset.page) || "page",
     /* A flag, not the text. The text is in setLocalCard(). */
     private: d.sharePrivate === "1",
+    /* Flags and a local id, never the text: may this run have a short
+       link, and which run in the profile it is. */
+    shorten: d.shareShorten === "1",
+    run: d.shareRun || null,
     opener: el,
   };
 }

@@ -478,6 +478,12 @@ const customShare = await page.evaluate(() => Object.assign({}, document.getElem
   const q = new URLSearchParams(new URL(customShare.shareShortUrl).search);
   chk(q.get("mode") === "custom" && !q.has("src") && !customShare.shareShortUrl.includes("#"),
     "H. a custom text links to /r/ with no public source — no id, no title", customShare.shareShortUrl);
+  /* Short links (1 November 2026): a text of your own is never kept on
+     the site, so its button never carries the flag that asks. Read once
+     the fragment has landed, which is when a public run gets the flag. */
+  await page.waitForFunction(() => (document.getElementById("tt-share").getAttribute("data-share-url") || "").includes("#"), null, { timeout: 10000 }).catch(() => {});
+  const flags = await page.evaluate(() => ({ s: document.getElementById("tt-share").getAttribute("data-share-shorten"), r: document.getElementById("tt-share").getAttribute("data-share-run") }));
+  chk(flags.s === null && flags.r === null, "H. and its Share button may not ask for a short link", JSON.stringify(flags));
 }
 await clearEvents();
 await page.click("#tt-share");

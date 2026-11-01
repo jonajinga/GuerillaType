@@ -366,9 +366,17 @@ chk(rowShare.tag === "BUTTON" && rowShare.type === "button" && rowShare.ds.share
   "A. the row's action is a button[data-share], the same contract as the card",
   `${rowShare.tag} type=${rowShare.type}`);
 chk(rowShare.label === "Share", "A. it reads Share", JSON.stringify(rowShare.label));
-chk(rowShare.tip === "Share this run. The numbers travel in the link; the text and replay, if kept, sit after the #.",
+/* Changed with short links (1 November 2026): the old tooltip said the
+   text sits after the #, which a short link to a public run does not
+   do. This one is true with the store bound and without it. */
+chk(rowShare.tip === "Share this run. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.",
   "A. with the tooltip the brief specifies", JSON.stringify(rowShare.tip));
 chk(!/[—–]/.test(rowShare.tip || ""), "A. and no dash in it that is not a hyphen");
+/* A words run is a run of a public word list, so its Share may make a
+   short link; the run's id lets the row find that link again for
+   Delete link. Both are flags and an id, never the words. */
+chk(rowShare.ds.shareShorten === "1" && rowShare.ds.shareRun === String(wordsSession.id),
+  "A. a words run's button may make a short link, and names its run by id", `${rowShare.ds.shareShorten} ${rowShare.ds.shareRun}`);
 chk(rowShare.visible, "A. and it is visible on the row");
 
 {
@@ -953,6 +961,13 @@ for (const [label, needle] of [["the text", "velvetmoose"], ["the title", "zebra
   chk(!hit, "G. no request carries a fragment parameter of a share link", hit ? hit.slice(0, 160) : "");
   const hashed = reqs.find((r) => r.url.includes("#"));
   chk(!hashed, "G. and no request URL has a # in it at all", hashed ? hashed.url.slice(0, 120) : "");
+  /* Short links (1 November 2026): a run of a public text may be sent
+     to this site's own /s/ to be kept. A text of your own never is, and
+     its Share button does not even carry the flag that would ask. */
+  const shortPosts = reqs.filter((r) => r.method === "POST" && /^\/s\/?$/.test(new URL(r.url).pathname));
+  chk(shortPosts.length === 0, "G. a text of your own makes no request to the short-link endpoint", `${shortPosts.length} POSTs to /s/`);
+  const flag = await gPage.getAttribute(`[data-session-id="${customSession.id}"] button[data-share]`, "data-share-shorten");
+  chk(flag === null, "G. and its button carries no data-share-shorten", String(flag));
 }
 {
   /* The sheet did open and did report, or the sweep above swept an

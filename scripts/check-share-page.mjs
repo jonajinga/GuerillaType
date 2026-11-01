@@ -272,7 +272,7 @@ console.log("\nE. lib/og/r-meta.js: what a scraper is told");
    Reading the file does not show this. Neither does node --check. So
    the rule is mechanical and so is the check: walk every file under
    functions/ and everything it reaches, and refuse anything outside a
-   three-file allowlist. Cheap, offline, and it fires long before
+   short allowlist. Cheap, offline, and it fires long before
    anybody gets as far as a preview deploy. */
 console.log("\nG. nothing under functions/ may reach a bundler it cannot survive");
 {
@@ -280,12 +280,20 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
   const { dirname, join: j, relative, resolve: r } = await import("node:path");
   const REPO = r(".");
   /* u-meta.js is the public profile's (functions/u/[[handle]].js): pure,
-     no imports of its own, held to the same rule as the other three. */
+     no imports of its own, held to the same rule as the other three.
+     short-run.js and s-meta.js are the short links' (functions/s/):
+     pure, importing only validate, labels and r-meta. The share codec
+     is the one file from src/ on the list: it has no imports at all,
+     and the Function that keeps a run decodes its keystroke log with
+     exactly the code the browser encoded it with. */
   const ALLOW = [
     "lib/og/validate.js",
     "lib/og/labels.js",
     "lib/og/r-meta.js",
     "lib/og/u-meta.js",
+    "lib/og/short-run.js",
+    "lib/og/s-meta.js",
+    "src/assets/js/share/codec.js",
   ].map((p) => r(REPO, p));
 
   const walk = async (dir) => {
@@ -373,7 +381,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta}.js and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta}.js or the share codec, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that
@@ -851,10 +859,31 @@ chk(!shortU.includes(encodeURIComponent(surfaceText.slice(0, 10))),
    desktop, Share itself copies the whole link, and Copy link is one step
    further, under More ways to share. Both are read back. */
 await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
+const pressReqs = [];
+const onPress = (r) => { let b = ""; try { b = r.postData() || ""; } catch {} pressReqs.push({ url: r.url(), method: r.method(), body: b }); };
+page.on("request", onPress);
 await page.click("#tt-share");
 await page.waitForTimeout(400);
+page.off("request", onPress);
 const pressed = await page.evaluate(() => navigator.clipboard.readText());
+/* This gate's server has no Functions, so no short link is made and
+   the long link is copied (check-short-links.mjs holds short links). */
 chk(pressed === fullU, "F. Share on a desktop copies the full url, fragment included", pressed.slice(0, 110));
+{
+  /* Short links (1 November 2026): the press may send a run of a public
+     text to this site's own /s/ endpoint, and to nowhere else. It asks
+     first, with a HEAD that carries nothing, whether the site keeps
+     short links. This server keeps none (the live site keeps none until
+     the owner binds the store), so the run is sent nowhere and no
+     request carries a word of it. With a store, the POST and its exact
+     body are check-short-links.mjs's. */
+  const isS = (r) => new URL(r.url).origin === new URL(B).origin && /^\/s\/?$/.test(new URL(r.url).pathname);
+  const asked = pressReqs.filter((r) => r.method === "HEAD" && isS(r));
+  const sent = pressReqs.filter((r) => r.method === "POST" && /^\/s\/?$/.test(new URL(r.url).pathname));
+  chk(asked.length === 1 && sent.length === 0, "F. the press asks this site's /s/ whether it keeps short links, and with none here sends the run nowhere", `${asked.length} HEADs, ${sent.length} POSTs`);
+  const stray = pressReqs.filter((r) => r.body.includes(surfaceText.slice(0, 10)) || decodeURIComponent(r.url).includes(surfaceText.slice(0, 10)) || r.url.includes("#"));
+  chk(stray.length === 0, "F. and no request carries the text or a #", stray.map((r) => r.url.slice(0, 80)).join(" | "));
+}
 await page.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 await page.click("#share-sheet [data-share-more]");
 await page.click("#share-sheet [data-share-copy]");

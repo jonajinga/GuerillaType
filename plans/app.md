@@ -166,6 +166,8 @@ What changes:
 
 Limits to keep in mind: a long run makes a long link (a 60-second test at 80 wpm is a few kilobytes), which every major browser and messenger accepts, but which looks long when pasted as text. A short link needs the run stored on a server, which only an account could do, and nothing is public by default; that is a decision for when accounts launch.
 
+**Decided on 1 November** (the owner's next round, TODO.md section 1): short links without accounts. Pressing Share on a run of a public text is the person's choice to share it, so the run may be kept in Cloudflare KV, bound to the Pages project as `SHORT_RUNS`, for a year under a random ten-character code: guerillatype.com/s/<code>. No account and no address are stored with it; the browser that made it keeps a deletion token. A run of your own text keeps the long link. Built on `task/short-links`; inert until the owner binds the namespace (the steps are in TODO.md). The social intents keep the numbers-only link, so the keystrokes still reach only the people a link is sent to; giving them the short link too is a one-line change in share.js if wanted.
+
 **Gates**: `check-share-replay` gains the ghost (it moves exactly as the replay does) and "Type this test" (same text, same settings, and a finished run is the viewer's own and never the sharer's); a new check that the card's first screen holds the four actions and the main numbers at 360 by 640.
 
 ## Order of work

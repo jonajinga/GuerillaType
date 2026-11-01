@@ -178,10 +178,32 @@ const runA = await typeRun(pageA);
 chk(runA.full.startsWith(B + "/r/?") && runA.full.includes("#"), "A. the run has its full link", runA.full.slice(0, 70));
 await pageA.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 await pageA.evaluate(() => { window.__ttEvents.length = 0; });
+const reqA = [];
+const onReqA = (r) => { let b = ""; try { b = r.postData() || ""; } catch {} reqA.push({ url: r.url(), method: r.method(), body: b }); };
+pageA.on("request", onReqA);
 await pageA.click("#tt-share");
 await pageA.waitForTimeout(400);
+pageA.off("request", onReqA);
 const clipA = await pageA.evaluate(() => navigator.clipboard.readText());
+/* This server has no Functions, so no short link can be made (the
+   short links themselves are check-short-links.mjs's): the press
+   shares the long link, as it always did. */
 chk(clipA === runA.full, "A. one press puts the whole link on the clipboard, fragment and all", clipA.slice(0, 80));
+{
+  /* Short links (1 November 2026): a words run is a run of a public
+     word list, so the press may ask this site's own /s/ to keep it. It
+     asks first whether there is a store (HEAD /s/, with nothing in it);
+     this server has none, as the live site has none until the owner
+     binds it, so the run is sent nowhere and the long link is shared,
+     exactly as before short links. The POST itself, with a store, is
+     check-short-links.mjs's. */
+  const probes = reqA.filter((r) => r.method === "HEAD" && r.url.startsWith(B) && /^\/s\/?$/.test(new URL(r.url).pathname));
+  const shortPosts = reqA.filter((r) => r.method === "POST" && /^\/s\/?$/.test(new URL(r.url).pathname));
+  chk(probes.length === 1 && !probes[0].body, "A. the press asks this site's /s/ once whether it keeps short links, with nothing in the request", `${probes.length} HEADs`);
+  chk(shortPosts.length === 0, "A. with no store here, the run is sent nowhere", `${shortPosts.length} POSTs`);
+  const others = reqA.filter((r) => r.body.includes(runA.target.slice(0, 12)) || r.url.includes("#") || !r.url.startsWith(B));
+  chk(others.length === 0, "A. and no request carries the text, a #, or leaves the site", others.map((r) => r.url.slice(0, 70)).join(" | "));
+}
 let sA = await sheet(pageA);
 chk(sA.open && /^Link copied\./.test(sA.status), "A. and the sheet says so", sA.status);
 chk(sA.moreVisible && sA.expanded === "false" && sA.panelHidden === true && !sA.gridVisible && !sA.copyVisible,

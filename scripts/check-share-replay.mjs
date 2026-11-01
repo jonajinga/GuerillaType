@@ -676,6 +676,25 @@ console.log("\nF. playback sends nothing anywhere");
   chk(carriers.length === 0, "F. and not one carried the replay, the text or a #",
     carriers.map((r) => r.url.slice(0, 90)).join(" | "));
 }
+/* Short links (1 November 2026). A long link opened here and shared
+   again stays long: Share this on /r/ never asks this site to keep a
+   run (only the sharer's own Share does, for a public text), so the
+   replay in this link still reaches no server from this page. */
+{
+  const mark = seen.length;
+  await ctxB.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });
+  await pageB.evaluate(() => navigator.clipboard.writeText("__nothing__")).catch(() => {});
+  await pageB.click("#tt-reshare");
+  await pageB.waitForTimeout(500);
+  const clip = await pageB.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+  await pageB.keyboard.press("Escape");
+  const after = seen.slice(mark);
+  const shortPosts = after.filter((r) => /\/s\/?$/.test(new URL(r.url).pathname));
+  chk(shortPosts.length === 0, "F. Share this on /r/ asks nothing of the short-link endpoint", `${shortPosts.length} requests to /s/`);
+  chk(clip === pageB.url() || clip === FULL_URL, "F. and copies the long link as it arrived", clip.slice(0, 70));
+  const carried = after.filter((r) => `${r.url} ${r.body}`.includes(TARGET.slice(0, 18)) || r.url.includes("#"));
+  chk(carried.length === 0, "F. no request from that press carried the text or a #", carried.map((r) => r.url.slice(0, 70)).join(" | "));
+}
 
 // =============================================================== G
 console.log("\nG. the player is not an input");

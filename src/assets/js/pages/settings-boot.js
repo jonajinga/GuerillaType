@@ -494,11 +494,17 @@ $("#reset-all").addEventListener("click", async () => {
      storage so a build without accounts loads no account code here. */
   let signedIn = false;
   try { signedIn = !!document.querySelector('meta[name="gt-api"]') && !!JSON.parse(localStorage.getItem("tt:session.v1") || "null"); } catch {}
+  /* Short links this browser made (share/short-link.js): the runs are on
+     the site, and the keys that delete them are among the keys about to
+     go. Said only when there are any. */
+  let shortLinks = false;
+  try { shortLinks = !!localStorage.getItem("tt:short-links"); } catch {}
   const ok = await confirmModal({
     title: "Delete everything in this browser?",
     message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme and lesson bests. This cannot be undone."
       + (signedIn ? " It also signs you out of your account on this device." : "")
-      + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : ""),
+      + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
+      + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
     confirmLabel: "Delete everything",
     danger: true,
   });

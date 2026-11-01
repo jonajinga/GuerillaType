@@ -25,7 +25,8 @@ import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
 import { levelFor } from "../engine/xp.js";
 import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
-import { $, htmlEscape } from "../util/dom.js";
+import { $, htmlEscape, toast } from "../util/dom.js";
+import { confirmModal } from "../util/modal.js";
 /* A past run, turned back into the link the results card would have
    offered for it. Every rule about what may be in one lives there and
    in share/result-link.js; this page only draws the button. */
@@ -457,7 +458,7 @@ const sessions = profile.sessions || [];
    fragment (the text and the keystroke replay, which need a database
    read and a compressor) upgrades data-share-url a moment later.
    data-share-ready marks a button whose upgrade has been through. */
-const SHARE_TIP = "Share this run. The numbers travel in the link; the text and replay, if kept, sit after the #.";
+const SHARE_TIP = "Share this run. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.";
 const SHARE_ICON = `<svg class="session-row__share-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>`;
 const sessionsById = new Map();
 for (const s of sessions) if (s && s.id) sessionsById.set(String(s.id), s);
@@ -631,10 +632,92 @@ async function wireRowShare(root) {
         localCards.delete(btn);
         btn.removeAttribute("data-share-private");
       }
+      /* A run of a public text may be kept on the site for a short link
+         (share/short-link.js); session-link.js says which, by the same
+         rule as the results card. The id is the profile's own, so the
+         link can be found again for Delete link below. */
+      if (link.shorten) {
+        btn.setAttribute("data-share-shorten", "1");
+        if (session.id) btn.setAttribute("data-share-run", String(session.id));
+      } else {
+        btn.removeAttribute("data-share-shorten");
+        btn.removeAttribute("data-share-run");
+      }
     }
     btn.setAttribute("data-share-ready", "1");
   }
+  paintShortLinks(root);
 }
+
+/* ── A run's short link, and Delete link ──────────────────────────
+   Under a row whose run this browser made a short link for: the link,
+   when it stops working, and a button that deletes it from the site.
+   The list lives in localStorage ("tt:short-links", written only when a
+   link is made or deleted), so a stats visit that finds no list loads
+   nothing for it. share.js announces every change with a document
+   event, and the rows follow. */
+const SHORT_LINKS_KEY = "tt:short-links";
+const TRASH_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`;
+let shortLinksMod = null;
+const loadShortLinks = () => (shortLinksMod || (shortLinksMod = import("../share/short-link.js").catch((e) => { shortLinksMod = null; throw e; })));
+const lineCodes = new WeakMap();
+const shortListExists = () => { try { return !!localStorage.getItem(SHORT_LINKS_KEY); } catch { return false; } };
+
+async function paintShortLinks(root) {
+  if (!root) return;
+  if (!shortListExists() && !root.querySelector(".session-row__link")) return;
+  let m;
+  try { m = await loadShortLinks(); } catch { return; }
+  root.querySelectorAll("[data-session-id]").forEach((row) => {
+    const id = row.getAttribute("data-session-id");
+    const btn = row.querySelector("button[data-share]");
+    const link = id && btn ? m.findShortLink({ run: id, longUrl: btn.getAttribute("data-share-url") || "" }) : null;
+    let line = row.querySelector(".session-row__link");
+    if (!link) { if (line) line.remove(); return; }
+    if (!line) {
+      line = document.createElement("div");
+      line.className = "session-row__link";
+      const slot = row.querySelector("[data-share-slot]");
+      (slot || row).appendChild(line);
+    }
+    if (lineCodes.get(line) === link.code) return;
+    lineCodes.set(line, link.code);
+    line.innerHTML = `<span class="session-row__link-label">Short link</span>
+      <span class="session-row__link-url">${htmlEscape(link.url.replace(/^https?:\/\//, ""))}</span>
+      <span class="session-row__link-until">until ${htmlEscape(m.expiryLabel(link.expires))}</span>
+      <button type="button" class="btn btn--small session-row__unlink" aria-label="Delete this run's short link">${TRASH_ICON}<span>Delete link</span></button>`;
+  });
+}
+
+document.addEventListener("tt:short-links", () => { paintShortLinks(sl); });
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest && e.target.closest(".session-row__unlink");
+  if (!btn) return;
+  const line = btn.closest(".session-row__link");
+  const code = line && lineCodes.get(line);
+  if (!code) return;
+  const ok = await confirmModal({
+    title: "Delete this link?",
+    message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. The run stays in your stats. This cannot be undone.",
+    confirmLabel: "Delete link",
+    danger: true,
+  });
+  if (!ok) { try { btn.focus(); } catch {} return; }
+  btn.disabled = true;
+  /* The line and its button go once the link does; focus moves to the
+     row's Share button rather than falling to the top of the page. */
+  const share = btn.closest("[data-session-id]") && btn.closest("[data-session-id]").querySelector("button[data-share]");
+  let res = { ok: false };
+  try { res = await (await loadShortLinks()).deleteShortLink(code); } catch { res = { ok: false }; }
+  btn.disabled = false;
+  if (res.ok) {
+    toast("Link deleted.");
+    if (share && document.contains(share)) { try { share.focus(); } catch {} }
+  } else {
+    toast("The link could not be deleted. Check your connection and try again.", "bad");
+    try { btn.focus(); } catch {}
+  }
+});
 
 if (sessions.length) {
   sl.classList.remove("stats-empty");

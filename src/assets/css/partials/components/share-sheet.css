@@ -45,6 +45,24 @@
 }
 .share-sheet__status:empty{display:none}
 
+/* The short link that was just copied or shared, so the person can see
+   what went: guerillatype.com/s/ and its code. Shown only for a short
+   link; a long one is a few kilobytes and would fill the sheet. */
+.share-sheet__link{
+  margin:0;padding:var(--space-2) var(--space-3);
+  background:var(--bg-1);border-radius:var(--radius);
+  font-family:var(--font-mono);font-size:var(--fs-200);color:var(--fg-0);
+  overflow-wrap:anywhere;user-select:all;
+}
+.share-sheet__link[hidden]{display:none}
+
+/* What a short link is, and Delete this link under it. */
+.share-sheet__short{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.share-sheet__short[hidden]{display:none}
+.share-sheet__delete{display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
+.share-sheet__delete svg{width:16px;height:16px}
+.share-sheet__delete[hidden]{display:none}
+
 .share-sheet__preview{
   margin:0;padding:var(--space-3);
   background:var(--bg-1);border:0;border-radius:var(--radius);
