@@ -1,39 +1,30 @@
-/* Breadcrumbs bar — a thin full-bleed band sitting flush under the
-   site header. Mono small caps, pipe separators, low visual weight. */
+/* Breadcrumbs: one quiet link back to an item page's collection
+   (partials/nav/breadcrumbs.njk; plans/navigation.md, section 12).
+   Centered above the centered title, where the eyebrow used to be, in the
+   muted ink; no band, no hairline, nothing that changes height when the
+   fonts arrive. The link is a 44 px target (the navigation's size),
+   and the page's own top padding gives way to it so the title does not
+   drop. */
 
 .breadcrumbs{
-  width:100%;
-  background:color-mix(in srgb, var(--bg-0) 94%, transparent);
-  backdrop-filter:saturate(140%) blur(8px);
-  -webkit-backdrop-filter:saturate(140%) blur(8px);
-  border-bottom:1px solid var(--rule-soft);
-  margin:0;
+  display:flex;justify-content:center;
+  max-width:var(--max-width);margin:0 auto;
+  padding:var(--space-3) var(--gutter) 0;
 }
-.breadcrumbs__list{
-  max-width:var(--max-width);margin-inline:auto;
-  padding:.55rem var(--gutter);
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
-  gap:.55rem;list-style:none;
-  font-family:var(--font-sans);
-  font-size:.8125rem;
-  letter-spacing:.01em;line-height:1;
-  color:var(--fg-2);
-  text-transform:none;
-}
-.breadcrumbs__item{display:inline-flex;align-items:center;line-height:1}
 .breadcrumbs__link{
+  display:inline-flex;align-items:center;gap:.25rem;
+  min-height:44px;padding:0 .75rem 0 .5rem;
+  border-radius:var(--radius);
   color:var(--fg-2);text-decoration:none;
-  border-bottom:1px solid transparent;line-height:1;
-  transition:color var(--t-fast), border-color var(--t-fast);
+  font-family:var(--font-sans);font-size:.875rem;font-weight:var(--fw-medium);line-height:1;
+  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
-.breadcrumbs__link:hover{color:var(--fg-0);border-bottom-color:var(--fg-0)}
-.breadcrumbs__sep{
-  color:var(--fg-3);user-select:none;
-  font-family:var(--font-sans);font-size:1em;line-height:1;
-  font-weight:300;
+.breadcrumbs__link .icon{width:16px;height:16px;flex:0 0 auto}
+.breadcrumbs__link:hover{background:var(--bg-1);color:var(--fg-0)}
+.breadcrumbs + .site-main{padding-top:var(--space-2)}
+@media (hover:none){
+  .breadcrumbs__link:hover{background:transparent;color:var(--fg-2)}
 }
-.breadcrumbs__item--current{color:var(--fg-0);font-weight:var(--fw-medium);line-height:1}
-
-@media (max-width:480px){
-  .breadcrumbs__list{font-size:.66rem;padding:.5rem var(--gutter);gap:.4rem}
+@media (prefers-reduced-motion:reduce){
+  .breadcrumbs__link{transition:none}
 }

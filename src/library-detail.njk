@@ -19,7 +19,6 @@ eleventyComputed:
   ogImageAlt: "{{ book.title | safe }} by {{ book.author | safe }}, to type on GuerillaType"
 ---
 <header class="book-header">
-  <p class="eyebrow">Public-domain library</p>
   <h1 class="book-header__title">{{ book.title }}</h1>
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
   <p class="book-header__byline">by {{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
@@ -30,7 +29,6 @@ eleventyComputed:
     <span><strong id="book-progress">0%</strong> read</span>
   </div>
   <div class="book-header__actions">
-    <a class="btn" href="/library/">← All books</a>
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
     <button type="button" class="btn btn--ghost" id="book-reset">Reset progress</button>
     {# Wired by src/assets/js/share/share.js (owned by another branch),

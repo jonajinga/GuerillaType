@@ -27,10 +27,19 @@
      G. At most 8 links per section and 30 in all the panels; at most 11
         in the footer.
      H. The phone menu holds every panel and footer link, and every tab's
-        address is a menu link. Every width offers the same first clicks:
+        address is a menu link; the Library tab's sheet holds the Library
+        menu's links (the sheet's links count as first clicks, as a
+        panel's do). Every width offers the same first clicks:
         1440x900, 1024x768 and 768x1024 through the header's panels,
         390x844 through the bar and the phone menu, 740x360 through the
         header's Menu button.
+     I. Breadcrumbs (plans/navigation.md, section 12), read from every
+        built page: an item page (an address one level under a page the
+        menus link: a book, a quote, a poem, an idiom, a fable, a word
+        list) has one link back, to that page, named as the menu names
+        it; no other page has a breadcrumb at all. Each item page's
+        BreadcrumbList is Home, that page and the item, the same trail,
+        and no other page carries one.
 
    The corpus index pages (quotes, idioms, poetry, parables) draw their
    lists in the browser, so the second click is measured on the rendered
@@ -153,6 +162,18 @@ for (const w of WIDTHS) {
   } else {
     if (w.how === "bar") {
       got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+      /* A tab that opens a sheet (Library): its links are first clicks,
+         as a header panel's are. */
+      for (const b of await page.$$(".tab-bar button[data-sheet-open]")) {
+        if (!(await b.isVisible())) continue;
+        await b.click();
+        await page.waitForTimeout(200);
+        const id = await b.getAttribute("data-sheet-open");
+        got.sheets = (got.sheets || []).concat(await page.$$eval(`#${id}[open] a[href]`, (els) => els.map((a) => a.getAttribute("href"))));
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(200);
+      }
+      got.tabs.push(...(got.sheets || []));
       const t = await page.$(".tab-bar__tab--menu");
       if (t && await t.isVisible()) await t.click();
     } else {
@@ -271,12 +292,67 @@ const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));
 const notInPhone = [...desk.menu, ...nav.footer.map((i) => i.href)].filter((u) => !phoneSet.has(norm(u)));
 chk(notInPhone.length === 0, "H. the phone menu holds every panel and footer link", notInPhone.join(" "));
 const tabsOut = (phoneSurf.tabs || []).filter((u) => !phoneSet.has(norm(u)) && !new Set(desk.menu.map((x) => norm(x))).has(norm(u)));
-chk((phoneSurf.tabs || []).length === 4 && tabsOut.length === 0, "H. every tab's address is a menu link", `${(phoneSurf.tabs || []).length} tabs; not in a menu: ${tabsOut.join(" ") || "none"}`);
+/* Three tabs are links (Practice, Learn, You); Library opens a sheet of
+   its section's links, which are the Library panel's, in order. */
+const libraryLinks = nav.sections.find((s) => s.id === "library").groups.flatMap((g) => g.items.map((i) => i.href));
+chk((phoneSurf.tabs || []).length === 3 + libraryLinks.length && tabsOut.length === 0, "H. every tab's address, and every link in the Library tab's sheet, is a menu link", `${(phoneSurf.tabs || []).length} tab and sheet links; not in a menu: ${tabsOut.join(" ") || "none"}`);
+chk(JSON.stringify(phoneSurf.sheets || []) === JSON.stringify(libraryLinks), "H. the Library tab's sheet holds the Library menu's links, in order", JSON.stringify(phoneSurf.sheets || []));
 const key = (g) => [...new Set(allFirst(g).filter((u) => !g.tabs.includes(u) || g.menu.includes(u)).map((u) => norm(u)).filter(Boolean))].sort().join(" ");
 const ref = key(firstByWidth["1440x900"]);
 for (const w of WIDTHS) {
   const g = firstByWidth[w.name];
   chk(key(g) === ref && g.menu.length > 0, `H. at ${w.name} the visible menu and the footer offer every first click`, `${g.menu.length} menu links, ${g.tabs.length} tabs, ${g.footer.length} footer links`);
+}
+
+// --------------------------------------------------- I. breadcrumbs
+{
+  /* The pages the menus link that hold item pages, with the menu's name. */
+  const index = new Map(panelItems.filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+  const pages = [];
+  const walk = async (dir, url) => {
+    const { readdir } = await import("node:fs/promises");
+    for (const d of await readdir(dir, { withFileTypes: true })) {
+      if (!d.isDirectory() || ["assets", "data", "og", "_headers"].includes(d.name)) continue;
+      const sub = join(dir, d.name);
+      const u = url + d.name + "/";
+      try { await stat(join(sub, "index.html")); pages.push(u); } catch {}
+      if (u.split("/").length < 4) await walk(sub, u);
+    }
+  };
+  await walk(ROOT, "/");
+  const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
+  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [];
+  let items = 0;
+  for (const u of pages) {
+    const html = await readFile(join(ROOT, u, "index.html"), "utf8");
+    const navs = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter((m) => /\bbreadcrumbs\b/.test(attr(m[1], "class") || "") || attr(m[1], "aria-label") === "Breadcrumb");
+    const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(u);
+    const parent = m && index.has(m[1]) ? { href: m[1], label: index.get(m[1]) } : null;
+    let ld = null;
+    try { ld = JSON.parse((html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/) || [])[1] || "null"); } catch {}
+    const graph = (ld && ld["@graph"]) || [];
+    const list = graph.find((x) => x["@type"] === "BreadcrumbList");
+    const web = graph.find((x) => x["@type"] === "WebPage");
+    if (parent) {
+      items++;
+      const links = navs.length === 1 ? [...navs[0][2].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)] : [];
+      if (!(navs.length === 1 && attr(navs[0][1], "aria-label") === "Breadcrumb" && links.length === 1 && attr(links[0][1], "href") === parent.href && text(links[0][2]) === parent.label)) {
+        wrongItem.push(`${u} ${navs.length} trails, ${links.map((l) => `${attr(l[1], "href")}="${text(l[2])}"`).join(" ")}`);
+      }
+      const e = list && list.itemListElement || [];
+      if (!(e.length === 3 && e[0].name === "Home" && e[0].item === "https://guerillatype.com/" && e[1].name === parent.label && e[1].item === `https://guerillatype.com${parent.href}` && e[2].name && !e[2].item
+        && web && web.breadcrumb && web.breadcrumb["@id"] === list["@id"])) wrongLd.push(`${u} ${JSON.stringify(e.map((x) => x.name))}`);
+    } else {
+      if (navs.length) strayCrumb.push(u);
+      if (list || (web && web.breadcrumb)) strayLd.push(u);
+    }
+  }
+  chk(items > 1500 && pages.length > items, "I. the item pages and the rest were read (sanity)", `${items} item pages of ${pages.length}`);
+  chk(wrongItem.length === 0, "I. every item page has one link back, to its collection, named as the menu names it", wrongItem.slice(0, 4).join(" | "));
+  chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
+  chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
+  chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

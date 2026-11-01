@@ -45,12 +45,15 @@ function markCurrent() {
   doc.querySelectorAll(".tab-bar__tab[data-tab]").forEach((tab) => {
     if (tab.dataset.tab === "menu") return;
     if (tab.dataset.tab !== here) { tab.removeAttribute("aria-current"); return; }
+    /* A tab that opens a sheet (Library) is current on every page of its
+       section: it is not itself a page. */
+    if (tab.tagName === "BUTTON") { tab.setAttribute("aria-current", "true"); return; }
     tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
   });
   /* A link is the current page when it names this path and query, and
      the same #part or none: /stats/ is Stats, /stats/#mode-bests is
      Personal bests. */
-  doc.querySelectorAll(".section-panel__link, .phone-menu__link, .phone-menu__action, .site-footer__links a").forEach((a) => {
+  doc.querySelectorAll(".section-panel__link, .phone-menu__link, .phone-menu__action, .tab-sheet__link, .site-footer__links a").forEach((a) => {
     let u;
     try { u = new URL(a.getAttribute("href"), location.href); } catch { return; }
     const same = u.pathname + u.search === key && u.hash === location.hash;
@@ -345,6 +348,107 @@ if (menu) {
     syncInstall();
   });
 }
+
+/* ---------------------------------------------------------------- *
+ * A tab's sheet (Library)                                            *
+ * ---------------------------------------------------------------- */
+/* The Library tab opens a sheet of the section's six links (the owner's
+   request of 1 November; plans/navigation.md, section 12). A native
+   modal dialog: the page behind is inert, focus stays inside, Escape
+   closes it. On top of that: a tap outside it, a swipe down, the Close
+   button, and Back (the button or the gesture) close it too. Back works
+   through one history entry added when the sheet opens and taken away
+   when it closes any other way, so the history is the same afterwards
+   as before. A link in the sheet replaces that entry with its page, so
+   Back from there returns to the page the sheet was opened on. Focus
+   goes back to the tab on close. */
+const SHEET_SWIPE = 64;   // px down that closes it on release
+const sheetPhone = window.matchMedia("(max-width: 767px) and (min-height: 500px)");
+function wireSheet(sheet) {
+  const tab = doc.querySelector(`[data-sheet-open="${sheet.id}"]`);
+  const inner = sheet.querySelector(".tab-sheet__inner");
+  if (!tab || !inner) return;
+  let entry = false;      // our history entry is the current one
+  let leaving = false;    // a link is taking the page away
+
+  const open = () => {
+    if (sheet.open) return;
+    leaving = false;
+    sheet.showModal();
+    tab.setAttribute("aria-expanded", "true");
+    inner.style.transform = "";
+    try { history.pushState({ gtSheet: sheet.id }, ""); entry = true; } catch { entry = false; }
+    const title = sheet.querySelector(".tab-sheet__title");
+    if (title) title.focus({ preventScroll: true });
+  };
+  const close = () => { if (sheet.open) sheet.close(); };
+
+  tab.addEventListener("click", (e) => { e.preventDefault(); if (sheet.open) close(); else open(); });
+  sheet.addEventListener("close", () => {
+    tab.setAttribute("aria-expanded", "false");
+    inner.style.transform = "";
+    inner.style.transition = "";
+    if (entry && !leaving) { entry = false; history.back(); }
+    if (!leaving && tab.isConnected && tab.offsetParent !== null) tab.focus({ preventScroll: true });
+  });
+  window.addEventListener("popstate", () => {
+    if (!entry) return;
+    entry = false;
+    close();
+  });
+  /* A tap on the backdrop lands on the dialog itself, outside the inner
+     box that holds everything it shows. */
+  sheet.addEventListener("click", (e) => {
+    if (e.target === sheet || e.target.closest("[data-sheet-close]")) { close(); return; }
+    const a = e.target.closest("a[href]");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const href = a.href;
+    /* The page it is already on: close, and nothing else. */
+    if (pageKey(href, location.href) === location.pathname + location.search) { close(); return; }
+    leaving = true;
+    const replace = entry;
+    entry = false;
+    close();
+    if (replace) location.replace(href); else location.href = href;
+  });
+  /* Swipe down to close: the sheet follows the finger and closes past
+     SHEET_SWIPE px or on a quick flick; otherwise it settles back. */
+  let startY = null, startT = 0, dy = 0;
+  inner.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) { startY = null; return; }
+    startY = e.touches[0].clientY; startT = performance.now(); dy = 0;
+    inner.style.transition = "none";
+  }, { passive: true });
+  inner.addEventListener("touchmove", (e) => {
+    if (startY == null) return;
+    dy = Math.max(0, e.touches[0].clientY - startY);
+    inner.style.transform = dy ? `translateY(${dy}px)` : "";
+  }, { passive: true });
+  const release = () => {
+    if (startY == null) return;
+    const fast = dy > 24 && dy / Math.max(1, performance.now() - startT) > 0.5;
+    startY = null;
+    if (dy > SHEET_SWIPE || fast) {
+      if (reduceMotion()) { close(); return; }
+      inner.style.transition = "transform var(--t-fast) var(--ease)";
+      inner.style.transform = "translateY(100%)";
+      setTimeout(close, 150);
+    } else {
+      inner.style.transition = reduceMotion() ? "none" : "transform var(--t-fast) var(--ease)";
+      inner.style.transform = "";
+    }
+  };
+  inner.addEventListener("touchend", release);
+  inner.addEventListener("touchcancel", release);
+  /* Turned to landscape or widened past the bar: the tab is gone, and so
+     is its sheet. */
+  sheetPhone.addEventListener("change", () => { if (!sheetPhone.matches) close(); });
+}
+doc.querySelectorAll("dialog[data-tab-sheet]").forEach(wireSheet);
+/* The tab's own fallback (a press before this ran goes to the section's
+   main page) stands down. */
+window.gtSheets = true;
 
 /* ---------------------------------------------------------------- *
  * The bottom bar                                                     *

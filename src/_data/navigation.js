@@ -110,6 +110,10 @@ const sections = [
     label: "Library",
     icon: "library",
     href: "/library/",
+    /* On a phone the Library tab opens a sheet of this section's links
+       instead of going to /library/ (the owner's request of 1 November):
+       the bar's other tabs reach a hub, and Library has six. */
+    sheet: true,
     groups: [
       {
         id: "texts",
@@ -171,6 +175,19 @@ const footer = [
 
 const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));
 
+/* The page an item page belongs to, for its one "back" link and its
+   BreadcrumbList (plans/navigation.md, section 12). An item page is an
+   address one level under a page the menus link, such as a book under
+   /library/ or a word list under /wordlists/; its parent is named as the
+   menu names it ("Books", "Word lists"). Every other page has none: the
+   four menus, the bottom bar and the footer already say where it sits. */
+const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+function parentOf(url) {
+  const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(String(url || ""));
+  if (!m || !indexPages.has(m[1])) return null;
+  return { label: indexPages.get(m[1]), href: m[1] };
+}
+
 export default {
   sections,
   footer,
@@ -185,4 +202,6 @@ export default {
   ],
   /* For the templates: the section a page belongs to, from its path. */
   sectionOf,
+  /* For the templates: an item page's parent, or null. */
+  parentOf,
 };

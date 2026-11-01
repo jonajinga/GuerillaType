@@ -2,12 +2,17 @@
    the current page so Google can crawl them in a single pass.
 
    Always present: WebSite (with SearchAction), Organization,
-                   SoftwareApplication, WebPage, BreadcrumbList.
-   Conditional:    Book on /library/<slug>/.
+                   SoftwareApplication, WebPage.
+   Conditional:    BreadcrumbList on an item page (a book, a quote, a
+                   poem, an idiom, a fable, a word list): Home, its
+                   collection named as the menu names it, and the page,
+                   the same trail as its visible link back
+                   (partials/nav/breadcrumbs.njk). Pages the menus list
+                   carry none, as they show none.
+                   Book on /library/<slug>/.
 #}
-{% set isHome = page.url == "/" %}
 {% set canonical = canonicalUrl or (site.url + page.url) %}
-{% set crumbs = page.url | breadcrumbItems(title, site.url) %}
+{% set crumbParent = false if hideBreadcrumbs else navigation.parentOf(page.url) %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -62,9 +67,9 @@
       "name": "{{ (title or site.title) | jsonString | safe }}",
       "description": "{{ (description or site.description) | jsonString | safe }}",
       "isPartOf": { "@id": "{{ site.url }}/#website" },
-      "inLanguage": "{{ site.language }}"{% if not isHome %},
+      "inLanguage": "{{ site.language }}"{% if crumbParent %},
       "breadcrumb": { "@id": "{{ canonical }}#breadcrumbs" }{% endif %}
-    }{% if not isHome %},
+    }{% if crumbParent %},
     {
       "@type": "BreadcrumbList",
       "@id": "{{ canonical }}#breadcrumbs",
@@ -74,13 +79,18 @@
           "position": 1,
           "name": "Home",
           "item": "{{ site.url }}/"
-        }{% for c in crumbs %},
+        },
         {
           "@type": "ListItem",
-          "position": {{ c.position }},
-          "name": "{{ c.name | jsonString | safe }}"{% if c.item %},
-          "item": "{{ c.item }}"{% endif %}
-        }{% endfor %}
+          "position": 2,
+          "name": "{{ crumbParent.label | jsonString | safe }}",
+          "item": "{{ site.url }}{{ crumbParent.href }}"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "{{ (title or site.title) | jsonString | safe }}"
+        }
       ]
     }{% endif %}{% if book %}{% set bm = bookMeta[book.slug] %},
     {

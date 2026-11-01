@@ -111,7 +111,9 @@
   border-top:1px solid var(--rule);
   font-family:var(--font-sans);font-size:var(--fs-200);letter-spacing:.04em;
 }
-.corpus-page__seq{display:flex;gap:var(--space-4)}
+/* Previous and next, on the right. The way back to the collection is the
+   link above the title (partials/nav/breadcrumbs.njk), not repeated here. */
+.corpus-page__seq{display:flex;gap:var(--space-4);margin-left:auto}
 .corpus-page__nav a{color:var(--fg-2);text-decoration:none}
 .corpus-page__nav a:hover{color:var(--fg-0)}
 

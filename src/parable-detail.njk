@@ -29,7 +29,6 @@ eleventyComputed:
 
 <article class="corpus-page corpus-page--parable" data-corpus-kind="parable" data-corpus-id="{{ parable.id }}">
   <header class="corpus-page__head">
-    <p class="eyebrow">Parable</p>
     <h1 class="corpus-page__title">{{ parable.title }}</h1>
     <p class="corpus-page__byline">{% if parable.source %}{{ parable.source }}{% endif %}</p>
     <p class="corpus-page__done" id="corpus-done" hidden>✓ Typed</p>
@@ -41,7 +40,6 @@ eleventyComputed:
   {% include "partials/corpus/detail-actions.njk" %}
 
   <nav class="corpus-page__nav" aria-label="Parable navigation">
-    <a class="corpus-page__back" href="/parables/">← All parables</a>
     <span class="corpus-page__seq">
       {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">← Previous</a>{% endif %}
       {% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next">Next →</a>{% endif %}

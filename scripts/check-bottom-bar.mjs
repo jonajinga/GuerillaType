@@ -12,7 +12,8 @@
         768 px without it, the header carries a Menu button instead.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the tab's own page and "true" deeper in the
-        section; pages about the site mark none. With accounts on, the
+        section; Library, which opens a sheet, is "true" on every library
+        page; pages about the site mark none. With accounts on, the
         leaderboards and a ranked run mark You.
      C. When it steps aside, at once: a focused text field (the typing
         input, a form field), a visual viewport under 80% of the window
@@ -37,6 +38,17 @@
         toolbar); it is back at the end of the run.
      G. The run mark is shared: a game sets body[data-running] while it
         runs, which hides the bar, and clears it when it ends.
+     H. The Library tab opens a sheet (the owner's request of 1
+        November; plans/navigation.md, section 12): a dialog named
+        Library holding the Library menu's six links, in its order, each
+        a 48 px row, the current page's marked; the tab says it is
+        expanded while it is open. It closes on a tap outside it, a swipe
+        down, Escape, its Close button and Back, each time with focus
+        back on the tab and the history as it was; a short swipe settles
+        back. A link in it opens its page in place of the sheet's history
+        entry, so Back returns to the page the sheet was opened on.
+        Opening and closing it shift nothing, and a press before the
+        page's script has run still reaches the library.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-bottom-bar.mjs
    (npm run bottom-bar; run with the same GT_ACCOUNTS as the build) */
@@ -83,7 +95,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
   chk(tabs.map((t) => t.label).join() === "Practice,Learn,Library,You,Menu", `${w}x${h}: five tabs with their names`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 64 && t.h >= 56), `${w}x${h}: every tab is at least 64 by 56`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
-  chk(tabs.slice(0, 4).every((t) => t.tag === "A") && tabs[4].tag === "BUTTON", `${w}x${h}: four links and one button`);
+  chk(tabs.map((t) => t.tag).join() === "A,A,BUTTON,A,BUTTON", `${w}x${h}: three links and two buttons (Library and Menu open a sheet)`, tabs.map((t) => t.tag).join());
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
   const hm = await p.evaluate(() => getComputedStyle(document.getElementById("header-menu")).display);
@@ -116,7 +128,8 @@ console.log("\nB. the current tab");
     ["/custom/", "practice", "true"], ["/games/", "practice", "true"], ["/practice/race/", "practice", "true"],
     ["/lessons/", "learn", "page"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
-    ["/library/", "library", "page"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
+    ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
+    ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wordlists/", "library", "true"],
     [`/quotes/${quotes[0]}/`, "library", "true"], ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/stats/", "you", "page"], ["/settings/", "you", "true"], ["/inbox/", "you", "true"],
     ["/about/", null, null], ["/guide/", null, null], ["/privacy/", null, null],
@@ -128,7 +141,7 @@ console.log("\nB. the current tab");
   for (const [url, tab, kind] of SAMPLE) {
     await p.goto(B + url, { waitUntil: "domcontentloaded" });
     await p.waitForTimeout(150);
-    const marks = await p.$$eval("#tab-bar a.tab-bar__tab", (els) => els.filter((t) => t.hasAttribute("aria-current")).map((t) => [t.dataset.tab, t.getAttribute("aria-current")]));
+    const marks = await p.$$eval("#tab-bar .tab-bar__tab:not(.tab-bar__tab--menu)", (els) => els.filter((t) => t.hasAttribute("aria-current")).map((t) => [t.dataset.tab, t.getAttribute("aria-current")]));
     const ok = tab === null ? marks.length === 0 : marks.length === 1 && marks[0][0] === tab && marks[0][1] === kind;
     if (!ok) wrong.push(`${url} -> ${JSON.stringify(marks)}`);
   }
@@ -401,6 +414,150 @@ console.log("\nG. a game shares the run mark");
   const off = await p.evaluate(() => document.body.hasAttribute("data-running"));
   chk(!off, "ending it clears the mark", String(off));
   await ctx.close();
+}
+
+/* ---------------------------------------------------------------- H */
+console.log("\nH. the Library sheet");
+{
+  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+  const want = nav.sections.find((s) => s.id === "library").groups.flatMap((g) => g.items.map((i) => [i.label, i.href]));
+  const ctx = await phoneCtx();
+  await ctx.addInitScript(() => {
+    window.__shifts = [];
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shifts.push(e.value); }).observe({ type: "layout-shift", buffered: true }); } catch {}
+  });
+  const p = await ctx.newPage(); watch(p, "H");
+  const sheet = () => p.evaluate(() => {
+    const d = document.getElementById("library-sheet");
+    const t = document.querySelector('#tab-bar [data-tab="library"]');
+    const a = document.activeElement;
+    return { open: !!(d && d.open), expanded: t && t.getAttribute("aria-expanded"), focusTab: a === t, len: history.length, url: location.pathname };
+  });
+  await p.goto(B + "/quotes/", { waitUntil: "load" });
+  await p.waitForTimeout(400);
+  const len0 = await p.evaluate(() => history.length);
+  await p.evaluate(() => { window.__shifts = []; });
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(300);
+  const o = await p.evaluate(() => {
+    const d = document.getElementById("library-sheet");
+    const links = [...d.querySelectorAll("a[href]")];
+    return {
+      open: d.open, modal: d.matches(":modal"), name: document.getElementById(d.getAttribute("aria-labelledby"))?.textContent.trim(),
+      links: links.map((a) => [a.textContent.trim(), a.getAttribute("href")]), heights: links.map((a) => Math.round(a.getBoundingClientRect().height)),
+      current: links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
+      expanded: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-expanded"),
+      bottom: Math.round(d.querySelector(".tab-sheet__inner").getBoundingClientRect().bottom), vh: innerHeight,
+      close: !!d.querySelector("[data-sheet-close]"),
+    };
+  });
+  chk(o.open && o.modal && o.name === "Library", "the Library tab opens a modal sheet named Library", JSON.stringify({ open: o.open, modal: o.modal, name: o.name }));
+  chk(JSON.stringify(o.links) === JSON.stringify(want), "it holds the Library menu's links, in its order", JSON.stringify(o.links));
+  chk(o.heights.every((h) => h >= 48), "each a row at least 48 px tall", o.heights.join(" "));
+  chk(JSON.stringify(o.current) === '["/quotes/"]', "the current page's link is marked", JSON.stringify(o.current));
+  chk(o.expanded === "true" && o.bottom === o.vh && o.close, "the tab says it is expanded; the sheet sits on the bottom edge, with a Close button", JSON.stringify({ expanded: o.expanded, bottom: o.bottom, vh: o.vh }));
+  const bar = await barState(p);
+  chk(!bar.shown && /dialog/.test(bar.hide), "the bar steps aside under it", JSON.stringify(bar));
+
+  /* Escape. */
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(250);
+  let s = await sheet();
+  chk(!s.open && s.expanded === "false" && s.focusTab && s.len >= len0, "Escape closes it, focus back on the tab", JSON.stringify(s));
+  await p.waitForTimeout(150);
+  const afterEsc = await p.evaluate(() => history.state);
+  chk(!afterEsc || !afterEsc.gtSheet, "and the sheet's history entry is gone", JSON.stringify(afterEsc));
+
+  /* A tap outside it. */
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(300);
+  await p.touchscreen.tap(195, 120);
+  await p.waitForTimeout(250);
+  s = await sheet();
+  chk(!s.open && s.focusTab && s.url === "/quotes/", "a tap outside it closes it, focus back on the tab", JSON.stringify(s));
+
+  /* Close. */
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(300);
+  await p.tap("#library-sheet [data-sheet-close]");
+  await p.waitForTimeout(250);
+  s = await sheet();
+  chk(!s.open && s.focusTab, "its Close button closes it", JSON.stringify(s));
+
+  /* Back. */
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(300);
+  await p.goBack({ waitUntil: "commit" }).catch(() => {});
+  await p.waitForTimeout(300);
+  s = await sheet();
+  chk(!s.open && s.url === "/quotes/" && s.focusTab, "Back closes it and stays on the page", JSON.stringify(s));
+  const lenBack = await p.evaluate(() => history.length);
+
+  /* Swipe down: short settles back, long closes. */
+  const swipe = (dy) => p.evaluate(async (dy) => {
+    const el = document.querySelector("#library-sheet .tab-sheet__inner");
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + 30;
+    const t = (yy) => new Touch({ identifier: 1, target: el, clientX: x, clientY: yy });
+    el.dispatchEvent(new TouchEvent("touchstart", { touches: [t(y)], changedTouches: [t(y)], bubbles: true }));
+    for (let i = 1; i <= 8; i++) {
+      el.dispatchEvent(new TouchEvent("touchmove", { touches: [t(y + (dy * i) / 8)], changedTouches: [t(y + (dy * i) / 8)], bubbles: true }));
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    el.dispatchEvent(new TouchEvent("touchend", { touches: [], changedTouches: [t(y + dy)], bubbles: true }));
+  }, dy);
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(300);
+  await swipe(30);
+  await p.waitForTimeout(300);
+  const settled = await p.evaluate(() => ({ open: document.getElementById("library-sheet").open, transform: document.querySelector("#library-sheet .tab-sheet__inner").style.transform }));
+  chk(settled.open && !settled.transform, "a short swipe down settles it back", JSON.stringify(settled));
+  await swipe(160);
+  await p.waitForTimeout(400);
+  s = await sheet();
+  chk(!s.open && s.focusTab, "a swipe down closes it", JSON.stringify(s));
+  await p.waitForTimeout(200);
+  const shifts = await p.evaluate(() => window.__shifts);
+  chk(shifts.length === 0, "opening and closing it shifted nothing on the page", JSON.stringify(shifts));
+
+  /* A link: its page, in place of the sheet's history entry. */
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(300);
+  const before = await p.evaluate(() => history.length);
+  await Promise.all([p.waitForURL(/\/poetry\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#library-sheet a[href="/poetry/"]')]);
+  await p.waitForLoadState("load");
+  const landed = await p.evaluate(() => ({ url: location.pathname, len: history.length, tab: document.querySelector('#tab-bar [data-tab="library"]').getAttribute("aria-current") }));
+  chk(landed.url === "/poetry/" && landed.len === before && landed.tab === "true", "a link opens its page in place of the sheet's history entry; Library is current there", JSON.stringify({ ...landed, before }));
+  await p.goBack({ waitUntil: "load" });
+  const back = await p.evaluate(() => ({ url: location.pathname, state: history.state }));
+  chk(back.url === "/quotes/" && !(back.state && back.state.gtSheet), "and one Back returns to the page the sheet was opened on, not to its sheet", JSON.stringify(back));
+  chk(lenBack >= len0, "(the history never lost an entry)", `${len0} -> ${lenBack}`);
+
+  /* Before the page's script has run, a press reaches the library. */
+  const noJs = await phoneCtx(390, 844, { javaScriptEnabled: true });
+  const q = await noJs.newPage();
+  await q.route(/\/assets\/js\/main\.js/, (r) => r.abort());
+  await q.goto(B + "/about/", { waitUntil: "load" });
+  await Promise.all([q.waitForURL(/\/library\/$/, { timeout: 8000 }).catch(() => {}), q.tap('#tab-bar [data-tab="library"]')]);
+  chk(/\/library\/$/.test(q.url()), "without the page's script a press on Library goes to the library", q.url());
+  await noJs.close();
+
+  /* Widened past the bar: no sheet left open. */
+  await p.tap('#tab-bar [data-tab="library"]');
+  await p.waitForTimeout(250);
+  await p.setViewportSize({ width: 900, height: 844 });
+  await p.waitForTimeout(250);
+  chk(!(await p.evaluate(() => document.getElementById("library-sheet").open)), "widened past the bar, the sheet closes with it");
+  await ctx.close();
+
+  const rm = await phoneCtx(390, 844, { reducedMotion: "reduce" });
+  const r = await rm.newPage();
+  await r.goto(B + "/about/", { waitUntil: "load" });
+  await r.tap('#tab-bar [data-tab="library"]');
+  await r.waitForTimeout(50);
+  const anim = await r.evaluate(() => getComputedStyle(document.querySelector("#library-sheet .tab-sheet__inner")).animationName);
+  chk(anim === "none", "with reduced motion it appears at once", anim);
+  await rm.close();
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));

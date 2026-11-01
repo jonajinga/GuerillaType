@@ -458,25 +458,6 @@ export default function (eleventyConfig) {
     }).replace(/</g, "\\u003c");
   });
 
-  // Used by JSON-LD partial: build BreadcrumbList items from a URL path.
-  // Returns an array of { position, name, item } -- caller prepends the
-  // Home item. Last segment has no `item` field (current page).
-  eleventyConfig.addFilter("breadcrumbItems", (url, pageTitle, siteUrl) => {
-    if (!url || url === "/") return [];
-    const stripped = String(url).replace(/\/$/, "");
-    const segs = stripped.split("/").filter(Boolean);
-    let acc = "";
-    return segs.map((seg, i) => {
-      acc += "/" + seg;
-      const isLast = i === segs.length - 1;
-      return {
-        position: i + 2,
-        name: isLast ? (pageTitle || seg.replace(/-/g, " ")) : seg.replace(/-/g, " "),
-        item: isLast ? null : siteUrl + acc + "/",
-      };
-    });
-  });
-
   // Strip an array of any item equal to `val`. Drop-in for jinja2 reject.
   eleventyConfig.addFilter("without", (arr, val) =>
     Array.isArray(arr) ? arr.filter((x) => x !== val) : arr

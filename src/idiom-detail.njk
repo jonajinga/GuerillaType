@@ -29,7 +29,6 @@ eleventyComputed:
 
 <article class="corpus-page corpus-page--idiom" data-corpus-kind="idiom" data-corpus-id="{{ idiom.id }}">
   <header class="corpus-page__head">
-    <p class="eyebrow">Idiom</p>
     <h1 class="corpus-page__title">{{ idiom.text }}</h1>
     <p class="corpus-page__byline">English idiom{% if idiom.tags | length %} · {{ idiom.tags | join(" · ") }}{% endif %}</p>
     <p class="corpus-page__done" id="corpus-done" hidden>✓ Typed</p>
@@ -41,7 +40,6 @@ eleventyComputed:
   {% include "partials/corpus/detail-actions.njk" %}
 
   <nav class="corpus-page__nav" aria-label="Idiom navigation">
-    <a class="corpus-page__back" href="/idioms/">← All idioms</a>
     <span class="corpus-page__seq">
       {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">← Previous</a>{% endif %}
       {% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next">Next →</a>{% endif %}

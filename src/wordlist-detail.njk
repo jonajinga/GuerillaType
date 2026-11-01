@@ -31,7 +31,6 @@ eleventyComputed:
   {% if list.source %}<p class="wordlist-detail__source">Source: {% if list.source.attribution %}sentences by {{ list.source.attribution }}, <a href="{{ list.source.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ list.source.name }}), licensed <a href="{{ list.source.licenceTextUrl or list.source.licenceUrl }}" rel="noopener">{{ list.source.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.{% else %}<a href="{{ list.source.licenceUrl or list.source.url }}" rel="noopener">{{ list.source.name }}</a>, {{ list.source.licence }}. Filtered and ranked by GuerillaType.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
   <div class="wordlist-detail__actions">
     <a class="btn btn--primary" href="{{ list.practiceUrl }}">Start practice with this list</a>
-    <a class="btn" href="/wordlists/">All word lists</a>
   </div>
 </header>
 

@@ -60,8 +60,11 @@ console.log("\nA. the reference eyebrow (.eyebrow / .section-label)");
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const p = await ctx.newPage();
-  // The guide lost its eyebrow on 31 October 2026 (headings keep only titles).
-  await p.goto(B + "/library/20000-leagues/", { waitUntil: "domcontentloaded" });
+  // The guide lost its eyebrow on 31 October 2026 (headings keep only
+  // titles), and the book page its on 1 November 2026 (its link back to
+  // Books took the place, plans/navigation.md section 12). The support
+  // page keeps one.
+  await p.goto(B + "/support/", { waitUntil: "domcontentloaded" });
   var eyebrow = await p.evaluate(() => {
     const el = document.querySelector(".eyebrow, .section-label");
     if (!el) return null;

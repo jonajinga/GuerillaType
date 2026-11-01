@@ -1,53 +1,20 @@
-{# Site-wide breadcrumbs. URL-prefix matching for nested sections
-   (books, word lists) so children land under the right parent, then a
-   slug map for top-level pages. The parents are the navigation's four
-   sections (src/_data/navigation.js): Practice, Learn, Library and You.
-   The footer's pages (guide, FAQ, about, contact, privacy and the rest)
-   have no section, so their trail is Home and the page. Skipped on
-   home, the practice surface, and when `hideBreadcrumbs` is set. #}
-{% set slug = page.fileSlug %}
-{% if not hideBreadcrumbs and slug and page.url and page.url != "/" and page.url != "/practice/" %}
-  {%- set parents = [] -%}
-  {%- if page.url | startsWith("/library/") and page.url != "/library/" -%}
-    {%- set parents = [{ label: "Library", url: "/library/" }] -%}
-  {%- elif page.url | startsWith("/wordlists/") and page.url != "/wordlists/" -%}
-    {%- set parents = [{ label: "Word lists", url: "/wordlists/" }] -%}
-  {%- else -%}
-    {% set sectionMap = {
-      "lessons":      { label: "Learn",    url: "/lessons/" },
-      "drills":       { label: "Learn",    url: "/lessons/" },
-      "challenges":   { label: "Learn",    url: "/lessons/" },
-      "quotes":       { label: "Library",  url: "/library/" },
-      "idioms":       { label: "Library",  url: "/library/" },
-      "poetry":       { label: "Library",  url: "/library/" },
-      "parables":     { label: "Library",  url: "/library/" },
-      "wordlists":    { label: "Library",  url: "/library/" },
-      "custom":       { label: "Practice", url: "/practice/" },
-      "games":        { label: "Practice", url: "/practice/" },
-      "stats":        { label: "You",      url: "/stats/" },
-      "settings":     { label: "You",      url: "/stats/" },
-      "leaderboards": { label: "You",      url: "/stats/" },
-      "inbox":        { label: "You",      url: "/stats/" }
-    } %}
-    {% set section = sectionMap[slug] %}
-    {%- if section and section.url != page.url -%}
-      {%- set parents = [section] -%}
-    {%- endif -%}
-  {%- endif -%}
-  <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <ol class="breadcrumbs__list">
-      <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="/">Home</a></li>
-      {% for p in parents %}
-        <li class="breadcrumbs__item" aria-hidden="true"><span class="breadcrumbs__sep">|</span></li>
-        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="{{ p.url }}">{{ p.label }}</a></li>
-      {% endfor %}
-      <li class="breadcrumbs__item" aria-hidden="true"><span class="breadcrumbs__sep">|</span></li>
-      {# The page's `title` value is composed at front-matter time via
-         Nunjucks (e.g. library-detail.njk builds it from `book.title`),
-         which already HTML-escapes apostrophes to `&#39;`. Re-escaping
-         here would emit `&amp;#39;` and the browser would show literal
-         `&#39;`. Mark safe to keep the single-escape result. #}
-      <li class="breadcrumbs__item breadcrumbs__item--current" aria-current="page">{{ (title or slug) | safe }}</li>
-    </ol>
-  </nav>
-{% endif %}
+{#- Breadcrumbs: one quiet link back, on item pages only
+    (plans/navigation.md, section 12; the owner's request of 1 November).
+
+    The four menus on a computer and the bottom bar on a phone already
+    name every section and mark the one a page is in, and the logo goes
+    home, so a trail of Home, section and title said nothing new on the
+    pages the menus list. An item page (a book, a quote, a poem, an
+    idiom, a fable, a word list) is the one place a visitor can arrive
+    without a menu having named it, from a search engine or a shared
+    link, and there the way back to its collection earns a line. The
+    parent comes from src/_data/navigation.js, named as its menu link
+    is ("Books", "Word lists"); partials/head/jsonld.njk writes the same
+    trail as a BreadcrumbList for search engines. The page's own title
+    is its heading, so the link does not repeat it. -#}
+{%- set parent = false if hideBreadcrumbs else navigation.parentOf(page.url) -%}
+{%- if parent %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a class="breadcrumbs__link" href="{{ parent.href }}">{% inlineSvg "chevron-left" %}<span>{{ parent.label }}</span></a>
+</nav>
+{%- endif %}

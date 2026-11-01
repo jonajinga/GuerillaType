@@ -268,14 +268,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   await ctx.close();
 }
 
-// ── I. An eyebrow is a muted label, not ink ──────────────────────
+// ── I. The label above an item's title is muted, not ink ─────────
 /* Measured on a blog post until the blog was removed, then on the
-   guide; since page headings keep only their titles (31 October 2026)
-   the book page's "Public-domain library" is the label left to measure. */
+   guide, then on the book page's "Public-domain library" eyebrow. Since
+   1 November 2026 the line above an item page's title is its one link
+   back to the collection ("Books", plans/navigation.md, section 12),
+   which took the eyebrow's place; it is measured here. */
 {
   const { ctx, p } = await open("/library/20000-leagues/");
   const got = await p.evaluate(() => {
-    const e = document.querySelector(".book-header .eyebrow");
+    const e = document.querySelector("nav.breadcrumbs .breadcrumbs__link");
     if (!e) return null;
     const c = getComputedStyle(e);
     const cs = getComputedStyle(document.documentElement);
@@ -286,14 +288,14 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     probe.style.color = cs.getPropertyValue("--fg-0").trim();
     const ink = getComputedStyle(probe).color;
     probe.remove();
-    return { color: c.color, muted, ink, family: c.fontFamily, size: parseFloat(c.fontSize), weight: Number(c.fontWeight) };
+    return { text: e.textContent.trim(), color: c.color, muted, ink, family: c.fontFamily, size: parseFloat(c.fontSize), weight: Number(c.fontWeight), eyebrow: !!document.querySelector(".book-header .eyebrow") };
   });
-  chk(got !== null, "I1 the book page has an eyebrow");
+  chk(got !== null && got.text === "Books" && !got.eyebrow, "I1 the book page opens with its link back to Books, in place of an eyebrow", JSON.stringify(got && { text: got.text, eyebrow: got.eyebrow }));
   if (got) {
-    chk(got.color === got.muted, "I2 the eyebrow is --fg-2, not full ink", `${got.color} (ink is ${got.ink})`);
-    chk(/Inter/i.test(got.family), "I3 the eyebrow is Inter", got.family.split(",")[0]);
-    chk(got.size >= 11, "I4 the eyebrow is at least 11px", `${got.size}px`);
-    chk(got.weight >= 600, "I5 the eyebrow is semibold", String(got.weight));
+    chk(got.color === got.muted, "I2 the link back is --fg-2, not full ink", `${got.color} (ink is ${got.ink})`);
+    chk(/Inter/i.test(got.family), "I3 the link back is Inter", got.family.split(",")[0]);
+    chk(got.size >= 11, "I4 the link back is at least 11px", `${got.size}px`);
+    chk(got.weight >= 500, "I5 the link back is medium or heavier", String(got.weight));
   }
   await ctx.close();
 }

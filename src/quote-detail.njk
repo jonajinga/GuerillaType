@@ -33,7 +33,6 @@ eleventyComputed:
 
 <article class="corpus-page corpus-page--quote" data-corpus-kind="quote" data-corpus-id="{{ quote.id }}">
   <header class="corpus-page__head">
-    <p class="eyebrow">Quote</p>
     <h1 class="corpus-page__title">{{ quote.text | truncate(60) }}</h1>
     <p class="corpus-page__byline">{{ quote.author }}{% if quote.year %} · {{ quote.year }}{% endif %}{% if quote.source %} · {{ quote.source }}{% endif %}</p>
     <p class="corpus-page__done" id="corpus-done" hidden>✓ Typed</p>
@@ -44,7 +43,6 @@ eleventyComputed:
   {% include "partials/corpus/detail-actions.njk" %}
 
   <nav class="corpus-page__nav" aria-label="Quote navigation">
-    <a class="corpus-page__back" href="/quotes/">← All quotes</a>
     <span class="corpus-page__seq">
       {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">← Previous</a>{% endif %}
       {% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next">Next →</a>{% endif %}
