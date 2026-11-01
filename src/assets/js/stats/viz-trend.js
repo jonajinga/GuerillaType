@@ -1,8 +1,46 @@
-/* Trend line — last N sessions, plot WPM over index. */
+/* Trend line — last N sessions, plot WPM over index. The legacy
+   renderer, drawn when d3 cannot load; it draws the same runs as the d3
+   chart (trendRuns below). */
+
+/* How many runs the trend draws. The page's heading, the site map and
+   the guide say the same number from site.trendRuns (src/_data/site.js),
+   which reaches the chart as the svg's data-runs; this is only the
+   default for a page that does not say. */
+export const TREND_RUNS = 100;
+
+/* The runs the trend draws, oldest first: the newest `n` that count. A
+   flagged run (over 250 wpm, engine/typing-engine.js) counts toward
+   nothing, as in the history histogram, and one would squash every real
+   run into a strip at the foot of the chart; a run with no speed has
+   nothing to plot. Both are left out BEFORE the runs are numbered, so
+   the x axis is sized to what is drawn and the newest run is always on
+   it, and both are counted, so the page can say what it left out. */
+export function trendRuns(sessions, n = TREND_RUNS) {
+  const kept = [];
+  let flagged = 0, empty = 0;
+  for (const s of Array.isArray(sessions) ? sessions : []) {
+    if (kept.length >= n) break;
+    if (!s || typeof s !== "object") continue;
+    if (s.suspect) { flagged++; continue; }
+    if (!(Number(s.wpm) > 0)) { empty++; continue; }
+    kept.push(s);
+  }
+  return { runs: kept.reverse(), flagged, empty };
+}
+
+/* "2 flagged runs left out", for the line beside the heading. */
+export function trendNote({ flagged, empty }) {
+  const bits = [];
+  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over 250 wpm) left out`);
+  if (empty) bits.push(`${empty} ${empty === 1 ? "run" : "runs"} with no speed left out`);
+  return bits.join(" · ");
+}
 
 export function renderTrend(svg, sessions, opts = {}) {
   const W = 600, H = 160, PAD_L = 36, PAD_R = 12, PAD_T = 12, PAD_B = 22;
-  const data = (sessions || []).slice(0, opts.n || 30).reverse();
+  const picked = trendRuns(sessions, opts.n || TREND_RUNS);
+  if (opts.noteEl) opts.noteEl.textContent = trendNote(picked);
+  const data = picked.runs;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("class", "chart__svg");
   svg.innerHTML = "";

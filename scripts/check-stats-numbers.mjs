@@ -12,6 +12,10 @@
         Home and End go to the ends, Enter or Space opens a day, a click
         still does, and each square is named by its date, runs and
         characters, with d3 and without (B4).
+     D. The speed trend draws as many runs as its heading, the site map
+        and the guide name, with the newest inside the chart; flagged and
+        empty runs are left out before the runs are numbered, and the
+        line beside the heading counts them (B5, B6).
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -235,6 +239,47 @@ console.log("\n## C. The calendar is one tab stop, the arrow keys move by day an
     chk(/^1 run, 150 characters/.test(day), `and a click still opens a day${how}`, day);
   }
   await blockD3(false);
+}
+
+/* ── D. the trend draws what its heading says ─────────────────────── */
+console.log("\n## D. The trend draws the number its heading and the site map name, flagged runs left out and counted");
+{
+  /* 140 runs, newest first. The newest has no speed and the second is a
+     flagged 320 wpm: the chart must leave both out, say so, and still
+     draw the newest real run inside the chart. */
+  const SEED_TREND = `const now = Date.now();
+    x.sessions = Array.from({ length: 140 }, (_, i) => ({ id: "s_t" + i, at: new Date(now - i * 3600e3).toISOString(), mode: "time", duration: 30,
+      wpm: i === 0 ? 0 : 40 + (i * 7) % 41, raw: 60, acc: 95, cons: 80, chars: 200, ms: 30000, suspect: i === 1 }));
+    x.sessions[1].wpm = 320;
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 140 });`;
+  for (const withD3 of [true, false]) {
+    await blockD3(!withD3);
+    await seed(SEED_TREND);
+    await p.waitForSelector("#trend-svg circle", { timeout: 15000 }).catch(() => {});
+    const how = withD3 ? "" : " (without d3)";
+    const t = await p.evaluate(() => {
+      const svg = document.getElementById("trend-svg");
+      const vb = svg.viewBox.baseVal;
+      const dots = [...svg.querySelectorAll("circle")];
+      const xs = dots.map((c) => Number(c.getAttribute("cx")));
+      const ticks = [...svg.querySelectorAll("text")].map((x) => Number(x.textContent)).filter(Number.isFinite);
+      return {
+        heading: document.querySelector("#trend h2").textContent,
+        note: document.getElementById("trend-note").textContent,
+        dots: dots.length, maxX: Math.max(...xs), width: vb.width, topTick: Math.max(...ticks),
+      };
+    });
+    const named = Number((t.heading.match(/last (\d+) runs/) || [])[1]);
+    chk(named === 100 && t.dots === named, `the heading names ${named} runs and the chart draws ${t.dots}${how}`, t.heading);
+    chk(t.maxX < t.width, `the newest dot is inside the chart${how}`, `${t.maxX} of ${t.width}`);
+    chk(t.topTick < 150, `a flagged 320 wpm run does not stretch the speed axis${how}`, String(t.topTick));
+    chk(/1 flagged run \(over 250 wpm\) left out/.test(t.note) && /1 run with no speed left out/.test(t.note), `the line beside the heading says what was left out${how}`, t.note);
+  }
+  await blockD3(false);
+  const sitemap = await (await fetch(B + "/sitemap/")).text();
+  const guide = await (await fetch(B + "/guide/")).text();
+  chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
+  chk(/Your last 100 runs plotted/.test(guide) && !/30 runs/.test(guide), "and so does the guide", (guide.match(/Your last \d+ runs[^<]*/) || [""])[0]);
 }
 
 await b.close();

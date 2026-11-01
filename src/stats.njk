@@ -86,8 +86,11 @@ description: "Your progress: totals, your speed over time, a calendar of the day
 </section>
 
 <section class="stats-section" id="trend">
-  <div class="stats-section__title"><h2>Speed trend (last 30 runs)</h2></div>
-  <div class="chart"><svg id="trend-svg" class="chart__svg" aria-label="Your speed over recent runs"></svg></div>
+  <div class="stats-section__title">
+    <h2>Speed trend (last {{ site.trendRuns }} runs)</h2>
+    <span class="muted" id="trend-note"></span>
+  </div>
+  <div class="chart"><svg id="trend-svg" class="chart__svg" data-runs="{{ site.trendRuns }}" aria-label="Your speed over your last {{ site.trendRuns }} runs"></svg></div>
 </section>
 
 <section class="stats-section" id="heatmap">

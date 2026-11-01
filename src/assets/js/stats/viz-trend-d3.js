@@ -10,7 +10,10 @@
    load (offline, network blocked, etc.). */
 
 import { loadD3 } from "./d3-loader.js";
+import { trendRuns, trendNote, TREND_RUNS } from "./viz-trend.js";
 
+/* `opts.n`: how many runs (the page passes site.trendRuns, which its
+   heading names). `opts.noteEl`: where to say what was left out. */
 export async function renderTrendD3(svg, sessions, opts = {}) {
   const d3 = await loadD3();
   if (!d3) {
@@ -19,17 +22,19 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
     fallback.renderTrend(svg, sessions, opts);
     return;
   }
-  const data = (sessions || [])
-    .slice(0, opts.n || 100)
-    .reverse()
-    .map((s, i) => ({
-      idx: i,
-      wpm: s.wpm || 0,
-      acc: s.acc || 0,
-      mode: s.mode || "?",
-      at: s.at ? new Date(s.at) : new Date(),
-    }))
-    .filter((d) => d.wpm > 0);
+  /* Picked and filtered first, numbered after: numbering before the
+     filter sized the x axis to fewer runs than the indexes ran to, and
+     the newest dot was drawn off the right edge. */
+  const picked = trendRuns(sessions, opts.n || TREND_RUNS);
+  if (opts.noteEl) opts.noteEl.textContent = trendNote(picked);
+  svg.dataset.drawn = String(picked.runs.length);
+  const data = picked.runs.map((s, i) => ({
+    idx: i,
+    wpm: Number(s.wpm) || 0,
+    acc: Number(s.acc) || 0,
+    mode: s.mode || "?",
+    at: s.at ? new Date(s.at) : new Date(),
+  }));
 
   // Clear + size.
   const W = 720, H = 220;
@@ -50,9 +55,9 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
 
   // Scales -- use index on x for even spacing across irregular session
   // intervals. The brush below maps back to date ranges via the data
-  // array's `at` field.
+  // array's `at` field. One run sits in the middle.
   const x = d3.scaleLinear()
-    .domain([0, data.length - 1])
+    .domain(data.length > 1 ? [0, data.length - 1] : [-1, 1])
     .range([M.left, W - M.right]);
   const yMax = d3.max(data, (d) => d.wpm) + 5;
   const y = d3.scaleLinear()

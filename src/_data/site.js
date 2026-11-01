@@ -20,6 +20,10 @@ export default {
   // privacy-friendly and require no cookie banner.
   umami: { enabled: true, src: "https://cloud.umami.is/script.js", websiteId: "7627d387-9e08-4f42-92cd-a36f19785920" },
   cloudflare: { enabled: false, token: "" },
+  /* How many runs the stats page's speed trend draws. Its heading, the
+     site map and the guide name this number, and the chart reads it
+     from the page (data-runs on #trend-svg), so the four stay in step. */
+  trendRuns: 100,
   /* Optional accounts (sign-in and cross-device sync).
 
      OFF unless the build is given GT_ACCOUNTS=1. That keeps this site

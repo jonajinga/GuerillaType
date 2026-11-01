@@ -275,7 +275,15 @@ function escapeText(s) {
 // per-point hover). Lazy-loads d3 (served from this site) on first call. The
 // legacy renderTrend fallback fires inside renderTrendD3 if D3
 // fails to load (offline, blocked CDN, etc.).
-renderTrendD3(document.getElementById("trend-svg"), profile.sessions || []);
+{
+  /* As many runs as the heading names (site.trendRuns, put on the svg by
+     the template), and a line saying which runs were left out. */
+  const trendSvg = document.getElementById("trend-svg");
+  renderTrendD3(trendSvg, profile.sessions || [], {
+    n: Number(trendSvg && trendSvg.dataset.runs) || undefined,
+    noteEl: document.getElementById("trend-note"),
+  });
+}
 
 /* Samples, errors and press time for each key, from the lifetime sums
    (stats/key-numbers.js). The heatmap, Slowest keys, the character

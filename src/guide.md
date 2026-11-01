@@ -276,7 +276,7 @@ GitHub-style heatmap with a Year / Month / Week toggle. The darker a square, the
 
 ### Speed trend
 
-Last 30 runs plotted as a line chart. Useful for spotting plateaus.
+Your last {{ site.trendRuns }} runs plotted as a line chart. Useful for spotting plateaus. A flagged run (over 250 wpm) is left out, and the line beside the heading says how many were.
 
 ### Keyboard heatmap
 

@@ -24,6 +24,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Bigram chord says its widths and colors come from your recent typing, about the last 100 times you typed each pair, and its numbers are whole.
 - The Streak tile on the stats page, and the line beside Stats in the menu, kept showing a streak you had lost until your next run. Once a whole day goes by with no run, they now show it has ended.
 - The stats calendar works from the keyboard. Tab reaches it once, the arrow keys move a day or a week at a time, Home and End go to the first and last day, and Enter or Space opens the day. Each square tells a screen reader its date, runs and characters, and its tooltip says the same.
+- The speed trend's heading said it drew your last 30 runs, and it drew 100. It now says 100, as do the site map and the guide. A flagged run (over 250 wpm) is left out of it, as it is from the history chart, so one no longer squashes every real run into a strip at the bottom, and a line beside the heading says how many were left out. A run with no speed no longer pushes your newest run off the right edge.
 
 ## Books, poems and parables open where you left them (2026-11-01)
 
