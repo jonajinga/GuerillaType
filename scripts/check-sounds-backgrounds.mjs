@@ -9,13 +9,15 @@
        its fallback a theme made in the browser; every file in
        src/assets/sounds/ belongs to a set; the recorded files together
        well under 1 MB;
-     - the pictures: eight to twelve, each with its four files on disk
-       and within its size budget, and nothing else in the folder;
+     - the pictures: about sixty, each with a kind, a museum and a tone,
+       a wide and a tall AVIF, one JPEG and a thumbnail of a few KB, all
+       on disk and within budget, and nothing else in the folder;
      - every recorded file and every picture is credited in
        THIRD-PARTY-NOTICES.md, with its source page;
      - contrast, worked out with this file's own arithmetic (a copy, so
        a bug in engine/backgrounds.js cannot vouch for itself): for
-       every theme and every dimming, the colors contrastPlan() hands
+       every theme and each of the three dimmed choices (None is left
+       out on purpose, and moves nothing), the colors contrastPlan() hands
        the page reach 4.5:1 (text) or 3:1 (the cursor, errors, rules)
        against the paper mixed with white and with black at that
        dimming, so over any picture at all; and the dimming offered is
@@ -38,6 +40,17 @@
      - no fade with reduced motion, no picture on paper, and switching
        it off in Settings takes it away at once;
      - with a picture and a recorded set on, no new host is contacted;
+     - the picker: None first and every picture grouped by kind under
+       headings, one card in the Tab order, the chosen one marked; no
+       thumbnail loads until the picker is in sight, then only those in
+       view, all from this site; nothing shifts as they load; the arrow
+       keys move, Enter and Space choose, a focused card shows its
+       title and artist; the filters and the search narrow it; a choice
+       made through the select moves the mark;
+     - None: data-backdrop-dim="0", the layer at opacity 0, no color
+       moved, a halo on the typing text (none on fields and filled
+       buttons, none in high contrast mode, none under Medium), and a
+       Dimming hint that names None;
      - Settings and /license/ show the credits.
 
    Usage: node scripts/check-sounds-backgrounds.mjs
@@ -87,29 +100,45 @@ chk(soundBytes > 0 && soundBytes < 300 * 1024, `the recorded files total well un
 
 /* ---------------- pictures, without a browser ---------------- */
 console.log("background pictures");
-chk(B.BACKGROUNDS.length >= 8 && B.BACKGROUNDS.length <= 12, `eight to twelve pictures (${B.BACKGROUNDS.length})`);
-chk(new Set(B.BACKGROUNDS.map((b) => b.id)).size === B.BACKGROUNDS.length, "picture ids are unique");
+const N = B.BACKGROUNDS.length;
+chk(N >= 50 && N <= 80, `about sixty pictures (${N})`);
+chk(new Set(B.BACKGROUNDS.map((b) => b.id)).size === N, "picture ids are unique");
+const groupIds = new Set(B.BACKGROUND_GROUPS.map((g) => g.id));
+const badRows = B.BACKGROUNDS.filter((b) => !groupIds.has(b.group) || !(b.source in B.SOURCES) || !["light", "dark"].includes(b.tone)
+  || !/^[a-z0-9-]+$/.test(b.id) || !(b.v >= 1) || !Array.isArray(b.trim) || b.trim.length !== 4 || !Array.isArray(b.focus)
+  || (b.source === "met" && !/^https:\/\/images\.metmuseum\.org\//.test(b.img || "")) || (b.source === "met" && !/^\d+$/.test(b.ref)));
+chk(badRows.length === 0, "every picture has a kind, a museum, a tone, a version, a trim and a focus (and a Met picture its Open Access file)", badRows.map((b) => b.id).join(" "));
+const perGroup = B.BACKGROUND_GROUPS.map((g) => [g.id, B.BACKGROUNDS.filter((b) => b.group === g.id).length]);
+chk(perGroup.every(([, n]) => n >= 4), "every kind holds at least four pictures", perGroup.map(([g, n]) => `${g} ${n}`).join(", "));
+const tones = { light: B.BACKGROUNDS.filter((b) => b.tone === "light").length, dark: B.BACKGROUNDS.filter((b) => b.tone === "dark").length };
+chk(tones.light >= 10 && tones.dark >= 10, `light and dark pictures both (${tones.light} light, ${tones.dark} dark)`);
+chk(Object.keys(B.SOURCES).every((k) => B.BACKGROUNDS.some((b) => b.source === k)), "every museum listed gives at least one picture");
 const imgDir = path.join(ROOT, "src/assets/img/backgrounds");
-const imgFiles = fs.readdirSync(imgDir);
-const BUDGET = { wideAvif: 160, tallAvif: 120, wideJpg: 220, tallJpg: 160 };
+const imgFiles = fs.readdirSync(imgDir).filter((f) => f !== "thumbs").concat(fs.readdirSync(path.join(imgDir, "thumbs")).map((f) => "thumbs/" + f));
+const BUDGET = { wideAvif: 160, tallAvif: 120, wideJpg: 220, thumb: 12 };
 const expected = new Set();
-let imgBytes = 0;
+let imgBytes = 0, thumbBytes = 0, sizeFails = [], noticeFails = [];
 for (const b of B.BACKGROUNDS) {
   const f = B.backgroundFiles(b);
+  chk(Object.keys(f).join() === "wideAvif,tallAvif,wideJpg,thumb", `${b.id}: a wide and a tall AVIF, one JPEG and a thumbnail`);
   for (const [k, url] of Object.entries(f)) {
     const name = url.replace(/^\/assets\/img\/backgrounds\//, "");
     expected.add(name);
     const full = path.join(imgDir, name);
-    if (!fs.existsSync(full)) { chk(false, `${b.id}: ${name} exists`); continue; }
+    if (!fs.existsSync(full)) { sizeFails.push(`${name} missing`); continue; }
     const kb = fs.statSync(full).size / 1024;
     imgBytes += kb;
-    chk(kb <= BUDGET[k], `${b.id}: ${name} within ${BUDGET[k]} KB (${kb.toFixed(0)} KB)`);
+    if (k === "thumb") thumbBytes += kb;
+    if (kb > BUDGET[k]) sizeFails.push(`${name} ${kb.toFixed(0)} KB > ${BUDGET[k]}`);
   }
-  chk(notices.includes(`\`${b.id}-${b.v}-*\``) && notices.includes(B.museumPage(b)), `${b.id}: THIRD-PARTY-NOTICES.md lists its files and museum page`);
-  chk(b.year && !/[–—]/.test(b.title + b.artist + b.year), `${b.id}: title, artist and date have no dash`);
+  if (!(notices.includes(`\`${b.id}-${b.v}-*\``) && notices.includes(`\`thumbs/${b.id}-${b.v}.webp\``) && notices.includes(B.museumPage(b) + " "))) noticeFails.push(b.id);
+  chk(b.year && !/[\u2013\u2014]/.test(b.title + b.artist + b.year), `${b.id}: title, artist and date have no dash`);
 }
+chk(sizeFails.length === 0, `every file is on disk and within its budget (wide AVIF ${BUDGET.wideAvif} KB, tall ${BUDGET.tallAvif}, JPEG ${BUDGET.wideJpg}, thumbnail ${BUDGET.thumb})`, sizeFails.slice(0, 6).join("; "));
+chk(noticeFails.length === 0, "THIRD-PARTY-NOTICES.md lists every picture's files, thumbnail and museum page", noticeFails.join(" "));
 chk(imgFiles.every((f) => expected.has(f)), "nothing else in src/assets/img/backgrounds", imgFiles.filter((f) => !expected.has(f)).join(" "));
-console.log(`  (pictures: ${(imgBytes / 1024).toFixed(2)} MB in all; a visitor downloads one file)`);
+chk(thumbBytes / N < 8, `the thumbnails are a few KB each (${(thumbBytes / N).toFixed(1)} KB on average)`);
+console.log(`  (pictures: ${(imgBytes / 1024).toFixed(2)} MB in all, ${(thumbBytes / 1024).toFixed(2)} MB of it thumbnails; a visitor downloads one picture file)`);
 
 /* ---------------- contrast, without a browser ---------------- */
 console.log("contrast over any picture");
@@ -130,10 +159,15 @@ function worstRatio(tok, dim) {
   return { ok: worst >= 1, which };
 }
 chk(JSON.stringify(B.CHECKED_TOKENS) === JSON.stringify(NEED), "the plan checks the colors and ratios check-themes.mjs holds the paper to");
+/* The three dimmed choices only. None (a dimming of 0) is left out on
+   purpose: with nothing over the picture no color can keep its ratio
+   over every picture, so None moves no color and gives the words a thin
+   edge instead, which the browser half checks is there. */
+const DIMMED = B.DIM_LEVELS.filter((d) => d.value > 0);
 let planFails = [], raised = [], moved = 0, total = 0;
 for (const t of themesData.rows) {
   const tok = themesData.expand(t);
-  for (const lvl of B.DIM_LEVELS) {
+  for (const lvl of DIMMED) {
     const plan = B.contrastPlan(tok, lvl.value);
     const used = { ...tok, ...plan.overrides };
     const w = worstRatio(used, plan.dim);
@@ -148,10 +182,18 @@ for (const t of themesData.rows) {
     }
   }
 }
-chk(planFails.length === 0, `every theme at every dimming keeps every color readable over any picture (${themesData.rows.length} themes x ${B.DIM_LEVELS.length} dimmings)`, planFails.slice(0, 4).join("; "));
+chk(planFails.length === 0, `every theme at every dimmed choice keeps every color readable over any picture (${themesData.rows.length} themes x ${DIMMED.length} dimmings; None is left out on purpose)`, planFails.slice(0, 4).join("; "));
 chk(raised.length === 0, "no theme needs more dimming than the one chosen", raised.slice(0, 6).join(" "));
 console.log(`  (${moved} of ${total} theme colors moved a little; the rest pass as they are)`);
-chk(B.DIM_LEVELS.every((d) => d.value >= 0.8 && d.value < 1) && B.DEFAULT_DIM === "medium", "dimming choices between 80 and 100 percent, Medium by default");
+chk(DIMMED.length === 3 && DIMMED.every((d) => d.value >= 0.8 && d.value < 1), "the three dimmed choices sit between 80 and 100 percent", DIMMED.map((d) => `${d.id} ${d.value}`).join(", "));
+const none = B.DIM_LEVELS.find((d) => d.id === "none");
+chk(!!none && none.value === 0 && B.DIM_LEVELS[B.DIM_LEVELS.length - 1] === none, "None is exactly 0, listed after Light");
+chk(B.DEFAULT_DIM === "medium", "Medium is the default");
+{
+  const tok = themesData.expand(themesData.rows[0]);
+  const p0 = B.contrastPlan(tok, 0);
+  chk(p0.dim === 0 && Object.keys(p0.overrides).length === 0, "under None the plan raises nothing and moves no color", JSON.stringify(p0));
+}
 chk(B.DEFAULT_BLUR === "off", "blur starts off");
 
 /* ---------------- offline and caching ---------------- */
@@ -331,7 +373,7 @@ if (!BASE) {
     const st = await page.evaluate(() => ({ attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), value: document.getElementById("pref-background").value, dimHidden: document.getElementById("pref-backgroundDim-row").hidden }));
     chk(st.attr === null && !st.layer && st.value === "", "a new visitor has no background, and None is chosen in Settings");
     chk(st.dimHidden, "the dimming and blur rows wait until a picture is chosen");
-    chk(!requests.some((u) => /\/assets\/img\/backgrounds\/|backdrop\.js|engine\/backgrounds\.js/.test(u)), "no picture, backdrop.js or picture list is fetched while it is off");
+    chk(!requests.some((u) => /\/assets\/img\/backgrounds\/|backdrop\.js/.test(u)), "no picture, thumbnail or backdrop.js is fetched while it is off and the picker is out of sight");
     hostsOff = externalHosts(requests);
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
@@ -473,6 +515,162 @@ if (!BASE) {
     chk(await page.evaluate(() => document.getElementById("pref-soundTheme-credit").hidden), "no credit line for a theme made in the browser");
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     void requests;
+    await context.close();
+  }
+
+  /* ---- the picker: lazy thumbnails, keys, the chosen mark ---- */
+  console.log("the picture picker");
+  {
+    const { context, page, requests, errors } = await fresh();
+    await page.addInitScript(() => {
+      document.addEventListener("DOMContentLoaded", () => {
+        const box = document.getElementById("bg-grid-scroll");
+        window.__boxAtStart = box ? box.getBoundingClientRect().height : -1;
+      });
+    });
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const thumbs = () => requests.filter((u) => u.includes("/assets/img/backgrounds/thumbs/"));
+    const early = await page.evaluate(() => ({ cards: document.querySelectorAll("#bg-grid .bg-card").length, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height }));
+    chk(thumbs().length === 0 && early.cards === 0, "while the picker is out of sight, no card is drawn and no thumbnail loads", `${early.cards} cards, ${thumbs().length} thumbnails`);
+    await page.evaluate(() => document.getElementById("background-settings").scrollIntoView({ block: "start" }));
+    await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 0, null, { timeout: 10000 }).catch(() => {});
+    const st = await page.evaluate(() => ({
+      cards: document.querySelectorAll("#bg-grid .bg-card").length,
+      none: (document.querySelector("#bg-grid .bg-card") || {}).dataset?.backgroundId,
+      pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
+      tabbable: [...document.querySelectorAll("#bg-grid .bg-card__pick")].filter((b) => b.tabIndex === 0).length,
+      headings: [...document.querySelectorAll("#bg-grid .bg-grid__heading")].map((h) => h.textContent),
+      hint: document.getElementById("pref-background-hint").textContent,
+      boxNow: document.getElementById("bg-grid-scroll").getBoundingClientRect().height, boxStart: window.__boxAtStart,
+      frames: [...document.querySelectorAll("#bg-grid .bg-card__frame")].slice(0, 5).map((f) => f.getBoundingClientRect().height),
+      selectHidden: (() => { const s = document.getElementById("pref-background"); return s.getAttribute("aria-hidden") === "true" && s.tabIndex === -1; })(),
+    }));
+    chk(st.cards === N + 1 && st.none === "", `scrolled near, the grid holds None first and every picture (${st.cards} cards)`);
+    chk(JSON.stringify(st.headings) === JSON.stringify(B.BACKGROUND_GROUPS.map((g) => g.name)), "the pictures are grouped by kind, under headings", st.headings.join(" | "));
+    chk(st.pressed.length === 1 && st.pressed[0] === "" && st.tabbable === 1, "None is marked chosen, and one card is in the Tab order");
+    chk(st.hint.includes(`${N} to choose from`), "the hint's count is the number of pictures", st.hint);
+    chk(st.selectHidden, "the select behind the grid is hidden from screen readers and from Tab");
+    chk(st.boxStart > 0 && Math.abs(st.boxStart - early.box) < 1 && Math.abs(st.boxStart - st.boxNow) < 1 && st.frames.every((h) => h > 20), "the grid's box keeps its size before and after its cards are drawn, and each card has its shape before its thumbnail loads, so nothing shifts", `${st.boxStart} ${early.box} ${st.boxNow} ${st.frames.join(",")}`);
+    await page.waitForTimeout(800);
+    const seen = thumbs().length;
+    chk(seen > 0 && seen < N, `in view, only the thumbnails in sight load (${seen} of ${N})`);
+    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); b.scrollTop = b.scrollHeight; });
+    await page.waitForTimeout(800);
+    chk(thumbs().length > seen, `scrolling the grid loads more (${thumbs().length})`);
+    chk(thumbs().every((u) => u.startsWith(origin)) && requests.every((u) => !/\.(avif|webp|jpe?g)(\?|$)/.test(u) || u.startsWith(origin)), "every thumbnail comes from this site");
+    chk(!requests.some((u) => /\/assets\/img\/backgrounds\/[^/]+\.(avif|jpg)/.test(u)), "the thumbnails load, never a full picture, until one is chosen");
+    await page.evaluate(() => { document.getElementById("bg-grid-scroll").scrollTop = 0; });
+    /* Keys. */
+    await page.focus("#bg-grid .bg-card__pick[tabindex='0']");
+    await page.keyboard.press("ArrowRight");
+    let f = await page.evaluate(() => document.activeElement.closest(".bg-card")?.dataset.backgroundId);
+    chk(f === B.BACKGROUNDS.find((b) => b.group === B.BACKGROUND_GROUPS[0].id).id, "ArrowRight moves from None to the first picture", f);
+    await page.waitForTimeout(300); // the name fades in over 120 ms
+    const shown = await page.evaluate(() => { const n = document.activeElement.querySelector(".bg-card__name"); return getComputedStyle(n).opacity; });
+    chk(Number(shown) === 1, "the focused picture shows its title and artist", shown);
+    const hiddenName = await page.evaluate(() => { const c = [...document.querySelectorAll("#bg-grid .bg-card")].find((x) => x.dataset.backgroundId && x !== document.activeElement.closest(".bg-card")); return getComputedStyle(c.querySelector(".bg-card__name")).opacity; });
+    chk(Number(hiddenName) === 0, "a picture not pointed at or focused keeps its name hidden", hiddenName);
+    await page.keyboard.press("ArrowDown");
+    const down = await page.evaluate(() => { const c = document.activeElement.closest(".bg-card"); return { id: c?.dataset.backgroundId, top: c?.getBoundingClientRect().top }; });
+    chk(down.id && down.id !== f, "ArrowDown moves to a picture in the next row", down.id);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => !!document.querySelector(".backdrop__img"), null, { timeout: 10000 }).catch(() => {});
+    const chosen = await page.evaluate(() => ({
+      value: document.getElementById("pref-background").value,
+      pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
+      saved: null, layer: document.documentElement.getAttribute("data-backdrop"),
+      credit: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).map((p) => p.dataset.backgroundCredit),
+      changed: document.getElementById("pref-background-row").hasAttribute("data-changed"),
+    }));
+    const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.background; });
+    chk(chosen.value === down.id && prof === down.id && chosen.layer === down.id, "Enter chooses the focused picture: saved, and shown behind the page", JSON.stringify(chosen));
+    chk(chosen.pressed.length === 1 && chosen.pressed[0] === down.id, "only the chosen picture is marked");
+    chk(chosen.credit.length === 1 && chosen.credit[0] === down.id, "its credit shows under the picker");
+    chk(chosen.changed, "the setting shows as changed, with its Reset");
+    await page.keyboard.press("Home");
+    await page.keyboard.press(" ");
+    await page.waitForTimeout(200);
+    const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, layer: !!document.querySelector(".backdrop") }));
+    chk(back.value === "" && !back.layer, "Home goes back to None, and Space chooses it", JSON.stringify(back));
+    /* Filters and search. */
+    await page.click("[data-bg-filter='dark']");
+    const darkShown = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden && c.dataset.backgroundId).map((c) => c.dataset.tone));
+    chk(darkShown.length === tones.dark && darkShown.every((t) => t === "dark"), `Dark pictures shows the ${tones.dark} dark ones`, darkShown.length);
+    await page.click("[data-bg-filter='all']");
+    await page.fill("#bg-grid-search", "hokusai");
+    const hok = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    const wantHok = B.BACKGROUNDS.filter((b) => /hokusai/i.test(b.artist)).map((b) => b.id);
+    chk(JSON.stringify(hok.sort()) === JSON.stringify(wantHok.sort()), "typing an artist's name narrows the grid to their pictures", hok.join(" "));
+    await page.fill("#bg-grid-search", "");
+    /* A Met picture's credit names the Met and Open Access. */
+    const met = B.BACKGROUNDS.find((b) => b.source === "met");
+    await page.selectOption("#pref-background", met.id);
+    await page.waitForTimeout(150);
+    const mc = await page.evaluate((id) => document.querySelector(`[data-background-credit="${id}"]`).textContent, met.id);
+    chk(mc.includes("Metropolitan Museum of Art") && mc.includes("Open Access") && mc.includes(met.artist), "a Met picture is credited to the Met, public domain (Open Access)", mc);
+    const mark = await page.evaluate((id) => document.querySelector(`#bg-grid .bg-card[data-background-id="${id}"] .bg-card__pick`).getAttribute("aria-pressed"), met.id);
+    chk(mark === "true", "a choice made through the select (Reset, a preset) moves the mark too");
+    await page.selectOption("#pref-background", "");
+    /* A link to the setting lands on the chosen card, not the hidden select. */
+    await page.goto(BASE + "/about/");
+    await page.goto(BASE + "/settings/#pref-background");
+    await settled(page);
+    await page.waitForTimeout(500);
+    const landed = await page.evaluate(() => ({ cls: document.activeElement.className, id: document.activeElement.closest(".bg-card")?.dataset.backgroundId }));
+    chk(landed.cls === "bg-card__pick" && landed.id === "", "a link to the setting puts the focus on the chosen card", JSON.stringify(landed));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- None: the picture at full strength, with a halo on the text ---- */
+  console.log("no dimming");
+  {
+    const { context, page, errors } = await fresh();
+    const busy = B.backgroundById("strawberry-thief") || B.BACKGROUNDS[0];
+    await setPrefs(page, { background: busy.id, backgroundDim: "none", themePreset: "" });
+    await page.goto(BASE + "/practice/");
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop-dim") !== null, null, { timeout: 10000 }).catch(() => {});
+    const st = await page.evaluate(() => {
+      const layer = document.querySelector(".backdrop");
+      const ch = document.querySelector(".tt-char");
+      const btn = document.querySelector(".site-main input, .site-main .btn");
+      return {
+        dim: document.documentElement.getAttribute("data-backdrop-dim"),
+        opacity: layer ? getComputedStyle(layer, "::after").opacity : null,
+        style: (document.getElementById("backdrop-style") || {}).textContent || "",
+        halo: ch ? getComputedStyle(ch).textShadow : "no .tt-char",
+        filled: btn ? getComputedStyle(btn).textShadow : "none",
+      };
+    });
+    chk(st.dim === "0", 'None paints data-backdrop-dim="0"', st.dim);
+    chk(st.opacity === "0", "the layer over the picture has opacity 0", st.opacity);
+    chk(!/--fg-|--accent|--bad/.test(st.style), "no color is moved under None", st.style);
+    chk(st.halo && st.halo !== "none", "the typing text has a halo of the page color under None", st.halo);
+    chk(st.filled === "none", "a field or a filled button has no halo", st.filled);
+    await page.waitForFunction(() => !!document.querySelector(".backdrop__img.is-loaded"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(600); // the picture fades in over 0.4 s
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || "/tmp", "bg-none-light.png") });
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || "/tmp", "bg-none-dark.png") });
+    await page.emulateMedia({ forcedColors: "active" });
+    const fc = await page.evaluate(() => getComputedStyle(document.querySelector(".tt-char")).textShadow);
+    chk(fc === "none", "no halo in a high contrast mode", fc);
+    await page.emulateMedia({ forcedColors: "none" });
+    await setPrefs(page, { backgroundDim: "medium" });
+    await page.goto(BASE + "/practice/");
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop-dim") !== null, null, { timeout: 10000 }).catch(() => {});
+    const med = await page.evaluate(() => ({ dim: document.documentElement.getAttribute("data-backdrop-dim"), halo: getComputedStyle(document.querySelector(".tt-char")).textShadow }));
+    chk(med.dim === "0.88" && med.halo === "none", "under Medium there is no halo", JSON.stringify(med));
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const hint = await page.evaluate(() => ({ text: document.getElementById("pref-backgroundDim-hint").textContent, opts: [...document.getElementById("pref-backgroundDim").options].map((o) => o.value) }));
+    chk(/None shows the picture at full strength/.test(hint.text) && /At Strong, Medium and Light/.test(hint.text), "the Dimming hint names None and says what it does", hint.text);
+    chk(JSON.stringify(hint.opts) === JSON.stringify(B.DIM_LEVELS.map((d) => d.id)), "the Dimming choices are Strong, Medium, Light and None", hint.opts.join(" "));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }
 

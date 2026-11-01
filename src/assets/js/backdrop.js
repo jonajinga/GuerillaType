@@ -9,7 +9,8 @@
  *     it (components/backdrop.css);
  *   - data-backdrop="<id>" on <html>, which makes <body> transparent so
  *     the layer shows through, and data-backdrop-dim with the dimming
- *     in use;
+ *     in use: "0" for None, which also gives the text on the page a thin
+ *     edge of the page color (components/backdrop.css);
  *   - one <style id="backdrop-style">: the dimming, the blur, and the
  *     text colors that contrastPlan() (engine/backgrounds.js) moved so
  *     every kind of text keeps its contrast over any picture. They are
@@ -111,12 +112,12 @@ function showPicture(b) {
   img.alt = "";
   img.decoding = "async";
   img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
-  /* The first source that matches wins: AVIF before JPEG, and the tall
-     cut on a screen taller than it is wide. */
+  /* The first source that matches wins: the tall cut on a screen taller
+     than it is wide, then the wide one. A browser without AVIF takes the
+     one JPEG, the wide cut, which the page crops to fit. */
   picture.append(
     source("image/avif", "(orientation: portrait)", f.tallAvif),
     source("image/avif", "", f.wideAvif),
-    source("image/jpeg", "(orientation: portrait)", f.tallJpg),
     img,
   );
   img.src = f.wideJpg;

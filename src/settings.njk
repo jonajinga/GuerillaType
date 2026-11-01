@@ -465,24 +465,45 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  {# Background picture (plans/parity.md, section 10). The list, the
+  {# Background picture (plans/parity.md, section 10; dozens of pictures
+     at the owner's request of 1 November 2026). The list, the kinds, the
      credits and the dimming and blur choices come from
-     engine/backgrounds.js (src/_data/backgrounds.js). Saved per profile
-     like every preference here; look.js shows the picture, live on this
-     page too. Off by default. The dimming and blur rows show only once a
-     picture is chosen (settings-boot.js). #}
+     engine/backgrounds.js (src/_data/backgrounds.js). The setting itself
+     is the select #pref-background, hidden from sight and from screen
+     readers: the grid below is how it is chosen (background-picker.js,
+     wired by settings-boot.js), and the select is what the page's
+     search, its changed marker, its Reset and links to the setting
+     know. Saved per profile like every preference here; look.js shows
+     the picture, live on this page too. Off by default. The dimming and
+     blur rows show only once a picture is chosen. #}
   <div class="settings__group settings-group" id="background-settings">
     <h3 class="settings-group__title">Background</h3>
-    <div class="settings__row">
+    <div class="settings__row settings__row--block" id="pref-background-row">
       <div class="field">
-        <label for="pref-background">Picture behind the page</label>
-        <select id="pref-background" aria-describedby="pref-background-hint">
+        <label id="pref-background-label" for="pref-background">Picture behind the page</label>
+        <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
           <option value="">None</option>
-          {% for b in backgrounds %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endfor %}
+          {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
+          {% endfor %}
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting or print from the public domain, behind every page. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, print or textile from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        <div class="bg-grid" id="bg-grid" data-toc-skip>
+          <div class="bg-grid__tools">
+            <div class="bg-grid__filters" role="group" aria-label="Show">
+              <button type="button" class="tag-chip" data-bg-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="tag-chip" data-bg-filter="light" aria-pressed="false">Light pictures</button>
+              <button type="button" class="tag-chip" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
+            </div>
+            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture or artist" aria-label="Find a picture by its title or artist" autocomplete="off">
+          </div>
+          <p class="field__hint" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it.</p>
+          <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
+          {#- Filled by background-picker.js. The box has a fixed height, so
+              filling it moves nothing else on the page. -#}
+          <div class="bg-grid__scroll" id="bg-grid-scroll" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint"></div>
+        </div>
         {% for b in backgrounds %}
-        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">Cleveland Museum of Art</a>, public domain (CC0).</p>
+        <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
         {% endfor %}
       </div>
     </div>
@@ -492,7 +513,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
           {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read.</span>
+        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundBlur-row" hidden>
