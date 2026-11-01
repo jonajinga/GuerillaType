@@ -359,9 +359,9 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Cursor style:** Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
 - **Allow forward typing past errors:** when off, you must correct mistakes before advancing.
 - **Show live speed during test:** shows your speed above the text while you type. It starts off, so only the time or the words left show.
-- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text.
+- **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text. On a narrow screen with several on, the numbers take two or three lines, each one whole.
 - **Recent average:** your average speed, accuracy or both over your latest runs in the same mode, up to ten, beside the timer while you type.
-- **Caps Lock warning:** a line above the text while Caps Lock is on. It starts on.
+- **Caps Lock warning:** a line above the text, in place of the numbers there, while Caps Lock is on. It starts on.
 - **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
 - **Pace cursor:** a second, fainter cursor that moves at your average, your best, your last run, your average today, your best among the runs that carry a result tag you choose, or a speed you choose, each measured in the mode you are typing. Race it; it is never recorded. With no run to measure yet, it moves at 40 wpm.
 - **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.

@@ -182,6 +182,8 @@ bindSetting(setFreedom, "freedom");
 setLiveWpm.addEventListener("change", () => {
   setLiveSpeed(setLiveWpm.checked);
   Analytics.prefToggled({ key: "showLiveWPM", value: setLiveWpm.checked });
+  /* Defined further down; runs after the page has loaded. */
+  patchFirstTest();
 });
 bindSetting(setSmoothCaret, "smoothCaret");
 
@@ -334,14 +336,17 @@ function patchFirstTest() {
     const had = localStorage.getItem(KEY);
     const rec = JSON.parse(had || "{}") || {};
     for (const k of FIRST_PAINT_KEYS) delete rec[k];
-    Object.assign(rec, firstPaintLook(getActive().preferences || {}));
+    Object.assign(rec, firstPaintLook(getActive().preferences || {}, { speed: liveSpeedOn(getActive()) }));
     const json = JSON.stringify(rec);
     if (json === (had || "{}") || (had == null && json === "{}")) return;
     localStorage.setItem(KEY, json);
   } catch {}
 }
-const FIRST_PAINT_KEYS = ["v", "a", "z"];
-["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard"].forEach((k) => {
+const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b"];
+["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard",
+  /* The readouts above the text and the bar, which decide the room
+     above the text on a narrow screen. */
+  "showLiveAccuracy", "showLiveBurst", "timerStyle", "liveStyle", "showAverage", "hideUI", "hideToolbar", "keyboardFingerColors"].forEach((k) => {
   const el = document.getElementById(`pref-${k}`);
   if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
 });

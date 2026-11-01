@@ -26,12 +26,18 @@ export function lookTokens(prefs) {
   return out.join(" ");
 }
 
-/* What the first paint needs to draw the text as the page's script
+/* What the first paint needs to draw the page as the page's script
    will (the inline script in typing-shell.njk reads these from
    tt:first-test): v, the tokens; a, every line of a word test shown;
    z, the on-screen keyboard's size when it is on and smaller than its
-   full width, so its room is right from the first paint. */
-export function firstPaintLook(prefs) {
+   full width, so its room is right from the first paint; f, its
+   finger colors and their legend over it; r, the
+   readouts above the text (readoutTokens), which decide how many lines
+   that row takes on a narrow screen; h and b, Hide UI and Hide the
+   mode bar, which take the bar away. `extra.speed` says whether live
+   speed is on (profiles.js liveSpeedOn, which needs the whole
+   profile). */
+export function firstPaintLook(prefs, extra) {
   const p = prefs || {};
   const out = {};
   const v = lookTokens(p);
@@ -39,7 +45,31 @@ export function firstPaintLook(prefs) {
   if (p.showAllLines === true) out.a = 1;
   const z = Number(p.keyboardSize);
   if (p.showVirtualKeyboard && Number.isFinite(z) && z >= 0.5 && z < 1) out.z = Math.round(z * 100) / 100;
+  /* f: finger colors, whose legend strip sits above the keyboard. */
+  if (p.showVirtualKeyboard && p.keyboardFingerColors) out.f = 1;
+  const r = readoutTokens(p, extra);
+  if (r) out.r = r;
+  if (p.hideUI === true) out.h = 1;
+  else if (p.hideToolbar === true) out.b = 1;
   return out;
+}
+
+/* The readouts above the text, as tokens: "wpm acc burst avg-both
+   style-bar timer-text". Empty for the defaults (the time alone, as
+   text, with the bar under the text). */
+const AVG = ["speed", "acc", "both"];
+const STYLES = ["bar", "corner"];
+const TIMERS = ["bar", "text", "off"];
+export function readoutTokens(prefs, extra) {
+  const p = prefs || {};
+  const out = [];
+  if (extra && extra.speed) out.push("wpm");
+  if (p.showLiveAccuracy === true) out.push("acc");
+  if (p.showLiveBurst === true) out.push("burst");
+  if (AVG.includes(p.showAverage)) out.push("avg-" + p.showAverage);
+  if (STYLES.includes(p.liveStyle)) out.push("style-" + p.liveStyle);
+  if (TIMERS.includes(p.timerStyle)) out.push("timer-" + p.timerStyle);
+  return out.join(" ");
 }
 
 /* Colorful words: the bright text in the theme's accent, or as near to
