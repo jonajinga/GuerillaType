@@ -20,7 +20,15 @@
      are saved in profiles;
    - every third-party row has a THIRD-PARTY-NOTICES.md row naming its
      source URL, because the site is proprietary and a palette may be
-     adopted only with its licence recorded. */
+     adopted only with its licence recorded;
+   - the site's own rows (no source) are readable in every part of the
+     page, not only on the paper: typed, secondary and untyped text reach
+     4.5:1 on the panel (bg-1) and the inset (bg-2) too, and the cursor
+     and the wrong-key color 3:1 on the panel. The upstream palettes
+     promise only the paper, so they are held to the paper;
+   - names are unique, since the grid in Settings shows them side by
+     side, and there are about 190 themes, a fair share of each kind
+     (plans/parity.md, section 5). */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,7 +58,8 @@ const notices = fs.readFileSync(path.join(root, "THIRD-PARTY-NOTICES.md"), "utf8
 const shippedNotices = fs.readFileSync(path.join(root, "src/assets/vendor/licenses/colour-themes-LICENSES.txt"), "utf8");
 const seen = new Set();
 console.log(`themes: ${themes.length} rows`);
-ok(themes.length >= 50, `at least 50 themes (have ${themes.length})`);
+ok(themes.length >= 180, `at least 180 themes (have ${themes.length})`);
+const names = new Set();
 for (const t of themes) {
   const where = `theme ${t.id}`;
   ok(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(t.id), `${where}: kebab-case id`);
@@ -58,6 +67,8 @@ for (const t of themes) {
   seen.add(t.id);
   ok(t.mode === "light" || t.mode === "dark", `${where}: mode is light or dark`);
   ok(typeof t.name === "string" && t.name.length > 0, `${where}: has a name`);
+  ok(!names.has(String(t.name).toLowerCase()), `${where}: the name ${t.name} is used once`);
+  names.add(String(t.name).toLowerCase());
   const tok = expand(t);
   for (const k of TOKEN_NAMES) ok(/^#[0-9a-fA-F]{6}$/.test(tok[k] || ""), `${where}: token --${k} is a 6-digit hex (got ${tok[k]})`);
   const bg = tok["bg-0"];
@@ -67,6 +78,12 @@ for (const t of themes) {
   for (const [k, min] of UI) ok(ratio(tok[k], bg) >= min, `${where}: --${k} ${tok[k]} on ${bg} is ${ratio(tok[k], bg).toFixed(2)}, needs ${min}`);
   // The inset surfaces must stay readable too: typed text on bg-2 (code, kbd).
   ok(ratio(tok["fg-0"], tok["bg-2"]) >= 4.5, `${where}: --fg-0 on --bg-2 is ${ratio(tok["fg-0"], tok["bg-2"]).toFixed(2)}`);
+  if (!t.source) {
+    for (const surface of ["bg-1", "bg-2"]) {
+      for (const [k, min] of TEXT) ok(ratio(tok[k], tok[surface]) >= min, `${where}: --${k} on --${surface} is ${ratio(tok[k], tok[surface]).toFixed(2)}, needs ${min}`);
+    }
+    for (const k of ["accent", "bad"]) ok(ratio(tok[k], tok["bg-1"]) >= 3, `${where}: --${k} on --bg-1 is ${ratio(tok[k], tok["bg-1"]).toFixed(2)}, needs 3`);
+  }
   if (t.source) {
     ok(typeof t.licence === "string" && /MIT|Apache|BSD|ISC|CC0|Unlicense|X11/i.test(t.licence), `${where}: permissive licence (${t.licence})`);
     ok(notices.includes(t.source), `${where}: THIRD-PARTY-NOTICES.md has a row for ${t.source}`);
@@ -75,11 +92,22 @@ for (const t of themes) {
 }
 for (const id of LEGACY_IDS) ok(seen.has(id), `legacy id ${id} still exists`);
 const light = themes.filter((t) => t.mode === "light").length;
-ok(light >= 12, `at least 12 light themes (have ${light})`);
+const dark = themes.length - light;
+ok(light >= 60 && dark >= 60, `at least 60 light and 60 dark themes (have ${light} and ${dark})`);
+
+// The generated CSS: every theme's tokens, and every theme in its kind's
+// shared block (color-scheme, shadows, the header toggle's icons).
+{
+  const css = themesData.themesCss();
+  const lists = Object.fromEntries(["light", "dark"].map((m) => [m, (css.match(new RegExp(`^(\\[data-theme="[^"]+"\\](?:,\\[data-theme="[^"]+"\\])*)\\{color-scheme:${m};`, "m")) || [])[1] || ""]));
+  const missing = themes.filter((t) => !css.includes(`[data-theme="${t.id}"]{--bg-0:`) || !lists[t.mode].split(",").includes(`[data-theme="${t.id}"]`));
+  ok(missing.length === 0, "the generated CSS has every theme's tokens and puts it in its kind's block", missing.map((t) => t.id).join(", "));
+  ok(/:is\([^)]*\[data-theme="dracula"\][^)]*\) \.theme-toggle__sun\{display:block\}/.test(css), "a dark theme shows the sun in the header toggle");
+}
 
 // The pickers and the generator must agree with the data file.
 const header = fs.readFileSync(path.join(root, "src/_includes/partials/nav/header.njk"), "utf8");
-/* The sixty themes are chosen in Settings (decision 8 of 31 October); the
+/* The themes are chosen in Settings (decision 8 of 31 October); the
    header keeps only the light and dark switch, and no list of its own. */
 ok(header.includes('id="header-theme"') && !header.includes("{% set themes = [") && !header.includes("theme-picker"), "the header has the light and dark switch and no theme list of its own");
 const settings = fs.readFileSync(path.join(root, "src/settings.njk"), "utf8");
