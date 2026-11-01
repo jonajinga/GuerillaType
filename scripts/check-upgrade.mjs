@@ -235,8 +235,12 @@ if (oldVersion && oldVersion === NEW_VERSION) console.log("  ....  note: the liv
 /* Old personal bests, as a build before schema 7 keeps them. The run
    above was typed too fast to set one (a run over 250 wpm is flagged),
    so one is written the way that build writes it: a mode best and the
-   lifetime best speed and accuracy. */
+   lifetime best speed and accuracy. Only when the live site is from
+   before schema 7: once it is at 7 itself, this build migrates nothing,
+   and a visitor of that site has no old bests to plant. */
 await ev(() => {
+  const meta = JSON.parse(localStorage.getItem("tt:meta") || "null");
+  if (meta && meta.version >= 7) return;
   const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
   for (const p of ps) {
     if (!p || typeof p !== "object") continue;
