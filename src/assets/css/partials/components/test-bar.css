@@ -82,7 +82,13 @@ body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
    run the row is as it was. They sit in the actions group, which is
    pushed to the right, so they take the room the mode button leaves
    and Restart and More do not move; every button is 44 px, the height
-   of the mode button, so the row keeps its height. */
+   of the mode button, so the row keeps its height. The pair stands
+   just left of Restart without taking room in the group, so the group's
+   own box does not grow, which the browser would count as a shift. */
+.test-bar__runs{display:contents}
+html[data-bar-in-header] .site-header__slot .test-bar__actions{position:relative}
+html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{position:absolute;top:50%;right:100%;transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding-right:2px}
+@media (max-width:360px){html[data-bar-in-header] body[data-running] .site-header__slot .test-bar__runs{gap:0;padding-right:0}}
 .test-bar .test-bar__run{display:none}
 .test-bar__run-icon{display:inline-flex}
 .test-bar__run-icon--resume,

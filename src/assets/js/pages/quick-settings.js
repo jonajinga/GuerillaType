@@ -44,9 +44,22 @@ const prefs = () => ((getActive() || {}).preferences) || {};
 /* How many favorites the Theme list shows; the rest are a press away
    in Settings. */
 const MAX_FAVORITES = 8;
-/* Pictures besides the one in use. The list grows (engine/backgrounds.js),
-   and the rest are in Settings. */
+/* Pictures besides the one in use: the first of each of the first few
+   kinds, so the short list is varied. The list (engine/backgrounds.js)
+   has some sixty, and Settings shows them all. */
 const PICTURES_SHOWN = 4;
+function picturesToShow(now) {
+  const seen = new Set(), out = [];
+  for (const b of BACKGROUNDS) {
+    if (out.length >= PICTURES_SHOWN) break;
+    if (b.id === now) continue;
+    const kind = b.group || b.id;
+    if (seen.has(kind)) continue;
+    seen.add(kind);
+    out.push(b);
+  }
+  return out;
+}
 const SOUNDS_SHOWN = ["off", "click", "typewriter", "thock", "rec-mechanical"];
 const FONTS_SHOWN = ["jetbrains-mono", "fira-code", "roboto-mono", "source-code-pro", "atkinson-hyperlegible-mono"];
 const VOLUMES = [0.25, 0.5, 0.75, 1];
@@ -100,7 +113,7 @@ const LISTS = {
   background() {
     const p = prefs();
     const now = backgroundById(p.background) ? p.background : "";
-    const shown = BACKGROUNDS.filter((b) => b.id !== now).slice(0, PICTURES_SHOWN);
+    const shown = picturesToShow(now);
     if (now) shown.unshift(backgroundById(now));
     const pick = (id, label) => ({ kind: "radio", id: "bg:" + (id || "none"), label, checked: now === id, pick: () => save("background", id) });
     const groups = [{ label: "Picture", hideLabel: true, items: [pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
@@ -110,7 +123,7 @@ const LISTS = {
       const dim = DIM_LEVELS.some((d) => d.id === p.backgroundDim) ? p.backgroundDim : DEFAULT_DIM;
       groups.push({ label: "Dimming", row: true, items: DIM_LEVELS.map((d) => ({ kind: "radio", id: "dim:" + d.id, label: d.name, checked: dim === d.id, pick: () => save("backgroundDim", d.id) })) });
     }
-    groups.push({ items: [{ kind: "link", id: "bg:more", label: "More pictures", href: "/settings/#background-settings" }] });
+    groups.push({ items: [{ kind: "link", id: "bg:more", label: "More pictures", href: "/settings/#pref-background" }] });
     return groups;
   },
 

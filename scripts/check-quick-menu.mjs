@@ -63,6 +63,11 @@ const browser = await chromium.launch();
 const errors = [];
 async function fresh(opts = DESK, prefs = null) {
   const ctx = await browser.newContext(opts);
+  /* A shortcut's keys as a reader sees them: "Tab then Enter",
+     "Ctrl + K". */
+  await ctx.addInitScript(() => {
+    window.__keysOf = (dt) => [...dt.children].map((c) => c.classList.contains("shortcuts__plus") ? "+" : c.textContent.trim()).join(" ");
+  });
   /* Layout shifts in the header, every one, input or not. */
   await ctx.addInitScript(() => {
     window.__headerShift = 0;
@@ -225,9 +230,11 @@ console.log("\nC. The help window is gone; More links to the guide");
   chk(!/info-modal/.test(main), "C. the site's script no longer loads the help window");
   const guide = await (await p.request.get(B + "/guide/")).text();
   const plain = guide.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  chk(!/help and feedback/.test(plain) && !/an End test button sits beside the time left while you type\. Typing/.test(plain) && /Quick settings/.test(plain) && /Pause and End test/.test(plain),
+  chk(!/help and feedback/.test(plain) && !/With no Esc key on a phone, an End test button/.test(plain) && !/shortcuts overlay/.test(plain) && /Quick settings/.test(plain) && /gives way to Pause and End test/.test(plain),
     "C. the guide no longer mentions the help window, and describes Quick settings and the header's Pause and End test");
-  chk(/id="keyboard-shortcuts"/.test(guide), "C. the guide's shortcuts section has the address the list links to");
+  await p.goto(B + "/guide/#keyboard-shortcuts", { waitUntil: "load" });
+  await p.waitForTimeout(400);
+  chk(await p.evaluate(() => { const h = document.getElementById("keyboard-shortcuts"); return !!h && h.textContent.trim() === "Keyboard shortcuts"; }), "C. the guide's shortcuts section answers to the address the list links to");
   await ctx.close();
 }
 
@@ -245,7 +252,7 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
     const el = document.getElementById("shortcuts-overlay");
     if (!el) return null;
     const name = el.getAttribute("aria-labelledby") ? document.getElementById(el.getAttribute("aria-labelledby")).textContent : el.getAttribute("aria-label");
-    const rows = [...el.querySelectorAll(".shortcuts-list dt")].map((dt) => [dt.textContent.replace(/\s+/g, " ").trim(), dt.nextElementSibling.textContent.trim()]);
+    const rows = [...el.querySelectorAll(".shortcuts-list dt")].map((dt) => [window.__keysOf(dt), dt.nextElementSibling.textContent.trim()]);
     return { open: el.open, modal: el.matches(":modal"), name, groups: [...el.querySelectorAll(".shortcuts-group__title")].map((h) => h.textContent), rows, links: [...el.querySelectorAll("a")].map((a) => a.getAttribute("href")) };
   });
   chk(d && d.open && d.modal && d.name === "Keyboard shortcuts", "D. ? opens a dialog named Keyboard shortcuts", JSON.stringify(d && { open: d.open, name: d.name }));
@@ -272,7 +279,7 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
   await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.quickRestart = "esc"; return q; }); });
   await p.keyboard.press("Shift+Slash");
   await p.waitForTimeout(150);
-  const esc = await p.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay .shortcuts-list dt")].map((dt) => [dt.textContent.replace(/\s+/g, " ").trim(), dt.nextElementSibling.textContent.trim()]));
+  const esc = await p.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay .shortcuts-list dt")].map((dt) => [window.__keysOf(dt), dt.nextElementSibling.textContent.trim()]));
   chk(esc.some(([k, t]) => k === "Esc" && /^Restart the test/.test(t)) && !esc.some(([k, t]) => k === "Esc" && /^End the test/.test(t)), "D. with Quick restart on Esc, it says Esc restarts", JSON.stringify(esc.slice(0, 3)));
   await p.keyboard.press("Escape");
 
@@ -391,14 +398,27 @@ const quickWrote = {};
       const root = document.documentElement, live = document.getElementById("tt-live"), stage = document.getElementById("tt-stage");
       if (id === "theme") return root.getAttribute("data-theme") === "dark";
       if (id === "background") return root.getAttribute("data-backdrop") === "twilight" && Number(root.getAttribute("data-backdrop-dim")) >= 0.94;
-      if (id === "sound") { const S = await import("/assets/js/engine/sounds.js"); const s = S.getSoundPrefs(); return s.theme === "thock" && s.volume === 0.75; }
+      if (id === "sound") {
+        /* The page's own copy of the module, at the address it loaded. */
+        const url = performance.getEntriesByType("resource").map((r) => r.name).find((n) => /\/engine\/sounds\.js/.test(n)) || "/assets/js/engine/sounds.js";
+        const S = await import(url);
+        const s = S.getSoundPrefs();
+        return s.theme === "thock" && s.volume === 0.75;
+      }
       if (id === "font") return root.getAttribute("data-typing-font-id") === "fira-code" && root.style.getPropertyValue("--fs-typing").trim() === "2.4rem";
       if (id === "readouts") return live.getAttribute("data-show-wpm") === "true" && live.getAttribute("data-show-acc") === "true" && live.getAttribute("data-style") === "bar" && live.getAttribute("data-show-avg") === "true";
       if (id === "look") return ["word", "flip", "colorful", "smooth"].every((t) => (stage.getAttribute("data-look") || "").split(" ").includes(t));
       return true;
     }, id);
     chk(shown, `E. ${LABELS[n]}: the change is on the page at once`);
-    /* Escape: the list first, then the menu. */
+    /* Escape: the list first, then the menu. (Left, from the first
+       item: in a row of short choices it moves along the row.) */
+    if (n === 3) {
+      await p.keyboard.press("ArrowLeft");
+      const along = await p.evaluate(() => document.activeElement.dataset.qsId);
+      chk(along === "size:1.8", "E. Typing font and size: in a row of sizes, Left moves to the size before", String(along));
+      await p.keyboard.press("Home");
+    }
     await p.keyboard.press(n === 3 ? "ArrowLeft" : "Escape");
     await p.waitForTimeout(100);
     const esc1 = await p.evaluate((id) => ({ menu: !document.getElementById("tt-more-menu").hidden, list: !document.getElementById(`tt-qs-${id}-list`).hidden, focus: document.activeElement.id, exp: document.getElementById("tt-qs-" + id).getAttribute("aria-expanded") }), id);
