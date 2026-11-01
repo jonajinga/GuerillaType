@@ -513,7 +513,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-backgroundDim" aria-describedby="pref-backgroundDim-hint">
           {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
-        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. With less of it, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read.</span>
+        <span class="field__hint" id="pref-backgroundDim-hint">How much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength, with a thin edge of the page color around the words; text can be harder to read over a busy part of the picture.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundBlur-row" hidden>

@@ -16,7 +16,8 @@
        THIRD-PARTY-NOTICES.md, with its source page;
      - contrast, worked out with this file's own arithmetic (a copy, so
        a bug in engine/backgrounds.js cannot vouch for itself): for
-       every theme and every dimming, the colors contrastPlan() hands
+       every theme and each of the three dimmed choices (None is left
+       out on purpose, and moves nothing), the colors contrastPlan() hands
        the page reach 4.5:1 (text) or 3:1 (the cursor, errors, rules)
        against the paper mixed with white and with black at that
        dimming, so over any picture at all; and the dimming offered is
@@ -46,6 +47,10 @@
        keys move, Enter and Space choose, a focused card shows its
        title and artist; the filters and the search narrow it; a choice
        made through the select moves the mark;
+     - None: data-backdrop-dim="0", the layer at opacity 0, no color
+       moved, a halo on the typing text (none on fields and filled
+       buttons, none in high contrast mode, none under Medium), and a
+       Dimming hint that names None;
      - Settings and /license/ show the credits.
 
    Usage: node scripts/check-sounds-backgrounds.mjs
@@ -154,7 +159,11 @@ function worstRatio(tok, dim) {
   return { ok: worst >= 1, which };
 }
 chk(JSON.stringify(B.CHECKED_TOKENS) === JSON.stringify(NEED), "the plan checks the colors and ratios check-themes.mjs holds the paper to");
-const DIMMED = B.DIM_LEVELS;
+/* The three dimmed choices only. None (a dimming of 0) is left out on
+   purpose: with nothing over the picture no color can keep its ratio
+   over every picture, so None moves no color and gives the words a thin
+   edge instead, which the browser half checks is there. */
+const DIMMED = B.DIM_LEVELS.filter((d) => d.value > 0);
 let planFails = [], raised = [], moved = 0, total = 0;
 for (const t of themesData.rows) {
   const tok = themesData.expand(t);
@@ -173,10 +182,18 @@ for (const t of themesData.rows) {
     }
   }
 }
-chk(planFails.length === 0, `every theme at every dimming keeps every color readable over any picture (${themesData.rows.length} themes x ${DIMMED.length} dimmings)`, planFails.slice(0, 4).join("; "));
+chk(planFails.length === 0, `every theme at every dimmed choice keeps every color readable over any picture (${themesData.rows.length} themes x ${DIMMED.length} dimmings; None is left out on purpose)`, planFails.slice(0, 4).join("; "));
 chk(raised.length === 0, "no theme needs more dimming than the one chosen", raised.slice(0, 6).join(" "));
 console.log(`  (${moved} of ${total} theme colors moved a little; the rest pass as they are)`);
-chk(B.DIM_LEVELS.every((d) => d.value >= 0.8 && d.value < 1) && B.DEFAULT_DIM === "medium", "dimming choices between 80 and 100 percent, Medium by default");
+chk(DIMMED.length === 3 && DIMMED.every((d) => d.value >= 0.8 && d.value < 1), "the three dimmed choices sit between 80 and 100 percent", DIMMED.map((d) => `${d.id} ${d.value}`).join(", "));
+const none = B.DIM_LEVELS.find((d) => d.id === "none");
+chk(!!none && none.value === 0 && B.DIM_LEVELS[B.DIM_LEVELS.length - 1] === none, "None is exactly 0, listed after Light");
+chk(B.DEFAULT_DIM === "medium", "Medium is the default");
+{
+  const tok = themesData.expand(themesData.rows[0]);
+  const p0 = B.contrastPlan(tok, 0);
+  chk(p0.dim === 0 && Object.keys(p0.overrides).length === 0, "under None the plan raises nothing and moves no color", JSON.stringify(p0));
+}
 chk(B.DEFAULT_BLUR === "off", "blur starts off");
 
 /* ---------------- offline and caching ---------------- */
@@ -602,6 +619,57 @@ if (!BASE) {
     await page.waitForTimeout(500);
     const landed = await page.evaluate(() => ({ cls: document.activeElement.className, id: document.activeElement.closest(".bg-card")?.dataset.backgroundId }));
     chk(landed.cls === "bg-card__pick" && landed.id === "", "a link to the setting puts the focus on the chosen card", JSON.stringify(landed));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- None: the picture at full strength, with a halo on the text ---- */
+  console.log("no dimming");
+  {
+    const { context, page, errors } = await fresh();
+    const busy = B.backgroundById("strawberry-thief") || B.BACKGROUNDS[0];
+    await setPrefs(page, { background: busy.id, backgroundDim: "none", themePreset: "" });
+    await page.goto(BASE + "/practice/");
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop-dim") !== null, null, { timeout: 10000 }).catch(() => {});
+    const st = await page.evaluate(() => {
+      const layer = document.querySelector(".backdrop");
+      const ch = document.querySelector(".tt-char");
+      const btn = document.querySelector(".site-main input, .site-main .btn");
+      return {
+        dim: document.documentElement.getAttribute("data-backdrop-dim"),
+        opacity: layer ? getComputedStyle(layer, "::after").opacity : null,
+        style: (document.getElementById("backdrop-style") || {}).textContent || "",
+        halo: ch ? getComputedStyle(ch).textShadow : "no .tt-char",
+        filled: btn ? getComputedStyle(btn).textShadow : "none",
+      };
+    });
+    chk(st.dim === "0", 'None paints data-backdrop-dim="0"', st.dim);
+    chk(st.opacity === "0", "the layer over the picture has opacity 0", st.opacity);
+    chk(!/--fg-|--accent|--bad/.test(st.style), "no color is moved under None", st.style);
+    chk(st.halo && st.halo !== "none", "the typing text has a halo of the page color under None", st.halo);
+    chk(st.filled === "none", "a field or a filled button has no halo", st.filled);
+    await page.waitForFunction(() => !!document.querySelector(".backdrop__img.is-loaded"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(600); // the picture fades in over 0.4 s
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || "/tmp", "bg-none-light.png") });
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(process.env.SHOT_DIR || "/tmp", "bg-none-dark.png") });
+    await page.emulateMedia({ forcedColors: "active" });
+    const fc = await page.evaluate(() => getComputedStyle(document.querySelector(".tt-char")).textShadow);
+    chk(fc === "none", "no halo in a high contrast mode", fc);
+    await page.emulateMedia({ forcedColors: "none" });
+    await setPrefs(page, { backgroundDim: "medium" });
+    await page.goto(BASE + "/practice/");
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop-dim") !== null, null, { timeout: 10000 }).catch(() => {});
+    const med = await page.evaluate(() => ({ dim: document.documentElement.getAttribute("data-backdrop-dim"), halo: getComputedStyle(document.querySelector(".tt-char")).textShadow }));
+    chk(med.dim === "0.88" && med.halo === "none", "under Medium there is no halo", JSON.stringify(med));
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const hint = await page.evaluate(() => ({ text: document.getElementById("pref-backgroundDim-hint").textContent, opts: [...document.getElementById("pref-backgroundDim").options].map((o) => o.value) }));
+    chk(/None shows the picture at full strength/.test(hint.text) && /At Strong, Medium and Light/.test(hint.text), "the Dimming hint names None and says what it does", hint.text);
+    chk(JSON.stringify(hint.opts) === JSON.stringify(B.DIM_LEVELS.map((d) => d.id)), "the Dimming choices are Strong, Medium, Light and None", hint.opts.join(" "));
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }

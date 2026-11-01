@@ -9,7 +9,8 @@
  *     it (components/backdrop.css);
  *   - data-backdrop="<id>" on <html>, which makes <body> transparent so
  *     the layer shows through, and data-backdrop-dim with the dimming
- *     in use;
+ *     in use: "0" for None, which also gives the text on the page a thin
+ *     edge of the page color (components/backdrop.css);
  *   - one <style id="backdrop-style">: the dimming, the blur, and the
  *     text colors that contrastPlan() (engine/backgrounds.js) moved so
  *     every kind of text keeps its contrast over any picture. They are

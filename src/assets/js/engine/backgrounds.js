@@ -247,14 +247,19 @@ export function backgroundFiles(b) {
   };
 }
 
-/* How much of the page's own color lies over the picture. The least is
-   the most the picture may show while the contrast plan below can
-   still keep every kind of text readable on every theme with only a
-   small change to its colors. */
+/* How much of the page's own color lies over the picture. The dimmed
+   choices start at 82 percent: the most the picture may show while the
+   contrast plan below can keep every kind of text readable on every
+   theme with only a small change to its colors. None shows the picture
+   at full strength; the plan cannot hold the ratios over a picture with
+   nothing between, so under None backdrop.js leaves the colors alone
+   and gives the text a thin edge of the page color instead
+   (components/backdrop.css). */
 export const DIM_LEVELS = [
   { id: "strong", name: "Strong", value: 0.94 },
   { id: "medium", name: "Medium", value: 0.88 },
   { id: "light", name: "Light", value: 0.82 },
+  { id: "none", name: "None", value: 0 },
 ];
 export const DEFAULT_DIM = "medium";
 export const BLUR_LEVELS = [
@@ -315,8 +320,11 @@ export function worstBackgrounds(paper, dim) {
 
 /* tokens: { "bg-0": "#14161e", "fg-0": ..., ... } (strings).
    Returns { dim, overrides: { "fg-2": "#hex", ... } } where dim is the
-   user's dimming or the least higher one that works. */
+   user's dimming or the least higher one that works. A dimming of 0
+   (None) comes back as it went in, with no colors moved. */
 export function contrastPlan(tokens, dim) {
+  /* None: the picture as it is, nothing raised and nothing moved. */
+  if (!(dim > 0)) return { dim: 0, overrides: {} };
   const paper = parseColor(tokens["bg-0"]);
   if (!paper) return { dim, overrides: {} };
   const away = luminance(paper) < 0.18 ? WHITE : BLACK;

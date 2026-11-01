@@ -150,7 +150,7 @@ const KEYWORDS = {
   "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
   "pref-randomTheme": "random shuffle surprise",
   "pref-background": "wallpaper background picture image painting art museum print textile pattern photo gallery",
-  "pref-backgroundDim": "wallpaper background dim darken",
+  "pref-backgroundDim": "wallpaper background dim darken none full strength no dimming",
   "pref-backgroundBlur": "wallpaper background blur soften",
   "pref-capsLockWarning": "caps lock capitals uppercase warning",
   "pref-showAverage": "average mean recent",
