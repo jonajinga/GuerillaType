@@ -22,6 +22,8 @@
    the keystrokes to this device's replay store), with the viewer's
    numbers, the viewer's keys and the viewer's settings. Nothing of the
    sharer's goes in: not their numbers, not their log, not their date.
+   It sets no personal best: the text came in a link, and a link can
+   carry any text (the owner's decision of 1 November 2026).
 
    This page loads no third-party script (r.njk sets noThirdPartyScripts)
    and this file adds none. It makes no request of its own; the text is
@@ -40,6 +42,7 @@ import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
 import { testFromLink, testLabel, TIMED } from "./run-link.js";
+import { ruleWord } from "../engine/test-rules.js";
 
 /* Which public piece a `src` names, as the practice page's state names
    it, so the viewer's run is filed against the same quote or book page
@@ -247,6 +250,8 @@ export class GhostTest {
       lazyMode: cfg.lazyMode,
       strictSpace: cfg.strictSpace,
     };
+    /* The viewer's rule level, kept with the run (engine/test-rules.js). */
+    this.viewerRule = ruleWord({ ...this.viewerPrefs, difficulty: cfg.difficulty });
     const t = this.test;
     const lang = this.run.model && this.run.model.lang;
     this.ghost = new HeadlessRun({ entries: this.run.entries, text: t.target, prefs: this.sharerPrefs, model: this.run.model });
@@ -373,6 +378,11 @@ export class GhostTest {
       return;
     }
     const state = this.state0();
+    /* The text came in a link, and a link can carry any text: the run
+       is the viewer's own, saved like any other, and sets no personal
+       best (engine/test-rules.js). */
+    res.context = "link";
+    res.rule = this.viewerRule || "standard";
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
     let rec = null;
     try {
@@ -462,7 +472,7 @@ export class GhostTest {
     const sum = counted
       ? `You were faster on ${w.you} of the ${w.words.filter((x) => x.who).length} words you both finished, and they on ${w.them}.`
       : "You did not both finish any word, so there is nothing to compare word by word.";
-    const savedLine = res._notSaved ? NO_ROOM_MESSAGE : "Saved to your profile, as your own run, like any other.";
+    const savedLine = res._notSaved ? NO_ROOM_MESSAGE : "Saved to your profile, as your own run. Its text came from a link, so it sets no personal best.";
     this.root.innerHTML = `
       <div class="ghost-run__head">
         <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">${youAhead ? "You were faster" : themAhead ? "They were faster" : "Dead even"}</h2>

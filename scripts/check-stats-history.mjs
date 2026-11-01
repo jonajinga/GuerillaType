@@ -5,8 +5,9 @@
    (never the raw localStorage key), a third of them in the shape the
    recorder wrote before `cs` existed, then checks the filters, the
    sort, the paging, the presets round trip through
-   preferences.historyPresets, the CSV download, the histogram, and
-   that a thousand rows render in reasonable time.
+   preferences.historyPresets, the CSV download, the histogram, the
+   Setup column (extras and rule level, "not kept" for older runs),
+   and that a thousand rows render in reasonable time.
 
    Run against a static build: BASE_URL=http://localhost:8765 node
    scripts/check-stats-history.mjs */
@@ -49,8 +50,14 @@ function synth(n, startDay = Date.UTC(2026, 0, 1)) {
     };
     if (mode === "words") s.link = { v: 1, exact: {}, words: WORDS[i % 2] };
     if (mode === "time") s.link = { v: 1, exact: {}, dur: s.duration };
-    /* Every third row is an old record: no cs, no ms, no link. */
-    if (i % 3 === 0) { delete s.link; delete s.ms; } else s.cs = [chars - 12, 4, 3, 5];
+    /* Every third row is an old record: no cs, no ms, no link, and no
+       setup. The rest keep their rule level, and every fifth of them
+       was assisted, with punctuation on a timed or word run. */
+    if (i % 3 === 0) { delete s.link; delete s.ms; } else {
+      s.cs = [chars - 12, 4, 3, 5];
+      s.rule = i % 5 === 0 ? "assisted" : "standard";
+      if (i % 5 === 0 && (mode === "time" || mode === "words")) s.extras = "p";
+    }
     out.push(s);
   }
   return out.reverse(); // newest first, as the recorder keeps them
@@ -99,6 +106,8 @@ const read = () => p.evaluate(() => {
     wpms: rows.map((r) => Number(r.children[4].textContent)),
     modes: rows.map((r) => r.children[1].textContent.trim()),
     cs: rows.map((r) => r.children[9].textContent.trim()),
+    setup: rows.map((r) => r.children[11].textContent.trim()),
+    head: [...root.querySelectorAll("[data-history-table] thead th")].map((t) => t.textContent.trim()),
     pbs: rows.filter((r) => r.hasAttribute("data-pb")).length,
     bars: root.querySelectorAll("[data-histogram] rect").length,
     histNote: (root.querySelector("[data-histogram-note]") || {}).textContent || "",
@@ -117,6 +126,9 @@ chk(g.pageInfo === "1 to 50 of 300", "the pager says where we are, in words and 
 chk(g.sortState.join() === "at:descending", "sorted newest first by default", g.sortState.join());
 chk(g.first && g.first[0].length > 6, "the first row carries a date", String(g.first && g.first[0]));
 chk(g.cs.some((c) => c === "not kept") && g.cs.some((c) => /\d+ \/ \d+ \/ \d+ \/ \d+/.test(c)), "old rows say the character counts were not kept (no dash, which a screen reader reads as \"dash\"), new rows show the four numbers", g.cs.slice(0, 4).join(" | "));
+chk(g.head[11] === "Setup", "a Setup column", g.head.join("|"));
+chk(g.setup.some((c) => c === "not kept") && g.setup.some((c) => c === "standard") && g.setup.some((c) => c === "punctuation · assisted"),
+  "it says a run's extras and rule level in words, standard when there is nothing more, and not kept for a run from before", [...new Set(g.setup)].join(" | "));
 chk(g.bars >= 4, "the histogram has bars", String(g.bars));
 chk(/wpm per bar/.test(g.histNote), "and says how wide a bar is", g.histNote);
 chk(g.pbs >= 0, "best markers are drawn without error");
@@ -171,7 +183,7 @@ await p.click("#history-root [data-history-clear]");
 await p.check("#history-root [data-filter=\"pb\"]");
 g = await read();
 const pbCount = Number((g.count.match(/^(\d+) of/) || [])[1]);
-chk(pbCount > 0 && pbCount <= 30 && g.pbs === Math.min(50, pbCount), "personal bests only: one per mode, length and list", g.count);
+chk(pbCount > 0 && pbCount <= 30 && g.pbs === Math.min(50, pbCount), "personal bests only: one per setup, from the runs that kept one", g.count);
 await p.waitForFunction(() => document.querySelectorAll("#history-root [data-histogram] rect").length > 0, null, { timeout: 10000 }).catch(() => {});
 g = await read();
 chk(g.bars >= 1, "the histogram follows the filter", String(g.bars));
@@ -292,6 +304,9 @@ chk(lines[0].startsWith("id,at,day,mode,list,layout,length,elapsed_ms,wpm"), "he
 chk(lines.length === 76, "75 filtered rows, every page, not just the one on screen", String(lines.length));
 chk(lines.slice(1).every((l) => l.split(",")[3] === "time"), "every exported row is a timed run");
 chk(lines.some((l) => /,4,3,5,/.test(l)) && lines.some((l) => /,,,,/.test(l)), "character counts where kept, blanks where not");
+chk(lines[0].endsWith(",tags,punctuation,numbers,rules,no_best"), "the setup columns close the header", lines[0].slice(-60));
+chk(lines.some((l) => l.endsWith(",1,0,assisted,")) && lines.some((l) => l.endsWith(",0,0,standard,")) && lines.some((l) => l.endsWith(",,,,")),
+  "each row's extras and rule level where kept, blanks where not", lines.slice(1, 4).map((l) => l.slice(-24)).join(" | "));
 
 console.log("\n## A thousand runs");
 const ms = await seed(synth(1000));
@@ -320,8 +335,79 @@ const a11y = await p.evaluate(() => {
     live: !!root.querySelector("[data-history-count][aria-live]"),
   };
 });
-chk(a11y.buttons === 11, "eleven sortable headers, each a real button", String(a11y.buttons));
+chk(a11y.buttons === 12, "twelve sortable headers, each a real button (Setup is the twelfth)", String(a11y.buttons));
 chk(a11y.labelled && a11y.nav && a11y.live, "fields are labelled, the pager is a nav, the count is a live region");
+
+console.log("\n## Personal bests: one per setup, by kind and length, named in words");
+{
+  const K = (kl, list, extras, rule, layout) => `${kl}|${list}|${extras}|${rule}|${layout}`;
+  const rec = (wpm, at) => ({ wpm, acc: 96, raw: wpm + 3, cons: 80, at, id: "s_" + wpm });
+  const bests = {
+    [K("time:120", "en-1k", "-", "standard", "qwerty")]: rec(61, "2026-10-03T10:00:00.000Z"),
+    [K("time:15", "en-1k", "-", "standard", "qwerty")]: rec(88, "2026-10-01T10:00:00.000Z"),
+    [K("time:60", "en-5k", "pn", "assisted", "qwerty")]: rec(70, "2026-10-02T10:00:00.000Z"),
+    [K("time:60", "en-1k", "-", "standard", "qwerty")]: rec(74, "2026-10-02T11:00:00.000Z"),
+    [K("words:25", "en-1k", "p", "expert", "qwerty")]: rec(66, "2026-10-04T10:00:00.000Z"),
+    [K("quote:long", "-", "-", "standard", "qwerty")]: rec(58, "2026-10-05T10:00:00.000Z"),
+    [K("quote:short", "-", "-", "standard", "qwerty")]: rec(64, "2026-10-06T10:00:00.000Z"),
+  };
+  const panel = async (testBests, extra = {}) => {
+    await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
+    await p.evaluate(() => localStorage.clear());
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await p.evaluate(async ({ testBests, extra }) => {
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((x) => { x.testBests = testBests; x.lifetime = { ...(x.lifetime || {}), sessions: 3, bestTestWpm: 88, bestTestAcc: 99 }; Object.assign(x, extra); return x; });
+    }, { testBests, extra });
+    await p.reload({ waitUntil: "domcontentloaded" });
+    await p.waitForSelector("#mode-bests", { timeout: 15000 });
+    await p.waitForTimeout(300);
+    return p.evaluate(() => ({
+      title: (document.querySelector("#personal-bests-section h2") || {}).textContent || "",
+      groups: [...document.querySelectorAll("#mode-bests .mode-bests__group")].map((g) => ({
+        kind: g.querySelector(".mode-bests__kind").textContent.trim(),
+        labels: [...g.querySelectorAll(".mode-bests__list:not([data-by]) .mode-best__label")].map((e) => e.textContent.trim()),
+        sub: (g.querySelector(".mode-bests__sub") || {}).textContent || "",
+        byQuote: [...g.querySelectorAll('.mode-bests__list[data-by="quote"] .mode-best__label')].map((e) => e.textContent.trim()),
+        wpms: [...g.querySelectorAll(".mode-best__wpm")].map((e) => parseInt(e.textContent, 10)),
+        more: [...g.querySelectorAll(".mode-best__more")].map((e) => e.textContent.trim()),
+      })),
+      empty: document.getElementById("mode-bests").classList.contains("stats-empty") ? document.getElementById("mode-bests").textContent.trim() : "",
+      tiles: [document.querySelector('[data-tile="bestWpm"]').textContent, document.querySelector('[data-tile="bestAcc"]').textContent],
+    }));
+  };
+  let v = await panel(bests);
+  chk(v.title === "Personal bests", "the panel is called Personal bests", v.title);
+  chk(JSON.stringify(v.groups.map((g) => g.kind)) === JSON.stringify(["Timed tests", "Word tests", "Quotes"]), "grouped by kind: timed, words, quotes", JSON.stringify(v.groups.map((g) => g.kind)));
+  const timed = v.groups[0] || { labels: [] };
+  chk(JSON.stringify(timed.labels) === JSON.stringify(["15 seconds · English 1k", "60 seconds · English 1k", "60 seconds · English 5k · punctuation and numbers · assisted", "120 seconds · English 1k"]),
+    "ordered by length (15 before 120), each named in words, the rules only when not standard", JSON.stringify(timed.labels));
+  chk(JSON.stringify((v.groups[1] || {}).labels) === JSON.stringify(["25 words · English 1k · punctuation · expert"]), "a word test with its extras and rule level", JSON.stringify((v.groups[1] || {}).labels));
+  chk(JSON.stringify((v.groups[2] || {}).labels) === JSON.stringify(["Short quote", "Long quote"]), "quotes from short to long, with no word list", JSON.stringify((v.groups[2] || {}).labels));
+  chk(JSON.stringify(timed.wpms) === JSON.stringify([88, 74, 70, 61]) && /^raw 91 wpm · consistency 80%$/.test((timed.more || [])[0] || ""), "with speed, accuracy, raw and consistency", JSON.stringify([timed.wpms, timed.more && timed.more[0]]));
+  chk(v.tiles[0] === "88" && v.tiles[1] === "99%", "the best speed and accuracy tiles are the counted tests' own", JSON.stringify(v.tiles));
+  v = await panel({ ...bests, [K("time:60", "en-1k", "-", "standard", "dvorak")]: rec(52, "2026-10-07T10:00:00.000Z") });
+  chk(v.groups[0].labels.some((l) => /Dvorak$/.test(l)) && v.groups[0].labels.every((l) => / · [^·]+$/.test(l)), "with bests on two keyboard layouts, each names its layout", JSON.stringify(v.groups[0].labels));
+  /* A best for each quote (qid keys), under Quotes, named by its first
+     words and author; sorted by name. A profile with quote bests and no
+     other still has the panel. */
+  const qrec = (wpm, t, by) => ({ ...rec(wpm, "2026-10-08T10:00:00.000Z"), t, by });
+  const quoteBests = {
+    "qid:q-do-love|standard|qwerty": qrec(81, "The only way to do great...", "Steve Jobs"),
+    "qid:q-do-love|assisted|qwerty": qrec(92, "The only way to do great...", "Steve Jobs"),
+    "qid:q-aaa|standard|qwerty": qrec(60, "A journey of a thousand miles...", "Lao Tzu"),
+  };
+  v = await panel({ ...bests, ...quoteBests });
+  const qg = v.groups[2] || {};
+  chk(JSON.stringify(qg.labels) === JSON.stringify(["Short quote", "Long quote"]) && qg.sub === "By quote", "the Quotes group keeps its lengths, then a list By quote", JSON.stringify([qg.labels, qg.sub]));
+  chk(JSON.stringify(qg.byQuote) === JSON.stringify(['"A journey of a thousand miles..." · Lao Tzu', '"The only way to do great..." · Steve Jobs', '"The only way to do great..." · Steve Jobs · assisted']),
+    "each quote's best is named by its first words and author, with its rules when not standard", JSON.stringify(qg.byQuote));
+  chk(v.groups.every((g) => g.labels.every((l) => !/qid|\|/.test(l))) && v.tiles[0] === "88", "no key shows as a code, and a quote's best leaves the tiles alone", JSON.stringify(v.tiles));
+  v = await panel(quoteBests);
+  chk(v.groups.length === 1 && v.groups[0].kind === "Quotes" && v.groups[0].byQuote.length === 3 && !v.empty, "with only quote bests, the panel shows them under Quotes", JSON.stringify(v.groups.map((g) => [g.kind, g.byQuote.length])));
+  v = await panel({}, { modeBests: { "time:60": { wpm: 150, acc: 99, at: "2026-01-01T00:00:00.000Z" } } });
+  chk(v.groups.length === 0 && /^No personal bests yet\./.test(v.empty), "with none it says how one is set, and old mode bests are not shown", v.empty);
+}
 
 console.log("\n## Empty profile");
 await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });

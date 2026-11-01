@@ -65,9 +65,21 @@ Aim for 96% accuracy or better. The [stats page](/stats/) shows the accuracy of 
 
 ## Practice modes
 
-The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words, quote, zen or adaptive), the length for that mode, a custom length of your own, punctuation and numbers, and the word list. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, typing settings, help and feedback. The on-screen keyboard is turned on in Settings. The address follows your choice, so a setup can be bookmarked, and your last choice is kept for your next visit.
+The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up: the mode (time, words or quote, and after a thin line zen and adaptive, which are practice), the length for that mode, a custom length of your own, punctuation and numbers, the word list, and the rules, named in one word: standard, assisted, expert or master. Press that word to change the rules in **Test rules**. Beside them sit Restart and More, which holds pause, end test, auto-advance, tape, search, test rules, typing settings, help and feedback. The on-screen keyboard is turned on in Settings.
+
+The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
 
 While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
+
+### Tests and practice
+
+A timed, word or quote test chosen in the mode bar is a test, and a test keeps a personal best. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP and streak, but it never sets a personal best.
+
+A test sets a personal best only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none, and neither does **Repeat**, which types the same words again. A test that sets no best is still saved, and the results card says why.
+
+Each setup keeps its own personal best. A setup is the kind and length of the test, its word list, punctuation and numbers, its rules, and your keyboard layout: a 60-second test on English 1k with punctuation is one setup, and the same test without punctuation is another. The rules are one of four words. A test is *assisted* when any assist is on (forgive errors, space skips words, ignore capitalization, skip punctuation or lazy mode); otherwise it is *expert* or *master* by its difficulty, or *standard*. When a test beats the best for its setup, the results card says **New personal best**, and the stats page lists every best under **Personal bests**. A word test longer than its list repeats the list in a new order, so it always has every word you asked for.
+
+A quote also keeps a best of its own, for each set of rules and each layout. The same rules decide it, with one difference: **Repeat** may set it, since typing the same quote again is how you beat your time on it. The results card says your best on the quote, and the stats page lists each quote's best under **Quotes**, by its first words and its author.
 
 ### Time
 
@@ -91,7 +103,7 @@ Use this mode when you want a more rewarding text than random words.
 
 Untimed and endless. Stops only when you press `Escape` or close the page. No score pressure, no goal.
 
-Use this for warm-ups, recovery runs, or just typing for its own sake.
+Use this for warm-ups, recovery runs, or just typing for its own sake. Zen is practice, so it sets no personal best.
 
 ### Custom
 
@@ -103,7 +115,7 @@ Use this when you want to practice on something you actually want to read.
 
 The engine watches every keystroke you've ever typed on this device and generates words biased toward the keys and bigrams you struggle with most. Cold start (no data yet) falls back to uniform sampling.
 
-Use this once you've done a few runs in any other mode and want to drill your weak spots.
+Use this once you've done a few runs in any other mode and want to drill your weak spots. Adaptive is practice, so it sets no personal best.
 
 ### Tape
 
@@ -124,7 +136,7 @@ The [games page](/games/) holds every typing game the site has, and each one kee
 
 ## Test behavior
 
-[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on.
+[Settings → Typing test](/settings/#typing-test) decides how strict a run is. Nothing here is on unless you turn it on. The same rules, and the assists, are one press from a test in **Test rules**: press the rules word in the mode bar, or choose Test rules in More. A change there is a change in Settings, and the test starts again with it.
 
 - **Stop on error** has two strengths. *Letter* holds the cursor until you hit the right key. *Word* lets you keep typing but will not let you leave the word until it is right.
 - **Difficulty.** *Expert* fails a run when you leave a word with a mistake in it; *master* fails it on the first wrong key.
@@ -132,7 +144,7 @@ The [games page](/games/) holds every typing game the site has, and each one kee
 - **Confidence mode** takes backspace away: *on* stops it at the start of the current word, *max* removes it.
 - **Lazy mode** lets you type `e` for `é`. **Strict space** makes a stray space always a mistake, even with Space skips words or Forgive errors switched on. **Blind mode** hides right-and-wrong coloring until the results card.
 - **Indicate typos** chooses whether a wrong key replaces the letter on screen, appears beneath it, or is not shown.
-- **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use Stop for that.
+- **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
 
 A failed run shows its results card with the reason, and is then forgotten: it is not saved, sets no best, clears no lesson or challenge, and cannot be shared.
 
@@ -184,7 +196,7 @@ Each drill runs in words mode with its own word set. Use drills as warm-ups (30 
 
 ## Challenges
 
-Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Bests are kept on this device, for each profile. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
+Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Each challenge keeps its own best, on this device and for each profile; a challenge is practice, so it sets no personal best for a test. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
 
 - **Sprint:** 60 seconds, 60 wpm, 95% accuracy.
 - **Marathon:** 5 minutes, 50 wpm, 96%.
@@ -256,7 +268,7 @@ XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 
 
 {% if site.accounts.enabled %}## Leaderboards and public profiles
 
-**Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or Stop. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused.
+**Ranked runs.** Open Leaderboards and press Play ranked. Ranked runs need an account at least a day old, use the default settings whatever yours are, have no pause, and end without submitting if you press Esc or End test. Press Submit to leaderboard on the results card to send the run; the card then shows your rank, or why it was refused. A ranked run counts on its board, not here: it is saved like practice and sets no personal best on this device.
 
 **What the boards show.** Every number on a board was measured by the server, which replays the run's keystrokes against the text it picked. Each person's fastest run on each board is kept, and anyone can watch the replay of any entry.
 
@@ -268,7 +280,7 @@ The [stats page](/stats/) summarizes everything you've typed.
 
 ### Lifetime tiles
 
-Total runs completed, best speed, best accuracy, current daily streak.
+Total runs completed, best speed and best accuracy (of tests that could set a personal best), current daily streak.
 
 ### Daily activity grid
 
@@ -294,7 +306,7 @@ Up to 30 keys as horizontal bars, slowest first by average press time: the keys 
 - **Lesson trends:** speed and accuracy across attempts, one panel for each lesson you have practiced.
 - **Bigram chord:** which letter runs into which, and how often you get each pair wrong.
 - **Missed words:** the words you mistype most, weighted by how often and how recently you missed them. **Practice these** starts a 25-word test from them, and **Clear** empties the list.
-- **Achievements** and **personal bests by mode.**
+- **Achievements**, and **personal bests**: one for each setup, grouped into timed tests, word tests and quotes, and ordered by length, then a best for each quote you have typed.
 
 ### Run detail
 
@@ -302,7 +314,7 @@ Under the numbers, the results card draws your speed second by second. The solid
 
 ### History
 
-Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. Failed runs are never saved, so they are not in History.
+Every run kept on this device, up to 1,000: sort any column, filter by mode, word list, length, dates or personal bests, save up to eight filters, see a speed histogram, and export the rows that match as CSV. The Setup column says a run's extras and its rules, such as "punctuation · assisted", or "standard" when there is nothing more to say; a run from before these were kept says "not kept". Failed runs are never saved, so they are not in History.
 
 ### Recent runs
 
@@ -500,7 +512,7 @@ All confirmation prompts use the styled modal system (focus-trapped, theme-aware
 Multiple profiles per device. Each profile has its own:
 
 - Settings (theme, layout, language, freedom, cursor style)
-- Lifetime totals (runs, characters, time, best speed, streaks)
+- Lifetime totals (runs, characters, time, best speed, streaks), and a personal best for each setup
 - Per-key and per-bigram timing model
 - Run history (last 1,000)
 - Daily activity buckets

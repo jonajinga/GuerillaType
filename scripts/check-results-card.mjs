@@ -9,6 +9,8 @@
         the four buttons (Next test, Repeat, Practice my mistakes,
         Share), all inside the window and none under the sticky header
         or the practice bar, with no scrolling of our own.
+     The line under the speed says the setup in words ("10 words ·
+     English 1k"), on the first screen, at every size.
      B. The card is about one screen tall: with Details closed it is no
         taller than the window.
      C. New achievements are one line, "N new achievements", closed,
@@ -31,6 +33,13 @@
         slowly carries its time in ms, a key missed says how often, the
         tooltip names the run's average, and so does the line under
         them.
+     J. A run that sets no best (here a Repeat) says why in the line
+        under the heading, in place of "Saved to this profile", and the
+        line, the speed and the four buttons still fit the first screen
+        at every size (engine/test-rules.js).
+     K. A Repeat of a quote, the fullest card a test makes (its setup,
+        why it set no best for its length, and the quote's own best),
+        still fits the first screen at every size.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -124,6 +133,16 @@ for (const size of [
   chk(JSON.stringify(s.labels) === JSON.stringify(["Next test", "Repeat", "Practice my mistakes", "Share"]),
     `A. ${size.name}: four buttons, in order: Next test, Repeat, Practice my mistakes, Share`, JSON.stringify(s.labels));
   chk(!!s.primary && s.primary.primary && s.primary.keys === "Enter", `A. ${size.name}: Next test is the first action, on Enter`, JSON.stringify(s.primary));
+  const setupLine = await p.evaluate(() => {
+    const el = document.getElementById("tt-setup-line");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent.trim(), top: r.top, bottom: r.bottom, h: r.height, fs: parseFloat(getComputedStyle(el).fontSize) };
+  });
+  chk(!!setupLine && setupLine.text === "10 words · English 1k", `A. ${size.name}: the line under the speed says the setup in words`, JSON.stringify(setupLine));
+  chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2, `A. ${size.name}: on one line, on the first screen`, JSON.stringify(setupLine));
+  const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
+  chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
   chk(/^\d+$/.test(s.speedText || "") && /^\d+%$/.test(s.accText || "") && /^[\d.:]+s?$/.test(s.timeText || ""),
     `A. ${size.name}: speed, accuracy and time read as numbers`, JSON.stringify([s.speedText, s.accText, s.timeText]));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
@@ -231,6 +250,37 @@ for (const size of [
   await p.waitForFunction((old) => window.__tt && window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", r3.target, { timeout: 6000 }).catch(() => {});
   const after = await p.evaluate(() => ({ hidden: document.getElementById("tt-results").hidden, state: document.getElementById("tt-stage").dataset.state }));
   chk(after.hidden && after.state === "ready", `F. ${size.name}: Enter on the card starts the next test`, JSON.stringify(after));
+
+  // ── J. A Repeat sets no best, and the card says why ──────────────
+  await typeRun(p, { go: false });
+  await p.click("#tt-repeat");
+  await typeRun(p, { go: false });
+  const why = await p.evaluate(() => {
+    const line = document.getElementById("tt-no-best");
+    const r = line ? line.getBoundingClientRect() : null;
+    return { reason: line ? line.dataset.reason : null, text: line ? line.textContent.trim() : "", top: r ? r.top : null, bottom: r ? r.bottom : null, pr: document.querySelectorAll("#tt-results .results__pr").length };
+  });
+  const s4 = await firstScreen(p);
+  chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(why.text) && why.pr === 0,
+    `J. ${size.name}: a Repeat says why it set no best, with no best badge`, JSON.stringify(why));
+  chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
+  const lowest = Math.max(...Object.values(s4.parts).filter(Boolean).map((b) => b.bottom));
+  chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
+
+  // ── K. A quote's Repeat: two more lines, still one screen ────────
+  await typeRun(p, { url: "/practice/?mode=quote&qid=q-do-love" });
+  await p.click("#tt-repeat");
+  await typeRun(p, { go: false });
+  const qlines = await p.evaluate(() => {
+    const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
+    const note = document.getElementById("tt-quote-best"), why = document.getElementById("tt-no-best");
+    return { note: box(note), noteText: note ? note.textContent.trim() : "", why: box(why), reason: why ? why.dataset.reason : null };
+  });
+  const s5 = await firstScreen(p);
+  chk(qlines.reason === "repeat" && /^(A new best|Your best) on this quote: \d+ wpm\.$/.test(qlines.noteText), `K. ${size.name}: a quote's Repeat says why and names the quote's best`, JSON.stringify(qlines));
+  chk(!!qlines.note && !!qlines.why && [qlines.note, qlines.why].every((b) => b.top >= s5.floor - 1 && b.bottom <= s5.vh + 1), `K. ${size.name}: both lines are on the first screen`, JSON.stringify([qlines.note, qlines.why, s5.floor, s5.vh]));
+  const qlowest = Math.max(...Object.values(s5.parts).filter(Boolean).map((b) => b.bottom));
+  chk(qlowest <= s5.vh + 1 && s5.labels.length === 4 && s5.cardH <= s5.vh, `K. ${size.name}: and the speed, the chart and the four buttons still fit it`, JSON.stringify({ lowest: Math.round(qlowest), vh: s5.vh, labels: s5.labels, cardH: Math.round(s5.cardH) }));
 
   // ── G. The failed and too-short states, once ─────────────────────
   if (!size.phone) {

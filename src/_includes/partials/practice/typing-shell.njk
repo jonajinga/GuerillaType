@@ -128,8 +128,12 @@
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="true" tabindex="0" data-mode="time">time</button>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="words">words</button>
           <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="quote">quote</button>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen">zen</button>
-          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive">adaptive</button>
+          {#- The three tests, then the two kinds of practice the bar also
+              starts (the owner's decision of 1 November 2026): zen and
+              adaptive set no test best, and their tooltips say so. -#}
+          <span class="mode-bar__divider" aria-hidden="true"></span>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="zen" data-tip="<strong>Zen</strong><br>Practice: type with no clock, and press <kbd>Esc</kbd> to end. Zen sets no test best.">zen</button>
+          <button type="button" class="mode-bar__opt" role="radio" aria-checked="false" tabindex="-1" data-mode="adaptive" data-tip="<strong>Adaptive</strong><br>Practice: words chosen for the keys that slow you down. Adaptive sets no test best.">adaptive</button>
         </div>
 
         <div class="mode-bar__cluster" data-for="time">
@@ -197,6 +201,15 @@
             {% endfor %}
           </select>
         </label>
+
+        {# The rules the test is judged by, in one word (engine/
+           test-rules.js: standard, assisted, expert or master), as a
+           quiet button after the word list; pressed, it opens the Test
+           rules dialog below (practice-boot.js, the rules section). #}
+        <div class="mode-bar__group mode-bar__group--rules" data-group="rules" data-for="time words quote zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-rules">Rules</span>
+          <button type="button" class="mode-bar__opt mode-bar__rules" id="tt-rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard" data-tip="<strong>Test rules</strong><br>How this test judges your keys. Each rule level keeps its own personal bests.">{% inlineSvg "scale" %}<span class="mode-bar__rules-word" id="tt-rules-word">standard</span></button>
+        </div>
       </div>
     </div>
 
@@ -207,11 +220,11 @@
         {# The rest of what a test can do (decision 17), as a menu:
            Up and Down move, Escape closes, a choice closes it. #}
         <div class="more-menu" id="tt-more-menu" role="menu" aria-labelledby="tt-more" hidden>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()">
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best.">
             <span class="more-menu__icon more-menu__icon--pause">{% inlineSvg "pause" %}</span><span class="more-menu__icon more-menu__icon--resume">{% inlineSvg "play" %}</span>
             <span class="more-menu__label">Pause</span>
           </button>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing.">
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">
             <span class="more-menu__icon">{% inlineSvg "square" %}</span>
             <span class="more-menu__label">End test</span>
           </button>
@@ -231,6 +244,10 @@
           <button type="button" class="more-menu__item" role="menuitem" id="tt-search" tabindex="-1" onclick="window.openSearch && window.openSearch()">
             <span class="more-menu__icon">{% inlineSvg "search" %}</span>
             <span class="more-menu__label">Search</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-rules-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-rules-dialog">
+            <span class="more-menu__icon">{% inlineSvg "scale" %}</span>
+            <span class="more-menu__label">Test rules</span>
           </button>
           <a class="more-menu__item" role="menuitem" href="/settings/#typing-test" tabindex="-1">
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
@@ -315,6 +332,12 @@
         pick("data-quote", qlen);
         var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive" }[shown];
         d.getElementById("tt-mode-summary-text").textContent = label;
+        /* The rule level, when it is not standard (practice-boot.js keeps
+           it in tt:first-test as u). */
+        if (/^(assisted|expert|master)$/.test(saved.u || "")) {
+          var rw = d.getElementById("tt-rules-word"), rb = d.getElementById("tt-rules");
+          if (rw && rb) { rw.textContent = saved.u; rb.setAttribute("aria-label", "Test rules: " + saved.u); }
+        }
       }catch(e){}
     })();
   {% endminscript %}</script>
@@ -397,6 +420,73 @@
       <button type="button" class="mode-sheet__close" id="tt-mode-sheet-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
     <div class="mode-sheet__body" id="tt-mode-sheet-body"></div>
+  </dialog>
+
+  {# Test rules (the owner's decision of 1 November 2026; notes/
+     test-mode-proposal.md, 4.2): the switches that decide how a test
+     judges your keys, one press from the test. They write the very
+     profile fields the Settings page writes, so the two cannot
+     disagree. Opened from the rules button in the bar (and the phone
+     sheet) and from More; a change starts the test again, with the same
+     words when it had not begun. Every control is a native one, so the
+     arrow keys move inside each group and Escape closes. #}
+  <dialog class="rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
+    <div class="rules-dialog__top">
+      <h2 class="rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      <button type="button" class="rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="rules-dialog__body" id="tt-rules-form" method="dialog" novalidate>
+      <p class="rules-dialog__now" id="tt-rules-now" aria-live="polite">These rules are <strong data-rules-now>standard</strong>.</p>
+      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, expert and master. Settings has the same switches.</p>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-assists-hint">
+        <legend>Assists</legend>
+        <p class="rules-dialog__hint" id="tt-rules-assists-hint">Any assist makes a test assisted.</p>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Forgive errors</span><span class="rules-row__hint">Miss a letter and type the next one, and the test counts the miss and carries on.</span></span><span class="toggle"><input type="checkbox" name="forgiveErrors"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Space skips words</span><span class="rules-row__hint">A space in the middle of a word jumps to the next one.</span></span><span class="toggle"><input type="checkbox" name="spaceSkipsWords"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Ignore capitalization</span><span class="rules-row__hint">A and a count as the same key.</span></span><span class="toggle"><input type="checkbox" name="ignoreCapitalization"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Skip punctuation</span><span class="rules-row__hint">Punctuation in the text is typed for you.</span></span><span class="toggle"><input type="checkbox" name="skipPunctuation"><span class="toggle__track"></span></span></label>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Lazy mode</span><span class="rules-row__hint">Accents are optional: e counts for é.</span></span><span class="toggle"><input type="checkbox" name="lazyMode"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Difficulty</legend>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="normal"><span>Normal</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="expert"><span>Expert: fail on a word left with an error</span></label>
+        <label class="rules-choice"><input type="radio" name="difficulty" value="master"><span>Master: fail on the first wrong key</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Mistakes</legend>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="off"><span>Type past them</span></label>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="word"><span>Fix each word before you leave it</span></label>
+        <label class="rules-choice"><input type="radio" name="stopOnError" value="letter"><span>Fix each letter: the cursor waits for the right key</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Backspace</legend>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="off"><span>Allowed</span></label>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="on"><span>Only within the word you are typing</span></label>
+        <label class="rules-choice"><input type="radio" name="confidenceMode" value="max"><span>None</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-min-hint">
+        <legend>Minimums</legend>
+        <p class="rules-dialog__hint" id="tt-rules-min-hint">A run that falls under one fails, and is not saved. Empty is off.</p>
+        <div class="rules-nums">
+          <label class="rules-num"><span>Speed (wpm)</span><input type="number" name="minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
+          <label class="rules-num"><span>Accuracy (%)</span><input type="number" name="minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off"></label>
+          <label class="rules-num"><span>Burst (wpm)</span><input type="number" name="minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Spaces</legend>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Strict space</span><span class="rules-row__hint">A space inside a word is always a mistake on that letter.</span></span><span class="toggle"><input type="checkbox" name="strictSpace"><span class="toggle__track"></span></span></label>
+      </fieldset>
+
+      <p class="rules-dialog__foot"><a href="/settings/#typing-test">All test settings</a></p>
+    </form>
   </dialog>
 
   <div id="tt-stage" class="tt-stage" data-mode="time" data-state="idle" data-focused="false">
@@ -642,15 +732,23 @@
         if (tape) tx.classList.add("tt-text--tape");
         if (mode === "time" || mode === "words" || mode === "zen") {
           if (set.lang !== "en-1k") return;
-          if ((saved.p || saved.n) && mode !== "zen") return;
+          /* The extras in the address win over the remembered ones, for
+             this visit, as practice-boot.js has it (extrasNow). */
+          var on = function (k, dflt) { var v = q.get(k); return v === null ? !!dflt : v === "1"; };
+          if ((on("punctuation", saved.p) || on("numbers", saved.n)) && mode !== "zen") return;
           var n = mode === "time" ? 80 : mode === "zen" ? 50 : set.words;
           if (!(n > 0)) return;
-          var words = "{{ practiceShell.firstWords }}".split(" ");
-          for (var k = words.length - 1; k > 0; k--) {
-            var j = Math.floor(Math.random() * (k + 1)), tmp = words[k];
-            words[k] = words[j]; words[j] = tmp;
+          /* The list shuffled, and shuffled again once it runs out, so a
+             test gets every word it asks for (wordpicker.js testText). */
+          var pool = "{{ practiceShell.firstWords }}".split(" "), words = [];
+          while (words.length < n) {
+            for (var k = pool.length - 1; k > 0; k--) {
+              var j = Math.floor(Math.random() * (k + 1)), tmp = pool[k];
+              pool[k] = pool[j]; pool[j] = tmp;
+            }
+            if (words.length && pool.length > 1 && pool[0] === words[words.length - 1]) { tmp = pool[0]; pool[0] = pool[1]; pool[1] = tmp; }
+            for (var m = 0; m < pool.length && words.length < n; m++) words.push(pool[m]);
           }
-          words = words.slice(0, n);
           /* Every line of a word test, when Settings says so (a). */
           draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full" : ""), "", mode);
           window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
@@ -866,7 +964,7 @@
   <div class="practice-page__bottom">
     <p class="tt-keys">
       <span class="tt-keys__group" data-tip="<strong>Restart the test</strong><br>Press <kbd>Tab</kbd>, then <kbd>Enter</kbd> within 2 seconds. A second <kbd>Tab</kbd> leaves the text, and any other key carries on with the test."><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
-      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing."><kbd>Esc</kbd> end the test</span>
+      <span class="tt-keys__group" data-tip="<strong>End the test</strong><br>Shows your results. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best."><kbd>Esc</kbd> end the test</span>
     </p>
   </div>
 </div>

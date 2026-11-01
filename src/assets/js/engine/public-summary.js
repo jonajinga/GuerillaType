@@ -27,6 +27,7 @@
 
 import { levelFor } from "./xp.js";
 import { localDayIso } from "../util/format.js";
+import { parseTestKey } from "./test-rules.js";
 
 /* How many bests the Worker keeps (MAX_BESTS there), and which come
    first when a profile has more: the standard lengths, in the order a
@@ -62,12 +63,27 @@ export function buildSummary(profile, now = new Date()) {
   const xp = int(lt.xp);
 
   /* Bests: only timed and word-count tests, the two whose "best" means
-     the same thing on everybody's profile. Quote, lesson and custom
-     bests are about a text, and a text is not something this object
-     ever names. A suspect run never set a best (session-recorder.js). */
+     the same thing on everybody's profile. Quote bests are about a
+     text, and a text is not something this object ever names. They come
+     from profile.testBests, which keeps a best per setup (word list,
+     extras, rules, layout; engine/test-rules.js): each "mode:length"
+     here is the fastest of them, leaving out assisted runs, whose
+     assists make a test easier, so a best published here was typed
+     under standard rules or harder ones. Only counted tests set a best
+     there, and never a flagged run (session-recorder.js). The old mode
+     bests are not read: schema 7 removed them. */
   const bests = {};
-  const mb = p.modeBests && typeof p.modeBests === "object" ? p.modeBests : {};
-  const keys = Object.keys(mb).filter((k) => BEST_KEY.test(k) && mb[k] && typeof mb[k] === "object");
+  const mb = {};
+  const tb = p.testBests && typeof p.testBests === "object" ? p.testBests : {};
+  for (const [key, rec] of Object.entries(tb)) {
+    const setup = parseTestKey(key);
+    if (!setup || (setup.mode !== "time" && setup.mode !== "words") || setup.rule === "assisted") continue;
+    if (!rec || typeof rec !== "object" || !Number.isFinite(Number(rec.wpm))) continue;
+    const k = `${setup.mode}:${setup.length}`;
+    const cur = mb[k];
+    if (!cur || Number(rec.wpm) > Number(cur.wpm) || (Number(rec.wpm) === Number(cur.wpm) && String(rec.at || "") < String(cur.at || ""))) mb[k] = rec;
+  }
+  const keys = Object.keys(mb).filter((k) => BEST_KEY.test(k));
   keys.sort((a, b) => {
     const ia = PREFERRED.indexOf(a), ib = PREFERRED.indexOf(b);
     if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);

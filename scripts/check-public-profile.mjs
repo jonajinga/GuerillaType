@@ -295,9 +295,9 @@ const PROFILE_ID = "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b";
 const SECRET_NAME = "Zebra Quartz Secret";
 function seededProfile() {
   return {
-    version: 6, id: PROFILE_ID, name: SECRET_NAME, createdAt: "2026-01-01T00:00:00.000Z",
+    version: 7, id: PROFILE_ID, name: SECRET_NAME, createdAt: "2026-01-01T00:00:00.000Z",
     settings: { language: "en-1k", layout: "qwerty" }, preferences: {},
-    lifetime: { sessions: 12, chars: 6000, correctChars: 5800, totalMs: 600000, bestWpm: 81.3, bestAccuracy: 99, streakDays: 3, lastDay: day(0), xp: 1234 },
+    lifetime: { sessions: 12, chars: 6000, correctChars: 5800, totalMs: 600000, bestTestWpm: 92.5, bestTestAcc: 99, streakDays: 3, lastDay: day(0), xp: 1234 },
     perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {}, missedWords: {}, missedWordsPeak: 0,
     sessions: [], hourly: {},
     daily: {
@@ -307,11 +307,15 @@ function seededProfile() {
       [day(-400)]: { sessions: 5, timeMs: 30000, chars: 250 },
     },
     achievements: ["first-session", "ten-sessions", "streak-3"],
-    modeBests: {
-      "time:60": { wpm: 81.25, acc: 97.4, at: "2026-09-01T00:00:00.000Z" },
-      "words:50": { wpm: 77, acc: 99, at: "2026-09-02T00:00:00.000Z" },
-      "time:15": { wpm: 92.5, acc: 95, at: "2026-09-03T00:00:00.000Z" },
-      "quote:short": { wpm: 70, acc: 96, at: "2026-09-04T00:00:00.000Z" },
+    /* Personal bests per setup (engine/test-rules.js). The public page
+       takes the fastest of each timed or word length, leaving out an
+       assisted one and every quote. */
+    testBests: {
+      "time:60|en-1k|-|standard|qwerty": { wpm: 81.25, acc: 97.4, at: "2026-09-01T00:00:00.000Z" },
+      "time:60|en-1k|-|assisted|qwerty": { wpm: 140, acc: 99, at: "2026-09-01T01:00:00.000Z" },
+      "words:50|en-5k|p|standard|qwerty": { wpm: 77, acc: 99, at: "2026-09-02T00:00:00.000Z" },
+      "time:15|en-1k|-|expert|qwerty": { wpm: 92.5, acc: 95, at: "2026-09-03T00:00:00.000Z" },
+      "quote:short|-|-|standard|qwerty": { wpm: 70, acc: 96, at: "2026-09-04T00:00:00.000Z" },
     },
     challengeBests: {}, lessonBests: {}, lessonResults: [], sessionsByLesson: {}, bookProgress: {}, corpusProgress: {},
     gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} }, collections: [],

@@ -24,7 +24,8 @@
      G. A flagged run is recorded but sets no best accuracy and adds
         nothing to profile.hourly, as it already set no best speed and
         added nothing to profile.daily (B9).
-     H. Book, idiom, poem and parable bests are named (B12); no two
+     H. Every personal best is named in words, with no code id (B12;
+        since the test mode of 1 November 2026, one per setup); no two
         elements share an id (B14); the contents skip the hidden print
         heading and no other page loses an entry (B15); the captions of
         the character report, Slowest keys and the per-finger chart are
@@ -179,7 +180,7 @@ console.log("\n## B. A streak that has ended shows 0, on the tile and in the men
 {
   const SEED_STREAK = `const d = new Date(); d.setDate(d.getDate() - arg);
     const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 9, streakDays: 9, lastDay: iso, bestWpm: 64, xp: 0 });
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 9, streakDays: 9, lastDay: iso, bestTestWpm: 64, xp: 0 });
     x.sessions = [{ id: "s_st", at: d.toISOString(), mode: "words", wpm: 64, raw: 66, acc: 97, cons: 80, chars: 200, ms: 20000 }];`;
   const read = () => p.evaluate(() => ({
     tile: document.querySelector('[data-tile="streak"]').textContent,
@@ -366,7 +367,7 @@ console.log("\n## G. A flagged run sets no best accuracy and adds nothing to the
     recordSession(result({ wpm: 300, raw: 300, accuracy: 100, errors: 0, correctChars: 260, suspect: true }), null);
     const after = prof.getActive();
     const sum = (h) => Object.values(h || {}).reduce((t, x) => t + (x.sessions || 0), 0);
-    return { sessions: after.lifetime.sessions, bestAcc: after.lifetime.bestAccuracy, bestWpm: after.lifetime.bestWpm, hoursBefore: sum(before.hourly), hoursAfter: sum(after.hourly), flagged: !!after.sessions[0].suspect };
+    return { sessions: after.lifetime.sessions, bestAcc: after.lifetime.bestTestAcc, bestWpm: after.lifetime.bestTestWpm, hoursBefore: sum(before.hourly), hoursAfter: sum(after.hourly), flagged: !!after.sessions[0].suspect };
   });
   chk(g.sessions === 2 && g.flagged, "the flagged run is recorded and listed", JSON.stringify(g));
   chk(g.bestAcc === 95 && g.bestWpm === 60, "best accuracy stays at the clean run's 95%, as best speed stays at 60", JSON.stringify(g));
@@ -380,8 +381,8 @@ console.log("\n## G. A flagged run sets no best accuracy and adds nothing to the
 console.log("\n## H. Mode names in the bests, one id per element, the contents, the captions, the calendar's spans, the backup's date");
 {
   const SEED_BESTS = `const at = new Date().toISOString();
-    x.modeBests = { "book:total": { wpm: 51, acc: 97, at }, "idiom:total": { wpm: 52, acc: 97, at }, "poem:total": { wpm: 53, acc: 97, at },
-      "parable:total": { wpm: 54, acc: 97, at }, "time:30": { wpm: 70, acc: 98, at } };
+    x.testBests = { "time:30|en-1k|-|standard|qwerty": { wpm: 70, acc: 98, at }, "words:25|en-5k|p|assisted|qwerty": { wpm: 61, acc: 97, at },
+      "quote:short|-|-|standard|qwerty": { wpm: 58, acc: 99, at } };
     x.sessions = [{ id: "s_h1", at, mode: "time", duration: 30, wpm: 70, raw: 72, acc: 98, cons: 80, chars: 200, ms: 30000 }];
     x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1 });
     x.perCharDetail = arg.detail; x.perKey = arg.perKey;
@@ -402,7 +403,11 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
       views: [...document.querySelectorAll(".contrib-toggle__btn")].map((x) => x.textContent.trim()),
     };
   });
-  chk(["Book", "Idiom", "Parable", "Poem"].every((l) => h.labels.includes(l)) && !h.labels.some((l) => /total/.test(l)), "book, idiom, poem and parable bests are named, with no \"total\"", h.labels.join(" | "));
+  /* Since the test mode (1 November 2026) the panel lists the bests per
+     setup (profile.testBests), each named in words; practice keeps no
+     best there, so book, idiom, poem and parable are gone from it. */
+  chk(JSON.stringify(h.labels) === JSON.stringify(["30 seconds · English 1k", "25 words · English 5k · punctuation · assisted", "Short quote"]) && !h.labels.some((l) => /total|\||:/.test(l)),
+    "every best is named in words, with no code ids", h.labels.join(" | "));
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
   chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Daily activity", "the page contents start at Daily activity, without the hidden print heading", h.toc.slice(0, 3).join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
@@ -478,7 +483,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     const iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     const run = (i, mode, extra) => Object.assign({ id: "s_w" + i, at: at(i), mode, duration: 30, wpm: 50 + i, raw: 55, acc: 95, cons: 80, chars: 15, ms: 5000 }, extra || {});
     x.sessions = [run(0, "custom"), run(1, "words"), run(2, "time"), run(3, "quote"), run(4, "poem")];
-    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 5, chars: 75, totalMs: 25000, bestAccuracy: 95 });
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 5, chars: 75, totalMs: 25000, bestTestAcc: 95 });
     x.daily = { [iso]: { sessions: 5, timeMs: 25000, chars: 75 } };
     x.hourly = { [iso + "T" + String(now.getHours()).padStart(2, "0")]: { sessions: 5, timeMs: 25000, chars: 75 } };
     x.perCharDetail = arg.detail; x.perKey = arg.perKey;

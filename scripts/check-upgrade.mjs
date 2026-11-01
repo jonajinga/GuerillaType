@@ -27,7 +27,9 @@
         cache that predates the switch.
      F. After one more page view the service worker in control is this
         build's, and it kept no cache from the old one.
-     G. The run typed on the old site is still in the profile.
+     G. The run typed on the old site is still in the profile, and the
+        profile is moved to this build's schema: since schema 7 the old
+        personal bests it holds are removed, and bests start fresh.
      H. No page error or console error on the new site (Cloudflare's
         refused link prefetches, 503s, are not errors).
 
@@ -230,6 +232,19 @@ const oldVersion = await ev(() => (document.querySelector("script[src*='main.js'
 chk(oldMenu.opens && oldMenu.navigates && oldRun.finished && oldSessions > 0, "A. the old site worked in this browser (sanity)",
   `build ${oldVersion}; menu ${JSON.stringify(oldMenu)}; run ${JSON.stringify(oldRun)}; ${oldSessions} sessions saved`);
 if (oldVersion && oldVersion === NEW_VERSION) console.log("  ....  note: the live site is this same build, so nothing changes at the switch");
+/* Old personal bests, as a build before schema 7 keeps them. The run
+   above was typed too fast to set one (a run over 250 wpm is flagged),
+   so one is written the way that build writes it: a mode best and the
+   lifetime best speed and accuracy. */
+await ev(() => {
+  const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    p.modeBests = { ...(p.modeBests || {}), "time:60": { wpm: 77, acc: 98, at: new Date().toISOString() } };
+    p.lifetime = { ...(p.lifetime || {}), bestWpm: 77, bestAccuracy: 98 };
+  }
+  localStorage.setItem("tt:profiles", JSON.stringify(ps));
+});
 const oldSwCaches = await ev(async () => (await caches.keys()).join(" ")).catch(() => "");
 
 // ----------------------------------------------------- phase new: this build
@@ -290,6 +305,18 @@ chk(sw.controlled && newKeys.length > 0 && newKeys.every((k) => k.endsWith(NEW_V
 
 const newSessions = await sessionCount();
 chk(newSessions >= oldSessions && newSessions > 0, "G. the run typed on the old site is still in the profile", `${oldSessions} before, ${newSessions} after (one more run typed since)`);
+const { SCHEMA_VERSION } = await import(new URL("../src/assets/js/storage.js", import.meta.url).href);
+const moved = await ev(() => {
+  const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+  const meta = JSON.parse(localStorage.getItem("tt:meta") || "null");
+  return {
+    meta: meta && meta.version,
+    oldBests: ps.some((p) => p && ("modeBests" in p || (p.lifetime && ("bestWpm" in p.lifetime || "bestAccuracy" in p.lifetime)))),
+    testBests: ps.length > 0 && ps.every((p) => !p || (p.testBests && typeof p.testBests === "object")),
+  };
+});
+chk(moved.meta === SCHEMA_VERSION && (SCHEMA_VERSION < 7 || (!moved.oldBests && moved.testBests)),
+  "G. and the profile is at this build's schema: the old site's personal bests are removed, and bests start fresh", JSON.stringify({ ...moved, want: SCHEMA_VERSION }));
 
 chk(errors.length === 0, "H. no page errors or console errors on the new site", errors.slice(0, 4).join(" || "));
 

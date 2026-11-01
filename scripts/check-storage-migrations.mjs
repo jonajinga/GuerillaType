@@ -32,6 +32,14 @@
       page had in memory, so the second tab to finish a run erased the
       first tab's counts. They are saved as deltas now.
 
+   H. Schema 7 removes the old personal bests for everyone (the owner's
+      decision of 1 November 2026): the mode bests and the lifetime best
+      speed and accuracy go, testBests starts empty, and nothing else is
+      touched: runs, lesson and challenge bests, achievements and XP
+      stay. A full disk leaves the old schema for the next load to
+      finish. A backup from before, or a run written by a tab still on
+      the old build, cannot bring the old bests back into anything read.
+
    Usage: node scripts/check-storage-migrations.mjs
           npm run storage-migrations */
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -99,7 +107,7 @@ function v4Profile(id, name, over = {}) {
 }
 const BEST = (wpm) => ({ wpm, acc: 95, at: "2026-06-02T00:00:00.000Z" });
 
-chk(SCHEMA_VERSION === 6, "this gate was written for schema 6 (extend it with the schema)", SCHEMA_VERSION);
+chk(SCHEMA_VERSION === 7, "this gate was written for schema 7 (extend it with the schema)", SCHEMA_VERSION);
 
 /* ------------------------------------------------------------------ */
 console.log("\n## A. The silent skip: a browser with data and no version marker");
@@ -112,11 +120,12 @@ chk(get("tt:meta") === null, "the browser has profiles and no marker (the case t
 migrate();
 {
   const ps = get("tt:profiles");
-  chk(get("tt:meta") && get("tt:meta").version === 6, "it is migrated, and the marker is written", JSON.stringify(get("tt:meta")));
-  chk(ps.every((p) => p.version === 6), "both profiles are at schema 6");
+  chk(get("tt:meta") && get("tt:meta").version === SCHEMA_VERSION, "it is migrated, and the marker is written", JSON.stringify(get("tt:meta")));
+  chk(ps.every((p) => p.version === SCHEMA_VERSION), `both profiles are at schema ${SCHEMA_VERSION}`);
   chk(ps.every((p) => p.lessonBests && p.lessonBests["1"] && p.lessonBests["2"] && p.lessonBests["custom:c_x1"]),
     "the lesson bests are in the profiles: nothing reads as never cleared", Object.keys(ps[0].lessonBests).join(","));
-  chk(ps.every((p) => p.modeBests && p.gameStats && typeof p.missedWordsPeak === "number"), "the schema 5 step ran too (it was being skipped the same way)");
+  chk(ps.every((p) => p.gameStats && typeof p.missedWordsPeak === "number"), "the schema 5 step ran too (it was being skipped the same way)");
+  chk(ps.every((p) => !("modeBests" in p) && p.testBests && !("bestWpm" in p.lifetime)), "and schema 7 after it, which removes the old bests", JSON.stringify(ps[0].lifetime));
   chk(typeof store.getItem("tt:device-id") === "string", "a device id was minted");
   chk(ps.every((p) => p.preferences.showVirtualKeyboard === false && p.preferences.whitespaceMark === "bullet"),
     "the steps before schema 5 were NOT run: settings this browser has had for months are untouched",
@@ -145,7 +154,7 @@ migrate();
   chk(profiles.getActive().id === unsavedId, "the page keeps the same unsaved Default between reads");
   profiles.updateActive((p) => { p.preferences.sound = "click"; return p; });
   const marker = store.getItem("tt:meta");
-  chk(marker && get("tt:meta").version === 6, "the first save writes the current marker", String(marker));
+  chk(marker && get("tt:meta").version === SCHEMA_VERSION, "the first save writes the current marker", String(marker));
   chk(get("tt:profiles").length === 1 && get("tt:profiles")[0].id === unsavedId && get("tt:active-profile") === unsavedId,
     "with the Default the page was using, and its active id", keys().join(","));
   chk(typeof store.getItem("tt:device-id") === "string", "and the device id a first save has always had");
@@ -175,18 +184,18 @@ migrate();
   profiles.markRunning(false);
 }
 {
-  reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: 6 } });
+  reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: SCHEMA_VERSION } });
   const before = store.getItem("tt:profiles");
   store.writes = 0;
   migrate(); migrate();
-  chk(store.writes === 0 && store.getItem("tt:profiles") === before, "a browser already at 6 is not written to at all", `${store.writes} writes`);
+  chk(store.writes === 0 && store.getItem("tt:profiles") === before, `a browser already at ${SCHEMA_VERSION} is not written to at all`, `${store.writes} writes`);
 }
 {
   // The old marker-present path still runs every step it always did.
   reset({ "tt:profiles": [v4Profile("p_aaaaaa", "Default")], "tt:meta": { version: 3 } });
   migrate();
   const p = get("tt:profiles")[0];
-  chk(p.preferences.showVirtualKeyboard === true && p.version === 6, "a browser marked at 3 still gets the 3 -> 4 step, then 5 and 6");
+  chk(p.preferences.showVirtualKeyboard === true && p.version === SCHEMA_VERSION, "a browser marked at 3 still gets the 3 -> 4 step, then 5, 6 and 7");
 }
 
 /* ------------------------------------------------------------------ */
@@ -249,7 +258,7 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
   chk(get("tt:meta").version === 5, "the marker is not advanced past a step that did not happen");
   store.refuse = null;
   migrate();
-  chk(get("tt:meta").version === 6 && get("tt:profiles")[0].lessonBests["3"].wpm === 33 && store.getItem("tt:lesson-best-3") === null,
+  chk(get("tt:meta").version === SCHEMA_VERSION && get("tt:profiles")[0].lessonBests["3"].wpm === 33 && store.getItem("tt:lesson-best-3") === null,
     "the next page load finishes the job");
 }
 {
@@ -269,7 +278,7 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
   store.refuse = null;
   migrate();
   const p = get("tt:profiles")[0];
-  chk(get("tt:meta").version === 6 && p.lessonBests["3"].wpm === 33, "the next load finishes schema 6");
+  chk(get("tt:meta").version === SCHEMA_VERSION && p.lessonBests["3"].wpm === 33, "the next load finishes schema 6");
   chk(p.preferences.showVirtualKeyboard === false, "and does not run 3 -> 4 a second time: the keyboard stays off", JSON.stringify(p.preferences.showVirtualKeyboard));
 }
 {
@@ -291,7 +300,7 @@ console.log("\n## B. Schema 6 moves lesson bests and quote collections into the 
   const p = get("tt:profiles")[0];
   const ids = (p.collections || []).map((c) => c.id).sort();
   chk(same(ids, ["c_new", "c_old"]), "the next load keeps both the new collection and the old ones", JSON.stringify(ids));
-  chk(store.getItem("tt:collections") === null && get("tt:meta").version === 6, "and only then removes the old key");
+  chk(store.getItem("tt:collections") === null && get("tt:meta").version === SCHEMA_VERSION, "and only then removes the old key");
   migrate();
   chk(get("tt:profiles")[0].collections.length === 2, "nothing is doubled by running it again");
 }
@@ -302,7 +311,10 @@ reset();
 migrate();
 {
   const p0 = profiles.getActive();
-  chk(p0.version === 6 && same(p0.lessonBests, {}) && same(p0.collections, []) && /^[0-9a-f-]{36}$/.test(p0.id), "a new profile is born at schema 6 with both new fields");
+  chk(p0.version === SCHEMA_VERSION && same(p0.lessonBests, {}) && same(p0.collections, []) && same(p0.testBests, {}) && !("modeBests" in p0) && /^[0-9a-f-]{36}$/.test(p0.id),
+    "a new profile is born at the current schema, with lesson bests, collections and test bests, and no old mode bests");
+  chk(p0.lifetime.bestTestWpm === 0 && p0.lifetime.bestTestAcc === 0 && !("bestWpm" in p0.lifetime) && !("bestAccuracy" in p0.lifetime),
+    "and a lifetime best of counted tests, not the old one", JSON.stringify(p0.lifetime));
   const a = profiles.updateActive((p) => { p.lifetime.sessions += 1; return p; });
   chk(!a.settingsAt && !a.preferencesAt && !a.collectionsAt && !a.nameAt, "a write that changes no setting stamps nothing");
   const b = profiles.updateActive((p) => { p.preferences.soundTheme = "typewriter"; p.settings.language = "en-5k"; return p; });
@@ -352,7 +364,7 @@ console.log("\n## E. Import merges; Export leaves bookkeeping out");
   const sess = (n, at) => ({ id: "s" + n, at, mode: "time", wpm: 50 + n, acc: 95, chars: 100, correctChars: 97, ms: 30000 });
   profiles.updateActive((p) => {
     p.sessions = [sess(2, "2026-06-02T00:00:00.000Z"), sess(1, "2026-06-01T00:00:00.000Z")];
-    p.lifetime = { ...p.lifetime, sessions: 2, chars: 200, bestWpm: 52 };
+    p.lifetime = { ...p.lifetime, sessions: 2, chars: 200, bestTestWpm: 52 };
     p.daily = { "2026-06-01": { sessions: 1, timeMs: 30000, chars: 100 }, "2026-06-02": { sessions: 1, timeMs: 30000, chars: 100 } };
     p.sync = { mode: "local", base: {} };
     return p;
@@ -367,13 +379,13 @@ console.log("\n## E. Import merges; Export leaves bookkeeping out");
   profiles.exportJson();
   URL.createObjectURL = realCreate; URL.revokeObjectURL = realRevoke;
   const file = JSON.parse(await exported.text());
-  chk(file.version === 6 && file.profiles.length === 1 && file.profiles[0].sessions.length === 2, "the file holds the profile at the current schema");
+  chk(file.version === SCHEMA_VERSION && file.profiles.length === 1 && file.profiles[0].sessions.length === 2, "the file holds the profile at the current schema");
   chk(!("sync" in file.profiles[0]), "and not this browser's sync bookkeeping");
 
   // Type more, then import the older file over it.
   profiles.updateActive((p) => {
     p.sessions.unshift(sess(3, "2026-06-03T00:00:00.000Z"));
-    p.lifetime.sessions = 3; p.lifetime.chars = 300; p.lifetime.bestWpm = 53;
+    p.lifetime.sessions = 3; p.lifetime.chars = 300; p.lifetime.bestTestWpm = 53;
     p.daily["2026-06-03"] = { sessions: 1, timeMs: 30000, chars: 100 };
     return p;
   });
@@ -387,12 +399,16 @@ console.log("\n## E. Import merges; Export leaves bookkeeping out");
 
   // A file with a stranger, a null, and bookkeeping that must not be trusted.
   const other = { ...file.profiles[0], id: "11111111-2222-4333-8444-555555555555", name: "From the laptop", sync: { mode: "account", account: "someone-else", base: { daily: { x: { sessions: 99 } } } } };
-  delete other.lessonBests; delete other.collections; delete other.gameStats;      // written by an older version
+  delete other.lessonBests; delete other.collections; delete other.gameStats; delete other.testBests;      // written by an older version
+  other.modeBests = { "time:60": BEST(88) };
+  other.lifetime = { ...other.lifetime, bestWpm: 88, bestAccuracy: 99 };
   const rep2 = await profiles.importJson(asFile({ version: 4, profiles: [other, null, { name: "no id" }] }));
   const added = profiles.getProfiles().find((p) => p.id === other.id);
   chk(same(rep2, { added: 1, merged: 0, skipped: 2 }), "a profile that is not here is added; things that are not profiles are skipped", JSON.stringify(rep2));
   chk(added && !("sync" in added), "sync bookkeeping found in a file is never taken");
-  chk(added && same(added.lessonBests, {}) && Array.isArray(added.collections) && added.gameStats && added.version === 6, "a file from an older version is filled out to the current shape");
+  chk(added && same(added.lessonBests, {}) && Array.isArray(added.collections) && added.gameStats && added.version === SCHEMA_VERSION, "a file from an older version is filled out to the current shape");
+  chk(added && !("modeBests" in added) && !("bestWpm" in added.lifetime) && !("bestAccuracy" in added.lifetime) && same(added.testBests, {}),
+    "and its old bests do not come back with it: schema 7 removed them for everyone", JSON.stringify({ lifetime: added && added.lifetime, modeBests: added && added.modeBests }));
   let bad = false;
   try { await profiles.importJson(asFile({ nope: true })); } catch { bad = true; }
   chk(bad, "a file that is not a backup is refused");
@@ -459,12 +475,12 @@ console.log("\n## G. A full browser: a run is saved after trimming, or reported 
   const { SESSIONS_CAP, PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } = await mod("src/assets/js/engine/limits.js");
   const result = (over = {}) => ({ mode: "time", duration: 30, wpm: 99, raw: 100, accuracy: 98, consistency: 80, chars: 500, correctChars: 495, errors: 5, ms: 30000, target: "the quick", ...over });
   const old = (i) => ({ id: `s_old${i}`, at: new Date(Date.UTC(2026, 0, 1) + i * 60000).toISOString(), mode: "time", duration: 30, wpm: 50, raw: 52, acc: 96, cons: 70, chars: 250, correctChars: 240, errors: 10, lang: "en-1k", layout: "qwerty", suspect: false, ms: 30000 });
-  const heavy = (id, name, n) => ({ ...v4Profile(id, name), version: 6, sessions: Array.from({ length: n }, (_, i) => old(n - i)), lifetime: { sessions: n, chars: 0, correctChars: 0, totalMs: 0, bestWpm: 60, bestAccuracy: 96, streakDays: 1, lastDay: "2026-01-01" } });
+  const heavy = (id, name, n) => ({ ...v4Profile(id, name), version: SCHEMA_VERSION, testBests: {}, sessions: Array.from({ length: n }, (_, i) => old(n - i)), lifetime: { sessions: n, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 60, bestTestAcc: 96, streakDays: 1, lastDay: "2026-01-01" } });
   const sizeOf = () => (store.getItem("tt:profiles") || "").length;
 
   // 1. A quota just above what is stored: the save is refused until the
   //    recorder trims, then it lands, with the run at the front.
-  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", SESSIONS_CAP), heavy("p_bbbbbb", "Work", SESSIONS_CAP)], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 6 } });
+  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", SESSIONS_CAP), heavy("p_bbbbbb", "Work", SESSIONS_CAP)], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: SCHEMA_VERSION } });
   const quota = sizeOf() + 200;
   store.refuse = (k) => false;
   const realSet = store.setItem.bind(store);
@@ -482,7 +498,7 @@ console.log("\n## G. A full browser: a run is saved after trimming, or reported 
   chk(r1.saved === true && r1.id && p1.sessions[0].id === r1.id, "a run that only fits after trimming is saved, and it is the newest run", `${r1.saved} ${r1.id} ${p1.sessions[0] && p1.sessions[0].id}`);
   chk(p1.sessions.length === SESSIONS_SHRINK_STEPS[0], "the active profile was trimmed to the first step, oldest runs first", p1.sessions.length);
   chk(profiles.getProfiles().find((p) => p.id === "p_bbbbbb").sessions.length === SESSIONS_SHRINK_STEPS[0], "so was the other profile on this browser", profiles.getProfiles().find((p) => p.id === "p_bbbbbb").sessions.length);
-  chk(p1.lifetime.sessions === SESSIONS_CAP + 1 && p1.lifetime.bestWpm === 99, "totals and bests are whole: only old history rows went", JSON.stringify(p1.lifetime));
+  chk(p1.lifetime.sessions === SESSIONS_CAP + 1 && p1.lifetime.bestTestWpm === 99 && Object.keys(p1.testBests).length === 1, "totals and bests are whole: only old history rows went", JSON.stringify(p1.lifetime));
 
   // 2. A quota nothing can meet: the run is reported unsaved, with no
   //    best and no achievement, and storage is exactly as it was.
@@ -494,7 +510,7 @@ console.log("\n## G. A full browser: a run is saved after trimming, or reported 
   announced = 0;
   const r2 = recordSession(result({ wpm: 150 }), null);
   chk(r2.saved === false && r2.id === null && r2.profile === null, "a run that cannot be stored is reported as not saved", JSON.stringify({ saved: r2.saved, id: r2.id }));
-  chk(r2.meta && r2.meta.newOverallBest === false && r2.meta.newModeBest === false && r2.meta.achievementsEarned.length === 0, "and it claims no best and no achievement", JSON.stringify(r2.meta));
+  chk(r2.meta && r2.meta.newBest === false && r2.meta.achievementsEarned.length === 0, "and it claims no best and no achievement", JSON.stringify(r2.meta));
   chk(store.getItem("tt:profiles") === before, "storage is untouched");
   chk(announced === 0, "and sync is not told there is something new to upload", announced);
   chk(profiles.updateActive((p) => { p.name = "X"; return p; }) === null, "updateActive itself returns null for a refused write");
@@ -504,14 +520,14 @@ console.log("\n## G. A full browser: a run is saved after trimming, or reported 
   //    is ever refused, so a shared browser keeps its headroom.
   const many = Math.ceil(PROFILES_SOFT_LIMIT / (JSON.stringify(old(1)).length * SESSIONS_CAP)) + 1;
   const list = Array.from({ length: many }, (_, i) => heavy(`p_${String(i).padStart(6, "0")}`, `P${i}`, SESSIONS_CAP));
-  reset({ "tt:profiles": list, "tt:active-profile": list[0].id, "tt:meta": { version: 6 } });
+  reset({ "tt:profiles": list, "tt:active-profile": list[0].id, "tt:meta": { version: SCHEMA_VERSION } });
   chk(sizeOf() > PROFILES_SOFT_LIMIT, `${many} profiles at the cap are over the soft limit`, sizeOf());
   const r3 = recordSession(result(), null);
   chk(r3.saved === true && sizeOf() < PROFILES_SOFT_LIMIT, "the save trims every profile to the old cap first", sizeOf());
   chk(profiles.getProfiles().every((p) => p.sessions.length <= SESSIONS_SHRINK_STEPS[0]), "no profile keeps more than 500");
 
   // 4. An import that does not fit fails out loud.
-  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", 3)], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 6 } });
+  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", 3)], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: SCHEMA_VERSION } });
   store.setItem = (k, v) => {
     if (k === "tt:profiles") { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; }
     return realSet(k, v);
@@ -525,11 +541,63 @@ console.log("\n## G. A full browser: a run is saved after trimming, or reported 
 
   // 5. An active id that names no stored profile (a refused list write
   //    after a successful active-id write) falls back and is repaired.
-  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", 3)], "tt:active-profile": "p_zzzzzz", "tt:meta": { version: 6 } });
+  reset({ "tt:profiles": [heavy("p_aaaaaa", "Default", 3)], "tt:active-profile": "p_zzzzzz", "tt:meta": { version: SCHEMA_VERSION } });
   chk(profiles.getActiveId() === "p_aaaaaa" && get("tt:active-profile") === "p_aaaaaa", "a dangling active id falls back to the first profile and is rewritten", get("tt:active-profile"));
   const r5 = recordSession(result(), null);
   chk(r5.saved === true && profiles.getActive().sessions[0].id === r5.id, "so runs are recorded again instead of dropped");
   globalThis.removeEventListener?.("gt:profiles-saved", onSaved);
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## H. Schema 7 removes the old bests, and nothing else");
+{
+  const { evaluate } = await mod("src/assets/js/engine/achievements.js");
+  const run = (i, over = {}) => ({ id: `s_${i}`, at: `2026-10-0${i}T10:00:00.000Z`, mode: "time", duration: 60, wpm: 70 + i, raw: 72, acc: 97, cons: 80, chars: 350, correctChars: 340, errors: 10, lang: "en-1k", layout: "qwerty", suspect: false, ms: 60000, ...over });
+  const v6 = (id, name) => ({
+    ...v4Profile(id, name), version: 6,
+    lifetime: { sessions: 2, chars: 700, correctChars: 680, totalMs: 120000, bestWpm: 150, bestAccuracy: 100, streakDays: 2, lastDay: "2026-10-02", xp: 321 },
+    modeBests: { "time:60": BEST(150), "words:25": BEST(140), "zen:total": BEST(90), "drill:total": BEST(80) },
+    lessonBests: { "1": BEST(31) }, challengeBests: { sprint: BEST(61) }, collections: [], gameStats: { rounds: 4, totalCaught: 9, highScore: 12, bestStreak: 3, byMode: {} },
+    achievements: ["first-session", "wpm-100", "pr-time-60", "acc-100"], achievementDates: { "wpm-100": "2026-10-01T10:00:00.000Z" },
+    sessions: [run(2), run(1, { noBest: undefined })], missedWordsPeak: 0,
+  });
+  reset({ "tt:profiles": [v6("p_aaaaaa", "Default"), v6("p_bbbbbb", "Work")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 6 } });
+  const before = get("tt:profiles");
+  migrate();
+  const ps = get("tt:profiles");
+  chk(get("tt:meta").version === 7 && ps.every((p) => p.version === 7), "a browser at 6 is migrated to 7", JSON.stringify(get("tt:meta")));
+  chk(ps.every((p) => !("modeBests" in p)), "the old mode bests are gone from every profile, practice ones included");
+  chk(ps.every((p) => !("bestWpm" in p.lifetime) && !("bestAccuracy" in p.lifetime)), "the old lifetime best speed and accuracy are gone", JSON.stringify(ps[0].lifetime));
+  chk(ps.every((p) => same(p.testBests, {}) && p.lifetime.bestTestWpm === 0 && p.lifetime.bestTestAcc === 0), "bests start fresh: no test best, a lifetime best of 0");
+  chk(ps.every((p, i) => same(p.sessions, before[i].sessions) && p.lifetime.sessions === 2 && p.lifetime.chars === 700 && p.lifetime.xp === 321 && p.lifetime.streakDays === 2),
+    "the runs, the totals, XP and the streak stay as they were");
+  chk(ps.every((p) => same(p.lessonBests, { "1": BEST(31) }) && same(p.challengeBests, { sprint: BEST(61) })), "the bests that belong to practice stay: lessons and challenges");
+  chk(ps.every((p) => same(p.achievements, before[0].achievements) && p.achievementDates["wpm-100"] === "2026-10-01T10:00:00.000Z"), "every achievement earned stays, with its date");
+  const ev = evaluate(ps[0], null);
+  chk(["wpm-100", "pr-time-60", "acc-100"].every((id) => ev.unlocked.includes(id)), "and judging the profile again takes none of them away", ev.unlocked.join(","));
+  store.writes = 0;
+  migrate();
+  chk(store.writes === 0, "a second load writes nothing", `${store.writes} writes`);
+
+  // A full disk: the step throws, the marker stays at 6, and the next load finishes.
+  reset({ "tt:profiles": [v6("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 6 } });
+  const untouched = store.getItem("tt:profiles");
+  store.refuse = (k) => k === "tt:profiles";
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(threw && get("tt:meta").version === 6 && store.getItem("tt:profiles") === untouched, "a refused write leaves the profiles and the marker as they were", JSON.stringify(get("tt:meta")));
+  store.refuse = null;
+  migrate();
+  chk(get("tt:meta").version === 7 && !("modeBests" in get("tt:profiles")[0]), "and the next load finishes schema 7");
+
+  // A tab still on the old build writes the old bests again: nothing reads them.
+  profiles.updateActive((p) => { p.modeBests = { "time:30": BEST(200), "time:300": BEST(200) }; p.lifetime.bestWpm = 200; p.lifetime.bestAccuracy = 100; return p; });
+  const ev2 = evaluate(profiles.getActive(), null);
+  chk(!ev2.unlocked.includes("pr-time-30") && !ev2.unlocked.includes("pr-time-300") && !ev2.unlocked.includes("wpm-200"), "old bests written after the move earn nothing", ev2.unlocked.filter((id) => /^(pr-|wpm-)/.test(id)).join(","));
+  const r = recordSession({ mode: "time", duration: 30, wpm: 64, raw: 66, accuracy: 96, consistency: 80, chars: 200, correctChars: 190, errors: 10, ms: 30000, target: "x", rule: "standard", lang: "en-1k", layout: "qwerty" }, null);
+  const after = profiles.getActive();
+  chk(r.meta.newBest === true && after.lifetime.bestTestWpm === 64, "a counted test is a new personal best, measured against the new bests only", JSON.stringify({ meta: r.meta.newBest, best: after.lifetime.bestTestWpm }));
+  chk(Object.keys(after.testBests).join() === "time:30|en-1k|-|standard|qwerty", "filed under its whole setup", Object.keys(after.testBests).join());
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

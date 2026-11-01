@@ -107,7 +107,7 @@ export class PaceCaret {
 
    A run the engine flagged as suspect (over 250 wpm; see finish() in
    typing-engine.js) is left out of both, for the same reason it never
-   becomes lifetime.bestWpm: one such run would set a ghost nobody
+   sets a personal best: one such run would set a ghost nobody
    can catch.
 
    Three more choices (plans/parity.md, section 1, group 2), measured
@@ -117,11 +117,28 @@ export class PaceCaret {
      "today"  the mean of the runs typed today, by this device's clock;
      "tag"    the best among the runs carrying the result tag chosen in
               prefs.paceCaretTag (engine/social.js TAGS; a run's tags
-              are in session.tags). */
-export function paceTargetWpm(profile, prefs, mode) {
+              are in session.tags).
+
+   "Best" and "tag" are bests, so they read only runs that could set a
+   personal best (engine/test-rules.js): a test ended early, paused,
+   idle at the end, repeated or under the floor carries `noBest` and is
+   left out, or one six-second sprint would set the ghost for every
+   minute after. For a test, "best" is the personal best of the very
+   setup about to be typed (profile.testBests[bestKey]; for a quote,
+   the quote's own best first) when there is one; otherwise the fastest
+   such run of the mode. */
+export function paceTargetWpm(profile, prefs, mode, bestKey = null) {
   const kind = (prefs && prefs.paceCaret) || "off";
   if (kind === "off") return 0;
   if (kind === "custom") return Math.max(5, Math.min(300, Number(prefs.paceCaretWpm) || 60));
+  if (kind === "best" && bestKey) {
+    /* One key, or several, most particular first (a quote's own best,
+       then its length's). */
+    for (const k of Array.isArray(bestKey) ? bestKey : [bestKey]) {
+      const rec = profile && profile.testBests && profile.testBests[k];
+      if (rec && Number(rec.wpm) > 0) return Math.round(Number(rec.wpm));
+    }
+  }
   let sessions = runsInMode(profile, mode);
   if (kind === "today") {
     const today = localDay(new Date());
@@ -131,7 +148,11 @@ export function paceTargetWpm(profile, prefs, mode) {
     sessions = sessions.filter((s) => Array.isArray(s.tags) && s.tags.includes(tag));
   }
   if (!sessions.length) return 40;
-  if (kind === "best" || kind === "tag") return Math.round(sessions.reduce((m, s) => Math.max(m, s.wpm), 0));
+  if (kind === "best" || kind === "tag") {
+    const counted = sessions.filter((s) => !s.noBest);
+    if (!counted.length) return 40;
+    return Math.round(counted.reduce((m, s) => Math.max(m, s.wpm), 0));
+  }
   if (kind === "last") return Math.round(sessions[0].wpm);
   const recent = kind === "today" ? sessions : sessions.slice(0, 20);
   return Math.round(recent.reduce((a, s) => a + s.wpm, 0) / recent.length);

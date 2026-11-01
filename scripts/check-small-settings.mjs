@@ -16,7 +16,9 @@
      E. Export settings and Import settings round-trip, and a profile
         backup is refused with a sentence that says what to do.
      F. Pace cursor: last run, today's average and the best on a tag
-        each set the right target; Repeat, with its switch on, races the
+        each set the right target; best and tag leave out a run that set
+        no best, and best on a test races that setup's personal best;
+        Repeat, with its switch on, races the
         try just finished, once, and with it off does nothing.
      G. How the text looks: smooth line scrolling, the current word,
         flipped colors, colorful words, the typed-letter effects and all
@@ -323,6 +325,16 @@ console.log("F. Pace cursor");
   chk(await target({ paceCaret: "tag", paceCaretTag: "tired" }) === 60, "F. tag: a suspect run is left out (60, not 120)");
   chk(await target({ paceCaret: "tag", paceCaretTag: "travel" }) === 40, "F. tag: no run with the tag, 40 wpm");
   chk(await target({ paceCaret: "best" }) === 95 && await target({ paceCaret: "average" }) === 69, "F. best and average still work (95, 69)");
+  /* "Best" and "tag" are bests (engine/test-rules.js): a run that set
+     no best, here one ended early, is left out of both; and "best" on a
+     test races the personal best of the very setup about to be typed
+     (profile.testBests) when there is one. */
+  await setPrefs({}, {}, { sessions: [run("words", 140, 99, { at: ago(30000), tags: ["focused"], noBest: "early" }), ...runs] });
+  chk(await target({ paceCaret: "tag", paceCaretTag: "focused" }) === 95 && await target({ paceCaret: "best" }) === 95, "F. best and tag leave out a run that set no best (95, not the 140 of a test ended early)");
+  await setPrefs({}, {}, { testBests: { "words:25|en-1k|-|standard|qwerty": { wpm: 88, acc: 98, at: ago(day), id: "s_tb" }, "words:50|en-1k|-|standard|qwerty": { wpm: 111, acc: 98, at: ago(day), id: "s_tb2" } } });
+  const tbWpm = async () => { await setPrefs({ paceCaret: "best", paceCaretTag: null, paceRepeat: false }); await openPractice("/practice/?mode=words&words=25&lang=en-1k"); return page.evaluate(() => (window.__ttPaceCaret ? window.__ttPaceCaret.wpm : 0)); };
+  chk(await tbWpm() === 88, "F. best on a test races that setup's personal best (88, not 111 for 50 words or 95 of any run)");
+  await setPrefs({}, {}, { testBests: {}, sessions: runs });
 
   /* Repeat. */
   const typeAll = async () => {

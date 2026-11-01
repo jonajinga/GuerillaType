@@ -32,6 +32,21 @@
         limits, the filter and its error, and the form on /custom/.
      N. The share mask: old masks decode unchanged, lazy mode travels.
      O. Settings: one card, and the two stop-on-error controls agree.
+        Test rules, beside the test, writes the same fields: a switch
+        there changes the run as the same switch in Settings does.
+     P. What sets a best, and what a test is made of (the owner's
+        decisions of 1 November 2026,
+        engine/test-rules.js): a test typed to its end sets one; an
+        early end, a Repeat, a pause, a timed test left idle for its
+        last 5 seconds, a test under 10 words, Practice my mistakes, a
+        challenge and zen are saved, carry the reason, and set none,
+        and the card says why in place of "Saved to this profile". A
+        run keeps its setup, and a word test longer than its list still
+        has every word.
+     Q. A best for each quote: a counted quote test sets its length's
+        best and the quote's own; a Repeat sets the quote's own best
+        only, and only when faster; the card says which; an assisted
+        run keeps a quote best of its own.
 
    Profiles are only ever touched through /assets/js/profiles.js, the
    same door the site uses.
@@ -511,6 +526,268 @@ await page.goto(BASE + "/settings/");
   const p = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
   chk(p.stopOnError === "word" && p.difficulty === "expert" && p.minAcc === 95, "O. the controls write the profile", JSON.stringify([p.stopOnError, p.difficulty, p.minAcc]));
   chk(!(await page.isChecked("#pref-stopOnError")), "O. and the old switch follows the select (word is not letter)");
+}
+/* Test rules, beside the test: the same fields, the same runs. */
+await open(WORDS);
+{
+  await page.click("#tt-rules");
+  await seen("#tt-rules-dialog[open]");
+  await page.check('#tt-rules-dialog input[name="stopOnError"][value="letter"]');
+  await page.check('#tt-rules-dialog input[name="confidenceMode"][value="max"]');
+  await page.keyboard.press("Escape");
+  await until(() => window.__tt && window.__tt.freedom === false);
+  const p = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences);
+  chk(p.stopOnError === "letter" && p.confidenceMode === "max", "O. Test rules writes the very fields Settings writes, as Settings writes them", JSON.stringify([p.stopOnError, p.confidenceMode]));
+  const t = await target();
+  await type(wrongFor(t[0]));
+  chk(await eng("e.cursor") === 0 && await eng("e.errors") === 1, "O. letter, chosen there: the caret waits for the right key, as in B");
+  await type(t[0] + t[1]);
+  await page.keyboard.press("Backspace");
+  chk(await eng("e.confidenceMode") === "max" && await eng("e.cursor") === 2, "O. no backspace, chosen there: backspace does nothing, as in E");
+}
+
+// ================================================================== P
+console.log("\nP. what sets a best");
+{
+  /* A fresh profile, so the first run's best is this section's. Keys
+     at 75 ms, about 160 wpm: a run typed faster than 250 wpm is flagged
+     and sets no best for that reason alone. */
+  await page.goto(BASE + "/about/");
+  await page.evaluate(() => localStorage.clear());
+  const SLOW = 75;
+  const lastRun = () => page.evaluate(async () => {
+    const s = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0];
+    return s ? { id: s.id, mode: s.mode, noBest: s.noBest || null } : null;
+  });
+  const bests = () => page.evaluate(async () => {
+    const p = (await import("/assets/js/profiles.js")).getActive();
+    const lt = p.lifetime || {};
+    return JSON.stringify({ tests: p.testBests || null, modes: p.modeBests || null, best: lt.bestTestWpm || lt.bestWpm || 0 });
+  });
+  const line = () => page.evaluate(() => {
+    const el = document.getElementById("tt-no-best");
+    return el ? `${el.dataset.reason}|${el.textContent.trim()}` : null;
+  });
+  const badge = () => page.evaluate(() => { const b = document.querySelector("#tt-results .results__pr"); return b ? b.textContent.trim() : ""; });
+  const settle = async () => { await card(); await page.waitForTimeout(150); };
+
+  // A test typed to its end sets a best: the control.
+  await open(WORDS);
+  let t = await target();
+  let ws = t.split(" ");
+  await type(ws.slice(0, 3).join(" ") + " " + wrongFor(ws[3][0]), SLOW);
+  await page.keyboard.press("Backspace");
+  await type(ws.slice(3).join(" "), SLOW);
+  await settle();
+  let r = await lastRun();
+  chk(!!r && r.mode === "words" && r.noBest === null, "P. a 10-word test typed to its end counts", JSON.stringify(r));
+  chk(await badge() === "New personal best", "P. and the card says it set a personal best", await badge());
+  chk(await line() === null && /^Saved to this profile/.test(await page.textContent("#tt-results .results__sub")), "P. with the usual saved line");
+  const set = await bests();
+  chk(set !== JSON.stringify({ tests: null, modes: null, best: 0 }) && JSON.parse(set).best > 0, "P. and the profile holds the best", set);
+
+  // Practice my mistakes: practice, though it runs as a word test.
+  await seen("#tt-practice-missed");
+  await page.click("#tt-practice-missed");
+  await until((old) => window.__tt.target !== old && document.getElementById("tt-stage").dataset.state === "ready", t);
+  await type(await target(), SLOW);
+  await settle();
+  r = await lastRun();
+  chk(!!r && r.mode === "words" && r.noBest === "practice", "P. Practice my mistakes is saved as practice", JSON.stringify(r));
+  chk(await line() === null && await badge() === "" && await bests() === set, "P. it sets no best, and the card keeps its own words", await line());
+
+  // Repeat: the same words again.
+  await open(WORDS);
+  t = await target();
+  await type(t, SLOW);
+  await settle();
+  const afterFresh = await bests();
+  await seen("#tt-repeat");
+  await page.click("#tt-repeat");
+  await seen('#tt-stage[data-state="ready"]');
+  chk(await target() === t, "P. Repeat brings back the same words");
+  await type(t, 40);
+  await settle();
+  r = await lastRun();
+  chk(!!r && r.noBest === "repeat", "P. a Repeat is saved and marked as the same words again", JSON.stringify(r));
+  chk(await bests() === afterFresh && await badge() === "", "P. it sets no best, however fast", await bests());
+  chk(/^repeat\|Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(String(await line())), "P. and the card says why, and what to do", await line());
+
+  // An early end: saved at 20 keys and 5 seconds, as before, with no best.
+  await open("/practice/?mode=time&duration=30");
+  let before = await sessions();
+  let bb = await bests();
+  await type((await target()).slice(0, 26), 240);
+  await page.keyboard.press("Escape");
+  await settle();
+  r = await lastRun();
+  chk(await sessions() === before + 1 && !!r && r.noBest === "early", "P. a test ended early after 26 keys and 6 seconds is saved, marked as ended early", JSON.stringify(r));
+  chk(await bests() === bb && await badge() === "", "P. it sets no best, not even for its length", await bests());
+  chk(/^early\|Saved\. Ended early, so this run sets no best\. Finish a test to set one\.$/.test(String(await line())), "P. and the card says why", await line());
+
+  // A pause.
+  await open(WORDS);
+  t = await target();
+  ws = t.split(" ");
+  bb = await bests();
+  await type(ws[0] + " ", SLOW);
+  await page.waitForTimeout(600);
+  await page.evaluate(() => window.ttPause());
+  await page.waitForTimeout(400);
+  const paused = await eng("!!e._pauseAt");
+  await type(ws.slice(1).join(" "), SLOW);
+  await settle();
+  r = await lastRun();
+  chk(paused && !!r && r.noBest === "paused", "P. a test paused on the way is saved, marked as paused", JSON.stringify({ paused, r }));
+  chk(await bests() === bb && /^paused\|Saved\. Paused, so this run sets no best\./.test(String(await line())), "P. it sets no best, and the card says why", await line());
+
+  // Idle at the end of a timed test.
+  await open("/practice/?mode=time&duration=15");
+  bb = await bests();
+  await type((await target()).split(" ").slice(0, 4).join(" ") + " ", SLOW);
+  await seen("#tt-results:not([hidden])", { timeout: 20000 });
+  await page.waitForTimeout(200);
+  r = await lastRun();
+  const idle = String(await line());
+  const quiet = Number((/last (\d+) seconds/.exec(idle) || [])[1]);
+  chk(!!r && r.noBest === "idle", "P. a timed test with no key in its last 5 seconds is saved, marked as idle", JSON.stringify(r));
+  chk(await bests() === bb && /^idle\|Saved\. No key in the last \d+ seconds, so this run sets no best\./.test(idle) && quiet >= 5 && quiet <= 15, "P. it sets no best, and the card shows how long the keyboard was quiet", idle);
+
+  // Under the floor: fewer than 10 words.
+  await open("/practice/?mode=words&words=7");
+  bb = await bests();
+  await type(await target(), SLOW);
+  await settle();
+  r = await lastRun();
+  chk(!!r && r.noBest === "short" && await bests() === bb, "P. a 7-word test typed to its end sets no best", JSON.stringify(r));
+  chk(/^short\|Saved\. Fewer than 10 words, so this run sets no best\. Choose 10 words or more to set one\.$/.test(String(await line())), "P. and the card says what length would", await line());
+  const rules = await page.evaluate(async () => {
+    const m = await import("/assets/js/engine/test-rules.js");
+    return [m.noBestReason({ mode: "time", duration: 10 }), m.noBestReason({ mode: "time", duration: 15 }), m.noBestReason({ mode: "quote", target: "Brief." }), m.noBestReason({ mode: "zen" })];
+  });
+  chk(JSON.stringify(rules) === JSON.stringify(["short", null, null, "practice"]), "P. the floor: 15 seconds for a timed test, none for a quote; zen is practice", JSON.stringify(rules));
+
+  // A challenge is practice, whatever kind of run it is.
+  await open("/practice/?challenge=numbers-alphabet");
+  bb = await bests();
+  await type(await target(), SLOW);
+  await settle();
+  r = await lastRun();
+  chk(!!r && r.mode === "words" && r.noBest === "practice" && await bests() === bb && await line() === null, "P. a challenge typed to its end sets no test best", JSON.stringify(r));
+
+  // The setup, kept with the run and said on the card.
+  await open(WORDS, { forgiveErrors: true }, { punctuation: true });
+  await type(await target(), SLOW);
+  await settle();
+  const kept = await page.evaluate(async () => { const s = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { extras: s.extras || null, rule: s.rule || null }; });
+  chk(kept.extras === "p" && kept.rule === "assisted", "P. a run keeps its extras and its rule level", JSON.stringify(kept));
+  chk(await page.textContent("#tt-setup-line") === "10 words · English 1k · punctuation · assisted", "P. and the card says its setup in words", await page.textContent("#tt-setup-line"));
+  await open(WORDS, { difficulty: "expert" });
+  await type(await target(), SLOW);
+  await settle();
+  chk(await page.textContent("#tt-setup-line") === "10 words · English 1k · expert", "P. a harder rule level is said too", await page.textContent("#tt-setup-line"));
+
+  // A word test longer than its list still gets every word it asks for.
+  await open("/practice/?mode=words&words=1000");
+  const long = (await target()).split(" ");
+  const kinds = new Set(long).size;
+  chk(long.length === 1000 && kinds < 1000 && long.every((w, i) => i === 0 || w !== long[i - 1]),
+    "P. a 1,000-word test on English 1k, a shorter list, has all 1,000 words, the list shuffled again, never a word twice in a row", `${long.length} words, ${kinds} different`);
+  chk(await page.textContent('#tt-live [data-live="time"]') === "1000", "P. and the counter says 1,000 words left", await page.textContent('#tt-live [data-live="time"]'));
+
+  // Zen: practice by its mode, and nothing extra stored on the run.
+  await open("/practice/?mode=zen");
+  bb = await bests();
+  await type((await target()).slice(0, 26), 240);
+  await page.keyboard.press("Escape");
+  await settle();
+  r = await lastRun();
+  chk(!!r && r.mode === "zen" && r.noBest === null && await bests() === bb && await line() === null, "P. zen is saved as practice and sets no best", JSON.stringify(r));
+}
+
+// ================================================================== Q
+console.log("\nQ. a best for each quote");
+{
+  await page.goto(BASE + "/about/");
+  await page.evaluate(() => localStorage.clear());
+  const QUOTE = "/practice/?mode=quote&qid=q-do-love";
+  const QKEY = "qid:q-do-love|standard|qwerty";
+  const LKEY = "quote:short|-|-|standard|qwerty";
+  const tb = () => page.evaluate(async () => JSON.parse(JSON.stringify((await import("/assets/js/profiles.js")).getActive().testBests || {})));
+  const lastRun = () => page.evaluate(async () => {
+    const s = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0];
+    return s ? { mode: s.mode, wpm: s.wpm, noBest: s.noBest || null } : null;
+  });
+  const note = () => page.evaluate(() => {
+    const el = document.getElementById("tt-quote-best");
+    return el ? `${el.dataset.new}|${el.textContent.trim()}` : null;
+  });
+  const noBestLine = () => page.evaluate(() => { const el = document.getElementById("tt-no-best"); return el ? `${el.dataset.reason}|${el.textContent.trim()}` : null; });
+  const settle = async () => { await card(); await page.waitForTimeout(150); };
+
+  // A counted quote test: both bests.
+  await open(QUOTE);
+  const t = await target();
+  chk(t === "The only way to do great work is to love what you do.", "Q. the quote is pinned by its id", t);
+  await type(t, 75);
+  await settle();
+  let b = await tb();
+  let r = await lastRun();
+  chk(!!b[LKEY] && !!b[QKEY] && b[QKEY].wpm === r.wpm && b[LKEY].wpm === r.wpm, "Q. a counted quote test sets its length's best and the quote's own", JSON.stringify(Object.keys(b)));
+  chk(b[QKEY] && b[QKEY].t === "The only way to do great..." && b[QKEY].by === "Steve Jobs", "Q. the quote's best keeps its first words and its author", JSON.stringify(b[QKEY]));
+  chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. the card says it is a new best on this quote", await note());
+  const first = b;
+
+  // A Repeat, faster (60 ms a key, about 200 wpm, under the 250 wpm
+  // that flags a run): the quote's own best moves, its length's does not.
+  await seen("#tt-repeat");
+  await page.click("#tt-repeat");
+  await seen('#tt-stage[data-state="ready"]');
+  await type(t, 60);
+  await settle();
+  b = await tb();
+  r = await lastRun();
+  chk(!!r && r.noBest === "repeat", "Q. a Repeat of the quote is marked as the same words again", JSON.stringify(r));
+  const lifetime = await page.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().lifetime || {}).bestTestWpm || 0);
+  chk(JSON.stringify(b[LKEY]) === JSON.stringify(first[LKEY]) && lifetime === first[LKEY].wpm, "Q. it sets no best for the quote's length, nor the lifetime best", JSON.stringify([b[LKEY], lifetime]));
+  chk(b[QKEY] && b[QKEY].wpm === r.wpm && r.wpm > first[QKEY].wpm, "Q. but it does set the quote's own best, being faster", `${first[QKEY] && first[QKEY].wpm} -> ${b[QKEY] && b[QKEY].wpm}`);
+  chk(await note() === `true|A new best on this quote: ${Math.round(r.wpm)} wpm.`, "Q. and the card says so", await note());
+  chk(await noBestLine() === "repeat|Saved. The same quote again, so this run sets no best for its length. It still counts for this quote's own best.", "Q. the no-best line says which best a Repeat still counts for", await noBestLine());
+  const fast = b[QKEY];
+
+  // A slower Repeat: nothing moves, and the card names the best to beat.
+  await page.click("#tt-repeat");
+  await seen('#tt-stage[data-state="ready"]');
+  await type(t, 110);
+  await settle();
+  b = await tb();
+  chk(JSON.stringify(b[QKEY]) === JSON.stringify(fast), "Q. a slower Repeat leaves the quote's best alone", JSON.stringify(b[QKEY]));
+  chk(await note() === `false|Your best on this quote: ${Math.round(fast.wpm)} wpm.`, "Q. and the card names the best to beat", await note());
+
+  // An assisted run: the same quote keeps a best of its own under those rules.
+  await open(QUOTE, { forgiveErrors: true });
+  await type(t, 110);
+  await settle();
+  b = await tb();
+  chk(!!b["qid:q-do-love|assisted|qwerty"] && JSON.stringify(b[QKEY]) === JSON.stringify(fast), "Q. an assisted run sets the quote's assisted best and leaves the standard one", JSON.stringify(Object.keys(b)));
+
+  // Not a quote of the site's, or not counted: no quote best.
+  const keys = await page.evaluate(async () => {
+    const m = await import("/assets/js/engine/test-rules.js");
+    return [
+      m.quoteBestKey({ id: "q-do-love", rule: "expert", layout: "colemak" }),
+      m.quoteBestKey({ id: "two words" }), m.quoteBestKey({ id: "a|b" }), m.quoteBestKey({ id: "" }),
+      JSON.stringify(m.parseQuoteKey("qid:q-do-love|standard|qwerty")),
+      m.parseTestKey("qid:q-do-love|standard|qwerty"), m.parseQuoteKey("quote:short|-|-|standard|qwerty"),
+      m.countsForQuoteBest({ mode: "quote" }, "repeat"), m.countsForQuoteBest({ mode: "quote" }, "early"),
+      m.countsForQuoteBest({ mode: "quote", suspect: true }, null), m.countsForQuoteBest({ mode: "words" }, null),
+    ];
+  });
+  chk(JSON.stringify(keys) === JSON.stringify([
+    "qid:q-do-love|expert|colemak", null, null, null,
+    JSON.stringify({ id: "q-do-love", rule: "standard", layout: "qwerty" }),
+    null, null, true, false, false, false,
+  ]), "Q. the key: one id, one rule level, one layout; an early end, a flagged run or a word test sets no quote best", JSON.stringify(keys));
 }
 
 await browser.close();

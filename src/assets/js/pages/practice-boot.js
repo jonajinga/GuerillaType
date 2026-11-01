@@ -9,7 +9,7 @@
    never "has a touch screen". See physicalKeyboardOn(). */
 import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MIN_COUNTED_KEYS } from "../engine/typing-engine.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
-import { buildPicker, uniformText, drillText, decorate } from "../engine/wordpicker.js";
+import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
@@ -21,7 +21,7 @@ import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
-import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote } from "../engine/quotes.js";
+import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
@@ -30,6 +30,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey } from "../engine/test-rules.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -496,6 +497,14 @@ let remembered = (() => {
 })();
 const fromUrl = params.has("mode");
 const startMode = fromUrl ? params.get("mode") : ((remembered && remembered.m) || "time");
+/* Punctuation and numbers named in the address (?punctuation=1), for
+   this visit only, as the word list in ?lang= always was: an address
+   opens that test and stores nothing until the person makes a choice
+   (notes/test-mode-proposal.md, 4.6). null where the address says
+   nothing, and the profile's own choice stands. A toggle in the bar
+   stores its choice and drops the address's for it (ttToggleDecor). */
+const flagParam = (k) => { const v = params.get(k); return v === "1" ? true : v === "0" ? false : null; };
+const urlExtras = { punctuation: flagParam("punctuation"), numbers: flagParam("numbers") };
 const state = {
   mode: publicParam(startMode) || "time",
   duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
@@ -782,11 +791,19 @@ function sameTarget(a, b) {
   return typeof a === "string" && a === b;
 }
 
-/* Punctuation and numbers for the two plain word tests. */
-function decorated(text) {
+/* Punctuation and numbers for the two plain word tests: the ones in
+   force for this visit. */
+function extrasNow() {
   const cfg = testConfig(getActive() || profile);
-  if (!cfg.punctuation && !cfg.numbers) return text;
-  return decorate(String(text).split(" "), { punctuation: cfg.punctuation, numbers: cfg.numbers }).join(" ");
+  return {
+    punctuation: urlExtras.punctuation != null ? urlExtras.punctuation : !!cfg.punctuation,
+    numbers: urlExtras.numbers != null ? urlExtras.numbers : !!cfg.numbers,
+  };
+}
+function decorated(text) {
+  const x = extrasNow();
+  if (!x.punctuation && !x.numbers) return text;
+  return decorate(String(text).split(" "), { punctuation: x.punctuation, numbers: x.numbers }).join(" ");
 }
 
 async function buildText() {
@@ -803,8 +820,21 @@ async function buildText() {
   if (state._repeatTarget != null) {
     const again = state._repeatTarget;
     state._repeatTarget = null;
+    /* Repeat (ttRepeat) makes this run the same words again, which sets
+       no best (engine/test-rules.js). A change of display (tape) keeps
+       the words of a run not yet begun, and whatever that run was. */
+    if (state._repeatAsked) state._isRepeat = true;
+    state._repeatAsked = false;
     return again;
   }
+  /* A fresh text: not a repeat, and not word practice until the branch
+     below says so. */
+  state._isRepeat = false;
+  state._repeatAsked = false;
+  state._wordPractice = false;
+  /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
+     with the run; set below for the two tests that use them. */
+  state._extras = "";
   // Clear stale per-source metadata before resolving a fresh target.
   // _customMeta + _customTitle are only repopulated inside the
   // corpus-mode branches (quote/custom/idiom/parable/poem/book);
@@ -836,6 +866,9 @@ async function buildText() {
   if (state._oneShotText) {
     const text = state._oneShotText;
     state._oneShotText = null;
+    /* Practice, though it runs as a word test: its words are the ones
+       this person just missed, so it sets no test best. */
+    state._wordPractice = true;
     return text;
   }
 
@@ -1338,10 +1371,10 @@ async function buildText() {
   adoptedFirst = false;
   if (first) {
     window.__ttFirst = null;
-    const cfg = testConfig(getActive() || profile);
+    const x = extrasNow();
     const fits = first.mode === state.mode && first.lang === state.language
       && (state.mode !== "words" || first.n === state.words)
-      && (state.mode === "zen" || (!cfg.punctuation && !cfg.numbers));
+      && (state.mode === "zen" || (!x.punctuation && !x.numbers));
     if (fits && typeof first.text === "string" && first.text) {
       loadWordlist(state.language).catch(() => {});
       adoptedFirst = true;
@@ -1353,11 +1386,14 @@ async function buildText() {
     const picker = buildPicker(list, model);
     return picker.next(60);
   }
-  if (state.mode === "words") return decorated(uniformText(list, state.words));
-  if (state.mode === "zen") return uniformText(list, 50);
+  if (state.mode === "zen") return testText(list, 50);
+  state._extras = extrasCode(extrasNow());
+  /* Every word the test asks for, the list shuffled again once it runs
+     out (engine/wordpicker.js, testText). */
+  if (state.mode === "words") return decorated(testText(list, state.words));
   // Time mode (on tape too, which is only a way of showing it): a long
   // stream that the engine extends as the cursor nears its end.
-  return decorated(uniformText(list, 80));
+  return decorated(testText(list, 80));
 }
 
 /* This run's own keys: for each expected character, how often it came
@@ -1480,10 +1516,10 @@ function startEngine(target) {
     onChar: onCharShared,
     nextWords: (n) => {
       const list = wordlistCache[state.language];
-      if (list) return decorated(uniformText(list, n));
+      if (list) return decorated(testText(list, n));
       // The list still on its way (a fast start on a slow connection):
       // the run's own words, shuffled, for now.
-      return engine && engine.target ? uniformText(engine.target.split(" "), n) : null;
+      return engine && engine.target ? testText(engine.target.split(" "), n) : null;
     },
   } : {
     onChar: onCharShared,
@@ -1503,6 +1539,9 @@ function startEngine(target) {
     strictSpace: rc.strictSpace,
   };
   modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
+  /* The rule level this run is typed under (engine/test-rules.js):
+     part of its setup, and of the key its best is kept under. */
+  state._runRule = ruleWord(rc);
   /* What "Repeat test" types again. */
   state._lastTarget = target;
 
@@ -1588,7 +1627,7 @@ function startEngine(target) {
   {
     const paceProfile = getActive() || profile;
     const pacePrefs = paceProfile.preferences || {};
-    let paceWpm = paceTargetWpm(paceProfile, pacePrefs, state.mode);
+    let paceWpm = paceTargetWpm(paceProfile, pacePrefs, state.mode, paceBestKeys(target));
     /* Repeat with "Race your last try on Repeat" on (plans/parity.md,
        section 1): this one run races the try just finished, in place of
        the usual target. One use: the next run, of any kind, is back to
@@ -2061,6 +2100,17 @@ function handleFinish(result) {
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
   try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
+  result.context = runContext();
+  result.rule = state._runRule || "standard";
+  result.extras = state._extras || "";
+  /* Which of the site's quotes a quote test typed, for that quote's own
+     best (engine/test-rules.js, quoteBestKey), and its author to name
+     it by. */
+  {
+    const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
+    result.quoteId = qm && typeof qm.sourceId === "string" ? qm.sourceId : null;
+    result.quoteBy = qm && typeof qm.author === "string" ? qm.author : null;
+  }
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -2443,8 +2493,11 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newOverallBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
-  else if (meta.newModeBest) notes.push(`New best for this test: ${Math.round(result.wpm)} wpm`);
+  if (meta.newBest) notes.push(`New personal best: ${Math.round(result.wpm)} wpm`);
+  /* With no card to say it, the first sentence of why a test set no
+     best ("Paused, so this run sets no best."). */
+  const why = noBestText(meta.noBest, result);
+  if (why) notes.push(why.slice(0, why.indexOf(".") + 1));
   if (earned.length) notes.push(`★ ${earned.map((a) => a.name).join(", ")}`);
   if (notes.length) toast(notes.join(" · "));
   resultsEl.hidden = true;
@@ -2970,22 +3023,29 @@ function renderResults(r) {
     medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
     chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
   };
-  const prBadge = meta.newOverallBest
-    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest run yet, of any kind.">${ICONS.ribbon}New personal best</span>`
-    : meta.newModeBest
-      ? `<span class="results__pr" data-tip="Your fastest run yet in this kind of test, at this length, on this word list.">${ICONS.ribbon}New best for this test</span>`
-      : "";
+  /* One badge (the owner's decision of 1 November 2026): a new best for
+     this setup, the length, word list, extras, rules and keyboard layout
+     together (engine/test-rules.js). */
+  const prBadge = meta.newBest
+    ? `<span class="results__pr results__pr--lifetime" data-tip="Your fastest test yet with this setup: this length, word list, extras, rules and keyboard layout.">${ICONS.ribbon}New personal best</span>`
+    : "";
+  /* A test that set no best says why, and what would set one, in the
+     place of "Saved to this profile" (engine/test-rules.js). Practice
+     keeps its own words. */
+  const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
+  /* A quote's own best, one quiet line: a new one, or the one to beat. */
+  const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
+    : meta.newQuoteBest ? `A new best on this quote: ${Math.round(r.wpm)} wpm.`
+      : meta.quoteBest ? `Your best on this quote: ${Math.round(meta.quoteBest)} wpm.` : "";
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
   const whole = Math.round(secs);
   const timeText = secs < 9.95 ? `${Math.round(secs * 10) / 10}s`
     : whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-  /* The kind of test, its length and its word list. A words test is as
-     long as its words, not its timer. */
-  const length = (r.mode === "time" || r.mode === "tape") && r.duration ? `${r.duration}s`
-    : r.mode === "words" && state.words ? `${state.words} words` : "";
-  const testLine = [r.mode, length, r.lang, r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
+  /* The run's setup in words: "60 seconds · English 1k · punctuation",
+     with the rules when they are not standard. */
+  const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
   const segmented = state.mode === "custom" && (state._customSegCount || 0) > 1;
   const segLine = segmented ? `<p class="results__progress">Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount}</p>` : "";
 
@@ -3136,7 +3196,7 @@ function renderResults(r) {
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
       <p class="results__eyebrow">Finished</p>
       <h2 class="results__heading">Here's how you did</h2>
-      <p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}
+      ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
     </header>
     <div class="results__head">
       <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${Math.round(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
@@ -3145,9 +3205,10 @@ function renderResults(r) {
         <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${Math.round(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
         <div class="results__metric" data-tip="How long you typed, from your first key to the end, leaving out any pause."><span class="results__value">${timeText}</span><span class="results__label">time</span></div>
       </div>
-      <p class="results__meta" data-tip="The kind of test, its length and its word list.">${htmlEscape(testLine)}</p>
+      <p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>
       ${segLine}
     </div>
+    ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ""}
     <div class="results__chart" id="results-speed"></div>
@@ -3304,6 +3365,45 @@ function renderResults(r) {
   });
 }
 
+/* What a run was, in words, for the line under the speed on its card
+   (engine/test-rules.js, setupWords): a test by its setup ("60 seconds
+   · English 1k · punctuation · assisted"), anything else by what it
+   is, with the rules when they are not standard. A list is named as
+   the word list picker names it. */
+function setupLineFor(r) {
+  const rule = r.rule && r.rule !== "standard" ? r.rule : "";
+  const listName = (id) => {
+    let opt = null;
+    try { opt = document.querySelector(`#tt-wordlist option[value="${CSS.escape(id || "")}"]`); } catch {}
+    return opt ? opt.textContent.trim() : id;
+  };
+  const target = Array.isArray(r.target) ? r.target.join(" ") : String(r.target || "");
+  const plainRun = !activeChallenge && !state._wordPractice && (ranked || plainTest());
+  if (plainRun && (r.mode === "time" || r.mode === "words" || r.mode === "quote")) {
+    return setupWords({
+      mode: r.mode,
+      length: r.mode === "time" ? r.duration : r.mode === "words" ? state.words : quoteBucket({ text: target }),
+      list: state.language,
+      extras: state._extras || "",
+      rule: r.rule,
+    }, { listName });
+  }
+  let what;
+  if (activeChallenge) what = "Challenge";
+  else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
+  else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
+  else if (state.drillId) what = "Drill";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : "Book";
+  else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
+  else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
+  else if (state.mode === "custom") {
+    const kind = state._customMeta && state._customMeta.kind;
+    what = kind === "quote" || kind === "idiom" || kind === "poem" || kind === "parable" ? kind.charAt(0).toUpperCase() + kind.slice(1) : "Your text";
+  } else if (state.mode === "idiom" || state.mode === "poem" || state.mode === "parable") what = state.mode.charAt(0).toUpperCase() + state.mode.slice(1);
+  else what = "Practice";
+  return [what, rule].filter(Boolean).join(" · ");
+}
+
 /* The words of a finished run that are worth another go.
      missed  every word with at least one position in erroredCursors
              (a wrong key there at some point, corrected or not);
@@ -3369,6 +3469,7 @@ function startWordPractice(list) {
 window.ttRepeat = () => {
   if (state._lastTarget == null) return;
   state._repeatTarget = state._lastTarget;
+  state._repeatAsked = true;
   state._repeatPaceWpm = state._lastRunWpm || 0;
   window.ttRestart();
 };
@@ -3380,6 +3481,36 @@ document.addEventListener("click", (e) => {
   if (e.target && e.target.closest && e.target.closest("#tt-repeat")) state._repeatPaceWpm = state._lastRunWpm || 0;
 }, true);
 
+/* The personal bests the pace cursor's "best" may race, most particular
+   first: for a test, the quote's own best (a quote), then its setup's
+   (engine/test-rules.js). None for practice. */
+function paceBestKeys(target) {
+  if (!(state.mode === "time" || state.mode === "words" || state.mode === "quote")) return null;
+  if (ranked || activeChallenge || state._wordPractice || !plainTest()) return null;
+  const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+  const rule = state._runRule || "standard";
+  const keys = [];
+  const qm = state.mode === "quote" && state._customMeta && state._customMeta.kind === "quote" ? state._customMeta : null;
+  if (qm && qm.sourceId) keys.push(quoteBestKey({ id: qm.sourceId, rule, layout: state.layout }));
+  keys.push(testKey({
+    mode: state.mode,
+    length: state.mode === "time" ? state.duration : state.mode === "words" ? state.words : quoteBucket({ text }),
+    list: state.language, extras: state._extras || "", rule, layout: state.layout,
+  }));
+  return keys.filter(Boolean);
+}
+
+/* What the run on the page is, for the rules that decide whether it may
+   set a personal best (engine/test-rules.js): a ranked run, practice (a
+   challenge, Practice my mistakes or slow words, or anything that is not
+   a test from the mode bar), the same words again, or a test (null). */
+function runContext() {
+  if (ranked || rankedParam) return "ranked";
+  if (activeChallenge || state._wordPractice || !plainTest()) return "practice";
+  if (state._isRepeat) return "repeat";
+  return null;
+}
+
 /* The two word-test toggles in the practice bar. They show only where
    they do something: a plain time or words test (a challenge builds
    its own text). Stored in profile.settings.punctuation / .numbers,
@@ -3388,8 +3519,8 @@ function decorApplies() {
   return !ranked && !activeChallenge && (state.mode === "time" || state.mode === "words");
 }
 function syncDecorButtons() {
-  const cfg = testConfig(getActive() || profile);
-  for (const [id, on] of [["tt-punct", cfg.punctuation], ["tt-nums", cfg.numbers]]) {
+  const x = extrasNow();
+  for (const [id, on] of [["tt-punct", x.punctuation], ["tt-nums", x.numbers]]) {
     const btn = document.getElementById(id);
     if (!btn) continue;
     btn.hidden = !decorApplies();
@@ -3404,7 +3535,10 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (key !== "punctuation" && key !== "numbers") return;
   if (!decorApplies()) return;
   const keep = viaKeyboard ? document.activeElement : null;
-  const next = !testConfig(getActive() || profile)[key];
+  /* From what the test shows, which may be the address's choice. The
+     person's choice is stored, and the address's gives way to it. */
+  const next = !extrasNow()[key];
+  urlExtras[key] = null;
   updateActive((p) => {
     p.settings = p.settings || {};
     p.settings[key] = next;
@@ -3412,6 +3546,8 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
   });
   Analytics.prefToggled({ key, value: next });
   syncDecorButtons();
+  /* The address carries the extras, so it follows the switch. */
+  rewriteAddress();
   // New text for the new setting.
   resultsEl.hidden = true;
   await boot();
@@ -3600,6 +3736,10 @@ function writeFirstTest() {
      bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
   Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  /* u: the rule level when it is not standard, so the first paint names
+     it in the bar (typing-shell.njk) rather than "standard" for a moment. */
+  const rule = ruleNow();
+  if (rule !== "standard") out.u = rule;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
@@ -3611,7 +3751,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -3636,8 +3776,14 @@ function rememberKeyboardBox(layout) {
 }
 
 /* The address for the current test, and only what describes it: any
-   other part of the address (a quote's id, a challenge, a word list in
-   ?lang=) belonged to the test that came before. */
+   other part of the address (a quote's id, a challenge) belonged to the
+   test that came before. It names the whole test the text is drawn
+   for (the owner's decision of 1 November 2026): the mode and length,
+   the word list where the words come from one, and punctuation and
+   numbers for a timed or word test, on or off, so a bookmark or a link
+   opens the same test. Never the rules: a link must not switch on
+   somebody's assists. An address from before, without these, still
+   opens with the visitor's own list and extras. */
 function addressFor() {
   const q = new URLSearchParams();
   const m = barMode();
@@ -3645,7 +3791,19 @@ function addressFor() {
   if (m === "time") q.set("duration", String(state.duration));
   if (m === "words") q.set("words", String(state.words));
   if (m === "quote") q.set("quote", state.quote);
+  if (WORD_STREAM_MODES.has(m) && state.language) q.set("lang", state.language);
+  if (m === "time" || m === "words") {
+    const x = extrasNow();
+    q.set("punctuation", x.punctuation ? "1" : "0");
+    q.set("numbers", x.numbers ? "1" : "0");
+  }
   return `${location.pathname}?${q.toString()}${location.hash}`;
+}
+/* Put the current test in the address, and nothing left over. */
+function rewriteAddress() {
+  [...params.keys()].forEach((k) => params.delete(k));
+  try { history.replaceState(history.state, "", addressFor()); } catch {}
+  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
 }
 
 /* Draw the bar from `state`. */
@@ -3684,6 +3842,7 @@ function syncModeBar() {
   custom("words", wordsHit, state.words);
   syncDecorButtons();
   syncTapeControls();
+  syncRulesButton();
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) sum.textContent = summaryLabel();
 }
@@ -3718,10 +3877,7 @@ async function applyChoice(change, { viaKeyboard = false } = {}) {
   document.body.classList.toggle("is-corpus-mode", CORPUS_MODES.has(state.mode));
   // The address, and nothing left over from the test before it.
   await closeModeSheet();
-  const keys = [...params.keys()];
-  keys.forEach((k) => params.delete(k));
-  try { history.replaceState(history.state, "", addressFor()); } catch {}
-  new URLSearchParams(location.search).forEach((v, k) => params.set(k, v));
+  rewriteAddress();
   remembered = { m: barMode(), d: state.duration, w: state.words, q: state.quote };
   writeFirstTest();
   syncModeBar();
@@ -3772,6 +3928,7 @@ function bindModeBar() {
     const viaKeyboard = e.detail === 0;
     const decor = e.target.closest("#tt-punct, #tt-nums");
     if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
+    if (e.target.closest("#tt-rules")) { openRules(e.target.closest("#tt-rules"), viaKeyboard); return; }
     if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
@@ -4016,8 +4173,137 @@ async function toggleTape(viaKeyboard = false) {
 window.ttToggleTape = toggleTape;
 document.getElementById("tt-tape")?.addEventListener("click", () => { toggleTape(false); });
 
+/* ── Test rules (the owner's decision of 1 November 2026) ──────────────
+   The switches that decide how a test judges your keys, one press from
+   the test: a quiet button after the word list that names the rule
+   level (engine/test-rules.js: standard, assisted, expert or master),
+   the same button in the phone sheet, and "Test rules" in More. Each
+   opens one dialog (typing-shell.njk), whose controls write the very
+   profile fields Settings writes, the way Settings writes them. A
+   change takes effect when the dialog closes: the test starts again,
+   with the same words if it had not begun. */
+const rulesBtn = document.getElementById("tt-rules");
+const rulesItem = document.getElementById("tt-rules-item");
+const rulesDialog = document.getElementById("tt-rules-dialog");
+const rulesForm = document.getElementById("tt-rules-form");
+const RULE_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
+let rulesOpener = null;
+let rulesByKeyboard = false;
+let rulesChanged = false;
+
+/* The four assists the page keeps in `state` (runConfig reads them
+   there), read fresh from the profile, so a change made here or in
+   Settings applies to the next test without a reload. */
+function refreshAssists() {
+  const pr = ((getActive() || profile).preferences) || {};
+  state.spaceSkipsWords = !!pr.spaceSkipsWords;
+  state.forgiveErrors = !!pr.forgiveErrors;
+  state.ignoreCapitalization = !!pr.ignoreCapitalization;
+  state.skipPunctuation = !!pr.skipPunctuation;
+}
+/* The rule level a new test would be typed under. */
+function ruleNow() {
+  const cfg = testConfig(getActive() || profile);
+  const pr = ((getActive() || profile).preferences) || {};
+  return ruleWord({ ...cfg, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
+}
+function syncRulesButton() {
+  const word = ruleNow();
+  if (rulesBtn) {
+    const w = document.getElementById("tt-rules-word");
+    if (w && w.textContent !== word) w.textContent = word;
+    rulesBtn.setAttribute("aria-label", `Test rules: ${word}`);
+    rulesBtn.dataset.rule = word;
+  }
+  /* A ranked run uses the default settings whatever these say. */
+  if (rulesItem) rulesItem.hidden = !!(ranked || rankedParam);
+  const now = rulesDialog && rulesDialog.querySelector("[data-rules-now]");
+  if (now && now.textContent !== word) now.textContent = word;
+}
+function fillRules() {
+  if (!rulesForm) return;
+  const cfg = testConfig(getActive() || profile);
+  const pr = ((getActive() || profile).preferences) || {};
+  const box = (name, on) => { const el = rulesForm.elements.namedItem(name); if (el) el.checked = !!on; };
+  for (const k of ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation"]) box(k, pr[k]);
+  box("lazyMode", cfg.lazyMode);
+  box("strictSpace", cfg.strictSpace);
+  for (const [name, value] of [["difficulty", cfg.difficulty], ["stopOnError", cfg.stopOnError], ["confidenceMode", cfg.confidenceMode]]) {
+    for (const r of rulesForm.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value;
+  }
+  for (const k of Object.keys(RULE_FLOORS)) {
+    const el = rulesForm.elements.namedItem(k);
+    if (el) el.value = cfg[k] ? String(cfg[k]) : "";
+  }
+  syncRulesButton();
+}
+/* One control's value into the profile, as Settings writes it: the
+   switches as booleans, the three choices as their words, a minimum as
+   a whole number within its limit, 0 for off. */
+function saveRule(el) {
+  if (!el || !el.name) return;
+  const key = el.name;
+  let value;
+  if (el.type === "checkbox") value = !!el.checked;
+  else if (el.type === "radio") { if (!el.checked) return; value = el.value; }
+  else if (el.type === "number") {
+    const n = parseInt(el.value, 10);
+    value = Number.isFinite(n) && n > 0 ? Math.min(RULE_FLOORS[key] || 400, n) : 0;
+  } else return;
+  const pr = ((getActive() || profile).preferences) || {};
+  const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
+  if (JSON.stringify(before) === JSON.stringify(value)) return;
+  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = value; return p; });
+  Analytics.prefToggled({ key, value });
+  rulesChanged = true;
+  syncRulesButton();
+}
+async function openRules(opener, viaKeyboard = false) {
+  if (!rulesDialog || rulesDialog.open || ranked || rankedParam) return;
+  closeMoreMenu(false);
+  /* From the phone sheet: the sheet closes first, and focus comes back
+     to the button that opens it. */
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  rulesOpener = opener || null;
+  rulesByKeyboard = !!viaKeyboard;
+  rulesChanged = false;
+  fillRules();
+  rulesDialog.showModal();
+  if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "true");
+  const first = rulesForm && rulesForm.querySelector("input");
+  if (first) first.focus({ preventScroll: true });
+}
+if (rulesDialog && rulesForm) {
+  rulesForm.addEventListener("change", (e) => saveRule(e.target));
+  rulesForm.addEventListener("submit", (e) => e.preventDefault());
+  document.getElementById("tt-rules-close")?.addEventListener("click", () => rulesDialog.close());
+  // A click on the dimmed page around the dialog closes it.
+  rulesDialog.addEventListener("click", (e) => { if (e.target === rulesDialog) rulesDialog.close(); });
+  rulesDialog.addEventListener("close", async () => {
+    if (rulesBtn) rulesBtn.setAttribute("aria-expanded", "false");
+    /* A minimum typed and not yet left still counts. */
+    for (const k of Object.keys(RULE_FLOORS)) saveRule(rulesForm.elements.namedItem(k));
+    const changed = rulesChanged;
+    rulesChanged = false;
+    syncRulesButton();
+    const back = rulesOpener && rulesOpener.isConnected && rulesOpener.offsetParent ? rulesOpener : null;
+    if (changed) {
+      refreshAssists();
+      /* The words of a run not yet begun stay; a run under way, or a
+         finished one, makes way for a new test. */
+      if (engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+      resultsEl.hidden = true;
+      await boot();
+    }
+    if (rulesByKeyboard && back) back.focus({ preventScroll: true });
+    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  });
+}
+rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
+
 async function boot() {
   saveSpotOfRun();
+  refreshAssists();
   if (rankedParam) await loadRanked();
   syncModeBar();
   writeFirstTest();

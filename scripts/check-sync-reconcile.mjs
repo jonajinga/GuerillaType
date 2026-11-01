@@ -22,7 +22,7 @@ function untouched(over = {}) {
   return {
     id: uuid(), name: "Default", createdAt: "2026-01-01T00:00:00.000Z",
     settings: {}, preferences: {},
-    lifetime: { sessions: 0 }, sessions: [], lessonBests: {}, lessonResults: [], modeBests: {}, challengeBests: {},
+    lifetime: { sessions: 0 }, sessions: [], lessonBests: {}, lessonResults: [], testBests: {}, challengeBests: {},
     missedWords: {}, perKey: {}, collections: [], bookProgress: {}, corpusProgress: {},
     gameStats: { rounds: 0, highScore: 0 },
     ...over,
@@ -99,7 +99,7 @@ test("empty means nobody did anything, not just that nobody finished a test", ()
     { sessions: [{ id: "s" }] },
     { lessonBests: { 3: { wpm: 40 } } },
     { lessonResults: [{ id: "r" }] },
-    { modeBests: { "time:30": { wpm: 50 } } },
+    { testBests: { "time:30|en-1k|-|standard|qwerty": { wpm: 50, at: "2026-01-02T00:00:00Z" } } },
     { challengeBests: { sprint: { wpm: 50 } } },
     { missedWords: { the: { n: 1 } } },
     { perKey: { a: { n: 4 } } },
@@ -243,6 +243,9 @@ test("lastActivity finds the latest thing that happened, wherever it is recorded
   // A game played later than everything else is the latest activity.
   const g = { ...p, gameStats: { byMode: { snake: { highScore: 9, rounds: 1, lastPlayedAt: "2026-05-02T00:00:00.000Z" } } } };
   assert.equal(lastActivity(g), "2026-05-02T00:00:00.000Z");
+  // A personal best set later still is later still (testBests, schema 7).
+  const t = { ...g, testBests: { "words:25|en-1k|-|standard|qwerty": { wpm: 60, at: "2026-05-09T00:00:00.000Z" } } };
+  assert.equal(lastActivity(t), "2026-05-09T00:00:00.000Z");
   assert.equal(lastActivity(null), "");
 });
 

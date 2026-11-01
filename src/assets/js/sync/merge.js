@@ -403,7 +403,11 @@ export function toBlob(profile, deviceId, nowIso) {
     preferencesAt: without(p.preferencesAt, DEVICE_PREFERENCES),
 
     own: ownOf(p),
-    best: { bestWpm: num(p.lifetime && p.lifetime.bestWpm), bestAccuracy: num(p.lifetime && p.lifetime.bestAccuracy) },
+    /* The lifetime best of counted tests (engine/test-rules.js). The
+       old `best` (bestWpm, bestAccuracy, set by any run) is no longer
+       sent, and a blob that still carries it is not read: schema 7
+       removed those bests for everyone. */
+    testBest: { wpm: num(p.lifetime && p.lifetime.bestTestWpm), acc: num(p.lifetime && p.lifetime.bestTestAcc) },
 
     modelEpoch: p.modelEpoch || null,
     modelAt: p.modelAt || null,
@@ -413,7 +417,7 @@ export function toBlob(profile, deviceId, nowIso) {
     missedWordsPeak: num(p.missedWordsPeak),
 
     sessions: arr(p.sessions),
-    modeBests: obj(p.modeBests),
+    testBests: obj(p.testBests),
     challengeBests: obj(p.challengeBests),
     lessonBests: obj(p.lessonBests),
     achievements: arr(p.achievements),
@@ -526,7 +530,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
   /* A backup is the person's own file, so its missed words come whole:
      toBlob() leaves out the ones from their own texts, which is right for
      a blob that goes to the server but drops them from a restore. */
-  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), best: { bestWpm: num(obj(I.lifetime).bestWpm), bestAccuracy: num(obj(I.lifetime).bestAccuracy) }, missedWords: obj(I.missedWords) };
+  const snapshot = { ...toBlob({ ...I, sync: undefined }, "(backup file)"), missedWords: obj(I.missedWords) };
   const remotes = [snapshot];
   const epoch = latestEpoch(L, remotes);
   const localStale = str(L.modelEpoch) < epoch;
@@ -569,14 +573,21 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   const resets = mergeResets(L.resets, ...remotes.map((r) => r.resets));
   const current = (r) => str(r.modelEpoch) === epoch;
 
-  /* lifetime: bests are the best anywhere; the streak is recomputed. */
+  /* lifetime: the bests of counted tests are the best anywhere; the
+     streak is recomputed. The old lifetime bests (bestWpm and
+     bestAccuracy, which any run could set) were removed for everyone in
+     schema 7 (storage.js): a device still on an older build may send
+     them in `best`, or have written them here itself, and the fold
+     drops them rather than bring them back. */
   const lifetime = { ...obj(P.lifetime) };
   for (const r of remotes) {
-    lifetime.bestWpm = max(lifetime.bestWpm, obj(r.best).bestWpm);
-    lifetime.bestAccuracy = max(lifetime.bestAccuracy, obj(r.best).bestAccuracy);
+    lifetime.bestTestWpm = max(lifetime.bestTestWpm, obj(r.testBest).wpm);
+    lifetime.bestTestAcc = max(lifetime.bestTestAcc, obj(r.testBest).acc);
   }
-  lifetime.bestWpm = num(lifetime.bestWpm);
-  lifetime.bestAccuracy = num(lifetime.bestAccuracy);
+  lifetime.bestTestWpm = num(lifetime.bestTestWpm);
+  lifetime.bestTestAcc = num(lifetime.bestTestAcc);
+  delete lifetime.bestWpm;
+  delete lifetime.bestAccuracy;
   Object.assign(lifetime, recomputeStreak(P.daily));
   P.lifetime = lifetime;
 
@@ -638,7 +649,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   /* ---- 3. best / union ---- */
   let sessions = arr(L.sessions);
   let lessonResults = arr(L.lessonResults);
-  let modeBests = obj(L.modeBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
+  let testBests = obj(L.testBests), challengeBests = obj(L.challengeBests), lessonBests = obj(L.lessonBests);
   let achievements = arr(L.achievements);
   let achievementDates = obj(L.achievementDates);
   /* Resets are applied to EACH side before the better record is chosen,
@@ -654,7 +665,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   for (const r of remotes) {
     sessions = unionById(sessions, r.sessions, "id", Infinity);
     lessonResults = unionById(lessonResults, r.lessonResults, "sessionId", Infinity);
-    modeBests = maxByField(modeBests, r.modeBests);
+    /* Personal bests per setup: the faster whole run per key. An old
+       device's modeBests are not read (schema 7 removed them). */
+    testBests = maxByField(testBests, r.testBests);
     challengeBests = maxByField(challengeBests, r.challengeBests);
     lessonBests = maxByField(lessonBests, r.lessonBests);
     achievements = unionSet(achievements, r.achievements);
@@ -669,7 +682,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.sessions = unionById(sessions, [], "id", SESSIONS_CAP);
   P.lessonResults = unionById(lessonResults, [], "sessionId", LESSON_RESULTS_CAP);
   P.sessionsByLesson = indexByLesson(P.lessonResults);
-  P.modeBests = modeBests;
+  P.testBests = testBests;
+  delete P.modeBests;
   P.challengeBests = challengeBests;
   P.lessonBests = lessonBests;
   P.achievements = achievements.filter((a) => typeof a === "string").sort();

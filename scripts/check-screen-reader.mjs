@@ -29,6 +29,10 @@
      M. The home page is the same test (plans/app.md, decision 13),
         read the same way, and the next test is described before its
         first key.
+     N. Test rules (1 November 2026): the button's name says the rule
+        level it shows, the dialog is named, each group of choices is a
+        named group, and every switch, choice and number reads its own
+        name.
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
@@ -269,6 +273,31 @@ if (!B) {
     const t2 = await surfaceText();
     s = await sr();
     chk(t2 !== homeText && s.words === `Type: ${words(t2)[0]}. Next: ${words(t2)[1]}.`, "the next test is described before its first key", JSON.stringify(s.words));
+  }
+
+  console.log("\nN. Test rules, as a screen reader meets it");
+  {
+    await page.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    const button = page.getByRole("button", { name: "Test rules: standard" });
+    chk(await button.count() === 1 && await button.getAttribute("aria-haspopup") === "dialog", "the rules button is named for what it shows, and says it opens a dialog");
+    await button.click();
+    const dialog = page.getByRole("dialog", { name: "Test rules" });
+    chk(await dialog.count() === 1 && await dialog.isVisible(), "the dialog it opens is named Test rules");
+    const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
+    chk(/^These rules are standard\.$/.test(desc.trim()), "and is described by the level in force", desc.trim());
+    const groups = [];
+    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g }).count()]);
+    chk(groups.every(([, n]) => n === 1), "each set of choices is a named group", JSON.stringify(groups));
+    const named = [];
+    for (const [role, name] of [["checkbox", /^Forgive errors/], ["checkbox", /^Space skips words/], ["checkbox", /^Ignore capitalization/], ["checkbox", /^Skip punctuation/], ["checkbox", /^Lazy mode/], ["checkbox", /^Strict space/],
+      ["radio", "Normal"], ["radio", /^Expert/], ["radio", /^Master/], ["radio", "Type past them"], ["radio", /^Fix each word/], ["radio", /^Fix each letter/],
+      ["radio", "Allowed"], ["radio", /^Only within the word/], ["radio", "None"], ["spinbutton", "Speed (wpm)"], ["spinbutton", "Accuracy (%)"], ["spinbutton", "Burst (wpm)"]]) {
+      named.push([String(name), await dialog.getByRole(role, { name }).count()]);
+    }
+    chk(named.every(([, n]) => n === 1), "every switch, choice and number reads its own name", JSON.stringify(named.filter(([, n]) => n !== 1)));
+    chk(await dialog.getByRole("button", { name: "Close" }).count() === 1, "and Close is a named button");
+    await page.keyboard.press("Escape");
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

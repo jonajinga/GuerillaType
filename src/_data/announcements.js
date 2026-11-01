@@ -30,6 +30,17 @@ const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
 
 const ANNOUNCEMENTS = [
   {
+    id: "a-test-of-its-own",
+    date: "2026-11-01T12:00:00.000Z",
+    title: "A test of its own, and personal bests that start fresh",
+    body: [
+      "GuerillaType now has a test of its own. A test is a timed, word or quote test chosen in the mode bar above the text. Everything else is practice: zen, adaptive, lessons, drills, challenges, books, your texts, poems, idioms, parables, Practice my mistakes, and Type this test on a shared run's page. Practice is saved and counts toward your stats, XP and streak as before, but it never sets a personal best.",
+      "A test sets a personal best only when you type it to its end and it is at least 15 seconds or 10 words long. A quote may be any length. A test you end early is still saved, but it sets no best, and neither does a test you pause, a timed test with no key in its last 5 seconds, or Repeat, which types the same words again. When a test sets no best, its results card says why.",
+      "Each setup now keeps its own best: the length of the test, its word list, punctuation and numbers, its rules and your keyboard layout. The rules are one word, shown after the word list: standard; assisted, when an assist such as forgive errors is on; expert; or master. Press that word to change them. Each quote also keeps a best of its own, which a Repeat may set, since typing the same quote again is how you beat your time on it. The address carries the word list and the extras too, so a link opens the same test.",
+      "I removed every personal best kept before today, for every profile, and bests start fresh. The old ones were kept by mode and length alone, so a 60-second test on any word list, with any assist, shared one best. And runs that were not tests could set them: a 60-second test ended after six seconds was called a new 60-second best. They could not be sorted into the new bests, because their word lists, extras and rules were never kept. Your runs, achievements, lesson and challenge bests, XP and streak are all still here.",
+    ],
+  },
+  {
     id: "new-look-and-a-visitors-drill",
     date: "2026-11-01",
     title: "A new look, four menus, and a drill from a visitor",

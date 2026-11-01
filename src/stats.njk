@@ -193,9 +193,15 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <div id="achievements-grid" class="achievements-grid"></div>
 </section>
 
-<section class="stats-section">
-  <div class="stats-section__title"><h2>Personal bests by mode</h2></div>
+{# Not "personal-bests": auto-toc.js gives the <h2>Personal bests</h2>
+   that id, as with History below. #}
+<section class="stats-section" id="personal-bests-section">
+  <div class="stats-section__title"><h2>Personal bests</h2></div>
+  <p class="stats-section__lede">One for each setup of a timed, word or quote test: its length, word list, punctuation and numbers, rules and keyboard layout. Each quote keeps one of its own too. The guide says <a href="/guide/#tests-and-practice">which runs set a best</a>.</p>
   <div id="mode-bests" class="mode-bests"></div>
+  {#- The names of the word lists and keyboard layouts, so a best can be
+      named in words (pages/stats-boot.js). -#}
+  <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlists %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
 </section>
 
 {# Not "history": auto-toc.js gives the <h2>History</h2> that id, and two

@@ -45,6 +45,7 @@ import { excerptOf } from "../share/result-link.js";
 import { get as getReplay, list as listReplays, idbSupported, KEEP as REPLAYS_KEPT } from "../engine/replay-store.js";
 import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
+import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 
 const profile = getActive();
 const lt = profile.lifetime || {};
@@ -65,8 +66,10 @@ if (printProfileEl && profile.name) {
 
 // Tiles
 $('[data-tile="sessions"]').textContent = sessionCount;
-$('[data-tile="bestWpm"]').textContent = Math.round(lt.bestWpm || 0);
-$('[data-tile="bestAcc"]').textContent = Math.round(lt.bestAccuracy || 0) + "%";
+/* The fastest counted test, and the best accuracy of one
+   (engine/test-rules.js); schema 7 removed the old lifetime bests. */
+$('[data-tile="bestWpm"]').textContent = Math.round(lifetimeBest(profile).wpm);
+$('[data-tile="bestAcc"]').textContent = Math.round(lifetimeBest(profile).acc) + "%";
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
 $('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
@@ -473,42 +476,70 @@ grid.innerHTML = catalog.map((a) => {
   `;
 }).join("");
 
-// ── Mode bests ──────────────────────────────────────────────────
-const mb = $("#mode-bests");
-const bests = profile.modeBests || {};
-const keys = Object.keys(bests).sort();
-if (!keys.length) {
-  mb.classList.add("stats-empty");
-  mb.innerHTML = "Personal bests appear here after you finish a test in any mode.";
-} else {
-  mb.innerHTML = keys.map((k) => {
-    const b = bests[k];
-    const [mode, key] = k.split(":");
-    const label = formatModeKey(mode, key);
-    return `
-      <div class="mode-best">
-        <div class="mode-best__label">${htmlEscape(label)}</div>
-        <div class="mode-best__values">
-          <span class="mode-best__wpm">${Math.round(b.wpm)}<small>wpm</small></span>
-          <span class="mode-best__acc">${Math.round(b.acc)}<small>%</small></span>
-        </div>
-        <div class="mode-best__date">${new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</div>
-      </div>
-    `;
-  }).join("");
-}
-
-/* A best is keyed "<mode>:<length>" for the modes with a length and
-   "<mode>:total" for the rest (session-recorder.js, bestKey), so any
-   mode without a length, book, idiom, poem and parable included, reads
-   as its name and nothing else. */
-function formatModeKey(mode, key) {
-  if (mode === "time") return `Time · ${key}s`;
-  if (mode === "words") return `Words · ${key}`;
-  if (mode === "quote") return `Quote · ${key}`;
-  if (mode === "custom") return "Your texts";
-  if (key === "total" || !key) return modeName(mode);
-  return `${modeName(mode)} · ${key}`;
+// ── Personal bests ──────────────────────────────────────────────
+/* One for each setup a counted test was typed under (profile.testBests,
+   engine/test-rules.js), grouped by kind and ordered by length (15
+   seconds before 120), each named in words: "60 seconds · English 1k ·
+   punctuation · assisted". Under Quotes come the bests of single
+   quotes too (keys "qid:..."), each named by its first words and its
+   author, since a quote's best is about that text. The layout is named
+   only when the bests are on more than one. The old mode bests were
+   removed for everyone in schema 7 and are not read. */
+{
+  const mb = $("#mode-bests");
+  let names = { lists: {}, layouts: {} };
+  try { names = JSON.parse(document.getElementById("mode-bests-names").textContent) || names; } catch {}
+  const valid = (b) => b && typeof b === "object" && Number.isFinite(Number(b.wpm));
+  const entries = Object.entries(profile.testBests || {});
+  const rows = entries
+    .map(([key, b]) => ({ key, b, s: parseTestKey(key) }))
+    .filter((r) => r.s && valid(r.b));
+  const qrows = entries
+    .map(([key, b]) => ({ key, b, s: parseQuoteKey(key) }))
+    .filter((r) => r.s && valid(r.b));
+  if (!rows.length && !qrows.length) {
+    mb.classList.add("stats-empty");
+    mb.textContent = "No personal bests yet. Type a test of 15 seconds or 10 words or more to its end, without a pause, and its best appears here.";
+  } else {
+    const twoLayouts = new Set([...rows, ...qrows].map((r) => r.s.layout)).size > 1;
+    const layoutName = (id) => (names.layouts && names.layouts[id]) || id;
+    const label = (s) => setupWords(s, {
+      listName: (id) => (names.lists && names.lists[id]) || id,
+      layout: twoLayouts,
+      layoutName,
+    });
+    const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : Number(s.length));
+    const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
+    const card = ({ key, b, name }) => {
+      const more = [num(b.raw) != null ? `raw ${num(b.raw)} wpm` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      return `
+        <div class="mode-best" data-best-key="${htmlEscape(key)}">
+          <div class="mode-best__label">${htmlEscape(name)}</div>
+          <div class="mode-best__values">
+            <span class="mode-best__wpm">${num(b.wpm)}<small>wpm</small></span>
+            <span class="mode-best__acc">${num(b.acc)}<small>%</small></span>
+          </div>
+          ${more ? `<div class="mode-best__more">${more}</div>` : ""}
+          ${when ? `<div class="mode-best__date">${htmlEscape(when)}</div>` : ""}
+        </div>`;
+    };
+    const byQuote = qrows
+      .map((r) => ({ ...r, name: quoteBestWords(r.b, r.s, { layout: twoLayouts, layoutName }) }))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+    const KINDS = [["time", "Timed tests"], ["words", "Word tests"], ["quote", "Quotes"]];
+    mb.innerHTML = KINDS.map(([mode, title]) => {
+      const group = rows.filter((r) => r.s.mode === mode)
+        .map((r) => ({ ...r, name: label(r.s) }))
+        .sort((a, b) => size(a.s) - size(b.s) || a.name.localeCompare(b.name));
+      const quotes = mode === "quote" ? byQuote : [];
+      if (!group.length && !quotes.length) return "";
+      return `<div class="mode-bests__group" data-kind="${mode}"><h3 class="mode-bests__kind">${title}</h3>`
+        + (group.length ? `<div class="mode-bests__list">${group.map(card).join("")}</div>` : "")
+        + (quotes.length ? `<h4 class="mode-bests__sub">By quote</h4><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
+        + `</div>`;
+    }).join("");
+  }
 }
 
 // ── History: every stored session, filtered, sorted, exported ─────

@@ -19,7 +19,7 @@ export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /* What follows a person and what stays with a browser.
 
@@ -173,6 +173,7 @@ const STEPS = [
   [4, () => migrateV3ToV4()],
   [5, () => migrateV4ToV5()],
   [6, () => migrateV5ToV6()],
+  [7, () => migrateV6ToV7()],
 ];
 export function migrate() {
   const meta = getMeta();
@@ -188,6 +189,54 @@ export function migrate() {
     if (to < SCHEMA_VERSION) setMeta({ version: to, migratedAt: new Date().toISOString() });
   }
   setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+}
+
+/* v6 -> v7: old personal bests are removed, and bests start fresh.
+
+   The owner's decision of 1 November 2026 (plans/parity.md, section 7).
+   The old bests were kept by mode and length only (profile.modeBests,
+   "time:60"), and runs that were not tests could set them: a test ended
+   after six seconds, a repeat, a challenge, a link. The lifetime best
+   speed and best accuracy (lifetime.bestWpm, bestAccuracy) came from
+   any run at all. None of them can be sorted into the new bests, which
+   are kept per setup (engine/test-rules.js), because their word list,
+   extras and rules were never stored. So all three go, for every
+   profile, and testBests starts empty, to be filled by counted tests
+   from here on; lifetime.bestTestWpm and bestTestAcc start at 0.
+
+   Nothing else is touched: the runs themselves stay, and so do the
+   bests that belong to practice (lessonBests, challengeBests), every
+   achievement already earned, XP and streaks. Written with setItem, not
+   write(), so a refused write throws and the marker stays at 6 for the
+   next load to try again. */
+function migrateV6ToV7() {
+  const raw = localStorage.getItem(KEY_PROFILES);
+  if (!raw) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    clearOldBests(p);
+    p.version = 7;
+  }
+  localStorage.setItem(KEY_PROFILES, JSON.stringify(ps));
+}
+
+/* The removal itself, for one profile, shared with an imported backup
+   (profiles.js upgradeProfile) and the sync fold (sync/merge.js), so a
+   file or a device that still has the old bests cannot bring them back. */
+export function clearOldBests(p) {
+  if (!p || typeof p !== "object") return p;
+  delete p.modeBests;
+  if (p.lifetime && typeof p.lifetime === "object") {
+    delete p.lifetime.bestWpm;
+    delete p.lifetime.bestAccuracy;
+    if (typeof p.lifetime.bestTestWpm !== "number") p.lifetime.bestTestWpm = 0;
+    if (typeof p.lifetime.bestTestAcc !== "number") p.lifetime.bestTestAcc = 0;
+  }
+  if (!p.testBests || typeof p.testBests !== "object" || Array.isArray(p.testBests)) p.testBests = {};
+  return p;
 }
 
 /* v5 -> v6: what belongs to the person moves into the profile.

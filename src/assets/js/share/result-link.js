@@ -171,7 +171,10 @@ export function buildQuery(ctx) {
   if (lay && Object.prototype.hasOwnProperty.call(LAYOUTS, lay)) p.set("lay", lay);
 
   /* 2 beats 1: a lifetime best is the one worth the badge. */
-  if (meta.newOverallBest) p.set("pb", "2");
+  /* One badge now, "New personal best" for the run's setup (meta.newBest,
+     engine/session-recorder.js), written as 2. A run stored before keeps
+     the flags it was given, so its link comes out as it always did. */
+  if (meta.newBest || meta.newOverallBest) p.set("pb", "2");
   else if (meta.newModeBest) p.set("pb", "1");
 
   if (result._challenge) p.set("ok", result._challenge.passed ? "1" : "0");
