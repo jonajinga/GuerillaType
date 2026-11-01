@@ -118,7 +118,8 @@
     "sync-e2e": "node scripts/check-sync-e2e.mjs",
     "support-copy": "node scripts/check-support-copy.mjs",
     "own-text-words": "node scripts/check-own-text-words.mjs",
-    "sync-engine": "node scripts/check-sync-engine.mjs"
+    "sync-engine": "node scripts/check-sync-engine.mjs",
+    "tooltips": "node scripts/check-tooltips.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

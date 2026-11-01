@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A drill from a visitor, an inbox you can find, and tooltips for a touch screen (2026-11-01)
+
+- A new drill, Top right, suggested by a visitor through the contact page: the symbols at the top right of the keyboard, nearly all under the right ring finger and pinky. Its words are the visitor's, as sent.
+- A new announcement in the inbox says what has changed since the inbox opened, and names the new drill.
+- On a phone, the dot for an unread announcement is on Menu, not You: You opens the stats page, which has no way to the inbox, and the Inbox is in the menu. The menu now starts with a line, "1 new announcement in your inbox", that opens it. Where the bottom bar is not showing, the header's Menu button carries the dot. On a computer the dot stays on You.
+- On a touch screen a tap opens a tooltip. It used to need a half-second hold and vanished as the finger lifted, under the finger. Now it opens larger, with an outline and an X, marks the thing it explains, and stays up until the X, a tap anywhere else, Escape or another tooltip closes it. Scrolling leaves it open.
+- On a touch screen, buttons, links and form fields show no tooltip, since a tap on them does something else and their label already says what they do, and no tooltip opens while a test is under way. With a mouse or a keyboard, Escape now puts away a tooltip; nothing else changes there.
+
 ## A word-list menu like the header's, keys that show why they slowed you, and no Full screen (2026-11-01)
 
 - The word-list menu in the test bar opens as a panel like the header's menus: a tinted panel, small grey group names, rows that fill on hover, and the chosen list in bold. It keeps the keyboard, typing to jump, and a phone's own picker where the browser has no customizable menu.

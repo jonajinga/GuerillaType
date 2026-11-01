@@ -87,7 +87,7 @@ Test by hand with NVDA and JAWS on Windows, VoiceOver on macOS and iOS, and Talk
 5. **Set a text floor.** No text below 13 px anywhere, and no text meant for reading below 16 px. Bring the 170 small sizes up to it, and add the floor to the design plan's lint.
 6. **Add comfort settings**: line spacing, letter spacing and word spacing on the typing surface; a switch that stops the caret blinking; and a site-wide text size. The site must also survive the text-spacing test (WCAG 1.4.12) without clipping.
 7. **Reflow at 400 percent zoom.** At 320 by 256 pixels the practice page must still show the line being typed: the sticky toolbar collapses, and the on-screen keyboard moves out of the way.
-8. **Fix tooltips**: Escape dismisses them, the pointer can move onto them, and the library is served from the site at a fixed version rather than from a third-party address at a floating one.
+8. **Fix tooltips**: Escape dismisses them, the pointer can move onto them, and the library is served from the site at a fixed version rather than from a third-party address at a floating one. The library has been served from the site since 31 October. On a touch screen (1 November) a tap opens a tooltip that stays until its X, a tap elsewhere, Escape or another tooltip closes it, which meets 1.4.13's dismissible and persistent for touch; Escape now puts away any tooltip, however it was opened. `check-tooltips` pins both. Moving the mouse onto a tooltip is still to do.
 9. **Make messages last.** Error toasts stay until dismissed, and every live region exists, empty, when the page loads.
 
 ### Phase 4. Structure and names

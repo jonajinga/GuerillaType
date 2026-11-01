@@ -9,7 +9,19 @@
    them all, then rescanning the whole page on every change the charts
    made, held a phone's main thread for about 200 ms of every visit
    (plans/app.md, Lighthouse). The library itself loads when the page
-   is idle, or at once if someone reaches for a tooltip first. */
+   is idle, or at once if someone reaches for a tooltip first.
+
+   On a phone or tablet (since 1 November 2026, the owner's request): a
+   tap opens a tooltip, not a 500 ms hold that vanished as the finger
+   lifted. It opens larger and outlined, with its element marked, and
+   it stays up until its X, a tap anywhere else, Escape or another
+   tooltip closes it; scrolling leaves it open. Tooltips are off on a
+   touch screen where they get in the way: on buttons, links and form
+   fields, whose tap does something else and whose label already says
+   what they do, and while a test is under way. A control whose only job
+   is its tooltip can ask for it with data-tip-touch. */
+
+import { icon } from "./util/icons.js";
 
 const TIPPY_CDN = "/assets/vendor/tippy-6.3.7/tippy.js";
 
@@ -64,6 +76,31 @@ function stripTags(s) {
   return String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+/* How a tooltip behaves for a mouse and a keyboard. Tippy itself never
+   shows one on a touch screen (touch: false): a tap is handled below. */
+function baseProps(el) {
+  return {
+    content: el.getAttribute("data-tip") || "",
+    allowHTML: true,
+    // Per-element placement override via data-tip-placement="bottom"
+    // (or "left" / "right"). Falls back to "top" -- the editorial default.
+    placement: el.getAttribute("data-tip-placement") || "top",
+    arrow: true,
+    theme: "guerilla",
+    trigger: "mouseenter focus",
+    delay: [80, 60],
+    duration: [120, 80],
+    maxWidth: 280,
+    offset: [0, 8],
+    interactive: false,
+    hideOnClick: true,
+    appendTo: () => document.body,
+    touch: false,
+    aria: { content: "describedby", expanded: "auto" },
+    onHidden() {},
+  };
+}
+
 function bindElement(el) {
   if (!_tippy || el.dataset._tipBound === "1") return;
   el.dataset._tipBound = "1";
@@ -72,31 +109,8 @@ function bindElement(el) {
   const t = el.getAttribute("title");
   if (t && !el.getAttribute("data-tip")) el.setAttribute("data-tip", t);
   if (t) el.removeAttribute("title");
-  const content = el.getAttribute("data-tip");
-  if (!content) return;
-  // Per-element placement override via data-tip-placement="bottom"
-  // (or "left" / "right"). Falls back to "top" -- the editorial default.
-  const placement = el.getAttribute("data-tip-placement") || "top";
-  _tippy(el, {
-    content,
-    allowHTML: true,
-    placement,
-    arrow: true,
-    theme: "guerilla",
-    delay: [80, 60],
-    duration: [120, 80],
-    maxWidth: 280,
-    offset: [0, 8],
-    interactive: false,
-    appendTo: () => document.body,
-    // Touch devices: only show after a 500 ms hold, and hide the
-    // moment the user stops holding. Without this, every tap on a
-    // tooltip-bound element fires the tooltip *and* the underlying
-    // click handler -- which on mobile causes flicker, reads as a
-    // misfire, and blocks the user's actual tap target. The "hold"
-    // mode mirrors how Android long-press shows tooltips natively.
-    touch: ["hold", 500],
-  });
+  if (!el.getAttribute("data-tip")) return;
+  _tippy(el, baseProps(el));
 }
 
 const TARGET = "[data-tip], [title]";
@@ -114,38 +128,136 @@ function giveNativeTitle(el) {
   if (el.dataset.tip && !el.hasAttribute("title")) el.setAttribute("title", stripTags(el.dataset.tip));
 }
 
+/* What the last press was made with. A tap brings a pointerover and a
+   focus of its own; those belong to the tap, handled by onTap. */
+let lastPointer = "mouse";
+document.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType || "mouse"; }, { capture: true, passive: true });
+/* Escape puts away any tooltip that is showing, tapped, pointed at or
+   focused (WCAG 1.4.13); it shows again on the next point or focus. */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (openTip) closeTouchTip();
+    document.querySelectorAll("[data-tippy-root]").forEach((r) => {
+      const inst = r._tippy;
+      if (inst && inst.state && inst.state.isVisible) inst.hide();
+    });
+  }
+  if (e.key === "Tab") lastPointer = "keyboard";
+}, true);
+const byTouch = () => lastPointer === "touch";
+
 function onInterest(e) {
+  if (e.type === "pointerover" ? e.pointerType === "touch" : byTouch()) return;
   const el = targetOf(e.target);
   if (!el || el.dataset._tipBound === "1") return;
-  const touch = e.type === "touchstart";
   const go = (mod) => {
     if (!mod) { giveNativeTitle(el); return; }
     bindElement(el);
     const inst = el._tippy;
-    if (!inst) return;
-    if (touch) holdToShow(el, inst);
-    else setTimeout(() => { if (stillWanted(el)) inst.show(); }, 80);
+    if (inst) setTimeout(() => { if (stillWanted(el)) inst.show(); }, 80);
   };
   if (_tippy) go(_tippy);
   else loadTippy().then(go);
 }
-/* The first touch on an element arrives before its tooltip exists, so
-   Tippy's own "hold for 500 ms" cannot see it. Do the same here, once;
-   from then on Tippy handles the touches itself. */
-function holdToShow(el, inst) {
-  let timer = setTimeout(() => { timer = null; inst.show(); }, 500);
-  const end = () => {
-    if (timer) clearTimeout(timer); else inst.hide();
-    el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end); el.removeEventListener("touchmove", end);
+
+/* ---- A touch screen: tap to open, an X to close ---- */
+
+/* A tap on one of these does something of its own, and its label says
+   what: no tooltip on a touch screen, unless it asks with data-tip-touch. */
+const CONTROL = 'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"], [role^="menuitem"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [role="slider"], [contenteditable=""], [contenteditable="true"], [onclick]';
+
+let openTip = null;       // { el, inst } while a tapped tooltip is up
+let gone = null;          // watches for its element leaving the page
+
+function touchAllowed(el, target) {
+  if (!el || !el.getAttribute("data-tip") && !el.getAttribute("title")) return false;
+  if (document.body && document.body.hasAttribute("data-running")) return false;
+  if (el.hasAttribute("data-tip-touch")) return true;
+  return !(target.closest && target.closest(CONTROL));
+}
+
+function touchProps(el) {
+  const box = document.createElement("div");
+  box.className = "tip-touch";
+  const text = document.createElement("div");
+  text.className = "tip-touch__text";
+  text.innerHTML = el.getAttribute("data-tip") || "";
+  const x = document.createElement("button");
+  x.type = "button";
+  x.className = "tip-touch__close";
+  x.setAttribute("aria-label", "Close");
+  x.innerHTML = icon("x");
+  x.addEventListener("click", (ev) => { ev.stopPropagation(); closeTouchTip(); });
+  box.append(text, x);
+  return {
+    content: box,
+    trigger: "manual",
+    touch: true,
+    interactive: true,
+    hideOnClick: false,
+    theme: "guerilla touch",
+    delay: 0,
+    duration: [160, 100],
+    maxWidth: Math.min(320, Math.max(200, window.innerWidth - 24)),
+    offset: [0, 10],
+    aria: { content: "describedby", expanded: false },
+    popperOptions: {
+      modifiers: [
+        { name: "preventOverflow", options: { padding: 12 } },
+        { name: "flip", options: { padding: 12 } },
+      ],
+    },
+    // Back to the mouse and keyboard behavior once it has closed.
+    onHidden(inst) { inst.setProps(baseProps(el)); },
   };
-  el.addEventListener("touchend", end, { passive: true });
-  el.addEventListener("touchcancel", end, { passive: true });
-  el.addEventListener("touchmove", end, { passive: true });
+}
+
+function closeTouchTip() {
+  if (!openTip) return;
+  const { el, inst } = openTip;
+  openTip = null;
+  if (gone) { gone.disconnect(); gone = null; }
+  el.removeAttribute("data-tip-open");
+  try { inst.hide(); } catch {}
+}
+
+async function showTouchTip(el) {
+  const mod = _tippy || await loadTippy();
+  if (!mod || !el.isConnected) return;
+  bindElement(el);
+  const inst = el._tippy;
+  if (!inst) return;
+  if (openTip) closeTouchTip();
+  inst.setProps(touchProps(el));
+  el.setAttribute("data-tip-open", "");
+  openTip = { el, inst };
+  // Its element can be redrawn away (a results card replaced, a chart
+  // drawn again); the tooltip goes with it.
+  gone = new MutationObserver(() => { if (openTip && !openTip.el.isConnected) closeTouchTip(); });
+  gone.observe(document.body, { childList: true, subtree: true });
+  inst.show();
+}
+
+function onTap(e) {
+  if (!byTouch()) return;
+  const target = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+  if (!target) return;
+  // Inside the open tooltip: its X closes it, and the rest leaves it be.
+  if (target.closest("[data-tippy-root]")) return;
+  const el = targetOf(target);
+  const wanted = touchAllowed(el, target);
+  if (openTip) {
+    const same = openTip.el === el;
+    closeTouchTip();
+    if (same) return;
+  }
+  if (wanted) showTouchTip(el);
 }
 
 document.addEventListener("pointerover", onInterest, { passive: true });
 document.addEventListener("focusin", onInterest);
-document.addEventListener("touchstart", onInterest, { passive: true });
+document.addEventListener("click", onTap, true);
+addEventListener("pagehide", closeTouchTip);
 
 /* Load the library once the page has nothing better to do, so the first
    tooltip shows without a wait; a page that refuses outside scripts, or
@@ -162,6 +274,7 @@ else if (document.querySelector(TARGET)) {
 }
 
 window.tippyHide = function () {
+  closeTouchTip();
   if (!_tippy) return;
   document.querySelectorAll("[data-tippy-root]").forEach((el) => {
     const inst = el._tippy;
