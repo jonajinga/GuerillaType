@@ -214,12 +214,23 @@
     </div>
 
     <div class="test-bar__actions" role="group" aria-label="Test actions">
+      {#- Pause and End test, in a phone's header while a run is going
+          (plans/parity.md, section 11, item 3): the mode button gives way
+          to them, beside Restart, and they go again when the run ends
+          (test-bar.css shows them; nothing else in the row moves). They
+          call what Pause and End test in More call: window.ttPause, and
+          the stop wiring every [data-tt-stop] gets (practice-boot.js). -#}
+      <button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button>
+      <button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test">{% inlineSvg "square" %}</button>
       <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
       <div class="test-bar__more">
         <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
         {# The rest of what a test can do (decision 17), as a menu:
-           Up and Down move, Escape closes, a choice closes it. #}
+           Up and Down move, Escape closes, a choice closes it. Two
+           columns from 640 px: what a test can do, then Quick settings
+           (plans/parity.md, section 11, item 5); one on a phone. #}
         <div class="more-menu" id="tt-more-menu" role="menu" aria-labelledby="tt-more" hidden>
+          <div class="more-menu__col more-menu__col--main" role="none">
           <button type="button" class="more-menu__item" role="menuitem" id="tt-pause" tabindex="-1" onclick="window.ttPause && window.ttPause()" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best.">
             <span class="more-menu__icon more-menu__icon--pause">{% inlineSvg "pause" %}</span><span class="more-menu__icon more-menu__icon--resume">{% inlineSvg "play" %}</span>
             <span class="more-menu__label">Pause</span>
@@ -253,14 +264,49 @@
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
             <span class="more-menu__label">Typing settings</span>
           </a>
-          <button type="button" class="more-menu__item" role="menuitem" id="tt-help" tabindex="-1" onclick="window.openInfoModal && window.openInfoModal('practice')">
-            <span class="more-menu__icon">{% inlineSvg "circle-question-mark" %}</span>
-            <span class="more-menu__label">How it works</span>
-          </button>
+          {#- The guide, where the help window was (plans/parity.md, section
+              11, item 4). The ? key lists the keyboard shortcuts. -#}
+          <a class="more-menu__item" role="menuitem" id="tt-guide" href="/guide/" tabindex="-1">
+            <span class="more-menu__icon">{% inlineSvg "book-open" %}</span>
+            <span class="more-menu__label">Guide</span>
+          </a>
           <button type="button" class="more-menu__item" role="menuitem" id="tt-feedback" tabindex="-1" onclick="window.openFeedbackModal && window.openFeedbackModal()">
             <span class="more-menu__icon">{% inlineSvg "message-square" %}</span>
             <span class="more-menu__label">Send feedback</span>
           </button>
+          </div>
+          {#- Quick settings (plans/parity.md, section 11, item 5). Each item
+              opens a short list in its place, a submenu: Right, Enter or
+              Space opens it, Left or Escape closes it, and Escape again
+              closes the menu. The lists are drawn from the profile when
+              they open (quick-settings.js), and every choice writes the
+              setting Settings writes, through the same code. Not shown
+              while a run is going: a change of font, keyboard or readouts
+              would move the text under the person typing. -#}
+          {%- set quickSettings = [
+            { id: "theme", label: "Theme", icon: "palette" },
+            { id: "background", label: "Background picture", icon: "image" },
+            { id: "sound", label: "Key sound", icon: "volume-2" },
+            { id: "font", label: "Typing font and size", icon: "a-large-small" },
+            { id: "readouts", label: "Live readouts", icon: "gauge" },
+            { id: "keyboard", label: "On-screen keyboard", icon: "keyboard" },
+            { id: "look", label: "How the text looks", icon: "highlighter" },
+            { id: "pace", label: "Pace cursor", icon: "text-cursor" }
+          ] %}
+          <div class="more-menu__col more-menu__col--quick" id="tt-qs" role="group" aria-labelledby="tt-qs-title">
+            <span class="more-menu__heading" id="tt-qs-title" aria-hidden="true">Quick settings</span>
+            {%- for q in quickSettings %}
+            <div class="qs-item" role="none" data-qs-item="{{ q.id }}">
+              <button type="button" class="more-menu__item qs-item__open" role="menuitem" id="tt-qs-{{ q.id }}" tabindex="-1" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-qs-{{ q.id }}-list">
+                <span class="more-menu__icon qs-item__icon">{% inlineSvg q.icon %}</span>
+                <span class="more-menu__icon qs-item__back">{% inlineSvg "chevron-left" %}</span>
+                <span class="more-menu__label">{{ q.label }}</span>
+                <span class="qs-item__chev">{% inlineSvg "chevron-right" %}</span>
+              </button>
+              <div class="qs-panel" id="tt-qs-{{ q.id }}-list" role="menu" aria-labelledby="tt-qs-{{ q.id }}" hidden></div>
+            </div>
+            {%- endfor %}
+          </div>
         </div>
       </div>
     </div>

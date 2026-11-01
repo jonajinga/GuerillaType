@@ -1,0 +1,419 @@
+/* Quick settings, in the test's More menu (plans/parity.md, section 11,
+   item 5; the owner's decision of 1 November 2026).
+
+   Eight items, each a submenu that opens a short list in its own place,
+   so the menu stays short: Theme, Background picture, Key sound, Typing
+   font and size, Live readouts, On-screen keyboard, How the text looks
+   and Pace cursor. The markup of the eight is in
+   partials/practice/typing-shell.njk; each list is drawn here, from the
+   profile, when it opens, and drawn again after each choice, so it
+   always shows what is saved.
+
+   Every choice saves the very field the Settings page saves, with the
+   same kind of value, through the same code (util/pref-write.js, and
+   util/theme-choose.js for a theme), and is put on the page the way
+   Settings puts it on. Opening Settings afterwards shows the choice;
+   a choice made in Settings shows here the next time a list opens.
+
+   The menu pattern (WAI-ARIA menu button with submenus): on an item,
+   Right, Enter or Space opens its list and moves into it; in a list, Up
+   and Down move (Left and Right too, along a row of short choices),
+   Home and End go to the ends, Enter or Space chooses, and Left or
+   Escape goes back to the item. Escape there closes the menu, and Tab
+   closes it from anywhere (practice-boot.js, the More section).
+
+   While a run is going the group is not shown: a new font, keyboard or
+   set of readouts would move the text under the person typing, and the
+   menu has never been able to disturb a run. */
+
+import { getActive, liveSpeedOn } from "../profiles.js";
+import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
+import { chooseTheme } from "../util/theme-choose.js";
+import { isCustomThemeChoice } from "../util/custom-theme.js";
+import { favoriteThemes } from "../theme-auto.js";
+import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, backgroundById } from "../engine/backgrounds.js";
+import { SOUND_THEMES, playKey } from "../engine/sounds.js";
+import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
+import { icon } from "../util/icons.js";
+import { toast, htmlEscape } from "../util/dom.js";
+
+const prefs = () => ((getActive() || {}).preferences) || {};
+
+/* ---- the short lists ---- */
+
+/* How many favorites the Theme list shows; the rest are a press away
+   in Settings. */
+const MAX_FAVORITES = 8;
+/* Pictures besides the one in use. The list grows (engine/backgrounds.js),
+   and the rest are in Settings. */
+const PICTURES_SHOWN = 4;
+const SOUNDS_SHOWN = ["off", "click", "typewriter", "thock", "rec-mechanical"];
+const FONTS_SHOWN = ["jetbrains-mono", "fira-code", "roboto-mono", "source-code-pro", "atkinson-hyperlegible-mono"];
+const VOLUMES = [0.25, 0.5, 0.75, 1];
+/* The typing font size in rem, as the Settings slider writes it; null is
+   Automatic, a size that follows the window. */
+const SIZES = [[null, "Automatic"], [1.4, "Small"], [1.8, "Medium"], [2.4, "Large"], [3.2, "Largest"]];
+
+/* Theme names, from /data/themes.json (generated from src/_data/themes.js).
+   Asked for the first time the menu opens; until it arrives, or offline,
+   a name is made from the id. */
+let themeNames = null;
+let themeNamesAsked = null;
+function askThemeNames() {
+  if (themeNamesAsked) return themeNamesAsked;
+  themeNamesAsked = fetch("/data/themes.json")
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => {
+      themeNames = new Map((Array.isArray(rows) ? rows : []).filter((t) => t && t.id && t.name).map((t) => [t.id, t.name]));
+      return themeNames;
+    })
+    .catch(() => { themeNamesAsked = null; return null; });
+  return themeNamesAsked;
+}
+const themeName = (id) => (themeNames && themeNames.get(id)) || (id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, " "));
+
+const soundName = (row) => {
+  const twin = SOUND_THEMES.some((t) => t !== row && t.name === row.name);
+  return twin && row.kind === "recorded" ? `${row.name}, recorded` : row.name;
+};
+const fontName = (row) => row.family || "System mono";
+
+/* Each list: an array of groups. A group has an optional label, `row`
+   for short choices laid side by side, and items. An item is a radio
+   (one of a set), a check (on or off), an action or a link. */
+const LISTS = {
+  theme() {
+    const p = prefs();
+    const now = isCustomThemeChoice(p) ? null : document.documentElement.getAttribute("data-theme");
+    const favs = favoriteThemes(p).filter((id) => id !== "light" && id !== "dark").slice(0, MAX_FAVORITES);
+    const pick = (id) => ({ kind: "radio", id: "theme:" + id, label: themeName(id), checked: now === id, pick: () => pickTheme(id) });
+    const main = [pick("light"), pick("dark")];
+    /* The theme in use, when it is neither of these nor a favorite, so
+       the list says what is on. */
+    if (now && now !== "light" && now !== "dark" && !favs.includes(now)) main.push(pick(now));
+    const groups = [{ label: "Theme", hideLabel: true, items: main }];
+    if (favs.length) groups.push({ label: "Favorites", items: favs.map(pick) });
+    groups.push({ items: [{ kind: "link", id: "theme:more", label: "More themes", href: "/settings/#theme" }] });
+    return groups;
+  },
+
+  background() {
+    const p = prefs();
+    const now = backgroundById(p.background) ? p.background : "";
+    const shown = BACKGROUNDS.filter((b) => b.id !== now).slice(0, PICTURES_SHOWN);
+    if (now) shown.unshift(backgroundById(now));
+    const pick = (id, label) => ({ kind: "radio", id: "bg:" + (id || "none"), label, checked: now === id, pick: () => save("background", id) });
+    const groups = [{ label: "Picture", hideLabel: true, items: [pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
+    /* The dimming matters only with a picture, as in Settings. Its
+       choices come from the same list. */
+    if (now) {
+      const dim = DIM_LEVELS.some((d) => d.id === p.backgroundDim) ? p.backgroundDim : DEFAULT_DIM;
+      groups.push({ label: "Dimming", row: true, items: DIM_LEVELS.map((d) => ({ kind: "radio", id: "dim:" + d.id, label: d.name, checked: dim === d.id, pick: () => save("backgroundDim", d.id) })) });
+    }
+    groups.push({ items: [{ kind: "link", id: "bg:more", label: "More pictures", href: "/settings/#background-settings" }] });
+    return groups;
+  },
+
+  sound() {
+    const p = prefs();
+    const now = SOUND_THEMES.some((t) => t.id === p.soundTheme) ? p.soundTheme : "off";
+    const ids = SOUNDS_SHOWN.includes(now) ? SOUNDS_SHOWN : [...SOUNDS_SHOWN, now];
+    const rows = ids.map((id) => SOUND_THEMES.find((t) => t.id === id)).filter(Boolean);
+    const vol = typeof p.soundVolume === "number" ? p.soundVolume : 0.5;
+    const vols = VOLUMES.includes(vol) ? VOLUMES : [...VOLUMES, vol].sort((a, b) => a - b);
+    return [
+      { label: "Sound", hideLabel: true, items: rows.map((t) => ({ kind: "radio", id: "sound:" + t.id, label: soundName(t), checked: now === t.id, pick: () => save("soundTheme", t.id).then(() => playKey()) })) },
+      { label: "Volume", row: true, items: vols.map((v) => ({ kind: "radio", id: "vol:" + v, label: `${Math.round(v * 100)}%`, checked: vol === v, pick: () => save("soundVolume", v).then(() => playKey()) })) },
+      { items: [
+        { kind: "action", id: "sound:sample", label: "Play a sample", icon: "play", disabled: now === "off", pick: () => playKey() },
+        { kind: "link", id: "sound:more", label: "More sounds", href: "/settings/#sounds" },
+      ] },
+    ];
+  },
+
+  font() {
+    const p = prefs();
+    const now = fontById(p.typingFont) ? p.typingFont : "jetbrains-mono";
+    const ids = FONTS_SHOWN.includes(now) ? FONTS_SHOWN : [...FONTS_SHOWN, now];
+    const fontItems = ids.map((id) => fontById(id)).filter(Boolean).map((f) => ({ kind: "radio", id: "font:" + f.id, label: fontName(f), checked: !p.typingFontLocal && now === f.id, pick: () => save("typingFont", f.id) }));
+    /* A font installed on this computer wins over the list, in Settings
+       as here; it shows as the one in use, and is changed in Settings. */
+    if (p.typingFontLocal) fontItems.unshift({ kind: "radio", id: "font:local", label: `${p.typingFontLocal}, on this computer`, checked: true, pick: () => {} });
+    const size = Number(p.fontSize) || null;
+    const sizes = SIZES.some(([v]) => v === size) ? SIZES : [...SIZES, [size, `${size.toFixed(1)} rem`]];
+    return [
+      { label: "Font", hideLabel: true, items: fontItems },
+      { label: "Size", row: true, items: sizes.map(([v, name]) => ({ kind: "radio", id: "size:" + (v || "auto"), label: name, checked: size === v, pick: () => save("fontSize", v) })) },
+      { items: [{ kind: "link", id: "font:more", label: "More fonts", href: "/settings/#typing-text" }] },
+    ];
+  },
+
+  readouts() {
+    const a = getActive() || {};
+    const p = a.preferences || {};
+    const avg = ["speed", "acc", "both"].includes(p.showAverage) ? p.showAverage : "off";
+    const style = p.liveStyle === "bar" || p.liveStyle === "corner" ? p.liveStyle : "text";
+    return [
+      { label: "Show", hideLabel: true, items: [
+        { kind: "check", id: "ro:speed", label: "Speed", checked: liveSpeedOn(a), pick: (on) => { writeLiveSpeed(on); return changed("showLiveWPM"); } },
+        { kind: "check", id: "ro:acc", label: "Accuracy", checked: p.showLiveAccuracy === true, pick: (on) => save("showLiveAccuracy", on) },
+      ] },
+      { label: "Recent average", row: true, items: [["off", "Off"], ["speed", "Speed"], ["acc", "Accuracy"], ["both", "Both"]].map(([v, name]) => ({ kind: "radio", id: "avg:" + v, label: name, checked: avg === v, pick: () => save("showAverage", v) })) },
+      { label: "Style", row: true, items: [["text", "Text"], ["bar", "Bar"], ["corner", "Corner"]].map(([v, name]) => ({ kind: "radio", id: "style:" + v, label: name, checked: style === v, pick: () => save("liveStyle", v) })) },
+    ];
+  },
+
+  keyboard() {
+    const p = prefs();
+    const mode = ["next", "react", "static"].includes(p.keyboardMode) ? p.keyboardMode : "next";
+    return [
+      { label: "Keyboard", hideLabel: true, items: [
+        { kind: "check", id: "kb:on", label: "Show the keyboard", checked: !!p.showVirtualKeyboard, pick: (on) => save("showVirtualKeyboard", on) },
+      ] },
+      { label: "What it lights", items: [["next", "The next key to press"], ["react", "Each key as you press it"], ["static", "Nothing"]].map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
+    ];
+  },
+
+  look() {
+    const p = prefs();
+    const check = (key, label) => ({ kind: "check", id: "look:" + key, label, checked: p[key] === true, pick: (on) => save(key, on) });
+    return [{ label: "How the text looks", hideLabel: true, items: [
+      check("highlightWord", "Highlight the current word"),
+      check("flipColors", "Flip the colors"),
+      check("colorfulWords", "Colorful words"),
+      check("smoothLines", "Smooth line scrolling"),
+    ] }];
+  },
+
+  pace() {
+    const p = prefs();
+    const now = ["off", "average", "best", "last", "today", "tag", "custom"].includes(p.paceCaret) ? p.paceCaret : "off";
+    const wpm = Math.max(5, Math.min(300, Number(p.paceCaretWpm) || 60));
+    const choices = [["off", "Off"], ["best", "My personal best"], ["last", "My last run"], ["today", "My average today"], ["custom", `A set speed: ${wpm} wpm`]];
+    /* Settings has two more; one of them in use shows here too. */
+    if (now === "average") choices.splice(1, 0, ["average", "My average"]);
+    if (now === "tag") choices.splice(1, 0, ["tag", "My best with a tag"]);
+    const groups = [{ label: "Pace cursor", hideLabel: true, items: choices.map(([v, name]) => ({ kind: "radio", id: "pace:" + v, label: name, checked: now === v, pick: () => save("paceCaret", v) })) }];
+    if (now === "custom") {
+      /* The speed itself, five at a time, within Settings' limits. */
+      const step = (d) => save("paceCaretWpm", Math.max(5, Math.min(300, wpm + d)));
+      groups.push({ label: "Speed", hideLabel: true, row: true, items: [
+        { kind: "action", id: "pace:slower", label: "Slower", ariaLabel: "5 wpm slower", icon: "minus", disabled: wpm <= 5, pick: () => step(-5) },
+        { kind: "action", id: "pace:faster", label: "Faster", ariaLabel: "5 wpm faster", icon: "plus", disabled: wpm >= 300, pick: () => step(5) },
+      ] });
+    }
+    return groups;
+  },
+};
+
+/* ---- saving ---- */
+
+let onChange = () => {};
+let redraw = () => {};
+/* Save a preference, put it on the page, tell the test, draw the list
+   again. */
+function save(key, value) {
+  if (!writePreference(key, value)) {
+    toast("Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.", "bad");
+    redraw();
+    return Promise.resolve();
+  }
+  return changed(key);
+}
+function changed(key) {
+  const applied = applyPreference(key);
+  try { onChange(key); } catch (e) { console.warn("[quick settings]", e); }
+  redraw();
+  return Promise.resolve(applied);
+}
+function pickTheme(id) {
+  return chooseTheme(id).then((how) => {
+    if (how === "failed") toast("This theme could not be loaded. Check your connection, then choose it again.", "bad");
+    if (how === "on") { try { onChange("themePreset"); } catch {} }
+    redraw();
+  });
+}
+
+/* ---- drawing a list ---- */
+
+function itemHtml(it, inRow) {
+  const label = `<span class="more-menu__label">${htmlEscape(it.label)}</span>`;
+  const cls = `more-menu__item qs-opt${inRow ? " qs-chip" : ""}${it.kind === "link" ? " qs-opt--link" : ""}`;
+  const data = `data-qs-id="${htmlEscape(it.id)}" tabindex="-1"`;
+  if (it.kind === "link") {
+    return `<a class="${cls}" role="menuitem" href="${htmlEscape(it.href)}" ${data}>${label}<span class="more-menu__icon qs-opt__end">${icon("settings")}</span></a>`;
+  }
+  const aria = it.ariaLabel ? ` aria-label="${htmlEscape(it.ariaLabel)}"` : "";
+  const off = it.disabled ? ` aria-disabled="true"` : "";
+  if (it.kind === "action") {
+    const lead = it.icon ? `<span class="more-menu__icon">${icon(it.icon)}</span>` : "";
+    return `<button type="button" class="${cls} qs-opt--action" role="menuitem" ${data}${aria}${off}>${lead}${label}</button>`;
+  }
+  const role = it.kind === "check" ? "menuitemcheckbox" : "menuitemradio";
+  const mark = inRow ? "" : `<span class="more-menu__check">${icon("check")}</span>`;
+  return `<button type="button" class="${cls}" role="${role}" aria-checked="${it.checked ? "true" : "false"}" ${data}${aria}${off}>${label}${mark}</button>`;
+}
+function groupHtml(g, n) {
+  const id = `qs-g-${n}`;
+  const label = g.label && !g.hideLabel ? `<span class="qs-group__label" id="${id}" aria-hidden="true">${htmlEscape(g.label)}</span>` : "";
+  const name = g.label ? (g.hideLabel ? ` aria-label="${htmlEscape(g.label)}"` : ` aria-labelledby="${id}"`) : "";
+  const items = g.items.map((it) => itemHtml(it, !!g.row)).join("");
+  if (!g.label) return `<div class="qs-group" role="none">${items}</div>`;
+  return `<div class="qs-group${g.row ? " qs-group--row" : ""}" role="group"${name}>${label}${g.row ? `<div class="qs-chips" role="none">${items}</div>` : items}</div>`;
+}
+
+/* ---- the menu ---- */
+
+export function mountQuickSettings({ menu, change } = {}) {
+  const group = menu && menu.querySelector("#tt-qs");
+  if (!group) return null;
+  if (typeof change === "function") onChange = change;
+  let openId = null;
+  const parts = (id) => {
+    const item = group.querySelector(`[data-qs-item="${id}"]`);
+    return item ? { item, btn: item.querySelector(".qs-item__open"), panel: item.querySelector(".qs-panel") } : null;
+  };
+  const panelItems = (panel) => [...panel.querySelectorAll(".qs-opt")];
+  /* Focus, and scroll the menu (not the page) to show it. */
+  const focusItem = (el) => {
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    try { el.scrollIntoView({ block: "nearest" }); } catch {}
+  };
+  let lists = {};
+
+  function draw(id, keepFocus) {
+    const pp = parts(id);
+    if (!pp) return;
+    const focusedId = keepFocus && document.activeElement && pp.panel.contains(document.activeElement) ? document.activeElement.dataset.qsId : null;
+    const groups = LISTS[id]();
+    lists = {};
+    for (const g of groups) for (const it of g.items) lists[it.id] = it;
+    pp.panel.innerHTML = groups.map(groupHtml).join("");
+    if (focusedId) {
+      const again = pp.panel.querySelector(`[data-qs-id="${CSS.escape(focusedId)}"]`);
+      focusItem(again && again.getAttribute("aria-disabled") !== "true" ? again : panelItems(pp.panel)[0]);
+    }
+  }
+  redraw = () => { if (openId) draw(openId, true); };
+
+  function open(id, focusWhere = "start") {
+    if (openId === id) return;
+    if (openId) close(false);
+    const pp = parts(id);
+    if (!pp) return;
+    openId = id;
+    draw(id, false);
+    pp.panel.hidden = false;
+    pp.btn.setAttribute("aria-expanded", "true");
+    pp.item.classList.add("is-open");
+    menu.setAttribute("data-qs-open", id);
+    menu.scrollTop = 0;
+    if (focusWhere === "none") return;
+    const items = panelItems(pp.panel);
+    /* The choice in use, so Enter keeps it and the arrows start there;
+       otherwise the first item. */
+    const start = focusWhere === "end" ? items[items.length - 1] : (pp.panel.querySelector('.qs-opt[aria-checked="true"]') || items[0]);
+    focusItem(start);
+  }
+  function close(returnFocus) {
+    if (!openId) return;
+    const pp = parts(openId);
+    openId = null;
+    lists = {};
+    menu.removeAttribute("data-qs-open");
+    if (!pp) return;
+    pp.panel.hidden = true;
+    pp.panel.textContent = "";
+    pp.btn.setAttribute("aria-expanded", "false");
+    pp.item.classList.remove("is-open");
+    if (returnFocus) focusItem(pp.btn);
+  }
+
+  /* Clicks: an item opens or closes its list; a choice is made. Kept
+     from the page's own click listeners (the menu's "a choice closes
+     it" and "a click outside closes it"): the list is drawn again at
+     once, and the button pressed is no longer in the menu by the time
+     they would ask where the click was. */
+  group.addEventListener("click", (e) => {
+    const btn = e.target.closest(".qs-item__open");
+    if (btn) {
+      e.stopPropagation();
+      const id = btn.closest("[data-qs-item]").dataset.qsItem;
+      if (openId === id) close(true);
+      else open(id);
+      return;
+    }
+    const opt = e.target.closest(".qs-opt");
+    if (!opt || opt.tagName === "A") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (opt.getAttribute("aria-disabled") === "true") return;
+    const it = lists[opt.dataset.qsId];
+    if (!it) return;
+    if (it.kind === "check") it.pick(opt.getAttribute("aria-checked") !== "true");
+    else it.pick();
+  });
+
+  group.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    /* On an item in the menu: Right opens its list. */
+    if (t.classList && t.classList.contains("qs-item__open")) {
+      if (e.key === "ArrowRight") {
+        e.preventDefault(); e.stopPropagation();
+        open(t.closest("[data-qs-item]").dataset.qsItem);
+      } else if (e.key === "ArrowLeft" && openId) {
+        e.preventDefault(); e.stopPropagation();
+        close(true);
+      }
+      return;
+    }
+    const panel = t.closest && t.closest(".qs-panel");
+    if (!panel) return;
+    const items = panelItems(panel);
+    const i = items.indexOf(t);
+    const row = t.closest(".qs-chips");
+    const inRow = row ? [...row.querySelectorAll(".qs-opt")] : null;
+    const k = inRow ? inRow.indexOf(t) : -1;
+    let next = null;
+    switch (e.key) {
+      case "ArrowDown": next = items[(i + 1) % items.length]; break;
+      case "ArrowUp": next = items[(i - 1 + items.length) % items.length]; break;
+      case "Home": next = items[0]; break;
+      case "End": next = items[items.length - 1]; break;
+      case "ArrowRight":
+        if (inRow && k < inRow.length - 1) next = inRow[k + 1];
+        else { e.preventDefault(); e.stopPropagation(); return; }
+        break;
+      case "ArrowLeft":
+        if (inRow && k > 0) next = inRow[k - 1];
+        else { e.preventDefault(); e.stopPropagation(); close(true); return; }
+        break;
+      case "Escape":
+        e.preventDefault(); e.stopPropagation(); close(true); return;
+      case " ":
+      case "Spacebar":
+        /* Space chooses a link too, as on any menu item. */
+        if (t.tagName === "A") { e.preventDefault(); e.stopPropagation(); t.click(); }
+        return;
+      default: return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    focusItem(next);
+  });
+
+  return {
+    /* Called as the More menu opens: the group shows unless a run is
+       going, and the theme names are asked for. */
+    sync() {
+      const running = document.body.hasAttribute("data-running");
+      group.hidden = running;
+      menu.toggleAttribute("data-qs-hidden", running);
+      if (running) close(false);
+      if (!running) askThemeNames().then(() => { if (openId === "theme") redraw(); });
+    },
+    close,
+    isOpen: () => !!openId,
+  };
+}

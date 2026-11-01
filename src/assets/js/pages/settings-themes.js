@@ -23,9 +23,8 @@
    is fetched only when its card is chosen. */
 
 import { getActive, updateActive } from "../profiles.js";
-import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
-import { rememberSide, modeNow } from "../util/theme-pair.js";
-import { loadThemeCss } from "../util/theme-css.js";
+import { isCustomThemeChoice } from "../util/custom-theme.js";
+import { chooseTheme } from "../util/theme-choose.js";
 import { favoriteThemes } from "../theme-auto.js";
 import { Analytics } from "../analytics.js";
 
@@ -86,47 +85,19 @@ export function mountThemeGrid({ onChoose } = {}) {
   }
 
   /* ---- choosing ---- */
-  /* A theme other than Light and Dark is a file of its own
-     (util/theme-css.js): the page keeps its theme until the file has
-     arrived, then switches in one step. When two cards are pressed in
-     quick succession, the later one wins. */
-  let wanted = null;
+  /* util/theme-choose.js saves and puts on the theme, the same way as
+     Theme in the test's Quick settings: it waits for the theme's file,
+     and when two cards are pressed in quick succession, the later one
+     wins. */
   function choose(card) {
     const id = card.dataset.themeId;
-    wanted = id;
-    loadThemeCss(id).then((ok) => {
-      if (wanted !== id) return;
-      if (!ok) { status.textContent = "This theme could not be loaded. Check your connection, then choose it again."; return; }
+    chooseTheme(id).then((how) => {
+      if (how === "superseded") return;
+      if (how === "failed") { status.textContent = "This theme could not be loaded. Check your connection, then choose it again."; return; }
       if (status.textContent.startsWith("This theme could not")) status.textContent = "";
-      putOn(card);
+      markChosen();
+      if (typeof onChoose === "function") onChoose(id);
     });
-  }
-  function putOn(card) {
-    const id = card.dataset.themeId;
-    const p0 = prefs();
-    const before = modeNow();
-    const prev = root.getAttribute("data-theme");
-    const prevCustom = isCustomThemeChoice(p0) ? p0.theme : null;
-    updateActive((p) => {
-      p.preferences = p.preferences || {};
-      p.preferences.themePreset = id;
-      /* A preset chosen here replaces a built theme, whose inline
-         tokens would otherwise cover it (see util/custom-theme.js). */
-      if (isCustomThemeChoice(p.preferences)) p.preferences.theme = null;
-      return p;
-    });
-    liftCustomTheme();
-    root.setAttribute("data-theme", id);
-    try { localStorage.setItem("tt:theme", id); } catch {}
-    /* The side left behind keeps its theme, as when the light and dark
-       button switches, and this theme becomes its own side's choice:
-       the one the button and Follow my system come back to. */
-    const after = modeNow();
-    if (after !== before && prev) rememberSide(before, prev, prevCustom);
-    rememberSide(after, id, null);
-    markChosen();
-    Analytics.themeChanged({ theme: id });
-    if (typeof onChoose === "function") onChoose(id);
   }
 
   /* ---- filter and search ---- */

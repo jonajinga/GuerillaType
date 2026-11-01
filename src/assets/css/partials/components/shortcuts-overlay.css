@@ -1,40 +1,59 @@
+/* The short list of keyboard shortcuts that ? opens (shortcuts.js): a
+   small dialog, shaped like Test rules, rising from the bottom on a
+   phone. */
 .shortcuts-overlay{
-  width:min(680px, 92vw);max-height:80svh;overflow:auto;
-  background:var(--bg-0);color:var(--fg-0);
-  border:1px solid var(--rule);border-top:3px solid var(--fg-0);
-  border-radius:0;
-  padding:0;
-  box-shadow:var(--shadow-2);
+  width:min(30rem, 92vw);max-height:min(85svh, 44rem);overflow:auto;overscroll-behavior:contain;
+  padding:0;border:0;border-radius:var(--radius);
+  background:var(--bg-0);color:var(--fg-0);box-shadow:var(--shadow-2);
 }
-.shortcuts-overlay::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+.shortcuts-overlay::backdrop{background:rgba(0,0,0,.35)}
 .shortcuts-overlay__head{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:var(--space-4) var(--space-5);
-  border-bottom:1px solid var(--rule);
-  position:sticky;top:0;background:var(--bg-0);z-index:1;
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  padding:var(--space-2) var(--space-2) var(--space-2) var(--space-4);background:var(--bg-0);
 }
-.shortcuts-overlay__title{margin:0;font-size:var(--fs-500)}
-.shortcuts-overlay__close{width:44px;height:44px;font-size:1.3rem;line-height:1;border-radius:0}
-.shortcuts-overlay__body{padding:var(--space-5)}
+.shortcuts-overlay__title{margin:0;font-family:var(--font-sans);font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.shortcuts-overlay__close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);background:transparent;color:var(--fg-1);cursor:pointer}
+.shortcuts-overlay__close:hover{background:var(--bg-1);color:var(--fg-0)}
+.shortcuts-overlay__close:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.shortcuts-overlay__close .icon{width:22px;height:22px}
+.shortcuts-overlay__body{padding:0 var(--space-4) var(--space-3)}
 .shortcuts-overlay__foot{
-  display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;
-  padding:var(--space-3) var(--space-5);
-  border-top:1px solid var(--rule);font-size:var(--fs-200);color:var(--fg-2);
+  padding:var(--space-3) var(--space-4);border-top:1px solid var(--rule-soft);
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);line-height:1.45;
 }
+.shortcuts-overlay__foot p{margin:0}
+.shortcuts-overlay__foot p + p{margin-top:var(--space-1)}
 
-.shortcuts-group + .shortcuts-group{margin-top:var(--space-5)}
+.shortcuts-group + .shortcuts-group{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule-soft)}
 .shortcuts-group__title{
-  font-family:var(--font-sans);font-size:.75rem;color:var(--fg-2);
-  font-weight:var(--fw-semibold);margin-bottom:var(--space-3);padding-bottom:.4rem;border-bottom:1px solid var(--rule);text-transform:none;letter-spacing:normal}
+  margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);
+  color:var(--fg-2);text-transform:none;letter-spacing:normal;
+}
+/* One width for the keys in both lists, so the two line up; on a
+   narrow phone the keys sit over their meaning. */
 .shortcuts-list{
-  display:grid;grid-template-columns:auto 1fr;gap:.6rem var(--space-4);
+  display:grid;grid-template-columns:9rem 1fr;gap:.55rem var(--space-3);
   margin:0;align-items:baseline;
 }
-.shortcuts-list dt{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
-.shortcuts-list dt kbd{
-  background:var(--bg-2);border:1px solid var(--rule);
-  padding:.1em .5em;border-radius:0;
-  font-size:.85em;color:var(--fg-0);
+@media (max-width:479px){
+  .shortcuts-list{grid-template-columns:1fr;gap:.2rem 0}
+  .shortcuts-list dd + dt{margin-top:.5rem}
 }
-.shortcuts__plus{color:var(--fg-2);font-size:.85em}
+.shortcuts-list dt{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.shortcuts-overlay kbd{
+  display:inline-block;min-width:1.6em;padding:.05em .45em;
+  border:1px solid var(--rule);border-radius:4px;background:var(--bg-1);
+  font-family:var(--font-sans);font-size:.8125rem;line-height:1.5;text-align:center;color:var(--fg-0);
+}
+.shortcuts__plus{color:var(--fg-2);font-size:.8125rem}
+.shortcuts__then{color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem;margin:0 .15rem}
 .shortcuts-list dd{margin:0;color:var(--fg-1);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.45}
+@media (max-width:639px){
+  .shortcuts-overlay{
+    position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88svh;margin:0;
+    padding-bottom:env(safe-area-inset-bottom);border-radius:var(--radius) var(--radius) 0 0;
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:639px){
+  .shortcuts-overlay[open]{animation:sheet-in var(--t-fast) var(--ease)}
+}

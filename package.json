@@ -126,7 +126,8 @@
     "tooltips": "node scripts/check-tooltips.mjs",
     "resume-spot": "node scripts/check-resume-spot.mjs",
     "small-settings": "node scripts/check-small-settings.mjs",
-    "combinations": "node scripts/check-combinations.mjs"
+    "combinations": "node scripts/check-combinations.mjs",
+    "quick-menu": "node scripts/check-quick-menu.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

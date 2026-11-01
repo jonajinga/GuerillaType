@@ -9,7 +9,6 @@ import { wireShareButtons } from "./share/share.js";
 import "./nav.js";
 import "./shortcuts.js";
 import "./prefetch.js";
-import "./info-modal.js";
 import "./search.js";
 import "./pwa.js";
 import "./debug-overlay.js";
