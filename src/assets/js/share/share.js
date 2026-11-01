@@ -80,28 +80,18 @@ export function resultImagePath(wpm, acc) {
 }
 
 /* ── icons ─────────────────────────────────────────────────────────
-   Stroke-based, 20px, currentColor — the same vocabulary as the rest
-   of the site's icons. Brand marks are approximations on purpose: a
-   pixel-accurate logo is a trademark question and these read fine at
-   20px next to their label. */
+   Lucide only (CLAUDE.md), drawn inline at 20px in currentColor:
+   share, link, download, chevron-down, image and video. The
+   destinations (X, Facebook, Email and the rest) are named, not drawn: Lucide
+   has no marks for most of them, and hand-drawn copies of other
+   companies' logos were neither Lucide nor theirs (1 November 2026). */
 const S = (inner) =>
-  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
 const ICONS = {
-  native: S(`<path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>`),
-  x: S(`<path d="M4 4 20 20"/><path d="M20 4 4 20"/>`),
-  facebook: S(`<path d="M15 4h-2a3 3 0 0 0-3 3v3H8v3h2v7h3v-7h2.5l.5-3h-3V7.6c0-.4.3-.6.7-.6H15z"/>`),
-  linkedin: S(`<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="11" x2="8" y2="17"/><circle cx="8" cy="7.5" r="1" fill="currentColor" stroke="none"/><path d="M12 17v-4a2 2 0 0 1 4 0v4"/><line x1="12" y1="11" x2="12" y2="17"/>`),
-  reddit: S(`<circle cx="12" cy="13.5" r="7.5"/><circle cx="9.3" cy="12.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.6" r=".9" fill="currentColor" stroke="none"/><path d="M9.2 16.2c1.7 1.1 3.9 1.1 5.6 0"/><path d="m14.4 6.2-.9 4"/><circle cx="14.8" cy="5" r="1.4"/>`),
-  bluesky: S(`<path d="M12 10.6C10.4 7.2 7.6 4.9 5.4 4.9c-1.4 0-2 1-2 2.4 0 2.5 1.6 5.2 3.9 6.2-2.3.3-2.9 1.5-1.6 2.8 1.3 1.3 3.8-.3 6.3-4 2.5 3.7 5 5.3 6.3 4 1.3-1.3.7-2.5-1.6-2.8 2.3-1 3.9-3.7 3.9-6.2 0-1.4-.6-2.4-2-2.4-2.2 0-5 2.3-6.6 5.7z"/>`),
-  threads: S(`<path d="M16.3 10.4C15.6 8.3 13.9 7.2 12 7.2c-2.9 0-4.9 2-4.9 4.8s2 4.8 4.9 4.8c2.3 0 3.8-1.2 3.8-2.7 0-1.4-1.1-2.3-2.7-2.3-1.2 0-2 .6-2 1.4 0 .6.5 1 1.1 1"/><circle cx="12" cy="12" r="9.2"/>`),
-  mastodon: S(`<path d="M5 9.5C5 6 7.6 4 12 4s7 2 7 5.5V14c0 1.6-1.2 2.6-2.8 2.8l-4.6.5"/><path d="M8.6 12.4V9.9a1.9 1.9 0 0 1 3.4-1.1 1.9 1.9 0 0 1 3.4 1.1v2.5"/><path d="M6.6 15.8c1 2.6 3.2 3.6 6 3.6 1.4 0 2.6-.2 3.6-.6"/>`),
-  whatsapp: S(`<path d="M3.8 20.2 5 16.6a7.7 7.7 0 1 1 2.9 2.7z"/><path d="M9 9.4c0 2.6 2.4 5 5 5 .8 0 1.4-.5 1.4-1.2l-1.7-.8-.8.8a5.7 5.7 0 0 1-2.4-2.4l.8-.8-.8-1.7c-.7 0-1.5.5-1.5 1.4z"/>`),
-  telegram: S(`<path d="M21 4 2.8 11.2l5.6 1.8L19 6.4l-8.2 8.3.3 5 2.7-3.7 4.4 3.2z"/>`),
-  email: S(`<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>`),
-  copy: S(`<rect x="2" y="9" width="9" height="6" rx="3"/><rect x="13" y="9" width="9" height="6" rx="3"/><line x1="8" y1="12" x2="16" y2="12"/>`),
-  download: S(`<path d="M12 4v11"/><path d="m8 11 4 4 4-4"/><path d="M4 19h16"/>`),
-  /* Lucide: chevron-down, image, video. */
+  native: S(`<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>`),
+  copy: S(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
+  download: S(`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>`),
   more: S(`<path d="m6 9 6 6 6-6"/>`),
   image: S(`<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>`),
   video: S(`<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>`),
@@ -114,49 +104,49 @@ const ICONS = {
    actually use. */
 const INTENTS = [
   {
-    id: "x", label: "X", icon: ICONS.x, variant: "short",
+    id: "x", label: "X", variant: "short",
     href: (c) => `https://x.com/intent/post?text=${enc(c.text)}&url=${enc(c.shortUrl)}`,
   },
   {
-    id: "facebook", label: "Facebook", icon: ICONS.facebook, variant: "short",
+    id: "facebook", label: "Facebook", variant: "short",
     href: (c) => `https://www.facebook.com/sharer/sharer.php?u=${enc(c.shortUrl)}`,
   },
   {
-    id: "linkedin", label: "LinkedIn", icon: ICONS.linkedin, variant: "short",
+    id: "linkedin", label: "LinkedIn", variant: "short",
     href: (c) => `https://www.linkedin.com/sharing/share-offsite/?url=${enc(c.shortUrl)}`,
   },
   {
-    id: "reddit", label: "Reddit", icon: ICONS.reddit, variant: "short",
+    id: "reddit", label: "Reddit", variant: "short",
     href: (c) => `https://www.reddit.com/submit?url=${enc(c.shortUrl)}&title=${enc(c.title)}`,
   },
   {
     /* 300 graphemes. The short URL is the only one that fits. */
-    id: "bluesky", label: "Bluesky", icon: ICONS.bluesky, variant: "short",
+    id: "bluesky", label: "Bluesky", variant: "short",
     href: (c) => `https://bsky.app/intent/compose?text=${enc(c.text + " " + c.shortUrl)}`,
   },
   {
     /* 500 characters, same reasoning. */
-    id: "threads", label: "Threads", icon: ICONS.threads, variant: "short",
+    id: "threads", label: "Threads", variant: "short",
     href: (c) => `https://www.threads.net/intent/post?text=${enc(c.text + " " + c.shortUrl)}`,
   },
   {
-    id: "mastodon", label: "Mastodon", icon: ICONS.mastodon, variant: "short",
+    id: "mastodon", label: "Mastodon", variant: "short",
     /* Every instance is its own host, so there is no single intent URL.
        We ask once and remember the answer. */
     host: () => savedMastodonHost(),
     href: (c, host) => `https://${host}/share?text=${enc(c.text + " " + c.shortUrl)}`,
   },
   {
-    id: "whatsapp", label: "WhatsApp", icon: ICONS.whatsapp, variant: "short",
+    id: "whatsapp", label: "WhatsApp", variant: "short",
     href: (c) => `https://wa.me/?text=${enc(c.text + " " + c.shortUrl)}`,
   },
   {
     /* Goes to a person in a chat, not to a crawler: full URL. */
-    id: "telegram", label: "Telegram", icon: ICONS.telegram, variant: "full",
+    id: "telegram", label: "Telegram", variant: "full",
     href: (c) => `https://t.me/share/url?url=${enc(c.fullUrl)}&text=${enc(c.text)}`,
   },
   {
-    id: "email", label: "Email", icon: ICONS.email, variant: "full",
+    id: "email", label: "Email", variant: "full",
     href: (c) => `mailto:?subject=${enc(c.title)}&body=${enc(c.text + "\n\n" + c.fullUrl)}`,
   },
 ];
@@ -264,7 +254,7 @@ function ensureSheet() {
         </div>
         <div class="share-sheet__grid" data-share-grid></div>
       </div>
-      <p class="share-sheet__note">The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.</p>
+      <p class="share-sheet__note" data-share-run-note>The numbers travel in the link. What you typed sits after the # and never reaches this site; it travels only where you choose to send the link.</p>
       <p class="share-sheet__note share-sheet__note--local" data-share-local-note hidden>The picture includes your text and is made on your device</p>
     </div>
   `;
@@ -354,7 +344,7 @@ function paintGrid() {
     const href = needsHost ? "#" : it.href(ctx, host);
     return `<a class="share-sheet__target" data-share-target="${it.id}"
       href="${escapeAttr(href)}" target="_blank" rel="noopener"${needsHost ? " data-share-needs-host" : ""}>
-      <span class="share-sheet__target-icon">${it.icon}</span>
+      ${it.icon ? `<span class="share-sheet__target-icon">${it.icon}</span>` : ""}
       <span class="share-sheet__target-label">${it.label}</span>
     </a>`;
   }).join("");
@@ -802,6 +792,9 @@ export function openShareSheet(opts) {
   const dl = el.querySelector("[data-share-download]");
   dl.hidden = !ctx.imageUrl;
   el.querySelector("[data-share-local-note]").hidden = !ctx.private;
+  /* What a run's link carries. A book, quote, poem or the like carries
+     neither numbers nor anything typed, so the note is for runs only. */
+  el.querySelector("[data-share-run-note]").hidden = ctx.kind !== "result";
   const more = el.querySelector("[data-share-more]");
   more.hidden = !runFlow;
   setStatus("");

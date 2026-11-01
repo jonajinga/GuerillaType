@@ -109,7 +109,8 @@ function paintNumbers(model) {
 
   const pb = byRole("pb");
   if (pb && model.pb) {
-    pb.textContent = model.pb === 2 ? "NEW LIFETIME BEST" : "NEW MODE BEST";
+    // The results card's words, in sentence case like the rest of the look.
+    pb.textContent = model.pb === 2 ? "New personal best" : "New best for this test";
     pb.hidden = false;
   }
   const ok = byRole("ok");

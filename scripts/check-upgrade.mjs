@@ -165,8 +165,18 @@ const ev = async (fn, arg) => {
   return page.evaluate(fn, arg);
 };
 
+/* page.goto, tried again when the service worker's handover reloads the
+   page under it and the navigation is aborted (seen once in three runs,
+   1 November 2026). */
+async function gotoSettled(url) {
+  for (let i = 0; i < 3; i++) {
+    try { return await page.goto(url, { waitUntil: "load" }); }
+    catch (e) { if (!/ERR_ABORTED|interrupted|destroyed/i.test(String(e && e.message)) || i === 2) throw e; await page.waitForTimeout(800); }
+  }
+}
+
 async function menuWorks() {
-  await page.goto(B + "/", { waitUntil: "load" });
+  await gotoSettled(B + "/");
   await page.waitForTimeout(1200);
   /* The live site may still have the megamenu (a "Learn" button over
      .mega__item links); this build has the section panels

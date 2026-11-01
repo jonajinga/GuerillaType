@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Small follow-ups to sharing (2026-11-01)
+
+- The share sheet names the places you can share to (X, Facebook, Email and the rest) instead of showing rough copies of their logos. Its other icons are Lucide's, like the rest of the site's.
+- A shared run's best is said in sentence case, "New personal best" or "New best for this test", as on the results card.
+- Sharing a book, quote or poem no longer shows the note about a run's numbers and typed text, which such a link does not carry.
+- The quotes page no longer shows "Active collection: none" when no collection is active.
+
 ## Sharing a run (2026-11-01)
 
 - Share is one press. On a computer it copies the run's link and says "Link copied"; on a phone it opens the phone's own share menu, with the link and the result card as a picture where the phone takes one. Either way, More ways to share is one step further: the system menu, Copy link, Save the image, a video of the run, and the ten places to post. The results card's Share, a run's Share on the stats page and Share this on a shared run all work this way. A quote, a poem or a book page still opens the whole sheet at once.

@@ -160,6 +160,10 @@ a.card:hover,a.start-card:hover,a.drill-card:hover,a.challenge-card:hover,a.less
 .quotes-filter,.quotes-collections,.library-toolbar,
 .saved-item{background:var(--bg-1);border-color:transparent;border-radius:var(--radius)}
 .corpus-table__wrap{border-color:transparent}
+/* The active-collection bar is hidden until a collection is active; its
+   own display rule overrode [hidden], so "Active collection: none" always
+   showed on the quotes page. */
+.quotes-collections[hidden]{display:none}
 .about-author__photo{border-color:transparent;border-radius:var(--radius)}
 .book-reader__chapter-title{border-bottom-color:var(--rule-soft)}
 /* The guide's search box is a field: a fill and a 3:1 boundary. */
