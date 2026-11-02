@@ -211,7 +211,7 @@ async function typeRun(d) {
   const target = await d.page.evaluate(() => window.__tt.target);
   await d.page.click(".tt-stage").catch(() => {});
   await d.page.keyboard.type(target, { delay: 70 });
-  await d.page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await d.page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await settle(400);
   return target;
 }

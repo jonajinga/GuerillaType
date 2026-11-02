@@ -265,7 +265,7 @@ async function runCase(page, vp, combo, theme, test) {
   /* The results card. */
   await page.evaluate(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", code: "ShiftLeft", modifierCapsLock: false, bubbles: true })));
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(500);
   const r = await page.evaluate(MEASURE);
   const n0 = problems.length;

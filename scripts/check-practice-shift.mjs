@@ -152,7 +152,7 @@ for (const [vpName, vp] of [["phone", PHONE], ["computer", DESK]]) {
          a shift. Nothing else may move. */
       await state("the results card", async () => {
         await p.keyboard.press("Escape");
-        await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 });
+        await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 });
       });
       for (const s of states) {
         const card = s.label === "the results card";

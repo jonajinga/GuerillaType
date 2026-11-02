@@ -270,7 +270,7 @@ chk(chapText.length > 200, "B. a real page of the reader's own text is on the su
 const chapErrs = await typeWithTwoErrors(chapText.slice(0, 40), 140);
 chk(chapErrs === 2, "B. two wrong keys were typed inside words", `${chapErrs} spots`);
 await page.keyboard.press("Escape");
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "B. Esc ended the run and the card is up");
 const bEv = await snapshot("chapter");
 const bStart = find(bEv, "session_start")[0];
@@ -300,7 +300,7 @@ chk(segText.length > 40, "C. segment 0 is on the surface", `${segText.length} ch
 /* A run that counts when Esc ends it: 24 keys over about 5.5 seconds. */
 await page.keyboard.type(segText.slice(0, 24), { delay: 240 });
 await page.keyboard.press("Escape");
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "C. Esc ended the run and the card is up");
 const cEv = await snapshot("segment");
 const cStart = find(cEv, "session_start")[0];
@@ -332,7 +332,7 @@ if (pick < 0) await bail("D. no finishable segment");
 const dText = await openPractice(`mode=custom&custom=${encodeURIComponent(sample.id)}&seg=${pick}`, `D. segment ${pick}`);
 const errs = await typeWithTwoErrors(dText);
 chk(errs === 2, "D. two wrong keys were typed inside words", `${errs} spots`);
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: Math.max(t, 20000) }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: Math.max(t, 20000) }),
   "D. the segment was typed to the end and the card is up");
 await page.waitForTimeout(250);
 const dEv = await snapshot("finished");
@@ -378,7 +378,7 @@ const wordsText = await openPractice("mode=words&words=10", "E2. a ten-word run"
 chk(wordsText.length > 20, "E2. a wordlist run is on the surface", `${wordsText.length} chars`);
 const wErrs = await typeWithTwoErrors(wordsText);
 chk(wErrs === 2, "E2. two wrong keys were typed inside words", `${wErrs} spots`);
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "E2. the run finished and the card is up");
 await page.waitForTimeout(250);
 const wEv = await snapshot("words");
@@ -404,7 +404,7 @@ await openPractice(`mode=quote&quote=${encodeURIComponent(SENTINEL)}&tag=${encod
   "F. a quote run with free text in the query");
 await page.keyboard.type("Alic", { delay: 70 });
 await page.keyboard.press("Escape");
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "F. the run ended and the card is up");
 const fEv = await snapshot("param");
 const fStart = find(fEv, "session_start")[0];

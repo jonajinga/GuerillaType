@@ -205,7 +205,7 @@ console.log("\nC. when it steps aside");
   const target = await p.evaluate(() => window.__tt && window.__tt.target);
   await p.focus("#tt-input");
   await p.keyboard.type(target, { delay: 15 });
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.waitForTimeout(100);
   st = await barState(p);

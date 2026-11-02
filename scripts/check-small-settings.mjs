@@ -340,7 +340,7 @@ console.log("F. Pace cursor");
   const typeAll = async () => {
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t, { delay: 45 });
-    await page.waitForSelector("#tt-results:not([hidden]) #tt-repeat", { timeout: 15000 });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-repeat", { timeout: 15000 });
   };
   await setPrefs({ paceCaret: "off", paceRepeat: true });
   await openPractice("/practice/?mode=words&words=5");
@@ -352,7 +352,7 @@ console.log("F. Pace cursor");
   const rep = await page.evaluate(() => (window.__ttPaceCaret ? window.__ttPaceCaret.wpm : 0));
   chk(Math.abs(rep - tried) <= 1, `F. repeat: the pace cursor races the try just finished (${rep} vs ${tried})`);
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
   await page.evaluate(() => window.ttRestart());
   await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
   chk(await page.evaluate(() => !window.__ttPaceCaret), "F. repeat: once only; the next test has the usual target (none)");

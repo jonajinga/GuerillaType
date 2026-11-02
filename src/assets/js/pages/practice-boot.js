@@ -2952,15 +2952,67 @@ function rememberResultDetails(open) {
    moment after the card appears, a key that types something does
    nothing at all. Enter is not one of them: it is the card's own. */
 let resultsShownAt = 0;
-const RESULTS_GRACE_MS = 1000;
+/* The card's guard (the owner's request of 2 November 2026: "sometimes
+   I am typing still when it pops up and I accidentally push a button
+   on the card"). For a moment after the card appears, and for as long
+   as keys or taps keep arriving, nothing on it can be pressed: a key
+   that types something, Enter, Space, and a click or tap on any of its
+   controls all do nothing. It lasts at least GUARD_MIN_MS, then ends
+   once GUARD_QUIET_MS pass with no key or tap, and never longer than
+   GUARD_MAX_MS. While it holds, the card's buttons are dimmed
+   (data-guard on the card, results-card.css), so the moment they wake
+   can be seen. */
+const GUARD_MIN_MS = 900;
+const GUARD_QUIET_MS = 450;
+const GUARD_MAX_MS = 2500;
+let lastInputAt = 0;
+/* Whether a key or tap is still part of the typing: it is when the card
+   has only just appeared, or when it came within GUARD_QUIET_MS of the
+   input before it. Judged against the input BEFORE this one, so a
+   deliberate press after a pause is never held back by itself. */
+/* Once the guard lets go it stays let go until the next card: a quick
+   second click (open Details, then a button in it) is never held back. */
+let cardArmed = false;
+function guardedSince(prevInputAt) {
+  if (cardArmed || resultsEl.hidden || stage.dataset.state !== "done") return false;
+  const now = performance.now();
+  const since = now - resultsShownAt;
+  const held = since < GUARD_MAX_MS && (since < GUARD_MIN_MS || now - prevInputAt < GUARD_QUIET_MS);
+  if (!held) cardArmed = true;
+  return held;
+}
+const cardGuarded = () => guardedSince(lastInputAt);
+function armCardWhenQuiet() {
+  if (cardGuarded()) { setTimeout(armCardWhenQuiet, 100); return; }
+  delete resultsEl.dataset.guard;
+}
+/* The key guard decides by the previous input's time, then notes this
+   key's, even when it holds the key back. */
 document.addEventListener("keydown", (e) => {
-  if (resultsEl.hidden || stage.dataset.state !== "done") return;
+  const guarded = cardGuarded();
+  lastInputAt = performance.now();
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (!(typeof e.key === "string" && e.key.length === 1)) return;
-  if (performance.now() - resultsShownAt > RESULTS_GRACE_MS) return;
+  const typed = typeof e.key === "string" && (e.key.length === 1 || e.key === "Enter");
+  if (!typed || !guarded) return;
   const a = document.activeElement;
   if (a && a.closest && a.closest("input, textarea, select, [contenteditable], dialog")) return;
   e.preventDefault();
+  e.stopImmediatePropagation();
+}, true);
+/* A tap's pointerdown comes before its click: the click is judged by
+   the input before that pointerdown. */
+let tapPrevInputAt = 0;
+document.addEventListener("pointerdown", () => { tapPrevInputAt = lastInputAt; lastInputAt = performance.now(); }, true);
+/* A click or tap on the card's controls while the guard holds. Taken
+   in the capture phase at the document, so it never reaches the
+   button's own handler or follows a link. */
+document.addEventListener("click", (e) => {
+  if (!guardedSince(tapPrevInputAt)) return;
+  const t = e.target;
+  if (!t || !t.closest || !resultsEl.contains(t)) return;
+  if (!t.closest("a[href], button, summary, input, select, label, [role='button'], [role='tab']")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
 }, true);
 
 /* Enter on the results card presses its first action: Next test, or
@@ -3295,8 +3347,11 @@ function renderResults(r) {
      button, and wireResultShare(null) only clears the previous run's
      local card. */
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
+  resultsEl.dataset.guard = "";
+  cardArmed = false;
   resultsEl.hidden = false;
   resultsShownAt = performance.now();
+  setTimeout(armCardWhenQuiet, GUARD_MIN_MS);
   /* Hand the keyboard to the card. Until this line focus stayed on the
      hidden typing input, which is why none of these buttons could be
      reached without a mouse: the input's own keydown handler swallowed

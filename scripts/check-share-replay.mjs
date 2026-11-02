@@ -207,7 +207,7 @@ for (let i = 0; i < TARGET.length; i++) {
     await page.keyboard.type(ch, { delay: 70 });
   }
 }
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "A. the run finished and the results card is up");
 await waitOr((t) => page.waitForFunction(() => {
   const b = document.getElementById("tt-share");
@@ -817,7 +817,7 @@ console.log("\nH. a run is played to its last keystroke, or it does not claim to
     if (i % 10 === 0 && await page.isVisible("#tt-results")) break;
     await page.keyboard.type(stream[i], { delay: 70 });
   }
-  await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+  await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
     "H. the timed run ended on its own deadline");
   await waitOr((t) => page.waitForFunction(() => {
     const b = document.getElementById("tt-share");

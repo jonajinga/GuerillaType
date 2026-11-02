@@ -346,7 +346,7 @@ await page.click(".tt-stage").catch(() => {});
 const wordsTarget = await surfaceText();
 chk(wordsTarget.length > 20, "A. a real word stream is on the surface", `${wordsTarget.length} chars`);
 await typeRun(wordsTarget);
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "A. the run finished and the results card is up");
 await waitOr((t) => page.waitForFunction(() => {
   const b = document.getElementById("tt-share");
@@ -531,7 +531,7 @@ await page.click(".tt-stage").catch(() => {});
 const customTarget = await surfaceText();
 chk(customTarget.includes("velvetmoose"), "C. the sentinel body is what is being typed", JSON.stringify(customTarget.slice(0, 40)));
 await typeRun(customTarget, { errorsAt: [4] });
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }), "C. the custom run finished");
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }), "C. the custom run finished");
 const customSession = await newestSession();
 chk(await waitForReplay(customSession.id) > 0, "C. the custom run's keystrokes reached the store");
 const customRow = await shareFromStats(customSession.id);
@@ -1297,7 +1297,7 @@ await page.addInitScript(() => {
     chk(held === "holding", `L${i}. the replay store is held busy across the finish`, String(held));
     await page.keyboard.type(targetL.slice(-1), { delay: 70 });
     const t0 = Date.now();
-    await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+    await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
       `L${i}. the run finished and the card is up`);
     const cardMs = Date.now() - t0;
     /* Here. Nothing at all between the card and the navigation. */
@@ -1350,7 +1350,7 @@ const LATE_FLAG = "tt:gate-late-write";
   await page.click(".tt-stage").catch(() => {});
   const lateTarget = await surfaceText();
   await typeRun(lateTarget);
-  await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }), "L5. it finished");
+  await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }), "L5. it finished");
   const lateSession = await newestSession();
   const lateRecord = await page.evaluate(async (sid) => {
     const m = await import("/assets/js/engine/replay-store.js");
@@ -1512,7 +1512,7 @@ const M_SENTINEL = "MARZIPANTHISTLE";
     await page.click(".tt-stage").catch(() => {});
     const target = await surfaceText();
     await typeRun(target);
-    await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }), `M. the ${label} run finished`);
+    await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }), `M. the ${label} run finished`);
     runs.push({ label, session: await newestSession(), target });
   }
   const legacy = runs[0], control = runs[1];

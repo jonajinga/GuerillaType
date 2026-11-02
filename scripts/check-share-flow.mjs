@@ -140,7 +140,7 @@ async function typeRun(page, words = 10) {
   const t0 = Date.now();
   for (let i = 0; i < target.length; i++) await page.keyboard.type(i === 5 ? (target[i] === "q" ? "z" : "q") : target[i], { delay: 70 });
   const typedMs = Date.now() - t0;
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await page.waitForFunction(() => (document.getElementById("tt-share").getAttribute("data-share-url") || "").includes("#"), null, { timeout: 15000 });
   const full = await page.getAttribute("#tt-share", "data-share-url");
   const image = await page.getAttribute("#tt-share", "data-share-image");

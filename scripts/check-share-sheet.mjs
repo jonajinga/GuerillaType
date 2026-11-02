@@ -339,7 +339,7 @@ for (const ch of wordsTarget) {
   else await page.keyboard.type(ch, { delay: 70 });
   i++;
 }
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "G. the run finished and the results card is up");
 await waitOr((t) => page.waitForSelector("#tt-share", { timeout: t }),
   "G. the results card carries a Share button");
@@ -471,7 +471,7 @@ await page.click(".tt-stage").catch(() => {});
 const customTarget = await surfaceText();
 chk(customTarget.includes("velvetmoose"), "H. the sentinel text is what is on the surface", JSON.stringify(customTarget.slice(0, 40)));
 for (const ch of customTarget) await page.keyboard.type(ch, { delay: 70 });
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "H. the custom-text run finished and the card is up");
 const customShare = await page.evaluate(() => Object.assign({}, document.getElementById("tt-share").dataset));
 {
@@ -587,7 +587,7 @@ const chapShare = await page.evaluate(() => Object.assign({}, document.getElemen
 const shortPage = await openChapter(8, 15);
 chk(shortPage.length > 0 && shortPage.length < 700, "J. a page short enough to finish at 70 ms/key", `${shortPage.length} chars`);
 for (const ch of shortPage) await page.keyboard.type(ch, { delay: 70 });
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "J. the page was finished and the card is up");
 const finishedShare = await page.evaluate(() => Object.assign({}, document.getElementById("tt-share").dataset));
 {

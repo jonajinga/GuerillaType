@@ -239,7 +239,7 @@ async function typeRun(page) {
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
   for (const ch of t) await page.keyboard.type(ch, { delay: 70 });
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
 }
 
 console.log("\nF. a random theme after each run");

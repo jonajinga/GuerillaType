@@ -197,7 +197,7 @@ const readSession = (pg) => pg.evaluate(() => {
   chk(Number.isFinite(shown) && shown <= 30,
     "A. the countdown never shows more than 30 seconds left", `showing ${shown}`);
 
-  const appeared = await page.waitForSelector("#tt-results:not([hidden])", { timeout: 30000 }).then(() => true).catch(() => false);
+  const appeared = await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 }).then(() => true).catch(() => false);
   chk(appeared, "A. the test ends by itself and the results card takes the text's place");
   if (!appeared) {
     console.log("\nRUN ABORTED — the home page's test never finished; nothing below can be measured.");
@@ -260,7 +260,7 @@ const readSession = (pg) => pg.evaluate(() => {
     await page.click(".tt-stage").catch(() => {});
     const t = await surfaceText();
     for (const ch of t) await page.keyboard.type(ch, { delay: 70 });
-    await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
   };
   /* One stable name per element, the same way for the focused element
      and for the card's list, so the two can be compared. ids where

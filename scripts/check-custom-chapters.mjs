@@ -533,7 +533,7 @@ eq(h3.chapter, "CHAPTER III. THE RETURN", "F. deep-linked straight into chapter 
 eq(h3.pageLine, "Page 1 of 1", "F. which is one page long");
 eq(await surfaceText(), CH3.join(" "), "F. holding all three of its paragraphs");
 await typeAll();
-await need("#tt-results:not([hidden])", "F. the results card appeared with the switch off", 15000);
+await need("#tt-results:not([hidden]):not([data-guard])", "F. the results card appeared with the switch off", 15000);
 chk(!(await page.$eval("#tt-results", (el) => el.hidden)), "F. the results card shows when the switch is off");
 const cardHref = await page.getAttribute("#tt-results a:has-text('Back to chapter list')", "href");
 eq(cardHref, `/custom/#chapters-${id}`, "F. ‘Back to chapter list’ goes to this text's chapter list");
