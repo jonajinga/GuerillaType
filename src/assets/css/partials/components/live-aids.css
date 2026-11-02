@@ -28,6 +28,10 @@
   fill:var(--fg-1);dominant-baseline:central;
   pointer-events:none;font-weight:500;text-transform:none;letter-spacing:normal}
 .live-kb__lbl--big{font-size:22px;fill:var(--fg-0)}
+/* Tab, Caps Lock, Shift, Enter and Backspace (the full key count), and
+   the space bar: named in small words, quieter than the characters. */
+.live-kb__lbl--mod{font-family:var(--font-sans);font-size:14px;fill:var(--fg-2);letter-spacing:.04em}
+.live-kb__key--mod .live-kb__cap{fill:var(--bg-1)}
 .live-kb__key.is-next .live-kb__cap{
   fill:var(--bg-3);
   stroke:var(--fg-0);stroke-width:2;
@@ -103,6 +107,7 @@
   .live-kb{margin-top:var(--space-3);padding:var(--space-2)}
   .live-kb__lbl{font-size:26px}
   .live-kb__lbl--big{font-size:28px}
+  .live-kb__lbl--mod{font-size:19px}
   .live-kb__legend{gap:.2rem .5rem;margin-bottom:var(--space-2);font-size:.6875rem;letter-spacing:.02em}
   .live-kb__legend-swatch{width:10px;height:10px}
   .live-kb__finger{margin-top:.4rem}

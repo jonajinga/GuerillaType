@@ -20,6 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## The on-screen keyboard on phones, every layout, its look, and typing with it (2026-11-02)
 
 - The on-screen keyboard shows on phones and tablets when it is turned on. It used to be hidden on any screen under 640 pixels and on every touch screen, whatever Settings said. It is drawn to the width of the screen, under the text, so it never covers the words; held sideways, it keeps to under half the screen's height. The page does not move when it loads.
+- The keyboard is drawn from the same table that Emulate this layout types from, so the two cannot disagree: every layout in Settings, the Dvoraks (left-hand, right-hand and Programmer) and the national and Cyrillic layouts among them, shows the characters its keys type. The Brazilian ABNT2 board now shows its extra key after the slash.
 
 ## Quick settings in the test's menu, Pause and End test on a phone, and a list of shortcuts (2026-11-01)
 
