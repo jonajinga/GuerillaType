@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Settings opens faster (2026-11-02)
+
+- Settings answers a tap or a key sooner after it opens, most of all on a phone. The theme cards, more than half of the page's elements, are drawn when you scroll near them instead of while the page opens, and the page sets itself up in a few short steps instead of one long one. Nothing looks or works differently: a search still finds a theme by name, a link to a setting still lands on it, and the page does not move as the cards appear.
+
 ## Quick settings in the test's menu, Pause and End test on a phone, and a list of shortcuts (2026-11-01)
 
 - More, the menu beside Restart, has a Quick settings group: Theme, Background picture, Key sound, Typing font and size, Live readouts, On-screen keyboard, How the text looks, and Pace cursor. Each opens a short list in its own place, so the menu stays short: light and dark and your favorite themes, a few pictures and the dimming, a few key sounds with the volume and a sample, a few fonts and five sizes, the readouts and their style, the keyboard and what it lights, the four looks of the text, and the pace cursor with a set speed you can change five at a time. More themes, More pictures, More sounds and More fonts go to Settings, which has every choice.
