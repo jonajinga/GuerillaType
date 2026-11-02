@@ -193,7 +193,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   <div class="settings__group settings-group" id="difficulty">
     <h3 class="settings-group__title">Difficulty</h3>
-    <p class="settings-group__sub">What fails a run. Nothing does unless you choose it. Expert and master each keep personal bests of their own.</p>
+    <p class="settings-group__sub">What fails a test, and any practice you add below. Nothing does unless you choose it. Expert and master each keep personal bests of their own.</p>
     <div class="settings__row">
       <div class="field">
         <label for="pref-difficulty">Difficulty</label>
@@ -202,28 +202,46 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="expert">Expert: fail on a word left with an error</option>
           <option value="master">Master: fail on the first wrong key</option>
         </select>
-        <span class="field__hint">A failed run shows its results and is then dropped: no run is saved, no best is set, nothing is cleared.</span>
+        <span class="field__hint">For tests, and for the practice you add below. A failed run shows its results and is then dropped: no run is saved, no best is set, nothing is cleared.</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-minWpm">Minimum speed (wpm)</label>
         <input type="number" id="pref-minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
-        <span class="field__hint">Fail the run if your speed drops under this. Checked at the end of each word from the third word on. 0 or empty is off.</span>
+        <span class="field__hint">Fail a test, or practice you add below, if your speed drops under this. Checked at the end of each word from the third word on. 0 or empty is off.</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-minAcc">Minimum accuracy (%)</label>
         <input type="number" id="pref-minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off">
-        <span class="field__hint">Fail the run if your accuracy drops under this. Same timing as minimum speed.</span>
+        <span class="field__hint">Fail a test, or practice you add below, if your accuracy drops under this. Same timing as minimum speed.</span>
       </div>
     </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-minBurst">Minimum burst (wpm)</label>
         <input type="number" id="pref-minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
-        <span class="field__hint">Fail the run if any single word is typed slower than this.</span>
+        <span class="field__hint">Fail a test, or practice you add below, if any single word is typed slower than this.</span>
+      </div>
+    </div>
+    {# Where the four above apply besides tests (the owner's decision of
+       2 November 2026; engine/test-rules.js, RULE_GROUPS). One switch
+       per kind of practice, the same field Test rules writes. The
+       hidden input holds the row's value as one list ("lessons drills"),
+       so the changed marker and Reset treat the row as one setting;
+       settings-boot.js keeps it and the boxes in step. #}
+    <div class="settings__row" id="fail-rules-also">
+      <div class="field settings-checks" role="group" aria-labelledby="pref-failRulesAlso-name" aria-describedby="pref-failRulesAlso-hint">
+        <span class="settings-checks__name" id="pref-failRulesAlso-name">Difficulty and minimums in practice</span>
+        <input type="hidden" id="pref-failRulesAlso" value="">
+        <span class="settings-checks__list">
+          {%- for g in ruleGroups %}
+          <label class="settings-check"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
+          {%- endfor %}
+        </span>
+        <span class="field__hint" id="pref-failRulesAlso-hint">They always apply to tests. Check any practice they should apply to as well. Lessons keep their own pass mark, {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm, either way.</span>
       </div>
     </div>
   </div>

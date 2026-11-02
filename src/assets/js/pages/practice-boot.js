@@ -19,7 +19,7 @@ import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
-import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
+import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
 import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
@@ -30,7 +30,7 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun } from "../engine/test-rules.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -724,12 +724,33 @@ let srReader = null;
    startEngine() replaces this for every run. */
 let runPrefs = prefs;
 
+/* Which kind of run this is, for the fail rules (engine/test-rules.js,
+   "Where the fail rules apply"): "test" for a timed, word or quote test
+   from the mode bar (a Repeat of one too), the group of a kind of
+   practice, or null for a challenge or a ranked run, which bring rules
+   of their own. Read the way autoAdvanceKey() reads the page: a text of
+   yours opened by chapter, or pinned as a lesson, is one of your texts. */
+const TEXT_MODES = new Set(["custom", "book", "idiom", "poem", "parable", "fable"]);
+function ruleScope() {
+  if (ranked || rankedParam || activeChallenge || challengeId) return null;
+  if (state._wordPractice) return "mistakes";
+  if (state.lessonId != null) return "lessons";
+  if (state.drillId) return "drills";
+  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode)) return "texts";
+  const m = barMode();
+  if (m === "zen" || m === "adaptive") return "zen";
+  return TEST_MODES.has(m) ? "test" : null;
+}
+
 /* Everything the engine needs to know about test behaviour for the
    run about to start: the profile's settings, read fresh so a change
    made in Settings applies to the next run without a reload, with the
-   active challenge's declared rules laid over them. */
+   difficulty and minimums laid aside where they do not apply (a lesson,
+   say, that the person has not added to them), and the active
+   challenge's declared rules laid over the rest. */
 function runConfig() {
-  const cfg = testConfig(getActive() || profile);
+  const tc = testConfig(getActive() || profile);
+  const cfg = scopeRules(tc, ruleScope(), tc.failRulesAlso);
   const rules = activeChallenge ? challengeRules(activeChallenge) : {};
   const out = Object.assign({}, cfg, {
     spaceSkipsWords: state.spaceSkipsWords,
@@ -1554,6 +1575,11 @@ function startEngine(target) {
   /* The rule level this run is typed under (engine/test-rules.js):
      part of its setup, and of the key its best is kept under. */
   state._runRule = ruleWord(rc);
+  /* What kind of run it is, for the card of one that fails, and the
+     rule word in the bar, now that the run is known (a challenge, or
+     Practice my mistakes, is only known once its text is). */
+  state._runScope = ruleScope();
+  syncRulesButton();
   /* What "Repeat test" types again. */
   state._lastTarget = target;
 
@@ -1787,6 +1813,14 @@ function failReasonText(f) {
   if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
   if (r.reason === "minBurst") return `a word typed at ${r.value} wpm, under your ${r.min} wpm burst minimum`;
   return "the run did not meet its rules";
+}
+
+/* For a run of practice that failed (a lesson, a drill, a book page):
+   why the test's rules applied to it, since by default they do not. */
+function failedScopeText() {
+  const scope = state._runScope;
+  if (!scope || scope === "test" || !failRulesApply(scope, testConfig(getActive() || profile).failRulesAlso)) return "";
+  return ` You chose to have your difficulty and minimums apply to ${ruleGroupNoun(scope)}. Test rules can change that.`;
 }
 
 /* A failed run: shown, then forgotten.
@@ -3270,7 +3304,7 @@ function renderResults(r) {
       <p class="results__sub">${htmlEscape(SHORT_RUN_MESSAGE)} ${htmlEscape(shortfallText(r))}</p>` : r.failed ? `
       <p class="results__eyebrow">Failed</p>
       <h2 class="results__heading" id="tt-failed" data-reason="${htmlEscape(r.failed.reason || "")}">Failed: ${htmlEscape(failReasonText(r.failed))}</h2>
-      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.</p>` : r._notSaved ? `
+      <p class="results__sub">This run is not saved: it sets no best and counts toward nothing.${htmlEscape(failedScopeText())}</p>` : r._notSaved ? `
       <p class="results__eyebrow">Finished</p>
       <h2 class="results__heading">Here's how you did</h2>
       <p class="results__sub results__sub--warn" id="tt-not-saved" role="alert">${htmlEscape(NO_ROOM_MESSAGE)}</p>` : `
@@ -3819,10 +3853,16 @@ function writeFirstTest() {
      bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
   Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
-  /* u: the rule level when it is not standard, so the first paint names
-     it in the bar (typing-shell.njk) rather than "standard" for a moment. */
-  const rule = ruleNow();
+  /* u: the rule level of a test when it is not standard, so the first
+     paint names it in the bar (typing-shell.njk) rather than "standard"
+     for a moment; uz: the same for zen and adaptive, where difficulty
+     and the minimums count only when the person has added them. Both
+     are written whatever this page is, so a visit to a lesson leaves
+     the next test's first paint right. */
+  const rule = ruleNow("test");
   if (rule !== "standard") out.u = rule;
+  const ruleZen = ruleNow("zen");
+  if (ruleZen !== "standard") out.uz = ruleZen;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
@@ -3834,7 +3874,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -4348,11 +4388,14 @@ function refreshAssists() {
   state.ignoreCapitalization = !!pr.ignoreCapitalization;
   state.skipPunctuation = !!pr.skipPunctuation;
 }
-/* The rule level a new test would be typed under. */
-function ruleNow() {
+/* The rule level a new run of this kind would be typed under: of the
+   run on the page, or of `scope` when given ("test", "zen"). Expert and
+   master count only where the fail rules apply (scopeRules). */
+function ruleNow(scope) {
   const cfg = testConfig(getActive() || profile);
   const pr = ((getActive() || profile).preferences) || {};
-  return ruleWord({ ...cfg, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
+  const run = scopeRules(cfg, scope === undefined ? ruleScope() : scope, cfg.failRulesAlso);
+  return ruleWord({ ...run, spaceSkipsWords: !!pr.spaceSkipsWords, forgiveErrors: !!pr.forgiveErrors, ignoreCapitalization: !!pr.ignoreCapitalization, skipPunctuation: !!pr.skipPunctuation });
 }
 function syncRulesButton() {
   const word = ruleNow();
@@ -4382,6 +4425,7 @@ function fillRules() {
     const el = rulesForm.elements.namedItem(k);
     if (el) el.value = cfg[k] ? String(cfg[k]) : "";
   }
+  for (const r of rulesForm.querySelectorAll('input[name="failRulesAlso"]')) r.checked = cfg.failRulesAlso[r.value] === true;
   syncRulesButton();
 }
 /* One control's value into the profile, as Settings writes it: the
@@ -4390,6 +4434,15 @@ function fillRules() {
 function saveRule(el) {
   if (!el || !el.name) return;
   const key = el.name;
+  /* A kind of practice the difficulty and minimums also apply to: one
+     switch in a map, written the way Settings writes it. */
+  if (key === "failRulesAlso") {
+    if (!setFailRulesFor(el.value, el.checked)) return;
+    Analytics.prefToggled({ key: `failRulesAlso.${el.value}`, value: !!el.checked });
+    rulesChanged = true;
+    syncRulesButton();
+    return;
+  }
   let value;
   if (el.type === "checkbox") value = !!el.checked;
   else if (el.type === "radio") { if (!el.checked) return; value = el.value; }

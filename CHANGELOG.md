@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Difficulty and the minimums are for tests, and for the practice you choose (2026-11-02)
+
+- Difficulty (expert, master) and the minimum speed, accuracy and burst now apply to tests only: a timed, word or quote test chosen in the mode bar. A lesson, drill, book page, poem, idiom, parable, text of your own, zen, adaptive practice, Practice my mistakes and Type this test run at normal difficulty with no minimum, so a 60 wpm minimum set for tests no longer fails a beginner's lesson.
+- To have them apply to practice as well, check it under Difficulty and minimums in practice, in Test rules and in Settings beside the minimums: Lessons; Drills; Books, poems, idioms, parables and your texts; Zen and adaptive; Practice my mistakes and slow words; or Type this test. Nothing is checked at first. The two places write the same setting, it syncs one switch at a time, and the settings file and Reset settings include it.
+- A lesson or other practice that fails under rules you added says so on its card, as a failed test does, and says you chose to have them apply there.
+- The assists, stop on error, backspace, strict space, blind mode and how typos show still apply to lessons and the rest of practice as they do to tests, since they are how you like to type. A lesson keeps its own pass mark, 90% accuracy at 18 wpm. A challenge is judged by its own rules and goal, and a ranked run by the board's settings; neither uses your difficulty or minimums any more.
+- The rule word in the mode bar follows: on zen or adaptive it says master only when you have added them, from the first paint on. A run of practice is saved with the rules it was typed under.
+- The guide and the Settings hints say all of this.
+
 ## Every parable whole, from a named edition (2026-11-02)
 
 - Every parable is now the whole fable, word for word as a named public-domain edition prints it. The famous eleven at the top of the list were the worst: The Tortoise and the Hare stopped before the race was run, The Lion and the Mouse before the Mouse's last words, and several had lost their quotation marks or been reworded. Eight now follow George Fyler Townsend's translation (1867), and one each Joseph Jacobs (1894), Thomas James (1848) and The Aesop for Children (1919).

@@ -718,8 +718,11 @@ for (const path of ["/", "/practice/"]) {
       legends: [...d.querySelectorAll("legend")].map((l) => l.textContent.trim()) };
   });
   chk(dlg.open && dlg.name === "Test rules" && dlg.expanded === "true" && dlg.focus, "O. one click opens a dialog named Test rules, with focus inside it", JSON.stringify(dlg));
-  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Spaces"]) && dlg.boxes === 6 && dlg.radios === 9 && dlg.nums === 3,
-    "O. holding the assists, difficulty, mistakes, backspace, the minimums and strict space", JSON.stringify(dlg));
+  /* Six switches for the assists and strict space, and six boxes for
+     the kinds of practice difficulty and the minimums also apply to
+     (the owner's decision of 2 November 2026; check-rules-scope). */
+  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) && dlg.boxes === 12 && dlg.radios === 9 && dlg.nums === 3,
+    "O. holding the assists, difficulty, mistakes, backspace, the minimums, where they apply in practice, and strict space", JSON.stringify(dlg));
   await p.click('#tt-rules-dialog input[name="forgiveErrors"] + .toggle__track');
   const saved = await p.evaluate(async () => ({ prefs: (await import("/assets/js/profiles.js")).getActive().preferences, now: document.querySelector("[data-rules-now]").textContent }));
   chk(saved.prefs.forgiveErrors === true && saved.now === "assisted", "O. a switch writes the profile at once, and the dialog says the new level", JSON.stringify({ f: saved.prefs.forgiveErrors, now: saved.now }));
