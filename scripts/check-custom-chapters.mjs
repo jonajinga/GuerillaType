@@ -648,7 +648,7 @@ const afterDelete = await progressKeys();
 chk(!afterDelete.includes(`custom:${id}`),
   "L. and it is gone afterwards — a deleted text leaves no progress behind",
   JSON.stringify(afterDelete));
-chk(afterDelete.includes("house-of-mirth"),
+chk(afterDelete.includes("howards-end"),
   "L. …while the library book's progress is untouched", JSON.stringify(afterDelete));
 
 // ═════════════ J. a text saved before chapters existed gets one anyway
