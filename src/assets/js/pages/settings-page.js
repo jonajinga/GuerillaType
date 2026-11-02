@@ -792,11 +792,14 @@ function mountPreview() {
   }
   function paintChars() {
     const typos = val("pref-indicateTypos") || "below";
+    /* Blind mode paints a wrong key as a right one, as the test does
+       (engine/renderer.js, setIncorrect). */
+    const blind = !!val("pref-blindMode");
     const current = chars[Math.min(pos, chars.length - 1)].closest(".tt-word");
     for (const w of box.querySelectorAll(".tt-word")) w.classList.toggle("tt-word--current", w === current);
     chars.forEach((c, i) => {
       const done = i < pos;
-      const wrong = done && i === WRONG;
+      const wrong = done && i === WRONG && !blind;
       c.classList.toggle("tt-char--correct", done && !wrong);
       c.classList.toggle("tt-char--incorrect", wrong);
       c.textContent = wrong && typos === "replace" ? TYPED_WRONG : SAMPLE[i];
