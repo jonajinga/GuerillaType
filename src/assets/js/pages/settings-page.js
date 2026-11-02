@@ -78,7 +78,7 @@ const DEFAULTS = {
   "pref-showVirtualKeyboard": false,
   "pref-keyboardMode": "next",
   "pref-keyboardSize": "100",
-  "pref-mobileKeyboard": true,
+  "pref-mobileKeyboard": false,
   "pref-keyboardFingerColors": true,
   "pref-showTicker": false,
   "pref-hideUI": false,

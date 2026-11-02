@@ -1781,15 +1781,28 @@ function startEngine(target) {
   // a native soft keyboard already and the on-page tap-to-type
   // visual is opt-in. Settings -> Mobile keyboard turns it on.
   // forceVkbd via ?vkbd=1 bypasses the preference for testing.
-  const mobileKbdEnabled = prefs.mobileKeyboard === true;
-  if (mobileKbdEnabled || forceVkbd) {
+  vkbdChosen = prefs.mobileKeyboard === true;
+  vkbdForced = forceVkbd;
+  syncTapKeyboard(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]));
+}
+
+/* The tap-to-type keyboard is drawn only up to 768 px wide
+   (virtual-keyboard.css). While it is mounted the input is read-only,
+   so the phone's own keyboard stays down; mounted and hidden, on a
+   tablet or a phone turned on its side, nothing could type at all. So
+   it is mounted only where it shows, and again as the width changes. */
+const TAP_KEYBOARD_ROOM = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
+let vkbdChosen = false, vkbdForced = false;
+function syncTapKeyboard(nextCh) {
+  if (vkbdForced || (vkbdChosen && TAP_KEYBOARD_ROOM && TAP_KEYBOARD_ROOM.matches)) {
     mountVirtualKeyboard();
-    const firstCh2 = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
-    if (firstCh2) vkbdNext(firstCh2);
+    const ch = nextCh !== undefined ? nextCh : (engine && engine.targetArr ? engine.targetArr[engine.cursor] : null);
+    if (ch) vkbdNext(ch);
   } else {
     unmountVirtualKeyboard();
   }
 }
+if (TAP_KEYBOARD_ROOM && TAP_KEYBOARD_ROOM.addEventListener) TAP_KEYBOARD_ROOM.addEventListener("change", () => syncTapKeyboard());
 
 /* For a run too short to count: which of the two it fell short of. */
 function shortfallText(r) {
