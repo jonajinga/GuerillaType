@@ -314,7 +314,7 @@ async function typeThroughAndRestart(mutateStorage) {
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   for (const ch of target) await page.keyboard.type(ch, { delay: 2 });
   const gotResults = await page
-    .waitForSelector("#tt-results:not([hidden]) button#tt-repeat", { timeout: 8000 })
+    .waitForSelector("#tt-results:not([hidden]):not([data-guard]) button#tt-repeat", { timeout: 8000 })
     .then(() => true).catch(() => false);
   // Storage changes AFTER the session finishes, so the finish handler's
   // own setSegProgress() write cannot clobber it.

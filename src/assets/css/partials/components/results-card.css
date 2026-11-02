@@ -93,6 +93,7 @@
 @keyframes results-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #tt-results :is(.results__actions, .results__more){transition:opacity 200ms ease-out}
 #tt-results[data-guard] :is(.results__actions, .results__more){opacity:.45}
+#tt-results[data-guard] :is(a[href], button, summary, input, select, label, [role='button'], [role='tab']){pointer-events:none}
 
 /* /r/ draws a shared run with its own four numbers in a row. */
 .results__meta-wrap{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}

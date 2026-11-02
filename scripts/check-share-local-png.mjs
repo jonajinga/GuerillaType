@@ -317,7 +317,7 @@ async function runCustomToTheEnd(page) {
   await page.click(".tt-stage").catch(() => {});
   const target = await surfaceText(page);
   await typeAll(page, target);
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   return target;
 }
 
@@ -514,7 +514,7 @@ const wordsTarget = await surfaceText(pageD);
 /* Two wrong keys, so accuracy lands in a band below 100 and the card
    under test is not the one every run happens to share. */
 await typeAll(pageD, wordsTarget, [3, 9]);
-await pageD.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 });
+await pageD.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
 const numsD = await resultNumbers(pageD);
 chk(numsD.acc < 100, "D. the words run landed below 100 %, so the band is not a constant", `${numsD.acc}%`);
 const shareD = await pageD.evaluate(() => Object.assign({}, (document.getElementById("tt-share") || {}).dataset || {}));
@@ -780,7 +780,7 @@ await pageG.click(".tt-stage").catch(() => {});
 const pageText = await surfaceText(pageG);
 chk(pageText.length > 0 && pageText.length < 700, "G. a page short enough to finish at 70 ms/key", `${pageText.length} chars`);
 await typeAll(pageG, pageText);
-await pageG.waitForSelector("#tt-results:not([hidden])", { timeout: 40000 });
+await pageG.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 40000 });
 const shareG = await pageG.evaluate(() => Object.assign({}, (document.getElementById("tt-share") || {}).dataset || {}));
 chk(shareG.sharePrivate === "1",
   "G. a chapter of your own text is private too", `data-share-private=${JSON.stringify(shareG.sharePrivate)}`);
@@ -1073,7 +1073,7 @@ async function sharedFilesFrom(pageX) {
   await pageI2.click(".tt-stage").catch(() => {});
   const targetI2 = await surfaceText(pageI2);
   await typeAll(pageI2, targetI2, [3, 9]);
-  await pageI2.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 });
+  await pageI2.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   const numsI2 = await resultNumbers(pageI2);
   chk(numsI2.acc < 100, "I2. the words run landed below 100 %, so the band is not a constant", `${numsI2.acc}%`);
   await pageI2.click("#tt-share");

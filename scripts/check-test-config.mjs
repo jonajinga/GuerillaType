@@ -157,7 +157,7 @@ const failedReason = () => page.evaluate(() => { const h = document.getElementBy
    practice page that never becomes ready is not a result. */
 const seen = (sel, o) => page.waitForSelector(sel, { timeout: 6000, ...(o || {}) }).catch(() => null);
 const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 6000 }).catch(() => null);
-const card = () => seen("#tt-results:not([hidden])");
+const card = () => seen("#tt-results:not([hidden]):not([data-guard])");
 
 // ================================================================== A
 console.log("\nA. defaults (the control)");
@@ -645,7 +645,7 @@ console.log("\nP. what sets a best");
   await open("/practice/?mode=time&duration=15");
   bb = await bests();
   await type((await target()).split(" ").slice(0, 4).join(" ") + " ", SLOW);
-  await seen("#tt-results:not([hidden])", { timeout: 20000 });
+  await seen("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   await page.waitForTimeout(200);
   r = await lastRun();
   const idle = String(await line());

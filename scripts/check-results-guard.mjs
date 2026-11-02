@@ -115,6 +115,29 @@ console.log("\nB to D. keys and taps meant for the text do not press the card");
   await ctx.close();
 }
 
+console.log("\nD2. a deliberate press after a pause works at once, not only after 2.5 s");
+{
+  const { ctx, p } = await openTest();
+  await finishRun(p);
+  await p.waitForTimeout(1150);
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(300);
+  const s = await cardState(p);
+  chk(!s.shown && s.state !== "done", "D2. Enter 1.15 s after the last key starts what comes next", JSON.stringify(s));
+  await finishRun(p);
+  await p.waitForTimeout(1150);
+  const box = await p.evaluate(() => {
+    const b = document.querySelector("#tt-results .results__actions .btn--primary");
+    const r = b && b.getBoundingClientRect();
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  });
+  if (box) await p.mouse.click(box.x, box.y);
+  await p.waitForTimeout(300);
+  const s2 = await cardState(p);
+  chk(!!box && !s2.shown, "D2. and so does a click 1.15 s after the last key", JSON.stringify(s2));
+  await ctx.close();
+}
+
 console.log("\nE. keys that keep coming hold the guard, up to 2.5 s");
 {
   const { ctx, p } = await openTest();

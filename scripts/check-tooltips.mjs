@@ -173,7 +173,7 @@ await p.tap(".tt-stage").catch(() => {});
     await p.keyboard.type(ch);
   }
 }
-await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
 await p.evaluate(() => { const d = document.getElementById("tt-results-details"); if (d) d.open = true; });
 await p.waitForTimeout(400);
 const chip = await p.$(".results__weakkey");

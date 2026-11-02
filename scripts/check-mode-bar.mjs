@@ -264,7 +264,7 @@ for (const path of ["/", "/practice/"]) {
   await p.waitForSelector("#tt-text .tt-char");
   await p.keyboard.type((await surfaceText(p)).slice(0, 2), { delay: 60 });
   await p.keyboard.press("Escape");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
   chk(await p.evaluate(() => !document.getElementById("tt-results").hidden && /Too short to count/.test(document.getElementById("tt-results").textContent)), "I. an Escape pressed before then ends the run too");
   await p.unroute("**/assets/js/pages/practice-boot.js*");
 
@@ -293,7 +293,7 @@ for (const path of ["/", "/practice/"]) {
   await p.waitForTimeout(250);
   chk(await p.evaluate(() => getComputedStyle(document.getElementById("tt-bar")).opacity) === "1", "G. a mouse move brings the bar back");
   await p.keyboard.press("Escape");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(250);
   chk(await p.evaluate(() => !document.body.hasAttribute("data-running") && getComputedStyle(document.getElementById("tt-bar")).opacity === "1"), "G. and when the run ends it is back");
   await p.goto(B + path + "?mode=words&words=10", { waitUntil: "load" });
@@ -391,7 +391,7 @@ for (const path of ["/", "/practice/"]) {
   const textTop = await p.evaluate(() => document.getElementById("tt-text").getBoundingClientRect().top + scrollY);
   const words10 = await surfaceText(p);
   for (const ch of words10) await p.keyboard.type(ch, { delay: 45 });
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 });
   await p.waitForTimeout(600);
   const res = await p.evaluate(() => ({
     textShown: getComputedStyle(document.getElementById("tt-text")).display !== "none",
@@ -544,7 +544,7 @@ for (const path of ["/", "/practice/"]) {
   await p.keyboard.type((await surfaceText(p)).slice(0, 30), { delay: 45 });
   await p.waitForTimeout(5200);
   await p.keyboard.press("Escape");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
   const lastMode = await p.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
     const a = ps.find((x) => x.id === id) || ps[0];

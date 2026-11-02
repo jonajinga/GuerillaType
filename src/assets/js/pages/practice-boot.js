@@ -2966,34 +2966,48 @@ const GUARD_MIN_MS = 900;
 const GUARD_QUIET_MS = 450;
 const GUARD_MAX_MS = 2500;
 let lastInputAt = 0;
-function cardGuarded() {
-  if (resultsEl.hidden || stage.dataset.state !== "done") return false;
+/* Whether a key or tap is still part of the typing: it is when the card
+   has only just appeared, or when it came within GUARD_QUIET_MS of the
+   input before it. Judged against the input BEFORE this one, so a
+   deliberate press after a pause is never held back by itself. */
+/* Once the guard lets go it stays let go until the next card: a quick
+   second click (open Details, then a button in it) is never held back. */
+let cardArmed = false;
+function guardedSince(prevInputAt) {
+  if (cardArmed || resultsEl.hidden || stage.dataset.state !== "done") return false;
   const now = performance.now();
   const since = now - resultsShownAt;
-  if (since >= GUARD_MAX_MS) return false;
-  return since < GUARD_MIN_MS || now - lastInputAt < GUARD_QUIET_MS;
+  const held = since < GUARD_MAX_MS && (since < GUARD_MIN_MS || now - prevInputAt < GUARD_QUIET_MS);
+  if (!held) cardArmed = true;
+  return held;
 }
+const cardGuarded = () => guardedSince(lastInputAt);
 function armCardWhenQuiet() {
   if (cardGuarded()) { setTimeout(armCardWhenQuiet, 100); return; }
   delete resultsEl.dataset.guard;
 }
-const noteInput = () => { lastInputAt = performance.now(); };
-document.addEventListener("keydown", noteInput, true);
-document.addEventListener("pointerdown", noteInput, true);
+/* The key guard decides by the previous input's time, then notes this
+   key's, even when it holds the key back. */
 document.addEventListener("keydown", (e) => {
+  const guarded = cardGuarded();
+  lastInputAt = performance.now();
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const typed = typeof e.key === "string" && (e.key.length === 1 || e.key === "Enter");
-  if (!typed || !cardGuarded()) return;
+  if (!typed || !guarded) return;
   const a = document.activeElement;
   if (a && a.closest && a.closest("input, textarea, select, [contenteditable], dialog")) return;
   e.preventDefault();
   e.stopImmediatePropagation();
 }, true);
+/* A tap's pointerdown comes before its click: the click is judged by
+   the input before that pointerdown. */
+let tapPrevInputAt = 0;
+document.addEventListener("pointerdown", () => { tapPrevInputAt = lastInputAt; lastInputAt = performance.now(); }, true);
 /* A click or tap on the card's controls while the guard holds. Taken
    in the capture phase at the document, so it never reaches the
    button's own handler or follows a link. */
 document.addEventListener("click", (e) => {
-  if (!cardGuarded()) return;
+  if (!guardedSince(tapPrevInputAt)) return;
   const t = e.target;
   if (!t || !t.closest || !resultsEl.contains(t)) return;
   if (!t.closest("a[href], button, summary, input, select, label, [role='button'], [role='tab']")) return;
@@ -3009,7 +3023,6 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   if (resultsEl.hidden || stage.dataset.state !== "done") return;
-  if (cardGuarded()) return;
   const a = document.activeElement;
   const free = !a || a === document.body || a === resultsEl
     || (resultsEl.contains(a) && !a.closest("a[href], button, input, select, textarea, summary, [role], [contenteditable], [tabindex='0']"));
@@ -3335,6 +3348,7 @@ function renderResults(r) {
      local card. */
   wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs });
   resultsEl.dataset.guard = "";
+  cardArmed = false;
   resultsEl.hidden = false;
   resultsShownAt = performance.now();
   setTimeout(armCardWhenQuiet, GUARD_MIN_MS);

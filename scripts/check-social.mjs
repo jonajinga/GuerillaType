@@ -106,7 +106,7 @@ async function typeRun(page, url) {
   await page.click(".tt-stage").catch(() => {});
   const t = await surfaceText(page);
   for (const ch of t) await page.keyboard.type(ch, { delay: 70 });
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   /* Tags and a quote's marks are in the card's Details section since
      the results card of 31 October (plans/app.md, decision 23). */
   if (!(await page.evaluate(() => document.getElementById("tt-results-details").open))) await page.click("#tt-results-details > summary");

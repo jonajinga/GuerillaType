@@ -183,7 +183,7 @@ if (!B) {
   chk(s.live === "Started. Word count test, 10 words.", "the next word is not spoken", JSON.stringify(s.live));
   chk(s.words.startsWith(`Type: ${words(hText)[1]}.`), "though the description still moves", JSON.stringify(s.words));
   await page.keyboard.type(hText.slice(firstSpace + 2), { delay: 110 });
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await page.waitForTimeout(300);
   s = await sr();
   chk(/^Test finished: \d+ words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
@@ -261,7 +261,7 @@ if (!B) {
   s = await sr();
   chk(s.live === h2w, "the second word is spoken as you reach it", JSON.stringify(s.live));
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(600);
   s = await sr();
   chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
