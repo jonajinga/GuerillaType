@@ -22,6 +22,7 @@
 import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
+import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { contentsOf } from "../contents.js";
 
 /* Each control's default, as the control shows it: what a brand-new
@@ -54,6 +55,16 @@ const DEFAULTS = {
   "pref-liveStyle": "text",
   "set-smooth-caret": true,
   "pref-caretSmoothSpeed": "medium",
+  "pref-cursorColor": "accent",
+  "pref-cursorColorCustom": "#e8590c",
+  "pref-cursorBlink": "normal",
+  "pref-cursorThickness": "shape",
+  "pref-cursorHeight": "text",
+  "pref-cursorLetter": false,
+  "pref-cursorShowsErrors": false,
+  "pref-cursorTrail": false,
+  "pref-tapeMargin": "30",
+  "pref-paceCaretStyle": "line",
   "pref-paceCaret": "off",
   "pref-paceCaretWpm": "60",
   "pref-paceCaretTag": MARKUP,
@@ -122,9 +133,19 @@ const KEYWORDS = {
   "pref-typingFontLocal": "font installed local",
   "pref-fontSize": "font size zoom bigger larger text size",
   "pref-maxLineWidth": "line length columns wrap width",
-  "set-caret": "caret shape block line underline",
+  "set-caret": "caret shape block line underline beam bar box bracket glow wedge star spark hidden invisible off",
   "set-smooth-caret": "caret animation glide smooth",
   "pref-caretSmoothSpeed": "caret animation glide",
+  "pref-cursorColor": "caret colour color accent",
+  "pref-cursorColorCustom": "caret colour color picker contrast",
+  "pref-cursorBlink": "caret blink blinking flash flashing fade steady",
+  "pref-cursorThickness": "caret width thick thin bold weight",
+  "pref-cursorHeight": "caret tall short size",
+  "pref-cursorLetter": "caret highlight letter character",
+  "pref-cursorShowsErrors": "caret error mistake typo red",
+  "pref-cursorTrail": "caret trail afterimage effect ghost",
+  "pref-tapeMargin": "caret tape margin ticker position",
+  "pref-paceCaretStyle": "pace caret ghost shape style",
   "pref-paceCaret": "pace caret ghost race target",
   "pref-paceCaretWpm": "pace caret wpm speed",
   "set-freedom": "freedom forward",
@@ -783,17 +804,50 @@ function mountPreview() {
   box.append(caret);
   let pos = REST;
   let timer = 0;
+  let rest = 0;
   const val = (id) => { const el = document.getElementById(id); return el ? (el.type === "checkbox" ? el.checked : el.value) : null; };
+  /* The cursor's look as the controls show it now (util/cursor-look.js),
+     whether or not it has been saved yet. */
+  const cursorNow = () => cursorLook({
+    cursorColor: val("pref-cursorColor"), cursorColorCustom: val("pref-cursorColorCustom"),
+    cursorBlink: val("pref-cursorBlink"), cursorThickness: val("pref-cursorThickness"), cursorHeight: val("pref-cursorHeight"),
+    cursorLetter: val("pref-cursorLetter"), cursorShowsErrors: val("pref-cursorShowsErrors"), cursorTrail: val("pref-cursorTrail"),
+  }, { caret: val("set-caret") });
+  /* The trail, as the practice page draws it (engine/renderer.js). */
+  const trail = [];
+  let trailNext = 0;
+  function leaveTrail() {
+    if (!cursorNow().trail || reduceMotion() || !caret.style.left) return;
+    if (!trail.length) for (let k = 0; k < 4; k++) { const t = document.createElement("span"); box.append(t); trail.push(t); }
+    const t = trail[trailNext];
+    trailNext = (trailNext + 1) % trail.length;
+    t.className = caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
+    t.style.left = caret.style.left;
+    t.style.top = caret.style.top;
+    if (t.animate) t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+  }
 
   function place() {
     const c = chars[Math.min(pos, chars.length - 1)];
     caret.style.left = c.offsetLeft + "px";
     caret.style.top = c.offsetTop + "px";
   }
+  /* The cursor holds still while letters arrive, and blinks again a
+     second after the last, as on the practice page. */
+  function typing() {
+    caret.setAttribute("data-typing", "");
+    clearTimeout(rest);
+    rest = setTimeout(() => caret.removeAttribute("data-typing"), 1000);
+  }
   function paintChars() {
     const typos = val("pref-indicateTypos") || "below";
     const current = chars[Math.min(pos, chars.length - 1)].closest(".tt-word");
     for (const w of box.querySelectorAll(".tt-word")) w.classList.toggle("tt-word--current", w === current);
+    /* The next character, and a mistake in the word being typed. */
+    const l = cursorNow();
+    chars.forEach((c, i) => c.classList.toggle("tt-char--cursor", l.letter && i === pos));
+    const wrongWord = chars[WRONG].closest(".tt-word");
+    caret.classList.toggle("tt-caret--wrong", l.wrong && pos > WRONG && current === wrongWord);
     chars.forEach((c, i) => {
       const done = i < pos;
       const wrong = done && i === WRONG;
@@ -807,7 +861,9 @@ function mountPreview() {
   function paint() {
     box.dataset.typos = val("pref-indicateTypos") || "below";
     box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "medium");
-    caret.className = "tt-caret tt-caret--" + (val("set-caret") || "line");
+    const l = cursorNow();
+    caret.className = "tt-caret tt-caret--" + l.shape;
+    applyCursorLook(box, l);
     /* How the text looks: the same tokens the practice page puts on its
        stage (util/text-look.js), and the accent colorful words use. */
     const look = [];
@@ -838,18 +894,26 @@ function mountPreview() {
     pos = 0;
     paint();
     const step = () => {
+      leaveTrail();
       pos++;
       paintChars();
       place();
+      typing();
       if (pos < REST) timer = setTimeout(step, 120);
     };
     timer = setTimeout(step, 250);
   }
   if (play) play.addEventListener("click", run);
-  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed"]) {
+  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed", "pref-cursorColor", "pref-cursorBlink",
+    "pref-cursorThickness", "pref-cursorHeight", "pref-cursorLetter", "pref-cursorShowsErrors", "pref-cursorTrail"]) {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => requestAnimationFrame(run));
   }
+  /* Your own color shows as it is picked, without the letters typing. */
+  const own = document.getElementById("pref-cursorColorCustom");
+  if (own) own.addEventListener("input", () => requestAnimationFrame(paint));
+  /* A theme changes what your own color is drawn as. */
+  new MutationObserver(() => requestAnimationFrame(paint)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-backdrop-dim"] });
   /* A new font or size moves the letters: put the cursor back on its own. */
   if (window.ResizeObserver) new ResizeObserver(() => place()).observe(box);
   if (document.fonts) document.fonts.addEventListener("loadingdone", () => place());

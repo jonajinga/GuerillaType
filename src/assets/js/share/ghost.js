@@ -43,6 +43,7 @@ import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
 import { testFromLink, testLabel, TIMED } from "./run-link.js";
 import { ruleWord } from "../engine/test-rules.js";
+import { cursorLook, applyCursorLook, rendererCursor } from "../util/cursor-look.js";
 
 /* Which public piece a `src` names, as the practice page's state names
    it, so the viewer's run is filed against the same quote or book page
@@ -280,6 +281,8 @@ export class GhostTest {
       indicateTypos: cfg.indicateTypos,
       quickRestart: () => testConfig(getActive() || profile).quickRestart,
       caret: settings.caret || "line",
+      /* Your own cursor (Settings > Look > Cursor), as on the practice page. */
+      cursor: rendererCursor(cursorLook(prefs, settings)),
       spaceSkipsWords: this.viewerPrefs.spaceSkipsWords,
       forgiveErrors: this.viewerPrefs.forgiveErrors,
       ignoreCapitalization: this.viewerPrefs.ignoreCapitalization,
@@ -307,6 +310,7 @@ export class GhostTest {
       },
     });
     this.engine.start(t.target);
+    applyCursorLook(this.stage, cursorLook(prefs, settings));
     this.engine.renderer.container.appendChild(this.caret);
     this.reader = attachTestReader(this.engine, {
       host: this.stage, input: this.input, label: "Type this test",

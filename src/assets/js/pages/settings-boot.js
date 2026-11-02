@@ -14,6 +14,8 @@ import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
 import { firstPaintLook } from "../util/text-look.js";
+import { firstPaintCursor } from "../util/cursor-look.js";
+import { mountCursorSettings } from "./settings-cursor.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
 
 Analytics.settingsViewed({});
@@ -221,6 +223,8 @@ const PREF_BOOLS = [
   "paceRepeat",   // a pace cursor at the last try's speed on Repeat
   /* How the text looks (util/text-look.js), every one off by default. */
   "smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines",
+  /* The cursor (util/cursor-look.js), every one off by default. */
+  "cursorLetter", "cursorShowsErrors", "cursorTrail",
 ];
 const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
   /* M7a look and feel. */
@@ -241,7 +245,10 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   /* How the text looks: the effect on each typed letter. */
   "typedEffect",
   /* What the on-screen keyboard lights (viz/live-keyboard.js). */
-  "keyboardMode"];
+  "keyboardMode",
+  /* The cursor's color, blink, thickness and height, and the pace
+     cursor's shape (util/cursor-look.js). */
+  "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle"];
 /* The three minimums: number inputs where empty or 0 means off. */
 const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -335,19 +342,29 @@ function patchFirstTest() {
     const rec = JSON.parse(had || "{}") || {};
     for (const k of FIRST_PAINT_KEYS) delete rec[k];
     Object.assign(rec, firstPaintLook(getActive().preferences || {}, { speed: liveSpeedOn(getActive()) }));
+    /* The cursor: its shape, look and own color (util/cursor-look.js).
+       A line, the shape the first paint draws when told nothing, is
+       left out, so choosing nothing still stores nothing. */
+    Object.assign(rec, firstPaintCursor(getActive().preferences || {}, getActive().settings || {}));
+    if (rec.c === "line") delete rec.c;
     const json = JSON.stringify(rec);
     if (json === (had || "{}") || (had == null && json === "{}")) return;
     localStorage.setItem(KEY, json);
   } catch {}
 }
-const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b"];
+const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm"];
 ["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard",
   /* The readouts above the text and the bar, which decide the room
      above the text on a narrow screen. */
-  "showLiveAccuracy", "showLiveBurst", "timerStyle", "liveStyle", "showAverage", "hideUI", "hideToolbar", "keyboardFingerColors"].forEach((k) => {
+  "showLiveAccuracy", "showLiveBurst", "timerStyle", "liveStyle", "showAverage", "hideUI", "hideToolbar", "keyboardFingerColors",
+  /* The cursor, which the first paint draws. */
+  "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight", "cursorLetter", "tapeMargin"].forEach((k) => {
   const el = document.getElementById(`pref-${k}`);
   if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
 });
+/* The shape is a setting rather than a preference, with its own id. */
+setCaret.addEventListener("change", () => setTimeout(patchFirstTest, 0));
+const cursorSettings = mountCursorSettings();
 bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
 Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
   const n = parseInt(v, 10);
@@ -785,6 +802,7 @@ const settingsPage = mountSettingsPage();
 function refreshAll() {
   syncSettings();
   syncPreferences();
+  cursorSettings.sync();
   syncAutoAdvance();
   const prefs = getActive().preferences || {};
   for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {

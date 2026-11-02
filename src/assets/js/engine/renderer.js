@@ -3,6 +3,8 @@
    the leading edge of the current char. */
 
 const SPACE = " "; // non-breaking display char for spaces (visual only)
+/* How long after the last key the cursor starts to blink again. */
+const BLINK_REST = 1000;
 
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
@@ -38,6 +40,31 @@ export class Renderer {
        nothing is written. */
     this.markWord = !!options.markWord;
     this._curWord = null;
+    /* Settings > Look > Cursor (util/cursor-look.js rendererCursor): the
+       parts of the cursor's look that act on a key. Each is off unless
+       chosen, and each costs a comparison per key when off.
+         letter  the character under the cursor carries .tt-char--cursor
+         wrong   the cursor carries .tt-caret--wrong while the word being
+                 typed holds a mistake
+         trail   each move leaves a fading copy of the cursor behind
+         tapeAt  how far across the line the cursor stops on the tape */
+    const cur = options.cursor || {};
+    this.markChar = !!cur.letter;
+    this.showWrong = !!cur.wrong;
+    this.trail = !!cur.trail;
+    this.tapeAt = cur.tapeAt >= 0.1 && cur.tapeAt <= 0.9 ? cur.tapeAt : 0.3;
+    this._curChar = null;
+    this._wrongShown = false;
+    this._trailPool = null;
+    this._trailNext = 0;
+    /* The blink holds still while keys arrive: data-typing on the cursor
+       from the first key, off again after BLINK_REST ms with none. One
+       timer at a time, re-armed only when it fires early, so a key costs
+       a clock read and a comparison. */
+    this._lastKeyAt = 0;
+    this._typingShown = false;
+    this._restTimer = 0;
+    this._quietMove = false;
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the
@@ -124,8 +151,77 @@ export class Renderer {
     if (this._reflowHandle) return;
     this._reflowHandle = requestAnimationFrame(() => {
       this._reflowHandle = null;
+      /* A reflow is not a key: it moves the cursor without stopping its
+         blink or leaving a trail. */
+      this._quietMove = true;
       if (this.chars.length) this.moveCaretTo(this.cursor);
+      this._quietMove = false;
     });
+  }
+
+  /* A key moved the cursor: hold the blink still, and let it start
+     again once the keys stop. */
+  _keyArrived() {
+    this._lastKeyAt = performance.now();
+    if (!this._typingShown) {
+      this._typingShown = true;
+      this.caret.setAttribute("data-typing", "");
+    }
+    if (!this._restTimer) this._restTimer = setTimeout(() => this._restCheck(), BLINK_REST);
+  }
+  _restCheck() {
+    this._restTimer = 0;
+    const left = BLINK_REST - (performance.now() - this._lastKeyAt);
+    if (left > 16) { this._restTimer = setTimeout(() => this._restCheck(), left); return; }
+    this._typingShown = false;
+    if (this.caret) this.caret.removeAttribute("data-typing");
+  }
+
+  /* Does the word the cursor is in hold a mistake, or is the cursor held
+     at a wrong key? Reads classes only, back to the word's start. */
+  _wrongNear(i) {
+    const ch = this.chars;
+    if (ch[i] && ch[i].el.classList.contains("tt-char--incorrect")) return true;
+    for (let k = i - 1; k >= 0 && k >= i - 60; k--) {
+      const c = ch[k];
+      if (!c) break;
+      if (c.isSpace && k !== i - 1) break;
+      if (c.el.classList.contains("tt-char--incorrect")) return true;
+      if (c.isSpace) break;
+    }
+    return false;
+  }
+
+  /* The trail: a few spare cursors, each placed where the cursor was and
+     faded out with the Web Animations API (opacity only, so no layout
+     and no restart trick). With reduced motion there is no trail. */
+  _leaveTrail(left, top) {
+    if (!left) return;
+    if (this._reducedMotionNow()) return;
+    if (!this._trailPool) {
+      this._trailPool = [];
+      for (let k = 0; k < 5; k++) {
+        const t = document.createElement("span");
+        t.setAttribute("aria-hidden", "true");
+        /* After the cursor, so a lookup of .tt-caret finds the cursor. */
+        this.container.appendChild(t);
+        this._trailPool.push(t);
+      }
+    }
+    const t = this._trailPool[this._trailNext];
+    this._trailNext = (this._trailNext + 1) % this._trailPool.length;
+    t.className = this.caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
+    t.style.left = left;
+    t.style.top = top;
+    if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+  }
+  _reducedMotionNow() {
+    if (this._reducedMotion == null && typeof matchMedia === "function") {
+      const mq = matchMedia("(prefers-reduced-motion: reduce)");
+      this._reducedMotion = mq.matches;
+      if (mq.addEventListener) mq.addEventListener("change", (e) => { this._reducedMotion = e.matches; });
+    }
+    return !!this._reducedMotion;
   }
 
   _ensureCapacity(n) {
@@ -402,6 +498,7 @@ export class Renderer {
 
     this.cursor = 0;
     this._curWord = null;
+    this._curChar = null;
     this.scrollPx = 0;
     this._tapeShift = 0;
     this._tapeTarget = 0;
@@ -418,7 +515,10 @@ export class Renderer {
     this._dirty = true;
     this._posCount = 0;
     this._zeroWidth = false;   // new passage, re-derive it
+    /* A new text is not a key: the cursor keeps blinking. */
+    this._quietMove = true;
     this.moveCaretTo(0);
+    this._quietMove = false;
   }
 
   appendText(target) {
@@ -546,6 +646,15 @@ export class Renderer {
     const n = this.chars.length;
     if (!n) return;
     if (this.markWord) this._markWord(i);
+    if (this.markChar) this._markChar(i);
+    if (this.showWrong) {
+      const w = this._wrongNear(i);
+      if (w !== this._wrongShown) { this._wrongShown = w; this.caret.classList.toggle("tt-caret--wrong", w); }
+    }
+    if (!this._quietMove) {
+      this._keyArrived();
+      if (this.trail) this._leaveTrail(this.caret.style.left, this.caret.style.top);
+    }
 
     // Reads the cache; only measures when something actually reflowed.
     // Nothing below this line touches the DOM for layout, which is what
@@ -576,7 +685,7 @@ export class Renderer {
     if (cont.classList.contains("tt-text--tape")) {
       // contX is already the char's untransformed x, so the old
       // char0-delta bookkeeping (_tapeChar0X) is no longer needed.
-      this._tapeTarget = Math.max(0, contX - this._contW * 0.3);
+      this._tapeTarget = Math.max(0, contX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
       this._startTapeAnim();
@@ -648,8 +757,20 @@ export class Renderer {
     this._curWord = w;
   }
 
+  /* The character under the cursor, for "Color the next letter". Only a
+     change of character writes anything, and a class swap changes a
+     color, never a size, so the position cache stays good. */
+  _markChar(i) {
+    const c = i < this.chars.length ? this.chars[i] : null;
+    const el = c ? c.el : null;
+    if (el === this._curChar) return;
+    if (this._curChar) this._curChar.classList.remove("tt-char--cursor");
+    if (el) el.classList.add("tt-char--cursor");
+    this._curChar = el;
+  }
+
   setCaretStyle(style) {
-    this.caret.className = "tt-caret tt-caret--" + style;
+    this.caret.className = "tt-caret tt-caret--" + style + (this._wrongShown ? " tt-caret--wrong" : "");
   }
 
   /* Tape-mode interpolator. Each keystroke updates _tapeTarget;
@@ -686,6 +807,9 @@ export class Renderer {
 
   destroy() {
     this.resetFollow();
+    if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
+    this._trailPool = null;
+    this._curChar = null;
     // Mode switches build a fresh Renderer against the same container,
     // so an un-disconnected observer would keep firing against detached
     // nodes and slowly stack up across a session.

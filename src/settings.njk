@@ -372,6 +372,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
     <div class="settings__row">
+      <div class="field">
+        <label for="pref-paceCaretStyle">Pace cursor style</label>
+        <select id="pref-paceCaretStyle" aria-describedby="pref-paceCaretStyle-hint">
+          <option value="line" selected>Line: thin vertical bar</option>
+          <option value="thick">Thick: a bold bar</option>
+          <option value="block">Block: a faint rectangle over its character</option>
+          <option value="outline">Outline: a hollow rectangle around its character</option>
+          <option value="underline">Underline: thin bar under its character</option>
+          <option value="dot">Dot: a small dot under its character</option>
+        </select>
+        <span class="field__hint" id="pref-paceCaretStyle-hint">How the pace cursor looks. It keeps a faint color of its own, so it is never taken for your cursor.</span>
+      </div>
+    </div>
+    <div class="settings__row">
       <span><span id="pref-paceRepeat-name">Race your last try on Repeat</span><span class="field__hint" id="pref-paceRepeat-hint">When you press Repeat, a pace cursor moves at the speed of the try you just finished, in place of the one chosen above, for that run only. Off by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-paceRepeat" aria-labelledby="pref-paceRepeat-name" aria-describedby="pref-paceRepeat-hint"><span class="toggle__track"></span></label>
     </div>
@@ -720,22 +734,75 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
+  {# The cursor (util/cursor-look.js; notes/cursor-parity.md). The shape
+     is profile.settings.caret; the rest are preferences. The practice
+     page draws them from the first paint (tt:first-test c, x, xc), and
+     the preview above shows them as they change. #}
   <div class="settings__group settings-group" id="cursor">
     <h3 class="settings-group__title">Cursor</h3>
     <div class="settings__row">
       <div class="field">
         <label for="set-caret">Cursor style</label>
-        <select id="set-caret">
-          <option value="line">Line: thin vertical bar</option>
-          <option value="thin">Hairline: a one-pixel bar</option>
-          <option value="thick">Thick: a bold bar</option>
-          <option value="block">Block: solid rectangle over the next character</option>
-          <option value="outline">Outline: a hollow rectangle around the next character</option>
-          <option value="box">Box: a tinted cell with an underline</option>
-          <option value="underline">Underline: thin bar under the next character</option>
-          <option value="dot">Dot: a small dot under the next character</option>
+        <select id="set-caret" aria-describedby="set-caret-hint">
+          <optgroup label="Bars">
+            <option value="line">Line: thin vertical bar</option>
+            <option value="thin">Hairline: a one-pixel bar</option>
+            <option value="thick">Thick: a bold bar</option>
+            <option value="ibeam">I-beam: a bar with a short stroke across each end</option>
+            <option value="double">Double bar: two thin bars side by side</option>
+          </optgroup>
+          <optgroup label="Around the character">
+            <option value="block">Block: solid rectangle over the next character</option>
+            <option value="half">Half block: fills the lower half of the next character</option>
+            <option value="outline">Outline: a hollow rectangle around the next character</option>
+            <option value="box">Box: a tinted cell with an underline</option>
+            <option value="bracket">Brackets: a bracket on each side of the next character</option>
+            <option value="glow">Soft glow: a soft pool of color behind the next character</option>
+          </optgroup>
+          <optgroup label="Under the character">
+            <option value="underline">Underline: thin bar under the next character</option>
+            <option value="dot">Dot: a small dot under the next character</option>
+            <option value="wedge">Wedge: a small triangle under the next character</option>
+            <option value="spark">Spark: a small four-pointed star under the next character</option>
+          </optgroup>
+          <optgroup label="None">
+            <option value="none">None: no cursor, only the colors of the text</option>
+          </optgroup>
         </select>
-        <span class="field__hint">How the cursor looks on the practice page.</span>
+        <span class="field__hint" id="set-caret-hint">How the cursor looks on the practice page. With None, the typed and untyped colors still show where you are, and Color the next character still marks it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorColor">Cursor color</label>
+        <select id="pref-cursorColor" aria-describedby="pref-cursorColor-hint">
+          <option value="accent" selected>Accent: the theme's accent color</option>
+          <option value="text">Text: the color of the text you have typed</option>
+          <option value="error">Error: the color of a mistake</option>
+          <option value="custom">My own color</option>
+        </select>
+        <span class="field__hint" id="pref-cursorColor-hint">Every theme keeps its accent, text and error colors easy to see. A color of your own is checked against the page.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-cursorColorCustom-row" hidden>
+      <div class="field">
+        <label for="pref-cursorColorCustom">My cursor color</label>
+        <input type="color" id="pref-cursorColorCustom" value="#e8590c" aria-describedby="pref-cursorColorCustom-hint pref-cursorColorCustom-check">
+        <span class="field__hint" id="pref-cursorColorCustom-hint">Where this color would be hard to see on the page, or over a background picture, the practice page draws the cursor in the nearest color that is easy to see.</span>
+        <span class="field__hint cursor-contrast" id="pref-cursorColorCustom-check" role="status"></span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorBlink">Cursor blink</label>
+        <select id="pref-cursorBlink" aria-describedby="pref-cursorBlink-hint">
+          <option value="normal" selected>Normal: on and off about once a second</option>
+          <option value="slow">Slow</option>
+          <option value="fast">Fast</option>
+          <option value="fade">Fade: fades out and back in</option>
+          <option value="off">Off: the cursor holds still</option>
+        </select>
+        <span class="field__hint" id="pref-cursorBlink-hint">The cursor holds still while you type and starts to blink again after a second without a key. A system set to reduce motion gets no blinking.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -753,6 +820,53 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint">Only matters while smooth motion is on.</span>
       </div>
     </div>
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorThickness">Cursor thickness</label>
+        <select id="pref-cursorThickness" aria-describedby="pref-cursorThickness-hint">
+          <option value="shape" selected>As the style draws it</option>
+          <option value="1">Hairline: 1 pixel</option>
+          <option value="2">Thin: 2 pixels</option>
+          <option value="3">Medium: 3 pixels</option>
+          <option value="4">Bold: 4 pixels</option>
+          <option value="6">Heavy: 6 pixels</option>
+        </select>
+        <span class="field__hint" id="pref-cursorThickness-hint">For the bars, the I-beam, the outline, the box, the brackets and the underline. The block, half block, glow, dot, wedge and spark keep their own size.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorHeight">Cursor height</label>
+        <select id="pref-cursorHeight" aria-describedby="pref-cursorHeight-hint">
+          <option value="text" selected>Text: the height of the text</option>
+          <option value="line">Full line: the whole height of the line</option>
+          <option value="letter">Letter: the height of a capital letter</option>
+        </select>
+        <span class="field__hint" id="pref-cursorHeight-hint">For the bars and the shapes around the character. The underline, dot, wedge and spark stay under it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-cursorLetter-name">Color the next character</span><span class="field__hint" id="pref-cursorLetter-hint">The character the cursor is on takes the cursor's color, or the nearest color to it that is easy to read. Works with every style, None included.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-cursorLetter" aria-labelledby="pref-cursorLetter-name" aria-describedby="pref-cursorLetter-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-cursorShowsErrors-name">Show a mistake in the cursor</span><span class="field__hint" id="pref-cursorShowsErrors-hint">While the word you are typing holds a mistake, the cursor takes the error color. It goes back when the mistake is fixed or the word is done.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-cursorShowsErrors" aria-labelledby="pref-cursorShowsErrors-name" aria-describedby="pref-cursorShowsErrors-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-cursorTrail-name">Cursor trail</span><span class="field__hint" id="pref-cursorTrail-hint">Each move leaves a faint copy of the cursor behind, which fades away. A system set to reduce motion gets no trail.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-cursorTrail" aria-labelledby="pref-cursorTrail-name" aria-describedby="pref-cursorTrail-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-tapeMargin">Cursor place on the tape <output id="pref-tapeMargin-out" class="field__out" for="pref-tapeMargin"></output></label>
+        <input type="range" id="pref-tapeMargin" min="10" max="90" step="5" value="30" aria-describedby="pref-tapeMargin-hint">
+        <span class="field__hint" id="pref-tapeMargin-hint">On the tape, where the cursor stays, in percent of the width from the left. The words start there and slide past it as you type.</span>
+      </div>
+    </div>
+  </details>
   </div>
 </section>
 
