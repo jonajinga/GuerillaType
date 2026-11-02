@@ -181,6 +181,9 @@ export const PRESET_PREFERENCES = [
      keyboard lights and its size (only applied, so it never travels on
      its own: see DEVICE_PREFERENCES in sync/merge.js). */
   "capsLockWarning", "liveStyle", "showAverage",
+  /* How often the live speed and accuracy refresh: part of the live
+     numbers, which the sentence on the Presets card names. */
+  "reportFrequency",
   "paceCaretTag", "paceRepeat",
   "smoothLines", "highlightWord", "flipColors", "colorfulWords", "typedEffect", "showAllLines",
   "keyboardMode", "keyboardSize",

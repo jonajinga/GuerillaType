@@ -440,8 +440,11 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const e = engine;
     const timed = (e.mode === "time" || e.mode === "tape" || e.timed) && e.duration;
     setBar("time", timed ? ms / e.duration : (e.targetArr && e.targetArr.length ? e.cursor / e.targetArr.length : 0));
-    setBar("wpm", wpm / barScaleWpm);
-    setBar("acc", (Number(accuracy) || 0) / 100);
+    /* The numbers as the readouts show them, which refresh by word, line
+       or page (Settings), so a bar never runs ahead of its number. */
+    const shown = e.shown || { wpm, acc: accuracy };
+    setBar("wpm", shown.wpm / barScaleWpm);
+    setBar("acc", (Number(shown.acc) || 0) / 100);
   }
   const warnAt = Number(prefs.timeWarning) || 0;
   if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
@@ -1584,6 +1587,9 @@ function startEngine(target) {
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
     markWord: (profile.preferences || {}).highlightWord === true,
+    /* Settings > Live numbers > Update speed and accuracy every: word,
+       line or page. Read fresh, as each run starts. */
+    reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
