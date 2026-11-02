@@ -49,11 +49,15 @@ const EXPECTED_LANGS = [
   "lt", "lv", "et", "sk", "hr", "ca", "gl", "eu", "oc", "is", "nn", "az", "ms", "sw", "eo", "la", "bg", "sr", "mk", "be", "el",
 ];
 const EXPECTED_CODE = ["go", "c", "java", "csharp", "kotlin", "swift", "php", "ruby", "lua", "dart", "yaml", "json"];
-/* Licences this project may ship data under. Share-alike, NonCommercial
-   and NoDerivatives are refused by name so a careless edit to the
-   language table fails here rather than in a lawyer's inbox. */
-const LICENCE_OK = /^(CC BY \d\.\d|CC0( \d\.\d)?|Public domain|MIT|BSD|Apache-2\.0)/i;
-const LICENCE_BAD = /\b(SA|NC|ND|GPL|AGPL)\b/;
+/* Licences this project may ship word data under. NonCommercial,
+   NoDerivatives and the GPL family (GPL, LGPL, AGPL) are refused by name
+   so a careless edit to the language table fails here rather than in a
+   lawyer's inbox. ShareAlike (CC BY-SA) is allowed for word data, with
+   credit, by the owner's decision of 2026-11-02; it never applies to
+   code. A list under CC BY-SA must carry its licence in its own JSON
+   file as well (section C3). */
+const LICENCE_OK = /^(CC BY(-SA)? \d\.\d|CC0( \d\.\d)?|Public domain|MIT|BSD|Apache-2\.0)/i;
+const LICENCE_BAD = /\b(NC|ND|GPL|LGPL|AGPL)\b/;
 
 console.log("## A. The registry and the files agree");
 const byId = new Map(wordlists.map((l) => [l.id, l]));
