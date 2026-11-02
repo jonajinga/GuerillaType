@@ -252,6 +252,13 @@ export class GhostTest {
     };
     /* The viewer's rule level, kept with the run (engine/test-rules.js). */
     this.viewerRule = ruleWord({ ...this.viewerPrefs, difficulty: cfg.difficulty });
+    /* Stop on error, Letter, outranks the two assists that would carry
+       the cursor past a wrong letter, as on the practice page
+       (practice-boot.js, runConfig). */
+    if (this.viewerPrefs.stopOnError === "letter") {
+      this.viewerPrefs.forgiveErrors = false;
+      this.viewerPrefs.spaceSkipsWords = false;
+    }
     const t = this.test;
     const lang = this.run.model && this.run.model.lang;
     this.ghost = new HeadlessRun({ entries: this.run.entries, text: t.target, prefs: this.sharerPrefs, model: this.run.model });

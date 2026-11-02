@@ -742,7 +742,21 @@ function runConfig() {
     splitAt: 0,
   }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
-  out.freedom = settings.freedom !== false && out.stopOnError !== "letter";
+  /* testConfig reads an old "Allow forward typing past errors" turned
+     off as "letter", fresh from the profile (this page's own copy of
+     the settings is read once, at load). */
+  out.freedom = out.stopOnError !== "letter";
+  /* The rule level counts every assist that is switched on
+     (engine/test-rules.js), as it counts Space skips words under strict
+     space. */
+  out.rule = ruleWord(out);
+  /* Stop on error, Letter: the cursor waits for the right key. Neither
+     assist that would carry it past a wrong letter acts, Forgive
+     errors' dropped letter nor Space skips words' jump, as Word refuses
+     both at the space (typing-engine.js, _spaceBlocked). Turned off
+     here, not in the engine, so the run's share mask says what the
+     engine did and a replay of it agrees. */
+  if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
   return out;
@@ -1556,7 +1570,7 @@ function startEngine(target) {
   modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
   /* The rule level this run is typed under (engine/test-rules.js):
      part of its setup, and of the key its best is kept under. */
-  state._runRule = ruleWord(rc);
+  state._runRule = rc.rule || ruleWord(rc);
   /* What "Repeat test" types again. */
   state._lastTarget = target;
 
@@ -4351,7 +4365,14 @@ function saveRule(el) {
   const pr = ((getActive() || profile).preferences) || {};
   const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
   if (JSON.stringify(before) === JSON.stringify(value)) return;
-  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = value; return p; });
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences[key] = value;
+    /* As Settings saves it: an old "Allow forward typing past errors"
+       turned off would keep the cursor stopped (profiles.js testConfig). */
+    if (key === "stopOnError" && value !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    return p;
+  });
   Analytics.prefToggled({ key, value });
   rulesChanged = true;
   syncRulesButton();

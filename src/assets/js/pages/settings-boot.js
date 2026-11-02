@@ -164,7 +164,8 @@ function syncSettings() {
   setLang.value = p.settings.language;
   setLayout.value = p.settings.layout;
   setCaret.value = p.settings.caret || "line";
-  setFreedom.checked = p.settings.freedom !== false;
+  /* The same choice as Stop on error, Letter (profiles.js testConfig). */
+  setFreedom.checked = testConfig(p).stopOnError !== "letter";
   setLiveWpm.checked = liveSpeedOn(p);
   setSmoothCaret.checked = p.settings.smoothCaret !== false;
 }
@@ -180,7 +181,11 @@ function bindSetting(el, key, parse = (v) => v) {
 bindSetting(setLang, "language");
 bindSetting(setLayout, "layout");
 bindSetting(setCaret, "caret");
-bindSetting(setFreedom, "freedom");
+/* Allow forward typing past errors: off is Stop on error, Letter. It
+   writes that one preference, so the three controls that show it (this
+   switch, "Stop cursor on error" and the Stop on error list), and Test
+   rules beside a test, never disagree; bindStopOnError, below, saves
+   it. */
 /* Live speed: off unless chosen (profiles.js, liveSpeedOn). Saved by
    util/pref-write.js, as Live readouts in the test's Quick settings
    saves it. */
@@ -364,11 +369,25 @@ Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`
     updateActive((p) => {
       p.preferences = p.preferences || {};
       p.preferences.stopOnError = mode;
+      /* An old "Allow forward typing past errors" turned off would
+         keep the cursor stopped whatever this says. */
+      if (mode !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
       return p;
     });
     Analytics.prefToggled({ key: "stopOnError", value: mode });
     syncPreferences();
+    syncSettings();
   };
+  if (setFreedom) {
+    /* On leaves a mistake behind you: Off, unless the list says Word. */
+    const fromFreedom = () => {
+      const now = testConfig(getActive()).stopOnError;
+      save(setFreedom.checked ? (now === "letter" ? "off" : now) : "letter");
+    };
+    setFreedom.addEventListener("change", fromFreedom);
+    const wrap = setFreedom.closest("label");
+    if (wrap) wrap.addEventListener("click", () => setTimeout(fromFreedom, 0));
+  }
   if (box) {
     const fromBox = () => save(box.checked ? "letter" : "off");
     box.addEventListener("change", fromBox);

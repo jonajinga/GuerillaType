@@ -145,7 +145,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="word">Word: fix the word before you can leave it</option>
           <option value="letter">Letter: the cursor waits for the right key</option>
         </select>
-        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right.</span>
+        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right. Neither lets "Forgive errors" or "Space skips words" leave a mistake behind you.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -170,7 +170,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-stopOnError" aria-labelledby="pref-stopOnError-name" aria-describedby="pref-stopOnError-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">When on, you can keep typing after a mistake (the wrong char is marked red and you move on). When off, the cursor refuses to advance until you fix it.</span></span>
+      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">On, a wrong key turns red and the cursor moves on. Off is Stop on error set to Letter: the cursor waits for the right key.</span></span>
       <label class="toggle"><input type="checkbox" id="set-freedom" aria-labelledby="set-freedom-name" aria-describedby="set-freedom-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -232,11 +232,11 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <h3 class="settings-group__title">Assists</h3>
     <p class="settings-group__sub">Help that makes a test more forgiving. Any of these makes a test assisted, and an assisted test keeps personal bests of its own.</p>
     <div class="settings__row">
-      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Auto-correct trivial mistypes (off-by-one near-miss, swapped adjacent letters).</span></span>
+      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Miss a letter and type the next one, and the test counts the miss and carries on. Off while Stop on error is set to Letter.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-forgiveErrors" aria-labelledby="pref-forgiveErrors-name" aria-describedby="pref-forgiveErrors-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word.</span></span>
+      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word. Off while Stop on error is set to Letter.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-spaceSkipsWords" aria-labelledby="pref-spaceSkipsWords-name" aria-describedby="pref-spaceSkipsWords-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">

@@ -95,7 +95,10 @@ export function stopOnErrorMode(v) {
    nothing, for the active one). Unknown values fall back to the
    default rather than reaching the engine. blindMode also honours the
    old, never-wired settings.blindMode flag so a profile that somehow
-   has it set is not silently ignored. */
+   has it set is not silently ignored. stopOnError reads "letter" when
+   settings.freedom is false (Allow forward typing past errors, off),
+   which has always stopped the cursor the same way, so every control
+   that shows the choice, and every engine, agrees with it. */
 export function testConfig(profile) {
   const p = profile || getActive() || {};
   const prefs = p.preferences || {};
@@ -103,7 +106,7 @@ export function testConfig(profile) {
   const oneOf = (v, list, dflt) => (list.indexOf(v) !== -1 ? v : dflt);
   const num = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(max, n) : 0; };
   return {
-    stopOnError: stopOnErrorMode(prefs.stopOnError),
+    stopOnError: settings.freedom === false ? "letter" : stopOnErrorMode(prefs.stopOnError),
     difficulty: oneOf(prefs.difficulty, ["normal", "expert", "master"], "normal"),
     minWpm: num(prefs.minWpm, 400),
     minAcc: num(prefs.minAcc, 100),
