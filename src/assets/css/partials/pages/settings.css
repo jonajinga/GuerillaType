@@ -159,6 +159,14 @@
 .settings__row .field > input[type="range"]{max-width:30rem}
 .settings__row .field > input[type="number"]{max-width:10rem}
 .settings__row[hidden]{display:none}
+/* A setting that is a few boxes (Difficulty and minimums in practice):
+   its name as a field's label, then the boxes, then the hint. */
+.settings-checks__name{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
+.settings__row[data-changed] > .field > .settings-checks__name{padding-right:5.25rem}
+.settings-checks__list{display:flex;flex-wrap:wrap;gap:0 var(--space-4)}
+.settings-check{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-0);cursor:pointer}
+.settings-check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--fg-0)}
+.settings-check input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* The live value beside a range label ("2.2 rem"), and the button
    that hands the size or width back to the stylesheet. */
 .field__out{margin-left:.5em;font-weight:400;color:var(--fg-2)}

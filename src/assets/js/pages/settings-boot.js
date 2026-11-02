@@ -1,6 +1,6 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { deleteAllSaved } from "../engine/custom-text.js";
 import { clear as clearReplays } from "../engine/replay-store.js";
@@ -294,6 +294,7 @@ function syncPreferences() {
   if (soeBox) soeBox.checked = tc.stopOnError === "letter";
   const soeSel = document.getElementById("pref-stopOnErrorMode");
   if (soeSel) soeSel.value = tc.stopOnError;
+  syncFailRulesAlso(tc);
 }
 function bindPreference(el, key, parse = (v) => v) {
   if (!el) return;
@@ -377,6 +378,42 @@ Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`
   }
   if (sel) sel.addEventListener("change", () => save(sel.value));
 })();
+/* Difficulty and minimums in practice (engine/test-rules.js, "Where
+   the fail rules apply"): a box per kind of practice, each written
+   through setFailRulesFor, the writer Test rules uses too. The row's
+   hidden input holds the groups that are on as one list, which is the
+   value settings-page.js marks as changed and resets ("" is none). */
+function syncFailRulesAlso(tc = testConfig(getActive())) {
+  const row = document.getElementById("fail-rules-also");
+  const list = document.getElementById("pref-failRulesAlso");
+  if (!row || !list) return;
+  const on = tc.failRulesAlso;
+  for (const box of row.querySelectorAll('input[name="failRulesAlso"]')) box.checked = on[box.value] === true;
+  list.value = Object.keys(on).filter((k) => on[k]).join(" ");
+}
+{
+  const row = document.getElementById("fail-rules-also");
+  const list = document.getElementById("pref-failRulesAlso");
+  const write = (id, value) => {
+    if (setFailRulesFor(id, value)) Analytics.prefToggled({ key: `failRulesAlso.${id}`, value });
+  };
+  if (row && list) {
+    for (const box of row.querySelectorAll('input[name="failRulesAlso"]')) {
+      box.addEventListener("change", () => { write(box.value, box.checked); syncFailRulesAlso(); });
+    }
+    /* Reset sets the list and fires change on it: every group named
+       goes on and the rest off. Focus then goes to the first box, as
+       it goes to the control on any other row. */
+    list.addEventListener("change", () => {
+      const fromReset = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#fail-rules-also .settings-reset"));
+      const want = new Set(list.value.split(/\s+/).filter(Boolean));
+      for (const box of row.querySelectorAll('input[name="failRulesAlso"]')) write(box.value, want.has(box.value));
+      syncFailRulesAlso();
+      const first = row.querySelector('input[name="failRulesAlso"]');
+      if (fromReset && first) setTimeout(() => first.focus({ preventScroll: true }), 0);
+    });
+  }
+}
 syncPreferences();
 
 /* Auto-advance is one preference holding a per-mode map, not a flat

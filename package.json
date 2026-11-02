@@ -128,7 +128,8 @@
     "resume-spot": "node scripts/check-resume-spot.mjs",
     "small-settings": "node scripts/check-small-settings.mjs",
     "combinations": "node scripts/check-combinations.mjs",
-    "quick-menu": "node scripts/check-quick-menu.mjs"
+    "quick-menu": "node scripts/check-quick-menu.mjs",
+    "rules-scope": "node scripts/check-rules-scope.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",

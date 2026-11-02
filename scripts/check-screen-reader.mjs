@@ -287,7 +287,9 @@ if (!B) {
     const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
     chk(/^These rules are standard\.$/.test(desc.trim()), "and is described by the level in force", desc.trim());
     const groups = [];
-    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g }).count()]);
+    /* Names matched exactly: "Difficulty and minimums in practice" (the
+       kinds of practice they also apply to) holds the words of two others. */
+    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g, exact: true }).count()]);
     chk(groups.every(([, n]) => n === 1), "each set of choices is a named group", JSON.stringify(groups));
     const named = [];
     for (const [role, name] of [["checkbox", /^Forgive errors/], ["checkbox", /^Space skips words/], ["checkbox", /^Ignore capitalization/], ["checkbox", /^Skip punctuation/], ["checkbox", /^Lazy mode/], ["checkbox", /^Strict space/],
