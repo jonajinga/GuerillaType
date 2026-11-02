@@ -4235,7 +4235,10 @@ if (moreBtn && moreMenu) {
    change. The group is not shown during a run, so none of this happens
    under the person typing. */
 let quickReboot = false;
-const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
+/* The current word is marked by the engine's renderer, which reads the
+   switch as the test is drawn, so Highlight the current word needs the
+   test drawn again too. */
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord"]);
 const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
