@@ -33,7 +33,7 @@ export function poemToLines(text) {
 
 /* A parable's body and its moral as the paragraphs the engine types:
    two when there is a moral, joined by one typed space, and one block
-   when there is not (198 of the 269 parables). */
+   when there is not, as for most of them. */
 export function parableParts(text, moral) {
   const body = String(text || "").trim();
   return moral ? [body, String(moral).trim()] : body;

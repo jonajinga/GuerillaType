@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Every parable whole, from a named edition (2026-11-02)
+
+- Every parable is now the whole fable, word for word as a named public-domain edition prints it. The famous eleven at the top of the list were the worst: The Tortoise and the Hare stopped before the race was run, The Lion and the Mouse before the Mouse's last words, and several had lost their quotation marks or been reworded. Eight now follow George Fyler Townsend's translation (1867), and one each Joseph Jacobs (1894), Thomas James (1848) and The Aesop for Children (1919).
+- Eighteen fables of the 1912 Vernon Jones translation had run on inside the fable before them, heading in capitals and all: The Goat and the Vine also told The Two Pots and The Old Hound. Each now has its own page, its own link-preview card and its own place in the list, after the fable it was stuck to. Three fables had shown the next fable's moral as their own; they have their own now.
+- Thirteen morals that were typed as the end of the story are set apart, as the book sets them, and two closing sentences that were shown as morals are back in the story.
+- A parable's page and its typing page name its edition and the year it came out.
+- The Blackamoor, which had run on inside The Lion, the Bear, and the Fox, is not on the site until the owner decides about it (notes/parables-sources.md).
+- A parable typed before this change and shared by link plays back against the new text, so an old replay of one of the changed fables can show errors that were not made. A resume spot saved in a parable whose length changed is ignored, as for any text that changes, and the fable starts from the top.
+
 ## A calmer results card (2026-11-02)
 
 - The results card fades in and rises a little instead of appearing all at once. With reduced motion it only fades.

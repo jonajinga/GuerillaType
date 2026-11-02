@@ -17,6 +17,8 @@
         is, and its spot is cleared.
      D. A poem by its id: leave it part way, come back to the spot,
         finish it, and it is marked typed and its spot cleared.
+     E. The same for a parable by its id, the whole fable and then its
+        moral as a second paragraph: The Tortoise and the Hare.
 
    Run against a built site:
      python3 -m http.server 8765 -d _site
@@ -152,6 +154,36 @@ await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout
 await p.waitForTimeout(300);
 const done = await p.evaluate(async (id) => { const a = (await import("/assets/js/profiles.js")).getActive() || {}; return { typed: !!(a.corpusProgress && a.corpusProgress.poem && a.corpusProgress.poem[id]), spot: (a.resume || {})["poem:" + id] }; }, poem.id);
 chk(done.typed && done.spot && done.spot.offset === 0, "D. finished, the poem is marked typed and its spot cleared", JSON.stringify(done));
+
+/* ---------------------------------------------------------------- E */
+/* The fable the owner named when the parables were made whole (2
+   November 2026): it used to stop before the race. Whole, it is a
+   story and a moral, typed as two paragraphs, long enough to leave in
+   the middle. */
+console.log("\nE. a whole parable and its moral, by its id");
+const parables = JSON.parse(readFileSync(resolve("_site/data/parables.json"), "utf8"));
+const fable = parables.find((x) => x.id === "p-aesop-tortoise");
+const fableUrl = `/practice/?mode=parable&pid=${fable.id}`;
+await p.goto(B + fableUrl, { waitUntil: "load" });
+await ready();
+chk(await target() === `${fable.text} ${fable.moral}`, "E. the surface holds the whole story and then its moral", `${(await target()).length} characters`);
+const ffull = await typeN(300);
+await p.goto(B + "/about/", { waitUntil: "load" });
+const fspot = (await resumeMap())[`parable:${fable.id}`] || {};
+chk(fspot.offset === 300 && fspot.len === ffull.length, "E. leaving it part way saves its spot, against the whole text's length", JSON.stringify(fspot));
+await p.goto(B + fableUrl, { waitUntil: "domcontentloaded" });
+const fdrawn = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+await ready();
+const frest = await target();
+chk(frest === ffull.slice(firstNonSpace(ffull, 300)), "E. opened again, it starts at the spot", JSON.stringify(frest.slice(0, 20)));
+chk(!!fdrawn && frest.replace(/\s+/g, " ").startsWith(fdrawn.replace(/\s+/g, " ").slice(0, 25)), "E. and is drawn from the spot before the page's script loads", JSON.stringify((fdrawn || "").slice(0, 25)));
+chk(await p.evaluate(() => document.querySelectorAll(".tt-text .tt-paragraph").length) === 2, "E. the moral is still its own paragraph");
+await p.click(".tt-stage").catch(() => {});
+for (const ch of frest) await p.keyboard.type(ch, { delay: 15 });
+await p.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 }).catch(() => {});
+await p.waitForTimeout(300);
+const fdone = await p.evaluate(async (id) => { const a = (await import("/assets/js/profiles.js")).getActive() || {}; return { typed: !!(a.corpusProgress && a.corpusProgress.parable && a.corpusProgress.parable[id]), spot: (a.resume || {})["parable:" + id] }; }, fable.id);
+chk(fdone.typed && fdone.spot && fdone.spot.offset === 0, "E. finished through its moral, the parable is marked typed and its spot cleared", JSON.stringify(fdone));
 
 chk(errs.length === 0, "no page errors", errs.join(" | "));
 await browser.close();
