@@ -25,11 +25,11 @@
      - line wrapping and runs of spaces become one space. */
 export function typeable(s) {
   return String(s || "")
-    .replace(/^﻿/, "")
+    .replace(/^\uFEFF/, "")
     .replace(/_/g, "")
-    .replace(/Æ(?=[a-z])/g, "Ae").replace(/Æ/g, "AE").replace(/æ/g, "ae")
-    .replace(/[‘’]/g, "'").replace(/[“”]/g, "\"")
-    .replace(/—/g, "--")
+    .replace(/\u00C6(?=[a-z])/g, "Ae").replace(/\u00C6/g, "AE").replace(/\u00E6/g, "ae")
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, "\"")
+    .replace(/\u2014/g, "--")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -173,7 +173,7 @@ export const OTHER_EDITIONS = {
    the contents) to the list of illustrations at the end. Throws when
    the book is not laid out that way, rather than returning half of it. */
 export function parseVernonJones(raw) {
-  const lines = String(raw).replace(/^﻿/, "").replace(/\r\n?/g, "\n").split("\n");
+  const lines = String(raw).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
   let start = -1, end = -1;
   for (let i = 0; i < lines.length; i++) {
     if (start < 0 && lines[i] === "THE FOX AND THE GRAPES" && /^A hungry Fox/.test(lines[i + 3] || "")) start = i;
