@@ -42,7 +42,12 @@ $("#profile-select").addEventListener("change", (e) => {
   const sw = $("#profile-switch");
   if (sw) sw.addEventListener("click", () => {
     const id = $("#profile-select").value;
-    if (id && id !== getActiveId()) { setActiveId(id); window.location.reload(); }
+    if (id && id !== getActiveId()) {
+      const before = themeOf();
+      setActiveId(id);
+      settleTheme(before);
+      window.location.reload();
+    }
   });
 }
 $("#profile-add").addEventListener("click", async () => {
@@ -54,7 +59,9 @@ $("#profile-add").addEventListener("click", async () => {
     confirmLabel: "Create profile",
   });
   if (!name) return;
+  const before = themeOf();
   addProfile(name.trim());
+  settleTheme(before);
   window.location.reload();
 });
 $("#profile-rename").addEventListener("click", async () => {
@@ -83,7 +90,9 @@ $("#profile-delete").addEventListener("click", async () => {
     danger: true,
   });
   if (!ok) return;
+  const before = themeOf();
   deleteProfile(getActiveId());
+  settleTheme(before);
   window.location.reload();
 });
 $("#profile-export").addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); exportJson(); });
@@ -119,7 +128,12 @@ function reloadWith(note) {
 /* A theme preset the change cleared or set reaches the key the
    pre-paint script reads, as a theme from sync does (sync/engine.js,
    refreshTheme), so the reloaded page paints in it from the first
-   frame. */
+   frame. A switch to another profile, a new one or the one left after a
+   deletion settles it the same way: the theme one profile chose is not
+   painted over a profile that never chose it. A theme no profile chose
+   (the header's light and dark button) belongs to the browser and
+   stays. */
+function themeOf() { return (getActive().preferences || {}).themePreset || ""; }
 function settleTheme(before) {
   const now = (getActive().preferences || {}).themePreset || "";
   if (now === before) return;
