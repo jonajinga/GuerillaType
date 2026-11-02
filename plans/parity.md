@@ -167,3 +167,27 @@ shortcuts on "?", and Quick settings, whose choices go through the code
 Settings uses (util/pref-write.js, util/theme-choose.js). Quick settings
 is not in the menu during a run, so nothing moves under the typist.
 `check-quick-menu` pins all three. Items 1 and 2 are still to do.
+
+## 12. The owner's decisions of 2 November 2026
+
+1. **Test rules in practice.** The fail rules (minimum speed, accuracy
+   and burst, expert and master) apply to tests only by default, and a
+   person can turn them on for other kinds of practice. Assists and
+   display choices keep applying everywhere.
+2. **Read mode.** Both: a reader view from item and book pages, with
+   "Type from here" on each paragraph, and a Read toggle on the typing
+   page that keeps the spot. A separate read mark remembers the place
+   and marks items read, apart from typed; reading never counts as typed.
+3. **Cursor.** More shapes, a cursor color, blink choices, thickness and
+   height, and parity with MonkeyType, TypeLit and TypeGG (no emoji
+   cursors).
+4. **Pictures and sounds.** As many as free sources allow, quality first.
+5. **Word lists.** A list that does not meet the "proven and high
+   quality" bar is rebuilt from a proven source with a usable license,
+   or else taken off the site until one is found. Progress is kept.
+6. **Books.** Any book that is not ready is a draft and is not on the
+   live site. **Parables** are complete, from named public-domain
+   editions. **Settings** loads faster, and every setting is checked.
+7. **Results card.** It arrives gently and cannot be pressed by keys or
+   taps meant for the text.
+
