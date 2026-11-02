@@ -190,4 +190,24 @@ is not in the menu during a run, so nothing moves under the typist.
    editions. **Settings** loads faster, and every setting is checked.
 7. **Results card.** It arrives gently and cannot be pressed by keys or
    taps meant for the text.
+8. **Word effects.** A choice of what happens when a word is finished:
+   keep, fade, hide, dots, burn, explode and the like (MonkeyType's
+   "typed effect", plus the owner's burn and explode). Reduced motion
+   falls back to a fade. **Random background** after each run, like the
+   random theme.
+9. **The rest of MonkeyType parity, after the current work lands:** test
+   modifiers (with cycling layouts and mixed languages); speed units
+   everywhere and a command line inside Search; input extras (opposite-
+   hand Shift, delete on error, British spelling, highlighting the next
+   one to three words); look extras (keyboard shapes, key label style
+   and how many keys, timer color and faintness, decimals on the card,
+   graphs from zero, the cursor's place in tape mode).
+10. **Your own picture** as a background, from a file on the device,
+    kept in the browser only (never uploaded or synced), with dimming,
+    blur, brightness, saturation and opacity.
+11. **On-screen keyboard on phones.** It shows on phones too, small if it
+    must; it draws every layout the site offers (Dvorak and its
+    variants, Colemak and the rest, and the language layouts); and it can
+    be used to type, in place of the phone's own keyboard, so a person can
+    practice a layout their system keyboard does not have. Opt-in.
 
