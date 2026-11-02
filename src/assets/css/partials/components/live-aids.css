@@ -19,15 +19,6 @@
    width:100% would stretch it to a full-width, ~1200px-tall slab.
    Cap it at the pad's natural size and keep it centred. */
 .live-kb__svg--numpad{max-width:calc(var(--kb-scale, 1) * 282px)}
-/* On mobile (≤640px wide OR coarse-pointer touch devices), force-hide
-   the virtual keyboard regardless of the user's preference. There is
-   no physical keyboard for it to mirror -- the user is typing on a
-   soft keyboard the OS already shows -- and the SVG kb takes a huge
-   chunk of screen real-estate for no payoff. */
-@media (max-width:640px),
-       (hover:none) and (pointer:coarse){
-  .live-kb{display:none !important}
-}
 .live-kb__cap{
   fill:var(--bg-2);stroke:var(--rule);stroke-width:1;
   transition:fill var(--t-fast), stroke var(--t-fast);
@@ -100,6 +91,31 @@
   text-align:center;width:100%;
 }
 
+/* Phones and tablets show it too (the owner's request of 2 November
+   2026: it used to be hidden below 640px and on every touch screen,
+   whatever the setting said). It is drawn to the width of the screen,
+   under the text, so it never covers the words and the phone's own
+   keyboard, when it rises, covers the drawing rather than pushing the
+   text away. A narrow screen gets less room around it and larger
+   labels, in the drawing's own units, so a key's letter stays readable
+   when the whole board is a few hundred pixels wide. */
+@media (max-width:640px){
+  .live-kb{margin-top:var(--space-3);padding:var(--space-2)}
+  .live-kb__lbl{font-size:26px}
+  .live-kb__lbl--big{font-size:28px}
+  .live-kb__legend{gap:.2rem .5rem;margin-bottom:var(--space-2);font-size:.6875rem;letter-spacing:.02em}
+  .live-kb__legend-swatch{width:10px;height:10px}
+  .live-kb__finger{margin-top:.4rem}
+}
+/* A phone held sideways is short: the drawing keeps to under half the
+   screen's height, in a box whose size does not depend on anything that
+   arrives later (svh does not change when the phone's keyboard opens),
+   so the first paint's room is the room it keeps. */
+@media (orientation:landscape) and (max-height:540px){
+  .live-kb{margin-top:var(--space-2);padding:var(--space-1) var(--space-2)}
+  .live-kb__svg{max-height:42svh}
+  .live-kb__finger{margin-top:.25rem}
+}
 /* Ticker — keystroke pulse strip below the typing surface. */
 .live-ticker{
   margin:var(--space-3) auto 0;max-width:760px;width:100%;

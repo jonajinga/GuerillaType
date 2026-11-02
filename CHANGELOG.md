@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The on-screen keyboard on phones, every layout, its look, and typing with it (2026-11-02)
+
+- The on-screen keyboard shows on phones and tablets when it is turned on. It used to be hidden on any screen under 640 pixels and on every touch screen, whatever Settings said. It is drawn to the width of the screen, under the text, so it never covers the words; held sideways, it keeps to under half the screen's height. The page does not move when it loads.
+
 ## Quick settings in the test's menu, Pause and End test on a phone, and a list of shortcuts (2026-11-01)
 
 - More, the menu beside Restart, has a Quick settings group: Theme, Background picture, Key sound, Typing font and size, Live readouts, On-screen keyboard, How the text looks, and Pace cursor. Each opens a short list in its own place, so the menu stays short: light and dark and your favorite themes, a few pictures and the dimming, a few key sounds with the volume and a sample, a few fonts and five sizes, the readouts and their style, the keyboard and what it lights, the four looks of the text, and the pace cursor with a set speed you can change five at a time. More themes, More pictures, More sounds and More fonts go to Settings, which has every choice.
