@@ -210,4 +210,11 @@ is not in the menu during a run, so nothing moves under the typist.
     variants, Colemak and the rest, and the language layouts); and it can
     be used to type, in place of the phone's own keyboard, so a person can
     practice a layout their system keyboard does not have. Opt-in.
+12. **Parables.** Every parable is the whole fable from a named
+    public-domain edition. "The Blackamoor" stays held back.
+13. **ShareAlike for word data.** Allowed, credited: a list built from a
+    CC BY-SA source is marked CC BY-SA and credited on its page, in
+    THIRD-PARTY-NOTICES.md and on /license/. NonCommercial, NoDerivatives,
+    GPL and AGPL stay refused, and code is unaffected. This lets proven
+    sources such as wordfreq rebuild weak lists instead of hiding them.
 
