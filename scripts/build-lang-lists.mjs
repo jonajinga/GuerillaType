@@ -39,8 +39,10 @@
 
    Rebuild only the languages you mean to change (name them on the command
    line). The first twenty were counted from the export of 2026-10-03 and
-   the languages added on 2026-11-01 from the export of 2026-10-31; a full
-   rebuild from a newer export moves the tail of every list.
+   the languages added on 2026-11-01 from the export of 2026-10-31; ten of
+   the first twenty (de it nl pl pt ro tr vi uk, and lt) were rebuilt on
+   2026-11-02 from the export of 2026-10-31 to apply the audit's stoplists.
+   A full rebuild from a newer export moves the tail of every list.
 
    WHY WORDS ARE RANKED BY CONTEXTS, NOT RAW COUNTS
    Tatoeba has contributors who add one sentence pattern tens of thousands
@@ -160,7 +162,8 @@ const words = (s) => s.split(/\s+/).filter(Boolean);
 
 const POLICY = {
   es: { stop: words("") },
-  pt: { keep: words("sul mundial"), stop: words("") },
+  // idéia is the spelling the 2009 reform replaced (ideia); sra is an abbreviation.
+  pt: { keep: words("sul mundial"), stop: words("idéia sra") },
   // ait: the Kabyle name particle outvotes the subjunctive. hui, week, end
   // and al are what is left of aujourd'hui, week-end and Al-Something.
   fr: { apostrophe: "elide", hyphen: "split", keep: words("ait nord"), stop: words("hui al week end") },
@@ -180,12 +183,17 @@ const POLICY = {
       "russland russlands ukraine griechenland türkei ägypten algerien marokko israel iran irak syrien indien china chinas " +
       "japan japans korea nordkorea südkorea australien australiens neuseeland kanada mexiko brasilien argentinien kuba " +
       "amerika amerikas nordamerika südamerika europa europas afrika asien kalifornien texas kabylei usa " +
-      "facebook google twitter youtube toki mars jupiter venus ali"
+      "facebook google twitter youtube toki mars jupiter venus ali " +
+      // Spellings the 1996 reform replaced (dass, muss, bisschen, wie viel).
+      "daß muß mußt mußte müßt bißchen läßt wußte ißt wieviel zuviel jedesmal letztemal"
     ),
   },
-  it: { apostrophe: "elide", keep: words("nord"), stop: words("") },
-  nl: { stop: words("") },
-  pl: { stop: words("") },
+  // hot and dog are the halves of "hot dog".
+  it: { apostrophe: "elide", keep: words("nord"), stop: words("hot dog") },
+  // eén is één written wrong, hadt an archaic form, noobs English.
+  nl: { stop: words("eén hadt noobs") },
+  // sie is się without its ogonek.
+  pl: { stop: words("sie") },
   sv: { stop: words("") },
   da: { stop: words("") },
   no: { stop: words("") },
@@ -195,9 +203,10 @@ const POLICY = {
   hu: { stop: words("") },
   // Cedilla s and t (U+015F, U+0163) folded onto the comma-below letters. Written as
   // code points because the two pairs are indistinguishable on screen. dna is the
-  // abbreviation of doamna.
-  ro: { fold: [[0x15f, 0x219], [0x163, 0x21b], [0x15e, 0x218], [0x162, 0x21a]].map((pair) => pair.map((cp) => String.fromCodePoint(cp))), stop: words("dna") },
-  tr: { stop: words("") },
+  // abbreviation of doamna; in is în without its circumflex.
+  ro: { fold: [[0x15f, 0x219], [0x163, 0x21b], [0x15e, 0x218], [0x162, 0x21a]].map((pair) => pair.map((cp) => String.fromCodePoint(cp))), stop: words("dna in") },
+  // vatandaşılar is a typo of vatandaşlar; rock is English.
+  tr: { stop: words("vatandaşılar rock") },
   // Anda (formal you) is capitalised by convention. nya, mu, kah and lah
   // are enclitics split off by the hyphen rule; as is the initialism AS.
   id: {
@@ -212,13 +221,16 @@ const POLICY = {
   },
   // These syllables are capitalised inside country names (Việt Nam, Trung
   // Quốc) but are everyday morphemes in their own right.
-  vi: { keep: words("nam trung bắc pháp đức mỹ"), stop: words("good go sam karl") },
+  // cuả is của with its tone mark on the wrong vowel.
+  vi: { keep: words("nam trung bắc pháp đức mỹ"), stop: words("good go sam karl cuả") },
   // тому and самі are common pronoun forms that the name Tom/Sami outvotes.
   ru: { keep: words("тому"), stop: words("") },
-  uk: { apostrophe: "keep", keep: words("тому самі"), stop: words("") },
+  // Misspellings (допомагати, втекти, ввечері, природно) and a Russianism (брюки).
+  uk: { apostrophe: "keep", keep: words("тому самі"), stop: words("допомогати втікти ввечорі природньо брюки") },
 
   // ---- Added 2026-11-01 ----
-  lt: { stop: words("") },
+  // dėmėsio is a typo of dėmesio; perdaug and darkart are two words run together.
+  lt: { stop: words("dėmėsio perdaug darkart") },
   // saule (sun) is capitalised in the zodiac and planet sentences.
   lv: { keep: words("saule saules"), stop: words("") },
   et: { stop: words("") },

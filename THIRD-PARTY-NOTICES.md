@@ -37,6 +37,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 - Books: Project Gutenberg plain text, US public domain. Gutenberg boilerplate is stripped before shipping (`scripts/ingest-books.mjs`).
 - Quotes, idioms, parables, poems: public domain, or marked as paraphrase where wording can't be verified. `scripts/remove-non-pd-poems.mjs` enforces the poem cutoff.
 - Word lists: the `en-*` frequency lists are derived from public n-gram counts; the code lists are original token lists.
+- `en-advanced` (advanced vocabulary) was picked by hand and has been in the repository since its first commit (2026-05-09); there is no record of what it was picked from. The audit of 2026-11-02 found every word in the public-domain ENABLE list and all but three ("deflagrate", "perorate", "puissant", all real words) in the en_US Hunspell dictionary. The countries and capitals follow the United Nations' list of members and observer states (2026-11-02).
 - The Scrabble list carries a trademark note on its page.
 
 ## Word lists
@@ -57,31 +58,21 @@ Conclusion: a word-frequency list derived from the exports is an adaptation CC B
 | Language | Lists | Source (Tatoeba weekly export of 2026-10-03) | Licence | Retrieved |
 |---|---|---|---|---|
 | Spanish | `es-1k`, `es-5k` | https://downloads.tatoeba.org/exports/per_language/spa/spa_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Portuguese | `pt-1k`, `pt-5k` | https://downloads.tatoeba.org/exports/per_language/por/por_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | French | `fr-1k`, `fr-5k` | https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| German | `de-1k`, `de-5k` | https://downloads.tatoeba.org/exports/per_language/deu/deu_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Italian | `it-1k`, `it-5k` | https://downloads.tatoeba.org/exports/per_language/ita/ita_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Dutch | `nl-1k`, `nl-5k` | https://downloads.tatoeba.org/exports/per_language/nld/nld_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Polish | `pl-1k`, `pl-5k` | https://downloads.tatoeba.org/exports/per_language/pol/pol_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Swedish | `sv-1k` | https://downloads.tatoeba.org/exports/per_language/swe/swe_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Danish | `da-1k` | https://downloads.tatoeba.org/exports/per_language/dan/dan_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Norwegian Bokmal | `no-1k` | https://downloads.tatoeba.org/exports/per_language/nob/nob_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Finnish | `fi-1k`, `fi-5k` | https://downloads.tatoeba.org/exports/per_language/fin/fin_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Czech | `cs-1k`, `cs-5k` | https://downloads.tatoeba.org/exports/per_language/ces/ces_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Hungarian | `hu-1k`, `hu-5k` | https://downloads.tatoeba.org/exports/per_language/hun/hun_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Romanian | `ro-1k` | https://downloads.tatoeba.org/exports/per_language/ron/ron_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Turkish | `tr-1k`, `tr-5k` | https://downloads.tatoeba.org/exports/per_language/tur/tur_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Indonesian | `id-1k` | https://downloads.tatoeba.org/exports/per_language/ind/ind_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Tagalog | `tl-1k`, `tl-5k` | https://downloads.tatoeba.org/exports/per_language/tgl/tgl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Vietnamese | `vi-1k` | https://downloads.tatoeba.org/exports/per_language/vie/vie_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Russian | `ru-1k`, `ru-5k` | https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 
 Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekly export of 2026-10-31 by the same build. The download page still read "These files are released under CC BY 2.0 FR." when it was checked that day.
 
 | Language | Lists | Source (Tatoeba weekly export of 2026-10-31) | Licence | Retrieved |
 |---|---|---|---|---|
-| Lithuanian | `lt-1k`, `lt-5k` | https://downloads.tatoeba.org/exports/per_language/lit/lit_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Latvian | `lv-1k` | https://downloads.tatoeba.org/exports/per_language/lvs/lvs_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Estonian | `et-1k` | https://downloads.tatoeba.org/exports/per_language/est/est_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Slovak | `sk-1k` | https://downloads.tatoeba.org/exports/per_language/slk/slk_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
@@ -102,6 +93,21 @@ Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekl
 | Macedonian | `mk-1k`, `mk-5k` | https://downloads.tatoeba.org/exports/per_language/mkd/mkd_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Belarusian | `be-1k` | https://downloads.tatoeba.org/exports/per_language/bel/bel_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Greek | `el-1k` | https://downloads.tatoeba.org/exports/per_language/ell/ell_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+
+Rebuilt on 2026-11-02 from the Tatoeba weekly export of 2026-10-31 by the same build, to take out words the word-list audit found wrong: spellings the 1996 German reform replaced, Romanian "in" for "în", a Vietnamese typo, misspellings in Polish, Ukrainian, Dutch, Lithuanian and Turkish, and English halves in Italian (notes/wordlist-sources.md). The download page still read "These files are released under CC BY 2.0 FR." that day.
+
+| Language | Lists | Source (Tatoeba weekly export of 2026-10-31) | Licence | Retrieved |
+|---|---|---|---|---|
+| Portuguese | `pt-1k`, `pt-5k` | https://downloads.tatoeba.org/exports/per_language/por/por_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| German | `de-1k`, `de-5k` | https://downloads.tatoeba.org/exports/per_language/deu/deu_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Italian | `it-1k`, `it-5k` | https://downloads.tatoeba.org/exports/per_language/ita/ita_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Dutch | `nl-1k`, `nl-5k` | https://downloads.tatoeba.org/exports/per_language/nld/nld_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Polish | `pl-1k`, `pl-5k` | https://downloads.tatoeba.org/exports/per_language/pol/pol_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Romanian | `ro-1k` | https://downloads.tatoeba.org/exports/per_language/ron/ron_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Turkish | `tr-1k`, `tr-5k` | https://downloads.tatoeba.org/exports/per_language/tur/tur_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Vietnamese | `vi-1k` | https://downloads.tatoeba.org/exports/per_language/vie/vie_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Lithuanian | `lt-1k`, `lt-5k` | https://downloads.tatoeba.org/exports/per_language/lit/lit_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
 
 ## Colour themes
 

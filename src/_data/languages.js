@@ -41,6 +41,10 @@
 const RETRIEVED = "2026-10-06";
 // The languages added on 2026-11-01 were counted from the export of 2026-10-31.
 const RETRIEVED_2 = "2026-11-01";
+/* Ten languages were rebuilt on 2026-11-02, from the same export of
+   2026-10-31, to take out words the audit found wrong (old German
+   spellings, Romanian "in" for "în", typos; notes/wordlist-sources.md). */
+const RETRIEVED_3 = "2026-11-02";
 const LICENCE_URL = "https://tatoeba.org/en/downloads";
 /* The licence deed itself, and the project home. CC BY asks reusers to
    name the authors, link the licence and say the work was changed, and
@@ -87,7 +91,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "o", "à", "é"],
     lists: ["pt-1k", "pt-5k"],
-    source: tatoeba("por"),
+    source: tatoeba("por", RETRIEVED_3),
   },
   {
     code: "fr", name: "French", nativeName: "Français", script: "Latn",
@@ -103,7 +107,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["de-1k", "de-5k"],
-    source: tatoeba("deu"),
+    source: tatoeba("deu", RETRIEVED_3),
   },
   {
     // The Italian alphabet has 21 letters; j k w x y only occur in
@@ -113,7 +117,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "è", "i", "o"],
     lists: ["it-1k", "it-5k"],
-    source: tatoeba("ita"),
+    source: tatoeba("ita", RETRIEVED_3),
   },
   {
     code: "nl", name: "Dutch", nativeName: "Nederlands", script: "Latn",
@@ -121,7 +125,7 @@ export default [
     marks: "",
     oneLetter: ["u"],
     lists: ["nl-1k", "nl-5k"],
-    source: tatoeba("nld"),
+    source: tatoeba("nld", RETRIEVED_3),
   },
   {
     // q v x are not Polish letters.
@@ -130,7 +134,7 @@ export default [
     marks: "",
     oneLetter: ["a", "i", "o", "u", "w", "z"],
     lists: ["pl-1k", "pl-5k"],
-    source: tatoeba("pol"),
+    source: tatoeba("pol", RETRIEVED_3),
   },
   {
     code: "sv", name: "Swedish", nativeName: "Svenska", script: "Latn",
@@ -188,7 +192,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "o"],
     lists: ["ro-1k"],
-    source: tatoeba("ron"),
+    source: tatoeba("ron", RETRIEVED_3),
   },
   {
     // Dotted i and dotless ı are different letters; q w x are not Turkish.
@@ -197,7 +201,7 @@ export default [
     marks: "",
     oneLetter: ["o"],
     lists: ["tr-1k", "tr-5k"],
-    source: tatoeba("tur"),
+    source: tatoeba("tur", RETRIEVED_3),
   },
   {
     code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia", script: "Latn",
@@ -226,7 +230,7 @@ export default [
     marks: "",
     oneLetter: ["à", "ạ", "ô", "ổ", "ở", "ừ", "y", "ý"],
     lists: ["vi-1k"],
-    source: tatoeba("vie"),
+    source: tatoeba("vie", RETRIEVED_3),
   },
   /* ---- Added 2026-11-01 (plans/parity.md, section 3): Latin script. ---- */
   {
@@ -235,7 +239,7 @@ export default [
     marks: "",
     oneLetter: ["o", "į"],
     lists: ["lt-1k", "lt-5k"],
-    source: tatoeba("lit", RETRIEVED_2),
+    source: tatoeba("lit", RETRIEVED_3),
   },
   {
     code: "lv", name: "Latvian", nativeName: "Latviešu", script: "Latn",
@@ -384,7 +388,7 @@ export default [
     marks: "'",
     oneLetter: ["а", "в", "з", "і", "й", "о", "у", "я", "є"],
     lists: ["uk-1k", "uk-5k"],
-    source: tatoeba("ukr"),
+    source: tatoeba("ukr", RETRIEVED_3),
   },
   /* Added 2026-11-01. */
   {

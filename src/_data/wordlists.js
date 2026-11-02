@@ -44,6 +44,12 @@ const META = [
     flavor: "Encyclopedic. Wide-ranging.",
     bestFor: "Long runs · breadth",
   },
+  /* Hand-picked, in the repository since its first commit (2026-05-09),
+     with no record of what it was picked from. The audit of 2026-11-02
+     (notes/wordlist-sources.md) found every word in the public-domain
+     ENABLE list and all but three ("deflagrate", "perorate",
+     "puissant", all real words) in the en_US Hunspell dictionary, and
+     the words rare as claimed (median wordfreq Zipf 2.6). */
   {
     id: "en-advanced",
     name: "English advanced vocabulary",
@@ -89,10 +95,18 @@ const META = [
   {
     id: "scrabble",
     name: "Scrabble trainer",
-    summary: "Curated 2- to 7-letter words handy in Scrabble: high-value letter combos, Q-without-U words, common bingos. Train both your typing and your Scrabble vocabulary.",
+    /* The lengths are read from the list, so the summary cannot drift
+       from it again (it once promised 7-letter words and bingos). Every
+       word was checked on 2026-11-02 against ENABLE (public domain),
+       TWL06 and Collins (SOWPODS); the six that none of them has were
+       taken out. */
+    summary: (words) => {
+      const len = words.map((w) => w.length);
+      return `Short words handy in Scrabble, ${Math.min(...len)} to ${Math.max(...len)} letters: the two-letter words, high-value letter combos and Q-without-U words. Train both your typing and your Scrabble vocabulary.`;
+    },
     flavor: "Game-strategy vocabulary.",
     bestFor: "Word-game players · vocabulary recall",
-    rights: "All words drawn from public-domain English; the Scrabble® trademark belongs to Hasbro/Mattel. This list is not affiliated with the official tournament dictionaries (TWL / SOWPODS).",
+    rights: "Every word is in at least one of the standard word-game lists: ENABLE (public domain), TWL06 or Collins. The Scrabble® trademark belongs to Hasbro/Mattel. This list is not affiliated with the official tournament dictionaries (TWL / SOWPODS).",
   },
   {
     id: "code-ts",
@@ -153,7 +167,8 @@ const META = [
   {
     id: "countries",
     name: "Countries of the world",
-    summary: "All 195 sovereign nations. Spelling, capitalization, multi-word names like Saint Vincent and the Grenadines.",
+    // The 193 members of the United Nations and its two observer states.
+    summary: (words) => `All ${words.length.toLocaleString("en-US")} members and observer states of the United Nations. Spelling, capitalization, multi-word names like Saint Vincent and the Grenadines.`,
     flavor: "Proper nouns.",
     bestFor: "Geography buffs · capital letters · long words",
   },
@@ -246,6 +261,7 @@ const lists = ALL_META.map((m) => {
   try { words = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { words = []; }
   return {
     ...m,
+    summary: typeof m.summary === "function" ? m.summary(words) : m.summary,
     count: words.length,
     words,
     permalink: `/wordlists/${m.id}/`,
