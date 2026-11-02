@@ -6,7 +6,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
-import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
 
 const FALLBACK_WORDS = [
@@ -278,8 +278,5 @@ resetBtn.addEventListener("click", () => {
 loadD3().then((m) => {
   if (m) { d3 = m; svgSel = d3.select("#boss-svg"); paintBoss(); }
 });
-setSoundPrefs({
-  theme: (profile.preferences && profile.preferences.soundTheme) || "off",
-  volume: (profile.preferences && profile.preferences.soundVolume) || 0.5,
-});
+setSoundPrefs(soundPrefsOf(profile.preferences));
 paintStats();

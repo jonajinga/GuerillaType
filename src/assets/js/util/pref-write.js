@@ -51,12 +51,7 @@ export function applyPreference(key, prefs) {
   } else if (/^background/.test(key) && window.applyBackground) {
     return window.applyBackground(p);
   } else if (SOUND_KEYS.has(key)) {
-    return import("../engine/sounds.js").then((S) => S.setSoundPrefs({
-      theme: p.soundTheme || "off",
-      errorSound: p.errorSound || "thud",
-      volume: typeof p.soundVolume === "number" ? p.soundVolume : 0.5,
-      haptics: !!p.haptics,
-    })).catch(() => {});
+    return import("../engine/sounds.js").then((S) => S.setSoundPrefs(S.soundPrefsOf(p))).catch(() => {});
   }
   return Promise.resolve();
 }

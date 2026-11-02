@@ -159,6 +159,21 @@ export function setSoundPrefs(prefs) {
   if (isRecorded(theme)) loadSoundSet(theme);
 }
 
+/* The sound settings in a profile's preferences, the way setSoundPrefs
+   takes them: one reading for every page that makes a sound, the games
+   and the race on a shared result included, so the error sound and the
+   buzz follow Settings everywhere, and a volume of 0 is silence rather
+   than the default. */
+export function soundPrefsOf(prefs) {
+  const p = prefs || {};
+  return {
+    theme: typeof p.soundTheme === "string" && p.soundTheme ? p.soundTheme : "off",
+    errorSound: typeof p.errorSound === "string" && p.errorSound ? p.errorSound : "thud",
+    volume: typeof p.soundVolume === "number" && Number.isFinite(p.soundVolume) ? p.soundVolume : 0.5,
+    haptics: p.haptics === true,
+  };
+}
+
 export function getSoundPrefs() {
   return { theme, errorSound, volume, haptics };
 }

@@ -17,7 +17,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
-import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
@@ -4427,14 +4427,9 @@ async function boot() {
   syncModeBar();
   writeFirstTest();
   reconcileFont();
-  // Refresh sound preferences from the live profile each boot so
-  // a change made in Settings is picked up without a page reload.
-  setSoundPrefs({
-    theme: (prefs && prefs.soundTheme) || "off",
-    errorSound: (prefs && prefs.errorSound) || "thud",
-    volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
-    haptics: !!(prefs && prefs.haptics),
-  });
+  /* The sounds, from this page's copy of the preferences (Quick
+     settings keeps it up to date). */
+  setSoundPrefs(soundPrefsOf(prefs));
   /* No "Loading": the text of a plain test is already on screen (the
      inline script in typing-shell.njk), and anything else arrives in
      a box of the same height. */

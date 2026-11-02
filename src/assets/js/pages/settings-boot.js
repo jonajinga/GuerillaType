@@ -284,7 +284,8 @@ function syncPreferences() {
     if (el && prefs[k]) el.value = prefs[k];
   });
   const vol = document.getElementById("pref-soundVolume");
-  if (vol) vol.value = Math.round((prefs.soundVolume || 0.5) * 100);
+  /* 0 is a volume (silence), not a missing one. */
+  if (vol) vol.value = Math.round((typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5) * 100);
   const tc = testConfig(p);
   /* blindMode can also arrive from the old settings.blindMode flag. */
   const blind = document.getElementById("pref-blindMode");
