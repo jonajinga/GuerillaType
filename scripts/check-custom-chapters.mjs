@@ -579,10 +579,12 @@ chk(afterCustom.length > 0,
 /* The control. Without it, deleting every Library achievement from the
    catalog would pass the three checks above. A real library book, one
    real paragraph, and the badge must appear. */
-await page.goto(`${B}/practice/?book=house-of-mirth&ch=0&p=p0`, { waitUntil: "domcontentloaded" });
+/* Howards End's first paragraph is one line. The House of Mirth was used
+   until it was held back on 2 November 2026 (src/_data/bookDrafts.js). */
+await page.goto(`${B}/practice/?book=howards-end&ch=0&p=p0`, { waitUntil: "domcontentloaded" });
 await need("#tt-text .tt-char", "K. a real library book still opens");
 const libTarget = await typeAll();
-chk(libTarget.startsWith("When Lily woke"),
+chk(libTarget.startsWith("One may as well begin"),
   "K. control: typed a real paragraph from the library", JSON.stringify(libTarget.slice(0, 30)));
 await page.waitForTimeout(1200);
 const afterLibrary = await achievementIds();

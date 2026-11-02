@@ -65,7 +65,7 @@ Only if you turn it on: your level, XP, current streak, best speed and accuracy 
 
 ## What's the maximum size of one of my texts?
 
-Whole books are fine. The ceiling is 12 million characters per text, about four times the length of *War and Peace*, the longest of the 271 books bundled with this site, and 60 million across everything you've saved. In practice nothing you upload will reach it.
+{# The longest book in the library and how many there are, from the data (src/_data/books.js leaves out the books held back), so the sentence stays true as books come and go. #}{% set longest = books | sort(true, false, "charCount") | first %}Whole books are fine. The ceiling is 12 million characters per text, about {{ (12000000 / longest.charCount) | round }} times the length of *{{ longest.title }}*, the longest of the {{ books.length }} books in the library, and 60 million across everything you've saved. In practice nothing you upload will reach it.
 
 That's measured on the extracted text, not the file: a 6 MB PDF full of fonts and images is often only a few hundred KB of actual prose.
 

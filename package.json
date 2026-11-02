@@ -26,6 +26,7 @@
     "custom-sample-data": "node scripts/build-custom-sample.mjs",
     "build-lang-lists": "node scripts/build-lang-lists.mjs",
     "book-chapters": "node scripts/check-book-chapters.mjs",
+    "book-drafts": "node scripts/check-book-drafts.mjs",
     "nav-scroll": "node scripts/check-nav-scroll.mjs",
     "content-style": "node scripts/check-content-style.mjs",
     "restyle-fixes": "node scripts/check-restyle-fixes.mjs",
