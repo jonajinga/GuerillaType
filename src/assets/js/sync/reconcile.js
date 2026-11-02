@@ -56,6 +56,9 @@ export function isEmptyProfile(p) {
   if (arr(p.favorites).length || Object.keys(obj(p.ratings)).length || Object.keys(obj(p.presets)).length || Object.keys(obj(p.tagDefs)).length) return false;
   for (const bp of Object.values(obj(p.bookProgress))) if (bp && Object.keys(obj(bp.typed)).length) return false;
   for (const kind of Object.values(obj(p.corpusProgress))) if (Object.keys(obj(kind)).length) return false;
+  /* A place kept in a text, or a read mark (engine/reading.js): reading
+     is something a person did, as typing is. */
+  if (Object.keys(obj(p.reading)).length) return false;
   /* Games. game-boot.js writes the top-level counters; the other nine
      game pages (snake, tetris, hangman, memory, race, storm, boss,
      bigrams, story) write only gameStats.byMode[mode]. Reading only
@@ -91,6 +94,7 @@ export function lastActivity(p) {
   for (const m of [obj(p && p.lessonBests), obj(p && p.testBests), obj(p && p.challengeBests)]) for (const v of Object.values(m)) later(v && v.at);
   for (const bp of Object.values(obj(p && p.bookProgress))) for (const v of Object.values(obj(bp && bp.typed))) later(v && v.at);
   for (const kind of Object.values(obj(p && p.corpusProgress))) for (const v of Object.values(obj(kind))) later(v && v.at);
+  for (const v of Object.values(obj(p && p.reading))) later(v && v.at);
   // A game played after a deletion is newer work too.
   for (const m of Object.values(obj(obj(p && p.gameStats).byMode))) later(m && m.lastPlayedAt);
   for (const r of arr(p && p.lessonResults)) later(r && r.at);
