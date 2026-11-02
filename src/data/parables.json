@@ -2,112 +2,128 @@
   {
     "id": "p-aesop-tortoise",
     "title": "The Tortoise and the Hare",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Hare and the Tortoise\"",
     "tags": [
       "patience",
       "persistence"
     ],
-    "text": "A hare one day ridiculed the short feet and slow pace of the tortoise. The tortoise replied, laughing, Though you be swift as the wind, I will beat you in a race. The hare, deeming her assertion to be impossible, agreed to the proposal; and they agreed that the fox should choose the course, and fix the goal."
+    "text": "A Hare one day ridiculed the short feet and slow pace of the Tortoise, who replied, laughing: \"Though you be swift as the wind, I will beat you in a race.\" The Hare, believing her assertion to be simply impossible, assented to the proposal; and they agreed that the Fox should choose the course and fix the goal. On the day appointed for the race the two started together. The Tortoise never for a moment stopped, but went on with a slow but steady pace straight to the end of the course. The Hare, lying down by the wayside, fell fast asleep. At last waking up, and moving as fast as he could, he saw the Tortoise had reached the goal, and was comfortably dozing after her fatigue.",
+    "moral": "Slow but steady wins the race."
   },
   {
     "id": "p-aesop-fox-grapes",
     "title": "The Fox and the Grapes",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Fox and the Grapes\"",
     "tags": [
       "envy"
     ],
-    "text": "A famished fox saw some clusters of ripe black grapes hanging from a trellised vine. She resorted to all her tricks to get at them, but wearied herself in vain, for she could not reach them. At last she turned away, hiding her disappointment, saying: The grapes are sour, and not ripe as I thought."
+    "text": "A famished Fox saw some clusters of ripe black grapes hanging from a trellised vine. She resorted to all her tricks to get at them, but wearied herself in vain, for she could not reach them. At last she turned away, hiding her disappointment and saying: \"The Grapes are sour, and not ripe as I thought.\""
   },
   {
     "id": "p-aesop-ant-grasshopper",
     "title": "The Ant and the Grasshopper",
-    "source": "Aesop's Fables (public domain)",
+    "source": "The Fables of Aesop (told anew by Joseph Jacobs, 1894; public domain)",
+    "sourceRef": "Project Gutenberg ebook 28, \"The Ant and the Grasshopper\"",
     "tags": [
       "work",
       "preparation"
     ],
-    "text": "In a field one summer's day a grasshopper was hopping about, chirping and singing to its heart's content. An ant passed by, bearing along with great toil an ear of corn he was taking to the nest. Why not come and chat with me, said the grasshopper, instead of toiling and moiling in that way? I am helping to lay up food for the winter, said the ant."
+    "text": "In a field one summer's day a Grasshopper was hopping about, chirping and singing to its heart's content. An Ant passed by, bearing along with great toil an ear of corn he was taking to the nest. \"Why not come and chat with me,\" said the Grasshopper, \"instead of toiling and moiling in that way?\" \"I am helping to lay up food for the winter,\" said the Ant, \"and recommend you to do the same.\" \"Why bother about winter?\" said the Grasshopper; \"we have got plenty of food at present.\" But the Ant went on its way and continued its toil. When the winter came the Grasshopper had no food and found itself dying of hunger, while it saw the ants distributing every day corn and grain from the stores they had collected in the summer. Then the Grasshopper knew:",
+    "moral": "It is best to prepare for the days of necessity."
   },
   {
     "id": "p-aesop-lion-mouse",
     "title": "The Lion and the Mouse",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Lion and the Mouse\"",
     "tags": [
       "mercy",
       "gratitude"
     ],
-    "text": "A lion was awakened from sleep by a mouse running over his face. Rising up angrily, he caught him and was about to kill him, when the mouse piteously entreated, saying: If you would only spare my life, I would be sure to repay your kindness. The lion laughed and let him go. It happened shortly after this that the lion was caught by some hunters, who bound him by strong ropes to the ground. The mouse, recognizing his roar, came and gnawed the rope with his teeth, and set him free."
+    "text": "A Lion was awakened from sleep by a Mouse running over his face. Rising up angrily, he caught him and was about to kill him, when the Mouse piteously entreated, saying: \"If you would only spare my life, I would be sure to repay your kindness.\" The Lion laughed and let him go. It happened shortly after this that the Lion was caught by some hunters, who bound him by strong ropes to the ground. The Mouse, recognizing his roar, came and gnawed the rope with his teeth, and set him free, exclaiming: \"You ridiculed the idea of my ever being able to help you, not expecting to receive from me any repayment of your favour; now you know that it is possible for even a Mouse to confer benefits on a Lion.\""
   },
   {
     "id": "p-aesop-crow-pitcher",
     "title": "The Crow and the Pitcher",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Crow and the Pitcher\"",
     "tags": [
       "ingenuity"
     ],
-    "text": "A crow perishing with thirst saw a pitcher, and hoping to find water, flew to it with delight. When he reached it, he discovered to his grief that it contained so little water that he could not possibly get at it. He tried everything he could think of to reach the water, but all his efforts were in vain. At last he collected as many stones as he could carry and dropped them one by one with his beak into the pitcher, until he brought the water within his reach and saved his life."
+    "text": "A Crow perishing with thirst saw a pitcher, and hoping to find water, flew to it with delight. When he reached it, he discovered to his grief that it contained so little water that he could not possibly get at it. He tried everything he could think of to reach the water, but all his efforts were in vain. At last he collected as many stones as he could carry and dropped them one by one with his beak into the pitcher, until he brought the water within his reach and thus saved his life.",
+    "moral": "Necessity is the mother of invention."
   },
   {
     "id": "p-aesop-boy-wolf",
     "title": "The Boy Who Cried Wolf",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Aesop's Fables: A New Version (translated by Thomas James, 1848; public domain)",
+    "sourceRef": "John Murray, London, 1882 printing, Fable 43, \"The Shepherd-Boy and the Wolf\" (Internet Archive aesopsfablesnewv00rcla)",
     "tags": [
       "honesty"
     ],
-    "text": "A shepherd boy who tended his flock not far from a village used to amuse himself at times by crying out Wolf, Wolf. Twice or thrice his trick succeeded. The whole village came running out to his assistance, only to be laughed at for their pains. At last one day the wolf came indeed. The boy cried out in earnest, but his neighbours, supposing him to be at his old sport, paid no heed to his cries, and the wolf devoured the sheep."
+    "text": "A Shepherd-boy, who tended his flock not far from a village, used to amuse himself at times in crying out \"Wolf! Wolf!\" Twice or thrice his trick succeeded. The whole village came running out to his assistance; when all the return they got was to be laughed at for their pains. At last, one day the Wolf came indeed. The Boy cried out in earnest. But his neighbours, supposing him to be at his old sport, paid no heed to his cries, and the Wolf devoured the sheep. So the Boy learned, when it was too late, that liars are not believed even when they tell the truth."
   },
   {
     "id": "p-aesop-north-wind-sun",
     "title": "The North Wind and the Sun",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The North Wind and the Sun\"",
     "tags": [
       "persuasion",
       "gentleness"
     ],
-    "text": "The North Wind and the Sun disputed which was the most powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. The North Wind first tried his power, and blew with all his might, but the keener his blasts, the closer the traveller wrapped his cloak around him. The Sun, suddenly shining forth with all his warmth, the traveller no sooner felt his genial rays than he took off one garment after another."
+    "text": "The North Wind and the Sun disputed as to which was the most powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. The North Wind first tried his power and blew with all his might, but the keener his blasts, the closer the Traveler wrapped his cloak around him, until at last, resigning all hope of victory, the Wind called upon the Sun to see what he could do. The Sun suddenly shone out with all his warmth. The Traveler no sooner felt his genial rays than he took off one garment after another, and at last, fairly overcome with heat, undressed and bathed in a stream that lay in his path.",
+    "moral": "Persuasion is better than Force."
   },
   {
     "id": "p-aesop-milkmaid-pail",
     "title": "The Milkmaid and Her Pail",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Milk-Woman and Her Pail\"",
     "tags": [
       "counting-chickens"
     ],
-    "text": "A farmer's daughter was carrying her pail of milk from the field to the farmhouse, when she fell a-musing. The money for which this milk will be sold will buy at least three hundred eggs. The eggs will produce at least two hundred and fifty chickens. The chickens will become ready for the market when poultry will fetch the highest price. So lost was she in her fanciful calculation that, tossing her head, the pail fell off, and all the milk was spilled."
+    "text": "A farmer's daughter was carrying her Pail of milk from the field to the farmhouse, when she fell a-musing. \"The money for which this milk will be sold, will buy at least three hundred eggs. The eggs, allowing for all mishaps, will produce two hundred and fifty chickens. The chickens will become ready for the market when poultry will fetch the highest price, so that by the end of the year I shall have money enough from my share to buy a new gown. In this dress I will go to the Christmas parties, where all the young fellows will propose to me, but I will toss my head and refuse them every one.\" At this moment she tossed her head in unison with her thoughts, when down fell the milk pail to the ground, and all her imaginary schemes perished in a moment."
   },
   {
     "id": "p-aesop-fox-crow",
     "title": "The Fox and the Crow",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Fox and the Crow\"",
     "tags": [
       "flattery"
     ],
-    "text": "A crow having stolen a piece of cheese from a cottage window, flew up into a high tree with the prize, in order to eat it at her leisure. A fox, spying her, longed to obtain the cheese, and casting about for some stratagem, saluted the crow with these words: How handsome is the crow, what beauty in her plumage. If only her voice were equal to her shape, she would deserve to be called the queen of the birds. The crow, anxious to refute this, began to caw and dropped the cheese."
+    "text": "A Crow having stolen a bit of meat, perched in a tree and held it in her beak. A Fox, seeing this, longed to possess the meat himself, and by a wily stratagem succeeded. \"How handsome is the Crow,\" he exclaimed, \"in the beauty of her shape and in the fairness of her complexion! Oh, if her voice were only equal to her beauty, she would deservedly be considered the Queen of Birds!\" This he said deceitfully; but the Crow, anxious to refute the reflection cast upon her voice, set up a loud caw and dropped the flesh. The Fox quickly picked it up, and thus addressed the Crow: \"My good Crow, your voice is right enough, but your wit is wanting.\""
   },
   {
     "id": "p-aesop-dog-shadow",
     "title": "The Dog and the Shadow",
-    "source": "Aesop's Fables (public domain)",
+    "source": "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+    "sourceRef": "Project Gutenberg ebook 21, \"The Dog and the Shadow\"",
     "tags": [
       "greed"
     ],
-    "text": "A dog, crossing a bridge over a stream with a piece of meat in his mouth, saw his own shadow in the water and took it for that of another dog, with a piece of meat double his own in size. He immediately let go of his own, and fiercely attacked the other dog to get his larger piece from him. He thus lost both: that which he grasped at in the water, because it was a shadow; and his own, because the stream swept it away."
+    "text": "A Dog, crossing a bridge over a stream with a piece of flesh in his mouth, saw his own shadow in the water and took it for that of another Dog, with a piece of meat double his own in size. He immediately let go of his own, and fiercely attacked the other Dog to get his larger piece from him. He thus lost both: that which he grasped at in the water, because it was a shadow; and his own, because the stream swept it away."
   },
   {
     "id": "p-aesop-frogs-ox",
     "title": "The Frogs and the Ox",
-    "source": "Aesop's Fables (public domain)",
+    "source": "The Aesop for Children (illustrated by Milo Winter, 1919; public domain)",
+    "sourceRef": "Project Gutenberg ebook 19994, \"The Frogs and the Ox\"",
     "tags": [
       "pride",
       "limits"
     ],
-    "text": "An ox came down to a reedy pool to drink. As he splashed heavily into the water, he crushed a young frog into the mud. The old frog soon missed the little one and asked his brothers and sisters what had become of him. \"A great big monster,\" said one of them, \"stepped on little brother with one of his huge feet!\" \"Big, was he!\" said the old frog, puffing herself up. \"Was he as big as this?\" \"Oh, much bigger!\" they cried. The frog puffed up still more. \"He could not have been bigger than this,\" she said. But the little frogs all declared that the monster was much, much bigger and the old frog kept puffing herself out more and more until, all at once, she burst.",
+    "text": "An Ox came down to a reedy pool to drink. As he splashed heavily into the water, he crushed a young Frog into the mud. The old Frog soon missed the little one and asked his brothers and sisters what had become of him. \"A great big monster,\" said one of them, \"stepped on little brother with one of his huge feet!\" \"Big, was he!\" said the old Frog, puffing herself up. \"Was he as big as this?\" \"Oh, much bigger!\" they cried. The Frog puffed up still more. \"He could not have been bigger than this,\" she said. But the little Frogs all declared that the monster was much, much bigger and the old Frog kept puffing herself out more and more until, all at once, she burst.",
     "moral": "Do not attempt the impossible."
   },
   {
     "id": "p-aesop-goose-that-laid-the-golden-eggs",
     "title": "The Goose That Laid the Golden Eggs",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Goose That Laid the Golden Eggs\"",
     "tags": [
       "animals",
       "greed"
@@ -118,7 +134,8 @@
   {
     "id": "p-aesop-cat-and-the-mice",
     "title": "The Cat and the Mice",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Cat and the Mice\"",
     "tags": [
       "animals"
     ],
@@ -128,7 +145,8 @@
   {
     "id": "p-aesop-mischievous-dog",
     "title": "The Mischievous Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mischievous Dog\"",
     "tags": [
       "animals"
     ],
@@ -138,7 +156,8 @@
   {
     "id": "p-aesop-charcoal-burner-and-the-fuller",
     "title": "The Charcoal-Burner and the Fuller",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Charcoal-Burner and the Fuller\"",
     "tags": [
       "fable"
     ],
@@ -147,7 +166,8 @@
   {
     "id": "p-aesop-mice-in-council",
     "title": "The Mice in Council",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mice in Council\"",
     "tags": [
       "animals"
     ],
@@ -156,7 +176,8 @@
   {
     "id": "p-aesop-bat-and-the-weasels",
     "title": "The Bat and the Weasels",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bat and the Weasels\"",
     "tags": [
       "fable"
     ],
@@ -166,7 +187,8 @@
   {
     "id": "p-aesop-dog-and-the-sow",
     "title": "The Dog and the Sow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dog and the Sow\"",
     "tags": [
       "animals"
     ],
@@ -175,7 +197,8 @@
   {
     "id": "p-aesop-horse-and-the-groom",
     "title": "The Horse and the Groom",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Horse and the Groom\"",
     "tags": [
       "animals"
     ],
@@ -184,7 +207,8 @@
   {
     "id": "p-aesop-wolf-and-the-lamb",
     "title": "The Wolf and the Lamb",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Lamb\"",
     "tags": [
       "animals"
     ],
@@ -193,7 +217,8 @@
   {
     "id": "p-aesop-peacock-and-the-crane",
     "title": "The Peacock and the Crane",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Peacock and the Crane\"",
     "tags": [
       "animals"
     ],
@@ -202,7 +227,8 @@
   {
     "id": "p-aesop-cat-and-the-birds",
     "title": "The Cat and the Birds",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Cat and the Birds\"",
     "tags": [
       "animals"
     ],
@@ -212,7 +238,8 @@
   {
     "id": "p-aesop-spendthrift-and-the-swallow",
     "title": "The Spendthrift and the Swallow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Spendthrift and the Swallow\"",
     "tags": [
       "fable"
     ],
@@ -222,7 +249,8 @@
   {
     "id": "p-aesop-old-woman-and-the-doctor",
     "title": "The Old Woman and the Doctor",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Old Woman and the Doctor\"",
     "tags": [
       "fable"
     ],
@@ -231,7 +259,8 @@
   {
     "id": "p-aesop-moon-and-her-mother",
     "title": "The Moon and Her Mother",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Moon and Her Mother\"",
     "tags": [
       "fable"
     ],
@@ -240,7 +269,8 @@
   {
     "id": "p-aesop-mercury-and-the-woodman",
     "title": "Mercury and the Woodman",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Mercury and the Woodman\"",
     "tags": [
       "nature"
     ],
@@ -250,7 +280,8 @@
   {
     "id": "p-aesop-ass-the-fox-and-the-lion",
     "title": "The Ass, the Fox, and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass, the Fox, and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -260,7 +291,8 @@
   {
     "id": "p-aesop-boys-and-the-frogs",
     "title": "The Boys and the Frogs",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Boys and the Frogs\"",
     "tags": [
       "animals"
     ],
@@ -269,7 +301,8 @@
   {
     "id": "p-aesop-mistress-and-her-servants",
     "title": "The Mistress and Her Servants",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mistress and Her Servants\"",
     "tags": [
       "animals"
     ],
@@ -278,7 +311,8 @@
   {
     "id": "p-aesop-goods-and-the-ills",
     "title": "The Goods and the Ills",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Goods and the Ills\"",
     "tags": [
       "fable"
     ],
@@ -287,7 +321,8 @@
   {
     "id": "p-aesop-hares-and-the-frogs",
     "title": "The Hares and the Frogs",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hares and the Frogs\"",
     "tags": [
       "animals"
     ],
@@ -296,7 +331,8 @@
   {
     "id": "p-aesop-fox-and-the-stork",
     "title": "The Fox and the Stork",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Stork\"",
     "tags": [
       "animals"
     ],
@@ -305,7 +341,8 @@
   {
     "id": "p-aesop-wolf-in-sheeps-clothing",
     "title": "The Wolf in Sheep's Clothing",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf in Sheep's Clothing\"",
     "tags": [
       "animals"
     ],
@@ -314,7 +351,8 @@
   {
     "id": "p-aesop-stag-in-the-ox-stall",
     "title": "The Stag in the Ox-Stall",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Stag in the Ox-Stall\"",
     "tags": [
       "animals"
     ],
@@ -323,7 +361,8 @@
   {
     "id": "p-aesop-dolphins-the-whales-and-the-sprat",
     "title": "The Dolphins, the Whales, and the Sprat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dolphins, the Whales, and the Sprat\"",
     "tags": [
       "fable"
     ],
@@ -332,7 +371,8 @@
   {
     "id": "p-aesop-fox-and-the-monkey",
     "title": "The Fox and the Monkey",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Monkey\"",
     "tags": [
       "animals"
     ],
@@ -342,7 +382,8 @@
   {
     "id": "p-aesop-ass-and-the-lap-dog",
     "title": "The Ass and the Lap-Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and the Lap-Dog\"",
     "tags": [
       "animals"
     ],
@@ -351,7 +392,8 @@
   {
     "id": "p-aesop-fir-tree-and-the-bramble",
     "title": "The Fir-Tree and the Bramble",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fir-Tree and the Bramble\"",
     "tags": [
       "nature"
     ],
@@ -361,7 +403,8 @@
   {
     "id": "p-aesop-frogs-complaint-against-the-sun",
     "title": "The Frogs' Complaint Against the Sun",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Frogs' Complaint Against the Sun\"",
     "tags": [
       "animals",
       "nature"
@@ -371,7 +414,8 @@
   {
     "id": "p-aesop-dog-the-cock-and-the-fox",
     "title": "The Dog, the Cock, and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dog, the Cock, and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -380,7 +424,8 @@
   {
     "id": "p-aesop-gnat-and-the-bull",
     "title": "The Gnat and the Bull",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Gnat and the Bull\"",
     "tags": [
       "animals"
     ],
@@ -390,7 +435,8 @@
   {
     "id": "p-aesop-bear-and-the-travellers",
     "title": "The Bear and the Travellers",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bear and the Travellers\"",
     "tags": [
       "animals"
     ],
@@ -400,7 +446,8 @@
   {
     "id": "p-aesop-slave-and-the-lion",
     "title": "The Slave and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Slave and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -409,7 +456,8 @@
   {
     "id": "p-aesop-flea-and-the-man",
     "title": "The Flea and the Man",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Flea and the Man\"",
     "tags": [
       "fable"
     ],
@@ -419,7 +467,8 @@
   {
     "id": "p-aesop-bee-and-jupiter",
     "title": "The Bee and Jupiter",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bee and Jupiter\"",
     "tags": [
       "animals"
     ],
@@ -429,7 +478,8 @@
   {
     "id": "p-aesop-oak-and-the-reeds",
     "title": "The Oak and the Reeds",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Oak and the Reeds\"",
     "tags": [
       "fable"
     ],
@@ -438,7 +488,8 @@
   {
     "id": "p-aesop-blind-man-and-the-cub",
     "title": "The Blind Man and the Cub",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Blind Man and the Cub\"",
     "tags": [
       "fable"
     ],
@@ -448,7 +499,8 @@
   {
     "id": "p-aesop-boy-and-the-snails",
     "title": "The Boy and the Snails",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Boy and the Snails\"",
     "tags": [
       "fable"
     ],
@@ -457,7 +509,8 @@
   {
     "id": "p-aesop-apes-and-the-two-travellers",
     "title": "The Apes and the Two Travellers",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Apes and the Two Travellers\"",
     "tags": [
       "fable"
     ],
@@ -466,7 +519,8 @@
   {
     "id": "p-aesop-ass-and-his-burdens",
     "title": "The Ass and His Burdens",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and His Burdens\"",
     "tags": [
       "animals"
     ],
@@ -476,7 +530,8 @@
   {
     "id": "p-aesop-shepherds-boy-and-the-wolf",
     "title": "The Shepherd's Boy and the Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Shepherd's Boy and the Wolf\"",
     "tags": [
       "animals",
       "labor"
@@ -487,7 +542,8 @@
   {
     "id": "p-aesop-fox-and-the-goat",
     "title": "The Fox and the Goat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Goat\"",
     "tags": [
       "animals"
     ],
@@ -497,7 +553,8 @@
   {
     "id": "p-aesop-fisherman-and-the-sprat",
     "title": "The Fisherman and the Sprat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fisherman and the Sprat\"",
     "tags": [
       "animals",
       "labor"
@@ -507,7 +564,8 @@
   {
     "id": "p-aesop-boasting-traveller",
     "title": "The Boasting Traveller",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Boasting Traveller\"",
     "tags": [
       "fable"
     ],
@@ -517,7 +575,8 @@
   {
     "id": "p-aesop-crab-and-his-mother",
     "title": "The Crab and His Mother",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Crab and His Mother\"",
     "tags": [
       "animals"
     ],
@@ -527,7 +586,8 @@
   {
     "id": "p-aesop-ass-and-his-shadow",
     "title": "The Ass and His Shadow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and His Shadow\"",
     "tags": [
       "animals"
     ],
@@ -536,7 +596,8 @@
   {
     "id": "p-aesop-farmer-and-his-sons",
     "title": "The Farmer and His Sons",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer and His Sons\"",
     "tags": [
       "labor"
     ],
@@ -545,7 +606,8 @@
   {
     "id": "p-aesop-dog-and-the-cook",
     "title": "The Dog and the Cook",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dog and the Cook\"",
     "tags": [
       "animals"
     ],
@@ -555,7 +617,8 @@
   {
     "id": "p-aesop-monkey-as-king",
     "title": "The Monkey as King",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Monkey As King\"",
     "tags": [
       "animals",
       "power"
@@ -565,7 +628,8 @@
   {
     "id": "p-aesop-thieves-and-the-cock",
     "title": "The Thieves and the Cock",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Thieves and the Cock\"",
     "tags": [
       "animals"
     ],
@@ -574,7 +638,8 @@
   {
     "id": "p-aesop-farmer-and-fortune",
     "title": "The Farmer and Fortune",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer and Fortune\"",
     "tags": [
       "labor"
     ],
@@ -584,7 +649,8 @@
   {
     "id": "p-aesop-jupiter-and-the-monkey",
     "title": "Jupiter and the Monkey",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Jupiter and the Monkey\"",
     "tags": [
       "animals"
     ],
@@ -593,16 +659,29 @@
   {
     "id": "p-aesop-father-and-sons",
     "title": "Father and Sons",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Father and Sons\"",
     "tags": [
       "fable"
     ],
-    "text": "A certain man had several Sons who were always quarrelling with one another, and, try as he might, he could not get them to live together in harmony. So he determined to convince them of their folly by the following means. Bidding them fetch a bundle of sticks, he invited each in turn to break it across his knee. All tried and all failed: and then he undid the bundle, and handed them the sticks one by one, when they had no difficulty at all in breaking them. \"There, my boys,\" said he, \"united you will be more than a match for your enemies: but if you quarrel and separate, your weakness will put you at the mercy of those who attack you.\" Union is strength. THE LAMP A Lamp, well filled with oil, burned with a clear and steady light, and began to swell with pride and boast that it shone more brightly than the sun himself. Just then a puff of wind came and blew it out. Some one struck a match and lit it again, and said, \"You just keep alight, and never mind the sun. Why, even the stars never need to be relit as you had to be just now.\""
+    "text": "A certain man had several Sons who were always quarrelling with one another, and, try as he might, he could not get them to live together in harmony. So he determined to convince them of their folly by the following means. Bidding them fetch a bundle of sticks, he invited each in turn to break it across his knee. All tried and all failed: and then he undid the bundle, and handed them the sticks one by one, when they had no difficulty at all in breaking them. \"There, my boys,\" said he, \"united you will be more than a match for your enemies: but if you quarrel and separate, your weakness will put you at the mercy of those who attack you.\"",
+    "moral": "Union is strength."
+  },
+  {
+    "id": "p-aesop-lamp",
+    "title": "The Lamp",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lamp\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "A Lamp, well filled with oil, burned with a clear and steady light, and began to swell with pride and boast that it shone more brightly than the sun himself. Just then a puff of wind came and blew it out. Some one struck a match and lit it again, and said, \"You just keep alight, and never mind the sun. Why, even the stars never need to be relit as you had to be just now.\""
   },
   {
     "id": "p-aesop-owl-and-the-birds",
     "title": "The Owl and the Birds",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Owl and the Birds\"",
     "tags": [
       "animals"
     ],
@@ -611,7 +690,8 @@
   {
     "id": "p-aesop-ass-in-the-lions-skin",
     "title": "The Ass in the Lion's Skin",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass in the Lion's Skin\"",
     "tags": [
       "animals"
     ],
@@ -620,26 +700,50 @@
   {
     "id": "p-aesop-she-goats-and-their-beards",
     "title": "The She-Goats and Their Beards",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The She-Goats and Their Beards\"",
     "tags": [
       "animals"
     ],
-    "text": "Jupiter granted beards to the She-Goats at their own request, much to the disgust of the he-Goats, who considered this to be an unwarrantable invasion of their rights and dignities. So they sent a deputation to him to protest against his action. He, however, advised them not to raise any objections. \"What's in a tuft of hair?\" said he. \"Let them have it if they want it. They can never be a match for you in strength.\" THE OLD LION A Lion, enfeebled by age and no longer able to procure food for himself by force, determined to do so by cunning. Betaking himself to a cave, he lay down inside and feigned to be sick: and whenever any of the other animals entered to inquire after his health, he sprang upon them and devoured them. Many lost their lives in this way, till one day a Fox called at the cave, and, having a suspicion of the truth, addressed the Lion from outside instead of going in, and asked him how he did. He replied that he was in a very bad way: \"But,\" said he, \"why do you stand outside? Pray come in.\" \"I should have done so,\" answered the Fox, \"if I hadn't noticed that all the footprints point towards the cave and none the other way.\""
+    "text": "Jupiter granted beards to the She-Goats at their own request, much to the disgust of the he-Goats, who considered this to be an unwarrantable invasion of their rights and dignities. So they sent a deputation to him to protest against his action. He, however, advised them not to raise any objections. \"What's in a tuft of hair?\" said he. \"Let them have it if they want it. They can never be a match for you in strength.\""
+  },
+  {
+    "id": "p-aesop-old-lion",
+    "title": "The Old Lion",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Old Lion\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "A Lion, enfeebled by age and no longer able to procure food for himself by force, determined to do so by cunning. Betaking himself to a cave, he lay down inside and feigned to be sick: and whenever any of the other animals entered to inquire after his health, he sprang upon them and devoured them. Many lost their lives in this way, till one day a Fox called at the cave, and, having a suspicion of the truth, addressed the Lion from outside instead of going in, and asked him how he did. He replied that he was in a very bad way: \"But,\" said he, \"why do you stand outside? Pray come in.\" \"I should have done so,\" answered the Fox, \"if I hadn't noticed that all the footprints point towards the cave and none the other way.\""
   },
   {
     "id": "p-aesop-boy-bathing",
     "title": "The Boy Bathing",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Boy Bathing\"",
     "tags": [
       "fable"
     ],
-    "text": "A Boy was bathing in a river and got out of his depth, and was in great danger of being drowned. A man who was passing along a road heard his cries for help, and went to the riverside and began to scold him for being so careless as to get into deep water, but made no attempt to help him. \"Oh, sir,\" cried the Boy, \"please help me first and scold me afterwards.\" Give assistance, not advice, in a crisis. THE QUACK FROG Once upon a time a Frog came forth from his home in the marshes and proclaimed to all the world that he was a learned physician, skilled in drugs and able to cure all diseases. Among the crowd was a Fox, who called out, \"You a doctor! Why, how can you set up to heal others when you cannot even cure your own lame legs and blotched and wrinkled skin?\"",
+    "text": "A Boy was bathing in a river and got out of his depth, and was in great danger of being drowned. A man who was passing along a road heard his cries for help, and went to the riverside and began to scold him for being so careless as to get into deep water, but made no attempt to help him. \"Oh, sir,\" cried the Boy, \"please help me first and scold me afterwards.\"",
+    "moral": "Give assistance, not advice, in a crisis."
+  },
+  {
+    "id": "p-aesop-quack-frog",
+    "title": "The Quack Frog",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Quack Frog\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "Once upon a time a Frog came forth from his home in the marshes and proclaimed to all the world that he was a learned physician, skilled in drugs and able to cure all diseases. Among the crowd was a Fox, who called out, \"You a doctor! Why, how can you set up to heal others when you cannot even cure your own lame legs and blotched and wrinkled skin?\"",
     "moral": "Physician, heal thyself."
   },
   {
     "id": "p-aesop-swollen-fox",
     "title": "The Swollen Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Swollen Fox\"",
     "tags": [
       "animals"
     ],
@@ -648,7 +752,8 @@
   {
     "id": "p-aesop-mouse-the-frog-and-the-hawk",
     "title": "The Mouse, the Frog, and the Hawk",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mouse, the Frog, and the Hawk\"",
     "tags": [
       "animals"
     ],
@@ -657,7 +762,8 @@
   {
     "id": "p-aesop-boy-and-the-nettles",
     "title": "The Boy and the Nettles",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Boy and the Nettles\"",
     "tags": [
       "fable"
     ],
@@ -666,7 +772,8 @@
   {
     "id": "p-aesop-peasant-and-the-apple-tree",
     "title": "The Peasant and the Apple-Tree",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Peasant and the Apple-Tree\"",
     "tags": [
       "animals",
       "nature"
@@ -677,7 +784,8 @@
   {
     "id": "p-aesop-jackdaw-and-the-pigeons",
     "title": "The Jackdaw and the Pigeons",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Jackdaw and the Pigeons\"",
     "tags": [
       "animals"
     ],
@@ -686,7 +794,8 @@
   {
     "id": "p-aesop-jupiter-and-the-tortoise",
     "title": "Jupiter and the Tortoise",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Jupiter and the Tortoise\"",
     "tags": [
       "animals"
     ],
@@ -695,26 +804,40 @@
   {
     "id": "p-aesop-dog-in-the-manger",
     "title": "The Dog in the Manger",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dog in the Manger\"",
     "tags": [
       "animals"
     ],
-    "text": "A Dog was lying in a Manger on the hay which had been put there for the cattle, and when they came and tried to eat, he growled and snapped at them and wouldn't let them get at their food. \"What a selfish beast,\" said one of them to his companions; \"he can't eat himself and yet he won't let those eat who can.\" THE TWO BAGS Every man carries Two Bags about with him, one in front and one behind, and both are packed full of faults. The Bag in front contains his neighbours' faults, the one behind his own. Hence it is that men do not see their own faults, but never fail to see those of others."
+    "text": "A Dog was lying in a Manger on the hay which had been put there for the cattle, and when they came and tried to eat, he growled and snapped at them and wouldn't let them get at their food. \"What a selfish beast,\" said one of them to his companions; \"he can't eat himself and yet he won't let those eat who can.\""
+  },
+  {
+    "id": "p-aesop-two-bags",
+    "title": "The Two Bags",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Two Bags\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "Every man carries Two Bags about with him, one in front and one behind, and both are packed full of faults. The Bag in front contains his neighbours' faults, the one behind his own. Hence it is that men do not see their own faults, but never fail to see those of others."
   },
   {
     "id": "p-aesop-oxen-and-the-axletrees",
     "title": "The Oxen and the Axletrees",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Oxen and the Axletrees\"",
     "tags": [
       "animals",
       "nature"
     ],
-    "text": "A pair of Oxen were drawing a heavily loaded waggon along the highway, and, as they tugged and strained at the yoke, the Axletrees creaked and groaned terribly. This was too much for the Oxen, who turned round indignantly and said, \"Hullo, you there! Why do you make such a noise when we do all the work?\" They complain most who suffer least."
+    "text": "A pair of Oxen were drawing a heavily loaded waggon along the highway, and, as they tugged and strained at the yoke, the Axletrees creaked and groaned terribly. This was too much for the Oxen, who turned round indignantly and said, \"Hullo, you there! Why do you make such a noise when we do all the work?\"",
+    "moral": "They complain most who suffer least."
   },
   {
     "id": "p-aesop-boy-and-the-filberts",
     "title": "The Boy and the Filberts",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Boy and the Filberts\"",
     "tags": [
       "fable"
     ],
@@ -724,7 +847,8 @@
   {
     "id": "p-aesop-frogs-asking-for-a-king",
     "title": "The Frogs Asking for a King",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Frogs Asking for a King\"",
     "tags": [
       "animals",
       "power"
@@ -734,7 +858,8 @@
   {
     "id": "p-aesop-olive-tree-and-the-fig-tree",
     "title": "The Olive-Tree and the Fig-Tree",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Olive-Tree and the Fig-Tree\"",
     "tags": [
       "nature"
     ],
@@ -743,7 +868,8 @@
   {
     "id": "p-aesop-lion-and-the-boar",
     "title": "The Lion and the Boar",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion and the Boar\"",
     "tags": [
       "animals"
     ],
@@ -752,7 +878,8 @@
   {
     "id": "p-aesop-walnut-tree",
     "title": "The Walnut-Tree",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Walnut-Tree\"",
     "tags": [
       "nature"
     ],
@@ -761,7 +888,8 @@
   {
     "id": "p-aesop-man-and-the-lion",
     "title": "The Man and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Man and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -771,7 +899,8 @@
   {
     "id": "p-aesop-tortoise-and-the-eagle",
     "title": "The Tortoise and the Eagle",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Tortoise and the Eagle\"",
     "tags": [
       "animals"
     ],
@@ -780,7 +909,8 @@
   {
     "id": "p-aesop-kid-on-the-housetop",
     "title": "The Kid on the Housetop",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Kid on the Housetop\"",
     "tags": [
       "animals"
     ],
@@ -789,7 +919,8 @@
   {
     "id": "p-aesop-fox-without-a-tail",
     "title": "The Fox Without a Tail",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox Without a Tail\"",
     "tags": [
       "animals"
     ],
@@ -798,7 +929,8 @@
   {
     "id": "p-aesop-vain-jackdaw",
     "title": "The Vain Jackdaw",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Vain Jackdaw\"",
     "tags": [
       "animals"
     ],
@@ -807,7 +939,8 @@
   {
     "id": "p-aesop-traveller-and-his-dog",
     "title": "The Traveller and His Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Traveller and His Dog\"",
     "tags": [
       "animals"
     ],
@@ -816,7 +949,8 @@
   {
     "id": "p-aesop-shipwrecked-man-and-the-sea",
     "title": "The Shipwrecked Man and the Sea",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Shipwrecked Man and the Sea\"",
     "tags": [
       "nature"
     ],
@@ -825,7 +959,8 @@
   {
     "id": "p-aesop-wild-boar-and-the-fox",
     "title": "The Wild Boar and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wild Boar and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -834,7 +969,8 @@
   {
     "id": "p-aesop-mercury-and-the-sculptor",
     "title": "Mercury and the Sculptor",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Mercury and the Sculptor\"",
     "tags": [
       "fable"
     ],
@@ -843,7 +979,8 @@
   {
     "id": "p-aesop-fawn-and-his-mother",
     "title": "The Fawn and His Mother",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fawn and His Mother\"",
     "tags": [
       "fable"
     ],
@@ -852,7 +989,8 @@
   {
     "id": "p-aesop-fox-and-the-lion",
     "title": "The Fox and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -861,7 +999,8 @@
   {
     "id": "p-aesop-eagle-and-his-captor",
     "title": "The Eagle and His Captor",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle and His Captor\"",
     "tags": [
       "animals"
     ],
@@ -870,7 +1009,8 @@
   {
     "id": "p-aesop-blacksmith-and-his-dog",
     "title": "The Blacksmith and His Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Blacksmith and His Dog\"",
     "tags": [
       "animals"
     ],
@@ -880,7 +1020,8 @@
   {
     "id": "p-aesop-stag-at-the-pool",
     "title": "The Stag at the Pool",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Stag at the Pool\"",
     "tags": [
       "animals"
     ],
@@ -890,17 +1031,18 @@
   {
     "id": "p-aesop-mercury-and-the-tradesmen",
     "title": "Mercury and the Tradesmen",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Mercury and the Tradesmen\"",
     "tags": [
       "fable"
     ],
-    "text": "When Jupiter was creating man, he told Mercury to make an infusion of lies, and to add a little of it to the other ingredients which went to the making of the Tradesmen. Mercury did so, and introduced an equal amount into each in turn--the tallow-chandler, and the greengrocer, and the haberdasher, and all, till he came to the horse-dealer, who was last on the list, when, finding that he had a quantity of the infusion still left, he put it all into him.",
-    "moral": "This is why all Tradesmen lie more or less, but they none of them lie like a horse-dealer."
+    "text": "When Jupiter was creating man, he told Mercury to make an infusion of lies, and to add a little of it to the other ingredients which went to the making of the Tradesmen. Mercury did so, and introduced an equal amount into each in turn--the tallow-chandler, and the greengrocer, and the haberdasher, and all, till he came to the horse-dealer, who was last on the list, when, finding that he had a quantity of the infusion still left, he put it all into him. This is why all Tradesmen lie more or less, but they none of them lie like a horse-dealer."
   },
   {
     "id": "p-aesop-mice-and-the-weasels",
     "title": "The Mice and the Weasels",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mice and the Weasels\"",
     "tags": [
       "animals"
     ],
@@ -910,7 +1052,8 @@
   {
     "id": "p-aesop-peacock-and-juno",
     "title": "The Peacock and Juno",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Peacock and Juno\"",
     "tags": [
       "animals"
     ],
@@ -919,7 +1062,8 @@
   {
     "id": "p-aesop-bear-and-the-fox",
     "title": "The Bear and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bear and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -929,7 +1073,8 @@
   {
     "id": "p-aesop-ass-and-the-old-peasant",
     "title": "The Ass and the Old Peasant",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and the Old Peasant\"",
     "tags": [
       "animals"
     ],
@@ -938,7 +1083,8 @@
   {
     "id": "p-aesop-ox-and-the-frog",
     "title": "The Ox and the Frog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ox and the Frog\"",
     "tags": [
       "animals"
     ],
@@ -947,7 +1093,8 @@
   {
     "id": "p-aesop-man-and-the-image",
     "title": "The Man and the Image",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Man and the Image\"",
     "tags": [
       "fable"
     ],
@@ -956,7 +1103,8 @@
   {
     "id": "p-aesop-hercules-and-the-waggoner",
     "title": "Hercules and the Waggoner",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Hercules and the Waggoner\"",
     "tags": [
       "fable"
     ],
@@ -966,7 +1114,8 @@
   {
     "id": "p-aesop-pomegranate-the-apple-tree-and-the-bramble",
     "title": "The Pomegranate, the Apple-Tree, and the Bramble",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Pomegranate, the Apple-Tree, and the Bramble\"",
     "tags": [
       "nature"
     ],
@@ -975,16 +1124,18 @@
   {
     "id": "p-aesop-lion-the-bear-and-the-fox",
     "title": "The Lion, the Bear, and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion, the Bear, and the Fox\"",
     "tags": [
       "animals"
     ],
-    "text": "A Lion and a Bear were fighting for possession of a kid, which they had both seized at the same moment. The battle was long and fierce, and at length both of them were exhausted, and lay upon the ground severely wounded and gasping for breath. A Fox had all the time been prowling round and watching the fight: and when he saw the combatants lying there too weak to move, he slipped in and seized the kid, and ran off with it. They looked on helplessly, and one said to the other, \"Here we've been mauling each other all this while, and no one the better for it except the Fox!\" THE BLACKAMOOR A Man once bought an Ethiopian slave, who had a black skin like all Ethiopians; but his new master thought his colour was due to his late owner's having neglected him, and that all he wanted was a good scrubbing. So he set to work with plenty of soap and hot water, and rubbed away at him with a will, but all to no purpose: his skin remained as black as ever, while the poor wretch all but died from the cold he caught."
+    "text": "A Lion and a Bear were fighting for possession of a kid, which they had both seized at the same moment. The battle was long and fierce, and at length both of them were exhausted, and lay upon the ground severely wounded and gasping for breath. A Fox had all the time been prowling round and watching the fight: and when he saw the combatants lying there too weak to move, he slipped in and seized the kid, and ran off with it. They looked on helplessly, and one said to the other, \"Here we've been mauling each other all this while, and no one the better for it except the Fox!\""
   },
   {
     "id": "p-aesop-two-soldiers-and-the-robber",
     "title": "The Two Soldiers and the Robber",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Two Soldiers and the Robber\"",
     "tags": [
       "fable"
     ],
@@ -993,7 +1144,8 @@
   {
     "id": "p-aesop-lion-and-the-wild-ass",
     "title": "The Lion and the Wild Ass",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion and the Wild Ass\"",
     "tags": [
       "animals"
     ],
@@ -1003,7 +1155,8 @@
   {
     "id": "p-aesop-man-and-the-satyr",
     "title": "The Man and the Satyr",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Man and the Satyr\"",
     "tags": [
       "fable"
     ],
@@ -1012,7 +1165,8 @@
   {
     "id": "p-aesop-image-seller",
     "title": "The Image-Seller",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Image-Seller\"",
     "tags": [
       "fable"
     ],
@@ -1021,7 +1175,8 @@
   {
     "id": "p-aesop-eagle-and-the-arrow",
     "title": "The Eagle and the Arrow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle and the Arrow\"",
     "tags": [
       "animals"
     ],
@@ -1030,7 +1185,8 @@
   {
     "id": "p-aesop-rich-man-and-the-tanner",
     "title": "The Rich Man and the Tanner",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Rich Man and the Tanner\"",
     "tags": [
       "fable"
     ],
@@ -1039,7 +1195,8 @@
   {
     "id": "p-aesop-wolf-the-mother-and-her-child",
     "title": "The Wolf, the Mother, and Her Child",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf, the Mother, and Her Child\"",
     "tags": [
       "animals"
     ],
@@ -1048,7 +1205,8 @@
   {
     "id": "p-aesop-old-woman-and-the-wine-jar",
     "title": "The Old Woman and the Wine-Jar",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Old Woman and the Wine-Jar\"",
     "tags": [
       "fable"
     ],
@@ -1057,7 +1215,8 @@
   {
     "id": "p-aesop-lioness-and-the-vixen",
     "title": "The Lioness and the Vixen",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lioness and the Vixen\"",
     "tags": [
       "animals"
     ],
@@ -1067,25 +1226,30 @@
   {
     "id": "p-aesop-viper-and-the-file",
     "title": "The Viper and the File",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Viper and the File\"",
     "tags": [
       "animals"
     ],
-    "text": "A Viper entered a carpenter's shop, and went from one to another of the tools, begging for something to eat. Among the rest, he addressed himself to the File, and asked for the favour of a meal. The File replied in a tone of pitying contempt, \"What a simpleton you must be if you imagine you will get anything from me, who invariably take from every one and never give anything in return.\" The covetous are poor givers."
+    "text": "A Viper entered a carpenter's shop, and went from one to another of the tools, begging for something to eat. Among the rest, he addressed himself to the File, and asked for the favour of a meal. The File replied in a tone of pitying contempt, \"What a simpleton you must be if you imagine you will get anything from me, who invariably take from every one and never give anything in return.\"",
+    "moral": "The covetous are poor givers."
   },
   {
     "id": "p-aesop-cat-and-the-cock",
     "title": "The Cat and the Cock",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Cat and the Cock\"",
     "tags": [
       "animals"
     ],
-    "text": "A Cat pounced on a Cock, and cast about for some good excuse for making a meal off him, for Cats don't as a rule eat Cocks, and she knew she ought not to. At last she said, \"You make a great nuisance of yourself at night by crowing and keeping people awake: so I am going to make an end of you.\" But the Cock defended himself by saying that he crowed in order that men might wake up and set about the day's work in good time, and that they really couldn't very well do without him. \"That may be,\" said the Cat, \"but whether they can or not, I'm not going without my dinner\"; and she killed and ate him. The want of a good excuse never kept a villain from crime."
+    "text": "A Cat pounced on a Cock, and cast about for some good excuse for making a meal off him, for Cats don't as a rule eat Cocks, and she knew she ought not to. At last she said, \"You make a great nuisance of yourself at night by crowing and keeping people awake: so I am going to make an end of you.\" But the Cock defended himself by saying that he crowed in order that men might wake up and set about the day's work in good time, and that they really couldn't very well do without him. \"That may be,\" said the Cat, \"but whether they can or not, I'm not going without my dinner\"; and she killed and ate him.",
+    "moral": "The want of a good excuse never kept a villain from crime."
   },
   {
     "id": "p-aesop-hare-and-the-tortoise",
     "title": "The Hare and the Tortoise",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hare and the Tortoise\"",
     "tags": [
       "animals"
     ],
@@ -1095,7 +1259,8 @@
   {
     "id": "p-aesop-soldier-and-his-horse",
     "title": "The Soldier and His Horse",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Soldier and His Horse\"",
     "tags": [
       "animals"
     ],
@@ -1104,7 +1269,8 @@
   {
     "id": "p-aesop-oxen-and-the-butchers",
     "title": "The Oxen and the Butchers",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Oxen and the Butchers\"",
     "tags": [
       "animals"
     ],
@@ -1113,7 +1279,8 @@
   {
     "id": "p-aesop-wolf-and-the-lion",
     "title": "The Wolf and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -1122,7 +1289,8 @@
   {
     "id": "p-aesop-sheep-the-wolf-and-the-stag",
     "title": "The Sheep, the Wolf, and the Stag",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Sheep, the Wolf, and the Stag\"",
     "tags": [
       "animals"
     ],
@@ -1132,16 +1300,19 @@
   {
     "id": "p-aesop-lion-and-the-three-bulls",
     "title": "The Lion and the Three Bulls",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion and the Three Bulls\"",
     "tags": [
       "animals"
     ],
-    "text": "Three Bulls were grazing in a meadow, and were watched by a Lion, who longed to capture and devour them, but who felt that he was no match for the three so long as they kept together. So he began by false whispers and malicious hints to foment jealousies and distrust among them. This stratagem succeeded so well that ere long the Bulls grew cold and unfriendly, and finally avoided each other and fed each one by himself apart. No sooner did the Lion see this than he fell upon them one by one and killed them in turn. The quarrels of friends are the opportunities of foes."
+    "text": "Three Bulls were grazing in a meadow, and were watched by a Lion, who longed to capture and devour them, but who felt that he was no match for the three so long as they kept together. So he began by false whispers and malicious hints to foment jealousies and distrust among them. This stratagem succeeded so well that ere long the Bulls grew cold and unfriendly, and finally avoided each other and fed each one by himself apart. No sooner did the Lion see this than he fell upon them one by one and killed them in turn.",
+    "moral": "The quarrels of friends are the opportunities of foes."
   },
   {
     "id": "p-aesop-horse-and-his-rider",
     "title": "The Horse and His Rider",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Horse and His Rider\"",
     "tags": [
       "animals"
     ],
@@ -1150,16 +1321,39 @@
   {
     "id": "p-aesop-goat-and-the-vine",
     "title": "The Goat and the Vine",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Goat and the Vine\"",
     "tags": [
       "animals"
     ],
-    "text": "A Goat was straying in a vineyard, and began to browse on the tender shoots of a Vine which bore several fine bunches of grapes. \"What have I done to you,\" said the Vine, \"that you should harm me thus? Isn't there grass enough for you to feed on? All the same, even if you eat up every leaf I have, and leave me quite bare, I shall produce wine enough to pour over you when you are led to the altar to be sacrificed.\" THE TWO POTS Two Pots, one of earthenware and the other of brass, were carried away down a river in flood. The Brazen Pot urged his companion to keep close by his side, and he would protect him. The other thanked him, but begged him not to come near him on any account: \"For that,\" he said, \"is just what I am most afraid of. One touch from you and I should be broken in pieces.\" Equals make the best friends. THE OLD HOUND A Hound who had served his master well for years, and had run down many a quarry in his time, began to lose his strength and speed owing to age. One day, when out hunting, his master started a powerful wild boar and set the Hound at him. The latter seized the beast by the ear, but his teeth were gone and he could not retain his hold; so the boar escaped. His master began to scold him severely, but the Hound interrupted him with these words: \"My will is as strong as ever, master, but my body is old and feeble. You ought to honour me for what I have been instead of abusing me for what I am.\""
+    "text": "A Goat was straying in a vineyard, and began to browse on the tender shoots of a Vine which bore several fine bunches of grapes. \"What have I done to you,\" said the Vine, \"that you should harm me thus? Isn't there grass enough for you to feed on? All the same, even if you eat up every leaf I have, and leave me quite bare, I shall produce wine enough to pour over you when you are led to the altar to be sacrificed.\""
+  },
+  {
+    "id": "p-aesop-two-pots",
+    "title": "The Two Pots",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Two Pots\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "Two Pots, one of earthenware and the other of brass, were carried away down a river in flood. The Brazen Pot urged his companion to keep close by his side, and he would protect him. The other thanked him, but begged him not to come near him on any account: \"For that,\" he said, \"is just what I am most afraid of. One touch from you and I should be broken in pieces.\"",
+    "moral": "Equals make the best friends."
+  },
+  {
+    "id": "p-aesop-old-hound",
+    "title": "The Old Hound",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Old Hound\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "A Hound who had served his master well for years, and had run down many a quarry in his time, began to lose his strength and speed owing to age. One day, when out hunting, his master started a powerful wild boar and set the Hound at him. The latter seized the beast by the ear, but his teeth were gone and he could not retain his hold; so the boar escaped. His master began to scold him severely, but the Hound interrupted him with these words: \"My will is as strong as ever, master, but my body is old and feeble. You ought to honour me for what I have been instead of abusing me for what I am.\""
   },
   {
     "id": "p-aesop-clown-and-the-countryman",
     "title": "The Clown and the Countryman",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Clown and the Countryman\"",
     "tags": [
       "fable"
     ],
@@ -1168,7 +1362,8 @@
   {
     "id": "p-aesop-lark-and-the-farmer",
     "title": "The Lark and the Farmer",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lark and the Farmer\"",
     "tags": [
       "animals",
       "labor"
@@ -1179,25 +1374,39 @@
   {
     "id": "p-aesop-lion-and-the-ass",
     "title": "The Lion and the Ass",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion and the Ass\"",
     "tags": [
       "animals"
     ],
-    "text": "A Lion and an Ass set up as partners and went a-hunting together. In course of time they came to a cave in which there were a number of wild goats. The Lion took up his stand at the mouth of the cave, and waited for them to come out; while the Ass went inside and brayed for all he was worth in order to frighten them out into the open. The Lion struck them down one by one as they appeared; and when the cave was empty the Ass came out and said, \"Well, I scared them pretty well, didn't I?\" \"I should think you did,\" said the Lion: \"why, if I hadn't known you were an Ass, I should have turned and run myself.\" THE PROPHET A Prophet sat in the market-place and told the fortunes of all who cared to engage his services. Suddenly there came running up one who told him that his house had been broken into by thieves, and that they had made off with everything they could lay hands on. He was up in a moment, and rushed off, tearing his hair and calling down curses on the miscreants. The bystanders were much amused, and one of them said, \"Our friend professes to know what is going to happen to others, but it seems he's not clever enough to perceive what's in store for himself.\""
+    "text": "A Lion and an Ass set up as partners and went a-hunting together. In course of time they came to a cave in which there were a number of wild goats. The Lion took up his stand at the mouth of the cave, and waited for them to come out; while the Ass went inside and brayed for all he was worth in order to frighten them out into the open. The Lion struck them down one by one as they appeared; and when the cave was empty the Ass came out and said, \"Well, I scared them pretty well, didn't I?\" \"I should think you did,\" said the Lion: \"why, if I hadn't known you were an Ass, I should have turned and run myself.\""
+  },
+  {
+    "id": "p-aesop-prophet",
+    "title": "The Prophet",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Prophet\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "A Prophet sat in the market-place and told the fortunes of all who cared to engage his services. Suddenly there came running up one who told him that his house had been broken into by thieves, and that they had made off with everything they could lay hands on. He was up in a moment, and rushed off, tearing his hair and calling down curses on the miscreants. The bystanders were much amused, and one of them said, \"Our friend professes to know what is going to happen to others, but it seems he's not clever enough to perceive what's in store for himself.\""
   },
   {
     "id": "p-aesop-hound-and-the-hare",
     "title": "The Hound and the Hare",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hound and the Hare\"",
     "tags": [
       "animals"
     ],
-    "text": "A young Hound started a Hare, and, when he caught her up, would at one moment snap at her with his teeth as though he were about to kill her, while at another he would let go his hold and frisk about her, as if he were playing with another dog. At last the Hare said, \"I wish you would show yourself in your true colours! If you are my friend, why do you bite me? If you are my enemy, why do you play with me?\" He is no friend who plays double."
+    "text": "A young Hound started a Hare, and, when he caught her up, would at one moment snap at her with his teeth as though he were about to kill her, while at another he would let go his hold and frisk about her, as if he were playing with another dog. At last the Hare said, \"I wish you would show yourself in your true colours! If you are my friend, why do you bite me? If you are my enemy, why do you play with me?\"",
+    "moral": "He is no friend who plays double."
   },
   {
     "id": "p-aesop-lion-the-mouse-and-the-fox",
     "title": "The Lion, the Mouse, and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion, the Mouse, and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -1206,7 +1415,8 @@
   {
     "id": "p-aesop-trumpeter-taken-prisoner",
     "title": "The Trumpeter Taken Prisoner",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Trumpeter Taken Prisoner\"",
     "tags": [
       "fable"
     ],
@@ -1215,7 +1425,8 @@
   {
     "id": "p-aesop-wolf-and-the-crane",
     "title": "The Wolf and the Crane",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Crane\"",
     "tags": [
       "animals"
     ],
@@ -1224,7 +1435,8 @@
   {
     "id": "p-aesop-eagle-the-cat-and-the-wild-sow",
     "title": "The Eagle, the Cat, and the Wild Sow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle, the Cat, and the Wild Sow\"",
     "tags": [
       "animals"
     ],
@@ -1233,7 +1445,8 @@
   {
     "id": "p-aesop-wolf-and-the-sheep",
     "title": "The Wolf and the Sheep",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Sheep\"",
     "tags": [
       "animals"
     ],
@@ -1242,7 +1455,8 @@
   {
     "id": "p-aesop-tunny-fish-and-the-dolphin",
     "title": "The Tunny-Fish and the Dolphin",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Tunny-Fish and the Dolphin\"",
     "tags": [
       "animals"
     ],
@@ -1251,7 +1465,8 @@
   {
     "id": "p-aesop-three-tradesmen",
     "title": "The Three Tradesmen",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Three Tradesmen\"",
     "tags": [
       "fable"
     ],
@@ -1261,16 +1476,19 @@
   {
     "id": "p-aesop-mouse-and-the-bull",
     "title": "The Mouse and the Bull",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mouse and the Bull\"",
     "tags": [
       "animals"
     ],
-    "text": "A Bull gave chase to a Mouse which had bitten him in the nose: but the Mouse was too quick for him and slipped into a hole in a wall. The Bull charged furiously into the wall again and again until he was tired out, and sank down on the ground exhausted with his efforts. When all was quiet, the Mouse darted out and bit him again. Beside himself with rage he started to his feet, but by that time the Mouse was back in his hole again, and he could do nothing but bellow and fume in helpless anger. Presently he heard a shrill little voice say from inside the wall, \"You big fellows don't always have it your own way, you see: sometimes we little ones come off best.\" The battle is not always to the strong."
+    "text": "A Bull gave chase to a Mouse which had bitten him in the nose: but the Mouse was too quick for him and slipped into a hole in a wall. The Bull charged furiously into the wall again and again until he was tired out, and sank down on the ground exhausted with his efforts. When all was quiet, the Mouse darted out and bit him again. Beside himself with rage he started to his feet, but by that time the Mouse was back in his hole again, and he could do nothing but bellow and fume in helpless anger. Presently he heard a shrill little voice say from inside the wall, \"You big fellows don't always have it your own way, you see: sometimes we little ones come off best.\"",
+    "moral": "The battle is not always to the strong."
   },
   {
     "id": "p-aesop-hare-and-the-hound",
     "title": "The Hare and the Hound",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hare and the Hound\"",
     "tags": [
       "animals"
     ],
@@ -1279,7 +1497,8 @@
   {
     "id": "p-aesop-town-mouse-and-the-country-mouse",
     "title": "The Town Mouse and the Country Mouse",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Town Mouse and the Country Mouse\"",
     "tags": [
       "animals"
     ],
@@ -1288,25 +1507,30 @@
   {
     "id": "p-aesop-lion-and-the-bull",
     "title": "The Lion and the Bull",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion and the Bull\"",
     "tags": [
       "animals"
     ],
-    "text": "A Lion saw a fine fat Bull pasturing among a herd of cattle and cast about for some means of getting him into his clutches; so he sent him word that he was sacrificing a sheep, and asked if he would do him the honour of dining with him. The Bull accepted the invitation, but, on arriving at the Lion's den, he saw a great array of saucepans and spits, but no sign of a sheep; so he turned on his heel and walked quietly away. The Lion called after him in an injured tone to ask the reason, and the Bull turned round and said, \"I have reason enough. When I saw all your preparations it struck me at once that the victim was to be a Bull and not a sheep.\" The net is spread in vain in sight of the bird."
+    "text": "A Lion saw a fine fat Bull pasturing among a herd of cattle and cast about for some means of getting him into his clutches; so he sent him word that he was sacrificing a sheep, and asked if he would do him the honour of dining with him. The Bull accepted the invitation, but, on arriving at the Lion's den, he saw a great array of saucepans and spits, but no sign of a sheep; so he turned on his heel and walked quietly away. The Lion called after him in an injured tone to ask the reason, and the Bull turned round and said, \"I have reason enough. When I saw all your preparations it struck me at once that the victim was to be a Bull and not a sheep.\"",
+    "moral": "The net is spread in vain in sight of the bird."
   },
   {
     "id": "p-aesop-wolf-the-fox-and-the-ape",
     "title": "The Wolf, the Fox, and the Ape",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf, the Fox, and the Ape\"",
     "tags": [
       "animals"
     ],
-    "text": "A Wolf charged a Fox with theft, which he denied, and the case was brought before an Ape to be tried. When he had heard the evidence on both sides, the Ape gave judgment as follows: \"I do not think,\" he said, \"that you, O Wolf, ever lost what you claim; but all the same I believe that you, Fox, are guilty of the theft, in spite of all your denials.\" The dishonest get no credit, even if they act honestly."
+    "text": "A Wolf charged a Fox with theft, which he denied, and the case was brought before an Ape to be tried. When he had heard the evidence on both sides, the Ape gave judgment as follows: \"I do not think,\" he said, \"that you, O Wolf, ever lost what you claim; but all the same I believe that you, Fox, are guilty of the theft, in spite of all your denials.\"",
+    "moral": "The dishonest get no credit, even if they act honestly."
   },
   {
     "id": "p-aesop-eagle-and-the-cocks",
     "title": "The Eagle and the Cocks",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle and the Cocks\"",
     "tags": [
       "animals"
     ],
@@ -1316,7 +1540,8 @@
   {
     "id": "p-aesop-escaped-jackdaw",
     "title": "The Escaped Jackdaw",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Escaped Jackdaw\"",
     "tags": [
       "animals"
     ],
@@ -1325,7 +1550,8 @@
   {
     "id": "p-aesop-farmer-and-the-fox",
     "title": "The Farmer and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer and the Fox\"",
     "tags": [
       "animals",
       "labor"
@@ -1336,7 +1562,8 @@
   {
     "id": "p-aesop-venus-and-the-cat",
     "title": "Venus and the Cat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Venus and the Cat\"",
     "tags": [
       "animals"
     ],
@@ -1345,7 +1572,8 @@
   {
     "id": "p-aesop-crow-and-the-swan",
     "title": "The Crow and the Swan",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Crow and the Swan\"",
     "tags": [
       "animals"
     ],
@@ -1355,7 +1583,8 @@
   {
     "id": "p-aesop-stag-with-one-eye",
     "title": "The Stag with One Eye",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Stag with One Eye\"",
     "tags": [
       "animals"
     ],
@@ -1365,7 +1594,8 @@
   {
     "id": "p-aesop-fly-and-the-draught-mule",
     "title": "The Fly and the Draught-Mule",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fly and the Draught-Mule\"",
     "tags": [
       "fable"
     ],
@@ -1374,7 +1604,8 @@
   {
     "id": "p-aesop-cock-and-the-jewel",
     "title": "The Cock and the Jewel",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Cock and the Jewel\"",
     "tags": [
       "animals",
       "greed"
@@ -1384,7 +1615,8 @@
   {
     "id": "p-aesop-wolf-and-the-shepherd",
     "title": "The Wolf and the Shepherd",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Shepherd\"",
     "tags": [
       "animals",
       "labor"
@@ -1394,7 +1626,8 @@
   {
     "id": "p-aesop-farmer-and-the-stork",
     "title": "The Farmer and the Stork",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer and the Stork\"",
     "tags": [
       "labor"
     ],
@@ -1404,7 +1637,8 @@
   {
     "id": "p-aesop-charger-and-the-miller",
     "title": "The Charger and the Miller",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Charger and the Miller\"",
     "tags": [
       "labor"
     ],
@@ -1413,7 +1647,8 @@
   {
     "id": "p-aesop-grasshopper-and-the-owl",
     "title": "The Grasshopper and the Owl",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Grasshopper and the Owl\"",
     "tags": [
       "animals"
     ],
@@ -1422,7 +1657,8 @@
   {
     "id": "p-aesop-grasshopper-and-the-ants",
     "title": "The Grasshopper and the Ants",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Grasshopper and the Ants\"",
     "tags": [
       "animals"
     ],
@@ -1431,17 +1667,30 @@
   {
     "id": "p-aesop-farmer-and-the-viper",
     "title": "The Farmer and the Viper",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer and the Viper\"",
     "tags": [
       "animals",
       "labor"
     ],
-    "text": "One winter a Farmer found a Viper frozen and numb with cold, and out of pity picked it up and placed it in his bosom. The Viper was no sooner revived by the warmth than it turned upon its benefactor and inflicted a fatal bite upon him; and as the poor man lay dying, he cried, \"I have only got what I deserved, for taking compassion on so villainous a creature.\" Kindness is thrown away upon the evil. THE TWO FROGS Two Frogs were neighbours. One lived in a marsh, where there was plenty of water, which frogs love: the other in a lane some distance away, where all the water to be had was that which lay in the ruts after rain. The Marsh Frog warned his friend and pressed him to come and live with him in the marsh, for he would find his quarters there far more comfortable and--what was still more important--more safe. But the other refused, saying that he could not bring himself to move from a place to which he had become accustomed. A few days afterwards a heavy waggon came down the lane, and he was crushed to death under the wheels."
+    "text": "One winter a Farmer found a Viper frozen and numb with cold, and out of pity picked it up and placed it in his bosom. The Viper was no sooner revived by the warmth than it turned upon its benefactor and inflicted a fatal bite upon him; and as the poor man lay dying, he cried, \"I have only got what I deserved, for taking compassion on so villainous a creature.\"",
+    "moral": "Kindness is thrown away upon the evil."
+  },
+  {
+    "id": "p-aesop-two-frogs",
+    "title": "The Two Frogs",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Two Frogs\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "Two Frogs were neighbours. One lived in a marsh, where there was plenty of water, which frogs love: the other in a lane some distance away, where all the water to be had was that which lay in the ruts after rain. The Marsh Frog warned his friend and pressed him to come and live with him in the marsh, for he would find his quarters there far more comfortable and--what was still more important--more safe. But the other refused, saying that he could not bring himself to move from a place to which he had become accustomed. A few days afterwards a heavy waggon came down the lane, and he was crushed to death under the wheels."
   },
   {
     "id": "p-aesop-cobbler-turned-doctor",
     "title": "The Cobbler Turned Doctor",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Cobbler Turned Doctor\"",
     "tags": [
       "fable"
     ],
@@ -1450,7 +1699,8 @@
   {
     "id": "p-aesop-ass-the-cock-and-the-lion",
     "title": "The Ass, the Cock, and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass, the Cock, and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -1460,7 +1710,8 @@
   {
     "id": "p-aesop-belly-and-the-members",
     "title": "The Belly and the Members",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Belly and the Members\"",
     "tags": [
       "fable"
     ],
@@ -1469,7 +1720,8 @@
   {
     "id": "p-aesop-bald-man-and-the-fly",
     "title": "The Bald Man and the Fly",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bald Man and the Fly\"",
     "tags": [
       "fable"
     ],
@@ -1478,7 +1730,8 @@
   {
     "id": "p-aesop-ass-and-the-wolf",
     "title": "The Ass and the Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and the Wolf\"",
     "tags": [
       "animals"
     ],
@@ -1487,7 +1740,8 @@
   {
     "id": "p-aesop-monkey-and-the-camel",
     "title": "The Monkey and the Camel",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Monkey and the Camel\"",
     "tags": [
       "animals"
     ],
@@ -1496,7 +1750,8 @@
   {
     "id": "p-aesop-sick-man-and-the-doctor",
     "title": "The Sick Man and the Doctor",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Sick Man and the Doctor\"",
     "tags": [
       "fable"
     ],
@@ -1505,7 +1760,8 @@
   {
     "id": "p-aesop-travellers-and-the-plane-tree",
     "title": "The Travellers and the Plane-Tree",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Travellers and the Plane-Tree\"",
     "tags": [
       "nature"
     ],
@@ -1515,7 +1771,8 @@
   {
     "id": "p-aesop-flea-and-the-ox",
     "title": "The Flea and the Ox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Flea and the Ox\"",
     "tags": [
       "animals"
     ],
@@ -1524,7 +1781,8 @@
   {
     "id": "p-aesop-birds-the-beasts-and-the-bat",
     "title": "The Birds, the Beasts, and the Bat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Birds, the Beasts, and the Bat\"",
     "tags": [
       "fable"
     ],
@@ -1533,17 +1791,18 @@
   {
     "id": "p-aesop-man-and-his-two-sweethearts",
     "title": "The Man and His Two Sweethearts",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Man and His Two Sweethearts\"",
     "tags": [
       "fable"
     ],
-    "text": "A Man of middle age, whose hair was turning grey, had two Sweethearts, an old woman and a young one. The elder of the two didn't like having a lover who looked so much younger than herself; so, whenever he came to see her, she used to pull the dark hairs out of his head to make him look old. The younger, on the other hand, didn't like him to look so much older than herself, and took every opportunity of pulling out the grey hairs, to make him look young.",
-    "moral": "Between them, they left not a hair in his head, and he became perfectly bald."
+    "text": "A Man of middle age, whose hair was turning grey, had two Sweethearts, an old woman and a young one. The elder of the two didn't like having a lover who looked so much younger than herself; so, whenever he came to see her, she used to pull the dark hairs out of his head to make him look old. The younger, on the other hand, didn't like him to look so much older than herself, and took every opportunity of pulling out the grey hairs, to make him look young. Between them, they left not a hair in his head, and he became perfectly bald."
   },
   {
     "id": "p-aesop-eagle-the-jackdaw-and-the-shepherd",
     "title": "The Eagle, the Jackdaw, and the Shepherd",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle, the Jackdaw, and the Shepherd\"",
     "tags": [
       "animals",
       "labor"
@@ -1554,7 +1813,8 @@
   {
     "id": "p-aesop-wolf-and-the-boy",
     "title": "The Wolf and the Boy",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Boy\"",
     "tags": [
       "animals"
     ],
@@ -1563,7 +1823,8 @@
   {
     "id": "p-aesop-miller-his-son-and-their-ass",
     "title": "The Miller, His Son, and Their Ass",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Miller, His Son, and Their Ass\"",
     "tags": [
       "animals",
       "labor"
@@ -1573,7 +1834,8 @@
   {
     "id": "p-aesop-stag-and-the-vine",
     "title": "The Stag and the Vine",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Stag and the Vine\"",
     "tags": [
       "animals"
     ],
@@ -1583,7 +1845,8 @@
   {
     "id": "p-aesop-lamb-chased-by-a-wolf",
     "title": "The Lamb Chased by a Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lamb Chased by a Wolf\"",
     "tags": [
       "animals"
     ],
@@ -1592,7 +1855,8 @@
   {
     "id": "p-aesop-archer-and-the-lion",
     "title": "The Archer and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Archer and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -1602,16 +1866,28 @@
   {
     "id": "p-aesop-wolf-and-the-goat",
     "title": "The Wolf and the Goat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Goat\"",
     "tags": [
       "animals"
     ],
-    "text": "A Wolf caught sight of a Goat browsing above him on the scanty herbage that grew on the top of a steep rock; and being unable to get at her, tried to induce her to come lower down. \"You are risking your life up there, madam, indeed you are,\" he called out: \"pray take my advice and come down here, where you will find plenty of better food.\" The Goat turned a knowing eye upon him. \"It's little you care whether I get good grass or bad,\" said she: \"what you want is to eat me.\" THE SICK STAG A Stag fell sick and lay in a clearing in the forest, too weak to move from the spot. When the news of his illness spread, a number of the other beasts came to inquire after his health, and they one and all nibbled a little of the grass that grew round the invalid till at last there was not a blade within his reach. In a few days he began to mend, but was still too feeble to get up and go in search of fodder; and thus he perished miserably of hunger owing to the thoughtlessness of his friends."
+    "text": "A Wolf caught sight of a Goat browsing above him on the scanty herbage that grew on the top of a steep rock; and being unable to get at her, tried to induce her to come lower down. \"You are risking your life up there, madam, indeed you are,\" he called out: \"pray take my advice and come down here, where you will find plenty of better food.\" The Goat turned a knowing eye upon him. \"It's little you care whether I get good grass or bad,\" said she: \"what you want is to eat me.\""
+  },
+  {
+    "id": "p-aesop-sick-stag",
+    "title": "The Sick Stag",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Sick Stag\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "A Stag fell sick and lay in a clearing in the forest, too weak to move from the spot. When the news of his illness spread, a number of the other beasts came to inquire after his health, and they one and all nibbled a little of the grass that grew round the invalid till at last there was not a blade within his reach. In a few days he began to mend, but was still too feeble to get up and go in search of fodder; and thus he perished miserably of hunger owing to the thoughtlessness of his friends."
   },
   {
     "id": "p-aesop-ass-and-the-mule",
     "title": "The Ass and the Mule",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and the Mule\"",
     "tags": [
       "animals"
     ],
@@ -1620,7 +1896,8 @@
   {
     "id": "p-aesop-brother-and-sister",
     "title": "Brother and Sister",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Brother and Sister\"",
     "tags": [
       "fable"
     ],
@@ -1629,7 +1906,8 @@
   {
     "id": "p-aesop-heifer-and-the-ox",
     "title": "The Heifer and the Ox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Heifer and the Ox\"",
     "tags": [
       "animals"
     ],
@@ -1638,7 +1916,8 @@
   {
     "id": "p-aesop-kingdom-of-the-lion",
     "title": "The Kingdom of the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Kingdom of the Lion\"",
     "tags": [
       "animals",
       "power"
@@ -1648,7 +1927,8 @@
   {
     "id": "p-aesop-ass-and-his-driver",
     "title": "The Ass and His Driver",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and His Driver\"",
     "tags": [
       "animals",
       "nature"
@@ -1658,7 +1938,8 @@
   {
     "id": "p-aesop-lion-and-the-hare",
     "title": "The Lion and the Hare",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion and the Hare\"",
     "tags": [
       "animals"
     ],
@@ -1667,7 +1948,8 @@
   {
     "id": "p-aesop-wolves-and-the-dogs",
     "title": "The Wolves and the Dogs",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolves and the Dogs\"",
     "tags": [
       "animals"
     ],
@@ -1677,7 +1959,8 @@
   {
     "id": "p-aesop-bull-and-the-calf",
     "title": "The Bull and the Calf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bull and the Calf\"",
     "tags": [
       "animals"
     ],
@@ -1686,16 +1969,28 @@
   {
     "id": "p-aesop-trees-and-the-axe",
     "title": "The Trees and the Axe",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Trees and the Axe\"",
     "tags": [
       "nature"
     ],
-    "text": "A Woodman went into the forest and begged of the Trees the favour of a handle for his Axe. The principal Trees at once agreed to so modest a request, and unhesitatingly gave him a young ash sapling, out of which he fashioned the handle he desired. No sooner had he done so than he set to work to fell the noblest Trees in the wood. When they saw the use to which he was putting their gift, they cried, \"Alas! alas! We are undone, but we are ourselves to blame. The little we gave has cost us all: had we not sacrificed the rights of the ash, we might ourselves have stood for ages.\" THE ASTRONOMER There was once an Astronomer whose habit it was to go out at night and observe the stars. One night, as he was walking about outside the town gates, gazing up absorbed into the sky and not looking where he was going, he fell into a dry well. As he lay there groaning, some one passing by heard him, and, coming to the edge of the well, looked down and, on learning what had happened, said, \"If you really mean to say that you were looking so hard at the sky that you didn't even see where your feet were carrying you along the ground, it appears to me that you deserve all you've got.\""
+    "text": "A Woodman went into the forest and begged of the Trees the favour of a handle for his Axe. The principal Trees at once agreed to so modest a request, and unhesitatingly gave him a young ash sapling, out of which he fashioned the handle he desired. No sooner had he done so than he set to work to fell the noblest Trees in the wood. When they saw the use to which he was putting their gift, they cried, \"Alas! alas! We are undone, but we are ourselves to blame. The little we gave has cost us all: had we not sacrificed the rights of the ash, we might ourselves have stood for ages.\""
+  },
+  {
+    "id": "p-aesop-astronomer",
+    "title": "The Astronomer",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Astronomer\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "There was once an Astronomer whose habit it was to go out at night and observe the stars. One night, as he was walking about outside the town gates, gazing up absorbed into the sky and not looking where he was going, he fell into a dry well. As he lay there groaning, some one passing by heard him, and, coming to the edge of the well, looked down and, on learning what had happened, said, \"If you really mean to say that you were looking so hard at the sky that you didn't even see where your feet were carrying you along the ground, it appears to me that you deserve all you've got.\""
   },
   {
     "id": "p-aesop-labourer-and-the-snake",
     "title": "The Labourer and the Snake",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Labourer and the Snake\"",
     "tags": [
       "animals"
     ],
@@ -1705,7 +2000,8 @@
   {
     "id": "p-aesop-cage-bird-and-the-bat",
     "title": "The Cage-Bird and the Bat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Cage-Bird and the Bat\"",
     "tags": [
       "fable"
     ],
@@ -1715,7 +2011,8 @@
   {
     "id": "p-aesop-ass-and-his-purchaser",
     "title": "The Ass and His Purchaser",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and His Purchaser\"",
     "tags": [
       "animals"
     ],
@@ -1725,7 +2022,8 @@
   {
     "id": "p-aesop-kid-and-the-wolf",
     "title": "The Kid and the Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Kid and the Wolf\"",
     "tags": [
       "animals"
     ],
@@ -1734,7 +2032,8 @@
   {
     "id": "p-aesop-debtor-and-his-sow",
     "title": "The Debtor and His Sow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Debtor and His Sow\"",
     "tags": [
       "fable"
     ],
@@ -1743,7 +2042,8 @@
   {
     "id": "p-aesop-bald-huntsman",
     "title": "The Bald Huntsman",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bald Huntsman\"",
     "tags": [
       "fable"
     ],
@@ -1752,16 +2052,28 @@
   {
     "id": "p-aesop-herdsman-and-the-lost-bull",
     "title": "The Herdsman and the Lost Bull",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Herdsman and the Lost Bull\"",
     "tags": [
       "animals"
     ],
-    "text": "A Herdsman was tending his cattle when he missed a young Bull, one of the finest of the herd. He went at once to look for him, but, meeting with no success in his search, he made a vow that, if he should discover the thief, he would sacrifice a calf to Jupiter. Continuing his search, he entered a thicket, where he presently espied a lion devouring the lost Bull. Terrified with fear, he raised his hands to heaven and cried, \"Great Jupiter, I vowed I would sacrifice a calf to thee if I should discover the thief: but now a full-grown Bull I promise thee if only I myself escape unhurt from his clutches.\" THE MULE One morning a Mule, who had too much to eat and too little to do, began to think himself a very fine fellow indeed, and frisked about saying, \"My father was undoubtedly a high-spirited horse and I take after him entirely.\" But very soon afterwards he was put into the harness and compelled to go a very long way with a heavy load behind him. At the end of the day, exhausted by his unusual exertions, he said dejectedly to himself, \"I must have been mistaken about my father; he can only have been an ass after all.\""
+    "text": "A Herdsman was tending his cattle when he missed a young Bull, one of the finest of the herd. He went at once to look for him, but, meeting with no success in his search, he made a vow that, if he should discover the thief, he would sacrifice a calf to Jupiter. Continuing his search, he entered a thicket, where he presently espied a lion devouring the lost Bull. Terrified with fear, he raised his hands to heaven and cried, \"Great Jupiter, I vowed I would sacrifice a calf to thee if I should discover the thief: but now a full-grown Bull I promise thee if only I myself escape unhurt from his clutches.\""
+  },
+  {
+    "id": "p-aesop-mule",
+    "title": "The Mule",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Mule\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "One morning a Mule, who had too much to eat and too little to do, began to think himself a very fine fellow indeed, and frisked about saying, \"My father was undoubtedly a high-spirited horse and I take after him entirely.\" But very soon afterwards he was put into the harness and compelled to go a very long way with a heavy load behind him. At the end of the day, exhausted by his unusual exertions, he said dejectedly to himself, \"I must have been mistaken about my father; he can only have been an ass after all.\""
   },
   {
     "id": "p-aesop-hound-and-the-fox",
     "title": "The Hound and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hound and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -1770,7 +2082,8 @@
   {
     "id": "p-aesop-father-and-his-daughters",
     "title": "The Father and His Daughters",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Father and His Daughters\"",
     "tags": [
       "fable"
     ],
@@ -1779,7 +2092,8 @@
   {
     "id": "p-aesop-thief-and-the-innkeeper",
     "title": "The Thief and the Innkeeper",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Thief and the Innkeeper\"",
     "tags": [
       "fable"
     ],
@@ -1788,7 +2102,8 @@
   {
     "id": "p-aesop-pack-ass-and-the-wild-ass",
     "title": "The Pack-Ass and the Wild Ass",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Pack-Ass and the Wild Ass\"",
     "tags": [
       "animals"
     ],
@@ -1798,7 +2113,8 @@
   {
     "id": "p-aesop-ass-and-his-masters",
     "title": "The Ass and His Masters",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and His Masters\"",
     "tags": [
       "animals"
     ],
@@ -1808,17 +2124,30 @@
   {
     "id": "p-aesop-pack-ass-the-wild-ass-and-the-lion",
     "title": "The Pack-Ass, the Wild Ass, and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Pack-Ass, the Wild Ass, and the Lion\"",
     "tags": [
       "animals"
     ],
-    "text": "A Wild Ass saw a Pack-Ass jogging along under a heavy load, and taunted him with the condition of slavery in which he lived, in these words: \"What a vile lot is yours compared with mine! I am free as the air, and never do a stroke of work; and, as for fodder, I have only to go to the hills and there I find far more than enough for my needs. But you! you depend on your master for food, and he makes you carry heavy loads every day and beats you unmercifully.\" At that moment a Lion appeared on the scene, and made no attempt to molest the Pack-Ass owing to the presence of the driver; but he fell upon the Wild Ass, who had no one to protect him, and without more ado made a meal of him. It is no use being your own master unless you can stand up for yourself. THE ANT Ants were once men and made their living by tilling the soil. But, not content with the results of their own work, they were always casting longing eyes upon the crops and fruits of their neighbours, which they stole, whenever they got the chance, and added to their own store. At last their covetousness made Jupiter so angry that he changed them into Ants. But, though their forms were changed, their nature remained the same: and so, to this day, they go about among the cornfields and gather the fruits of others' labour, and store them up for their own use.",
+    "text": "A Wild Ass saw a Pack-Ass jogging along under a heavy load, and taunted him with the condition of slavery in which he lived, in these words: \"What a vile lot is yours compared with mine! I am free as the air, and never do a stroke of work; and, as for fodder, I have only to go to the hills and there I find far more than enough for my needs. But you! you depend on your master for food, and he makes you carry heavy loads every day and beats you unmercifully.\" At that moment a Lion appeared on the scene, and made no attempt to molest the Pack-Ass owing to the presence of the driver; but he fell upon the Wild Ass, who had no one to protect him, and without more ado made a meal of him.",
+    "moral": "It is no use being your own master unless you can stand up for yourself."
+  },
+  {
+    "id": "p-aesop-ant",
+    "title": "The Ant",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ant\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "Ants were once men and made their living by tilling the soil. But, not content with the results of their own work, they were always casting longing eyes upon the crops and fruits of their neighbours, which they stole, whenever they got the chance, and added to their own store. At last their covetousness made Jupiter so angry that he changed them into Ants. But, though their forms were changed, their nature remained the same: and so, to this day, they go about among the cornfields and gather the fruits of others' labour, and store them up for their own use.",
     "moral": "You may punish a thief, but his bent remains."
   },
   {
     "id": "p-aesop-frogs-and-the-well",
     "title": "The Frogs and the Well",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Frogs and the Well\"",
     "tags": [
       "animals"
     ],
@@ -1828,7 +2157,8 @@
   {
     "id": "p-aesop-crab-and-the-fox",
     "title": "The Crab and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Crab and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -1838,7 +2168,8 @@
   {
     "id": "p-aesop-fox-and-the-grasshopper",
     "title": "The Fox and the Grasshopper",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Grasshopper\"",
     "tags": [
       "animals"
     ],
@@ -1847,7 +2178,8 @@
   {
     "id": "p-aesop-farmer-his-boy-and-the-rooks",
     "title": "The Farmer, His Boy, and the Rooks",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer, His Boy, and the Rooks\"",
     "tags": [
       "labor"
     ],
@@ -1856,7 +2188,8 @@
   {
     "id": "p-aesop-ass-and-the-dog",
     "title": "The Ass and the Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass and the Dog\"",
     "tags": [
       "animals"
     ],
@@ -1865,7 +2198,8 @@
   {
     "id": "p-aesop-ass-carrying-the-image",
     "title": "The Ass Carrying the Image",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ass Carrying the Image\"",
     "tags": [
       "animals"
     ],
@@ -1875,7 +2209,8 @@
   {
     "id": "p-aesop-athenian-and-the-theban",
     "title": "The Athenian and the Theban",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Athenian and the Theban\"",
     "tags": [
       "animals"
     ],
@@ -1884,7 +2219,8 @@
   {
     "id": "p-aesop-goatherd-and-the-goat",
     "title": "The Goatherd and the Goat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Goatherd and the Goat\"",
     "tags": [
       "animals"
     ],
@@ -1894,7 +2230,8 @@
   {
     "id": "p-aesop-sheep-and-the-dog",
     "title": "The Sheep and the Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Sheep and the Dog\"",
     "tags": [
       "animals"
     ],
@@ -1903,7 +2240,8 @@
   {
     "id": "p-aesop-shepherd-and-the-wolf",
     "title": "The Shepherd and the Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Shepherd and the Wolf\"",
     "tags": [
       "animals",
       "labor"
@@ -1914,7 +2252,8 @@
   {
     "id": "p-aesop-lion-jupiter-and-the-elephant",
     "title": "The Lion, Jupiter, and the Elephant",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion, Jupiter, and the Elephant\"",
     "tags": [
       "animals"
     ],
@@ -1923,7 +2262,8 @@
   {
     "id": "p-aesop-pig-and-the-sheep",
     "title": "The Pig and the Sheep",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Pig and the Sheep\"",
     "tags": [
       "animals"
     ],
@@ -1932,7 +2272,8 @@
   {
     "id": "p-aesop-gardener-and-his-dog",
     "title": "The Gardener and His Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Gardener and His Dog\"",
     "tags": [
       "animals"
     ],
@@ -1941,7 +2282,8 @@
   {
     "id": "p-aesop-rivers-and-the-sea",
     "title": "The Rivers and the Sea",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Rivers and the Sea\"",
     "tags": [
       "nature"
     ],
@@ -1950,16 +2292,30 @@
   {
     "id": "p-aesop-lion-in-love",
     "title": "The Lion in Love",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion in Love\"",
     "tags": [
       "animals"
     ],
-    "text": "A Lion fell deeply in love with the daughter of a cottager and wanted to marry her; but her father was unwilling to give her to so fearsome a husband, and yet didn't want to offend the Lion; so he hit upon the following expedient. He went to the Lion and said, \"I think you will make a very good husband for my daughter: but I cannot consent to your union unless you let me draw your teeth and pare your nails, for my daughter is terribly afraid of them.\" The Lion was so much in love that he readily agreed that this should be done. When once, however, he was thus disarmed, the Cottager was afraid of him no longer, but drove him away with his club. THE BEE-KEEPER A Thief found his way into an apiary when the Bee-keeper was away, and stole all the honey. When the Keeper returned and found the hives empty, he was very much upset and stood staring at them for some time. Before long the bees came back from gathering honey, and, finding their hives overturned and the Keeper standing by, they made for him with their stings. At this he fell into a passion and cried, \"You ungrateful scoundrels, you let the thief who stole my honey get off scot-free, and then you go and sting me who have always taken such care of you!\" When you hit back make sure you have got the right man."
+    "text": "A Lion fell deeply in love with the daughter of a cottager and wanted to marry her; but her father was unwilling to give her to so fearsome a husband, and yet didn't want to offend the Lion; so he hit upon the following expedient. He went to the Lion and said, \"I think you will make a very good husband for my daughter: but I cannot consent to your union unless you let me draw your teeth and pare your nails, for my daughter is terribly afraid of them.\" The Lion was so much in love that he readily agreed that this should be done. When once, however, he was thus disarmed, the Cottager was afraid of him no longer, but drove him away with his club."
+  },
+  {
+    "id": "p-aesop-bee-keeper",
+    "title": "The Bee-Keeper",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bee-Keeper\"",
+    "tags": [
+      "animals",
+      "labor"
+    ],
+    "text": "A Thief found his way into an apiary when the Bee-keeper was away, and stole all the honey. When the Keeper returned and found the hives empty, he was very much upset and stood staring at them for some time. Before long the bees came back from gathering honey, and, finding their hives overturned and the Keeper standing by, they made for him with their stings. At this he fell into a passion and cried, \"You ungrateful scoundrels, you let the thief who stole my honey get off scot-free, and then you go and sting me who have always taken such care of you!\"",
+    "moral": "When you hit back make sure you have got the right man."
   },
   {
     "id": "p-aesop-wolf-and-the-horse",
     "title": "The Wolf and the Horse",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and the Horse\"",
     "tags": [
       "animals"
     ],
@@ -1969,7 +2325,8 @@
   {
     "id": "p-aesop-bat-the-bramble-and-the-seagull",
     "title": "The Bat, the Bramble, and the Seagull",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Bat, the Bramble, and the Seagull\"",
     "tags": [
       "nature"
     ],
@@ -1979,7 +2336,8 @@
   {
     "id": "p-aesop-dog-and-the-wolf",
     "title": "The Dog and the Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dog and the Wolf\"",
     "tags": [
       "animals"
     ],
@@ -1989,7 +2347,8 @@
   {
     "id": "p-aesop-wasp-and-the-snake",
     "title": "The Wasp and the Snake",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wasp and the Snake\"",
     "tags": [
       "animals"
     ],
@@ -1998,16 +2357,19 @@
   {
     "id": "p-aesop-eagle-and-the-beetle",
     "title": "The Eagle and the Beetle",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle and the Beetle\"",
     "tags": [
       "animals"
     ],
-    "text": "An Eagle was chasing a hare, which was running for dear life and was at her wits' end to know where to turn for help. Presently she espied a Beetle, and begged it to aid her. So when the Eagle came up the Beetle warned her not to touch the hare, which was under its protection. But the Eagle never noticed the Beetle because it was so small, seized the hare and ate her up. The Beetle never forgot this, and used to keep an eye on the Eagle's nest, and whenever the Eagle laid an egg it climbed up and rolled it out of the nest and broke it. At last the Eagle got so worried over the loss of her eggs that she went up to Jupiter, who is the special protector of Eagles, and begged him to give her a safe place to nest in: so he let her lay her eggs in his lap. But the Beetle noticed this and made a ball of dirt the size of an Eagle's egg, and flew up and deposited it in Jupiter's lap. When Jupiter saw the dirt, he stood up to shake it out of his robe, and, forgetting about the eggs, he shook them out too, and they were broken just as before. Ever since then, they say, Eagles never lay their eggs at the season when Beetles are about. The weak will sometimes find ways to avenge an insult, even upon the strong."
+    "text": "An Eagle was chasing a hare, which was running for dear life and was at her wits' end to know where to turn for help. Presently she espied a Beetle, and begged it to aid her. So when the Eagle came up the Beetle warned her not to touch the hare, which was under its protection. But the Eagle never noticed the Beetle because it was so small, seized the hare and ate her up. The Beetle never forgot this, and used to keep an eye on the Eagle's nest, and whenever the Eagle laid an egg it climbed up and rolled it out of the nest and broke it. At last the Eagle got so worried over the loss of her eggs that she went up to Jupiter, who is the special protector of Eagles, and begged him to give her a safe place to nest in: so he let her lay her eggs in his lap. But the Beetle noticed this and made a ball of dirt the size of an Eagle's egg, and flew up and deposited it in Jupiter's lap. When Jupiter saw the dirt, he stood up to shake it out of his robe, and, forgetting about the eggs, he shook them out too, and they were broken just as before. Ever since then, they say, Eagles never lay their eggs at the season when Beetles are about.",
+    "moral": "The weak will sometimes find ways to avenge an insult, even upon the strong."
   },
   {
     "id": "p-aesop-fowler-and-the-lark",
     "title": "The Fowler and the Lark",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fowler and the Lark\"",
     "tags": [
       "animals"
     ],
@@ -2016,7 +2378,8 @@
   {
     "id": "p-aesop-fisherman-piping",
     "title": "The Fisherman Piping",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fisherman Piping\"",
     "tags": [
       "animals",
       "labor"
@@ -2026,7 +2389,8 @@
   {
     "id": "p-aesop-weasel-and-the-man",
     "title": "The Weasel and the Man",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Weasel and the Man\"",
     "tags": [
       "fable"
     ],
@@ -2035,7 +2399,8 @@
   {
     "id": "p-aesop-ploughman-the-ass-and-the-ox",
     "title": "The Ploughman, the Ass, and the Ox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ploughman, the Ass, and the Ox\"",
     "tags": [
       "animals"
     ],
@@ -2044,16 +2409,18 @@
   {
     "id": "p-aesop-demades-and-his-fable",
     "title": "Demades and His Fable",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Demades and His Fable\"",
     "tags": [
       "fable"
     ],
-    "text": "Demades the orator was once speaking in the Assembly at Athens; but the people were very inattentive to what he was saying, so he stopped and said, \"Gentlemen, I should like to tell you one of AEsop's fables.\" This made every one listen intently. Then Demades began: \"Demeter, a Swallow, and an Eel were once travelling together, and came to a river without a bridge: the Swallow flew over it, and the Eel swam across\"; and then he stopped. \"What happened to Demeter?\" cried several people in the audience. \"Demeter,\" he replied, \"is very angry with you for listening to fables when you ought to be minding public business.\""
+    "text": "Demades the orator was once speaking in the Assembly at Athens; but the people were very inattentive to what he was saying, so he stopped and said, \"Gentlemen, I should like to tell you one of Aesop's fables.\" This made every one listen intently. Then Demades began: \"Demeter, a Swallow, and an Eel were once travelling together, and came to a river without a bridge: the Swallow flew over it, and the Eel swam across\"; and then he stopped. \"What happened to Demeter?\" cried several people in the audience. \"Demeter,\" he replied, \"is very angry with you for listening to fables when you ought to be minding public business.\""
   },
   {
     "id": "p-aesop-monkey-and-the-dolphin",
     "title": "The Monkey and the Dolphin",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Monkey and the Dolphin\"",
     "tags": [
       "animals"
     ],
@@ -2062,7 +2429,8 @@
   {
     "id": "p-aesop-crow-and-the-snake",
     "title": "The Crow and the Snake",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Crow and the Snake\"",
     "tags": [
       "animals"
     ],
@@ -2071,7 +2439,8 @@
   {
     "id": "p-aesop-dogs-and-the-fox",
     "title": "The Dogs and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dogs and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -2080,7 +2449,8 @@
   {
     "id": "p-aesop-nightingale-and-the-hawk",
     "title": "The Nightingale and the Hawk",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Nightingale and the Hawk\"",
     "tags": [
       "fable"
     ],
@@ -2089,7 +2459,8 @@
   {
     "id": "p-aesop-rose-and-the-amaranth",
     "title": "The Rose and the Amaranth",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Rose and the Amaranth\"",
     "tags": [
       "animals"
     ],
@@ -2098,7 +2469,8 @@
   {
     "id": "p-aesop-man-the-horse-the-ox-and-the-dog",
     "title": "The Man, the Horse, the Ox, and the Dog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Man, the Horse, the Ox, and the Dog\"",
     "tags": [
       "animals"
     ],
@@ -2107,16 +2479,28 @@
   {
     "id": "p-aesop-wolves-the-sheep-and-the-ram",
     "title": "The Wolves, the Sheep, and the Ram",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolves, the Sheep, and the Ram\"",
     "tags": [
       "animals"
     ],
-    "text": "The Wolves sent a deputation to the Sheep with proposals for a lasting peace between them, on condition of their giving up the sheep-dogs to instant death. The foolish Sheep agreed to the terms; but an old Ram, whose years had brought him wisdom, interfered and said, \"How can we expect to live at peace with you? Why, even with the dogs at hand to protect us, we are never secure from your murderous attacks!\" THE SWAN The Swan is said to sing but once in its life--when it knows that it is about to die. A certain man, who had heard of the song of the Swan, one day saw one of these birds for sale in the market, and bought it and took it home with him. A few days later he had some friends to dinner, and produced the Swan, and bade it sing for their entertainment: but the Swan remained silent. In course of time, when it was growing old, it became aware of its approaching end and broke into a sweet, sad song. When its owner heard it, he said angrily, \"If the creature only sings when it is about to die, what a fool I was that day I wanted to hear its song! I ought to have wrung its neck instead of merely inviting it to sing.\""
+    "text": "The Wolves sent a deputation to the Sheep with proposals for a lasting peace between them, on condition of their giving up the sheep-dogs to instant death. The foolish Sheep agreed to the terms; but an old Ram, whose years had brought him wisdom, interfered and said, \"How can we expect to live at peace with you? Why, even with the dogs at hand to protect us, we are never secure from your murderous attacks!\""
+  },
+  {
+    "id": "p-aesop-swan",
+    "title": "The Swan",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Swan\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "The Swan is said to sing but once in its life--when it knows that it is about to die. A certain man, who had heard of the song of the Swan, one day saw one of these birds for sale in the market, and bought it and took it home with him. A few days later he had some friends to dinner, and produced the Swan, and bade it sing for their entertainment: but the Swan remained silent. In course of time, when it was growing old, it became aware of its approaching end and broke into a sweet, sad song. When its owner heard it, he said angrily, \"If the creature only sings when it is about to die, what a fool I was that day I wanted to hear its song! I ought to have wrung its neck instead of merely inviting it to sing.\""
   },
   {
     "id": "p-aesop-snake-and-jupiter",
     "title": "The Snake and Jupiter",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Snake and Jupiter\"",
     "tags": [
       "animals"
     ],
@@ -2125,7 +2509,8 @@
   {
     "id": "p-aesop-wolf-and-his-shadow",
     "title": "The Wolf and His Shadow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wolf and His Shadow\"",
     "tags": [
       "animals"
     ],
@@ -2134,7 +2519,8 @@
   {
     "id": "p-aesop-ploughman-and-the-wolf",
     "title": "The Ploughman and the Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Ploughman and the Wolf\"",
     "tags": [
       "animals"
     ],
@@ -2143,16 +2529,28 @@
   {
     "id": "p-aesop-mercury-and-the-man-bitten-by-an-ant",
     "title": "Mercury and the Man Bitten by an Ant",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Mercury and the Man Bitten by an Ant\"",
     "tags": [
       "animals"
     ],
-    "text": "A Man once saw a ship go down with all its crew, and commented severely on the injustice of the gods. \"They care nothing for a man's character,\" said he, \"but let the good and the bad go to their deaths together.\" There was an ant-heap close by where he was standing, and, just as he spoke, he was bitten in the foot by an Ant. Turning in a temper to the ant-heap he stamped upon it and crushed hundreds of unoffending ants. Suddenly Mercury appeared, and belaboured him with his staff, saying as he did so, \"You villain, where's your nice sense of justice now?\" THE WILY LION A Lion watched a fat Bull feeding in a meadow, and his mouth watered when he thought of the royal feast he would make, but he did not dare to attack him, for he was afraid of his sharp horns. Hunger, however, presently compelled him to do something: and as the use of force did not promise success, he determined to resort to artifice. Going up to the Bull in friendly fashion, he said to him, \"I cannot help saying how much I admire your magnificent figure. What a fine head! What powerful shoulders and thighs! But, my dear friend, what in the world makes you wear those ugly horns? You must find them as awkward as they are unsightly. Believe me, you would do much better without them.\" The Bull was foolish enough to be persuaded by this flattery to have his horns cut off; and, having now lost his only means of defence, fell an easy prey to the Lion."
+    "text": "A Man once saw a ship go down with all its crew, and commented severely on the injustice of the gods. \"They care nothing for a man's character,\" said he, \"but let the good and the bad go to their deaths together.\" There was an ant-heap close by where he was standing, and, just as he spoke, he was bitten in the foot by an Ant. Turning in a temper to the ant-heap he stamped upon it and crushed hundreds of unoffending ants. Suddenly Mercury appeared, and belaboured him with his staff, saying as he did so, \"You villain, where's your nice sense of justice now?\""
+  },
+  {
+    "id": "p-aesop-wily-lion",
+    "title": "The Wily Lion",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Wily Lion\"",
+    "tags": [
+      "animals"
+    ],
+    "text": "A Lion watched a fat Bull feeding in a meadow, and his mouth watered when he thought of the royal feast he would make, but he did not dare to attack him, for he was afraid of his sharp horns. Hunger, however, presently compelled him to do something: and as the use of force did not promise success, he determined to resort to artifice. Going up to the Bull in friendly fashion, he said to him, \"I cannot help saying how much I admire your magnificent figure. What a fine head! What powerful shoulders and thighs! But, my dear friend, what in the world makes you wear those ugly horns? You must find them as awkward as they are unsightly. Believe me, you would do much better without them.\" The Bull was foolish enough to be persuaded by this flattery to have his horns cut off; and, having now lost his only means of defence, fell an easy prey to the Lion."
   },
   {
     "id": "p-aesop-parrot-and-the-cat",
     "title": "The Parrot and the Cat",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Parrot and the Cat\"",
     "tags": [
       "animals"
     ],
@@ -2161,17 +2559,30 @@
   {
     "id": "p-aesop-stag-and-the-lion",
     "title": "The Stag and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Stag and the Lion\"",
     "tags": [
       "animals"
     ],
-    "text": "A Stag was chased by the hounds, and took refuge in a cave, where he hoped to be safe from his pursuers. Unfortunately the cave contained a Lion, to whom he fell an easy prey. \"Unhappy that I am,\" he cried, \"I am saved from the power of the dogs only to fall into the clutches of a Lion.\" Out of the frying-pan into the fire. THE IMPOSTOR A certain man fell ill, and, being in a very bad way, he made a vow that he would sacrifice a hundred oxen to the gods if they would grant him a return to health. Wishing to see how he would keep his vow, they caused him to recover in a short time. Now, he hadn't an ox in the world, so he made a hundred little oxen out of tallow and offered them up on an altar, at the same time saying, \"Ye gods, I call you to witness that I have discharged my vow.\" The gods determined to be even with him, so they sent him a dream, in which he was bidden to go to the sea-shore and fetch a hundred crowns which he was to find there. Hastening in great excitement to the shore, he fell in with a band of robbers, who seized him and carried him off to sell as a slave: and when they sold him a hundred crowns was the sum he fetched.",
+    "text": "A Stag was chased by the hounds, and took refuge in a cave, where he hoped to be safe from his pursuers. Unfortunately the cave contained a Lion, to whom he fell an easy prey. \"Unhappy that I am,\" he cried, \"I am saved from the power of the dogs only to fall into the clutches of a Lion.\"",
+    "moral": "Out of the frying-pan into the fire."
+  },
+  {
+    "id": "p-aesop-impostor",
+    "title": "The Impostor",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Impostor\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "A certain man fell ill, and, being in a very bad way, he made a vow that he would sacrifice a hundred oxen to the gods if they would grant him a return to health. Wishing to see how he would keep his vow, they caused him to recover in a short time. Now, he hadn't an ox in the world, so he made a hundred little oxen out of tallow and offered them up on an altar, at the same time saying, \"Ye gods, I call you to witness that I have discharged my vow.\" The gods determined to be even with him, so they sent him a dream, in which he was bidden to go to the sea-shore and fetch a hundred crowns which he was to find there. Hastening in great excitement to the shore, he fell in with a band of robbers, who seized him and carried him off to sell as a slave: and when they sold him a hundred crowns was the sum he fetched.",
     "moral": "Do not promise more than you can perform."
   },
   {
     "id": "p-aesop-dogs-and-the-hides",
     "title": "The Dogs and the Hides",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dogs and the Hides\"",
     "tags": [
       "animals"
     ],
@@ -2180,7 +2591,8 @@
   {
     "id": "p-aesop-lion-the-fox-and-the-ass",
     "title": "The Lion, the Fox, and the Ass",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion, the Fox, and the Ass\"",
     "tags": [
       "animals"
     ],
@@ -2190,7 +2602,8 @@
   {
     "id": "p-aesop-fowler-the-partridge-and-the-cock",
     "title": "The Fowler, the Partridge, and the Cock",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fowler, the Partridge, and the Cock\"",
     "tags": [
       "animals"
     ],
@@ -2199,7 +2612,8 @@
   {
     "id": "p-aesop-gnat-and-the-lion",
     "title": "The Gnat and the Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Gnat and the Lion\"",
     "tags": [
       "animals"
     ],
@@ -2208,7 +2622,8 @@
   {
     "id": "p-aesop-farmer-and-his-dogs",
     "title": "The Farmer and His Dogs",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Farmer and His Dogs\"",
     "tags": [
       "animals",
       "labor"
@@ -2218,7 +2633,8 @@
   {
     "id": "p-aesop-eagle-and-the-fox",
     "title": "The Eagle and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Eagle and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -2228,7 +2644,8 @@
   {
     "id": "p-aesop-butcher-and-his-customers",
     "title": "The Butcher and His Customers",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Butcher and His Customers\"",
     "tags": [
       "fable"
     ],
@@ -2238,7 +2655,8 @@
   {
     "id": "p-aesop-hercules-and-minerva",
     "title": "Hercules and Minerva",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Hercules and Minerva\"",
     "tags": [
       "fable"
     ],
@@ -2247,7 +2665,8 @@
   {
     "id": "p-aesop-fox-who-served-a-lion",
     "title": "The Fox Who Served a Lion",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox Who Served a Lion\"",
     "tags": [
       "animals"
     ],
@@ -2257,7 +2676,8 @@
   {
     "id": "p-aesop-quack-doctor",
     "title": "The Quack Doctor",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Quack Doctor\"",
     "tags": [
       "fable"
     ],
@@ -2266,7 +2686,8 @@
   {
     "id": "p-aesop-lion-the-wolf-and-the-fox",
     "title": "The Lion, the Wolf, and the Fox",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion, the Wolf, and the Fox\"",
     "tags": [
       "animals"
     ],
@@ -2275,7 +2696,8 @@
   {
     "id": "p-aesop-hercules-and-plutus",
     "title": "Hercules and Plutus",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Hercules and Plutus\"",
     "tags": [
       "fable"
     ],
@@ -2284,7 +2706,8 @@
   {
     "id": "p-aesop-fox-and-the-leopard",
     "title": "The Fox and the Leopard",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Leopard\"",
     "tags": [
       "animals"
     ],
@@ -2293,7 +2716,8 @@
   {
     "id": "p-aesop-fox-and-the-hedgehog",
     "title": "The Fox and the Hedgehog",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Hedgehog\"",
     "tags": [
       "animals"
     ],
@@ -2302,25 +2726,49 @@
   {
     "id": "p-aesop-crow-and-the-raven",
     "title": "The Crow and the Raven",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Crow and the Raven\"",
     "tags": [
       "animals"
     ],
-    "text": "A Crow became very jealous of a Raven, because the latter was regarded by men as a bird of omen which foretold the future, and was accordingly held in great respect by them. She was very anxious to get the same sort of reputation herself; and, one day, seeing some travellers approaching, she flew on to a branch of a tree at the roadside and cawed as loud as she could. The travellers were in some dismay at the sound, for they feared it might be a bad omen; till one of them, spying the Crow, said to his companions, \"It's all right, my friends, we can go on without fear, for it's only a crow and that means nothing.\" Those who pretend to be something they are not only make themselves ridiculous. THE WITCH A Witch professed to be able to avert the anger of the gods by means of charms, of which she alone possessed the secret; and she drove a brisk trade, and made a fat livelihood out of it. But certain persons accused her of black magic and carried her before the judges, and demanded that she should be put to death for dealings with the Devil. She was found guilty and condemned to death: and one of the judges said to her as she was leaving the dock, \"You say you can avert the anger of the gods. How comes it, then, that you have failed to disarm the enmity of men?\""
+    "text": "A Crow became very jealous of a Raven, because the latter was regarded by men as a bird of omen which foretold the future, and was accordingly held in great respect by them. She was very anxious to get the same sort of reputation herself; and, one day, seeing some travellers approaching, she flew on to a branch of a tree at the roadside and cawed as loud as she could. The travellers were in some dismay at the sound, for they feared it might be a bad omen; till one of them, spying the Crow, said to his companions, \"It's all right, my friends, we can go on without fear, for it's only a crow and that means nothing.\"",
+    "moral": "Those who pretend to be something they are not only make themselves ridiculous."
+  },
+  {
+    "id": "p-aesop-witch",
+    "title": "The Witch",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Witch\"",
+    "tags": [
+      "fable"
+    ],
+    "text": "A Witch professed to be able to avert the anger of the gods by means of charms, of which she alone possessed the secret; and she drove a brisk trade, and made a fat livelihood out of it. But certain persons accused her of black magic and carried her before the judges, and demanded that she should be put to death for dealings with the Devil. She was found guilty and condemned to death: and one of the judges said to her as she was leaving the dock, \"You say you can avert the anger of the gods. How comes it, then, that you have failed to disarm the enmity of men?\""
   },
   {
     "id": "p-aesop-old-man-and-death",
     "title": "The Old Man and Death",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Old Man and Death\"",
     "tags": [
       "fable"
     ],
-    "text": "An Old Man cut himself a bundle of faggots in a wood and started to carry them home. He had a long way to go, and was tired out before he had got much more than half-way. Casting his burden on the ground, he called upon Death to come and release him from his life of toil. The words were scarcely out of his mouth when, much to his dismay, Death stood before him and professed his readiness to serve him. He was almost frightened out of his wits, but he had enough presence of mind to stammer out, \"Good sir, if you'd be so kind, pray help me up with my burden again.\" THE MISER A Miser sold everything he had, and melted down his hoard of gold into a single lump, which he buried secretly in a field. Every day he went to look at it, and would sometimes spend long hours gloating over his treasure. One of his men noticed his frequent visits to the spot, and one day watched him and discovered his secret. Waiting his opportunity, he went one night and dug up the gold and stole it. Next day the Miser visited the place as usual, and, finding his treasure gone, fell to tearing his hair and groaning over his loss. In this condition he was seen by one of his neighbours, who asked him what his trouble was. The Miser told him of his misfortune; but the other replied, \"Don't take it so much to heart, my friend; put a brick into the hole, and take a look at it every day: you won't be any worse off than before, for even when you had your gold it was of no earthly use to you.\""
+    "text": "An Old Man cut himself a bundle of faggots in a wood and started to carry them home. He had a long way to go, and was tired out before he had got much more than half-way. Casting his burden on the ground, he called upon Death to come and release him from his life of toil. The words were scarcely out of his mouth when, much to his dismay, Death stood before him and professed his readiness to serve him. He was almost frightened out of his wits, but he had enough presence of mind to stammer out, \"Good sir, if you'd be so kind, pray help me up with my burden again.\""
+  },
+  {
+    "id": "p-aesop-miser",
+    "title": "The Miser",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Miser\"",
+    "tags": [
+      "greed"
+    ],
+    "text": "A Miser sold everything he had, and melted down his hoard of gold into a single lump, which he buried secretly in a field. Every day he went to look at it, and would sometimes spend long hours gloating over his treasure. One of his men noticed his frequent visits to the spot, and one day watched him and discovered his secret. Waiting his opportunity, he went one night and dug up the gold and stole it. Next day the Miser visited the place as usual, and, finding his treasure gone, fell to tearing his hair and groaning over his loss. In this condition he was seen by one of his neighbours, who asked him what his trouble was. The Miser told him of his misfortune; but the other replied, \"Don't take it so much to heart, my friend; put a brick into the hole, and take a look at it every day: you won't be any worse off than before, for even when you had your gold it was of no earthly use to you.\""
   },
   {
     "id": "p-aesop-foxes-and-the-river",
     "title": "The Foxes and the River",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Foxes and the River\"",
     "tags": [
       "animals",
       "nature"
@@ -2330,7 +2778,8 @@
   {
     "id": "p-aesop-horse-and-the-stag",
     "title": "The Horse and the Stag",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Horse and the Stag\"",
     "tags": [
       "animals"
     ],
@@ -2339,7 +2788,8 @@
   {
     "id": "p-aesop-fox-and-the-bramble",
     "title": "The Fox and the Bramble",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Bramble\"",
     "tags": [
       "animals"
     ],
@@ -2348,7 +2798,8 @@
   {
     "id": "p-aesop-fox-and-the-snake",
     "title": "The Fox and the Snake",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Fox and the Snake\"",
     "tags": [
       "animals"
     ],
@@ -2357,7 +2808,8 @@
   {
     "id": "p-aesop-lion-the-fox-and-the-stag",
     "title": "The Lion, the Fox, and the Stag",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Lion, the Fox, and the Stag\"",
     "tags": [
       "animals"
     ],
@@ -2366,7 +2818,8 @@
   {
     "id": "p-aesop-man-who-lost-his-spade",
     "title": "The Man Who Lost His Spade",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Man Who Lost His Spade\"",
     "tags": [
       "fable"
     ],
@@ -2375,7 +2828,8 @@
   {
     "id": "p-aesop-partridge-and-the-fowler",
     "title": "The Partridge and the Fowler",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Partridge and the Fowler\"",
     "tags": [
       "animals"
     ],
@@ -2384,7 +2838,8 @@
   {
     "id": "p-aesop-runaway-slave",
     "title": "The Runaway Slave",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Runaway Slave\"",
     "tags": [
       "fable"
     ],
@@ -2393,7 +2848,8 @@
   {
     "id": "p-aesop-hunter-and-the-woodman",
     "title": "The Hunter and the Woodman",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hunter and the Woodman\"",
     "tags": [
       "labor",
       "nature"
@@ -2403,7 +2859,8 @@
   {
     "id": "p-aesop-serpent-and-the-eagle",
     "title": "The Serpent and the Eagle",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Serpent and the Eagle\"",
     "tags": [
       "animals"
     ],
@@ -2413,7 +2870,8 @@
   {
     "id": "p-aesop-rogue-and-the-oracle",
     "title": "The Rogue and the Oracle",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Rogue and the Oracle\"",
     "tags": [
       "fable"
     ],
@@ -2422,7 +2880,8 @@
   {
     "id": "p-aesop-horse-and-the-ass",
     "title": "The Horse and the Ass",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Horse and the Ass\"",
     "tags": [
       "animals"
     ],
@@ -2431,7 +2890,8 @@
   {
     "id": "p-aesop-dog-chasing-a-wolf",
     "title": "The Dog Chasing a Wolf",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Dog Chasing a Wolf\"",
     "tags": [
       "animals"
     ],
@@ -2440,7 +2900,8 @@
   {
     "id": "p-aesop-grief-and-his-due",
     "title": "Grief and His Due",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Grief and His Due\"",
     "tags": [
       "fable"
     ],
@@ -2449,7 +2910,8 @@
   {
     "id": "p-aesop-hawk-the-kite-and-the-pigeons",
     "title": "The Hawk, the Kite, and the Pigeons",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hawk, the Kite, and the Pigeons\"",
     "tags": [
       "animals"
     ],
@@ -2458,7 +2920,8 @@
   {
     "id": "p-aesop-woman-and-the-farmer",
     "title": "The Woman and the Farmer",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Woman and the Farmer\"",
     "tags": [
       "labor"
     ],
@@ -2467,7 +2930,8 @@
   {
     "id": "p-aesop-prometheus-and-the-making-of-man",
     "title": "Prometheus and the Making of Man",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"Prometheus and the Making of Man\"",
     "tags": [
       "power"
     ],
@@ -2476,7 +2940,8 @@
   {
     "id": "p-aesop-swallow-and-the-crow",
     "title": "The Swallow and the Crow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Swallow and the Crow\"",
     "tags": [
       "animals"
     ],
@@ -2485,7 +2950,8 @@
   {
     "id": "p-aesop-hunter-and-the-horseman",
     "title": "The Hunter and the Horseman",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Hunter and the Horseman\"",
     "tags": [
       "animals",
       "labor"
@@ -2495,7 +2961,8 @@
   {
     "id": "p-aesop-goatherd-and-the-wild-goats",
     "title": "The Goatherd and the Wild Goats",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Goatherd and the Wild Goats\"",
     "tags": [
       "animals"
     ],
@@ -2504,16 +2971,19 @@
   {
     "id": "p-aesop-nightingale-and-the-swallow",
     "title": "The Nightingale and the Swallow",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Nightingale and the Swallow\"",
     "tags": [
       "fable"
     ],
-    "text": "A Swallow, conversing with a Nightingale, advised her to quit the leafy coverts where she made her home, and to come and live with men, like herself, and nest under the shelter of their roofs. But the Nightingale replied, \"Time was when I too, like yourself, lived among men: but the memory of the cruel wrongs I then suffered makes them hateful to me, and never again will I approach their dwellings.\" The scene of past sufferings revives painful memories."
+    "text": "A Swallow, conversing with a Nightingale, advised her to quit the leafy coverts where she made her home, and to come and live with men, like herself, and nest under the shelter of their roofs. But the Nightingale replied, \"Time was when I too, like yourself, lived among men: but the memory of the cruel wrongs I then suffered makes them hateful to me, and never again will I approach their dwellings.\"",
+    "moral": "The scene of past sufferings revives painful memories."
   },
   {
     "id": "p-aesop-traveller-and-fortune",
     "title": "The Traveller and Fortune",
-    "source": "Aesop's Fables (V. S. Vernon Jones translation, public domain)",
+    "source": "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)",
+    "sourceRef": "Project Gutenberg ebook 11339, \"The Traveller and Fortune\"",
     "tags": [
       "fable"
     ],

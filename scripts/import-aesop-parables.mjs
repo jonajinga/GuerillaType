@@ -1,102 +1,103 @@
 #!/usr/bin/env node
-/* Populate src/data/parables.json from the 265 chapters in
-   aesops-fables.json so the /parables/ surface and the random
-   parable mode have a full fable library to draw from.
+/* Write the parables in src/data/parables.json from the editions they
+   come from, each fable whole (the owner, 2 November 2026: "The whole
+   idea is to have the complete parable not just a portion of it").
 
-   Per fable:
-     - title          chapter.title (preserved as-is)
-     - text           all paragraphs except the moral, joined by space
-     - moral          the trailing short paragraph if it looks like a
-                      moral (< 180 chars, single short sentence)
-     - source         "Aesop's Fables (V. S. Vernon Jones translation, public domain)"
-     - tags           best-effort keyword extraction from the title
-     - id             p-aesop-<slug-of-title>
+   Two sources, both in scripts/lib/aesop-editions.mjs:
+     - the V. S. Vernon Jones translation of 1912, read fable by fable
+       out of the copy of Project Gutenberg ebook 11339 in the repo
+       (src/content/books/aesops-fables.txt): the story as `text`, and
+       the moral the book sets on its own line, when it has one, as
+       `moral`;
+     - eleven fables from other public-domain editions, copied there
+       word for word (OTHER_EDITIONS).
 
-   Re-runnable: skips fables whose slug or title is already in
-   parables.json. */
+   Every parable keeps its id, title, tags and place in the list, so no
+   link, mark or resume spot moves. A fable of the 1912 book that is not
+   in the file yet is added after the one before it in the book, with
+   an id and tags made the way the first import made them; a fable whose
+   title is already used by one of the eleven is left out, since that
+   fable is already here in its other edition, and so is a fable named
+   in HELD_BACK, for the reason given there.
+
+   Re-runnable: a second run changes nothing.
+   Run: node scripts/import-aesop-parables.mjs */
 
 import fs from "node:fs";
+import {
+  parseVernonJones, aesopId, VERNON_JONES, vernonJonesRef, OTHER_EDITIONS, HELD_BACK,
+} from "./lib/aesop-editions.mjs";
 
-const BOOK = "src/data/books/aesops-fables.json";
+const BOOK = "src/content/books/aesops-fables.txt";
 const FILE = "src/data/parables.json";
-const SOURCE = "Aesop's Fables (V. S. Vernon Jones translation, public domain)";
 
-function slugify(s) {
-  return String(s).toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .trim().replace(/\s+/g, "-")
-    .replace(/^the-/, "")
-    .slice(0, 60);
-}
-
+/* Light keyword tags from a title, as the first import made them.
+   Falls back to "fable". */
 function pickTags(title) {
-  // Very light keyword extraction from the title. Falls back to "fable".
   const t = title.toLowerCase();
   const tags = new Set();
-  const ANIMAL = ["fox","wolf","lion","mouse","mice","crow","dog","cat","frog","ox","ass","donkey","sheep","goat","stag","hare","tortoise","goose","hen","cock","rooster","eagle","owl","raven","swan","fish","snake","viper","ant","grasshopper","bee","bull","horse","pig","boar","crab","bear","monkey","kid","calf","kite","lark","jackdaw","peacock","camel"];
-  for (const a of ANIMAL) if (t.includes(a)) { tags.add("animals"); break; }
+  const ANIMAL = ["fox","wolf","lion","mouse","mice","crow","dog","cat","frog","ox","ass","donkey","sheep","goat","stag","hare","tortoise","goose","hen","cock","rooster","eagle","owl","raven","swan","fish","snake","viper","ant","grasshopper","bee","bull","horse","pig","boar","crab","bear","monkey","kid","calf","kite","lark","jackdaw","peacock","camel","mule","hound"];
+  for (const a of ANIMAL) if (new RegExp(`\\b${a}`).test(t)) { tags.add("animals"); break; }
   if (/king|queen|prince|tyrant|crown|throne/.test(t)) tags.add("power");
-  if (/farmer|shepherd|miller|fisherman|hunter/.test(t)) tags.add("labor");
+  if (/farmer|shepherd|miller|fisherman|hunter|keeper/.test(t)) tags.add("labor");
   if (/wind|sun|river|sea|mountain|wood|tree/.test(t)) tags.add("nature");
-  if (/gold|treasure|jewel|wealth|riches/.test(t)) tags.add("greed");
+  if (/gold|treasure|jewel|wealth|riches|miser/.test(t)) tags.add("greed");
   if (!tags.size) tags.add("fable");
   return [...tags];
 }
 
-function bodyText(ch) {
-  return (ch.paragraphs || [])
-    .map((p) => typeof p === "string" ? p : (p && p.text) || "")
-    .filter(Boolean);
+const key = (s) => String(s).toLowerCase().replace(/[^a-z]/g, "");
+
+/* One parable in the order its fields have always been written. */
+function entry(base, { source, sourceRef, text, moral }) {
+  const out = { id: base.id, title: base.title, source, sourceRef, tags: base.tags, text };
+  if (moral) out.moral = moral;
+  return out;
 }
 
-function splitMoral(paragraphs) {
-  if (!paragraphs.length) return { text: "", moral: null };
-  const tail = paragraphs[paragraphs.length - 1].trim();
-  // Real Aesop morals are short aphorisms. Reject anything that
-  // looks like narrative or dialogue:
-  //   - contains quote marks (almost always direct speech)
-  //   - starts with "The X did Y" / "He/She/They..." (narration)
-  //   - references a specific character ("the Fuller", "the Fox")
-  //   - longer than 130 chars (real morals are tight)
-  const NARRATIVE_START = /^(the\s+[a-z]+|he|she|they|then|so|and|but|on\s+hearing|when)\b/i;
-  const HAS_QUOTE = /["“”]/;
-  const HAS_CHARACTER_REF = /\bthe\s+(fox|wolf|lion|mouse|mice|crow|dog|cat|frog|ox|ass|donkey|sheep|goat|stag|hare|tortoise|goose|hen|cock|rooster|eagle|owl|raven|swan|fish|snake|viper|ant|grasshopper|bee|bull|horse|pig|boar|crab|bear|monkey|kid|calf|kite|lark|jackdaw|peacock|camel|farmer|shepherd|miller|fisherman|hunter|fuller|charcoal-burner|king|queen|tortoise)\b/i;
-  const isMoral =
-    tail.length >= 12 &&
-    tail.length <= 130 &&
-    paragraphs.length >= 2 &&
-    /[.!?]$/.test(tail) &&
-    (tail.match(/[.!?]/g) || []).length <= 2 &&
-    /^[A-Z]/.test(tail) &&
-    !HAS_QUOTE.test(tail) &&
-    !NARRATIVE_START.test(tail) &&
-    !HAS_CHARACTER_REF.test(tail);
-  if (!isMoral) return { text: paragraphs.join(" "), moral: null };
-  return { text: paragraphs.slice(0, -1).join(" "), moral: tail };
+const fables = parseVernonJones(fs.readFileSync(BOOK, "utf8"));
+const byTitle = new Map(fables.map((f) => [key(f.title), f]));
+const before = JSON.parse(fs.readFileSync(FILE, "utf8"));
+
+const out = [];
+const fromBook = new Set();
+for (const p of before) {
+  const other = OTHER_EDITIONS[p.id];
+  if (other) { out.push(entry(p, other)); continue; }
+  const f = byTitle.get(key(p.title));
+  if (f && HELD_BACK[f.heading]) continue;
+  if (!f) throw new Error(`${p.id}: "${p.title}" is neither one of the eleven nor a fable of ebook 11339`);
+  fromBook.add(f.heading);
+  out.push(entry(p, { source: VERNON_JONES, sourceRef: vernonJonesRef(f.title), text: f.body, moral: f.moral }));
 }
 
-const book = JSON.parse(fs.readFileSync(BOOK, "utf8"));
-const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
-const existingIds = new Set(data.map((x) => x.id));
-const existingTitles = new Set(data.map((x) => x.title.toLowerCase().trim()));
-
-let added = 0, skipped = 0;
-for (const ch of book.chapters) {
-  const title = String(ch.title || "").trim();
-  if (!title) { skipped++; continue; }
-  const id = "p-aesop-" + slugify(title);
-  if (existingIds.has(id) || existingTitles.has(title.toLowerCase())) { skipped++; continue; }
-  const paras = bodyText(ch);
-  if (!paras.length) { skipped++; continue; }
-  const { text, moral } = splitMoral(paras);
-  if (!text || text.length < 80) { skipped++; continue; }
-  const entry = { id, title, source: SOURCE, tags: pickTags(title), text };
-  if (moral) entry.moral = moral;
-  data.push(entry);
-  existingIds.add(id);
-  existingTitles.add(title.toLowerCase());
+/* The 1912 fables still missing, each after the fable before it. */
+const titles = new Set(out.map((p) => key(p.title)));
+let added = 0;
+for (let i = 0; i < fables.length; i++) {
+  const f = fables[i];
+  if (fromBook.has(f.heading) || titles.has(key(f.title)) || HELD_BACK[f.heading]) continue;
+  let at = out.length;
+  for (let j = i - 1; j >= 0; j--) {
+    const k = out.findIndex((p) => key(p.title) === key(fables[j].title));
+    if (k >= 0) { at = k + 1; break; }
+  }
+  const id = aesopId(f.title);
+  if (out.some((p) => p.id === id)) throw new Error(`${id} is taken`);
+  out.splice(at, 0, entry({ id, title: f.title, tags: pickTags(f.title) },
+    { source: VERNON_JONES, sourceRef: vernonJonesRef(f.title), text: f.body, moral: f.moral }));
+  fromBook.add(f.heading);
+  titles.add(key(f.title));
   added++;
 }
 
-fs.writeFileSync(FILE, JSON.stringify(data, null, 2));
-console.log("parables: +" + added + " added, " + skipped + " skipped, total " + data.length);
+for (const p of out) {
+  if (/[^\x20-\x7E]/.test(p.text + (p.moral || ""))) throw new Error(`${p.id}: a character a plain keyboard cannot type`);
+}
+
+const changed = out.filter((p) => {
+  const b = before.find((x) => x.id === p.id);
+  return !b || b.text !== p.text || (b.moral || null) !== (p.moral || null) || b.source !== p.source || b.sourceRef !== p.sourceRef;
+}).length;
+fs.writeFileSync(FILE, JSON.stringify(out, null, 2));
+console.log(`parables: ${out.length} (${added} added, ${changed} written anew)`);

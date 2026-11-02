@@ -1137,12 +1137,12 @@ async function buildText() {
         // Two paragraphs when there is a moral -- the renderer turns
         // an array into paragraph blocks and the engine joins them
         // with one typed space, exactly as the custom-text route did.
-        // 198 of the 269 parables have no moral and stay one block.
+        // A parable with no moral stays one block.
         const parts = parableParts(item.text, item.moral);
         return params.get("pid") === item.id ? resumeAt(spotKey({ kind: "parable", id: item.id }), parts) : parts;
       }
     } catch {}
-    return "The hare, deeming her assertion to be impossible, agreed to the proposal.";
+    return "Slow but steady wins the race.";
   }
   if (state.mode === "custom") {
     // The bodies live in IndexedDB now (custom-store.js) -- reading
