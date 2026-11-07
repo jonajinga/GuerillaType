@@ -2,6 +2,7 @@ import { DateTime } from "luxon";
 import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
+import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
@@ -345,7 +346,14 @@ export default function (eleventyConfig) {
 
   // Plugins
   if (process.env.NODE_ENV !== "development") {
-    eleventyConfig.addPlugin(pluginTinyHtml);
+    /* HTML_MIN_CACHE=<dir> (set by scripts/release-check.mjs) looks a page
+       up instead of minifying it again when its text is unchanged; the
+       output is the same bytes (scripts/lib/html-min-cache.mjs). */
+    if (process.env.HTML_MIN_CACHE) {
+      eleventyConfig.addPlugin(cachedMinifier(pluginTinyHtml, process.env.HTML_MIN_CACHE, () => BUILD_VERSION));
+    } else {
+      eleventyConfig.addPlugin(pluginTinyHtml);
+    }
   }
 
   /* The page bundles (see PAGE_BUNDLES above): written once the build
