@@ -7,8 +7,8 @@
    book reader on its page and the practice page's book mode type it a
    page at a time and keep the reader's place, with no typing code of
    its own. Each file also carries `source` and `sourceUrl` (the edition
-   it is typed from), `sourceRef` (where in that edition), `firstPublished`
-   and, for some, a content `note`. scripts/import-short-stories.mjs
+   it is typed from), `sourceRef` (where in that edition) and
+   `firstPublished`. scripts/import-short-stories.mjs
    writes them from scripts/lib/short-stories.json, and
    scripts/check-short-stories.mjs holds them to their sources.
 

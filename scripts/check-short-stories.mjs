@@ -16,11 +16,12 @@
         JSON in src/data/stories/ is exactly what the import script gives
         from it. With the ebooks in .cache/ (after an import --fetch),
         each Project Gutenberg excerpt is also held to its ebook, line
-        for line. Every character can be typed; a content note is one
-        plain sentence.
+        for line. Every character can be typed, and no story carries a
+        content note (the owner's rule of 7 November 2026: none anywhere
+        on the site).
      C. The build (after npm run build): the list at /stories/ has every
         story; each story's page names and links its edition, and shows
-        its note; the practice page's files for it are where it looks,
+        no content note; the practice page's files for it are where it looks,
         and say where its page is; the search list has it; and the
         license page and THIRD-PARTY-NOTICES.md credit the sources.
      D. In a browser (with BASE_URL): the list's filters work, a story's
@@ -116,10 +117,10 @@ const off = M.filter((s) => {
   return st && s.siteWords && !(st.wordCount / s.siteWords > 0.7 && st.wordCount / s.siteWords < 1.7);
 }).map((s) => s.slug);
 chk(off.length === 0, "no story is far shorter or longer than the reading list says (a sign of a cut in the wrong place)", some(off));
-const notes = M.filter((s) => s.note);
-const badNotes = notes.filter((s) => s.note.length > 200 || /[\u2013\u2014]/.test(s.note) || !/\.$/.test(s.note) || /\b(I|we|you)\b/.test(s.note)).map((s) => s.slug);
-chk(badNotes.length === 0, "every content note is one short, plain sentence, with no dash and no speaker", some(badNotes));
-console.log(`  (${notes.length} stories carry a content note)`);
+/* No content notes anywhere on the site (the owner's rule of 7
+   November 2026): not in the list, and not in a story's file. */
+const noted = [...M.filter((s) => "note" in s).map((s) => `list: ${s.slug}`), ...fs.readdirSync("src/data/stories").filter((f) => f.endsWith(".json") && "note" in JSON.parse(fs.readFileSync(path.join("src/data/stories", f), "utf8"))).map((f) => `file: ${f}`)];
+chk(noted.length === 0, "no story carries a content note, in the list or in its file", some(noted));
 
 console.log("\n## C. The build");
 const SITE = "_site";
@@ -137,15 +138,14 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
     if (!fs.existsSync(f)) { pageFaults.push(`${st.slug}: no page`); continue; }
     const h = fs.readFileSync(f, "utf8");
     if (!h.includes(st.sourceUrl)) pageFaults.push(`${st.slug}: no link to its edition`);
-    if (st.note && !h.includes("Content note:")) pageFaults.push(`${st.slug}: no content note`);
-    if (!st.note && h.includes("Content note:")) pageFaults.push(`${st.slug}: a note it does not have`);
+    if (/content note/i.test(h) || h.includes("book-header__note")) pageFaults.push(`${st.slug}: a content note`);
     if (!h.includes(`/og/story/${st.slug}.png`)) pageFaults.push(`${st.slug}: no card of its own`);
     const idx = path.join(SITE, "data", "books", st.slug, "index.json");
     if (!fs.existsSync(path.join(SITE, "data", "books", `${st.slug}.json`)) || !fs.existsSync(idx)) { pageFaults.push(`${st.slug}: no files for the practice page`); continue; }
     const ix = JSON.parse(fs.readFileSync(idx, "utf8"));
     if (ix.home !== `/stories/${st.slug}/` || ix.kind !== "story") pageFaults.push(`${st.slug}: its outline does not say where its page is`);
   }
-  chk(pageFaults.length === 0, "every story has its page, its edition linked, its note when it has one, its card, and its files for the practice page", some(pageFaults));
+  chk(pageFaults.length === 0, "every story has its page, its edition linked, no content note, its card, and its files for the practice page", some(pageFaults));
   const sources = new Set(stories.map((st) => st.sourceUrl));
   chk([...sources].every((u) => u.startsWith("https://standardebooks.org/ebooks/") || /^https:\/\/www\.gutenberg\.org\/ebooks\/\d+$/.test(u)), "every edition link goes to Standard Ebooks or Project Gutenberg");
   const searchList = JSON.parse(fs.readFileSync(path.join(SITE, "data", "stories.json"), "utf8"));

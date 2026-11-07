@@ -4,8 +4,8 @@
    notes/short-stories.md); `book` is the book or story. A story is a
    book of one chapter, or of one per numbered section, so only its
    header differs: its length in words, where it first appeared, the
-   edition it is typed from, a content note when it has one, and no
-   chapter list when it has one chapter. #}
+   edition it is typed from, and no chapter list when it has one
+   chapter. #}
 {# Set like the other item pages (corpus-detail.css): a centered title,
    one quiet line under it, one primary action and quiet icon buttons;
    then a bar to choose the chapter and turn the page, and the page in
@@ -21,12 +21,11 @@
   <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {% if book.kind == "story" %}
   {# A story's length in words, counted from its text by the import
-     script; where it first appeared; the edition it is typed from,
-     linked; and its content note, when it has one. #}
+     script; where it first appeared; and the edition it is typed from,
+     linked. #}
   <p class="book-header__meta">{{ book.wordCount | num }} words · <strong id="book-progress">0%</strong> typed<span class="book-header__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-header__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {% if book.kind == "story" %}story{% else %}book{% endif %} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
   {% if book.firstPublished %}<p class="book-header__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
   <p class="book-header__meta book-header__credit">Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}. It is in the public domain.</p>
-  {% if book.note %}<p class="book-header__note"><strong>Content note:</strong> {{ book.note }}</p>{% endif %}
   {% else %}
   {# The book's length in characters is on the list of books.
      The read mark (engine/reading.js) is in the line, [hidden] until the
@@ -231,7 +230,9 @@
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;
-    location.hash = `ch=${chapterIx}&page=${pageIx}`;
+    /* A page painted while a dialog is open (its text arriving late)
+       leaves the address alone: the address is the dialog's then. */
+    if (!dialogUp()) location.hash = `ch=${chapterIx}&page=${pageIx}`;
 
     const paras = paragraphsForPage(chapterIx, pageIx);
     if (!paras) {
@@ -427,9 +428,15 @@
   }
 
   // Keyboard nav: ← / → flip pages.
+  /* Not while Settings or Stats is open over the page (panels.js), or
+     any other dialog: an arrow key there belongs to the dialog, and a
+     page turned underneath would write its hash onto the dialog's
+     address. */
+  function dialogUp() { return document.documentElement.hasAttribute("data-panel-open"); }
   document.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (dialogUp() || (e.target && e.target.closest && e.target.closest("dialog"))) return;
     if (e.key === "ArrowLeft") prevPage();
     if (e.key === "ArrowRight") nextPage();
   });

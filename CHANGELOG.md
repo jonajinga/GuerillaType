@@ -28,7 +28,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A new collection in the Library: [Short stories](/stories/), 597 public-domain stories by 50 writers, each whole, from Poe, Chekhov and Maupassant to O. Henry, Saki, Kate Chopin and Katherine Mansfield. The list has a search, a filter by author and a filter by length, and marks the stories you have typed.
 - A story is typed the way a book is: a page at a time, with Continue typing, Type this page, a click on a paragraph, and your place kept. A story in numbered parts keeps them. At the end of a story the practice page offers the way back to it.
 - Every story is typed from one public-domain edition, named and linked on its page: 440 from Standard Ebooks, the rest from Project Gutenberg. The page also says where the story first appeared. All were first published before 1931.
-- 41 stories carry a short content note at the top of their page, saying plainly what in them may hurt: a racial slur, a racist portrait, violence. The stories are typed as their authors wrote them, as the books are.
+- The stories are typed as their authors wrote them, as the books are.
 - Short stories are in the site search, in the Library menu and the Library sheet on a phone, and each has its own link-preview card. The contact page takes suggestions for stories.
 
 ## The library in the editions of Standard Ebooks (2026-11-07)
