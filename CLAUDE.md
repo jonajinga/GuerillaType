@@ -36,7 +36,8 @@ These are the owner's standing decisions.
 The full guide is `plans/copy.md`; `npm run voice` enforces it on the finished areas and `npm run voice -- --report` lists what is left. In short:
 
 - Plain words in the manner of Strunk and White: short sentences, active voice, no hype, no jargon. Pages speak as the owner ("I"); buttons, labels and messages have no speaker.
-- American spelling. No em or en dashes.
+- American spelling. No em or en dashes in the site's own words; literature (books, stories, poems, quotes, parables, idioms) keeps its real dashes and curly quotes, and the plain key types them (`plans/copy.md`, Typography).
+- Curly quotes in copy, made at build time; straight ones in `<kbd>`, code and anything the reader types. The serial comma, "and" rather than "+" or "&", dates as "November 7, 2026", titles of works in italics or quotation marks by the Standard Ebooks rule.
 - One word for one thing: test or run (never session), cursor (never caret), your texts (never custom text), personal best, stats (never dashboard or insights), and delete only when something is gone for good. Write "wpm" after a number and "speed" otherwise.
 - A count shown to visitors is computed from the data or left out.
 - Errors say what happened and what to do next.
