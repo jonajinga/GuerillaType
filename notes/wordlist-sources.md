@@ -303,3 +303,5 @@ Of the 94 graded lists: **76 proven, 12 acceptable with a fix, 6 not proven and 
 - Leipzig's terms, unread first-hand, would decide the four hidden 1k lists (it has corpora for all four) and Occitan.
 - wordfreq's author writes that converting its data to a bare CSV "does not follow the CC-By-SA license" because the format has no room for the credit. Our files carry the license and credit beside the words for that reason; the owner may want a lawyer's view on whether that, with the page credits, is enough.
 - The stoplists for the rebuilt lists come from one reading each, with a dictionary as a hint. A native speaker's eye, as the FAQ already asks for, would still help, most of all for Malay, which had no dictionary.
+
+**7 November 2026.** The owner asked for Taiwan back in the countries list, with Taipei in capitals: 196 entries, and the description now names what the list holds (every member and observer state of the United Nations, and Taiwan) with the count read from the data.
