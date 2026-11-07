@@ -418,7 +418,12 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
 - **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
 - **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
+- **Keyboard shape** draws the keys in staggered rows, as on most keyboards, split in two halves, in straight columns (an ortholinear board), or split in straight columns. It changes the drawing only, not what a key types.
+- **Key labels:** lowercase, capitals, blank keys for practice without reading them, or labels that follow the Shift key, showing each key's Shift character while you hold Shift.
+- **Keys to draw:** letters only, the smallest and easiest to read on a phone; letters and the number row, as at first; or the full keyboard, with Tab, Caps Lock, Shift, Enter and Backspace. On the full keyboard a capital lights the Shift key of the other hand too.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
+
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. It is drawn from the same table that Emulate this layout types from, so every layout, the three Dvoraks and the national and Cyrillic layouts among them, shows what its keys type.
 
 ### After a run
 

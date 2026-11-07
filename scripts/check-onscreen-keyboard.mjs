@@ -142,6 +142,9 @@ async function setPrefs(p, prefs, settings = {}) {
     m.updateActive((pr) => { pr.preferences = { ...(pr.preferences || {}), ...prefs }; pr.settings = { ...(pr.settings || {}), ...settings }; return pr; });
   }, { prefs, settings });
 }
+/* Settings wires its controls after load: ready once the changed count
+   has its text. */
+const settingsReady = (p) => p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 20000 }).catch(() => {});
 const ready = (p) => p.waitForSelector('#tt-stage[data-state="ready"], #tt-stage[data-state="idle"]', { timeout: 15000 }).catch(() => {});
 
 /* ---- A, in a browser: the SVG says what the geometry says ---- */
@@ -258,10 +261,9 @@ console.log("C. Shape, labels and key count");
     const at = (code) => chars.find((k) => k.code === code);
     const spaces = d.keys.filter((k) => k.key === "_space");
     if (shape.startsWith("split")) {
-      const lRight = Math.max(...chars.filter((k) => k.hand === "left").map((k) => k.x + k.w));
-      const rLeftSameRow = (code) => { const k = at(code); return k ? k.x : Infinity; };
-      const gap = Math.min(rLeftSameRow("KeyY"), rLeftSameRow("KeyH"), rLeftSameRow("KeyN")) - Math.max(at("KeyT").x + at("KeyT").w, at("KeyG").x + at("KeyG").w, at("KeyB").x + at("KeyB").w);
-      if (!(gap >= G.PITCH_X * 0.9) || spaces.length !== 2 || !(lRight > 0)) bad.push(`${shape}/${keys} gap ${gap}, ${spaces.length} space bars`);
+      /* Row by row: the right hand's first key against the left hand's last. */
+      const gap = Math.min(...[["KeyT", "KeyY"], ["KeyG", "KeyH"], ["KeyB", "KeyN"]].map(([l, r]) => at(r).x - (at(l).x + at(l).w)));
+      if (!(gap >= G.PITCH_X * 0.9) || spaces.length !== 2) bad.push(`${shape}/${keys} gap ${gap}, ${spaces.length} space bars`);
     } else if (spaces.length !== 1) bad.push(`${shape} ${spaces.length} space bars`);
     if (shape.includes("matrix")) {
       if (!(Math.abs(at("KeyQ").x - at("KeyA").x) < 0.5 && Math.abs(at("KeyA").x - at("KeyZ").x) < 0.5)) bad.push(`${shape}/${keys} Q A Z not in a column`);
@@ -294,7 +296,6 @@ console.log("C. Shape, labels and key count");
   chk(before.join("") === "a1" && held.join("") === "A!" && after.join("") === "a1", "C. labels that follow Shift: the Shift layer while Shift is held, and back", JSON.stringify({ before, held, after }));
   /* The full board: a capital next lights the other hand's Shift. */
   await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next", keyboardShape: "staggered", keyboardLabels: "lower", keyboardKeys: "full" }, { layout: "qwerty" });
-  await p.evaluate(() => localStorage.setItem("tt:custom-sample", "")); 
   await p.goto(BASE + "/practice/?mode=quote&quote=daily");
   await ready(p);
   await p.waitForTimeout(400);
@@ -317,7 +318,7 @@ console.log("D. Settings, Quick settings, the profile, sync and the first paint"
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await newPage(ctx);
   await p.goto(BASE + "/settings/");
-  await p.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await settingsReady(p);
   const rows = await p.evaluate(() => ["keyboardShape", "keyboardLabels", "keyboardKeys"].map((k) => {
     const el = document.getElementById("pref-" + k);
     const hint = el && document.getElementById(el.getAttribute("aria-describedby") || "");
@@ -343,7 +344,7 @@ console.log("D. Settings, Quick settings, the profile, sync and the first paint"
   /* Choose, as a person would. */
   await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.showVirtualKeyboard = true; pr.settings.layout = "dvorak"; return pr; }); });
   await p.reload();
-  await p.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await settingsReady(p);
   await p.selectOption("#pref-keyboardShape", "split");
   await p.selectOption("#pref-keyboardLabels", "upper");
   await p.selectOption("#pref-keyboardKeys", "letters");
@@ -358,7 +359,7 @@ console.log("D. Settings, Quick settings, the profile, sync and the first paint"
   const pr = await p.evaluate(() => ({ vb: document.getElementById("tt-live-keyboard-svg").getAttribute("viewBox"), shape: document.getElementById("tt-live-keyboard").dataset.shape, label: document.querySelector('#tt-live-keyboard [data-code="KeyS"] text').textContent, ls: window.__ls }));
   chk(pr.vb === G.viewBoxFor("dvorak", look) && pr.shape === "split" && pr.label === "O" && pr.ls < 0.01, "D. the next test draws it (Dvorak's O, in capitals, split, letters only) with no layout shift", JSON.stringify(pr));
   await p.goto(BASE + "/settings/");
-  await p.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  await settingsReady(p);
   const shown = await p.evaluate(() => ["keyboardShape", "keyboardLabels", "keyboardKeys"].map((k) => document.getElementById("pref-" + k).value).join(","));
   chk(shown === "split,upper,letters", "D. Settings shows the saved choices on its next visit", shown);
   /* The layout changes the box too. */

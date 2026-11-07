@@ -21,6 +21,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The on-screen keyboard shows on phones and tablets when it is turned on. It used to be hidden on any screen under 640 pixels and on every touch screen, whatever Settings said. It is drawn to the width of the screen, under the text, so it never covers the words; held sideways, it keeps to under half the screen's height. The page does not move when it loads.
 - The keyboard is drawn from the same table that Emulate this layout types from, so the two cannot disagree: every layout in Settings, the Dvoraks (left-hand, right-hand and Programmer) and the national and Cyrillic layouts among them, shows the characters its keys type. The Brazilian ABNT2 board now shows its extra key after the slash.
+- Three new settings for the on-screen keyboard, in Settings and in On-screen keyboard under More: its shape (staggered rows, split in two halves, straight columns, or split in straight columns), its key labels (lowercase, capitals, blank keys, or labels that follow the Shift key while you hold it), and the keys it draws (letters only, letters and the number row, or the full keyboard with Tab, Caps Lock, Shift, Enter and Backspace). On the full keyboard a capital or a Shift character lights the other hand's Shift as well. The next test opens with the keyboard's room already right.
 
 ## Quick settings in the test's menu, Pause and End test on a phone, and a list of shortcuts (2026-11-01)
 
