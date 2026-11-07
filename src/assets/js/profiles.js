@@ -2,6 +2,7 @@ import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, K
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
+import { cursorLook } from "./util/cursor-look.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -14,7 +15,7 @@ const DEFAULT_SETTINGS = {
   freedom: true,        // allow forward typing past errors
   blindMode: false,     // don't show correctness highlight (advanced)
   sound: false,
-  caret: "line",        // line | block | underline
+  caret: "line",        // the cursor's shape: util/cursor-look.js CURSOR_SHAPES
   showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
   smoothCaret: true,
   dailyGoalSec: 600,    // 10 minutes
@@ -83,12 +84,34 @@ const DEFAULT_PREFERENCES = {
   /* How the text looks (group 3; util/text-look.js). Every one off. */
   smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,
   typedEffect: "off",         // off | fade | glow
+  wordEffect: "keep",         // keep | fade | hide | dots | burn | explode | float | shrink (engine/word-effects.js)
   showAllLines: false,        // every line of a word test, not three
   /* The on-screen keyboard (group 4): what it lights, and how wide it
      is drawn (a fraction of its full width, 0.5 to 1). */
   keyboardMode: "next",       // next | react | static
   keyboardSize: 1,
+  /* The cursor (Settings > Look > Cursor; util/cursor-look.js, the
+     owner's request of 2 November 2026). Each default is the cursor as
+     it was before the setting existed: the accent color, the blink it
+     always had, each shape's own thickness and the text's height, and
+     the tape's stop at 30 percent. cursorColorCustom is only read while
+     cursorColor is "custom". */
+  cursorColor: "accent",      // accent | text | error | custom
+  cursorColorCustom: "#e8590c",
+  cursorBlink: "normal",      // normal | slow | fast | fade | off
+  cursorThickness: "shape",   // shape | 1 | 2 | 3 | 4 | 6 (pixels)
+  cursorHeight: "text",       // text | line | letter
+  cursorLetter: false, cursorShowsErrors: false, cursorTrail: false,
+  tapeMargin: 30,             // percent of the width, 10 to 90
+  paceCaretStyle: "line",     // line | thick | block | outline | underline | dot
 };
+
+/* One tolerant read of every cursor setting (util/cursor-look.js), for
+   a profile or the active one. */
+export function cursorConfig(profile) {
+  const p = profile || getActive() || {};
+  return cursorLook(p.preferences, p.settings);
+}
 
 /* stopOnError, whatever shape the profile holds it in. */
 export function stopOnErrorMode(v) {

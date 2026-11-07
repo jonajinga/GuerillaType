@@ -190,12 +190,18 @@ const LISTS = {
   look() {
     const p = prefs();
     const check = (key, label) => ({ kind: "check", id: "look:" + key, label, checked: p[key] === true, pick: (on) => save(key, on) });
+    /* Finished words: the common choices, and Settings' others when one
+       of them is in use (engine/word-effects.js). */
+    const fx = ["keep", "fade", "hide", "dots", "burn", "explode", "float", "shrink"].includes(p.wordEffect) ? p.wordEffect : "keep";
+    const fxChoices = [["keep", "Keep"], ["fade", "Fade"], ["hide", "Hide"], ["burn", "Burn"], ["explode", "Explode"]];
+    const more = { dots: "Dots", float: "Float away", shrink: "Shrink" };
+    if (more[fx]) fxChoices.push([fx, more[fx]]);
     return [{ label: "How the text looks", hideLabel: true, items: [
       check("highlightWord", "Highlight the current word"),
       check("flipColors", "Flip the colors"),
       check("colorfulWords", "Colorful words"),
       check("smoothLines", "Smooth line scrolling"),
-    ] }];
+    ] }, { label: "Finished words", items: fxChoices.map(([v, name]) => ({ kind: "radio", id: "wfx:" + v, label: name, checked: fx === v, pick: () => save("wordEffect", v) })) }];
   },
 
   pace() {

@@ -30,6 +30,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word filter also leaves out a few more sexual words that the new English lists turned up.
 - Ranked boards are unchanged: they keep their own frozen copy of the old English 1k, so every stored run still replays.
 
+## Effects for finished words (2026-11-02)
+
+- Settings, Look, How the text looks has Finished words: what a word does once you type the space after it. Keep, the default, leaves it as typed. Fade dims it, Hide clears it and keeps its place, and Dots turns each letter into a dot. Burn makes it glow like an ember and burn away, Explode bursts it into letters that fly apart, Float away lets it drift up and fade, and Shrink shrinks it to nothing.
+- The text never moves: a word that goes keeps its place, so no line reflows, on the tape, with every line shown, or with smooth line scrolling.
+- A word with a mistake plays in its error color, and where the others vanish it stays faintly in view, so a slip can still be found. Backspace into a finished word brings it back.
+- Typing costs nothing more: the moving effects play on a copy of the word, from places the page has already measured, and animate only movement and fading. At most four words play at once, so typing fast never piles them up.
+- A system set to reduce motion gets Fade in place of the four that move. A high contrast mode keeps every word readable but those you chose to hide.
+- Quick settings, in the test's More menu, has it under How the text looks, and the preview in Settings plays it. A preset, a settings file, Reset settings and sync all carry it. The replay of a shared run shows words as they were typed.
+
+## More ways to draw the cursor (2026-11-02)
+
+- Cursor style has sixteen choices, in four groups: bars (Line, Hairline, Thick, and new, I-beam and Double bar), shapes around the character (Block, Outline, Box, and new, Half block, Brackets and Soft glow), marks under it (Underline, Dot, and new, Wedge and Spark, a small four-pointed star), and None. There are no pictures or emoji among them.
+- Cursor color: the theme's accent, as before, the text color, the error color, or a color of your own. A color of your own is checked against the page: Settings says how easy it is to see on the theme in use, and where it would be hard to see, on the page or over a background picture, the practice page draws the cursor in the nearest color that is easy to see.
+- Cursor blink: Normal, Slow, Fast, Fade or Off. The cursor used to keep blinking while you typed; now it holds still while you type and starts to blink again a second after your last key. A system set to reduce motion gets no blinking at all.
+- Under More settings: Cursor thickness (1 to 6 pixels, for every shape with a stroke), Cursor height (the text, the full line, or a capital letter), Color the next character (the character under the cursor in the cursor's color, kept easy to read), Show a mistake in the cursor (the error color while the word you are typing holds a mistake), Cursor trail (a faint copy left behind at each move, which fades), and Cursor place on the tape (where the cursor stays on the tape, 10 to 90 percent across the line; it was fixed at 30).
+- Pace cursor style: Line, Thick, Block, Outline, Underline or Dot. It keeps its own faint color.
+- The practice page draws the cursor as you chose it from the first paint, before its scripts load, and a change in Settings reaches the next practice page at once. Before, a new cursor style changed on screen a moment after the page opened.
+- The preview in Settings shows every one of them, blink and trail included.
+- In a high contrast mode the cursor stayed invisible; it now keeps its shape in your system's highlight color, a filled shape turns into an outline so the character in it stays readable, and the pace cursor takes the system's gray.
+- The replay of a shared run draws your own cursor, as the page around it is in your own theme. Type this test does too. The video of a run keeps its plain bar.
+- A preset keeps the cursor's new settings along with its style, and so do a settings file, Reset settings and sync.
+
 ## Fewer books in the library, each one whole and clean (2026-11-02)
 
 - The library holds 73 books now, down from 271. The other 198 are held back until their text is fixed: in some a chapter or a whole part is missing, in some the first line of each chapter became its title, some are split in the wrong places or not at all, some carry editors' notes or picture tags to type, and ten held a different book from the one named. Each comes back when it is fixed.

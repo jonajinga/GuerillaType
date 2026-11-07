@@ -34,6 +34,8 @@
     "keyboard-paths": "node scripts/check-keyboard-paths.mjs",
     "typing-perf": "node scripts/check-typing-perf.mjs",
     "caret-follow": "node scripts/check-caret-follow.mjs",
+    "cursor-options": "node scripts/check-cursor-options.mjs",
+    "word-effects": "node scripts/check-word-effects.mjs",
     "idioms": "node scripts/check-idioms.mjs",
     "poetry": "node scripts/check-poetry.mjs",
     "quotes": "node scripts/check-quotes.mjs",

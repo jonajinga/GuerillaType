@@ -191,6 +191,8 @@ function _practiceVolumeBucket(sessions) {
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
+import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
+import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
@@ -319,7 +321,19 @@ function applyLookPrefs() {
   if (look) stage.setAttribute("data-look", look);
   else stage.removeAttribute("data-look");
   if (prefs.colorfulWords === true) paintColorful();
+  /* The cursor's look (util/cursor-look.js): the same tokens and colors
+     the inline script put on the stage before the first paint, worked
+     out again whenever the theme or a picture changes the colors. */
+  const cursor = cursorLook(prefs, settings);
+  applyCursorLook(stage, cursor);
+  if (!cursorWatch && needsInks(cursor)) cursorWatch = watchCursorInks(stage, () => cursorLook(prefs, settings));
+  /* Finished words (engine/word-effects.js): its name on the stage, for
+     CSS. The test's own renderer is told by quickChanged. */
+  const fx = wordEffectOf(prefs.wordEffect);
+  if (fx === "keep") stage.removeAttribute("data-word-fx");
+  else stage.setAttribute("data-word-fx", fx);
 }
+let cursorWatch = null;
 applyLookPrefs();
 /* Colorful words: the accent, or as near to it as reads at 4.5:1 on
    the page and on the current word's band (util/text-look.js), worked
@@ -1650,6 +1664,13 @@ function startEngine(target) {
     /* A function: read at the keypress, so the choice follows Settings. */
     quickRestart: () => testConfig(getActive() || profile).quickRestart,
     caret: settings.caret || "line",
+    /* Settings > Look > Cursor: the next letter's color, a mistake shown
+       in the cursor, the trail and the tape stop. Read fresh at each
+       boot, like the shape above, so a change in Settings applies to
+       the next test. */
+    cursor: rendererCursor(cursorLook((getActive() || profile).preferences, (getActive() || profile).settings)),
+    /* Settings > How the text looks > Finished words. */
+    wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
     spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
     // Read fresh so the Settings switch applies on the next boot without a reload.
@@ -1706,7 +1727,7 @@ function startEngine(target) {
     const repeatWpm = state._repeatPaceWpm || 0;
     state._repeatPaceWpm = 0;
     if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
-    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
+    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
   }
   /* What else depends on the runs recorded so far, read fresh for the
@@ -3889,6 +3910,9 @@ function writeFirstTest() {
      bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
   Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  /* c, x, xc, tm: the cursor's shape, look, own color and tape stop
+     (util/cursor-look.js). */
+  Object.assign(out, firstPaintCursor(pr, set));
   /* u: the rule level of a test when it is not standard, so the first
      paint names it in the bar (typing-shell.njk) rather than "standard"
      for a moment; uz: the same for zen and adaptive, where difficulty
@@ -3910,7 +3934,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -4334,7 +4358,7 @@ if (moreBtn && moreMenu) {
    under the person typing. */
 let quickReboot = false;
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
-const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
+const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
@@ -4347,6 +4371,8 @@ function quickChanged(key) {
     applyLookPrefs();
     paintRecentAverage(fresh);
   }
+  /* Finished words applies to the test on screen at once. */
+  if (key === "wordEffect" && engine && engine.renderer) engine.renderer.setWordEffect(wordEffectOf(prefs.wordEffect));
   if (QUICK_REDRAW.has(key)) quickReboot = true;
   writeFirstTest();
 }
