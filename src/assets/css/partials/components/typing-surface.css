@@ -291,6 +291,12 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 .tt-char--correct{color:var(--fg-0)}
 .tt-char--incorrect{color:var(--bad);text-decoration:underline;text-decoration-color:var(--bad);text-decoration-thickness:2px}
 .tt-char--extra{color:var(--bad);background:color-mix(in oklab, var(--bad) 15%, transparent)}
+/* Skipped without typing (Skip sentence, Skip paragraph): the color of
+   text still to type, struck through, so it reads as passed over and
+   not as typed. Above every look of the text (flipped, colorful): a
+   skipped letter never looks typed. Color and a line only, so nothing
+   moves. */
+.tt-text .tt-char.tt-char--skipped{color:var(--fg-2) !important;text-decoration:line-through;text-decoration-color:var(--fg-2);text-decoration-thickness:1px}
 .tt-char--space{position:relative}
 .tt-char--space.tt-char--incorrect{background:color-mix(in oklab, var(--bad) 15%, transparent)}
 /* Indicate typos: "below" (Settings -> Test behaviour). The target glyph

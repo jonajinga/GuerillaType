@@ -34,6 +34,7 @@
     "keyboard-paths": "node scripts/check-keyboard-paths.mjs",
     "command-line": "node scripts/check-command-line.mjs",
     "typing-perf": "node scripts/check-typing-perf.mjs",
+    "entertrained": "node scripts/check-entertrained.mjs",
     "modifiers": "node scripts/check-modifiers.mjs",
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",

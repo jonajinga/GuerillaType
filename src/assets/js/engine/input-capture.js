@@ -35,15 +35,21 @@ export function attachInput(inputEl, host, handlers) {
   // within 2 seconds, the test restarts. Any other keystroke disarms.
   let restartArmed = false;
   const quickKey = () => (typeof handlers.quickRestart === "function" ? handlers.quickRestart() : "off") || "off";
+  /* A long text (a book, a poem, a text of yours): its own keys, below.
+     Both read per keypress. */
+  const longText = () => typeof handlers.longText === "function" && !!handlers.longText();
+  const paraKey = () => (typeof handlers.paragraphRestart === "function" ? handlers.paragraphRestart() : "off") || "off";
   let restartTimer = null;
-  function armRestart() {
+  function armRestart(kind) {
     restartArmed = true;
     if (restartTimer) clearTimeout(restartTimer);
+    /* After a paragraph restart the prompt says more, so it stays a
+       little longer. */
     restartTimer = setTimeout(() => {
       restartArmed = false;
       handlers.onRestartDisarmed && handlers.onRestartDisarmed();
-    }, 2000);
-    handlers.onRestartArmed && handlers.onRestartArmed();
+    }, kind === "paragraph" ? 3000 : 2000);
+    handlers.onRestartArmed && handlers.onRestartArmed(kind);
   }
   function disarmRestart() {
     if (!restartArmed) return;
@@ -221,6 +227,16 @@ export function attachInput(inputEl, host, handlers) {
       handlers.onBackspace && handlers.onBackspace(e.ctrlKey || e.altKey || e.metaKey);
       return;
     }
+    /* Skip paragraph, in a long text: Ctrl+Enter, or Cmd+Enter on a
+       Mac. Before the line below, which lets every other Ctrl and Cmd
+       chord go by. Never once the run is over: Enter then belongs to
+       the results card. */
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.altKey && longText() && host.dataset.state !== "done") {
+      e.preventDefault();
+      disarmRestart();
+      handlers.onSkipParagraph && handlers.onSkipParagraph();
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // Tab arms the restart prompt; Enter while armed triggers restart.
     // Tab on its own is consumed (no native focus navigation while
@@ -242,6 +258,19 @@ export function attachInput(inputEl, host, handlers) {
          user cannot leave (WCAG 2.1.2). Escape leaves too; see below. */
       if (restartArmed) { disarmRestart(); return; }
       e.preventDefault();
+      /* Restart the paragraph, in a long text (Settings -> Restart
+         paragraph, Tab by default; the owner's request of 7 November
+         2026). Tab takes the cursor back to the start of the paragraph
+         and arms the chord as ever, so Tab then Enter still restarts
+         the whole text and Tab, Tab still leaves. Quick restart's Tab
+         gives way to it here: in a long text one stray Tab must not
+         throw away every page typed so far. Shift+Tab is left as it
+         was, so stepping back out of the text costs nothing. */
+      if (!e.shiftKey && longText() && paraKey() === "tab") {
+        const out = handlers.onParagraphRestart ? handlers.onParagraphRestart() : null;
+        armRestart(out === "restarted" ? "paragraph" : undefined);
+        return;
+      }
       /* Quick restart (Settings -> Test behaviour): one key instead of
          the chord. "off" leaves everything in this handler exactly as
          it was. Read per keypress through a function so a change in
@@ -274,6 +303,13 @@ export function attachInput(inputEl, host, handlers) {
       return;
     }
     if (e.key === "Enter") {
+      /* Skip sentence, in a long text: Shift+Enter. Not while the
+         chord is armed, when Enter restarts. */
+      if (e.shiftKey && !restartArmed && longText()) {
+        e.preventDefault();
+        handlers.onSkipSentence && handlers.onSkipSentence();
+        return;
+      }
       if (restartArmed || quickKey() === "enter") {
         e.preventDefault();
         // Disarm BEFORE firing the restart so the "press Enter to

@@ -1,6 +1,6 @@
 import { stdev, mean, clamp } from "../util/stats-math.js";
 import { sameIgnoringCase } from "./case-fold.js";
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../share/codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
 
 const STD_WORD = 5; // chars per "word" by convention
 
@@ -133,6 +133,22 @@ export function analyseRun(keylog, target, opts = {}) {
     t += Math.max(0, Number(entry[1]) || 0);
     if (op === MARK_PAUSE) continue;
     if (op === MARK_END) { stoppedEarly = true; break; }
+    /* A part of a long text skipped without typing (TypingEngine.skip):
+       the caret moves on over it, and nothing in it is a key. Its
+       places are marked so the counts below leave them out, and the
+       word the caret was in, if any, is left unfinished: the strip
+       starts again after the skip, as the engine's word clock does. */
+    if (op === MARK_SKIP) {
+      const n = Math.max(0, Math.floor(Number(entry[2]) || 0));
+      for (let s = 0; s < n && cursor < arr.length; s++) {
+        typed[cursor] = { ch: "", ok: true, skipped: true };
+        cursor++;
+      }
+      wordStartPos = cursor;
+      wordStartT = t;
+      if (cursor >= arr.length && doneAt < 0) doneAt = t;
+      continue;
+    }
     if (op === MARK_BACKSPACE || op === MARK_WORD_BACKSPACE) {
       if (cursor === 0) continue;
       let steps = 1;
@@ -334,6 +350,8 @@ function charClasses(arr, typed, cursor) {
   const end = Math.min(cursor, arr.length);
   for (let i = 0; i < end; i++) {
     const t = typed[i];
+    /* Skipped on purpose: neither typed nor missed. */
+    if (t && t.skipped) { out.skipped = (out.skipped || 0) + 1; continue; }
     if (!t || t.hole) { out.missed++; continue; }
     if (t.ok) { out.correct++; continue; }
     if (arr[i] === " ") { out.extra++; continue; }
@@ -409,6 +427,7 @@ function describeWord(arr, typed, erroredAt, w) {
   for (let i = w.a; i < w.b; i++) {
     const t = typed[i];
     if (erroredAt.has(i)) errors++;
+    if (t && t.skipped) continue;
     if (!t || t.hole) { got += "·"; clean = false; continue; }
     got += t.ch;
     if (!t.ok) clean = false;

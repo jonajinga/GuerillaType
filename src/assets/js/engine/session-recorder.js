@@ -158,6 +158,11 @@ export function recordSession(result, modelSerialized, link) {
     const four = [cs.correct, cs.incorrect, cs.extra, cs.missed].map((n) => Math.max(0, Math.round(Number(n) || 0)));
     if (four.some((n) => n > 0)) entry.cs = four;
   }
+  /* How many characters of a long text were skipped without typing
+     (Skip sentence, Skip paragraph), when any were: they are in no
+     count above. */
+  const sk = result.skipped && Number(result.skipped.chars);
+  if (sk > 0) entry.sk = Math.round(sk);
   if (link) entry.link = linkRecord(result, link);
   /* The rest of the setup (engine/test-rules.js): the rule level, one
      word, on every run, since every run is typed under some rules; and

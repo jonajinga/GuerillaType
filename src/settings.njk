@@ -307,6 +307,16 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint">One key to restart a test. Tab then Enter keeps working whichever you pick.</span>
       </div>
     </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-paragraphRestart">Restart paragraph</label>
+        <select id="pref-paragraphRestart" aria-describedby="pref-paragraphRestart-hint">
+          <option value="tab" selected>Tab</option>
+          <option value="off">Off: Tab works as Quick restart says</option>
+        </select>
+        <span class="field__hint" id="pref-paragraphRestart-hint">In a book, a poem or one of your texts, Tab takes the cursor back to the start of the paragraph and keeps what you typed before it. Tab then Enter restarts the whole text. Shift+Enter skips a sentence, and Ctrl+Enter (Cmd+Enter on a Mac) skips a paragraph, whichever you pick.</span>
+      </div>
+    </div>
   </div>
 
   {#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js):

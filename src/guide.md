@@ -99,6 +99,8 @@ Use this mode when you want a defined finish line rather than a clock.
 
 Type a curated literary quote. Buckets: short (under 80 chars), medium (under 200), long (200 and up), or random. One quote a day is the same for everyone: Today's quote, in the Practice menu.
 
+**Previous quote** and **Next quote** sit beside Restart, and in More on a phone. Previous quote goes back through the quotes you have had in this tab, and Next quote goes on again; past the newest, Next quote picks a new one of the length you chose, as Restart does. The card's Next quote does the same, and Details has Previous quote.
+
 Use this mode when you want a more rewarding text than random words.
 
 ### Zen
@@ -150,6 +152,7 @@ The [games page](/games/) holds every typing game the site has, and each one kee
 - **Lazy mode** lets you type `e` for `é`. **Strict space** makes a stray space always a mistake, even with Space skips words or Forgive errors switched on. **Blind mode** hides right-and-wrong coloring until the results card.
 - **Indicate typos** chooses whether a wrong key replaces the letter on screen, appears beneath it, or is not shown.
 - **Quick restart.** Choose Tab, Esc, or Enter as a one-key restart. Tab then Enter always works. With Esc chosen, Esc restarts and no longer ends and saves the run; use End test, in More, for that.
+- **Restart paragraph.** In a book, a poem or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it; Tab then Enter still restarts the whole text. Choose Off to have Tab work there as Quick restart says. See [Restart and skip in a long text](#restart-and-skip-in-a-long-text).
 
 A failed run shows its results card with the reason, and is then forgotten: it is not saved, sets no best, clears no lesson, and cannot be shared. A lesson, drill or other practice that fails also says that you chose to have your difficulty and minimums apply to it.
 
@@ -271,6 +274,16 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
+
+### Restart and skip in a long text
+
+In a book, a poem, a parable, an idiom or one of your texts, three actions help with a long text. Each has a key, and each is in More too:
+
+- **Restart paragraph** (`Tab`) takes the cursor back to the start of the paragraph you are typing. What you typed before it stays. `Tab` then `Enter` restarts the whole text, and a second `Tab` moves on through the page. Settings → Restart paragraph can give Tab back to Quick restart.
+- **Skip sentence** (`Shift + Enter`) moves on to the next sentence without typing the rest of this one.
+- **Skip paragraph** (`Ctrl + Enter`, or `Cmd + Enter` on a Mac) moves on to the next paragraph.
+
+In a poem each line is a paragraph, and a sentence ends at the end of its line at most. A skipped part shows struck through and counts toward nothing: not your speed, your accuracy or your keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much you skipped. Backspace, or Restart paragraph, brings a skipped part back to type. Confidence mode, which takes backspace away, takes Restart paragraph away too.
 
 ## Short stories
 
@@ -502,6 +515,9 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 | Shortcut | Action |
 | --- | --- |
 | `Tab` then `Enter` | Restart current test. Tab arms a "press Enter to restart" prompt; Enter within 2 seconds confirms; any other key cancels, and a second Tab moves on through the page |
+| `Tab` | In a book, a poem or one of your texts, go back to the start of the paragraph; Tab then Enter still restarts the whole text |
+| `Shift + Enter` | In a book, a poem or one of your texts, skip the rest of the sentence |
+| `Ctrl + Enter` | In a book, a poem or one of your texts, skip the rest of the paragraph (`Cmd + Enter` on a Mac) |
 | `Esc` | End the run and save it |
 | `Enter` | On the results card, start the next test |
 | `Backspace` | Rewind one character |

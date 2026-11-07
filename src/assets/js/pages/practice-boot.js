@@ -893,6 +893,19 @@ function ruleScope() {
   return TEST_MODES.has(m) ? "test" : null;
 }
 
+/* Is this run a long text, one with paragraphs and sentences to go
+   back over or skip (the owner's request of 7 November 2026, after
+   EnterTrained)? A book, a poem, a parable, an idiom or one of your
+   texts, read as itself: not a word test drawn from your text, a
+   lesson, a drill, a challenge or a ranked run. Read per keypress by
+   the engine, through a function. */
+function longTextRun() {
+  if (ranked || rankedParam || activeChallenge || challengeId) return false;
+  if (state._wordPractice || state.lessonId != null || state.drillId) return false;
+  if (state.mode === "custom" && params.get("cm") === "1") return false;
+  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode));
+}
+
 /* Everything the engine needs to know about test behaviour for the
    run about to start: the profile's settings, read fresh so a change
    made in Settings applies to the next run without a reload, with the
@@ -1156,12 +1169,17 @@ async function buildText() {
   if (state.mode === "quote") {
     const all = await loadQuotes();
     let q;
+    /* Previous quote or Next quote (ttQuoteStep): a quote of this visit,
+       by its id, whatever the address or the length chosen. */
+    const fromTrail = state._quoteFromTrail || null;
+    state._quoteFromTrail = null;
+    if (fromTrail) q = all.find((x) => x.id === fromTrail) || null;
     /* The quote the early script drew before this module loaded (today's,
        one by its id, or one of the chosen length, picked there), when it
        answers this same choice: the test types the quote on screen. */
     const early = window.__ttFirst && window.__ttFirst.variant === "quote" ? window.__ttFirst : null;
     const sel = params.get("qid") ? "id" : state.quote;
-    if (early && early.sel === sel && (sel !== "id" || early.qid === params.get("qid")) && !params.get("collection") && sel !== "favorites") {
+    if (!q && early && early.sel === sel && (sel !== "id" || early.qid === params.get("qid")) && !params.get("collection") && sel !== "favorites") {
       const hit = all.find((x) => x.id === early.qid);
       /* Tidied the way dailyQuote and pickQuote tidy theirs; a quote by
          its id, or one picked from the whole list, stands as stored. */
@@ -1169,7 +1187,7 @@ async function buildText() {
       if (hit) q = tidied ? normalizeQuote(hit) : hit;
     }
     if (q) {
-      // Adopted: nothing to pick.
+      // Adopted, or taken from the trail: nothing to pick.
     } else if (params.get("qid")) {
       q = all.find((x) => x.id === params.get("qid"));
     } else if (params.get("collection")) {
@@ -1219,6 +1237,9 @@ async function buildText() {
     if (q && q.id) {
       state._lastCorpusId = state._lastCorpusId || {};
       state._lastCorpusId.quote = q.id;
+      /* A quote drawn fresh joins the trail of this visit; one reached
+         by Previous or Next is already in it. */
+      if (!fromTrail) noteQuote(q.id);
     }
     if (q) {
       // Stash meta so the attribution header can render — author,
@@ -1937,6 +1958,12 @@ function startEngine(target) {
     timeLimitSec: state.mode === "custom" ? (state._timeLimitSec || 0) : 0,
     /* A function: read at the keypress, so the choice follows Settings. */
     quickRestart: () => testConfig(getActive() || profile).quickRestart,
+    /* A long text's keys: Tab restarts the paragraph (Settings ->
+       Restart paragraph), Shift+Enter skips a sentence, Ctrl+Enter a
+       paragraph. Read at the keypress, like Quick restart. */
+    longText: () => longTextRun(),
+    paragraphRestart: () => testConfig(getActive() || profile).paragraphRestart,
+    onLongText: (name, out) => toldLongText(name, out),
     caret: settings.caret || "line",
     /* Settings > Look > Cursor: the next letter's color, a mistake shown
        in the cursor, the trail and the tape stop. Read fresh at each
@@ -2091,6 +2118,8 @@ function startEngine(target) {
   // module load.
   syncAutoAdvanceButton();
   syncDecorButtons();
+  syncLongTextItems();
+  syncQuoteSteps();
   hideLastRun();
 
   // Live aids — driven by per-profile preferences. Re-read profile
@@ -2344,7 +2373,7 @@ function handleFinish(result) {
   }
 
   if (state.bookSlug) {
-      const completed = (result.endCursor || 0) >= (result.targetLen || 0) && acc >= 80;
+      const completed = (result.endCursor || 0) >= (result.targetLen || 0) && acc >= 80 && !(result.skipped && result.skipped.chars > 0);
       /* A library slug is a public book id and says something useful in
          aggregate. A custom slug is "custom:c_9f3a1b" -- an id for a
          file on one person's device, which tells the analytics nothing
@@ -2480,11 +2509,14 @@ function handleFinish(result) {
     let completedIds = [];
     if (state.bookParaId && !ids.length) {
       // Single-paragraph mode — completed if cursor reached end.
-      if (reached >= (result.targetLen || 0)) completedIds = [state.bookParaId];
+      if (reached >= (result.targetLen || 0) && !skippedWithin(result, 0, result.targetLen || 0)) completedIds = [state.bookParaId];
     } else {
-      // Page mode — walk paragraphs and check each end offset.
+      // Page mode — walk paragraphs and check each end offset. A
+      // paragraph with any part skipped (Skip sentence, Skip paragraph)
+      // was not typed, and is not marked.
       ids.forEach((pid, i) => {
-        if ((ends[i] || 0) <= reached) completedIds.push(pid);
+        const start = i === 0 ? 0 : (ends[i - 1] || 0) + 1;
+        if ((ends[i] || 0) <= reached && !skippedWithin(result, start, ends[i] || 0)) completedIds.push(pid);
       });
     }
     updateActive((p) => {
@@ -2530,6 +2562,7 @@ function handleFinish(result) {
   const cm = state._customMeta;
   if (cm && cm.kind && cm.sourceId
       && (result.endCursor || 0) >= (result.targetLen || 0)
+      && !(result.skipped && result.skipped.chars > 0)
       && result.accuracy >= 80) {
     updateActive((p) => {
       p.corpusProgress = p.corpusProgress || {};
@@ -3615,11 +3648,17 @@ function renderResults(r) {
     }
     if (state.drillId) return fresh("Drill again", "The same drill again, in a new order.");
     if (state.mode === "quote") {
+      /* Next quote goes on through the quotes of this visit after a
+         Previous quote, as the one in More does (ttQuoteStep), and past
+         the newest draws a fresh one. */
+      const ahead = quoteTrail.pos < quoteTrail.ids.length - 1;
+      const step = (tip) => ({ icon: ICONS.next, label: "Next quote", tip, attrs: `type="button" onclick="window.ttQuoteStep && window.ttQuoteStep(1)"` });
+      if (ahead) return step("Type the quote you had after this one.");
       if (state.quote === "daily" || params.get("qid")) return link("Next quote", "/practice/?mode=quote&quote=random", "Type another quote, chosen at random.");
-      if (params.get("collection")) return fresh("Next quote", "Type the next quote in this collection.");
-      if (state.quote === "favorites") return fresh("Next quote", "Type another of your favorite quotes.");
-      if (/^(short|medium|long)$/.test(state.quote || "")) return fresh("Next quote", `Type another ${state.quote} quote.`);
-      return fresh("Next quote", "Type another quote, chosen at random.");
+      if (params.get("collection")) return step("Type the next quote in this collection.");
+      if (state.quote === "favorites") return step("Type another of your favorite quotes.");
+      if (/^(short|medium|long)$/.test(state.quote || "")) return step(`Type another ${state.quote} quote.`);
+      return step("Type another quote, chosen at random.");
     }
     for (const [mode, noun, pin] of [["idiom", "idiom", "iid"], ["poem", "poem", "pid"], ["parable", "parable", "pid"]]) {
       if (state.mode !== mode) continue;
@@ -3680,6 +3719,9 @@ function renderResults(r) {
       row.push(wrap(ICONS.skip, "Next challenge", { attrs: `id="tt-next-challenge" type="button" onclick="window.ttAdvance && window.ttAdvance('challenge')"` }, "Move on to the next challenge in the list."));
       more.push(moreBtn("All challenges", { attrs: `href="/challenges/"` }, "See every challenge available."));
     } else if (!ranked) {
+      /* Previous quote, in Details: back through the quotes of this
+         visit, as in More and the bar. */
+      if (quoteTest() && quoteTrail.pos > 0) more.push(moreBtn("Previous quote", { tag: "button", attrs: `id="tt-prev-quote-card" type="button" onclick="window.ttQuoteStep && window.ttQuoteStep(-1)"` }, "Type the quote you had before this one."));
       /* Practice my mistakes: a short run of the words this run had a
          wrong key in. A clean run has none, and the third place goes to
          the slowest words instead. */
@@ -3739,6 +3781,7 @@ function renderResults(r) {
     </div>
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
+    ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__chart" id="results-speed"></div>
@@ -4762,6 +4805,8 @@ function closeMoreMenu(returnFocus) {
    the browser's own, F11, works on every page.) */
 function syncMoreMenu() {
   if (engine) paintPauseButton(engine);
+  syncLongTextItems();
+  syncQuoteSteps();
   syncTapeControls();
   if (quick) quick.sync();
 }
@@ -5620,5 +5665,151 @@ document.addEventListener("keydown", (e) => {
   engine._stopped = true;
   engine.finish();
 });
+
+
+/* ── A long text: restart the paragraph, skip a sentence or a paragraph
+   (the owner's request of 7 November 2026, after EnterTrained) ──────
+   The keys are the typing input's (engine/input-capture.js: Tab,
+   Shift+Enter, Ctrl+Enter or Cmd+Enter); the same three are in More,
+   for a phone or a mouse. The engine does the work and the log keeps
+   it (TypingEngine.restartParagraph and skip); this page says what
+   happened, marks no skipped paragraph typed, and says on the card how
+   much was skipped. */
+const longTextItems = [...document.querySelectorAll("[data-long-text-action]")];
+function syncLongTextItems() {
+  const on = longTextRun();
+  for (const el of longTextItems) el.hidden = !on;
+  /* For the ? list (shortcuts.js), which names these keys only here. */
+  document.documentElement.toggleAttribute("data-long-text", on);
+}
+for (const el of longTextItems) {
+  el.addEventListener("click", () => {
+    const eng = window.__tt || engine;
+    if (!eng || stage.dataset.state === "done") return;
+    eng.longTextAction(el.dataset.longTextAction);
+    /* Back to the text, once the menu has closed, so the next key types. */
+    setTimeout(focusText, 0);
+  });
+}
+/* A short line over the text, read by a screen reader too, gone after a
+   moment or at the next restart prompt. */
+let flashTimer = 0;
+function flashPrompt(line) {
+  const p = stage.querySelector(".tt-restart-prompt");
+  if (!p || stage.dataset.restartArmed || stage.dataset.state === "done") return;
+  p.textContent = line;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { if (p.textContent === line && !stage.dataset.restartArmed) p.textContent = ""; }, 1800);
+}
+function toldLongText(name, out) {
+  if (name === "restart-paragraph") {
+    if (out === "refused") toast("Confidence mode is on, so there is no going back to the start of the paragraph. Turn it off in Settings to use Restart paragraph.");
+    else if (out === "restarted") flashPrompt("Back to the start of the paragraph.");
+    else if (out === "start") flashPrompt("The cursor is at the start of the paragraph already.");
+    return;
+  }
+  if (!(out > 0)) {
+    flashPrompt("There is nothing left to skip.");
+    return;
+  }
+  flashPrompt(name === "skip-sentence" ? "Sentence skipped. It counts toward nothing." : "Paragraph skipped. It counts toward nothing.");
+}
+/* "2 sentences and 1 paragraph", for the card. */
+function skippedText(sk) {
+  if (!sk || !(sk.chars > 0)) return "";
+  const n = (k, word) => `${k} ${word}${k === 1 ? "" : "s"}`;
+  const parts = [];
+  if (sk.sentences) parts.push(n(sk.sentences, "sentence"));
+  if (sk.paragraphs) parts.push(n(sk.paragraphs, "paragraph"));
+  if (sk.parts) parts.push(n(sk.parts, "part"));
+  const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "part of the text";
+  return `You skipped ${what}, ${n(sk.chars, "character")} in all. They count toward nothing: not your speed, your accuracy or your keys, and a paragraph with a skipped part is not marked typed.`;
+}
+/* Does a run's skipped part fall in [a, b)? */
+function skippedWithin(result, a, b) {
+  const spans = Array.isArray(result && result.skippedSpans) ? result.skippedSpans : [];
+  return spans.some(([from, to]) => from < b && to > a);
+}
+
+/* ── Previous quote and Next quote ────────────────────────────────────
+   The quotes of this visit, in the order they came, and where in them
+   the test is: Previous goes back one, Next goes forward again, and
+   past the newest one Next draws a fresh quote of the chosen length,
+   as Restart and the card's Next quote always have. Kept for the tab
+   (sessionStorage), so a Next quote that loads a page, from today's
+   quote or one opened by its id, keeps the way back. The length chosen
+   stays as it is either way. */
+const QUOTE_TRAIL_KEY = "tt:quote-trail";
+const QUOTE_TRAIL_MAX = 50;
+const quoteTrail = (() => {
+  try {
+    const t = JSON.parse(sessionStorage.getItem(QUOTE_TRAIL_KEY) || "null");
+    if (t && Array.isArray(t.ids)) {
+      const ids = t.ids.filter((x) => typeof x === "string" && x.length < 80).slice(-QUOTE_TRAIL_MAX);
+      const pos = Number.isInteger(t.pos) ? Math.min(Math.max(-1, t.pos), ids.length - 1) : ids.length - 1;
+      return { ids, pos };
+    }
+  } catch {}
+  return { ids: [], pos: -1 };
+})();
+function saveQuoteTrail() {
+  try { sessionStorage.setItem(QUOTE_TRAIL_KEY, JSON.stringify(quoteTrail)); } catch {}
+}
+/* A quote drawn fresh (not by Previous or Next): it becomes the newest,
+   and any quotes after the place the test was at are let go, as a
+   browser's Forward is after a new page. */
+function noteQuote(id) {
+  if (!id || quoteTrail.ids[quoteTrail.pos] === id) return;
+  quoteTrail.ids = quoteTrail.ids.slice(0, quoteTrail.pos + 1);
+  quoteTrail.ids.push(id);
+  if (quoteTrail.ids.length > QUOTE_TRAIL_MAX) quoteTrail.ids.splice(0, quoteTrail.ids.length - QUOTE_TRAIL_MAX);
+  quoteTrail.pos = quoteTrail.ids.length - 1;
+  saveQuoteTrail();
+}
+const quoteTest = () => state.mode === "quote" && !ranked && !rankedParam && !activeChallenge && !challengeId;
+const quoteStepEls = [...document.querySelectorAll("[data-quote-step]")];
+function syncQuoteSteps() {
+  const on = quoteTest();
+  document.documentElement.toggleAttribute("data-quote-test", on);
+  for (const el of quoteStepEls) {
+    if (el.classList.contains("more-menu__item")) el.hidden = !on;
+    if (el.dataset.quoteStep === "prev") {
+      if (quoteTrail.pos > 0) el.removeAttribute("aria-disabled");
+      else el.setAttribute("aria-disabled", "true");
+    }
+  }
+}
+window.ttQuoteStep = (dir) => {
+  if (!quoteTest()) return;
+  if (dir < 0) {
+    if (quoteTrail.pos <= 0) {
+      toast("This is the first quote you have had in this tab, so there is no quote before it.");
+      return;
+    }
+    quoteTrail.pos--;
+    state._quoteFromTrail = quoteTrail.ids[quoteTrail.pos];
+  } else if (quoteTrail.pos < quoteTrail.ids.length - 1) {
+    quoteTrail.pos++;
+    state._quoteFromTrail = quoteTrail.ids[quoteTrail.pos];
+  } else if (state.quote === "daily" || params.get("qid")) {
+    /* Today's quote, or one by its id: Restart would bring the same one
+       back, so the next is a random one, as the card's Next quote has
+       always been. */
+    location.href = "/practice/?mode=quote&quote=random";
+    return;
+  }
+  saveQuoteTrail();
+  window.ttRestart();
+  setTimeout(focusText, 0);
+};
+for (const el of quoteStepEls) {
+  el.addEventListener("click", () => {
+    if (el.getAttribute("aria-disabled") === "true") {
+      toast("This is the first quote you have had in this tab, so there is no quote before it.");
+      return;
+    }
+    window.ttQuoteStep(el.dataset.quoteStep === "prev" ? -1 : 1);
+  });
+}
 
 boot();

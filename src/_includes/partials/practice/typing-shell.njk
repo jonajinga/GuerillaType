@@ -239,6 +239,12 @@
           html[data-read-text], which the head sets from the address
           (early-data.njk) before anything is drawn, so it never arrives
           late. -#}
+      {#- Previous and Next quote, in a quote test, beside the other
+          actions on a computer (on a phone they are in More). Shown by
+          html[data-quote-test], which the early script and
+          practice-boot.js set. -#}
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-prev-quote" data-quote-step="prev" aria-label="Previous quote" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">{% inlineSvg "skip-back" %}</button>
+      <button type="button" class="test-bar__btn test-bar__quote" id="tt-bar-next-quote" data-quote-step="next" aria-label="Next quote" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">{% inlineSvg "skip-forward" %}</button>
       <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="<strong>Read</strong><br>Show the text to read, from where the cursor is. Press again to type from there.">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
       <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
       <div class="test-bar__more">
@@ -256,6 +262,33 @@
           <button type="button" class="more-menu__item" role="menuitem" id="tt-stop" tabindex="-1" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">
             <span class="more-menu__icon">{% inlineSvg "square" %}</span>
             <span class="more-menu__label">End test</span>
+          </button>
+          {#- A long text's own actions (the owner's request of 7 November
+              2026): a book, a poem, a parable, an idiom or one of your
+              texts. Shown by practice-boot.js (syncLongTextItems) only
+              for such a text; the keys are Tab, Shift+Enter and
+              Ctrl+Enter. -#}
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-para-restart" tabindex="-1" hidden data-long-text-action="restart-paragraph" aria-keyshortcuts="Tab" data-tip="<strong>Restart paragraph</strong><br>Back to the start of the paragraph you are typing. What you typed before it stays. Or press <kbd>Tab</kbd>.">
+            <span class="more-menu__icon">{% inlineSvg "undo-2" %}</span>
+            <span class="more-menu__label">Restart paragraph</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-skip-sentence" tabindex="-1" hidden data-long-text-action="skip-sentence" aria-keyshortcuts="Shift+Enter" data-tip="<strong>Skip sentence</strong><br>Move on to the next sentence without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Shift</kbd> <kbd>Enter</kbd>.">
+            <span class="more-menu__icon">{% inlineSvg "step-forward" %}</span>
+            <span class="more-menu__label">Skip sentence</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-skip-para" tabindex="-1" hidden data-long-text-action="skip-paragraph" aria-keyshortcuts="Control+Enter Meta+Enter" data-tip="<strong>Skip paragraph</strong><br>Move on to the next paragraph without typing the rest of this one. A skipped part counts toward nothing. Or press <kbd>Ctrl</kbd> <kbd>Enter</kbd>.">
+            <span class="more-menu__icon">{% inlineSvg "fast-forward" %}</span>
+            <span class="more-menu__label">Skip paragraph</span>
+          </button>
+          {#- A quote test: back through the quotes of this visit, and on to
+              the next (practice-boot.js, the quote trail). -#}
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-prev-quote" tabindex="-1" hidden data-quote-step="prev" data-tip="<strong>Previous quote</strong><br>The quote before this one, from the quotes you have had in this tab.">
+            <span class="more-menu__icon">{% inlineSvg "skip-back" %}</span>
+            <span class="more-menu__label">Previous quote</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-next-quote" tabindex="-1" hidden data-quote-step="next" data-tip="<strong>Next quote</strong><br>Another quote of the length you chose, or the next one again after Previous quote.">
+            <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>
+            <span class="more-menu__label">Next quote</span>
           </button>
           <button type="button" class="more-menu__item" role="menuitemcheckbox" aria-checked="false" id="tt-autoadvance" tabindex="-1" onclick="window.ttToggleAutoAdvance && window.ttToggleAutoAdvance()" data-tip="<strong>Auto-advance</strong><br>When it is on, finishing a test loads the next one in its place, without the results card. Your results are still saved. Press <kbd>Esc</kbd> or End test to see the card.">
             <span class="more-menu__icon">{% inlineSvg "skip-forward" %}</span>

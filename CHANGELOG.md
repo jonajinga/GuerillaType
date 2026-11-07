@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Restart and skip in a long text, and Previous quote (2026-11-07)
+
+- In a book, a poem, a parable, an idiom or one of your texts, Tab takes the cursor back to the start of the paragraph you are typing and keeps what you typed before it. Tab then Enter still restarts the whole text, and a second Tab still leaves it. Settings, Typing test, has a Restart paragraph row: Tab, the default, or Off, which gives Tab back to Quick restart. Confidence mode, which takes Backspace away, takes this away too, and says so.
+- Shift+Enter skips the rest of the sentence, and Ctrl+Enter (Cmd+Enter on a Mac) the rest of the paragraph. A skipped part shows struck through and counts toward nothing: not speed, accuracy or keys. A paragraph with a skipped part is not marked typed, a poem or parable with one is not marked done, and the results card says how much was skipped. Backspace, or Restart paragraph, brings a skipped part back to type.
+- The three are in More too, for a phone or a mouse, and in the ? list and the guide.
+- A quote test has Previous quote and Next quote beside Restart, and in More on a phone. Previous goes back through the quotes you have had in this tab and Next goes forward again; past the newest, Next picks a new quote of the length you chose. The card's Next quote goes the same way, and Details has Previous quote.
+- A run with a skip keeps it in its keystroke log, so its replay, its run detail and its share link read it as it was typed. notes/entertrained-parity.md compares the site with EnterTrained, feature by feature.
+
 ## Input extras: opposite-hand Shift, delete on error, British spelling, more words highlighted (2026-11-07)
 
 - Opposite-hand Shift, in Settings under Typing test, Mistakes, and in Test rules: a capital counts only when you hold the Shift on the other hand from its letter, judged by the hand your keyboard layout (or the emulated one) gives the letter. A capital typed with Caps Lock counts as wrong. A test with it is "strict", a rule level with personal bests of its own, unless it is assisted, expert or master. The results card says how many capitals used the wrong Shift. Ranked runs leave it off.

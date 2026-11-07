@@ -42,7 +42,7 @@ import { getActive } from "../profiles.js";
 import { speedUnit } from "../util/speed-unit.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "./codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "./codec.js";
 
 /* The four speeds with buttons. play() takes any number -- the gate
    drives at 16x -- these are only what the UI offers. */
@@ -67,7 +67,7 @@ const MATCH_TEXT = "Matches the shared numbers";
 const DIFFER_TEXT = "Replay differs from the shared numbers";
 
 const isMark = (ch) => ch === MARK_BACKSPACE || ch === MARK_WORD_BACKSPACE
-  || ch === MARK_PAUSE || ch === MARK_END;
+  || ch === MARK_PAUSE || ch === MARK_END || ch === MARK_SKIP;
 
 function prefersReducedMotion() {
   try {
@@ -214,6 +214,8 @@ export function deliverEvent(run, k) {
   if (ch === MARK_END) { run.stoppedEarly = true; return "end"; }
   if (ch === MARK_BACKSPACE) { run.engine.onBackspace(false); return "backspace"; }
   if (ch === MARK_WORD_BACKSPACE) { run.engine.onBackspace(true); return "backspace"; }
+  /* A skipped sentence or paragraph: the count rides in the entry. */
+  if (ch === MARK_SKIP) { run.engine.skip(Number(run.events[k][2]) || 0); return "skip"; }
   run.engine.onChar(ch, run.clock);
   return "char";
 }

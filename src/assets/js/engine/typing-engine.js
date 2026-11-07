@@ -19,7 +19,8 @@ import { speedUnitOf, speedValue } from "../util/speed-unit.js";
    into bytes, and a second table would be a second opinion. codec.js
    is pure -- no DOM, no imports of its own -- so this costs the
    practice page nothing but the fetch. */
-import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../share/codec.js";
+import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
+import { sentenceEnd } from "./sentences.js";
 
 /* The least a run ended early must contain to count toward anything
    (see finish()). Exported for the gates and the results card. */
@@ -297,10 +298,23 @@ export class TypingEngine {
           this.setHint("");
         }
       },
-      onRestartArmed: () => {
+      /* The keys of a long text (a book, a poem, a text of yours):
+         Tab restarts the paragraph, Shift+Enter skips the sentence and
+         Ctrl+Enter (Cmd+Enter on a Mac) the paragraph. Both read per
+         keypress, through functions, like quickRestart: whether this
+         run is a long text is the page's to say, and which key
+         restarts a paragraph is Settings'. */
+      longText: () => (typeof opts.longText === "function" ? !!opts.longText() : !!opts.longText),
+      paragraphRestart: () => (typeof opts.paragraphRestart === "function" ? opts.paragraphRestart() : opts.paragraphRestart) || "off",
+      onParagraphRestart: () => this.longTextAction("restart-paragraph"),
+      onSkipSentence: () => this.longTextAction("skip-sentence"),
+      onSkipParagraph: () => this.longTextAction("skip-paragraph"),
+      onRestartArmed: (kind) => {
         this.host.dataset.restartArmed = "true";
         const p = this.host.querySelector(".tt-restart-prompt");
-        if (p) p.textContent = "Press Enter to restart, Tab to leave, or any other key to carry on.";
+        if (p) p.textContent = kind === "paragraph"
+          ? "Back to the start of the paragraph. Press Enter to restart the whole text, Tab to leave, or any other key to carry on."
+          : "Press Enter to restart, Tab to leave, or any other key to carry on.";
       },
       onRestartDisarmed: () => {
         delete this.host.dataset.restartArmed;
@@ -410,6 +424,12 @@ export class TypingEngine {
     this.failed = null;
     this._wordsDone = 0;
     this._split = null;
+    /* The parts skipped without typing, as { from, to, kind } in the
+       order they were skipped, kept true as a backspace or a paragraph
+       restart takes some back (see _pruneSkips); and whether the run
+       reached its end by a skip. */
+    this._skips = [];
+    this._endedBySkip = false;
     delete this.host.dataset.failed;
     delete this.host.dataset.erased;
     this.host.dataset.state = "ready";
@@ -866,8 +886,153 @@ export class TypingEngine {
       // Trim the typed array so subsequent reads never see undefined holes.
       if (this.typed.length > this.cursor) this.typed.length = this.cursor;
     }
+    this._pruneSkips();
     this.renderer.moveCaretTo(this.cursor);
     this.tickLive();
+  }
+
+  /* A skip the cursor has gone back into is skipped no further than the
+     cursor: the places behind it are to be typed again. */
+  _pruneSkips() {
+    if (!this._skips || !this._skips.length) return;
+    const c = this.cursor;
+    this._skips = this._skips.filter((k) => k.from < c);
+    for (const k of this._skips) if (k.to > c) k.to = c;
+  }
+
+  /* ── Paragraphs and sentences of a long text ───────────────────
+     (the owner's request of 7 November 2026, after EnterTrained.)
+     The engine's text is flat: paragraphs joined by one typed space
+     (start()). These give the paragraph the cursor is in, as
+     [start, end): `end` is the joining space after it, or the end of
+     the text. A text of one paragraph is one paragraph. */
+  paragraphAt(pos) {
+    const n = this.targetArr.length;
+    if (!this._paragraphs) return { start: 0, end: n };
+    let start = 0;
+    for (const p of this._paragraphs) {
+      const end = start + Array.from(p).length;
+      if (pos <= end || end >= n) return { start, end: Math.min(end, n) };
+      start = end + 1;
+    }
+    return { start: Math.min(start, n), end: n };
+  }
+
+  /* Take the cursor back to the start of the paragraph it is in, and
+     keep everything before it. It works as word backspaces do, and is
+     logged as them, so the run's log, its replay and its numbers read
+     it exactly as the engine did: the keys already struck in the
+     paragraph still count, as any key taken back does. Returns
+     "restarted", "start" (already at the start), "refused" (confidence
+     mode allows no going back) or "done". */
+  restartParagraph() {
+    if (this.finished) return "done";
+    const { start } = this.paragraphAt(this.cursor);
+    /* At the very start of a paragraph (the joining space just typed)
+       the paragraph being typed is this one, and nothing is in it. */
+    if (this.cursor <= start) return "start";
+    if (this.confidenceMode && this.confidenceMode !== "off") return "refused";
+    let guard = this.targetArr.length + 1;
+    while (this.cursor > start && guard-- > 0) {
+      const before = this.cursor;
+      this.onBackspace(true);
+      if (this.cursor >= before) break;
+    }
+    return "restarted";
+  }
+
+  /* Move on over `n` characters without typing them. Nothing in them
+     is a keystroke: no speed, no accuracy, no keys, and the word clock
+     starts again after them. Their places are marked skipped, so the
+     card, the paragraph marks and the count of what was skipped can
+     tell them from typed ones; a backspace into them takes them back.
+     Logged as one entry with its count (share/codec.js, OP_SKIP). A
+     skip that reaches the end of the text ends the run. */
+  skip(n, kind = "part") {
+    if (this.finished) return 0;
+    const count = Math.max(0, Math.min(Math.floor(Number(n) || 0), this.targetArr.length - this.cursor));
+    if (!count) return 0;
+    const ts = this.now();
+    if (this.running) {
+      this._resumeOnKey();
+      this._klog(MARK_SKIP, ts);
+    } else {
+      /* Before the first key: no clock yet, so the entry takes no
+         time and the first key is timed from the start, as ever. */
+      this.keylog.push([MARK_SKIP, 0]);
+    }
+    this.keylog[this.keylog.length - 1].push(count);
+    const from = this.cursor;
+    for (let i = 0; i < count; i++) {
+      this.typed[this.cursor] = { ch: "", correct: true, skipped: true, extras: [], ts, keyMs: 0 };
+      this.renderer.setSkipped(this.cursor);
+      this.cursor++;
+    }
+    this._skips.push({ from, to: this.cursor, kind });
+    this.lastKeyTs = ts;
+    this.lastWordStartTs = ts;
+    this.renderer.moveCaretTo(this.cursor);
+    if (this.cursor >= this.targetArr.length) {
+      this._endedBySkip = true;
+      if (this.startTs === 0) this.startTs = ts;
+      this.finish();
+      return count;
+    }
+    this.tickLive();
+    return count;
+  }
+
+  /* One of the three actions of a long text, by its name, from a key
+     or a button: done, and then told to the page (opts.onLongText), so
+     it can say what happened. Returns what the action returned. */
+  longTextAction(name) {
+    let out;
+    if (name === "restart-paragraph") out = this.restartParagraph();
+    else if (name === "skip-sentence") out = this.skipSentence();
+    else if (name === "skip-paragraph") out = this.skipParagraph();
+    else return null;
+    if (typeof this.opts.onLongText === "function") {
+      try { this.opts.onLongText(name, out); } catch {}
+    }
+    return out;
+  }
+
+  /* Skip to the start of the next sentence, or the end of the
+     paragraph if that comes first (engine/sentences.js). */
+  skipSentence() {
+    if (this.finished) return 0;
+    const { end } = this.paragraphAt(this.cursor);
+    const stop = sentenceEnd(this.targetArr, this.cursor, end);
+    return this.skip(this._pastJoin(stop, end) - this.cursor, "sentence");
+  }
+
+  /* Skip the rest of the paragraph the cursor is in. */
+  skipParagraph() {
+    if (this.finished) return 0;
+    const { end } = this.paragraphAt(this.cursor);
+    return this.skip(this._pastJoin(end, end) - this.cursor, "paragraph");
+  }
+
+  /* A skip that reaches the end of a paragraph takes the joining space
+     after it too, so the cursor lands on the next paragraph's first
+     letter. */
+  _pastJoin(stop, end) {
+    return stop >= end && end < this.targetArr.length ? end + 1 : stop;
+  }
+
+  /* What was skipped, for the card and the record: characters, and how
+     many sentences and paragraphs. */
+  skippedSummary() {
+    const out = { chars: 0, sentences: 0, paragraphs: 0, parts: 0 };
+    for (const k of this._skips || []) {
+      const len = Math.max(0, k.to - k.from);
+      if (!len) continue;
+      out.chars += len;
+      if (k.kind === "sentence") out.sentences++;
+      else if (k.kind === "paragraph") out.paragraphs++;
+      else out.parts++;
+    }
+    return out;
   }
 
   // The run-in-progress mark, refreshed at most every few seconds.
@@ -1089,7 +1254,9 @@ export class TypingEngine {
        streak days. A run that reaches its own end always counts, however
        short its text: a fast alphabet sprint is over in under five
        seconds and is exactly the run it was meant to be. */
-    if (!this.failed && this._stopped && (this.totalKeystrokes < MIN_COUNTED_KEYS || !(ms >= MIN_COUNTED_MS))) {
+    /* A run that reached its end by a skip is held to the same floor:
+       skipping to the end after two keys is not a run. */
+    if (!this.failed && (this._stopped || this._endedBySkip) && (this.totalKeystrokes < MIN_COUNTED_KEYS || !(ms >= MIN_COUNTED_MS))) {
       this.failed = { reason: "short", value: this.totalKeystrokes, min: MIN_COUNTED_KEYS };
     }
     if (this.failed) this.host.dataset.failed = this.failed.reason;
@@ -1129,7 +1296,12 @@ export class TypingEngine {
       wrongShift: this.oppositeShift ? this.wrongShift : null,
       shiftJudged: this.oppositeShift ? this.shiftJudged : null,
       duration: Math.round(this.duration / 1000),
-      target: this.target, typed: this.typed.map((t) => t ? t.ch : ""),
+      /* A skipped place reads as its own letter here, so nothing that
+         looks for mistakes in this list (the missed words) counts a
+         skipped word as one. `skipped` says what was skipped. */
+      target: this.target, typed: this.typed.map((t, i) => t ? (t.skipped ? this.targetArr[i] : t.ch) : ""),
+      skipped: this.skippedSummary(),
+      skippedSpans: (this._skips || []).filter((k) => k.to > k.from).map((k) => [k.from, k.to]),
       perWordWpm: this.perWordWpm.slice(),
       /* The append-only record of the session. Never persisted by
          session-recorder.js and never sent anywhere: the results card

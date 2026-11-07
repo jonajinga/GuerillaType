@@ -289,7 +289,7 @@ export async function mountSettings({ signal } = {}) {
     /* M7a look and feel. */
     "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
     /* Test behaviour card. */
-    "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
+    "difficulty", "confidenceMode", "indicateTypos", "quickRestart", "paragraphRestart",
     /* Delete on error: off, the letter, or the word (typing-engine.js). */
     "deleteOnError",
     /* What a screen reader hears during a test (a11y/test-reader.js). */
