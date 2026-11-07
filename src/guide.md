@@ -270,6 +270,12 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 Books are long. A chapter or two at a sitting is plenty.
 
+## Short stories
+
+The [short stories](/stories/) are {{ stories.length }} public-domain stories, each whole, from Poe and Chekhov to O. Henry and Katherine Mansfield. Search them by title or author, or keep one author or one length. A story is typed the way a book is: a page of six paragraphs at a time, with **Continue typing**, **Type this page** and your place kept paragraph by paragraph. A story in numbered parts keeps them, and the list above the page moves between them.
+
+Each story's page says where it first appeared and which edition its text is typed from, with a link. Stories are typed as their authors wrote them, so a few written a century ago use slurs or treat people with contempt; those carry a short content note at the top of their page.
+
 ## Quotes, idioms, parables and poems
 
 The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](/poetry/) pages list every one the site has, all in the public domain, with a search box and a Random button. Open an entry to read it whole.
@@ -393,7 +399,7 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills and games. The books, quotes, poems, idioms and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills and games. The books, short stories, quotes, poems, idioms and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
@@ -539,7 +545,7 @@ You can install the site as an app: in Chrome or Edge on a computer, with the in
 
 The [contact page](/contact/) is where you report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. It is one form: choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms straight to me, with no signup and no captcha, and an email address is asked for only if you want a reply.
 
-- **Suggest something to type:** a quote, a poem, an idiom, a parable, a book or a drill. Texts must be in the public domain.
+- **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
 - **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 
 Every list in the library has a "Suggest a..." button that opens the contact page at the matching choice, and "Send feedback" on the practice page opens it with your test filled in. Each message comes to my inbox, and nothing is published on its own: I check a suggestion's source before I add it, and I add a review or a note by hand, only if its writer asked me to.
@@ -577,7 +583,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
 
 ## Announcements
 

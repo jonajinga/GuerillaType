@@ -209,8 +209,8 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|snake|storm|story|tetris|hangman|memory|bigrams)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables)\/$/, "corpus"],
-  [/^\/(library|quotes|poetry|idioms|parables)\/[^/]+\/$/, "item"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/stats\/$/, "stats"],
   [/^\/settings\/$/, "settings"],
@@ -293,12 +293,16 @@ export default function (eleventyConfig) {
          wrote for a book that is now a draft is removed here: its file,
          its parts, its page and its link-preview card. With that, a
          draft's old address gets the not-found page however _site was
-         built before. */
+         built before. src/data/stories is published below, at
+         /data/books/, where the book reader and the practice page look;
+         not as itself too. */
       const bookFile = path.join(src, "books") + path.sep;
+      const storiesSrc = path.join(src, "stories");
       fs.cpSync(src, dest, {
         recursive: true,
         force: true,
-        filter: (from) => !(from.startsWith(bookFile) && DRAFT_SLUGS.has(path.basename(from, ".json")) && from.endsWith(".json")),
+        filter: (from) => from !== storiesSrc
+          && !(from.startsWith(bookFile) && DRAFT_SLUGS.has(path.basename(from, ".json")) && from.endsWith(".json")),
       });
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)), null, 2));
@@ -315,6 +319,38 @@ export default function (eleventyConfig) {
       for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* A short story is a one-chapter book, so the book reader and the
+       practice page's book mode read it from /data/books/<slug>.json and
+       /data/books/<slug>/, like any book. The import script and
+       scripts/check-short-stories.mjs refuse a slug a book already has. */
+    try {
+      const storiesDir = path.resolve("src/data/stories");
+      const booksOut = path.resolve("_site/data/books");
+      if (fs.existsSync(storiesDir)) {
+        fs.mkdirSync(booksOut, { recursive: true });
+        for (const f of fs.readdirSync(storiesDir)) {
+          if (f.endsWith(".json")) fs.copyFileSync(path.join(storiesDir, f), path.join(booksOut, f));
+        }
+        writeBookParts(storiesDir, booksOut);
+        /* Eleventy never deletes old output: a story taken off the list
+           would keep its page, its card and its files. */
+        const live = new Set(fs.readdirSync(storiesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
+        const pagesOut = path.resolve("_site/stories");
+        if (fs.existsSync(pagesOut)) {
+          for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
+            if (!d.isDirectory() || live.has(d.name)) continue;
+            fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
+            fs.rmSync(path.resolve("_site/og/story", `${d.name}.png`), { force: true });
+            if (!fs.existsSync(path.resolve("src/data/books", `${d.name}.json`))) {
+              fs.rmSync(path.join(booksOut, `${d.name}.json`), { force: true });
+              fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("[stories] failed:", e.message);
     }
     /* Each book's outline and its text in parts, so a book page on the
        practice page fetches one chapter's part, not the whole book

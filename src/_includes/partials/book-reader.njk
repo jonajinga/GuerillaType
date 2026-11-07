@@ -1,0 +1,458 @@
+{# The page of a library book or a short story: a header, the chapter
+   and page bar, the page itself and the reader script. Shared by
+   library-detail.njk (books) and story-detail.njk (short stories,
+   notes/short-stories.md); `book` is the book or story. A story is a
+   book of one chapter, or of one per numbered section, so only its
+   header differs: its length in words, where it first appeared, the
+   edition it is typed from, a content note when it has one, and no
+   chapter list when it has one chapter. #}
+{# Set like the other item pages (corpus-detail.css): a centered title,
+   one quiet line under it, one primary action and quiet icon buttons;
+   then a bar to choose the chapter and turn the page, and the page in
+   the reading face (the owner's request of 1 November 2026). #}
+<header class="book-header">
+  <h1 class="book-header__title">{{ book.title }}</h1>
+  {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
+  <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
+  {% if book.kind == "story" %}
+  {# A story's length in words, counted from its text by the import
+     script; where it first appeared; the edition it is typed from,
+     linked; and its content note, when it has one. #}
+  <p class="book-header__meta">{{ book.wordCount | num }} words · <strong id="book-progress">0%</strong> typed<span class="book-header__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-header__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {% if book.kind == "story" %}story{% else %}book{% endif %} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
+  {% if book.firstPublished %}<p class="book-header__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
+  <p class="book-header__meta book-header__credit">Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}. It is in the public domain.</p>
+  {% if book.note %}<p class="book-header__note"><strong>Content note:</strong> {{ book.note }}</p>{% endif %}
+  {% else %}
+  {# The book's length in characters is on the list of books.
+     The read mark (engine/reading.js) is in the line, [hidden] until the
+     script below reads the profile, in the same moment it writes the
+     share typed. #}
+  <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed<span class="book-header__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-header__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {% if book.kind == "story" %}story{% else %}book{% endif %} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
+  {# Where the text comes from. A book imported from Standard Ebooks carries
+     a source block (scripts/import-standard-ebooks.mjs): its translators,
+     the edition, and for a work taken out of one of their collections,
+     that collection's title. The rest are Project Gutenberg texts. #}
+  {% if book.source and book.source.name == "Standard Ebooks" %}
+  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title }}{% endif %}, which its makers dedicate to the public domain.</p>
+  {% else %}
+  <p class="book-header__meta book-header__credit">Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.</p>
+  {% endif %}
+  {% endif %}
+  <div class="book-header__actions">
+    <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
+    {# The reader (/read/, src/read.njk): the book a chapter at a time,
+       opened where it was left. A story opens there the same way. #}
+    <a class="btn btn--icon" id="book-read-link" href="/read/?book={{ book.slug }}" aria-label="Read" data-tip="Read it in the reader, {% if book.kind == "story" %}a part at a time{% else %}a chapter at a time{% endif %}, and type from any paragraph">{% inlineSvg "book-open-text" %}</a>
+    {# Wired by src/assets/js/share/share.js, which binds every
+       button[data-share] on every page. Data only here. #}
+    <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this {% if book.kind == "story" %}story{% else %}book{% endif %}"
+      data-share
+      data-share-title="{{ book.title }} by {{ book.author }}"
+      data-share-text="Type your way through {{ book.title }} by {{ book.author }} on GuerillaType."
+      data-share-url="{{ site.url }}{{ page.url }}"
+      data-share-image="{{ site.url }}/og/{% if book.kind == "story" %}story{% else %}book{% endif %}/{{ book.slug }}.png"
+      data-share-kind="book">{% inlineSvg "share-2" %}</button>
+    <button type="button" class="btn btn--icon" id="book-reset" aria-label="Reset progress" data-tip="Reset progress: take the typed mark off every paragraph">{% inlineSvg "eraser" %}</button>
+  </div>
+</header>
+
+<div class="book-reader" data-book="{{ book.slug }}">
+  <nav class="book-reader__nav" aria-label="Chapters and pages">
+    <label class="visually-hidden" for="book-chapter-select">Chapter</label>
+    {# A story in one part has no list to choose from. The reader
+       script still reads the select, so it is hidden, not gone. #}
+    <select id="book-chapter-select" class="book-reader__chapter-select"{% if book.kind == "story" and book.chapters.length == 1 %} hidden{% endif %}>
+      {% for ch in book.chapters %}
+      {# A story's parts are named by their own numerals ("IV"), so the
+         list does not number them a second time. #}
+      <option value="{{ loop.index0 }}">{% if book.kind == "story" and ch.title %}{{ ch.title }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}{% endif %}</option>
+      {% endfor %}
+    </select>
+    {% set firstPages = book | bookFirstPageCount %}
+    <div class="book-reader__pager">
+      <button type="button" class="btn btn--icon" id="book-prev-page" aria-label="Previous page" data-tip="Previous page" disabled>{% inlineSvg "chevron-left" %}</button>
+      <span class="book-reader__page" id="book-page-label">Page 1 of {{ firstPages }}</span>
+      <button type="button" class="btn btn--icon" id="book-next-page" aria-label="Next page" data-tip="Next page"{% if book.chapters.length == 1 and firstPages == 1 %} disabled{% endif %}>{% inlineSvg "chevron-right" %}</button>
+    </div>
+  </nav>
+
+  {# The first page is in the HTML, so it shows before any script runs
+     and search engines read it. The script paints the same paragraphs
+     over it, with their buttons, so nothing moves. #}
+  <article class="book-reader__page-content" id="book-page-content" aria-live="polite">
+    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title }}</h2>
+    {% for p in book | bookFirstPage %}
+    <div class="book-reader__para-wrap">
+      <p class="book-reader__para">{{ p.text | escape | replace("\n", "<br>") | safe }}</p>
+    </div>
+    {% endfor %}
+  </article>
+
+  <footer class="book-reader__footer">
+    <button type="button" class="btn" id="book-type-page">Type this page</button>
+    <button type="button" class="btn btn--icon" id="book-reset-page" hidden aria-label="Reset this page" data-tip="Reset this page: take the typed mark off its paragraphs. The rest of the book keeps its marks.">{% inlineSvg "eraser" %}</button>
+    <span class="book-reader__hint">Or click a paragraph to type just that one.</span>
+  </footer>
+  {# What a paragraph's button says beyond its own text, for a screen
+     reader: the text is the button's name, so the book can be read. #}
+  <p class="visually-hidden" id="book-para-to-type">Press Enter to type this paragraph.</p>
+  <p class="visually-hidden" id="book-para-typed">Typed. Press Enter to type it again.</p>
+</div>
+
+<script type="module">
+  import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
+  import { bookStructureSig, pageOf } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
+  import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+
+  /* Render a public-domain book like TypeLit: chapter dropdown,
+     paginated paragraph view, click-to-type per paragraph, "type this
+     page" sequential CTA. State syncs to URL hash for shareable
+     deep-links and resume. Per-paragraph progress lives on the
+     active profile under bookProgress[slug].typed["ch:pid"]. */
+
+  /* The page holds each chapter's title and paragraph count, and the
+     text of the first chapter's opening pages (eleventy.config.js,
+     bookShellJson). The whole text is fetched from the file the
+     practice page uses, the first time a reader goes past that. */
+  const BOOK = {{ book | bookShellJson | safe }};
+  const CHAPTERS = BOOK.chapters;
+  // bookStructureSig reads a chapter's title and paragraph count only.
+  const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
+  const slug = BOOK.slug;
+
+  let fullChapters = null;
+  let loading = null;
+  let loadFailed = false;
+  let bookChanged = false;
+  function loadBook() {
+    if (fullChapters) return Promise.resolve(fullChapters);
+    if (!loading) {
+      loading = fetch(`/data/books/${encodeURIComponent(slug)}.json`, { cache: "default" })
+        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+        .then((b) => {
+          /* A page and a book file from different builds would put the
+             marks on the wrong paragraphs, so the reader says so and
+             asks for a reload rather than guess. */
+          if (bookStructureSig(b.chapters) !== BOOK_SIG) { bookChanged = true; throw new Error("structure changed"); }
+          fullChapters = b.chapters;
+          loadFailed = false;
+          return fullChapters;
+        })
+        .catch((e) => { loading = null; loadFailed = true; throw e; });
+    }
+    return loading;
+  }
+  // Start the fetch as soon as a reader shows they may need it.
+  const warm = () => { loadBook().catch(() => {}); };
+
+  const profile = getActive();
+  let prog = (profile.bookProgress || {})[slug] || { typed: {}, lastChapter: 0, lastParagraphId: null };
+
+  /* Progress is keyed "chapterIndex:paragraphId". If this book has been
+     re-split since those marks were saved, both halves of every key now
+     mean something else, and the page would cheerfully show paragraphs
+     as typed that were never typed. Wrong marks are worse than no
+     marks, so drop them and record the structure they belong to.
+     Progress saved before fingerprints existed carries no sig and
+     cannot be checked, so it is dropped once. */
+  if (prog.sig !== BOOK_SIG) {
+    const had = Object.keys(prog.typed || {}).length;
+    prog = { typed: {}, lastChapter: 0, lastParagraphId: null, sig: BOOK_SIG };
+    if (had) {
+      updateActive((p) => {
+        p.bookProgress = p.bookProgress || {};
+        p.bookProgress[slug] = { typed: {}, lastChapter: 0, lastParagraphId: null, sig: BOOK_SIG };
+        return p;
+      });
+    }
+  }
+
+  const chSel = document.getElementById("book-chapter-select");
+  const pageLabel = document.getElementById("book-page-label");
+  const content = document.getElementById("book-page-content");
+  const prevBtn = document.getElementById("book-prev-page");
+  const nextBtn = document.getElementById("book-next-page");
+  const typeBtn = document.getElementById("book-type-page");
+  const resetPageBtn = document.getElementById("book-reset-page");
+  const resumeBtn = document.getElementById("book-resume");
+  const resetBtn = document.getElementById("book-reset");
+  const progressEl = document.getElementById("book-progress");
+
+  let chapterIx = 0;
+  let pageIx = 0;
+
+  /* A chapter's pages are cut by length; the outline says where each
+     starts (engine/book-structure.js, pageStarts). */
+  function pagesIn(ch) {
+    return Math.max(1, (ch.pages || [0]).length);
+  }
+  function pageRange(ch, pIx) {
+    const starts = ch.pages || [0];
+    return [starts[pIx] || 0, pIx + 1 < starts.length ? starts[pIx + 1] : ch.n];
+  }
+  /* The paragraphs of one page, or null while their text is not here. */
+  function paragraphsForPage(chIx, pIx) {
+    const ch = CHAPTERS[chIx];
+    if (!ch) return [];
+    const [from, to] = pageRange(ch, pIx);
+    if (fullChapters) return fullChapters[chIx].paragraphs.slice(from, to);
+    if (chIx === 0 && (to <= BOOK.first.length || BOOK.first.length >= ch.n)) {
+      return BOOK.first.slice(from, to).map((text, i) => ({ id: `p${from + i}`, text }));
+    }
+    return null;
+  }
+  function pageIsHere(chIx, pIx) { return paragraphsForPage(chIx, pIx) !== null; }
+  function isTyped(chIx, pid) {
+    return !!(prog.typed && prog.typed[`${chIx}:${pid}`]);
+  }
+  function totalProgress() {
+    const total = CHAPTERS.reduce((n, c) => n + c.n, 0);
+    const done = Object.keys(prog.typed || {}).length;
+    return total > 0 ? Math.round((done / total) * 100) : 0;
+  }
+
+  function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
+
+  function paint() {
+    const ch = CHAPTERS[chapterIx];
+    if (!ch) return;
+    const pages = pagesIn(ch);
+    if (pageIx >= pages) pageIx = pages - 1;
+    if (pageIx < 0) pageIx = 0;
+    pageLabel.textContent = `Page ${pageIx + 1} of ${pages}`;
+    prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
+    nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
+    progressEl.textContent = `${totalProgress()}%`;
+    location.hash = `ch=${chapterIx}&page=${pageIx}`;
+
+    const paras = paragraphsForPage(chapterIx, pageIx);
+    if (!paras) {
+      if (resetPageBtn) resetPageBtn.hidden = true;
+      const want = `${chapterIx}:${pageIx}`;
+      const status = bookChanged
+        ? `<p class="book-reader__status">This book has changed since the page was opened. <button type="button" class="btn btn--small" data-book-reload>Reload the page</button></p>`
+        : loadFailed
+          ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
+          : `<p class="book-reader__status">Loading this chapter.</p>`;
+      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>${status}`;
+      const reload = content.querySelector("[data-book-reload]");
+      if (reload) reload.addEventListener("click", () => location.reload());
+      const retry = content.querySelector("[data-book-retry]");
+      if (retry) retry.addEventListener("click", () => { loadFailed = false; paint(); });
+      if (!loadFailed && !bookChanged) {
+        // Repaint when the text arrives, unless the reader has moved on.
+        loadBook().then(() => { if (`${chapterIx}:${pageIx}` === want) paint(); })
+          .catch(() => { if (`${chapterIx}:${pageIx}` === want) paint(); });
+      }
+      return;
+    }
+    content.innerHTML = `
+      <h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>
+      ${paras.map((p) => {
+        const typed = isTyped(chapterIx, p.id);
+        return `
+        <div class="book-reader__para-wrap${typed ? " is-typed" : ""}">
+          ${typed ? `<span class="book-reader__tick" aria-hidden="true">${icon("check")}</span>` : ""}
+          <p class="book-reader__para${typed ? " is-typed" : ""}"
+             data-pid="${escape(p.id)}"
+             tabindex="0"
+             role="button"
+             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${escape(p.text)}</p>
+          ${typed ? `
+            <button type="button" class="btn btn--icon book-reader__para-reset"
+              data-pid-reset="${escape(p.id)}"
+              aria-label="Reset this paragraph"
+              data-tip="Reset this paragraph: take its typed mark off">${icon("eraser")}</button>` : ""}
+        </div>`;
+      }).join("")}
+    `;
+    content.querySelectorAll(".book-reader__para").forEach((el) => {
+      el.addEventListener("click", () => goType(el.dataset.pid));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goType(el.dataset.pid); }
+      });
+    });
+    content.querySelectorAll(".book-reader__para-reset").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const pid = el.dataset.pidReset;
+        resetParagraph(pid);
+      });
+    });
+    // Show the "Reset page" button only when at least one paragraph
+    // on the visible page has been typed -- otherwise it's a no-op.
+    if (resetPageBtn) {
+      const anyTyped = paras.some((p) => isTyped(chapterIx, p.id));
+      resetPageBtn.hidden = !anyTyped;
+    }
+  }
+
+  function goType(pid) {
+    // Single-paragraph navigation (used when a user clicks one
+    // paragraph specifically).
+    window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${chapterIx}&p=${encodeURIComponent(pid)}`;
+  }
+
+  function resetParagraph(pid) {
+    const key = `${chapterIx}:${pid}`;
+    if (!prog.typed || !prog.typed[key]) return;
+    updateActive((p) => {
+      if (p.bookProgress && p.bookProgress[slug] && p.bookProgress[slug].typed) {
+        delete p.bookProgress[slug].typed[key];
+      }
+      // So the paragraph stays un-marked on the person's other devices.
+      return markReset(p, `book:${slug}:${key}`);
+    });
+    if (prog.typed) delete prog.typed[key];
+    paint();
+  }
+
+  async function resetCurrentPage() {
+    const paras = paragraphsForPage(chapterIx, pageIx) || [];
+    const keys = paras
+      .map((p) => `${chapterIx}:${p.id}`)
+      .filter((k) => prog.typed && prog.typed[k]);
+    if (!keys.length) return;
+    const ok = await confirmModal({
+      title: "Reset this page?",
+      message: `This takes the typed mark off ${keys.length} paragraph${keys.length === 1 ? "" : "s"} on this page. The rest of the book keeps its marks.`,
+      confirmLabel: "Reset page",
+      danger: true,
+    });
+    if (!ok) return;
+    updateActive((p) => {
+      if (p.bookProgress && p.bookProgress[slug] && p.bookProgress[slug].typed) {
+        for (const k of keys) delete p.bookProgress[slug].typed[k];
+      }
+      for (const k of keys) markReset(p, `book:${slug}:${k}`);
+      return p;
+    });
+    for (const k of keys) delete prog.typed[k];
+    paint();
+  }
+
+  function typePage() {
+    // Whole-page mode: concatenate all paragraphs on the current page
+    // into one typing target. Practice-boot reads ?page=N and joins.
+    window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${chapterIx}&page=${pageIx}`;
+  }
+
+  function nextPage() {
+    const ch = CHAPTERS[chapterIx];
+    if (pageIx < pagesIn(ch) - 1) { pageIx++; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (chapterIx < CHAPTERS.length - 1) {
+      chapterIx++; pageIx = 0; chSel.value = String(chapterIx);
+      paint(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+  function prevPage() {
+    if (pageIx > 0) { pageIx--; paint(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (chapterIx > 0) {
+      chapterIx--;
+      pageIx = pagesIn(CHAPTERS[chapterIx]) - 1;
+      chSel.value = String(chapterIx);
+      paint(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  chSel.addEventListener("change", () => {
+    chapterIx = parseInt(chSel.value, 10) || 0;
+    pageIx = 0;
+    paint();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  nextBtn.addEventListener("click", nextPage);
+  chSel.addEventListener("focus", warm);
+  chSel.addEventListener("pointerdown", warm);
+  // Warm the fetch when the next page is one the page does not hold.
+  nextBtn.addEventListener("pointerenter", () => {
+    const last = pageIx >= pagesIn(CHAPTERS[chapterIx]) - 1;
+    if (!pageIsHere(last ? chapterIx + 1 : chapterIx, last ? 0 : pageIx + 1)) warm();
+  });
+  prevBtn.addEventListener("click", prevPage);
+  typeBtn.addEventListener("click", typePage);
+  if (resetPageBtn) resetPageBtn.addEventListener("click", resetCurrentPage);
+  resumeBtn.addEventListener("click", () => {
+    // Find the first un-typed paragraph and drop the user straight
+    // into a typing session for that page. If the book is finished,
+    // start a fresh pass from chapter 0 page 0.
+    let targetCh = 0, targetPage = 0;
+    let found = false;
+    for (let c = 0; c < CHAPTERS.length && !found; c++) {
+      for (let i = 0; i < CHAPTERS[c].n; i++) {
+        if (!isTyped(c, `p${i}`)) {
+          targetCh = c;
+          targetPage = pageOf(CHAPTERS[c].pages || [0], i);
+          found = true;
+          break;
+        }
+      }
+    }
+    window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${targetCh}&page=${targetPage}`;
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", async () => {
+      const ok = await confirmModal({
+        title: "Reset your progress in this book?",
+        message: `This takes the typed mark off every paragraph of "${BOOK.title}". Your place in the reader and the read mark stay. It cannot be undone.`,
+        confirmLabel: "Reset progress",
+        danger: true,
+      });
+      if (!ok) return;
+      updateActive((p) => {
+        if (p.bookProgress && p.bookProgress[slug]) {
+          p.bookProgress[slug] = { typed: {}, lastChapter: 0, lastParagraphId: null };
+        }
+        /* And the spot where a page was left (engine/resume-spot.js):
+           a reset that kept the cursor half way down a page would not
+           be one. */
+        if (p.resume) for (const k of Object.keys(p.resume)) if (k.startsWith(`b:${slug}:`)) delete p.resume[k];
+        return markReset(p, `book:${slug}`);
+      });
+      // Wipe the in-memory copy so the next paint reflects the cleared state.
+      prog.typed = {};
+      prog.lastChapter = 0;
+      prog.lastParagraphId = null;
+      paint();
+    });
+  }
+
+  // Keyboard nav: ← / → flip pages.
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "ArrowLeft") prevPage();
+    if (e.key === "ArrowRight") nextPage();
+  });
+
+  // Initial state from URL hash.
+  function readHash() {
+    const m = location.hash.match(/ch=(\d+).*page=(\d+)/);
+    if (m) { chapterIx = parseInt(m[1], 10) || 0; pageIx = parseInt(m[2], 10) || 0; }
+    else if (prog.lastChapter != null) {
+      chapterIx = prog.lastChapter;
+    }
+    chSel.value = String(chapterIx);
+  }
+  readHash();
+  paint();
+
+  /* The read mark: the book read to the end of its last chapter in the
+     reader, apart from typed. Its eraser takes it off, and the place in
+     the reader with it. */
+  const readMark = document.getElementById("book-read");
+  if (readMark && isRead(null, "book", slug)) readMark.hidden = false;
+  const readClear = document.getElementById("book-read-clear");
+  if (readClear) {
+    readClear.addEventListener("click", () => {
+      clearRead("book", slug);
+      readMark.hidden = true;
+      toast("The read mark is off.");
+      document.getElementById("book-read-link").focus();
+    });
+  }
+</script>

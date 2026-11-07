@@ -192,6 +192,20 @@ if (!existsSync(bookFile)) {
   chk((book.get("og:title") || "").length > 0, "book og:title", String(book.get("og:title")));
 }
 
+// ── F2. a short story's page ────────────────────────────────────────
+console.log("\nF2. a short story's page");
+
+const storyFile = join(SITE, "stories", "the-gift-of-the-magi", "index.html");
+if (!existsSync(storyFile)) {
+  chk(false, "story page built", storyFile);
+} else {
+  const story = metaMap(readFileSync(storyFile, "utf8"));
+  chk(story.get("og:image") === "https://guerillatype.com/og/story/the-gift-of-the-magi.png" || /\/og\/story\/the-gift-of-the-magi\.png$/.test(story.get("og:image") || ""), "story og:image is its own card", String(story.get("og:image")));
+  chk(existsSync(localPath(story.get("og:image") || "") || ""), "story og:image file exists");
+  chk((story.get("twitter:image") || "") === (story.get("og:image") || ""), "story twitter:image", String(story.get("twitter:image")));
+  chk(/Gift of the Magi/.test(story.get("og:title") || ""), "story og:title", String(story.get("og:title")));
+}
+
 // ── G. no page anywhere still offers an SVG ─────────────────────────
 console.log("\nG. the whole site");
 
