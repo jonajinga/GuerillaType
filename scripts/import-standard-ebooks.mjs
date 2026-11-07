@@ -55,17 +55,14 @@
      <i>, <em>, <b>,       the tags go, the words stay
        <abbr>, small caps
 
-   TYPOGRAPHY: typeable() below flattens it (em dash "--", en dash "-",
-   straight quotes, "...") for cutting paragraphs and checking words;
-   the paragraphs are then set as literature, with real dashes and
-   curly quotes (scripts/lib/typeset.mjs setChapters), which the plain
-   keys type (engine/plain-keys.js). */
+   TYPOGRAPHY, made typeable (the site-wide rule in
+   engine/import-parsers.js: em dash "--", en dash "-", straight quotes,
+   "..."): see typeable() below. */
 
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { genreFromSE } from "./lib/book-facts.mjs";
-import { setChapters } from "./lib/typeset.mjs";
 
 /* ── A small XML reader ────────────────────────────────────────────────
    Standard Ebooks' sources are well-formed XHTML (their linter enforces
@@ -482,14 +479,6 @@ export function importBook(dir, { slug, only, title, author } = {}) {
     year: null,
     chapters: kept.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text })) })),
   };
-  /* Literature keeps its real dashes and curly quotes, and the plain key
-     types them (the owner's decision of 7 November 2026, after the
-     style review; engine/plain-keys.js). The paragraphs are cut and the
-     words checked on the typeable() text above, so the cuts, and a
-     reader's marks with them, are what they were; the paragraphs are
-     set last (scripts/lib/typeset.mjs setChapters). Titles stay as
-     they are: they are the book's fingerprint. */
-  setChapters(book.chapters, { speakers: carry.speakers ? [...carry.speakers] : [] });
   book.chapterCount = book.chapters.length;
   book.paragraphCount = book.chapters.reduce((n, c) => n + c.paragraphs.length, 0);
   book.charCount = book.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0);
@@ -561,9 +550,7 @@ function sourceWords(dir, only) {
 export function bookWords(book) {
   const names = ((book.source && book.source.speakers) || []).map((n) => `${n}. `).sort((x, y) => y.length - x.length);
   const bare = (t) => { for (const n of names) if (t.startsWith(n)) return t.slice(n.length); return t; };
-  /* Read through typeable(), so a speaker set with a curly apostrophe
-     ("HARRIS’S. ", scripts/lib/typeset.mjs) is still known by name. */
-  return wordsOf(book.chapters.map((c) => c.paragraphs.map((p) => bare(typeable(p.text))).join(" ")).join(" "));
+  return wordsOf(book.chapters.map((c) => c.paragraphs.map((p) => bare(p.text)).join(" ")).join(" "));
 }
 
 /* Walk two word lists; on a mismatch, find the nearest point where five

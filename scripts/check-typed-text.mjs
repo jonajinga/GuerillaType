@@ -26,7 +26,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { typesetProse, realDashes, smartQuotes, openingCaps, chapterOpening, typedOk } from "./lib/typeset.mjs";
+import { typesetProse, realDashes, smartQuotes, openingCaps, typedOk } from "./lib/typeset.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 let pass = 0, fail = 0;
@@ -89,9 +89,7 @@ console.log("\n## C. The live books");
         /* The symbols a book really holds (£, °, the Gold-Bug's daggers)
            are pinned and explained by check-typeable-census. */
         if (bad.length < 50) bad.push(...offenses(`${slug} ${ci}:${p.id}`, p.text, { typed: false }));
-        /* A speaker's name before a speech in a play is not a
-           printer's capitals (chapterOpening). */
-        if (pi === 0 && chapterOpening(p.text, (b.source && b.source.speakers) || []) !== p.text) caps.push(`${slug} ${ci}`);
+        if (pi === 0 && openingCaps(p.text) !== p.text) caps.push(`${slug} ${ci}`);
       }
     }
   }

@@ -35,7 +35,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
 
-- Books, short stories, poems, quotes, parables and idioms show real em dashes and curly quotation marks and apostrophes, as their authors wrote them. A book also gets back the accented letters of its Project Gutenberg file wherever the same paragraph is there. This replaces the "--" the books and stories were typed with until now; no paragraph is added, removed or split, so the marks of typed paragraphs stay.
+- Books, poems, quotes, parables and idioms show their real em and en dashes, curly quotation marks and apostrophes, and their accented letters, as their authors wrote them. In the live books that is about 37,000 em dashes and 1,500 accented letters, put back from their Project Gutenberg files wherever those had them.
 - Each is typed with the key you already use: a hyphen for a dash, ' and " for curly quotes, and in a library text the plain letter for an accented one (the accented key works too). One key is still one character, so speed and accuracy count as before. Typing "--" for a dash is fine: the second hyphen is set aside.
 - Your own texts keep their dashes and curly quotes too, and type them the same way.
 - Verse keeps its lines in lessons and quotes, as it always did in poems: The Raven, The Road Not Taken and Song of Myself are typed line by line, each line with its capital.

@@ -40,9 +40,7 @@
    scripts/import-standard-ebooks.mjs (importBook), one file at a time.
    A Project Gutenberg story goes through the same typeable() and the
    same rules: the transcriber's _italics_ marks dropped, an em dash
-   "--", straight quotes, "...", a letter's accent off it (for cutting
-   and the word check; every story's paragraphs are then set with real
-   dashes and curly quotes, scripts/lib/typeset.mjs), the word a
+   "--", straight quotes, "...", a letter's accent off it, the word a
    printer set in capitals to open a story or a section in ordinary
    case, a paragraph over 500 characters cut at a sentence end, and a
    line that is only a Roman numeral opening a new section. The words
@@ -56,7 +54,6 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { importBook, typeable as seTypeable } from "./import-standard-ebooks.mjs";
-import { setChapters } from "./lib/typeset.mjs";
 
 const MANIFEST = "scripts/lib/short-stories.json";
 const TEXTS = "src/content/stories";
@@ -287,16 +284,11 @@ export function seChapters(xhtml, s) {
   }
 }
 
-/* A curly apostrophe joins a word as a straight one does ("don’t"). */
-const countWords = (t) => (String(t).match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+const countWords = (t) => (String(t).match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g) || []).length;
 
 export function storyJson(s, sourceText) {
   const raw = s.se ? seChapters(sourceText, s) : pgChapters(sourceText, s.pg.skip || 0, !!s.pg.capsSections);
   const chapters = raw.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text })) }));
-  /* Set as literature last, as importBook sets a Standard Ebooks story:
-     real dashes and curly quotes, which the plain keys type, over the
-     paragraphs cut from the typeable text (scripts/lib/typeset.mjs). */
-  setChapters(chapters);
   const all = chapters.flatMap((c) => c.paragraphs.map((p) => p.text));
   const out = {
     slug: s.slug,
