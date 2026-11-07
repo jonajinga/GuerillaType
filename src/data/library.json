@@ -7,8 +7,8 @@
     "pubYear": -458,
     "genre": "play",
     "chapterCount": 1,
-    "paragraphCount": 346,
-    "charCount": 81664
+    "paragraphCount": 344,
+    "charCount": 81586
   },
   {
     "slug": "the-eumenides",
@@ -19,7 +19,7 @@
     "genre": "play",
     "chapterCount": 1,
     "paragraphCount": 222,
-    "charCount": 50354
+    "charCount": 50299
   },
   {
     "slug": "the-libation-bearers",
@@ -29,8 +29,8 @@
     "pubYear": -458,
     "genre": "play",
     "chapterCount": 1,
-    "paragraphCount": 261,
-    "charCount": 52708
+    "paragraphCount": 259,
+    "charCount": 52665
   },
   {
     "slug": "aesops-fables",
@@ -40,8 +40,8 @@
     "pubYear": -600,
     "genre": "fables",
     "chapterCount": 284,
-    "paragraphCount": 612,
-    "charCount": 187551
+    "paragraphCount": 617,
+    "charCount": 187529
   },
   {
     "slug": "mysterious-affair-styles",
@@ -52,7 +52,7 @@
     "genre": "mystery",
     "chapterCount": 13,
     "paragraphCount": 2630,
-    "charCount": 314553
+    "charCount": 314014
   },
   {
     "slug": "secret-adversary",
@@ -62,8 +62,8 @@
     "pubYear": 1922,
     "genre": "mystery",
     "chapterCount": 29,
-    "paragraphCount": 3341,
-    "charCount": 417074
+    "paragraphCount": 3340,
+    "charCount": 416405
   },
   {
     "slug": "federalist-papers",
@@ -73,8 +73,8 @@
     "pubYear": 1788,
     "genre": "essay",
     "chapterCount": 85,
-    "paragraphCount": 3379,
-    "charCount": 1120454
+    "paragraphCount": 3360,
+    "charCount": 1120374
   },
   {
     "slug": "black-tulip",
@@ -85,7 +85,7 @@
     "genre": "fiction",
     "chapterCount": 33,
     "paragraphCount": 2857,
-    "charCount": 403438
+    "charCount": 403093
   },
   {
     "slug": "count-of-monte-cristo",
@@ -95,8 +95,8 @@
     "pubYear": 1844,
     "genre": "adventure",
     "chapterCount": 117,
-    "paragraphCount": 15831,
-    "charCount": 2580407
+    "paragraphCount": 15818,
+    "charCount": 2577900
   },
   {
     "slug": "man-iron-mask",
@@ -106,8 +106,8 @@
     "pubYear": 1847,
     "genre": "adventure",
     "chapterCount": 90,
-    "paragraphCount": 8867,
-    "charCount": 1339949
+    "paragraphCount": 8855,
+    "charCount": 1338580
   },
   {
     "slug": "three-musketeers",
@@ -117,8 +117,8 @@
     "pubYear": 1844,
     "genre": "adventure",
     "chapterCount": 67,
-    "paragraphCount": 8525,
-    "charCount": 1267112
+    "paragraphCount": 8523,
+    "charCount": 1266246
   },
   {
     "slug": "vicomte-bragelonne",
@@ -128,8 +128,8 @@
     "pubYear": 1847,
     "genre": "adventure",
     "chapterCount": 269,
-    "paragraphCount": 27109,
-    "charCount": 3984443
+    "paragraphCount": 27085,
+    "charCount": 3980783
   },
   {
     "slug": "twenty-years-after",
@@ -139,8 +139,8 @@
     "pubYear": 1845,
     "genre": "adventure",
     "chapterCount": 90,
-    "paragraphCount": 10346,
-    "charCount": 1338110
+    "paragraphCount": 10341,
+    "charCount": 1337124
   },
   {
     "slug": "penguin-island",
@@ -150,8 +150,8 @@
     "pubYear": 1908,
     "genre": "fiction",
     "chapterCount": 69,
-    "paragraphCount": 1930,
-    "charCount": 460589
+    "paragraphCount": 1929,
+    "charCount": 460547
   },
   {
     "slug": "black-beauty",
@@ -161,8 +161,8 @@
     "pubYear": 1877,
     "genre": "children",
     "chapterCount": 49,
-    "paragraphCount": 1174,
-    "charCount": 298288
+    "paragraphCount": 1172,
+    "charCount": 298186
   },
   {
     "slug": "beowulf",
@@ -173,7 +173,7 @@
     "genre": "poetry",
     "chapterCount": 43,
     "paragraphCount": 325,
-    "charCount": 145979
+    "charCount": 145961
   },
   {
     "slug": "prisoner-of-zenda",
@@ -183,8 +183,8 @@
     "pubYear": 1894,
     "genre": "adventure",
     "chapterCount": 22,
-    "paragraphCount": 1923,
-    "charCount": 282819
+    "paragraphCount": 1921,
+    "charCount": 282403
   },
   {
     "slug": "seagull-chekhov",
@@ -195,7 +195,7 @@
     "genre": "play",
     "chapterCount": 4,
     "paragraphCount": 746,
-    "charCount": 100962
+    "charCount": 100885
   },
   {
     "slug": "uncle-vanya",
@@ -206,7 +206,7 @@
     "genre": "play",
     "chapterCount": 4,
     "paragraphCount": 660,
-    "charCount": 90855
+    "charCount": 90748
   },
   {
     "slug": "nicomachean-ethics",
@@ -216,8 +216,8 @@
     "pubYear": -340,
     "genre": "philosophy",
     "chapterCount": 116,
-    "paragraphCount": 1786,
-    "charCount": 498164
+    "paragraphCount": 1783,
+    "charCount": 497942
   },
   {
     "slug": "poetics",
@@ -239,7 +239,7 @@
     "genre": "mystery",
     "chapterCount": 14,
     "paragraphCount": 1024,
-    "charCount": 235939
+    "charCount": 235830
   },
   {
     "slug": "sherlock-his-last-bow",
@@ -250,7 +250,7 @@
     "genre": "mystery",
     "chapterCount": 9,
     "paragraphCount": 1665,
-    "charCount": 319121
+    "charCount": 318906
   },
   {
     "slug": "sherlock-holmes",
@@ -260,8 +260,8 @@
     "pubYear": 1892,
     "genre": "mystery",
     "chapterCount": 14,
-    "paragraphCount": 2974,
-    "charCount": 555395
+    "paragraphCount": 2975,
+    "charCount": 555202
   },
   {
     "slug": "hound-of-the-baskervilles",
@@ -272,7 +272,7 @@
     "genre": "mystery",
     "chapterCount": 15,
     "paragraphCount": 1726,
-    "charCount": 313875
+    "charCount": 313718
   },
   {
     "slug": "the-lost-world",
@@ -282,8 +282,8 @@
     "pubYear": 1912,
     "genre": "fantasy",
     "chapterCount": 16,
-    "paragraphCount": 1681,
-    "charCount": 414640
+    "paragraphCount": 1676,
+    "charCount": 414295
   },
   {
     "slug": "memoirs-sherlock-holmes",
@@ -293,8 +293,8 @@
     "pubYear": 1893,
     "genre": "mystery",
     "chapterCount": 12,
-    "paragraphCount": 2610,
-    "charCount": 509288
+    "paragraphCount": 2609,
+    "charCount": 509114
   },
   {
     "slug": "return-of-sherlock-holmes",
@@ -304,8 +304,8 @@
     "pubYear": 1905,
     "genre": "mystery",
     "chapterCount": 13,
-    "paragraphCount": 3067,
-    "charCount": 602025
+    "paragraphCount": 3065,
+    "charCount": 601610
   },
   {
     "slug": "sign-of-four",
@@ -315,8 +315,8 @@
     "pubYear": 1890,
     "genre": "mystery",
     "chapterCount": 12,
-    "paragraphCount": 974,
-    "charCount": 229110
+    "paragraphCount": 976,
+    "charCount": 228979
   },
   {
     "slug": "valley-of-fear",
@@ -327,7 +327,7 @@
     "genre": "mystery",
     "chapterCount": 15,
     "paragraphCount": 1692,
-    "charCount": 308213
+    "charCount": 307942
   },
   {
     "slug": "scarlet-pimpernel",
@@ -337,8 +337,8 @@
     "pubYear": 1905,
     "genre": "adventure",
     "chapterCount": 31,
-    "paragraphCount": 2267,
-    "charCount": 477706
+    "paragraphCount": 2263,
+    "charCount": 477095
   },
   {
     "slug": "up-from-slavery",
@@ -348,8 +348,8 @@
     "pubYear": 1901,
     "genre": "autobiography",
     "chapterCount": 17,
-    "paragraphCount": 1175,
-    "charCount": 399766
+    "paragraphCount": 1173,
+    "charCount": 399610
   },
   {
     "slug": "penrod",
@@ -381,8 +381,8 @@
     "pubYear": 1918,
     "genre": "fiction",
     "chapterCount": 35,
-    "paragraphCount": 2770,
-    "charCount": 558447
+    "paragraphCount": 2774,
+    "charCount": 557248
   },
   {
     "slug": "dracula",
@@ -392,8 +392,8 @@
     "pubYear": 1897,
     "genre": "gothic",
     "chapterCount": 28,
-    "paragraphCount": 3023,
-    "charCount": 829168
+    "paragraphCount": 3025,
+    "charCount": 827730
   },
   {
     "slug": "pinocchio",
@@ -403,8 +403,8 @@
     "pubYear": 1883,
     "genre": "children",
     "chapterCount": 36,
-    "paragraphCount": 1726,
-    "charCount": 218208
+    "paragraphCount": 1725,
+    "charCount": 218102
   },
   {
     "slug": "tales-from-shakespeare",
@@ -436,8 +436,8 @@
     "pubYear": 1859,
     "genre": "science",
     "chapterCount": 99,
-    "paragraphCount": 3003,
-    "charCount": 1122770
+    "paragraphCount": 2995,
+    "charCount": 1122458
   },
   {
     "slug": "a-christmas-carol",
@@ -447,8 +447,8 @@
     "pubYear": 1843,
     "genre": "fiction",
     "chapterCount": 5,
-    "paragraphCount": 804,
-    "charCount": 155956
+    "paragraphCount": 803,
+    "charCount": 155867
   },
   {
     "slug": "a-tale-of-two-cities",
@@ -458,8 +458,8 @@
     "pubYear": 1859,
     "genre": "fiction",
     "chapterCount": 45,
-    "paragraphCount": 3768,
-    "charCount": 746422
+    "paragraphCount": 3767,
+    "charCount": 745697
   },
   {
     "slug": "barnaby-rudge",
@@ -469,8 +469,8 @@
     "pubYear": 1841,
     "genre": "fiction",
     "chapterCount": 82,
-    "paragraphCount": 5649,
-    "charCount": 1400197
+    "paragraphCount": 5646,
+    "charCount": 1397850
   },
   {
     "slug": "bleak-house",
@@ -480,8 +480,8 @@
     "pubYear": 1853,
     "genre": "fiction",
     "chapterCount": 67,
-    "paragraphCount": 8570,
-    "charCount": 1915662
+    "paragraphCount": 8544,
+    "charCount": 1913513
   },
   {
     "slug": "david-copperfield",
@@ -491,8 +491,8 @@
     "pubYear": 1850,
     "genre": "fiction",
     "chapterCount": 64,
-    "paragraphCount": 8527,
-    "charCount": 1909278
+    "paragraphCount": 8520,
+    "charCount": 1906902
   },
   {
     "slug": "dombey-and-son",
@@ -502,8 +502,8 @@
     "pubYear": 1848,
     "genre": "fiction",
     "chapterCount": 62,
-    "paragraphCount": 8424,
-    "charCount": 1943590
+    "paragraphCount": 8406,
+    "charCount": 1941265
   },
   {
     "slug": "great-expectations",
@@ -513,8 +513,8 @@
     "pubYear": 1861,
     "genre": "fiction",
     "chapterCount": 59,
-    "paragraphCount": 4581,
-    "charCount": 983400
+    "paragraphCount": 4564,
+    "charCount": 982267
   },
   {
     "slug": "hard-times",
@@ -524,8 +524,8 @@
     "pubYear": 1854,
     "genre": "fiction",
     "chapterCount": 37,
-    "paragraphCount": 2569,
-    "charCount": 565859
+    "paragraphCount": 2561,
+    "charCount": 565260
   },
   {
     "slug": "little-dorrit",
@@ -535,8 +535,8 @@
     "pubYear": 1857,
     "genre": "fiction",
     "chapterCount": 70,
-    "paragraphCount": 7985,
-    "charCount": 1858167
+    "paragraphCount": 7961,
+    "charCount": 1855810
   },
   {
     "slug": "martin-chuzzlewit",
@@ -546,8 +546,8 @@
     "pubYear": 1843,
     "genre": "fiction",
     "chapterCount": 54,
-    "paragraphCount": 8447,
-    "charCount": 1858301
+    "paragraphCount": 8434,
+    "charCount": 1856987
   },
   {
     "slug": "nicholas-nickleby",
@@ -557,8 +557,8 @@
     "pubYear": 1839,
     "genre": "fiction",
     "chapterCount": 65,
-    "paragraphCount": 8384,
-    "charCount": 1820390
+    "paragraphCount": 8365,
+    "charCount": 1818134
   },
   {
     "slug": "oliver-twist",
@@ -568,8 +568,8 @@
     "pubYear": 1838,
     "genre": "fiction",
     "chapterCount": 53,
-    "paragraphCount": 4275,
-    "charCount": 874460
+    "paragraphCount": 4266,
+    "charCount": 873752
   },
   {
     "slug": "our-mutual-friend",
@@ -579,8 +579,8 @@
     "pubYear": 1865,
     "genre": "fiction",
     "chapterCount": 67,
-    "paragraphCount": 9436,
-    "charCount": 1787154
+    "paragraphCount": 9408,
+    "charCount": 1785454
   },
   {
     "slug": "old-curiosity-shop",
@@ -590,8 +590,8 @@
     "pubYear": 1841,
     "genre": "fiction",
     "chapterCount": 73,
-    "paragraphCount": 4919,
-    "charCount": 1205049
+    "paragraphCount": 4907,
+    "charCount": 1203358
   },
   {
     "slug": "pickwick-papers",
@@ -601,19 +601,19 @@
     "pubYear": 1836,
     "genre": "fiction",
     "chapterCount": 57,
-    "paragraphCount": 8998,
-    "charCount": 1715332
+    "paragraphCount": 8963,
+    "charCount": 1712709
   },
   {
     "slug": "jane-eyre",
     "title": "Jane Eyre",
-    "author": "Charlotte Bronte",
+    "author": "Charlotte Brontë",
     "year": "1847",
     "pubYear": 1847,
     "genre": "fiction",
     "chapterCount": 38,
-    "paragraphCount": 4860,
-    "charCount": 1007699
+    "paragraphCount": 4849,
+    "charCount": 1005604
   },
   {
     "slug": "the-yellow-wallpaper",
@@ -624,7 +624,7 @@
     "genre": "fiction",
     "chapterCount": 1,
     "paragraphCount": 270,
-    "charCount": 31020
+    "charCount": 30959
   },
   {
     "slug": "doctor-faustus-marlowe",
@@ -635,7 +635,7 @@
     "genre": "play",
     "chapterCount": 17,
     "paragraphCount": 574,
-    "charCount": 69469
+    "charCount": 69416
   },
   {
     "slug": "moll-flanders",
@@ -645,8 +645,8 @@
     "pubYear": 1722,
     "genre": "fiction",
     "chapterCount": 1,
-    "paragraphCount": 1959,
-    "charCount": 690728
+    "paragraphCount": 1912,
+    "charCount": 690543
   },
   {
     "slug": "robinson-crusoe",
@@ -656,8 +656,8 @@
     "pubYear": 1719,
     "genre": "adventure",
     "chapterCount": 20,
-    "paragraphCount": 1599,
-    "charCount": 617313
+    "paragraphCount": 1577,
+    "charCount": 616990
   },
   {
     "slug": "howards-end",
@@ -667,8 +667,8 @@
     "pubYear": 1910,
     "genre": "fiction",
     "chapterCount": 44,
-    "paragraphCount": 3589,
-    "charCount": 604954
+    "paragraphCount": 3591,
+    "charCount": 603840
   },
   {
     "slug": "where-angels-fear",
@@ -678,8 +678,8 @@
     "pubYear": 1905,
     "genre": "fiction",
     "chapterCount": 10,
-    "paragraphCount": 1467,
-    "charCount": 272312
+    "paragraphCount": 1469,
+    "charCount": 271808
   },
   {
     "slug": "railway-children",
@@ -690,7 +690,7 @@
     "genre": "children",
     "chapterCount": 14,
     "paragraphCount": 2224,
-    "charCount": 319617
+    "charCount": 318994
   },
   {
     "slug": "short-stories-poe",
@@ -700,8 +700,8 @@
     "pubYear": 1832,
     "genre": "scifi",
     "chapterCount": 66,
-    "paragraphCount": 5862,
-    "charCount": 1752496
+    "paragraphCount": 5834,
+    "charCount": 1747695
   },
   {
     "slug": "spoon-river-anthology",
@@ -711,8 +711,8 @@
     "pubYear": 1916,
     "genre": "poetry",
     "chapterCount": 246,
-    "paragraphCount": 679,
-    "charCount": 200684
+    "paragraphCount": 678,
+    "charCount": 200406
   },
   {
     "slug": "princess-of-mars",
@@ -722,19 +722,19 @@
     "pubYear": 1917,
     "genre": "fantasy",
     "chapterCount": 28,
-    "paragraphCount": 1270,
-    "charCount": 359151
+    "paragraphCount": 1271,
+    "charCount": 359116
   },
   {
     "slug": "at-earths-core",
-    "title": "At the Earth's Core",
+    "title": "At the Earth’s Core",
     "author": "Edgar Rice Burroughs",
     "year": "1914",
     "pubYear": 1914,
     "genre": "scifi",
     "chapterCount": 16,
-    "paragraphCount": 955,
-    "charCount": 266016
+    "paragraphCount": 954,
+    "charCount": 265709
   },
   {
     "slug": "tarzan-of-the-apes",
@@ -744,8 +744,8 @@
     "pubYear": 1914,
     "genre": "adventure",
     "chapterCount": 28,
-    "paragraphCount": 2674,
-    "charCount": 473228
+    "paragraphCount": 2673,
+    "charCount": 472861
   },
   {
     "slug": "beasts-of-tarzan",
@@ -755,8 +755,8 @@
     "pubYear": 1916,
     "genre": "adventure",
     "chapterCount": 21,
-    "paragraphCount": 1494,
-    "charCount": 347579
+    "paragraphCount": 1492,
+    "charCount": 347379
   },
   {
     "slug": "gods-of-mars",
@@ -766,8 +766,8 @@
     "pubYear": 1918,
     "genre": "fantasy",
     "chapterCount": 22,
-    "paragraphCount": 1895,
-    "charCount": 437852
+    "paragraphCount": 1894,
+    "charCount": 437676
   },
   {
     "slug": "land-time-forgot",
@@ -777,8 +777,8 @@
     "pubYear": 1918,
     "genre": "scifi",
     "chapterCount": 22,
-    "paragraphCount": 2038,
-    "charCount": 601594
+    "paragraphCount": 2036,
+    "charCount": 601044
   },
   {
     "slug": "return-of-tarzan",
@@ -788,8 +788,8 @@
     "pubYear": 1915,
     "genre": "adventure",
     "chapterCount": 26,
-    "paragraphCount": 1967,
-    "charCount": 487973
+    "paragraphCount": 1965,
+    "charCount": 487469
   },
   {
     "slug": "warlord-mars",
@@ -799,8 +799,8 @@
     "pubYear": 1919,
     "genre": "fantasy",
     "chapterCount": 16,
-    "paragraphCount": 1340,
-    "charCount": 308074
+    "paragraphCount": 1339,
+    "charCount": 307877
   },
   {
     "slug": "ethan-frome",
@@ -810,8 +810,8 @@
     "pubYear": 1911,
     "genre": "fiction",
     "chapterCount": 11,
-    "paragraphCount": 880,
-    "charCount": 186655
+    "paragraphCount": 878,
+    "charCount": 186535
   },
   {
     "slug": "age-of-innocence",
@@ -821,8 +821,8 @@
     "pubYear": 1920,
     "genre": "fiction",
     "chapterCount": 34,
-    "paragraphCount": 2467,
-    "charCount": 572103
+    "paragraphCount": 2462,
+    "charCount": 571246
   },
   {
     "slug": "house-of-mirth",
@@ -832,8 +832,8 @@
     "pubYear": 1905,
     "genre": "fiction",
     "chapterCount": 29,
-    "paragraphCount": 2626,
-    "charCount": 724802
+    "paragraphCount": 2624,
+    "charCount": 723482
   },
   {
     "slug": "pollyanna",
@@ -843,8 +843,8 @@
     "pubYear": 1913,
     "genre": "children",
     "chapterCount": 32,
-    "paragraphCount": 2009,
-    "charCount": 307983
+    "paragraphCount": 2007,
+    "charCount": 306763
   },
   {
     "slug": "therese-raquin",
@@ -860,13 +860,13 @@
   {
     "slug": "wuthering-heights",
     "title": "Wuthering Heights",
-    "author": "Emily Bronte",
+    "author": "Emily Brontë",
     "year": "1847",
     "pubYear": 1847,
     "genre": "gothic",
     "chapterCount": 34,
-    "paragraphCount": 2524,
-    "charCount": 640298
+    "paragraphCount": 2517,
+    "charCount": 639599
   },
   {
     "slug": "riddle-of-sands",
@@ -876,8 +876,8 @@
     "pubYear": 1903,
     "genre": "fiction",
     "chapterCount": 29,
-    "paragraphCount": 2551,
-    "charCount": 592673
+    "paragraphCount": 2552,
+    "charCount": 591866
   },
   {
     "slug": "evelina",
@@ -887,8 +887,8 @@
     "pubYear": 1778,
     "genre": "fiction",
     "chapterCount": 84,
-    "paragraphCount": 3980,
-    "charCount": 838454
+    "paragraphCount": 3968,
+    "charCount": 836648
   },
   {
     "slug": "the-good-soldier",
@@ -898,8 +898,8 @@
     "pubYear": 1915,
     "genre": "fiction",
     "chapterCount": 19,
-    "paragraphCount": 1311,
-    "charCount": 408801
+    "paragraphCount": 1310,
+    "charCount": 408083
   },
   {
     "slug": "little-princess",
@@ -909,8 +909,8 @@
     "pubYear": 1905,
     "genre": "children",
     "chapterCount": 19,
-    "paragraphCount": 1921,
-    "charCount": 357807
+    "paragraphCount": 1919,
+    "charCount": 357187
   },
   {
     "slug": "little-lord-fauntleroy",
@@ -920,8 +920,8 @@
     "pubYear": 1886,
     "genre": "children",
     "chapterCount": 15,
-    "paragraphCount": 1470,
-    "charCount": 311349
+    "paragraphCount": 1469,
+    "charCount": 311010
   },
   {
     "slug": "the-secret-garden",
@@ -932,7 +932,7 @@
     "genre": "children",
     "chapterCount": 27,
     "paragraphCount": 2344,
-    "charCount": 422613
+    "charCount": 422128
   },
   {
     "slug": "metamorphosis",
@@ -953,8 +953,8 @@
     "pubYear": 1845,
     "genre": "autobiography",
     "chapterCount": 11,
-    "paragraphCount": 474,
-    "charCount": 184805
+    "paragraphCount": 475,
+    "charCount": 184632
   },
   {
     "slug": "beyond-good-and-evil",
@@ -964,8 +964,8 @@
     "pubYear": 1886,
     "genre": "philosophy",
     "chapterCount": 300,
-    "paragraphCount": 1050,
-    "charCount": 372511
+    "paragraphCount": 1007,
+    "charCount": 371422
   },
   {
     "slug": "thus-spoke-zarathustra",
@@ -975,8 +975,8 @@
     "pubYear": 1883,
     "genre": "philosophy",
     "chapterCount": 177,
-    "paragraphCount": 3535,
-    "charCount": 502975
+    "paragraphCount": 3534,
+    "charCount": 501068
   },
   {
     "slug": "crime-and-punishment",
@@ -986,8 +986,8 @@
     "pubYear": 1866,
     "genre": "fiction",
     "chapterCount": 41,
-    "paragraphCount": 5105,
-    "charCount": 1121367
+    "paragraphCount": 5102,
+    "charCount": 1120666
   },
   {
     "slug": "demons",
@@ -997,8 +997,8 @@
     "pubYear": 1873,
     "genre": "fiction",
     "chapterCount": 106,
-    "paragraphCount": 6619,
-    "charCount": 1418330
+    "paragraphCount": 6618,
+    "charCount": 1417647
   },
   {
     "slug": "notes-from-underground",
@@ -1008,8 +1008,8 @@
     "pubYear": 1864,
     "genre": "fiction",
     "chapterCount": 22,
-    "paragraphCount": 857,
-    "charCount": 237098
+    "paragraphCount": 854,
+    "charCount": 236915
   },
   {
     "slug": "brothers-karamazov",
@@ -1019,8 +1019,8 @@
     "pubYear": 1880,
     "genre": "fiction",
     "chapterCount": 96,
-    "paragraphCount": 8038,
-    "charCount": 1912112
+    "paragraphCount": 8060,
+    "charCount": 1910864
   },
   {
     "slug": "the-idiot",
@@ -1030,8 +1030,8 @@
     "pubYear": 1868,
     "genre": "fiction",
     "chapterCount": 50,
-    "paragraphCount": 6258,
-    "charCount": 1336619
+    "paragraphCount": 6253,
+    "charCount": 1333791
   },
   {
     "slug": "innocence-father-brown",
@@ -1041,8 +1041,8 @@
     "pubYear": 1911,
     "genre": "mystery",
     "chapterCount": 12,
-    "paragraphCount": 1843,
-    "charCount": 436034
+    "paragraphCount": 1844,
+    "charCount": 435800
   },
   {
     "slug": "man-who-was-thursday",
@@ -1052,8 +1052,8 @@
     "pubYear": 1908,
     "genre": "fiction",
     "chapterCount": 15,
-    "paragraphCount": 1509,
-    "charCount": 314336
+    "paragraphCount": 1508,
+    "charCount": 314127
   },
   {
     "slug": "phantom-of-opera",
@@ -1063,8 +1063,8 @@
     "pubYear": 1910,
     "genre": "mystery",
     "chapterCount": 28,
-    "paragraphCount": 2628,
-    "charCount": 449303
+    "paragraphCount": 2629,
+    "charCount": 449152
   },
   {
     "slug": "canterbury-tales",
@@ -1074,8 +1074,8 @@
     "pubYear": 1400,
     "genre": "poetry",
     "chapterCount": 56,
-    "paragraphCount": 2084,
-    "charCount": 783151
+    "paragraphCount": 2077,
+    "charCount": 783023
   },
   {
     "slug": "arms-and-the-man",
@@ -1086,7 +1086,7 @@
     "genre": "play",
     "chapterCount": 3,
     "paragraphCount": 834,
-    "charCount": 129697
+    "charCount": 129517
   },
   {
     "slug": "caesar-cleopatra",
@@ -1108,7 +1108,7 @@
     "genre": "play",
     "chapterCount": 3,
     "paragraphCount": 1449,
-    "charCount": 185528
+    "charCount": 185415
   },
   {
     "slug": "man-and-superman",
@@ -1118,19 +1118,19 @@
     "pubYear": 1904,
     "genre": "play",
     "chapterCount": 4,
-    "paragraphCount": 1997,
-    "charCount": 314763
+    "paragraphCount": 1996,
+    "charCount": 314545
   },
   {
     "slug": "mrs-warrens-profession",
-    "title": "Mrs. Warren's Profession",
+    "title": "Mrs. Warren’s Profession",
     "author": "George Bernard Shaw",
     "year": "1898",
     "pubYear": 1898,
     "genre": "play",
     "chapterCount": 4,
     "paragraphCount": 820,
-    "charCount": 132970
+    "charCount": 132820
   },
   {
     "slug": "pygmalion",
@@ -1141,7 +1141,7 @@
     "genre": "play",
     "chapterCount": 6,
     "paragraphCount": 1219,
-    "charCount": 177785
+    "charCount": 177615
   },
   {
     "slug": "adam-bede",
@@ -1152,7 +1152,7 @@
     "genre": "fiction",
     "chapterCount": 55,
     "paragraphCount": 3896,
-    "charCount": 1146321
+    "charCount": 1144851
   },
   {
     "slug": "middlemarch",
@@ -1162,8 +1162,8 @@
     "pubYear": 1871,
     "genre": "fiction",
     "chapterCount": 87,
-    "paragraphCount": 6549,
-    "charCount": 1762848
+    "paragraphCount": 6525,
+    "charCount": 1760495
   },
   {
     "slug": "silas-marner",
@@ -1173,8 +1173,8 @@
     "pubYear": 1861,
     "genre": "fiction",
     "chapterCount": 22,
-    "paragraphCount": 1306,
-    "charCount": 389581
+    "paragraphCount": 1299,
+    "charCount": 389025
   },
   {
     "slug": "mill-on-the-floss",
@@ -1184,8 +1184,8 @@
     "pubYear": 1860,
     "genre": "fiction",
     "chapterCount": 59,
-    "paragraphCount": 4198,
-    "charCount": 1129261
+    "paragraphCount": 4182,
+    "charCount": 1127779
   },
   {
     "slug": "princess-and-goblin",
@@ -1196,7 +1196,7 @@
     "genre": "children",
     "chapterCount": 32,
     "paragraphCount": 1456,
-    "charCount": 268726
+    "charCount": 268432
   },
   {
     "slug": "madame-bovary",
@@ -1206,8 +1206,8 @@
     "pubYear": 1856,
     "genre": "fiction",
     "chapterCount": 35,
-    "paragraphCount": 3213,
-    "charCount": 643447
+    "paragraphCount": 3208,
+    "charCount": 642965
   },
   {
     "slug": "country-of-blind-wells",
@@ -1217,8 +1217,8 @@
     "pubYear": 1894,
     "genre": "scifi",
     "chapterCount": 89,
-    "paragraphCount": 6936,
-    "charCount": 1674091
+    "paragraphCount": 6929,
+    "charCount": 1671479
   },
   {
     "slug": "first-men-moon",
@@ -1228,8 +1228,8 @@
     "pubYear": 1901,
     "genre": "scifi",
     "chapterCount": 26,
-    "paragraphCount": 1785,
-    "charCount": 374060
+    "paragraphCount": 1783,
+    "charCount": 373546
   },
   {
     "slug": "food-of-the-gods",
@@ -1240,7 +1240,7 @@
     "genre": "scifi",
     "chapterCount": 62,
     "paragraphCount": 2186,
-    "charCount": 418606
+    "charCount": 417689
   },
   {
     "slug": "invisible-man",
@@ -1250,8 +1250,8 @@
     "pubYear": 1897,
     "genre": "scifi",
     "chapterCount": 29,
-    "paragraphCount": 1319,
-    "charCount": 268322
+    "paragraphCount": 1316,
+    "charCount": 267849
   },
   {
     "slug": "doctor-moreau",
@@ -1261,8 +1261,8 @@
     "pubYear": 1896,
     "genre": "scifi",
     "chapterCount": 22,
-    "paragraphCount": 961,
-    "charCount": 235112
+    "paragraphCount": 962,
+    "charCount": 234837
   },
   {
     "slug": "the-time-machine",
@@ -1273,7 +1273,7 @@
     "genre": "fiction",
     "chapterCount": 13,
     "paragraphCount": 559,
-    "charCount": 177734
+    "charCount": 177557
   },
   {
     "slug": "war-of-the-worlds",
@@ -1283,8 +1283,8 @@
     "pubYear": 1898,
     "genre": "fiction",
     "chapterCount": 27,
-    "paragraphCount": 1209,
-    "charCount": 333433
+    "paragraphCount": 1210,
+    "charCount": 333137
   },
   {
     "slug": "tono-bungay",
@@ -1295,7 +1295,7 @@
     "genre": "fiction",
     "chapterCount": 96,
     "paragraphCount": 3455,
-    "charCount": 745557
+    "charCount": 744177
   },
   {
     "slug": "when-sleeper-wakes",
@@ -1306,7 +1306,7 @@
     "genre": "fiction",
     "chapterCount": 24,
     "paragraphCount": 2124,
-    "charCount": 466889
+    "charCount": 466088
   },
   {
     "slug": "mountains-of-madness",
@@ -1316,8 +1316,8 @@
     "pubYear": 1936,
     "genre": "scifi",
     "chapterCount": 12,
-    "paragraphCount": 733,
-    "charCount": 239540
+    "paragraphCount": 732,
+    "charCount": 239083
   },
   {
     "slug": "the-call-of-cthulhu",
@@ -1328,18 +1328,18 @@
     "genre": "gothic",
     "chapterCount": 4,
     "paragraphCount": 201,
-    "charCount": 69339
+    "charCount": 69302
   },
   {
     "slug": "dolls-house",
-    "title": "A Doll's House",
+    "title": "A Doll’s House",
     "author": "Henrik Ibsen",
     "year": "1879",
     "pubYear": 1879,
     "genre": "play",
     "chapterCount": 3,
     "paragraphCount": 1350,
-    "charCount": 139089
+    "charCount": 138624
   },
   {
     "slug": "hedda-gabler",
@@ -1350,7 +1350,7 @@
     "genre": "play",
     "chapterCount": 4,
     "paragraphCount": 1721,
-    "charCount": 144240
+    "charCount": 143367
   },
   {
     "slug": "civil-disobedience",
@@ -1361,7 +1361,7 @@
     "genre": "essay",
     "chapterCount": 1,
     "paragraphCount": 141,
-    "charCount": 51074
+    "charCount": 51031
   },
   {
     "slug": "walden",
@@ -1371,8 +1371,8 @@
     "pubYear": 1854,
     "genre": "essay",
     "chapterCount": 18,
-    "paragraphCount": 1628,
-    "charCount": 576639
+    "paragraphCount": 1624,
+    "charCount": 576197
   },
   {
     "slug": "tom-jones",
@@ -1382,8 +1382,8 @@
     "pubYear": 1749,
     "genre": "fiction",
     "chapterCount": 226,
-    "paragraphCount": 5620,
-    "charCount": 1909141
+    "paragraphCount": 5526,
+    "charCount": 1906988
   },
   {
     "slug": "daisy-miller",
@@ -1394,7 +1394,7 @@
     "genre": "fiction",
     "chapterCount": 2,
     "paragraphCount": 652,
-    "charCount": 121061
+    "charCount": 120926
   },
   {
     "slug": "roderick-hudson",
@@ -1405,7 +1405,7 @@
     "genre": "fiction",
     "chapterCount": 13,
     "paragraphCount": 3199,
-    "charCount": 730833
+    "charCount": 730297
   },
   {
     "slug": "ambassadors",
@@ -1415,8 +1415,8 @@
     "pubYear": 1903,
     "genre": "fiction",
     "chapterCount": 36,
-    "paragraphCount": 3815,
-    "charCount": 856837
+    "paragraphCount": 3810,
+    "charCount": 854211
   },
   {
     "slug": "golden-bowl",
@@ -1426,8 +1426,8 @@
     "pubYear": 1904,
     "genre": "fiction",
     "chapterCount": 42,
-    "paragraphCount": 4360,
-    "charCount": 1150172
+    "paragraphCount": 4341,
+    "charCount": 1146776
   },
   {
     "slug": "portrait-of-a-lady",
@@ -1437,8 +1437,8 @@
     "pubYear": 1881,
     "genre": "fiction",
     "chapterCount": 55,
-    "paragraphCount": 6007,
-    "charCount": 1235746
+    "paragraphCount": 6008,
+    "charCount": 1234016
   },
   {
     "slug": "turn-of-the-screw",
@@ -1448,8 +1448,8 @@
     "pubYear": 1898,
     "genre": "gothic",
     "chapterCount": 25,
-    "paragraphCount": 1093,
-    "charCount": 226422
+    "paragraphCount": 1092,
+    "charCount": 225784
   },
   {
     "slug": "wings-of-dove",
@@ -1459,8 +1459,8 @@
     "pubYear": 1902,
     "genre": "fiction",
     "chapterCount": 37,
-    "paragraphCount": 4080,
-    "charCount": 1019010
+    "paragraphCount": 4068,
+    "charCount": 1016094
   },
   {
     "slug": "washington-square",
@@ -1470,8 +1470,8 @@
     "pubYear": 1880,
     "genre": "fiction",
     "chapterCount": 35,
-    "paragraphCount": 1884,
-    "charCount": 351015
+    "paragraphCount": 1882,
+    "charCount": 350477
   },
   {
     "slug": "what-maisie-knew",
@@ -1492,8 +1492,8 @@
     "pubYear": 1853,
     "genre": "fiction",
     "chapterCount": 1,
-    "paragraphCount": 351,
-    "charCount": 81282
+    "paragraphCount": 349,
+    "charCount": 81152
   },
   {
     "slug": "billy-budd",
@@ -1503,8 +1503,8 @@
     "pubYear": 1853,
     "genre": "stories",
     "chapterCount": 29,
-    "paragraphCount": 557,
-    "charCount": 178736
+    "paragraphCount": 554,
+    "charCount": 178603
   },
   {
     "slug": "moby-dick",
@@ -1514,8 +1514,8 @@
     "pubYear": 1851,
     "genre": "adventure",
     "chapterCount": 136,
-    "paragraphCount": 3970,
-    "charCount": 1167948
+    "paragraphCount": 3968,
+    "charCount": 1166336
   },
   {
     "slug": "typee",
@@ -1525,8 +1525,8 @@
     "pubYear": 1846,
     "genre": "adventure",
     "chapterCount": 35,
-    "paragraphCount": 1844,
-    "charCount": 609499
+    "paragraphCount": 1839,
+    "charCount": 608922
   },
   {
     "slug": "herodotus-histories",
@@ -1536,8 +1536,8 @@
     "pubYear": -430,
     "genre": "nonfiction",
     "chapterCount": 9,
-    "paragraphCount": 4010,
-    "charCount": 1550348
+    "paragraphCount": 3932,
+    "charCount": 1549901
   },
   {
     "slug": "the-iliad",
@@ -1547,8 +1547,8 @@
     "pubYear": -800,
     "genre": "poetry",
     "chapterCount": 24,
-    "paragraphCount": 2402,
-    "charCount": 841213
+    "paragraphCount": 2396,
+    "charCount": 839646
   },
   {
     "slug": "the-odyssey",
@@ -1559,18 +1559,18 @@
     "genre": "poetry",
     "chapterCount": 24,
     "paragraphCount": 1921,
-    "charCount": 641239
+    "charCount": 640145
   },
   {
     "slug": "eugenie-grandet",
-    "title": "Eugenie Grandet",
-    "author": "Honore de Balzac",
+    "title": "Eugénie Grandet",
+    "author": "Honoré de Balzac",
     "year": "1833",
     "pubYear": 1833,
     "genre": "fiction",
     "chapterCount": 1,
-    "paragraphCount": 1908,
-    "charCount": 415208
+    "paragraphCount": 1907,
+    "charCount": 414949
   },
   {
     "slug": "fathers-and-sons",
@@ -1580,8 +1580,8 @@
     "pubYear": 1862,
     "genre": "fiction",
     "chapterCount": 28,
-    "paragraphCount": 2239,
-    "charCount": 401162
+    "paragraphCount": 2237,
+    "charCount": 400812
   },
   {
     "slug": "peter-pan",
@@ -1591,8 +1591,8 @@
     "pubYear": 1906,
     "genre": "children",
     "chapterCount": 17,
-    "paragraphCount": 1770,
-    "charCount": 250547
+    "paragraphCount": 1769,
+    "charCount": 250471
   },
   {
     "slug": "werther",
@@ -1602,8 +1602,8 @@
     "pubYear": 1774,
     "genre": "fiction",
     "chapterCount": 3,
-    "paragraphCount": 767,
-    "charCount": 232914
+    "paragraphCount": 768,
+    "charCount": 232628
   },
   {
     "slug": "john-barleycorn",
@@ -1625,7 +1625,7 @@
     "genre": "fiction",
     "chapterCount": 46,
     "paragraphCount": 3094,
-    "charCount": 762908
+    "charCount": 762232
   },
   {
     "slug": "call-of-the-wild",
@@ -1636,7 +1636,7 @@
     "genre": "adventure",
     "chapterCount": 7,
     "paragraphCount": 553,
-    "charCount": 173962
+    "charCount": 173921
   },
   {
     "slug": "the-iron-heel",
@@ -1646,8 +1646,8 @@
     "pubYear": 1908,
     "genre": "fiction",
     "chapterCount": 25,
-    "paragraphCount": 1660,
-    "charCount": 422034
+    "paragraphCount": 1661,
+    "charCount": 421839
   },
   {
     "slug": "sea-wolf",
@@ -1657,8 +1657,8 @@
     "pubYear": 1904,
     "genre": "adventure",
     "chapterCount": 39,
-    "paragraphCount": 2587,
-    "charCount": 568445
+    "paragraphCount": 2586,
+    "charCount": 568090
   },
   {
     "slug": "star-rover",
@@ -1679,8 +1679,8 @@
     "pubYear": 1906,
     "genre": "adventure",
     "chapterCount": 25,
-    "paragraphCount": 1456,
-    "charCount": 393307
+    "paragraphCount": 1455,
+    "charCount": 393182
   },
   {
     "slug": "last-of-the-mohicans",
@@ -1690,8 +1690,8 @@
     "pubYear": 1826,
     "genre": "adventure",
     "chapterCount": 33,
-    "paragraphCount": 3056,
-    "charCount": 822213
+    "paragraphCount": 3051,
+    "charCount": 822035
   },
   {
     "slug": "portrait-artist",
@@ -1702,7 +1702,7 @@
     "genre": "fiction",
     "chapterCount": 5,
     "paragraphCount": 2542,
-    "charCount": 458077
+    "charCount": 456898
   },
   {
     "slug": "dubliners",
@@ -1713,7 +1713,7 @@
     "genre": "stories",
     "chapterCount": 15,
     "paragraphCount": 1989,
-    "charCount": 365641
+    "charCount": 365532
   },
   {
     "slug": "ulysses",
@@ -1724,7 +1724,7 @@
     "genre": "fiction",
     "chapterCount": 18,
     "paragraphCount": 8209,
-    "charCount": 1494245
+    "charCount": 1491892
   },
   {
     "slug": "emma",
@@ -1734,8 +1734,8 @@
     "pubYear": 1815,
     "genre": "fiction",
     "chapterCount": 55,
-    "paragraphCount": 3074,
-    "charCount": 874889
+    "paragraphCount": 3068,
+    "charCount": 871782
   },
   {
     "slug": "mansfield-park",
@@ -1745,8 +1745,8 @@
     "pubYear": 1814,
     "genre": "fiction",
     "chapterCount": 48,
-    "paragraphCount": 2789,
-    "charCount": 876692
+    "paragraphCount": 2774,
+    "charCount": 876280
   },
   {
     "slug": "northanger-abbey",
@@ -1756,8 +1756,8 @@
     "pubYear": 1817,
     "genre": "fiction",
     "chapterCount": 31,
-    "paragraphCount": 1561,
-    "charCount": 428880
+    "paragraphCount": 1551,
+    "charCount": 428464
   },
   {
     "slug": "persuasion",
@@ -1767,8 +1767,8 @@
     "pubYear": 1817,
     "genre": "fiction",
     "chapterCount": 24,
-    "paragraphCount": 1474,
-    "charCount": 462143
+    "paragraphCount": 1472,
+    "charCount": 461992
   },
   {
     "slug": "pride-and-prejudice",
@@ -1778,8 +1778,8 @@
     "pubYear": 1813,
     "genre": "fiction",
     "chapterCount": 61,
-    "paragraphCount": 2631,
-    "charCount": 679098
+    "paragraphCount": 2629,
+    "charCount": 678526
   },
   {
     "slug": "sense-and-sensibility",
@@ -1789,8 +1789,8 @@
     "pubYear": 1811,
     "genre": "fiction",
     "chapterCount": 50,
-    "paragraphCount": 2464,
-    "charCount": 663985
+    "paragraphCount": 2458,
+    "charCount": 663283
   },
   {
     "slug": "three-men-in-boat",
@@ -1800,8 +1800,8 @@
     "pubYear": 1889,
     "genre": "travel",
     "chapterCount": 19,
-    "paragraphCount": 1554,
-    "charCount": 352902
+    "paragraphCount": 1553,
+    "charCount": 352388
   },
   {
     "slug": "faust",
@@ -1822,8 +1822,8 @@
     "pubYear": 1881,
     "genre": "children",
     "chapterCount": 23,
-    "paragraphCount": 1375,
-    "charCount": 268803
+    "paragraphCount": 1374,
+    "charCount": 268769
   },
   {
     "slug": "39-steps",
@@ -1834,7 +1834,7 @@
     "genre": "adventure",
     "chapterCount": 10,
     "paragraphCount": 853,
-    "charCount": 211427
+    "charCount": 211311
   },
   {
     "slug": "paradise-lost",
@@ -1845,7 +1845,7 @@
     "genre": "poetry",
     "chapterCount": 12,
     "paragraphCount": 1193,
-    "charCount": 469175
+    "charCount": 468995
   },
   {
     "slug": "on-liberty-mill",
@@ -1855,8 +1855,8 @@
     "pubYear": 1859,
     "genre": "philosophy",
     "chapterCount": 5,
-    "paragraphCount": 726,
-    "charCount": 272908
+    "paragraphCount": 725,
+    "charCount": 272834
   },
   {
     "slug": "a-modest-proposal",
@@ -1871,14 +1871,14 @@
   },
   {
     "slug": "gullivers-travels",
-    "title": "Gulliver's Travels",
+    "title": "Gulliver’s Travels",
     "author": "Jonathan Swift",
     "year": "1727",
     "pubYear": 1726,
     "genre": "fiction",
     "chapterCount": 39,
-    "paragraphCount": 1564,
-    "charCount": 562023
+    "paragraphCount": 1516,
+    "charCount": 562060
   },
   {
     "slug": "heart-of-darkness",
@@ -1888,8 +1888,8 @@
     "pubYear": 1899,
     "genre": "fiction",
     "chapterCount": 3,
-    "paragraphCount": 571,
-    "charCount": 209589
+    "paragraphCount": 576,
+    "charCount": 208960
   },
   {
     "slug": "lord-jim",
@@ -1899,8 +1899,8 @@
     "pubYear": 1900,
     "genre": "fiction",
     "chapterCount": 45,
-    "paragraphCount": 1929,
-    "charCount": 701162
+    "paragraphCount": 1953,
+    "charCount": 699664
   },
   {
     "slug": "secret-agent",
@@ -1910,8 +1910,8 @@
     "pubYear": 1907,
     "genre": "fiction",
     "chapterCount": 13,
-    "paragraphCount": 2126,
-    "charCount": 513839
+    "paragraphCount": 2128,
+    "charCount": 513350
   },
   {
     "slug": "typhoon",
@@ -1921,8 +1921,8 @@
     "pubYear": 1896,
     "genre": "stories",
     "chapterCount": 6,
-    "paragraphCount": 669,
-    "charCount": 164374
+    "paragraphCount": 668,
+    "charCount": 164165
   },
   {
     "slug": "around-the-world-eighty-days",
@@ -1933,7 +1933,7 @@
     "genre": "adventure",
     "chapterCount": 37,
     "paragraphCount": 1919,
-    "charCount": 361060
+    "charCount": 360870
   },
   {
     "slug": "five-weeks-balloon",
@@ -1944,7 +1944,7 @@
     "genre": "adventure",
     "chapterCount": 44,
     "paragraphCount": 2894,
-    "charCount": 515428
+    "charCount": 514781
   },
   {
     "slug": "earth-to-moon",
@@ -1955,7 +1955,7 @@
     "genre": "fiction",
     "chapterCount": 28,
     "paragraphCount": 1371,
-    "charCount": 295507
+    "charCount": 295302
   },
   {
     "slug": "journey-center-earth",
@@ -1966,7 +1966,7 @@
     "genre": "scifi",
     "chapterCount": 45,
     "paragraphCount": 2343,
-    "charCount": 399998
+    "charCount": 399898
   },
   {
     "slug": "mysterious-island",
@@ -1977,7 +1977,7 @@
     "genre": "fiction",
     "chapterCount": 62,
     "paragraphCount": 4817,
-    "charCount": 913917
+    "charCount": 912931
   },
   {
     "slug": "20000-leagues",
@@ -1988,7 +1988,7 @@
     "genre": "adventure",
     "chapterCount": 48,
     "paragraphCount": 2786,
-    "charCount": 587300
+    "charCount": 587127
   },
   {
     "slug": "the-prophet",
@@ -1999,7 +1999,7 @@
     "genre": "stories",
     "chapterCount": 28,
     "paragraphCount": 807,
-    "charCount": 62855
+    "charCount": 62846
   },
   {
     "slug": "communist-manifesto",
@@ -2010,7 +2010,7 @@
     "genre": "essay",
     "chapterCount": 8,
     "paragraphCount": 261,
-    "charCount": 70301
+    "charCount": 70286
   },
   {
     "slug": "the-awakening",
@@ -2020,8 +2020,8 @@
     "pubYear": 1899,
     "genre": "fiction",
     "chapterCount": 39,
-    "paragraphCount": 1225,
-    "charCount": 277565
+    "paragraphCount": 1222,
+    "charCount": 277374
   },
   {
     "slug": "wind-in-the-willows",
@@ -2031,8 +2031,8 @@
     "pubYear": 1908,
     "genre": "children",
     "chapterCount": 12,
-    "paragraphCount": 1224,
-    "charCount": 321494
+    "paragraphCount": 1216,
+    "charCount": 321014
   },
   {
     "slug": "land-of-oz",
@@ -2043,7 +2043,7 @@
     "genre": "fiction",
     "chapterCount": 24,
     "paragraphCount": 1444,
-    "charCount": 227541
+    "charCount": 227406
   },
   {
     "slug": "wizard-of-oz",
@@ -2054,7 +2054,7 @@
     "genre": "children",
     "chapterCount": 24,
     "paragraphCount": 1171,
-    "charCount": 202158
+    "charCount": 202127
   },
   {
     "slug": "anne-of-avonlea",
@@ -2065,7 +2065,7 @@
     "genre": "fiction",
     "chapterCount": 30,
     "paragraphCount": 2053,
-    "charCount": 479919
+    "charCount": 479900
   },
   {
     "slug": "anne-of-green-gables",
@@ -2075,8 +2075,8 @@
     "pubYear": 1908,
     "genre": "children",
     "chapterCount": 38,
-    "paragraphCount": 2232,
-    "charCount": 552967
+    "paragraphCount": 2228,
+    "charCount": 552318
   },
   {
     "slug": "tristram-shandy",
@@ -2086,8 +2086,8 @@
     "pubYear": 1759,
     "genre": "fiction",
     "chapterCount": 324,
-    "paragraphCount": 3085,
-    "charCount": 1018282
+    "paragraphCount": 3071,
+    "charCount": 998881
   },
   {
     "slug": "anna-karenina",
@@ -2097,8 +2097,8 @@
     "pubYear": 1878,
     "genre": "fiction",
     "chapterCount": 239,
-    "paragraphCount": 9026,
-    "charCount": 1945653
+    "paragraphCount": 9030,
+    "charCount": 1944663
   },
   {
     "slug": "war-and-peace",
@@ -2108,19 +2108,19 @@
     "pubYear": 1869,
     "genre": "fiction",
     "chapterCount": 364,
-    "paragraphCount": 13942,
-    "charCount": 3166064
+    "paragraphCount": 13948,
+    "charCount": 3163923
   },
   {
     "slug": "alice-in-wonderland",
-    "title": "Alice's Adventures in Wonderland",
+    "title": "Alice’s Adventures in Wonderland",
     "author": "Lewis Carroll",
     "year": "1865",
     "pubYear": 1865,
     "genre": "children",
     "chapterCount": 12,
-    "paragraphCount": 841,
-    "charCount": 140937
+    "paragraphCount": 836,
+    "charCount": 140694
   },
   {
     "slug": "through-the-looking-glass",
@@ -2130,8 +2130,8 @@
     "pubYear": 1871,
     "genre": "children",
     "chapterCount": 13,
-    "paragraphCount": 968,
-    "charCount": 157003
+    "paragraphCount": 967,
+    "charCount": 156606
   },
   {
     "slug": "little-women",
@@ -2141,8 +2141,8 @@
     "pubYear": 1868,
     "genre": "fiction",
     "chapterCount": 47,
-    "paragraphCount": 4664,
-    "charCount": 1000832
+    "paragraphCount": 4658,
+    "charCount": 1000181
   },
   {
     "slug": "meditations",
@@ -2153,18 +2153,18 @@
     "genre": "philosophy",
     "chapterCount": 12,
     "paragraphCount": 808,
-    "charCount": 244648
+    "charCount": 244537
   },
   {
     "slug": "connecticut-yankee",
-    "title": "A Connecticut Yankee in King Arthur's Court",
+    "title": "A Connecticut Yankee in King Arthur’s Court",
     "author": "Mark Twain",
     "year": "1889",
     "pubYear": 1889,
     "genre": "fantasy",
     "chapterCount": 46,
-    "paragraphCount": 2688,
-    "charCount": 628366
+    "paragraphCount": 2684,
+    "charCount": 627229
   },
   {
     "slug": "following-the-equator",
@@ -2185,19 +2185,19 @@
     "pubYear": 1896,
     "genre": "autobiography",
     "chapterCount": 74,
-    "paragraphCount": 3565,
-    "charCount": 794263
+    "paragraphCount": 3557,
+    "charCount": 792887
   },
   {
     "slug": "puddnhead-wilson",
-    "title": "Pudd'nhead Wilson",
+    "title": "Pudd’nhead Wilson",
     "author": "Mark Twain",
     "year": "1894",
     "pubYear": 1894,
     "genre": "fiction",
     "chapterCount": 22,
     "paragraphCount": 1291,
-    "charCount": 278165
+    "charCount": 277448
   },
   {
     "slug": "roughing-it",
@@ -2207,8 +2207,8 @@
     "pubYear": 1872,
     "genre": "autobiography",
     "chapterCount": 79,
-    "paragraphCount": 2754,
-    "charCount": 845891
+    "paragraphCount": 2745,
+    "charCount": 844260
   },
   {
     "slug": "huckleberry-finn",
@@ -2218,8 +2218,8 @@
     "pubYear": 1884,
     "genre": "fiction",
     "chapterCount": 43,
-    "paragraphCount": 2662,
-    "charCount": 555810
+    "paragraphCount": 2659,
+    "charCount": 554829
   },
   {
     "slug": "tom-sawyer",
@@ -2229,8 +2229,8 @@
     "pubYear": 1876,
     "genre": "children",
     "chapterCount": 35,
-    "paragraphCount": 2186,
-    "charCount": 380380
+    "paragraphCount": 2185,
+    "charCount": 379538
   },
   {
     "slug": "innocents-abroad",
@@ -2240,8 +2240,8 @@
     "pubYear": 1869,
     "genre": "travel",
     "chapterCount": 61,
-    "paragraphCount": 3447,
-    "charCount": 1073362
+    "paragraphCount": 3453,
+    "charCount": 1070770
   },
   {
     "slug": "mysterious-stranger",
@@ -2262,8 +2262,8 @@
     "pubYear": 1881,
     "genre": "children",
     "chapterCount": 34,
-    "paragraphCount": 1663,
-    "charCount": 367989
+    "paragraphCount": 1661,
+    "charCount": 366864
   },
   {
     "slug": "tom-sawyer-abroad",
@@ -2306,8 +2306,8 @@
     "pubYear": 1818,
     "genre": "gothic",
     "chapterCount": 29,
-    "paragraphCount": 1306,
-    "charCount": 417937
+    "paragraphCount": 1305,
+    "charCount": 417751
   },
   {
     "slug": "don-quixote",
@@ -2317,19 +2317,19 @@
     "pubYear": 1605,
     "genre": "fiction",
     "chapterCount": 128,
-    "paragraphCount": 6601,
-    "charCount": 2154851
+    "paragraphCount": 6522,
+    "charCount": 2154552
   },
   {
     "slug": "tartuffe",
     "title": "Tartuffe",
-    "author": "Moliere",
+    "author": "Molière",
     "year": "1669",
     "pubYear": 1669,
     "genre": "play",
     "chapterCount": 33,
     "paragraphCount": 778,
-    "charCount": 94487
+    "charCount": 94432
   },
   {
     "slug": "the-scarlet-letter",
@@ -2339,19 +2339,19 @@
     "pubYear": 1850,
     "genre": "fiction",
     "chapterCount": 24,
-    "paragraphCount": 1266,
-    "charCount": 392320
+    "paragraphCount": 1263,
+    "charCount": 391695
   },
   {
     "slug": "the-prince",
     "title": "The Prince",
-    "author": "Niccolo Machiavelli",
+    "author": "Niccolò Machiavelli",
     "year": "1513",
     "pubYear": 1532,
     "genre": "philosophy",
     "chapterCount": 26,
     "paragraphCount": 466,
-    "charCount": 168772
+    "charCount": 168751
   },
   {
     "slug": "dead-souls",
@@ -2361,8 +2361,8 @@
     "pubYear": 1842,
     "genre": "fiction",
     "chapterCount": 15,
-    "paragraphCount": 3050,
-    "charCount": 776607
+    "paragraphCount": 3041,
+    "charCount": 775806
   },
   {
     "slug": "the-overcoat",
@@ -2372,8 +2372,8 @@
     "pubYear": 1831,
     "genre": "stories",
     "chapterCount": 39,
-    "paragraphCount": 3719,
-    "charCount": 960800
+    "paragraphCount": 3725,
+    "charCount": 960229
   },
   {
     "slug": "taras-bulba",
@@ -2383,8 +2383,8 @@
     "pubYear": 1831,
     "genre": "stories",
     "chapterCount": 12,
-    "paragraphCount": 927,
-    "charCount": 259457
+    "paragraphCount": 930,
+    "charCount": 259365
   },
   {
     "slug": "oliver-goldsmith-vicar",
@@ -2394,8 +2394,8 @@
     "pubYear": 1766,
     "genre": "fiction",
     "chapterCount": 32,
-    "paragraphCount": 995,
-    "charCount": 347205
+    "paragraphCount": 985,
+    "charCount": 346951
   },
   {
     "slug": "earnest",
@@ -2406,7 +2406,7 @@
     "genre": "play",
     "chapterCount": 3,
     "paragraphCount": 964,
-    "charCount": 114301
+    "charCount": 114273
   },
   {
     "slug": "dorian-gray",
@@ -2417,7 +2417,7 @@
     "genre": "fiction",
     "chapterCount": 20,
     "paragraphCount": 1865,
-    "charCount": 423038
+    "charCount": 422808
   },
   {
     "slug": "metamorphoses",
@@ -2428,7 +2428,7 @@
     "genre": "poetry",
     "chapterCount": 147,
     "paragraphCount": 2090,
-    "charCount": 736140
+    "charCount": 735984
   },
   {
     "slug": "apology",
@@ -2438,8 +2438,8 @@
     "pubYear": -399,
     "genre": "philosophy",
     "chapterCount": 1,
-    "paragraphCount": 178,
-    "charCount": 58675
+    "paragraphCount": 179,
+    "charCount": 58593
   },
   {
     "slug": "the-republic",
@@ -2449,8 +2449,8 @@
     "pubYear": 0,
     "genre": "philosophy",
     "chapterCount": 11,
-    "paragraphCount": 4657,
-    "charCount": 631183
+    "paragraphCount": 4656,
+    "charCount": 630688
   },
   {
     "slug": "plutarchs-lives",
@@ -2472,7 +2472,7 @@
     "genre": "children",
     "chapterCount": 35,
     "paragraphCount": 1970,
-    "charCount": 533459
+    "charCount": 533047
   },
   {
     "slug": "gitanjali",
@@ -2483,7 +2483,7 @@
     "genre": "poetry",
     "chapterCount": 103,
     "paragraphCount": 410,
-    "charCount": 61190
+    "charCount": 61128
   },
   {
     "slug": "self-reliance",
@@ -2493,8 +2493,8 @@
     "pubYear": 1841,
     "genre": "essay",
     "chapterCount": 21,
-    "paragraphCount": 1986,
-    "charCount": 733837
+    "paragraphCount": 1989,
+    "charCount": 733428
   },
   {
     "slug": "kidnapped",
@@ -2505,7 +2505,7 @@
     "genre": "children",
     "chapterCount": 30,
     "paragraphCount": 1769,
-    "charCount": 405701
+    "charCount": 405554
   },
   {
     "slug": "jekyll-and-hyde",
@@ -2515,8 +2515,8 @@
     "pubYear": 1886,
     "genre": "gothic",
     "chapterCount": 10,
-    "paragraphCount": 519,
-    "charCount": 137485
+    "paragraphCount": 521,
+    "charCount": 137413
   },
   {
     "slug": "treasure-island",
@@ -2527,7 +2527,7 @@
     "genre": "adventure",
     "chapterCount": 34,
     "paragraphCount": 1594,
-    "charCount": 355947
+    "charCount": 355522
   },
   {
     "slug": "captains-courageous",
@@ -2537,8 +2537,8 @@
     "pubYear": 1897,
     "genre": "fiction",
     "chapterCount": 10,
-    "paragraphCount": 1495,
-    "charCount": 290628
+    "paragraphCount": 1499,
+    "charCount": 290173
   },
   {
     "slug": "just-so-stories",
@@ -2549,7 +2549,7 @@
     "genre": "children",
     "chapterCount": 12,
     "paragraphCount": 761,
-    "charCount": 154249
+    "charCount": 154024
   },
   {
     "slug": "kim",
@@ -2559,8 +2559,8 @@
     "pubYear": 1901,
     "genre": "adventure",
     "chapterCount": 15,
-    "paragraphCount": 2950,
-    "charCount": 570932
+    "paragraphCount": 2952,
+    "charCount": 569387
   },
   {
     "slug": "the-jungle-book",
@@ -2571,7 +2571,7 @@
     "genre": "children",
     "chapterCount": 7,
     "paragraphCount": 1143,
-    "charCount": 268772
+    "charCount": 268444
   },
   {
     "slug": "erewhon",
@@ -2581,8 +2581,8 @@
     "pubYear": 1872,
     "genre": "fiction",
     "chapterCount": 29,
-    "paragraphCount": 1269,
-    "charCount": 444572
+    "paragraphCount": 1264,
+    "charCount": 444307
   },
   {
     "slug": "way-of-all-flesh",
@@ -2592,8 +2592,8 @@
     "pubYear": 1903,
     "genre": "fiction",
     "chapterCount": 86,
-    "paragraphCount": 2653,
-    "charCount": 867459
+    "paragraphCount": 2648,
+    "charCount": 866764
   },
   {
     "slug": "country-pointed-firs",
@@ -2603,8 +2603,8 @@
     "pubYear": 1896,
     "genre": "fiction",
     "chapterCount": 21,
-    "paragraphCount": 733,
-    "charCount": 224243
+    "paragraphCount": 731,
+    "charCount": 224168
   },
   {
     "slug": "six-records",
@@ -2626,7 +2626,7 @@
     "genre": "play",
     "chapterCount": 1,
     "paragraphCount": 341,
-    "charCount": 55012
+    "charCount": 54992
   },
   {
     "slug": "oedipus-at-colonus",
@@ -2636,8 +2636,8 @@
     "pubYear": -401,
     "genre": "play",
     "chapterCount": 1,
-    "paragraphCount": 612,
-    "charCount": 74316
+    "paragraphCount": 613,
+    "charCount": 74246
   },
   {
     "slug": "oedipus-rex",
@@ -2648,7 +2648,7 @@
     "genre": "play",
     "chapterCount": 1,
     "paragraphCount": 513,
-    "charCount": 67942
+    "charCount": 67907
   },
   {
     "slug": "red-and-black",
@@ -2670,7 +2670,7 @@
     "genre": "fiction",
     "chapterCount": 19,
     "paragraphCount": 752,
-    "charCount": 127134
+    "charCount": 127090
   },
   {
     "slug": "red-badge-of-courage",
@@ -2680,8 +2680,8 @@
     "pubYear": 1895,
     "genre": "fiction",
     "chapterCount": 24,
-    "paragraphCount": 1074,
-    "charCount": 255561
+    "paragraphCount": 1073,
+    "charCount": 255357
   },
   {
     "slug": "art-of-war",
@@ -2692,7 +2692,7 @@
     "genre": "philosophy",
     "chapterCount": 13,
     "paragraphCount": 400,
-    "charCount": 58512
+    "charCount": 58495
   },
   {
     "slug": "sister-carrie",
@@ -2702,8 +2702,8 @@
     "pubYear": 1900,
     "genre": "fiction",
     "chapterCount": 47,
-    "paragraphCount": 5432,
-    "charCount": 863629
+    "paragraphCount": 5434,
+    "charCount": 862980
   },
   {
     "slug": "financier-dreiser",
@@ -2713,19 +2713,19 @@
     "pubYear": 1912,
     "genre": "fiction",
     "chapterCount": 59,
-    "paragraphCount": 3831,
-    "charCount": 1080752
+    "paragraphCount": 3832,
+    "charCount": 1079196
   },
   {
     "slug": "tess-dubervilles",
-    "title": "Tess of the d'Urbervilles",
+    "title": "Tess of the d’Urbervilles",
     "author": "Thomas Hardy",
     "year": "1891",
     "pubYear": 1891,
     "genre": "fiction",
     "chapterCount": 59,
-    "paragraphCount": 3841,
-    "charCount": 824235
+    "paragraphCount": 3842,
+    "charCount": 822895
   },
   {
     "slug": "common-sense",
@@ -2735,8 +2735,8 @@
     "pubYear": 1776,
     "genre": "essay",
     "chapterCount": 6,
-    "paragraphCount": 338,
-    "charCount": 109178
+    "paragraphCount": 334,
+    "charCount": 109162
   },
   {
     "slug": "the-jungle",
@@ -2746,19 +2746,19 @@
     "pubYear": 1906,
     "genre": "fiction",
     "chapterCount": 31,
-    "paragraphCount": 2742,
-    "charCount": 803129
+    "paragraphCount": 2733,
+    "charCount": 801465
   },
   {
     "slug": "les-miserables",
-    "title": "Les Miserables",
+    "title": "Les Misérables",
     "author": "Victor Hugo",
     "year": "1862",
     "pubYear": 1862,
     "genre": "fiction",
     "chapterCount": 365,
-    "paragraphCount": 15916,
-    "charCount": 3133548
+    "paragraphCount": 15909,
+    "charCount": 3131491
   },
   {
     "slug": "hunchback-notre-dame",
@@ -2768,8 +2768,8 @@
     "pubYear": 1831,
     "genre": "fiction",
     "chapterCount": 59,
-    "paragraphCount": 4880,
-    "charCount": 1025325
+    "paragraphCount": 4879,
+    "charCount": 1024662
   },
   {
     "slug": "aeneid",
@@ -2779,8 +2779,8 @@
     "pubYear": -29,
     "genre": "poetry",
     "chapterCount": 12,
-    "paragraphCount": 1529,
-    "charCount": 611567
+    "paragraphCount": 1534,
+    "charCount": 611420
   },
   {
     "slug": "candide",
@@ -2791,7 +2791,7 @@
     "genre": "fiction",
     "chapterCount": 30,
     "paragraphCount": 844,
-    "charCount": 179335
+    "charCount": 179304
   },
   {
     "slug": "souls-of-black-folk",
@@ -2801,8 +2801,8 @@
     "pubYear": 1903,
     "genre": "essay",
     "chapterCount": 14,
-    "paragraphCount": 1139,
-    "charCount": 392838
+    "paragraphCount": 1143,
+    "charCount": 392280
   },
   {
     "slug": "of-human-bondage",
@@ -2812,8 +2812,8 @@
     "pubYear": 1915,
     "genre": "fiction",
     "chapterCount": 122,
-    "paragraphCount": 7411,
-    "charCount": 1394784
+    "paragraphCount": 7413,
+    "charCount": 1394621
   },
   {
     "slug": "moon-and-sixpence",
@@ -2823,8 +2823,8 @@
     "pubYear": 1919,
     "genre": "fiction",
     "chapterCount": 58,
-    "paragraphCount": 2129,
-    "charCount": 398351
+    "paragraphCount": 2130,
+    "charCount": 398265
   },
   {
     "slug": "ivanhoe",
@@ -2834,8 +2834,8 @@
     "pubYear": 1820,
     "genre": "adventure",
     "chapterCount": 44,
-    "paragraphCount": 3753,
-    "charCount": 1001074
+    "paragraphCount": 3735,
+    "charCount": 999101
   },
   {
     "slug": "legend-sleepy-hollow",
@@ -2846,7 +2846,7 @@
     "genre": "fantasy",
     "chapterCount": 1,
     "paragraphCount": 195,
-    "charCount": 69081
+    "charCount": 69058
   },
   {
     "slug": "the-moonstone",
@@ -2856,8 +2856,8 @@
     "pubYear": 1868,
     "genre": "fiction",
     "chapterCount": 67,
-    "paragraphCount": 4518,
-    "charCount": 1062329
+    "paragraphCount": 4517,
+    "charCount": 1060563
   },
   {
     "slug": "woman-in-white",
@@ -2867,19 +2867,19 @@
     "pubYear": 1859,
     "genre": "fiction",
     "chapterCount": 62,
-    "paragraphCount": 5408,
-    "charCount": 1339240
+    "paragraphCount": 5399,
+    "charCount": 1336837
   },
   {
     "slug": "my-antonia",
-    "title": "My Antonia",
+    "title": "My Ántonia",
     "author": "Willa Cather",
     "year": "1918",
     "pubYear": 1918,
     "genre": "fiction",
     "chapterCount": 45,
-    "paragraphCount": 1466,
-    "charCount": 429650
+    "paragraphCount": 1467,
+    "charCount": 429440
   },
   {
     "slug": "o-pioneers",
@@ -2890,7 +2890,7 @@
     "genre": "fiction",
     "chapterCount": 30,
     "paragraphCount": 1123,
-    "charCount": 296190
+    "charCount": 296088
   },
   {
     "slug": "vanity-fair",
@@ -2900,19 +2900,19 @@
     "pubYear": 1848,
     "genre": "fiction",
     "chapterCount": 68,
-    "paragraphCount": 5417,
-    "charCount": 1693545
+    "paragraphCount": 5394,
+    "charCount": 1691192
   },
   {
     "slug": "midsummer-nights-dream",
-    "title": "A Midsummer Night's Dream",
+    "title": "A Midsummer Night’s Dream",
     "author": "William Shakespeare",
     "year": "1600",
     "pubYear": 1600,
     "genre": "play",
     "chapterCount": 9,
     "paragraphCount": 616,
-    "charCount": 92597
+    "charCount": 92552
   },
   {
     "slug": "hamlet",
@@ -2923,7 +2923,7 @@
     "genre": "play",
     "chapterCount": 20,
     "paragraphCount": 1352,
-    "charCount": 173035
+    "charCount": 172899
   },
   {
     "slug": "julius-caesar",
@@ -2934,7 +2934,7 @@
     "genre": "play",
     "chapterCount": 18,
     "paragraphCount": 942,
-    "charCount": 112185
+    "charCount": 112144
   },
   {
     "slug": "king-lear",
@@ -2945,7 +2945,7 @@
     "genre": "play",
     "chapterCount": 26,
     "paragraphCount": 1281,
-    "charCount": 150888
+    "charCount": 150793
   },
   {
     "slug": "macbeth",
@@ -2956,7 +2956,7 @@
     "genre": "play",
     "chapterCount": 28,
     "paragraphCount": 810,
-    "charCount": 99988
+    "charCount": 99946
   },
   {
     "slug": "othello",
@@ -2966,8 +2966,8 @@
     "pubYear": 1603,
     "genre": "play",
     "chapterCount": 15,
-    "paragraphCount": 1338,
-    "charCount": 149865
+    "paragraphCount": 1339,
+    "charCount": 149700
   },
   {
     "slug": "romeo-and-juliet",
@@ -2978,7 +2978,7 @@
     "genre": "play",
     "chapterCount": 26,
     "paragraphCount": 1015,
-    "charCount": 138308
+    "charCount": 138241
   },
   {
     "slug": "merchant-of-venice",
@@ -2988,8 +2988,8 @@
     "pubYear": 1596,
     "genre": "play",
     "chapterCount": 20,
-    "paragraphCount": 780,
-    "charCount": 117370
+    "paragraphCount": 779,
+    "charCount": 117344
   },
   {
     "slug": "the-tempest",
@@ -3000,7 +3000,7 @@
     "genre": "play",
     "chapterCount": 10,
     "paragraphCount": 757,
-    "charCount": 95256
+    "charCount": 95181
   },
   {
     "slug": "twelfth-night",
@@ -3010,7 +3010,7 @@
     "pubYear": 1601,
     "genre": "play",
     "chapterCount": 18,
-    "paragraphCount": 1051,
-    "charCount": 110862
+    "paragraphCount": 1052,
+    "charCount": 110815
   }
 ]

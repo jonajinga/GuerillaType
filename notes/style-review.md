@@ -2,7 +2,7 @@
 
 The owner asked: "Standard Ebooks has an outstanding writers/editors guide. I wonder if we can evaluate our website based on that same style guide. Apply that style guide to all of our modes and even to our own style guide. Come back with recommendations in a plan and ask me questions so I can drive development."
 
-This note is a review and a plan. No site file was changed. The questions for the owner are at the end.
+This note is a review and a plan. The owner answered its questions on November 7, 2026; what was done, and what is left, is in "Status" at the end.
 
 ## Summary
 
@@ -346,3 +346,23 @@ Saved marks: steps that only change characters inside a paragraph keep every mar
     (a) A line in `plans/copy.md` only.
     (b) Also a line on /license/ beside the credit for their books.
     *Recommendation: (a)*; the books' credit on /license/ already names them.
+
+## Status, November 7, 2026 (after the owner's answers)
+
+The owner answered all nineteen questions, with one change: stored texts keep their real dashes, and a hyphen types an em or en dash (one key for one character). The rules are in `plans/copy.md`, Typography, and CLAUDE.md's summary. Branch `task/style-review`, which also merges `task/wave6`.
+
+Done:
+
+- **Phase 1.** Poem and parable source lines, idiom tags, the twelve messages shown as the text to type, "and" for "+" and "&", "vs.", ranges, commas from four digits, American dates, "©", headings without a period, lesson 479's title. Gates: `check-voice` (new rules and a headings section), `check-poetry`, `check-parables`, `check-item-pages` section M.
+- **Phase 2.** `engine/plain-keys.js`: a hyphen types any dash, ' and " type curly quotes, and a plain letter types an accented one in a book, story, quote, poem, parable or idiom. "--" for a dash is accepted: the second hyphen is set aside, unlogged. Literature keeps its characters: the Project Gutenberg books from their files (`scripts/typeset-texts.mjs`), the Standard Ebooks editions and the short stories from their importers, the short collections and the literary lessons by rule. Verse keeps its lines in lessons and quotes. Gate: `check-typed-text`.
+- **Phase 3.** Pages that are only read show "…" and chapter titles with real dashes and curly quotes (`util/typeset.js` readingForm); titles of works in italics or quotation marks in bylines and captions.
+- **Phase 4.** Curly quotes in the site's own words at build time (the `curly-copy` transform in `eleventy.config.js`); `check-voice` section L reads the build. The serial comma across the pages; interface names in bold.
+- **Lessons.** Nine texts still under copyright were replaced with public-domain ones in the same places: 154, 269, 294, 450, 451, 455, 456, 495 and 500. `check-typed-text` section G keeps them out.
+
+Left, and why:
+
+- **Semantic markup** (quotes as `<blockquote>` with `<cite>`, a poem's stanzas as one `<p>` with a line per `<span>`): not started. It changes what screen readers announce and what several gates read, and needs the screen reader hand tests.
+- **Italics, small caps and stage directions from the Standard Ebooks markup** (phase 3, step 5): not started. The importer still drops the tags.
+- **Curly quotes in messages written by scripts** (toasts, the results card, the stats page): the build transform reads pages, not scripts, so these still have straight apostrophes.
+- **Chapter titles of the Project Gutenberg books** keep their old forms in the data, because they are the book's fingerprint; they are set for display.
+- **Quotes still under copyright**: `notes/quote-copyright-audit.md` lists 204 to remove and 40 to check; all are still live and wait for the owner. The lessons were scanned in full: besides the nine replaced, the post-1930 texts left are US government works (FDR, JFK, Eisenhower, Reagan) and UN and Geneva texts (the Universal Declaration, the UN Charter, Common Article 3), which their makers let anyone reproduce.

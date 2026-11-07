@@ -37,7 +37,7 @@ eleventyComputed:
    and then the whole quote again under it. #}
 <article class="corpus-page corpus-page--quote" data-corpus-kind="quote" data-corpus-id="{{ quote.id }}">
   <header class="corpus-page__head">
-    <h1 class="corpus-page__title corpus-page__title--text">{{ quote.text | verseBr | safe }}</h1>
+    <h1 class="corpus-page__title corpus-page__title--text">{{ quote.text | reading | verseBr | safe }}</h1>
     <p class="corpus-page__byline">{{ quote.author }}{% if quote.year %} · {{ quote.year }}{% endif %}{% if quote.source %} · {{ quote.source | workTitle(quote.sourceKind) | safe }}{% endif %}</p>
   </header>
 

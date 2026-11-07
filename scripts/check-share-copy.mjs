@@ -45,9 +45,15 @@
    No browser, no server: plain Node over files on disk.
 
    Run: OG_SKIP=1 npm run build && npm run share-copy */
+import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join, basename } from "node:path";
+/* The build sets the site's own words with curly quotes (eleventy.config.js
+   curly-copy; plans/copy.md, Typography), so a pinned sentence is looked
+   for as the build sets it. */
+const asBuilt = (s) => smartQuotes(" " + s).slice(1);
+
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -367,7 +373,7 @@ const MUST = [
 for (const [route, sentence] of forThisBuild(MUST)) {
   const t = pageText(route);
   if (t === null) { chk(false, `${route} was built`, "missing"); continue; }
-  chk(t.includes(sentence), `${route} says "${sentence.slice(0, 58)}${sentence.length > 58 ? "…" : ""}"`);
+  chk(t.includes(asBuilt(sentence)), `${route} says "${sentence.slice(0, 58)}${sentence.length > 58 ? "…" : ""}"`);
 }
 
 /* A list that says "that is everything" has to match the thing that
@@ -593,7 +599,7 @@ const SURVIVE = [
 for (const [route, sentence] of forThisBuild(SURVIVE)) {
   const t = pageText(route);
   if (t === null) { chk(false, `${route} was built`, "missing"); continue; }
-  chk(t.includes(sentence), `${route} still says "${sentence.slice(0, 48)}${sentence.length > 48 ? "…" : ""}"`);
+  chk(t.includes(asBuilt(sentence)), `${route} still says "${sentence.slice(0, 48)}${sentence.length > 48 ? "…" : ""}"`);
 }
 
 const faq = pageText("/faq/") || "";

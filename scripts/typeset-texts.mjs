@@ -30,7 +30,7 @@
 
    Safe to run again: every rule is idempotent.
 
-   Usage: node scripts/typeset-texts.mjs [--books] [--only quotes,poems,...] */
+   Usage: node scripts/typeset-texts.mjs [--books] [--stories] [--only=quotes,poems,...] */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -87,6 +87,28 @@ if (want("lessons")) {
   console.log(`src/_data/lessons.js: ${changed} lesson texts changed`);
 }
 
+/* The short stories (scripts/import-short-stories.mjs). Those from
+   Standard Ebooks arrive set already; a Project Gutenberg one arrives as
+   its file has it, often "--" and straight quotes, and is set by rule.
+   Idempotent, so it runs over all of them. */
+if (args.includes("--stories")) {
+  const dir = join(ROOT, "src/data/stories");
+  let n = 0, changed = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    const path = join(dir, f);
+    const raw = readFileSync(path, "utf8");
+    const story = JSON.parse(raw);
+    for (const ch of story.chapters || []) for (const p of ch.paragraphs || []) {
+      const t = typesetProse(p.text);
+      if (t !== p.text) { p.text = t; changed++; }
+    }
+    n++;
+    const out = raw.includes("\n  ") ? JSON.stringify(story, null, 2) : JSON.stringify(story);
+    writeFileSync(path, out + (raw.endsWith("\n") ? "\n" : ""));
+  }
+  console.log(`stories: ${n} set; ${changed} paragraphs changed`);
+}
+
 if (args.includes("--books")) {
   const drafts = (await import(pathToFileURL(join(ROOT, "src/_data/bookDrafts.js")).href)).default;
   const dir = join(ROOT, "src/data/books");
@@ -97,8 +119,12 @@ if (args.includes("--books")) {
     const path = join(dir, f);
     const raw = readFileSync(path, "utf8");
     const book = JSON.parse(raw);
+    /* A Standard Ebooks edition is set by its importer from its own
+       source; only a Project Gutenberg book is put back from its file. */
+    const fromSe = !!(book.source && book.source.name === "Standard Ebooks");
+    if (fromSe) continue;
     const srcPath = join(ROOT, "src/content/books", `${slug}.txt`);
-    const index = existsSync(srcPath) ? sourceIndex(readFileSync(srcPath, "utf8")) : null;
+    const index = !fromSe && existsSync(srcPath) ? sourceIndex(readFileSync(srcPath, "utf8")) : null;
     let at = 0;
     for (const ch of book.chapters || []) {
       (ch.paragraphs || []).forEach((para, i) => {

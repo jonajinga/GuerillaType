@@ -37,7 +37,7 @@
      the edition, and for a work taken out of one of their collections,
      that collection's title. The rest are Project Gutenberg texts. #}
   {% if book.source and book.source.name == "Standard Ebooks" %}
-  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title }}{% endif %}, which its makers dedicate to the public domain.</p>
+  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}, which its makers dedicate to the public domain.</p>
   {% else %}
   <p class="book-header__meta book-header__credit">Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.</p>
   {% endif %}
@@ -69,7 +69,7 @@
       {% for ch in book.chapters %}
       {# A story's parts are named by their own numerals ("IV"), so the
          list does not number them a second time. #}
-      <option value="{{ loop.index0 }}">{% if book.kind == "story" and ch.title %}{{ ch.title }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}{% endif %}</option>
+      <option value="{{ loop.index0 }}">{% if book.kind == "story" and ch.title %}{{ ch.title | reading }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</option>
       {% endfor %}
     </select>
     {% set firstPages = book | bookFirstPageCount %}
@@ -84,10 +84,10 @@
      and search engines read it. The script paints the same paragraphs
      over it, with their buttons, so nothing moves. #}
   <article class="book-reader__page-content" id="book-page-content" aria-live="polite">
-    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title }}</h2>
+    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title | reading }}</h2>
     {% for p in book | bookFirstPage %}
     <div class="book-reader__para-wrap">
-      <p class="book-reader__para">{{ p.text | escape | replace("\n", "<br>") | safe }}</p>
+      <p class="book-reader__para">{{ p.text | reading | escape | replace("\n", "<br>") | safe }}</p>
     </div>
     {% endfor %}
   </article>
@@ -110,6 +110,9 @@
   import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  /* The book set for reading (plans/copy.md, Typography): the ellipsis
+     glyph here, "..." on the practice page, where it is three keys. */
+  import { readingForm } from "/assets/js/util/typeset.js?v={{ cssVersion }}";
 
   /* Render a public-domain book like TypeLit: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -262,7 +265,7 @@
         : loadFailed
           ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
           : `<p class="book-reader__status">Loading this chapter.</p>`;
-      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>${status}`;
+      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>${status}`;
       const reload = content.querySelector("[data-book-reload]");
       if (reload) reload.addEventListener("click", () => location.reload());
       const retry = content.querySelector("[data-book-retry]");
@@ -275,7 +278,7 @@
       return;
     }
     content.innerHTML = `
-      <h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>
+      <h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>
       ${paras.map((p) => {
         const typed = isTyped(chapterIx, p.id);
         return `
@@ -285,7 +288,7 @@
              data-pid="${escape(p.id)}"
              tabindex="0"
              role="button"
-             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${escape(p.text)}</p>
+             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${escape(readingForm(p.text))}</p>
           ${typed ? `
             <button type="button" class="btn btn--icon book-reader__para-reset"
               data-pid-reset="${escape(p.id)}"

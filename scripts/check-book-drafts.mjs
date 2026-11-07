@@ -33,6 +33,7 @@
 
    Usage: node scripts/check-book-drafts.mjs           (A and B; build first)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-book-drafts.mjs */
+import { readingForm } from "../src/assets/js/util/typeset.js";
 import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
@@ -194,7 +195,8 @@ if (!B) {
       // Pages are cut by length (engine/book-structure.js pageStarts).
       const lastPage = pageStarts(b.chapters[lastCh].paragraphs.map((p) => p.text)).length - 1;
       await page.goto(`${B}/library/${s}/#ch=${lastCh}&page=${lastPage}`, { waitUntil: "load" });
-      const want = decode(b.chapters[lastCh].paragraphs.at(-1).text);
+      /* The page sets the text for reading (util/typeset.js readingForm). */
+      const want = decode(readingForm(b.chapters[lastCh].paragraphs.at(-1).text));
       const ok = await page.waitForFunction((w) => [...document.querySelectorAll("#book-page-content .book-reader__para")].some((p) => p.textContent.replace(/\s+/g, " ").trim() === w), want, { timeout: 15000 }).then(() => true).catch(() => false);
       if (!ok) bad.push(`${s}: last page`);
     }

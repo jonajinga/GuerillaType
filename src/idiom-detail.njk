@@ -32,7 +32,7 @@ eleventyComputed:
    block quote under it); its meaning follows. #}
 <article class="corpus-page corpus-page--idiom" data-corpus-kind="idiom" data-corpus-id="{{ idiom.id }}">
   <header class="corpus-page__head">
-    <h1 class="corpus-page__title corpus-page__title--text">{{ idiom.text }}</h1>
+    <h1 class="corpus-page__title corpus-page__title--text">{{ idiom.text | reading }}</h1>
     {% if idiom.meaning %}<p class="corpus-page__meaning"><span class="visually-hidden">Meaning: </span>{{ idiom.meaning }}</p>{% endif %}
     {# The tags as words, not slugs ("near miss", not "near-miss"); a
        dialect tag names the idiom's English instead of standing in the

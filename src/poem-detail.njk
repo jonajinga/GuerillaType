@@ -39,7 +39,7 @@ eleventyComputed:
      poem's shape is the poem; reflowing it into prose would lose it. #}
   <div class="corpus-page__text corpus-page__text--poem">
     {%- for line in poem.lines %}
-    {%- if line %}<p class="poem-line">{{ line }}</p>
+    {%- if line %}<p class="poem-line">{{ line | reading }}</p>
     {%- else %}<p class="poem-line poem-line--break" aria-hidden="true">&nbsp;</p>
     {%- endif %}
     {%- endfor %}

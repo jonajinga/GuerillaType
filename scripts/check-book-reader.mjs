@@ -23,6 +23,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-book-reader.mjs
    (A and B need only a built _site; C to G need it served.) */
+import { readingForm } from "../src/assets/js/util/typeset.js";
 import { chromium } from "playwright";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -73,7 +74,8 @@ const shellOf = (html) => {
       const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       // A verse paragraph's lines are set with <br> (library-detail.njk).
       const shown = (t) => esc(t).replace(/\n/g, "<br>");
-      if (p0 && !article.includes(shown(p0.text).slice(0, 60)) && !article.includes(p0.text.replace(/\n/g, "<br>").slice(0, 60))) noFirst.push(b.slug);
+      /* The page sets the text for reading (util/typeset.js readingForm). */
+      if (p0 && !article.includes(shown(readingForm(p0.text)).slice(0, 60)) && !article.includes(readingForm(p0.text).replace(/\n/g, "<br>").slice(0, 60))) noFirst.push(b.slug);
       const ch2 = b.chapters[1] && b.chapters[1].paragraphs.find((p) => p.text.length > 80);
       if (ch2 && html.includes(ch2.text.slice(0, 80).replace(/</g, "\\u003c"))) leaks.push(b.slug);
       const byline = ((html.match(/class="?book-header__byline"?>([^<]*)</) || [])[1] || "");
@@ -130,7 +132,7 @@ if (!B) {
   const flat = (t) => t.replace(/\s+/g, " ").trim();
   const shown = (page) => page.$$eval("#book-page-content .book-reader__para", (ps) => ps.map((p) => p.innerText)).then((a) => a.map(flat));
   const startsOf = (b, ch) => pageStarts(b.chapters[ch].paragraphs.map((p) => p.text));
-  const texts = (b, ch, pg) => { const s = startsOf(b, ch); return b.chapters[ch].paragraphs.slice(s[pg], pg + 1 < s.length ? s[pg + 1] : undefined).map((p) => flat(p.text)); };
+  const texts = (b, ch, pg) => { const s = startsOf(b, ch); return b.chapters[ch].paragraphs.slice(s[pg], pg + 1 < s.length ? s[pg + 1] : undefined).map((p) => flat(readingForm(p.text))); };
   const same = (a, b) => a.length === b.length && a.every((t, i) => t === b[i]);
 
   console.log(`\nC. loading on demand (${whole.slug}, then ${long.slug})`);

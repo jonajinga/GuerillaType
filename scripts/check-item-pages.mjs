@@ -54,6 +54,7 @@
  *                        # cards the pages point at are built there
  *   node scripts/check-item-pages.mjs
  */
+import { readingForm } from "../src/assets/js/util/typeset.js";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { readFileSync, readdirSync, existsSync, statSync, openSync, readSync, closeSync } from "node:fs";
@@ -808,7 +809,9 @@ chk(sameLine(`${NBSP}${NBSP}${NBSP}Life is but an empty dream!`, "   Life is but
 chk(sameLine("Life is but an empty dream!", "   Life is but an empty dream!") === false,
   "and REJECTS the same line with its indentation stripped");
 
-const poemJsonLines = (p) => String(p.text).replace(/\r\n?/g, "\n").split("\n");
+/* A poem's page sets each line for reading (src/assets/js/util/typeset.js
+   readingForm: "..." as "…"), so that is the line it must show. */
+const poemJsonLines = (p) => String(p.text).replace(/\r\n?/g, "\n").split("\n").map((l) => (l ? readingForm(l) : l));
 const indentedPoems = items.poem.filter((p) => poemJsonLines(p).some((l) => /^ /.test(l)));
 const indentedLines = items.poem.reduce((n, p) => n + poemJsonLines(p).filter((l) => /^ /.test(l)).length, 0);
 chk(indentedPoems.length > 0 && indentedLines > 0,

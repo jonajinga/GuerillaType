@@ -546,7 +546,7 @@
     </div>
     <form class="rules-dialog__body" id="tt-rules-form" method="dialog" novalidate>
       <p class="rules-dialog__now" id="tt-rules-now" aria-live="polite">These rules are <strong data-rules-now>standard</strong>.</p>
-      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, strict, expert and master. Settings has the same switches.</p>
+      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, strict, expert, and master. Settings has the same switches.</p>
 
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-assists-hint">
         <legend>Assists</legend>
@@ -1162,7 +1162,7 @@
           window.__ttWait = get(base + "index.json").then(function (b) {
             var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
             if (!info) return;
-            title("tt-book-header", info.title);
+            title("tt-book-header", info.display || info.title);
             var bl = d.querySelector("#tt-back-link .tt-back-link__label");
             if (bl && b.title) bl.textContent = "Back to " + b.title;
             return get(base + info.part + ".json").then(function (p) {
@@ -1196,7 +1196,7 @@
                 counter = "Paragraph " + (at + 1) + " of " + paras.length;
               }
               draw(target, LONG, "book", "book");
-              caption([["tt-book-title", esc(b.title)], ["tt-book-author", esc(b.author)], ["tt-book-page", counter]]);
+              caption([["tt-book-title", '<cite class="work">' + esc(b.title) + '</cite>'], ["tt-book-author", esc(b.author)], ["tt-book-page", counter]]);
               window.__ttFirst = { variant: "book", slug: slug, target: target };
               listen();
             });

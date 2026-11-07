@@ -53,7 +53,7 @@ const EXPECTED = [
   { slug: "call-of-the-wild", chapters: 7 },
   // Five staves, not chapters. The whole book landed in one section
   // until STAVE was added to the recognised division labels.
-  { slug: "a-christmas-carol", chapters: 5, firstTitle: "Marley's Ghost" },
+  { slug: "a-christmas-carol", chapters: 5, firstTitle: "Marley’s Ghost" },
 ];
 
 for (const want of EXPECTED) {

@@ -40,7 +40,7 @@
    scripts/import-standard-ebooks.mjs (importBook), one file at a time.
    A Project Gutenberg story goes through the same typeable() and the
    same rules: the transcriber's _italics_ marks dropped, an em dash
-   "--", straight quotes, "...", a letter's accent off it, the word a
+   real dashes and curly quotes kept (typed with the plain keys), "...", the word a
    printer set in capitals to open a story or a section in ordinary
    case, a paragraph over 500 characters cut at a sentence end, and a
    line that is only a Roman numeral opening a new section. The words
@@ -49,6 +49,7 @@
    The clones and downloads are data: this script reads them and runs
    nothing from them. */
 
+import { typesetProse } from "./lib/typeset.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -288,7 +289,10 @@ const countWords = (t) => (String(t).match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g)
 
 export function storyJson(s, sourceText) {
   const raw = s.se ? seChapters(sourceText, s) : pgChapters(sourceText, s.pg.skip || 0, !!s.pg.capsSections);
-  const chapters = raw.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text })) }));
+  /* Set as literature is set (plans/copy.md, Typography): a Project
+     Gutenberg story's "--" and straight quotes become real dashes and
+     curly quotes; a Standard Ebooks story has them already. */
+  const chapters = raw.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text: typesetProse(text) })) }));
   const all = chapters.flatMap((c) => c.paragraphs.map((p) => p.text));
   const out = {
     slug: s.slug,

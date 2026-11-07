@@ -12,6 +12,7 @@ import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
+import { readingForm } from "../util/typeset.js";
 import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
@@ -1604,7 +1605,10 @@ async function buildText() {
     if (!ch) return "This book has no such chapter. Open the book's page and choose a chapter.";
     // Cache chapter context so the reader header in renderBookHeader()
     // has it without another lookup.
-    state._chapterTitle = ch.title;
+    /* Set for reading (real dashes, curly quotes); the stored title
+       stays as it is for the book's fingerprint. The early script in
+       typing-shell.njk draws the outline's `display`, the same text. */
+    state._chapterTitle = readingForm(ch.title || "");
     state._bookTitle = book.title;
     state._bookAuthor = book.author;
     const starts = chapterPageStarts(ch);
@@ -3310,7 +3314,9 @@ function captionParts() {
       const cite = [meta.author || state._bookAuthor, meta.year].filter(Boolean).join(" · ");
       return [["tt-book-title", esc(state._bookTitle || "")], ["tt-custom-author", esc(cite)], ["tt-book-page", counter]];
     }
-    return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
+    /* A library book's title, in italics as the title of a work
+       (plans/copy.md, Typography). */
+    return [["tt-book-title", `<cite class="work">${esc(state._bookTitle || "")}</cite>`], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
   }
   if (isSegmentedCustom()) {
     /* The counter only when there is more than one segment: "Segment 1

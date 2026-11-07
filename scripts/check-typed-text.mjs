@@ -15,7 +15,7 @@
      A. the rules, on probes, so the gate can fail
      B. quotes, poems, parables and idioms
      C. the live books (the ones in bookDrafts.js are held back and
-        left as they are)
+        left as they are), and C2 the short stories
      D. the lessons taken from literature, speeches and essays, and the
         lessons about dashes
      E. verse keeps its lines in lessons and quotes
@@ -38,13 +38,13 @@ const load = async (p) => (await import(pathToFileURL(join(ROOT, p)).href)).defa
 const RULES = {
   "a dash written as \"--\"": /\S{0,12}(?:\w--[\w"'‘“]|\w -- \w|\w--$|\s--\s)\S{0,12}/m,
   "an em dash flattened to a hyphen glued to punctuation": /\S{0,12}[,;:!?]-[A-Za-z"'‘“]\S{0,12}/,
-  "a spaced ellipsis (\". . .\")": /.{0,12}\. \. \..{0,12}/,
+  "a spaced ellipsis (\". . .\")": /.{0,12}(?<!\. )\. \. \.(?! \.).{0,12}/,
   "an ellipsis glyph (typed as \"...\")": /.{0,12}….{0,12}/,
 };
 const STRAIGHT = /.{0,16}["'].{0,16}/;
-function offenses(where, text, { quotes = true, typed = true } = {}) {
+function offenses(where, text, { quotes = true, typed = true, glued = true } = {}) {
   const out = [];
-  for (const [rule, re] of Object.entries(RULES)) { const m = String(text).match(re); if (m) out.push(`${where}: ${rule}: …${m[0]}…`); }
+  for (const [rule, re] of Object.entries(RULES)) { if (!glued && /glued/.test(rule)) continue; const m = String(text).match(re); if (m) out.push(`${where}: ${rule}: …${m[0]}…`); }
   if (quotes) { const m = String(text).match(STRAIGHT); if (m) out.push(`${where}: a straight quotation mark or apostrophe: …${m[0]}…`); }
   if (typed && !typedOk(text)) out.push(`${where}: a character no plain key types`);
   return out;
@@ -83,12 +83,15 @@ console.log("\n## C. The live books");
     if (drafts[slug]) continue;
     books++;
     const b = JSON.parse(readFileSync(join(dir, f), "utf8"));
+    const fromSe = !!(b.source && b.source.name === "Standard Ebooks");
     for (const [ci, ch] of (b.chapters || []).entries()) {
       for (const [pi, p] of (ch.paragraphs || []).entries()) {
         paras++;
         /* The symbols a book really holds (£, °, the Gold-Bug's daggers)
            are pinned and explained by check-typeable-census. */
-        if (bad.length < 50) bad.push(...offenses(`${slug} ${ci}:${p.id}`, p.text, { typed: false }));
+        /* A Standard Ebooks edition was never flattened, so a hyphen after a
+           comma there is the author's ("have-a-fire,-die-of-cold"). */
+        if (bad.length < 50) bad.push(...offenses(`${slug} ${ci}:${p.id}`, p.text, { typed: false, glued: !fromSe }));
         if (pi === 0 && openingCaps(p.text) !== p.text) caps.push(`${slug} ${ci}`);
       }
     }
@@ -96,6 +99,20 @@ console.log("\n## C. The live books");
   chk(books >= 70 && paras > 150000, `the live books are read (${books} books, ${paras.toLocaleString()} paragraphs)`);
   chk(bad.length === 0, "every paragraph keeps real dashes, curly quotes and one ellipsis", report(bad));
   chk(caps.length === 0, "no chapter opens with a word in the printer's capitals", report(caps));
+}
+
+console.log("\n## C2. The short stories");
+{
+  const dir = join(ROOT, "src/data/stories");
+  const bad = [];
+  let n = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    const st = JSON.parse(readFileSync(join(dir, f), "utf8"));
+    n++;
+    for (const ch of st.chapters || []) for (const p of ch.paragraphs || []) if (bad.length < 50) bad.push(...offenses(`${f.slice(0, -5)} ${p.id}`, p.text, { typed: false }));
+  }
+  chk(n > 500, `the stories are read (${n})`);
+  chk(bad.length === 0, "every story keeps real dashes, curly quotes and one ellipsis", report(bad));
 }
 
 console.log("\n## D. The lessons from literature, speeches and essays");
@@ -141,6 +158,18 @@ console.log("\n## F. The engine, the census and this gate agree");
   chk([...DASHES].every((d) => typesAs("-", d)) && typesAs("'", "’") && typesAs("\"", "“") && typesAs("e", "é", true) && !typesAs("e", "é", false),
     "the engine types each with its plain key, and a plain letter only in library texts");
   chk(!typedOk("…") && !typedOk("′"), "an ellipsis glyph and a prime are not typed text");
+}
+
+console.log("\n## G. No lesson types a text still under copyright");
+{
+  /* The owner's decision (November 7, 2026): a lesson types only
+     public-domain text, published before 1931 or a US government work.
+     These were found and replaced; their words must not come back. */
+  const lessons = await load("src/_data/lessons.js");
+  const GONE = [/Sagan/, /Hemingway/, /Churchill/, /Mandela/, /Havel/, /Chief Seattle/, /Look again at that dot/, /We shall fight on the beaches/,
+    /He was an old man who fished alone/, /Whoever you are, no matter how lonely/, /How can you buy or sell the sky/, /post-totalitarian system/, /We dedicate this day to all the heroes/];
+  const back = lessons.filter((l) => GONE.some((re) => re.test(`${l.title} ${l.text || ""}`))).map((l) => `${l.id} ${l.title}`);
+  chk(back.length === 0, "none of the nine replaced texts is back", back.join(", "));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
