@@ -16,7 +16,7 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks } from "../engine/book-structure.js";
 import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
@@ -1348,7 +1348,7 @@ async function buildText() {
         ends.push(acc);
       });
       state._pageParaEnds = ends;
-      return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.map((p) => p.text));
+      return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text)));
     }
 
     // Single-paragraph mode (legacy click-a-paragraph).
@@ -1361,7 +1361,8 @@ async function buildText() {
        missing end as 0, and marked the paragraph typed however little
        of it was (the owner's report of 1 November 2026). */
     state._pageParaEnds = [para.text.length];
-    return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), para.text);
+    const blocks = paragraphBlocks(para.text);
+    return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text);
   }
   if (state.mode === "drill") {
     // Drill content always comes from the drill's own words array. We
