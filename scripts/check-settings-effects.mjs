@@ -588,8 +588,10 @@ await category("Look", async () => {
     chk(now === "light" || now === "dark", "Theme: its Reset puts on the site's own Light or Dark", now);
   }
   await setting("Follow my system", "pref-themeFollowSystem", { click: true }, { path: "p.themeFollowSystem", value: true, before: () => page.emulateMedia({ colorScheme: "dark" }), effect: async () => {
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "dark", null, { timeout: 3000 }).catch(() => {});
     const a = await attr("html", "data-theme");
-    await page.emulateMedia({ colorScheme: "light" }); await page.waitForTimeout(300);
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "light", null, { timeout: 3000 }).catch(() => {});
     const b = await attr("html", "data-theme");
     await page.emulateMedia({ colorScheme: null });
     return [a === "dark" && b === "light", "the site switches with the system, and at once", `${a} -> ${b}`];
