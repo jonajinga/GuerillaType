@@ -212,7 +212,8 @@ console.log("\nG. defaults");
   chk(/"modifiers":\s*"node scripts\/check-modifiers\.mjs"/.test(read("package.json")), "npm run modifiers runs this gate");
   chk(/\/settings\/#modifiers/.test(read("src/assets/js/search.js")), "site search finds the modifiers");
   chk(/## .*[Mm]odifiers/.test(read("src/guide.md")), "the guide has a section on them");
-  chk(/odifiers/.test(read("CHANGELOG.md").slice(0, 4000)), "the changelog says so");
+  /* Near the top: the accounts entry stays first, and newer entries follow it. */
+  chk(/odifiers/.test(read("CHANGELOG.md").slice(0, 10000)), "the changelog says so");
 }
 
 /* ── H ── */

@@ -568,7 +568,10 @@ function phraseScore(e, q, exactOnly = false) {
     else if (!exactOnly && q.length >= 2 && p.startsWith(q)) {
       /* The start of a phrase, better when it ends on a whole word. */
       const whole = p.charAt(q.length) === " " ? 30 : 0;
-      best = Math.max(best, Math.min(180, w * 0.6) + whole - Math.min(40, p.length - q.length));
+      /* A choice whose name only starts with the query ("code" for
+         Code: C) ranks below a page whose title does. */
+      const top = e.kind === "option" ? 70 : Math.min(180, w * 0.6);
+      best = Math.max(best, top + (e.kind === "option" ? whole * 0.6 : whole) - Math.min(40, p.length - q.length));
     }
   }
   return best;
@@ -637,7 +640,8 @@ export function findCommands(query) {
       if (!rt.length) score = 250 - e.order * 0.01;
       else {
         const ts = tokenScore({ nameW: new Set(), valueW: e.valueW, kwW: new Set() }, rt);
-        if (ts.score) score = 250 + ts.score - 60;
+        /* A choice whose name starts with the rest comes first. */
+        if (ts.score) score = 250 + ts.score - 60 + ([...e.valueW].join(" ").startsWith(rt.join(" ")) ? 5 : 0);
       }
     } else {
       const ts = tokenScore(e, e.kind === "switch" ? switchToks : toks);
