@@ -13,7 +13,7 @@ import { writeFile, readFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { mkdirSync } from "node:fs";
 
-import { createNodeRenderer, resolveSrcNode } from "./og-node.mjs";
+import { createNodeRenderer, modelFor } from "./og-node.mjs";
 
 const { site, defaultPng } = workerData;
 const renderer = createNodeRenderer();
@@ -34,14 +34,7 @@ async function run(job) {
     return { out: "og-default.png", wroteDefault: png.length };
   }
 
-  let model;
-  if (job.t === "grid") {
-    model = { layout: "result", variant: "grid", wpm: job.wpm, wpmLabel: job.label, band: job.band };
-  } else {
-    const content = await resolveSrcNode(job.src);
-    if (!content) throw new Error(`unresolved src ${job.src}`);
-    model = { layout: "content", content };
-  }
+  const model = await modelFor(job);
   const png = await renderer.renderPng(model);
   const out = join(site, job.out);
   try {
