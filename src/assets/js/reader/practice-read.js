@@ -46,7 +46,7 @@ export async function openRead(ctx) {
     const b = ctx.book;
     const texts = await b.load(b.ch);
     if (!texts) return null;
-    const paras = chapterParas(texts);
+    const paras = chapterParas(texts, id);
     let cursor = null;
     if (b.page != null) {
       const onPage = paras.filter((p) => p.page === b.page);

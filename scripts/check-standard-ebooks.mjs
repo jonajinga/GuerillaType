@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+/* The library's Standard Ebooks editions (notes/standard-ebooks.md).
+
+   The owner's decision of 7 November 2026: every book Standard Ebooks
+   publishes is read from their edition, and credited. This holds that:
+
+     A. Every book in scripts/lib/standard-ebooks-map.mjs is in the
+        library, from the edition the map names, with its credit: the
+        edition's address, repository and commit, the CC0 dedication.
+        The retired slugs are gone and redirect; the books Standard
+        Ebooks does not have stay Gutenberg texts.
+     B. Every word. Each book was checked against its source when it was
+        imported (scripts/import-standard-ebooks.mjs importChecked): the
+        count of words missing and added is in its source block, with a
+        fingerprint of its words. The fingerprint must still match, so
+        the text is the one that was checked, and the counts must be
+        within the import's limit. With SE_SOURCES=<dir of clones> the
+        check runs again against the sources themselves.
+     C. The built site (needs a build in _site): each book's page names
+        its edition, with the link; /license/ credits Standard Ebooks;
+        the deployment is under Cloudflare Pages' 20,000 files; and with
+        --build this script runs the full build itself and holds it under
+        Cloudflare's 20 minutes (https://developers.cloudflare.com/pages/platform/limits/).
+
+   Usage: node scripts/check-standard-ebooks.mjs [--build]
+          SE_SOURCES=<dir> node scripts/check-standard-ebooks.mjs */
+import fs from "node:fs";
+import path from "node:path";
+import { execSync } from "node:child_process";
+import map, { retired, kept } from "./lib/standard-ebooks-map.mjs";
+import { auditBook, bookWords, wordHash } from "./import-standard-ebooks.mjs";
+
+let pass = 0, fail = 0;
+const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x !== "" ? "  " + String(x).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+const BOOKS = "src/data/books";
+const SITE = "_site";
+const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS, `${slug}.json`), "utf8")); } catch { return null; } };
+const FILE_LIMIT = 20000;
+const BUILD_LIMIT_MS = 20 * 60 * 1000;
+
+let buildMs = null;
+if (process.argv.includes("--build")) {
+  console.log("Building the whole site, link-preview cards and all ...");
+  const t = Date.now();
+  execSync("npm run build", { stdio: "ignore", env: { ...process.env, OG_SKIP: "" } });
+  buildMs = Date.now() - t;
+}
+
+console.log("\nA. the editions and their credits");
+const slugs = Object.keys(map);
+const books = new Map(slugs.map((s) => [s, read(s)]));
+const missing = slugs.filter((s) => !books.get(s));
+chk(missing.length === 0, `every mapped book is in the library (${slugs.length})`, missing.join(", "));
+const wrongEdition = slugs.filter((s) => { const b = books.get(s); return b && !(b.source && b.source.name === "Standard Ebooks" && b.source.url === `https://standardebooks.org/ebooks/${map[s].se}`); });
+chk(wrongEdition.length === 0, "each is from the edition the map names", wrongEdition.slice(0, 8).join(", "));
+const noCredit = slugs.filter((s) => {
+  const src = (books.get(s) || {}).source || {};
+  return !(src.repository === `https://github.com/standardebooks/${map[s].se.replace(/\//g, "_")}` && /^[0-9a-f]{40}$/.test(src.commit || "")
+    && src.dedication === "CC0 1.0 Universal Public Domain Dedication" && src.dedicationUrl === "https://creativecommons.org/publicdomain/zero/1.0/");
+});
+chk(noCredit.length === 0, "each carries its repository, the commit it was read at and the CC0 dedication", noCredit.slice(0, 8).join(", "));
+const stillThere = Object.keys(retired).filter((s) => fs.existsSync(path.join(BOOKS, `${s}.json`)));
+chk(stillThere.length === 0, `the retired slugs are gone (${Object.keys(retired).join(", ")})`, stillThere.join(", "));
+const redirects = fs.readFileSync("src/_redirects", "utf8");
+const noRedirect = Object.entries(retired).filter(([from, to]) => !redirects.includes(`/library/${from}/ /library/${to}/ 301`));
+chk(noRedirect.length === 0, "and their old addresses lead to the books that took their place", noRedirect.map(([f]) => f).join(", "));
+const keptWrong = kept.filter((s) => { const b = read(s); return !b || (b.source && b.source.name === "Standard Ebooks"); });
+chk(keptWrong.length === 0, `the ${kept.length} books Standard Ebooks does not have stay Project Gutenberg texts`, keptWrong.join(", "));
+const all = fs.readdirSync(BOOKS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+const unaccounted = all.filter((s) => !map[s] && !kept.includes(s));
+chk(unaccounted.length === 0, `every book in the library is accounted for (${all.length})`, unaccounted.join(", "));
+
+console.log("\nB. every word, as checked against the source");
+const badHash = [], overLimit = [], noCheck = [];
+for (const s of slugs) {
+  const b = books.get(s);
+  if (!b) continue;
+  const c = b.source && b.source.check;
+  if (!c) { noCheck.push(s); continue; }
+  if (wordHash(b) !== c.hash || bookWords(b).length !== c.bookWords) badHash.push(s);
+  const limit = Math.max(3, Math.round(c.sourceWords * 0.0005));
+  if (c.missingWords > limit || c.extraWords > limit) overLimit.push(`${s} (${c.missingWords} missing, ${c.extraWords} extra)`);
+}
+chk(noCheck.length === 0, "every book was checked word by word when it was imported", noCheck.join(", "));
+chk(badHash.length === 0, "every book's words are still the ones that were checked", badHash.slice(0, 8).join(", "));
+chk(overLimit.length === 0, "no book lost or gained more than 1 word in 2,000 against its source", overLimit.slice(0, 8).join("; "));
+const total = slugs.reduce((n, s) => n + (((books.get(s) || {}).source || {}).check || {}).sourceWords || 0, 0);
+const lost = slugs.reduce((n, s) => n + (((books.get(s) || {}).source || {}).check || {}).missingWords || 0, 0);
+console.log(`    (${total.toLocaleString()} words of source, ${lost} not in the books)`);
+if (process.env.SE_SOURCES) {
+  const again = [];
+  for (const s of slugs) {
+    const dir = path.join(process.env.SE_SOURCES, map[s].se.replace(/\//g, "_"));
+    if (!fs.existsSync(dir)) { again.push(`${s}: no clone`); continue; }
+    const a = auditBook(dir, books.get(s), { only: map[s].only });
+    const limit = Math.max(3, Math.round(a.sourceWords * 0.0005));
+    if (a.missingWords > limit || a.extraWords > limit) again.push(`${s}: ${a.missingWords} missing, ${a.extraWords} extra`);
+  }
+  chk(again.length === 0, "and checked again now, against the sources in SE_SOURCES", again.slice(0, 8).join("; "));
+}
+
+console.log("\nC. the built site");
+if (!fs.existsSync(path.join(SITE, "library"))) {
+  chk(false, "_site exists (build first: OG_SKIP=1 npm run build, or pass --build)");
+} else {
+  const drafts = (await import(path.resolve("src/_data/bookDrafts.js"))).default || {};
+  const live = slugs.filter((s) => !Object.hasOwn(drafts, s));
+  const noLine = live.filter((s) => {
+    const f = path.join(SITE, "library", s, "index.html");
+    if (!fs.existsSync(f)) return true;
+    const html = fs.readFileSync(f, "utf8");
+    return !html.includes(`https://standardebooks.org/ebooks/${map[s].se}`) || !/Standard Ebooks edition/.test(html);
+  });
+  chk(noLine.length === 0, `each of their ${live.length} books on the site names its edition, with the link`, noLine.slice(0, 8).join(", "));
+  const lic = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
+  chk(lic.includes("https://standardebooks.org/") && /CC0 1\.0 Universal Public Domain Dedication/.test(lic), "/license/ credits Standard Ebooks and their dedication");
+  let files = 0;
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name)); else files++; } };
+  walk(SITE);
+  const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => f.endsWith(".png")).length : 0;
+  chk(files < FILE_LIMIT, `the deployment is under Cloudflare Pages' ${FILE_LIMIT.toLocaleString()} files`, `${files.toLocaleString()} files, ${cards.toLocaleString()} of them link-preview cards${cards ? "" : " (none in this build: build without OG_SKIP for the true count)"}`);
+  if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds here`);
+  else console.log("    (build time not measured: pass --build to run and time the full build)");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

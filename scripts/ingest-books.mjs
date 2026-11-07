@@ -267,7 +267,11 @@ function mapTypographicSymbols(text) {
 function asciify(text) {
   return mapTypographicSymbols(String(text))
     .replace(/\r\n?/g, "\n")
-    .replace(/[—–]/g, "-")
+    // The site's rule for typing (engine/import-parsers.js): an em dash
+    // is typed "--", an en dash "-". This was "-" for both until
+    // 7 November 2026; scripts/fix-book-dashes.mjs mended the books.
+    .replace(/—/g, "--")
+    .replace(/–/g, "-")
     .replace(/[“”]/g, "\"")
     .replace(/[‘’]/g, "'")
     .replace(/…/g, "...")

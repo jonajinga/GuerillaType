@@ -831,7 +831,7 @@
           inner.className = "tt-text__inner";
           for (var b = 0; b < list.length; b++) {
             var host = inner;
-            if (blocks) { host = d.createElement("div"); host.className = "tt-paragraph"; }
+            if (blocks) { host = d.createElement("div"); host.className = "tt-paragraph" + (target.joins && target.joins[b] ? " tt-paragraph--joined" : ""); }
             var ws = String(list[b]).split(" ");
             for (var w = 0; w < ws.length; w++) {
               var we = d.createElement("span"), cs = Array.from(ws[w]);
@@ -1096,17 +1096,29 @@
               for (var i = 0; i < raw.length; i++) paras.push(typeof raw[i] === "string" ? { id: "p" + i, text: raw[i] } : raw[i]);
               var target, counter;
               if (page != null) {
-                var slice = paras.slice(page * 6, page * 6 + 6);
+                /* Pages are cut by length; the outline says where each
+                   starts (engine/book-structure.js pageStarts). An outline
+                   from before that has none, and pages by six. */
+                var starts = info.pages && info.pages.length ? info.pages : null;
+                var from = starts ? starts[page] : page * 6, to = starts ? (page + 1 < starts.length ? starts[page + 1] : paras.length) : page * 6 + 6;
+                var slice = from == null ? [] : paras.slice(from, to);
                 if (!slice.length) return;
                 target = [];
-                for (var s = 0; s < slice.length; s++) target.push(slice[s].text);
+                var joins = [];
+                /* A verse paragraph's lines, each its own block, as
+                   paragraphBlocks in engine/book-structure.js draws it,
+                   and set close together (lineJoins). */
+                for (var s = 0; s < slice.length; s++) { var ls = String(slice[s].text).split("\n"); for (var k = 0; k < ls.length; k++) { target.push(ls[k]); joins.push(k < ls.length - 1); } }
                 target = spotFrom("b:" + slug + ":" + ci + ":p" + page, target);
-                counter = "Page " + (page + 1) + " of " + Math.max(1, Math.ceil(info.n / 6));
+                if (target && target.length && typeof target !== "string") target.joins = joins.slice(joins.length - target.length);
+                counter = "Page " + (page + 1) + " of " + (starts ? starts.length : Math.max(1, Math.ceil(info.n / 6)));
               } else {
                 var at = 0;
                 if (pid) { at = -1; for (var x = 0; x < paras.length; x++) if (paras[x].id === pid) at = x; }
                 if (at < 0 || !paras[at]) return;
-                target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, paras[at].text);
+                var one = String(paras[at].text).split("\n");
+                target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, one.length > 1 ? one : paras[at].text);
+                if (one.length > 1 && typeof target !== "string") { var oj = []; for (var q = 0; q < one.length; q++) oj.push(q < one.length - 1); target.joins = oj.slice(oj.length - target.length); }
                 counter = "Paragraph " + (at + 1) + " of " + paras.length;
               }
               draw(target, LONG, "book", "book");

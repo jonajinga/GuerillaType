@@ -30,10 +30,63 @@ export function bookStructureSig(chapters) {
    read your own PDF is wrong, and nothing would report it. */
 export const CUSTOM_BOOK_PREFIX = "custom:";
 
-/* Six paragraphs to a page: the library reader's page size, and the
-   custom reader's. engine/chapter-detect.js explains why there is one
+/* Six paragraphs to a page: the custom reader's page size (a text of your
+   own read by chapter). engine/chapter-detect.js explains why there is one
    copy, and passes this one on. */
 export const PARAS_PER_PAGE = 6;
+
+/* A library book's pages are cut by length instead (the owner's request of
+   7 November 2026), so a page of a play is not six one-line speeches and a
+   page of verse is not six stanzas of twenty lines. A page takes whole
+   paragraphs until it costs PAGE_COST; a paragraph costs its length, but
+   each of its lines at least LINE_COST, because a short line of verse or a
+   two-word speech takes a whole line of the page. A prose page comes to
+   about four or five paragraphs, a page of a play to about thirty
+   speeches, a page of verse to about thirty lines.
+
+   One rule for everything that pages a library book: the book page
+   (library-detail.njk, from the outline's "pages"), the practice page,
+   its early first paint (typing-shell.njk keeps an ES5 copy) and the
+   outline writer (scripts/lib/book-parts.mjs). check-book-reader holds
+   them to it. */
+export const PAGE_COST = 2000;
+export const LINE_COST = 60;
+export function paragraphCost(text) {
+  let n = 0;
+  for (const line of String(text).split("\n")) n += Math.max(line.length, LINE_COST);
+  return n;
+}
+/* The index of the first paragraph of each page of a chapter, from its
+   paragraphs' texts: [0, 5, 9, ...]. Always at least [0]. */
+export function pageStarts(texts) {
+  const starts = [0];
+  let cost = 0;
+  texts.forEach((t, i) => {
+    if (i > 0 && cost >= PAGE_COST) { starts.push(i); cost = 0; }
+    cost += paragraphCost(t);
+  });
+  return starts;
+}
+/* The page that holds paragraph i, given a chapter's page starts. */
+export function pageOf(starts, i) {
+  let k = 0;
+  while (k + 1 < starts.length && starts[k + 1] <= i) k++;
+  return k;
+}
+
+/* A paragraph as the blocks the typing page draws. A paragraph of verse
+   (a stanza, or a speech in verse) holds its lines joined by "\n"
+   (scripts/import-standard-ebooks.mjs); each line is drawn as its own
+   block and crossed with one typed space, as a poem's lines are. The
+   space and the "\n" are one character each, so the offsets that mark a
+   paragraph typed are the same either way. Prose has no "\n" and comes
+   back as it is. */
+export const paragraphBlocks = (text) => (String(text).includes("\n") ? String(text).split("\n") : [String(text)]);
+/* For the blocks of some paragraphs, which block runs on to a line of the
+   same paragraph: [true, true, false, false] for a three-line stanza and a
+   line of prose. The renderer sets such lines close together, so a stanza
+   reads as a stanza and the gap comes between stanzas. */
+export const lineJoins = (texts) => texts.flatMap((t) => paragraphBlocks(t).map((_, i, a) => i < a.length - 1));
 export const isCustomBookSlug = (slug) =>
   typeof slug === "string" && slug.startsWith(CUSTOM_BOOK_PREFIX);
 export const customBookSlug = (id) => CUSTOM_BOOK_PREFIX + String(id || "");

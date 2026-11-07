@@ -16,7 +16,7 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
@@ -234,7 +234,7 @@ async function loadLibraryBook(slug, ch) {
     const index = await fetchJson(base + "index.json");
     const book = {
       slug, title: index.title, author: index.author || null, year: index.year || null, _base: base,
-      chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part })),
+      chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
     };
     const at = ch != null && book.chapters[ch] ? ch : 0;
     if (book.chapters[at] && !(await loadBookPart(book, at))) throw new Error("part");
@@ -261,6 +261,21 @@ async function loadBookPart(book, ch) {
 }
 /* How many paragraphs a chapter has, fetched or not. */
 const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.length : (c.n || 0)) : 0);
+/* Where a chapter's pages start. A library book's pages are cut by length
+   (engine/book-structure.js pageStarts): the outline carries them, or they
+   are worked out from the text. A text of your own read by chapter keeps
+   six paragraphs to a page. */
+function chapterPageStarts(c) {
+  if (!c) return [0];
+  if (isCustomBook(state.bookSlug)) {
+    const s = [];
+    for (let i = 0; i < Math.max(chapterSize(c), 1); i += PARAS_PER_PAGE) s.push(i);
+    return s;
+  }
+  if (Array.isArray(c.pages) && c.pages.length) return c.pages;
+  if (Array.isArray(c.paragraphs)) return pageStarts(c.paragraphs.map((p) => p.text));
+  return [0];
+}
 /* The book's structure fingerprint (engine/book-structure.js), from
    titles and paragraph counts, which the outline has for every chapter. */
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
@@ -848,6 +863,17 @@ let modelBeforeRun = null;
    or all of it. Only when the page has just opened this text, or moved
    to it: Restart and Repeat on the same text start it from the top. */
 let lastSpotKey = null;
+/* The lines of one verse paragraph are drawn close together
+   (engine/book-structure.js lineJoins; renderer.js reads target.joins). A
+   page opened part way through starts some blocks in, so the marks are
+   cut to match: the blocks dropped from the front are counted from the
+   end, since resuming only ever drops blocks from the front. */
+function withLineJoins(target, joins) {
+  if (!Array.isArray(target) || !joins.some(Boolean)) return target;
+  const cut = joins.slice(joins.length - target.length);
+  Object.defineProperty(target, "joins", { value: cut, enumerable: false });
+  return target;
+}
 /* Type from here (the reader, src/read.njk, and Read on this page; the
    owner's request of 2 November 2026): a spot a person chose, used once
    by the text whose key it names, ahead of any saved spot, and saved as
@@ -1446,7 +1472,8 @@ async function buildText() {
     state._chapterTitle = ch.title;
     state._bookTitle = book.title;
     state._bookAuthor = book.author;
-    const pages = Math.max(1, Math.ceil(ch.paragraphs.length / PARAS_PER_PAGE));
+    const starts = chapterPageStarts(ch);
+    const pages = starts.length;
     state._totalPages = pages;
 
     // Page mode: type the whole page (all paragraphs joined with a
@@ -1454,8 +1481,8 @@ async function buildText() {
     // visible paragraph breaks while the user types continuously
     // across them — the engine auto-skips the separator chars.
     if (state.bookPage != null) {
-      const start = state.bookPage * PARAS_PER_PAGE;
-      const slice = ch.paragraphs.slice(start, start + PARAS_PER_PAGE);
+      const start = starts[state.bookPage];
+      const slice = start == null ? [] : ch.paragraphs.slice(start, state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length);
       if (!slice.length) return "Page out of range.";
       state._pageParaIds = slice.map((p) => p.id);
       // Cumulative end-cursor for each paragraph in the joined target
@@ -1470,7 +1497,7 @@ async function buildText() {
         ends.push(acc);
       });
       state._pageParaEnds = ends;
-      return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.map((p) => p.text));
+      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)));
     }
 
     // Single-paragraph mode (legacy click-a-paragraph).
@@ -1483,7 +1510,8 @@ async function buildText() {
        missing end as 0, and marked the paragraph typed however little
        of it was (the owner's report of 1 November 2026). */
     state._pageParaEnds = [para.text.length];
-    return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), para.text);
+    const blocks = paragraphBlocks(para.text);
+    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text), lineJoins([para.text]));
   }
   if (state.mode === "drill") {
     // Drill content always comes from the drill's own words array. We
@@ -3207,7 +3235,7 @@ function nextBookPos() {
     return null;
   }
   const page = state.bookPage;
-  const pagesInChapter = Math.max(1, Math.ceil(chapterSize(chapter) / PARAS_PER_PAGE));
+  const pagesInChapter = chapterPageStarts(chapter).length;
   if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
   if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
   return null;

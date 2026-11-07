@@ -58,6 +58,7 @@ import { mergeRemote, mergeSnapshot, toBlob, comparable, DEVICE_PREFERENCES } fr
 import { isEmptyProfile, lastActivity } from "../src/assets/js/sync/reconcile.js";
 import { sliceTarget } from "../src/assets/js/engine/resume-spot.js";
 import { itemDoc, itemTarget, chapterParas, locate } from "../src/assets/js/reader/doc.js";
+import { pageStarts } from "../src/assets/js/engine/book-structure.js";
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -183,10 +184,12 @@ console.log("\nB. the reader's paragraphs start where the practice page cuts");
   const index = JSON.parse(readFileSync(resolve("_site/data/books/alice-in-wonderland/index.json"), "utf8"));
   const part = JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
   const texts = part.chapters[0 - part.first].map((x) => (typeof x === "string" ? x : x.text));
-  const cp = chapterParas(texts);
+  const cp = chapterParas(texts, "alice-in-wonderland");
   const badBook = [];
+  // A library book's pages are cut by length (engine/book-structure.js pageStarts).
+  const starts = pageStarts(texts);
   cp.forEach((p) => {
-    const page = texts.slice(p.page * 6, p.page * 6 + 6);
+    const page = texts.slice(starts[p.page], starts[p.page + 1]);
     const cut = p.parts[0].start > 0 ? sliceTarget(page, p.parts[0].start) : { target: page };
     if (cut.target[0] !== p.parts[0].text.trimStart()) badBook.push(p.idx);
   });
@@ -353,12 +356,15 @@ await p.evaluate(() => window.ttRestart());
 await p.waitForFunction((n) => window.__tt && window.__tt.target && window.__tt.target.length > n, tg.length, { timeout: 10000 }).catch(() => {});
 await ready();
 chk((await target()).length > tg.length, "Restart types it from the top");
-/* A book: paragraph 7 is on page 2. */
+/* A book: the second paragraph of page 2 (pages are cut by length,
+   engine/book-structure.js pageStarts). */
+const aliceIndex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
+const second = aliceIndex.chapters[0].pages[1] + 1;
 await p.goto(B + `/read/?book=${slug}&ch=0&p=0`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-const p7 = await p.evaluate(() => ({ href: document.querySelectorAll(".reader__from")[7].getAttribute("href"), text: document.querySelectorAll(".reader__p")[7].textContent }));
+const p7 = await p.evaluate((k) => ({ href: document.querySelectorAll(".reader__from")[k].getAttribute("href"), text: document.querySelectorAll(".reader__p")[k].textContent }), second);
 const u7 = new URL(B + p7.href);
-chk(u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "a book's eighth paragraph types from page 2, part way in", p7.href);
+chk(u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "a book's second paragraph of page 2 types from page 2, part way in", p7.href);
 await p.goto(B + p7.href, { waitUntil: "load" });
 await ready();
 tg = await target();

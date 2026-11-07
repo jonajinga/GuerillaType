@@ -254,7 +254,7 @@ export function mountReader(host, opts) {
       body.querySelector("[data-retry]").addEventListener("click", () => showChapter(c, at, cursor));
       return;
     }
-    paint(chapterParas(texts), cursor);
+    paint(chapterParas(texts, o.book.slug), cursor);
     if (o.onChapter) o.onChapter(c);
     if (at != null) goTo(at, false);
   }

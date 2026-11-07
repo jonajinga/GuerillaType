@@ -68,6 +68,9 @@
 .reader__para:focus{outline:none}
 .reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
 .reader__p{margin:0;text-wrap:pretty;hyphens:auto}
+/* A book's verse paragraph (a stanza, a speech in verse) holds its lines
+   with "\n" (scripts/import-standard-ebooks.mjs); prose has none. */
+.reader__p{white-space:pre-line}
 .reader__stanza{margin:0}
 /* A poem is a block of lines centered in the column and read from its
    left edge, as on its own page. */

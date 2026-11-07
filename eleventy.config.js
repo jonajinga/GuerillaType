@@ -5,6 +5,7 @@ import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
+import { pageStarts } from "./src/assets/js/engine/book-structure.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -588,8 +589,8 @@ export default function (eleventyConfig) {
      used to hold the whole book, up to 3.4 MB of HTML. It now holds
      every chapter's title and paragraph count, which is all the
      chapter list, the progress figure and Continue typing need, and
-     the text of the first chapter's opening pages: whole pages of six
-     paragraphs, up to BOOK_FIRST_CHARS of text, so the first chapter
+     the text of the first chapter's opening pages: whole pages, up to
+     BOOK_FIRST_CHARS of text, so the first chapter
      is there for search engines and a reader can page through it
      without waiting. That is the whole first chapter for most books
      (the median is 12 KB). The rest comes from /data/books/<slug>.json,
@@ -610,12 +611,23 @@ export default function (eleventyConfig) {
   });
 
   const BOOK_FIRST_CHARS = 40000;
+  /* Pages are cut by length (engine/book-structure.js pageStarts); each
+     chapter carries where its pages start, so the reader can page a
+     chapter whose text has not arrived. */
+  const chapterPages = (c) => pageStarts(((c && c.paragraphs) || []).map((p) => p.text));
+  eleventyConfig.addFilter("bookFirstPage", (book) => {
+    const paras = (book.chapters[0] && book.chapters[0].paragraphs) || [];
+    const starts = chapterPages(book.chapters[0]);
+    return paras.slice(0, starts[1] || paras.length);
+  });
+  eleventyConfig.addFilter("bookFirstPageCount", (book) => chapterPages(book.chapters[0]).length);
   eleventyConfig.addFilter("bookShellJson", (book) => {
     const first = [];
     const paras = (book.chapters[0] && book.chapters[0].paragraphs) || [];
+    const starts = chapterPages(book.chapters[0]);
     let chars = 0;
-    for (let i = 0; i < paras.length; i += 6) {
-      const page = paras.slice(i, i + 6).map((p) => p.text);
+    for (let k = 0; k < starts.length; k++) {
+      const page = paras.slice(starts[k], starts[k + 1] || paras.length).map((p) => p.text);
       const size = page.reduce((n, t) => n + t.length, 0);
       if (first.length && chars + size > BOOK_FIRST_CHARS) break;
       first.push(...page);
@@ -624,7 +636,7 @@ export default function (eleventyConfig) {
     return JSON.stringify({
       slug: book.slug,
       title: book.title,
-      chapters: book.chapters.map((c) => ({ title: c.title, n: c.paragraphs.length })),
+      chapters: book.chapters.map((c) => ({ title: c.title, n: c.paragraphs.length, pages: chapterPages(c) })),
       first,
     }).replace(/</g, "\\u003c");
   });

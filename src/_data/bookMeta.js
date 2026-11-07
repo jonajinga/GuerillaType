@@ -80,4 +80,11 @@ export default {
   "wind-in-the-willows":         { pubYear: 1908, genre: "children" },
   "wizard-of-oz":                { pubYear: 1900, genre: "children" },
   "wuthering-heights":           { pubYear: 1847, genre: "gothic" },
+  // The Greek plays Standard Ebooks publishes one to a book (7 November 2026).
+  "agamemnon":                   { pubYear: -458, genre: "play" },
+  "the-libation-bearers":        { pubYear: -458, genre: "play" },
+  "the-eumenides":               { pubYear: -458, genre: "play" },
+  "oedipus-rex":                 { pubYear: -429, genre: "play" },
+  "antigone":                    { pubYear: -441, genre: "play" },
+  "oedipus-at-colonus":          { pubYear: -401, genre: "play" },
 };

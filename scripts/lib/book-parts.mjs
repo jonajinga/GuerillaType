@@ -8,8 +8,9 @@
 
      /data/books/<slug>/index.json   the book's outline: slug, title,
                                      author, year, and for each chapter
-                                     its title, its paragraph count (n)
-                                     and the part that holds its text
+                                     its title, its paragraph count (n),
+                                     the part that holds its text and
+                                     where its pages start (pages)
      /data/books/<slug>/<k>.json     part k: { first, chapters }, the
                                      paragraphs of chapters first,
                                      first+1, ... as plain strings
@@ -29,6 +30,7 @@
    and practice-boot.js read these files. */
 import fs from "node:fs";
 import path from "node:path";
+import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
 
 export const PART_BYTES = 64 * 1024;
 
@@ -72,7 +74,9 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
       }
       cur.chapters.push(body);
       curBytes += bytes;
-      index.chapters.push({ title: c.title || "", n: paras.length, part: k });
+      /* Where each page starts (engine/book-structure.js), so a reader
+         can page a chapter before its text has arrived. */
+      index.chapters.push({ title: c.title || "", n: paras.length, part: k, pages: pageStarts(paras.map((p) => String((p && p.text) || ""))) });
     });
     flush();
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(index));
