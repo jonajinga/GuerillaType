@@ -119,11 +119,11 @@
 .site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
 /* The last button is a quiet icon: its icon's box ends on the column's
    right edge, and its hit area hangs outside it (plans/design-system.md,
-   "Alignment"): Menu where it shows (a phone held sideways), the theme
-   button from 768 px. The search field before it has a fill, and lines
-   up by its box. */
+   "Alignment"): Menu where it shows (a phone held sideways), You from
+   768 px. The buttons before it keep their whole box, so none overlaps
+   the next. */
 .header-menu{margin-right:calc((20px - 44px) / 2)}
-@media (min-width:768px){.header-theme{margin-right:calc((20px - 44px) / 2)}}
+@media (min-width:768px){.site-header__tools > .header-tool:last-child{margin-right:calc((20px - 44px) / 2)}}
 .header-button{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
   min-width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);

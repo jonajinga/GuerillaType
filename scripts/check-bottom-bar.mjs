@@ -139,9 +139,14 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
-      return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
+      /* "At the top right": the last of the header's tools, nothing after
+         it in the header, which ends on the page's column (alignment,
+         --frame-pad), not on the window's edge. */
+      const tools = e && e.closest(".site-header__tools");
+      const last = !!tools && [...tools.children].filter((c) => c.getClientRects().length > 0).pop().contains(e);
+      return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Settings" && tools[0].href === "/settings/" && tools[1].name === "You" && tools[1].right < 40,
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Settings" && tools[0].href === "/settings/" && tools[1].name === "You" && tools[1].last,
       `${w}x${h}: Settings and You are 44 px icon buttons at the top right`, JSON.stringify(tools));
   }
   await ctx.close();

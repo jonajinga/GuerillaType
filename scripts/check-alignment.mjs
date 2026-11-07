@@ -123,8 +123,9 @@ const MEASURE = () => {
 /* ---- The checks ---- */
 const COL = ["the column", null, "col"];
 const MARK = ["the header's mark", ".site-brand__mark", "box"];
-/* The theme button, the header's last from 768 px. */
-const THEME = ["the header's last icon", "#header-theme", "icon"];
+/* You, the header's last icon from 768 px (the theme button was, before
+   Settings and You moved into the header). */
+const THEME = ["the header's last icon", "#section-button-you", "icon"];
 const desk = (w) => w >= 768;
 const pc = (w) => w >= 1024;
 
