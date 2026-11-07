@@ -269,7 +269,11 @@ export function seChapters(xhtml, s) {
       `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="text/${esc(file)}">${esc(s.title)}</a>${sections ? `<ol>${sections}</ol>` : ""}</li></ol></nav></body></html>`);
     const book = importBook(dir, { slug: s.slug });
     return book.chapters.map((c) => {
-      let title = c.title.startsWith(`${s.title}, `) ? c.title.slice(s.title.length + 2) : c.title;
+      /* importBook titles a numbered part "<story>, Chapter 2"; the
+         story's own name there may carry quotes or other marks. */
+      const norm0 = (x) => seTypeable(String(x || "")).toLowerCase().replace(/[^a-z0-9]/g, "");
+      const at = c.title.lastIndexOf(", ");
+      let title = at > 0 && [norm0(s.title), norm0(s.editionTitle)].includes(norm0(c.title.slice(0, at))) ? c.title.slice(at + 2) : c.title;
       const n = /^Chapter (\d+)$/.exec(title);
       if (n) title = TO_ROMAN(parseInt(n[1], 10));
       const norm = (x) => seTypeable(String(x || "")).toLowerCase().replace(/[^a-z0-9]/g, "");

@@ -4,10 +4,10 @@ The owner, 7 November 2026: "Look into grabbing short stories and what not from 
 
 ## In short
 
-- Launched on branch `task/short-stories` on 7 November 2026, after the owner's decisions (section 5): a Short stories section at /stories/ with 535 stories by 50 writers, each typed whole from a named public-domain edition, 378 from Standard Ebooks and 157 from Project Gutenberg. All were first published before 1931.
+- Launched on branch `task/short-stories` on 7 November 2026, after the owner's decisions (section 5): a Short stories section at /stories/ with 597 stories by 50 writers, each typed whole from a named public-domain edition, 440 from Standard Ebooks and 157 from Project Gutenberg. The first 535 came from the first pass; 62 more, which only Standard Ebooks has, were added on the owner's second decision the same day. All were first published before 1931.
 - The Library of Short Stories (libraryofshortstories.com) was the reading list, nothing more. It says its stories are public domain in Australia and lets anyone pass on a story that is public domain where they live, but it names no edition for its texts and lines out slurs in some. Its titles, authors and years were read once from its catalog; none of its texts, descriptions, ratings or reviews was used. The stories list thanks it, with a link.
 - A story is stored and typed as a book of one chapter (or one per numbered part): its page has the book page's reader, Continue typing, Type this page, the read mark and the reader link, and the practice page types it a page at a time with the place kept. Only the words differ ("Back to the story").
-- 36 stories carry a one-sentence content note at the top of their page. 9 stories are left out because their translations could not be tied to a named edition (section 4).
+- 41 stories carry a one-sentence content note at the top of their page. 9 stories are left out because their translations could not be tied to a named edition (section 4).
 - `npm run short-stories` (scripts/check-short-stories.mjs) holds every story to its saved source and the build to the list.
 
 The research that led here is sections 1 to 3, as written before the decisions; section 2's counts are the first pass and section 4 says what changed when each story was imported.
@@ -144,7 +144,7 @@ The word filter (`src/assets/js/engine/wordfilter.js`) never touches a public-do
 
 `scripts/lib/short-stories.json` lists every story: its slug, title, author, year and place of first publication (from the reading list's record, which it links), the reading list's word count, its content note, and its source.
 
-- **Standard Ebooks (378 stories, 44 repositories).** Their own work on each edition is dedicated to the public domain under CC0 (https://standardebooks.org/about). Each repository was cloned shallow, blobless and sparse (its `content.opf`, `toc.xhtml` and `src/epub/text/` only) from https://github.com/standardebooks, one at a time with a pause of several seconds, never from their website's book files. A story is one file of a collection there, found by its entry in the collection's table of contents; 12 were found under another title ("The Reigate Puzzle" for "The Reigate Squires", "Hänsel and Grethel", "Letter Found on a Drowned Man", "The Little Soldier" for "Two Little Soldiers", and others), each compared with the Gutenberg text to be sure it is the same story ("The Frog Prince" is the same tale as Margaret Hunt's "The Frog-King, or Iron Henry", in her translation). The manifest records the repository, the file and the commit it was read at.
+- **Standard Ebooks (440 stories, 44 repositories).** Their own work on each edition is dedicated to the public domain under CC0 (https://standardebooks.org/about). Each repository was cloned shallow, blobless and sparse (its `content.opf`, `toc.xhtml` and `src/epub/text/` only) from https://github.com/standardebooks, one at a time with a pause of several seconds, never from their website's book files. A story is one file of a collection there, found by its entry in the collection's table of contents; 12 were found under another title ("The Reigate Puzzle" for "The Reigate Squires", "Hänsel and Grethel", "Letter Found on a Drowned Man", "The Little Soldier" for "Two Little Soldiers", and others), each compared with the Gutenberg text to be sure it is the same story ("The Frog Prince" is the same tale as Margaret Hunt's "The Frog-King, or Iron Henry", in her translation). The manifest records the repository, the file and the commit it was read at.
 - **Project Gutenberg (157 stories, 63 ebooks)**, where Standard Ebooks does not have the story. The manifest records the ebook, the line of its text where the story's heading is and the line where the next story's heading is; the import refuses to run if either line has changed. A few ebooks needed a hand: a start that was a book's title page (The Man That Corrupted Hadleyburg, Was It Heaven? Or Hell?), a story's own front matter to skip (The Willows, The Wendigo, To Be Read at Dusk and four more), and a printer's colophon or "THE END" to stop at.
 - **The 28 translations whose ebooks named no translator** (the first pass said 30): 12 now come from Standard Ebooks translations it names (9 Grimm tales in Margaret Hunt's, 2 Chekhov stories in Constance Garnett's, 1 Tolstoy); 7 Andersen tales come from *Hans Andersen's Fairy Tales*, First and Second Series, edited by J. H. Stickney (Boston: Ginn and Company, 1914; Project Gutenberg ebooks 32571 and 32572), whose title page names the edition though not the translator; and 9 are left out:
 
@@ -161,10 +161,11 @@ The title on the page is the one people know; where the edition's differs, the p
 
 ### Content notes
 
-36 stories carry a note, written plainly and without spoilers, shown at the top of the page as "Content note: ...". The notes were written from each story's own text: every story was searched for slurs and period words for race, and each hit read in its sentence.
+41 stories carry a note, written plainly and without spoilers, shown at the top of the page as "Content note: ...". The notes were written from each story's own text: every story was searched for slurs and period words for race, and each hit read in its sentence.
 
 - 32 of the 41 stories the first pass marked care or held back have a note. The other 9 have none because their imported text has nothing that needs one: Mr. Braddy's Bottle (the first pass read "wop" as a slur; it is the sound of hands slapping a man's back, "Wop, wop, wop"), and The Argonauts of the Air ("political greaser", a flunky), The Battle of Washington Square, A Day's Lodging, In the Avu Observatory, The Plattner Story and The Remarkable Case of Davidson's Eyes (the first scan ran past the story's end into the next), Pickman's Model and The Curious Case of Benjamin Button (the Standard Ebooks text has no slur).
-- 4 stories the first pass missed have one: The God of the Gongs (Chesterton), The Adventure of the Western Star (Christie), The Adventure of Wisteria Lodge (Doyle) and The Call of Cthulhu (Lovecraft).
+- 4 stories the first pass missed have one: The God of the Gongs (Chesterton), The Adventure of the Western Star (Christie), The Adventure of Wisteria Lodge (Doyle) and The Call of Cthulhu (Lovecraft). The owner kept all four, with their notes.
+- 5 of the 62 added later have one: The Rats in the Walls (Lovecraft; the narrator's cat has a racial slur for a name), Measles, Sasha and The Jewess (Kuprin; antisemitic slurs and prejudice) and The Land Ironclads (Wells). The owner asked for The Rats in the Walls to be kept, with a note as careful as the others.
 
 ### What the site has now
 
@@ -177,8 +178,8 @@ The title on the page is the one people know; where the edition's differs, the p
 
 Measured on the full build of this branch (`npm run build`, with the link-preview cards), after merging `task/wave5` (which holds 198 library books back as drafts, so the build is smaller than section 3 assumed):
 
-- **10,925 files**, of which 3,995 are cards, against Cloudflare Pages' 20,000 a deployment. The stories are about 2,690 of them: 536 pages (the list and one per story), 535 cards, 1,616 data files (each story's whole file, its outline and one part, two for the longest) and the search list.
-- **Size**: 43 MB of story pages, 40 MB of story cards and 34 MB of story data, of a 471 MB `_site`. In the repository, `src/content/stories/` (the saved sources) is 17 MB and `src/data/stories/` 20 MB.
+- **11,236 files**, of which 4,057 are cards, against Cloudflare Pages' 20,000 a deployment (measured after the 62 were added). The stories are about 3,000 of them: 598 pages (the list and one per story), 597 cards, 1,803 data files (each story's whole file, its outline and one part, two for the longest) and the search list.
+- **Size**: 47 MB of story pages, 43 MB of story cards and 37 MB of story data, of a 482 MB `_site`. In the repository, `src/content/stories/` (the saved sources) is 18 MB and `src/data/stories/` 21 MB.
 - **Build time**: the full build took 12 minutes here with every card drawn afresh; a build where only stories change draws only their cards.
 
 The same build passed `npm run short-stories` and the gates named in section 5.
@@ -189,11 +190,11 @@ The owner, 7 November 2026: a Short stories section at /stories/ as recommended;
 
 Left for later, each the owner's call:
 
-1. **62 more stories are ready to add.** The first pass could not find them in Project Gutenberg, but Standard Ebooks has them, among them The Necklace (the pilot's Maupassant), Cinderella, Little Snow-White, The Horla, The Outsider, The Music of Erich Zann, Winter Dreams and 20 of Kuprin's. Adding them is a line each in the manifest. The Rats in the Walls (Lovecraft) among them is built on a racial slur, the name of the narrator's cat, and would need the owner's word.
+1. **Done: the 62 more stories Standard Ebooks has** were added on the owner's second decision (7 November): The Necklace, Cinderella, Little Snow-White, The Horla, The Outsider, The Music of Erich Zann, Winter Dreams, The Rats in the Walls, 20 of Kuprin's and the rest, from the same repositories, which were already cloned.
 2. **The other 184 unverified stories** wait on a named scan or ebook (Flora Annie Steel, most of Lovecraft's magazine stories, Kuprin, Hodgson).
 3. **The 9 translations left out** could come back from a named printing, such as Garnett's *An Honest Thief and Other Stories* (1919), from its scans.
 4. **Updates from Standard Ebooks**: the manifest keeps the commit each story was read at; a run of `git ls-remote` per repository would show which have changed.
 
 ### Gates
 
-On this branch's full build, served on port 8784: `short-stories` 33 passed; `book-reader` 27; `book-chapters` 22; `item-pages` 117; `resume-spot` 21; `search` 67; `menu-coverage` 31; `bottom-bar` 102; `content-style` 143; `voice` 18; `typeable-census` 28; `word-filter` 22; `offline` 11; `css-split` 54; `og-images` 29; `og-meta` 65; `og-render` 122. None failed.
+On this branch's full build with the 597 stories, served on port 8784: `short-stories` 33 passed; `book-reader` 27; `book-chapters` 22; `item-pages` 117; `resume-spot` 21; `search` 67; `menu-coverage` 31; `bottom-bar` 102; `content-style` 143; `voice` 18; `typeable-census` 28; `word-filter` 22; `offline` 11; `css-split` 54; `og-images` 29; `og-meta` 65; `og-render` 122. None failed.

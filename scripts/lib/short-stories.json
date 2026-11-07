@@ -874,6 +874,24 @@
     }
   },
   {
+    "slug": "allez",
+    "title": "“Allez!”",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1889,
+    "firstPublished": "1889",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/allez",
+    "siteWords": 1930,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "allez.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "alyosha-the-pot",
     "title": "Alyosha the Pot",
     "author": "Leo Tolstoy",
@@ -1010,6 +1028,24 @@
     }
   },
   {
+    "slug": "the-army-ensign",
+    "title": "The Army Ensign",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1920,
+    "firstPublished": "Sasha, 1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-army-ensign",
+    "siteWords": 15714,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-army-ensign.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "asaph",
     "title": "Asaph",
     "author": "Frank Stockton",
@@ -1062,6 +1098,24 @@
     }
   },
   {
+    "slug": "autumn-flowers",
+    "title": "Autumn Flowers",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/autumn-flowers",
+    "siteWords": 3615,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "autumn-flowers.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "the-battle-of-washington-square",
     "title": "The Battle of Washington Square",
     "author": "Richard Connell",
@@ -1077,6 +1131,22 @@
       "line": 5816,
       "end": "THE LAST OF THE FLATFEET",
       "endLine": 6575
+    }
+  },
+  {
+    "slug": "the-beautiful-suit",
+    "title": "The Beautiful Suit",
+    "author": "H. G. Wells",
+    "year": 1909,
+    "firstPublished": "Collier's, Vol. 43, Iss. 3, 1909",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-beautiful-suit",
+    "siteWords": 1735,
+    "se": {
+      "repo": "h-g-wells_short-fiction",
+      "file": "the-beautiful-suit.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
     }
   },
   {
@@ -1164,6 +1234,22 @@
     }
   },
   {
+    "slug": "beyond-the-wall-of-sleep",
+    "title": "Beyond the Wall of Sleep",
+    "author": "H. P. Lovecraft",
+    "year": 1919,
+    "firstPublished": "Pine Cones, 1919",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/beyond-the-wall-of-sleep",
+    "siteWords": 4305,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "beyond-the-wall-of-sleep.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "bill-the-ventriloquial-rooster",
     "title": "Bill, the Ventriloquial Rooster",
     "author": "Henry Lawson",
@@ -1213,6 +1299,24 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "6d9f9c4e0330abb5fb31918190d17a86a888329f"
+    }
+  },
+  {
+    "slug": "black-fog",
+    "title": "Black Fog",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/black-fog",
+    "siteWords": 4695,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "black-fog.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -1436,6 +1540,24 @@
     }
   },
   {
+    "slug": "the-bremen-town-musicians",
+    "title": "The Bremen Town-Musicians",
+    "author": "Brothers Grimm",
+    "year": 1819,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, Ed. 2, 1819",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-bremen-town-musicians",
+    "siteWords": 1261,
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-bremen-town-musicians.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "971c65b2204609d509e08d1760fd12b73933c624"
+    }
+  },
+  {
     "slug": "the-bride-comes-to-yellow-sky",
     "title": "The Bride Comes to Yellow Sky",
     "author": "Stephen Crane",
@@ -1536,6 +1658,22 @@
       "title": "Just So Stories",
       "translators": [],
       "commit": "c412fd7e9c4c604fb8360b9ec924ebd1cd10ee8a"
+    }
+  },
+  {
+    "slug": "the-cactus",
+    "title": "The Cactus",
+    "author": "O. Henry",
+    "year": 1917,
+    "firstPublished": "1917",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-cactus",
+    "siteWords": 1260,
+    "se": {
+      "repo": "o-henry_short-fiction",
+      "file": "the-cactus.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "895b7438789028b276739a052da69b08df9d4680"
     }
   },
   {
@@ -1722,6 +1860,38 @@
     }
   },
   {
+    "slug": "the-cats-of-ulthar",
+    "title": "The Cats of Ulthar",
+    "author": "H. P. Lovecraft",
+    "year": 1920,
+    "firstPublished": "The Tryout, 1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-cats-of-ulthar",
+    "siteWords": 1347,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-cats-of-ulthar.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
+    "slug": "celephais",
+    "title": "Celephaïs",
+    "author": "H. P. Lovecraft",
+    "year": 1922,
+    "firstPublished": "Rainbow, 1922",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/celephais",
+    "siteWords": 2522,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "celephais.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "the-celestial-omnibus",
     "title": "The Celestial Omnibus",
     "author": "E. M. Forster",
@@ -1827,6 +1997,24 @@
     }
   },
   {
+    "slug": "cinderella",
+    "title": "Cinderella",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/cinderella",
+    "siteWords": 2629,
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "cinderella.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "971c65b2204609d509e08d1760fd12b73933c624"
+    }
+  },
+  {
     "slug": "clair-de-lune",
     "title": "Clair De Lune",
     "author": "Guy de Maupassant",
@@ -1871,6 +2059,22 @@
     "se": {
       "repo": "saki_short-fiction",
       "file": "clovis-on-parental-responsibilities.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "36b963dd6b4864bce79812b3c78cc2c69a97c34f"
+    }
+  },
+  {
+    "slug": "clovis-on-the-alleged-romance-of-business",
+    "title": "Clovis on the Alleged Romance of Business",
+    "author": "Saki",
+    "year": 1920,
+    "firstPublished": "Westminster Gazette, 1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/clovis-on-the-alleged-romance-of-business",
+    "siteWords": 472,
+    "se": {
+      "repo": "saki_short-fiction",
+      "file": "clovis-on-the-alleged-romance-of-business.xhtml",
       "title": "Short Fiction",
       "translators": [],
       "commit": "36b963dd6b4864bce79812b3c78cc2c69a97c34f"
@@ -1975,6 +2179,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
+    "slug": "confessions-of-a-humorist",
+    "title": "Confessions of a Humorist",
+    "author": "O. Henry",
+    "year": 1914,
+    "firstPublished": "Ainslee's, Vol. 34, Iss. 4, 1914",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/confessions-of-a-humorist",
+    "siteWords": 3325,
+    "se": {
+      "repo": "o-henry_short-fiction",
+      "file": "confessions-of-a-humorist.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "895b7438789028b276739a052da69b08df9d4680"
     }
   },
   {
@@ -2137,6 +2357,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "aaf7eddb3d2e0a164b48a6e69c6c3fb93cfa12c3"
+    }
+  },
+  {
+    "slug": "dagon",
+    "title": "Dagon",
+    "author": "H. P. Lovecraft",
+    "year": 1919,
+    "firstPublished": "The Vagrant, Issue #11, 1919",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/dagon",
+    "siteWords": 2213,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "dagon.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
     }
   },
   {
@@ -2347,6 +2583,24 @@
     }
   },
   {
+    "slug": "demir-kaya",
+    "title": "Demir-Kayá",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1906,
+    "firstPublished": "1906",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/demir-kaya",
+    "siteWords": 1072,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "demir-kaya.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "a-descent-into-the-maelstrom",
     "title": "A Descent Into the Maelström",
     "author": "Edgar Allan Poe",
@@ -2377,6 +2631,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "cc30c6c99bf37a16789844ff4dd2fe68cc6e8c94"
+    }
+  },
+  {
+    "slug": "the-detective-detector",
+    "title": "The Detective Detector",
+    "author": "O. Henry",
+    "year": 1917,
+    "firstPublished": "Waifs and Strays, 1917",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-detective-detector",
+    "siteWords": 1756,
+    "se": {
+      "repo": "o-henry_short-fiction",
+      "file": "the-detective-detector.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "895b7438789028b276739a052da69b08df9d4680"
     }
   },
   {
@@ -2458,6 +2728,24 @@
       "title": "Poirot Investigates",
       "translators": [],
       "commit": "8d8f2ed1466220fc4cd3dff283f4d46f407b9afa"
+    }
+  },
+  {
+    "slug": "the-disciple",
+    "title": "The Disciple",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-disciple",
+    "siteWords": 5010,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-disciple.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -2750,6 +3038,24 @@
     }
   },
   {
+    "slug": "emerald",
+    "title": "Emerald",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1907,
+    "firstPublished": "1907",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/emerald",
+    "siteWords": 6197,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "emerald.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "the-emperors-new-clothes",
     "title": "The Emperor's New Clothes",
     "author": "Hans Christian Andersen",
@@ -2765,6 +3071,22 @@
       "line": 6526,
       "end": "[Illustration]",
       "endLine": 6712
+    }
+  },
+  {
+    "slug": "the-empire-of-the-ants",
+    "title": "The Empire of the Ants",
+    "author": "H. G. Wells",
+    "year": 1905,
+    "firstPublished": "The Strand Magazine, Vol. 29, 1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-empire-of-the-ants",
+    "siteWords": 5796,
+    "se": {
+      "repo": "h-g-wells_short-fiction",
+      "file": "the-empire-of-the-ants.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
     }
   },
   {
@@ -2815,6 +3137,24 @@
       "title": "Dubliners",
       "translators": [],
       "commit": "a102bcc9afb34c143cce2ccc9267a7503e10d570"
+    }
+  },
+  {
+    "slug": "an-evening-guest",
+    "title": "An Evening Guest",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1904,
+    "firstPublished": "1904",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/an-evening-guest",
+    "siteWords": 2064,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "an-evening-guest.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -3341,6 +3681,24 @@
     }
   },
   {
+    "slug": "the-girl-without-hands",
+    "title": "The Girl Without Hands",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-girl-without-hands",
+    "siteWords": 2332,
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-girl-without-hands.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "971c65b2204609d509e08d1760fd12b73933c624"
+    }
+  },
+  {
     "slug": "the-gloria-scott",
     "title": "The Gloria Scott",
     "author": "Arthur Conan Doyle",
@@ -3685,6 +4043,24 @@
     }
   },
   {
+    "slug": "happiness",
+    "title": "Happiness",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/happiness",
+    "siteWords": 725,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "happiness.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "the-happy-prince",
     "title": "The Happy Prince",
     "author": "Oscar Wilde",
@@ -3749,6 +4125,22 @@
       "title": "While the Billy Boils",
       "translators": [],
       "commit": "342ecd061e91ce1c031ac8400aadc386b1a71f5f"
+    }
+  },
+  {
+    "slug": "hermann-the-irascible",
+    "title": "Hermann the Irascible",
+    "author": "Saki",
+    "year": 1909,
+    "firstPublished": "The Westminster Gazette, Dec 24, 1909",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/hermann-the-irascible",
+    "siteWords": 976,
+    "se": {
+      "repo": "saki_short-fiction",
+      "file": "hermann-the-irascible.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "36b963dd6b4864bce79812b3c78cc2c69a97c34f"
     }
   },
   {
@@ -3887,6 +4279,24 @@
     }
   },
   {
+    "slug": "the-horla",
+    "title": "The Horla",
+    "author": "Guy de Maupassant",
+    "year": 1887,
+    "firstPublished": "Le Horla, 1887",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-horla",
+    "siteWords": 9582,
+    "se": {
+      "repo": "guy-de-maupassant_short-fiction_various-translators",
+      "file": "the-horla.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "18c6f19987c9cb0888456e2831d4df7c2161d24e"
+    }
+  },
+  {
     "slug": "the-horrible",
     "title": "The Horrible",
     "author": "Guy de Maupassant",
@@ -3939,6 +4349,22 @@
     }
   },
   {
+    "slug": "the-hound",
+    "title": "The Hound",
+    "author": "H. P. Lovecraft",
+    "year": 1924,
+    "firstPublished": "Weird Tales, Vol. 3, No. 2, 1924",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-hound",
+    "siteWords": 2976,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-hound.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "a-house-in-the-country",
     "title": "A House in the Country",
     "author": "Richard Connell",
@@ -3970,6 +4396,24 @@
       "title": "The Book of Wonder",
       "translators": [],
       "commit": "cc288162d62211bbaaeac18e953d12369d1e11f8"
+    }
+  },
+  {
+    "slug": "how-i-became-an-actor",
+    "title": "How I Became an Actor",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1920,
+    "firstPublished": "Sasha, 1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/how-i-became-an-actor",
+    "siteWords": 10927,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "how-i-became-an-actor.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -4111,6 +4555,22 @@
     }
   },
   {
+    "slug": "hypnos",
+    "title": "Hypnos",
+    "author": "H. P. Lovecraft",
+    "year": 1922,
+    "firstPublished": "National Amateur, 1922",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/hypnos",
+    "siteWords": 2791,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "hypnos.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "the-ice-palace",
     "title": "The Ice Palace",
     "author": "F. Scott Fitzgerald",
@@ -4164,6 +4624,22 @@
     }
   },
   {
+    "slug": "imprisoned-with-the-pharaohs",
+    "title": "Imprisoned with the Pharaohs",
+    "author": "H. P. Lovecraft",
+    "year": 1924,
+    "firstPublished": "Weird Tales, Vol. 4, No. 2, 1924",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/imprisoned-with-the-pharaohs",
+    "siteWords": 10883,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "imprisoned-with-the-pharaohs.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "in-exile",
     "title": "In Exile",
     "author": "Anton Chekhov",
@@ -4211,6 +4687,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
+    "slug": "in-the-forest-of-villefere",
+    "title": "In the Forest of Villefère",
+    "author": "Robert E. Howard",
+    "year": 1925,
+    "firstPublished": "1925",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/in-the-forest-of-villefere",
+    "siteWords": 1356,
+    "se": {
+      "repo": "robert-e-howard_short-fiction",
+      "file": "in-the-forest-of-villefere.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "58a40b2c505c92089ca119bacb8197a1634b2116"
     }
   },
   {
@@ -4504,6 +4996,25 @@
     }
   },
   {
+    "slug": "the-jewess",
+    "title": "The Jewess",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1889,
+    "firstPublished": "1889",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-jewess",
+    "siteWords": 7071,
+    "note": "It sees Jewish people through a Russian officer's prejudices, and an antisemitic slur appears once.",
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-jewess.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "the-jilting-of-jane",
     "title": "The Jilting of Jane",
     "author": "H. G. Wells",
@@ -4626,6 +5137,23 @@
     }
   },
   {
+    "slug": "the-land-ironclads",
+    "title": "The Land Ironclads",
+    "author": "H. G. Wells",
+    "year": 1903,
+    "firstPublished": "The Strand Magazine, Vol. 26, 1903",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-land-ironclads",
+    "siteWords": 8270,
+    "note": "A character uses an offensive phrase about Black people once.",
+    "se": {
+      "repo": "h-g-wells_short-fiction",
+      "file": "the-land-ironclads.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
     "slug": "the-last-leaf",
     "title": "The Last Leaf",
     "author": "O. Henry",
@@ -4694,6 +5222,24 @@
       "line": 635,
       "end": "The New Catacomb",
       "endLine": 1150
+    }
+  },
+  {
+    "slug": "a-legend",
+    "title": "A Legend",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/a-legend",
+    "siteWords": 1000,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "a-legend.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -4848,6 +5394,42 @@
       "line": 2902,
       "end": "HUBERT AND MINNIE",
       "endLine": 4012
+    }
+  },
+  {
+    "slug": "the-little-red-christmas-tree",
+    "title": "The Little Red Christmas Tree",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1927,
+    "firstPublished": "Иллюстрированная Россия (Illustrated Russia), No. 52, 1927",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-little-red-christmas-tree",
+    "siteWords": 1770,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-little-red-christmas-tree.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
+    "slug": "little-snow-white",
+    "title": "Little Snow-White",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/little-snow-white",
+    "siteWords": 3101,
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "little-snow-white.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "971c65b2204609d509e08d1760fd12b73933c624"
     }
   },
   {
@@ -5193,6 +5775,22 @@
     }
   },
   {
+    "slug": "the-man-who-disliked-cats",
+    "title": "The Man Who Disliked Cats",
+    "author": "P. G. Wodehouse",
+    "year": 1912,
+    "firstPublished": "The Strand, Vol. 43, No. 157, 1912",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-man-who-disliked-cats",
+    "siteWords": 5690,
+    "se": {
+      "repo": "p-g-wodehouse_short-fiction",
+      "file": "the-man-who-disliked-cats.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4292d66fb78debed89f8a5b7f9cd4e4e7582019b"
+    }
+  },
+  {
     "slug": "the-man-with-the-twisted-lip",
     "title": "The Man with the Twisted Lip",
     "author": "Arthur Conan Doyle",
@@ -5224,6 +5822,22 @@
       "line": 5060,
       "end": "The Japanned Box",
       "endLine": 5695
+    }
+  },
+  {
+    "slug": "a-man-with-two-lives",
+    "title": "A Man with Two Lives",
+    "author": "Ambrose Bierce",
+    "year": 1905,
+    "firstPublished": "Cosmopolitan, Vol. 39, Iss. 6, 1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/a-man-with-two-lives",
+    "siteWords": 941,
+    "se": {
+      "repo": "ambrose-bierce_can-such-things-be",
+      "file": "a-man-with-two-lives.xhtml",
+      "title": "Can Such Things Be?",
+      "translators": [],
+      "commit": "ed66c3a7c2af787cfebd09a8d973c262b8836d1f"
     }
   },
   {
@@ -5328,6 +5942,25 @@
         "various translators"
       ],
       "commit": "d494c8c2fc372c1fbbd0d94f4b954c03b8c6dd37"
+    }
+  },
+  {
+    "slug": "measles",
+    "title": "Measles",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1889,
+    "firstPublished": "1889",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/measles",
+    "siteWords": 8860,
+    "note": "A character rants against Jews, Germans and Poles, and uses an antisemitic slur many times.",
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "measles.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -5614,6 +6247,22 @@
     }
   },
   {
+    "slug": "the-moon-bog",
+    "title": "The Moon-Bog",
+    "author": "H. P. Lovecraft",
+    "year": 1926,
+    "firstPublished": "Weird Tales, Vol. 7, No. 6, 1926",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-moon-bog",
+    "siteWords": 3416,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-moon-bog.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "the-moonlit-road",
     "title": "The Moonlit Road",
     "author": "Ambrose Bierce",
@@ -5864,6 +6513,24 @@
     }
   },
   {
+    "slug": "the-murderer",
+    "title": "The Murderer",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-murderer",
+    "siteWords": 2092,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-murderer.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "the-murders-in-the-rue-morgue",
     "title": "The Murders in the Rue Morgue",
     "author": "Edgar Allan Poe",
@@ -5893,6 +6560,22 @@
       "title": "The Memoirs of Sherlock Holmes",
       "translators": [],
       "commit": "66f6f26183b312f6d90cd786127d6bcf0c868646"
+    }
+  },
+  {
+    "slug": "the-music-of-erich-zann",
+    "title": "The Music of Erich Zann",
+    "author": "H. P. Lovecraft",
+    "year": 1922,
+    "firstPublished": "National Amateur, 1922",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-music-of-erich-zann",
+    "siteWords": 3448,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-music-of-erich-zann.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
     }
   },
   {
@@ -5948,6 +6631,22 @@
     }
   },
   {
+    "slug": "the-mystery-of-marie-roget",
+    "title": "The Mystery of Marie Rogêt",
+    "author": "Edgar Allan Poe",
+    "year": 1842,
+    "firstPublished": "Snowden's Ladies' Companion, 1842",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-mystery-of-marie-roget",
+    "siteWords": 19567,
+    "se": {
+      "repo": "edgar-allan-poe_short-fiction",
+      "file": "the-mystery-of-marie-roget.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "6d9f9c4e0330abb5fb31918190d17a86a888329f"
+    }
+  },
+  {
     "slug": "the-naval-treaty",
     "title": "The Naval Treaty",
     "author": "Arthur Conan Doyle",
@@ -5961,6 +6660,24 @@
       "title": "The Memoirs of Sherlock Holmes",
       "translators": [],
       "commit": "66f6f26183b312f6d90cd786127d6bcf0c868646"
+    }
+  },
+  {
+    "slug": "the-necklace",
+    "title": "The Necklace",
+    "author": "Guy de Maupassant",
+    "year": 1884,
+    "firstPublished": "Le Gaulois, Ser. 3, No. 580, 1884",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-necklace",
+    "siteWords": 2838,
+    "se": {
+      "repo": "guy-de-maupassant_short-fiction_various-translators",
+      "file": "the-necklace.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "18c6f19987c9cb0888456e2831d4df7c2161d24e"
     }
   },
   {
@@ -6013,6 +6730,22 @@
       "line": 6911,
       "end": "THE DEBUT OF BIMBASHI JOYCE",
       "endLine": 7507
+    }
+  },
+  {
+    "slug": "the-night-came-slowly",
+    "title": "The Night Came Slowly",
+    "author": "Kate Chopin",
+    "year": 1896,
+    "firstPublished": "The Times-Democrat, 1896",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-night-came-slowly",
+    "siteWords": 296,
+    "se": {
+      "repo": "kate-chopin_short-fiction",
+      "file": "the-night-came-slowly.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "cc30c6c99bf37a16789844ff4dd2fe68cc6e8c94"
     }
   },
   {
@@ -6172,6 +6905,24 @@
     }
   },
   {
+    "slug": "the-old-city-of-marseilles",
+    "title": "The Old City of Marseilles",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1909,
+    "firstPublished": "1909",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-old-city-of-marseilles",
+    "siteWords": 2225,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-old-city-of-marseilles.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "old-pipes-and-the-dryad",
     "title": "Old Pipes and the Dryad",
     "author": "Frank Stockton",
@@ -6310,6 +7061,22 @@
     }
   },
   {
+    "slug": "the-outsider",
+    "title": "The Outsider",
+    "author": "H. P. Lovecraft",
+    "year": 1926,
+    "firstPublished": "Weird Tales, Vol. 7, No. 4, 1926",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-outsider",
+    "siteWords": 2592,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-outsider.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "the-oval-portrait",
     "title": "The Oval Portrait",
     "author": "Edgar Allan Poe",
@@ -6412,6 +7179,22 @@
     }
   },
   {
+    "slug": "the-pearl-of-love",
+    "title": "The Pearl of Love",
+    "author": "H. G. Wells",
+    "year": 1925,
+    "firstPublished": "The Strand Magazine, Vol. 70, 1925",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-pearl-of-love",
+    "siteWords": 1649,
+    "se": {
+      "repo": "h-g-wells_short-fiction",
+      "file": "the-pearl-of-love.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
     "slug": "the-perishing-of-the-pendragons",
     "title": "The Perishing of the Pendragons",
     "author": "G. K. Chesterton",
@@ -6497,6 +7280,24 @@
     }
   },
   {
+    "slug": "the-piebald-horses",
+    "title": "The Piebald Horses",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1889,
+    "firstPublished": "1889",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-piebald-horses",
+    "siteWords": 2172,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "the-piebald-horses.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "a-piece-of-steak",
     "title": "A Piece of Steak",
     "author": "Jack London",
@@ -6579,6 +7380,22 @@
       "line": 3290,
       "end": "VII",
       "endLine": 3935
+    }
+  },
+  {
+    "slug": "polaris",
+    "title": "Polaris",
+    "author": "H. P. Lovecraft",
+    "year": 1920,
+    "firstPublished": "The Philosopher, 1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/polaris",
+    "siteWords": 1522,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "polaris.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
     }
   },
   {
@@ -6873,6 +7690,23 @@
     }
   },
   {
+    "slug": "the-rats-in-the-walls",
+    "title": "The Rats in the Walls",
+    "author": "H. P. Lovecraft",
+    "year": 1924,
+    "firstPublished": "Weird Tales, Vol. 3, No. 3, 1924",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-rats-in-the-walls",
+    "siteWords": 7935,
+    "note": "The narrator's cat has a racial slur for a name, which the story uses many times, and its horror is grisly.",
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-rats-in-the-walls.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "rattle-of-bones",
     "title": "Rattle of Bones",
     "author": "Robert E. Howard",
@@ -7110,6 +7944,24 @@
     }
   },
   {
+    "slug": "roach-hole",
+    "title": "Roach Hole",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/roach-hole",
+    "siteWords": 2858,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "roach-hole.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
+    }
+  },
+  {
     "slug": "a-rough-shed",
     "title": "A Rough Shed",
     "author": "Henry Lawson",
@@ -7177,6 +8029,25 @@
       "title": "The Wisdom of Father Brown",
       "translators": [],
       "commit": "f7a9bc6847b34c3afd3abb831e688ae6eb21aab2"
+    }
+  },
+  {
+    "slug": "sasha",
+    "title": "Sasha",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1920,
+    "firstPublished": "1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/sasha",
+    "siteWords": 9211,
+    "note": "Antisemitic slurs are spoken in it, and it tells of violence against Jews.",
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "sasha.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -7275,6 +8146,40 @@
       "title": "The Innocence of Father Brown",
       "translators": [],
       "commit": "4751ddc56d587aacf06ae2a991980ec2ce11638e"
+    }
+  },
+  {
+    "slug": "the-sensible-thing",
+    "title": "“The Sensible Thing”",
+    "author": "F. Scott Fitzgerald",
+    "year": 1924,
+    "firstPublished": "Liberty, 1924",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-sensible-thing",
+    "siteWords": 5258,
+    "se": {
+      "repo": "f-scott-fitzgerald_short-fiction",
+      "file": "the-sensible-thing.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "aaf7eddb3d2e0a164b48a6e69c6c3fb93cfa12c3"
+    }
+  },
+  {
+    "slug": "a-sentimental-romance",
+    "title": "A Sentimental Romance",
+    "author": "Aleksandr I. Kuprin",
+    "year": 1905,
+    "firstPublished": "1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/a-sentimental-romance",
+    "siteWords": 3229,
+    "se": {
+      "repo": "aleksandr-kuprin_short-fiction_various-translators",
+      "file": "a-sentimental-romance.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "13acc2ef86c7a5e327ecad4b05db20a6e340d696"
     }
   },
   {
@@ -7494,6 +8399,24 @@
     }
   },
   {
+    "slug": "the-six-swans",
+    "title": "The Six Swans",
+    "author": "Brothers Grimm",
+    "year": 1812,
+    "firstPublished": "Kinder- und Hausmärchen (Children's and Household Tales), Vol. 1, 1812",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-six-swans",
+    "siteWords": 1965,
+    "se": {
+      "repo": "jacob-grimm_wilhelm-grimm_household-tales_margaret-hunt",
+      "file": "the-six-swans.xhtml",
+      "title": "Household Tales",
+      "translators": [
+        "Margaret Hunt"
+      ],
+      "commit": "971c65b2204609d509e08d1760fd12b73933c624"
+    }
+  },
+  {
     "slug": "skulls-in-the-stars",
     "title": "Skulls in the Stars",
     "author": "Robert E. Howard",
@@ -7662,6 +8585,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
+    }
+  },
+  {
+    "slug": "the-statement-of-randolph-carter",
+    "title": "The Statement of Randolph Carter",
+    "author": "H. P. Lovecraft",
+    "year": 1920,
+    "firstPublished": "The Vagrant, 1920",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-statement-of-randolph-carter",
+    "siteWords": 2437,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-statement-of-randolph-carter.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
     }
   },
   {
@@ -8034,6 +8973,22 @@
     }
   },
   {
+    "slug": "the-terrible-old-man",
+    "title": "The Terrible Old Man",
+    "author": "H. P. Lovecraft",
+    "year": 1921,
+    "firstPublished": "The Tryout, 1921",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-terrible-old-man",
+    "siteWords": 1142,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-terrible-old-man.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "the-terror",
     "title": "The Terror",
     "author": "Guy de Maupassant",
@@ -8259,6 +9214,22 @@
       "title": "Short Fiction",
       "translators": [],
       "commit": "36b963dd6b4864bce79812b3c78cc2c69a97c34f"
+    }
+  },
+  {
+    "slug": "the-tomb",
+    "title": "The Tomb",
+    "author": "H. P. Lovecraft",
+    "year": 1917,
+    "firstPublished": "The Vagrant, 1917",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-tomb",
+    "siteWords": 4164,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-tomb.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
     }
   },
   {
@@ -8537,6 +9508,22 @@
     }
   },
   {
+    "slug": "the-unnamable",
+    "title": "The Unnamable",
+    "author": "H. P. Lovecraft",
+    "year": 1925,
+    "firstPublished": "Weird Tales, Vol. 6, No. 1, 1925",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/the-unnamable",
+    "siteWords": 2922,
+    "se": {
+      "repo": "h-p-lovecraft_short-fiction",
+      "file": "the-unnamable.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "4f6924a965e8bf29da5474eb45034ceba2c3e694"
+    }
+  },
+  {
     "slug": "the-unparalleled-invasion",
     "title": "The Unparalleled Invasion",
     "author": "Jack London",
@@ -8677,6 +9664,38 @@
       "title": "John Silence Stories",
       "translators": [],
       "commit": "462e918f4898c6662d11d02b01ea433ea84df064"
+    }
+  },
+  {
+    "slug": "a-vine-on-a-house",
+    "title": "A Vine on a House",
+    "author": "Ambrose Bierce",
+    "year": 1905,
+    "firstPublished": "Cosmopolitan Magazine, Vol. 39, Iss. 6, 1905",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/a-vine-on-a-house",
+    "siteWords": 1160,
+    "se": {
+      "repo": "ambrose-bierce_can-such-things-be",
+      "file": "a-vine-on-a-house.xhtml",
+      "title": "Can Such Things Be?",
+      "translators": [],
+      "commit": "ed66c3a7c2af787cfebd09a8d973c262b8836d1f"
+    }
+  },
+  {
+    "slug": "a-vision-of-judgment",
+    "title": "A Vision of Judgment",
+    "author": "H. G. Wells",
+    "year": 1899,
+    "firstPublished": "The Butterfly, 1899",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/a-vision-of-judgment",
+    "siteWords": 1615,
+    "se": {
+      "repo": "h-g-wells_short-fiction",
+      "file": "a-vision-of-judgment.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "c9f0be7bb739f469ebb1120021b08b15959408ec"
     }
   },
   {
@@ -8923,6 +9942,22 @@
     }
   },
   {
+    "slug": "winter-dreams",
+    "title": "Winter Dreams",
+    "author": "F. Scott Fitzgerald",
+    "year": 1922,
+    "firstPublished": "Metropolitan Magazine, Dec 22, 1922",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/winter-dreams",
+    "siteWords": 8398,
+    "se": {
+      "repo": "f-scott-fitzgerald_short-fiction",
+      "file": "winter-dreams.xhtml",
+      "title": "Short Fiction",
+      "translators": [],
+      "commit": "aaf7eddb3d2e0a164b48a6e69c6c3fb93cfa12c3"
+    }
+  },
+  {
     "slug": "wireless-confusion",
     "title": "Wireless Confusion",
     "author": "Algernon Blackwood",
@@ -8988,6 +10023,24 @@
       "title": "The Book of Wonder",
       "translators": [],
       "commit": "cc288162d62211bbaaeac18e953d12369d1e11f8"
+    }
+  },
+  {
+    "slug": "work-death-and-sickness",
+    "title": "Work, Death, and Sickness",
+    "author": "Leo Tolstoy",
+    "year": 1903,
+    "firstPublished": "1903",
+    "readingList": "https://www.libraryofshortstories.com/storymetadata/work-death-and-sickness",
+    "siteWords": 894,
+    "se": {
+      "repo": "leo-tolstoy_short-fiction_various-translators",
+      "file": "work-death-and-sickness.xhtml",
+      "title": "Short Fiction",
+      "translators": [
+        "various translators"
+      ],
+      "commit": "ec3a903bd7eee6d0db0c3555e0228ae1d6a664af"
     }
   },
   {
