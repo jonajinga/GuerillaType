@@ -41,6 +41,9 @@ const DEFAULT_PREFERENCES = {
   cursorStyle: "line",
   typingFont: "jetbrains-mono",
   customThemes: [],
+  /* A random background picture after each run: "off" until chosen
+     (engine/backgrounds.js, RANDOM_BACKGROUND_SETS). */
+  randomBackground: "off",
   // Per-mode auto-advance switches, keyed by the mode family the
   // practice page derives (time, words, quote, custom, book, lesson,
   // drill, challenge, adaptive, idiom, poem, parable). Missing = off.

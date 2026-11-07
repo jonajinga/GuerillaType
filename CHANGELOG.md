@@ -30,6 +30,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word filter also leaves out a few more sexual words that the new English lists turned up.
 - Ranked boards are unchanged: they keep their own frozen copy of the old English 1k, so every stored run still replays.
 
+## 231 background pictures, a new one after each run if you like, and fifteen more key sounds (2026-11-02)
+
+- Settings, Look, Background has 169 more pictures, 231 in all, from five museums: the National Gallery of Art in Washington, Statens Museum for Kunst in Copenhagen and the Rijksmuseum join the Cleveland Museum of Art and the Met. Every one is a public-domain work the museum releases without restriction, from Monet's Japanese Footbridge and Van Gogh's Green Wheat Fields to Turner's Approach to Venice, Hokusai's Lake Suwa and Danish skies by Købke and Eckersberg.
+- The pictures sit under thirteen kinds: land and mountains, fields and meadows, sea and shore, rivers and lakes, clouds and sky, woods, gardens and flowers, snow and winter, night and moonlight, Japanese prints, plants and birds, patterns, papers and textiles (marbled and brocade papers among them), color and light, and cities and towns. The Light and Dark filters and the search work as before, and the grid still loads only the small pictures in view.
+- Random picture after each run, beside the picture in Settings and in Quick settings: each time a run is saved, the picture behind the page changes to one picked at random from any picture, the light ones, the dark ones or one kind. The dimming and blur stay as you set them, and only the new picture is downloaded. It starts off.
+- Eight more key sounds made in your browser: Bongo, Clave, Marbles, Shaker, Steel pan, Harpsichord, Sonar and Coin, 28 in all.
+- Seven more recorded sets: Switches, Buttons, Clicks, Poker chips, Wood knock, Porcelain and Glass, from Kenney's free sound packs and OpenGameArt, all CC0, 11 in all. Each is one small file, downloaded only when you choose it, and every set is about as loud as the rest.
+- Settings, Sound has a Play a sample button that plays the sound you chose, for every sound in the list.
+- The license page and the notices credit every new picture and sound, and the guide describes the new setting and the button.
+
 ## Every setting checked, and the ones that did not do what they said (2026-11-02)
 
 - Update speed and accuracy every (Settings, Live numbers) did nothing: the numbers above the text changed at every frame whatever it said. Word now refreshes them as you finish each word, Line as you reach a new line, and Page only at the end of the run. The time keeps counting either way. Word is the default, so live speed and accuracy, for those who show them, now hold still within a word. Presets save the choice with the other live numbers.
