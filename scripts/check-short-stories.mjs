@@ -95,10 +95,13 @@ else console.log("  (skipped: no ebooks in .cache/short-stories; run the import 
 /* What a keyboard can send, and the few signs the library's books keep
    as they are (scripts/ingest-books.mjs: a pound, a degree), and the
    letters of another script, which the typing page allows. A "\n" is a
-   line of verse inside a paragraph, drawn as its own line. */
+   line of verse inside a paragraph, drawn as its own line. And, since
+   the style review (plans/copy.md, Typography), literature's real
+   dashes and curly quotes, which the plain keys type: a hyphen any
+   dash, ' and " the curly quotes (engine/plain-keys.js). */
 const odd = [];
 for (const st of stories) for (const c of st.chapters) for (const p of c.paragraphs) {
-  for (const ch of p.text) if (!/[\x20-\x7E\n\u00A3\u00B0\u00A7\u00B2\u00D7\u00F7]|\p{L}/u.test(ch)) odd.push(`${st.slug} ${p.id} U+${ch.codePointAt(0).toString(16)}`);
+  for (const ch of p.text) if (!/[\x20-\x7E\n\u00A3\u00B0\u00A7\u00B2\u00D7\u00F7\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A\u2E3B]|\p{L}/u.test(ch)) odd.push(`${st.slug} ${p.id} U+${ch.codePointAt(0).toString(16)}`);
 }
 chk(odd.length === 0, "every character in every story can be typed", some(odd));
 const empty = stories.filter((st) => !st.chapters.length || st.chapters.some((c) => !c.paragraphs.length)).map((st) => st.slug);

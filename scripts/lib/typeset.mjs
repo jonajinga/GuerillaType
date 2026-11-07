@@ -97,6 +97,54 @@ export function typesetProse(s) {
   return smartQuotes(realDashes(ellipses(s)));
 }
 
+/* openingCaps for a chapter's first paragraph, leaving alone what only
+   looks like a printer's capitals: a speaker's name before a speech in
+   a play ("HAMLET. To be", the library's convention; `speakers` is the
+   book's source.speakers), a stage direction in parentheses, and a
+   line set in capitals throughout, such as a dedication or a caption
+   ("THIS BOOK Is affectionately inscribed to MY YOUNG FRIEND"), which
+   has more capitals after the first run. */
+export function chapterOpening(s, speakers = []) {
+  const t = String(s);
+  const set = openingCaps(t);
+  if (set === t || /^[(\[]/.test(t)) return t;
+  if ((speakers || []).flatMap((n) => [n, smartQuotes(n)]).some((n) => t.startsWith(`${n}. `) || t.startsWith(`${n}.\n`))) return t;
+  /* The run openingCaps changed, and what follows it. */
+  const run = t.match(/^[“‘"'(]?((?:[A-Z][A-Z'’]*\.? +)*?[A-Z][A-Z'’]+\.?)(?= +[A-Za-z]*[a-z])/);
+  if (!run) return set;
+  const words = run[1].trim().split(/ +/).length;
+  if (words >= 3 || /\b[A-Z]{3,}\b/.test(t.slice(run[0].length, 80))) return t;
+  return set;
+}
+
+/* A book's or a story's paragraphs set as literature, in place: each
+   with typesetProse, and each chapter's first with chapterOpening.
+   Characters change inside paragraphs; no paragraph is added, removed
+   or split, so a reader's marks stay (engine/book-structure.js). Used
+   by scripts/typeset-texts.mjs and by the importers, which cut and
+   check the words on the flattened text first (import-standard-ebooks
+   typeable) and set the result last. Idempotent. */
+export function setChapters(chapters, { speakers = [] } = {}) {
+  for (const ch of chapters || []) {
+    (ch.paragraphs || []).forEach((p, i) => { p.text = setParagraph(p.text, { first: i === 0, speakers }); });
+  }
+  return chapters;
+}
+
+/* One paragraph: typesetProse, and chapterOpening for a chapter's first.
+   A speech in a play keeps its speaker's name as written ("NORA. "), so
+   a dash that opens the speech is set after the space, not closed up to
+   the name ("NORA. —that I have"): the name and its space are how the
+   word check (import-standard-ebooks bookWords) knows a speaker. */
+export function setParagraph(text, { first = false, speakers = [] } = {}) {
+  const t = String(text);
+  /* The name as the source block keeps it (straight), or as set here. */
+  const name = (speakers || []).flatMap((n) => [n, smartQuotes(n)]).filter((n) => t.startsWith(`${n}. `)).sort((a, b) => b.length - a.length)[0];
+  if (name) return `${smartQuotes(name)}. ${typesetProse(t.slice(name.length + 2)).replace(/^[ \t]+/, "")}`;
+  const set = typesetProse(t);
+  return first ? chapterOpening(set, speakers) : set;
+}
+
 /* ── Putting back what a source file had ─────────────────────────────
 
    A book's paragraphs were cut from its Project Gutenberg file and

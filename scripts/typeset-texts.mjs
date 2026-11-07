@@ -16,7 +16,11 @@
                                accents put back from its Project
                                Gutenberg file where it is found there,
                                then the rules above, and a chapter's
-                               opening capitals put into ordinary case.
+                               opening capitals put into ordinary case
+                               (chapterOpening: not a speaker's name
+                               in a play). The Standard Ebooks editions
+                               (wave 7) have no Gutenberg file here, so
+                               the rules alone set them.
                                The books held back in bookDrafts.js are
                                left exactly as they are.
 
@@ -34,7 +38,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { typesetProse, smartQuotes, realDashes, openingCaps, sourceIndex, restoreFrom } from "./lib/typeset.mjs";
+import { typesetProse, smartQuotes, realDashes, setParagraph, sourceIndex, restoreFrom } from "./lib/typeset.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const args = process.argv.slice(2);
@@ -91,6 +95,7 @@ if (args.includes("--books")) {
   const drafts = (await import(pathToFileURL(join(ROOT, "src/_data/bookDrafts.js")).href)).default;
   const dir = join(ROOT, "src/data/books");
   let books = 0, found = 0, missed = 0;
+  const chars = new Map();
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".json")).sort()) {
     const slug = f.slice(0, -5);
     if (drafts[slug]) continue;
@@ -105,9 +110,7 @@ if (args.includes("--books")) {
         let t = para.text;
         const r = index ? restoreFrom(index, t, at) : null;
         if (r) { t = r.text; at = r.at; found++; } else missed++;
-        t = typesetProse(t);
-        if (i === 0) t = openingCaps(t);
-        para.text = t;
+        para.text = setParagraph(t, { first: i === 0, speakers: (book.source && book.source.speakers) || [] });
       });
       /* Chapter titles are left as they are: they are part of the
          book's structure fingerprint (engine/book-structure.js), and a
@@ -115,9 +118,20 @@ if (args.includes("--books")) {
          book. The Standard Ebooks editions bring their own titles. */
     }
     if (typeof book.title === "string") book.title = smartQuotes(realDashes(book.title));
+    /* A dash set closed up is shorter than "--": the length the list
+       shows is counted again (and in the library's index below). */
+    if (typeof book.charCount === "number") book.charCount = book.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0);
+    chars.set(slug, { charCount: book.charCount, title: book.title });
     const out = raw.includes("\n  ") ? JSON.stringify(book, null, 2) : JSON.stringify(book);
     writeFileSync(path, out + (raw.endsWith("\n") ? "\n" : ""));
     books++;
   }
   console.log(`books: ${books} set; ${found} paragraphs restored from their sources, ${missed} by rule alone`);
+  rewriteJson("src/data/library.json", (b) => {
+    const now = chars.get(b.slug);
+    if (!now || (b.charCount === now.charCount && b.title === now.title)) return false;
+    if (typeof now.charCount === "number") b.charCount = now.charCount;
+    b.title = now.title;
+    return true;
+  });
 }
