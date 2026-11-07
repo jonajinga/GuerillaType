@@ -143,7 +143,7 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 30 else 'false' }}" tabindex="{{ '0' if n == 30 else '-1' }}" data-duration="{{ n }}">{{ n }}</button>
             {% endfor %}
           </div>
-          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom length, in seconds, from 5 to 3600" data-min="5" data-max="3600">
+          <input type="text" class="mode-bar__custom" data-custom="duration" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom length, in seconds, from 5 to 3,600" data-min="5" data-max="3600">
         </div>
 
         <div class="mode-bar__cluster" data-for="words">
@@ -153,7 +153,7 @@
             <button type="button" class="mode-bar__opt" role="radio" aria-checked="{{ 'true' if n == 25 else 'false' }}" tabindex="{{ '0' if n == 25 else '-1' }}" data-words="{{ n }}">{{ n }}</button>
             {% endfor %}
           </div>
-          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom number of words, from 1 to 1000" data-min="1" data-max="1000">
+          <input type="text" class="mode-bar__custom" data-custom="words" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="custom" aria-label="Custom number of words, from 1 to 1,000" data-min="1" data-max="1000">
         </div>
 
         <div class="mode-bar__cluster" data-for="quote">
@@ -898,6 +898,13 @@
           var h = d.getElementById(id), t = h && h.querySelector(".tt-head__title");
           if (t && text) t.textContent = text;
         };
+        /* sourceLine() in practice-boot.js, for a record from /data/. */
+        var srcLine = function (it) {
+          if (!it || !it.source) return "";
+          var t = esc(it.source);
+          var w = it.sourceKind === "part" ? '<cite class="work work--part">\u201C' + t + '\u201D</cite>' : '<cite class="work">' + t + '</cite>';
+          return "from " + w + (it.credit ? ", " + esc(it.credit) + (it.year ? " (" + esc(String(it.year)) + ")" : "") : "");
+        };
         var caption = function (parts) {
           var html = "";
           for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i][1]) html += '<span class="' + parts[i][0] + '">' + parts[i][1] + "</span>";
@@ -982,7 +989,7 @@
             var text = String(it.text);
             if (norm) text = text.replace(/^\s+/, "").replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
             draw(text, LONG, "quote", "quote");
-            caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", it.source ? "from <em>" + esc(it.source) + "</em>" : ""]]);
+            caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", srcLine(it)]]);
             window.__ttFirst = { variant: "quote", sel: qid ? "id" : sel, qid: it.id, target: text };
             listen();
           }).catch(function () {});
@@ -1135,7 +1142,7 @@
             if (cm !== "idiom") target = spotFrom(cm + ":" + pin, target);
             if (cm !== "idiom") title("tt-attribution", it.title);
             draw(target, LONG, cm, cm);
-            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && it.source ? "from <em>" + esc(it.source) + "</em>" : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
+            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" ? srcLine(it) : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
             window.__ttFirst = { variant: cm, id: pin, target: target };
             listen();
           }).catch(function () {});

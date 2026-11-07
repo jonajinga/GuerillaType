@@ -12,13 +12,13 @@ cta:
 
 ## Copyright
 
-Copyright (c) 2026 Pikes Peak Web Designs. All rights reserved.
+Copyright © 2026 Pikes Peak Web Designs. All rights reserved.
 
 The GuerillaType website, its source code, its design, and the way its features fit together are proprietary. You may use the site, free of charge, under the [terms of use](/terms/). You may not copy, redistribute, modify, reverse-engineer, or host your own copy of the code, in whole or in part, without written permission.
 
-## Releases before 6 October 2026
+## Releases before October 6, 2026
 
-Earlier versions of GuerillaType were published under the MIT license. Anyone who received a copy under that license keeps the rights it granted for that copy. Versions released from 6 October 2026 onward are not covered by it.
+Earlier versions of GuerillaType were published under the MIT license. Anyone who received a copy under that license keeps the rights it granted for that copy. Versions released from October 6, 2026, onward are not covered by it.
 
 ## What stays free and open
 

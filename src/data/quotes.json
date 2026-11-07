@@ -211,7 +211,8 @@
       "unity",
       "history"
     ],
-    "source": "First Inaugural Address"
+    "source": "First Inaugural Address",
+    "sourceKind": "part"
   },
   {
     "id": "q-wilde-stars",
@@ -272,7 +273,8 @@
     "tags": [
       "self-reliance"
     ],
-    "source": "Self-Reliance"
+    "source": "Self-Reliance",
+    "sourceKind": "part"
   },
   {
     "id": "q-emerson-day",
@@ -327,7 +329,8 @@
     "tags": [
       "self"
     ],
-    "source": "Song of Myself"
+    "source": "Song of Myself",
+    "sourceKind": "part"
   },
   {
     "id": "q-franklin-time",
@@ -387,7 +390,8 @@
       "courage",
       "action"
     ],
-    "source": "Citizenship in a Republic"
+    "source": "Citizenship in a Republic",
+    "sourceKind": "part"
   },
   {
     "id": "q-roosevelt-do-what-you-can",
@@ -541,7 +545,8 @@
       "beauty",
       "truth"
     ],
-    "source": "Ode on a Grecian Urn"
+    "source": "Ode on a Grecian Urn",
+    "sourceKind": "part"
   },
   {
     "id": "q-bronte-am-no-bird",

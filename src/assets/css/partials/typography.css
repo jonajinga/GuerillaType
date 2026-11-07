@@ -68,3 +68,8 @@ hr,.rule::before,.rule::after{border-color:var(--rule-soft)}
 /* Sentence case at every width, as look.css set it (folded 1 November):
    the rules above that say so sit inside media queries. */
 h6{text-transform:none;letter-spacing:normal}
+
+/* The title of a work (plans/copy.md, Typography): <cite> is italic by
+   default; a work that is part of something larger is set in quotation
+   marks instead. */
+cite.work--part{font-style:normal}

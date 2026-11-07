@@ -25,7 +25,7 @@
 
 import fs from "node:fs";
 import {
-  parseVernonJones, aesopId, VERNON_JONES, vernonJonesRef, OTHER_EDITIONS, HELD_BACK,
+  parseVernonJones, aesopId, VERNON_JONES, EDITIONS, vernonJonesRef, OTHER_EDITIONS, HELD_BACK,
 } from "./lib/aesop-editions.mjs";
 
 const BOOK = "src/content/books/aesops-fables.txt";
@@ -50,7 +50,9 @@ const key = (s) => String(s).toLowerCase().replace(/[^a-z]/g, "");
 
 /* One parable in the order its fields have always been written. */
 function entry(base, { source, sourceRef, text, moral }) {
-  const out = { id: base.id, title: base.title, source, sourceRef, tags: base.tags, text };
+  const ed = EDITIONS[source];
+  if (!ed) throw new Error(`${base.id}: "${source}" is not an edition in scripts/lib/aesop-editions.mjs`);
+  const out = { id: base.id, title: base.title, source, credit: ed.credit, year: ed.year, rights: ed.rights, sourceRef, tags: base.tags, text };
   if (moral) out.moral = moral;
   return out;
 }

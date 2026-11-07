@@ -17,7 +17,7 @@
     "title": "Song of Myself (excerpt)",
     "author": "Walt Whitman",
     "year": 1855,
-    "source": "Public domain",
+    "source": "Leaves of Grass",
     "tags": [
       "self",
       "nature"
@@ -29,7 +29,7 @@
     "title": "Sonnet 18",
     "author": "William Shakespeare",
     "year": 1609,
-    "source": "Public domain",
+    "source": "Shakespeare's Sonnets",
     "tags": [
       "love",
       "summer"
@@ -41,7 +41,6 @@
     "title": "Endymion (opening)",
     "author": "John Keats",
     "year": 1818,
-    "source": "Public domain",
     "tags": [
       "beauty"
     ],
@@ -68,7 +67,7 @@
     "title": "Up-Hill",
     "author": "Christina Rossetti",
     "year": 1862,
-    "source": "Public domain",
+    "source": "Goblin Market and Other Poems",
     "tags": [
       "journey"
     ],
@@ -79,7 +78,7 @@
     "title": "The Raven (opening)",
     "author": "Edgar Allan Poe",
     "year": 1845,
-    "source": "Public domain",
+    "source": "The Raven and Other Poems",
     "tags": [
       "gothic"
     ],
@@ -103,7 +102,7 @@
     "title": "Sonnet 29",
     "author": "William Shakespeare",
     "year": "1609",
-    "source": "Public domain",
+    "source": "Shakespeare's Sonnets",
     "tags": [
       "sonnet",
       "love",
@@ -116,7 +115,7 @@
     "title": "Sonnet 116",
     "author": "William Shakespeare",
     "year": "1609",
-    "source": "Public domain",
+    "source": "Shakespeare's Sonnets",
     "tags": [
       "sonnet",
       "love",
@@ -129,7 +128,7 @@
     "title": "Sonnet 130",
     "author": "William Shakespeare",
     "year": "1609",
-    "source": "Public domain",
+    "source": "Shakespeare's Sonnets",
     "tags": [
       "sonnet",
       "love",
@@ -142,7 +141,7 @@
     "title": "Ode on a Grecian Urn (excerpt)",
     "author": "John Keats",
     "year": "1819",
-    "source": "Public domain",
+    "source": "Lamia, Isabella, The Eve of St. Agnes, and Other Poems",
     "tags": [
       "ode",
       "beauty",
@@ -155,7 +154,7 @@
     "title": "Ode to a Nightingale (excerpt)",
     "author": "John Keats",
     "year": "1819",
-    "source": "Public domain",
+    "source": "Lamia, Isabella, The Eve of St. Agnes, and Other Poems",
     "tags": [
       "ode",
       "nature"
@@ -194,7 +193,7 @@
     "title": "Lines Composed a Few Miles Above Tintern Abbey (excerpt)",
     "author": "William Wordsworth",
     "year": "1798",
-    "source": "Public domain",
+    "source": "Lyrical Ballads",
     "tags": [
       "nature",
       "memory"
@@ -220,7 +219,7 @@
     "title": "Ulysses (closing)",
     "author": "Alfred, Lord Tennyson",
     "year": "1842",
-    "source": "Public domain",
+    "source": "Poems",
     "tags": [
       "adventure",
       "aging"
@@ -232,7 +231,7 @@
     "title": "The Charge of the Light Brigade (opening)",
     "author": "Alfred, Lord Tennyson",
     "year": "1854",
-    "source": "Public domain",
+    "source": "The Examiner",
     "tags": [
       "war",
       "duty"
@@ -244,7 +243,7 @@
     "title": "Pippa's Song",
     "author": "Robert Browning",
     "year": "1841",
-    "source": "Public domain",
+    "source": "Pippa Passes",
     "tags": [
       "nature",
       "optimism"
@@ -256,7 +255,7 @@
     "title": "Remember",
     "author": "Christina Rossetti",
     "year": "1862",
-    "source": "Public domain",
+    "source": "Goblin Market and Other Poems",
     "tags": [
       "death",
       "love"
@@ -268,7 +267,7 @@
     "title": "I like to see it lap the Miles",
     "author": "Emily Dickinson",
     "year": "c. 1862",
-    "source": "Public domain",
+    "source": "Poems, Second Series",
     "tags": [
       "industry",
       "observation"
@@ -280,7 +279,7 @@
     "title": "A narrow Fellow in the Grass",
     "author": "Emily Dickinson",
     "year": "c. 1865",
-    "source": "Public domain",
+    "source": "The Springfield Republican",
     "tags": [
       "nature",
       "fear"
@@ -305,7 +304,7 @@
     "title": "The Lake Isle of Innisfree",
     "author": "William Butler Yeats",
     "year": "1888",
-    "source": "Public domain",
+    "source": "The Countess Kathleen and Various Legends and Lyrics",
     "tags": [
       "nature",
       "peace"
@@ -332,7 +331,7 @@
     "title": "Pied Beauty",
     "author": "Gerard Manley Hopkins",
     "year": 1877,
-    "source": "Poems",
+    "source": "Poems of Gerard Manley Hopkins",
     "tags": [
       "nature",
       "praise",
@@ -345,7 +344,7 @@
     "title": "The Darkling Thrush",
     "author": "Thomas Hardy",
     "year": "1900",
-    "source": "Public domain",
+    "source": "The Graphic",
     "tags": [
       "winter",
       "hope"
@@ -357,7 +356,7 @@
     "title": "The Lamb",
     "author": "William Blake",
     "year": "1789",
-    "source": "Public domain",
+    "source": "Songs of Innocence",
     "tags": [
       "innocence",
       "nature"
@@ -369,7 +368,7 @@
     "title": "London",
     "author": "William Blake",
     "year": "1794",
-    "source": "Public domain",
+    "source": "Songs of Experience",
     "tags": [
       "city",
       "critique"
@@ -381,7 +380,7 @@
     "title": "Annabel Lee",
     "author": "Edgar Allan Poe",
     "year": "1849",
-    "source": "Public domain",
+    "source": "New-York Daily Tribune",
     "tags": [
       "love",
       "death"
@@ -393,7 +392,7 @@
     "title": "Eldorado",
     "author": "Edgar Allan Poe",
     "year": "1849",
-    "source": "Public domain",
+    "source": "The Flag of Our Union",
     "tags": [
       "quest",
       "life"
@@ -405,7 +404,7 @@
     "title": "A Psalm of Life (excerpt)",
     "author": "Henry Wadsworth Longfellow",
     "year": "1838",
-    "source": "Public domain",
+    "source": "The Knickerbocker",
     "tags": [
       "life",
       "action"
@@ -417,7 +416,6 @@
     "title": "Paul Revere's Ride (opening)",
     "author": "Henry Wadsworth Longfellow",
     "year": "1860",
-    "source": "Public domain",
     "tags": [
       "history",
       "narrative"
@@ -429,7 +427,7 @@
     "title": "O Captain! My Captain!",
     "author": "Walt Whitman",
     "year": "1865",
-    "source": "Public domain",
+    "source": "Sequel to Drum-Taps",
     "tags": [
       "elegy",
       "leadership"
@@ -441,7 +439,7 @@
     "title": "A Noiseless Patient Spider",
     "author": "Walt Whitman",
     "year": "1868",
-    "source": "Public domain",
+    "source": "The Broadway",
     "tags": [
       "solitude",
       "reflection"
@@ -466,7 +464,7 @@
     "title": "When I was one-and-twenty",
     "author": "A. E. Housman",
     "year": "1896",
-    "source": "Public domain",
+    "source": "A Shropshire Lad",
     "tags": [
       "youth",
       "love"
@@ -478,7 +476,7 @@
     "title": "Ode to the West Wind (closing)",
     "author": "Percy Bysshe Shelley",
     "year": "1820",
-    "source": "Public domain",
+    "source": "Prometheus Unbound, with Other Poems",
     "tags": [
       "ode",
       "change"
@@ -490,7 +488,6 @@
     "title": "A Red, Red Rose",
     "author": "Robert Burns",
     "year": "1794",
-    "source": "Public domain",
     "tags": [
       "love",
       "scottish"
@@ -502,7 +499,7 @@
     "title": "To a Mouse (excerpt)",
     "author": "Robert Burns",
     "year": "1785",
-    "source": "Public domain",
+    "source": "Poems, Chiefly in the Scottish Dialect",
     "tags": [
       "nature",
       "reflection"
@@ -514,7 +511,7 @@
     "title": "To His Coy Mistress (excerpt)",
     "author": "Andrew Marvell",
     "year": "c. 1650",
-    "source": "Public domain",
+    "source": "Miscellaneous Poems",
     "tags": [
       "love",
       "time"
@@ -526,7 +523,6 @@
     "title": "An Essay on Criticism (excerpt)",
     "author": "Alexander Pope",
     "year": "1711",
-    "source": "Public domain",
     "tags": [
       "wisdom",
       "writing"
@@ -538,7 +534,6 @@
     "title": "Elegy Written in a Country Churchyard (opening)",
     "author": "Thomas Gray",
     "year": "1751",
-    "source": "Public domain",
     "tags": [
       "mortality",
       "reflection"
@@ -550,7 +545,7 @@
     "title": "Break, break, break",
     "author": "Alfred, Lord Tennyson",
     "year": "1842",
-    "source": "Public domain",
+    "source": "Poems",
     "tags": [
       "grief",
       "sea"
@@ -562,7 +557,7 @@
     "title": "When You Are Old",
     "author": "William Butler Yeats",
     "year": "1893",
-    "source": "Public domain",
+    "source": "The Countess Kathleen and Various Legends and Lyrics",
     "tags": [
       "love",
       "aging"
@@ -574,7 +569,7 @@
     "title": "Aedh Wishes for the Cloths of Heaven",
     "author": "William Butler Yeats",
     "year": "1899",
-    "source": "Public domain",
+    "source": "The Wind Among the Reeds",
     "tags": [
       "love",
       "dreams"
@@ -586,7 +581,7 @@
     "title": "We Wear the Mask",
     "author": "Paul Laurence Dunbar",
     "year": "1896",
-    "source": "Public domain",
+    "source": "Lyrics of Lowly Life",
     "tags": [
       "identity",
       "race"
@@ -613,7 +608,7 @@
     "title": "Renascence (opening)",
     "author": "Edna St. Vincent Millay",
     "year": "1912",
-    "source": "Public domain",
+    "source": "The Lyric Year",
     "tags": [
       "nature",
       "reflection"
@@ -625,7 +620,7 @@
     "title": "Sonnet 73",
     "author": "William Shakespeare",
     "year": "1609",
-    "source": "Public domain",
+    "source": "Shakespeare's Sonnets",
     "tags": [
       "sonnet",
       "aging"
@@ -651,7 +646,7 @@
     "title": "When I am dead, my dearest",
     "author": "Christina Rossetti",
     "year": "1862",
-    "source": "Public domain",
+    "source": "Goblin Market and Other Poems",
     "tags": [
       "death",
       "memory"
@@ -663,7 +658,7 @@
     "title": "Requiem",
     "author": "Robert Louis Stevenson",
     "year": "1887",
-    "source": "Public domain",
+    "source": "Underwoods",
     "tags": [
       "death",
       "epitaph"
@@ -675,7 +670,7 @@
     "title": "In the Desert",
     "author": "Stephen Crane",
     "year": "1895",
-    "source": "Public domain",
+    "source": "The Black Riders and Other Lines",
     "tags": [
       "short",
       "strange"
@@ -687,7 +682,7 @@
     "title": "To Autumn (opening)",
     "author": "John Keats",
     "year": "1819",
-    "source": "Public domain",
+    "source": "Lamia, Isabella, The Eve of St. Agnes, and Other Poems",
     "tags": [
       "nature",
       "ode"
@@ -699,7 +694,7 @@
     "title": "The Cloud (opening)",
     "author": "Percy Bysshe Shelley",
     "year": "1820",
-    "source": "Public domain",
+    "source": "Prometheus Unbound, with Other Poems",
     "tags": [
       "nature"
     ],
@@ -710,7 +705,7 @@
     "title": "The Prisoner of Chillon (opening)",
     "author": "Lord Byron",
     "year": "1816",
-    "source": "Public domain",
+    "source": "The Prisoner of Chillon and Other Poems",
     "tags": [
       "narrative",
       "prison"
@@ -722,7 +717,7 @@
     "title": "And did those feet in ancient time",
     "author": "William Blake",
     "year": "1804",
-    "source": "Public domain",
+    "source": "Milton: A Poem",
     "tags": [
       "england"
     ],
@@ -733,7 +728,7 @@
     "title": "Sailing to Byzantium (opening)",
     "author": "William Butler Yeats",
     "year": "1928",
-    "source": "Public domain",
+    "source": "The Tower",
     "tags": [
       "aging",
       "art"
@@ -745,7 +740,7 @@
     "title": "Success is counted sweetest",
     "author": "Emily Dickinson",
     "year": "c. 1859",
-    "source": "Public domain",
+    "source": "Poems by Emily Dickinson",
     "tags": [
       "short",
       "wisdom"
@@ -757,7 +752,7 @@
     "title": "The Soul selects her own Society",
     "author": "Emily Dickinson",
     "year": "c. 1862",
-    "source": "Public domain",
+    "source": "Poems by Emily Dickinson",
     "tags": [
       "solitude"
     ],
@@ -768,7 +763,7 @@
     "title": "When I Heard the Learn'd Astronomer",
     "author": "Walt Whitman",
     "year": "1865",
-    "source": "Public domain",
+    "source": "Drum-Taps",
     "tags": [
       "nature",
       "science"
@@ -780,7 +775,6 @@
     "title": "The Eagle",
     "author": "Alfred, Lord Tennyson",
     "year": "1851",
-    "source": "Public domain",
     "tags": [
       "short",
       "nature"
@@ -792,7 +786,7 @@
     "title": "Crossing the Bar",
     "author": "Alfred, Lord Tennyson",
     "year": "1889",
-    "source": "Public domain",
+    "source": "Demeter and Other Poems",
     "tags": [
       "death",
       "sea"
@@ -804,7 +798,7 @@
     "title": "Dover Beach (excerpt)",
     "author": "Matthew Arnold",
     "year": "1867",
-    "source": "Public domain",
+    "source": "New Poems",
     "tags": [
       "modern",
       "faith"
@@ -816,7 +810,7 @@
     "title": "The Windhover (opening)",
     "author": "Gerard Manley Hopkins",
     "year": "1877",
-    "source": "Public domain",
+    "source": "Poems of Gerard Manley Hopkins",
     "tags": [
       "nature",
       "sonnet"
@@ -828,7 +822,7 @@
     "title": "The Convergence of the Twain (opening)",
     "author": "Thomas Hardy",
     "year": "1912",
-    "source": "Public domain",
+    "source": "Fortnightly Review",
     "tags": [
       "disaster",
       "fate"
@@ -840,7 +834,7 @@
     "title": "To an Athlete Dying Young (opening)",
     "author": "A. E. Housman",
     "year": "1896",
-    "source": "Public domain",
+    "source": "A Shropshire Lad",
     "tags": [
       "death",
       "glory"
@@ -852,7 +846,7 @@
     "title": "The Bells (excerpt)",
     "author": "Edgar Allan Poe",
     "year": "1849",
-    "source": "Public domain",
+    "source": "Sartain's Union Magazine",
     "tags": [
       "sound",
       "narrative"
@@ -864,7 +858,7 @@
     "title": "The Arrow and the Song",
     "author": "Henry Wadsworth Longfellow",
     "year": "1845",
-    "source": "Public domain",
+    "source": "The Belfry of Bruges and Other Poems",
     "tags": [
       "short",
       "memory"
@@ -876,7 +870,7 @@
     "title": "The Day is Done (opening)",
     "author": "Henry Wadsworth Longfellow",
     "year": "1845",
-    "source": "Public domain",
+    "source": "The Waif",
     "tags": [
       "evening",
       "poetry"
@@ -888,7 +882,7 @@
     "title": "To a Skylark (opening)",
     "author": "Percy Bysshe Shelley",
     "year": "1820",
-    "source": "Public domain",
+    "source": "Prometheus Unbound, with Other Poems",
     "tags": [
       "nature",
       "ode"
@@ -900,7 +894,7 @@
     "title": "The Snow Man",
     "author": "Wallace Stevens",
     "year": "1921",
-    "source": "Public domain",
+    "source": "Poetry",
     "tags": [
       "winter",
       "modern"
@@ -909,10 +903,10 @@
   },
   {
     "id": "po-shakespeare-fear-no-more",
-    "title": "Fear No More (Cymbeline)",
+    "title": "Fear No More",
     "author": "William Shakespeare",
     "year": "1610",
-    "source": "Public domain",
+    "source": "Cymbeline",
     "tags": [
       "death",
       "comfort"
@@ -921,10 +915,10 @@
   },
   {
     "id": "po-shakespeare-tomorrow",
-    "title": "Tomorrow, and tomorrow, and tomorrow (Macbeth)",
+    "title": "Tomorrow, and tomorrow, and tomorrow",
     "author": "William Shakespeare",
     "year": "1606",
-    "source": "Public domain",
+    "source": "Macbeth",
     "tags": [
       "death",
       "despair"
@@ -933,10 +927,10 @@
   },
   {
     "id": "po-shakespeare-quality-mercy",
-    "title": "The quality of mercy (Merchant of Venice)",
+    "title": "The quality of mercy",
     "author": "William Shakespeare",
     "year": "1596",
-    "source": "Public domain",
+    "source": "The Merchant of Venice",
     "tags": [
       "mercy",
       "speech"
@@ -948,7 +942,7 @@
     "title": "Easter, 1916 (closing)",
     "author": "William Butler Yeats",
     "year": "1916",
-    "source": "Public domain",
+    "source": "Michael Robartes and the Dancer",
     "tags": [
       "history",
       "sacrifice"
@@ -960,7 +954,6 @@
     "title": "No coward soul is mine",
     "author": "Emily Brontë",
     "year": "1846",
-    "source": "Public domain",
     "tags": [
       "courage",
       "faith"
@@ -972,7 +965,7 @@
     "title": "Tears, Idle Tears",
     "author": "Alfred, Lord Tennyson",
     "year": "1847",
-    "source": "Public domain",
+    "source": "The Princess",
     "tags": [
       "grief",
       "memory"
@@ -984,7 +977,7 @@
     "title": "Yet Do I Marvel",
     "author": "Countee Cullen",
     "year": "1925",
-    "source": "Public domain",
+    "source": "Color",
     "tags": [
       "sonnet",
       "race"
@@ -996,7 +989,7 @@
     "title": "Sympathy (opening)",
     "author": "Paul Laurence Dunbar",
     "year": "1899",
-    "source": "Public domain",
+    "source": "Lyrics of the Hearthside",
     "tags": [
       "freedom",
       "race"
@@ -1008,7 +1001,6 @@
     "title": "Lift Every Voice and Sing (opening)",
     "author": "James Weldon Johnson",
     "year": "1900",
-    "source": "Public domain",
     "tags": [
       "anthem",
       "hope"
@@ -1035,7 +1027,6 @@
     "title": "Recuerdo",
     "author": "Edna St. Vincent Millay",
     "year": "1922",
-    "source": "Public domain",
     "tags": [
       "youth",
       "love"
@@ -1047,7 +1038,7 @@
     "title": "Snake (opening)",
     "author": "D. H. Lawrence",
     "year": "1923",
-    "source": "Public domain",
+    "source": "Birds, Beasts and Flowers",
     "tags": [
       "nature",
       "encounter"
@@ -1059,7 +1050,7 @@
     "title": "Spring",
     "author": "Gerard Manley Hopkins",
     "year": "1877",
-    "source": "Public domain",
+    "source": "Poems of Gerard Manley Hopkins",
     "tags": [
       "nature",
       "sonnet"
@@ -1071,7 +1062,7 @@
     "title": "Thanatopsis (closing)",
     "author": "William Cullen Bryant",
     "year": "1817",
-    "source": "Public domain",
+    "source": "The North American Review",
     "tags": [
       "death",
       "nature"
@@ -1083,7 +1074,6 @@
     "title": "Say not the Struggle Naught Availeth",
     "author": "Arthur Hugh Clough",
     "year": "1855",
-    "source": "Public domain",
     "tags": [
       "hope",
       "perseverance"
@@ -1108,7 +1098,7 @@
     "title": "Invictus",
     "author": "William Ernest Henley",
     "year": 1888,
-    "source": "Book of Verses",
+    "source": "A Book of Verses",
     "tags": [
       "resilience",
       "courage",
@@ -1121,7 +1111,7 @@
     "title": "Mont Blanc (excerpt)",
     "author": "Percy Bysshe Shelley",
     "year": "1817",
-    "source": "Public domain",
+    "source": "History of a Six Weeks' Tour",
     "tags": [
       "nature",
       "mountain"
@@ -1133,7 +1123,7 @@
     "title": "The Rime of the Ancient Mariner (opening)",
     "author": "Samuel Taylor Coleridge",
     "year": "1798",
-    "source": "Public domain",
+    "source": "Lyrical Ballads",
     "tags": [
       "narrative",
       "sea"
@@ -1145,7 +1135,6 @@
     "title": "The Prelude (opening)",
     "author": "William Wordsworth",
     "year": "1850",
-    "source": "Public domain",
     "tags": [
       "autobiographical",
       "nature"
@@ -1157,7 +1146,7 @@
     "title": "The Lady of Shalott (opening)",
     "author": "Alfred, Lord Tennyson",
     "year": "1842",
-    "source": "Public domain",
+    "source": "Poems",
     "tags": [
       "narrative",
       "arthurian"
@@ -1169,7 +1158,7 @@
     "title": "Rabbi Ben Ezra (opening)",
     "author": "Robert Browning",
     "year": "1864",
-    "source": "Public domain",
+    "source": "Dramatis Personae",
     "tags": [
       "wisdom",
       "aging"
@@ -1181,7 +1170,7 @@
     "title": "The Scholar-Gypsy (excerpt)",
     "author": "Matthew Arnold",
     "year": "1853",
-    "source": "Public domain",
+    "source": "Poems",
     "tags": [
       "pastoral",
       "longing"
@@ -1193,7 +1182,7 @@
     "title": "Goblin Market (opening)",
     "author": "Christina Rossetti",
     "year": "1862",
-    "source": "Public domain",
+    "source": "Goblin Market and Other Poems",
     "tags": [
       "narrative",
       "fantasy"
@@ -1205,7 +1194,7 @@
     "title": "I heard a Fly buzz when I died",
     "author": "Emily Dickinson",
     "year": "c. 1862",
-    "source": "Public domain",
+    "source": "Poems, Third Series",
     "tags": [
       "death"
     ],
@@ -1216,7 +1205,7 @@
     "title": "Much Madness is divinest Sense",
     "author": "Emily Dickinson",
     "year": "c. 1862",
-    "source": "Public domain",
+    "source": "Poems by Emily Dickinson",
     "tags": [
       "wisdom",
       "short"
@@ -1228,7 +1217,7 @@
     "title": "Out of the Cradle Endlessly Rocking (opening)",
     "author": "Walt Whitman",
     "year": "1859",
-    "source": "Public domain",
+    "source": "The Saturday Press",
     "tags": [
       "sea",
       "memory"
@@ -1253,7 +1242,7 @@
     "title": "The Wild Swans at Coole (opening)",
     "author": "William Butler Yeats",
     "year": "1917",
-    "source": "Public domain",
+    "source": "The Wild Swans at Coole",
     "tags": [
       "nature",
       "aging"
@@ -1265,7 +1254,7 @@
     "title": "The Emperor of Ice-Cream",
     "author": "Wallace Stevens",
     "year": "1923",
-    "source": "Public domain",
+    "source": "Harmonium",
     "tags": [
       "modern",
       "death"
@@ -1277,7 +1266,7 @@
     "title": "Pity me not because the light of day",
     "author": "Edna St. Vincent Millay",
     "year": "1923",
-    "source": "Public domain",
+    "source": "The Harp-Weaver and Other Poems",
     "tags": [
       "sonnet",
       "love"
@@ -1289,7 +1278,7 @@
     "title": "Felix Randal",
     "author": "Gerard Manley Hopkins",
     "year": "1880",
-    "source": "Public domain",
+    "source": "Poems of Gerard Manley Hopkins",
     "tags": [
       "sonnet",
       "grief"
@@ -1301,7 +1290,7 @@
     "title": "On Wenlock Edge",
     "author": "A. E. Housman",
     "year": "1896",
-    "source": "Public domain",
+    "source": "A Shropshire Lad",
     "tags": [
       "nature",
       "mortality"
@@ -1313,7 +1302,7 @@
     "title": "To Helen",
     "author": "Edgar Allan Poe",
     "year": "1831",
-    "source": "Public domain",
+    "source": "Poems by Edgar A. Poe",
     "tags": [
       "love",
       "short"
@@ -1325,7 +1314,7 @@
     "title": "Alone",
     "author": "Edgar Allan Poe",
     "year": "1875",
-    "source": "Public domain",
+    "source": "Scribner's Monthly",
     "tags": [
       "solitude"
     ],
@@ -1336,7 +1325,6 @@
     "title": "The Song of Hiawatha (opening)",
     "author": "Henry Wadsworth Longfellow",
     "year": "1855",
-    "source": "Public domain",
     "tags": [
       "narrative",
       "native-american"
@@ -1348,7 +1336,7 @@
     "title": "The Sick Rose",
     "author": "William Blake",
     "year": "1794",
-    "source": "Public domain",
+    "source": "Songs of Experience",
     "tags": [
       "short",
       "symbolism"
@@ -1360,7 +1348,7 @@
     "title": "The Bard (excerpt)",
     "author": "Thomas Gray",
     "year": "1757",
-    "source": "Public domain",
+    "source": "Odes by Mr. Gray",
     "tags": [
       "narrative",
       "ode"
@@ -1372,7 +1360,6 @@
     "title": "The Rape of the Lock (opening)",
     "author": "Alexander Pope",
     "year": "1714",
-    "source": "Public domain",
     "tags": [
       "mock-epic"
     ],
@@ -1383,7 +1370,7 @@
     "title": "The Garden (excerpt)",
     "author": "Andrew Marvell",
     "year": "c. 1681",
-    "source": "Public domain",
+    "source": "Miscellaneous Poems",
     "tags": [
       "nature",
       "contemplation"
@@ -1395,7 +1382,6 @@
     "title": "Prothalamion (opening)",
     "author": "Edmund Spenser",
     "year": "1596",
-    "source": "Public domain",
     "tags": [
       "wedding"
     ],
@@ -1432,7 +1418,7 @@
     "title": "The Raven (excerpt)",
     "author": "Edgar Allan Poe",
     "year": 1845,
-    "source": "The Raven",
+    "source": "The Raven and Other Poems",
     "tags": [
       "mystery",
       "mourning",
@@ -1458,7 +1444,6 @@
     "title": "Concord Hymn",
     "author": "Ralph Waldo Emerson",
     "year": 1837,
-    "source": "Concord Monument",
     "tags": [
       "history",
       "america",

@@ -52,11 +52,17 @@ const missing = a.filter((p) => !p.id || !String(p.title || "").trim()
   || !Array.isArray(p.tags) || !p.tags.length);
 chk(missing.length === 0, "every parable carries a title, a source and tags", some(missing));
 
-/* The source is the provenance evidence, so it has to say something.
-   A bare "Aesop" would not identify which translation is being used. */
-const weakSource = a.filter((p) => !/public domain/i.test(String(p.source || "")) || !/\b1[89]\d\d\b/.test(String(p.source || "")));
-chk(weakSource.length === 0, "every source names its year and states its public-domain standing",
+/* The edition is the provenance evidence, so it has to say something:
+   its title, who made the English, the year, and its public-domain
+   standing. The standing stays in the data, as evidence, and is stated
+   on /license/; the source line a reader sees carries the title, the
+   credit and the year only (the owner, November 7, 2026). */
+const weakSource = a.filter((p) => !String(p.source || "").trim() || !String(p.credit || "").trim()
+  || !/^1[89]\d\d$/.test(String(p.year || "")) || p.rights !== "public domain");
+chk(weakSource.length === 0, "every parable names its edition, its translator, its year and its public-domain standing",
   weakSource.length ? `${weakSource.length}, e.g. ${weakSource[0].id}: "${weakSource[0].source}"` : "");
+const rightsShown = a.filter((p) => /public domain|\(/i.test(`${p.source} ${p.credit}`));
+chk(rightsShown.length === 0, "no source line carries rights or a parenthesis", some(rightsShown));
 
 const noRef = a.filter((p) => !String(p.sourceRef || "").trim());
 chk(noRef.length === 0, "every parable says where in its edition to check it (sourceRef)", some(noRef));

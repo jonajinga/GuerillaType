@@ -51,9 +51,17 @@ chk(flat.length === 0, "verse structure is preserved",
   flat.length ? `${flat.length} poem(s) lost their line breaks` : "");
 
 const missing = a.filter((p) => !p.id || !p.title || !p.author || !String(p.year || "").trim()
-  || !p.source || !String(p.text || "").trim() || !Array.isArray(p.tags) || !p.tags.length);
+  || !String(p.text || "").trim() || !Array.isArray(p.tags) || !p.tags.length);
 chk(missing.length === 0, "every poem carries full attribution",
   missing.length ? missing.slice(0, 3).map((p) => p.id).join(", ") : "");
+
+/* The source names the collection or periodical a poem appeared in, or
+   is left out; rights belong on /license/ (the owner, November 7, 2026).
+   99 poems once said "Public domain" here, which the page then printed
+   as their source. */
+const rightsAsSource = a.filter((p) => /public domain/i.test(String(p.source || "")));
+chk(rightsAsSource.length === 0, "no poem gives its rights as its source",
+  rightsAsSource.length ? `${rightsAsSource.length}, e.g. ${rightsAsSource[0].id}` : "");
 
 const undated = a.filter((p) => yearOf(p) === null);
 chk(undated.length === 0, "every poem has a parseable year",

@@ -25,7 +25,8 @@ eleventyComputed:
   text: quote.text,
   author: quote.author,
   year: quote.year,
-  source: quote.source
+  source: quote.source,
+  sourceKind: quote.sourceKind
 } %}
 {% set typeHref = "/practice/?mode=quote&quote=id&qid=" + quote.id + "&from=quote" %}
 {% set shareTitle = quote.text | truncate(60) %}
@@ -37,7 +38,7 @@ eleventyComputed:
 <article class="corpus-page corpus-page--quote" data-corpus-kind="quote" data-corpus-id="{{ quote.id }}">
   <header class="corpus-page__head">
     <h1 class="corpus-page__title corpus-page__title--text">{{ quote.text }}</h1>
-    <p class="corpus-page__byline">{{ quote.author }}{% if quote.year %} · {{ quote.year }}{% endif %}{% if quote.source %} · {{ quote.source }}{% endif %}</p>
+    <p class="corpus-page__byline">{{ quote.author }}{% if quote.year %} · {{ quote.year }}{% endif %}{% if quote.source %} · {{ quote.source | workTitle(quote.sourceKind) | safe }}{% endif %}</p>
   </header>
 
   {% include "partials/corpus/detail-actions.njk" %}
