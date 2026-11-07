@@ -210,7 +210,7 @@ console.log("\nG. defaults");
   chk(/id="modifiers"/.test(page) && /pref-mod-\{\{ m\.id \}\}/.test(page) && /for g in modifiers\.groups/.test(page), "the Settings group is drawn from the one list");
   chk(/for g in modifiers\.groups/.test(read("src/_includes/partials/practice/typing-shell.njk")), "and so is the dialog");
   chk(/"modifiers":\s*"node scripts\/check-modifiers\.mjs"/.test(read("package.json")), "npm run modifiers runs this gate");
-  chk(/\/settings\/#modifiers/.test(read("src/search-pages.njk")), "site search finds the modifiers");
+  chk(/\/settings\/#modifiers/.test(read("src/assets/js/search.js")), "site search finds the modifiers");
   chk(/## .*[Mm]odifiers/.test(read("src/guide.md")), "the guide has a section on them");
   chk(/odifiers/.test(read("CHANGELOG.md").slice(0, 4000)), "the changelog says so");
 }
@@ -480,10 +480,11 @@ try {
     }));
     chk(d.map.backward === true && d.map.oneWord === true && d.map.hideAhead === false && !d.hide, "switches save, and turning one on turns its clash off", JSON.stringify(d.map));
     chk(/One word at a time and Next words hidden cannot be on together, so Next words hidden is now off\./.test(d.now), "and the dialog says so", d.now);
+    const oldTarget = await p.evaluate(() => window.__tt.target);
     await p.keyboard.press("Escape");
     await p.waitForFunction(() => !document.getElementById("tt-mods-dialog").open, null, { timeout: 5000 }).catch(() => {});
-    await p.waitForFunction(() => window.__tt && /mods=/.test(location.search), null, { timeout: 8000 }).catch(() => {});
-    await p.waitForTimeout(500);
+    await p.waitForFunction((t) => window.__tt && window.__tt.target !== t && /mods=/.test(location.search) && document.getElementById("tt-text").dataset.mods === "oneWord", oldTarget, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(300);
     const after = await p.evaluate(() => ({ q: location.search, mods: document.getElementById("tt-text").dataset.mods, label: document.getElementById("tt-mods").getAttribute("aria-label"), count: document.getElementById("tt-mods-count").textContent, word: window.__tt.target.split(" ")[0] }));
     chk(/mods=backward\.oneWord/.test(after.q) && after.mods === "oneWord" && !en.includes(after.word) && en.includes([...after.word].reverse().join("")), "closing starts the test under them, and the address carries them", JSON.stringify(after));
     chk(after.count === "2" && /backward, one word at a time/.test(after.label), "the wand says how many, and a screen reader hears which", JSON.stringify(after));
