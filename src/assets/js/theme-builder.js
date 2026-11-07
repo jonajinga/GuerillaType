@@ -13,6 +13,9 @@ import { toast } from "./util/dom.js";
 import { THEME_TOKENS as TOKENS } from "./util/custom-theme.js";
 const ROOT = document.documentElement;
 
+/* Called by settings-boot.js each time the settings markup is wired:
+   once on /settings/, and each time the Settings dialog opens. */
+export function mountThemeBuilder() {
 const builder = document.getElementById("theme-builder");
 if (builder) {
   const inputs = Array.from(builder.querySelectorAll("input[data-token]"));
@@ -195,6 +198,7 @@ if (builder) {
 
   syncInputsFromComputed();
   renderSavedList();
+}
 }
 
 function escapeHtml(s) {

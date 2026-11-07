@@ -19,9 +19,9 @@ Type two characters and press Esc, and it stays unmarked. Type all the way throu
 
 A book paragraph is marked when your cursor passes its end, whatever your accuracy. Type part of a page and the paragraphs you finished are marked; the rest are not. You can reset one item, or all of them, on every list in the library and on each book's page.
 
-## Why no long dashes anywhere?
+## How do I type a long dash or a curly quote?
 
-Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the user can't physically produce the character. Each one is replaced with two hyphens (`--`), the typewriter convention. Two rather than one, because a single hyphen already joins words such as self-aware, and a clause break should not look like a compound word. Smart quotes and the ellipsis character get the same treatment, becoming straight ASCII. The same rule applies to anything you suggest through the [contact page](/contact/?about=type).
+With the key you already have. The books, stories, poems, and quotes keep the dashes and curly quotation marks their authors used, and their letters with accents. A hyphen types a long or a short dash, ' and " type curly quotes, and in a library text the plain letter types one with an accent (the accented key works too). One key is still one character, so your speed and accuracy count as before. If you are used to typing two hyphens for a dash, that works too: the second one is set aside. An ellipsis is typed as three periods. Texts you import keep their dashes and quotes the same way.
 
 ## How do I suggest a quote, drill, or other content?
 

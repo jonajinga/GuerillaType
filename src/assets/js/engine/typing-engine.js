@@ -856,12 +856,15 @@ export class TypingEngine {
     // soft-keyboard tap that bled onto the button -- is rejected.
     // The Pause-button onclick (window.ttPause in practice-boot)
     // passes the magic token "user-pause"; nothing else does.
-    if (reason !== "user-pause") return;
+    /* "panel": Settings or Stats opened over the page (panels.js).
+       That is a deliberate choice too, made by a click or a shortcut,
+       so it pauses however recently a key was typed. */
+    if (reason !== "user-pause" && reason !== "panel") return;
     const now = this.now();
     // Belt + suspenders: even with the token, reject if the user
     // typed within the last 450 ms. Catches accidental physical-
     // button presses during fast typing too.
-    if (this._lastTypedAt && (now - this._lastTypedAt) < 450) return;
+    if (reason === "user-pause" && this._lastTypedAt && (now - this._lastTypedAt) < 450) return;
     this._pauseAt = now;
   }
   resumeTimer() {

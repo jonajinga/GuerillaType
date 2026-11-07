@@ -3,21 +3,21 @@
    phone downloads and parses before it can draw a page of it; a
    chapter's page arrived at about five seconds (plans/app.md, section
    5, 1 November 2026). So each book is also written in two smaller
-   shapes, next to the whole file the library page and the share
-   renderer still read:
+   shapes (the site no longer ships the whole file):
 
      /data/books/<slug>/index.json   the book's outline: slug, title,
                                      author, year, and for each chapter
-                                     its title, its paragraph count (n)
-                                     and the part that holds its text
+                                     its title, its paragraph count (n),
+                                     the part that holds its text and
+                                     where its pages start (pages)
      /data/books/<slug>/<k>.json     part k: { first, chapters }, the
                                      paragraphs of chapters first,
                                      first+1, ... as plain strings
 
    A part holds whole chapters, about PART_BYTES of text at most (one
    chapter bigger than that has a part to itself), so the first page of
-   any chapter costs the outline and one part: a few kilobytes and a
-   few tens. A book makes about ten parts.
+   any chapter costs the outline and one part: a few kilobytes and up to
+   a few hundred. A novel makes two or three parts.
 
    Paragraph ids are left out: every chapter's are p0, p1, p2 ... in
    order (check-book-reader asserts it), so a reader rebuilds them from
@@ -25,13 +25,39 @@
    { id, text } objects, and the readers take either shape.
 
    Run from eleventy.config.js, after src/data is copied to _site/data.
-   The practice page's early script (partials/practice/typing-shell.njk)
-   and practice-boot.js read these files. */
+      /* Where each page starts (engine/book-structure.js), so a reader
+         can page a chapter before its text has arrived. */
+      index.chapters.push({ title: c.title || "", n: paras.length, part: k, pages: pageStarts(paras.map((p) => String((p && p.text) || ""))) });
 import { readingForm } from "../../src/assets/js/util/typeset.js";
 import fs from "node:fs";
 import path from "node:path";
+import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
 
-export const PART_BYTES = 64 * 1024;
+/* 256 KB since phase 2 of notes/standard-ebooks.md (it was 64 KB): with
+   every Standard Ebooks book the library is about a gigabyte of text, and
+   at 64 KB its parts alone would have been some 15,000 files, against
+   Cloudflare Pages' 20,000 for the whole site. A part is about 70 KB
+   compressed on the wire. */
+export const PART_BYTES = 256 * 1024;
+
+/* What a book page holds of the text itself (src/_data/books.js and
+   src/_data/stories.js): the first chapter's opening pages, whole pages
+   up to BOOK_FIRST_CHARS, the whole first chapter for most books.
+   `starts` is the chapter's pageStarts. */
+export const BOOK_FIRST_CHARS = 40000;
+export function opening(chapter, starts) {
+  const paras = chapter ? chapter.paragraphs.map((p) => p.text) : [];
+  const first = [];
+  let chars = 0;
+  for (let k = 0; k < starts.length; k++) {
+    const page = paras.slice(starts[k], k + 1 < starts.length ? starts[k + 1] : paras.length);
+    const size = page.reduce((n, t) => n + t.length, 0);
+    if (first.length && chars + size > BOOK_FIRST_CHARS) break;
+    first.push(...page);
+    chars += size;
+  }
+  return first;
+}
 
 /* `skip` holds the slugs of books held back (src/_data/bookDrafts.js):
    no parts are written for them, and any an earlier build left behind
@@ -54,6 +80,10 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
     const dir = path.join(outDir, slug);
     fs.mkdirSync(dir, { recursive: true });
     const index = { slug, title: book.title || "", author: book.author || "", year: book.year || "", chapters: [] };
+    /* Where the practice page sends a reader back to: a short story's
+       page is /stories/<slug>/, not /library/<slug>/. Books carry none. */
+    if (typeof book.home === "string" && book.home) index.home = book.home;
+    if (book.kind === "story") index.kind = "story";
     let cur = null, curBytes = 0, k = -1;
     const flush = () => {
       if (!cur) return;
@@ -73,16 +103,19 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
       }
       cur.chapters.push(body);
       curBytes += bytes;
-      /* `display`: the title set for reading (real dashes, curly quotes),
-         when that differs from the stored title. The stored title stays
-         as it is: it is part of the book's structure fingerprint
-         (engine/book-structure.js), and changing it would clear the
-         marks readers have made. The practice page's early script
-         draws `display`; practice-boot.js sets the same with
-         readingForm. */
+      /* Where each page starts (engine/book-structure.js), so a reader
+         can page a chapter before its text has arrived. `display`: the
+         title set for reading (real dashes, curly quotes), when that
+         differs from the stored title. The stored title stays as it is:
+         it is part of the book's structure fingerprint, and changing it
+         would clear the marks readers have made. The practice page's
+         early script draws `display`; practice-boot.js sets the same
+         with readingForm. */
       const title = c.title || "";
       const display = readingForm(title);
-      index.chapters.push(display !== title ? { title, display, n: paras.length, part: k } : { title, n: paras.length, part: k });
+      const entry = { title, n: paras.length, part: k, pages: pageStarts(paras.map((p) => String((p && p.text) || ""))) };
+      if (display !== title) entry.display = display;
+      index.chapters.push(entry);
     });
     flush();
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(index));

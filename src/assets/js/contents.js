@@ -22,28 +22,36 @@
    Nothing here stores anything. A page script reaches the component with
    contentsOf(root): Settings closes the sheet after Show only changed,
    asks where the bar ends, and listens for "gt:contents-go" to clear a
-   filter that hides the section about to be shown. */
+   filter that hides the section about to be shown.
+
+   The same markup opens over another page in the Settings and Stats
+   dialog (panels.js). There the dialog's own box scrolls, not the
+   window, and nothing covers its top (util/scroller.js says which);
+   panels.js mounts the component itself, with a signal that takes every
+   listener on the window off again when the dialog closes. */
 
 import { swipeToClose } from "./util/sheet-swipe.js";
+import { scrollerOf, addressHash } from "./util/scroller.js";
 
 const wide = window.matchMedia("(min-width: 1024px)");
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
-export function contentsOf(root) {
+export function contentsOf(root, { signal } = {}) {
   if (!root) return null;
-  if (!root.gtContents) root.gtContents = mount(root);
+  if (!root.gtContents) root.gtContents = mount(root, signal);
   return root.gtContents;
 }
 
-function mount(root) {
+function mount(root, signal) {
   const toggle = root.querySelector("[data-contents-toggle]");
   const now = root.querySelector("[data-contents-now]");
   const home = root.querySelector("[data-contents-home]");
   const panel = root.querySelector("[data-contents-panel]");
   const sheet = root.querySelector("[data-contents-sheet]");
   const sheetBody = sheet && sheet.querySelector("[data-contents-sheet-body]");
-  const header = document.getElementById("site-header");
+  const scroller = scrollerOf(root);
+  const on = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...(typeof opts === "boolean" ? { capture: opts } : opts), signal });
   const byHash = (hash) => {
     if (!hash || hash.length < 2) return null;
     try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
@@ -55,10 +63,11 @@ function mount(root) {
 
   /* ---------------- where the page is covered ---------------- */
 
-  /* The header, and the bar while it stays in view (below 1024 px, on a
-     screen tall enough for anything to stay). */
+  /* The header (in the dialog, the top of its box), and the bar while
+     it stays in view (below 1024 px, on a screen tall enough for
+     anything to stay). */
   function obscuredTop() {
-    const h = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    const h = scroller.coverBottom();
     const stuck = !wide.matches && getComputedStyle(root).position === "sticky";
     return h + (stuck ? root.offsetHeight : 0);
   }
@@ -73,10 +82,10 @@ function mount(root) {
   function pin(entry) {
     pinned = { entry, y: null };
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => { if (pinned) pinned.y = window.scrollY; }, 180);
+    settleTimer = setTimeout(() => { if (pinned) pinned.y = scroller.top; }, 180);
   }
-  for (const ev of ["wheel", "touchstart"]) window.addEventListener(ev, () => { pinned = null; }, { passive: true });
-  window.addEventListener("keydown", (e) => {
+  for (const ev of ["wheel", "touchstart"]) on(window, ev, () => { pinned = null; }, { passive: true });
+  on(window, "keydown", (e) => {
     if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !e.target.closest("input, textarea, select, [contenteditable]")) pinned = null;
   });
 
@@ -87,11 +96,11 @@ function mount(root) {
     const top = obscuredTop();
     /* A section is in view once its top passes a line a little under
        the header: a quarter of what is left of the window, at most 160 px. */
-    const line = top + Math.max(24, Math.min(160, (window.innerHeight - top) * 0.25));
+    const line = top + Math.max(24, Math.min(160, (scroller.viewBottom() - top) * 0.25));
     let cur = visible[0];
     for (const e of visible) if (e.el.getBoundingClientRect().top <= line) cur = e;
     /* At the very bottom the last section is the one being read. */
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = visible[visible.length - 1];
+    if (scroller.viewBottom() - scroller.viewTop() + scroller.top >= scroller.scrollHeight() - 2) cur = visible[visible.length - 1];
     return cur;
   }
 
@@ -117,18 +126,19 @@ function mount(root) {
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  window.addEventListener("scroll", () => {
+  on(scroller.target, "scroll", () => {
     if (pinned) {
       if (pinned.y == null) {
         clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => { if (pinned) pinned.y = window.scrollY; }, 180);
-      } else if (Math.abs(window.scrollY - pinned.y) > 48) {
+        settleTimer = setTimeout(() => { if (pinned) pinned.y = scroller.top; }, 180);
+      } else if (Math.abs(scroller.top - pinned.y) > 48) {
         pinned = null;
       }
     }
     queue();
   }, { passive: true });
-  window.addEventListener("resize", queue);
+  on(window, "resize", queue);
+  if (signal) signal.addEventListener("abort", () => clearTimeout(settleTimer));
 
   /* ---------------- going to a section ---------------- */
 
@@ -142,8 +152,8 @@ function mount(root) {
   function go(el, { smooth = false, focus = true, keep = false } = {}) {
     if (!el || !document.contains(el)) return;
     root.dispatchEvent(new CustomEvent("gt:contents-go", { detail: { target: el } }));
-    const y = el.getBoundingClientRect().top + window.scrollY - obscuredTop() - 12;
-    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduceMotion() ? "smooth" : "auto" });
+    const y = el.getBoundingClientRect().top + scroller.top - obscuredTop() - 12;
+    scroller.to(y, smooth && !reduceMotion() ? "smooth" : "auto");
     if (focus) {
       const h = headingOf(el);
       if (!h.matches(FOCUSABLE)) h.setAttribute("tabindex", "-1");
@@ -161,7 +171,7 @@ function mount(root) {
     if (!el) return;
     e.preventDefault();
     if (sheet && sheet.open) close({ focusToggle: false });
-    if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+    addressHash(a.hash, root);
     go(el, { smooth: true });
   });
 
@@ -218,7 +228,7 @@ function mount(root) {
     const inner = sheet.querySelector(".tab-sheet__inner");
     if (inner) swipeToClose(inner, () => close());
     /* Widened to a sidebar: the list is beside the page again. */
-    wide.addEventListener("change", () => { if (wide.matches) close({ focusToggle: false }); queue(); });
+    on(wide, "change", () => { if (wide.matches) close({ focusToggle: false }); queue(); });
   }
 
   /* ---------------- the address ---------------- */
@@ -232,8 +242,9 @@ function mount(root) {
          until the reader moves the page or ten seconds have passed. */
       let moved = false;
       const stop = () => { moved = true; };
-      for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(ev, stop, { once: true, passive: true });
-      setTimeout(stop, 10000);
+      for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) on(window, ev, stop, { once: true, passive: true });
+      const stopTimer = setTimeout(stop, 10000);
+      if (signal) signal.addEventListener("abort", () => { stop(); clearTimeout(stopTimer); });
       const settle = () => { if (!moved && document.contains(target)) go(target, { focus: false }); };
       settle();
       if ("ResizeObserver" in window) {
@@ -244,11 +255,12 @@ function mount(root) {
           raf = requestAnimationFrame(settle);
         });
         ro.observe(main);
+        if (signal) signal.addEventListener("abort", () => ro.disconnect());
       }
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
-      if (document.readyState !== "complete") window.addEventListener("load", () => setTimeout(settle, 100), { once: true });
+      if (document.readyState !== "complete") on(window, "load", () => setTimeout(settle, 100), { once: true });
     }
-    window.addEventListener("hashchange", () => {
+    on(window, "hashchange", () => {
       const el = byHash(location.hash);
       if (el && main.contains(el)) go(el);
     });

@@ -18,7 +18,7 @@ const FLAT = {
   "“": "\"", "”": "\"", "‘": "'", "’": "'",
   "—": "-", "–": "-",
 };
-const ACCENT = /[\u00C0-\u017F]/;
+const ACCENT = /[\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u017F]/;
 /* Ligatures and ß stay spelled out: the manual (8.6) expands ligatures
    in English, and ß has no single plain key. */
 const KEEP_FLAT = /[\u00C6\u00E6\u0152\u0153\u00DF]/;

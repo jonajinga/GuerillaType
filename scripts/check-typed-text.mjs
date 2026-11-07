@@ -15,7 +15,7 @@
      A. the rules, on probes, so the gate can fail
      B. quotes, poems, parables and idioms
      C. the live books (the ones in bookDrafts.js are held back and
-        left as they are)
+        left as they are), and C2 the short stories
      D. the lessons taken from literature, speeches and essays, and the
         lessons about dashes
      E. verse keeps its lines in lessons and quotes
@@ -96,6 +96,20 @@ console.log("\n## C. The live books");
   chk(books >= 70 && paras > 150000, `the live books are read (${books} books, ${paras.toLocaleString()} paragraphs)`);
   chk(bad.length === 0, "every paragraph keeps real dashes, curly quotes and one ellipsis", report(bad));
   chk(caps.length === 0, "no chapter opens with a word in the printer's capitals", report(caps));
+}
+
+console.log("\n## C2. The short stories");
+{
+  const dir = join(ROOT, "src/data/stories");
+  const bad = [];
+  let n = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    const st = JSON.parse(readFileSync(join(dir, f), "utf8"));
+    n++;
+    for (const ch of st.chapters || []) for (const p of ch.paragraphs || []) if (bad.length < 50) bad.push(...offenses(`${f.slice(0, -5)} ${p.id}`, p.text, { typed: false }));
+  }
+  chk(n > 500, `the stories are read (${n})`);
+  chk(bad.length === 0, "every story keeps real dashes, curly quotes and one ellipsis", report(bad));
 }
 
 console.log("\n## D. The lessons from literature, speeches and essays");

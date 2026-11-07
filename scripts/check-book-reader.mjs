@@ -34,7 +34,7 @@ const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  " + detail : ""}`); ok ? pass++ : fail++; };
 
-const { bookStructureSig } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/book-structure.js")).href);
+const { bookStructureSig, pageStarts } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/book-structure.js")).href);
 const { default: bookMeta } = await import(pathToFileURL(join(ROOT, "src/_data/bookMeta.js")).href);
 const BOOKS_DIR = join(ROOT, "src/data/books");
 const books = readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(BOOKS_DIR, f), "utf8")));
@@ -71,7 +71,9 @@ const shellOf = (html) => {
       const article = (html.match(/<article[^>]*book-reader__page-content[\s\S]*?<\/article>/) || [""])[0];
       const p0 = b.chapters[0].paragraphs[0];
       const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-      if (p0 && !article.includes(esc(p0.text).slice(0, 60)) && !article.includes(p0.text.slice(0, 60))) noFirst.push(b.slug);
+      // A verse paragraph's lines are set with <br> (library-detail.njk).
+      const shown = (t) => esc(t).replace(/\n/g, "<br>");
+      if (p0 && !article.includes(shown(p0.text).slice(0, 60)) && !article.includes(p0.text.replace(/\n/g, "<br>").slice(0, 60))) noFirst.push(b.slug);
       const ch2 = b.chapters[1] && b.chapters[1].paragraphs.find((p) => p.text.length > 80);
       if (ch2 && html.includes(ch2.text.slice(0, 80).replace(/</g, "\\u003c"))) leaks.push(b.slug);
       const byline = ((html.match(/class="?book-header__byline"?>([^<]*)</) || [])[1] || "");
@@ -84,7 +86,9 @@ const shellOf = (html) => {
         || (want && !byline.endsWith(`· ${want}`))) badYear.push(`${b.slug}: ${byline}`);
       const shell = shellOf(html);
       if (!shell || shell.chapters.length !== b.chapters.length || shell.chapters.some((c, i) => c.n !== b.chapters[i].paragraphs.length)
-        || shell.first.some((t, i) => t !== b.chapters[0].paragraphs[i].text) || shell.first.length % 6 !== 0 && shell.first.length !== b.chapters[0].paragraphs.length) badShell.push(b.slug);
+        || shell.chapters.some((c, i) => JSON.stringify(c.pages) !== JSON.stringify(pageStarts(b.chapters[i].paragraphs.map((p) => p.text))))
+        || shell.first.some((t, i) => t !== b.chapters[0].paragraphs[i].text)
+        || !(shell.first.length === b.chapters[0].paragraphs.length || pageStarts(b.chapters[0].paragraphs.map((p) => p.text)).includes(shell.first.length))) badShell.push(b.slug);
     }
     chk(missing.length === 0, "every book has a page", missing.slice(0, 5).join(", "));
     /* 200 KB, of which about 125 KB is the header, menus and footer
@@ -121,8 +125,12 @@ if (!B) {
     await page.waitForTimeout(300);
     return { ctx, page, fetched };
   }
-  const shown = (page) => page.$$eval("#book-page-content .book-reader__para", (ps) => ps.map((p) => p.textContent.trim()));
-  const texts = (b, ch, pg) => b.chapters[ch].paragraphs.slice(pg * 6, pg * 6 + 6).map((p) => p.text.trim());
+  /* Pages are cut by length (engine/book-structure.js pageStarts). A verse
+     paragraph's lines are compared as lines, whitespace aside. */
+  const flat = (t) => t.replace(/\s+/g, " ").trim();
+  const shown = (page) => page.$$eval("#book-page-content .book-reader__para", (ps) => ps.map((p) => p.innerText)).then((a) => a.map(flat));
+  const startsOf = (b, ch) => pageStarts(b.chapters[ch].paragraphs.map((p) => p.text));
+  const texts = (b, ch, pg) => { const s = startsOf(b, ch); return b.chapters[ch].paragraphs.slice(s[pg], pg + 1 < s.length ? s[pg + 1] : undefined).map((p) => flat(p.text)); };
   const same = (a, b) => a.length === b.length && a.every((t, i) => t === b[i]);
 
   console.log(`\nC. loading on demand (${whole.slug}, then ${long.slug})`);
@@ -137,24 +145,29 @@ if (!B) {
     await page.selectOption("#book-chapter-select", "1");
     await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
     chk(same(await shown(page), texts(whole, 1, 0)), "the second chapter shows its own text once fetched");
-    chk(fetched.length === 1 && fetched[0].endsWith(`/data/books/${whole.slug}.json`), "the book was fetched once, from the practice page's file", fetched.join(", "));
+    // The site ships a book as its outline and parts (scripts/lib/book-parts.mjs).
+    const wholeIndex = JSON.parse(readFileSync(join(SITE, "data", "books", whole.slug, "index.json"), "utf8"));
+    const part1 = wholeIndex.chapters[1].part;
+    chk(fetched.length === 2 && fetched[0].endsWith(`/data/books/${whole.slug}/index.json`) && fetched[1].endsWith(`/data/books/${whole.slug}/${part1}.json`), "the book's outline and the part that holds the chapter were fetched, and nothing else", fetched.join(", "));
     await page.click("#book-next-page");
     await page.selectOption("#book-chapter-select", "3");
     await page.waitForTimeout(200);
-    chk(same(await shown(page), texts(whole, 3, 0)) && fetched.length === 1, "and every chapter after that needs no other fetch", String(fetched.length));
+    const parts3 = new Set([part1, wholeIndex.chapters[3].part]).size;
+    chk(same(await shown(page), texts(whole, 3, 0)) && fetched.length === 1 + parts3, "and a later chapter costs at most its own part", String(fetched.length));
     await ctx.close();
   }
   {
     const { ctx, page, fetched } = await open(long.slug);
-    const held = shellOf(readFileSync(join(SITE, "library", long.slug, "index.html"), "utf8")).first.length / 6;
-    chk(held >= 1 && held < Math.ceil(long.chapters[0].paragraphs.length / 6), `a long first chapter is held in part (${held} pages of ${Math.ceil(long.chapters[0].paragraphs.length / 6)})`);
+    const heldParas = shellOf(readFileSync(join(SITE, "library", long.slug, "index.html"), "utf8")).first.length;
+    const held = startsOf(long, 0).filter((s) => s < heldParas).length;
+    chk(held >= 1 && held < startsOf(long, 0).length, `a long first chapter is held in part (${held} pages of ${startsOf(long, 0).length})`);
     await page.evaluate((h) => { location.hash = `ch=0&page=${h}`; }, held - 1);
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(200);
     chk(fetched.length === 0 && same(await shown(page), texts(long, 0, held - 1)), "its last held page shows with no fetch", String(fetched.length));
     await page.click("#book-next-page");
     await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
-    chk(fetched.length === 1 && same(await shown(page), texts(long, 0, held)), "the page after it fetches the book and shows the right text", String(fetched.length));
+    chk(fetched.length === 2 && same(await shown(page), texts(long, 0, held)), "the page after it fetches the outline and the chapter's part, and shows the right text", String(fetched.length));
     await ctx.close();
   }
 
@@ -171,26 +184,28 @@ if (!B) {
   {
     const total = whole.chapters.reduce((n, c) => n + c.paragraphs.length, 0);
     const sig = bookStructureSig(whole.chapters);
-    const seed = async ([slug, sig]) => {
+    // The whole first page typed (its length is set by pageStarts), and one paragraph of chapter 2.
+    const firstPage = startsOf(whole, 0)[1] || whole.chapters[0].paragraphs.length;
+    const seed = async ([slug, sig, n]) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((p) => {
         p.bookProgress = p.bookProgress || {};
         const typed = {};
-        for (let i = 0; i < 6; i++) typed[`0:p${i}`] = Date.now();
+        for (let i = 0; i < n; i++) typed[`0:p${i}`] = Date.now();
         typed["1:p0"] = Date.now();
-        p.bookProgress[slug] = { typed, lastChapter: 0, lastParagraphId: "p5", sig };
+        p.bookProgress[slug] = { typed, lastChapter: 0, lastParagraphId: `p${n - 1}`, sig };
         return p;
       });
     };
     const { ctx, page } = await open(whole.slug);
-    await page.evaluate(seed, [whole.slug, sig]);
+    await page.evaluate(seed, [whole.slug, sig, firstPage]);
     await page.evaluate(() => { location.hash = ""; });
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(300);
     const marks = await page.locator("#book-page-content .book-reader__para.is-typed").count();
-    chk(marks === 6, "the typed paragraphs on the first page are marked", String(marks));
+    chk(marks === firstPage, "the typed paragraphs on the first page are marked", `${marks} of ${firstPage}`);
     const figure = await page.textContent("#book-progress");
-    chk(figure === `${Math.round((7 / total) * 100)}%`, "the progress figure counts every chapter", `${figure} of ${total}`);
+    chk(figure === `${Math.round(((firstPage + 1) / total) * 100)}%`, "the progress figure counts every chapter", `${figure} of ${total}`);
     await Promise.all([page.waitForURL(/\/practice\//, { timeout: 8000 }).catch(() => {}), page.click("#book-resume")]);
     const u = new URL(page.url());
     chk(u.searchParams.get("book") === whole.slug && u.searchParams.get("ch") === "0" && u.searchParams.get("page") === "1",

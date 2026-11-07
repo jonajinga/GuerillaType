@@ -1,8 +1,16 @@
-/* Stats page boot. Renders all viz, achievements, and per-mode bests. */
+/* Stats page boot. Renders all viz, achievements, and per-mode bests.
+
+   mountStats() draws the page's markup wherever it is: on /stats/
+   (main.js calls it once), and in the Stats dialog that opens over any
+   other page (panels.js), which puts a fresh copy of the same markup in
+   the dialog each time it opens and calls it again, so the numbers
+   include a run typed since. What it starts outside that markup, a
+   listener on the document, ends when `signal` aborts, as the dialog
+   closes. Its body is kept at the left margin, where it was when this
+   file ran it at load, so its history lines up. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
-Analytics.statsViewed({});
 import { renderKeyboard } from "../stats/viz-keyboard.js";
 import { renderTrend } from "../stats/viz-trend.js";
 import { renderTrendD3 } from "../stats/viz-trend-d3.js";
@@ -47,6 +55,8 @@ import { prefsFromMask } from "../share/codec.js";
 import { localeForList } from "../engine/case-fold.js";
 import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS, lifetimeBest } from "../engine/test-rules.js";
 
+export function mountStats({ root = document.body, signal } = {}) {
+Analytics.statsViewed({});
 const profile = getActive();
 const lt = profile.lifetime || {};
 const sessionCount = lt.sessions || 0;
@@ -105,7 +115,7 @@ if (sessionCount === 0) {
 
 // If empty profile, dim/hide the heavy viz and show a friendly empty hero.
 if (sessionCount === 0) {
-  document.body.classList.add("stats-empty-mode");
+  root.classList.add("stats-empty-mode");
 }
 
 // Contribution grid — interactive: cells open a drill-down panel
@@ -346,11 +356,14 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   /* A course lesson is labelled and ordered by its number in the course
      (lesson.n, engine/course.js), the number the lessons page prints,
      not by its id: lesson id 10 is Lesson 175. */
+  const svg = document.getElementById("lesson-trends-svg");
   try {
     const res = await fetch("/data/lessons.json", { cache: "default" });
     if (res.ok) for (const l of await res.json()) if (l.n) { numbers[l.id] = l.n; labels[l.id] = `Lesson ${l.n}`; }
   } catch {}
-  renderLessonTrends(document.getElementById("lesson-trends-svg"), profile.lessonResults || [], { labels, numbers });
+  /* The Stats dialog may have closed while the list was on its way. */
+  if (!svg || !svg.isConnected) return;
+  renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers });
 })();
 
 // Bigram chord — ribbons are perBigram (recorded since the model
@@ -619,7 +632,7 @@ document.addEventListener("click", (e) => {
   /* Cleared for every share, so a public row cannot download the
      previous private row's picture. */
   setLocalCard(localCards.get(btn) || null);
-}, true);
+}, { capture: true, signal });
 
 function shareButtonFor(session) {
   const short = shortLinkForSession(session);
@@ -825,7 +838,7 @@ async function paintShortLinks(root) {
   });
 }
 
-document.addEventListener("tt:short-links", () => { paintShortLinks(sl); });
+document.addEventListener("tt:short-links", () => { paintShortLinks(sl); }, { signal });
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest && e.target.closest(".session-row__unlink");
   if (!btn) return;
@@ -853,7 +866,7 @@ document.addEventListener("click", async (e) => {
     toast("The link could not be deleted. Check your connection and try again.", "bad");
     try { btn.focus(); } catch {}
   }
-});
+}, { signal });
 
 if (sessions.length) {
   sl.classList.remove("stats-empty");
@@ -873,4 +886,5 @@ if (sessions.length) {
       await wireRowShare(sl);
     }
   })();
+}
 }

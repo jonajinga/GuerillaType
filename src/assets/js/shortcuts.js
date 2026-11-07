@@ -176,6 +176,11 @@ document.addEventListener("keydown", (e) => {
     const code = e.code || "";
     const letter = code.startsWith("Key") ? code.slice(3).toLowerCase() : (e.key || "").toLowerCase();
     if (letter === "t") { e.preventDefault(); e.stopPropagation(); window.toggleTheme && window.toggleTheme(); return; }
-    if (ROUTES[letter]) { e.preventDefault(); e.stopPropagation(); window.location.href = ROUTES[letter]; return; }
+    if (ROUTES[letter]) {
+      e.preventDefault(); e.stopPropagation();
+      /* Stats opens over the page (panel-links.js); the rest are pages. */
+      if (!(window.gtOpenPanel && window.gtOpenPanel(ROUTES[letter], document.activeElement))) window.location.href = ROUTES[letter];
+      return;
+    }
   }
 }, { capture: true });

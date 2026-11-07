@@ -120,6 +120,18 @@ for (const f of bookFiles) {
   if (want(out, mtime(join(DATA, "books", f)))) jobs.push({ t: "content", src: `bk:${slug}`, out });
 }
 
+/* short stories: one card per story, its first page, drawn as a book's
+   (a story is a one-chapter book; og-node.mjs reads it from
+   src/data/stories/ when src/data/books/ has no such slug) */
+const storyDir = join(DATA, "stories");
+const storyFiles = existsSync(storyDir) ? readdirSync(storyDir).filter((f) => f.endsWith(".json")) : [];
+counts.story = storyFiles.length;
+for (const f of storyFiles) {
+  const slug = f.slice(0, -5);
+  const out = `og/story/${slug}.png`;
+  if (want(out, mtime(join(storyDir, f)))) jobs.push({ t: "content", src: `bk:${slug}`, out });
+}
+
 /* lessons / challenges / drills live in src/_data as ESM */
 for (const [name, prefix, dir] of [["lessons", "ls", "lesson"], ["challenges", "ch", "challenge"], ["drills", "dr", "drill"]]) {
   const mod = await import(new URL(`../src/_data/${name}.js`, import.meta.url).href);
@@ -152,7 +164,7 @@ const DEFAULT_PNG = join(ROOT, "src", "assets", "img", "og-default.png");
 jobs.push({ t: "default", out: null });
 
 /* ── output directories, once, on this thread ────────────────────── */
-for (const d of ["quote", "idiom", "parable", "poem", "book", "lesson", "challenge", "drill", "result"]) {
+for (const d of ["quote", "idiom", "parable", "poem", "book", "story", "lesson", "challenge", "drill", "result"]) {
   mkdirSync(join(OG, d), { recursive: true });
 }
 
