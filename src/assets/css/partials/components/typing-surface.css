@@ -1,7 +1,9 @@
 /* The typing surface — the heart of the UI. Optimized for fast, calm reading
    while typing. Caret moves character by character; text doesn't shift. */
 
-.tt-stage{position:relative;width:100%;max-width:1100px;margin:var(--space-5) auto;padding:var(--space-4);background:transparent}
+/* No side padding: the text's first letter is on the column's edge
+   (plans/design-system.md, "Alignment"). */
+.tt-stage{position:relative;width:100%;max-width:1100px;margin:var(--space-5) auto;padding:var(--space-4) 0;background:transparent}
 
 .tt-stage__hint{text-align:center;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;margin-bottom:var(--space-3);}
 
@@ -11,9 +13,11 @@
    so the text does not move when it shows; fades in, and is hidden by
    practice-boot on the first keystroke of the new run. */
 .tt-last-run{
-  position:absolute;left:50%;top:0;z-index:2;transform:translateX(-50%);
-  box-sizing:border-box;width:max-content;max-width:100%;min-height:2.5rem;margin:0;padding:0 var(--space-2);
-  display:flex;align-items:center;justify-content:center;text-align:center;
+  /* On the text's left edge, where the prompt to start is
+     (--tt-col and --tt-inset, practice.css). */
+  position:absolute;left:calc(max(0px, (100% - var(--tt-col, 100%)) / 2) + var(--tt-inset, 0px));top:0;z-index:2;
+  box-sizing:border-box;width:max-content;max-width:100%;min-height:2.5rem;margin:0;padding:0;
+  display:flex;align-items:center;justify-content:flex-start;text-align:left;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:600;color:var(--fg-2);
   animation:ttLastRunIn var(--t-med, 200ms) ease-out;
 }
@@ -120,10 +124,10 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   font-size:var(--fs-500);
   line-height:1.65;
   color:var(--fg-1);
-  max-width:780px;margin-inline:auto;
+  max-width:var(--read-box);margin-inline:auto;
   background:transparent;
   border:1px solid var(--rule);border-radius:var(--radius);
-  padding:var(--space-6) var(--space-7);
+  padding:var(--space-6) calc(var(--read-inset) - 1px);
 }
 .tt-text--reader .tt-word{margin:0}
 .tt-text--reader .tt-char{transition:color 80ms linear}
@@ -221,7 +225,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    It goes with the bar while a run is going (test-bar.css). */
 .tt-back-link{
   display:inline-flex;align-items:center;gap:.15rem;flex:0 1 auto;min-width:0;
-  min-height:36px;margin:0 auto 0 -.35rem;padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
+  min-height:36px;margin:0 auto 0 calc(-.2rem - 18px * var(--ink-chevron));padding:0 .5rem 0 .2rem;border-radius:var(--radius-sm);
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);
   color:var(--fg-2);text-decoration:none;white-space:nowrap;
   transition:color var(--t-fast),background var(--t-fast);
@@ -238,22 +242,18 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    short with an ellipsis rather than wrapped. One line whatever it
    says, so the text never moves when it is filled in, and left-aligned,
    so filling it moves no letter either (practice-boot.js renderHead,
-   and the early script in partials/practice/typing-shell.njk). Beside
-   a reader (a book, a poem, a quote) it lines up with the reader's box. */
+   and the early script in partials/practice/typing-shell.njk). It
+   takes the text's column and inset (practice.css), so beside a box (a
+   book, a poem, a quote) it starts where the boxed text starts. */
 .tt-head{
-  box-sizing:border-box;width:100%;max-width:1100px;margin:var(--space-2) auto 0;padding:0 var(--space-4);
+  box-sizing:border-box;width:100%;max-width:1100px;margin:var(--space-2) auto 0;padding:0;
 }
 .tt-head__title{
-  box-sizing:border-box;max-width:var(--typing-max-width, none);margin:0 auto;
+  box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:0 auto;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);
   line-height:1.5;letter-spacing:-.005em;color:var(--fg-0);text-align:left;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.tt-head[data-reader] .tt-head__title{max-width:780px}
-/* On tape the text runs the stage's full width, so a reader's title
-   lines up with it and the counter, not with the narrower reading box. */
-.practice-page:has(.tt-text--tape) .tt-head[data-reader] .tt-head__title{max-width:var(--typing-max-width, none)}
-@media (max-width:480px){.tt-head{padding:0 var(--space-2)}}
 
 /* The caption: one quiet line under the text (it wraps on a phone) for
    what passing takes, where the text is from, or how far through it
@@ -262,11 +262,10 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    without moving the text. */
 .tt-caption{
   display:flex;flex-wrap:wrap;column-gap:1.25rem;row-gap:.15rem;
-  box-sizing:border-box;max-width:var(--typing-max-width, none);margin:var(--space-3) auto 0;
+  box-sizing:border-box;max-width:var(--tt-col, var(--typing-max-width, none));margin:var(--space-3) auto 0;padding-inline:var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);
 }
 .tt-caption[hidden]{display:none}
-.tt-text--reader + .tt-caption{max-width:780px}
 .tt-caption em{font-style:italic}
 .tt-caption strong{font-weight:var(--fw-semibold);color:var(--fg-1)}
 /* The keys of a lesson are keys to press: the typing font, upright. */
@@ -276,7 +275,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   /* Mobile reader sits at --fs-400 (~1-1.125 rem). Still above
      the WCAG AA floor and comfortable for phone reading without
      pushing each line to just 4-5 words. */
-  .tt-text--reader{padding:var(--space-4) var(--space-4);font-size:var(--fs-400)}
+  .tt-text--reader{padding:var(--space-4) calc(var(--read-inset) - 1px);font-size:var(--fs-400)}
 }
 
 .tt-text__inner{display:block;will-change:transform}
@@ -678,7 +677,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    the caret JS reads computed line-height to drive scroll math, and
    any mismatch puts the caret in the wrong position when lines wrap. */
 @media (max-width:480px){
-  .tt-stage{padding:var(--space-2);margin-block:var(--space-3)}
+  .tt-stage{padding:var(--space-2) 0;margin-block:var(--space-3)}
   /* Nudge the line-caret down by half the leading so it visually
      centers on the glyph rather than pinning to the line-box top
      (which on a tight mobile viewport reads as "between lines").
@@ -701,7 +700,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
    or the text gets cut off mid-render and the user can never
    reach the cursor at the end. */
 @media (max-height:480px) and (orientation:landscape){
-  .tt-stage{margin-block:var(--space-2);padding:var(--space-2)}
+  .tt-stage{margin-block:var(--space-2);padding:var(--space-2) 0}
   .tt-text:not(.tt-text--full):not(.tt-text--reader){height:calc(1.55em * 2)}
   .tt-stage__hint{margin-bottom:var(--space-2);text-transform:none;letter-spacing:normal}
 }

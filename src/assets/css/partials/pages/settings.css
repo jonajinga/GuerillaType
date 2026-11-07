@@ -15,8 +15,10 @@
    setting is marked by a bar down its left edge, not by color alone. */
 
 .settings{max-width:46rem;margin-inline:auto}
+/* From 1024 px the contents and the settings fill the page's column,
+   as Stats does, so the contents start on the column's edge, under the
+   head's hairline. */
 @media (min-width:1024px){
-  .settings-shell{max-width:64rem;margin-inline:auto}
   .settings{margin-inline:0}
 }
 

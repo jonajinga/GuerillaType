@@ -87,7 +87,9 @@ html[data-touch="true"] .quote-marks__star{width:44px;height:44px}
 .history__tag{display:inline-block;padding:0 .35rem;border:1px solid var(--rule);font-size:.75rem;color:var(--fg-1);margin:0 .15rem .15rem 0}
 
 /* ---- inbox ---- */
-.inbox{max-width:760px;margin:0 auto;padding:0 var(--space-4) var(--space-7)}
+/* The narrow column, on the page's edges (no second gutter): its head
+   is inside it. */
+.inbox{max-width:var(--col-list);margin:0 auto;padding:0 0 var(--space-7)}
 .inbox__status{font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);margin:0 0 var(--space-4)}
 .inbox__status:empty{display:none}
 .inbox__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-5)}

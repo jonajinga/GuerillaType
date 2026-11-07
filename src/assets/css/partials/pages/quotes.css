@@ -7,7 +7,7 @@
 
 /* One reading column under the centered title, so a row's Type sits
    near its words. */
-.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,#library-empty,.lib-suggest,.lib-collections{max-width:48rem;margin-inline:auto}
+.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,#library-empty,.lib-suggest,.lib-collections{max-width:var(--col-list);margin-inline:auto}
 /* A paragraph here is as wide as its box. The site's default for one is
    68ch, and a ch is the zero of whatever font is drawing, narrower in
    the stand-in that shows first: text in a box sized in ch moved when
@@ -174,7 +174,7 @@
 @media (prefers-reduced-motion:reduce){.lib-item,.lib-chip{transition:none}}
 
 /* The library a hundred books to a page (src/library.njk). */
-.lib-pager{max-width:48rem;margin:var(--space-6) auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-2)}
+.lib-pager{max-width:var(--col-list);margin:var(--space-6) auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-2)}
 .lib-pager[hidden]{display:none}
 .lib-pager .btn{gap:var(--space-1)}
 .lib-pager .btn .icon{width:18px;height:18px}
@@ -183,6 +183,6 @@
 .lib-pager__list a{color:var(--fg-1)}
 .lib-pager__list a:hover{background:var(--bg-1)}
 .lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}
-.lib-more{max-width:48rem;margin:var(--space-4) auto 0;text-align:center}
+.lib-more{max-width:var(--col-list);margin:var(--space-4) auto 0;text-align:center}
 .lib-more[hidden]{display:none}
 

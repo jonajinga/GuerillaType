@@ -9,7 +9,9 @@
 .article-layout{
   display:block;
   max-width:var(--max-width);margin-inline:auto;
-  padding:var(--space-6) var(--gutter) var(--space-10);
+  /* No side padding: .site-main's gutter is the column's edge, and a
+     second gutter here moved the contents in from it. */
+  padding:var(--space-6) 0 var(--space-10);
 }
 .article-layout > .article-toc{margin-bottom:var(--space-5)}
 /* Phones (<=767px): hide the TOC entirely. On a narrow screen the

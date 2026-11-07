@@ -20,6 +20,8 @@
 import { TYPING_FONTS, FALLBACK_FOR, SCRIPT_NAMES, LANG_NAMES, fontById, fontStack, fontCssUrl, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
 
 const root = document.documentElement;
+/* The line width in characters and the typing font's advance (setLineWidth). */
+let lineChars = 0, lineAdvance = 0.6;
 
 /* ---------- typing font ---------- */
 
@@ -51,6 +53,8 @@ export function applyTypingFont(id, localName) {
   const stack = fontStack(row, localName);
   root.style.setProperty("--font-typing", stack);
   root.style.setProperty("--typing-advance", (localName ? 0.6 : row.advance) + "em");
+  lineAdvance = localName ? 0.6 : row.advance;
+  setLineWidth();
   if (localName) root.setAttribute("data-typing-font", "local");
   else if (row.id === "jetbrains-mono") root.removeAttribute("data-typing-font");
   else root.setAttribute("data-typing-font", row.id);
@@ -70,7 +74,17 @@ export function applyTypingSizing(prefs) {
   if (size >= 1 && size <= 4) root.style.setProperty("--fs-typing", size + "rem");
   else root.style.removeProperty("--fs-typing");
   const width = Number(prefs && prefs.maxLineWidth);
-  if (width >= 30 && width <= 160) root.style.setProperty("--typing-max-width", width + "ch");
+  lineChars = width >= 30 && width <= 160 ? width : 0;
+  setLineWidth();
+}
+/* The line width is a length the same in every element: the typing
+   font's advance times its size, not "60ch", which each element would
+   measure in its own font. The title, the line above the text and the
+   caption take the text's width from it (practice.css, --tt-col), so
+   their edges stay on the text's edges (plans/design-system.md,
+   "Alignment"). For a monospaced face it is the width 60ch gave. */
+function setLineWidth() {
+  if (lineChars) root.style.setProperty("--typing-max-width", "calc(" + lineChars + " * " + lineAdvance + " * var(--fs-typing))");
   else root.style.removeProperty("--typing-max-width");
 }
 window.applyTypingSizing = applyTypingSizing;
