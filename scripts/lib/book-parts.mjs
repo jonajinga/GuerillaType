@@ -25,9 +25,9 @@
    { id, text } objects, and the readers take either shape.
 
    Run from eleventy.config.js, after src/data is copied to _site/data.
-      /* Where each page starts (engine/book-structure.js), so a reader
-         can page a chapter before its text has arrived. */
-      index.chapters.push({ title: c.title || "", n: paras.length, part: k, pages: pageStarts(paras.map((p) => String((p && p.text) || ""))) });
+   The practice page's early script (partials/practice/typing-shell.njk),
+   practice-boot.js, the book page (library-detail.njk), the reader and
+   the share card (lib/og/resolve.js) read these files. */
 import { readingForm } from "../../src/assets/js/util/typeset.js";
 import fs from "node:fs";
 import path from "node:path";
