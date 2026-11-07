@@ -45,6 +45,12 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
   .test-bar .test-bar__summary{padding:0 .5rem 0 .7rem;font-size:var(--fs-200);gap:.3rem}
 }
 .test-bar__modes{display:flex;align-items:center;min-width:0}
+/* Until the script after the bar (typing-shell.njk) has said which test
+   this is, the bar is not shown: the bar's markup is long, and a slow
+   device can paint it before that script runs, as a timed test at
+   another width, and then move it (check-combinations, loading shifts).
+   The script always sets data-plain, and so does practice-boot.js. */
+.test-bar:not([data-plain]){visibility:hidden}
 .test-bar[data-plain="false"] .test-bar__modes,
 .test-bar[data-plain="false"] .test-bar__summary{display:none}
 .test-bar[data-plain="false"]{justify-content:flex-end}

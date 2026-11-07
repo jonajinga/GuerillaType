@@ -447,7 +447,10 @@
           var rw = d.getElementById("tt-rules-word"), rb = d.getElementById("tt-rules");
           if (rw && rb) { rw.textContent = rule; rb.setAttribute("aria-label", "Test rules: " + rule); }
         }
-      }catch(e){}
+      }catch(e){
+        /* The bar stays hidden until data-plain is set (test-bar.css). */
+        try { var b = document.getElementById("tt-bar"); if (b && !b.hasAttribute("data-plain")) b.setAttribute("data-plain", "true"); } catch (e2) {}
+      }
     })();
   {% endminscript %}</script>
 

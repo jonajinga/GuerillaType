@@ -536,9 +536,18 @@ export class Renderer {
     this._dirty = true;
     this._posCount = 0;
     this._zeroWidth = false;   // new passage, re-derive it
-    /* A new text is not a key: the cursor keeps blinking. */
+    /* A new text is not a key: the cursor keeps blinking. It is not a
+       move either: with the smooth cursor on, the cursor would glide to
+       the first letter from wherever it was drawn before (for a new
+       cursor, its CSS resting place at the top of the box, a line or
+       more above the text). So it is put there with its transition off,
+       and the style is resolved before the transition comes back, so
+       that only later moves glide (check-combinations, loading shifts). */
     this._quietMove = true;
+    this.caret.style.transition = "none";
     this.moveCaretTo(0);
+    void this.caret.offsetLeft;
+    this.caret.style.transition = "";
     this._quietMove = false;
   }
 
