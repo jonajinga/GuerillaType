@@ -42,54 +42,50 @@
         },
         {
           "id": "p2",
-          "text": "[Illustration: chessboard]"
-        },
-        {
-          "id": "p3",
           "text": "WHITE."
         },
         {
-          "id": "p4",
+          "id": "p3",
           "text": "White Pawn (Alice) to play, and win in eleven moves."
         },
         {
-          "id": "p5",
+          "id": "p4",
           "text": "1. Alice meets R. Q. 1. R. Q. to K. R.'s 4th 2. Alice through Q.'s 3d (by railway) to 4th (Tweedledum and Tweedledee) 2. W. Q. to Q. B.'s 4th (after shawl) 3. Alice meets W. Q. (with shawl) 3. W. Q. to Q.B.'s 5th (becomes sheep) 4. Alice to Q.'s 5th (shop, river, shop) 4. W. Q. to K. B.'s 8th (leaves egg on shelf) 5. Alice to Q.'s 6th (Humpty Dumpty) 5. W. Q. to Q. B.'s 8th (flying from R. Kt.) 6. Alice to Q.'s 7th (forest) 6. R. Kt. to K.'s 2nd (ch.) 7. W.Kt. takes R.Kt. 7. W. Kt. to K."
         },
         {
-          "id": "p6",
+          "id": "p5",
           "text": "B's 5th 8. Alice to Q.'s 8th (coronation) 8. R. Q. to K.'s sq. (examination) 9. Alice becomes Queen 9. Queens castle 10. Alice castles (feast) 10. W.Q. to Q.R.'s 6th (soup) 11. Alice takes R.Q. & wins"
         },
         {
-          "id": "p7",
+          "id": "p6",
           "text": "Child of the pure unclouded brow And dreaming eyes of wonder! Though time be fleet, and I and thou Are half a life asunder, Thy loving smile will surely hail The love-gift of a fairy-tale."
         },
         {
-          "id": "p8",
+          "id": "p7",
           "text": "I have not seen thy sunny face, Nor heard thy silver laughter; No thought of me shall find a place In thy young life's hereafter- Enough that now thou wilt not fail To listen to my fairy-tale."
         },
         {
-          "id": "p9",
+          "id": "p8",
           "text": "A tale begun in other days, When summer suns were glowing- A simple chime, that served to time The rhythm of oar rowing- Whose echoes live in memory yet, Though envious years would say 'forget.'"
         },
         {
-          "id": "p10",
+          "id": "p9",
           "text": "Come, hearken then, ere voice of dread, With bitter tidings laden, Shall summon to unwelcome bed A melancholy maiden! We are but older children, dear, Who fret to find our bedtime near."
         },
         {
-          "id": "p11",
+          "id": "p10",
           "text": "Without, the frost, the blinding snow, The storm-wind's moody madness- Within, the firelight's ruddy glow, And childhood's nest of gladness. The magic words shall hold thee fast: Thou shalt not heed the raving blast."
         },
         {
-          "id": "p12",
+          "id": "p11",
           "text": "And though the shadow of a sigh May tremble through the story, For 'happy summer days' gone by, And vanish'd summer glory- It shall not touch with breath of bale The pleasance of our fairy-tale."
         },
         {
-          "id": "p13",
+          "id": "p12",
           "text": "Contents"
         },
         {
-          "id": "p14",
+          "id": "p13",
           "text": "CHAPTER I. Looking-Glass house CHAPTER II. The Garden of Live Flowers CHAPTER III. Looking-Glass Insects CHAPTER IV. Tweedledum And Tweedledee CHAPTER V. Wool and Water CHAPTER VI. Humpty Dumpty CHAPTER VII. The Lion and the Unicorn CHAPTER VIII. \"It's my own Invention\" CHAPTER IX. Queen Alice CHAPTER X. Shaking CHAPTER XI. Waking CHAPTER XII. Which Dreamed it?"
         }
       ]
@@ -287,7 +283,7 @@
         },
         {
           "id": "p47",
-          "text": "\"What manner of things?\" said the Queen, looking over the book (in which Alice had put \"_The White Knight is sliding down the poker. He balances very badly\") \"That's not a memorandum of your_ feelings!\""
+          "text": "\"What manner of things?\" said the Queen, looking over the book (in which Alice had put \"The White Knight is sliding down the poker. He balances very badly\") \"That's not a memorandum of your feelings!\""
         },
         {
           "id": "p48",
@@ -2036,7 +2032,7 @@
         },
         {
           "id": "p17",
-          "text": "\"What tremendously easy riddles you ask!\" Humpty Dumpty growled out. \"Of course I don't think so! Why, if ever I did fall off-which there's no chance of-but if I did-\" Here he pursed his lips and looked so solemn and grand that Alice could hardly help laughing. \"If I did fall,\" he went on, \"_The King has promised me-with his very own mouth_-to-to-\""
+          "text": "\"What tremendously easy riddles you ask!\" Humpty Dumpty growled out. \"Of course I don't think so! Why, if ever I did fall off-which there's no chance of-but if I did-\" Here he pursed his lips and looked so solemn and grand that Alice could hardly help laughing. \"If I did fall,\" he went on, \"The King has promised me-with his very own mouth-to-to-\""
         },
         {
           "id": "p18",
@@ -3282,7 +3278,7 @@
         },
         {
           "id": "p87",
-          "text": "\"No, you don't understand,\" the Knight said, looking a little vexed. \"That's what the name is called. The name really is '_The Aged Aged Man_.'\""
+          "text": "\"No, you don't understand,\" the Knight said, looking a little vexed. \"That's what the name is called. The name really is 'The Aged Aged Man.'\""
         },
         {
           "id": "p88",
@@ -4091,6 +4087,6 @@
     }
   ],
   "chapterCount": 13,
-  "paragraphCount": 1005,
-  "charCount": 159581
+  "paragraphCount": 1004,
+  "charCount": 159549
 }

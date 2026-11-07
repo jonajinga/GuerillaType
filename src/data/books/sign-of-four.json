@@ -1402,7 +1402,7 @@
         },
         {
           "id": "p59",
-          "text": "\"He can find something,\" remarked Holmes, shrugging his shoulders. \"He has occasional glimmerings of reason. _Il n'y a pas des sots si incommodes que ceux qui ont de l'esprit!_\""
+          "text": "\"He can find something,\" remarked Holmes, shrugging his shoulders. \"He has occasional glimmerings of reason. Il n'y a pas des sots si incommodes que ceux qui ont de l'esprit!\""
         },
         {
           "id": "p60",
@@ -1490,7 +1490,7 @@
         },
         {
           "id": "p81",
-          "text": "\"And I,\" said Holmes, \"shall see what I can learn from Mrs. Bernstone, and from the Indian servant, who, Mr. Thaddeus tell me, sleeps in the next garret. Then I shall study the great Jones's methods and listen to his not too delicate sarcasms. '_Wir sind gewohnt dass die Menschen verhohnen was sie nicht verstehen._' Goethe is always pithy.\""
+          "text": "\"And I,\" said Holmes, \"shall see what I can learn from Mrs. Bernstone, and from the Indian servant, who, Mr. Thaddeus tell me, sleeps in the next garret. Then I shall study the great Jones's methods and listen to his not too delicate sarcasms. 'Wir sind gewohnt dass die Menschen verhohnen was sie nicht verstehen.' Goethe is always pithy.\""
         }
       ]
     },
@@ -2718,7 +2718,7 @@
         },
         {
           "id": "p1",
-          "text": "His bright humour marked the reaction from his black depression of the preceding days. Athelney Jones proved to be a sociable soul in his hours of relaxation, and faced his dinner with the air of a _bon vivant_. For myself, I felt elated at the thought that we were nearing the end of our task, and I caught something of Holmes's gaiety. None of us alluded during dinner to the cause which had brought us together."
+          "text": "His bright humour marked the reaction from his black depression of the preceding days. Athelney Jones proved to be a sociable soul in his hours of relaxation, and faced his dinner with the air of a bon vivant. For myself, I felt elated at the thought that we were nearing the end of our task, and I caught something of Holmes's gaiety. None of us alluded during dinner to the cause which had brought us together."
         },
         {
           "id": "p2",
@@ -3967,5 +3967,5 @@
   ],
   "chapterCount": 12,
   "paragraphCount": 975,
-  "charCount": 229170
+  "charCount": 229164
 }

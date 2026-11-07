@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Fewer books in the library, each one whole and clean (2026-11-02)
+
+- The library holds 73 books now, down from 271. The other 198 are held back until their text is fixed: in some a chapter or a whole part is missing, in some the first line of each chapter became its title, some are split in the wrong places or not at all, some carry editors' notes or picture tags to type, and ten held a different book from the one named. Each comes back when it is fixed.
+- A book held back is gone from the library, search, the site map and the link previews, and its old address shows the site's page for an address with nothing at it. Your marks in it stay in your profile and show again when it returns, unless it comes back split differently.
+- An old link that opens a held-back book on the practice page says there is no book at that address and leads back to the library.
+- In the books that stayed, the stray underscores left from italics are gone (33 books), and so are the picture tags and their captions (9 books, among them Pride and Prejudice). In those 9, and in Northanger Abbey and The Sea-Wolf, which lost a modern editor's note and a printer's line from their last page, your typed marks start over, because the paragraphs changed.
+- The library files Apology under Philosophy and Up from Slavery under Autobiography, with their years, where it said Fiction.
+- The FAQ's comparison for the largest text you can import names the longest book in the library and how many books there are, from the library itself.
+
 ## Settings opens faster (2026-11-02)
 
 - Settings answers a tap or a key sooner after it opens, most of all on a phone. The theme cards, more than half of the page's elements, are drawn when you scroll near them instead of while the page opens, and the page sets itself up in a few short steps instead of one long one. Nothing looks or works differently: a search still finds a theme by name, a link to a setting still lands on it, and the page does not move as the cards appear.

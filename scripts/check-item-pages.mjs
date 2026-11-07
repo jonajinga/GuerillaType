@@ -343,7 +343,10 @@ console.log("\nK. the five share attributes on the book pages");
    188 MB of full text between them, so only the head of each file is
    read; the slug is the first key. */
 const BOOKS_DIR = join(SRC, "data", "books");
-const bookFiles = existsSync(BOOKS_DIR) ? readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json")) : [];
+/* A book held back (src/_data/bookDrafts.js) has no page; check-book-drafts
+   makes sure of it. */
+const bookDrafts = (await import("../src/_data/bookDrafts.js")).default;
+const bookFiles = existsSync(BOOKS_DIR) ? readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json") && !Object.hasOwn(bookDrafts, f.slice(0, -5))) : [];
 const bookSlugs = [];
 for (const f of bookFiles) {
   const fd = openSync(join(BOOKS_DIR, f), "r");

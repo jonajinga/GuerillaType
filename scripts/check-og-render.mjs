@@ -308,7 +308,10 @@ chk(!!p0 && p0.kind === "poem" && Array.isArray(p0.lines) && p0.lines.length > 1
 const pa0 = await resolveSrcNode(`pa:${parables[0].id}`);
 chk(!!pa0 && pa0.kind === "parable" && !!pa0.text, "parable resolves", parables[0].id);
 
-const library = JSON.parse(readFileSync(join(ROOT, "src", "data", "library.json"), "utf8"));
+/* The first book on the site: a book held back (src/_data/bookDrafts.js)
+   has no page and no card. */
+const bookDrafts = (await import("../src/_data/bookDrafts.js")).default;
+const library = JSON.parse(readFileSync(join(ROOT, "src", "data", "library.json"), "utf8")).filter((b) => !Object.hasOwn(bookDrafts, b.slug));
 const slug = library[0].slug;
 const bk = await resolveSrcNode(`bk:${slug}:0:0`);
 chk(!!bk && bk.kind === "book" && bk.title === library[0].title, "book page resolves", slug);

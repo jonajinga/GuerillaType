@@ -46,7 +46,10 @@ for (const [dir, file] of CORPUS) {
   chk(missing.length === 0, `every ${dir} id has its own card`, missing.slice(0, 3).join(", "));
 }
 
-const books = readdirSync(join(ROOT, "src", "data", "books")).filter((f) => f.endsWith(".json"));
+/* One card per book on the site: none for a book held back
+   (src/_data/bookDrafts.js), which has no page to preview. */
+const bookDrafts = (await import("../src/_data/bookDrafts.js")).default;
+const books = readdirSync(join(ROOT, "src", "data", "books")).filter((f) => f.endsWith(".json") && !Object.hasOwn(bookDrafts, f.slice(0, -5)));
 chk(pngs(join(OG, "book")).length === books.length, "one card per book",
   `${pngs(join(OG, "book")).length} vs ${books.length}`);
 

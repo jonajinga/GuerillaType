@@ -1304,7 +1304,15 @@ async function buildText() {
         state._customMeta = (item && item.meta) || null;
       } else {
         state._book = await loadLibraryBook(state.bookSlug, state.bookCh);
-        if (!state._book) return "Book not found.";
+        /* No such book in the library: a mistyped address, or a book
+           held back until its text is clean (src/_data/bookDrafts.js),
+           whose files are not on the site. The way back and the end of
+           the run then lead to the library, not to the book's page,
+           which does not exist. */
+        if (!state._book) {
+          state._bookMissing = true;
+          return "There is no book at this address in the library. Choose one on the /library/ page.";
+        }
       }
     }
     const book = state._book;
@@ -2658,6 +2666,7 @@ function renderBackLink() {
   else if (from === "parable") { place = "parables"; href = "/parables/"; }
   else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
   else if (state.bookSlug) {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     /* The book by name once it is known, so the page says which book
@@ -3231,7 +3240,7 @@ function renderResults(r) {
      one does not count. */
   const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.");
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
-  if (state.bookSlug) {
+  if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
