@@ -232,7 +232,9 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
     ["stop cursor", "Stop cursor on error: on", (x) => x.tc.stopOnError === "letter"],
     ["auto-advance time", "Turn on auto-advance for time tests", (x) => x.preferences.autoAdvance && x.preferences.autoAdvance.time === true],
     ["punctuation", "Turn on punctuation", (x) => x.settings.punctuation === true],
-    ["highlight", "Highlight the current word: on", (x) => x.preferences.highlightWord === true],
+    /* Highlight is a list since the input extras: off, the current word,
+       and up to three words after it. */
+    ["highlight current", "Highlight: The current word", (x) => x.preferences.highlightWord === "current"],
     ["keyboard shape split", "Keyboard shape: Split in two halves", (x) => x.preferences.keyboardShape === "split"],
   ];
   for (const [q, want, ok] of steps) {
@@ -268,7 +270,7 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
   const s = await p.evaluate(() => ({
     layout: document.getElementById("set-layout").value, blind: document.getElementById("pref-blindMode").checked,
     speed: document.getElementById("set-live-wpm").checked, stop: document.getElementById("pref-stopOnError").checked, mode: document.getElementById("pref-stopOnErrorMode").value,
-    auto: document.getElementById("pref-autoAdvance-time").checked, hl: document.getElementById("pref-highlightWord").checked,
+    auto: document.getElementById("pref-autoAdvance-time").checked, hl: document.getElementById("pref-highlightWord").value === "current",
     shape: document.getElementById("pref-keyboardShape").value, font: document.getElementById("pref-typingFont").value,
   }));
   chk(s.layout === "dvorak" && s.blind && s.speed && s.stop && s.mode === "letter" && s.auto && s.hl && s.shape === "split" && s.font === "fira-code", "Settings shows each value the command line saved", JSON.stringify(s));
@@ -517,7 +519,8 @@ console.log("\nI. a phone, and nothing moves");
 /* ---------------------------------------------------------------- * */
 console.log("\nthe rest");
 chk(/"command-line":\s*"node scripts\/check-command-line\.mjs"/.test(read("package.json")), "npm run command-line runs this gate");
-chk(/[Cc]ommand line/.test(read("CHANGELOG.md").slice(0, 6000)), "the changelog says so");
+/* By its heading, not its place: newer entries go above it. */
+chk(/^## .*[Cc]ommand line/m.test(read("CHANGELOG.md")), "the changelog says so");
 chk(/Search is also a command line\./.test(read("src/guide.md")) && /a setting you change there waits until the run ends/.test(read("src/guide.md")), "the guide says what it does, and that a run is left alone");
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));
 
