@@ -326,7 +326,9 @@ let sharedQuery = "";
   await p.goto(B + "/r/?" + sharedQuery, { waitUntil: "load" });
   await p.waitForSelector("#tt-shared:not([hidden])", { timeout: 10000 });
   const r1 = await p.evaluate(() => ({ num: document.querySelector('[data-r="wpm"]').textContent, unit: document.querySelector("#tt-shared .results__title-unit").textContent, unit2: document.querySelector('[data-r="wpm2"]').nextElementSibling.textContent, flash: window.__flash }));
-  chk(r1.unit === "cps" && r1.unit2 === "cps" && r1.num === U.speedValue(s.wpm, "cps"), "G. the share page shows the run in the reader's unit, cps", JSON.stringify(r1));
+  /* The link carries the speed as a whole wpm (share/result-link.js). */
+  const linkWpm = Number(new URLSearchParams(sharedQuery).get("wpm"));
+  chk(r1.unit === "cps" && r1.unit2 === "cps" && r1.num === U.speedValue(linkWpm, "cps") && !r1.flash.length, "G. the share page shows the run in the reader's unit, cps, from the first frame", JSON.stringify({ ...r1, linkWpm }));
 
   /* Lessons, challenges and games. */
   await p.goto(B + "/practice/?lesson=1", { waitUntil: "load" });
