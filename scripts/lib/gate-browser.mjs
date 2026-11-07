@@ -91,7 +91,7 @@ async function stepAside(pages) {
   }));
 }
 
-/* Every page of one context, including pages it opens later. */
+/* Every page a gate opens in one context. */
 export function quietThirdParty(context) {
   if (LIVE || routed.has(context) || context.__gtQuiet) return context;
   context.__gtQuiet = true;
@@ -99,7 +99,9 @@ export function quietThirdParty(context) {
   context.newPage = async (...a) => quietPage(await newPage(...a));
   const route = context.route.bind(context);
   context.route = async (...a) => { routed.add(context); await stepAside(context.pages()); return route(...a); };
-  context.on("page", (page) => { quietPage(page); });
+  /* Only pages the gate opens. A tab the page opens itself (a Ctrl
+     click, window.open) is left as it is: attaching to it while it starts
+     up kept a Ctrl-clicked tab from loading (check-overlay-panels F). */
   for (const page of context.pages()) quietPage(page);
   return context;
 }
