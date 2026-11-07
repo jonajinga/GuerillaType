@@ -422,18 +422,26 @@ console.log("\nH. open, close, open again: nothing twice");
     await p.waitForTimeout(250);
     return p.evaluate(() => window.__ovlSaves);
   };
-  const counts = [], dups = [], held = [];
+  /* A modifier's switch, wired by settings-mods.js. */
+  const flipMod = async () => {
+    await p.evaluate(() => { window.__ovlSaves = 0; const b = document.querySelector("#gt-panel #modifiers input[data-mod]"); if (b) { b.checked = !b.checked; b.dispatchEvent(new Event("change", { bubbles: true })); } });
+    await p.waitForTimeout(250);
+    return p.evaluate(() => window.__ovlSaves);
+  };
+  const counts = [], mods = [], dups = [], held = [];
   for (let i = 0; i < 3; i++) {
     await WAYS.headerSettings(p);
     await ready(p, "settings");
     await p.waitForTimeout(300);
     counts.push(await changeOnce("#pref-indicateTypos", i % 2 ? "below" : "replace"));
+    mods.push(await flipMod());
     dups.push(...(await dupIds(p)));
     held.push(await p.evaluate(() => window.__ovlListeners));
     await closeWith(p, i === 1 ? "back" : "esc");
   }
   const after = await p.evaluate(() => window.__ovlListeners);
   chk(counts.every((n) => n === counts[0]) && counts[0] > 0, "one change saves as many times on the third open as on the first", counts.join(", "));
+  chk(mods.every((n) => n === mods[0]) && mods[0] > 0, "and so does a modifier's switch, wired each time Settings opens", mods.join(", "));
   chk(dups.length === 0, "no id is on the page twice while Settings is open", [...new Set(dups)].join(" "));
   chk(held.every((n) => n === held[0]) && after === 0, "the window's and the document's listeners are taken off on close", `${held.join(", ")} open; ${after} after`);
   for (let i = 0; i < 2; i++) {
