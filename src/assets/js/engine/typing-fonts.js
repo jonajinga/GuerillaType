@@ -125,7 +125,10 @@ export function fontStack(row, localName) {
   if (!row || row.id === "system") return 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
   /* cssFamily: the name a self-hosted face is declared under, when it
      differs from the name people know it by (fonts-site.css adds " GT"). */
-  return `"${row.cssFamily || row.family}", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+  /* JetBrains Mono, the default, has local fallbacks scaled to its
+     metrics (tokens.css), so its text does not move when it arrives. */
+  const fb = row.id === "jetbrains-mono" ? '"JetBrains Mono FB DejaVu", "JetBrains Mono FB Consolas", "JetBrains Mono FB Courier", ' : "";
+  return `"${row.cssFamily || row.family}", ${fb}ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
 }
 
 /* Bunny stylesheet URL for one family, weight 400 only (see the

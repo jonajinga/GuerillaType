@@ -80,6 +80,18 @@
 @font-face{font-family:"Inter FB DejaVu";font-weight:500;src:local("DejaVu Sans"),local("DejaVuSans");size-adjust:94.50%;ascent-override:102.51%;descent-override:25.52%;line-gap-override:0.00%}
 @font-face{font-family:"Inter FB DejaVu";font-weight:600;src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold");size-adjust:84.76%;ascent-override:114.29%;descent-override:28.46%;line-gap-override:0.00%}
 @font-face{font-family:"Inter FB DejaVu";font-weight:700 900;src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold");size-adjust:85.61%;ascent-override:113.16%;descent-override:28.17%;line-gap-override:0.00%}
+/* The typing text's fallbacks, scaled to JetBrains Mono's metrics
+   (advance .6em, ascent 1.02em, descent .3em) so nothing moves when
+   it arrives. A 398 px phone line holds 28 characters of JetBrains Mono
+   (396.8 px) but not of DejaVu Sans Mono (398.1 px), so with the plain
+   fallback a full line lost its last word for the 50 ms the cached font
+   took to load (check-onscreen-keyboard B, layout shift 0.02 to 0.05).
+   Menlo has DejaVu Sans Mono's metrics (both from Bitstream Vera);
+   Liberation Mono and Cousine have Courier New's. Advances from the
+   fonts' tables (1233, 1126 and 1229 of 2048), checked in Chromium. */
+@font-face{font-family:"JetBrains Mono FB DejaVu";src:local("DejaVu Sans Mono"),local("DejaVuSansMono"),local("Menlo"),local("Menlo-Regular");size-adjust:99.6594%;ascent-override:102.3486%;descent-override:30.1025%;line-gap-override:0.00%}
+@font-face{font-family:"JetBrains Mono FB Consolas";src:local("Consolas");size-adjust:109.1315%;ascent-override:93.4652%;descent-override:27.4898%;line-gap-override:0.00%}
+@font-face{font-family:"JetBrains Mono FB Courier";src:local("Liberation Mono"),local("LiberationMono"),local("Cousine"),local("Courier New"),local("CourierNewPSMT");size-adjust:99.9837%;ascent-override:102.0166%;descent-override:30.0049%;line-gap-override:0.00%}
 
 :root{
   color-scheme: light;
@@ -176,11 +188,11 @@
   --font-display: var(--font-sans);
   --font-reading: var(--font-serif);
   --font-sans: "Inter GT", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono GT", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono GT", "JetBrains Mono FB DejaVu", "JetBrains Mono FB Consolas", "JetBrains Mono FB Courier", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Typing surface font — selectable in settings via data-typing-font
      on <html>. Defaults to JetBrains Mono. Each preset just rebinds
      --font-typing. Surface CSS reads var(--font-typing). */
-  --font-typing: "JetBrains Mono GT", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-typing: "JetBrains Mono GT", "JetBrains Mono FB DejaVu", "JetBrains Mono FB Consolas", "JetBrains Mono FB Courier", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Advance width of one character cell in the CURRENT typing font,
      as a fraction of the em. Monospace fonts do not agree on this:
      JetBrains Mono / Fira Code / IBM Plex Mono are .6em, Cascadia
