@@ -21,6 +21,8 @@ Last checked: 2026-10-08. GuerillaType from the code on main; MonkeyType and Typ
 | **Nitro Type** | A car-racing game for schools; garage, cash, teams, seasons. |
 | **TypingClub / Typing.com** | School curricula: hundreds of lessons, teacher dashboards, certificates, games. |
 
+EnterTrained (entertrained.app), a site for typing books, is compared feature by feature in [notes/entertrained-parity.md](notes/entertrained-parity.md), checked 2026-11-07.
+
 ## Practice
 
 | Feature | GuerillaType | MonkeyType | TypeLit | TypeGG | TypeRacer | 10FastFingers | keybr | Nitro Type | TypingClub / Typing.com |
