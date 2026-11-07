@@ -210,6 +210,16 @@
           <span class="mode-bar__label" id="tt-mb-rules">Rules</span>
           <button type="button" class="mode-bar__opt mode-bar__rules" id="tt-rules" aria-haspopup="dialog" aria-controls="tt-rules-dialog" aria-expanded="false" aria-label="Test rules: standard" data-tip="<strong>Test rules</strong><br>How this test judges your keys. Each rule level keeps its own personal bests.">{% inlineSvg "scale" %}<span class="mode-bar__rules-word" id="tt-rules-word">standard</span></button>
         </div>
+
+        {# Test modifiers (plans/parity.md, section 2; engine/
+           modifiers.js): the Lucide wand after the rules, with the
+           number of modifiers on beside it when there are any; pressed,
+           it opens the Modifiers dialog below (pages/practice-mods.js).
+           In the phone sheet it is a row that names them. #}
+        <div class="mode-bar__group mode-bar__group--mods" data-group="mods" data-for="time words quote zen adaptive">
+          <span class="mode-bar__label" id="tt-mb-mods">Modifiers</span>
+          <button type="button" class="mode-bar__opt mode-bar__mods" id="tt-mods" aria-haspopup="dialog" aria-controls="tt-mods-dialog" aria-expanded="false" aria-label="Modifiers: none" data-tip="<strong>Modifiers</strong><br>Change the words, the view or the layout. A run with a modifier sets no personal best.">{% inlineSvg "wand-sparkles" %}<span class="mode-bar__mods-count" id="tt-mods-count"></span><span class="mode-bar__mods-word" id="tt-mods-word">none</span></button>
+        </div>
       </div>
     </div>
 
@@ -267,6 +277,10 @@
           <button type="button" class="more-menu__item" role="menuitem" id="tt-rules-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-rules-dialog">
             <span class="more-menu__icon">{% inlineSvg "scale" %}</span>
             <span class="more-menu__label">Test rules</span>
+          </button>
+          <button type="button" class="more-menu__item" role="menuitem" id="tt-mods-item" tabindex="-1" aria-haspopup="dialog" aria-controls="tt-mods-dialog">
+            <span class="more-menu__icon">{% inlineSvg "wand-sparkles" %}</span>
+            <span class="more-menu__label">Modifiers</span>
           </button>
           <a class="more-menu__item" role="menuitem" href="/settings/#typing-test" tabindex="-1">
             <span class="more-menu__icon">{% inlineSvg "settings" %}</span>
@@ -561,6 +575,58 @@
       </fieldset>
 
       <p class="rules-dialog__foot"><a href="/settings/#typing-test">All test settings</a></p>
+    </form>
+  </dialog>
+
+  {# Modifiers (plans/parity.md, section 2): the switches that change a
+     test's words, its view or its layout, one press from the test, as
+     Test rules is. They write the profile fields the Modifiers group in
+     Settings writes (pages/practice-mods.js), so the two cannot
+     disagree. A choice a modifier takes shows under it while it is on.
+     Turning one on that cannot go with another turns that one off and
+     says so in the line at the top. A change starts the test again,
+     with new words when the words change. The word list and layout
+     choices are filled in by the script when the dialog first opens,
+     from the word list picker above and the layout registry, so the
+     page does not carry four more copies of each list. #}
+  <dialog class="rules-dialog mods-dialog" id="tt-mods-dialog" aria-labelledby="tt-mods-title" aria-describedby="tt-mods-now">
+    <div class="rules-dialog__top">
+      <h2 class="rules-dialog__title" id="tt-mods-title">Modifiers</h2>
+      <button type="button" class="rules-dialog__close" id="tt-mods-close" aria-label="Close">{% inlineSvg "x" %}</button>
+    </div>
+    <form class="rules-dialog__body" id="tt-mods-form" method="dialog" novalidate>
+      <p class="rules-dialog__now" id="tt-mods-now" aria-live="polite">No modifiers are on.</p>
+      <p class="rules-dialog__lede">A modifier changes the words, the view or the keyboard layout. A run with any modifier on is labeled with it and sets no personal best. Settings has the same switches.</p>
+      {%- for g in modifiers.groups %}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-mods-{{ g.kind }}-hint">
+        <legend>{{ g.title }}</legend>
+        <p class="rules-dialog__hint" id="tt-mods-{{ g.kind }}-hint">{{ g.sub }}</p>
+        {%- for m in g.items %}
+        <label class="rules-row" data-mod="{{ m.id }}"><span class="rules-row__text"><span class="rules-row__name">{{ m.name }}</span><span class="rules-row__hint">{{ m.hint }}</span><span class="mods-row__idle" hidden></span></span><span class="toggle"><input type="checkbox" name="{{ m.id }}"><span class="toggle__track"></span></span></label>
+        {%- if m.id == "hideAhead" %}
+        <div class="mods-opts" data-opts-for="hideAhead" hidden><label class="rules-num"><span>Words shown after the one you are on</span><select name="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label></div>
+        {%- elif m.id == "readAhead" %}
+        <div class="mods-opts" data-opts-for="readAhead" hidden><label class="rules-num"><span>Words hidden</span><select name="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label></div>
+        {%- elif m.id == "noLetter" %}
+        <div class="mods-opts" data-opts-for="noLetter" hidden><label class="rules-num"><span>Letter held back</span><select name="modLetter">{% for l in modifiers.letters %}<option value="{{ l }}">{{ l }}</option>{% endfor %}</select></label></div>
+        {%- elif m.id == "mixed" %}
+        <div class="mods-opts mods-opts--slots" data-opts-for="mixed" hidden>
+          {%- for n in modifiers.slots %}
+          <label class="rules-num"><span>Word list {{ n }}</span><select name="modList{{ n }}" data-fill="lists"{% if n > 2 %} data-none{% endif %}></select></label>
+          {%- endfor %}
+        </div>
+        {%- elif m.id == "layouts" %}
+        <div class="mods-opts mods-opts--slots" data-opts-for="layouts" hidden>
+          {%- for n in modifiers.slots %}
+          <label class="rules-num"><span>Layout {{ n }}</span><select name="modLayout{{ n }}" data-fill="layouts"{% if n > 2 %} data-none{% endif %}></select></label>
+          {%- endfor %}
+          <label class="rules-num mods-opts__wide"><span>When it changes</span><select name="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+        </div>
+        {%- endif %}
+        {%- endfor %}
+      </fieldset>
+      {%- endfor %}
+      <p class="rules-dialog__foot"><a href="/settings/#modifiers">Modifiers in Settings</a></p>
     </form>
   </dialog>
 
@@ -862,6 +928,9 @@
         else if (mode === "tape-zen") { mode = "zen"; tape = true; }
         else if (saved.t && !q.has("ranked")) tape = true;
         if (tape) tx.classList.add("tt-text--tape");
+        /* Test modifiers (mo, or ?mods= in the address): the module
+           draws the words, through them, and the view they ask for. */
+        if (saved.mo || q.has("mods")) return;
         if (mode === "time" || mode === "words" || mode === "zen") {
           if (set.lang !== "en-1k") return;
           /* The extras in the address win over the remembered ones, for

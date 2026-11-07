@@ -157,6 +157,20 @@ On time and words tests the practice bar has **Punctuation** and **Numbers** tog
 
 On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
 
+## Test modifiers
+
+A modifier changes a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose **Modifiers** in More; [Settings → Typing test → Modifiers](/settings/#modifiers) has the same switches. Several can be on at once. A run with any modifier on is labeled with it on its card and in your history ("with backward, mirrored"), sets no personal best and earns no speed achievement. Its share link carries the modifiers, so **Type this test** types it under them, and the address carries them too.
+
+{% for g in modifiers.groups %}- **{{ g.title }}:** {% for m in g.items %}{% if loop.last and not loop.first %}and {% endif %}{{ m.name if loop.first else m.name | lower }}{% if not loop.last %}, {% endif %}{% endfor %}. {{ g.sub }}
+{% endfor %}
+Each switch says what it does beside it.
+
+Some cannot be on together, because one undoes the other or together they would hide every word: growing and shrinking words; one word at a time with next words hidden, read ahead or memory; next words hidden with read ahead or memory; read ahead with memory. Turning one on turns the other off, and the dialog says so. A modifier that does nothing in a test says why, such as a words modifier on a quote.
+
+Layout cycling reads your keys through each layout's key map, whatever your computer's own layout is, and the on-screen keyboard and the line under the text follow each change. Mixed languages takes two to four word lists, and a letter held back leaves out the letter with or without an accent. The word filter still reads every word a modifier makes, in its list's language.
+
+Nothing in a modifier flashes or shakes. Words that fade, and the words Memory hides, go over a short fade, and at once with reduced motion. A screen reader hears the modifiers before the run starts, and its line of words still names the word to type, however the text is drawn.
+
 ## Mobile
 
 On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. While you type, the button that names the test gives way to Pause and End test, beside Restart, and comes back when the run ends; a phone has no Esc key. Where the bar sits above the text instead (on a tablet, or a phone held sideways), and with Hide UI on, an End test button sits beside the time left while you type.

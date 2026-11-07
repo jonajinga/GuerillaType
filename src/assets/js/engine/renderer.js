@@ -355,6 +355,14 @@ export class Renderer {
     if (!n) { this._posCount = 0; this._dirty = false; return; }
     this._ensureCapacity(n);
 
+    /* A mirrored or upside-down text (test modifiers, engine/
+       modifiers.js) is drawn through a transform on the container,
+       which rects include. Positions are measured without it, in the
+       container's own space, where the caret is placed: the transform
+       then draws text and caret mirrored together. Only when the cache
+       is rebuilt, never on a keystroke. */
+    const flipped = this.container.classList.contains("tt-text--flipped");
+    if (flipped) this.container.classList.add("tt-text--measuring");
     const cr = this.container.getBoundingClientRect();
     const ir = this.inner.getBoundingClientRect();
     this._contW = cr.width;
@@ -394,6 +402,7 @@ export class Renderer {
       pos[o + 2] = r.width;
       pos[o + 3] = r.height;
     }
+    if (flipped) this.container.classList.remove("tt-text--measuring");
     /* Is this surface actually monospace? The widths are already in the
        cache, so this costs no extra layout read. It matters because the
        reader surface renders in Lora, a proportional serif with 21
@@ -757,15 +766,26 @@ export class Renderer {
      (setText), so the word stays marked until the space is typed. Only
      a change of word writes anything: a key inside a word costs one
      comparison and no DOM work. A class swap changes no size, so the
-     position cache stays good. */
+     position cache stays good.
+     A word the cursor has moved on from is marked .tt-word--past, and
+     loses it when the cursor comes back into it, for the test
+     modifiers that hide typed words (engine/modifiers.js, "fade");
+     nothing styles it otherwise. */
   _markWord(i) {
     const c = this.chars[Math.min(i, this.chars.length - 1)];
     const p = c && c.el.parentNode;
     const w = p && p.classList && p.classList.contains("tt-word") ? p : null;
     if (w === this._curWord) return;
-    if (this._curWord) this._curWord.classList.remove("tt-word--current");
-    if (w) w.classList.add("tt-word--current");
+    if (this._curWord) {
+      this._curWord.classList.remove("tt-word--current");
+      if (i > (this._curWordAt || 0)) this._curWord.classList.add("tt-word--past");
+    }
+    if (w) {
+      w.classList.add("tt-word--current");
+      w.classList.remove("tt-word--past");
+    }
     this._curWord = w;
+    this._curWordAt = i;
   }
 
   /* Finished words. Forward past a space: the word before it is done.

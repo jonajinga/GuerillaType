@@ -1,0 +1,90 @@
+/* ---- Test modifiers (engine/modifiers.js, pages/practice-mods.js) ----
+   The view a modifier asks for, drawn from data-mods on the text. Every
+   rule here keeps each letter's and each line's room, so the renderer's
+   positions stay good and no keystroke pays for a modifier: words are
+   hidden with visibility or opacity, and a mirrored or upside-down text
+   is a transform on the text box, which the renderer measures without
+   (tt-text--measuring, renderer.js _measure). The words the rules name
+   are the renderer's own marks: .tt-word--current, the word the cursor
+   is in, and .tt-word--past, a word it has left.
+
+   Motion: words that fade, and the words Memory hides, go over a short
+   fade; with reduced motion they go at once. Nothing else moves, and
+   nothing flashes or shakes. */
+
+/* Mirrored, upside down, or both: the text and its cursor together. */
+.tt-text[data-mods~="mirror"]{transform:scaleX(-1)}
+.tt-text[data-mods~="upsideDown"]{transform:scaleY(-1)}
+.tt-text[data-mods~="mirror"][data-mods~="upsideDown"]{transform:scale(-1, -1)}
+.tt-text.tt-text--measuring{transform:none !important}
+
+/* Words fade: a word fades away once the cursor has left it. */
+.tt-text[data-mods~="fade"] .tt-word{transition:opacity .6s var(--ease)}
+.tt-text[data-mods~="fade"] .tt-word--past{opacity:0}
+
+/* Next words hidden: nothing after the word you are on, but as many
+   words as chosen (data-ahead, 0 to 3). */
+.tt-text[data-mods~="hideAhead"] .tt-word--current ~ .tt-word{visibility:hidden}
+.tt-text[data-mods~="hideAhead"]:is([data-ahead="1"], [data-ahead="2"], [data-ahead="3"]) .tt-word--current + .tt-word,
+.tt-text[data-mods~="hideAhead"]:is([data-ahead="2"], [data-ahead="3"]) .tt-word--current + .tt-word + .tt-word,
+.tt-text[data-mods~="hideAhead"][data-ahead="3"] .tt-word--current + .tt-word + .tt-word + .tt-word{visibility:visible}
+
+/* One word at a time: only the word you are on. */
+.tt-text[data-mods~="oneWord"] .tt-word:not(.tt-word--current){visibility:hidden}
+
+/* Read ahead: once the run has begun, the word you are on is hidden,
+   and as many after it as chosen (data-read, 1 to 3). */
+.tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"] .tt-word--current,
+.tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"]:is([data-read="2"], [data-read="3"]) .tt-word--current + .tt-word,
+.tt-stage[data-state="running"] .tt-text[data-mods~="readAhead"][data-read="3"] .tt-word--current + .tt-word + .tt-word{visibility:hidden}
+
+/* Memory: the words show, then every word not yet typed hides. */
+.tt-text[data-mods~="memory"] .tt-word{transition:opacity .4s var(--ease)}
+.tt-text[data-mods~="memory"][data-memory="gone"] .tt-word:not(.tt-word--past){opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .tt-text[data-mods~="fade"] .tt-word,
+  .tt-text[data-mods~="memory"] .tt-word{transition:none}
+}
+
+/* The note under the text that names the modifiers. */
+.tt-caption .tt-mods-note{color:var(--fg-2)}
+
+/* ---- The control ----
+   The wand after the rules in the mode bar, with the number on beside
+   it; in the phone sheet, a row that names them. */
+.mode-bar__mods{gap:.3rem}
+.mode-bar__mods .icon{width:15px;height:15px;flex:none}
+.mode-bar__mods[aria-expanded="true"]{color:var(--fg-0);background:var(--bg-1)}
+.mode-bar__mods[data-on="true"]{color:var(--accent)}
+.mode-bar__mods-count:empty{display:none}
+.mode-bar__mods-count{font-variant-numeric:tabular-nums}
+.test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0;border-left:0}
+/* In the bar the number sits on the wand's corner and takes no room. */
+.test-bar__modes .mode-bar__mods{position:relative;min-width:28px;padding:0 .3rem}
+.test-bar__modes .mode-bar__mods-count{position:absolute;top:1px;right:0;font-size:10px;line-height:1;font-weight:var(--fw-semibold)}
+.test-bar__modes .mode-bar__mods-word{display:none}
+/* The room the wand takes: the bar's choices and groups sit a pixel or
+   two closer than test-bar.css sets them, so the whole test, rules and
+   wand included, stays on one line from 1024 px (check-mode-bar P,
+   check-modifiers P). Same selectors, later in the bundle. */
+.test-bar__modes .mode-bar__opt{padding:0 .34rem}
+.test-bar__modes .mode-bar > * + *{margin-left:4px;padding-left:4px}
+.test-bar__modes .mode-bar > .mode-bar__group--rules,
+.test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0}
+.test-bar__modes .mode-bar__mods{padding:0 .3rem}
+.mode-sheet .mode-bar__mods-count{display:none}
+.mode-sheet .mode-bar__group--mods{display:flex;flex-direction:column;align-items:stretch}
+.mode-sheet .mode-bar__mods{justify-content:flex-start;padding:0 var(--space-3)}
+.mode-sheet .mode-bar__mods-word{overflow:hidden;text-overflow:ellipsis}
+
+/* ---- The dialog ----
+   Test rules' dialog, with the choices a modifier takes under its row
+   while it is on. */
+.mods-row__idle{color:var(--fg-2);font-size:var(--fs-200);font-style:italic}
+.mods-opts{margin:0 0 var(--space-2);padding:0 0 0 var(--space-3);border-left:2px solid var(--rule-soft)}
+.mods-opts[hidden]{display:none}
+.mods-opts--slots{display:grid;grid-template-columns:repeat(auto-fill, minmax(10rem, 1fr));gap:var(--space-2)}
+.mods-opts__wide{grid-column:1 / -1}
+.mods-opts select{box-sizing:border-box;width:100%;height:40px;padding:0 .5rem;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300)}
+.mods-opts select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}

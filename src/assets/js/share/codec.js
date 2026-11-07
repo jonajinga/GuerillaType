@@ -315,6 +315,11 @@ export async function buildFragment(input = {}) {
   const keylog = Array.isArray(input.keylog) ? input.keylog : [];
   const text = typeof input.text === "string" ? input.text : "";
   const mask = Number(input.prefs) || 0;
+  /* The run's test modifiers, as their code (engine/modifiers.js), so
+     "Type this test" types it under them: the words a modifier changed
+     are already the text, and this carries the view and the layout.
+     A few letters, never dropped by the ladder below. */
+  const mods = typeof input.mods === "string" && /^[A-Za-z0-9._-]{1,400}$/.test(input.mods) ? input.mods : "";
   const dropped = [];
 
   const compose = (log) => {
@@ -322,6 +327,7 @@ export async function buildFragment(input = {}) {
     p.set("v", "1");
     if (text) p.set("t", text);
     if (mask) p.set("o", String(mask));
+    if (mods) p.set("m", mods);
     if (log) p.set(log.key, log.value);
     return p.toString();
   };
@@ -358,6 +364,7 @@ export async function buildFragment(input = {}) {
   const bare = new URLSearchParams();
   bare.set("v", "1");
   if (mask) bare.set("o", String(mask));
+  if (mods) bare.set("m", mods);
   if (text) dropped.push("text");
   return {
     fragment: bare.toString(),

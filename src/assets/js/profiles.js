@@ -118,6 +118,19 @@ const DEFAULT_PREFERENCES = {
   keyboardShape: "staggered", // staggered | split | matrix | split-matrix
   keyboardLabels: "lower",    // lower | upper | blank | shift
   keyboardKeys: "numbers",    // letters | numbers | full
+  /* Test modifiers (plans/parity.md, section 2; engine/modifiers.js,
+     util/mods-pref.js). None on: a map of switches, one per modifier,
+     so sync settles each one on its own. The choices below are
+     engine/modifiers.js OPTION_DEFAULTS, written out here so that every
+     page does not load the modifiers to make a profile;
+     check-modifiers holds the two equal. */
+  modifiers: {},
+  modLayouts: ["qwerty", "dvorak", "colemak"],
+  modLayoutEvery: 10,
+  modLists: ["en-1k", "es-1k", "fr-1k", "de-1k"],
+  modAhead: 1,
+  modReadAhead: 1,
+  modLetter: "e",
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for
@@ -167,6 +180,10 @@ export function testConfig(profile) {
     numbers: !!settings.numbers,
   };
 }
+
+/* A copy of the defaults, for a gate that holds them against the
+   modifiers' own (check-modifiers). */
+export const defaultPreferences = () => JSON.parse(JSON.stringify(DEFAULT_PREFERENCES));
 
 export function newProfile(name = "Default") {
   return {

@@ -123,10 +123,44 @@ const DEFAULTS = {
   "pref-randomBackground": "off",
   "pref-backgroundDim": MARKUP,
   "pref-backgroundBlur": MARKUP,
+  /* The test modifiers (#modifiers; engine/modifiers.js): every switch
+     off, and the choices as a new profile holds them (OPTION_DEFAULTS
+     there, profiles.js here). check-modifiers holds these to them. */
+  "pref-mod-backward": false,
+  "pref-mod-randomCaps": false,
+  "pref-mod-capitals": false,
+  "pref-mod-morePunct": false,
+  "pref-mod-moreNumbers": false,
+  "pref-mod-madeUp": false,
+  "pref-mod-growing": false,
+  "pref-mod-shrinking": false,
+  "pref-mod-noLetter": false,
+  "pref-mod-mixed": false,
+  "pref-mod-fade": false,
+  "pref-mod-hideAhead": false,
+  "pref-mod-oneWord": false,
+  "pref-mod-mirror": false,
+  "pref-mod-upsideDown": false,
+  "pref-mod-readAhead": false,
+  "pref-mod-memory": false,
+  "pref-mod-layouts": false,
+  "pref-modAhead": "1",
+  "pref-modReadAhead": "1",
+  "pref-modLetter": "e",
+  "pref-modList1": "en-1k",
+  "pref-modList2": "es-1k",
+  "pref-modList3": "fr-1k",
+  "pref-modList4": "de-1k",
+  "pref-modLayout1": "qwerty",
+  "pref-modLayout2": "dvorak",
+  "pref-modLayout3": "colemak",
+  "pref-modLayout4": "",
+  "pref-modLayoutEvery": "10",
 };
 for (const k of ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
   DEFAULTS[`pref-autoAdvance-${k}`] = false;
 }
+
 
 /* More words a person might search with, beyond a setting's own name,
    hint and choices: other sites' names for it, and plain synonyms. Keyed
@@ -225,6 +259,25 @@ const KEYWORDS = {
   "result-tags": "tags label",
   "backup": "export import backup json download transfer storage settings file",
   "account-card": "sign in login sync friends public page handle",
+  "modifiers": "funbox modifier modifiers mods",
+  "pref-mod-backward": "reverse backwards",
+  "pref-mod-randomCaps": "random case uppercase shift",
+  "pref-mod-capitals": "capital letter uppercase shift title case",
+  "pref-mod-morePunct": "symbols brackets specials",
+  "pref-mod-moreNumbers": "digits numbers years prices",
+  "pref-mod-madeUp": "gibberish pseudo nonsense fake words",
+  "pref-mod-growing": "ascending length longer",
+  "pref-mod-shrinking": "descending length shorter",
+  "pref-mod-noLetter": "without letter lipogram key held back skip",
+  "pref-mod-mixed": "polyglot languages mix multilingual",
+  "pref-mod-fade": "fade disappear typed",
+  "pref-mod-hideAhead": "plus one plus two hide next words",
+  "pref-mod-oneWord": "single word plus zero",
+  "pref-mod-mirror": "mirror flip reversed",
+  "pref-mod-upsideDown": "upside down flip vertical",
+  "pref-mod-readAhead": "read ahead hidden current word",
+  "pref-mod-memory": "memory memorize remember",
+  "pref-mod-layouts": "layoutfluid layout cycling rotate dvorak colemak",
 };
 for (const k of Object.keys(DEFAULTS)) if (k.startsWith("pref-autoAdvance-")) KEYWORDS[k] = "auto advance next automatic continue";
 

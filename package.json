@@ -33,6 +33,7 @@
     "polish-fixes": "node scripts/check-polish-fixes.mjs",
     "keyboard-paths": "node scripts/check-keyboard-paths.mjs",
     "typing-perf": "node scripts/check-typing-perf.mjs",
+    "modifiers": "node scripts/check-modifiers.mjs",
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",
     "word-effects": "node scripts/check-word-effects.mjs",

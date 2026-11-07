@@ -44,8 +44,12 @@ import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
 import { testFromLink, testLabel, TIMED } from "./run-link.js";
-import { ruleWord, scopeRules, failRulesApply, ruleGroupNoun } from "../engine/test-rules.js";
+import { ruleWord, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
 import { cursorLook, applyCursorLook, rendererCursor } from "../util/cursor-look.js";
+import { decodeMods, encodeMods, modsNote, layoutFor } from "../engine/modifiers.js";
+import { createEmulator } from "../engine/layout-emulation.js";
+import { LAYOUT_LIST } from "../engine/layouts.js";
+import { paintView, startMemory, stopMemory, needsWordMarks } from "../pages/practice-mods.js";
 
 /* Which public piece a `src` names, as the practice page's state names
    it, so the viewer's run is filed against the same quote or book page
@@ -156,6 +160,11 @@ export class GhostTest {
     this.onDone = typeof opts.onDone === "function" ? opts.onDone : () => {};
     this.test = testFromLink({ model: this.run.model, target: this.run.target, entries: this.run.entries });
     this.sharerPrefs = this.run.prefs || {};
+    /* The sharer's test modifiers, from the link (engine/modifiers.js):
+       the words they changed are already the text; the view and the
+       layout are drawn and read here as the practice page does. */
+    this.mods = this.run.mods ? decodeMods(this.run.mods) : null;
+    this.cycle = null;
     this.engine = null;
     this.ghost = null;
     this.reader = null;
@@ -194,7 +203,7 @@ export class GhostTest {
     this.root.innerHTML = `
       <div class="ghost-run__head">
         <h2 class="ghost-run__title" id="tt-ghost-heading" tabindex="-1">Type this test</h2>
-        <p class="ghost-run__test">${esc(label)}, the same text they typed</p>
+        <p class="ghost-run__test">${esc(label)}${this.mods ? `, ${esc(modsNote(this.mods))}` : ""}, the same text they typed</p>
       </div>
       <div class="ghost-run__bar">
         <div class="live-stats" data-ghost-live aria-live="off" aria-label="Your live stats">
@@ -282,6 +291,10 @@ export class GhostTest {
       if (c) this.stage.style.setProperty("--tt-colorful", c);
     }
     setSoundPrefs(soundPrefsOf(prefs));
+    const mods = this.mods ? this.mods.on : [];
+    paintView(this.surface, mods, this.mods);
+    this.cycle = mods.includes("layouts") ? { words: 0, at: 0, layout: layoutFor(this.mods, 0, 0) || layout } : null;
+    if (this.cycle) this.layout = this.cycle.layout;
     this.caret = this.doc.createElement("span");
     this.caret.className = "tt-ghost-caret";
     this.caret.setAttribute("aria-hidden", "true");
@@ -318,9 +331,14 @@ export class GhostTest {
       locale: localeForList(lang),
       autoScroll: prefs.autoScroll !== false,
       physicalKeyboard: () => physicalKeyboardOn(),
-      markWord: prefs.highlightWord === true,
+      markWord: prefs.highlightWord === true || needsWordMarks(mods),
       reportEvery: prefs.reportFrequency || "word",
-      adaptive: { onChar: (prev, ch, ok, ms, prev2) => { this.model.record(prev, ch, ok, ms, prev2); if (ok) playKey(); else playMistake(); } },
+      adaptive: { onChar: (prev, ch, ok, ms, prev2) => {
+        this.model.record(prev, ch, ok, ms, prev2);
+        if (ok) playKey(); else playMistake();
+        if (this.cycle && this.mods.every) requestAnimationFrame(() => this._cycleStep());
+      } },
+      ...(this.cycle ? { emulateKey: createEmulator({ getLayoutId: () => this.cycle.layout, isEnabled: () => true }).translate } : {}),
       onTick: () => {
         /* Zen has no end of its own; here the text does. */
         const e = this.engine;
@@ -343,6 +361,7 @@ export class GhostTest {
     applyCursorLook(this.stage, cursorLook(prefs, settings));
     if (prefs.wordEffect && prefs.wordEffect !== "keep") this.stage.setAttribute("data-word-fx", prefs.wordEffect);
     else this.stage.removeAttribute("data-word-fx");
+    if (mods.includes("memory")) startMemory(this.surface, wordCount(t.target));
     this.engine.renderer.container.appendChild(this.caret);
     this.reader = attachTestReader(this.engine, {
       host: this.stage, input: this.input, label: "Type this test",
@@ -350,6 +369,24 @@ export class GhostTest {
     });
     if (!this.engine.softKeyboardOnly()) this.engine.setHint(this.hasGhost ? "Start typing. Their cursor starts with your first key." : "Start typing.");
     this.raf = requestAnimationFrame(this._frame);
+  }
+
+  /* Layout cycling: the next layout once the cursor has passed enough
+     words (only ever forward), as the practice page has it. */
+  _cycleStep() {
+    const e = this.engine;
+    if (!this.cycle || !e) return;
+    const cur = Number(e.cursor) || 0;
+    if (cur <= this.cycle.at) return;
+    const arr = e.targetArr || [];
+    for (let i = this.cycle.at; i < cur && i < arr.length; i++) if (arr[i] === " ") this.cycle.words++;
+    this.cycle.at = cur;
+    const next = layoutFor(this.mods, this.cycle.words, 0);
+    if (next && next !== this.cycle.layout) {
+      this.cycle.layout = next;
+      const name = (LAYOUT_LIST.find((l) => l.id === next) || {}).name || next;
+      if (this.reader) this.reader.describe(`Layout now ${name}.`);
+    }
   }
 
   // ------------------------------------------------------------- ghost
@@ -408,6 +445,9 @@ export class GhostTest {
     if (this.reader) this.reader.finish(res);
     res.lang = (this.run.model && this.run.model.lang) || null;
     res.layout = this.layout;
+    stopMemory();
+    /* The modifiers the viewer typed under, the sharer's. */
+    if (this.mods) res.mods = encodeMods(this.mods);
     this.result = res;
     if (res.failed) {
       this._paintFailed(res);
