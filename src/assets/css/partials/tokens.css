@@ -88,6 +88,31 @@
   --content-width: 68ch;
   --gutter: clamp(1rem, 2vw, 1.5rem);
 
+  /* ── Alignment (plans/design-system.md, "Alignment") ──
+     Every page is one column: --max-width wide at most, with --gutter
+     inside each side, so the column's edges are the content box of
+     .site-main. Everything starts on the column's left edge, and what
+     ends on the right ends on its right edge. A bar that spans the
+     window (the header, the footer) keeps its contents on the same
+     edges with --frame-pad, a percentage of the bar's own width. */
+  --frame-pad: max(var(--gutter), (100% - var(--max-width)) / 2 + var(--gutter));
+  /* The narrow column: a page that is one list, one form or one feed
+     (the library's lists, contact, search, announcements).
+     Its head and its hairline take the same width (layout.css). */
+  --col-list: 48rem;
+  /* Boxed text: the box a book page, a poem or a quote is typed in,
+     and its inset (padding and border), where the text inside starts.
+     The lines that go with the box (the way back, the title, the
+     prompt, the caption) step in by the same inset, so they start
+     where the text starts (practice.css). Phones: below. */
+  --read-box: 780px;
+  --read-inset: calc(var(--space-7) + 1px);
+  /* A quiet control (a link or an icon button with no fill at rest)
+     lines up by its ink, not by its hit area: the hit area hangs
+     outside the edge. A Lucide chevron's stroke starts 9/24 of the
+     way into its 24-unit box. */
+  --ink-chevron: .375;
+
   /* Paper / ink — LIGHT (default). Near-neutral newsprint, no cream.
      Every text/background pair verified ≥4.5:1 (body) and ≥3:1 (UI). */
   /* Black and white, flat (plans/app.md, decisions 3 and 4): white
@@ -218,6 +243,11 @@
   --t-slow: 400ms;
 
   --tap-target: 2.75rem;
+}
+
+/* Phones and tablets: the reading box's tighter inset. */
+@media (max-width: 768px) {
+  :root { --read-inset: calc(var(--space-4) + 1px); }
 }
 
 /* Display sizes step up on wider screens by media query rather than

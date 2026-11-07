@@ -654,7 +654,7 @@ await category("Look", async () => {
   } });
   await setting("Line width", "pref-maxLineWidth", { slide: 50 }, { path: "p.maxLineWidth", value: 50, def: [null, undefined], effect: async () => {
     await openPractice();
-    return [await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--typing-max-width").trim()) === "50ch", "lines run to 50 characters at most"];
+    return [await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--typing-max-width").trim()) === "calc(50 * 0.6 * var(--fs-typing))", "lines run to 50 characters at most"];
   } });
   await setting("Local font", "pref-typingFontLocal", { type: "Courier New" }, { path: "p.typingFontLocal", value: "Courier New", def: ["", undefined, null], effect: async () => {
     await openPractice();

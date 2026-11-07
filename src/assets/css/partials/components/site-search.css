@@ -97,7 +97,7 @@
 }
 
 /* ── The /search/ page ──────────────────────────────────── */
-.search-page{max-width:720px;margin:0 auto;padding-bottom:var(--space-8)}
+.search-page{max-width:var(--col-list);margin:0 auto;padding-bottom:var(--space-8)}
 /* The field stays at the top of the window, under the header, on a
    strip of the page's own color so results scroll beneath it. */
 .search-page__bar{

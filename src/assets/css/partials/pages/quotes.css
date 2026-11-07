@@ -7,7 +7,7 @@
 
 /* One reading column under the centered title, so a row's Type sits
    near its words. */
-.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,#library-empty,.lib-suggest,.lib-collections{max-width:48rem;margin-inline:auto}
+.lib-tools,.lib-summary,.lib-collecting,.lib-list-host,#library-list,#library-empty,.lib-suggest,.lib-collections{max-width:var(--col-list);margin-inline:auto}
 /* A paragraph here is as wide as its box. The site's default for one is
    68ch, and a ch is the zero of whatever font is drawing, narrower in
    the stand-in that shows first: text in a box sized in ch moved when

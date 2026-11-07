@@ -29,15 +29,19 @@ body[data-page="home"] .site-main{padding-top:var(--space-4)}
 /* ---- The bar ---- */
 .test-bar{
   display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);
-  box-sizing:border-box;width:100%;max-width:1100px;min-height:44px;
-  margin:var(--space-3) auto 0;padding:0 var(--space-4);
+  /* As wide as the text's column (--tt-col, practice.css), or as its
+     own contents when they are wider (the full mode bar beside a short
+     line width); the way back starts on the text's edge and the last
+     icon ends on its other edge. */
+  box-sizing:border-box;width:max-content;min-width:min(100%, var(--tt-col, 100%));max-width:min(100%, 1100px);min-height:44px;
+  margin:var(--space-3) auto 0;padding:0 var(--tt-inset, 0px);
   font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.2;
   transition:opacity var(--t-fast) var(--ease);
 }
-@media (max-width:480px){.test-bar{padding:0 var(--space-2);margin-top:var(--space-2)}}
+@media (max-width:480px){.test-bar{margin-top:var(--space-2)}}
 /* The narrowest phones: room for "Time · 30 s" in full beside the three buttons. */
 @media (max-width:360px){
-  .test-bar{padding:0;gap:var(--space-2)}
+  .test-bar{gap:var(--space-2)}
   .test-bar .test-bar__summary{padding:0 .5rem 0 .7rem;font-size:var(--fs-200);gap:.3rem}
 }
 .test-bar__modes{display:flex;align-items:center;min-width:0}
@@ -65,9 +69,9 @@ body[data-running] .test-bar:focus-within{opacity:1;pointer-events:auto}
    the mode, then restart, the keyboard and More, in one 56 px row, and
    the text starts right under the header. It stays there, with the
    header, while a run goes: nothing above the text moves. */
-.site-header__slot .test-bar{width:100%;max-width:none;min-height:44px;margin:0;padding:0;gap:var(--space-2)}
+.site-header__slot .test-bar{width:100%;min-width:0;max-width:none;min-height:44px;margin:0;padding:0;gap:var(--space-2)}
 body[data-running] .site-header__slot .test-bar{opacity:1;pointer-events:auto}
-.site-header__slot .test-bar__actions{margin-left:auto}
+.site-header__slot .test-bar__actions{margin-left:auto;margin-right:0}
 /* The narrowest phones: room for "Time · 30 s" in full beside the mark
    and the three buttons, from the header's own padding. */
 @media (max-width:360px){
@@ -239,7 +243,9 @@ html[data-bar-in-header] body:not(.is-hide-ui) .tt-live-end{display:none}
 }
 
 /* ---- Restart, the keyboard, More ---- */
-.test-bar__actions{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+/* The last icon's box ends on the text's right edge: the button's
+   padding hangs outside it (plans/design-system.md, "Alignment"). */
+.test-bar__actions{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto;margin-right:calc((18px - 36px) / 2)}
 .test-bar__btn{
   display:inline-flex;align-items:center;justify-content:center;
   width:36px;height:36px;padding:0;margin:0;
@@ -266,6 +272,7 @@ html[data-read-text] .test-bar__read{display:inline-flex}
 /* Touch screens: every control at least 44 px (plans/app.md). */
 @media (hover:none) and (pointer:coarse){
   .test-bar__btn{width:44px;height:44px}
+  .test-bar__actions{margin-right:calc((18px - 44px) / 2)}
   .test-bar__read{width:4.75rem}
   .mode-bar__opt{min-height:44px}
 }
@@ -468,8 +475,8 @@ html:has(.rules-dialog[open]){overflow:hidden}
 
 /* ---- The line above the text ---- */
 .tt-live-row{
-  position:relative;display:flex;align-items:center;gap:var(--space-3);
-  min-height:2.5rem;margin:0 auto var(--space-1);max-width:var(--typing-max-width, none);
+  position:relative;display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;
+  min-height:2.5rem;margin:0 auto var(--space-1);max-width:var(--tt-col, var(--typing-max-width, none));padding-inline:var(--tt-inset, 0px);
 }
 /* The readouts take the room beside the end button and wrap as a whole
    when they do not fit on one line (a phone with every readout on):
@@ -504,17 +511,20 @@ html:has(.rules-dialog[open]){overflow:hidden}
 /* Only while a run is going (paused included); its room is kept. */
 .tt-stage:not([data-state="running"]) .tt-live-row .live-stats{visibility:hidden}
 /* "Click or press a key to start", on a computer, when the text does
-   not have the keyboard before a run. In this line, not over the text. */
+   not have the keyboard before a run. In this line, not over the text,
+   and on the text's left edge, where the readouts will be: centered, it
+   floated apart from every other edge (the owner's report of 7 November
+   2026). */
 .tt-live-row .tt-focus-prompt{
-  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;
-  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:center;
+  position:absolute;left:var(--tt-inset, 0px);right:var(--tt-inset, 0px);top:50%;transform:translateY(-50%);margin:0;
+  font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);text-align:left;
 }
 /* Caps Lock is on (practice-boot.js fills it). It takes the place of
    the readouts while it shows, at the start of this line, and the
    readouts come back the moment Caps Lock is off: laid over them it
    covered them. Empty, it is an empty status line with no box at all. */
 .tt-live-row .tt-caps{
-  position:absolute;left:0;top:50%;z-index:2;transform:translateY(-50%);max-width:100%;
+  position:absolute;left:var(--tt-inset, 0px);top:50%;z-index:2;transform:translateY(-50%);max-width:100%;
   display:flex;align-items:center;gap:.4em;margin:0;padding:0;white-space:nowrap;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-0);
 }
@@ -536,7 +546,7 @@ html[data-touch="true"] .tt-live-end{display:inline-flex;visibility:hidden}
 html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:visible}
 
 /* The thin progress line under the text, while a run is going. */
-.tt-progress{height:2px;margin:var(--space-2) auto 0;max-width:var(--typing-max-width, none);background:transparent;overflow:hidden}
+.tt-progress{box-sizing:border-box;height:2px;margin:var(--space-2) auto 0;max-width:var(--tt-col, var(--typing-max-width, none));padding-inline:var(--tt-inset, 0px);background:transparent;overflow:hidden}
 .tt-progress__fill{width:0;height:100%;background:var(--accent);transition:width 120ms linear}
 .tt-stage:not([data-state="running"]) .tt-progress{visibility:hidden}
 
@@ -555,8 +565,8 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:
 
 /* ---- The word list's source credit, under the text ---- */
 .tt-list-credit{
-  margin:var(--space-3) auto 0;max-width:60rem;padding:0 var(--space-3);
-  text-align:center;color:var(--fg-2);
+  box-sizing:border-box;width:100%;margin:var(--space-3) auto 0;max-width:var(--tt-col, 60rem);padding:0 var(--tt-inset, 0px);
+  text-align:left;color:var(--fg-2);
   font-family:var(--font-sans);font-size:var(--fs-200);
 }
 .tt-list-credit[hidden]{display:none}

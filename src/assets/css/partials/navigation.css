@@ -19,7 +19,9 @@
 .site-header__inner{
   display:flex;align-items:center;gap:var(--space-4);
   min-height:56px;min-width:0;
-  padding:0 max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
+  /* On the page column's edges (--frame-pad, tokens.css): the mark
+     starts where the page's content starts, at every width. */
+  padding:0 max(var(--frame-pad), env(safe-area-inset-right)) 0 max(var(--frame-pad), env(safe-area-inset-left));
 }
 .site-brand{
   display:inline-flex;align-items:center;gap:.6rem;flex-shrink:0;
@@ -114,6 +116,13 @@
 
 /* ---- Search, theme and menu buttons ---- */
 .site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
+/* The last button is a quiet icon: its icon's box ends on the column's
+   right edge, and its hit area hangs outside it (plans/design-system.md,
+   "Alignment"): Menu where it shows (a phone held sideways), the theme
+   button from 768 px. The search field before it has a fill, and lines
+   up by its box. */
+.header-menu{margin-right:calc((20px - 44px) / 2)}
+@media (min-width:768px){.header-theme{margin-right:calc((20px - 44px) / 2)}}
 .header-button{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
   min-width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);

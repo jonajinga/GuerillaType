@@ -9,6 +9,13 @@
 /* Page head — centred, like every page header on The Great Agnostic:
    eyebrow, title, lead, then a hairline. */
 .page__head{margin-bottom:var(--space-7);padding-bottom:var(--space-6);border-bottom:1px solid var(--rule);text-align:center}
+/* One column per page (plans/design-system.md, "Alignment"). A page
+   that is one list, one form or one feed narrows its column to
+   --col-list, and its head and the head's hairline narrow with it, so
+   the hairline ends where the column ends. The page's own partial
+   gives its content the same width. */
+body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-page="quotes"],[data-page="idioms"],[data-page="contact"],[data-page="search"]){--page-col:var(--col-list)}
+.page__head{max-width:var(--page-col, none);margin-inline:auto}
 /* Widths above the fold are in em, not ch. A ch is the width of the
    digit zero in whatever font is drawing, and the size-matched stand-in
    that shows until Inter arrives has a narrower zero: a subtitle set to

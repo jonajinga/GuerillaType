@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Text and controls on one edge (2026-11-07)
+
+- Every page now lines up on one column. On the practice page, the way back, the title, "Click or press a key to start", the readouts, the first letter of the text, the caption and the word list's credit start on the same edge, and the bar's last icon ends on the text's other edge. Beside a book page, a poem, a parable or an idiom, that edge is where the text in the box starts, so the box's border sits just outside it.
+- "Click or press a key to start" sits on the text's left edge, where the timer will be, instead of floating in the middle of the line. So does the line about your last run when auto-advance is on.
+- A quote picked in the mode bar sits in a box as wide as the bar, so the bar's choices and the box share their edges, and the bar never moves when you change mode.
+- The results card is as wide as the text it replaces.
+- The header's mark and its last button now sit on the page's edges at every width, as the page's content does.
+- The library's lists, contact, search and announcements: the hairline under the page's title is as wide as the list or form under it. Settings, the guide and about start on the page's edge, as Stats does.
+- Line width in Settings now sets the same width for the title and the caption as for the text, whatever the typing font.
+
 ## Test modifiers (2026-11-07)
 
 - Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).

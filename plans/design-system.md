@@ -86,6 +86,36 @@ Concretely:
 - CSS under 35 KB compressed on the pages that matter most, with print styles separate.
 - A living style guide that cannot fall out of date.
 
+## Alignment
+
+You wrote on 7 November 2026: "I think the text/UI text can be better aligned on the website." On a book page at 1220 px, the way back, the chapter's title, the prompt to start, the box and the text in the box began at five different places. This is the rule that settles it. It is done, and `npm run alignment` holds every page type to it at 320, 390, 768, 1220, 1440 and 1920 px.
+
+**One column per page.** A page is one column, at most `--max-width` (1120 px) wide, with `--gutter` inside each side. The column's edges are the content box of `.site-main`.
+
+- The header and the footer span the window, but their contents keep to the column's edges (`--frame-pad`): the mark starts where the page starts, and the header's last icon ends where the page ends.
+- A page that is one list, one form or one feed (the library's lists, contact, search, announcements) narrows its column to `--col-list` (48rem). Its head, and the hairline under the head, narrow with it, so the hairline ends where the list ends.
+- No wrapper inside the column adds a second gutter.
+
+**One left edge.** Within the column, everything starts on its left edge: ways back, headings, prompts, captions, labels, and the first letter of the text you type. Two kinds of thing need a word on what "starts" means:
+
+- **A quiet control** (a link or an icon button with no fill at rest) lines up by its ink: the chevron of a way back, the box of an icon. Its hit area hangs outside the edge, into the gutter.
+- **A box** (a card, a field, a button with a fill, the results card, the on-screen keyboard) lines up by its border.
+
+**Boxed text.** When a box holds the text you read or type (the box a book page, a poem, a parable, an idiom or a quote is typed in), what matters is the text, not the border. The lines that go with the box (the way back, the title, the prompt, the caption, the bar) step in by the box's inset, `--read-inset` (its padding and border), so they start where the boxed text starts. The border sits outside that edge by the same inset on both sides.
+
+**One right edge.** What ends on the right ends on the column's right edge, or the text's: the bar's last icon, the header's last icon, the results card.
+
+**The practice page** carries the rule in two properties on `.practice-page` (`pages/practice.css`): `--tt-col`, the width of the text's column, and `--tt-inset`, how far the text sits inside it. The bar, the title, the line above the text, the caption, the progress line and the word list's credit all take both.
+
+- A word test: the column, or the line width set in Settings. The line width is a length the same in every element (look.js turns "60 characters" into 60 times the typing font's advance times its size), so the title and the caption take exactly the text's width.
+- A book page, a poem, a parable or an idiom: the reading box, `--read-box` (780 px), with the inset.
+- A quote picked in the mode bar, or opened from the quotes: the mode bar never moves when the mode changes, so it spans the column, and the box spans it too. The bar's choices and the box share the column's edges, and the text, the prompt and the caption are the inset in from them.
+- Tape: one line across the column; its words start where the cursor stays.
+
+**Centered things.** A page head (eyebrow, title, lead) is centered on the column's axis, above a hairline as wide as the column. So are an item page's text (a poem, a quote, a book's page), the reader, the key hints under the test and the footer. Nothing else is centered.
+
+**Exceptions.** On the narrowest phones (360 px and less), the practice page's header gives some of its padding to the test's controls, so the mark sits 8 px nearer the window's edge than the text.
+
 ## The work
 
 ### Phase 1. Settle the brand
