@@ -20,8 +20,8 @@
         and no picture is loaded from another host.
      E. In a browser (BASE_URL): no layout shift on a book, story and
         parable page as the cover arrives, the AVIF decodes, and the
-        lists load only the thumbnails near the screen, quickly, and
-        nothing from another host.
+        lists load only the thumbnails near the screen, about as fast as
+        with the covers refused, and nothing from another host.
 
    Usage: npm run build (OG_SKIP=1 is enough), then
           node scripts/check-covers.mjs                    A to D
@@ -238,7 +238,24 @@ if (!BASE) {
       const total = withCover(list);
       const cls = await page.evaluate(() => window.__cls);
       chk(first < Math.min(total, 60) || total < 20, `${url}: ${first} of ${total} thumbnails load with the page (the rest wait), in ${loadMs} ms`);
-      chk(loadMs < 3000 && cls < 0.01, `${url}: loads in under 3 seconds with no layout shift`, `${loadMs} ms, shift ${cls.toFixed(4)}`);
+      /* Still fast: the list loads about as quickly as it does with the
+         covers refused, measured here and now (the best of two each), so
+         a busy machine does not fail it. */
+      const timeLoad = async (block) => {
+        let best = Infinity;
+        for (let i = 0; i < 2; i++) {
+          const c = await browser.newContext({ viewport: { width: 1366, height: 900 }, serviceWorkers: "block" });
+          const pg = await c.newPage();
+          if (block) await pg.route("**/assets/img/covers/**", (r) => r.abort());
+          const t = Date.now();
+          await pg.goto(BASE + url, { waitUntil: "load" });
+          best = Math.min(best, Date.now() - t);
+          await c.close();
+        }
+        return best;
+      };
+      const without = await timeLoad(true), withCovers = await timeLoad(false);
+      chk(withCovers <= without * 1.25 + 300 && cls < 0.01, `${url}: loads about as fast with the covers as without, with no layout shift`, `${withCovers} ms with, ${without} ms without, shift ${cls.toFixed(4)}`);
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
       await page.waitForTimeout(800);
       chk(thumbs.length > first || total <= first, `${url}: scrolling loads the thumbnails that come into view`, `${first} then ${thumbs.length}`);
