@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Settings and You at the top right (2026-11-07)
+
+- On a computer or a tablet (768 px and wider), Settings and You are now two buttons at the top right of the header, after Search and the light and dark switch: a gear for Settings and a person for You. Practice, Learn and Library stay in the row beside the name.
+- Settings opens over the page in one click, as Settings links do, and is underlined while it is open and on the settings page. A middle click still opens it in a new tab.
+- You opens the same list as before (Stats, Personal bests, Achievements and Inbox, and with accounts on Leaderboards, Daily ranked run and Account), from the corner, and carries the dot for unread announcements. Settings left that list on a computer, since it has its own button; the phone menu still lists it.
+- Phones are unchanged: the bottom bar, the phone menu and the phone's header are as they were.
+- The guide says where to find Settings, You and the inbox on a computer.
+
 ## Every fable has its moral (2026-11-07)
 
 - All 287 fables now end with a moral. 91 already had their own edition's; 119 now take the moral another public-domain edition prints for the same fable (Townsend, The Aesop for Children, Lovell's revised version of 1884, Jacobs, Thomas James), and 77, which no edition gives a moral, have a short lesson written for the site.

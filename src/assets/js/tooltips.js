@@ -103,6 +103,9 @@ function baseProps(el) {
     // data-tip-quiet: the element's own name already says what the
     // tooltip says, so a screen reader is not told it twice.
     aria: { content: el.hasAttribute("data-tip-quiet") ? null : "describedby", expanded: "auto" },
+    /* A button whose panel is open (You, at the top right of the header)
+       shows no tooltip: it would sit over the panel. */
+    onShow(inst) { if (inst.reference.getAttribute("aria-expanded") === "true") return false; },
     onHidden() {},
   };
 }

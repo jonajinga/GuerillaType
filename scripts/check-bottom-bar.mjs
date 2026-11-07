@@ -10,6 +10,12 @@
         wider (768x1024, 1024x768, 1440x900), in landscape (844x390,
         740x360, 667x375, 568x320) or at 400% zoom (320x256); below
         768 px without it, the header carries a Menu button instead.
+        From 768 px the header holds the four sections, and Settings and
+        You are icon buttons at its top right (the owner's request of 7
+        November 2026), each 44 by 44 and named; below 768 px neither is
+        in the header, which the bar and the phone menu stand in for.
+        With an unread announcement, on a computer, the dot is on You,
+        with the count in its name.
      B. The current tab. The right one is marked on a sample of
         addresses, "page" on the tab's own page and "true" deeper in the
         section; Learn and Library, which open a sheet, are "true" on
@@ -112,6 +118,8 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
   const hm = await p.evaluate(() => getComputedStyle(document.getElementById("header-menu")).display);
   chk(hm === "none", `${w}x${h}: with the bar there, the header has no Menu button`, hm);
+  const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
+  chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -123,9 +131,18 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   if (w < 768) {
     const hm = await p.evaluate(() => { const b = document.getElementById("header-menu"); return getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width >= 44; });
     chk(hm, `${w}x${h}: the header carries the Menu button instead`);
+    const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }));
+    chk(tools.every((x) => !x), `${w}x${h}: the header has no Settings or You button`, JSON.stringify(tools));
   } else {
-    const sections = await p.evaluate(() => [...document.querySelectorAll(".section-nav__button")].filter((b) => b.offsetParent !== null).length);
+    const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === 4, `${w}x${h}: the header holds the four sections`, sections);
+    const tools = await p.evaluate(() => ["header-settings", "section-button-you"].map((id) => {
+      const e = document.getElementById(id);
+      const r = e && e.getBoundingClientRect();
+      return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
+    }));
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "Settings" && tools[0].href === "/settings/" && tools[1].name === "You" && tools[1].right < 40,
+      `${w}x${h}: Settings and You are 44 px icon buttons at the top right`, JSON.stringify(tools));
   }
   await ctx.close();
 }
@@ -323,6 +340,27 @@ console.log("\nD. living with it");
     return { n, shown: !!d && !d.hidden && d.getBoundingClientRect().width > 0, name: tab.getAttribute("aria-label"), youDot: !!you.querySelector("[data-inbox-dot]"), youName: you.getAttribute("aria-label") };
   });
   chk(dot.shown && dot.name === `Menu, ${dot.n} unread ${dot.n === 1 ? "announcement" : "announcements"}` && !dot.youDot && dot.youName === null, "the unread dot is on Menu, with its count in the tab's name, and not on You", JSON.stringify(dot));
+  {
+    /* On a computer the same dot is on You at the top right. */
+    const dctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
+    const d = await dctx.newPage(); watch(d, "1280x800");
+    await d.goto(B + "/about/", { waitUntil: "load" });
+    await d.evaluate(() => {
+      const ps = [{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, sessions: [] }];
+      localStorage.setItem("tt:profiles", JSON.stringify(ps));
+      localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
+    });
+    await d.goto(B + "/about/", { waitUntil: "load" });
+    const you = await d.evaluate(() => {
+      const b = document.getElementById("section-button-you");
+      const dot = b.querySelector("[data-inbox-dot]");
+      const r = dot && dot.getBoundingClientRect(), br = b.getBoundingClientRect();
+      const n = (document.getElementById("site-header").getAttribute("data-inbox-dates") || "").split(" ").filter(Boolean).length;
+      return { n, shown: !!dot && !dot.hidden && r.width > 0 && r.left >= br.left && r.right <= br.right && r.top >= br.top, name: b.getAttribute("aria-label") };
+    });
+    chk(you.shown && you.name === `You, ${you.n} unread ${you.n === 1 ? "announcement" : "announcements"}`, "1280x800: the unread dot is on You at the top right, with the count in its name", JSON.stringify(you));
+    await dctx.close();
+  }
   await p.tap('#tab-bar [data-tab="menu"]');
   await p.waitForSelector("#phone-menu[open]", { timeout: 4000 }).catch(() => {});
   const news = await p.evaluate(() => {

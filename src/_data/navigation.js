@@ -20,6 +20,12 @@
    lesson, Lessons, Drills, Challenges, Games). The tab bar reads the
    list from `sheetItems`, worked out at the end of this file.
 
+   A section with `tool` is not in the header's row of section buttons:
+   from 768 px it is an icon button at the right, among the tools, with
+   its section's icon and the same panel (You, beside Settings: the
+   owner's request of 7 November 2026). The bottom bar and the phone
+   menu show it as they show the others.
+
    For each link:
      label     the link's text, and nothing else (check-menu-subtext);
      href      where it goes;
@@ -32,7 +38,12 @@
                it: "you" (streak, level and best speed), "account" (who
                is signed in), "inbox" (the unread count);
      id        a hook for the browser: "next-lesson" has its address
-               worked out from this browser's progress.
+               worked out from this browser's progress;
+     headerButton
+               the Lucide icon of a button of its own in the header's
+               tools from 768 px (Settings), so that section's panel
+               leaves the link out: one address once in the header. The
+               phone menu keeps it in its list.
    Links only in builds with accounts are not in the list at all
    without them, so no page, menu or count can mention them. */
 
@@ -151,6 +162,7 @@ const sections = [
     label: "You",
     icon: "circle-user",
     href: "/stats/",
+    tool: true,
     groups: [
       {
         id: "you",
@@ -163,7 +175,7 @@ const sections = [
             { label: "Leaderboards", href: "/leaderboards/", keywords: "ranked runs leaderboard" },
             { label: "Daily ranked run", href: "/practice/?ranked=daily", keywords: "daily ranked same words for everyone" },
           ] : []),
-          { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
+          { label: "Settings", href: "/settings/", headerButton: "settings", keywords: "settings profile theme layout preferences export" },
           ...(ACCOUNTS ? [
             { label: "Account", href: "/settings/#account-card", note: "account", keywords: "account sign in sync" },
           ] : []),
@@ -224,6 +236,11 @@ function parentOf(url) {
 export default {
   sections,
   footer,
+  /* The links the header shows as buttons of their own (see
+     headerButton above), in the order the tools show them. */
+  headerButtons: allItems().filter((i) => i.headerButton).map(({ section, ...i }) => i),
+  /* For the templates: the header button whose page this is, or null. */
+  headerButtonFor: (url) => allItems().find((i) => i.headerButton && i.href === url) || null,
   /* Lesson ids in teaching order, for /data/course-order.json: the
      browser fetches it only when somebody has passed a lesson. */
   courseOrder: ORDER,

@@ -5,8 +5,9 @@
    shadow only under what floats (a panel, the menu), 150 ms fades and
    slides, and nothing moving when reduced motion is asked for.
 
-   Widths: from 768 px the header holds the four sections; below it the
-   bottom bar does, on screens at least 500 px tall (phones in portrait).
+   Widths: from 768 px the header holds the four sections (Practice,
+   Learn and Library in a row, You among the tools at the right, beside
+   Settings); below it the bottom bar does, on screens at least 500 px tall (phones in portrait).
    Shorter screens (landscape phones, 400% zoom) get the header's Menu
    button instead. */
 
@@ -33,7 +34,7 @@
 .site-brand__mark{display:block;width:32px;height:32px;object-fit:contain;flex-shrink:0}
 .site-brand__name{font-family:var(--font-sans);font-weight:var(--fw-semibold);font-size:1.0625rem;letter-spacing:-.015em;line-height:1}
 
-/* ---- The four section buttons (768 px and wider) ---- */
+/* ---- The section buttons (768 px and wider) ---- */
 .section-nav{display:none}
 .section-nav__list{display:flex;align-items:center;gap:var(--space-1);margin:0;padding:0;list-style:none}
 .section-nav__item{position:relative}
@@ -54,9 +55,6 @@
   content:"";position:absolute;left:.7rem;right:.7rem;bottom:5px;height:2px;
   border-radius:2px;background:var(--fg-0);
 }
-/* Unread announcements: a small dot on You, the count in its name. */
-.section-nav__dot{position:absolute;top:9px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--fg-0)}
-.section-nav__dot[hidden]{display:none}
 
 /* ---- A section's panel ---- */
 .section-panel{
@@ -71,6 +69,9 @@
   border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
 .section-panel[hidden]{display:none}
+/* A panel from a button at the right of the header (You) hangs from
+   the button's right edge, so it never runs off the window. */
+.section-panel--end{left:auto;right:0}
 .section-panel__groups{display:flex;gap:var(--space-2);align-items:flex-start}
 .section-panel__group{min-width:12rem}
 /* Four groups (Learn: Lessons, Drills, Challenges and Games) sit two by
@@ -114,7 +115,7 @@
 }
 @keyframes section-panel-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
-/* ---- Search, theme and menu buttons ---- */
+/* ---- Search, theme, Settings, You and Menu ---- */
 .site-header__tools{display:flex;align-items:center;gap:var(--space-1);margin-left:auto}
 /* The last button is a quiet icon: its icon's box ends on the column's
    right edge, and its hit area hangs outside it (plans/design-system.md,
@@ -145,11 +146,29 @@
 }
 .header-theme{display:none}
 .header-menu{display:none}
+/* Settings and You (the owner's request of 7 November 2026): icon
+   buttons at the right from 768 px. Settings is a link; You opens its
+   section's panel. The page or section they lead to is marked as a
+   section button is, with a 2 px underline, not color alone. */
+.header-link,.header-tool{display:none}
+.header-link,.header-tool__button{position:relative;text-decoration:none}
+.header-tool__button[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
+.header-link[aria-current],
+.header-tool__button[aria-current]{color:var(--fg-0)}
+.header-link[aria-current]::after,
+.header-tool__button[aria-current]::after{
+  content:"";position:absolute;left:11px;right:11px;bottom:5px;height:2px;
+  border-radius:2px;background:var(--fg-0);
+}
+/* Unread announcements: a small dot on You, the count in its name. */
+.header-tool__dot{position:absolute;top:9px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0)}
+.header-tool__dot[hidden]{display:none}
 
 @media (min-width:768px){
   .site-header__inner{gap:var(--space-3)}
   .section-nav{display:block}
-  .header-theme{display:inline-flex}
+  .header-theme,.header-link{display:inline-flex}
+  .header-tool{display:block}
 }
 @media (min-width:1024px){
   .site-header__inner{gap:var(--space-5)}
@@ -237,11 +256,12 @@
 .tab-bar__dot[hidden]{display:none}
 @media (forced-colors:active){
   .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
-  .section-nav__button[aria-current="true"]::after{background:CanvasText}
+  .section-nav__button[aria-current="true"]::after,
+  .header-link[aria-current]::after,.header-tool__button[aria-current]::after{background:CanvasText}
   /* Fills are dropped in forced colors; a field-like button keeps its shape. */
   .phone-menu__search{border:1px solid ButtonText}
   .phone-menu__news{border:1px solid LinkText}
-  .tab-bar__dot,.header-menu__dot,.section-nav__dot{background:CanvasText;forced-color-adjust:none}
+  .tab-bar__dot,.header-menu__dot,.header-tool__dot{background:CanvasText;forced-color-adjust:none}
 }
 @media (forced-colors:active) and (min-width:1024px){
   .header-search{border:1px solid ButtonText}
@@ -420,7 +440,8 @@ html:has(.phone-menu[open]){overflow:hidden}
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){
   .section-nav__button:not([aria-expanded="true"]):hover,
-  .header-theme:hover,.header-menu:hover,
+  .header-theme:hover,.header-menu:hover,.header-link:hover,
+  .header-tool__button:not([aria-expanded="true"]):hover,
   .phone-menu__close:hover,
   .phone-menu__row:not(:has(> [aria-current])):hover,
   .phone-menu__switch:hover,.phone-menu__install:hover,

@@ -20,8 +20,9 @@
    Browser half (with BASE_URL):
      A. Every way in opens the dialog without leaving the page: on the
         practice page, a lesson, a book and the home page, the header's
-        You menu (Settings and Stats), Quick settings' More link, the
-        site search, Alt+S; on a phone the menu and the You tab; the
+        Settings button and its You menu's Stats (the owner's request of
+        7 November 2026 put both at the top right, Settings as a button
+        of its own), Quick settings' More link, the site search, Alt+S; on a phone the menu and the You tab; the
         results card's View stats. The page underneath is the same
         document (a mark left on it survives), at the same address
         once the dialog closes.
@@ -34,6 +35,8 @@
      D. Close, Escape and Back each close it, with focus back on the
         control that opened it (or on the button of the menu it was
         in), and no history entry left behind; Forward opens it again.
+        The header's Settings button is marked current while Settings is
+        open and not after, and focus comes back to it.
      E. A reload while it is open loads the real page.
      F. A middle click and a Ctrl click open the page in a new tab; the
         links keep their href.
@@ -148,7 +151,7 @@ async function closeWith(p, how) {
 
 /* The ways in. Each answers the kind it should open. */
 const WAYS = {
-  async headerSettings(p) { await p.click("#section-button-you"); await p.click('#section-panel-you a[href="/settings/"], .section-panel a.section-panel__link[href="/settings/"]'); return "settings"; },
+  async headerSettings(p) { await p.click("#header-settings"); return "settings"; },
   async headerStats(p) { await p.click("#section-button-you"); await p.click('.section-panel a.section-panel__link[href="/stats/"]'); return "stats"; },
   async quickSettings(p) {
     await p.click("#tt-more");
@@ -302,6 +305,20 @@ console.log("\nC. links to a part open there, with focus there");
   await ctx.close();
 }
 
+/* The header's Settings button: current while Settings is open, focus
+   back on it after. */
+{
+  const { ctx, p } = await open("/practice/");
+  const before = await p.$eval("#header-settings", (a) => a.getAttribute("aria-current"));
+  await p.click("#header-settings");
+  await ready(p, "settings");
+  const during = await p.$eval("#header-settings", (a) => a.getAttribute("aria-current"));
+  await closeWith(p, "esc");
+  const after = await p.evaluate(() => ({ current: document.getElementById("header-settings").getAttribute("aria-current"), focus: document.activeElement && document.activeElement.id }));
+  chk(before === null && during === "page" && after.current === null && after.focus === "header-settings", "the header's Settings is current while Settings is open, and focus comes back to it", JSON.stringify({ before, during, after }));
+  await ctx.close();
+}
+
 /* With accounts on, the You menu's Account goes to the Account card,
    which is wired in the dialog as on the page. */
 {
@@ -361,15 +378,13 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
 {
   const { ctx, p } = await open("/practice/");
   for (const [how, opts] of [["a middle click", { button: "middle" }], ["a Ctrl click", { modifiers: ["Control"] }]]) {
-    if (await p.$eval("#section-button-you", (b) => b.getAttribute("aria-expanded")) !== "true") await p.click("#section-button-you");
-    const link = '.section-panel a.section-panel__link[href="/settings/"]';
+    const link = "#header-settings";
     const href = await p.$eval(link, (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click(link, opts)]);
     if (tab) await tab.waitForLoadState("load").catch(() => {});
     const s = await state(p);
     chk(!!tab && tab.url().endsWith("/settings/") && !s.open && s.address === "/practice/" && href === "/settings/", `${how} opens Settings in a new tab and leaves this page alone`, `${tab && tab.url()} ${JSON.stringify(s)}`);
     if (tab) await tab.close();
-    await p.keyboard.press("Escape");
   }
   await ctx.close();
 }

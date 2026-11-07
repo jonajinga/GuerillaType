@@ -335,7 +335,7 @@ XP and levels measure skill, not time spent. Your level is your effective speed:
 
 The [stats page](/stats/) summarizes everything you've typed. On a wide screen its sections are listed on the left, with the one you are reading marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
 
-Choose Stats anywhere on the site (in the You menu, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
+Choose Stats anywhere on the site (in the You menu at the top right of the header, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
 
 ### Lifetime tiles
 
@@ -383,7 +383,7 @@ Your last 60 runs, each with its mode, its length (the time you chose, for a tim
 
 The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
-Settings opens over the page you are on, as Stats does: from the You menu, the menu on a phone, More's Quick settings or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
+Settings opens over the page you are on, as Stats does: from the Settings button at the top right of the header, the menu on a phone, More's Quick settings or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
 
 - **Search.** Type in **Search settings**, or press `/` on the page (unless the one-key shortcuts are turned off), and only the settings whose name, explanation or choices match stay on the page, with the words marked. Enter takes you to the first one; Escape clears the search.
 - **Categories.** On a wide screen they are listed on the left, with the one you are reading marked. On a phone or tablet, **Sections** beside the search names the one you are in and opens the list, with **Show only changed** under it.
@@ -611,13 +611,13 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
 
 ## Announcements
 
-The [inbox](/inbox/) holds news about the site, from me. Nobody else can post there, and nothing you do there is sent anywhere.
+The [inbox](/inbox/) holds news about the site, from me. On a computer it is in the You menu at the top right of the header, and a dot on You means something is new; on a phone it is in the Menu. Nobody else can post there, and nothing you do there is sent anywhere.
 
 ## Privacy
 
