@@ -167,8 +167,9 @@ for (const d of ["quote", "idiom", "parable", "poem", "book", "lesson", "challen
 /* ── the card cache (OG_CACHE) ───────────────────────────────────────
    A card is a pure function of its model (scripts/lib/og-node.mjs
    modelFor: the resolved text, or the grid's wpm and band) and of the
-   renderer: lib/og/, the two Node host files, the card fonts and the
-   versions of satori, resvg and yoga. So the hash of exactly those
+   renderer: lib/og/, og-worker.mjs, the drawing half of og-node.mjs
+   (RENDERER_SOURCE; its data half is covered by the model), the card
+   fonts and the versions of satori, resvg and yoga. So the hash of exactly those
    names a card for good, and a card found under its hash is the card
    this build would draw. Anything else in the renderer's reach would
    have to join the hash; nothing else is read while drawing (render.js
@@ -179,11 +180,12 @@ if (CACHE) {
   const h = createHash("sha256");
   const files = [
     ...readdirSync(join(ROOT, "lib", "og")).map((f) => join(ROOT, "lib", "og", f)),
-    join(__dirname, "lib", "og-node.mjs"),
     join(__dirname, "lib", "og-worker.mjs"),
     ...readdirSync(join(ROOT, "src", "assets", "fonts", "og")).map((f) => join(ROOT, "src", "assets", "fonts", "og", f)),
   ].sort();
   for (const f of files) { h.update(f.slice(ROOT.length)); h.update(readFileSync(f)); }
+  const { modelFor, RENDERER_SOURCE } = await import("./lib/og-node.mjs");
+  h.update(RENDERER_SOURCE);
   for (const pkg of ["satori", "@resvg/resvg-wasm", "yoga-wasm-web"]) {
     let v = "missing";
     try { v = JSON.parse(readFileSync(join(ROOT, "node_modules", pkg, "package.json"), "utf8")).version; } catch { /* hashed as missing */ }
@@ -191,7 +193,6 @@ if (CACHE) {
   }
   const rendererHash = h.digest("hex");
   mkdirSync(CACHE, { recursive: true });
-  const { modelFor } = await import("./lib/og-node.mjs");
   const now = new Date();
   const keep = [];
   for (const job of jobs) {

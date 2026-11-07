@@ -61,7 +61,7 @@
 import { spawn, spawnSync, execFileSync } from "node:child_process";
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync, statSync,
-  copyFileSync, utimesSync, lstatSync, symlinkSync, realpathSync, unlinkSync,
+  copyFileSync, utimesSync, lstatSync, symlinkSync, realpathSync, linkSync, statfsSync,
 } from "node:fs";
 import { join, resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -266,11 +266,14 @@ function cleanup() {
 }
 
 /* ── the accounts-on copy of the tree ─────────────────────────────── */
-/* A plain copy (not links: the build deletes files in its own tree), kept
+/* A copy (the books hard-linked, see below; the rest copied, since a
+   build writes in its own tree, src/data/custom-sample.json included), kept
    between runs and brought up to date by size and time, so a second run
    copies only what changed. Times are kept, because share-copy compares
    the build's time with its sources'. */
 const MIRROR_SKIP = new Set(["_site", "node_modules", ".git", ".cache", ".claude", "audit", ".wrangler", ".tmp-dbg"]);
+const esc = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const DATA_RE = new RegExp(`^(${esc(join(ROOT, "src", "data", "books"))}|${esc(join(ROOT, "src", "content"))})/`);
 function syncTree(from, to, top = true) {
   mkdirSync(to, { recursive: true });
   const want = new Set();
@@ -285,6 +288,12 @@ function syncTree(from, to, top = true) {
     try { sb = lstatSync(b); } catch {}
     if (sb && sb.isFile() && sb.size === sa.size && Math.abs(sb.mtimeMs - sa.mtimeMs) < 1) continue;
     if (sb && !sb.isFile()) rmSync(b, { recursive: true, force: true });
+    /* The books (src/data/books and src/content, 350 of the tree's 390
+       MB) are only read by a build, so they are hard-linked, not copied;
+       a file git replaces is a new file, and is linked again next run. */
+    if (DATA_RE.test(a)) {
+      try { if (sb) rmSync(b, { force: true }); linkSync(a, b); continue; } catch { /* another disk: copy */ }
+    }
     copyFileSync(a, b);
     utimesSync(b, sa.atime, sa.mtime);
   }
@@ -389,6 +398,16 @@ const est = (g) => last[g] ?? seed[g] ?? 20;
 
 console.log(`release-check: ${RELEASE ? "release run" : CHANGED ? "changed-only run" : "chosen gates"}, ${selected.length} gates, ` +
   `${JOBS} browser gates at a time on ${CORES} cores, ports ${PORT_LO}-${PORT_HI}`);
+
+/* A full disk makes a build drop files without failing, and the gates
+   then fail for no reason in the code (7 November 2026). A run needs
+   about 1.5 GB; refuse below 1 GB, warn below 3. */
+try {
+  const fs = statfsSync(ROOT);
+  const free = (fs.bavail * fs.bsize) / 2 ** 30;
+  if (free < 1) { console.error(`release-check: only ${free.toFixed(1)} GB free on this disk; a run needs about 1.5 GB.`); process.exit(2); }
+  if (free < 3) console.log(`release-check: NOTE only ${free.toFixed(1)} GB free on this disk.`);
+} catch { /* statfs is not everywhere */ }
 
 /* One run per tree at a time: a second would clear the first one's logs
    and stop its servers. */
