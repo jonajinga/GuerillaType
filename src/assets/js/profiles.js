@@ -79,6 +79,15 @@ const DEFAULT_PREFERENCES = {
   confidenceMode: "off",      // off | on | max
   lazyMode: false,
   strictSpace: false,
+  /* The input extras (plans/parity.md, sections 6 and 12), each off.
+     Opposite-hand Shift: a capital counts only when typed with the
+     Shift on the other hand (a "strict" test, engine/test-rules.js).
+     Delete on error: a wrong key erases the letter or the whole word
+     typed so far. British spelling: an English list's words in British
+     spelling, a setup of its own (extras "b"). */
+  oppositeShift: false,
+  deleteOnError: "off",       // off | letter | word
+  britishSpelling: false,
   blindMode: false,
   indicateTypos: "below",     // below | replace | off (below by default since 1 November 2026)
   quickRestart: "off",        // off | tab | esc | enter
@@ -89,8 +98,12 @@ const DEFAULT_PREFERENCES = {
   capsLockWarning: true,
   liveStyle: "text",          // text | bar | corner: how the live numbers look
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
-  /* How the text looks (group 3; util/text-look.js). Every one off. */
-  smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,
+  /* How the text looks (group 3; util/text-look.js). Every one off.
+     highlightWord was a switch for the current word and is now a choice
+     (util/text-look.js highlightOf): off | current | next | next2 |
+     next3, the current word and up to three after it. A profile's old
+     true reads as "current", false as "off". */
+  smoothLines: false, highlightWord: "off", flipColors: false, colorfulWords: false,
   typedEffect: "off",         // off | fade | glow
   wordEffect: "keep",         // keep | fade | hide | dots | burn | explode | float | shrink (engine/word-effects.js)
   showAllLines: false,        // every line of a word test, not three
@@ -173,6 +186,8 @@ export function testConfig(profile) {
     confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
+    oppositeShift: prefs.oppositeShift === true,
+    deleteOnError: oneOf(prefs.deleteOnError, ["off", "letter", "word"], "off"),
     blindMode: !!(prefs.blindMode || settings.blindMode),
     indicateTypos: oneOf(prefs.indicateTypos, ["replace", "below", "off"], "below"),
     quickRestart: oneOf(prefs.quickRestart, ["off", "tab", "esc", "enter"], "off"),

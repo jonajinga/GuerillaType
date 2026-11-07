@@ -342,6 +342,32 @@ await category("Typing test", async () => {
   } });
   await setPrefs({ spaceSkipsWords: false });
 
+  /* The input extras (plans/parity.md, sections 6 and 12;
+     check-input-extras has the rest). */
+  await setting("Delete on error, Letter", "pref-deleteOnError", { pick: "letter" }, { path: "p.deleteOnError", value: "letter", def: ["off"], effect: async () => {
+    await openPractice(); await useText("ab cd"); await keys(["a", "x"]);
+    const e = await eng();
+    return [e.cursor === 1 && e.errors === 1, "a wrong key is counted and erased, and the cursor stays", JSON.stringify(e)];
+  } });
+  await setting("Delete on error, Word", "pref-deleteOnError", { pick: "word" }, { path: "p.deleteOnError", value: "word", def: ["off"], effect: async () => {
+    await openPractice(); await useText("ab cd"); await keys(["a", "x"]);
+    const e = await eng();
+    return [e.cursor === 0 && e.errors === 1, "a wrong key erases the word typed so far", JSON.stringify(e)];
+  } });
+  await setting("Opposite-hand Shift", "pref-oppositeShift", { click: true }, { path: "p.oppositeShift", value: true, effect: async () => {
+    await openPractice();
+    const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
+    await useText("Fa Ja");
+    await page.keyboard.down("ShiftLeft"); await page.keyboard.press("KeyF"); await page.keyboard.up("ShiftLeft");
+    const e = await eng();
+    return [[word === "strict", "the rule button says strict", word], [e.cursor === 1 && e.errors === 1, "F with the left Shift is a wrong key", JSON.stringify(e)]];
+  } });
+  await setting("British spelling", "pref-britishSpelling", { click: true }, { path: "p.britishSpelling", value: true, effect: async () => {
+    await openPractice("/practice/?mode=words&words=1000");
+    const t = await page.evaluate(() => window.__tt.target.split(" "));
+    return [t.includes("favourite") && !t.includes("favorite"), "an English word test is drawn in British spelling (favourite)"];
+  } });
+
   await setting("Difficulty, Expert", "pref-difficulty", { pick: "expert" }, { path: "p.difficulty", value: "expert", def: ["normal"], effect: async () => {
     await openPractice();
     const word = await page.evaluate(() => document.getElementById("tt-rules-word").textContent);
@@ -676,10 +702,23 @@ await category("Look", async () => {
     return list;
   } });
   await lookCase("Smooth line scrolling", "pref-smoothLines", "smoothLines", "smooth", async () => [await page.evaluate(() => getComputedStyle(document.querySelector("#tt-text .tt-text__inner")).transitionDuration) !== "0s", "the lines slide"]);
-  await lookCase("Highlight the current word", "pref-highlightWord", "highlightWord", "word", async () => {
+  /* Highlight is a choice since the input extras (plans/parity.md,
+     section 12): the current word, and up to three after it. */
+  await setting("Highlight, the current word", "pref-highlightWord", { pick: "current" }, { path: "p.highlightWord", value: "current", def: ["off", false], effect: async () => {
+    await openPractice();
+    const look = (await attr("#tt-stage", "data-look")) || "";
     const r = await page.evaluate(() => { const w = document.querySelector(".tt-word--current"); return w ? getComputedStyle(w).backgroundColor : null; });
-    return [r && r !== "rgba(0, 0, 0, 0)", "the word under the cursor sits on a band", r];
-  });
+    return [[look.split(" ").includes("word"), 'the stage carries "word"', look], [r && r !== "rgba(0, 0, 0, 0)", "the word under the cursor sits on a band", r]];
+  } });
+  await setting("Highlight, the next two", "pref-highlightWord", { pick: "next2" }, { path: "p.highlightWord", value: "next2", def: ["off", false], effect: async () => {
+    await openPractice();
+    const r = await page.evaluate(() => {
+      const ws = [...document.querySelectorAll("#tt-text .tt-word")];
+      const i = ws.findIndex((w) => w.classList.contains("tt-word--current"));
+      return ws.slice(i, i + 4).map((w) => getComputedStyle(w).backgroundColor !== "rgba(0, 0, 0, 0)");
+    });
+    return [same(r, [true, true, true, false]), "the current word and the next two sit on the band, and no more", JSON.stringify(r)];
+  } });
   await lookCase("Flip the colors", "pref-flipColors", "flipColors", "flip", async () => {
     const r = await page.evaluate(() => ({ untyped: getComputedStyle(document.querySelector("#tt-text .tt-char:not(.tt-char--correct)")).color, fg: getComputedStyle(document.body).color }));
     return [r.untyped === r.fg, "the text still to type is in the bright text color", JSON.stringify(r)];
@@ -1025,7 +1064,7 @@ await category("Quick settings", async () => {
     ["Readout style", "readouts", "style:corner", "p.liveStyle", "corner", "pref-liveStyle", async () => await attr("#tt-live", "data-style") === "corner"],
     ["On-screen keyboard", "keyboard", "kb:on", "p.showVirtualKeyboard", true, "pref-showVirtualKeyboard", async () => { await closeMenu(); return seen("#tt-live-keyboard"); }],
     ["What the keyboard lights", "keyboard", "kbm:static", "p.keyboardMode", "static", "pref-keyboardMode", async () => true],
-    ["Highlight the current word", "look", "look:highlightWord", "p.highlightWord", true, "pref-highlightWord", async () => { await closeMenu(); return page.evaluate(() => !!document.querySelector(".tt-word--current") && document.getElementById("tt-stage").dataset.look.includes("word")); }],
+    ["Highlight the current word", "look", "hl:current", "p.highlightWord", "current", "pref-highlightWord", async () => { await closeMenu(); return page.evaluate(() => !!document.querySelector(".tt-word--current") && document.getElementById("tt-stage").dataset.look.includes("word")); }],
     ["Flip the colors", "look", "look:flipColors", "p.flipColors", true, "pref-flipColors", async () => ((await attr("#tt-stage", "data-look")) || "").includes("flip")],
     ["Colorful words", "look", "look:colorfulWords", "p.colorfulWords", true, "pref-colorfulWords", async () => ((await attr("#tt-stage", "data-look")) || "").includes("colorful")],
     ["Smooth line scrolling", "look", "look:smoothLines", "p.smoothLines", true, "pref-smoothLines", async () => ((await attr("#tt-stage", "data-look")) || "").includes("smooth")],
@@ -1083,6 +1122,8 @@ await category("Test rules", async () => {
     ["Minimum accuracy", async () => page.fill('#tt-rules-form input[name="minAcc"]', "90"), "p.minAcc", 90, "pref-minAcc", "e.minAcc"],
     ["Minimum burst", async () => page.fill('#tt-rules-form input[name="minBurst"]', "20"), "p.minBurst", 20, "pref-minBurst", "e.minBurst"],
     ["Strict space", async () => tick('#tt-rules-form input[name="strictSpace"]'), "p.strictSpace", true, "pref-strictSpace", "e.strictSpace"],
+    ["Delete on error, the word", async () => tick('#tt-rules-form input[name="deleteOnError"][value="word"]'), "p.deleteOnError", "word", "pref-deleteOnError", "e.deleteOnError"],
+    ["Opposite-hand Shift", async () => tick('#tt-rules-form input[name="oppositeShift"]'), "p.oppositeShift", true, "pref-oppositeShift", "e.oppositeShift"],
   ];
   for (const [label, act, path, value, control, field] of cases) {
     await fresh();
@@ -1108,7 +1149,7 @@ await category("Shared result", async () => {
   await page.waitForFunction(() => (document.getElementById("tt-share").getAttribute("data-share-url") || "").includes("#"), null, { timeout: 10000 });
   const url = (await page.evaluate(() => document.getElementById("tt-share").getAttribute("data-share-url"))).replace(/^https?:\/\/[^/]+/, BASE);
   await openSettings();
-  for (const [id, how] of [["set-caret", { pick: "block" }], ["pref-indicateTypos", { pick: "replace" }], ["pref-highlightWord", { click: true }], ["pref-flipColors", { click: true }], ["pref-soundTheme", { pick: "click" }], ["pref-errorSound", { pick: "buzz" }], ["pref-typingFont", { pick: "fira-code" }], ["pref-whitespaceMark", { pick: "bar" }]]) await change(id, how);
+  for (const [id, how] of [["set-caret", { pick: "block" }], ["pref-indicateTypos", { pick: "replace" }], ["pref-highlightWord", { pick: "current" }], ["pref-flipColors", { click: true }], ["pref-soundTheme", { pick: "click" }], ["pref-errorSound", { pick: "buzz" }], ["pref-typingFont", { pick: "fira-code" }], ["pref-whitespaceMark", { pick: "bar" }]]) await change(id, how);
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
   await page.click("#tt-type-this");
@@ -1148,7 +1189,7 @@ await category("Profiles", async () => {
     /* Not Follow my system: it would rightly put the light side on over
        Nord, which is dark, and the theme is part of what is compared. */
     ["pref-randomTheme", { pick: "light" }], ["pref-typingFont", { pick: "roboto-mono" }], ["pref-fontSize", { slide: 2.2 }],
-    ["pref-maxLineWidth", { slide: 80 }], ["pref-whitespaceMark", { pick: "bar" }], ["pref-smoothLines", { click: true }], ["pref-highlightWord", { click: true }],
+    ["pref-maxLineWidth", { slide: 80 }], ["pref-whitespaceMark", { pick: "bar" }], ["pref-smoothLines", { click: true }], ["pref-highlightWord", { pick: "next" }],
     ["pref-flipColors", { click: true }], ["pref-colorfulWords", { click: true }], ["pref-typedEffect", { pick: "fade" }], ["pref-showAllLines", { click: true }],
     ["set-caret", { pick: "block" }], ["set-smooth-caret", { click: true }], ["pref-caretSmoothSpeed", { pick: "slow" }], ["pref-soundTheme", { pick: "pop" }],
     ["pref-errorSound", { pick: "tick" }], ["pref-soundVolume", { slide: 80 }], ["pref-timeWarning", { pick: "10" }], ["pref-haptics", { click: true }],

@@ -12,6 +12,11 @@
                The list is the one /data/words/en-1k.json serves, word
                filter and all.
 
+   firstWordsGb  the words of English 1k that British spelling changes,
+               as JSON ({"favorite":"favourite"}), from the same map
+               the page uses (src/data/spelling/en-gb.json), so a first
+               test in British spelling is drawn in it from the start.
+
    modules     every module the test loads before it can take a key:
                main.js and practice-boot.js and everything they import
                statically, found by reading the import lines. base.njk
@@ -68,7 +73,16 @@ function firstWords() {
   return list.filter((w) => typeof w === "string" && /^[^\s"'\\<>]+$/.test(w)).join(" ");
 }
 
+function firstWordsGb() {
+  const list = new Set(firstWords().split(" "));
+  const map = JSON.parse(fs.readFileSync(path.resolve("src/data/spelling/en-gb.json"), "utf8")).words || {};
+  const out = {};
+  for (const w of Object.keys(map)) if (list.has(w) && /^[a-z]+$/.test(map[w])) out[w] = map[w];
+  return JSON.stringify(out);
+}
+
 export default {
   modules: moduleGraph(ENTRIES),
   firstWords: firstWords(),
+  firstWordsGb: firstWordsGb(),
 };

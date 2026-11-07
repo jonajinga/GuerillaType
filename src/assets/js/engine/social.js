@@ -193,6 +193,10 @@ export const PRESET_PREFERENCES = [
   "cursorLetter", "cursorShowsErrors", "cursorTrail", "tapeMargin", "paceCaretStyle",
   /* How the text looks: what a finished word does (engine/word-effects.js). */
   "wordEffect",
+  /* The input extras (plans/parity.md, section 6): what counts as a
+     wrong key, what a wrong key does, and how an English list is
+     spelled, each part of what a test is like. */
+  "oppositeShift", "deleteOnError", "britishSpelling",
 ];
 
 /* A setting's value as a preset may hold it: a switch, a number, an

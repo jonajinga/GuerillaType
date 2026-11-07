@@ -410,7 +410,7 @@
            it in tt:first-test: u for a test, uz for zen and adaptive,
            where difficulty and the minimums count only when added). */
         var rule = shown === "zen" || shown === "adaptive" ? saved.uz : saved.u;
-        if (/^(assisted|expert|master)$/.test(rule || "")) {
+        if (/^(assisted|expert|master|strict)$/.test(rule || "")) {
           var rw = d.getElementById("tt-rules-word"), rb = d.getElementById("tt-rules");
           if (rw && rb) { rw.textContent = rule; rb.setAttribute("aria-label", "Test rules: " + rule); }
         }
@@ -513,7 +513,7 @@
     </div>
     <form class="rules-dialog__body" id="tt-rules-form" method="dialog" novalidate>
       <p class="rules-dialog__now" id="tt-rules-now" aria-live="polite">These rules are <strong data-rules-now>standard</strong>.</p>
-      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, expert and master. Settings has the same switches.</p>
+      <p class="rules-dialog__lede">Each rule level keeps its own personal bests: standard, assisted, strict, expert and master. Settings has the same switches.</p>
 
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-assists-hint">
         <legend>Assists</legend>
@@ -538,6 +538,22 @@
         <label class="rules-choice"><input type="radio" name="stopOnError" value="off"><span>Type past them</span></label>
         <label class="rules-choice"><input type="radio" name="stopOnError" value="word"><span>Fix each word before you leave it</span></label>
         <label class="rules-choice"><input type="radio" name="stopOnError" value="letter"><span>Fix each letter: the cursor waits for the right key</span></label>
+      </fieldset>
+
+      {# The input extras (plans/parity.md, sections 6 and 12;
+         typing-engine.js): a wrong key that erases itself, and capitals
+         judged by their Shift. The same fields Settings writes. #}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-erase-hint">
+        <legend>Delete on error</legend>
+        <p class="rules-dialog__hint" id="tt-rules-erase-hint">A wrong key still counts as a mistake, and then erases itself, so you type it again.</p>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="off"><span>Off</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="letter"><span>Erase the wrong letter</span></label>
+        <label class="rules-choice"><input type="radio" name="deleteOnError" value="word"><span>Erase the word typed so far</span></label>
+      </fieldset>
+
+      <fieldset class="rules-dialog__set">
+        <legend>Capitals</legend>
+        <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Opposite-hand Shift</span><span class="rules-row__hint">A capital counts only when you hold the Shift on the other hand from its letter. A test with it is strict, unless it is assisted, expert or master.</span></span><span class="toggle"><input type="checkbox" name="oppositeShift"><span class="toggle__track"></span></span></label>
       </fieldset>
 
       <fieldset class="rules-dialog__set">
@@ -853,6 +869,9 @@
           tx.textContent = "";
           tx.appendChild(inner);
           tx.appendChild(caret);
+          /* Highlight (data-look "word"): the first word is the current
+             one, and the stylesheet bands the words after it. */
+          if (/(^| )word( |$)/.test(st.getAttribute("data-look") || "")) { var fw = inner.querySelector(".tt-word"); if (fw) fw.classList.add("tt-word--current"); }
           showKb();
           st.setAttribute("data-mode", mode);
           st.setAttribute("data-state", "ready");
@@ -950,9 +969,15 @@
             if (words.length && pool.length > 1 && pool[0] === words[words.length - 1]) { tmp = pool[0]; pool[0] = pool[1]; pool[1] = tmp; }
             for (var m = 0; m < pool.length && words.length < n; m++) words.push(pool[m]);
           }
+          /* British spelling (g): the words it changes, as the page's
+             script spells them (practice-boot.js, testWords). */
+          if (saved.g) {
+            var gb = {{ practiceShell.firstWordsGb | safe }};
+            for (var gi = 0; gi < words.length; gi++) if (Object.prototype.hasOwnProperty.call(gb, words[gi])) words[gi] = gb[words[gi]];
+          }
           /* Every line of a word test, when Settings says so (a). */
           draw(words.join(" "), tape ? "tt-text--tape" : (mode === "words" && saved.a ? "tt-text--full" : ""), "", mode);
-          window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" ") };
+          window.__ttFirst = { mode: mode, lang: set.lang, n: n, text: words.join(" "), gb: !!saved.g };
           listen();
           return;
         }

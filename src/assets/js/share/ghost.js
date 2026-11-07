@@ -38,7 +38,7 @@ import { textHash } from "../engine/replay-store.js";
 import { getActive, testConfig, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { prefsMask } from "./codec.js";
-import { lookTokens, readableAccent } from "../util/text-look.js";
+import { lookTokens, readableAccent, highlightOf } from "../util/text-look.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
@@ -48,7 +48,7 @@ import { ruleWord, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "
 import { cursorLook, applyCursorLook, rendererCursor } from "../util/cursor-look.js";
 import { decodeMods, encodeMods, modsNote, layoutFor } from "../engine/modifiers.js";
 import { createEmulator } from "../engine/layout-emulation.js";
-import { LAYOUT_LIST } from "../engine/layouts.js";
+import { LAYOUT_LIST, fingerForKey } from "../engine/layouts.js";
 import { paintView, startMemory, stopMemory, needsWordMarks } from "../pages/practice-mods.js";
 
 /* Which public piece a `src` names, as the practice page's state names
@@ -267,11 +267,11 @@ export class GhostTest {
       strictSpace: cfg.strictSpace,
     };
     /* The viewer's rule level, kept with the run (engine/test-rules.js). */
-    this.viewerRule = ruleWord({ ...this.viewerPrefs, difficulty: cfg.difficulty });
+    this.viewerRule = ruleWord({ ...this.viewerPrefs, difficulty: cfg.difficulty, oppositeShift: cfg.oppositeShift });
     /* Stop on error, Letter, outranks the two assists that would carry
        the cursor past a wrong letter, as on the practice page
        (practice-boot.js, runConfig). */
-    if (this.viewerPrefs.stopOnError === "letter") {
+    if (this.viewerPrefs.stopOnError === "letter" || cfg.deleteOnError !== "off") {
       this.viewerPrefs.forgiveErrors = false;
       this.viewerPrefs.spaceSkipsWords = false;
     }
@@ -331,7 +331,12 @@ export class GhostTest {
       locale: localeForList(lang),
       autoScroll: prefs.autoScroll !== false,
       physicalKeyboard: () => physicalKeyboardOn(),
-      markWord: prefs.highlightWord === true || needsWordMarks(mods),
+      markWord: highlightOf(prefs.highlightWord) !== "off" || needsWordMarks(mods),
+      /* The viewer's input extras, as on the practice page: these are
+         the viewer's keys (typing-engine.js). */
+      oppositeShift: cfg.oppositeShift,
+      handOf: (ch) => { const f = fingerForKey(ch, this.layout); return f ? f.charAt(0) : null; },
+      deleteOnError: cfg.deleteOnError,
       reportEvery: prefs.reportFrequency || "word",
       adaptive: { onChar: (prev, ch, ok, ms, prev2) => {
         this.model.record(prev, ch, ok, ms, prev2);

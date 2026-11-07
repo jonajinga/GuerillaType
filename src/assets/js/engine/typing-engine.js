@@ -205,6 +205,30 @@ export class TypingEngine {
     this.confidenceMode = opts.confidenceMode === "on" || opts.confidenceMode === "max" ? opts.confidenceMode : "off";
     this.lazyMode = !!opts.lazyMode;
     this.strictSpace = !!opts.strictSpace;
+    /* The input extras (plans/parity.md, sections 6 and 12). Both off
+       unless the page passes them.
+       oppositeShift  a capital letter counts as a wrong key unless it
+                    was typed with the Shift on the other hand from the
+                    letter. `handOf(ch)` answers "L" or "R" from the
+                    layout's finger map (engine/layouts.js), or null for
+                    a letter it cannot place, which is not judged; the
+                    key's Shift side comes from input-capture.js with
+                    each key of a physical keyboard, and a key without
+                    it (a phone's keyboard, the site's own, a replay)
+                    is not judged either. Ignore capitalization turns
+                    it off: a capital that need not be typed is not
+                    judged by its Shift.
+       deleteOnError "off" | "letter" | "word". A wrong key is counted,
+                    then erased: the letter, or the whole word typed so
+                    far, so it must be typed again. The erase is logged
+                    as a backspace, so a replay of the run through a
+                    plain engine paints the same screen. */
+    this.oppositeShift = !!opts.oppositeShift && !this.ignoreCapitalization;
+    this.handOf = typeof opts.handOf === "function" ? opts.handOf : null;
+    this.deleteOnError = opts.deleteOnError === "letter" || opts.deleteOnError === "word" ? opts.deleteOnError : "off";
+    this.wrongShift = 0;
+    this.shiftJudged = 0;
+    this._erasedFlip = 0;
     this.splitAt = floor(opts.splitAt) < 1 ? floor(opts.splitAt) : 0;
     /* timeLimitSec: end a text-bounded mode at a deadline as well
        (a custom word test "limited by time"). The mode keeps its name,
@@ -236,7 +260,7 @@ export class TypingEngine {
     if (opts.hint) this.setHint(opts.hint);
 
     this.capture = !this.capturing ? null : attachInput(this.inputEl, this.host, {
-      onChar: (k, ts) => this.onChar(k, ts),
+      onChar: (k, ts, key) => this.onChar(k, ts, key),
       onBackspace: (word) => this.onBackspace(word),
       onRestart: () => this.restart(),
       onEscape: () => this.escape(),
@@ -356,6 +380,8 @@ export class TypingEngine {
     this.errors = 0;
     this.totalKeystrokes = 0;
     this.correctChars = 0;
+    this.wrongShift = 0;
+    this.shiftJudged = 0;
     this.perWordWpm = [];
     this.lastWordStartTs = 0;
     this.suspect = false;
@@ -380,6 +406,7 @@ export class TypingEngine {
     this._wordsDone = 0;
     this._split = null;
     delete this.host.dataset.failed;
+    delete this.host.dataset.erased;
     this.host.dataset.state = "ready";
     if (this.capturing) setRunning(false);
     this.renderer.setText(this._paragraphs || this.target);
@@ -417,7 +444,10 @@ export class TypingEngine {
     this.renderer.appendText(text);
   }
 
-  onChar(ch, tsRaw) {
+  /* `key` is what input-capture.js knows about the key beyond its
+     character: { shift: "left" | "right" | "both" | "none" | null }
+     for a key of a physical keyboard, undefined otherwise. */
+  onChar(ch, tsRaw, key) {
     const ts = this.now();
     // Auto-advance swaps the text in place the instant a run ends. A
     // trailing keystroke from the previous run (the user's hand is
@@ -548,12 +578,28 @@ export class TypingEngine {
       correct = false;
     }
 
+    /* Opposite-hand Shift: the right capital, typed with the wrong
+       Shift (or with Caps Lock and no Shift), is a wrong key. It is
+       painted and logged as its small letter, so the card, the strip
+       and a replay through a plain engine all see a wrong key there. */
+    let shiftWrong = false;
+    const judged = correct && this.oppositeShift && key && key.shift && ch !== ch.toLowerCase() ? this._shiftWrong(ch, key.shift) : null;
+    if (judged !== null) this.shiftJudged++;
+    if (judged) {
+      shiftWrong = true;
+      correct = false;
+      this.wrongShift++;
+      ch = ch.toLowerCase();
+      const last = this.keylog[this.keylog.length - 1];
+      if (last) last[0] = ch;
+    }
+
     // forgiveErrors: when the typed char is wrong but matches the
     // EXPECTED char one position ahead, treat as a "skipped char" —
     // the user dropped one and continued. Auto-insert a synthetic
     // wrong on the missed position and advance.
     /* strictSpace, second of two: a space is never the forgiven key. */
-    if (!correct && this.forgiveErrors && expected !== undefined && !(this.strictSpace && ch === " ")) {
+    if (!correct && !shiftWrong && this.forgiveErrors && expected !== undefined && !(this.strictSpace && ch === " ")) {
       const next = this.targetArr[this.cursor + 1];
       const matchAhead = next !== undefined && this._same(ch, next);
       if (matchAhead) {
@@ -608,6 +654,7 @@ export class TypingEngine {
     }
 
     // Advance cursor if freedom-allowed or correct.
+    const at = this.cursor;
     if (correct || this.freedom) {
       this.cursor++;
       this.renderer.moveCaretTo(this.cursor);
@@ -616,6 +663,10 @@ export class TypingEngine {
     /* Difficulty and the minimums, judged after the key is painted so
        the card that follows shows the keystroke that ended the run. */
     if (this._judge(correct && !forgave, wordWpm, ts)) return;
+
+    /* Delete on error: the wrong key, counted above, erases itself
+       before anything asks whether the text is done. */
+    if (!correct && this.deleteOnError !== "off") this._eraseError(at, ts);
 
     // Check end conditions. Adaptive mode is bounded (a 60-word session
     // generated from your weak keys); zen mode is endless and only ends
@@ -635,6 +686,42 @@ export class TypingEngine {
     }
 
     this.tickLive();
+  }
+
+  /* Opposite-hand Shift: was this capital typed without the Shift on
+     the other hand from its letter? Null when it is not judged: a letter
+     the layout cannot place. Both Shifts held counts as the right one. */
+  _shiftWrong(ch, side) {
+    const hand = this.handOf ? this.handOf(ch) : null;
+    if (hand !== "L" && hand !== "R") return null;
+    if (side === "both") return false;
+    return side !== (hand === "L" ? "right" : "left");
+  }
+
+  /* Delete on error: take back the wrong key at `at` (the cursor may
+     have moved past it, or waited on it under Stop on error, Letter),
+     or the whole word typed so far. Logged as the backspace a person
+     would have pressed, so the log replays to the same screen; nothing
+     is logged when nothing but the waiting cursor's own letter goes,
+     because a plain backspace there would take a letter typed before. */
+  _eraseError(at, ts) {
+    let to = at;
+    if (this.deleteOnError === "word") while (to > 0 && this.targetArr[to - 1] !== " ") to--;
+    const moved = this.cursor > at;
+    if (moved || to < at) this._klog(this.deleteOnError === "word" ? MARK_WORD_BACKSPACE : MARK_BACKSPACE, ts);
+    this.renderer.setUntyped(at);
+    while (this.cursor > to) {
+      this.cursor--;
+      this.renderer.setUntyped(this.cursor);
+    }
+    if (this.typed.length > to) this.typed.length = to;
+    this.renderer.moveCaretTo(this.cursor);
+    /* A quick flash on the cursor says a key was taken back. Two names
+       for one animation, so a second erase straight after restarts it. */
+    this._erasedFlip = this._erasedFlip === 1 ? 2 : 1;
+    this.host.dataset.erased = String(this._erasedFlip);
+    clearTimeout(this._erasedTimer);
+    this._erasedTimer = setTimeout(() => { delete this.host.dataset.erased; }, 320);
   }
 
   _charsBetweenLastSpace() {
@@ -1028,6 +1115,11 @@ export class TypingEngine {
       wpm: w, raw: r, accuracy: acc, consistency: cons,
       ms, chars: this.totalKeystrokes, correctChars: this.correctChars,
       errors: this.errors, suspect: this.suspect, mode: this.mode,
+      /* Opposite-hand Shift: the capitals typed with the wrong Shift,
+         and the capitals judged, or null when the rule was off. A
+         capital retyped after a wrong one is judged again. */
+      wrongShift: this.oppositeShift ? this.wrongShift : null,
+      shiftJudged: this.oppositeShift ? this.shiftJudged : null,
       duration: Math.round(this.duration / 1000),
       target: this.target, typed: this.typed.map((t) => t ? t.ch : ""),
       perWordWpm: this.perWordWpm.slice(),

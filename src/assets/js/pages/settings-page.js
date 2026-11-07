@@ -84,6 +84,9 @@ const DEFAULTS = {
   "pref-confidenceMode": "off",
   "pref-lazyMode": false,
   "pref-strictSpace": false,
+  "pref-oppositeShift": false,
+  "pref-deleteOnError": "off",
+  "pref-britishSpelling": false,
   "pref-blindMode": false,
   "pref-indicateTypos": "below",
   "pref-quickRestart": "off",
@@ -103,7 +106,7 @@ const DEFAULTS = {
   "pref-capsLockWarning": true,
   "pref-whitespaceMark": "none",
   "pref-smoothLines": false,
-  "pref-highlightWord": false,
+  "pref-highlightWord": "off",
   "pref-flipColors": false,
   "pref-colorfulWords": false,
   "pref-typedEffect": "off",
@@ -210,6 +213,9 @@ const KEYWORDS = {
   "pref-skipPunctuation": "punctuation",
   "pref-lazyMode": "accents diacritics",
   "pref-strictSpace": "space",
+  "pref-oppositeShift": "shift opposite hand capitals uppercase strict left right",
+  "pref-deleteOnError": "delete erase wrong key mistake retype backspace stop on error",
+  "pref-britishSpelling": "british english uk spelling colour organise centre american",
   "pref-quickRestart": "restart tab esc enter quick",
   "pref-hideUI": "focus zen hide toolbar distraction minimal",
   "pref-hideToolbar": "mode bar hide toolbar",
@@ -229,7 +235,7 @@ const KEYWORDS = {
   "pref-paceCaretTag": "pace caret tag",
   "pref-paceRepeat": "pace caret repeat race ghost",
   "pref-smoothLines": "scroll smooth lines slide",
-  "pref-highlightWord": "highlight current word",
+  "pref-highlightWord": "highlight current word next words band ahead",
   "pref-flipColors": "flip invert colors colours",
   "pref-colorfulWords": "color colour accent colorful",
   "pref-typedEffect": "fade glow effect animation",
@@ -965,7 +971,11 @@ function mountPreview() {
     /* How the text looks: the same tokens the practice page puts on its
        stage (util/text-look.js), and the accent colorful words use. */
     const look = [];
-    if (val("pref-highlightWord")) look.push("word");
+    /* Highlight: the current word, and the words after it. */
+    const hl = val("pref-highlightWord");
+    if (hl && hl !== "off") look.push("word");
+    const ahead = { next: "next-one", next2: "next-two", next3: "next-three" }[hl];
+    if (ahead) look.push(ahead);
     if (val("pref-flipColors")) look.push("flip");
     if (val("pref-colorfulWords")) look.push("colorful");
     const fx = val("pref-typedEffect");

@@ -335,7 +335,9 @@ const PLAN = {
   font: { picks: ["font:fira-code", "size:2.4"], fields: { typingFont: "fira-code", fontSize: 2.4 } },
   readouts: { picks: ["ro:speed", "ro:acc", "avg:both", "style:bar"], fields: { showLiveAccuracy: true, showAverage: "both", liveStyle: "bar" }, speed: true },
   keyboard: { picks: ["kb:on", "kbm:react"], fields: { showVirtualKeyboard: true, keyboardMode: "react" } },
-  look: { picks: ["look:highlightWord", "look:flipColors", "look:colorfulWords", "look:smoothLines"], fields: { highlightWord: true, flipColors: true, colorfulWords: true, smoothLines: true } },
+  /* Highlight is a choice (the input extras, plans/parity.md section 12),
+     listed after the switches. */
+  look: { picks: ["look:flipColors", "look:colorfulWords", "look:smoothLines", "hl:current"], fields: { highlightWord: "current", flipColors: true, colorfulWords: true, smoothLines: true } },
   pace: { picks: ["pace:custom", "pace:faster"], fields: { paceCaret: "custom", paceCaretWpm: 65 } },
 };
 const quickWrote = {};
@@ -465,9 +467,9 @@ const quickWrote = {};
     return { theme: card && card.getAttribute("aria-pressed"), themeName: (document.getElementById("settings-theme-name") || {}).textContent, bg: v("pref-background"), dim: v("pref-backgroundDim"), dimRow: !document.getElementById("pref-backgroundDim-row").hidden,
       sound: v("pref-soundTheme"), vol: v("pref-soundVolume"), font: v("pref-typingFont"), size: v("pref-fontSize"), sizeOut: document.getElementById("pref-fontSize-out").textContent,
       speed: c("set-live-wpm"), acc: c("pref-showLiveAccuracy"), avg: v("pref-showAverage"), style: v("pref-liveStyle"), kb: c("pref-showVirtualKeyboard"), kbm: v("pref-keyboardMode"),
-      word: c("pref-highlightWord"), flip: c("pref-flipColors"), colorful: c("pref-colorfulWords"), smooth: c("pref-smoothLines"), pace: v("pref-paceCaret"), paceWpm: v("pref-paceCaretWpm") };
+      word: v("pref-highlightWord"), flip: c("pref-flipColors"), colorful: c("pref-colorfulWords"), smooth: c("pref-smoothLines"), pace: v("pref-paceCaret"), paceWpm: v("pref-paceCaretWpm") };
   });
-  const want = { theme: "true", themeName: "Dark", bg: "twilight", dim: "strong", dimRow: true, sound: "thock", vol: "75", font: "fira-code", size: "2.4", sizeOut: "2.4 rem", speed: true, acc: true, avg: "both", style: "bar", kb: true, kbm: "react", word: true, flip: true, colorful: true, smooth: true, pace: "custom", paceWpm: "65" };
+  const want = { theme: "true", themeName: "Dark", bg: "twilight", dim: "strong", dimRow: true, sound: "thock", vol: "75", font: "fira-code", size: "2.4", sizeOut: "2.4 rem", speed: true, acc: true, avg: "both", style: "bar", kb: true, kbm: "react", word: "current", flip: true, colorful: true, smooth: true, pace: "custom", paceWpm: "65" };
   const off = Object.keys(want).filter((k) => s[k] !== want[k]);
   chk(off.length === 0, "E. Settings shows every change made in Quick settings", off.length ? JSON.stringify(Object.fromEntries(off.map((k) => [k, [s[k], want[k]]]))) : "");
   await ctx.close();
@@ -481,14 +483,14 @@ const quickWrote = {};
   await p.waitForTimeout(400);
   await p.click('.theme-card[data-theme-id="dark"] .theme-card__pick');
   await p.waitForTimeout(300);
-  for (const [id, v] of [["pref-background", "twilight"], ["pref-backgroundDim", "strong"], ["pref-soundTheme", "thock"], ["pref-typingFont", "fira-code"], ["pref-showAverage", "both"], ["pref-liveStyle", "bar"], ["pref-keyboardMode", "react"], ["pref-paceCaret", "custom"]]) {
+  for (const [id, v] of [["pref-background", "twilight"], ["pref-backgroundDim", "strong"], ["pref-soundTheme", "thock"], ["pref-typingFont", "fira-code"], ["pref-showAverage", "both"], ["pref-liveStyle", "bar"], ["pref-keyboardMode", "react"], ["pref-paceCaret", "custom"], ["pref-highlightWord", "current"]]) {
     await p.selectOption("#" + id, v);
   }
   await p.evaluate(() => {
     const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); };
     set("pref-soundVolume", "75"); set("pref-fontSize", "2.4"); set("pref-paceCaretWpm", "65");
   });
-  for (const id of ["set-live-wpm", "pref-showLiveAccuracy", "pref-showVirtualKeyboard", "pref-highlightWord", "pref-flipColors", "pref-colorfulWords", "pref-smoothLines"]) {
+  for (const id of ["set-live-wpm", "pref-showLiveAccuracy", "pref-showVirtualKeyboard", "pref-flipColors", "pref-colorfulWords", "pref-smoothLines"]) {
     await p.evaluate((id) => { const e = document.getElementById(id); if (!e.checked) { e.checked = true; e.dispatchEvent(new Event("change", { bubbles: true })); } }, id);
   }
   await p.waitForTimeout(300);

@@ -37,6 +37,7 @@
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",
     "word-effects": "node scripts/check-word-effects.mjs",
+    "input-extras": "node scripts/check-input-extras.mjs",
     "idioms": "node scripts/check-idioms.mjs",
     "poetry": "node scripts/check-poetry.mjs",
     "quotes": "node scripts/check-quotes.mjs",

@@ -195,7 +195,7 @@ function _practiceVolumeBucket(sessions) {
 }
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
-import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
+import { lookTokens, firstPaintLook, readableAccent, highlightOf } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
@@ -693,6 +693,42 @@ async function loadWordlist(id) {
   return list;
 }
 
+/* British spelling (Settings > Typing test; plans/parity.md, sections 6
+   and 12): the words of an English list, as a word test draws them, in
+   British spelling (colour, organise, centre, travelled). The map is
+   /data/spelling/en-gb.json, built from VarCon by
+   scripts/build-british-spelling.mjs; a word whose spelling depends on
+   its meaning is not in it and stays as it is. Lessons, drills,
+   challenges and every text (books, quotes, poems) keep their own
+   spelling. A test in British spelling is a setup of its own (its
+   extras end in "b", engine/test-rules.js). */
+const isEnglishList = (id) => /^en-/.test(id || "");
+function britishNow() {
+  const pr = ((getActive() || profile).preferences) || {};
+  return pr.britishSpelling === true && isEnglishList(state.language);
+}
+let britishMap = null;
+const britishLists = {};
+async function testWords(id) {
+  const list = await loadWordlist(id);
+  const pr = ((getActive() || profile).preferences) || {};
+  if (pr.britishSpelling !== true || !isEnglishList(id)) return list;
+  if (britishLists[id]) return britishLists[id];
+  if (!britishMap) {
+    /* A map that does not arrive leaves this draw as the list has it,
+       and the next draw asks again. */
+    try {
+      const res = await fetch("/data/spelling/en-gb.json", { cache: "default" });
+      const json = res.ok ? await res.json() : null;
+      if (json && json.words && typeof json.words === "object") britishMap = json.words;
+    } catch { /* below */ }
+    if (!britishMap) return list;
+  }
+  const map = britishMap;
+  britishLists[id] = list.map((w) => (Object.prototype.hasOwnProperty.call(map, w) ? map[w] : w));
+  return britishLists[id];
+}
+
 /* Read the active profile's missedWords map and return a flat array
    of words sorted by recency-weighted miss score. The result is
    skewed toward the worst offenders -- each word appears in the list
@@ -831,6 +867,10 @@ function runConfig() {
      here, not in the engine, so the run's share mask says what the
      engine did and a replay of it agrees. */
   if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
+  /* Delete on error does the same, for the same reason: each assist
+     would leave a mistake behind a key that is there to be typed again
+     (the input extras, plans/parity.md section 6). */
+  if (out.deleteOnError !== "off") { out.forgiveErrors = false; out.spaceSkipsWords = false; }
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
   return out;
@@ -1533,10 +1573,12 @@ async function buildText() {
     const fits = first.mode === state.mode && first.lang === state.language
       && (state.mode !== "words" || first.n === state.words)
       && (state.mode === "zen" || (!x.punctuation && !x.numbers))
+      && !!first.gb === britishNow()
       && !changesWords(state._mods);
     if (fits && typeof first.text === "string" && first.text) {
-      loadWordlist(state.language).catch(() => {});
+      testWords(state.language).catch(() => {});
       adoptedFirst = true;
+      if (state.mode === "time" || state.mode === "words") state._extras = extrasCode({ british: britishNow() });
       return first.text;
     }
   }
@@ -1544,17 +1586,17 @@ async function buildText() {
      (modText, below). */
   if (changesWords(state._mods)) {
     await loadModPools(state._modSet, state._mods);
-    if (state.mode === "time" || state.mode === "words") state._extras = extrasCode(extrasNow());
+    if (state.mode === "time" || state.mode === "words") state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
     if (state.mode === "adaptive") return modText(60, modPicker());
     return modText(state.mode === "words" ? state.words : state.mode === "zen" ? 50 : 80);
   }
-  const list = await loadWordlist(state.language);
+  const list = await testWords(state.language);
   if (state.mode === "adaptive") {
     const picker = buildPicker(list, model);
     return picker.next(60);
   }
   if (state.mode === "zen") return testText(list, 50);
-  state._extras = extrasCode(extrasNow());
+  state._extras = extrasCode({ ...extrasNow(), british: britishNow() });
   /* Every word the test asks for, the list shuffled again once it runs
      out (engine/wordpicker.js, testText). */
   if (state.mode === "words") return decorated(testText(list, state.words));
@@ -1582,7 +1624,7 @@ async function loadModPools(set, ids) {
   const pools = [];
   for (const id of listIds) {
     try {
-      let words = await loadWordlist(id);
+      let words = await testWords(id);
       if (ids.includes("noLetter")) {
         const left = withoutLetter(words, set.letter);
         if (left.length >= 5) words = left;
@@ -1590,7 +1632,7 @@ async function loadModPools(set, ids) {
       pools.push({ id, words });
     } catch (err) { console.warn("[modifiers] list", id, err); }
   }
-  if (!pools.length) pools.push({ id: state.language, words: await loadWordlist(state.language) });
+  if (!pools.length) pools.push({ id: state.language, words: await testWords(state.language) });
   const codes = [...new Set(pools.map((p) => langCode(p.id)).filter((c) => c && !filterSets[c]))];
   if (codes.length && makesNewWords(ids)) {
     try {
@@ -1810,7 +1852,7 @@ function startEngine(target) {
     indicateTypos: rc.indicateTypos,
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
-    markWord: (profile.preferences || {}).highlightWord === true || needsWordMarks(modIds),
+    markWord: highlightOf((profile.preferences || {}).highlightWord) !== "off" || needsWordMarks(modIds),
     /* Settings > Live numbers > Update speed and accuracy every: word,
        line or page. Read fresh, as each run starts. */
     reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
@@ -1830,6 +1872,14 @@ function startEngine(target) {
     wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
     spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
+    /* The input extras (plans/parity.md, section 6): a capital typed
+       with the wrong Shift is a wrong key, judged by the hand the
+       layout's finger map gives its letter (the layout being typed in,
+       the emulated one included, and the cycled one under the layouts
+       modifier); and a wrong key that erases itself. */
+    oppositeShift: rc.oppositeShift,
+    handOf: shiftHand,
+    deleteOnError: rc.deleteOnError,
     // Read fresh so the Settings switch applies on the next boot without a reload.
     autoScroll: ((getActive() || {}).preferences || {}).autoScroll !== false,
     /* A function, not a boolean: the engine outlives a trip to
@@ -3435,6 +3485,10 @@ function renderResults(r) {
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
     : meta.newQuoteBest ? `A new best on this quote: ${shownWhole(r.wpm)} wpm.`
       : meta.quoteBest ? `Your best on this quote: ${Math.round(meta.quoteBest)} wpm.` : "";
+  /* Opposite-hand Shift: how many capitals used the wrong Shift, of
+     those judged (typing-engine.js). Nothing when the rule was off or
+     the run had no capital to judge. */
+  const shiftLine = shiftLineFor(r);
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -3607,6 +3661,7 @@ function renderResults(r) {
       ${segLine}
     </div>
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
+    ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ""}
     <div class="results__chart" id="results-speed"></div>
@@ -3771,6 +3826,16 @@ function renderResults(r) {
    · English 1k · punctuation · assisted"), anything else by what it
    is, with the rules when they are not standard. A list is named as
    the word list picker names it. */
+/* Opposite-hand Shift on the card: "2 of 9 capitals used the wrong
+   Shift." Counted by the engine; nothing to say when it judged none. */
+function shiftLineFor(r) {
+  const n = Number(r && r.shiftJudged) || 0;
+  if (!n) return "";
+  const w = Math.min(n, Number(r.wrongShift) || 0);
+  if (n === 1) return w ? "The one capital used the wrong Shift." : "The one capital used the Shift on the other hand.";
+  if (!w) return `All ${n.toLocaleString("en-US")} capitals used the Shift on the other hand.`;
+  return `${w.toLocaleString("en-US")} of ${n.toLocaleString("en-US")} capitals used the wrong Shift.`;
+}
 function setupLineFor(r) {
   const line = setupLinePlain(r);
   /* "with backward, mirrored": the run's test modifiers. */
@@ -4057,6 +4122,14 @@ let cycle = null;
 let cycleRuns = 0;
 const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
 function runLayout() { return (cycle && cycle.layout) || state.layout || "qwerty"; }
+/* Opposite-hand Shift (typing-engine.js): the hand a letter is typed
+   with, "L" or "R", from the finger map of the layout being typed now
+   (engine/layouts.js, the map the on-screen keyboard and emulation
+   read), or null for a letter the layout does not have. */
+function shiftHand(ch) {
+  const f = fingerForKey(ch, runLayout());
+  return f ? f.charAt(0) : null;
+}
 function startCycle(ids) {
   if (!ids.includes("layouts")) { cycle = null; return; }
   const set = state._modSet || makeSet([]);
@@ -4229,7 +4302,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.g;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -4787,7 +4860,8 @@ function fillRules() {
   for (const k of ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalization", "skipPunctuation"]) box(k, pr[k]);
   box("lazyMode", cfg.lazyMode);
   box("strictSpace", cfg.strictSpace);
-  for (const [name, value] of [["difficulty", cfg.difficulty], ["stopOnError", cfg.stopOnError], ["confidenceMode", cfg.confidenceMode]]) {
+  box("oppositeShift", cfg.oppositeShift);
+  for (const [name, value] of [["difficulty", cfg.difficulty], ["stopOnError", cfg.stopOnError], ["confidenceMode", cfg.confidenceMode], ["deleteOnError", cfg.deleteOnError]]) {
     for (const r of rulesForm.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value;
   }
   for (const k of Object.keys(RULE_FLOORS)) {

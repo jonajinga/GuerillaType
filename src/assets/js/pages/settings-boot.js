@@ -12,7 +12,7 @@ import { syncModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
-import { firstPaintLook } from "../util/text-look.js";
+import { firstPaintLook, highlightOf } from "../util/text-look.js";
 import { firstPaintCursor } from "../util/cursor-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
@@ -244,6 +244,8 @@ async function setUp() {
     /* Test behaviour card. */
     "lazyMode", "strictSpace", "blindMode",
     "ignoreCapitalization", "skipPunctuation",
+    /* The input extras (plans/parity.md, section 6), off by default. */
+    "oppositeShift", "britishSpelling",
     "layoutEmulate",   // M7b: type through the selected layout's key map
     "showVirtualKeyboard", "keyboardFingerColors",
     "mobileKeyboard",
@@ -259,8 +261,9 @@ async function setUp() {
     /* Follow my system (theme-auto.js). Off until turned on. */
     "themeFollowSystem",
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
-    /* How the text looks (util/text-look.js), every one off by default. */
-    "smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines",
+    /* How the text looks (util/text-look.js), every one off by default.
+       Highlight is a choice now, with the selects below. */
+    "smoothLines", "flipColors", "colorfulWords", "showAllLines",
     /* The cursor (util/cursor-look.js), every one off by default. */
     "cursorLetter", "cursorShowsErrors", "cursorTrail",
   ];
@@ -269,6 +272,8 @@ async function setUp() {
     "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
     /* Test behaviour card. */
     "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
+    /* Delete on error: off, the letter, or the word (typing-engine.js). */
+    "deleteOnError",
     /* What a screen reader hears during a test (a11y/test-reader.js). */
     "readAloud",
     /* Random theme after each run (theme-auto.js): "off" until chosen. */
@@ -282,8 +287,8 @@ async function setUp() {
     /* The tag a "best among runs with a tag" pace cursor measures. */
     "paceCaretTag",
     /* How the text looks: the effect on each typed letter, and on each
-       finished word. */
-    "typedEffect", "wordEffect",
+       finished word, and how many words are highlighted. */
+    "typedEffect", "wordEffect", "highlightWord",
     /* What the on-screen keyboard lights (viz/live-keyboard.js). */
     "keyboardMode",
     /* The cursor's color, blink, thickness and height, and the pace
@@ -330,6 +335,10 @@ async function setUp() {
     const vol = document.getElementById("pref-soundVolume");
     /* 0 is a volume (silence), not a missing one. */
     if (vol) vol.value = Math.round((typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5) * 100);
+    /* Highlight was a switch: a profile's true is the current word
+       (util/text-look.js highlightOf). */
+    const hlSel = document.getElementById("pref-highlightWord");
+    if (hlSel) hlSel.value = highlightOf(prefs.highlightWord);
     const tc = testConfig(p);
     /* blindMode can also arrive from the old settings.blindMode flag. */
     const blind = document.getElementById("pref-blindMode");
@@ -396,13 +405,15 @@ async function setUp() {
       localStorage.setItem(KEY, json);
     } catch {}
   }
-  const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm"];
+  const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm", "g"];
   ["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard",
     /* The readouts above the text and the bar, which decide the room
        above the text on a narrow screen. */
     "showLiveAccuracy", "showLiveBurst", "timerStyle", "liveStyle", "showAverage", "hideUI", "hideToolbar", "keyboardFingerColors",
     /* The cursor, which the first paint draws. */
-    "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight", "cursorLetter", "tapeMargin"].forEach((k) => {
+    "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight", "cursorLetter", "tapeMargin",
+    /* British spelling, which the first paint's words follow. */
+    "britishSpelling"].forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (el) el.addEventListener("change", () => setTimeout(patchFirstTest, 0));
   });
