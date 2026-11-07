@@ -10,10 +10,11 @@
    resume spot uses (engine/resume-spot.js, sliceTarget), so the two
    pages cannot disagree about where a paragraph starts.
 
-   No DOM here, and nothing but piece-target.js and book-structure.js:
-   scripts/check-read-mode.mjs imports this in node. */
+   No DOM here, and nothing but piece-target.js, book-structure.js and
+   moral-credit.js: scripts/check-read-mode.mjs imports this in node. */
 
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
+import { moralCredit } from "../engine/moral-credit.js";
 import { PARAS_PER_PAGE, pageStarts, pageOf, isCustomBookSlug } from "../engine/book-structure.js";
 
 /* The target the practice page types for an item opened by its id
@@ -87,7 +88,9 @@ export function itemDoc(kind, item, target) {
     doc.unit = "stanza";
   } else if (kind === "parable") {
     doc.title = item.title || "";
-    doc.byline = by(workName(item.source));
+    /* A moral that is not the text's own edition's is credited on the
+       same line as the work. */
+    doc.byline = by(workName(item.source), moralCredit(item));
     doc.paras = proseParas(t);
     /* The moral is the last element of the target when there is one. */
     if (item.moral && Array.isArray(t)) for (const p of doc.paras) if (p.el === t.length - 1) p.cls = "moral";

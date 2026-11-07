@@ -17,6 +17,7 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
+import { moralCredit, SITE_MORAL } from "../engine/moral-credit.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
@@ -1428,6 +1429,8 @@ async function buildText() {
           // The moral is rendered as its own centered paragraph by
           // .tt-text[data-kind="parable"] .tt-paragraph:last-child.
           moral: item.moral || null,
+          // Whose moral it is, when not the text's own edition's.
+          moralSource: item.moralSource || null,
         };
         state._customTitle = item.title;
         // Two paragraphs when there is a moral -- the renderer turns
@@ -2988,6 +2991,7 @@ async function applyAdvance(action) {
         meta: {
           kind, sourceId: next.id || null, title: next.title || null, author: next.author || null,
           year: next.year || null, source: next.source || null, meaning: next.meaning || null, moral: next.moral || null,
+          moralSource: next.moralSource || null,
         },
       });
       if (!item || !item.id) return false;
@@ -3324,6 +3328,11 @@ function captionParts() {
     return [
       ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
       ["tt-attribution__source", sourceLine(meta)],
+      /* A parable's moral that is not its edition's own says whose it
+         is, as the source does (the early paint in typing-shell.njk
+         says the same). */
+      ["tt-attribution__moral", meta.moralSource && meta.moralSource !== SITE_MORAL && meta.moral
+        ? `Moral from <cite class="work">${esc(meta.moralSource)}</cite>` : esc(moralCredit(meta))],
       ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
     ];
   }

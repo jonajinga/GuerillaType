@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Every fable has its moral (2026-11-07)
+
+- All 287 fables now end with a moral. 91 already had their own edition's; 119 now take the moral another public-domain edition prints for the same fable (Townsend, The Aesop for Children, Lovell's revised version of 1884, Jacobs, Thomas James), and 77, which no edition gives a moral, have a short lesson written for the site.
+- A moral that is not the text's own edition's says whose it is, quietly, as the source does: under the moral on the fable's page, beside the source under the text on the practice page, beside it in the reader and on a shared run, and in brackets after "Moral" on the link-preview card. A lesson written for the site says so.
+- The moral is typed after the story, as the morals already were.
+
 ## Text and controls on one edge (2026-11-07)
 
 - Every page now lines up on one column. On the practice page, the way back, the title, "Click or press a key to start", the readouts, the first letter of the text, the caption and the word list's credit start on the same edge, and the bar's last icon ends on the text's other edge. Beside a book page, a poem, a parable or an idiom, that edge is where the text in the box starts, so the box's border sits just outside it.

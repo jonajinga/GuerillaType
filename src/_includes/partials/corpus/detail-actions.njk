@@ -4,7 +4,7 @@
 
    Expects these variables, set by the including template:
      ITEM      a dict: { kind, id, title, text, author, year, source,
-                         meaning, moral, saveTitle }
+                         meaning, moral, moralSource, saveTitle }
      typeHref  the practice deep link for this item
      shareTitle, shareText   what the Share sheet offers
 
@@ -138,6 +138,7 @@
             sourceYear: ITEM.sourceYear || null,
             meaning: ITEM.meaning || null,
             moral: ITEM.moral || null,
+            moralSource: ITEM.moralSource || null,
           },
         });
         toast(`Saved "${ITEM.saveTitle || ITEM.title || ITEM.id}" to your texts.`);

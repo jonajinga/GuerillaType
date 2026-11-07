@@ -22,7 +22,7 @@ All five were published in the United States, or first published, before 1931, s
 
 ## How a text is written down
 
-Plain ASCII, as every parable already was, by print conventions only: the transcriber's `_italics_` marks are dropped; the ligature Æ is written Ae (AE in capitals); curly quotes are straight; line breaks and runs of spaces are one space. Paragraphs are joined with one space, as the typing page types a parable as one block, then its moral. A moral is kept only where the edition sets it on its own line; none is invented. The spelling is the edition's (Vernon Jones is British, "neighbours"; Project Gutenberg's Townsend has "Traveler").
+Plain ASCII, as every parable already was, by print conventions only: the transcriber's `_italics_` marks are dropped; the ligature Æ is written Ae (AE in capitals); curly quotes are straight; line breaks and runs of spaces are one space. Paragraphs are joined with one space, as the typing page types a parable as one block, then its moral. A moral is kept only where the edition sets it on its own line; none is invented. (Since 7 November every fable has a moral: one its edition does not print is borrowed from another edition or written for the site, and marked so. See notes/fable-morals.md.) The spelling is the edition's (Vernon Jones is British, "neighbours"; Project Gutenberg's Townsend has "Traveler").
 
 Two changes go beyond that, both print conventions:
 

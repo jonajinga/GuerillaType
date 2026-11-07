@@ -4,14 +4,16 @@
    Each parable is a whole fable as its edition prints it, and carries
    `source` (the edition) and `sourceRef` (where in it to check the
    text); scripts/import-aesop-parables.mjs writes the file and
-   scripts/check-parables.mjs holds every text to its edition. A
-   `moral` is there only where the edition sets one on its own line,
-   about a third of them. The template treats it as optional and the
-   practice page appends it as a second paragraph only when it exists,
-   so nothing here invents one. */
+   scripts/check-parables.mjs holds every text to its edition. Every
+   parable has a `moral`: its own edition's where it sets one on its own
+   line, else another edition's or one written for the site, marked by
+   `moralSource` (scripts/lib/aesop-editions.mjs). `moralCredit` is the
+   line the page shows for a moral that is not the text's own, from the
+   same helper the practice page and the reader use. */
 
 import fs from "node:fs";
 import path from "node:path";
+import { moralCredit } from "../assets/js/engine/moral-credit.js";
 
 const FILE = path.resolve("src/data/parables.json");
 
@@ -27,4 +29,4 @@ function load() {
 
 export default load()
   .filter((it) => it && it.id && it.text)
-  .map((it) => ({ ...it, permalink: `/parables/${it.id}/` }));
+  .map((it) => ({ ...it, moralCredit: moralCredit(it), permalink: `/parables/${it.id}/` }));

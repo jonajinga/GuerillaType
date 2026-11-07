@@ -37,6 +37,7 @@ import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 import { localeForList } from "../engine/case-fold.js";
+import { moralCredit } from "../engine/moral-credit.js";
 /* targetFromPiece and runMsFor moved to share/run-link.js, which the
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
@@ -184,6 +185,8 @@ async function paintText(model, fragText) {
   if (piece.meaning) bits.push(piece.meaning);
   const by = [piece.author, piece.year, piece.source].filter(Boolean).join(" · ");
   if (by) bits.push(by);
+  const moralBy = moralCredit(piece);
+  if (moralBy) bits.push(moralBy);
   if (!bits.length) return "";
 
   box.textContent = bits.join("\n\n");

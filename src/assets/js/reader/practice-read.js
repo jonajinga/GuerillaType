@@ -83,6 +83,7 @@ export async function openRead(ctx) {
     source: ctx.meta && ctx.meta.source,
     meaning: ctx.meta && ctx.meta.meaning,
     moral: ctx.meta && ctx.meta.moral,
+    moralSource: ctx.meta && ctx.meta.moralSource,
   };
   const doc = itemDoc(kind, item, ctx.full);
   /* The title is already above, in the page's own title row. */
