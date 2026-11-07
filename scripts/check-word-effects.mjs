@@ -294,12 +294,14 @@ console.log("G. The setting");
   chk(/Finished words/.test(label || ""), "G. labeled", label);
   chk(await page.evaluate(() => !document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed")), "G. not marked changed at its default");
   await page.selectOption("#pref-wordEffect", "burn");
-  await page.waitForTimeout(80);
+  /* Until the row says it changed (the page marks it once the choice is
+     saved), not a fixed 80 ms: under load the save came later. */
+  await page.waitForFunction(() => document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed"), null, { timeout: 5000 }).catch(() => {});
   const prof = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
   chk(prof.preferences.wordEffect === "burn" && prof.preferencesAt.wordEffect, "G. the choice is saved and stamped for sync");
   chk(await page.evaluate(() => document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed")), "G. and marked changed");
   await page.fill("#settings-search", "explode");
-  await page.waitForTimeout(250);
+  await page.waitForFunction(() => /match/.test((document.getElementById("settings-search-status") || {}).textContent || ""), null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => !document.getElementById("pref-wordEffect").closest("[data-settings-hidden]")), "G. searching \"explode\" finds it");
   await page.fill("#settings-search", "");
   const kept = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); const m = await import("/assets/js/profiles.js"); return { preset: s.capturePreset(m.getActive(), "time-30", false, new Date().toISOString()).preferences.wordEffect, file: m.settingsFile().preferences.wordEffect }; });

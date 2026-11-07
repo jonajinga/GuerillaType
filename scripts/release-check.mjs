@@ -25,7 +25,10 @@
  *  1. Two builds at once. _site is the normal build WITH every link-preview
  *     card, drawn through a card cache (OG_CACHE=.cache/og-cards, see
  *     scripts/gen-og-images.mjs), so only cards whose inputs changed are
- *     drawn. The accounts-on build (GT_ACCOUNTS=1) is built in a copy of
+ *     drawn. Both builds look pages up in a minifier cache
+ *     (HTML_MIN_CACHE=.cache/html-min, scripts/lib/html-min-cache.mjs):
+ *     minifying was three quarters of a build, and an unchanged page
+ *     comes out the same bytes. The accounts-on build (GT_ACCOUNTS=1) is built in a copy of
  *     the tree under .cache/release-check/accounts, so both builds sit on
  *     disk together and both sets of gates run side by side. Before, there
  *     were six builds: one without cards, four accounts-on builds (one per
@@ -402,16 +405,17 @@ try {
 
   /* 1. builds, side by side */
   const onEnv = { GT_ACCOUNTS: "1", GT_API_ORIGIN: `http://localhost:${PORT_API}`, OG_SKIP: "1" };
+  const HTML_CACHE = join(ROOT, ".cache", "html-min");
   let offBuilt = Promise.resolve(), onBuilt = Promise.resolve();
   if (!NO_BUILD) {
-    if (needOff) offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", OG_SKIP: "", GT_ACCOUNTS: "", GT_API_ORIGIN: "" }, "site");
+    if (needOff) offBuilt = build(ROOT, { OG_CACHE: ".cache/og-cards", HTML_MIN_CACHE: HTML_CACHE, OG_SKIP: "", GT_ACCOUNTS: "", GT_API_ORIGIN: "" }, "site");
     if (needOn) {
       const t = Date.now();
       syncTree(ROOT, MIRROR);
       linkModules("node_modules");
       linkModules(join("workers", "api", "node_modules"));
       stamp(`accounts copy of the tree: up to date in ${clock(Date.now() - t)}`);
-      onBuilt = build(MIRROR, onEnv, "accounts");
+      onBuilt = build(MIRROR, { ...onEnv, HTML_MIN_CACHE: HTML_CACHE }, "accounts");
     }
   } else {
     if (needOn && !existsSync(join(MIRROR, "_site", "index.html"))) throw new Error("--no-build, but there is no accounts build yet. Run once without it.");
