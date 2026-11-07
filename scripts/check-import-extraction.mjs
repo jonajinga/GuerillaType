@@ -13,7 +13,10 @@
        across lines;
      - a figure group (12 500) that typesetting sets with a figure
        space rather than a real one;
-     - em dashes and curly quotes, which must come back as ASCII.
+     - em dashes and curly quotes, which come back as the book set them
+       and are typed with the plain keys (engine/plain-keys.js; the
+       owner's decision of November 7, 2026). The word comparison reads
+       them as their plain keys, an em dash as the "--" the fixture has.
 
    The generators below inject the typographic forms a real book has --
    em dash, curly quotes, no-break space, figure space, a soft hyphen
@@ -74,8 +77,10 @@ const words = (s) => s.replace(/\s+/g, " ").trim().split(" ");
 
 /* Compare word sequences and report the FIRST divergence, with context.
    A boolean alone tells you nothing about a 250-word text. */
+/* A dash and a curly quote read as the keys that type them. */
+const plain = (s) => String(s).replace(/\u2014/g, "--").replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, "\"");
 function diffWords(got, want, label) {
-  const a = words(got), b = words(want);
+  const a = words(plain(got)), b = words(want);
   if (a.length === b.length && a.every((w, i) => w === b[i])) {
     chk(true, label + ` (${b.length} words, exact)`);
     return;
@@ -223,11 +228,13 @@ async function importAndRead(page, name, mimeType, buffer) {
   return { stored: segments.join(" "), target };
 }
 
-/* Everything the user must actually press must exist on a keyboard. */
+/* Everything the user must actually press must exist on a keyboard, or
+   be a dash or curly quote its plain key types. */
+const PLAIN_KEYED = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\u2E3A\u2E3B\u2018\u2019\u201C\u201D";
 function assertTypeable(target, label) {
   const stray = [...new Set([...target].filter((c) => {
     const cp = c.codePointAt(0);
-    return cp !== 10 && (cp < 32 || cp > 126);
+    return cp !== 10 && (cp < 32 || cp > 126) && !PLAIN_KEYED.includes(c);
   }))];
   chk(stray.length === 0, `${label}: every character on the typing surface is typeable`,
     stray.length ? stray.map((c) => "U+" + c.codePointAt(0).toString(16).toUpperCase()).join(",") : "");

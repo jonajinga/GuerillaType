@@ -4,8 +4,7 @@
     "text": "kick the bucket",
     "meaning": "die",
     "tags": [
-      "death",
-      "old-english"
+      "death"
     ]
   },
   {
@@ -60,16 +59,16 @@
   },
   {
     "id": "id-cake-eat",
-    "text": "you can't have your cake and eat it too",
-    "meaning": "you can't enjoy two desirable but mutually exclusive things",
+    "text": "you can’t have your cake and eat it too",
+    "meaning": "you can’t enjoy two desirable but mutually exclusive things",
     "tags": [
       "choice"
     ]
   },
   {
     "id": "id-eggs-basket",
-    "text": "don't put all your eggs in one basket",
-    "meaning": "don't risk everything on a single venture",
+    "text": "don’t put all your eggs in one basket",
+    "meaning": "don’t risk everything on a single venture",
     "tags": [
       "risk",
       "caution",
@@ -111,7 +110,7 @@
   {
     "id": "id-ball-court",
     "text": "the ball is in your court",
-    "meaning": "it's your turn to make a decision",
+    "meaning": "it’s your turn to make a decision",
     "tags": [
       "responsibility",
       "decision",
@@ -162,8 +161,8 @@
   },
   {
     "id": "id-judge-cover",
-    "text": "don't judge a book by its cover",
-    "meaning": "don't form opinions based on appearance alone",
+    "text": "don’t judge a book by its cover",
+    "meaning": "don’t form opinions based on appearance alone",
     "tags": [
       "wisdom"
     ]
@@ -221,15 +220,15 @@
   },
   {
     "id": "id-blood-stone",
-    "text": "you can't get blood from a stone",
-    "meaning": "you can't extract what isn't there",
+    "text": "you can’t get blood from a stone",
+    "meaning": "you can’t extract what isn’t there",
     "tags": [
       "futility"
     ]
   },
   {
     "id": "id-rome-day",
-    "text": "Rome wasn't built in a day",
+    "text": "Rome wasn’t built in a day",
     "meaning": "great work takes time",
     "tags": [
       "patience"
@@ -254,14 +253,14 @@
   {
     "id": "id-burn-bridges",
     "text": "burn your bridges",
-    "meaning": "destroy a relationship or option so it can't be returned to",
+    "meaning": "destroy a relationship or option so it can’t be returned to",
     "tags": [
       "finality"
     ]
   },
   {
     "id": "id-pull-leg",
-    "text": "pull someone's leg",
+    "text": "pull someone’s leg",
     "meaning": "tease or joke with someone",
     "tags": [
       "humor"
@@ -409,8 +408,8 @@
   },
   {
     "id": "id-cry-spilt-milk",
-    "text": "don't cry over spilt milk",
-    "meaning": "don't waste effort regretting what can't be undone",
+    "text": "don’t cry over spilt milk",
+    "meaning": "don’t waste effort regretting what can’t be undone",
     "tags": [
       "regret"
     ]
@@ -444,7 +443,7 @@
   {
     "id": "id-face-music",
     "text": "face the music",
-    "meaning": "accept the consequences of one's actions",
+    "meaning": "accept the consequences of one’s actions",
     "tags": [
       "responsibility",
       "consequence"
@@ -477,8 +476,8 @@
   },
   {
     "id": "id-gift-horse",
-    "text": "don't look a gift horse in the mouth",
-    "meaning": "don't criticize a gift",
+    "text": "don’t look a gift horse in the mouth",
+    "meaning": "don’t criticize a gift",
     "tags": [
       "gratitude"
     ]
@@ -552,7 +551,7 @@
   {
     "id": "id-last-straw",
     "text": "the last straw",
-    "meaning": "the final problem in a series that breaks one's patience",
+    "meaning": "the final problem in a series that breaks one’s patience",
     "tags": [
       "patience"
     ]
@@ -698,7 +697,7 @@
   },
   {
     "id": "id-snail-pace",
-    "text": "at a snail's pace",
+    "text": "at a snail’s pace",
     "meaning": "extremely slowly",
     "tags": [
       "slowness"
@@ -739,7 +738,7 @@
   },
   {
     "id": "id-twist-arm",
-    "text": "twist someone's arm",
+    "text": "twist someone’s arm",
     "meaning": "pressure someone into doing something they are reluctant to do",
     "tags": [
       "persuasion"
@@ -863,7 +862,7 @@
   },
   {
     "id": "id-method-madness",
-    "text": "there's a method to my madness",
+    "text": "there’s a method to my madness",
     "meaning": "an apparently strange behavior actually has a reason",
     "tags": [
       "reason"
@@ -903,7 +902,7 @@
   },
   {
     "id": "id-water-off-duck",
-    "text": "like water off a duck's back",
+    "text": "like water off a duck’s back",
     "meaning": "criticism that has no effect on someone",
     "tags": [
       "resilience"
@@ -1005,7 +1004,7 @@
   },
   {
     "id": "id-burst-bubble",
-    "text": "burst someone's bubble",
+    "text": "burst someone’s bubble",
     "meaning": "bring back to harsh reality",
     "tags": [
       "disillusion"
@@ -1160,7 +1159,7 @@
   },
   {
     "id": "id-get-goat",
-    "text": "get someone's goat",
+    "text": "get someone’s goat",
     "meaning": "annoy or irritate them",
     "tags": [
       "annoyance"
@@ -1209,7 +1208,7 @@
   },
   {
     "id": "id-horse-mouth",
-    "text": "straight from the horse's mouth",
+    "text": "straight from the horse’s mouth",
     "meaning": "directly from the original source",
     "tags": [
       "truth",
@@ -1364,7 +1363,7 @@
   },
   {
     "id": "id-rain-parade",
-    "text": "rain on someone's parade",
+    "text": "rain on someone’s parade",
     "meaning": "spoil their plans or mood",
     "tags": [
       "disappointment"
@@ -1516,7 +1515,7 @@
   },
   {
     "id": "id-skin-teeth",
-    "text": "by the skin of one's teeth",
+    "text": "by the skin of one’s teeth",
     "meaning": "just barely; by a narrow margin",
     "tags": [
       "narrow",
@@ -1736,8 +1735,8 @@
   },
   {
     "id": "id-cooking-gas",
-    "text": "now you're cooking with gas",
-    "meaning": "now you're doing it well",
+    "text": "now you’re cooking with gas",
+    "meaning": "now you’re doing it well",
     "tags": [
       "progress"
     ]
@@ -1899,7 +1898,7 @@
   {
     "id": "id-fly-handle",
     "text": "fly off the handle",
-    "meaning": "lose one's temper suddenly",
+    "meaning": "lose one’s temper suddenly",
     "tags": [
       "anger"
     ]
@@ -2011,7 +2010,7 @@
   },
   {
     "id": "id-ill-wind",
-    "text": "it's an ill wind that blows nobody any good",
+    "text": "it’s an ill wind that blows nobody any good",
     "meaning": "a misfortune that benefits someone",
     "tags": [
       "fortune"
@@ -2019,7 +2018,7 @@
   },
   {
     "id": "id-in-cards",
-    "text": "it's in the cards",
+    "text": "it’s in the cards",
     "meaning": "it is destined to happen",
     "tags": [
       "destiny"
@@ -2115,7 +2114,7 @@
   },
   {
     "id": "id-lion-share",
-    "text": "the lion's share",
+    "text": "the lion’s share",
     "meaning": "the largest portion",
     "tags": [
       "portion"
@@ -2204,8 +2203,8 @@
   },
   {
     "id": "id-not-rocket",
-    "text": "it's not rocket science",
-    "meaning": "it's not difficult",
+    "text": "it’s not rocket science",
+    "meaning": "it’s not difficult",
     "tags": [
       "simplicity"
     ]
@@ -2365,7 +2364,7 @@
   {
     "id": "id-sleeping-dog",
     "text": "let sleeping dogs lie",
-    "meaning": "leave a problem alone if it's not causing trouble",
+    "meaning": "leave a problem alone if it’s not causing trouble",
     "tags": [
       "caution"
     ]
@@ -2396,8 +2395,8 @@
   },
   {
     "id": "id-steal-thunder",
-    "text": "steal someone's thunder",
-    "meaning": "take credit for or attention from someone else's accomplishment",
+    "text": "steal someone’s thunder",
+    "meaning": "take credit for or attention from someone else’s accomplishment",
     "tags": [
       "credit"
     ]
@@ -2748,7 +2747,7 @@
   },
   {
     "id": "id-wits-end",
-    "text": "at my wit's end",
+    "text": "at my wit’s end",
     "meaning": "completely out of ideas",
     "tags": [
       "frustration"
@@ -2756,7 +2755,7 @@
   },
   {
     "id": "id-wolf-clothing",
-    "text": "a wolf in sheep's clothing",
+    "text": "a wolf in sheep’s clothing",
     "meaning": "a dangerous person disguised as harmless",
     "tags": [
       "deception"
@@ -2829,15 +2828,15 @@
   {
     "id": "id-all-bark",
     "text": "all bark and no bite",
-    "meaning": "someone who threatens but doesn't act",
+    "meaning": "someone who threatens but doesn’t act",
     "tags": [
       "threat"
     ]
   },
   {
     "id": "id-all-ears",
-    "text": "I'm all ears",
-    "meaning": "I'm fully attentive",
+    "text": "I’m all ears",
+    "meaning": "I’m fully attentive",
     "tags": [
       "listening"
     ]
@@ -3498,7 +3497,7 @@
   {
     "id": "id-fish-fowl",
     "text": "neither fish nor fowl",
-    "meaning": "doesn't fit any category",
+    "meaning": "doesn’t fit any category",
     "tags": [
       "category"
     ]
@@ -3635,7 +3634,7 @@
   },
   {
     "id": "id-devils-advocate",
-    "text": "play devil's advocate",
+    "text": "play devil’s advocate",
     "meaning": "one who argues an opposing position for the sake of debate",
     "tags": [
       "argument"
@@ -3643,8 +3642,8 @@
   },
   {
     "id": "id-dont-count-your-chickens-before-they-hatch",
-    "text": "don't count your chickens before they hatch",
-    "meaning": "don't assume success before it actually happens",
+    "text": "don’t count your chickens before they hatch",
+    "meaning": "don’t assume success before it actually happens",
     "tags": [
       "caution",
       "prudence"
@@ -3693,7 +3692,7 @@
   {
     "id": "id-give-the-benefit-of-the-doubt",
     "text": "give the benefit of the doubt",
-    "meaning": "believe someone's account, even if it's questionable",
+    "meaning": "believe someone’s account, even if it’s questionable",
     "tags": [
       "trust"
     ]
@@ -3886,7 +3885,7 @@
   {
     "id": "id-turn-over-a-new-leaf",
     "text": "turn over a new leaf",
-    "meaning": "start fresh, change one's behavior",
+    "meaning": "start fresh, change one’s behavior",
     "tags": [
       "change"
     ]
@@ -3925,7 +3924,7 @@
   },
   {
     "id": "id-where-theres-a-will-theres-a-way",
-    "text": "where there's a will, there's a way",
+    "text": "where there’s a will, there’s a way",
     "meaning": "determination overcomes obstacles",
     "tags": [
       "determination"
@@ -3949,7 +3948,7 @@
   },
   {
     "id": "id-you-cant-judge-a-book-by-its-cover",
-    "text": "you can't judge a book by its cover",
+    "text": "you can’t judge a book by its cover",
     "meaning": "appearances can be deceiving",
     "tags": [
       "appearance"
@@ -3992,7 +3991,7 @@
   {
     "id": "id-beat-a-dead-horse",
     "text": "beat a dead horse",
-    "meaning": "continue an effort that's already failed",
+    "meaning": "continue an effort that’s already failed",
     "tags": [
       "futility"
     ]
@@ -4015,7 +4014,7 @@
   },
   {
     "id": "id-birds-eye-view",
-    "text": "a bird's-eye view",
+    "text": "a bird’s-eye view",
     "meaning": "an overview from above",
     "tags": [
       "perspective"
@@ -4071,7 +4070,7 @@
   },
   {
     "id": "id-dance-to-someones-tune",
-    "text": "dance to someone's tune",
+    "text": "dance to someone’s tune",
     "meaning": "do whatever someone says",
     "tags": [
       "compliance"
@@ -4298,7 +4297,7 @@
   {
     "id": "id-live-and-let-live",
     "text": "live and let live",
-    "meaning": "tolerate others' lifestyles",
+    "meaning": "tolerate others’ lifestyles",
     "tags": [
       "tolerance"
     ]
@@ -4329,7 +4328,7 @@
   },
   {
     "id": "id-money-doesnt-grow-on-trees",
-    "text": "money doesn't grow on trees",
+    "text": "money doesn’t grow on trees",
     "meaning": "money is hard to come by",
     "tags": [
       "money"
@@ -4457,7 +4456,7 @@
   },
   {
     "id": "id-pull-the-wool-over-someones-eyes",
-    "text": "pull the wool over someone's eyes",
+    "text": "pull the wool over someone’s eyes",
     "meaning": "deceive someone",
     "tags": [
       "deception"
@@ -4498,7 +4497,7 @@
   {
     "id": "id-save-face",
     "text": "save face",
-    "meaning": "preserve one's dignity",
+    "meaning": "preserve one’s dignity",
     "tags": [
       "dignity"
     ]
@@ -4545,7 +4544,7 @@
   },
   {
     "id": "id-snails-pace",
-    "text": "snail's pace",
+    "text": "snail’s pace",
     "meaning": "very slow speed",
     "tags": [
       "slowness"
@@ -4706,7 +4705,7 @@
   },
   {
     "id": "id-time-flies-when-youre-having-fun",
-    "text": "time flies when you're having fun",
+    "text": "time flies when you’re having fun",
     "meaning": "enjoyable activities make time seem to pass quickly",
     "tags": [
       "time"
@@ -4755,7 +4754,7 @@
   },
   {
     "id": "id-under-ones-belt",
-    "text": "under one's belt",
+    "text": "under one’s belt",
     "meaning": "having gained experience or skill",
     "tags": [
       "experience"
@@ -4788,7 +4787,7 @@
   {
     "id": "id-wet-blanket",
     "text": "wet blanket",
-    "meaning": "a person who spoils others' fun",
+    "meaning": "a person who spoils others’ fun",
     "tags": [
       "damper"
     ]
@@ -4804,14 +4803,14 @@
   {
     "id": "id-you-snooze-you-lose",
     "text": "you snooze, you lose",
-    "meaning": "if you're slow, you miss the opportunity",
+    "meaning": "if you’re slow, you miss the opportunity",
     "tags": [
       "timing"
     ]
   },
   {
     "id": "id-a-dogs-life",
-    "text": "a dog's life",
+    "text": "a dog’s life",
     "meaning": "a hard, miserable life",
     "tags": [
       "hardship"
@@ -4860,7 +4859,7 @@
   },
   {
     "id": "id-cats-pajamas",
-    "text": "the cat's pajamas",
+    "text": "the cat’s pajamas",
     "meaning": "an excellent person or thing",
     "tags": [
       "praise",
@@ -4896,7 +4895,7 @@
   },
   {
     "id": "id-monkey-back",
-    "text": "get the monkey off one's back",
+    "text": "get the monkey off one’s back",
     "meaning": "free oneself of a long-standing problem or burden",
     "tags": [
       "relief",
@@ -4914,7 +4913,7 @@
   },
   {
     "id": "id-monkeys-uncle",
-    "text": "well, I'll be a monkey's uncle",
+    "text": "well, I’ll be a monkey’s uncle",
     "meaning": "an expression of complete surprise",
     "tags": [
       "surprise",
@@ -5130,7 +5129,7 @@
   },
   {
     "id": "id-nose-out-joint",
-    "text": "put someone's nose out of joint",
+    "text": "put someone’s nose out of joint",
     "meaning": "offend or annoy",
     "tags": [
       "offense",
@@ -5166,7 +5165,7 @@
   },
   {
     "id": "id-breathe-down-neck",
-    "text": "breathe down someone's neck",
+    "text": "breathe down someone’s neck",
     "meaning": "monitor or pressure someone closely",
     "tags": [
       "pressure",
@@ -5193,7 +5192,7 @@
   },
   {
     "id": "id-bite-head-off",
-    "text": "bite someone's head off",
+    "text": "bite someone’s head off",
     "meaning": "respond to someone harshly and angrily",
     "tags": [
       "anger",
@@ -5239,7 +5238,7 @@
   {
     "id": "id-not-leg-stand",
     "text": "not have a leg to stand on",
-    "meaning": "have no support for one's position",
+    "meaning": "have no support for one’s position",
     "tags": [
       "weakness",
       "argument"
@@ -5473,7 +5472,7 @@
   {
     "id": "id-blow-fuse",
     "text": "blow a fuse",
-    "meaning": "lose one's temper suddenly",
+    "meaning": "lose one’s temper suddenly",
     "tags": [
       "anger",
       "outburst"
@@ -5500,7 +5499,7 @@
   {
     "id": "id-keep-shirt-on",
     "text": "keep your shirt on",
-    "meaning": "calm down; don't lose patience",
+    "meaning": "calm down; don’t lose patience",
     "tags": [
       "calm",
       "patience"
@@ -5643,7 +5642,7 @@
   },
   {
     "id": "id-apple-tree",
-    "text": "the apple doesn't fall far from the tree",
+    "text": "the apple doesn’t fall far from the tree",
     "meaning": "children resemble their parents",
     "tags": [
       "heredity",
@@ -5697,8 +5696,8 @@
   },
   {
     "id": "id-walk-mile",
-    "text": "walk a mile in someone's shoes",
-    "meaning": "try to see things from another's perspective",
+    "text": "walk a mile in someone’s shoes",
+    "meaning": "try to see things from another’s perspective",
     "tags": [
       "empathy",
       "perspective"
@@ -5724,7 +5723,7 @@
   },
   {
     "id": "id-creme-creme",
-    "text": "the creme de la creme",
+    "text": "the crème de la crème",
     "meaning": "the finest of all",
     "tags": [
       "best",
@@ -5752,7 +5751,7 @@
   {
     "id": "id-bread-butter",
     "text": "bread and butter",
-    "meaning": "one's main source of income",
+    "meaning": "one’s main source of income",
     "tags": [
       "money",
       "work"
@@ -5769,7 +5768,7 @@
   },
   {
     "id": "id-bring-bacon",
-    "text": "save someone's bacon",
+    "text": "save someone’s bacon",
     "meaning": "rescue someone from trouble",
     "tags": [
       "rescue",
@@ -5895,7 +5894,7 @@
   },
   {
     "id": "id-toothpaste-tube",
-    "text": "you can't put the toothpaste back in the tube",
+    "text": "you can’t put the toothpaste back in the tube",
     "meaning": "some things, once done or said, cannot be undone",
     "tags": [
       "finality",

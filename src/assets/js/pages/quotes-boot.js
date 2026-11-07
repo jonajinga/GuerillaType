@@ -13,6 +13,7 @@
    set. "Add quotes" on a collection turns each row's Type into Add or
    Remove until Done. */
 
+import { foldText } from "../util/fold.js";
 import {
   listCollections, createCollection, renameCollection, deleteCollection,
   addToCollection, removeFromCollection, reorderCollection, getCollection,
@@ -43,7 +44,7 @@ const rows = [...document.querySelectorAll("#quotes-list .lib-item")].map((el) =
   return {
     el, id: el.dataset.id, bucket: el.dataset.bucket, text: title.textContent.trim(),
     marks: el.querySelector(".lib-item__marks"), type: el.querySelector(".lib-item__type"),
-    hay: `${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ").toLowerCase(),
+    hay: foldText(`${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ")),
   };
 });
 const byId = new Map(rows.map((r) => [r.id, r]));
@@ -106,7 +107,7 @@ chips.forEach((b) => b.addEventListener("click", () => {
   bucketFilter = b.dataset.bucket;
   filter();
 }));
-search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); filter(); });
+search.addEventListener("input", () => { q = foldText(search.value.trim()); filter(); });
 
 randomBtn.addEventListener("click", () => {
   const shown = rows.filter((r) => !r.el.hidden);
@@ -299,6 +300,6 @@ document.getElementById("collection-new").addEventListener("click", async () => 
    it from memory, so draw the marks, favorites and collections again. A
    search the browser kept in the field is applied too. */
 window.addEventListener("pageshow", (e) => { if (e.persisted) { mark(); renderCollections(); } });
-q = search.value.trim().toLowerCase();
+q = foldText(search.value.trim());
 mark();
 renderCollections();

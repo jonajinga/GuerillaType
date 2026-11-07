@@ -570,7 +570,7 @@ export const ACHIEVEMENTS = [
   { id: "challenge-stop-error",   name: "No mistakes",      desc: "Clear the Stop on error challenge.",    group: "Challenges", test: (p) => !!(p.challengeBests || {})["stop-on-error"] },
   { id: "challenge-no-backspace", name: "Forward only",     desc: "Clear the No backspace challenge.",     group: "Challenges", test: (p) => !!(p.challengeBests || {})["no-backspace"] },
   { id: "challenge-hour",         name: "An hour straight", desc: "Clear the Hour of power challenge.",    group: "Challenges", test: (p) => !!(p.challengeBests || {})["hour-of-power"] },
-  { id: "challenge-1000-words",   name: "Word marathon",    desc: "Clear the 1000 Words challenge.",       group: "Challenges", test: (p) => !!(p.challengeBests || {})["word-1000"] },
+  { id: "challenge-1000-words",   name: "Word marathon",    desc: "Clear the 1,000 words challenge.",       group: "Challenges", test: (p) => !!(p.challengeBests || {})["word-1000"] },
   { id: "challenge-lightning",    name: "Faster than thought", desc: "Clear the Lightning 15s challenge.", group: "Challenges", test: (p) => !!(p.challengeBests || {})["lightning-15"] },
   { id: "challenge-alphabet",     name: "Alphabet master",  desc: "Clear the Alphabet sprint.",            group: "Challenges", test: (p) => !!(p.challengeBests || {})["alphabet-sprint"] },
   { id: "challenge-poetry",       name: "Poet typist",      desc: "Clear the Poetry run.",                 group: "Challenges", test: (p) => !!(p.challengeBests || {})["poetry-run"] },
@@ -581,7 +581,7 @@ export const ACHIEVEMENTS = [
     test: (p) => ["speed-tier-bronze","speed-tier-silver","speed-tier-gold","speed-tier-platinum","speed-tier-diamond"].every((id) => !!(p.challengeBests || {})[id]) },
 
   // ── Lesson-progress milestones (lesson IDs 1..500)
-  { id: "lesson-foundation", name: "Foundation cleared",   desc: "Clear the home-row foundation lessons (1-9).", group: "Lessons",
+  { id: "lesson-foundation", name: "Foundation cleared",   desc: "Clear the home-row foundation lessons (1 to 9).", group: "Lessons",
     test: (p) => { try { for (let i = 1; i <= 9; i++) if (!hasLesson(p, i)) return false; return true; } catch { return false; } } },
   { id: "lesson-50",  name: "First fifty",   desc: "Clear 50 lessons.",  group: "Lessons",
     test: (p) => { try { let n=0; for (let i=1; i<=500; i++) if (hasLesson(p, i)) n++; return n>=50; } catch { return false; } } },
@@ -644,7 +644,7 @@ export const ACHIEVEMENTS = [
   { id: "easter-zen-master", name: "Zen master", desc: "Complete a 30+ minute Zen run.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => s.mode === "zen" && ranFor(s) >= 1800),
     requires: (s) => s.mode === "zen" && ranFor(s) >= 1800 },
-  { id: "easter-no-mistakes-1k", name: "Untouchable", desc: "1000+ chars at 100% accuracy with zero backspaces.", group: "Special", secret: true,
+  { id: "easter-no-mistakes-1k", name: "Untouchable", desc: "1,000 or more characters at 100% accuracy with no backspace.", group: "Special", secret: true,
     test: (p) => (p.sessions || []).some((s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0),
     requires: (s) => (s.acc || 0) >= 100 && (s.chars || 0) >= 1000 && (s.backspaces || 0) === 0 },
   { id: "easter-three-in-row", name: "Hat trick", desc: "Three runs in a row at 90+ wpm and 95+ accuracy.", group: "Special", secret: true,

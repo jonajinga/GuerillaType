@@ -597,6 +597,26 @@ export default function (eleventyConfig) {
     DateTime.fromJSDate(new Date(date), { zone: "utc" }).toISO()
   );
 
+  /* The title of a work in a byline or caption, set as the Standard
+     Ebooks manual sets it (8.2.11): in italics when the work stands
+     alone (a book, a play, a periodical, a long poem), in quotation
+     marks when it is part of something larger (a short poem, an essay,
+     a speech, a story, a chapter). `kind` is "part" for the second.
+     plans/copy.md, Typography. */
+  eleventyConfig.addFilter("workTitle", (title, kind) => {
+    if (!title) return "";
+    const t = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return kind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  });
+
+  /* Verse in a quote keeps its lines (plans/copy.md, Typography): on
+     its own page as lines (verseBr), and run into a line of a list with
+     " / " between them, each keeping its capital (verseInline; the
+     Standard Ebooks manual, 8.14.4). */
+  const escHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  eleventyConfig.addFilter("verseBr", (t) => String(t || "").split("\n").map(escHtml).join("<br>"));
+  eleventyConfig.addFilter("verseInline", (t) => String(t || "").replace(/[ \t]*\n+[ \t]*/g, " / "));
+
   // Content filters
   eleventyConfig.addFilter("head", (arr, n) => {
     if (!Array.isArray(arr)) return arr;

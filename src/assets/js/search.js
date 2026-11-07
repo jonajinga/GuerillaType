@@ -112,7 +112,14 @@ const LOOSE_MAX = 40;
 const KINDS = [["Page", "Pages"], ["Quote", "Quotes"], ["Book", "Books"], ["Story", "Stories"], ["Poem", "Poems"], ["Fable", "Fables"], ["Idiom", "Idioms"]];
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-const low = (s) => String(s || "").toLowerCase();
+/* Lower case, and literature's own characters read as their plain
+   keys, so "dont" finds "don’t", "cafe" finds "café" and "ago--never"
+   finds "ago—never" (plans/copy.md, Typography). Index and query go
+   through the same fold. */
+const low = (s) => String(s || "").toLowerCase()
+  .replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, "\"")
+  .replace(/[\u2010-\u2015\u2212\u2E3A\u2E3B]/g, "-").replace(/-{2,}/g, "-")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const short = (t, n) => {
   const s = String(t || "").replace(/\s+/g, " ").trim();
   return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + "…" : s;

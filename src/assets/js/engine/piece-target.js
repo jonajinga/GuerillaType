@@ -31,6 +31,14 @@ export function poemToLines(text) {
     .filter((l) => l.trim());
 }
 
+/* A quote: one block, or its lines when it is verse (plans/copy.md,
+   Typography: verse keeps its lines in quotes as in poems), typed as a
+   poem is. */
+export function quoteToTarget(text) {
+  const t = String(text || "");
+  return /\n/.test(t) ? poemToLines(t) : t;
+}
+
 /* A parable's body and its moral as the paragraphs the engine types:
    two when there is a moral, joined by one typed space, and one block
    when there is not, as for most of them. */

@@ -33,7 +33,7 @@
   },
   {
     "id": "q-small-step",
-    "text": "That's one small step for man, one giant leap for mankind.",
+    "text": "That’s one small step for man, one giant leap for mankind.",
     "author": "Neil Armstrong",
     "tags": [
       "history"
@@ -112,7 +112,7 @@
   },
   {
     "id": "q-call-me",
-    "text": "Call me Ishmael. Some years ago -- never mind how long precisely -- having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.",
+    "text": "Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.",
     "author": "Herman Melville",
     "tags": [
       "literature"
@@ -159,7 +159,7 @@
   },
   {
     "id": "q-twain-truth",
-    "text": "Truth is stranger than fiction, but it is because fiction is obliged to stick to possibilities; truth isn't.",
+    "text": "Truth is stranger than fiction, but it is because fiction is obliged to stick to possibilities; truth isn’t.",
     "author": "Mark Twain",
     "tags": [
       "truth",
@@ -169,7 +169,7 @@
   },
   {
     "id": "q-twain-courage",
-    "text": "Courage is resistance to fear, mastery of fear -- not absence of fear.",
+    "text": "Courage is resistance to fear, mastery of fear—not absence of fear.",
     "author": "Mark Twain",
     "tags": [
       "courage"
@@ -177,7 +177,7 @@
   },
   {
     "id": "q-twain-twenty-years",
-    "text": "Twenty years from now you will be more disappointed by the things that you didn't do than by the ones you did do.",
+    "text": "Twenty years from now you will be more disappointed by the things that you didn’t do than by the ones you did do.",
     "author": "Sarah Frances Brown",
     "tags": [
       "regret",
@@ -211,7 +211,8 @@
       "unity",
       "history"
     ],
-    "source": "First Inaugural Address"
+    "source": "First Inaugural Address",
+    "sourceKind": "part"
   },
   {
     "id": "q-wilde-stars",
@@ -272,7 +273,8 @@
     "tags": [
       "self-reliance"
     ],
-    "source": "Self-Reliance"
+    "source": "Self-Reliance",
+    "sourceKind": "part"
   },
   {
     "id": "q-emerson-day",
@@ -322,12 +324,13 @@
   },
   {
     "id": "q-whitman-multitudes",
-    "text": "Do I contradict myself? Very well then I contradict myself, I am large, I contain multitudes.",
+    "text": "Do I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)",
     "author": "Walt Whitman",
     "tags": [
       "self"
     ],
-    "source": "Song of Myself"
+    "source": "Song of Myself",
+    "sourceKind": "part"
   },
   {
     "id": "q-franklin-time",
@@ -387,7 +390,8 @@
       "courage",
       "action"
     ],
-    "source": "Citizenship in a Republic"
+    "source": "Citizenship in a Republic",
+    "sourceKind": "part"
   },
   {
     "id": "q-roosevelt-do-what-you-can",
@@ -541,7 +545,8 @@
       "beauty",
       "truth"
     ],
-    "source": "Ode on a Grecian Urn"
+    "source": "Ode on a Grecian Urn",
+    "sourceKind": "part"
   },
   {
     "id": "q-bronte-am-no-bird",
@@ -573,7 +578,7 @@
   },
   {
     "id": "q-paine-summer-soldier",
-    "text": "These are the times that try men's souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country.",
+    "text": "These are the times that try men’s souls. The summer soldier and the sunshine patriot will, in this crisis, shrink from the service of their country.",
     "author": "Thomas Paine",
     "tags": [
       "history"
@@ -659,7 +664,7 @@
   },
   {
     "id": "q-sagan-pale-dot",
-    "text": "Look again at that dot. That's here. That's home. That's us.",
+    "text": "Look again at that dot. That’s here. That’s home. That’s us.",
     "author": "Carl Sagan",
     "tags": [
       "science",
@@ -704,7 +709,7 @@
   },
   {
     "id": "q-huxley-experience",
-    "text": "Experience is not what happens to you; it's what you do with what happens to you.",
+    "text": "Experience is not what happens to you; it’s what you do with what happens to you.",
     "author": "Aldous Huxley",
     "tags": [
       "experience"
@@ -758,7 +763,7 @@
   },
   {
     "id": "q-angelou-treat",
-    "text": "I've learned that people will forget what you said, people will forget what you did, but people will never forget how you made them feel.",
+    "text": "I’ve learned that people will forget what you said, people will forget what you did, but people will never forget how you made them feel.",
     "author": "Carl W. Buehner",
     "tags": [
       "empathy",
@@ -784,7 +789,7 @@
   },
   {
     "id": "q-morrison-language",
-    "text": "If there's a book that you want to read, but it hasn't been written yet, then you must write it.",
+    "text": "If there’s a book that you want to read, but it hasn’t been written yet, then you must write it.",
     "author": "Toni Morrison",
     "tags": [
       "writing",
@@ -1030,7 +1035,7 @@
   },
   {
     "id": "q-jfk-ask",
-    "text": "Ask not what your country can do for you -- ask what you can do for your country.",
+    "text": "Ask not what your country can do for you—ask what you can do for your country.",
     "author": "John F. Kennedy",
     "tags": [
       "civic",
@@ -1067,7 +1072,7 @@
   },
   {
     "id": "q-bradbury-burn",
-    "text": "You don't have to burn books to destroy a culture. Just get people to stop reading them.",
+    "text": "You don’t have to burn books to destroy a culture. Just get people to stop reading them.",
     "author": "Ray Bradbury",
     "tags": [
       "books",
@@ -1110,7 +1115,7 @@
   },
   {
     "id": "q-hopper-permission",
-    "text": "It's easier to ask forgiveness than it is to get permission.",
+    "text": "It’s easier to ask forgiveness than it is to get permission.",
     "author": "Grace Hopper",
     "tags": [
       "action"
@@ -1118,7 +1123,7 @@
   },
   {
     "id": "q-hopper-clock",
-    "text": "The most dangerous phrase in the language is, we've always done it this way.",
+    "text": "The most dangerous phrase in the language is, we’ve always done it this way.",
     "author": "Grace Hopper",
     "tags": [
       "change",
@@ -1143,7 +1148,7 @@
   },
   {
     "id": "q-lorde-tools",
-    "text": "The master's tools will never dismantle the master's house.",
+    "text": "The master’s tools will never dismantle the master’s house.",
     "author": "Audre Lorde",
     "tags": [
       "power"
@@ -1168,7 +1173,7 @@
   },
   {
     "id": "q-dickinson-hope",
-    "text": "Hope is the thing with feathers that perches in the soul.",
+    "text": "Hope is the thing with feathers\nThat perches in the soul.",
     "author": "Emily Dickinson",
     "tags": [
       "hope",
@@ -1178,7 +1183,7 @@
   },
   {
     "id": "q-frost-road",
-    "text": "Two roads diverged in a wood, and I -- I took the one less traveled by, and that has made all the difference.",
+    "text": "Two roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference.",
     "author": "Robert Frost",
     "tags": [
       "choice"
@@ -1305,7 +1310,7 @@
   },
   {
     "id": "q-orwell-doublethink",
-    "text": "Doublethink means the power of holding two contradictory beliefs in one's mind simultaneously, and accepting both of them.",
+    "text": "Doublethink means the power of holding two contradictory beliefs in one’s mind simultaneously, and accepting both of them.",
     "author": "George Orwell",
     "tags": [
       "politics"
@@ -1556,7 +1561,7 @@
   },
   {
     "id": "q-hume-experience",
-    "text": "It's when we start working together that the real healing takes place.",
+    "text": "It’s when we start working together that the real healing takes place.",
     "author": "John Hume",
     "tags": [
       "cooperation"
@@ -1615,7 +1620,7 @@
   },
   {
     "id": "q-vonnegut-listen",
-    "text": "If this isn't nice, what is?",
+    "text": "If this isn’t nice, what is?",
     "author": "Kurt Vonnegut",
     "tags": [
       "gratitude"
@@ -1726,7 +1731,7 @@
   },
   {
     "id": "q-twain-think",
-    "text": "It ain't what you don't know that gets you into trouble. It's what you know for sure that just ain't so.",
+    "text": "It ain’t what you don’t know that gets you into trouble. It’s what you know for sure that just ain’t so.",
     "author": "Josh Billings",
     "tags": [
       "knowledge"
@@ -1734,7 +1739,7 @@
   },
   {
     "id": "q-tolstoy-war",
-    "text": "The strongest of all warriors are these two -- Time and Patience.",
+    "text": "The strongest of all warriors are these two—Time and Patience.",
     "author": "Leo Tolstoy",
     "tags": [
       "patience"
@@ -1832,7 +1837,7 @@
   },
   {
     "id": "q-faulkner-past",
-    "text": "The past is never dead. It's not even past.",
+    "text": "The past is never dead. It’s not even past.",
     "author": "William Faulkner",
     "tags": [
       "history"
@@ -1840,7 +1845,7 @@
   },
   {
     "id": "q-vonnegut-tiger",
-    "text": "I am a humanist, which means, in part, that I have tried to behave decently without expectations of rewards or punishments after I'm dead.",
+    "text": "I am a humanist, which means, in part, that I have tried to behave decently without expectations of rewards or punishments after I’m dead.",
     "author": "Kurt Vonnegut",
     "tags": [
       "humanism"
@@ -1905,7 +1910,7 @@
   },
   {
     "id": "q-feynman-honest",
-    "text": "It doesn't matter how beautiful your theory is, it doesn't matter how smart you are. If it doesn't agree with experiment, it's wrong.",
+    "text": "It doesn’t matter how beautiful your theory is, it doesn’t matter how smart you are. If it doesn’t agree with experiment, it’s wrong.",
     "author": "Richard Feynman",
     "tags": [
       "science"
@@ -1931,7 +1936,7 @@
   },
   {
     "id": "q-tyson-cosmic",
-    "text": "The good thing about science is that it's true whether or not you believe in it.",
+    "text": "The good thing about science is that it’s true whether or not you believe in it.",
     "author": "Neil deGrasse Tyson",
     "tags": [
       "science"
@@ -1974,7 +1979,7 @@
   },
   {
     "id": "q-paine-times",
-    "text": "These are the times that try men's souls.",
+    "text": "These are the times that try men’s souls.",
     "author": "Thomas Paine",
     "tags": [
       "history"
@@ -2030,7 +2035,7 @@
   },
   {
     "id": "q-jobs-die",
-    "text": "Remembering that I'll be dead soon is the most important tool I've ever encountered to help me make the big choices in life.",
+    "text": "Remembering that I’ll be dead soon is the most important tool I’ve ever encountered to help me make the big choices in life.",
     "author": "Steve Jobs",
     "tags": [
       "life"
@@ -2086,7 +2091,7 @@
   },
   {
     "id": "q-huxley-time",
-    "text": "There is only one corner of the universe you can be certain of improving, and that's your own self.",
+    "text": "There is only one corner of the universe you can be certain of improving, and that’s your own self.",
     "author": "Aldous Huxley",
     "tags": [
       "self"
@@ -2118,7 +2123,7 @@
   },
   {
     "id": "q-james-h-experience",
-    "text": "Live all you can; it's a mistake not to.",
+    "text": "Live all you can; it’s a mistake not to.",
     "author": "Henry James",
     "tags": [
       "life"
@@ -2142,7 +2147,7 @@
   },
   {
     "id": "q-fitzgerald-soul",
-    "text": "Show me a hero and I'll write you a tragedy.",
+    "text": "Show me a hero and I’ll write you a tragedy.",
     "author": "F. Scott Fitzgerald",
     "tags": [
       "literature"
@@ -2158,7 +2163,7 @@
   },
   {
     "id": "q-steinbeck-grapes",
-    "text": "Whenever they's a fight so hungry people can eat, I'll be there.",
+    "text": "Whenever they’s a fight so hungry people can eat, I’ll be there.",
     "author": "John Steinbeck",
     "tags": [
       "solidarity"
@@ -2166,7 +2171,7 @@
   },
   {
     "id": "q-steinbeck-east",
-    "text": "All war is a symptom of man's failure as a thinking animal.",
+    "text": "All war is a symptom of man’s failure as a thinking animal.",
     "author": "John Steinbeck",
     "tags": [
       "war"
@@ -2192,7 +2197,7 @@
   },
   {
     "id": "q-walker-purple",
-    "text": "I think it pisses God off if you walk by the color purple in a field somewhere and don't notice it.",
+    "text": "I think it pisses God off if you walk by the color purple in a field somewhere and don’t notice it.",
     "author": "Alice Walker",
     "tags": [
       "beauty"
@@ -2200,7 +2205,7 @@
   },
   {
     "id": "q-angelou-still",
-    "text": "You may write me down in history with your bitter, twisted lies, You may trod me in the very dirt but still, like dust, I'll rise.",
+    "text": "You may write me down in history with your bitter, twisted lies, You may trod me in the very dirt but still, like dust, I’ll rise.",
     "author": "Maya Angelou",
     "tags": [
       "resilience"
@@ -2208,7 +2213,7 @@
   },
   {
     "id": "q-orwell-1984-power",
-    "text": "If you want a picture of the future, imagine a boot stamping on a human face -- forever.",
+    "text": "If you want a picture of the future, imagine a boot stamping on a human face—forever.",
     "author": "George Orwell",
     "tags": [
       "politics"
@@ -2240,7 +2245,7 @@
   },
   {
     "id": "q-beauvoir-old",
-    "text": "One's life has value so long as one attributes value to the life of others.",
+    "text": "One’s life has value so long as one attributes value to the life of others.",
     "author": "Simone de Beauvoir",
     "tags": [
       "meaning"
@@ -2322,7 +2327,7 @@
   },
   {
     "id": "q-pascal-room",
-    "text": "All of humanity's problems stem from man's inability to sit quietly in a room alone.",
+    "text": "All of humanity’s problems stem from man’s inability to sit quietly in a room alone.",
     "author": "Blaise Pascal",
     "tags": [
       "solitude",
@@ -2388,7 +2393,7 @@
   },
   {
     "id": "q-keats-truth-beauty",
-    "text": "Beauty is truth, truth beauty, -- that is all ye know on earth, and all ye need to know.",
+    "text": "“Beauty is truth, truth beauty,”—that is all\nYe know on earth, and all ye need to know.",
     "author": "John Keats",
     "tags": [
       "beauty",
@@ -2405,7 +2410,7 @@
   },
   {
     "id": "q-byron-mad",
-    "text": "She walks in beauty, like the night of cloudless climes and starry skies.",
+    "text": "She walks in beauty, like the night\nOf cloudless climes and starry skies.",
     "author": "Lord Byron",
     "tags": [
       "beauty"
@@ -2421,7 +2426,7 @@
   },
   {
     "id": "q-coleridge-water",
-    "text": "Water, water, every where, nor any drop to drink.",
+    "text": "Water, water, every where,\nNor any drop to drink.",
     "author": "Samuel Taylor Coleridge",
     "tags": [
       "irony"
@@ -2437,7 +2442,7 @@
   },
   {
     "id": "q-emily-dickinson-bird",
-    "text": "I'm Nobody! Who are you? Are you -- Nobody -- too?",
+    "text": "I’m Nobody! Who are you?\nAre you—Nobody—too?",
     "author": "Emily Dickinson",
     "tags": [
       "identity"
@@ -2663,7 +2668,7 @@
   },
   {
     "id": "q-william-shakespeare-cowards-die-many-times-before-their-deat",
-    "text": "Cowards die many times before their deaths; the valiant never taste of death but once.",
+    "text": "Cowards die many times before their deaths;\nThe valiant never taste of death but once.",
     "author": "William Shakespeare",
     "tags": [
       "courage",
@@ -2673,7 +2678,7 @@
   },
   {
     "id": "q-william-shakespeare-whats-done-cannot-be-undone",
-    "text": "What's done cannot be undone.",
+    "text": "What’s done cannot be undone.",
     "author": "William Shakespeare",
     "tags": [
       "regret",
@@ -2702,7 +2707,7 @@
   },
   {
     "id": "q-william-shakespeare-love-all-trust-a-few-do-wrong-to-none",
-    "text": "Love all, trust a few, do wrong to none.",
+    "text": "Love all, trust a few,\nDo wrong to none.",
     "author": "William Shakespeare",
     "tags": [
       "love",
@@ -2712,7 +2717,7 @@
   },
   {
     "id": "q-william-shakespeare-our-doubts-are-traitors-and-make-us-lose",
-    "text": "Our doubts are traitors and make us lose the good we oft might win by fearing to attempt.",
+    "text": "Our doubts are traitors,\nAnd make us lose the good we oft might win,\nBy fearing to attempt.",
     "author": "William Shakespeare",
     "tags": [
       "doubt",
@@ -2953,7 +2958,7 @@
   },
   {
     "id": "q-albert-camus-the-struggle-itself-toward-the-heights-i",
-    "text": "The struggle itself toward the heights is enough to fill a man's heart.",
+    "text": "The struggle itself toward the heights is enough to fill a man’s heart.",
     "author": "Albert Camus",
     "tags": [
       "struggle",
@@ -2993,7 +2998,7 @@
   },
   {
     "id": "q-robert-frost-in-three-words-i-can-sum-up-everything-i",
-    "text": "In three words I can sum up everything I've learned about life: it goes on.",
+    "text": "In three words I can sum up everything I’ve learned about life: it goes on.",
     "author": "Robert Frost",
     "tags": [
       "life",
@@ -3023,7 +3028,7 @@
   },
   {
     "id": "q-oscar-wilde-i-am-so-clever-that-sometimes-i-dont-und",
-    "text": "I am so clever that sometimes I don't understand a single word of what I am saying.",
+    "text": "I am so clever that sometimes I don’t understand a single word of what I am saying.",
     "author": "Oscar Wilde",
     "tags": [
       "humor",
@@ -3112,7 +3117,7 @@
   },
   {
     "id": "q-fyodor-dostoevsky-above-all-dont-lie-to-yourself",
-    "text": "Above all, don't lie to yourself.",
+    "text": "Above all, don’t lie to yourself.",
     "author": "Fyodor Dostoevsky",
     "tags": [
       "honesty",
@@ -3186,7 +3191,7 @@
   },
   {
     "id": "q-richard-feynman-i-think-its-much-more-interesting-to-liv",
-    "text": "I think it's much more interesting to live not knowing than to have answers which might be wrong.",
+    "text": "I think it’s much more interesting to live not knowing than to have answers which might be wrong.",
     "author": "Richard Feynman",
     "tags": [
       "uncertainty",
@@ -3195,7 +3200,7 @@
   },
   {
     "id": "q-richard-feynman-nobody-ever-figures-out-what-life-is-all",
-    "text": "Nobody ever figures out what life is all about, and it doesn't matter. Explore the world.",
+    "text": "Nobody ever figures out what life is all about, and it doesn’t matter. Explore the world.",
     "author": "Richard Feynman",
     "tags": [
       "exploration",
@@ -3285,7 +3290,7 @@
   },
   {
     "id": "q-maya-angelou-try-to-be-a-rainbow-in-someones-cloud",
-    "text": "Try to be a rainbow in someone's cloud.",
+    "text": "Try to be a rainbow in someone’s cloud.",
     "author": "Maya Angelou",
     "tags": [
       "kindness",
@@ -3390,7 +3395,7 @@
   },
   {
     "id": "q-steve-jobs-your-time-is-limited-so-dont-waste-it-li",
-    "text": "Your time is limited, so don't waste it living someone else's life.",
+    "text": "Your time is limited, so don’t waste it living someone else’s life.",
     "author": "Steve Jobs",
     "tags": [
       "time",
@@ -3399,7 +3404,7 @@
   },
   {
     "id": "q-steve-jobs-sometimes-life-hits-you-in-the-head-with",
-    "text": "Sometimes life hits you in the head with a brick. Don't lose faith.",
+    "text": "Sometimes life hits you in the head with a brick. Don’t lose faith.",
     "author": "Steve Jobs",
     "tags": [
       "resilience",
@@ -3417,7 +3422,7 @@
   },
   {
     "id": "q-c-s-lewis-friendship-is-born-at-that-moment-when-o",
-    "text": "Friendship is born at that moment when one person says to another, 'What! You too?'",
+    "text": "Friendship is born at that moment when one person says to another, ‘What! You too?’",
     "author": "C.S. Lewis",
     "tags": [
       "friendship",
@@ -3486,7 +3491,7 @@
   },
   {
     "id": "q-emily-dickinson-if-i-can-stop-one-heart-from-breaking-i-",
-    "text": "If I can stop one heart from breaking, I shall not live in vain.",
+    "text": "If I can stop one heart from breaking,\nI shall not live in vain.",
     "author": "Emily Dickinson",
     "tags": [
       "meaning",
@@ -3496,7 +3501,7 @@
   },
   {
     "id": "q-emily-dickinson-the-truth-must-dazzle-gradually-or-every",
-    "text": "The truth must dazzle gradually or every man be blind.",
+    "text": "The Truth must dazzle gradually\nOr every man be blind.",
     "author": "Emily Dickinson",
     "tags": [
       "truth",
@@ -3515,7 +3520,7 @@
   },
   {
     "id": "q-ana-s-nin-we-dont-see-things-as-they-are-we-see-th",
-    "text": "We don't see things as they are, we see them as we are.",
+    "text": "We don’t see things as they are, we see them as we are.",
     "author": "Anaïs Nin",
     "tags": [
       "perception",
@@ -3535,7 +3540,7 @@
   },
   {
     "id": "q-ana-s-nin-life-shrinks-or-expands-in-proportion-to",
-    "text": "Life shrinks or expands in proportion to one's courage.",
+    "text": "Life shrinks or expands in proportion to one’s courage.",
     "author": "Anaïs Nin",
     "tags": [
       "courage",
@@ -3600,7 +3605,7 @@
   },
   {
     "id": "q-william-blake-a-truth-thats-told-with-bad-intent-beats",
-    "text": "A truth that's told with bad intent beats all the lies you can invent.",
+    "text": "A truth that’s told with bad intent\nBeats all the lies you can invent.",
     "author": "William Blake",
     "tags": [
       "truth",
@@ -3749,7 +3754,7 @@
   },
   {
     "id": "q-heraclitus-no-man-ever-steps-in-the-same-river-twic",
-    "text": "No man ever steps in the same river twice, for it's not the same river and he's not the same man.",
+    "text": "No man ever steps in the same river twice, for it’s not the same river and he’s not the same man.",
     "author": "Heraclitus",
     "tags": [
       "change",
@@ -3845,7 +3850,7 @@
   },
   {
     "id": "q-carl-sandburg-a-baby-is-gods-opinion-that-the-world-sh",
-    "text": "A baby is God's opinion that the world should go on.",
+    "text": "A baby is God’s opinion that the world should go on.",
     "author": "Carl Sandburg",
     "tags": [
       "birth",
@@ -3900,7 +3905,7 @@
   },
   {
     "id": "q-ray-bradbury-stuff-your-eyes-with-wonder-live-as-if-y",
-    "text": "Stuff your eyes with wonder, live as if you'd drop dead in ten seconds.",
+    "text": "Stuff your eyes with wonder, live as if you’d drop dead in ten seconds.",
     "author": "Ray Bradbury",
     "tags": [
       "wonder",

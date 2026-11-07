@@ -13,7 +13,7 @@
    No DOM here, and nothing but piece-target.js and book-structure.js:
    scripts/check-read-mode.mjs imports this in node. */
 
-import { poemToLines, parableParts, workName } from "../engine/piece-target.js";
+import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { PARAS_PER_PAGE, pageStarts, pageOf, isCustomBookSlug } from "../engine/book-structure.js";
 
 /* The target the practice page types for an item opened by its id
@@ -22,6 +22,7 @@ export function itemTarget(kind, item) {
   if (!item) return "";
   if (kind === "poem") return poemToLines(item.text);
   if (kind === "parable") return parableParts(item.text, item.moral);
+  if (kind === "quote") return quoteToTarget(item.text);
   return String(item.text || "");
 }
 

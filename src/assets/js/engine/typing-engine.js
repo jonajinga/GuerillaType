@@ -7,6 +7,7 @@
      zen    — endless; ends only on Escape
      adaptive — dynamic stream from the adaptive word picker
 */
+import { typesAs, plainKey, baseLetter, keyFor, isDash, LIBRARY_MODES } from "./plain-keys.js";
 import { attachInput } from "./input-capture.js";
 import { sameIgnoringCase } from "./case-fold.js";
 import { Renderer } from "./renderer.js";
@@ -21,6 +22,11 @@ import { speedUnitOf, speedValue } from "../util/speed-unit.js";
    practice page nothing but the fetch. */
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
 import { sentenceEnd } from "./sentences.js";
+
+/* What "skip punctuation" clears for free: the marks on a keyboard and
+   the typographic forms they type (engine/plain-keys.js). metrics.js
+   PUNCT is the same set. */
+const SKIP_PUNCT = /[.,;:'"!?\-\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A\u2E3B]/;
 
 /* The least a run ended early must contain to count toward anything
    (see finish()). Exported for the gates and the results card. */
@@ -156,6 +162,13 @@ export class TypingEngine {
     this._pauseAt = 0;
     this._userPaused = false;
     this.mode = opts.mode || "time";
+    /* A plain letter types its accented form in library texts
+       (engine/plain-keys.js). Follows the mode, so a replay of a run,
+       built from the same mode, judges its keys the same way. */
+    this.plainLetters = opts.plainLetters !== undefined ? !!opts.plainLetters : LIBRARY_MODES.has(this.mode);
+    /* The position of a dash just typed with a hyphen, while the next
+       key may be the second hyphen of "--" (see onChar). */
+    this._dashAt = -1;
     this.duration = (opts.durationSec || 30) * 1000;
     this.wordsTarget = opts.words || 25;
     this.freedom = opts.freedom !== false;
@@ -507,6 +520,18 @@ export class TypingEngine {
       return;
     }
     if (this.host.dataset.refused) delete this.host.dataset.refused;
+    /* Two hyphens for a dash (plans/copy.md, Typography). A dash is one
+       character typed with one hyphen; many people type "--", and the
+       site's old texts asked for it. The second hyphen, right after a
+       dash typed with a hyphen, is set aside like a refused key: not
+       logged, not a keystroke, not an error, so the letter after the
+       dash is not marked wrong for a habit. A third is an ordinary key. */
+    if (ch === "-" && this._dashAt >= 0 && this._dashAt === this.cursor - 1) {
+      const next = this.targetArr[this.cursor];
+      this._dashAt = -1;
+      if (next !== "-" && !isDash(next)) return;
+    }
+    this._dashAt = -1;
     if (this.splitAt && !this._split && this._pastSplit(ts)) {
       this._split = { correctChars: this.correctChars, keys: this.totalKeystrokes, ms: ts - this.startTs };
     }
@@ -543,8 +568,8 @@ export class TypingEngine {
     // skipPunctuation: any expected punctuation char auto-clears, no
     // matter what the user types. We mark each skipped position correct
     // and advance until we land on a non-punctuation expected char.
-    if (this.skipPunctuation && expected && /[.,;:'"!?\-]/.test(expected) && ch !== expected) {
-      while (this.cursor < this.targetArr.length && /[.,;:'"!?\-]/.test(this.targetArr[this.cursor])) {
+    if (this.skipPunctuation && expected && SKIP_PUNCT.test(expected) && ch !== expected) {
+      while (this.cursor < this.targetArr.length && SKIP_PUNCT.test(this.targetArr[this.cursor])) {
         this.renderer.setCorrect(this.cursor);
         this.correctChars++;
         this.cursor++;
@@ -645,6 +670,7 @@ export class TypingEngine {
     }
 
     if (correct) {
+      if (ch === "-" && isDash(expected)) this._dashAt = this.cursor;
       this.renderer.setCorrect(this.cursor);
       this.correctChars++;
       this.onCorrect(ch, this.cursor);
@@ -665,7 +691,10 @@ export class TypingEngine {
       // well as bigrams. Null for the first two positions of a run,
       // which is why the first two keystrokes contribute no chain.
       const prev2 = this.cursor > 1 ? this.targetArr[this.cursor - 2] : null;
-      this.adaptive.onChar(prev, expected, correct, keyMs, prev2);
+      /* By key, not by glyph: an em dash is practice of the hyphen
+         key, an "é" typed as "e" of the e key (engine/plain-keys.js). */
+      const k = (c) => keyFor(c, this.plainLetters);
+      this.adaptive.onChar(k(prev), k(expected), correct, keyMs, k(prev2));
     }
 
     this.typed[this.cursor] = { ch, correct, extras, ts, keyMs };
@@ -775,7 +804,11 @@ export class TypingEngine {
   _same(ch, expected) {
     if (expected === undefined || expected === null) return false;
     if (ch === expected) return true;
-    let a = ch, b = expected;
+    /* The plain key for a dash, a curly quote and, in library texts,
+       an accented letter (engine/plain-keys.js). */
+    if (typesAs(ch, expected, this.plainLetters)) return true;
+    let a = ch, b = plainKey(expected);
+    if (this.plainLetters && a.charCodeAt(0) < 128) b = baseLetter(b);
     if (this.lazyMode && (a.charCodeAt(0) > 127 || b.charCodeAt(0) > 127)) {
       a = a.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       b = b.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -860,6 +893,7 @@ export class TypingEngine {
   }
 
   onBackspace(wholeWord = false) {
+    this._dashAt = -1;
     if (this.finished) return;
     /* A key pressed, whatever comes of it below. */
     if (this.running) this._lastKeyAt = this.now();

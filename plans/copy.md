@@ -64,7 +64,7 @@ Seventeen files say different things depending on whether accounts are switched 
 
 **Rules already in force.**
 
-- No em dashes in typeable texts (`posts/why-no-emdash.md`).
+- Typed texts keep the dashes and quotation marks their authors used; the plain key types them (see Typography, below).
 - No prices on the site.
 - No invitation to pull requests.
 - No perks for donors.
@@ -94,11 +94,11 @@ The rules below come from Strunk and White's *The Elements of Style*: the rules 
 The site's own rules:
 
 12. **Speak as yourself.** "I" for you, "you" for the reader, everywhere a person is speaking: pages, posts, help, the sign-in email, the support page. Never "we", "the maintainers" or "the site's owner". In the interface (buttons, labels, toasts, errors) write plain statements without a speaker: "Saved." "This file could not be read."
-13. **Sentence case for everything.** Titles, headings, buttons, menu items. No Title Case, and capitals only for names and abbreviations.
-14. **No em dashes or en dashes in any copy.** Use a comma, a colon, parentheses, or two sentences. The rule already holds for typeable texts; it should hold for every word on the site.
+13. **Sentence case for everything.** Titles, headings, buttons, menu items. No Title Case, and capitals only for names and abbreviations. A name keeps its own capitals: a game ("Catch the Word", "Word Shooter"), a theme ("Rose Pine Moon"), a book.
+14. **No em dashes or en dashes in the site's own words.** Use a comma, a colon, parentheses, or two sentences. Literature is different: books, stories, poems, quotes, parables and idioms keep their real dashes (see Typography).
 15. **No exclamation marks**, with rare exceptions a reader would expect, such as a first personal best.
 16. **Contractions where speech would use them** ("it's", "don't", "you'll"), and not the awkward ones ("it'd", "should've").
-17. **Numbers as numerals** for anything counted or measured ("5 lessons", "60 seconds", "97%"). In running prose, one to nine may be spelled out.
+17. **Numbers as numerals** for anything counted or measured ("5 lessons", "60 seconds", "97%"). In running prose, one to nine may be spelled out. Numbers of four digits or more take commas ("3,600"; years do not). A range is "5 to 15", never "5-15". No sentence starts with a numeral; reword it or spell the number out.
 18. **Describe what the reader sees and does, not the machinery.** No file names, storage keys, code, service workers, "client-side" or "edge". Behind-the-scenes explanation stays off the site, as you decided on 8 October.
 19. **Every sentence must be true**, in both builds, today. Where a number will change, compute it from the data or leave it out.
 20. **Errors say what happened and what to do next**, in that order, without blaming the reader. "This file could not be read. It may be damaged; try saving it again, or paste the text instead."
@@ -107,6 +107,38 @@ The site's own rules:
 23. **Empty states say what will appear here, and how**: "No runs yet. Your finished tests will be listed here."
 
 A test for any sentence: read it aloud, as if to the person across the table. If you would not say it that way, rewrite it.
+
+## Typography
+
+The voice above is Strunk and White's. How the words are set comes from the [Standard Ebooks Manual of Style](https://standardebooks.org/manual) (version 1.9.1), and where both are silent, from the Chicago Manual of Style, as the manual itself does. My thanks to Standard Ebooks for the manual, which its makers dedicate to the public domain; the review that led here is `notes/style-review.md`.
+
+Two kinds of text are on the site, and they are set differently:
+
+- **The site's own words**: pages, help, labels, buttons, messages. The voice rules above, and the rules in "The site's own words" below.
+- **Literature**: books, short stories, poems, quotes, parables, idioms, and the lesson texts taken from them. The manual governs how it is shown. Typing has its own rule: one key for one character, always the plain key.
+
+### Literature: what is shown, and what is typed
+
+- **Shown as the author wrote it, set as the manual sets it.** Real em dashes (—) and en dashes (–), closed up, never "--". Curly quotation marks and apostrophes (“ ” ‘ ’). Accented letters as written (café, Zoë). Verse keeps its lines and their capitals, in poems, lessons and quotes alike. Spelling is the author's, British or archaic; nothing is Americanized or modernized by hand (the Standard Ebooks editions modernize on their own).
+- **Typed with the plain key.** A hyphen (-) types an em dash or an en dash; ' types ’ and ‘; " types “ and ”; a plain letter types its accented form in library texts (books, stories, poems, quotes, parables, idioms), and the accented key is right too. One key for one character, so speed and accuracy count the same as before.
+- **Two hyphens for a dash.** Many people type "--" for a dash, and the site's old texts asked for it. The second hyphen right after a dash is set aside: it is neither right nor wrong, and does not count as a keystroke. A third is an ordinary wrong key.
+- **The ellipsis is typed "..."**, three periods, and stored that way, because one glyph cannot stand for three keys. Pages that are only read (a book's page, a poem's, a quote's) set it as "…".
+- **The printer's habits go**: a chapter's first word set in capitals ("MARLEY was dead") is put into ordinary case; spaced ellipses (". . .") become "...".
+- **Titles of works** follow the manual (8.2.11): italics for things that stand alone (books, plays, periodicals, long poems such as the *Iliad*, films); quotation marks for things that are part of something larger (short stories, short poems, essays, speeches, chapters, songs). This holds in bylines, captions and prose, and not in page headings, menus or lists of names, where the title is the label.
+- **The source line** of a poem, quote or parable names the collection or periodical, and the translator where there is one. Rights belong on /license/, never in a source line.
+
+### The site's own words
+
+- **Quotation marks and apostrophes are curly**, made at build time so nobody types them by hand. Inside `<kbd>`, code, and anything the reader is told to type, they stay straight.
+- **Interface names are not quoted.** A button or setting is named in bold ("press **Restart**") and a key in key style (<kbd>Tab</kbd>), so no period has to choose a side of a quotation mark. Where a quotation is unavoidable, periods and commas go inside it (American style, manual 8.7.2).
+- **The serial comma, always**: "settings, runs, stats, and progress".
+- **"and", never "+" or "&"**, in prose, labels, headings and names of lessons. "+" is kept for key combinations (<kbd>Ctrl</kbd> + <kbd>C</kbd>) and formulas.
+- **Dates** in the American form: "November 7, 2026". Notes and the changelog, which visitors never see, may differ.
+- **Numbers**: rule 17.
+- **Headings** take no period at the end.
+- **The ellipsis** is "…" in the site's own words ("Loading your data…").
+- **Abbreviations**: "for example" rather than "e.g." in prose; "vs." with its period; "©" rather than "(c)".
+- **Lists**: one list, one form. Full sentences take periods; fragments take none.
 
 ## The glossary
 

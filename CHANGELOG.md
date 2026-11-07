@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
+
+- Books, poems, quotes, parables and idioms show their real em and en dashes, curly quotation marks and apostrophes, and their accented letters, as their authors wrote them. In the live books that is about 37,000 em dashes and 1,500 accented letters, put back from their Project Gutenberg files wherever those had them.
+- Each is typed with the key you already use: a hyphen for a dash, ' and " for curly quotes, and in a library text the plain letter for an accented one (the accented key works too). One key is still one character, so speed and accuracy count as before. Typing "--" for a dash is fine: the second hyphen is set aside.
+- Your own texts keep their dashes and curly quotes too, and type them the same way.
+- Verse keeps its lines in lessons and quotes, as it always did in poems: The Raven, The Road Not Taken and Song of Myself are typed line by line, each line with its capital.
+- A chapter no longer opens with a word in the printer's capitals ("MARLEY was dead" is "Marley was dead"), and the spaced ellipsis ". . ." is "...", the one form typed.
+- Poems name the collection or periodical they first appeared in, where 99 said "Public domain". Parables name their edition, translator and year. A book's title is in italics, a poem's or an essay's in quotation marks, on the item pages and under the text on the practice page.
+- Idioms list their topics as words and say whether the idiom is American or British English.
+- Search finds "don't" in "don’t", "cafe" in "café" and a dash typed as "--".
+- Lessons: four texts from after 1930 (Sagan, Churchill, Mandela, Havel) are now Darwin, Wilson's war message, Jefferson's first inaugural and Thoreau's Civil Disobedience. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
+
 ## Credits out of the way of the words (2026-11-07)
 
 - The line under the text that credited a word list's source (Tatoeba, wordfreq, FrequencyWords or Wikipedia) is gone; it pulled the eye from the words. The credit is now in the results card, under Details, Source, with a link to the list's page. A run in mixed languages credits each list that needs it. Each list's page, the word lists page and the license page still credit the source in full.

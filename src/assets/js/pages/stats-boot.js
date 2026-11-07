@@ -246,6 +246,7 @@ async function mountDayRun(li) {
         locale: localeForList(s.lang),
         unit: UNIT,
         fromZero,
+        mode: s.mode,
       });
       if (drawn !== null) return;
     } catch (err) { console.warn("[stats] run detail", err); }

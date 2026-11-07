@@ -1,6 +1,7 @@
 import { stdev, mean, clamp } from "../util/stats-math.js";
 import { sameIgnoringCase } from "./case-fold.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "../share/codec.js";
+import { typesAs, plainKey, baseLetter, LIBRARY_MODES } from "./plain-keys.js";
 
 const STD_WORD = 5; // chars per "word" by convention
 
@@ -56,7 +57,9 @@ export function consistency(perWordWpm) {
      smooth    width, in seconds, of the centred moving average over
                the raw series. 1 (the default) leaves it alone. */
 
-const PUNCT = /[.,;:'"!?\-]/;
+/* The same set as typing-engine.js SKIP_PUNCT: the marks on a keyboard
+   and the typographic forms they type (engine/plain-keys.js). */
+const PUNCT = /[.,;:'"!?\-\u2010-\u2015\u2212\u2018\u2019\u201C\u201D\u2E3A\u2E3B]/;
 
 function flagsFrom(prefs) {
   const p = prefs || {};
@@ -75,11 +78,15 @@ function strip(s) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
-function makeSame(f, locale) {
+function makeSame(f, locale, plainLetters) {
   return (ch, expected) => {
     if (expected === undefined || expected === null) return false;
     if (ch === expected) return true;
-    let a = ch, b = expected;
+    /* As typing-engine.js _same: the plain key types a dash, a curly
+       quote and, in library texts, an accented letter. */
+    if (typesAs(ch, expected, plainLetters)) return true;
+    let a = ch, b = plainKey(expected);
+    if (plainLetters && a.charCodeAt(0) < 128) b = baseLetter(b);
     if (f.lazyMode && (a.charCodeAt(0) > 127 || b.charCodeAt(0) > 127)) {
       a = strip(a); b = strip(b);
       if (a === b) return true;
@@ -92,7 +99,10 @@ function makeSame(f, locale) {
    is plain data; the exported helpers below pick parts of it. */
 export function analyseRun(keylog, target, opts = {}) {
   const f = flagsFrom(opts.prefs);
-  const same = makeSame(f, opts.locale);
+  /* `mode` (or `plainLetters`) says whether the run was of a library
+     text, where a plain letter typed an accented one. */
+  const plainLetters = opts.plainLetters !== undefined ? !!opts.plainLetters : LIBRARY_MODES.has(opts.mode);
+  const same = makeSame(f, opts.locale, plainLetters);
   const freedom = !f.stopOnError;
   const targetStr = Array.isArray(target) ? target.join(" ") : String(target || "");
   const arr = Array.from(targetStr);

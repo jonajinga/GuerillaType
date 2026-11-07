@@ -58,10 +58,10 @@ This site runs **[Umami](https://umami.is/)**, a privacy-friendly, cookieless ag
 
 - The address of the page, without its query and without the part after `#`. The tracker is loaded with `data-exclude-search` and `data-exclude-hash`, so `/practice/?book=custom:c_9f3a1b` is recorded as `/practice/`.
 - Referrer URL (where you came from).
-- Browser + OS (e.g. "Chrome on macOS").
+- Browser and operating system (for example, "Chrome on macOS").
 - Screen size bucket.
 - Country (derived from IP, then IP discarded).
-- Event names + structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
+- Event names and structural properties: which modes are picked, when runs start and finish, which library books are opened, which settings get toggled. None of these include user-typed text, the actual quote / paragraph content, or any string the user input. That still holds for a shared result, and the share page goes further: it loads no analytics at all, so nothing on it is counted or reported.
 
 **What Umami does NOT record:**
 

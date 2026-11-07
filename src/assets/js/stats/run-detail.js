@@ -46,7 +46,7 @@ export function mountRunDetail(host, input) {
   const keylog = input && input.keylog;
   const target = input && input.target;
   if (!Array.isArray(keylog) || !keylog.length || !target) { if (host) host.hidden = true; return null; }
-  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, smooth: 3 });
+  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth: 3 });
   /* The reader's own speed unit (util/speed-unit.js): on /r/, whoever
      opened the link, wpm for a new visitor. The run stays in wpm. */
   const unit = speedUnitOf(input.unit || speedUnit());

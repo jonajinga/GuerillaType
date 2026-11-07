@@ -34,7 +34,7 @@
  *     page and its own "Type this" disagreed about the shape of the
  *     poem -- section L.
  *
- * Sections run A B C D K E F G H J L I. K and L were added to the end
+ * Sections run A B C D K M E F G H J L I. K and L were added to the end
  * of the alphabet rather than renumbered in, so that the diff that
  * added them touches only the lines it added.
  *
@@ -439,6 +439,38 @@ await new Promise((ok, no) => {
   abort("refusing to share a port with something else.");
 });
 const B = `http://127.0.0.1:${PORT}`;
+
+console.log("\nM. each page names its source the way the copy guide says");
+{
+  /* plans/copy.md, Typography (the owner's decisions of November 7,
+     2026): a source line names the collection, periodical or edition,
+     with its translator; the title of a work is set by the Standard
+     Ebooks rule, in italics (<cite class="work">) or, for a part of a
+     larger work, in quotation marks; rights are stated on /license/ and
+     never in a source line; an idiom's tags are words, not slugs. */
+  /* The minifier drops a closing </p>, so the line ends at the next tag
+     that cannot be inside it. */
+  const byline = (html) => ((html.match(/class="?corpus-page__byline"?[^>]*>([\s\S]*?)(?:<\/p>|<\/header>|<p[\s>]|<div)/) || [])[1] || "");
+  const page = (dir, id) => readFileSync(join(ROOT, dir, id, "index.html"), "utf8");
+  const rights = [], noCite = [], slugs = [], parts = [];
+  let read = 0;
+  for (const c of CORPORA) for (const it of items[c.kind]) {
+    const b = byline(page(c.dir, it.id));
+    read++;
+    if (/public domain/i.test(b)) rights.push(it.id);
+    if ((c.kind === "poem" || c.kind === "parable" || c.kind === "quote") && it.source && !/<cite class="?work/.test(b)) noCite.push(it.id);
+    if (c.kind === "quote" && it.sourceKind === "part" && !/work--part/.test(b)) parts.push(it.id);
+    if (c.kind === "idiom" && /\b[a-z]+-[a-z]+\b/.test(b.replace(/<[^>]+>/g, ""))) slugs.push(it.id);
+  }
+  chk(read === CORPORA.reduce((n, c) => n + items[c.kind].length, 0), `every item page's source line is read (${read})`);
+  chk(rights.length === 0, "no source line states rights", rights.slice(0, 3).join(", "));
+  chk(noCite.length === 0, "every named source is set as the title of a work", noCite.slice(0, 3).join(", "));
+  chk(parts.length === 0, "a quote from part of a larger work names it in quotation marks", parts.slice(0, 3).join(", "));
+  chk(slugs.length === 0, "an idiom's tags read as words", slugs.slice(0, 3).join(", "));
+  const fable = items.parable.find((p) => p.credit);
+  const fb = fable ? byline(page("parables", fable.id)) : "";
+  chk(!!fable && fb.includes(fable.credit) && fb.includes(`(${fable.year})`), "a parable names its translator and year", fable ? fable.id : "none");
+}
 
 console.log("\nE. the server answering is this build");
 const probe = await fetch(B + "/practice/").then((r) => r.text()).catch(() => "");
