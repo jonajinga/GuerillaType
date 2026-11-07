@@ -108,7 +108,13 @@ async function cut(input, key, v, shape) {
     const scale = Math.min(1, ART.box / Math.max(m.width, m.height));
     [w, h] = [Math.round(m.width * scale), Math.round(m.height * scale)];
     const js = Math.min(1, ART.jpg / Math.max(m.width, m.height));
-    await sharp(base).resize(w, h, { kernel: "lanczos3" }).avif({ quality: 50, effort: 6, chromaSubsampling: "4:2:0" }).toFile(abs(f.avif));
+    /* A dense color plate is brought under the budget (36 KB, under the
+       gate's 40) by a lower quality, a step at a time. */
+    const sized = await sharp(base).resize(w, h, { kernel: "lanczos3" }).toBuffer();
+    for (let q = 50; ; q -= 4) {
+      const buf = await sharp(sized).avif({ quality: q, effort: 6, chromaSubsampling: "4:2:0" }).toBuffer();
+      if (buf.length <= 36 * 1024 || q <= 30) { fs.writeFileSync(abs(f.avif), buf); break; }
+    }
     await sharp(base).resize(Math.round(m.width * js), Math.round(m.height * js)).flatten({ background: "#ffffff" }).jpeg({ quality: 68, mozjpeg: true, progressive: true }).toFile(abs(f.jpg));
     await sharp(base).resize(ART.thumb[0], ART.thumb[1], { fit: "cover", position: sharp.strategy.attention }).webp({ quality: 62, effort: 6 }).toFile(abs(f.thumb));
   }
