@@ -266,10 +266,16 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
   font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-typing);line-height:1.55;
   color:var(--fg-2);letter-spacing:0;word-spacing:0;user-select:none;-webkit-user-select:none;
 }
-.settings-preview__text .tt-caret{animation:none}
+/* The cursor blinks here as Cursor blink sets it (typing-surface.css),
+   and holds still while the preview types. */
 .settings-preview__text[data-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
 .settings-preview__text[data-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
 .settings-preview__text[data-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
+.settings-preview__text .tt-caret.tt-caret--trail{transition:none}
+/* Under My cursor color: in the warning color when the practice page
+   will draw the cursor in another color. */
+.cursor-contrast:empty{display:none}
+.cursor-contrast[data-ok="false"]{color:var(--warn, var(--fg-1))}
 /* How the text looks, as typing-surface.css draws it on the stage. */
 .settings-preview__text[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect){color:var(--fg-0)}
 .settings-preview__text[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}

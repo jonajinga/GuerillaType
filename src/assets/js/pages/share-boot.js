@@ -42,6 +42,7 @@ import { localeForList } from "../engine/case-fold.js";
    for anything that imported them from this file. */
 import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run-link.js";
 import { CODE_RE, SHORT_PATH } from "../og/short-run.js";
+import { noteForCode } from "../engine/modifiers.js";
 export { targetFromPiece, runMsFor };
 
 /* What the page says about a run that came by a short link: it is kept
@@ -202,10 +203,19 @@ async function boot() {
   try { frag = new URLSearchParams(location.hash.replace(/^#/, "")); } catch { frag = null; }
   const fragText = (frag && frag.get("t")) || "";
   const prefs = prefsFromMask(frag && frag.get("o"));
+  /* The run's test modifiers (engine/modifiers.js), when it had any:
+     named beside its setup, and carried into "Type this test" and Try
+     it, so the viewer types under them too. */
+  const modsCode = frag && /^[A-Za-z0-9._-]{1,400}$/.test(frag.get("m") || "") ? frag.get("m") : "";
 
   cardEl.hidden = false;
   invalidEl.hidden = true;
   paintNumbers(model);
+  if (modsCode) {
+    const meta = byRole("meta");
+    const note = noteForCode(modsCode);
+    if (meta && note) meta.textContent = [meta.textContent, note].filter(Boolean).join(" · ");
+  }
   /* Started here, awaited at the bottom. The card must not wait on a
      fetch of /data/, and the player must not be built before the text
      it replays against is known. */
@@ -213,7 +223,10 @@ async function boot() {
     .catch((err) => { console.warn("[share] text", err); return ""; });
 
   const tryLink = $("#tt-try");
-  if (tryLink) tryLink.setAttribute("href", tryUrl(model));
+  if (tryLink) {
+    const href = tryUrl(model);
+    tryLink.setAttribute("href", modsCode ? `${href}${href.includes("?") ? "&" : "?"}mods=${encodeURIComponent(modsCode)}` : href);
+  }
 
   /* Re-sharing a shared link. The short URL is this page's query, the
      full one is this page's address exactly as it stands -- fragment
@@ -333,7 +346,7 @@ async function boot() {
   const actions = $("#tt-shared-actions");
   const footnote = byRole("footnote");
   let ghost = null;
-  const ghostRun = { model, entries: log ? log.entries : [], target: replayText, prefs };
+  const ghostRun = { model, entries: log ? log.entries : [], target: replayText, prefs, mods: modsCode };
   const canType = !!(typeBtn && ghostRoot && replayText
     && testFromLink({ model, target: replayText, entries: ghostRun.entries }));
   /* The blocks under the test step aside while it is in use. By style

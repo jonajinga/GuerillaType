@@ -2,6 +2,7 @@ import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, K
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
+import { cursorLook } from "./util/cursor-look.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -14,7 +15,7 @@ const DEFAULT_SETTINGS = {
   freedom: true,        // allow forward typing past errors
   blindMode: false,     // don't show correctness highlight (advanced)
   sound: false,
-  caret: "line",        // line | block | underline
+  caret: "line",        // the cursor's shape: util/cursor-look.js CURSOR_SHAPES
   showLiveWPM: false,   // timer only while typing (plans/app.md, decision 15); see liveSpeedOn()
   smoothCaret: true,
   dailyGoalSec: 600,    // 10 minutes
@@ -40,6 +41,9 @@ const DEFAULT_PREFERENCES = {
   cursorStyle: "line",
   typingFont: "jetbrains-mono",
   customThemes: [],
+  /* A random background picture after each run: "off" until chosen
+     (engine/backgrounds.js, RANDOM_BACKGROUND_SETS). */
+  randomBackground: "off",
   // Per-mode auto-advance switches, keyed by the mode family the
   // practice page derives (time, words, quote, custom, book, lesson,
   // drill, challenge, adaptive, idiom, poem, parable). Missing = off.
@@ -53,6 +57,11 @@ const DEFAULT_PREFERENCES = {
      (it lives in the profile, which is per browser). Off by default:
      the tap-to-start path is the safe direction to be wrong in. */
   physicalKeyboard: false,
+  /* The typing keyboard (engine/virtual-keyboard.js): the site's own
+     keyboard, typed by touch, in place of the device's. Off by default
+     on every device; it stays on the device it was turned on on
+     (DEVICE_PREFERENCES in sync/merge.js). */
+  mobileKeyboard: false,
   /* Test behaviour (Settings -> "Test behaviour"). Every default is
      "what the site did before the setting existed". Profiles written
      before these keys were added simply lack them, and every reader
@@ -83,12 +92,53 @@ const DEFAULT_PREFERENCES = {
   /* How the text looks (group 3; util/text-look.js). Every one off. */
   smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,
   typedEffect: "off",         // off | fade | glow
+  wordEffect: "keep",         // keep | fade | hide | dots | burn | explode | float | shrink (engine/word-effects.js)
   showAllLines: false,        // every line of a word test, not three
   /* The on-screen keyboard (group 4): what it lights, and how wide it
      is drawn (a fraction of its full width, 0.5 to 1). */
   keyboardMode: "next",       // next | react | static
   keyboardSize: 1,
+  /* The cursor (Settings > Look > Cursor; util/cursor-look.js, the
+     owner's request of 2 November 2026). Each default is the cursor as
+     it was before the setting existed: the accent color, the blink it
+     always had, each shape's own thickness and the text's height, and
+     the tape's stop at 30 percent. cursorColorCustom is only read while
+     cursorColor is "custom". */
+  cursorColor: "accent",      // accent | text | error | custom
+  cursorColorCustom: "#e8590c",
+  cursorBlink: "normal",      // normal | slow | fast | fade | off
+  cursorThickness: "shape",   // shape | 1 | 2 | 3 | 4 | 6 (pixels)
+  cursorHeight: "text",       // text | line | letter
+  cursorLetter: false, cursorShowsErrors: false, cursorTrail: false,
+  tapeMargin: 30,             // percent of the width, 10 to 90
+  paceCaretStyle: "line",     // line | thick | block | outline | underline | dot
+  /* Its look (the owner's request of 2 November 2026), read through
+     keyboardLook() in viz/keyboard-geometry.js, which turns anything
+     else into these defaults: the board the site always drew. */
+  keyboardShape: "staggered", // staggered | split | matrix | split-matrix
+  keyboardLabels: "lower",    // lower | upper | blank | shift
+  keyboardKeys: "numbers",    // letters | numbers | full
+  /* Test modifiers (plans/parity.md, section 2; engine/modifiers.js,
+     util/mods-pref.js). None on: a map of switches, one per modifier,
+     so sync settles each one on its own. The choices below are
+     engine/modifiers.js OPTION_DEFAULTS, written out here so that every
+     page does not load the modifiers to make a profile;
+     check-modifiers holds the two equal. */
+  modifiers: {},
+  modLayouts: ["qwerty", "dvorak", "colemak"],
+  modLayoutEvery: 10,
+  modLists: ["en-1k", "es-1k", "fr-1k", "de-1k"],
+  modAhead: 1,
+  modReadAhead: 1,
+  modLetter: "e",
 };
+
+/* One tolerant read of every cursor setting (util/cursor-look.js), for
+   a profile or the active one. */
+export function cursorConfig(profile) {
+  const p = profile || getActive() || {};
+  return cursorLook(p.preferences, p.settings);
+}
 
 /* stopOnError, whatever shape the profile holds it in. */
 export function stopOnErrorMode(v) {
@@ -101,7 +151,10 @@ export function stopOnErrorMode(v) {
    nothing, for the active one). Unknown values fall back to the
    default rather than reaching the engine. blindMode also honours the
    old, never-wired settings.blindMode flag so a profile that somehow
-   has it set is not silently ignored. */
+   has it set is not silently ignored. stopOnError reads "letter" when
+   settings.freedom is false (Allow forward typing past errors, off),
+   which has always stopped the cursor the same way, so every control
+   that shows the choice, and every engine, agrees with it. */
 export function testConfig(profile) {
   const p = profile || getActive() || {};
   const prefs = p.preferences || {};
@@ -109,7 +162,7 @@ export function testConfig(profile) {
   const oneOf = (v, list, dflt) => (list.indexOf(v) !== -1 ? v : dflt);
   const num = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(max, n) : 0; };
   return {
-    stopOnError: stopOnErrorMode(prefs.stopOnError),
+    stopOnError: settings.freedom === false ? "letter" : stopOnErrorMode(prefs.stopOnError),
     difficulty: oneOf(prefs.difficulty, ["normal", "expert", "master"], "normal"),
     minWpm: num(prefs.minWpm, 400),
     minAcc: num(prefs.minAcc, 100),
@@ -127,6 +180,10 @@ export function testConfig(profile) {
     numbers: !!settings.numbers,
   };
 }
+
+/* A copy of the defaults, for a gate that holds them against the
+   modifiers' own (check-modifiers). */
+export const defaultPreferences = () => JSON.parse(JSON.stringify(DEFAULT_PREFERENCES));
 
 export function newProfile(name = "Default") {
   return {
@@ -536,7 +593,8 @@ export function saveCollections(list) {
 
    Paths: "missed"; "corpus:<kind>" and "corpus:<kind>:<id>";
    "book:<slug>" and "book:<slug>:<chapter>:<paragraph>"; "fav:<quote
-   id>" for a quote taken off the favourites (personal.js). Call it
+   id>" for a quote taken off the favourites (personal.js); "read:<kind>"
+   and "read:<kind>:<id>" for read marks (engine/reading.js). Call it
    inside the same updateActive() that does the clearing. Harmless for
    someone who never signs in: the notes are a few bytes each. */
 export function markReset(p, path) {

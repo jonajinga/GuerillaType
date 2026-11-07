@@ -1,9 +1,14 @@
 /* Books data — reads every src/data/books/*.json at build time and
    exposes both the catalog index (for /library/) and the per-book
-   detail (for paginated /library/{slug}/ pages). */
+   detail (for paginated /library/{slug}/ pages).
+
+   A book named in bookDrafts.js is held back: it is not here, so it has
+   no page, no row on /library/ and the site map, and no part in any
+   count the site shows ("{{ books.length }} books"). Its file stays. */
 
 import fs from "node:fs";
 import path from "node:path";
+import drafts from "./bookDrafts.js";
 
 const DIR = path.resolve("src/data/books");
 
@@ -27,7 +32,7 @@ function readDir(dir) {
 }
 
 function loadAll() {
-  let list = readDir(DIR);
+  let list = readDir(DIR).filter((b) => !Object.hasOwn(drafts, b.slug));
   if (sePilotOn()) {
     const pilot = new Map(readDir(SE_PILOT_DIR).map((b) => [b.slug, b]));
     list = list.map((b) => pilot.get(b.slug) || b);

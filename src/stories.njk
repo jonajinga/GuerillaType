@@ -63,24 +63,28 @@ description: "Public-domain short stories, each typed whole from a named edition
 
 <script type="module">
   import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { readIds } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
 
   /* How far you are in each story, from the active profile's
-     bookProgress, as on the list of books. */
-  const progMap = getActive().bookProgress || {};
+     bookProgress, and the read mark when the story has been read to its
+     end in the reader, as on the list of books. */
+  const active = getActive();
+  const progMap = active.bookProgress || {};
+  const read = readIds(active, "book");
+  const READ = '<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this story to its end">{% inlineSvg "book-open-check" %}</span>';
   const CHECK = '{% inlineSvg "check" %}';
   document.querySelectorAll(".library-row__progress").forEach((el) => {
     const prog = progMap[el.dataset.slug];
     const total = parseInt(el.dataset.total, 10) || 0;
     const done = prog && prog.typed ? Object.keys(prog.typed).length : 0;
-    if (!done || !total) return;
+    const mark = read.has(el.dataset.slug) ? READ : "";
+    if (!done || !total) { if (mark) el.innerHTML = mark; return; }
     if (done >= total) {
-      el.innerHTML = CHECK + "<span>Typed</span>";
+      el.innerHTML = mark + CHECK + "<span>Typed</span>";
       el.classList.add("is-done");
     } else {
       const pct = Math.max(1, Math.floor((done / total) * 100));
-      el.textContent = `${pct}%`;
-      el.setAttribute("aria-label", `${pct}% typed`);
-      el.setAttribute("role", "img");
+      el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
     }
   });
 

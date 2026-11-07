@@ -46,6 +46,11 @@ if (process.env.GT_SE_PILOT === "1" && existsSync(PILOT_DIR)) {
   const pilot = new Map(readdirSync(PILOT_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(PILOT_DIR, f), "utf8"))).map((b) => [b.slug, b]));
   books = books.map((b) => pilot.get(b.slug) || b);
 }
+/* A book held back (src/_data/bookDrafts.js) has no page; B to G look at
+   the books that have one. A applies to every file. check-book-drafts
+   makes sure a draft has no page. */
+const { default: bookDrafts } = await import(pathToFileURL(join(ROOT, "src/_data/bookDrafts.js")).href);
+const live = books.filter((b) => !Object.hasOwn(bookDrafts, b.slug));
 
 console.log("\nA. what the page relies on in the data");
 {
@@ -64,7 +69,7 @@ const shellOf = (html) => {
   if (!existsSync(join(SITE, "library"))) { chk(false, "_site/library exists (build first)"); }
   else {
     let biggest = { size: 0, slug: "" }, missing = [], noFirst = [], leaks = [], badShell = [], badYear = [];
-    for (const b of books) {
+    for (const b of live) {
       const file = join(SITE, "library", b.slug, "index.html");
       if (!existsSync(file)) { missing.push(b.slug); continue; }
       const size = statSync(file).size;
@@ -108,9 +113,12 @@ if (!B) {
 } else {
   /* A book of several chapters whose first chapter the page holds
      whole, and a book whose first chapter is longer than the page holds. */
-  const whole = books.find((b) => b.chapters.length >= 4 && b.chapters[0].paragraphs.length >= 13 && b.chapters[1].paragraphs.length >= 13
+  const whole = live.find((b) => b.chapters.length >= 4 && b.chapters[0].paragraphs.length >= 13 && b.chapters[1].paragraphs.length >= 13
     && b.chapters[0].paragraphs.reduce((n, p) => n + p.text.length, 0) < 30000);
-  const long = books.find((b) => b.chapters[0].paragraphs.reduce((n, p) => n + p.text.length, 0) > 100000);
+  /* Longer than the 40,000 characters the page holds (BOOK_FIRST_CHARS
+     in eleventy.config.js). It asked for 100,000 until the books held
+     back on 2 November 2026 took every first chapter that long. */
+  const long = live.find((b) => b.chapters[0].paragraphs.reduce((n, p) => n + p.text.length, 0) > 45000);
   const browser = await chromium.launch();
   const errors = [];
   async function open(slug, hash = "", opts = {}) {

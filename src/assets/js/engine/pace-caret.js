@@ -21,13 +21,16 @@
  * what tickLive uses for the live readouts, so the ghost and the WPM
  * number agree about how much time has passed, pauses included. */
 
+/* Its shapes (Settings > Pace cursor style; util/cursor-look.js). */
+const SHAPES = ["thick", "block", "outline", "underline", "dot"];
+
 export class PaceCaret {
-  constructor(engine, wpm) {
+  constructor(engine, wpm, shape = "line") {
     this.engine = engine;
     this.renderer = engine.renderer;
     this.wpm = Math.max(1, Number(wpm) || 40);
     this.el = document.createElement("span");
-    this.el.className = "tt-pace-caret";
+    this.el.className = "tt-pace-caret" + (SHAPES.includes(shape) ? " tt-pace-caret--" + shape : "");
     this.el.setAttribute("aria-hidden", "true");
     this.renderer.container.appendChild(this.el);
     this._handle = null;

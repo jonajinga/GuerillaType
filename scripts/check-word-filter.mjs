@@ -46,8 +46,11 @@ const few = (a, n = 8) => a.slice(0, n).join(", ") + (a.length > n ? ` (+${a.len
 const f = await mod("src/assets/js/engine/wordfilter.js");
 const { BLOCKED_BY_LANG, langOf } = await mod("src/assets/js/engine/wordfilter-langs.js");
 
-/* Names that contain a blocked word and are not one. */
-const NAMES = [/\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g];
+/* Names that contain a blocked word and are not one. Of Human Bondage
+   is Maugham's novel (1915), named by its slug in src/_data/bookDrafts.js;
+   the filter never touches a public-domain book, and "bondage" joined
+   the blocked words with the new English lists. */
+const NAMES = [/\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g, /\bof[- ]human[- ]bondage\b/gi];
 const unname = (t) => NAMES.reduce((s, re) => s.replace(re, " "), String(t));
 
 console.log("\nA. whole words only, by language");
@@ -77,7 +80,9 @@ console.log("\nB. the word lists");
     const lang = langOf(file);
     const other = lang ? BLOCKED_BY_LANG[lang] : null;
     if (lang && !other) { bad.push(`${file}: no list for ${lang}`); continue; }
-    const words = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    // A list under ShareAlike is { licence, ..., words } (lib/word-sources.js).
+    const json = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    const words = Array.isArray(json) ? json : json.words;
     const hits = words.flatMap((w) => f.blockedIn(w, other));
     if (hits.length) bad.push(`${file}: ${few(hits, 4)}`);
   }
@@ -182,9 +187,9 @@ console.log("\nG. what must not be filtered is not");
 
 console.log("\nH. the builders filter");
 {
-  const en = readFileSync(join(ROOT, "scripts/build-word-lists.mjs"), "utf8");
+  // Since 2026-11-02 one builder makes every frequency list, English too.
   const langs = readFileSync(join(ROOT, "scripts/build-lang-lists.mjs"), "utf8");
-  chk(/wordfilter\.js/.test(en), "build-word-lists.mjs uses the filter");
+  chk(/BLOCKED_EN/.test(langs) && /wordfilter\.js/.test(langs), "build-lang-lists.mjs applies the English filter to the English lists");
   chk(/wordfilter-langs\.js/.test(langs), "build-lang-lists.mjs uses the filter");
 }
 

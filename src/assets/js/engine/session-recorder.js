@@ -167,9 +167,16 @@ export function recordSession(result, modelSerialized, link) {
      `rule`, and the stats page says its setup was not kept. */
   if (RULE_WORDS.includes(result.rule)) entry.rule = result.rule;
   if ((entry.mode === "time" || entry.mode === "words") && /^p?n?$/.test(result.extras || "") && result.extras) entry.extras = result.extras;
+  /* The test modifiers the run was typed under, as their code
+     (engine/modifiers.js, encodeMods): "backward.mirror". Only when
+     there were any, so a plain run's record is the one it always was.
+     It labels the run in history and keeps it from every best and
+     every speed achievement (achievements.js, fairSpeed). */
+  if (typeof result.mods === "string" && /^[A-Za-z0-9._-]{1,400}$/.test(result.mods)) entry.mods = result.mods;
   /* Why this run sets no personal best, when it sets none
      (engine/test-rules.js): ended early, paused, idle at the end, a
-     repeat, shorter than the floor, from a link, ranked, or practice.
+     repeat, shorter than the floor, from a link, ranked, typed with
+     modifiers, or practice.
      Kept on the run for a timed, word or quote run only: every other
      mode is practice by its name, and a session record is uploaded
      whole by sync, so the word it would carry is left off. */

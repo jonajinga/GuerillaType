@@ -64,51 +64,54 @@ const L15 = byId.get(15);
 
 /* Captured from main at e82fe4d BEFORE the fix, with Math.random =
    mulberry32(20261002). Recapture by hand only when a change to the
-   wordlist or to a lesson's key set is intended. */
+   wordlist or to a lesson's key set is intended. Recaptured 2026-11-07
+   for lessons 3 to 9, 15 and 16 to 18, when en-1k was rebuilt from
+   Tatoeba (notes/wordlist-sources.md, section 8): the lessons draw their
+   real words from it, so their texts moved with it on purpose. */
 const GOLD_COLD = {
   1: "ff ffj jffff ff jjjff jjjfj jfjfj fjj jj jf jff jjf fffj jfff jjjjj jfjfj fjj fffff jf fj jjfj jjff fjfj jfff jff fj fjj jjfjj jfj ffjf fffj ff jjf jfffj jjffj jj fjfj fffj jjjj jfff",
   2: "jjjd kf kfjj kj jjjjf dfkjk kjjf ffkf jk jjk fdk dkfdd kkkk dkdff dfjfd kfd ddf fkk kjjf jf fkjd fd dkjjd kd kdfd kk jjjd djkjk kjj kjj ff kkkdd fjfk dkdjd kjjff ddfj kkj ff fdfk fkk",
-  3: ";r;al ddfr a;kds slj kj dkskf as rdd ds; ;s a;fss kssa lfkja far da laskl dd; dr akrkr dad jf lrsjj all aj rk j;r adkf aljl safd adsf aj;da rja jra rr jj fajr ;ad jd;f ;skjj ;sd",
-  4: ";dsf feed a;lka lie deal sd asked ddi safe ee all life ;keke see issjj as edd dead iei;a field i;d dad fail j;; aeljj did said if led like is ek sail sea ajid; jf kss; skill less side",
-  5: "dead skill safe take see line and ten sat sand kind sea less lie least if instant stand life needed left at led like tie states tall felt end is sit silent it send data did need fat side sail",
-  6: "ahead than thank lift instant of deal think she looked seen hit need those national total sense that this hate shall feed also these season look too left dad an life shine half and sand his nose heat told sheet",
-  7: "tie ran less near too tall not so into fresh sheet data of ten results feed looked art hill thousand area raise united late instant held forest fun dear death three nose desert door just sit red tree that under",
-  8: "grass feed beg sea fact was red sat fat gave after case edge set state dear wave water degree based were dad great rest face gas care best be race ever at exact tree states data egg art stage safe",
-  9: "yhin mjpii hphon no lumoh you hu look pull nn on opjpy hopu upon hojy mhi khjok lhjuu ijm noon him jluo only jump hill in hii uy mnmhl hp pjjl up joy uhh in my million oom hkil pi",
+  3: "as jra all rr sad add akrkr dkskf rja lrsjj da ;sd ;r;al ds; adsf laskl ask aljl dd; a;fss adkf ;skjj dr kj aj;da aj fajr j;r fall jf ddfr kssa safd jd;f ;ad rdd rk dad dark far",
+  4: "kiss as fall idea dead sell dad kill like die else safe side life asked sad failed liked kid likes kids add killed is if did lie said died fell ideas feels sea lies feel less see ask all",
+  5: "all kind sit failed last like state idea seen is date fine test safe feet land dad as needs talked die tell it fell liked talk taste let end died set and left eaten asked tea kiss take little sad",
+  6: "and online done does held fell oil all do hit failed fish feel often head lose no so add idea ideas test eats kiss is asked said line the needed his half sell think sit fall ask left she kids",
+  7: "fine held hair taken nature into kiss state hit used use letter hat further three life sense due else all eats also hands stars at sold sell art talked shot order store future island trees soon left that she ate",
+  8: "as bread area bed tea face cat case we bad fear saw sad start bear set was fast were ate wear water ever save started sat add gas sea great cats scared red age better taste eats secret cars at",
+  9: "only pjjl hu opinion up hii hkil you pi uy opjpy kill yhin look oom on million hp mhi mom in uhh lumoh nn lhjuu hphon no ijm mjpii jluo him upon oh mnmhl in my oil milk hojy khjok",
   10: "4558 82 0144 94 44551 72038 8341 3301 39 330 360 70166 9998 79622 71537 828 662 209 8351 53 2958 37 80536 06 8727 99 4447 84949 053 933 22 09087 3419 78647 05522 6714 083 21 1839 288",
   11: ",, ,,. .,,,, ,, ...,, ...,. .,.,. ,.. .. ., .,, .., ,,,. .,,, ..... .,.,. ,.. ,,,,, ., ,. ..,. ..,, ,.,. .,,, .,, ,. ,.. ..,.. .,. ,,., ,,,. ,, .., .,,,. ..,,. .. ,.,. ,,,. .... .,,,",
   12: "'' ''- -'''' '' ---'' ---'- -'-'- '-- -- -' -'' --' '''- -''' ----- -'-'- '-- ''''' -' '- --'- --'' '-'- -''' -'' '- '-- --'-- -'- ''-' '''- '' --' -'''- --''- -- '-'- '''- ---- -'''",
   13: "?? ??! !???? ?? !!!?? !!!?! !?!?! ?!! !! !? !?? !!? ???! !??? !!!!! !?!?! ?!! ????? !? ?! !!?! !!?? ?!?! !??? !?? ?! ?!! !!?!! !?! ??!? ???! ?? !!? !???! !!??! !! ?!?! ???! !!!! !???",
   14: ":\" \"\"; ;::\"\" \"\" :;:\"\" :;::: ;:;:; \";; ;; ;: ;\"\" ;;\" :::; ;\":\" ;;;;: ;\";\"; \":; \":::\" ;\" \"; ;:\": :;\"\" \";\"; ;\":\" ;:\" \"; \";; ;;\":: ;\"; \"\";\" \"\"\"; \"\" ::\" :\":\"; ;;:\": ;: \";:; :::: ;;;; ;\"::",
-  16: "inett neh ihnhn nn hi thin eith iiehi then nine in hit tii ten nih eh hn hhn iti tihn it ihet nhh hen nnnii tt neett hheet iiti he itnhi it teeth tnn nh the ihht intee tie heei",
-  17: "naea eren eene ea nrre nn area ee nnr aerea nea are nrre ran aae anaee near anrra nrree an nnnaa enn eaen aneaa ean rrrre nrr rrra nrr anara arnrn ne rn nr enn re aaer aenrn ee rrn",
-  18: "see ett set nn sense send tdndn ddsse tet tnsee dt nsd nnntt dsn tdse ttsdt end ttet ddn tness tdde nssee dn sd tendt te etdn enn needed ee dden dsst sted ddne ntd ndd nd seen ten need",
+  16: "in hen tnn nnnii nih nh it the ihnhn ten heei itnhi inett ihht tihn tt hi hit iti hn eith neett ihet eet nhh tii tt then hhnt hhn iiehi neh intee iiti hheet eh nn he it hhtn",
+  17: "naea eren eene ea nrre nn ran ee nnr aerea nea are nrre area aae anaee near anrra nrree an nnnaa enn eaen aneaa ean rrrre nrr rrra nrr anara arnrn ne rn nr enn re aaer aenrn ee rrn",
+  18: "ett seen dn ntd dt ttet send ndd ended set sd ddsse sense etdn nssee ee end sted nn tdde dsn needs sent te ddn see dsst tendt needed tnsee nd ten tdse test ttsdt tdndn need nsd nnntt enn",
   19: "gggq qc ucgg qg kgggc qcukq qkgc kkuc ku kku khu quchh uuuq hqhcc hcgkq qkq hhc kuu qkgc gk cugq kq qugkh uh qhkh uq gggh qgqgu ugk qkk cc uuuqh kkcu hqhgh uggkk hqck uqk kc cqku cqq",
   20: "",
 };
 const GOLD_WARM = {
   1: "ff ffj jffff ff jjfff fjffj jfjfj fjj jj jf jff jjf fffj jfff jjjjj jfjfj ffj fffff jf fj jffj fjff fjfj jfff jff fj fjj jjfff jfj ffjf fffj ff fff jfffj jjfff jf fjfj fffj jjjj jfff",
   2: "jjjd df kfjj kj fjjjf dfkfd dfjf ffkf fk ffk fjk dkfjj kkkd dkjff dfjfd kfd ddf fkk kfjf jf fkjd fd dkjfj kj ddfd kk jjjd djkjk kjf kff ff kkkdd fffk dkjjd kjjff jdff kkf ff fdfk fkd",
-  3: ";r;aa dkfr a;sdl llf sj kkssf as rdd dl; ;l a;fll kssa afsja far da aalka dd; dr akakr dad jf aaljj all aj ak j;r adkf alja lafd adsf aj;da aja faa rr fj fajr ;ad jd;f ;ssjj ;sd",
-  4: ";dlf feed a;lka lie deal sd asked dki safe e; all life as;ke see issjj as ;dd dead eei;a field e;d dad fail f;; a;ljj did said if led like is ;s sail sea ajid; jf slsa skill less side",
-  5: "at least last felt states left fat skill instant field ten still take state is send tall lift stand little like led sit send needed asked safe nine tail need lift asked salt least said dead fail all salt nine",
-  6: "his national those asked old take sheet nose instant least looked these then state than in hate safe send done so no thank sit fail done head soft shoe sail asked dead head shine national all thin tail not shine",
-  7: "an area us others until think shore shoe dear kind near state still states those it tail hill fail short our then nose alone sail short often root thin rest interest rule rather lift front into ran tone has suit",
-  8: "were art fact read face dad desert degree red data few far states at agree grass rest care great get feed egg agree care areas race beg beat read rest areas dead art state rest effect after fear beg water",
-  9: "uhin mjpii hpnon no humoh you hu look pull nn on opjpy hopu upon hojy mho lhkol hnkuu okm noon him khuo only jump hill in noo uy mnmhh np ojjh up joy unh on my million oom hlih pi",
+  3: "as faa all rr sad add akakr kkssf aja aaljj da ;sd ;r;aa dl; adsf aalka ask alja dd; a;fll adkf ;ssjj dr sj aj;da aj fajr j;r fall jf dkfr kssa lafd jd;f ;ad rdd ak dad dark far",
+  4: "all killed likes kids asked died failed sad failed liked see asked life as sea feels lie dad did said lies side sea dad ask kill ideas safe kids ideas less sad killed said lie sea like sad ideas likes",
+  5: "an needed feel ten tell died kiss sad taste sat dead eat see let little it talked fast eats tea left last lies idea sit tea talk fine kind test ten eats talk ideas killed said eats eaten still ideas",
+  6: "as hate often soon need think send ideas noise ten ask did last eat said that online idea national shall do than till stood test dead done tea eaten thinks soon national asked kind inside one sold oh all feet",
+  7: "their hand until ate likes lost further date kid heart hear then another use left on drinks land talked takes started should hotel die uses full start idea reason fear sure horse hard returned learn after stuff sold than nature",
+  8: "get wear read dead face start taste eggs saved tree state water best great as case fear save area see eat created safe beer area free sea sad scared dead date few beat wear started save secret after beat grew",
+  9: "only ojjh hu opinion up noo hlih you pi uy opjpy kill uhin look oom on million np mho mom in unh humoh nn hnkuu hpnon no okm mjpii khuo him upon oh mnmhh on my oil milk hojy lhkol",
   10: "5668 83 0255 96 56661 73048 9562 4401 40 450 470 70176 0008 79733 72637 938 772 300 9461 64 3068 47 80646 07 9737 09 5557 85950 065 944 23 00087 4520 79757 06633 7725 094 31 2840 298",
   11: "., ,,. ...,, ,, ...,, ...,. .,.,. ,.. .. ., .,, .., ,... .,., ..... .,.,. ,.. ,,.., ., ,. ..,. ..,, ,.,. .,,, .., ,. ,.. ..,.. .,. ,,., ,,,. ,, .., .,.,. ...,. .. ,... ,,,. .... .,,,",
   12: "'' ''- -'''' '' --''' --''- -'-'- '-- -- -' -'' --' '''- -''' ----- -'-'- ''- ''''' -' '- --'- '-'' '-'- -''' -'' '- '-- --''' -'- ''-' '''- '' '-' -'''- --''' -' '-'- '''- ---- -'''",
   13: "!? ??! !!!?? ?? !!!?? !!!!! !!!!! ?!! !! !! !?? !!? !!!! !?!? !!!!! !?!?! ?!! ?!!!? !? ?! !!?! !!?? ?!?! !?!? !!? ?! ?!! !!?!! !?! ??!? ???! ?? !!? !?!?! !!!?! !! ?!!! !!!! !!!! !?!!",
   14: "\"\" \"\"; ;\"\"\"\" \"\" :;:\"\" :;:\": :\";\"; \";; ;; ;\" ;\"\" ;;\" \"\"\": ;\"\"\" ;;;:: :\";\"; \":; \"\"\"\"\" ;\" \"; ;:\": ::\"\" \":\"; ;\"\"\" ;\"\" \": \";; :;\":: ;\": \"\";\" \"\"\"; \"\" ::\" :\"\"\": :;\"\": ;: \";\": \"\"\": ;;;; ;\"\"\"",
-  16: "inett nhh ihnhn nn hi thin eith enehe then nine in hit tnn ten nnh hh hn hhn nti tihn it nhht nhh hen nnnii tt nhhtt hhhht neti he itnhn it teeth tnn nh the nhht intee tie hhhi",
-  17: "nara rren rrne ra nrae nn area ee nnr aeara nrn are nrae ran aae anaee near nnara naarr an nnnna enn enrn aneaa ran raaae nrr aaan nar anaaa nanan ne rn na rnn ar aaer aenrn ee rrn",
-  18: "see enn set nn sense send nsnsn sstse ndn tntee dt nsd nnnnt dtn ndte tntst end ntdt ddn tnett ndse nssdd dn sd tendn ne endn dnn needed de dsen ssst tted ddne nnd ndd ns seen ten need",
+  16: "in hen tnn nnnii nnh nh it the ihnhn ten hhhi itnhn inett nhht tihn tt hi hit nti hn eith nhhtt nhht eet nhh tnn tt then hhnt hhn enehe nhh intee neti hhhht hh nn he it hhtn",
+  17: "nara rren rrne ra nrae nn ran ee nnr aeara nrn are nrae area aae anaee near nnara naarr an nnnna enn enrn aneaa ran raaae nrr aaan nar anaaa nanan ne rn na rnn ar aaer aenrn ee rrn",
+  18: "enn seen dn nnd dt ntdt send ndd ended set sd sstse sense endn nssdd de end tted nn ndse dtn needs sent ne ddn see ssst tendn needed tntee ns ten ndte test tntst nsnsn need nsd nnnnt dnn",
   19: "ghhq qk ucgg ug gghgc hkugq qggc kguc gu ggu ghu quchh uuuq huhkk hcgkq qkq hhk kuu qghc gg kugq gq quggh uh qhkh uu gggh qgugu uhg ugg kk uuuqh ggcu hqhgh uhhkk hhcg uqg kc cqku kuq",
   20: "",
 };
-const GOLD_15_COLD = "Letter Members Branch Led Head Rule Spot Find Looked Side Proper Evidence Dollar Invent Her Gather Moment Bottom Are Either Once Natural Here Second Sugar He Fairy Reason Play Written Prepare Early Hill Whose Children Decision Though They Put Jump";
-const GOLD_15_WARM = "Time Reached Took Heard Early Children Track Shop Enemy Cannot Industry Upon United Give However Her Cloud Soldier Thin Probable Against Know Sugar Raise Ran Hunt Mother Century Current Cool Major Planet Moment Cotton Stood Make Wreck Glad Through Arrange";
+const GOLD_15_COLD = "Friends Remain Same Really Things Different Months Driving Kill Station Care Loved Ten River Hold Needs Just So Teach Grew Held All Perfect Part School College Mountain Likes But Learn Seeing Everyone Shows Like Meeting Yet During Passed Fight Truly";
+const GOLD_15_WARM = "Which Wrong Asked Across Face Night Ones Truck Saved Dead Answer Years Friends Thing Together When Slept Standing Totally Tonight Away Look Knowledge Famous Animal Stood Rather Stupid Kind Certainly Business Including Important Sorry Heart Today Telling Cats Around Pass";
 
 /* The lessons that must not move: every key-set or source-less lesson
    from 1 to 20 except 15 itself. 20 is the pure-adaptive one, which

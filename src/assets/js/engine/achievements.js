@@ -48,7 +48,11 @@ const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolea
    between). It is saved and listed, and earns no speed achievement
    (the owner's decision of 1 November 2026; engine/test-rules.js). Runs
    from before the reason was kept have none, and count as before. */
-const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused";
+/* A run typed with test modifiers (engine/modifiers.js) is no fair
+   measure either: backward words or a hidden line make another test,
+   and a modified run earns no speed achievement (the owner's decision
+   of 1 November 2026). */
+const fairSpeed = (s) => !!s && s.noBest !== "early" && s.noBest !== "paused" && !s.mods;
 const speedRuns = (p) => (p.sessions || []).filter(fairSpeed);
 /* How long a run lasted, in seconds: the time it took, which a run keeps
    as `ms`. `duration` is only the length a timed test was SET to (and,

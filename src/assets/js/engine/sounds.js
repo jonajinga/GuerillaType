@@ -8,9 +8,10 @@
  * downloaded and a keystroke costs a handful of scheduled nodes (well
  * under a millisecond; the nodes free themselves when they stop).
  *
- * Recorded. A real keyboard or typewriter, a few single keystrokes cut
- * from free recordings and laid end to end in one small MP3 per set
- * under /assets/sounds/ (THIRD-PARTY-NOTICES.md credits each one). The
+ * Recorded. A real keyboard, a typewriter, switches, buttons, chips, or
+ * a light tap on wood, a plate or glass: a few single strokes cut from
+ * free recordings and laid end to end in one small MP3 per set under
+ * /assets/sounds/ (THIRD-PARTY-NOTICES.md credits each one). The
  * file is fetched only when a profile has that set chosen, the first
  * time setSoundPrefs() names it, and decoded off the live context
  * (an OfflineAudioContext) so no gesture is needed for that. Each key
@@ -76,27 +77,73 @@ export const SOUND_THEMES = [
   { id: "rain", name: "Rain", note: "drops on a window", kind: "synth" },
   { id: "felt", name: "Felt", note: "very soft, for a quiet room", kind: "synth" },
   { id: "rim", name: "Rim", note: "a drum's rim shot", kind: "synth" },
+  /* Added 2 November 2026 (the owner asked for more key sounds). */
+  { id: "bongo", name: "Bongo", note: "a hand drum, high and low", kind: "synth" },
+  { id: "clave", name: "Clave", note: "two hardwood sticks struck together", kind: "synth" },
+  { id: "marbles", name: "Marbles", note: "two glass marbles meeting", kind: "synth" },
+  { id: "shaker", name: "Shaker", note: "a soft rattle of seeds", kind: "synth" },
+  { id: "steelpan", name: "Steel pan", note: "a steel drum at random notes", kind: "synth" },
+  { id: "harpsichord", name: "Harpsichord", note: "a bright plucked string at random notes", kind: "synth" },
+  { id: "sonar", name: "Sonar", note: "a soft ping with an echo", kind: "synth" },
+  { id: "coin", name: "Coin", note: "a retro game coin, two notes", kind: "synth" },
   /* Recorded sets (plans/parity.md, section 10). Credits and licenses:
      THIRD-PARTY-NOTICES.md, "Recorded key sounds". */
   { id: "rec-mechanical", name: "Mechanical keyboard", note: "recorded", kind: "recorded",
     file: "/assets/sounds/mechanical-1.mp3", gain: 0.55, fallback: "clack",
     clips: [[0.05, 0.16], [0.35, 0.073], [0.65, 0.16], [0.95, 0.083], [1.25, 0.16], [1.55, 0.16]],
-    credit: { by: "bluszcz", title: "Mechanical keyboard sound", url: "https://opengameart.org/content/mechanical-keyboard-sound",
+    credit: { by: "bluszcz", site: "OpenGameArt", title: "Mechanical keyboard sound", url: "https://opengameart.org/content/mechanical-keyboard-sound",
       license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", changed: true } },
   { id: "rec-office", name: "Office keyboard", note: "recorded, a slim Cherry board", kind: "recorded",
     file: "/assets/sounds/office-1.mp3", gain: 0.55, fallback: "click",
     clips: [[0.05, 0.119], [0.35, 0.16], [0.65, 0.081], [0.95, 0.16], [1.25, 0.16], [1.55, 0.093], [1.85, 0.074], [2.15, 0.093]],
-    credit: { by: "unicaegames", title: "Keyboard Soundpack #1", url: "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    credit: { by: "unicaegames", site: "OpenGameArt", title: "Keyboard Soundpack #1", url: "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
       license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
   { id: "rec-typewriter", name: "Typewriter", note: "recorded", kind: "recorded",
     file: "/assets/sounds/typewriter-1.mp3", gain: 0.5, fallback: "typewriter",
     clips: [[0.05, 0.144], [0.35, 0.143], [0.65, 0.156], [0.95, 0.16], [1.25, 0.16], [1.55, 0.16], [1.85, 0.105], [2.15, 0.16]],
-    credit: { by: "Cassie-OrbitGames", title: "Typewriter sounds", url: "https://opengameart.org/content/typewriter-sounds",
+    credit: { by: "Cassie-OrbitGames", site: "OpenGameArt", title: "Typewriter sounds", url: "https://opengameart.org/content/typewriter-sounds",
       license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
   { id: "rec-laptop", name: "Laptop", note: "recorded, flat chiclet keys", kind: "recorded",
     file: "/assets/sounds/laptop-1.mp3", gain: 0.6, fallback: "pop",
     clips: [[0.05, 0.16], [0.35, 0.16], [0.65, 0.121], [0.95, 0.16], [1.25, 0.086], [1.55, 0.16], [1.85, 0.16], [2.15, 0.091]],
-    credit: { by: "johndekale", title: "typing soundeffect", url: "https://opengameart.org/content/typing-soundeffect",
+    credit: { by: "johndekale", site: "OpenGameArt", title: "typing soundeffect", url: "https://opengameart.org/content/typing-soundeffect",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  /* Added 2 November 2026: Kenney's CC0 packs and one more OpenGameArt
+     pack, cut and made the same loudness the same way. */
+  { id: "rec-switches", name: "Switches", note: "recorded, small switches flicked", kind: "recorded",
+    file: "/assets/sounds/switches-1.mp3", gain: 0.55, fallback: "clack",
+    clips: [[0.05, 0.16], [0.35, 0.073], [0.65, 0.083], [0.95, 0.136], [1.25, 0.098], [1.55, 0.071], [1.85, 0.107], [2.15, 0.083]],
+    credit: { by: "Kenney", site: "Kenney.nl", title: "UI Audio", url: "https://kenney.nl/assets/ui-audio",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  { id: "rec-buttons", name: "Buttons", note: "recorded, small clicky buttons", kind: "recorded",
+    file: "/assets/sounds/buttons-1.mp3", gain: 0.55, fallback: "click",
+    clips: [[0.05, 0.043], [0.35, 0.046], [0.65, 0.04], [0.95, 0.04], [1.25, 0.045], [1.55, 0.044]],
+    credit: { by: "Kenney", site: "Kenney.nl", title: "UI Audio", url: "https://kenney.nl/assets/ui-audio",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  { id: "rec-clicks", name: "Clicks", note: "recorded, short dry clicks", kind: "recorded",
+    file: "/assets/sounds/clicks-1.mp3", gain: 0.55, fallback: "tick",
+    clips: [[0.05, 0.073], [0.35, 0.108], [0.65, 0.135], [0.95, 0.077], [1.25, 0.134], [1.55, 0.074], [1.85, 0.155], [2.15, 0.16]],
+    credit: { by: "OwlishMedia", site: "OpenGameArt", title: "87 Clickety Clips", url: "https://opengameart.org/content/87-clickety-clips",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  { id: "rec-chips", name: "Poker chips", note: "recorded, chips stacked and tapped", kind: "recorded",
+    file: "/assets/sounds/chips-1.mp3", gain: 0.55, fallback: "marbles",
+    clips: [[0.05, 0.084], [0.35, 0.094], [0.65, 0.072], [0.95, 0.088], [1.25, 0.098], [1.55, 0.121], [1.85, 0.083], [2.15, 0.103]],
+    credit: { by: "Kenney", site: "Kenney.nl", title: "Casino Audio", url: "https://kenney.nl/assets/casino-audio",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  { id: "rec-wood", name: "Wood knock", note: "recorded, a light knock on wood", kind: "recorded",
+    file: "/assets/sounds/wood-1.mp3", gain: 0.55, fallback: "wood",
+    clips: [[0.05, 0.091], [0.35, 0.09], [0.65, 0.09], [0.95, 0.091], [1.25, 0.082]],
+    credit: { by: "Kenney", site: "Kenney.nl", title: "Impact Sounds", url: "https://kenney.nl/assets/impact-sounds",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  { id: "rec-porcelain", name: "Porcelain", note: "recorded, a light tap on a plate", kind: "recorded",
+    file: "/assets/sounds/porcelain-1.mp3", gain: 0.55, fallback: "glass",
+    clips: [[0.05, 0.16], [0.35, 0.16], [0.65, 0.16], [0.95, 0.16], [1.25, 0.16]],
+    credit: { by: "Kenney", site: "Kenney.nl", title: "Impact Sounds", url: "https://kenney.nl/assets/impact-sounds",
+      license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
+  { id: "rec-glass", name: "Glass", note: "recorded, a light tap on glass", kind: "recorded",
+    file: "/assets/sounds/glass-1.mp3", gain: 0.55, fallback: "glass",
+    clips: [[0.05, 0.116], [0.35, 0.121], [0.65, 0.127], [0.95, 0.124], [1.25, 0.122]],
+    credit: { by: "Kenney", site: "Kenney.nl", title: "Impact Sounds", url: "https://kenney.nl/assets/impact-sounds",
       license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/" } },
 ];
 
@@ -159,6 +206,21 @@ export function setSoundPrefs(prefs) {
   if (isRecorded(theme)) loadSoundSet(theme);
 }
 
+/* The sound settings in a profile's preferences, the way setSoundPrefs
+   takes them: one reading for every page that makes a sound, the games
+   and the race on a shared result included, so the error sound and the
+   buzz follow Settings everywhere, and a volume of 0 is silence rather
+   than the default. */
+export function soundPrefsOf(prefs) {
+  const p = prefs || {};
+  return {
+    theme: typeof p.soundTheme === "string" && p.soundTheme ? p.soundTheme : "off",
+    errorSound: typeof p.errorSound === "string" && p.errorSound ? p.errorSound : "thud",
+    volume: typeof p.soundVolume === "number" && Number.isFinite(p.soundVolume) ? p.soundVolume : 0.5,
+    haptics: p.haptics === true,
+  };
+}
+
 export function getSoundPrefs() {
   return { theme, errorSound, volume, haptics };
 }
@@ -166,7 +228,7 @@ export function getSoundPrefs() {
 /* Schedule one tone: oscillator -> gain envelope -> destination.
    `slide` glides the pitch to that frequency over the note, which is
    what makes a pop sound like a pop and a thock like a thock. */
-function tone({ freq = 800, type = "sine", attack = 0.001, release = 0.04, peak = 0.4, slide = 0, delay = 0 }) {
+function tone({ freq = 800, type = "sine", attack = 0.001, release = 0.04, peak = 0.4, slide = 0, delay = 0, lowpass = 0 }) {
   const c = live();
   if (!c) return;
   const now = c.currentTime + delay;
@@ -178,7 +240,17 @@ function tone({ freq = 800, type = "sine", attack = 0.001, release = 0.04, peak 
   g.gain.setValueAtTime(0, now);
   g.gain.linearRampToValueAtTime(peak * volume, now + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, now + attack + release);
-  osc.connect(g);
+  /* `lowpass` darkens a bright wave (a plucked string), and its
+     cutoff falls over the note the way a real string's brightness does. */
+  let src = osc;
+  if (lowpass) {
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(lowpass, now);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(200, lowpass / 4), now + attack + release);
+    osc.connect(lp); src = lp;
+  }
+  src.connect(g);
   g.connect(c.destination);
   osc.start(now);
   osc.stop(now + attack + release + 0.02);
@@ -186,7 +258,7 @@ function tone({ freq = 800, type = "sine", attack = 0.001, release = 0.04, peak 
 
 /* Soft band-limited noise: the body of every key sound. `highpass`
    thins it toward a scratch; `lowpass` fattens it toward a thump. */
-function noise({ dur = 0.04, peak = 0.3, lowpass = 1200, highpass = 0, bandpass = 0, q = 1, delay = 0 }) {
+function noise({ dur = 0.04, peak = 0.3, lowpass = 1200, highpass = 0, bandpass = 0, q = 1, delay = 0, attack = 0 }) {
   const c = live();
   if (!c) return;
   const now = c.currentTime + delay;
@@ -216,7 +288,14 @@ function noise({ dur = 0.04, peak = 0.3, lowpass = 1200, highpass = 0, bandpass 
     node.connect(hp); node = hp;
   }
   const g = c.createGain();
-  g.gain.setValueAtTime(peak * volume, now);
+  /* `attack` swells the noise in rather than starting it at full
+     strength, which is what a shaken rattle does. */
+  if (attack) {
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(peak * volume, now + attack);
+  } else {
+    g.gain.setValueAtTime(peak * volume, now);
+  }
   g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   node.connect(g);
   g.connect(c.destination);
@@ -234,10 +313,14 @@ const HUM_SCALE = [392, 440, 494, 587, 659, 784, 880, 988];
 const CHIME_SCALE = [1047, 1175, 1319, 1568, 1760, 2093];
 const KALIMBA_SCALE = [262, 294, 330, 392, 440, 523, 587];
 const CHIP_SCALE = [523, 659, 784, 1047, 1319];
+/* A steel pan in G major pentatonic and a harpsichord in a low one. */
+const STEELPAN_SCALE = [392, 440, 494, 587, 659, 784];
+const HARPSICHORD_SCALE = [196, 220, 247, 294, 330, 392, 440];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /* One keystroke of a made-in-the-browser theme. Each call is under
-   about 100 ms of sound, except the chime's ring. */
+   about 100 ms of sound, except the rings of the chime, the kalimba,
+   the steel pan and the sonar's echo, and the coin's second note. */
 function synthKey(id) {
   switch (id) {
     case "click":
@@ -347,6 +430,59 @@ function synthKey(id) {
       noise({ dur: 0.04, peak: 0.3, bandpass: 1800, q: 3 });
       tone({ freq: 480, type: "triangle", release: 0.03, peak: 0.12 });
       tone({ freq: 1650, type: "square", release: 0.01, peak: 0.03 });
+      return;
+    case "bongo": {
+      // A hand drum: a skin that drops a little in pitch as it rings,
+      // high or low at random, with the slap of the palm on top.
+      const f = Math.random() < 0.5 ? 240 : 340;
+      noise({ dur: 0.012, peak: 0.08, lowpass: 3000 });
+      tone({ freq: f * 1.15, slide: f, type: "sine", attack: 0.001, release: 0.12, peak: 0.21 });
+      return;
+    }
+    case "clave":
+      // Two hardwood sticks: one high, dry ring and the tick of contact.
+      noise({ dur: 0.004, peak: 0.04, lowpass: 9000, highpass: 3000 });
+      tone({ freq: 2500, type: "sine", attack: 0.001, release: 0.045, peak: 0.18 });
+      return;
+    case "marbles":
+      // Two glass marbles: a bright click and a quieter second one as
+      // they meet again, 22 ms later.
+      noise({ dur: 0.004, peak: 0.05, lowpass: 12000, highpass: 5000 });
+      tone({ freq: 3200, type: "sine", release: 0.012, peak: 0.12 });
+      tone({ freq: 3600, type: "sine", release: 0.01, peak: 0.07, delay: 0.022 });
+      return;
+    case "shaker":
+      // Seeds in a gourd: high noise that swells in and dies away, and
+      // a softer rattle as they fall back.
+      noise({ dur: 0.07, peak: 0.13, lowpass: 10000, highpass: 4000, attack: 0.02 });
+      noise({ dur: 0.04, peak: 0.06, lowpass: 9000, highpass: 5000, attack: 0.01, delay: 0.06 });
+      return;
+    case "steelpan": {
+      // A steel drum: the note with its octave and twelfth, which ring
+      // on together, at random notes of one scale.
+      const f = pick(STEELPAN_SCALE);
+      tone({ freq: f, type: "sine", attack: 0.002, release: 0.3, peak: 0.11 });
+      tone({ freq: f * 2, type: "sine", attack: 0.002, release: 0.18, peak: 0.05 });
+      tone({ freq: f * 3, type: "sine", attack: 0.001, release: 0.08, peak: 0.025 });
+      return;
+    }
+    case "harpsichord": {
+      // A plucked string: a sawtooth whose brightness falls fast, with
+      // its octave above, at random notes of a low scale.
+      const f = pick(HARPSICHORD_SCALE);
+      tone({ freq: f, type: "sawtooth", attack: 0.001, release: 0.16, peak: 0.07, lowpass: 3200 });
+      tone({ freq: f * 2, type: "sawtooth", attack: 0.001, release: 0.08, peak: 0.025, lowpass: 4000 });
+      return;
+    }
+    case "sonar":
+      // A soft ping and its echo.
+      tone({ freq: 1150, type: "sine", attack: 0.004, release: 0.18, peak: 0.13 });
+      tone({ freq: 1150, type: "sine", attack: 0.004, release: 0.14, peak: 0.04, delay: 0.14 });
+      return;
+    case "coin":
+      // A game coin: two square notes, a fourth apart.
+      tone({ freq: 988, type: "square", attack: 0.001, release: 0.05, peak: 0.045 });
+      tone({ freq: 1319, type: "square", attack: 0.001, release: 0.12, peak: 0.045, delay: 0.05 });
       return;
     default:
       return;

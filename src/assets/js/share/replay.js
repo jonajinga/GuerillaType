@@ -38,6 +38,8 @@
  * on this device.
  */
 import { TypingEngine } from "../engine/typing-engine.js";
+import { getActive } from "../profiles.js";
+import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "./codec.js";
 
@@ -559,6 +561,18 @@ export class ReplayPlayer {
        takes focus -- so say plainly that it is "focused". Nothing is
        listening for keystrokes either way. */
     this.stage.dataset.focused = "true";
+    /* The viewer's own cursor (Settings > Look > Cursor), as the page
+       around it is in the viewer's own theme: its shape, color, blink,
+       thickness and height. Only how it looks: the parts that act on a
+       key (the trail, a mistake shown in it) stay off, since these are
+       somebody else's keys. The video keeps its own plain bar
+       (run-video.js), since it is a file that leaves the site. */
+    try {
+      const me = getActive() || {};
+      const look = { ...cursorLook(me.preferences, me.settings), trail: false, wrong: false };
+      if (this.engine.renderer) this.engine.renderer.setCaretStyle(look.shape);
+      applyCursorLook(this.stage, look);
+    } catch {}
   }
 
   // ------------------------------------------------------- scheduling

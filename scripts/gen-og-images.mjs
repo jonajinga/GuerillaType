@@ -29,7 +29,7 @@ import { Worker } from "node:worker_threads";
 import { availableParallelism, cpus } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
-import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync, statSync, rmSync } from "node:fs";
 
 import { BAND_IDS } from "../lib/og/labels.js";
 
@@ -107,8 +107,12 @@ for (const c of CORPUS) {
   }
 }
 
-/* books: one card per book, chapter 0 page 0 */
-const bookFiles = readdirSync(join(DATA, "books")).filter((f) => f.endsWith(".json"));
+/* books: one card per book, chapter 0 page 0. None for a book held back
+   (src/_data/bookDrafts.js), and a card an earlier build drew for it is
+   removed: a draft has no page to preview. */
+const bookDrafts = (await import(new URL("../src/_data/bookDrafts.js", import.meta.url).href)).default;
+for (const slug of Object.keys(bookDrafts)) rmSync(join(OG, "book", `${slug}.png`), { force: true });
+const bookFiles = readdirSync(join(DATA, "books")).filter((f) => f.endsWith(".json") && !Object.hasOwn(bookDrafts, f.slice(0, -5)));
 counts.book = bookFiles.length;
 for (const f of bookFiles) {
   const slug = f.slice(0, -5);

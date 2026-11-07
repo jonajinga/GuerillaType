@@ -92,8 +92,10 @@
 }
 /* The marks arrive with the script, into a space kept for them (a check,
    and on a quote a heart), so the title beside them does not rewrap. */
-.lib-item__marks{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--space-2);min-width:16px;color:var(--fg-1)}
-#quotes-list .lib-item__marks{min-width:calc(32px + var(--space-2))}
+/* Room for every mark a row can carry (typed and read; a quote's heart
+   too), kept whether they show or not, so a mark arriving moves nothing. */
+.lib-item__marks{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--space-2);min-width:calc(32px + var(--space-2));color:var(--fg-1)}
+#quotes-list .lib-item__marks{min-width:calc(48px + 2 * var(--space-2))}
 .lib-item__mark{display:inline-flex}
 .lib-item__mark .icon{width:16px;height:16px}
 .lib-item__mark--fav .icon{fill:currentColor}
@@ -113,10 +115,11 @@
    fonts arrived. */
 .library-row .lib-item__line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .library-row__progress{
-  display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem;min-width:4.5rem;
+  display:inline-flex;align-items:center;justify-content:flex-end;gap:.3rem;min-width:6rem;
   font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums;
 }
 .library-row__progress .icon{width:16px;height:16px}
+.library-row__read{display:inline-flex;margin-right:.2rem}
 
 /* The way to suggest a piece, one quiet line under the list. */
 .lib-suggest{margin-block:var(--space-7) 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}

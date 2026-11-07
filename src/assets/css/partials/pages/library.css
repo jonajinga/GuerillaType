@@ -16,6 +16,12 @@
    under the credit, in the body color so it is read, not skimmed. */
 .book-header__note{max-width:36em;margin:var(--space-3) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
 .book-header__note strong{font-weight:var(--fw-medium)}
+/* The read mark, at the end of the line (engine/reading.js). */
+.book-header__read{color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap}
+.book-header__read[hidden]{display:none}
+.book-header__read > .icon{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:.2rem}
+.book-header__read-clear.btn--icon{width:32px;height:32px;min-height:32px;margin-left:.15rem;vertical-align:middle;color:var(--fg-2)}
+.book-header__read-clear.btn--icon .icon{width:15px;height:15px}
 .book-header__actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
 .book-header__actions .btn--primary{margin-right:var(--space-2)}
 
