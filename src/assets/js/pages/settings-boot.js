@@ -242,8 +242,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   "liveStyle", "showAverage",
   /* The tag a "best among runs with a tag" pace cursor measures. */
   "paceCaretTag",
-  /* How the text looks: the effect on each typed letter. */
-  "typedEffect",
+  /* How the text looks: the effect on each typed letter, and on each
+     finished word. */
+  "typedEffect", "wordEffect",
   /* What the on-screen keyboard lights (viz/live-keyboard.js). */
   "keyboardMode",
   /* The cursor's color, blink, thickness and height, and the pace

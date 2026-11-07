@@ -283,6 +283,8 @@ export class GhostTest {
       caret: settings.caret || "line",
       /* Your own cursor (Settings > Look > Cursor), as on the practice page. */
       cursor: rendererCursor(cursorLook(prefs, settings)),
+      /* And your own Finished words: these are your keys. */
+      wordEffect: prefs.wordEffect || "keep",
       spaceSkipsWords: this.viewerPrefs.spaceSkipsWords,
       forgiveErrors: this.viewerPrefs.forgiveErrors,
       ignoreCapitalization: this.viewerPrefs.ignoreCapitalization,
@@ -311,6 +313,8 @@ export class GhostTest {
     });
     this.engine.start(t.target);
     applyCursorLook(this.stage, cursorLook(prefs, settings));
+    if (prefs.wordEffect && prefs.wordEffect !== "keep") this.stage.setAttribute("data-word-fx", prefs.wordEffect);
+    else this.stage.removeAttribute("data-word-fx");
     this.engine.renderer.container.appendChild(this.caret);
     this.reader = attachTestReader(this.engine, {
       host: this.stage, input: this.input, label: "Type this test",

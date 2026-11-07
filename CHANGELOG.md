@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Effects for finished words (2026-11-02)
+
+- Settings, Look, How the text looks has Finished words: what a word does once you type the space after it. Keep, the default, leaves it as typed. Fade dims it, Hide clears it and keeps its place, and Dots turns each letter into a dot. Burn makes it glow like an ember and burn away, Explode bursts it into letters that fly apart, Float away lets it drift up and fade, and Shrink shrinks it to nothing.
+- The text never moves: a word that goes keeps its place, so no line reflows, on the tape, with every line shown, or with smooth line scrolling.
+- A word with a mistake plays in its error color, and where the others vanish it stays faintly in view, so a slip can still be found. Backspace into a finished word brings it back.
+- Typing costs nothing more: the moving effects play on a copy of the word, from places the page has already measured, and animate only movement and fading. At most four words play at once, so typing fast never piles them up.
+- A system set to reduce motion gets Fade in place of the four that move. A high contrast mode keeps every word readable but those you chose to hide.
+- Quick settings, in the test's More menu, has it under How the text looks, and the preview in Settings plays it. A preset, a settings file, Reset settings and sync all carry it. The replay of a shared run shows words as they were typed.
+
 ## More ways to draw the cursor (2026-11-02)
 
 - Cursor style has sixteen choices, in four groups: bars (Line, Hairline, Thick, and new, I-beam and Double bar), shapes around the character (Block, Outline, Box, and new, Half block, Brackets and Soft glow), marks under it (Underline, Dot, and new, Wedge and Spark, a small four-pointed star), and None. There are no pictures or emoji among them.

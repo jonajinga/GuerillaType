@@ -23,6 +23,7 @@ import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
+import { WordEffects, wordEffectOf, MOVING_EFFECTS } from "../engine/word-effects.js";
 import { contentsOf } from "../contents.js";
 
 /* Each control's default, as the control shows it: what a brand-new
@@ -102,6 +103,7 @@ const DEFAULTS = {
   "pref-flipColors": false,
   "pref-colorfulWords": false,
   "pref-typedEffect": "off",
+  "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   "pref-reportFrequency": "word",
   "pref-readAloud": "words",
@@ -190,6 +192,7 @@ const KEYWORDS = {
   "pref-flipColors": "flip invert colors colours",
   "pref-colorfulWords": "color colour accent colorful",
   "pref-typedEffect": "fade glow effect animation",
+  "pref-wordEffect": "word effect animation burn explode fade hide dots float shrink disappear vanish typed effect",
   "pref-showAllLines": "all lines whole text",
   "pref-keyboardMode": "keymap react static lights",
   "pref-keyboardSize": "keymap size scale",
@@ -827,6 +830,35 @@ function mountPreview() {
     if (t.animate) t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
   }
 
+  /* Finished words, as the practice page plays them (engine/word-effects.js):
+     the words before the cursor are finished, and during Play each one
+     plays its effect as the space after it is typed. The effect reads
+     the letters' places from a small stand-in for the renderer. */
+  const fxNow = () => wordEffectOf(val("pref-wordEffect"));
+  let fx = null;
+  function fxRenderer() {
+    const p = new Float32Array(chars.length * 4);
+    chars.forEach((c, i) => { p[i * 4] = c.offsetLeft; p[i * 4 + 1] = c.offsetTop; p[i * 4 + 2] = c.offsetWidth; p[i * 4 + 3] = c.offsetHeight; });
+    return { inner: box, chars: chars.map((el) => ({ el, isSpace: el.classList.contains("tt-char--space") })), _pos: p, _dirty: false };
+  }
+  function paintWords(played) {
+    const eff = fxNow();
+    box.querySelectorAll(".tt-word").forEach((w) => {
+      const letters = [...w.querySelectorAll(".tt-char")];
+      const space = chars.indexOf(letters[letters.length - 1]) + 1;   // the space after the word
+      const done = eff !== "keep" && pos > space;
+      if (done && played && pos === space + 1 && MOVING_EFFECTS.includes(eff) && !reduceMotion()) {
+        if (!fx) fx = new WordEffects(fxRenderer(), eff);
+        fx.r = fxRenderer();
+        fx.setEffect(eff);
+        fx.finish(w, chars.indexOf(letters[0]), space - 1, space, false);
+        return;
+      }
+      w.classList.toggle("tt-word--done", done);
+      w.classList.toggle("tt-word--wrong", done && letters.includes(chars[WRONG]));
+    });
+  }
+
   function place() {
     const c = chars[Math.min(pos, chars.length - 1)];
     caret.style.left = c.offsetLeft + "px";
@@ -885,7 +917,11 @@ function mountPreview() {
        preview follows the choice before the next page load. */
     const ws = val("pref-whitespaceMark");
     if (ws) document.documentElement.setAttribute("data-whitespace", ws);
+    const eff = fxNow();
+    if (eff === "keep") delete box.dataset.wordFx;
+    else box.dataset.wordFx = eff;
     paintChars();
+    paintWords(false);
     place();
   }
   function run() {
@@ -897,6 +933,7 @@ function mountPreview() {
       leaveTrail();
       pos++;
       paintChars();
+      paintWords(true);
       place();
       typing();
       if (pos < REST) timer = setTimeout(step, 120);
@@ -904,7 +941,7 @@ function mountPreview() {
     timer = setTimeout(step, 250);
   }
   if (play) play.addEventListener("click", run);
-  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed", "pref-cursorColor", "pref-cursorBlink",
+  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed", "pref-cursorColor", "pref-cursorBlink", "pref-wordEffect",
     "pref-cursorThickness", "pref-cursorHeight", "pref-cursorLetter", "pref-cursorShowsErrors", "pref-cursorTrail"]) {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => requestAnimationFrame(run));

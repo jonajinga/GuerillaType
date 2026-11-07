@@ -728,6 +728,25 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint" id="pref-typedEffect-hint">A small effect on each letter as you type it.</span>
       </div>
     </div>
+    {# engine/word-effects.js: what a word does once the space after it
+       is typed. Opacity and color only on the word; the moving effects
+       play on a copy over it. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-wordEffect">Finished words</label>
+        <select id="pref-wordEffect" aria-describedby="pref-wordEffect-hint">
+          <option value="keep" selected>Keep: they stay as typed</option>
+          <option value="fade">Fade: each one dims</option>
+          <option value="hide">Hide: each one vanishes and keeps its place</option>
+          <option value="dots">Dots: each letter becomes a dot</option>
+          <option value="burn">Burn: each one glows like an ember and burns away</option>
+          <option value="explode">Explode: each one bursts into letters that fly apart</option>
+          <option value="float">Float away: each one drifts up and fades</option>
+          <option value="shrink">Shrink: each one shrinks to nothing</option>
+        </select>
+        <span class="field__hint" id="pref-wordEffect-hint">What a word does when you type the space after it. The text never moves: a word that goes keeps its place. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view. Backspace brings a word back. A system set to reduce motion gets Fade in place of Burn, Explode, Float away and Shrink.</span>
+      </div>
+    </div>
     <div class="settings__row">
       <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showAllLines" aria-labelledby="pref-showAllLines-name" aria-describedby="pref-showAllLines-hint"><span class="toggle__track"></span></label>

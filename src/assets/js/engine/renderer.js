@@ -1,3 +1,5 @@
+import { WordEffects, wordEffectOf } from "./word-effects.js";
+
 /* Renderer — paints the target string as words/chars and updates spans
    in place as the user types. Caret is positioned absolutely against
    the leading edge of the current char. */
@@ -65,6 +67,11 @@ export class Renderer {
     this._typingShown = false;
     this._restTimer = 0;
     this._quietMove = false;
+    /* Settings > How the text looks > Finished words (engine/word-effects.js):
+       what a word does once the cursor passes its space. "keep" builds
+       nothing at all. */
+    this.fx = null;
+    this.setWordEffect(options.wordEffect);
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the
@@ -641,6 +648,7 @@ export class Renderer {
   removeExtra(extraEl) { if (extraEl && extraEl.parentNode) extraEl.parentNode.removeChild(extraEl); }
 
   moveCaretTo(i) {
+    const prev = this.cursor;
     this.cursor = i;
     const cont = this.container;
     const n = this.chars.length;
@@ -660,6 +668,7 @@ export class Renderer {
     // Nothing below this line touches the DOM for layout, which is what
     // keeps a keystroke off the forced-synchronous-layout path.
     this._sync();
+    if (this.fx && !this._quietMove && i !== prev) this._wordFx(prev, i);
 
     // Anchor point relative to `inner`. Past the final char (end of a
     // finished passage) we pin to that char's trailing edge instead.
@@ -757,6 +766,44 @@ export class Renderer {
     this._curWord = w;
   }
 
+  /* Finished words. Forward past a space: the word before it is done.
+     Back into a finished word (backspace): it is as typed again. Only
+     classes are read and written; the effect's copy is placed from the
+     position cache, which _sync has just brought up to date. */
+  setWordEffect(effect) {
+    const e = wordEffectOf(effect);
+    if (e === "keep") {
+      if (this.fx) { this.fx.destroy(); this.fx = null; }
+      if (this.inner) for (const w of this.inner.querySelectorAll(".tt-word--done")) w.classList.remove("tt-word--done", "tt-word--wrong");
+      return;
+    }
+    if (this.fx) this.fx.setEffect(e);
+    else this.fx = new WordEffects(this, e);
+  }
+  _wordFx(prev, i) {
+    const ch = this.chars;
+    if (i > prev) {
+      /* The characters passed are prev to i - 1; k - 1 is each of them. */
+      const end = Math.min(i, ch.length, prev + 400);
+      for (let k = Math.max(prev + 1, 1); k <= end; k++) {
+        const sp = ch[k - 1];
+        if (!sp || !sp.isSpace || k - 2 < 0 || ch[k - 2].isSpace) continue;
+        /* The space after a word lives inside the word's span; the space
+           between two paragraphs does not, so take the word of the letter
+           before it. */
+        const host = sp.el.parentNode && sp.el.parentNode.classList && sp.el.parentNode.classList.contains("tt-word") ? sp.el.parentNode : ch[k - 2].el.parentNode;
+        let first = k - 2;
+        while (first > 0 && ch[first - 1] && !ch[first - 1].isSpace) first--;
+        this.fx.finish(host, first, k - 2, k - 1, this._reducedMotionNow());
+      }
+    } else {
+      for (let k = i; k < prev && k < ch.length; k++) {
+        const w = ch[k].el.parentNode;
+        if (w && w.classList && w.classList.contains("tt-word--done")) this.fx.undo(w);
+      }
+    }
+  }
+
   /* The character under the cursor, for "Color the next letter". Only a
      change of character writes anything, and a class swap changes a
      color, never a size, so the position cache stays good. */
@@ -808,6 +855,7 @@ export class Renderer {
   destroy() {
     this.resetFollow();
     if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
+    if (this.fx) { this.fx.destroy(); this.fx = null; }
     this._trailPool = null;
     this._curChar = null;
     // Mode switches build a fresh Renderer against the same container,
