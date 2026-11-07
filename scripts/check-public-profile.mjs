@@ -190,7 +190,7 @@ const um = await mod("lib/og/u-meta.js");
   chk(m.ok && m.title === "AmberFox123 on GuerillaType", "the title is the handle", m.title);
   chk(/^Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 81 wpm \(60 s\) · Early adopter\./.test(m.description), "the description is the level with its layout, the numbers, and only known badges", m.description);
   const old = um.uMeta({ ...sample, summary: { xp: 1234, level: 6, streakDays: 3 } }, {});
-  chk(/^3-day streak\./.test(old.description) && !/Level|XP/.test(old.description), "an old summary's XP and level (a count of practice, removed) are never shown", old.description);
+  chk(/^3-day streak · Early adopter\./.test(old.description) && !/Level|XP/.test(old.description), "an old summary's XP and level (a count of practice, removed) are never shown", old.description);
   const touch = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "dvorak", input: "touch" } } }, {});
   chk(/^Level 4 on Dvorak on a touch screen · 1,800 XP/.test(touch.description), "a touch screen's level says so", touch.description);
   const strange = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "<b>evil</b>", input: "keyboard" } } }, {});
