@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The library, a hundred books to a page (2026-11-07)
+
+- The library lists its books a hundred to a page, with the pages numbered under the list. Search and the filters still look through every book, and show what they find in place of the page.
+- More genres to filter by: science fiction, fantasy, short stories, poetry, nonfiction, lives and memoirs, and travel, beside the ones there were. A Standard Ebooks book takes its genre from that edition, and its year from the edition's note on when it first appeared, so many more books show a year.
+- A book's page and the practice page now load a book a few chapters at a time and never the whole file, which makes the first page of a long book quicker to come.
+- A link-preview card for a book page shows the page you would type, now that pages are cut by length.
+
 ## The library in the editions of Standard Ebooks (2026-11-07)
 
 - 246 books now read from the proofread editions of Standard Ebooks, a volunteer project that dedicates its work to the public domain. They are 240 of the library's books and six Greek plays: the three Oedipus plays and the three plays of the Oresteia are a book each. Each book's page says where its text comes from, with its translator, and /license/ credits them.

@@ -145,11 +145,15 @@ if (!B) {
     await page.selectOption("#book-chapter-select", "1");
     await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
     chk(same(await shown(page), texts(whole, 1, 0)), "the second chapter shows its own text once fetched");
-    chk(fetched.length === 1 && fetched[0].endsWith(`/data/books/${whole.slug}.json`), "the book was fetched once, from the practice page's file", fetched.join(", "));
+    // The site ships a book as its outline and parts (scripts/lib/book-parts.mjs).
+    const wholeIndex = JSON.parse(readFileSync(join(SITE, "data", "books", whole.slug, "index.json"), "utf8"));
+    const part1 = wholeIndex.chapters[1].part;
+    chk(fetched.length === 2 && fetched[0].endsWith(`/data/books/${whole.slug}/index.json`) && fetched[1].endsWith(`/data/books/${whole.slug}/${part1}.json`), "the book's outline and the part that holds the chapter were fetched, and nothing else", fetched.join(", "));
     await page.click("#book-next-page");
     await page.selectOption("#book-chapter-select", "3");
     await page.waitForTimeout(200);
-    chk(same(await shown(page), texts(whole, 3, 0)) && fetched.length === 1, "and every chapter after that needs no other fetch", String(fetched.length));
+    const parts3 = new Set([part1, wholeIndex.chapters[3].part]).size;
+    chk(same(await shown(page), texts(whole, 3, 0)) && fetched.length === 1 + parts3, "and a later chapter costs at most its own part", String(fetched.length));
     await ctx.close();
   }
   {
@@ -163,7 +167,7 @@ if (!B) {
     chk(fetched.length === 0 && same(await shown(page), texts(long, 0, held - 1)), "its last held page shows with no fetch", String(fetched.length));
     await page.click("#book-next-page");
     await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
-    chk(fetched.length === 1 && same(await shown(page), texts(long, 0, held)), "the page after it fetches the book and shows the right text", String(fetched.length));
+    chk(fetched.length === 2 && same(await shown(page), texts(long, 0, held)), "the page after it fetches the outline and the chapter's part, and shows the right text", String(fetched.length));
     await ctx.close();
   }
 

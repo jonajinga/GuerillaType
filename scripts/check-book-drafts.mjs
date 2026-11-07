@@ -108,18 +108,19 @@ if (!existsSync(join(SITE, "library"))) {
   const humanMap = readFileSync(join(SITE, "sitemap/index.html"), "utf8");
   chk(LIVE.every((s) => humanMap.includes(`/library/${s}/`)), "the site map page lists every book on the site", some(LIVE.filter((s) => !humanMap.includes(`/library/${s}/`))));
 
-  /* Every other book: its page, its file, its outline and its parts. */
+  /* Every other book: its page, its outline and its parts, and no whole file. */
   const broken = [];
   for (const s of LIVE) {
     if (!existsSync(join(SITE, "library", s, "index.html"))) { broken.push(`${s}: page`); continue; }
-    if (!existsSync(join(SITE, "data/books", `${s}.json`))) { broken.push(`${s}: file`); continue; }
+    // No book is shipped as one whole file any more, only its outline and parts.
+    if (existsSync(join(SITE, "data/books", `${s}.json`))) { broken.push(`${s}: a whole file`); continue; }
     const outline = join(SITE, "data/books", s, "index.json");
     if (!existsSync(outline)) { broken.push(`${s}: outline`); continue; }
     const parts = [...new Set(JSON.parse(readFileSync(outline, "utf8")).chapters.map((c) => c.part))];
     const missing = parts.filter((k) => !existsSync(join(SITE, "data/books", s, `${k}.json`)));
     if (missing.length) broken.push(`${s}: part ${missing.join(", ")}`);
   }
-  chk(broken.length === 0, "every other book has its page, its file, its outline and every part", some(broken));
+  chk(broken.length === 0, "every other book has its page, its outline and every part, and no whole file", some(broken));
   /* Each page opens on its own book: its title, and its first paragraph
      in the HTML (the minifier drops attribute quotes, and the HTML
      escapes what it must). */
@@ -143,8 +144,10 @@ if (!existsSync(join(SITE, "library"))) {
   const text = (p) => readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
   const libCount = (text("library/index.html").match(/(\d+) books/) || [])[1];
   chk(Number(libCount) === LIVE.length, "/library/ says how many books it lists", `${libCount} vs ${LIVE.length}`);
-  const rows = (readFileSync(join(SITE, "library/index.html"), "utf8").match(/data-slug=/g) || []).length;
-  chk(rows === LIVE.length, "and lists that many", String(rows));
+  /* A hundred books to a page: /library/, then /library/page/2/ and on. */
+  const listPages = ["library/index.html", ...(existsSync(join(SITE, "library/page")) ? readdirSync(join(SITE, "library/page")).map((n) => `library/page/${n}/index.html`) : [])];
+  const rows = listPages.reduce((n, f) => n + (readFileSync(join(SITE, f), "utf8").match(/data-slug="?[a-z0-9]/g) || []).length, 0);
+  chk(rows === LIVE.length, "and lists that many, over its pages", `${rows} on ${listPages.length} pages`);
   const guide = (text("guide/index.html").match(/holds (\d+) public-domain books/) || [])[1];
   chk(Number(guide) === LIVE.length, "the guide's count of books is the books on the site", `${guide}`);
   const faq = text("faq/index.html");
@@ -243,7 +246,9 @@ if (!B) {
   console.log("\nD. saved progress on a draft");
   {
     const draft = DRAFT.includes("frankenstein") ? "frankenstein" : DRAFT[0];
-    const liveSlug = LIVE.includes("pride-and-prejudice") ? "pride-and-prejudice" : LIVE[0];
+    // A book on the list's first page (the list is a hundred to a page).
+    const firstPage = [...readFileSync(join(SITE, "library/index.html"), "utf8").matchAll(/data-slug="?([a-z0-9-]+)/g)].map((m) => m[1]);
+    const liveSlug = firstPage.includes("pride-and-prejudice") ? "pride-and-prejudice" : firstPage.find((s) => LIVE.includes(s));
     const p2 = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" })).newPage();
     p2.on("pageerror", (e) => errors.push(`${p2.url().replace(B, "")}: ${String(e).slice(0, 120)}`));
     await p2.goto(`${B}/library/`, { waitUntil: "load" });

@@ -221,8 +221,9 @@ async function loadChallenges() {
    kilobytes where the whole book is up to 3.8 MB. The same shape as the
    whole file, {title, author, chapters: [{title, paragraphs}]}, except
    that a chapter not fetched yet has `n` and `part` and no paragraphs;
-   loadBookPart fills one in. Falls back to the whole book when the
-   parts cannot be had (a build from before them, say). */
+   loadBookPart fills one in. The site no longer ships a book as one
+   whole file (notes/standard-ebooks.md, phase 2), so there is nothing
+   to fall back to: a book whose outline will not load is not found. */
 async function fetchJson(url) {
   const res = await fetch(url, { cache: "default" });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -240,7 +241,7 @@ async function loadLibraryBook(slug, ch) {
     if (book.chapters[at] && !(await loadBookPart(book, at))) throw new Error("part");
     return book;
   } catch {
-    try { return await fetchJson(`/data/books/${encodeURIComponent(slug)}.json`); } catch { return null; }
+    return null;
   }
 }
 async function loadBookPart(book, ch) {

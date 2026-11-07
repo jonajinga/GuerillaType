@@ -99,6 +99,18 @@ if (process.env.SE_SOURCES) {
   chk(again.length === 0, "and checked again now, against the sources in SE_SOURCES", again.slice(0, 8).join("; "));
 }
 
+console.log("\nB2. year and genre, one rule (scripts/lib/book-facts.mjs)");
+{
+  const { bookFacts, GENRES } = await import("./lib/book-facts.mjs");
+  const bookMeta = (await import(path.resolve("src/_data/bookMeta.js"))).default;
+  const index = JSON.parse(fs.readFileSync("src/data/library.json", "utf8"));
+  const off = index.filter((e) => { const b = read(e.slug); if (!b) return true; const f = bookFacts(b, bookMeta[e.slug]); return f.genre !== e.genre || f.pubYear !== e.pubYear; });
+  chk(index.length === all.length && off.length === 0, "/data/library.json gives every book the year and genre its page and the list give it", off.slice(0, 6).map((e) => e.slug).join(", "));
+  const ids = new Set(GENRES.map((g) => g[0]));
+  const stray = index.filter((e) => !ids.has(e.genre));
+  chk(stray.length === 0, "and every genre is one the list's filter offers", stray.slice(0, 6).map((e) => `${e.slug}: ${e.genre}`).join(", "));
+}
+
 console.log("\nC. the built site");
 if (!fs.existsSync(path.join(SITE, "library"))) {
   chk(false, "_site exists (build first: OG_SKIP=1 npm run build, or pass --build)");
@@ -112,6 +124,13 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
     return !html.includes(`https://standardebooks.org/ebooks/${map[s].se}`) || !/Standard Ebooks edition/.test(html);
   });
   chk(noLine.length === 0, `each of their ${live.length} books on the site names its edition, with the link`, noLine.slice(0, 8).join(", "));
+  const whole = fs.readdirSync(path.join(SITE, "data", "books")).filter((f) => f.endsWith(".json"));
+  chk(whole.length === 0, "no book ships as one whole file, only its outline and parts", whole.slice(0, 5).join(", "));
+  const listPages = ["library/index.html", ...(fs.existsSync(path.join(SITE, "library", "page")) ? fs.readdirSync(path.join(SITE, "library", "page")).map((n) => `library/page/${n}/index.html`) : [])];
+  const listed = listPages.flatMap((f) => [...fs.readFileSync(path.join(SITE, f), "utf8").matchAll(/data-slug="?([a-z0-9-]+)/g)].map((m) => m[1]));
+  const liveAll = all.filter((s) => !Object.hasOwn(drafts, s));
+  chk(listed.length === liveAll.length && new Set(listed).size === liveAll.length && listPages.every((f) => (fs.readFileSync(path.join(SITE, f), "utf8").match(/data-slug="?[a-z0-9]/g) || []).length <= 100),
+    "the library lists every book once, a hundred to a page", `${listed.length} rows on ${listPages.length} pages for ${liveAll.length} books`);
   const lic = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(lic.includes("https://standardebooks.org/") && /CC0 1\.0 Universal Public Domain Dedication/.test(lic), "/license/ credits Standard Ebooks and their dedication");
   let files = 0;

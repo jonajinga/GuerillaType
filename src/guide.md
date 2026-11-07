@@ -252,7 +252,7 @@ What happens to your text:
 Each saved text can be typed two ways, and its card always offers both:
 
 - **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, the way the [library](/library/) shows a book, with your place kept paragraph by paragraph. An EPUB brings its own chapters. In a plain file, lines such as `CHAPTER I`, `Part 2` or a `#` heading start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. An EPUB brings its own chapters. In a plain file, lines such as `CHAPTER I`, `Part 2` or a `#` heading start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
 
 **Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
 
@@ -262,7 +262,7 @@ The text stays on your device unless you share a run of it. There is no upload, 
 
 ## Library
 
-The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of six paragraphs.
+The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
 - **Continue typing** opens the first paragraph you have not typed yet.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.

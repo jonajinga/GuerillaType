@@ -1,6 +1,12 @@
 ---
 layout: layouts/base.njk
-title: "Library"
+pagination:
+  data: books
+  size: 100
+  alias: shelf
+permalink: "{% if pagination.pageNumber == 0 %}/library/{% else %}/library/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  title: "{% if pagination.pageNumber == 0 %}Library{% else %}Library, page {{ pagination.pageNumber + 1 }}{% endif %}"
 description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
 ---
 <header class="page__head">
@@ -11,8 +17,10 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
    three filters above one row per book, in the HTML so it shows before
    any script runs. A row is the title, linked to the book, a quiet line
    with the author, year, genre and length, and how far you are. #}
-{% set GENRES = [["fiction", "Fiction"], ["adventure", "Adventure"], ["gothic", "Gothic"], ["mystery", "Mystery"], ["children", "Children's"], ["play", "Plays"], ["essay", "Essays"], ["philosophy", "Philosophy"], ["autobiography", "Autobiography"], ["science", "Science"], ["fables", "Fables"]] %}
-{% set GENRE_ONE = { fiction: "Fiction", adventure: "Adventure", gothic: "Gothic", mystery: "Mystery", children: "Children's", play: "Play", essay: "Essay", philosophy: "Philosophy", autobiography: "Autobiography", science: "Science", fables: "Fables" } %}
+{# The genres come from scripts/lib/book-facts.mjs (src/_data/bookGenres.js),
+   and each book's genre and year from src/_data/books.js, by one rule. #}
+{% set GENRES = bookGenres.list %}
+{% set GENRE_ONE = bookGenres.one %}
 <div class="lib-tools">
   <div class="lib-tools__row">
     <label class="lib-search">
@@ -44,28 +52,43 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 </div>
 
 <div class="lib-summary">
-  <p class="lib-summary__count" id="library-count" aria-live="polite">{{ books.length }} books</p>
+  <p class="lib-summary__count" id="library-count" aria-live="polite">{{ books.length | num }} books{% if pagination.pages.length > 1 %}, {{ pagination.pageNumber * 100 + 1 }} to {{ pagination.pageNumber * 100 + shelf.length }} on this page{% endif %}</p>
 </div>
 
+{# The books a hundred to a page (phase 2 of notes/standard-ebooks.md:
+   the library is too long for one page). Search and the filters read
+   every book, from /data/library.json, and show what they find in
+   place of the page. #}
 <ul class="lib-list" id="library-list">
-  {% for book in books %}
-  {% set meta = bookMeta[book.slug] %}
-  {% set pubYear = meta.pubYear if meta else "" %}
-  {% set genre = meta.genre if meta else "fiction" %}
+  {% for book in shelf %}
   <li class="lib-item library-row"
       data-title="{{ book.title | lower }}"
       data-author="{{ book.author | lower }}"
-      data-genre="{{ genre }}"
-      data-year="{{ pubYear }}"
+      data-genre="{{ book.genre }}"
+      data-year="{{ book.pubYear or "" }}"
       data-chars="{{ book.charCount }}">
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
-      <p class="lib-item__line">{{ book.author }}{% if pubYear %} · {% if pubYear > 0 %}{{ pubYear }}{% else %}{{ -pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[genre] or genre }} · {{ (book.charCount / 1000) | round }}k characters</p>
+      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters</p>
     </div>
     <span class="library-row__progress" data-slug="{{ book.slug }}" data-total="{{ book.paragraphCount }}"></span>
   </li>
   {% endfor %}
 </ul>
+<ul class="lib-list" id="library-found" hidden></ul>
+<p class="lib-more" id="library-more-wrap" hidden><button type="button" class="btn" id="library-more">Show more</button></p>
+
+{% if pagination.pages.length > 1 %}
+<nav class="lib-pager" id="library-pager" aria-label="Pages of the library">
+  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
+  <ol class="lib-pager__list">
+    {% for href in pagination.hrefs %}
+    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
 
 <p id="library-empty" class="lib-empty" hidden>No books match. Clear the search or choose All in the filters.</p>
 
@@ -85,7 +108,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   const read = readIds(active, "book");
   const CHECK = '{% inlineSvg "check" %}';
   const READ = '<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this book to its end">{% inlineSvg "book-open-check" %}</span>';
-  document.querySelectorAll(".library-row__progress").forEach((el) => {
+  function progress(el) {
     const prog = progMap[el.dataset.slug];
     const total = parseInt(el.dataset.total, 10) || 0;
     const done = prog && prog.typed ? Object.keys(prog.typed).length : 0;
@@ -98,20 +121,32 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
       const pct = Math.max(1, Math.floor((done / total) * 100));
       el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
     }
-  });
+  }
+  document.querySelectorAll("#library-list .library-row__progress").forEach(progress);
 
-  /* Search and filters. Each row carries its title, author, genre,
-     year and length, so filtering needs no fetch and works offline. */
-  const rows = Array.from(document.querySelectorAll(".library-row"));
+  /* Search and filters, over every book: /data/library.json holds each
+     one's title, author, genre, year and length (the same as the rows
+     here, scripts/lib/book-facts.mjs). With nothing chosen the page shows
+     its hundred and the pager; with a search or a filter, what matches,
+     a hundred at a time. */
+  const TOTAL = {{ books.length }};
+  const GENRE_ONE = {{ GENRE_ONE | dump | safe }};
+  const list = document.getElementById("library-list");
+  const found = document.getElementById("library-found");
+  const pager = document.getElementById("library-pager");
+  const moreWrap = document.getElementById("library-more-wrap");
+  const more = document.getElementById("library-more");
   const search = document.getElementById("library-search");
   const selects = Array.from(document.querySelectorAll("[data-filter]"));
   const countEl = document.getElementById("library-count");
+  const pageCount = countEl.textContent;
   const emptyEl = document.getElementById("library-empty");
   const state = { q: "", genre: "all", era: "all", length: "all" };
+  let all = null, loading = null, matches = [], shown = 0;
 
   function eraOf(year) {
     const y = parseInt(year, 10);
-    if (!y && y !== 0) return null;
+    if (!y) return null;
     if (y < 1500) return "ancient";
     if (y < 1800) return "early";
     if (y < 1900) return "1800s";
@@ -124,23 +159,52 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     if (n < 1000000) return "long";
     return "epic";
   }
-  function visible(row) {
-    if (state.q && !(row.dataset.title + " " + row.dataset.author).includes(state.q)) return false;
-    if (state.genre !== "all" && row.dataset.genre !== state.genre) return false;
-    if (state.era !== "all" && eraOf(row.dataset.year) !== state.era) return false;
-    if (state.length !== "all" && lengthOf(row.dataset.chars) !== state.length) return false;
+  function visible(b) {
+    if (state.q && !((b.title || "").toLowerCase() + " " + (b.author || "").toLowerCase()).includes(state.q)) return false;
+    if (state.genre !== "all" && b.genre !== state.genre) return false;
+    if (state.era !== "all" && eraOf(b.pubYear) !== state.era) return false;
+    if (state.length !== "all" && lengthOf(b.charCount) !== state.length) return false;
     return true;
   }
-  function applyFilters() {
-    let shown = 0;
-    for (const r of rows) {
-      const ok = visible(r);
-      r.hidden = !ok;
-      if (ok) shown++;
-    }
-    countEl.textContent = shown === rows.length ? `${rows.length} books` : `${shown} of ${rows.length} books`;
-    emptyEl.hidden = shown !== 0;
+  const esc = (s) => String(s == null ? "" : s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
+  /* A found book is drawn like the page's own rows, with their class. */
+  const ROW_CLASS = (list.querySelector("li") || {}).className || "";
+  function row(b) {
+    const y = b.pubYear ? ` · ${b.pubYear > 0 ? b.pubYear : `${-b.pubYear} BC`}` : "";
+    return `<li class="${ROW_CLASS}"><div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(b.slug)}/">${esc(b.title)}</a><p class="lib-item__line">${esc(b.author)}${y} · ${esc(GENRE_ONE[b.genre] || b.genre)} · ${Math.round(b.charCount / 1000)}k characters</p></div><span class="library-row__progress" data-slug="${esc(b.slug)}" data-total="${b.paragraphCount}"></span></li>`;
   }
+  function showMore() {
+    const next = matches.slice(shown, shown + 100);
+    found.insertAdjacentHTML("beforeend", next.map(row).join(""));
+    found.querySelectorAll(".library-row__progress:not([data-drawn])").forEach((el) => { el.dataset.drawn = "1"; progress(el); });
+    shown += next.length;
+    moreWrap.hidden = shown >= matches.length;
+  }
+  function loadAll() {
+    if (all) return Promise.resolve(all);
+    if (!loading) loading = fetch("/data/library.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((x) => (all = x)).catch((e) => { loading = null; throw e; });
+    return loading;
+  }
+  function applyFilters() {
+    const active = state.q || state.genre !== "all" || state.era !== "all" || state.length !== "all";
+    if (!active) {
+      list.hidden = false; found.hidden = true; moreWrap.hidden = true; emptyEl.hidden = true;
+      if (pager) pager.hidden = false;
+      countEl.textContent = pageCount;
+      return;
+    }
+    loadAll().then((books) => {
+      matches = books.filter(visible);
+      list.hidden = true; if (pager) pager.hidden = true;
+      found.hidden = false; found.innerHTML = ""; shown = 0;
+      showMore();
+      countEl.textContent = `${matches.length.toLocaleString("en-US")} of ${TOTAL.toLocaleString("en-US")} books`;
+      emptyEl.hidden = matches.length !== 0;
+    }).catch(() => {
+      countEl.textContent = "The list of books did not load. Check your connection, then search again.";
+    });
+  }
+  more.addEventListener("click", showMore);
   search.addEventListener("input", () => { state.q = search.value.trim().toLowerCase(); applyFilters(); });
   for (const s of selects) s.addEventListener("change", () => { state[s.dataset.filter] = s.value; applyFilters(); });
   /* A browser that restores the form on Back restores the filters too. */
