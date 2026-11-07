@@ -46,6 +46,9 @@ export function writeBookParts(srcDir, outDir) {
     const dir = path.join(outDir, slug);
     fs.mkdirSync(dir, { recursive: true });
     const index = { slug, title: book.title || "", author: book.author || "", year: book.year || "", chapters: [] };
+    /* Where the practice page sends a reader back to: a short story's
+       page is /stories/<slug>/, not /library/<slug>/. Books carry none. */
+    if (typeof book.home === "string" && book.home) index.home = book.home;
     let cur = null, curBytes = 0, k = -1;
     const flush = () => {
       if (!cur) return;

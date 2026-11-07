@@ -1,0 +1,17 @@
+---
+# The short-story pilot (notes/short-stories.md). `stories` is empty
+# unless the build is run with GT_STORIES=1, so by default this makes
+# no pages at all.
+pagination:
+  data: stories
+  size: 1
+  alias: book
+  addAllPagesToCollections: true
+permalink: "/stories/{{ book.slug }}/"
+layout: layouts/base.njk
+eleventyComputed:
+  # `| safe` for the reason given in library-detail.njk.
+  title: "{{ book.title | safe }} by {{ book.author | safe }}"
+  description: "Type {{ book.title | safe }}, a short story by {{ book.author | safe }}, a page at a time. The text is in the public domain, and your place in it is kept."
+---
+{% include "partials/book-reader.njk" %}

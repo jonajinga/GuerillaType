@@ -225,7 +225,7 @@ async function loadLibraryBook(slug, ch) {
   try {
     const index = await fetchJson(base + "index.json");
     const book = {
-      slug, title: index.title, author: index.author || null, year: index.year || null, _base: base,
+      slug, title: index.title, author: index.author || null, year: index.year || null, home: index.home || null, _base: base,
       chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part })),
     };
     const at = ch != null && book.chapters[ch] ? ch : 0;
@@ -256,6 +256,9 @@ const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.leng
 /* The book's structure fingerprint (engine/book-structure.js), from
    titles and paragraph counts, which the outline has for every chapter. */
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
+/* The page a library text lives on: /library/<slug>/ for a book, and
+   the page its outline names for a short story (/stories/<slug>/). */
+const bookHome = (slug) => (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`;
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -2662,7 +2665,7 @@ function renderBackLink() {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     /* The book by name once it is known, so the page says which book
        this is without a line of its own. */
-    else { place = state._bookTitle || "book"; href = `/library/${encodeURIComponent(state.bookSlug)}/`; }
+    else { place = state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
@@ -2944,7 +2947,7 @@ function nextBookUrl() {
   // End of book — back to the index it came from.
   return isCustomBook(state.bookSlug)
     ? customChapterListUrl()
-    : `/library/${encodeURIComponent(state.bookSlug)}/`;
+    : bookHome(state.bookSlug);
 }
 
 /* The quote this run typed, when it typed one of the site's quotes (from
@@ -3237,7 +3240,7 @@ function renderResults(r) {
     const paraMode = state.bookPage == null;
     row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? "Move on to the next paragraph in this chapter." : "Move on to the next page in this book.", true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
-    more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : `/library/${encodeURIComponent(state.bookSlug)}/`}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
+    more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
   } else if (segmented) {
     // A text of your own in segments: "Next test" alone restarted the
     // SAME segment, which is why a 481-segment PDF looked like it only

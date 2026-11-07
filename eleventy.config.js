@@ -197,8 +197,8 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|snake|storm|story|tetris|hangman|memory|bigrams)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables)\/$/, "corpus"],
-  [/^\/(library|quotes|poetry|idioms|parables)\/[^/]+\/$/, "item"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/stats\/$/, "stats"],
   [/^\/settings\/$/, "settings"],
@@ -274,9 +274,32 @@ export default function (eleventyConfig) {
       const dest = path.resolve("_site/data");
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(dest, { recursive: true });
-      fs.cpSync(src, dest, { recursive: true, force: true });
+      /* src/data/stories is the short-story pilot (src/_data/stories.js):
+         never copied as itself, and published below only when the
+         build is run with GT_STORIES=1. */
+      const storiesSrc = path.join(src, "stories");
+      fs.cpSync(src, dest, { recursive: true, force: true, filter: (from) => from !== storiesSrc });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
+    }
+    /* A short story is a one-chapter book, so the book reader and the
+       practice page's book mode read it from /data/books/<slug>.json and
+       /data/books/<slug>/, like any book. The import script refuses a
+       slug a book already has. */
+    if (process.env.GT_STORIES === "1") {
+      try {
+        const storiesDir = path.resolve("src/data/stories");
+        const booksOut = path.resolve("_site/data/books");
+        if (fs.existsSync(storiesDir)) {
+          fs.mkdirSync(booksOut, { recursive: true });
+          for (const f of fs.readdirSync(storiesDir)) {
+            if (f.endsWith(".json")) fs.copyFileSync(path.join(storiesDir, f), path.join(booksOut, f));
+          }
+          writeBookParts(storiesDir, booksOut);
+        }
+      } catch (e) {
+        console.warn("[stories] failed:", e.message);
+      }
     }
     /* Each book's outline and its text in parts, so a book page on the
        practice page fetches one chapter's part, not the whole book
