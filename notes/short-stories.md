@@ -7,7 +7,7 @@ The owner, 7 November 2026: "Look into grabbing short stories and what not from 
 - Launched on branch `task/short-stories` on 7 November 2026, after the owner's decisions (section 5): a Short stories section at /stories/ with 597 stories by 50 writers, each typed whole from a named public-domain edition, 440 from Standard Ebooks and 157 from Project Gutenberg. The first 535 came from the first pass; 62 more, which only Standard Ebooks has, were added on the owner's second decision the same day. All were first published before 1931.
 - The Library of Short Stories (libraryofshortstories.com) was the reading list, nothing more. It says its stories are public domain in Australia and lets anyone pass on a story that is public domain where they live, but it names no edition for its texts and lines out slurs in some. Its titles, authors and years were read once from its catalog; none of its texts, descriptions, ratings or reviews was used. The stories list thanks it, with a link.
 - A story is stored and typed as a book of one chapter (or one per numbered part): its page has the book page's reader, Continue typing, Type this page, the read mark and the reader link, and the practice page types it a page at a time with the place kept. Only the words differ ("Back to the story").
-- 41 stories carry a one-sentence content note at the top of their page. 9 stories are left out because their translations could not be tied to a named edition (section 4).
+- No story carries a content note. The 41 notes written at launch were taken off the same day, on the owner's rule of 7 November 2026 that the site has no content notes anywhere (section 4, Content notes). 9 stories are left out because their translations could not be tied to a named edition (section 4).
 - `npm run short-stories` (scripts/check-short-stories.mjs) holds every story to its saved source and the build to the list.
 
 The research that led here is sections 1 to 3, as written before the decisions; section 2's counts are the first pass and section 4 says what changed when each story was imported.
@@ -161,7 +161,9 @@ The title on the page is the one people know; where the edition's differs, the p
 
 ### Content notes
 
-41 stories carry a note, written plainly and without spoilers, shown at the top of the page as "Content note: ...". The notes were written from each story's own text: every story was searched for slurs and period words for race, and each hit read in its sentence.
+**Taken off, 7 November 2026.** The owner's rule, the same day: no content notes anywhere on the site. The 41 notes below were removed from `scripts/lib/short-stories.json`, from every story's file and from the story page (`partials/book-reader.njk` and its style), and `npm run short-stories` now fails if a story or its page carries one. The stories themselves stay, typed as their authors wrote them. What follows is the record of the notes as they were.
+
+41 stories carried a note, written plainly and without spoilers, shown at the top of the page as "Content note: ...". The notes were written from each story's own text: every story was searched for slurs and period words for race, and each hit read in its sentence.
 
 - 32 of the 41 stories the first pass marked care or held back have a note. The other 9 have none because their imported text has nothing that needs one: Mr. Braddy's Bottle (the first pass read "wop" as a slur; it is the sound of hands slapping a man's back, "Wop, wop, wop"), and The Argonauts of the Air ("political greaser", a flunky), The Battle of Washington Square, A Day's Lodging, In the Avu Observatory, The Plattner Story and The Remarkable Case of Davidson's Eyes (the first scan ran past the story's end into the next), Pickman's Model and The Curious Case of Benjamin Button (the Standard Ebooks text has no slur).
 - 4 stories the first pass missed have one: The God of the Gongs (Chesterton), The Adventure of the Western Star (Christie), The Adventure of Wisteria Lodge (Doyle) and The Call of Cthulhu (Lovecraft). The owner kept all four, with their notes.
@@ -170,7 +172,7 @@ The title on the page is the one people know; where the edition's differs, the p
 ### What the site has now
 
 - `/stories/`: the list, with a search and filters by author and by length (under 2,500 words, to 5,000, to 10,000, over), each row with its author, year, words and how far you are, and the thanks to the Library of Short Stories. In the Library menu, the phone's Library sheet, the site search ("Story") and the sitemap.
-- `/stories/<slug>/`: the book page's reader (`src/_includes/partials/book-reader.njk`, shared with `/library/<slug>/`), with the story's words, where it first appeared, its edition linked, its content note, the reader link and read mark, and its link-preview card (`/og/story/<slug>.png`, drawn as a book's).
+- `/stories/<slug>/`: the book page's reader (`src/_includes/partials/book-reader.njk`, shared with `/library/<slug>/`), with the story's words, where it first appeared, its edition linked (and no content note: see Content notes above), the reader link and read mark, and its link-preview card (`/og/story/<slug>.png`, drawn as a book's).
 - The practice page and the reader: a story's outline (`/data/books/<slug>/index.json`) carries `home` and `kind: "story"`, so the practice page and the reader send the reader back to the story's page and the practice page says "story" where it said "book".
 - The contact page takes a suggestion of a short story. The guide, the license page and THIRD-PARTY-NOTICES.md credit the sources.
 
@@ -186,7 +188,7 @@ The same build passed `npm run short-stories` and the gates named in section 5.
 
 ## 5. Decisions taken, and what is left
 
-The owner, 7 November 2026: a Short stories section at /stories/ as recommended; all 503 that need no care at once, and all 41 that need judgment, each with a short, plain content note where it applies; Standard Ebooks first where it has the story, otherwise the named Project Gutenberg edition. The coordinator's defaults: the title people know, with the edition's in the source note; an em dash as "--"; a thank-you line naming the Library of Short Stories, with a link and no text from it; stories that are also chapters of a library book included as stories too.
+The owner, 7 November 2026: a Short stories section at /stories/ as recommended; all 503 that need no care at once, and all 41 that need judgment, each with a short, plain content note where it applies (the notes were then taken off the same day, on the owner's rule that the site has none; section 4); Standard Ebooks first where it has the story, otherwise the named Project Gutenberg edition. The coordinator's defaults: the title people know, with the edition's in the source note; an em dash as "--"; a thank-you line naming the Library of Short Stories, with a link and no text from it; stories that are also chapters of a library book included as stories too.
 
 Left for later, each the owner's call:
 

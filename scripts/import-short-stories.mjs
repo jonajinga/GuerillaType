@@ -8,8 +8,7 @@
    list the stories were chosen from; no text was taken from it.
 
    scripts/lib/short-stories.json lists every story: its title and
-   author, the year and place it first appeared, its content note when
-   it has one, and its source:
+   author, the year and place it first appeared, and its source:
      "se": a Standard Ebooks repository, the story's file in it and the
            commit it was read at;
      "pg": a Project Gutenberg ebook and the story's first line (its
@@ -301,7 +300,6 @@ export function storyJson(s, sourceText) {
     ...credit(s),
   };
   if (s.editionTitle && s.editionTitle !== s.title) out.editionTitle = s.editionTitle;
-  if (s.note) out.note = s.note;
   Object.assign(out, {
     home: `/stories/${s.slug}/`,
     wordCount: all.reduce((n, t) => n + countWords(t), 0),

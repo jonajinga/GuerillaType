@@ -12,10 +12,6 @@
 .book-header__meta{max-width:none;margin:0 auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .book-header__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
 .book-header__credit{margin-top:var(--space-1)}
-/* A short story's content note (src/_data/stories.js): one plain line
-   under the credit, in the body color so it is read, not skimmed. */
-.book-header__note{max-width:36em;margin:var(--space-3) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
-.book-header__note strong{font-weight:var(--fw-medium)}
 /* The read mark, at the end of the line (engine/reading.js). */
 .book-header__read{color:var(--fg-1);font-weight:var(--fw-medium);white-space:nowrap}
 .book-header__read[hidden]{display:none}
