@@ -259,7 +259,8 @@ const MUST = [
   ["/privacy/", "If you sign in", "on"],
   ["/privacy/", "Google and GitHub also offer your name and your picture. Neither is stored.", "on"],
   ["/privacy/", "What sync never stores.", "on"],
-  ["/privacy/", "The text you typed. Keystroke replays. The texts you import, their titles, and the words you mistype in them.", "on"],
+  /* Your own background picture (look extras) is kept on the device too. */
+  ["/privacy/", "The text you typed. Keystroke replays. Your own background picture. The texts you import, their titles, and the words you mistype in them.", "on"],
   ["/privacy/", "The copies are merged in your browser, never on the server, which only holds them.", "on"],
   ["/privacy/", "Signed in, one first-party cookie holds your session", "on"],
   ["/privacy/", "Delete account", "on"],

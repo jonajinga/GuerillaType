@@ -123,7 +123,12 @@
    768 px. The buttons before it keep their whole box, so none overlaps
    the next. */
 .header-menu{margin-right:calc((20px - 44px) / 2)}
-@media (min-width:768px){.site-header__tools > .header-tool[data-section="you"]{margin-right:calc((20px - 44px) / 2)}}
+@media (min-width:768px){
+  .site-header__tools > .header-tool[data-section="you"]{margin-right:calc((20px - 44px) / 2)}
+  /* Its panel ends where the icon does, on the column's edge, not
+     where the button's hanging hit area does. */
+  .site-header__tools > .header-tool[data-section="you"] > .section-panel--end{right:calc((44px - 20px) / 2)}
+}
 .header-button{
   display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
   min-width:44px;height:44px;padding:0;border:0;border-radius:var(--radius);
