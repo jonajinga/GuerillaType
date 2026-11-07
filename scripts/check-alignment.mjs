@@ -44,9 +44,10 @@ const clsOut = {};
    on the build before the alignment work (7 November 2026), which are
    not alignment's to fix: they may not grow. The reader draws its text
    after the first paint (0.53 on a phone, 0.28 on a computer); the
-   guide's contents move at 768 px (0.64); announcements fill their
-   status line above the list (0.03). */
-const KNOWN = { reader: 0.56, "reader-poem": 0.03, guide: 0.65, inbox: 0.05 };
+   guide's and about's contents fill in above the article at 768 px
+   (0.64 and 0.21); announcements fill their status line above the list
+   (0.03); with Hide UI on, the practice page moves 0.018 at 768 px. */
+const KNOWN = { reader: 0.56, "reader-poem": 0.03, guide: 0.65, about: 0.22, inbox: 0.05, "practice-hide-ui": 0.02 };
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -267,8 +268,11 @@ async function context(w, prefs) {
     : { viewport: { width: w, height: 1000 } });
   await ctx.addInitScript(MEASURE);
   await ctx.addInitScript(() => {
-    window.__cls = 0;
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch (e) {}
+    window.__cls = 0; window.__clsWho = [];
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) {
+      window.__cls += e.value;
+      if (e.value > 0.001) window.__clsWho.push(e.value.toFixed(4) + " " + (e.sources || []).map((x) => x.node ? (x.node.id || String(x.node.className || x.node.nodeName)).slice(0, 40) : "?").join(" "));
+    } }).observe({ type: "layout-shift", buffered: true }); } catch (e) {}
   });
   if (prefs) {
     const p = await ctx.newPage();
@@ -300,11 +304,11 @@ for (const page of PAGES) {
     try {
       await p.goto(B + page.url, { waitUntil: "load", timeout: 45000 });
       await settle(p, page);
-      const cls = await p.evaluate(() => window.__cls);
+      const [cls, who] = await p.evaluate(() => [window.__cls, window.__clsWho]);
       clsOut[`${page.name}@${w}`] = Math.round(cls * 10000) / 10000;
       const base = BASELINE && BASELINE[`${page.name}@${w}`];
       const limit = Math.max(base != null ? base + 0.005 : 0, page.practice ? 0.01 : 0.05, KNOWN[page.name] || 0);
-      chk(cls <= limit, `${page.name} @${w}: the page does not move while it loads`, `CLS ${cls.toFixed(4)} (limit ${limit.toFixed(4)})`);
+      chk(cls <= limit, `${page.name} @${w}: the page does not move while it loads`, `CLS ${cls.toFixed(4)} (limit ${limit.toFixed(4)})${who.length ? "; " + who.join("; ") : ""}`);
 
       if (page.practice && w >= 768) {
         /* Before a run, without the keyboard: the prompt to start shows. */
