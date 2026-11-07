@@ -13,7 +13,16 @@
 
    Header panels at 1440x768, 1440x600, 1024x600, 768x1024 (touch) and
    844x390 (touch, a landscape phone wide enough for the header). The
-   phone menu at 568x320 and 740x360 (touch).
+   phone menu at 568x320 and 740x360 (touch). You's panel hangs from the
+   right edge of its button at the top right (the owner's request of 7
+   November 2026) and stays inside the window like the others.
+
+   The header itself fits (the same request: You and Settings as
+   buttons at the top right): at 768x1024 (touch), 1024x768, 1280x800
+   and 1600x900, on a page and during a run, in a light and a dark
+   theme, every control in it is whole, inside the window, at least
+   44 px each way and clear of every other, the name beside the mark is
+   not cut short, and the page does not scroll sideways.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs */
 import { chromium } from "playwright";
@@ -42,9 +51,9 @@ for (const size of PANEL_SIZES) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 140)));
   await p.goto(B + "/about/", { waitUntil: "domcontentloaded" });
-  await p.waitForSelector(".section-nav__button", { timeout: 20000 }).catch(() => {});
-  const buttons = await p.$$(".section-nav__button");
-  chk(buttons.length === 4, `${label}: the four section buttons`, `${buttons.length}`);
+  await p.waitForSelector("[data-section-button]", { timeout: 20000 }).catch(() => {});
+  const buttons = await p.$$("[data-section-button]");
+  chk(buttons.length === 4, `${label}: the four section buttons, You among them`, `${buttons.length}`);
 
   let clipped = 0, outside = 0, unreachable = 0, cueWrong = 0, tooTall = 0, checked = 0;
   for (const t of buttons) {
@@ -94,6 +103,57 @@ for (const size of PANEL_SIZES) {
   chk(unreachable === 0, `${label}: every link reachable by scrolling`, `${unreachable} unreachable`);
   chk(cueWrong === 0, `${label}: scroll cues match reality`, `${cueWrong} wrong`);
   await ctx.close();
+}
+
+/* The header fits, with the name beside the mark, on a page and during
+   a run, in light and dark. */
+const HEADER_FIT = () => {
+  const header = document.getElementById("site-header");
+  const W = document.documentElement.clientWidth;
+  const vis = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+  const els = [header.querySelector(".site-brand"), ...header.querySelectorAll("[data-section-button], .site-header__tools > .header-button")].filter(vis);
+  const boxes = els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id || e.className.split(" ")[0], l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; });
+  const overlaps = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], c = boxes[j];
+    if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 0.5 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 0.5) overlaps.push(`${a.id}/${c.id}`);
+  }
+  const name = header.querySelector(".site-brand__name");
+  const ids = boxes.map((b) => b.id);
+  return {
+    ids,
+    outside: boxes.filter((b) => b.l < -0.5 || b.r > W + 0.5).map((b) => b.id),
+    small: boxes.filter((b) => b.id !== "site-brand" && (b.w < 43.5 || b.h < 43.5)).map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`),
+    overlaps,
+    nameWhole: !!name && vis(name) && name.scrollWidth <= name.clientWidth + 1,
+    scrollX: document.documentElement.scrollWidth > W + 1,
+    order: ids.slice(-4).join(),
+  };
+};
+for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1600, height: 900 }]) {
+  for (const theme of ["light", "dark"]) {
+    const label = `${size.width}x${size.height} ${theme}`;
+    const ctx = await b.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block", colorScheme: theme });
+    const p = await ctx.newPage();
+    await p.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+    for (const [where, url] of [["a page", "/about/"], ["a run", "/practice/?mode=time&duration=60"]]) {
+      await p.goto(B + url, { waitUntil: "load" });
+      if (where === "a run") {
+        await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(300);
+        await p.keyboard.type("the ", { delay: 50 });
+      }
+      await p.waitForTimeout(200);
+      const r = await p.evaluate(HEADER_FIT);
+      const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+      const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
+      chk(running && scheme.includes(theme) && r.order === "header-search,header-theme,header-settings,section-button-you" && r.ids.includes("section-button-practice"),
+        `${label}, ${where}: the header shows Practice, Learn and Library, then Search, theme, Settings and You`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
+      chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
+    }
+    await ctx.close();
+  }
 }
 
 for (const size of [{ width: 568, height: 320 }, { width: 740, height: 360 }]) {

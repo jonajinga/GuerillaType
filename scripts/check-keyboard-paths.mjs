@@ -35,10 +35,14 @@
       letter in the typing surface types instead of navigating.
    J. The features page no longer claims what the site does not do.
    K. The header's sections are disclosures (navigation.md, section 5):
-      eight Tab stops before the page; Enter opens a panel and nothing
-      opens on hover; Down opens and moves to the first link; Up, Down,
-      Home and End move inside; Escape closes and returns focus to the
-      button; Tab past the last link closes it and goes on to the next.
+      nine Tab stops before the page (skip link, logo, Practice, Learn,
+      Library, Search, theme, Settings, You: Settings and You moved to
+      the top right on 7 November 2026, the owner's request); Enter
+      opens a panel and nothing opens on hover; Down opens and moves to
+      the first link; Up, Down, Home and End move inside; Escape closes
+      and returns focus to the button; Tab past the last link closes it
+      and goes on to the next. You at the right does the same, and
+      Space opens it too; one panel is open at a time.
    L. During a run, Escape with a panel open closes the panel and the run
       goes on; a second Escape ends the run.
 
@@ -303,12 +307,13 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/about/", { waitUntil: "load" });
   const stops = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
-  chk(stops[7] === "header-theme" && !header, "eight Tab stops before the page: skip link, logo, four sections, Search, theme", stops.join(" > "));
+  chk(stops.slice(2, 9).join() === "section-button-practice,section-button-learn,section-button-library,header-search,header-theme,header-settings,section-button-you" && !header,
+    "nine Tab stops before the page: skip link, logo, Practice, Learn, Library, Search, theme, Settings, You", stops.join(" > "));
   await p.hover("#section-button-library");
   await p.waitForTimeout(400);
   chk(await p.evaluate(() => document.getElementById("section-panel-library").hidden), "hovering a section opens nothing");
@@ -338,6 +343,33 @@ console.log("\nK. the header's sections are disclosures");
   const tabbed = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(tabbed.hidden && tabbed.focus === "section-button-learn", "Tab past the last link closes it and goes on to Learn", JSON.stringify(tabbed));
   chk(await p.evaluate(() => !document.querySelector(".site-header [role=menu], .site-header [role=menuitem], .site-header h2, .site-header h3")), "no ARIA menu and no heading in the header");
+
+  /* You, at the top right: the same disclosure. */
+  await p.focus("#section-button-you");
+  await p.keyboard.press("Space");
+  const youOpen = await p.evaluate(() => ({ exp: document.getElementById("section-button-you").getAttribute("aria-expanded"), shown: !document.getElementById("section-panel-you").hidden }));
+  chk(youOpen.exp === "true" && youOpen.shown, "Space on You opens its panel and says so", JSON.stringify(youOpen));
+  await p.keyboard.press("Escape");
+  const youEsc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, focus: document.activeElement.id }));
+  chk(youEsc.hidden && youEsc.focus === "section-button-you", "Escape closes You's panel and focus returns to You", JSON.stringify(youEsc));
+  await p.keyboard.press("ArrowDown");
+  const youFirst = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#section-panel-you") }));
+  chk(youFirst.inPanel && youFirst.text === "Stats", "Down on You opens it at Stats", JSON.stringify(youFirst));
+  const youLinks = await p.evaluate(() => [...document.querySelectorAll("#section-panel-you a")].map((a) => a.getAttribute("href")));
+  chk(!youLinks.includes("/settings/") && youLinks.includes("/inbox/"), "You's panel leaves Settings to its own button and keeps Inbox", youLinks.join(" "));
+  await p.keyboard.press("End");
+  await p.keyboard.press("Tab");
+  const youTab = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-you").hidden, inHeader: !!document.activeElement.closest(".site-header") }));
+  chk(youTab.hidden && !youTab.inHeader, "Tab past You's last link closes it and goes on to the page", JSON.stringify(youTab));
+  /* One panel at a time, You included. */
+  await p.click("#section-button-learn");
+  await p.click("#section-button-you");
+  const oneAtATime = await p.evaluate(() => [...document.querySelectorAll("[data-section-panel]")].filter((x) => !x.hidden).map((x) => x.id));
+  chk(oneAtATime.join() === "section-panel-you", "opening You closes Learn: one panel at a time", oneAtATime.join());
+  await p.click("#section-button-practice");
+  const oneAgain = await p.evaluate(() => [...document.querySelectorAll("[data-section-panel]")].filter((x) => !x.hidden).map((x) => x.id));
+  chk(oneAgain.join() === "section-panel-practice", "and opening Practice closes You", oneAgain.join());
+  await p.keyboard.press("Escape");
   await ctx.close();
 }
 

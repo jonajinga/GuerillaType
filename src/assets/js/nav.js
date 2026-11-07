@@ -2,11 +2,15 @@
 
    - The header's four section panels: a button that shows a list of
      links (the disclosure pattern), opened by a click or a tap, never by
-     hovering. Enter or Space toggles; Down opens and moves to the first
+     hovering. Practice, Learn and Library sit in a row; You is an icon
+     button among the tools at the right, beside Settings (the owner's
+     request of 7 November 2026), and behaves the same. Enter or Space toggles; Down opens and moves to the first
      link; Up, Down, Home and End move inside; Escape closes and returns
      focus to the button; Tab past the last link closes it.
    - The current section and page, corrected for the practice addresses
-     whose query decides (nav-current.js).
+     whose query decides (nav-current.js), and the header's Settings
+     button, current on /settings/ and while Settings is open over a
+     page.
    - Next lesson, worked out once when the page is idle, from this
      browser's progress, storing nothing (decision 43).
    - The line beside Stats (streak, level, best speed; decisions 12 and
@@ -35,13 +39,34 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
 /* ---------------------------------------------------------------- *
  * The current section and page                                      *
  * ---------------------------------------------------------------- */
+/* The page this document is, kept apart from the address while Settings
+   or Stats is open over it (panels.js puts theirs in the address bar). */
+const PAGE_PATH = location.pathname;
+const headerLinks = Array.from(doc.querySelectorAll("[data-header-link]"));
+const pathOfLink = (a) => { try { return new URL(a.getAttribute("href"), location.href).pathname; } catch { return ""; } };
+
+/* Settings in the header: current on its own page and while it is open
+   over this one (html[data-panel-open], set by panels.js). Its page
+   marks the button, not the You section around it. */
+function markHeaderLinks() {
+  const open = doc.documentElement.getAttribute("data-panel-open");
+  headerLinks.forEach((a) => {
+    const path = pathOfLink(a);
+    if (path === PAGE_PATH || (open && path === `/${open}/`)) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+markHeaderLinks();
+new MutationObserver(markHeaderLinks).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-panel-open"] });
+
 function markCurrent() {
   const here = sectionOf(location.pathname, location.search);
   const key = location.pathname + location.search;
+  const onButton = headerLinks.some((a) => pathOfLink(a) === location.pathname);
   doc.querySelectorAll(".section-nav__item").forEach((item) => {
-    const btn = item.querySelector(".section-nav__button");
+    const btn = item.querySelector("[data-section-button]");
     if (!btn) return;
-    if (item.dataset.section === here) btn.setAttribute("aria-current", "true");
+    if (item.dataset.section === here && !onButton) btn.setAttribute("aria-current", "true");
     else btn.removeAttribute("aria-current");
   });
   doc.querySelectorAll(".tab-bar__tab[data-tab]").forEach((tab) => {
@@ -65,6 +90,16 @@ function markCurrent() {
 markCurrent();
 window.addEventListener("hashchange", markCurrent);
 
+/* Settings in the header, pressed on the settings page itself, goes to
+   the top of the page rather than loading it again, as a bottom bar
+   tab does on its own page. */
+headerLinks.forEach((a) => a.addEventListener("click", (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (pathOfLink(a) !== location.pathname || doc.documentElement.hasAttribute("data-panel-open")) return;
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+}));
+
 /* ---------------------------------------------------------------- *
  * The search button's shortcut, as this keyboard writes it           *
  * ---------------------------------------------------------------- */
@@ -78,7 +113,7 @@ if (isMac) {
  * ---------------------------------------------------------------- */
 const items = Array.from(doc.querySelectorAll(".section-nav__item"));
 const panelOf = (item) => item.querySelector("[data-section-panel]");
-const buttonOf = (item) => item.querySelector(".section-nav__button");
+const buttonOf = (item) => item.querySelector("[data-section-button]");
 const linksOf = (item) => Array.from(panelOf(item).querySelectorAll(".section-panel__link")).filter((a) => !a.closest("[hidden]"));
 const openItem = () => items.find((it) => it.dataset.open === "true") || null;
 
@@ -107,6 +142,9 @@ function openPanel(item) {
   item.dataset.open = "true";
   panel.hidden = false;
   buttonOf(item).setAttribute("aria-expanded", "true");
+  /* A tooltip on the button (You's) would sit over the panel. */
+  const tip = buttonOf(item)._tippy;
+  if (tip) tip.hide();
   panel.scrollTop = 0;
   place(panel);
   syncScrollCues(panel);
@@ -287,18 +325,18 @@ function paintInboxCount() {
     if (t) t.textContent = n ? `${n} new ${n === 1 ? "announcement" : "announcements"} in your inbox` : "";
     el.hidden = !n;
   });
-  // On a computer the dot is on You, whose menu holds the Inbox.
-  doc.querySelectorAll("[data-you-button]").forEach((el) => {
-    if (n) el.setAttribute("aria-label", `You, ${what}`); else el.removeAttribute("aria-label");
-  });
-  // On a phone it is on Menu, the bottom bar's or the header's.
-  doc.querySelectorAll("[data-inbox-menu]").forEach((el) => {
+  /* On a computer the dot is on You, whose menu holds the Inbox; on a
+     phone it is on Menu, the bottom bar's or the header's. Each keeps
+     its own name ("You", "Menu") and adds the count to it. */
+  const name = (el, word) => {
     if (!("baseLabel" in el.dataset)) el.dataset.baseLabel = el.getAttribute("aria-label") || "";
     const base = el.dataset.baseLabel;
-    if (n) el.setAttribute("aria-label", `Menu, ${what}`);
+    if (n) el.setAttribute("aria-label", `${base || word}, ${what}`);
     else if (base) el.setAttribute("aria-label", base);
     else el.removeAttribute("aria-label");
-  });
+  };
+  doc.querySelectorAll("[data-you-button]").forEach((el) => name(el, "You"));
+  doc.querySelectorAll("[data-inbox-menu]").forEach((el) => name(el, "Menu"));
 }
 function paintProfileLines() { paintYouSummary(); paintInboxCount(); }
 paintProfileLines();

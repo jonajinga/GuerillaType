@@ -158,8 +158,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 
 {% include "partials/nav/header.njk" %}
 {#- The bottom bar comes right after the header in the source, so on a
-    phone its five tabs are where the four section buttons are on a
-    computer in the Tab order. -#}
+    phone its five tabs are where the header's section buttons, Settings
+    and You are on a computer in the Tab order. -#}
 {% include "partials/nav/tab-bar.njk" %}
 {% include "partials/nav/phone-menu.njk" %}
 

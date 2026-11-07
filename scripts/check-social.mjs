@@ -20,7 +20,7 @@
         quote run's results card: the same controls. The quotes page
         filters to favourites; "My favourite quotes" types only them.
      I. Inbox. A profile older than the announcements sees a dot on You
-        in the header (a computer's way to the Inbox) and on Menu (the
+        at the top right of the header (a computer's way to the Inbox) and on Menu (the
         header's and the bottom bar's, a phone's way), with the count in
         their names; the phone menu starts with a line naming the new
         announcements that opens /inbox/; the count sits beside Inbox in
@@ -200,7 +200,7 @@ try {
   const pI = await profileOf(page);
   chk(pI && typeof pI.inboxReadAt === "string" && pI.inboxReadAt >= first.dates.split(" ")[0], "the read mark is in the profile", pI && pI.inboxReadAt);
   await page.goto(B + "/", { waitUntil: "load" });
-  chk(await page.evaluate(() => [...document.querySelectorAll("[data-inbox-dot], [data-inbox-count], [data-inbox-news]")].every((e) => e.hidden) && !document.getElementById("section-button-you").hasAttribute("aria-label") && document.getElementById("header-menu").getAttribute("aria-label") === "Menu" && !document.querySelector("#tab-bar [data-inbox-menu]").hasAttribute("aria-label")), "and on the next page the count is gone, and Menu is plain Menu again");
+  chk(await page.evaluate(() => [...document.querySelectorAll("[data-inbox-dot], [data-inbox-count], [data-inbox-news]")].every((e) => e.hidden) && document.getElementById("section-button-you").getAttribute("aria-label") === "You" && document.getElementById("header-menu").getAttribute("aria-label") === "Menu" && !document.querySelector("#tab-bar [data-inbox-menu]").hasAttribute("aria-label")), "and on the next page the count is gone: You is plain You and Menu plain Menu again");
   await page.goto(B + "/inbox/", { waitUntil: "load" });
   await page.waitForFunction(() => document.getElementById("inbox-status").textContent.length > 0, null, { timeout: 5000 });
   chk(/Nothing new/.test(await page.textContent("#inbox-status")), "a second visit says nothing is new");

@@ -21,6 +21,9 @@
      E. Nothing else in the menus changed: the same labels and hrefs as
         the navigation data, in the same order, in the panels and in the
         phone menu (its two top buttons, then each section, then More).
+        A link the header shows as a button of its own (Settings, from
+        7 November 2026) is that button, named by its label, and not in
+        its section's panel.
 
    Usage:
      OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
@@ -108,10 +111,13 @@ await page.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() 
 await page.goto(`${B}/about/`, { waitUntil: "load" });
 
 // E. labels and hrefs match the navigation data, in order
-const expected = items.map((i) => [i.label, i.href]);
+const expected = items.filter((i) => !i.headerButton).map((i) => [i.label, i.href]);
 const rendered = await page.$$eval(".section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
 chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render every link in the data", `${rendered.length} of ${expected.length}`);
 chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
+const buttonsExpected = items.filter((i) => i.headerButton).map((i) => [i.label, i.href]);
+const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
+chk(buttonsExpected.length === 1 && JSON.stringify(buttonsRendered) === JSON.stringify(buttonsExpected), "E. the header's own buttons are the links marked for them, named by their labels", JSON.stringify(buttonsRendered));
 const phoneExpected = [
   ...items.filter((i) => i.phoneTop).map((i) => [i.label, i.href]),
   ...items.filter((i) => !i.phoneTop).map((i) => [i.label, i.href]),

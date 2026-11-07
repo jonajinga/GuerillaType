@@ -3,9 +3,10 @@
    standard 1; decision 37 of 17 October, unchanged).
 
    Jon: every page should be reachable from the menus. One click is a link
-   the visible menu offers at that width (a header panel link from 768 px;
-   a bottom bar tab or a phone menu link below it), a footer link, the
-   logo, or search's "See all results". Two clicks is that link and then
+   the visible menu offers at that width (a header panel link, or a
+   header button that is a link, such as Settings, from 768 px; a bottom
+   bar tab or a phone menu link below it), a footer link, the logo, or
+   search's "See all results". Two clicks is that link and then
    any link in the main content of the page it opens. The footer counts
    since it became one line of the site's own pages (decision 41 of 31
    October).
@@ -22,9 +23,14 @@
      D. Every lesson, drill and challenge in the data is reachable in at
         most two clicks.
      E. The menu links none of the pages taken off the public site.
-     F. No address twice on one surface (the panels, the phone menu, the
-        footer), and no label that leads to two places.
-     G. At most 30 links in all the panels and at most 11 in the footer;
+     F. No address twice on one surface (the header's panels and its
+        buttons, the phone menu, the footer), and no label that leads to
+        two places. Settings has a button of its own in the header from
+        768 px (the owner's request of 7 November 2026), so You's panel
+        leaves it out; the phone menu keeps it under You.
+     G. At most 30 links in all the panels (a link that is a header
+        button of its own, Settings, is in none) and at most 11 in the
+        footer;
         at most 8 in a section, or 12 in one of four groups (Learn, since
         the owner moved Games there on 1 November: Lessons, Drills,
         Challenges, Games), so a panel stays at most four short lists.
@@ -150,11 +156,13 @@ for (const w of WIDTHS) {
   await ctx.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
   const page = await ctx.newPage();
   await page.goto(B + "/about/", { waitUntil: "load" });
-  const got = { menu: [], tabs: [], footer: [], logo: [], search: [] };
+  const got = { menu: [], tabs: [], footer: [], logo: [], search: [], header: [] };
   got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
   got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
   if (w.how === "panels") {
-    const buttons = await page.$$(".section-nav__button");
+    /* The header's buttons that are links (Settings). */
+    got.header = await page.$$eval(".site-header__tools a[href]", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+    const buttons = await page.$$("[data-section-button]");
     for (const b of buttons) {
       if (!(await b.isVisible())) continue;
       await b.click();
@@ -199,7 +207,7 @@ for (const w of WIDTHS) {
   await ctx.close();
 }
 
-const allFirst = (g) => [...g.menu, ...g.tabs, ...g.footer, ...g.logo, ...g.search];
+const allFirst = (g) => [...g.menu, ...g.header, ...g.tabs, ...g.footer, ...g.logo, ...g.search];
 const one = new Set(Object.values(firstByWidth).flatMap(allFirst).map((u) => norm(u)).filter(Boolean));
 
 // ------------------------------------------------- A. every link is built
@@ -272,9 +280,12 @@ chk(stray.length === 0, "E. the menus and the footer link none of the pages take
 
 // ---------------------------------------- F. no repeats, one label one place
 const repeats = (list) => list.filter((u, i) => list.indexOf(u) !== i);
-const desk = surfaces.panels || { menu: [], footer: [] };
+const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
-chk(repeats(desk.menu).length === 0, "F. no address twice in the header's panels", repeats(desk.menu).join(" "));
+chk(repeats([...desk.menu, ...desk.header]).length === 0, "F. no address twice in the header's panels and buttons", repeats([...desk.menu, ...desk.header]).join(" "));
+const buttonItems = panelItems.filter((i) => i.headerButton);
+chk(JSON.stringify(desk.header) === JSON.stringify(buttonItems.map((i) => i.href)) && buttonItems.map((i) => i.label).join() === "Settings" && !desk.menu.includes("/settings/"),
+  "F. Settings is a header button of its own from 768 px, and not in You's panel", `${desk.header.join(" ")}; in a panel: ${desk.menu.includes("/settings/")}`);
 chk(repeats(phoneSurf.menu).length === 0, "F. no address twice in the phone menu", repeats(phoneSurf.menu).join(" "));
 chk(repeats(desk.footer).length === 0, "F. no address twice in the footer", repeats(desk.footer).join(" "));
 const labelTo = new Map();
@@ -290,13 +301,16 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
 const total = perSection.reduce((n, [, c]) => n + c, 0);
 chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4 && c <= 8)), "G. at most 8 links in a section, or 12 in four groups of at most four", perSection.map(([l, c, g]) => `${l} ${c} in ${g}`).join(", "));
-chk(total <= 30 && desk.menu.length === total, "G. at most 30 in all the panels together, and the panels show them all", `${total} in the data, ${desk.menu.length} shown`);
+/* A link the header shows as a button of its own (Settings) is not in a
+   panel, so it is not one of the panels' 30. */
+const inPanels = total - panelItems.filter((i) => i.headerButton).length;
+chk(inPanels <= 30 && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, "G. at most 30 in all the panels together, and the panels and the header's buttons show every link", `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
 chk(nav.footer.length <= 11 && desk.footer.length === nav.footer.length, "G. at most 11 in the footer", `${nav.footer.length}`);
 
 // ------------------------------------- H. the phone menu and every width
 const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));
-const notInPhone = [...desk.menu, ...nav.footer.map((i) => i.href)].filter((u) => !phoneSet.has(norm(u)));
-chk(notInPhone.length === 0, "H. the phone menu holds every panel and footer link", notInPhone.join(" "));
+const notInPhone = [...desk.menu, ...desk.header, ...nav.footer.map((i) => i.href)].filter((u) => !phoneSet.has(norm(u)));
+chk(notInPhone.length === 0, "H. the phone menu holds every panel, header button and footer link", notInPhone.join(" "));
 const tabsOut = (phoneSurf.tabs || []).filter((u) => !phoneSet.has(norm(u)) && !new Set(desk.menu.map((x) => norm(x))).has(norm(u)));
 /* Two tabs are links (Practice, You). Library opens a sheet of its
    section's links, which are the Library panel's, in order. Learn opens
@@ -317,7 +331,7 @@ const key = (g) => [...new Set(allFirst(g).filter((u) => !g.tabs.includes(u) || 
 const ref = key(firstByWidth["1440x900"]);
 for (const w of WIDTHS) {
   const g = firstByWidth[w.name];
-  chk(key(g) === ref && g.menu.length > 0, `H. at ${w.name} the visible menu and the footer offer every first click`, `${g.menu.length} menu links, ${g.tabs.length} tabs, ${g.footer.length} footer links`);
+  chk(key(g) === ref && g.menu.length > 0, `H. at ${w.name} the visible menu and the footer offer every first click`, `${g.menu.length} menu links, ${g.header.length} header buttons, ${g.tabs.length} tabs, ${g.footer.length} footer links`);
 }
 
 // --------------------------------------------------- I. breadcrumbs

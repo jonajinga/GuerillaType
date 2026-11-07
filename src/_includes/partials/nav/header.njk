@@ -1,14 +1,19 @@
 {#- The header (plans/navigation.md, sections 5 and 6).
 
-    From 768 px: the mark and the name, the four section buttons, Search
-    and the light and dark switch. Each button opens a panel of links on
-    click, never on hover (the disclosure pattern: a button that shows a
-    list of links, not an ARIA menu). Below 768 px: the mark, the typing
-    test's controls on the pages that have one, and a Menu button only
-    where the bottom bar is not showing (in landscape and on short
-    screens); the bar's Menu tab is the menu button otherwise. Search is
-    not in a phone's header: it is in the Menu, and in the test's More
-    menu (the owner's request of 1 November 2026).
+    From 768 px: the mark and the name, three section buttons (Practice,
+    Learn, Library), then the tools at the right: Search, the light and
+    dark switch, Settings and You (the owner's request of 7 November
+    2026: You and Settings as buttons at the top right). Each section
+    button, You included, opens a panel of links on click, never on
+    hover (the disclosure pattern: a button that shows a list of links,
+    not an ARIA menu). Settings is a link that opens Settings over the
+    page (panel-links.js), so You's panel leaves it out. Below 768 px:
+    the mark, the typing test's controls on the pages that have one, and
+    a Menu button only where the bottom bar is not showing (in landscape
+    and on short screens); the bar's Menu tab is the menu button
+    otherwise. Search, Settings and You are not in a phone's header:
+    they are in the Menu, the bar and the test's More menu (the owner's
+    request of 1 November 2026).
 
     The header never fades or scrolls away, during a run or otherwise:
     letting it go moved the page when a run began.
@@ -18,6 +23,35 @@
     browser for the practice addresses whose query decides
     (assets/js/nav-current.js). -#}
 {%- set here = navigation.sectionOf(page.url) -%}
+{#- A page a header button of its own opens (/settings/) marks that
+    button, not the section around it. -#}
+{%- set onButton = navigation.headerButtonFor(page.url) -%}
+{#- A section's panel: its groups of links, less any link the header
+    shows as a button of its own. `end` anchors it to its button's
+    right edge, for a button at the right of the header. -#}
+{%- macro sectionPanel(s, url, end) -%}
+          <div class="section-panel section-panel--{{ s.groups.length }}{% if end %} section-panel--end{% endif %}" id="section-panel-{{ s.id }}" data-section-panel hidden>
+            <div class="section-panel__groups">
+              {%- for g in s.groups %}
+              <div class="section-panel__group">
+                {%- if g.label %}
+                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
+                {%- endif %}
+                <ul class="section-panel__list" aria-labelledby="{% if g.label %}section-group-{{ s.id }}-{{ g.id }}{% else %}section-button-{{ s.id }}{% endif %}">
+                  {%- for i in g.items %}{% if not i.headerButton %}
+                  <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
+                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
+                    {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
+                    {%- if i.note == "inbox" %}<span class="section-panel__note" data-inbox-count hidden></span>{% endif %}
+                    {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
+                  </li>
+                  {%- endif %}{% endfor %}
+                </ul>
+              </div>
+              {%- endfor %}
+            </div>
+          </div>
+{%- endmacro -%}
 {#- data-inbox-dates: every announcement's time (src/_data/announcements.js),
     which nav.js compares with the profile's read mark for the unread
     dot on You and the count beside Inbox, in this browser. -#}
@@ -37,39 +71,17 @@
 
     <nav class="section-nav" aria-label="Primary" data-section-nav>
       <ul class="section-nav__list">
-        {%- for s in navigation.sections %}
+        {%- for s in navigation.sections %}{% if not s.tool %}
         <li class="section-nav__item" data-section="{{ s.id }}">
           <button type="button" class="section-nav__button" id="section-button-{{ s.id }}"
-                  aria-expanded="false" aria-controls="section-panel-{{ s.id }}"
-                  {% if here == s.id %}aria-current="true"{% endif %}
-                  {% if s.id == "you" %}data-you-button{% endif %}>
+                  aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
+                  {% if here == s.id %}aria-current="true"{% endif %}>
             <span class="section-nav__label">{{ s.label }}</span>
-            {%- if s.id == "you" %}<span class="section-nav__dot" data-inbox-dot hidden></span>{% endif %}
             {% inlineSvg "chevron-down" %}
           </button>
-          <div class="section-panel section-panel--{{ s.groups.length }}" id="section-panel-{{ s.id }}" data-section-panel hidden>
-            <div class="section-panel__groups">
-              {%- for g in s.groups %}
-              <div class="section-panel__group">
-                {%- if g.label %}
-                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
-                {%- endif %}
-                <ul class="section-panel__list" aria-labelledby="{% if g.label %}section-group-{{ s.id }}-{{ g.id }}{% else %}section-button-{{ s.id }}{% endif %}">
-                  {%- for i in g.items %}
-                  <li class="section-panel__row"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}>
-                    <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if page.url == i.href %} aria-current="page"{% endif %}>{{ i.label }}</a>
-                    {%- if i.note == "you" %}<span class="section-panel__note" data-you-summary hidden></span>{% endif %}
-                    {%- if i.note == "inbox" %}<span class="section-panel__note" data-inbox-count hidden></span>{% endif %}
-                    {%- if i.note == "account" %}<span class="section-panel__note" data-account-line hidden>Signed in as <strong data-account-handle></strong></span>{% endif %}
-                  </li>
-                  {%- endfor %}
-                </ul>
-              </div>
-              {%- endfor %}
-            </div>
-          </div>
+{{ sectionPanel(s, page.url, false) }}
         </li>
-        {%- endfor %}
+        {%- endif %}{% endfor %}
       </ul>
     </nav>
 
@@ -88,6 +100,26 @@
         <span class="theme-toggle__moon">{% inlineSvg "moon" %}</span>
         <span class="theme-toggle__sun">{% inlineSvg "sun" %}</span>
       </button>
+      {#- Settings: a link, so a middle click opens it in a new tab; a plain
+          click opens it over the page (panel-links.js). Current on
+          /settings/ and while it is open over a page (nav.js). -#}
+      {%- for b in navigation.headerButtons %}
+      <a class="header-button header-link" id="header-{{ b.headerButton }}" href="{{ b.href }}" aria-label="{{ b.label }}" data-tip="{{ b.label }}" data-header-link{% if page.url == b.href %} aria-current="page"{% endif %}>{% inlineSvg b.headerButton %}</a>
+      {%- endfor %}
+      {#- You: its section's panel from an icon button, anchored to the
+          button's right edge. The dot is the unread Inbox (nav.js), with
+          the count in the button's name. -#}
+      {%- for s in navigation.sections %}{% if s.tool %}
+      <div class="section-nav__item header-tool" data-section="{{ s.id }}">
+        <button type="button" class="header-button header-tool__button" id="section-button-{{ s.id }}" aria-label="{{ s.label }}" data-tip="{{ s.label }}"
+                aria-expanded="false" aria-controls="section-panel-{{ s.id }}" data-section-button
+                {% if here == s.id and not onButton %}aria-current="true"{% endif %}
+                {% if s.id == "you" %}data-you-button{% endif %}>
+          {% inlineSvg s.icon %}{% if s.id == "you" %}<span class="header-tool__dot" data-inbox-dot hidden></span>{% endif %}
+        </button>
+{{ sectionPanel(s, page.url, true) }}
+      </div>
+      {%- endif %}{% endfor %}
       <button type="button" class="header-button header-menu" id="header-menu" aria-label="Menu" data-tip="Menu"
               aria-expanded="false" aria-controls="phone-menu" data-menu-open data-inbox-menu>
         {% inlineSvg "menu" %}<span class="header-menu__dot" data-inbox-dot hidden></span>
