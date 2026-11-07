@@ -34,6 +34,9 @@
        body is drawn, so the button is in every frame the page paints. */
     var rm = m || (!deep ? saved.m : "");
     if (!q.has("challenge") && !q.has("ranked") && (/^(quote|idiom|poem|parable)$/.test(rm || "") || (book && !/^custom:/.test(book)))) document.documentElement.setAttribute("data-read-text", "");
+    /* Previous and Next quote in the bar, for a quote test, from the
+       first paint (practice-boot.js, syncQuoteSteps, keeps it right). */
+    if (!deep && rm === "quote") document.documentElement.setAttribute("data-quote-test", "");
     if (q.has("challenge")) f.push("/data/challenges.json", "/data/words/en-1k.json");
     else if (q.has("lesson") && /^\d+$/.test(q.get("lesson"))) f.push("/data/lessons/" + parseInt(q.get("lesson"), 10) + ".json", "/data/course-order.json", "/data/words/en-1k.json");
     else if (q.has("drill")) f.push("/data/drills.json");

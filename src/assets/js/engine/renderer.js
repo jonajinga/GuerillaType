@@ -637,9 +637,20 @@ export class Renderer {
       c.el.dataset.typed = typedCh;
     }
   }
-  setUntyped(i) {
+  /* A place skipped without typing (TypingEngine.skip): shown apart
+     from typed and untyped text, in its own letters. */
+  setSkipped(i) {
     const c = this.chars[i]; if (!c) return;
     c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra");
+    c.el.classList.add("tt-char--skipped");
+    if (!c.isSpace && c.el.textContent !== c.ch) {
+      c.el.textContent = c.ch;
+      this._glyphChanged(i);
+    }
+  }
+  setUntyped(i) {
+    const c = this.chars[i]; if (!c) return;
+    c.el.classList.remove("tt-char--correct", "tt-char--incorrect", "tt-char--extra", "tt-char--skipped");
     if (!c.isSpace && c.el.textContent !== c.ch) {
       c.el.textContent = c.ch;
       // Same reflow as setCorrect/setIncorrect: undoing a substitution

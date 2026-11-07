@@ -22,6 +22,8 @@
  *
  *   op 0x01  backspace          op 0x02  word backspace
  *   op 0x03  pause              op 0x04  session ended (Esc / Stop)
+ *   op 0x05  skip (version 2 only): a count varint, the characters
+ *            the cursor moved on without typing, comes before the delta
  *   op 0x1F  the next varint is a Unicode code point (anything that is
  *            not printable ASCII: accents, CJK, tab, newline)
  *   op 0x20-0x7E  that ASCII character, as itself
@@ -45,14 +47,25 @@ export const OP_BACKSPACE = 0x01;
 export const OP_WORD_BACKSPACE = 0x02;
 export const OP_PAUSE = 0x03;
 export const OP_END = 0x04;
+/* A part of a long text the person chose not to type (skip sentence,
+   skip paragraph: practice-boot.js and TypingEngine.skip). Its entry
+   in the log has a third member, the number of characters skipped:
+   [MARK_SKIP, deltaMs, count]. Only a log that holds one is written as
+   version 2, so every link minted without a skip is byte for byte what
+   it was, and an older page that meets a version 2 link says it has no
+   replay rather than playing it wrong. */
+export const OP_SKIP = 0x05;
 export const OP_UNICODE = 0x1f;
 
 export const MARK_BACKSPACE = String.fromCharCode(OP_BACKSPACE);
 export const MARK_WORD_BACKSPACE = String.fromCharCode(OP_WORD_BACKSPACE);
 export const MARK_PAUSE = String.fromCharCode(OP_PAUSE);
 export const MARK_END = String.fromCharCode(OP_END);
+export const MARK_SKIP = String.fromCharCode(OP_SKIP);
 
 export const VERSION = 1;
+/* The version a log with a skip in it is written as (see OP_SKIP). */
+export const VERSION_SKIPS = 2;
 /* Finest first: the ladder walks this array upward and stops at the
    first quantum whose fragment fits the budget. */
 export const QUANTA = [1, 2, 4, 8];
@@ -147,13 +160,17 @@ function readVarint(bytes, pos) {
 export function encodeLog(keylog, options = {}) {
   const quantum = QUANTA.includes(options.quantum) ? options.quantum : 1;
   const entries = Array.isArray(keylog) ? keylog : [];
-  const out = [VERSION, quantum];
+  const skips = entries.some((e) => e && e[0] === MARK_SKIP);
+  const out = [skips ? VERSION_SKIPS : VERSION, quantum];
   pushVarint(out, entries.length);
   for (const entry of entries) {
     const ch = entry && entry[0];
     const delta = entry ? entry[1] : 0;
     const cp = typeof ch === "string" && ch.length ? ch.codePointAt(0) : (Number(ch) || 0);
-    if ((cp >= 0x20 && cp <= 0x7e)
+    if (cp === OP_SKIP) {
+      out.push(OP_SKIP);
+      pushVarint(out, entry[2]);
+    } else if ((cp >= 0x20 && cp <= 0x7e)
       || cp === OP_BACKSPACE || cp === OP_WORD_BACKSPACE
       || cp === OP_PAUSE || cp === OP_END) {
       out.push(cp);
@@ -173,7 +190,7 @@ export function decodeLog(bytes) {
   const b = bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes || []);
   if (b.length < 3) throw new Error("log too short");
   const version = b[0];
-  if (version !== VERSION) throw new Error("unknown log version " + version);
+  if (version !== VERSION && version !== VERSION_SKIPS) throw new Error("unknown log version " + version);
   const quantum = b[1];
   if (!QUANTA.includes(quantum)) throw new Error("bad quantum " + quantum);
   let count, pos;
@@ -182,8 +199,11 @@ export function decodeLog(bytes) {
   for (let i = 0; i < count; i++) {
     if (pos >= b.length) throw new Error("truncated log");
     const op = b[pos++];
-    let ch;
-    if (op === OP_UNICODE) {
+    let ch, skipN = -1;
+    if (op === OP_SKIP && version === VERSION_SKIPS) {
+      [skipN, pos] = readVarint(b, pos);
+      ch = MARK_SKIP;
+    } else if (op === OP_UNICODE) {
       let cp;
       [cp, pos] = readVarint(b, pos);
       ch = String.fromCodePoint(cp);
@@ -192,7 +212,7 @@ export function decodeLog(bytes) {
     }
     let q;
     [q, pos] = readVarint(b, pos);
-    entries.push([ch, q * quantum]);
+    entries.push(skipN >= 0 ? [ch, q * quantum, skipN] : [ch, q * quantum]);
   }
   return { version, quantum, entries };
 }

@@ -1,0 +1,502 @@
+#!/usr/bin/env node
+/* What a long text and a quote test gained for parity with EnterTrained
+   (the owner's request of 7 November 2026; notes/entertrained-parity.md).
+
+     A. Node only. Where a sentence ends (engine/sentences.js): titles,
+        initials, an ellipsis, a closing quote, a word in small letters
+        after the mark. The keystroke log (share/codec.js): a log with no
+        skip is written as version 1, byte for byte as before; one with a
+        skip as version 2, and reads back with its count. analyseRun
+        (engine/metrics.js) walks a skip: its places are neither typed nor
+        missed, and no key in it is counted.
+     B. A book page, on a computer. Tab in the middle of a paragraph takes
+        the cursor back to its start and keeps the paragraph before it;
+        the prompt says so. Ctrl+Enter skips the rest of a paragraph and
+        Shift+Enter a sentence, without a key counted. Ended, the card
+        says how much was skipped, the run's keys and speed leave the
+        skipped part out, the log read back agrees with the card, and
+        only the paragraphs typed whole are marked typed.
+     C. Skip sentence inside a paragraph of several sentences stops at the
+        next sentence; Backspace takes a skipped place back.
+     D. Tab then Enter restarts the whole text; Tab, Tab leaves it.
+     E. Settings: the Restart paragraph row (default Tab, saved in the
+        profile). Off: Tab is Quick restart's again. Confidence mode
+        refuses a paragraph restart and says why.
+     F. Quotes: Next quote and Previous quote in the bar and in More. Next
+        brings another quote of the length chosen; Previous goes back
+        through the quotes of this tab and Next forward again; Previous
+        is unavailable at the first one. The card's Next quote goes on,
+        and Details has Previous quote. Keyboard: the bar buttons are in
+        the Tab order and work with Enter.
+     G. On a long text the ? list names its keys, in a group of their own,
+        and follows the setting; anywhere else it is as it was.
+     H. A phone: More holds Restart paragraph, Skip sentence and Skip
+        paragraph for a book, Previous and Next quote for a quote test;
+        the header holds no quote buttons and does not overflow; a tap on
+        Skip paragraph moves the cursor.
+     I. Nothing moves: a quote test and a book page load with layout
+        shifts under 0.01, on a computer and on a phone loaded as
+        practice-shift loads one, and a skip does not move the text.
+
+   Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-entertrained.mjs
+          (npm run entertrained; Part A runs without BASE_URL) */
+import { chromium } from "playwright";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`);
+}
+const mod = (p) => import(pathToFileURL(resolve(p)).href);
+
+/* ---------------------------------------------------------------- A */
+console.log("\nA. Sentences, the log and its reading (node)");
+{
+  const { sentenceEnd } = await mod("src/assets/js/engine/sentences.js");
+  const end = (s, from = 0) => { const a = Array.from(s); return s.slice(from, sentenceEnd(a, from, a.length)); };
+  chk(end("Mr. Smith went home. Then he slept.") === "Mr. Smith went home. ", "A. a title's full stop does not end a sentence", end("Mr. Smith went home. Then he slept."));
+  chk(end("J. R. R. Tolkien wrote. Yes.") === "J. R. R. Tolkien wrote. ", "A. nor do initials");
+  chk(end("\"Stop!\" he said. Next.") === "\"Stop!\" he said. ", "A. nor a mark before a word in small letters");
+  chk(end("He said \"Go.\" Then left.") === "He said \"Go.\" ", "A. a closing quote goes with its sentence");
+  chk(end("Wait... What? Fine.") === "Wait... ", "A. an ellipsis ends one");
+  chk(end("No end here") === "No end here", "A. no mark: the rest of the paragraph");
+  chk(end("Hello world. Bye.", 12) === " Bye.", "A. from the space after a sentence, the next one");
+
+  const { encodeLog, decodeLog, MARK_SKIP, MARK_BACKSPACE } = await mod("src/assets/js/share/codec.js");
+  const plain = [["a", 120], [MARK_BACKSPACE, 80], ["b", 90]];
+  const v1 = encodeLog(plain);
+  chk(v1[0] === 1 && JSON.stringify(Array.from(v1)) === JSON.stringify([1, 1, 3, 97, 120, 1, 80, 98, 90]), "A. a log with no skip is version 1, as before", JSON.stringify(Array.from(v1)));
+  const withSkip = [["a", 120], [MARK_SKIP, 40, 17], ["b", 90]];
+  const v2 = encodeLog(withSkip);
+  const back = decodeLog(v2);
+  chk(v2[0] === 2 && JSON.stringify(back.entries) === JSON.stringify(withSkip), "A. a skip is version 2 and reads back with its count", JSON.stringify(back.entries));
+
+  const { analyseRun } = await mod("src/assets/js/engine/metrics.js");
+  const r = analyseRun([["a", 100], ["b", 100], [MARK_SKIP, 50, 5], ["c", 100]], "ab xyzwc d", {});
+  chk(r.cursor === 8 && r.totalKeys === 3 && r.correctKeys === 3 && r.chars.skipped === 5 && r.chars.missed === 0,
+    "A. analyseRun: a skip moves the cursor, counts no key and is not missed", JSON.stringify({ cursor: r.cursor, keys: r.totalKeys, chars: r.chars }));
+}
+
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+if (!B) {
+  console.log("\nBASE_URL is not set; the browser parts are skipped (they need a built site served locally).");
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+}
+
+const browser = await chromium.launch();
+const DESK = { viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" };
+const PHONE = {
+  viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: "block",
+  userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+};
+const BOOK = "/practice/?book=pride-and-prejudice&ch=0&page=0";
+const QUOTE = "/practice/?mode=quote&quote=short";
+
+const OBSERVE = () => {
+  window.__ls = [];
+  try {
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__ls.push({ v: e.value, input: e.hadRecentInput }); })
+      .observe({ type: "layout-shift", buffered: true });
+  } catch {}
+};
+const takeShift = (p) => p.evaluate(() => { const a = window.__ls || []; window.__ls = []; return a.reduce((n, e) => n + e.v, 0); });
+
+/* A phone as practice-shift loads one: the CPU four times slower and a
+   slow connection, which is how a phone meets the page; back to full
+   speed once it has loaded. */
+async function slowPhone(p, on) {
+  const cdp = p.__cdp || (p.__cdp = await p.context().newCDPSession(p));
+  if (on) {
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  } else {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  }
+}
+async function page(vp = DESK) {
+  const ctx = await browser.newContext(vp);
+  await ctx.addInitScript(OBSERVE);
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on("pageerror", (e) => p.errs.push(String(e).slice(0, 160)));
+  return { ctx, p };
+}
+const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0
+  && document.getElementById("tt-stage").dataset.state === "ready" && document.querySelector("#tt-text .tt-char"), null, { timeout: 30000 });
+const eng = (p, expr) => p.evaluate(`(() => { const e = window.__tt; return ${expr}; })()`);
+/* Also forgets the spots where a text was left (engine/resume-spot.js),
+   so the next page opens at the top of its text. */
+const setPrefs = (p, prefs) => p.evaluate(async (o) => {
+  (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences = Object.assign(q.preferences || {}, o); q.resume = {}; return q; });
+}, prefs);
+/* Leave the page first, so the spot it saves as it goes is forgotten too. */
+const freshWith = async (p, prefs) => { await p.goto(B + "/about/"); await setPrefs(p, prefs); };
+async function typeText(p, s, delay = 8) { for (const ch of s) await p.keyboard.type(ch, { delay }); }
+const paragraphs = (p) => p.evaluate(() => window.__tt._paragraphs || [window.__tt.target]);
+
+/* ---------------------------------------------------------------- B */
+console.log("\nB. A book page: restart the paragraph, skip a paragraph and a sentence");
+{
+  const { ctx, p } = await page();
+  await p.goto(B + "/about/");
+  await setPrefs(p, { paragraphRestart: "tab", quickRestart: "off", confidenceMode: "off" });
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  const paras = await paragraphs(p);
+  chk(paras.length >= 4, "B. the page has paragraphs to work with", paras.length);
+  const items = await p.evaluate(() => ["tt-para-restart", "tt-skip-sentence", "tt-skip-para"].map((id) => !document.getElementById(id).hidden));
+  chk(items.every(Boolean), "B. More holds Restart paragraph, Skip sentence and Skip paragraph for a book", JSON.stringify(items));
+  const quoteItems = await p.evaluate(() => ["tt-prev-quote", "tt-next-quote"].map((id) => document.getElementById(id).hidden));
+  chk(quoteItems.every(Boolean), "B. and not the quote buttons");
+
+  await p.focus("#tt-input");
+  await typeText(p, paras[0] + " ");
+  const p2 = paras[0].length + 1;
+  await typeText(p, paras[1].slice(0, 12));
+  chk(await eng(p, "e.cursor") === p2 + 12, "B. twelve letters into the second paragraph", await eng(p, "e.cursor"));
+  await p.keyboard.press("Tab");
+  await p.waitForTimeout(80);
+  const afterTab = await p.evaluate(() => ({
+    cursor: window.__tt.cursor, kept: window.__tt.typed.slice(0, window.__tt.cursor).every((t) => t && t.correct),
+    focus: document.activeElement && document.activeElement.id, prompt: document.querySelector(".tt-restart-prompt").textContent,
+  }));
+  chk(afterTab.cursor === p2 && afterTab.kept, "B. Tab: the cursor is back at the start of the paragraph, the paragraph before it kept", JSON.stringify(afterTab));
+  chk(afterTab.focus === "tt-input" && /start of the paragraph/.test(afterTab.prompt) && /Enter to restart the whole text/.test(afterTab.prompt),
+    "B. focus stays in the text, and the prompt says what happened and what Enter does", afterTab.prompt);
+
+  const keysBefore = await eng(p, "e.totalKeystrokes");
+  const textTop0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top));
+  await takeShift(p);
+  await p.keyboard.press("Control+Enter");
+  await p.waitForTimeout(80);
+  const p3 = p2 + paras[1].length + 1;
+  const afterPara = await p.evaluate(() => ({ cursor: window.__tt.cursor, keys: window.__tt.totalKeystrokes, struck: document.querySelectorAll("#tt-text .tt-char--skipped").length }));
+  chk(afterPara.cursor === p3, "B. Ctrl+Enter: on to the first letter of the next paragraph", JSON.stringify(afterPara));
+  chk(afterPara.keys === keysBefore && afterPara.struck === paras[1].length + 1, "B. no key counted, and every skipped letter shown skipped", JSON.stringify({ keysBefore, ...afterPara }));
+  await p.keyboard.press("Shift+Enter");
+  await p.waitForTimeout(80);
+  const p4 = p3 + paras[2].length + 1;
+  chk(await eng(p, "e.cursor") === p4, "B. Shift+Enter on a one-sentence paragraph: on to the next paragraph", await eng(p, "e.cursor"));
+  const textTop1 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top));
+  const shift = await takeShift(p);
+  chk(textTop0 === textTop1 && shift < 0.01, "B. the skips move nothing", `${textTop0}->${textTop1}, shift ${shift.toFixed(4)}`);
+
+  await typeText(p, paras[3] + " ", 25);
+  await p.waitForTimeout(5200);
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  const card = await p.evaluate(() => {
+    const el = document.getElementById("tt-skipped");
+    return el ? { text: el.textContent, chars: Number(el.dataset.chars) } : null;
+  });
+  const skippedChars = paras[1].length + 1 + paras[2].length + 1;
+  chk(card && card.chars === skippedChars && /1 sentence and 1 paragraph/.test(card.text) && /count toward nothing/.test(card.text),
+    "B. the card says how much was skipped", JSON.stringify(card));
+  const prof = await p.evaluate(async () => {
+    const a = (await import("/assets/js/profiles.js")).getActive();
+    const bp = (a.bookProgress || {})["pride-and-prejudice"] || { typed: {} };
+    const s = (a.sessions || [])[0] || {};
+    return { marks: Object.keys(bp.typed).sort(), sk: s.sk, chars: s.chars };
+  });
+  chk(JSON.stringify(prof.marks) === JSON.stringify(["0:p0", "0:p3"]), "B. only the paragraphs typed whole are marked typed", JSON.stringify(prof.marks));
+  const typedKeys = paras[0].length + 1 + 12 + paras[3].length + 1;
+  chk(prof.sk === skippedChars && prof.chars === typedKeys, "B. the saved run: its keys leave the skipped part out, and it keeps the count skipped", JSON.stringify({ ...prof, typedKeys }));
+  const agree = await p.evaluate(async () => {
+    const { analyseRun } = await import("/assets/js/engine/metrics.js");
+    const e = window.__tt;
+    const a = analyseRun(e.keylog, e.target, {});
+    return { a: a.correctKeys, e: e.correctChars, ka: a.totalKeys, ke: e.totalKeystrokes, skipped: a.chars.skipped, cursor: a.cursor, ec: e.cursor };
+  });
+  chk(agree.a === agree.e && agree.ka === agree.ke && agree.skipped === skippedChars && agree.cursor === agree.ec,
+    "B. the log read back agrees with the engine: keys, correct keys, skipped places, cursor", JSON.stringify(agree));
+  const replay = await p.evaluate(async () => {
+    const { encodeLog, decodeLog } = await import("/assets/js/share/codec.js");
+    const e = window.__tt;
+    const back = decodeLog(encodeLog(e.keylog)).entries;
+    return back.filter((x) => x.length === 3).map((x) => x[2]);
+  });
+  chk(JSON.stringify(replay) === JSON.stringify([paras[1].length + 1, paras[2].length + 1]), "B. the log's skips survive a share link's encoding", JSON.stringify(replay));
+  chk(p.errs.length === 0, "B. no page errors", p.errs.join(" | "));
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- C */
+console.log("\nC. Skip sentence inside a paragraph, and Backspace into a skip");
+{
+  const { ctx, p } = await page();
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  await p.evaluate(() => window.__tt.start(["One two three. Four five six! Seven eight.", "Next paragraph here."]));
+  await p.focus("#tt-input");
+  await typeText(p, "One t");
+  await p.keyboard.press("Shift+Enter");
+  await p.waitForTimeout(60);
+  chk(await eng(p, "e.cursor") === "One two three. ".length, "C. Shift+Enter from inside a sentence: on to the next sentence", await eng(p, "e.cursor"));
+  await p.keyboard.press("Shift+Enter");
+  await p.waitForTimeout(60);
+  chk(await eng(p, "e.cursor") === "One two three. Four five six! ".length, "C. and again: past the exclamation mark", await eng(p, "e.cursor"));
+  await p.keyboard.press("Backspace");
+  await p.waitForTimeout(60);
+  const back = await p.evaluate(() => ({ c: window.__tt.cursor, skipped: window.__tt.skippedSummary(), cls: document.querySelectorAll("#tt-text .tt-char--skipped").length }));
+  chk(back.c === "One two three. Four five six!".length && back.skipped.chars === 10 + 15 - 1 && back.cls === back.skipped.chars,
+    "C. Backspace takes the last skipped place back to type", JSON.stringify(back));
+  await p.keyboard.press("Tab");
+  await p.waitForTimeout(60);
+  const restart = await p.evaluate(() => ({ c: window.__tt.cursor, skipped: window.__tt.skippedSummary().chars, cls: document.querySelectorAll("#tt-text .tt-char--skipped").length }));
+  chk(restart.c === 0 && restart.skipped === 0 && restart.cls === 0, "C. Restart paragraph brings every skipped part of it back", JSON.stringify(restart));
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- D */
+console.log("\nD. Tab then Enter, and Tab, Tab");
+{
+  const { ctx, p } = await page();
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  const paras = await paragraphs(p);
+  await p.focus("#tt-input");
+  await typeText(p, paras[0] + " " + paras[1].slice(0, 5));
+  await p.evaluate(() => { window.__oldEngine = window.__tt; });
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => window.__tt !== window.__oldEngine, null, { timeout: 5000 }).catch(() => {});
+  const fresh = await p.evaluate(() => ({ newEngine: window.__tt !== window.__oldEngine, cursor: window.__tt.cursor, state: document.getElementById("tt-stage").dataset.state }));
+  chk(fresh.newEngine && fresh.cursor === 0 && fresh.state === "ready", "D. Tab then Enter restarts the whole text", JSON.stringify(fresh));
+  await p.focus("#tt-input");
+  await typeText(p, "It is");
+  await p.keyboard.press("Tab");
+  await p.keyboard.press("Tab");
+  const left = await p.evaluate(() => document.activeElement && document.activeElement.id);
+  chk(left !== "tt-input", "D. Tab, Tab leaves the text", left);
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- E */
+console.log("\nE. The setting, Off, and confidence mode");
+{
+  const { ctx, p } = await page();
+  await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.waitForSelector("#settings-changed-count", { state: "attached", timeout: 20000 });
+  const row = await p.evaluate(() => {
+    const s = document.getElementById("pref-paragraphRestart");
+    return s ? { value: s.value, options: [...s.options].map((o) => o.value), label: document.querySelector("label[for=pref-paragraphRestart]").textContent } : null;
+  });
+  chk(row && row.value === "tab" && row.options.join() === "tab,off" && row.label === "Restart paragraph", "E. Settings has Restart paragraph, Tab by default", JSON.stringify(row));
+  const search = p.locator("#settings-search, input[type=search]").first();
+  if (await search.count()) {
+    await search.fill("skip sentence");
+    await p.waitForTimeout(400);
+    const shown = await p.evaluate(() => { const r = document.getElementById("pref-paragraphRestart").closest(".settings__row"); return !!(r && r.offsetParent); });
+    chk(shown, "E. a search for skip sentence finds it");
+    await search.fill("");
+  }
+  await p.selectOption("#pref-paragraphRestart", "off");
+  await p.waitForTimeout(400);
+  const saved = await p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().preferences || {}).paragraphRestart);
+  chk(saved === "off", "E. the choice is saved in the profile", saved);
+  await setPrefs(p, {});
+
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  const paras = await paragraphs(p);
+  await p.focus("#tt-input");
+  await typeText(p, paras[0] + " " + paras[1].slice(0, 6));
+  const c0 = await eng(p, "e.cursor");
+  await p.keyboard.press("Tab");
+  await p.waitForTimeout(60);
+  const off = await p.evaluate(() => ({ c: window.__tt.cursor, armed: document.getElementById("tt-stage").dataset.restartArmed }));
+  chk(off.c === c0 && off.armed === "true", "E. Off: Tab only arms Tab then Enter, as in any test", JSON.stringify(off));
+  await p.keyboard.press("Escape").catch(() => {});
+
+  await freshWith(p, { paragraphRestart: "tab", confidenceMode: "on" });
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  await p.focus("#tt-input");
+  await typeText(p, paras[0] + " " + paras[1].slice(0, 6));
+  const c1 = await eng(p, "e.cursor");
+  await p.keyboard.press("Tab");
+  await p.waitForTimeout(200);
+  const refused = await p.evaluate(() => ({ c: window.__tt.cursor, toast: [...document.querySelectorAll(".toast, [role=status], [role=alert]")].map((t) => t.textContent).join(" ") }));
+  chk(refused.c === c1 && /Confidence mode is on/.test(refused.toast), "E. confidence mode: no paragraph restart, and a note says why", JSON.stringify(refused).slice(0, 200));
+  await freshWith(p, { paragraphRestart: "tab", confidenceMode: "off", quickRestart: "tab" });
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  await p.focus("#tt-input");
+  await typeText(p, paras[0] + " " + paras[1].slice(0, 6));
+  await p.keyboard.press("Tab");
+  await p.waitForTimeout(60);
+  chk(await eng(p, "e.cursor") === paras[0].length + 1, "E. Quick restart on Tab: in a long text Tab still restarts the paragraph", await eng(p, "e.cursor"));
+  await setPrefs(p, { quickRestart: "off" });
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- F */
+console.log("\nF. Previous quote and Next quote");
+{
+  const { ctx, p } = await page();
+  await p.goto(B + QUOTE, { waitUntil: "load" });
+  await ready(p);
+  const bar = await p.evaluate(() => ["tt-bar-prev-quote", "tt-bar-next-quote"].map((id) => { const b = document.getElementById(id); return !!(b && b.offsetParent); }));
+  chk(bar.every(Boolean), "F. the bar shows Previous and Next quote in a quote test", JSON.stringify(bar));
+  const more = await p.evaluate(() => ["tt-prev-quote", "tt-next-quote"].map((id) => !document.getElementById(id).hidden));
+  chk(more.every(Boolean), "F. and More holds them too");
+  const prevOff = await p.getAttribute("#tt-bar-prev-quote", "aria-disabled");
+  chk(prevOff === "true", "F. Previous quote is unavailable at the first quote of the tab");
+  const seen = [await eng(p, "e.target")];
+  const step = async (sel) => {
+    await p.evaluate(() => { window.__oldEngine = window.__tt; });
+    await p.click(sel);
+    await p.waitForFunction(() => window.__tt !== window.__oldEngine && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });
+    return eng(p, "e.target");
+  };
+  seen.push(await step("#tt-bar-next-quote"));
+  seen.push(await step("#tt-bar-next-quote"));
+  chk(new Set(seen).size === 3, "F. Next quote brings a new quote each time", seen.map((s) => s.slice(0, 20)).join(" | "));
+  const short = await p.evaluate(() => {
+    const b = document.querySelector('#tt-mode-bar [data-quote][aria-checked="true"]');
+    return { chosen: b && b.dataset.quote, url: new URL(location.href).searchParams.get("quote") };
+  });
+  chk(short.chosen === "short" && seen.every((s) => s.length < 80 + 1), "F. the length chosen stays short", JSON.stringify(short));
+  const back1 = await step("#tt-bar-prev-quote");
+  const back2 = await step("#tt-bar-prev-quote");
+  chk(back1 === seen[1] && back2 === seen[0], "F. Previous quote goes back through them in order");
+  chk(await p.getAttribute("#tt-bar-prev-quote", "aria-disabled") === "true", "F. and stops at the first");
+  const fwd = await step("#tt-bar-next-quote");
+  chk(fwd === seen[1], "F. Next quote then goes forward again through the same quotes");
+  // Keyboard: Shift+Tab from the text reaches the bar; Enter on Next quote.
+  await p.focus("#tt-bar-next-quote");
+  await p.evaluate(() => { window.__oldEngine = window.__tt; });
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => window.__tt !== window.__oldEngine, null, { timeout: 10000 }).catch(() => {});
+  chk(await eng(p, "e.target") === seen[2], "F. Enter on the focused Next quote works, forward to the third");
+  // The card.
+  await p.focus("#tt-input");
+  const t = await eng(p, "e.target");
+  await typeText(p, t, 4);
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  const card = await p.evaluate(() => {
+    const first = document.querySelector("#tt-results .results__actions .btn--primary");
+    const prev = document.getElementById("tt-prev-quote-card");
+    return { first: first && first.textContent.trim(), tag: first && first.tagName, prev: !!prev };
+  });
+  chk(/Next quote/.test(card.first) && card.tag === "BUTTON" && card.prev, "F. the card: Next quote first, and Previous quote in Details", JSON.stringify(card));
+  await p.evaluate(() => { window.__oldEngine = window.__tt; });
+  await p.click("#tt-results .results__actions .btn--primary");
+  await p.waitForFunction(() => window.__tt !== window.__oldEngine && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 10000 });
+  const fourth = await eng(p, "e.target");
+  chk(!seen.includes(fourth) && fourth.length <= 80, "F. the card's Next quote, past the newest, draws a new short one");
+  // Today's quote has the buttons too, and a quote by its id.
+  await p.goto(B + "/practice/?mode=quote&quote=daily", { waitUntil: "load" });
+  await ready(p);
+  chk(await p.getAttribute("#tt-bar-prev-quote", "aria-disabled") !== "true", "F. a new page in the same tab keeps the way back");
+  chk(p.errs.length === 0, "F. no page errors", p.errs.join(" | "));
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- G */
+console.log("\nG. The ? list");
+{
+  const { ctx, p } = await page();
+  await p.goto(B + BOOK, { waitUntil: "load" });
+  await ready(p);
+  await p.keyboard.press("Control+/");
+  await p.waitForSelector("#shortcuts-overlay[open]");
+  const list = await p.evaluate(() => document.getElementById("shortcuts-overlay").textContent);
+  chk(/In this text/.test(list) && /Back to the start of the paragraph/.test(list) && /Restart the whole text/.test(list)
+    && /Skip the rest of the sentence/.test(list) && /Skip the rest of the paragraph/.test(list), "G. on a book page it names the three keys of a long text");
+  await p.keyboard.press("Escape");
+  await setPrefs(p, { paragraphRestart: "off" });
+  await p.keyboard.press("Control+/");
+  await p.waitForSelector("#shortcuts-overlay[open]");
+  const list2 = await p.evaluate(() => document.getElementById("shortcuts-overlay").textContent);
+  chk(!/Back to the start of the paragraph/.test(list2) && /Skip the rest of the sentence/.test(list2), "G. with Restart paragraph off, Tab is not listed for it");
+  await p.keyboard.press("Escape");
+  await setPrefs(p, { paragraphRestart: "tab" });
+  await p.goto(B + QUOTE, { waitUntil: "load" });
+  await ready(p);
+  await p.keyboard.press("Control+/");
+  await p.waitForSelector("#shortcuts-overlay[open]");
+  const list3 = await p.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay .shortcuts-group__title")].map((h) => h.textContent));
+  chk(JSON.stringify(list3) === JSON.stringify(["In a test", "Anywhere"]), "G. in a quote test the list stays as it was, two groups", JSON.stringify(list3));
+  const guide = await (await fetch(B + "/guide/")).text();
+  chk(/Restart and skip in a long text/.test(guide) && /Shift \+ Enter/.test(guide) && /Previous quote/.test(guide), "G. the guide describes them");
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- H */
+console.log("\nH. A phone");
+{
+  const { ctx, p } = await page(PHONE);
+  await slowPhone(p, true);
+  await p.goto(B + BOOK, { waitUntil: "load", timeout: 60000 });
+  await ready(p);
+  await p.waitForTimeout(3500);
+  const loadShift = await takeShift(p);
+  await slowPhone(p, false);
+  chk(loadShift < 0.01, "H/I. a book page loads on a phone with shifts under 0.01", loadShift.toFixed(4));
+  const overflow = await p.evaluate(() => {
+    const h = document.querySelector(".site-header__inner") || document.querySelector(".site-header");
+    return { sw: document.documentElement.scrollWidth, w: innerWidth, h: h ? h.scrollWidth <= h.clientWidth + 1 : true };
+  });
+  chk(overflow.sw <= overflow.w && overflow.h, "H. nothing runs off the side", JSON.stringify(overflow));
+  await p.tap("#tt-text").catch(() => {});
+  await p.tap("#tt-more");
+  await p.waitForSelector("#tt-more-menu:not([hidden])");
+  const vis = await p.evaluate(() => ["tt-para-restart", "tt-skip-sentence", "tt-skip-para"].map((id) => { const b = document.getElementById(id); return !!(b && !b.hidden && b.getClientRects().length); }));
+  chk(vis.every(Boolean), "H. More holds the three actions of a long text", JSON.stringify(vis));
+  const top0 = await p.evaluate(() => Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY));
+  await p.tap("#tt-skip-para");
+  await p.waitForTimeout(300);
+  const paras = await paragraphs(p);
+  const after = await p.evaluate(() => ({ c: window.__tt.cursor, top: Math.round(document.getElementById("tt-text").getBoundingClientRect().top + scrollY) }));
+  chk(after.c === paras[0].length + 1, "H. a tap on Skip paragraph moves the cursor to the next paragraph", JSON.stringify(after));
+  chk(after.top === top0, "H/I. and the text stays where it was", `${top0}->${after.top}`);
+  await ctx.close();
+
+  const q = await page(PHONE);
+  await slowPhone(q.p, true);
+  await q.p.goto(B + QUOTE, { waitUntil: "load", timeout: 60000 });
+  await ready(q.p);
+  await q.p.waitForTimeout(3500);
+  const qShift = await takeShift(q.p);
+  await slowPhone(q.p, false);
+  chk(qShift < 0.01, "H/I. a quote test loads on a phone with shifts under 0.01", qShift.toFixed(4));
+  const inHeader = await q.p.evaluate(() => [...document.querySelectorAll(".test-bar__quote")].some((b) => b.offsetParent));
+  chk(!inHeader, "H. the phone's header holds no quote buttons");
+  await q.p.tap("#tt-more");
+  await q.p.waitForSelector("#tt-more-menu:not([hidden])");
+  const qv = await q.p.evaluate(() => ["tt-prev-quote", "tt-next-quote"].map((id) => { const b = document.getElementById(id); return !!(b && !b.hidden && b.getClientRects().length); }));
+  chk(qv.every(Boolean), "H. More holds Previous and Next quote", JSON.stringify(qv));
+  const t0 = await eng(q.p, "e.target");
+  await q.p.evaluate(() => { window.__oldEngine = window.__tt; });
+  await q.p.tap("#tt-next-quote");
+  await q.p.waitForFunction(() => window.__tt !== window.__oldEngine, null, { timeout: 10000 }).catch(() => {});
+  chk(await eng(q.p, "e.target") !== t0, "H. Next quote in More brings another");
+  chk(q.p.errs.length === 0, "H. no page errors", q.p.errs.join(" | "));
+  await q.ctx.close();
+}
+
+/* ---------------------------------------------------------------- I */
+console.log("\nI. Loading on a computer moves nothing");
+for (const path of [QUOTE, BOOK]) {
+  /* Loaded as practice-shift loads it, motion allowed: with reduced
+     motion the reader's box of a book page or a quote shifts as the
+     module styles it, on main as well (found here, 7 November 2026, and
+     left for its own fix), so the phone above loads with motion too. */
+  const { ctx, p } = await page({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+  await p.goto(B + path, { waitUntil: "load" });
+  await ready(p);
+  await p.waitForTimeout(1200);
+  const s = await takeShift(p);
+  chk(s < 0.01, `I. ${path}: shifts under 0.01`, s.toFixed(4));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -268,7 +268,7 @@ async function setUp() {
     /* M7a look and feel. */
     "errorSound", "timeWarning", "timerStyle", "caretSmoothSpeed", "paceCaret",
     /* Test behaviour card. */
-    "difficulty", "confidenceMode", "indicateTypos", "quickRestart",
+    "difficulty", "confidenceMode", "indicateTypos", "quickRestart", "paragraphRestart",
     /* What a screen reader hears during a test (a11y/test-reader.js). */
     "readAloud",
     /* Random theme after each run (theme-auto.js): "off" until chosen. */

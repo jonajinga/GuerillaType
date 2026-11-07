@@ -67,6 +67,7 @@ const REASONS = {
   too_quick: "it took longer than the time since the run was started, which cannot happen.",
   paused: "it was paused. Ranked runs cannot pause.",
   stopped: "it was stopped before the end.",
+  skip: "part of its text was skipped. Ranked runs type every word.",
   overrun: "keys were typed after the run was over.",
   overtime: "keys were typed after the bell.",
   accuracy: "accuracy was under 75%.",

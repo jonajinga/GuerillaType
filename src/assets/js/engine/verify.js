@@ -31,7 +31,7 @@
    claimed. Those are the Worker's (workers/api/src/lb/routes.ts). */
 
 import { analyseRun, consistency as consistencyOf } from "./metrics.js";
-import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
+import { MARK_PAUSE, MARK_END, MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_SKIP } from "../share/codec.js";
 import { boardSpec, RANKED_PREFS } from "./ranked.js";
 
 export const VERIFY_LIMITS = Object.freeze({
@@ -169,6 +169,10 @@ export function verifyRun({ target, log, board } = {}) {
   if (!entries.length) return zero(["empty"]);
   if (entries.length > L.maxEntries) return zero(["too_long"]);
   if (!entries.every(wellFormed)) return zero(["bad_log"]);
+  /* A skip (Skip sentence, Skip paragraph) belongs to a long text, never
+     to a ranked run: a log that holds one did not come from a ranked
+     test, and a skip would let a run reach the end of its text untyped. */
+  if (entries.some((e) => e[0] === MARK_SKIP)) return zero(["skip"]);
 
   const text = String(target || "");
   const length = Array.from(text).length;

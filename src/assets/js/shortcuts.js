@@ -6,8 +6,9 @@
    The list names only shortcuts this site has, read from the code that
    handles them: this file (search, the list, Alt and a letter), the
    typing input (engine/input-capture.js: Tab then Enter, Esc, Enter,
-   Ctrl+Backspace) and the practice page (pages/practice-boot.js: Enter
-   on the results card). It is drawn each time it opens, so it follows
+   Ctrl+Backspace, and in a long text Tab, Shift+Enter and Ctrl+Enter)
+   and the practice page (pages/practice-boot.js: Enter on the results
+   card). It is drawn each time it opens, so it follows
    Quick restart and the one-key switch in Settings. The guide's
    Keyboard shortcuts section has the whole table.
 
@@ -31,6 +32,9 @@ function singleKeyOff() {
 function quickRestart() {
   try { return testConfig(getActive()).quickRestart || "off"; } catch { return "off"; }
 }
+function paragraphRestart() {
+  try { return testConfig(getActive()).paragraphRestart || "tab"; } catch { return "tab"; }
+}
 const ALT_LABEL = isMac ? "⌥" : "Alt";
 const MOD_LABEL = isMac ? "⌘" : "Ctrl";
 
@@ -39,14 +43,30 @@ const MOD_LABEL = isMac ? "⌘" : "Ctrl";
 function rows() {
   const quick = quickRestart();
   const off = singleKeyOff();
+  /* A long text on the page (a book, a poem, one of your texts:
+     practice-boot.js marks <html> with data-long-text) has keys of its
+     own, listed in a group of their own there and nowhere else, so the
+     list stays short. Tab restarts its paragraph, and Tab then Enter the
+     whole text, whatever Quick restart says (engine/input-capture.js). */
+  const long = document.documentElement.hasAttribute("data-long-text");
+  const paraTab = long && paragraphRestart() === "tab";
   const test = [];
-  if (quick === "tab") test.push({ keys: ["Tab"], desc: "Restart the test" });
+  if (paraTab) test.push({ keys: ["Tab"], then: ["Enter"], desc: "Restart the whole text. A second Tab leaves the text instead." });
+  else if (quick === "tab") test.push({ keys: ["Tab"], desc: "Restart the test" });
   else test.push({ keys: ["Tab"], then: ["Enter"], desc: "Restart the test. A second Tab leaves the text instead." });
   if (quick === "enter") test.push({ keys: ["Enter"], desc: "Restart the test" });
   if (quick === "esc") test.push({ keys: ["Esc"], desc: "Restart the test. End test, in More, shows your results." });
   else test.push({ keys: ["Esc"], desc: "End the test and see your results" });
   test.push({ keys: ["Enter"], desc: "The next test, on the results card" });
   test.push({ keys: isMac ? ["⌥", "Delete"] : ["Ctrl", "Backspace"], desc: "Go back a whole word" });
+  /* A long text: a book, a poem, a parable, an idiom or one of your
+     texts (the owner's request of 7 November 2026). */
+  const text = [];
+  if (long) {
+    if (paraTab) text.push({ keys: ["Tab"], desc: "Back to the start of the paragraph" });
+    text.push({ keys: ["Shift", "Enter"], desc: "Skip the rest of the sentence" });
+    text.push({ keys: [MOD_LABEL, "Enter"], desc: "Skip the rest of the paragraph" });
+  }
   const site = [
     { keys: [MOD_LABEL, "K"], desc: "Search" },
     { keys: ["/"], desc: off ? "Search, on a page without a test: turned off" : "Search, on a page without a test" },
@@ -54,7 +74,7 @@ function rows() {
     { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
     { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
   ];
-  return { test, site, off };
+  return { test, text, site, off };
 }
 
 const ROUTES = {
@@ -97,8 +117,8 @@ function build() {
   return el;
 }
 function fill(el) {
-  const { test, site, off } = rows();
-  el.querySelector("[data-shortcuts-body]").innerHTML = listHtml("In a test", test) + listHtml("Anywhere", site);
+  const { test, text, site, off } = rows();
+  el.querySelector("[data-shortcuts-body]").innerHTML = listHtml("In a test", test) + (text.length ? listHtml("In this text", text) : "") + listHtml("Anywhere", site);
   el.querySelector("[data-shortcuts-foot]").innerHTML = (off
     ? `<p>The one-key shortcuts, <kbd>?</kbd> and <kbd>/</kbd>, are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
     : `<p><kbd>?</kbd> and <kbd>/</kbd> act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)
