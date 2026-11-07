@@ -44,7 +44,7 @@
  *     gate took in the old release run (scripts/lib/gate-timings.json), so
  *     the run is not left waiting on one slow gate at the end. The account
  *     gates that start the Worker share one lane; the rest run side by side.
- *  5. A browser gate that fails is run once more, alone, after the rest.
+ *  5. A gate that fails is run once more, alone, after the rest.
  *     If it passes then it is reported as flaky, apart from real failures,
  *     with both logs kept. A gate that fails twice fails the run.
  *  6. check-typing-perf then runs alone (it times keystrokes), and
@@ -526,8 +526,9 @@ try {
     poke();
   });
 
-  /* 3. a second chance, alone, for a browser gate that failed */
-  for (const r of results.filter((x) => x.code !== 0 && x.browser && x.spec)) {
+  /* 3. a second chance, alone, for a gate that failed. Node-only gates
+     too: some time themselves (verify holds a replay to 5 ms). */
+  for (const r of results.filter((x) => x.code !== 0 && x.spec)) {
     stamp(`retrying ${r.gate} alone`);
     const again = await runGate(r.spec.gate, { cwd: r.spec.cwd, env: r.spec.env, suffix: `${r.spec.suffix || ""}.retry` });
     r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
