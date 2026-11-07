@@ -4,6 +4,8 @@ Written 2026-11-02 on branch `task/wordlist-sources` (from main 3b913d0). Nothin
 
 The audit script is `scripts/audit-word-lists.mjs`. Section 3 says how each number below was produced and how to produce it again.
 
+**Update, 2026-11-07.** The owner chose "replace, otherwise hide" and, on 2026-11-02, allowed CC BY-SA word data with credit. Section 8 records what was done: every English list rebuilt, eleven weak lists moved to wordfreq or FrequencyWords, six held back, and the fixes applied. Sections 1 to 7 are the audit as written on 2026-11-02, apart from the license rule in section 2.
+
 ## Summary
 
 - **MonkeyType has no sourcing rule.** A word list is a JSON file anyone can send in a pull request. Its schema has no field for a source. Its automatic check looks only at the format, the file name and repeated words. Of its 446 language files, 40 carry a comment that names a source or an owner; the other 406 say nothing. Its English lists name none. Its English 1k is a widely copied web list of unknown origin. Its English 10k appears to come from the same Google web counts as ours, whose license forbids redistribution. Quality is kept up by removing bad words one by one after users complain.
@@ -236,3 +238,68 @@ Fixes for the acceptable ones:
 - **Stability thresholds.** The 20-context and 85-percent thresholds are proposals. Split-half agreement is measured on half a corpus, so it understates how stable the full list is.
 - **Dictionary checks are rough.** The Hungarian and Norwegian dictionaries reject common words, and German counts as a special case. So "unknown" counts were read by eye before any word was called an error. Errors were only claimed for words a speaker would recognize as wrong without a dictionary: obsolete spellings, missing diacritics, plain typos.
 - **No check against the site's own copy.** The audit reads `src/`, not the built pages, so it does not check that list pages print these credits. `check-word-lists.mjs` does that for the Tatoeba lists.
+
+## 8. What was done (2026-11-02 to 2026-11-07)
+
+The owner decided two things: a list that misses the bar is rebuilt from a proven source where one exists, and otherwise taken off the site with its file, history and bests kept ("replace, otherwise hide"); and CC BY-SA word data is allowed, with credit (2026-11-02). NonCommercial, NoDerivatives and the GPL family stay refused, and code is unaffected.
+
+### How the sources were chosen
+
+Three sources were measured for each list that needed one: Tatoeba counted by our own build, wordfreq 3.1.1, and Hermit Dave's FrequencyWords (OpenSubtitles 2018). Leipzig was left out because its terms still could not be read first-hand; its download server works, but neither the archives nor its API carry a license, and the terms page sits behind a bot check.
+
+**English.** After the same cleaning (lowercase a to z, the word filter, then the en_US Hunspell dictionary from SCOWL, which drops names, capitalized words, British spellings and junk), the share of each source's raw top words the dictionary rejected was:
+
+| Source | top 1,000 | top 5,000 | top 10,000 | top 20,000 | top 50,000 | Strength of the last word |
+|---|---|---|---|---|---|---|
+| Tatoeba (2.04 million sentences) | 0.7% | 0.9% | 1.0% | 1.8% | too small | 482, 79, 28 contexts at 1k, 5k, 10k; 8 at 20k |
+| wordfreq | 3.6% | 8.1% | 11.4% | 17.3% | 31.2% | Zipf 3.07 at 20k, 1.87 at 50k |
+| FrequencyWords | 2.9% | 10.3% | 15.4% | 20.8% | under 50,000 words | 50,103 occurrences at 1k |
+
+The three agree on about 71 to 75 percent of their top 1,000 words. What each has that the others lack shows its bias: Tatoeba's study sentences ("languages", "sentences", "studying"), wordfreq's encyclopedia and news ("county", "league", "election"), and FrequencyWords' subtitle stage directions ("uh", "sighs", "chuckles"). So English 1k, 5k and 10k come from Tatoeba, the cleanest and most everyday of the three, under CC BY, which keeps ShareAlike off the default list that the first paint, the lessons and the challenges draw on. Tatoeba is too small past 10k, so English 20k and 50k come from wordfreq. wordfreq's English list is "large" (seven kinds of text), so it is allowed down to Zipf 1.5; its other languages stop at Zipf 3, one word in a million.
+
+**The seventeen weak lists.** wordfreq was preferred where it covers the language: it blends at least three kinds of text and drops each word's highest and lowest source, so one film's character names or one site's jargon cannot carry a word. FrequencyWords was used where wordfreq has no data or merges the language with another. Neither has case, so this language's Tatoeba counts vote names out, as in a Tatoeba list. English that leaks in is dropped when it is common in English and much rarer in the language. Then each list was read with the language's Hunspell dictionary as a lookup (never copied), and the names, places, abbreviations and stray Spanish or Serbian it showed went into the stoplists in `build-lang-lists.mjs`, as the German names already were.
+
+| List | Now from | Strength of the last word | Found and stopped by hand | Grade |
+|---|---|---|---|---|
+| no-1k | wordfreq "nb" | Zipf 4.88 | 4 places, 3 abbreviations | P |
+| lv-1k | wordfreq "lv" | Zipf 4.98 | 12 places and their forms, 5 abbreviations | P |
+| ca-1k | wordfreq "ca" | Zipf 4.93 | 7 names, Spanish "lo", "los", the clitic "ne" | P |
+| is-1k | wordfreq "is" | Zipf 4.90 | 20 names and places, 5 English names | P |
+| ms-1k | wordfreq "ms" | Zipf 5.02 | English words, the states, names, 2 abbreviations (no dictionary: read by eye) | P |
+| cs-5k | wordfreq "cs" | Zipf 4.28 | 155 names voted out by Tatoeba | P |
+| mk-5k | wordfreq "mk" | Zipf 4.24 | 5 places, 4 others | P |
+| et-1k | FrequencyWords "et" | 6,074 occurrences | "okei", a misspelling, a name | P |
+| hr-1k | FrequencyWords "hr" | 18,496 occurrences | Serbian forms (šta, ovde, gde, vreme, uvek) and missing diacritics from subtitles labeled Croatian | P |
+| eu-1k | FrequencyWords "eu" | 438 occurrences | 3 | P |
+| gl-1k | FrequencyWords "gl" | 157 occurrences | Spanish "el", "sí", "qué", 6 names | P, thin: the smallest corpus here |
+| nn-1k, az-1k, sw-1k, be-1k | none: wordfreq and FrequencyWords lack these languages | | | hidden |
+| la-5k | none: neither has Latin | | | hidden |
+| tl-5k | wordfreq "fil" measured and refused: Filipino web text mixes in English ("school", "love", "order", "song") that no rule could separate | | | hidden |
+
+Their 1k lists from Tatoeba (Czech, Macedonian, Tagalog, Latin) are unchanged; a 1k may now come from another source than its 5k, and the gate only asks for the 1k to be the head of the 5k when both share one.
+
+The floors in the build: a Tatoeba 5k needs its last word in 5 contexts as before; a wordfreq list needs Zipf 3 (English 1.5); a FrequencyWords list needs 100 occurrences, higher than Tatoeba's because subtitles repeat across releases of one film. Half-corpus agreement cannot be measured for a published list, which is a reason wordfreq, built from several corpora, was preferred.
+
+### What changed
+
+- **License rule.** `check-word-lists.mjs` accepts CC BY-SA and refuses NC, ND, GPL, LGPL and AGPL by name.
+- **ShareAlike is kept to its lists.** Every list built from a CC BY-SA source (English 20k and 50k, the eleven above, the misspellings) carries its license, deed, source and authors in its own JSON file (`lib/word-sources.js`, `listFile`; the engine reads either shape), and its page, the practice page's credit line, `/wordlists/`, `/license/`, `/humans.txt` and `THIRD-PARTY-NOTICES.md` credit it, with wordfreq's SUBTLEX, Google Books Ngram and OpenSubtitles credits. No other list or code is built from one: English 1k, the only list the first paint, lessons and ranked boards read, is CC BY.
+- **English.** `scripts/build-word-lists.mjs` and its "public domain" claim are gone; `build-lang-lists.mjs` builds English (the ENGLISH entry). The summaries read their counts from the files. Lessons draw real words from English 1k, so `check-lesson-caps.mjs` was recaptured for lessons 3 to 9, 15 and 16 to 18.
+- **Held back.** `hidden` in `languages.js` (or the registry) keeps a list's file in `src/data/words/` but takes it off the pickers, `/wordlists/`, the list pages, search, the sitemaps, every count and the published data. A saved setting or address that names one gets English 1k and a one-time note that history and personal bests are kept; Settings shows English 1k; the stats page still names a best set on one.
+- **Fixes to the acceptable lists** (commit 3604019): the stoplists for German, Romanian, Vietnamese, Polish, Ukrainian, Dutch, Lithuanian, Portuguese, Turkish and Italian, with those languages rebuilt from the export of 2026-10-31; countries and capitals (UN members and observers, the count read from the data); Latin phrases; the Scrabble trainer; the Right hand drill; what is known of en-advanced, recorded.
+- **The word filter** gained fourteen sexual words the new English 20k and 50k turned up (erotic, bondage, busty and others).
+- **Ranked boards are unchanged.** They replay against the frozen copy in `engine/ranked-words.js`; `check-verify.mjs` passes and notes that en-1k has moved on, as intended.
+
+### The grades now
+
+Of the 94 graded lists: **76 proven, 12 acceptable with a fix, 6 not proven and hidden.**
+
+- Proven since this work: the five English lists, the eleven rebuilt weak lists, de-1k, de-5k, ro-1k, vi-1k, and countries, capitals, Latin phrases, Scrabble and the misspellings (now credited to Wikipedia under CC BY-SA 4.0, which settles the question left in section 4).
+- Still acceptable with a fix: en-advanced (no record of what it was picked from; what is known is now written down), and the eleven Tatoeba lists that pass every test but stability (1k: Indonesian, Slovak, Occitan, Bulgarian, Serbian, Greek; 5k: Dutch, Polish, Finnish, Lithuanian, Ukrainian). wordfreq covers all of them but Occitan and Cyrillic Serbian, so they could move to it the same way if the owner wants.
+- Hidden: nn-1k, az-1k, sw-1k, be-1k, la-5k, tl-5k.
+
+### Still uncertain
+
+- Leipzig's terms, unread first-hand, would decide the four hidden 1k lists (it has corpora for all four) and Occitan.
+- wordfreq's author writes that converting its data to a bare CSV "does not follow the CC-By-SA license" because the format has no room for the credit. Our files carry the license and credit beside the words for that reason; the owner may want a lawyer's view on whether that, with the page credits, is enough.
+- The stoplists for the rebuilt lists come from one reading each, with a dictionary as a hint. A native speaker's eye, as the FAQ already asks for, would still help, most of all for Malay, which had no dictionary.
