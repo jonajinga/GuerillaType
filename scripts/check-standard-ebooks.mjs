@@ -27,6 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
+import os from "node:os";
 import map, { retired, kept } from "./lib/standard-ebooks-map.mjs";
 import { auditBook, bookWords, wordHash } from "./import-standard-ebooks.mjs";
 
@@ -38,12 +39,19 @@ const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS
 const FILE_LIMIT = 20000;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;
 
-let buildMs = null;
+let buildMs = null, buildCpu = null, load = null;
 if (process.argv.includes("--build")) {
   console.log("Building the whole site, link-preview cards and all ...");
   const t = Date.now();
-  execSync("npm run build", { stdio: "ignore", env: { ...process.env, OG_SKIP: "" } });
+  /* The build's own processor time as well as the clock's: a machine
+     shared with other work stretches the clock, and Cloudflare's build
+     runs alone. bash's `times` prints the children's user and system time. */
+  const out = execSync("npm run build > /dev/null 2>&1; times", { shell: "/bin/bash", encoding: "utf8", env: { ...process.env, OG_SKIP: "" } });
   buildMs = Date.now() - t;
+  const secs = (m) => { const x = m.match(/(\d+)m([\d.]+)s/); return x ? Number(x[1]) * 60 + Number(x[2]) : 0; };
+  const kids = out.trim().split("\n").pop().trim().split(/\s+/);
+  buildCpu = Math.round(secs(kids[0]) + secs(kids[1] || ""));
+  try { load = fs.readFileSync("/proc/loadavg", "utf8").split(" ")[0]; } catch {}
 }
 
 console.log("\nA. the editions and their credits");
@@ -138,7 +146,7 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   walk(SITE);
   const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => f.endsWith(".png")).length : 0;
   chk(files < FILE_LIMIT, `the deployment is under Cloudflare Pages' ${FILE_LIMIT.toLocaleString()} files`, `${files.toLocaleString()} files, ${cards.toLocaleString()} of them link-preview cards${cards ? "" : " (none in this build: build without OG_SKIP for the true count)"}`);
-  if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds here`);
+  if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds by the clock here, ${buildCpu} seconds of processor time${load ? `, load ${load} on ${os.cpus().length} processors` : ""}`);
   else console.log("    (build time not measured: pass --build to run and time the full build)");
 }
 
