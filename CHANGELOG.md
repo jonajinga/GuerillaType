@@ -26,14 +26,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Oresteia's old address leads to Agamemnon. Typed marks saved in a book whose chapters changed are cleared, as they always have been when a book is split again.
 - Metamorphosis stays held back: its translation is not in the public domain.
 
-## Test modifiers (2026-11-07)
-
-- Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).
-- Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
-- A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
-- The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
-- notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
-
 ## Settings and Stats open over the page you are on (2026-11-07)
 
 - Choosing Settings or Stats anywhere on the site no longer leaves the page you are on. Each opens over it, filling the screen, from the You menu, the menu and the You tab on a phone, More's Quick settings, a results card, the search and `Alt + S`. Close, Escape or Back closes it, and you are where you were, with focus back on what you pressed.
@@ -42,6 +34,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - It is the same Settings and the same Stats: the sections list, the search, Show only changed, Reset, links to a setting, profiles, the Account card in a build with accounts, and every chart.
 - The addresses /settings/ and /stats/ still open the pages themselves, typed, bookmarked or shared, and so does a reload while one is open, or a middle click or a Ctrl click, which opens it in a new tab.
 - At 320 px, the keyboard heatmap's legend on Stats no longer runs off the side.
+
+## Test modifiers (2026-11-07)
+
+- Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).
+- Several can be on at once. A pair that cannot go together (growing and shrinking words, or two that would hide every word) turns the other off, and says so. A modifier that does nothing in a test, such as a words modifier on a quote, says why.
+- A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
+- The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
+- notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
 
 ## Word lists from proven sources, and a few held back (2026-11-07)
 
