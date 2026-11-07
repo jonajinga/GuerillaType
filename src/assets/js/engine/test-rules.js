@@ -19,7 +19,8 @@
      - it is at least 15 seconds or 10 words long (a quote, any length);
      - it was not paused;
      - for a timed test, a key was pressed in its last 5 seconds;
-     - it is not a Repeat of the words just typed.
+     - it is not a Repeat of the words just typed;
+     - no test modifier changed it (engine/modifiers.js).
 
    A run that fails one is still saved (a run ended early, as before,
    once it has 20 keystrokes and 5 seconds) and carries the reason, so
@@ -28,6 +29,8 @@
    Pure: a result in, a code out. No storage, no page. The recorder
    (session-recorder.js) asks it for every run, the results card asks
    it what to say, and the gates read it directly. */
+
+import { noteForCode } from "./modifiers.js";
 
 /* The three kinds of run that are tests. */
 export const TEST_MODES = new Set(["time", "words", "quote"]);
@@ -39,8 +42,10 @@ export const MIN_BEST_WORDS = 10;
 export const IDLE_END_MS = 5000;
 
 /* Why a run set no best. The first three say it was not a test at all;
-   the rest say which rule a test broke, in the order they are checked. */
-export const NO_BEST_REASONS = ["practice", "ranked", "link", "short", "early", "paused", "idle", "repeat"];
+   "modified" says a modifier changed it (the owner's decision of 1
+   November 2026, plans/parity.md section 2); the rest say which rule a
+   test broke, in the order they are checked. */
+export const NO_BEST_REASONS = ["practice", "ranked", "link", "modified", "short", "early", "paused", "idle", "repeat"];
 
 export function wordCount(target) {
   const t = Array.isArray(target) ? target.join(" ") : String(target || "");
@@ -52,7 +57,9 @@ export function wordCount(target) {
    `result` is what the engine hands the page (mode, duration, target,
    stopped, paused, idleEndMs), with `context` added by the page:
    "practice", "ranked", "link" or "repeat" for a run that came from one
-   of those, and nothing for a test chosen in the mode bar.
+   of those, and nothing for a test chosen in the mode bar; and `mods`,
+   the code of the modifiers it was typed under (engine/modifiers.js),
+   when there were any.
 
    The order matters only for what the card says. A setup shorter than
    the floor comes before an early end, because finishing it would not
@@ -63,6 +70,9 @@ export function noBestReason(result) {
   if (!TEST_MODES.has(r.mode)) return "practice";
   const ctx = r.context || null;
   if (ctx === "practice" || ctx === "ranked" || ctx === "link") return ctx;
+  /* A modifier makes a different test (backward words, a mirrored
+     line), so no best of the plain setup can come from it. */
+  if (typeof r.mods === "string" && r.mods) return "modified";
   if (r.mode === "time" && !(Number(r.duration) >= MIN_BEST_SECONDS)) return "short";
   if (r.mode === "words" && wordCount(r.target) < MIN_BEST_WORDS) return "short";
   if (r.stopped) return "early";
@@ -78,6 +88,8 @@ export function noBestReason(result) {
 export function noBestText(code, result) {
   const r = result || {};
   switch (code) {
+    case "modified":
+      return "A run with modifiers sets no best. Turn the modifiers off to set one.";
     case "short":
       return r.mode === "words"
         ? `Fewer than ${MIN_BEST_WORDS} words, so this run sets no best. Choose ${MIN_BEST_WORDS} words or more to set one.`
@@ -221,13 +233,15 @@ export function setupWords(s, opts = {}) {
 }
 
 /* The extras and rules of a stored run, for a table: "punctuation ·
-   assisted", or "standard" when there is nothing more to say. A run
-   recorded before these were kept has no `rule`, and gets "". */
+   assisted", or "standard" when there is nothing more to say; and its
+   modifiers when it had any: "punctuation · with backward, mirrored".
+   A run recorded before these were kept has no `rule`, and gets "". */
 export function setupNote(run) {
   const r = run || {};
   if (typeof r.rule !== "string" || !r.rule) return "";
   const parts = [extrasWords(r.extras)];
   if (r.rule !== "standard") parts.push(r.rule);
+  if (typeof r.mods === "string" && r.mods) parts.push(noteForCode(r.mods));
   return parts.filter(Boolean).join(" · ") || "standard";
 }
 

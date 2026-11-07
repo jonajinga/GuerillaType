@@ -77,6 +77,218 @@ The owner's decisions are in [plans/parity.md](plans/parity.md), with the resear
 10. Languages: Latin and Cyrillic first, then every freely licensed left-to-right language, then right-to-left. First phase done on `task/languages` (1 November): 21 more, in Latin, Cyrillic and Greek script, for 42 with English. Still to do for left-to-right: a word filter someone can vouch for in Kabyle, Tatar, Kazakh, Kurdish and Turkmen; a typing font for Armenian and Georgian; and a typing surface that keeps a letter and its marks together, which Hindi, Marathi, Bengali and the other Indic scripts need. `src/_data/languages.js` lists what was left out and why.
 11. Navigation and the test's menu (plans/parity.md, section 11): shared sticky contents for Stats and Settings, a Learn sheet with Games moved to Learn, Pause and End test in the phone header during a run, the help window replaced by the guide and a shortcuts list on '?', and Quick settings in the test's menu. Items 3, 4 and 5 done on `task/practice-menu` (1 November): Pause and End test take the mode button's place in a phone's header during a run; More links to the guide where How it works was, and ? opens a short list of the shortcuts; Quick settings has the owner's eight items, each a submenu writing the field Settings writes through the same code (util/pref-write.js, util/theme-choose.js), pinned by `check-quick-menu`. Items 1 and 2 done on `task/nav-contents` (1 November): the contents component (`check-contents`) and the Learn sheet (plans/navigation.md, section 13). All five items are done.
 
+## 1b. Books held back until their text is clean (added 2026-11-02)
+
+The owner asked on 2 November for every book in the library to be checked and for any book that is not ready to be held back. [notes/books-readiness.md](notes/books-readiness.md) has the criteria, what was found and a row for every book; `notes/scripts/audit-books.mjs` measures a book against its source. 73 books are on the site; 198 are drafts, listed with a line each in `src/_data/bookDrafts.js`, and `npm run book-drafts` checks that a draft is nowhere on the site. Take a book off that list when it is fixed.
+
+1. **Fix the ingest first** (`scripts/ingest-books.mjs`, `scripts/polish-books.mjs`), then ingest the drafts again; most of them share these faults:
+   - the line after a heading such as "I." or "CHAPTER I." is taken as the chapter's title even when it is the chapter's first line (38 books);
+   - text before the first chapter head it recognizes is dropped, and a contents page can sweep that head away (lost first chapters, Frankenstein's letters);
+   - untitled chapters are numbered by position, so front matter in chapter 1's place shifts every "Chapter N";
+   - entries titled Preface, Prolog or Introduction are dropped even when they are part of the story;
+   - verse is joined into prose, plays are not split by act, and one-word headings ("The Lamp") are not seen.
+   The pipeline after a fresh ingest is in the header of `scripts/check-book-chapters.mjs`; then run `node scripts/clean-book-markup.mjs`.
+2. **The books, and what each needs:**
+   - Adventures of Huckleberry Finn (`huckleberry-finn`): Re-split at the real chapter heads.
+   - The Adventures of Pinocchio (`pinocchio`): Re-split so each "Chapter N" holds chapter N.
+   - The Aeneid (`aeneid`): Re-ingest keeping each line of verse.
+   - Aesop's Fables (`aesops-fables`): Re-split with parseVernonJones in scripts/lib/aesop-editions.mjs (written for the parables, branch task/parables-complete, cb58f33), which reads every fable of this edition whole, then check the morals.
+   - The Age of Innocence (`age-of-innocence`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Ambassadors (`ambassadors`): Re-ingest, keeping first lines in the text; drop the preparer's note.
+   - Anna Karenina (`anna-karenina`): Re-ingest from Part One, Chapter 1, one entry per chapter.
+   - Anne of Avonlea (`anne-of-avonlea`): Drop the contents list; give chapter 1 its own entry and title.
+   - Arms and the Man (`arms-and-the-man`): Split by act with the act titles; remove the markers.
+   - Around the World in Eighty Days (`around-the-world-eighty-days`): Re-ingest so the book starts at chapter 1.
+   - The Art of War (`art-of-war`): Separate Sun Tzu's text from the commentary and notes.
+   - At the Earth's Core (`at-earths-core`): Re-ingest so the book starts at the Prolog.
+   - At the Mountains of Madness (`mountains-of-madness`): Re-ingest from the start; keep first lines.
+   - The Awakening, and Selected Short Stories (`the-awakening`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Barnaby Rudge (`barnaby-rudge`): Re-split so each "Chapter N" holds chapter N.
+   - Beowulf (`beowulf`): Drop the notes and glossary; keep verse lines.
+   - Beyond Good and Evil (`beyond-good-and-evil`): Drop the notes and bylines; re-split chapter 9.
+   - Billy Budd, Sailor (`billy-budd`): Replace the source with Billy Budd and ingest it again.
+   - Bleak House (`bleak-house`): Merge the stray entry back and renumber.
+   - The Brothers Karamazov (`brothers-karamazov`): Drop the footnote markers and the Footnotes entry; fix the titles.
+   - Caesar and Cleopatra (`caesar-cleopatra`): Split by act; remove the markers.
+   - Candide (`candide`): Drop the notes and markers.
+   - The Canterbury Tales (`canterbury-tales`): Drop the editor's notes; keep verse lines.
+   - Common Sense (`common-sense`): Drop the title page entries; one entry per section.
+   - The Communist Manifesto (`communist-manifesto`): Restore section IV's title and first line.
+   - A Connecticut Yankee in King Arthur's Court (`connecticut-yankee`): Re-split at the real chapter heads only.
+   - The Coral Island (`the-coral-island`): Re-ingest from a clean text.
+   - The Count of Monte Cristo (`count-of-monte-cristo`): Drop the notes and markers and the title page.
+   - The Country of the Blind, and Other Stories (`country-of-blind-wells`): One entry per story with its title.
+   - The Country of the Pointed Firs (`country-pointed-firs`): Split by chapter.
+   - Crime and Punishment (`crime-and-punishment`): One entry per chapter.
+   - Dead Souls (`dead-souls`): Drop the notes; start at chapter 1.
+   - Demons (`demons`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Descent of Man (`descent-of-man`): Re-split at the real chapter heads.
+   - A Doll's House (`dolls-house`): Split by act, and keep verse lines.
+   - Don Quixote (`don-quixote`): Re-ingest from a clean text; drop the image names.
+   - Dracula (`dracula`): Drop the publisher's matter; re-split.
+   - Dubliners (`dubliners`): One entry per story.
+   - Emma (`emma`): Re-ingest from Volume I, Chapter 1.
+   - Erewhon (`erewhon`): Re-split with the prefaces named; drop the title page.
+   - Essays by Ralph Waldo Emerson (`self-reliance`): Keep Emerson's essays, one per entry, without the notes.
+   - Ethan Frome (`ethan-frome`): Re-ingest from the prologue; keep first lines.
+   - Eugénie Grandet (`eugenie-grandet`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Evelina (`evelina`): One entry per letter, or per volume with the letters marked.
+   - Fathers and Sons (`fathers-and-sons`): Drop the copyright line and introduction; renumber.
+   - Faust (`faust`): Re-ingest by scene, keep verse lines, drop the tags.
+   - The Federalist Papers (`federalist-papers`): One entry per paper.
+   - The Financier (`financier-dreiser`): Merge the letterheads back and renumber.
+   - Five Weeks in a Balloon (`five-weeks-balloon`): Re-split; join each summary to its chapter.
+   - Following the Equator (`following-the-equator`): Re-split at the real chapter heads.
+   - The Food of the Gods (`food-of-the-gods`): Re-split by book and chapter.
+   - Frankenstein (`frankenstein`): Re-ingest from Letter 1.
+   - From the Earth to the Moon (`earth-to-moon`): Drop the transcriber's note and the translator's notes.
+   - Gitanjali (`gitanjali`): One entry per poem, keeping lines.
+   - The Golden Bowl (`golden-bowl`): Replace the source with The Golden Bowl and ingest it again.
+   - The Good Soldier (`the-good-soldier`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Great Expectations (`great-expectations`): Merge the stray entry back; drop the tags.
+   - Gulliver's Travels Into Several Remote Nations of the World (`gullivers-travels`): One entry per chapter.
+   - Hamlet (`hamlet`): Split by act, and keep verse lines.
+   - Hans Brinker, or The Silver Skates (`hans-brinker`): Split by chapter.
+   - Heart of Darkness (`heart-of-darkness`): Re-ingest from part I.
+   - Heartbreak House (`heartbreak-house`): Split the preface and each act.
+   - Hedda Gabler (`hedda-gabler`): Split by act; join each speaker's name to the speech.
+   - His Last Bow (`sherlock-his-last-bow`): One entry per story.
+   - The Histories (`herodotus-histories`): Add volume 2 and drop the preparer's note.
+   - The History of Tom Jones, a Foundling (`tom-jones`): Drop the markers; one entry per chapter.
+   - The House of Mirth (`house-of-mirth`): Re-ingest from Book One, chapter 1.
+   - The Idiot (`the-idiot`): Re-ingest from Part I, chapter 1; keep first lines.
+   - The Iliad (`the-iliad`): Drop the notes and tags; keep lines.
+   - The Importance of Being Earnest: a Trivial Comedy for Serious People (`earnest`): Split by act.
+   - The Innocence of Father Brown (`innocence-father-brown`): One entry per story.
+   - The Innocents Abroad (`innocents-abroad`): Re-split at the real chapter heads.
+   - The Iron Heel (`the-iron-heel`): Decide how the notes are typed (in place, or skipped) and re-ingest.
+   - The Island of Doctor Moreau (`doctor-moreau`): One entry per chapter.
+   - Ivanhoe (`ivanhoe`): Re-split; drop the notes and tags.
+   - John Barleycorn (`john-barleycorn`): Replace the source with John Barleycorn and ingest it again.
+   - A Journey to the Centre of the Earth (`journey-center-earth`): Drop the tags and notes; re-split.
+   - Julius Caesar (`julius-caesar`): Split by act, and keep verse lines.
+   - The Jungle (`the-jungle`): Re-split at the real chapter heads.
+   - The Jungle Book (`the-jungle-book`): One entry per story.
+   - Just So Stories (`just-so-stories`): Drop the contents list; give the first story its entry.
+   - Kidnapped (`kidnapped`): Drop the front matter and markers.
+   - King Lear (`king-lear`): Split by act, and keep verse lines.
+   - The Last of the Mohicans (`last-of-the-mohicans`): Drop the markers and tags.
+   - Les Misérables (`les-miserables`): Re-split; drop the tags.
+   - The Life and Opinions of Tristram Shandy, Gentleman (`tristram-shandy`): Drop the markers; re-split.
+   - Life on the Mississippi (`life-on-mississippi`): Re-split at the real chapter heads.
+   - Little Dorrit (`little-dorrit`): Drop the contents list; fix the two titles.
+   - Little Lord Fauntleroy (`little-lord-fauntleroy`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - A Little Princess (`little-princess`): Split by chapter; drop the contents list.
+   - Little Women (`little-women`): Re-split; drop the advertisements.
+   - Lord Jim (`lord-jim`): Re-split so each "Chapter N" holds chapter N.
+   - The Lost World (`the-lost-world`): Re-split so each "Chapter N" holds chapter N.
+   - Macbeth (`macbeth`): Replace with the modern-spelling text; split by act.
+   - Madame Bovary (`madame-bovary`): One entry per chapter; drop the markers.
+   - The Magnificent Ambersons (`magnificent-ambersons`): Replace the source with The Magnificent Ambersons and ingest it again.
+   - Man and Superman: a Comedy and a Philosophy (`man-and-superman`): Split by part and act.
+   - The Man in the Iron Mask (`man-iron-mask`): Drop the markers and notes.
+   - Martin Chuzzlewit (`martin-chuzzlewit`): Re-split with the real chapter titles.
+   - The Marvelous Land of Oz (`land-of-oz`): Split by chapter; drop the tags.
+   - Meditations (`meditations`): Start at Book I; drop the notes.
+   - The Memoirs of Sherlock Holmes (`memoirs-sherlock-holmes`): One entry per story.
+   - The Merchant of Venice (`merchant-of-venice`): Split by act, and keep verse lines.
+   - Metamorphoses (`metamorphoses`): Drop the notes.
+   - Metamorphosis (`metamorphosis`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Middlemarch (`middlemarch`): Re-split so each "Chapter N" holds chapter N.
+   - A Midsummer Night's Dream (`midsummer-nights-dream`): Split by act, and keep verse lines.
+   - The Mill on the Floss (`mill-on-the-floss`): Re-ingest the whole text, one entry per chapter.
+   - Moby Dick (`moby-dick`): Re-ingest from Etymology; keep Cetology whole.
+   - Moll Flanders (`moll-flanders`): Separate the preface and title the novel.
+   - The Moonstone (`the-moonstone`): Re-split at the real chapter heads.
+   - Mrs. Warren's Profession (`mrs-warrens-profession`): Split by act.
+   - My Ántonia (`my-antonia`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Mysterious Affair at Styles (`mysterious-affair-styles`): Re-ingest from chapter 1.
+   - The Mysterious Island (`mysterious-island`): One entry per chapter.
+   - The Mysterious Stranger and Other Stories (`mysterious-stranger`): One entry per story.
+   - Narrative of the Life of Frederick Douglass, an American Slave (`frederick-douglass`): Re-split; title the front matter.
+   - Nicholas Nickleby (`nicholas-nickleby`): Re-split so each "Chapter N" holds chapter N.
+   - The Nicomachean Ethics of Aristotle (`nicomachean-ethics`): Start at Book I; drop the notes; re-split.
+   - Notes From the Underground (`notes-from-underground`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Notre-Dame De Paris (`hunchback-notre-dame`): Drop the notes and markers.
+   - O Pioneers! (`o-pioneers`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Odyssey (`the-odyssey`): Drop the notes; start at Book I.
+   - The Oedipus Trilogy (`oedipus-rex`): One entry per play or scene; drop the footnotes; keep lines.
+   - Of Human Bondage (`of-human-bondage`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Oliver Twist (`oliver-twist`): Re-ingest from chapter 1.
+   - On Liberty (`on-liberty-mill`): Start at chapter 1; drop the introduction's notes.
+   - On the Origin of Species by Means of Natural Selection (`origin-of-species`): Drop the front matter; one entry per chapter.
+   - The Oresteia (`oresteia`): Add The Libation Bearers and The Eumenides, or retitle as Agamemnon.
+   - Othello (`othello`): Split by act, and keep verse lines.
+   - The Overcoat and Other Stories (`the-overcoat`): Replace the source with The Overcoat and Other Stories and ingest it again.
+   - Paradise Lost (`paradise-lost`): Re-ingest keeping each line of verse.
+   - Penguin Island (`penguin-island`): Replace the source with Penguin Island and ingest it again.
+   - Penrod (`penrod`): Replace the source with Penrod and ingest it again.
+   - Personal Recollections of Joan of Arc (`joan-of-arc-twain`): Add volume 2 and split by chapter.
+   - Peter Pan (`peter-pan`): Re-ingest from chapter 1.
+   - The Phantom of the Opera (`phantom-of-opera`): Drop the notes and tags.
+   - The Pickwick Papers (`pickwick-papers`): Drop the contents; re-split.
+   - Plutarch's Lives (`plutarchs-lives`): Drop the notes.
+   - The Poetics of Aristotle (`poetics`): Re-ingest; drop the note.
+   - The Portrait of a Lady (`portrait-of-a-lady`): Re-split so each "Chapter N" holds chapter N.
+   - The Prince (`the-prince`): Drop the notes; start at the dedication or chapter 1.
+   - The Prince and the Pauper (`prince-and-pauper`): Drop the markers; keep Twain's notes apart; re-split.
+   - The Prophet (`the-prophet`): One entry per sermon; drop the list and tags.
+   - Pudd'nhead Wilson (`puddnhead-wilson`): Re-split at the real chapter heads.
+   - Pygmalion (`pygmalion`): Split by act.
+   - The Railway Children (`railway-children`): Re-split at the real chapter heads.
+   - The Red and the Black (`red-and-black`): Drop the notes; re-split.
+   - The Republic (`the-republic`): Start at Book I; keep first lines.
+   - The Return of Sherlock Holmes (`return-of-sherlock-holmes`): One entry per story.
+   - The Riddle of the Sands (`riddle-of-sands`): Re-ingest from the preface.
+   - Romeo and Juliet (`romeo-and-juliet`): Replace with the modern-spelling text; split by act.
+   - Roughing It (`roughing-it`): Re-ingest from a clean text.
+   - The Seagull (`seagull-chekhov`): Split by act.
+   - The Secret Adversary (`secret-adversary`): Re-ingest from the prologue.
+   - Seventeen (`seventeen`): Replace the source with Seventeen and ingest it again.
+   - Six Records of a Floating Life (`six-records`): Replace the source with Six Records of a Floating Life and ingest it again.
+   - The Souls of Black Folk (`souls-of-black-folk`): Re-ingest from the Forethought, one entry per chapter.
+   - Spoon River Anthology (`spoon-river-anthology`): One entry per poem, keeping lines.
+   - The Star Rover (`star-rover`): Merge the stray entry back and renumber.
+   - The Strange Case of Dr. Jekyll and Mr. Hyde (`jekyll-and-hyde`): Re-ingest from Story of the Door.
+   - Tales from Shakespeare (`tales-from-shakespeare`): One entry per tale.
+   - Tales of Mystery and Imagination (`short-stories-poe`): Retitle as The Works of Edgar Allan Poe, Volume 1, without the essays, or replace.
+   - Taras Bulba (`taras-bulba`): Re-split at the real chapter heads.
+   - Tartuffe (`tartuffe`): Split by act; keep lines; drop the notes.
+   - Tarzan of the Apes (`tarzan-of-the-apes`): Merge the stray entries back; restore the titles.
+   - The Tempest (`the-tempest`): Replace with the modern-spelling text; split by act.
+   - Tess of the d'Urbervilles (`tess-dubervilles`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Thérèse Raquin (`therese-raquin`): Re-split so each "Chapter N" holds chapter N.
+   - Three Men in a Boat (`three-men-in-boat`): Re-split so each "Chapter N" holds chapter N.
+   - Thus Spoke Zarathustra (`thus-spoke-zarathustra`): Start at Zarathustra's Prologue; title each discourse.
+   - Tom Sawyer Abroad (`tom-sawyer-abroad`): Re-ingest from chapter 1.
+   - Tono-Bungay (`tono-bungay`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Tragical History of Doctor Faustus (`doctor-faustus-marlowe`): Drop the apparatus; split by scene.
+   - Treasure Island (`treasure-island`): Re-split chapter 17; renumber.
+   - The Turn of the Screw (`turn-of-screw`): Keep one copy; this slug can redirect to the other.
+   - The Turn of the Screw (`turn-of-the-screw`): Re-ingest from the prologue; keep first lines.
+   - Twelfth Night (`twelfth-night`): Split by act.
+   - Twenty Years After (`twenty-years-after`): Re-split; renumber.
+   - Typee (`typee`): One entry per chapter.
+   - Typhoon (`typhoon`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - Ulysses (`ulysses`): Re-ingest from the first episode; break the soliloquy for typing.
+   - Uncle Vanya (`uncle-vanya`): Split by act.
+   - Vanity Fair (`vanity-fair`): Re-split so each "Chapter N" holds chapter N.
+   - The Vicar of Wakefield (`oliver-goldsmith-vicar`): Re-split so each "Chapter N" holds chapter N.
+   - The Vicomte de Bragelonne (`vicomte-bragelonne`): Re-split; keep first lines.
+   - Walden, and on the Duty of Civil Disobedience (`walden`): One entry per chapter; drop Civil Disobedience (it is its own book here).
+   - War and Peace (`war-and-peace`): Re-ingest from Book One, chapter 1, one entry per chapter.
+   - The War of the Worlds (`war-of-the-worlds`): Re-ingest from chapter 1.
+   - The Warlord of Mars (`warlord-mars`): One entry per chapter.
+   - Washington Square (`washington-square`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Way of All Flesh (`way-of-all-flesh`): Re-split so each "Chapter N" holds chapter N.
+   - What Maisie Knew (`what-maisie-knew`): Re-ingest; keep first lines.
+   - Where Angels Fear to Tread (`where-angels-fear`): Replace the source with Where Angels Fear to Tread and ingest it again.
+   - White Fang (`white-fang`): Re-ingest from Part I, chapter 1.
+   - The Wind in the Willows (`wind-in-the-willows`): Re-ingest from chapter 1.
+   - The Wings of the Dove (`wings-of-dove`): Re-ingest, keeping each chapter's first line in its text and taking the title from the heading.
+   - The Woman in White (`woman-in-white`): Re-ingest from the Preamble.
+
+
 ## 2. Donation links (owner)
 
 Fill in `src/_data/support.js`, or the support page says the ways to give are being set up: a Stripe Payment Link (with one optional custom field, "Name for the supporters wall"), the Ko-fi page, the GitHub Sponsors profile. Then push.

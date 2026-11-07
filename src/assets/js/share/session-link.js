@@ -109,6 +109,8 @@ export function resultForSession(session) {
     layout: l.lay || s.layout || null,
     _meta: { newOverallBest: l.pb === 2, newModeBest: l.pb === 1 },
   };
+  /* The run's test modifiers (engine/modifiers.js), for its link. */
+  if (typeof s.mods === "string" && s.mods) result.mods = s.mods;
   /* Both halves or neither. A record with a challenge id and no
      verdict would report the challenge as MISSED on a public card,
      which is a worse thing to say than nothing: without the pair, the

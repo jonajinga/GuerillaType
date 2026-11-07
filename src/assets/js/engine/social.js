@@ -181,17 +181,29 @@ export const PRESET_PREFERENCES = [
      keyboard lights and its size (only applied, so it never travels on
      its own: see DEVICE_PREFERENCES in sync/merge.js). */
   "capsLockWarning", "liveStyle", "showAverage",
+  /* How often the live speed and accuracy refresh: part of the live
+     numbers, which the sentence on the Presets card names. */
+  "reportFrequency",
   "paceCaretTag", "paceRepeat",
   "smoothLines", "highlightWord", "flipColors", "colorfulWords", "typedEffect", "showAllLines",
   "keyboardMode", "keyboardSize",
+  /* The cursor (util/cursor-look.js, 2 November 2026): the Presets card
+     says a preset keeps the cursor, and these are the rest of it. */
+  "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight",
+  "cursorLetter", "cursorShowsErrors", "cursorTrail", "tapeMargin", "paceCaretStyle",
+  /* How the text looks: what a finished word does (engine/word-effects.js). */
+  "wordEffect",
 ];
 
 /* A setting's value as a preset may hold it: a switch, a number, an
-   empty value, or a short slug (a word-list id, a font id, a choice
-   from a select). Anything else, a sentence included, is not a value
-   any of these controls can produce and is dropped. */
+   empty value, a short slug (a word-list id, a font id, a choice
+   from a select), or a color like #e8590c. Anything else, a sentence
+   included, is not a value any of these controls can produce and is
+   dropped. */
 const SLUG = /^[A-Za-z0-9-]{1,40}$/;
-const presetValue = (v) => v === null || typeof v === "boolean" || (typeof v === "number" && isFinite(v)) || (typeof v === "string" && SLUG.test(v));
+/* A color, as My cursor color holds it. */
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+const presetValue = (v) => v === null || typeof v === "boolean" || (typeof v === "number" && isFinite(v)) || (typeof v === "string" && (SLUG.test(v) || HEX_COLOR.test(v)));
 function pick(src, keys) {
   const out = {};
   if (!src || typeof src !== "object") return out;

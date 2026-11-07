@@ -915,7 +915,7 @@
     "year": "1859",
     "chapterCount": 55,
     "paragraphCount": 3896,
-    "charCount": 1146326
+    "charCount": 1144852
   },
   {
     "slug": "middlemarch",
@@ -1041,7 +1041,7 @@
     "year": "1899",
     "chapterCount": 24,
     "paragraphCount": 2124,
-    "charCount": 466891
+    "charCount": 466889
   },
   {
     "slug": "mountains-of-madness",
@@ -1598,8 +1598,8 @@
     "author": "Jules Verne",
     "year": "September 1, 1994",
     "chapterCount": 48,
-    "paragraphCount": 2798,
-    "charCount": 587897
+    "paragraphCount": 2786,
+    "charCount": 587127
   },
   {
     "slug": "the-prophet",

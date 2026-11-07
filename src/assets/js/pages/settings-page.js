@@ -22,6 +22,8 @@
 import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
+import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
+import { WordEffects, wordEffectOf, MOVING_EFFECTS } from "../engine/word-effects.js";
 import { contentsOf } from "../contents.js";
 
 /* Each control's default, as the control shows it: what a brand-new
@@ -54,6 +56,16 @@ const DEFAULTS = {
   "pref-liveStyle": "text",
   "set-smooth-caret": true,
   "pref-caretSmoothSpeed": "medium",
+  "pref-cursorColor": "accent",
+  "pref-cursorColorCustom": "#e8590c",
+  "pref-cursorBlink": "normal",
+  "pref-cursorThickness": "shape",
+  "pref-cursorHeight": "text",
+  "pref-cursorLetter": false,
+  "pref-cursorShowsErrors": false,
+  "pref-cursorTrail": false,
+  "pref-tapeMargin": "30",
+  "pref-paceCaretStyle": "line",
   "pref-paceCaret": "off",
   "pref-paceCaretWpm": "60",
   "pref-paceCaretTag": MARKUP,
@@ -79,7 +91,10 @@ const DEFAULTS = {
   "pref-showVirtualKeyboard": false,
   "pref-keyboardMode": "next",
   "pref-keyboardSize": "100",
-  "pref-mobileKeyboard": true,
+  "pref-keyboardShape": "staggered",
+  "pref-keyboardLabels": "lower",
+  "pref-keyboardKeys": "numbers",
+  "pref-mobileKeyboard": false,
   "pref-keyboardFingerColors": true,
   "pref-showTicker": false,
   "pref-hideUI": false,
@@ -92,6 +107,7 @@ const DEFAULTS = {
   "pref-flipColors": false,
   "pref-colorfulWords": false,
   "pref-typedEffect": "off",
+  "pref-wordEffect": "keep",
   "pref-showAllLines": false,
   "pref-reportFrequency": "word",
   "pref-readAloud": "words",
@@ -104,12 +120,47 @@ const DEFAULTS = {
   "pref-themeFollowSystem": false,
   "pref-randomTheme": "off",
   "pref-background": "",
+  "pref-randomBackground": "off",
   "pref-backgroundDim": MARKUP,
   "pref-backgroundBlur": MARKUP,
+  /* The test modifiers (#modifiers; engine/modifiers.js): every switch
+     off, and the choices as a new profile holds them (OPTION_DEFAULTS
+     there, profiles.js here). check-modifiers holds these to them. */
+  "pref-mod-backward": false,
+  "pref-mod-randomCaps": false,
+  "pref-mod-capitals": false,
+  "pref-mod-morePunct": false,
+  "pref-mod-moreNumbers": false,
+  "pref-mod-madeUp": false,
+  "pref-mod-growing": false,
+  "pref-mod-shrinking": false,
+  "pref-mod-noLetter": false,
+  "pref-mod-mixed": false,
+  "pref-mod-fade": false,
+  "pref-mod-hideAhead": false,
+  "pref-mod-oneWord": false,
+  "pref-mod-mirror": false,
+  "pref-mod-upsideDown": false,
+  "pref-mod-readAhead": false,
+  "pref-mod-memory": false,
+  "pref-mod-layouts": false,
+  "pref-modAhead": "1",
+  "pref-modReadAhead": "1",
+  "pref-modLetter": "e",
+  "pref-modList1": "en-1k",
+  "pref-modList2": "es-1k",
+  "pref-modList3": "fr-1k",
+  "pref-modList4": "de-1k",
+  "pref-modLayout1": "qwerty",
+  "pref-modLayout2": "dvorak",
+  "pref-modLayout3": "colemak",
+  "pref-modLayout4": "",
+  "pref-modLayoutEvery": "10",
 };
 for (const k of ["time", "words", "quote", "adaptive", "custom", "book", "lesson", "drill", "challenge", "idiom", "poem", "parable"]) {
   DEFAULTS[`pref-autoAdvance-${k}`] = false;
 }
+
 
 /* More words a person might search with, beyond a setting's own name,
    hint and choices: other sites' names for it, and plain synonyms. Keyed
@@ -123,9 +174,19 @@ const KEYWORDS = {
   "pref-typingFontLocal": "font installed local",
   "pref-fontSize": "font size zoom bigger larger text size",
   "pref-maxLineWidth": "line length columns wrap width",
-  "set-caret": "caret shape block line underline",
+  "set-caret": "caret shape block line underline beam bar box bracket glow wedge star spark hidden invisible off",
   "set-smooth-caret": "caret animation glide smooth",
   "pref-caretSmoothSpeed": "caret animation glide",
+  "pref-cursorColor": "caret colour color accent",
+  "pref-cursorColorCustom": "caret colour color picker contrast",
+  "pref-cursorBlink": "caret blink blinking flash flashing fade steady",
+  "pref-cursorThickness": "caret width thick thin bold weight",
+  "pref-cursorHeight": "caret tall short size",
+  "pref-cursorLetter": "caret highlight letter character",
+  "pref-cursorShowsErrors": "caret error mistake typo red",
+  "pref-cursorTrail": "caret trail afterimage effect ghost",
+  "pref-tapeMargin": "caret tape margin ticker position",
+  "pref-paceCaretStyle": "pace caret ghost shape style",
   "pref-paceCaret": "pace caret ghost race target",
   "pref-paceCaretWpm": "pace caret wpm speed",
   "set-freedom": "freedom forward",
@@ -159,6 +220,7 @@ const KEYWORDS = {
   "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
   "pref-randomTheme": "random shuffle surprise",
   "pref-background": "wallpaper background picture image painting art museum print textile pattern photo gallery",
+  "pref-randomBackground": "wallpaper background picture random shuffle surprise change after each run",
   "pref-backgroundDim": "wallpaper background dim darken none full strength no dimming",
   "pref-backgroundBlur": "wallpaper background blur soften",
   "pref-capsLockWarning": "caps lock capitals uppercase warning",
@@ -171,13 +233,17 @@ const KEYWORDS = {
   "pref-flipColors": "flip invert colors colours",
   "pref-colorfulWords": "color colour accent colorful",
   "pref-typedEffect": "fade glow effect animation",
+  "pref-wordEffect": "word effect animation burn explode fade hide dots float shrink disappear vanish typed effect",
   "pref-showAllLines": "all lines whole text",
   "pref-keyboardMode": "keymap react static lights",
   "pref-keyboardSize": "keymap size scale",
+  "pref-keyboardShape": "keymap shape split ortholinear matrix columns staggered ergonomic layout",
+  "pref-keyboardLabels": "keymap legend labels blank uppercase capitals lowercase shift",
+  "pref-keyboardKeys": "keymap number row full size letters only keys",
   "reset-settings": "reset defaults factory restore",
   "pref-showVirtualKeyboard": "keymap virtual keyboard",
   "pref-keyboardFingerColors": "finger colors colours",
-  "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard",
+  "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard typing keyboard tap dvorak colemak layout custom keyboard",
   "pref-physicalKeyboard": "tablet ipad bluetooth keyboard",
   "pref-soundTheme": "sound click audio noise",
   "pref-errorSound": "sound mistake audio",
@@ -193,6 +259,25 @@ const KEYWORDS = {
   "result-tags": "tags label",
   "backup": "export import backup json download transfer storage settings file",
   "account-card": "sign in login sync friends public page handle",
+  "modifiers": "funbox modifier modifiers mods",
+  "pref-mod-backward": "reverse backwards",
+  "pref-mod-randomCaps": "random case uppercase shift",
+  "pref-mod-capitals": "capital letter uppercase shift title case",
+  "pref-mod-morePunct": "symbols brackets specials",
+  "pref-mod-moreNumbers": "digits numbers years prices",
+  "pref-mod-madeUp": "gibberish pseudo nonsense fake words",
+  "pref-mod-growing": "ascending length longer",
+  "pref-mod-shrinking": "descending length shorter",
+  "pref-mod-noLetter": "without letter lipogram key held back skip",
+  "pref-mod-mixed": "polyglot languages mix multilingual",
+  "pref-mod-fade": "fade disappear typed",
+  "pref-mod-hideAhead": "plus one plus two hide next words",
+  "pref-mod-oneWord": "single word plus zero",
+  "pref-mod-mirror": "mirror flip reversed",
+  "pref-mod-upsideDown": "upside down flip vertical",
+  "pref-mod-readAhead": "read ahead hidden current word",
+  "pref-mod-memory": "memory memorize remember",
+  "pref-mod-layouts": "layoutfluid layout cycling rotate dvorak colemak",
 };
 for (const k of Object.keys(DEFAULTS)) if (k.startsWith("pref-autoAdvance-")) KEYWORDS[k] = "auto advance next automatic continue";
 
@@ -785,20 +870,85 @@ function mountPreview() {
   box.append(caret);
   let pos = REST;
   let timer = 0;
+  let rest = 0;
   const val = (id) => { const el = document.getElementById(id); return el ? (el.type === "checkbox" ? el.checked : el.value) : null; };
+  /* The cursor's look as the controls show it now (util/cursor-look.js),
+     whether or not it has been saved yet. */
+  const cursorNow = () => cursorLook({
+    cursorColor: val("pref-cursorColor"), cursorColorCustom: val("pref-cursorColorCustom"),
+    cursorBlink: val("pref-cursorBlink"), cursorThickness: val("pref-cursorThickness"), cursorHeight: val("pref-cursorHeight"),
+    cursorLetter: val("pref-cursorLetter"), cursorShowsErrors: val("pref-cursorShowsErrors"), cursorTrail: val("pref-cursorTrail"),
+  }, { caret: val("set-caret") });
+  /* The trail, as the practice page draws it (engine/renderer.js). */
+  const trail = [];
+  let trailNext = 0;
+  function leaveTrail() {
+    if (!cursorNow().trail || reduceMotion() || !caret.style.left) return;
+    if (!trail.length) for (let k = 0; k < 4; k++) { const t = document.createElement("span"); box.append(t); trail.push(t); }
+    const t = trail[trailNext];
+    trailNext = (trailNext + 1) % trail.length;
+    t.className = caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
+    t.style.left = caret.style.left;
+    t.style.top = caret.style.top;
+    if (t.animate) t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+  }
+
+  /* Finished words, as the practice page plays them (engine/word-effects.js):
+     the words before the cursor are finished, and during Play each one
+     plays its effect as the space after it is typed. The effect reads
+     the letters' places from a small stand-in for the renderer. */
+  const fxNow = () => wordEffectOf(val("pref-wordEffect"));
+  let fx = null;
+  function fxRenderer() {
+    const p = new Float32Array(chars.length * 4);
+    chars.forEach((c, i) => { p[i * 4] = c.offsetLeft; p[i * 4 + 1] = c.offsetTop; p[i * 4 + 2] = c.offsetWidth; p[i * 4 + 3] = c.offsetHeight; });
+    return { inner: box, chars: chars.map((el) => ({ el, isSpace: el.classList.contains("tt-char--space") })), _pos: p, _dirty: false };
+  }
+  function paintWords(played) {
+    const eff = fxNow();
+    box.querySelectorAll(".tt-word").forEach((w) => {
+      const letters = [...w.querySelectorAll(".tt-char")];
+      const space = chars.indexOf(letters[letters.length - 1]) + 1;   // the space after the word
+      const done = eff !== "keep" && pos > space;
+      if (done && played && pos === space + 1 && MOVING_EFFECTS.includes(eff) && !reduceMotion()) {
+        if (!fx) fx = new WordEffects(fxRenderer(), eff);
+        fx.r = fxRenderer();
+        fx.setEffect(eff);
+        fx.finish(w, chars.indexOf(letters[0]), space - 1, space, false);
+        return;
+      }
+      w.classList.toggle("tt-word--done", done);
+      w.classList.toggle("tt-word--wrong", done && letters.includes(chars[WRONG]));
+    });
+  }
 
   function place() {
     const c = chars[Math.min(pos, chars.length - 1)];
     caret.style.left = c.offsetLeft + "px";
     caret.style.top = c.offsetTop + "px";
   }
+  /* The cursor holds still while letters arrive, and blinks again a
+     second after the last, as on the practice page. */
+  function typing() {
+    caret.setAttribute("data-typing", "");
+    clearTimeout(rest);
+    rest = setTimeout(() => caret.removeAttribute("data-typing"), 1000);
+  }
   function paintChars() {
     const typos = val("pref-indicateTypos") || "below";
+    /* Blind mode paints a wrong key as a right one, as the test does
+       (engine/renderer.js, setIncorrect). */
+    const blind = !!val("pref-blindMode");
     const current = chars[Math.min(pos, chars.length - 1)].closest(".tt-word");
     for (const w of box.querySelectorAll(".tt-word")) w.classList.toggle("tt-word--current", w === current);
+    /* The next character, and a mistake in the word being typed. */
+    const l = cursorNow();
+    chars.forEach((c, i) => c.classList.toggle("tt-char--cursor", l.letter && i === pos));
+    const wrongWord = chars[WRONG].closest(".tt-word");
+    caret.classList.toggle("tt-caret--wrong", l.wrong && pos > WRONG && current === wrongWord);
     chars.forEach((c, i) => {
       const done = i < pos;
-      const wrong = done && i === WRONG;
+      const wrong = done && i === WRONG && !blind;
       c.classList.toggle("tt-char--correct", done && !wrong);
       c.classList.toggle("tt-char--incorrect", wrong);
       c.textContent = wrong && typos === "replace" ? TYPED_WRONG : SAMPLE[i];
@@ -809,7 +959,9 @@ function mountPreview() {
   function paint() {
     box.dataset.typos = val("pref-indicateTypos") || "below";
     box.dataset.smooth = val("set-smooth-caret") === false ? "off" : (val("pref-caretSmoothSpeed") || "medium");
-    caret.className = "tt-caret tt-caret--" + (val("set-caret") || "line");
+    const l = cursorNow();
+    caret.className = "tt-caret tt-caret--" + l.shape;
+    applyCursorLook(box, l);
     /* How the text looks: the same tokens the practice page puts on its
        stage (util/text-look.js), and the accent colorful words use. */
     const look = [];
@@ -831,7 +983,11 @@ function mountPreview() {
        preview follows the choice before the next page load. */
     const ws = val("pref-whitespaceMark");
     if (ws) document.documentElement.setAttribute("data-whitespace", ws);
+    const eff = fxNow();
+    if (eff === "keep") delete box.dataset.wordFx;
+    else box.dataset.wordFx = eff;
     paintChars();
+    paintWords(false);
     place();
   }
   function run() {
@@ -840,18 +996,27 @@ function mountPreview() {
     pos = 0;
     paint();
     const step = () => {
+      leaveTrail();
       pos++;
       paintChars();
+      paintWords(true);
       place();
+      typing();
       if (pos < REST) timer = setTimeout(step, 120);
     };
     timer = setTimeout(step, 250);
   }
   if (play) play.addEventListener("click", run);
-  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed"]) {
+  for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed", "pref-cursorColor", "pref-cursorBlink", "pref-wordEffect",
+    "pref-cursorThickness", "pref-cursorHeight", "pref-cursorLetter", "pref-cursorShowsErrors", "pref-cursorTrail"]) {
     const el = document.getElementById(id);
     if (el) el.addEventListener("change", () => requestAnimationFrame(run));
   }
+  /* Your own color shows as it is picked, without the letters typing. */
+  const own = document.getElementById("pref-cursorColorCustom");
+  if (own) own.addEventListener("input", () => requestAnimationFrame(paint));
+  /* A theme changes what your own color is drawn as. */
+  new MutationObserver(() => requestAnimationFrame(paint)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-backdrop-dim"] });
   /* A new font or size moves the letters: put the cursor back on its own. */
   if (window.ResizeObserver) new ResizeObserver(() => place()).observe(box);
   if (document.fonts) document.fonts.addEventListener("loadingdone", () => place());

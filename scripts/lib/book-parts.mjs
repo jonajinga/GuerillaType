@@ -18,7 +18,7 @@
    A part holds whole chapters, about PART_BYTES of text at most (one
    chapter bigger than that has a part to itself), so the first page of
    any chapter costs the outline and one part: a few kilobytes and a
-   few tens. 271 books make about 2,700 parts.
+   few tens. A book makes about ten parts.
 
    Paragraph ids are left out: every chapter's are p0, p1, p2 ... in
    order (check-book-reader asserts it), so a reader rebuilds them from
@@ -34,11 +34,18 @@ import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
 
 export const PART_BYTES = 64 * 1024;
 
-export function writeBookParts(srcDir, outDir) {
+/* `skip` holds the slugs of books held back (src/_data/bookDrafts.js):
+   no parts are written for them, and any an earlier build left behind
+   are removed, so a draft has no files under /data/books/. */
+export function writeBookParts(srcDir, outDir, skip = new Set()) {
   if (!fs.existsSync(srcDir)) return { books: 0, parts: 0 };
   let books = 0, parts = 0;
   for (const f of fs.readdirSync(srcDir)) {
     if (!f.endsWith(".json")) continue;
+    if (skip.has(f.replace(/\.json$/, ""))) {
+      fs.rmSync(path.join(outDir, f.replace(/\.json$/, "")), { recursive: true, force: true });
+      continue;
+    }
     let book;
     try { book = JSON.parse(fs.readFileSync(path.join(srcDir, f), "utf8")); } catch { continue; }
     if (!book || !Array.isArray(book.chapters)) continue;

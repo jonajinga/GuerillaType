@@ -1,0 +1,572 @@
+#!/usr/bin/env node
+/* Read mode (the owner's request of 2 November 2026): a reader for the
+   library's texts, Read on the practice page, and a read mark kept
+   apart from the typed one.
+
+   In node, always:
+     A. The read mark in sync (sync/merge.js), held to the fold's laws
+        as scripts/check-sync-merge.mjs holds the rest: idempotent,
+        commutative, convergent; the later place wins, a read mark from
+        either device stays, a reset (one text or a kind) travels and is
+        applied to each side first, a read after the reset survives it,
+        damaged records are dropped, an empty field is left out, the
+        backup file (mergeSnapshot) carries it, and reconcile counts it
+        as something a person did. The reader's text size stays on the
+        device.
+     B. The reader's paragraphs (reader/doc.js) start where the practice
+        page's cut (engine/resume-spot.js, sliceTarget) starts: every
+        stanza of every poem, every paragraph of every parable and of a
+        book's chapter, and locate() finds each start again.
+
+   Against a built site (BASE_URL):
+     C. The reader opens from each kind of item page and from a book's
+        page, with the whole text and the right headings.
+     D. It keeps the place and restores it after a reload; a book keeps
+        its chapter.
+     E. Reaching the end marks the text read, never typed: no run, no
+        typed mark, no XP, no achievement. The item's page and its list
+        show the read mark and not the typed one, the eraser takes it
+        off, and Clear all marks says it clears read marks and does.
+     F. "Type from here" opens the practice page typing from that
+        paragraph (a poem's stanza, a book's paragraph on a later page),
+        drawn so before the page's script and typed so by it.
+     G. Read on the practice page: before a run it shows the text from
+        the cursor, with that word marked, and switching back types from
+        the very spot; after a run ended early it opens where the run
+        stopped and switching back types from there; Type from here in
+        it starts from another stanza.
+     H. While a run is going Read is unavailable (aria-disabled) and
+        pressing it leaves the run alone.
+     I. Nothing moves: the button is there from the first paint, the
+        page loads without a layout shift, and pressing Read moves
+        neither the bar, the button nor the title.
+     J. Keyboard and screen reader: a real button with aria-pressed,
+        reached with Tab and pressed with Enter; focus goes to the
+        paragraph with the cursor and back to the text on Escape; links
+        and marks are named.
+     K. At 320 px: the reader page and Read on the practice page fit the
+        width, and the bar's buttons fit, during a run too.
+     L. The text size control, kept and restored; the print stylesheet
+        shows only the text.
+
+   Usage: node scripts/check-read-mode.mjs            (A and B)
+          BASE_URL=http://127.0.0.1:8775 node scripts/check-read-mode.mjs */
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { mergeRemote, mergeSnapshot, toBlob, comparable, DEVICE_PREFERENCES } from "../src/assets/js/sync/merge.js";
+import { isEmptyProfile, lastActivity } from "../src/assets/js/sync/reconcile.js";
+import { sliceTarget } from "../src/assets/js/engine/resume-spot.js";
+import { itemDoc, itemTarget, chapterParas, locate } from "../src/assets/js/reader/doc.js";
+import { pageStarts } from "../src/assets/js/engine/book-structure.js";
+
+let pass = 0, fail = 0;
+function chk(ok, label, detail = "") {
+  if (ok) pass++; else fail++;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`);
+}
+const clone = (x) => JSON.parse(JSON.stringify(x));
+/* Equal as data: objects compared whatever the order of their keys. */
+const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
+const same = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+
+/* ---------------------------------------------------------------- A */
+console.log("\nA. the read mark in sync");
+function blank(id = "11111111-2222-4333-8444-555555555555") {
+  return {
+    version: 7, id, name: "Default", createdAt: "2026-01-01T00:00:00.000Z",
+    settings: {}, preferences: {}, lifetime: { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null },
+    perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {}, missedWords: {}, missedWordsPeak: 0,
+    sessions: [], daily: {}, hourly: {}, achievements: [], testBests: {}, challengeBests: {}, lessonBests: {}, lessonResults: [],
+    sessionsByLesson: {}, bookProgress: {}, corpusProgress: {}, gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} }, collections: [],
+  };
+}
+const dev = (id, reading, resets) => { const p = blank(); if (reading) p.reading = reading; if (resets) p.resets = resets; return { id, p }; };
+const up = (d) => clone(toBlob(d.p, d.id, "2026-06-01T00:00:00.000Z"));
+const fold = (d, blobs) => { d.p = mergeRemote(d.p, blobs, { deviceId: d.id, now: Date.parse("2026-06-01T00:00:00Z") }); return d; };
+const T = (n) => `2026-03-0${n}T10:00:00.000Z`;
+
+{
+  const a = dev("devA", { "poem:p1": { at: T(2), para: 3 }, "quote:q1": { at: T(1), done: T(1) } });
+  const b = dev("devB", { "poem:p1": { at: T(3), para: 5 }, "book:emma": { at: T(4), ch: 2, para: 7, sig: "abc", done: T(4) } });
+  chk(same(up(a).reading, a.p.reading), "toBlob carries profile.reading as it is");
+  fold(a, [up(b)]); fold(b, [up(a)]);
+  chk(same(a.p.reading["poem:p1"], { at: T(3), para: 5 }), "the later place wins", JSON.stringify(a.p.reading["poem:p1"]));
+  chk(!!a.p.reading["quote:q1"].done && !!b.p.reading["quote:q1"].done && !!a.p.reading["book:emma"].done, "a read mark from either device is on both");
+  chk(same(comparable(a.p).reading, comparable(b.p).reading), "the two devices agree (convergent)");
+  const once = clone(a.p); fold(a, [up(b)]); fold(a, [up(b)]);
+  chk(same(once, a.p), "folding again changes nothing (idempotent)");
+  const c1 = fold(dev("devC"), [up(a), up(b)]), c2 = fold(dev("devC"), [up(b), up(a)]);
+  chk(same(c1.p.reading, c2.p.reading), "the order the blobs come in does not matter (commutative)");
+
+  /* The later place, and the earlier device's read mark: done stays,
+     and is never later than at. */
+  const x = dev("devX", { "parable:p9": { at: T(2), para: 1, done: T(2) } });
+  const y = dev("devY", { "parable:p9": { at: T(5), para: 0 } });
+  fold(y, [up(x)]);
+  chk(same(y.p.reading["parable:p9"], { at: T(5), para: 0, done: T(2) }), "a newer place keeps the older read mark", JSON.stringify(y.p.reading["parable:p9"]));
+
+  /* Resets travel. */
+  const r1 = dev("devR1", { "poem:p1": { at: T(2), para: 2, done: T(2) }, "poem:p2": { at: T(2), done: T(2) }, "idiom:i1": { at: T(2), done: T(2) } });
+  const r2 = dev("devR2", {}, { "read:poem:p1": T(3) });
+  fold(r1, [up(r2)]);
+  chk(!r1.p.reading["poem:p1"] && !!r1.p.reading["poem:p2"], "a reset of one text drops its record from before it, and only that one");
+  const r3 = dev("devR3", {}, { "read:poem": T(3) });
+  fold(r1, [up(r3)]);
+  chk(!r1.p.reading["poem:p2"] && !!r1.p.reading["idiom:i1"], "a reset of a kind drops that kind's records, and only those");
+  const r4 = dev("devR4", { "poem:p1": { at: T(5), para: 1, done: T(5) } });
+  fold(r1, [up(r4)]);
+  chk(!!(r1.p.reading["poem:p1"] && r1.p.reading["poem:p1"].done === T(5)), "a text read after the reset is read");
+  const r5 = dev("devR5", { "book:emma": { at: T(6), ch: 1, para: 4, done: T(2) } }, { "read:book:emma": T(4) });
+  fold(r5, []);
+  const r6 = fold(dev("devR6"), [up(r5)]);
+  chk(same(r6.p.reading["book:emma"], { at: T(6), ch: 1, para: 4 }), "a place from after a reset stays, its read mark from before it goes", JSON.stringify(r6.p.reading["book:emma"]));
+
+  /* Damaged records. */
+  const bad = dev("devBad", { "poem:ok": { at: T(1), para: 1 }, "nope:x": { at: T(1) }, "poem:noat": { para: 1 }, "poem:later": { at: T(1), done: T(4) }, "poem:neg": { at: T(1), para: -2 }, "quote:<b>": { at: T(1) } });
+  const d1 = fold(dev("devD"), [up(bad)]);
+  const keys = Object.keys(d1.p.reading || {}).sort();
+  chk(same(keys, ["poem:later", "poem:neg", "poem:ok"]) && !("done" in d1.p.reading["poem:later"]) && !("para" in d1.p.reading["poem:neg"]),
+    "a damaged blob puts nothing odd in: unknown kinds, no time, a read mark later than its place, a bad paragraph", JSON.stringify(d1.p.reading));
+
+  /* Nothing read, nothing written. */
+  const e1 = fold(dev("devE"), [up(dev("devF"))]);
+  chk(!("reading" in e1.p), "a profile that has read nothing gets no reading field from a fold");
+
+  /* The backup file. */
+  const local = blank(), file = blank();
+  file.reading = { "quote:q7": { at: T(2), done: T(2) } };
+  const merged = mergeSnapshot(local, file, { now: Date.parse("2026-06-01T00:00:00Z") });
+  chk(!!(merged.reading && merged.reading["quote:q7"] && merged.reading["quote:q7"].done), "importing a backup file brings its read marks in");
+
+  /* Reconcile: reading is something a person did. */
+  const rp = blank(); rp.reading = { "poem:p1": { at: T(8), para: 2 } };
+  chk(isEmptyProfile(blank()) && !isEmptyProfile(rp), "a profile with a place or a read mark is not empty, so sync never throws it away");
+  chk(lastActivity(rp) === T(8), "and its latest reading counts as its latest activity", lastActivity(rp));
+  chk(DEVICE_PREFERENCES.includes("readerSize"), "the reader's text size stays on the device, like the typing text's size");
+}
+
+/* ---------------------------------------------------------------- B */
+console.log("\nB. the reader's paragraphs start where the practice page cuts");
+{
+  const poems = JSON.parse(readFileSync(resolve("src/data/poetry.json"), "utf8"));
+  const parables = JSON.parse(readFileSync(resolve("src/data/parables.json"), "utf8"));
+  const quotes = JSON.parse(readFileSync(resolve("src/data/quotes.json"), "utf8"));
+  const check = (kind, items) => {
+    let n = 0; const bad = [];
+    for (const it of items) {
+      const t = itemTarget(kind, it);
+      const doc = itemDoc(kind, it);
+      const lines = doc.paras.flatMap((p) => p.parts.map((x) => x.text));
+      const whole = Array.isArray(t) ? t : [t];
+      if (kind === "poem" && !same(lines, whole)) { bad.push([it.id, "lines"]); continue; }
+      doc.paras.forEach((p, i) => {
+        n++;
+        const first = p.parts[0];
+        const cut = first.start > 0 ? sliceTarget(t, first.start) : { target: t };
+        const head = Array.isArray(cut.target) ? cut.target[0] : cut.target;
+        if (!String(head).startsWith(first.text.trimStart().slice(0, 30))) bad.push([it.id, i, String(head).slice(0, 30), first.text.slice(0, 30)]);
+        const at = locate(doc.paras, first.start);
+        if (at.para !== i || at.part !== 0) bad.push([it.id, i, "locate", JSON.stringify(at)]);
+      });
+    }
+    return { n, bad };
+  };
+  const po = check("poem", poems);
+  chk(po.n > poems.length && po.bad.length === 0, `every stanza of the ${poems.length} poems (${po.n}) starts where the cut starts, and locate finds it`, JSON.stringify(po.bad.slice(0, 3)));
+  const pa = check("parable", parables);
+  chk(pa.n >= parables.length && pa.bad.length === 0, `every paragraph of the ${parables.length} parables (${pa.n}) too, the moral included`, JSON.stringify(pa.bad.slice(0, 3)));
+  const qu = check("quote", quotes.slice(0, 50));
+  chk(qu.n === 50 && qu.bad.length === 0, "a quote is one paragraph, from the start", JSON.stringify(qu.bad.slice(0, 2)));
+  const withMoral = parables.find((p) => p.moral);
+  const md = itemDoc("parable", withMoral);
+  chk(md.paras.length >= 2 && md.paras[md.paras.length - 1].cls === "moral", "a parable's moral is its last paragraph, marked as the moral");
+  const index = JSON.parse(readFileSync(resolve("_site/data/books/alice-in-wonderland/index.json"), "utf8"));
+  const part = JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
+  const texts = part.chapters[0 - part.first].map((x) => (typeof x === "string" ? x : x.text));
+  const cp = chapterParas(texts, "alice-in-wonderland");
+  const badBook = [];
+  // A library book's pages are cut by length (engine/book-structure.js pageStarts).
+  const starts = pageStarts(texts);
+  cp.forEach((p) => {
+    const page = texts.slice(starts[p.page], starts[p.page + 1]);
+    const cut = p.parts[0].start > 0 ? sliceTarget(page, p.parts[0].start) : { target: page };
+    if (cut.target[0] !== p.parts[0].text.trimStart()) badBook.push(p.idx);
+  });
+  chk(cp.length === index.chapters[0].n && badBook.length === 0, `each of a chapter's ${cp.length} paragraphs starts on its page where the cut does`, badBook.slice(0, 5).join(","));
+}
+
+/* ------------------------------------------------------------ browser */
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+if (!B) {
+  console.log("\nBASE_URL is not set: the browser sections (C to L) need a built site served locally.");
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+}
+
+const { chromium } = await import("playwright");
+const browser = await chromium.launch();
+const errs = [];
+async function newPage(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce", ...opts });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
+  return p;
+}
+const p = await newPage();
+const prof = () => p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
+const reading = async () => (await prof()).reading || {};
+const ready = async (pg = p) => {
+  await pg.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await pg.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0, null, { timeout: 15000 });
+};
+const target = (pg = p) => pg.evaluate(() => window.__tt.target);
+const firstNonSpace = (t, o) => { while (o < t.length && /\s/.test(t[o])) o++; return o; };
+const readerText = (pg = p) => pg.evaluate(() => [...document.querySelectorAll(".reader__para")].map((el) => [...el.querySelectorAll(".reader__p, .reader__line")].map((x) => x.textContent).join("\n")));
+await p.goto(B + "/about/", { waitUntil: "load" });
+await p.evaluate(() => localStorage.clear());
+
+const poems = JSON.parse(readFileSync(resolve("_site/data/poetry.json"), "utf8"));
+const poem = poems.find((x) => x.id === "p-dickinson-hope-is-thing-with-feathers") || poems[0];
+const longPoem = poems.find((x) => x.id === "p-blake-tyger") || poems.find((x) => x.text.split(/\n\s*\n/).length >= 4);
+const ITEMS = [
+  ["quote", "q-do-love", "/quotes/"],
+  ["idiom", "id-bucket", "/idioms/"],
+  ["parable", "p-aesop-tortoise", "/parables/"],
+  ["poem", poem.id, "/poetry/"],
+];
+const files = { quote: "quotes", idiom: "idioms", parable: "parables", poem: "poetry" };
+
+/* ---------------------------------------------------------------- C */
+console.log("\nC. the reader opens from each kind of item page and from a book's page");
+for (const [kind, id, dir] of ITEMS) {
+  await p.goto(B + dir + id + "/", { waitUntil: "load" });
+  const link = await p.$("#corpus-read-link");
+  chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
+  await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);
+  await p.waitForSelector(".reader__para", { timeout: 10000 });
+  const item = JSON.parse(readFileSync(resolve(`_site/data/${files[kind]}.json`), "utf8")).find((x) => x.id === id);
+  const t = itemTarget(kind, item);
+  const shown = await readerText();
+  const want = Array.isArray(t) ? t.join("\n") : t;
+  chk(shown.join("\n").replace(/\s+/g, " ").trim() === want.replace(/\s+/g, " ").trim(), `${kind}: the reader shows the whole text`, JSON.stringify(shown).slice(0, 120));
+  const h1 = await p.evaluate(() => { const h = document.querySelectorAll("h1"); return { n: h.length, text: h[0] && h[0].textContent.trim(), sr: !!(h[0] && h[0].classList.contains("visually-hidden")) }; });
+  const titled = kind === "poem" || kind === "parable";
+  chk(h1.n === 1 && (titled ? h1.text === item.title && !h1.sr : h1.sr && h1.text.length > 3), `${kind}: one h1, ${titled ? "its title" : "for a screen reader"}`, JSON.stringify(h1));
+  if (kind === "poem") chk((await p.$$eval(".reader__stanza", (e) => e.length)) === item.text.split(/\n[ \t]*\n+/).filter((s) => s.trim()).length, "poem: one block per stanza");
+  chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === dir + id + "/", `${kind}: the way back goes to its page`);
+}
+const slug = "alice-in-wonderland";
+const bindex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
+await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
+await Promise.all([p.waitForURL(/\/read\/\?book=/), p.click("#book-read-link")]);
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+const bk = await p.evaluate(() => ({ h1: (document.querySelector("h1") || {}).textContent, h2: (document.querySelector("h2.reader__chapter") || {}).textContent, n: document.querySelectorAll(".reader__para").length, select: !!document.querySelector(".reader__select") }));
+chk(bk.h1 === bindex.title && bk.h2 === bindex.chapters[0].title && bk.n === bindex.chapters[0].n && bk.select, "book: h1 the title, h2 the chapter, every paragraph of the chapter, and a chapter list", JSON.stringify(bk));
+
+/* ---------------------------------------------------------------- D */
+console.log("\nD. the place is kept and restored");
+await p.evaluate(() => { const el = document.querySelector('.reader__para[data-para="12"]'); el.scrollIntoView({ block: "start" }); });
+await p.waitForTimeout(1200);
+let r = (await reading())[`book:${slug}`];
+chk(r && r.ch === 0 && r.para >= 11 && r.para <= 13 && !r.done, "scrolled to paragraph 12, the place is saved in profile.reading", JSON.stringify(r));
+await p.goto(B + `/read/?book=${slug}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+await p.waitForTimeout(400);
+const top = await p.evaluate(() => { const hb = document.querySelector(".site-header").getBoundingClientRect().bottom; const els = [...document.querySelectorAll(".reader__para")]; const i = els.findIndex((e) => e.getBoundingClientRect().bottom > hb + 8); return i; });
+chk(Math.abs(top - r.para) <= 1, "reloaded, the reader opens at that paragraph", `top ${top}, saved ${r.para}`);
+await p.click(".reader__next");
+await p.waitForFunction(() => document.querySelector(".reader__chapter").textContent && document.querySelectorAll(".reader__para").length > 0 && document.querySelector(".reader__count").textContent.startsWith("Chapter 2"), null, { timeout: 10000 });
+await p.waitForTimeout(1200);
+r = (await reading())[`book:${slug}`];
+chk(r && r.ch === 1 && r.sig, "Next chapter: the place moves to chapter 2, with the book's fingerprint", JSON.stringify(r));
+chk(new URL(p.url()).searchParams.get("ch") === "1", "and the address names the chapter");
+await p.goto(B + `/read/?book=${slug}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+chk((await p.$eval(".reader__chapter", (e) => e.textContent)) === bindex.chapters[1].title, "reloaded, the book opens at its chapter");
+
+/* ---------------------------------------------------------------- E */
+console.log("\nE. the end marks the text read, never typed");
+const before = await prof();
+await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+await p.evaluate(() => scrollTo(0, 0));
+await p.waitForTimeout(300);
+chk(!((await reading())[`poem:${longPoem.id}`] || {}).done || (await p.evaluate(() => document.querySelector(".reader__end").getBoundingClientRect().top < innerHeight)), "not marked read before its end is reached (or the end is already on screen)");
+await p.evaluate(() => document.querySelector(".reader__end").scrollIntoView({ block: "end" }));
+await p.waitForTimeout(1500);
+const after = await prof();
+const rr = (after.reading || {})[`poem:${longPoem.id}`];
+chk(!!(rr && rr.done), "its end on the screen for a second: marked read", JSON.stringify(rr));
+chk(!((after.corpusProgress || {}).poem || {})[longPoem.id], "and not marked typed");
+chk((after.sessions || []).length === (before.sessions || []).length && ((after.lifetime || {}).xp || 0) === ((before.lifetime || {}).xp || 0) && same(after.achievements || [], before.achievements || []) && same(after.testBests || {}, before.testBests || {}),
+  "no run, no XP, no achievement, no best");
+chk(await p.evaluate(() => !document.querySelector(".reader__done").hidden), "the reader says it was read to the end");
+await p.goto(B + `/poetry/${longPoem.id}/`, { waitUntil: "load" });
+chk(await p.evaluate(() => !document.getElementById("corpus-read").hidden && document.getElementById("corpus-done").hidden), "its page shows the read mark, not the typed one");
+await p.goto(B + "/poetry/", { waitUntil: "load" });
+await p.waitForFunction(() => /read/.test((document.getElementById("corpus-count") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
+const row = await p.evaluate((id) => { const el = document.querySelector(`.lib-item[data-id="${id}"]`); return { read: !!el.querySelector(".lib-item__mark--read[role=img][aria-label=Read]"), typed: !!el.querySelector(".lib-item__mark--done") }; }, longPoem.id);
+chk(row.read && !row.typed, "the poetry list shows an open book on its row, named Read, and no typed tick", JSON.stringify(row));
+chk(/\b1 read\b/.test(await p.$eval("#corpus-count", (e) => e.textContent)), "and counts it", await p.$eval("#corpus-count", (e) => e.textContent));
+await p.goto(B + `/poetry/${longPoem.id}/`, { waitUntil: "load" });
+await p.click("#corpus-read-clear");
+await p.waitForTimeout(200);
+chk(!(await reading())[`poem:${longPoem.id}`] && !!((await prof()).resets || {})[`read:poem:${longPoem.id}`] && await p.evaluate(() => document.activeElement && document.activeElement.id === "corpus-read-link"),
+  "the eraser takes the read mark off, leaves a reset note for sync, and puts focus on Read");
+/* Clear all marks says it clears read marks, and does. */
+await p.evaluate(async (id) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("poem", id); }, longPoem.id);
+await p.goto(B + "/poetry/", { waitUntil: "load" });
+await p.click("#corpus-clear-marks");
+await p.waitForSelector("dialog[open], [role=dialog]", { timeout: 5000 });
+const msg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); return d ? d.textContent : ""; });
+chk(/read mark/.test(msg), "Clear all marks says it takes the read marks off", msg.replace(/\s+/g, " ").slice(0, 160));
+await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); const b = [...d.querySelectorAll("button")].find((x) => /Clear marks/.test(x.textContent)); b.click(); });
+await p.waitForTimeout(300);
+chk(!Object.keys(await reading()).some((k) => k.startsWith("poem:")) && !!((await prof()).resets || {})["read:poem"], "and does, with a reset note for the kind");
+/* A book's Reset progress leaves the read mark, and says so. */
+await p.evaluate(async (s) => { const { markRead } = await import("/assets/js/engine/reading.js"); markRead("book", s, { ch: 0, para: 0 }); }, slug);
+await p.goto(B + `/library/${slug}/`, { waitUntil: "load" });
+chk(await p.evaluate(() => !document.getElementById("book-read").hidden), "a book read to its end shows the read mark on its page");
+await p.click("#book-reset");
+await p.waitForSelector("dialog[open], [role=dialog]", { timeout: 5000 });
+const bmsg = await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); return d ? d.textContent : ""; });
+chk(/read mark stay/.test(bmsg), "Reset progress says the read mark stays", bmsg.replace(/\s+/g, " ").slice(0, 160));
+await p.evaluate(() => { const d = document.querySelector("dialog[open]") || document.querySelector("[role=dialog]"); [...d.querySelectorAll("button")].find((x) => /Reset progress/.test(x.textContent)).click(); });
+await p.waitForTimeout(300);
+chk(!!((await reading())[`book:${slug}`] || {}).done, "and it does stay");
+await p.goto(B + "/library/", { waitUntil: "load" });
+chk(await p.evaluate((s) => !!document.querySelector(`.library-row__progress[data-slug="${s}"] .library-row__read[aria-label=Read]`), slug), "the library list shows the book's read mark");
+
+/* ---------------------------------------------------------------- F */
+console.log("\nF. Type from here types from that paragraph");
+await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+const stanza2 = await p.evaluate(() => { const a = document.querySelectorAll(".reader__from")[1]; return { href: a.getAttribute("href"), name: a.textContent.trim(), line: document.querySelectorAll(".reader__para")[1].querySelector(".reader__line").textContent }; });
+chk(/at=\d+/.test(stanza2.href) && stanza2.name === "Type from here: stanza 2", "the second stanza's link names it, and carries the spot", JSON.stringify(stanza2));
+await p.goto(B + stanza2.href, { waitUntil: "domcontentloaded" });
+const early = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].slice(0, 20).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
+await ready();
+let tg = await target();
+chk(tg.startsWith(stanza2.line.trimStart()), "the practice page types from the stanza", tg.slice(0, 40));
+chk(stanza2.line.trimStart().replace(/\s+/g, " ").startsWith(early.replace(/\s+/g, " ").slice(0, 15)), "and draws it so before its script runs", early);
+chk(!new URL(p.url()).searchParams.has("at"), "the spot leaves the address once used");
+chk(/Typing from the spot you chose/.test(await p.evaluate(() => (document.getElementById("toast") || {}).textContent || "")), "a note says so");
+await p.evaluate(() => window.ttRestart());
+await p.waitForFunction((n) => window.__tt && window.__tt.target && window.__tt.target.length > n, tg.length, { timeout: 10000 }).catch(() => {});
+await ready();
+chk((await target()).length > tg.length, "Restart types it from the top");
+/* A book: paragraph 7 is on page 2. */
+await p.goto(B + `/read/?book=${slug}&ch=0&p=0`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+const p7 = await p.evaluate(() => ({ href: document.querySelectorAll(".reader__from")[7].getAttribute("href"), text: document.querySelectorAll(".reader__p")[7].textContent }));
+const u7 = new URL(B + p7.href);
+chk(u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "a book's eighth paragraph types from page 2, part way in", p7.href);
+await p.goto(B + p7.href, { waitUntil: "load" });
+await ready();
+tg = await target();
+chk(Array.isArray(tg) ? tg[0] === p7.text : String(tg).startsWith(p7.text.slice(0, 40)), "the practice page types the book from that paragraph", JSON.stringify(tg).slice(0, 80));
+
+/* ---------------------------------------------------------------- G */
+console.log("\nG. Read on the practice page, both ways");
+const pUrl = `/practice/?mode=poem&pid=${longPoem.id}&from=poem`;
+await p.evaluate(async (id) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { if (q.resume) delete q.resume["poem:" + id]; return q; }); }, longPoem.id);
+await p.goto(B + pUrl, { waitUntil: "load" });
+await ready();
+const full = await target();
+const btnInfo = await p.evaluate(() => { const b = document.getElementById("tt-read-btn"); return { tag: b.tagName, pressed: b.getAttribute("aria-pressed"), hidden: getComputedStyle(b).display === "none" }; });
+chk(btnInfo.tag === "BUTTON" && btnInfo.pressed === "false" && !btnInfo.hidden, "a poem's test has Read: a button, not pressed", JSON.stringify(btnInfo));
+{
+  const q = await newPage();
+  await q.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+  await ready(q);
+  const none = await q.evaluate(() => getComputedStyle(document.getElementById("tt-read-btn")).display === "none");
+  await q.click('#tt-mode-bar [data-mode="quote"]').catch(() => {});
+  await q.waitForFunction(() => getComputedStyle(document.getElementById("tt-read-btn")).display !== "none", null, { timeout: 10000 }).catch(() => {});
+  const shown = await q.evaluate(() => getComputedStyle(document.getElementById("tt-read-btn")).display !== "none");
+  chk(none && shown, "a timed test has no Read; switching to a quote in the mode bar brings it", JSON.stringify({ none, shown }));
+  await q.context().close();
+}
+await p.click("#tt-read-btn");
+await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+let st = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), stage: getComputedStyle(document.getElementById("tt-stage")).display, here: !!document.querySelector('#tt-read .reader__para[data-para="0"].is-here .reader__here'), focus: document.activeElement && document.activeElement.classList.contains("is-here") }));
+chk(st.pressed === "true" && st.stage === "none" && st.here && st.focus, "before a run: pressed, the text gone, the first stanza marked as the place, with focus", JSON.stringify(st));
+await p.click("#tt-read-btn");
+await p.waitForTimeout(200);
+st = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), stage: getComputedStyle(document.getElementById("tt-stage")).display, state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt.cursor, focus: document.activeElement && document.activeElement.id }));
+chk(st.pressed === "false" && st.stage !== "none" && st.state === "ready" && st.cursor === 0 && same(await target(), full) && st.focus === "tt-input", "pressed again: the same text, cursor where it was, focus back in the text", JSON.stringify(st));
+/* Type part way, end it, Read opens at the spot, back types from it. */
+await p.click(".tt-stage").catch(() => {});
+const N = Math.min(60, full.length - 20);
+for (let i = 0; i < N; i++) await p.keyboard.type(full[i], { delay: 15 });
+await p.keyboard.press("Escape");
+await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
+await p.click("#tt-read-btn");
+await p.waitForSelector("#tt-read .reader__here", { timeout: 10000 });
+const hereText = await p.evaluate(() => { const h = document.querySelector("#tt-read .reader__here"); return h ? h.textContent.replace("Your place: ", "") : ""; });
+const o = firstNonSpace(full, N);
+chk(full.slice(o).startsWith(hereText) && hereText.length > 0, "after a run ended early, Read opens with the place where it stopped", JSON.stringify([hereText, full.slice(o, o + 12)]));
+await p.click("#tt-read-btn");
+await p.waitForTimeout(300);
+chk(await target() === full.slice(o) && (await p.evaluate(() => document.getElementById("tt-stage").dataset.state)) === "ready", "and pressed again, the next run types from that very spot", JSON.stringify((await target()).slice(0, 20)));
+/* Type from here inside the practice page's reader. */
+await p.click("#tt-read-btn");
+await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+const third = await p.evaluate(() => document.querySelectorAll("#tt-read .reader__para")[2].querySelector(".reader__line").textContent);
+await p.evaluate(() => document.querySelectorAll("#tt-read .reader__from")[2].click());
+await p.waitForFunction((t) => window.__tt && window.__tt.target && String(window.__tt.target).startsWith(t), third.trimStart().slice(0, 20), { timeout: 10000 }).catch(() => {});
+st = await p.evaluate(() => ({ reading: document.querySelector(".practice-page").hasAttribute("data-reading"), pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed") }));
+chk(String(await target()).startsWith(third.trimStart()) && !st.reading && st.pressed === "false", "Type from here on the third stanza: the reader closes and the test types from there", JSON.stringify(st));
+
+/* ---------------------------------------------------------------- H */
+console.log("\nH. while a run is going, Read waits");
+await p.evaluate(() => window.ttRestart());
+await ready();
+await p.click(".tt-stage").catch(() => {});
+const t2 = await target();
+for (let i = 0; i < 5; i++) await p.keyboard.type(t2[i], { delay: 20 });
+const during = await p.evaluate(() => ({ dis: document.getElementById("tt-read-btn").getAttribute("aria-disabled"), state: document.getElementById("tt-stage").dataset.state }));
+chk(during.dis === "true" && during.state === "running", "from the first key, Read says it is unavailable (aria-disabled)", JSON.stringify(during));
+await p.evaluate(() => document.getElementById("tt-read-btn").click());
+await p.waitForTimeout(300);
+const during2 = await p.evaluate(() => ({ reading: document.querySelector(".practice-page").hasAttribute("data-reading"), state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt.cursor, toast: (document.getElementById("toast") || {}).textContent }));
+chk(!during2.reading && during2.state === "running" && during2.cursor === 5 && /Read waits until the test ends/.test(during2.toast), "pressed then, the run goes on untouched and a note says why", JSON.stringify(during2));
+await p.keyboard.press("Escape");
+await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
+chk(!(await p.evaluate(() => document.getElementById("tt-read-btn").hasAttribute("aria-disabled"))), "once the run ends, Read is available again");
+
+/* ---------------------------------------------------------------- I */
+console.log("\nI. nothing moves");
+/* Read must not move anything as it appears: it is in the first paint
+   (the early script shows it, before any module), and no layout shift
+   while the page loads names it, the buttons after it or the title row.
+   (The load's other shifts, of the typing text as the fonts arrive and
+   the page's script takes it over, are check-practice-shift's to hold;
+   they are listed here for the record.) A browser under load can now
+   and then paint a frame before the early scripts under the bar have
+   run at all, and then the mode bar itself changes from the HTML's
+   timed test to the one in the address; such a load says nothing about
+   Read, and is tried again, up to three times. */
+const OBS2 = () => { window.__ls = []; window.__lsSrc = []; window.__lsEarly = false; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { window.__ls.push(e.value); for (const s of e.sources || []) { const n = s.node; if (!n || n.nodeType !== 1 || !n.closest) continue; if (n.id === "tt-mode-slot" || n.id === "tt-mode-bar" || n.id === "tt-bar") window.__lsEarly = true; if (n.closest("#tt-read-btn, #tt-restart, #tt-more, .tt-head") || (n.querySelector && n.querySelector("#tt-read-btn"))) window.__lsSrc.push(n.id || n.className); } } }).observe({ type: "layout-shift", buffered: true }); } catch {} };
+for (const [name, opts] of [["computer", { reducedMotion: "no-preference" }], ["phone", { reducedMotion: "no-preference", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" }]]) {
+  for (const url of [pUrl, `/practice/?book=${slug}&ch=0&page=0`, "/practice/?mode=quote&quote=id&qid=q-do-love&from=quote"]) {
+    let res = null, early = 0;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const q = await newPage(opts);
+      await q.addInitScript(OBS2);
+      await q.goto(B + url, { waitUntil: "domcontentloaded" });
+      const shownEarly = await q.evaluate(() => { const b = document.getElementById("tt-read-btn"); return !!b && getComputedStyle(b).display !== "none" && document.documentElement.hasAttribute("data-read-text"); });
+      await ready(q);
+      await q.waitForTimeout(800);
+      const r = await q.evaluate(() => ({ cls: (window.__ls || []).reduce((a, b) => a + b, 0), inBar: window.__lsSrc || [], early: window.__lsEarly }));
+      res = { shownEarly, ...r };
+      if (url === pUrl) {
+        const box = () => q.evaluate(() => ["tt-read-btn", "tt-restart", "tt-bar"].map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width)]; }).concat([(() => { const h = document.querySelector(".tt-head"); const b = h ? h.getBoundingClientRect() : { x: 0, y: 0, width: 0 }; return [Math.round(b.x), Math.round(b.y), Math.round(b.width)]; })()]));
+        const b1 = await box();
+        await q.click("#tt-read-btn");
+        await q.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+        const b2 = await box();
+        res.press = { same: same(b1, b2), b1, b2 };
+      }
+      await q.context().close();
+      if (r.early) early++;
+      if (!r.inBar.length || !r.early) break;
+    }
+    chk(res.shownEarly && res.inBar.length === 0, `${name}, ${url.split("?")[1].split("&")[0]}: Read is in the first paint, and nothing in the load moves it, the buttons beside it or the title`, `${res.inBar.join(",")} (all shifts of the load: ${res.cls.toFixed(4)}; loads painted before the early scripts: ${early})`);
+    if (url === pUrl) chk(!!(res.press && res.press.same), `${name}: pressing Read moves neither the button, Restart, the bar nor the title`, JSON.stringify(res.press || {}));
+  }
+}
+
+/* ---------------------------------------------------------------- J */
+console.log("\nJ. keyboard and screen reader");
+await p.goto(B + pUrl, { waitUntil: "load" });
+await ready();
+await p.evaluate(() => document.getElementById("tt-back-link").focus());
+let reached = false;
+for (let i = 0; i < 12 && !reached; i++) { await p.keyboard.press("Tab"); reached = await p.evaluate(() => document.activeElement && document.activeElement.id === "tt-read-btn"); }
+chk(reached, "Tab reaches Read in the bar");
+await p.keyboard.press("Enter");
+await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+const kb = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), focus: document.activeElement && document.activeElement.className, region: document.getElementById("tt-read").getAttribute("aria-label") }));
+chk(kb.pressed === "true" && /reader__para/.test(kb.focus) && !!kb.region, "Enter presses it; focus goes to the paragraph with the cursor, in a named region", JSON.stringify(kb));
+await p.keyboard.press("Tab");
+chk(await p.evaluate(() => document.activeElement && /^Type from here/.test(document.activeElement.textContent)), "Tab from there reaches the next Type from here");
+await p.keyboard.press("Escape");
+await p.waitForTimeout(200);
+const esc = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), focus: document.activeElement && document.activeElement.id, state: document.getElementById("tt-stage").dataset.state }));
+chk(esc.pressed === "false" && esc.focus === "tt-input" && esc.state === "ready", "Escape switches back to the text, focus in it, no run ended", JSON.stringify(esc));
+/* While reading, a letter typed is not typed into the hidden test. */
+await p.click("#tt-read-btn");
+await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+await p.keyboard.press("k");
+chk(await p.evaluate(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt.cursor === 0), "a letter typed while reading starts no run");
+await p.click("#tt-read-btn");
+await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
+chk(same(names, ["Smaller text", "Larger text", "Print"]), "the reader's tools are named", JSON.stringify(names));
+
+/* ---------------------------------------------------------------- K */
+console.log("\nK. at 320 px");
+{
+  const q = await newPage({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
+  for (const url of [`/read/?book=${slug}`, `/read/?poem=${longPoem.id}`, "/read/?quote=q-do-love"]) {
+    await q.goto(B + url, { waitUntil: "load" });
+    await q.waitForSelector(".reader__para", { timeout: 10000 });
+    const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, tools: [...document.querySelectorAll(".reader__tools button")].every((b) => { const r = b.getBoundingClientRect(); return r.right <= 320 && r.left >= 0 && r.width >= 36; }) }));
+    chk(w.sw <= 320 && w.tools, `${url}: no sideways scroll, the tools fit`, JSON.stringify(w));
+  }
+  await q.goto(B + pUrl, { waitUntil: "load" });
+  await ready(q);
+  const fits = () => q.evaluate(() => {
+    const ids = ["tt-read-btn", "tt-restart", "tt-more", "tt-bar-pause", "tt-bar-stop"].map((id) => document.getElementById(id)).filter((b) => b && getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width > 0);
+    const rs = ids.map((b) => b.getBoundingClientRect());
+    const inside = rs.every((r) => r.left >= 0 && r.right <= 320);
+    let overlap = false;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (rs[i].left < rs[j].right - 1 && rs[j].left < rs[i].right - 1) overlap = true;
+    return { n: ids.length, inside, overlap, sw: document.documentElement.scrollWidth };
+  });
+  const f1 = await fits();
+  chk(f1.inside && !f1.overlap && f1.sw <= 320, "the practice page's bar holds Read beside Restart and More", JSON.stringify(f1));
+  await q.click("#tt-read-btn");
+  await q.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+  chk(await q.evaluate(() => document.documentElement.scrollWidth <= 320), "Read on the practice page fits the width");
+  await q.click("#tt-read-btn");
+  await q.waitForTimeout(200);
+  const t3 = await target(q);
+  await q.focus("#tt-input");
+  for (let i = 0; i < 3; i++) await q.keyboard.type(t3[i], { delay: 30 });
+  await q.waitForTimeout(200);
+  const f2 = await fits();
+  chk(f2.n >= 4 && f2.inside && !f2.overlap, "and during a run, with Pause and End test there too", JSON.stringify(f2));
+  await q.context().close();
+}
+
+/* ---------------------------------------------------------------- L */
+console.log("\nL. the text size and the print stylesheet");
+await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+const fs0 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
+await p.click('[data-step="1"]');
+await p.waitForFunction((f) => document.querySelector(".reader").dataset.size === "4" && parseFloat(getComputedStyle(document.querySelector(".reader__text")).fontSize) > f, fs0, { timeout: 5000 }).catch(() => {});
+const fs1 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
+const sizeInfo = await p.evaluate(() => ({ readers: document.querySelectorAll(".reader").length, size: document.querySelector(".reader").dataset.size }));
+chk(fs1 > fs0 && (await prof()).preferences.readerSize === 4, "Larger text makes it larger and keeps the size", `${fs0} -> ${fs1} ${JSON.stringify(sizeInfo)}`);
+await p.reload({ waitUntil: "load" });
+await p.waitForSelector(".reader__para", { timeout: 10000 });
+chk((await p.$eval(".reader", (e) => e.dataset.size)) === "4", "reloaded, the size is the one chosen");
+const lineChars = await p.evaluate(() => {
+  const el = document.querySelector(".reader__text");
+  return Math.round(el.getBoundingClientRect().width / (parseFloat(getComputedStyle(el).fontSize) * 0.43));
+});
+chk(lineChars >= 55 && lineChars <= 80, "the column holds about 60 to 75 characters", String(lineChars));
+await p.click('[data-step="-1"]');
+await p.emulateMedia({ media: "print" });
+const pr = await p.evaluate(() => ({ tools: getComputedStyle(document.querySelector(".reader__tools")).display, header: getComputedStyle(document.querySelector(".site-header")).display, from: getComputedStyle(document.querySelector(".reader__from")).display, text: getComputedStyle(document.querySelector(".reader__text")).display }));
+chk(pr.tools === "none" && pr.header === "none" && pr.from === "none" && pr.text !== "none", "printed: only the text", JSON.stringify(pr));
+await p.emulateMedia({ media: "screen" });
+
+chk(errs.length === 0, "no page errors", errs.slice(0, 3).join(" | "));
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

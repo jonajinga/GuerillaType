@@ -8,7 +8,8 @@
      typeHref  the practice deep link for this item
      shareTitle, shareText   what the Share sheet offers
 
-   One primary action, Type this. The rest are quiet icon buttons, each
+   One primary action, Type this. Read opens the text in the reader
+   (/read/, src/read.njk). The rest are quiet icon buttons, each
    named for a screen reader (aria-label) and on hover or focus (data-tip,
    tooltips.js). Every control is in the HTML, so nothing moves when the
    script below arrives.
@@ -18,6 +19,8 @@
 {% set kindName = ITEM.kind %}
 <div class="corpus-page__actions">
   <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
+  {% set readTip = "Read it in the reader, and type from any stanza" if ITEM.kind == "poem" else ("Read it in the reader, and type from any paragraph" if ITEM.kind == "parable" else "Read it in the reader") %}
+  <a class="btn btn--icon" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read" data-tip="{{ readTip }}">{% inlineSvg "book-open-text" %}</a>
   <button type="button" class="btn btn--icon" id="corpus-save" aria-label="Save to my texts" data-tip="Save to my texts">{% inlineSvg "file-plus" %}</button>
   <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this {{ kindName }}"
     data-share
@@ -41,12 +44,16 @@
   {% endif %}
 </div>
 
-{# Previous and next, with the completion mark between them. The mark
-   is [hidden] until the script reads this browser's runs; it sits in a
-   cell of its own, so showing it moves nothing. #}
+{# Previous and next, with the marks between them: typed, and read
+   (engine/reading.js), each with an eraser. They are [hidden] until the
+   script reads this browser's profile; they sit in a cell of their own,
+   so showing them moves nothing either side. #}
 <nav class="corpus-page__nav" aria-label="Other {{ kindName }}s">
   <span class="corpus-page__prev">{% if pagination.href.previous %}<a href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}</span>
+  <div class="corpus-page__states">
   <p class="corpus-page__done" id="corpus-done" hidden>{% inlineSvg "check" %}<span id="corpus-done-text">Typed</span><button type="button" class="btn btn--icon corpus-page__clear" id="corpus-clear" aria-label="Take the typed mark off" data-tip="Take the typed mark off">{% inlineSvg "eraser" %}</button></p>
+  <p class="corpus-page__done corpus-page__read" id="corpus-read" hidden>{% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon corpus-page__clear" id="corpus-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ kindName }} from the top again.">{% inlineSvg "eraser" %}</button></p>
+  </div>
   <span class="corpus-page__next">{% if pagination.href.next %}<a href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}</span>
 </nav>
 
@@ -54,6 +61,7 @@
   import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
 
   /* The item as JSON rather than data- attributes: a poem's text is
@@ -86,6 +94,22 @@
       tick.hidden = true;
       toast("The typed mark is off.");
       document.querySelector("[data-type-this]").focus();
+    });
+  }
+
+  /* The read mark (engine/reading.js): read in the reader to its end,
+     apart from typed. Its eraser takes it off, and the place in the
+     text with it, here and (after a sync) on the person's other
+     devices. */
+  const readMark = document.getElementById("corpus-read");
+  if (readMark && isRead(null, ITEM.kind, ITEM.id)) readMark.hidden = false;
+  const readClear = document.getElementById("corpus-read-clear");
+  if (readClear) {
+    readClear.addEventListener("click", () => {
+      clearRead(ITEM.kind, ITEM.id);
+      readMark.hidden = true;
+      toast("The read mark is off.");
+      document.getElementById("corpus-read-link").focus();
     });
   }
 

@@ -86,6 +86,9 @@
 }
 .corpus-page__prev{grid-column:1;justify-self:start}
 .corpus-page__done{grid-column:2}
+/* The typed mark and the read mark, side by side, or one above the
+   other where the row is narrow. */
+.corpus-page__states{grid-column:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:var(--space-3)}
 .corpus-page__next{grid-column:3;justify-self:end}
 .corpus-page__nav a{
   display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding:0 .5rem;
@@ -110,4 +113,10 @@
   .corpus-page__title,.corpus-page__title--text{font-size:var(--fs-600)}
   .corpus-page__text,.poem-line,.corpus-page__moral{font-size:var(--fs-400)}
   .corpus-page__nav{margin-top:var(--space-7)}
+  /* The marks take a row of their own under Previous and Next, which
+     keep the row above to themselves, so a mark never pushes Next off
+     the screen. */
+  .corpus-page__nav{grid-template-columns:1fr 1fr;row-gap:0}
+  .corpus-page__next{grid-column:2}
+  .corpus-page__states{grid-column:1 / -1;grid-row:2;flex-direction:column;row-gap:0}
 }

@@ -6,10 +6,16 @@ import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { pageStarts } from "./src/assets/js/engine/book-structure.js";
+/* The books held back until their text is clean (src/_data/bookDrafts.js).
+   src/_data/books.js leaves them out of every page; the copy of src/data
+   below leaves their files out of _site/data. */
+import bookDrafts from "./src/_data/bookDrafts.js";
+const DRAFT_SLUGS = new Set(Object.keys(bookDrafts));
 import * as esbuild from "esbuild";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
+import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -79,6 +85,7 @@ const CSS_ORDER = [
   "components/results-card.css",
   "components/run-detail.css",
   "components/test-bar.css",
+  "components/modifiers.css",
   "components/site-search.css",
   "components/keyboard.css",
   "components/chart.css",
@@ -107,6 +114,8 @@ const CSS_ORDER = [
   "pages/bigrams.css",
   "pages/article.css",
   "pages/practice.css",
+  /* The reader: the reader page, and Read on the practice page. */
+  "pages/reader.css",
   "pages/lessons.css",
   "pages/challenges.css",
   "pages/drills.css",
@@ -162,7 +171,8 @@ const CSS_ORDER = [
    selector against the page. Generic class names tie stats.css to the
    games index and the supporters walls, so their bundles carry it. */
 const PAGE_BUNDLES = {
-  practice: ["pages/practice.css"],
+  practice: ["pages/practice.css", "pages/reader.css"],
+  read: ["pages/reader.css"],
   game: ["pages/game.css", "pages/race.css", "pages/boss.css", "pages/snake.css", "pages/storm.css", "pages/story.css",
     "pages/tetris.css", "pages/hangman.css", "pages/memory.css", "pages/bigrams.css"],
   games: ["pages/games.css", "pages/stats.css"],
@@ -211,6 +221,7 @@ const PAGE_CSS_RULES = [
   [/^\/support\/$/, "support"],
   [/^\/(supporters|reviews|thanks-wall)\/$/, "walls"],
   [/^\/(about|guide|license|contact-thanks)\/$/, "article"],
+  [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
   [/^\/(faq|privacy|terms|sitemap|search|inbox|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];
@@ -275,15 +286,40 @@ export default function (eleventyConfig) {
       const dest = path.resolve("_site/data");
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(dest, { recursive: true });
-      fs.cpSync(src, dest, { recursive: true, force: true });
+      /* A draft book's file is not copied, and the index of books,
+         /data/library.json (search reads it), is written without it.
+         Eleventy never deletes old output, so what an earlier build
+         wrote for a book that is now a draft is removed here: its file,
+         its parts, its page and its link-preview card. With that, a
+         draft's old address gets the not-found page however _site was
+         built before. */
+      const bookFile = path.join(src, "books") + path.sep;
+      fs.cpSync(src, dest, {
+        recursive: true,
+        force: true,
+        filter: (from) => !(from.startsWith(bookFile) && DRAFT_SLUGS.has(path.basename(from, ".json")) && from.endsWith(".json")),
+      });
+      const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
+      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)), null, 2));
+      for (const slug of DRAFT_SLUGS) {
+        fs.rmSync(path.join(dest, "books", `${slug}.json`), { force: true });
+        fs.rmSync(path.join(dest, "books", slug), { recursive: true, force: true });
+        fs.rmSync(path.resolve("_site/library", slug), { recursive: true, force: true });
+        fs.rmSync(path.resolve("_site/og/book", `${slug}.png`), { force: true });
+      }
+      /* A word list held back (lib/wordlist-registry.js, `hidden`) keeps
+         its file in src/data/words/ but is not published: no page offers
+         it, and a saved setting that names it falls back to English 1k
+         (practice-boot.js) rather than fetching it. */
+      for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
     }
     /* Each book's outline and its text in parts, so a book page on the
        practice page fetches one chapter's part, not the whole book
-       (scripts/lib/book-parts.mjs). */
+       (scripts/lib/book-parts.mjs). None for a draft. */
     try {
-      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"));
+      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS);
     } catch (e) {
       console.warn("[book-parts] failed:", e.message);
     }
@@ -671,6 +707,8 @@ export default function (eleventyConfig) {
         // that differ from their filename. Without this the dev-mode
         // ENOENT race fires for any mismatched book.
         let slug = f.replace(/\.json$/, "");
+        // A draft has no page, so no directory waits for one.
+        if (DRAFT_SLUGS.has(slug)) continue;
         try {
           const parsed = JSON.parse(fs.readFileSync(path.join(booksDir, f), "utf8"));
           if (parsed && typeof parsed.slug === "string" && parsed.slug) slug = parsed.slug;
@@ -680,7 +718,7 @@ export default function (eleventyConfig) {
         // in case the JSON slug field is stale. Either path the
         // pagination uses now has a real directory waiting.
         const fileSlug = f.replace(/\.json$/, "");
-        if (fileSlug !== slug) {
+        if (fileSlug !== slug && !DRAFT_SLUGS.has(fileSlug)) {
           try { fs.mkdirSync(path.join(outBase, fileSlug), { recursive: true }); } catch {}
         }
       }

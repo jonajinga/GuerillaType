@@ -214,6 +214,10 @@ console.log("\nG. choosing a profile does not reload until Switch is pressed");
     m.setActiveId(first.id);
   });
   await p.reload({ waitUntil: "load" });
+  /* Settings fills in and wires its controls after the module loads
+     (the profile list is drawn again then, with Switch off); the
+     changed count comes last. */
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   let navigated = false;
   p.on("framenavigated", (f) => { if (f === p.mainFrame()) navigated = true; });
   await p.focus("#profile-select");

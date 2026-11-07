@@ -312,6 +312,7 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
   chk(!run.open && run.running, "D. during a run, with focus off the text, ? does not open it", JSON.stringify(run));
   await p.keyboard.press("Escape");
   await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#settings-search");
   await p.focus("#settings-search");
   await p.keyboard.type("a?");
@@ -455,6 +456,7 @@ const quickWrote = {};
 
   /* Settings shows every change on its next visit. */
   await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#pref-background");
   await p.waitForTimeout(500);
   const s = await p.evaluate(() => {
@@ -474,6 +476,7 @@ const quickWrote = {};
   /* The same choices made in Settings write the very same fields. */
   const { ctx, p } = await fresh(DESK);
   await p.goto(B + "/settings/", { waitUntil: "load" });
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#pref-background");
   await p.waitForTimeout(400);
   await p.click('.theme-card[data-theme-id="dark"] .theme-card__pick');

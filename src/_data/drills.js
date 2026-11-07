@@ -38,7 +38,7 @@ export default [
     name: "Right hand",
     keys: "yuiopjklhnm",
     desc: "Everything from the index-finger split rightward. All words use only right-hand keys.",
-    words: ["hill", "him", "hip", "hop", "hum", "hump", "ill", "imply", "inn", "ion", "join", "joint", "jolly", "joy", "jump", "junk", "kin", "lily", "limp", "limpy", "link", "lump", "milk", "mill", "minim", "monk", "moon", "mum", "noun", "nimbly", "ninny", "nip", "nun", "nylon", "only", "onion", "opinion", "pin", "pinion", "ply", "polo", "pomp", "pony", "puppy", "pull", "pun", "yum"],
+    words: ["hill", "him", "hip", "hop", "hum", "hump", "ill", "imply", "inn", "ion", "join", "jumpy", "jolly", "joy", "jump", "junk", "kin", "lily", "limp", "limpy", "link", "lump", "milk", "mill", "minim", "monk", "moon", "mum", "noun", "minimum", "ninny", "nip", "nun", "nylon", "only", "onion", "opinion", "pin", "pinion", "ply", "polo", "pomp", "pony", "puppy", "pull", "pun", "yum"],
   },
   {
     id: "vowels",

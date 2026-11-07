@@ -2,7 +2,8 @@
 
    The rows are in the page's HTML: one per quote, the quote linked to its
    own page, its author, a space kept for its marks, and Type. This adds a
-   check to the quotes this profile has typed and a heart to its
+   check to the quotes this profile has typed, an open book to the ones
+   it has read in the reader (engine/reading.js) and a heart to its
    favorites, runs the search and the length filters (which hide the rows
    they rule out, so focus stays where it was), picks one at random, and
    clears the marks. Favorite, rating, Save to my texts and Share are on
@@ -21,6 +22,7 @@ import { confirmModal, promptModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { favoriteIds, ratingOf } from "../engine/social.js";
 import { icon } from "../util/icons.js";
+import { readIds, clearReadOfKind } from "../engine/reading.js";
 
 const search = document.getElementById("quote-search");
 const chips = [...document.querySelectorAll(".lib-chip[data-bucket]")];
@@ -50,6 +52,7 @@ let bucketFilter = "all";
 let q = "";
 let collectingFor = null; // the collection "Add quotes" is filling
 let favSet = new Set();
+let readSet = new Set();
 
 const progress = () => ((getActive().corpusProgress || {}).quote) || {};
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -67,12 +70,14 @@ function matches(r) {
 function mark() {
   const p = getActive();
   favSet = new Set(favoriteIds(p));
+  readSet = readIds(p, "quote");
   const done = progress();
   for (const r of rows) {
     const typed = !!done[r.id], fav = favSet.has(r.id);
     const rating = fav ? ratingOf(p, r.id) : 0;
     r.el.classList.toggle("is-done", typed);
     r.marks.innerHTML = (typed ? `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>` : "")
+      + (readSet.has(r.id) ? `<span class="lib-item__mark lib-item__mark--read" role="img" aria-label="Read" data-tip="You read this in the reader">${icon("book-open-check")}</span>` : "")
       + (fav ? `<span class="lib-item__mark lib-item__mark--fav" role="img" aria-label="Favorite" data-tip="In your favorites${rating ? `, rated ${rating} of 5` : ""}">${icon("heart")}</span>` : "");
   }
   filter();
@@ -81,19 +86,19 @@ function mark() {
 /* Hide the rows the filters rule out, and say how many are left. */
 function filter() {
   const done = progress();
-  let shown = 0, typed = 0;
+  let shown = 0, typed = 0, wasRead = 0;
   for (const r of rows) {
     const ok = matches(r);
     r.el.hidden = !ok;
-    if (ok) { shown++; if (done[r.id]) typed++; }
+    if (ok) { shown++; if (done[r.id]) typed++; if (readSet.has(r.id)) wasRead++; }
   }
-  countEl.textContent = plural(shown, "quote", "quotes") + (typed ? ` · ${typed} typed` : "");
+  countEl.textContent = plural(shown, "quote", "quotes") + (typed ? ` · ${typed} typed` : "") + (wasRead ? ` · ${wasRead} read` : "");
   emptyEl.hidden = shown > 0;
   emptyEl.textContent = shown ? "" : bucketFilter === "favorites" && !favSet.size
     ? "No favorites yet. Open a quote and press its heart, or the heart on a quote's results card."
     : "No quotes match. Try fewer letters, or another length.";
   favLink.hidden = !(bucketFilter === "favorites" && favSet.size);
-  clearBtn.hidden = Object.keys(done).length === 0;
+  clearBtn.hidden = Object.keys(done).length === 0 && readSet.size === 0;
 }
 
 chips.forEach((b) => b.addEventListener("click", () => {
@@ -109,22 +114,28 @@ randomBtn.addEventListener("click", () => {
   window.location.href = shown[Math.floor(Math.random() * shown.length)].type.getAttribute("href");
 });
 
+/* Clear all marks: the typed marks and the read marks both (the hearts
+   and ratings stay; they are choices, not marks of progress). */
 clearBtn.addEventListener("click", async () => {
   const total = Object.keys(progress()).length;
-  if (!total) return;
+  const reads = readIds(getActive(), "quote");
+  const pieces = new Set([...Object.keys(progress()), ...reads]).size;
+  if (!pieces) return;
+  const marks = [total ? `the typed mark off ${plural(total, "typed quote", "typed quotes")}` : "", reads.size ? `the read mark off ${plural(reads.size, "read quote", "read quotes")}` : ""].filter(Boolean).join(" and ");
   const ok = await confirmModal({
     title: "Clear your marks on every quote?",
-    message: `This takes the mark off ${plural(total, "typed quote", "typed quotes")}. It cannot be undone.`,
+    message: `This takes ${marks}. Your favorites and ratings stay. It cannot be undone.`,
     confirmLabel: "Clear marks",
     danger: true,
   });
   if (!ok) return;
   updateActive((p) => {
     if (p.corpusProgress && p.corpusProgress.quote) p.corpusProgress.quote = {};
+    clearReadOfKind(p, "quote");
     // So they stay off on the person's other devices too.
     return markReset(p, "corpus:quote");
   });
-  toast(`Cleared your marks on ${plural(total, "quote", "quotes")}.`);
+  toast(`Cleared your marks on ${plural(pieces, "quote", "quotes")}.`);
   mark();
 });
 
