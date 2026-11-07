@@ -5538,6 +5538,10 @@ window.addEventListener("gt:panel-close", (e) => {
   if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
   reconcileFont();
   applyLookPrefs();
+  /* A speed unit chosen in the Settings dialog: the readouts, the
+     recent average and the next run's card use it at once, as they do
+     after Quick settings (quickChanged). */
+  applySpeedUnit();
   paintRecentAverage(fresh);
   writeFirstTest();
   rebootForQuick();

@@ -13,6 +13,7 @@
 
 import { LAYOUT_LIST } from "../engine/layouts.js";
 import { parseTrackId, levelBand, masteryTarget } from "../engine/skill.js";
+import { speedUnit, speedValue, speedText, preciseValue } from "../util/speed-unit.js";
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -28,17 +29,20 @@ export function trackLabel(tid) {
   if (!t) return "";
   return `${layoutName(t.layout)}${t.input === "touch" ? " on a touch screen" : ""}`;
 }
-/* "55 to 60 wpm". */
-export function bandWords(level) {
+/* "55 to 60 wpm", in the person's speed unit (util/speed-unit.js):
+   a level is defined in wpm, and shown in the unit like every speed. */
+export function bandWords(level, unit = speedUnit()) {
   const [lo, hi] = levelBand(level);
-  return `${lo} to ${hi} wpm`;
+  return `${speedValue(lo, unit)} to ${speedText(hi, unit)}`;
 }
+/* An effective speed to the tenth of a wpm: "57.3 wpm". */
+export const effSpeed = (wpm, unit = speedUnit()) => `${preciseValue(wpm, unit)} ${unit}`;
 /* "Level 12 on QWERTY (US)". */
 export const levelOn = (level, tid) => `Level ${fmt(level)} on ${trackLabel(tid)}`;
 /* "3.2 wpm to level 13". */
-export function toNext(level, wpm) {
+export function toNext(level, wpm, unit = speedUnit()) {
   const gap = Math.max(0.1, masteryTarget(level) - (Number(wpm) || 0));
-  return `${(Math.round(gap * 10) / 10).toFixed(1)} wpm to level ${fmt(level + 1)}`;
+  return `${effSpeed(gap, unit)} to level ${fmt(level + 1)}`;
 }
 
 /* A thin bar: how far the effective speed is into its level's band.

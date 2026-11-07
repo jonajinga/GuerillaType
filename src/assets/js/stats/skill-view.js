@@ -16,7 +16,8 @@
 
 import { mainTrack, daysSince, masteryTarget, parseTrackId, keyMastery, listMastery, describeChanges, PARAMS } from "../engine/skill.js";
 import { loadReference } from "../engine/skill-ref.js";
-import { trackLabel, bandWords, toNext, levelMeterHtml } from "./xp-view.js";
+import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed } from "./xp-view.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const pct = (x) => `${Math.round((Number(x) || 0) * 100)}%`;
@@ -79,7 +80,7 @@ export async function paintSkill(root, profile, now = Date.now()) {
   const cur = t.cur;
   const lang = t.lang || "en";
   q("level").textContent = fmt(cur.l);
-  q("line").textContent = `${(Math.round(cur.w * 10) / 10).toFixed(1)} wpm effective speed on everyday ${languageName(lang)}, mistakes included, on ${trackLabel(tid)}. Level ${fmt(cur.l)} is ${bandWords(cur.l)}; ${toNext(cur.l, cur.w)}.`;
+  q("line").textContent = `${effSpeed(cur.w)} effective speed on everyday ${languageName(lang)}, mistakes included, on ${trackLabel(tid)}. Level ${fmt(cur.l)} is ${bandWords(cur.l)}; ${toNext(cur.l, cur.w)}.`;
   q("meter").innerHTML = levelMeterHtml(cur.l, cur.w);
   q("sub").textContent = `${fmt(cur.x)} XP: ${fmt(cur.p[0])} for speed, ${fmt(cur.p[1])} for keys, ${fmt(cur.p[2])} for words, ${fmt(cur.p[3])} for consistency. ${lastMeasured(cur.at, now)}`;
 
@@ -111,16 +112,16 @@ export async function paintSkill(root, profile, now = Date.now()) {
     for (const [w, e] of Object.entries(profile.missedWords || {})) if (e && Number(e.last) >= cutoff) missed.add(w);
     const lm = listMastery(t, ref.words, target, PARAMS, missed);
     const km = keyMastery(t, ref, target, PARAMS);
-    ul.append(li(`Mastery of ${languageName(lang)} 1k at ${fmt(target)} wpm: ${pct(lm.share)} (${fmt(lm.mastered)} of ${fmt(lm.of)} words, at 95% accuracy or better).`));
+    ul.append(li(`Mastery of ${languageName(lang)} 1k at ${speedText(target, speedUnit())}: ${pct(lm.share)} (${fmt(lm.mastered)} of ${fmt(lm.of)} words, at 95% accuracy or better).`));
     const k = km.kinds;
-    ul.append(li(`Solid keys at ${fmt(target)} wpm: ${fmt(k.letters.solid)} of ${fmt(k.letters.of)} letters, ${fmt(k.digits.solid)} of ${fmt(k.digits.of)} digits, ${fmt(k.punctuation.solid)} of ${fmt(k.punctuation.of)} punctuation keys.${km.slowest.length ? ` Slowest letters: ${list(km.slowest)}.` : ""}`));
+    ul.append(li(`Solid keys at ${speedText(target, speedUnit())}: ${fmt(k.letters.solid)} of ${fmt(k.letters.of)} letters, ${fmt(k.digits.solid)} of ${fmt(k.digits.of)} digits, ${fmt(k.punctuation.solid)} of ${fmt(k.punctuation.of)} punctuation keys.${km.slowest.length ? ` Slowest letters: ${list(km.slowest)}.` : ""}`));
   }
   /* The other tracks, measured or not, newest first. */
   const others = Object.keys(tracks).filter((id) => id !== tid && parseTrackId(id) && tracks[id].cur)
     .sort((a, b) => (tracks[b].cur.at - tracks[a].cur.at) || (a < b ? -1 : 1));
   for (const id of others) {
     const c = tracks[id].cur;
-    ul.append(li(`Level ${fmt(c.l)} on ${trackLabel(id)}: ${(Math.round(c.w * 10) / 10).toFixed(1)} wpm, ${fmt(c.x)} XP. ${lastMeasured(c.at, now)}`));
+    ul.append(li(`Level ${fmt(c.l)} on ${trackLabel(id)}: ${effSpeed(c.w)}, ${fmt(c.x)} XP. ${lastMeasured(c.at, now)}`));
   }
   root.dataset.state = "ready";
 }
