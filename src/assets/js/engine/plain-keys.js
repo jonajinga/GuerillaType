@@ -25,6 +25,9 @@ export const DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\u2E3A\u2E3B";
 
 const PLAIN = new Map([
   ["\u2018", "'"], ["\u2019", "'"], ["\u02BC", "'"], ["\u201B", "'"],
+  // The okina and its kin, apostrophes in transliterations from Standard
+  // Ebooks ("Tenk\u02BBia", "Abu al-\u02BBAla"): typed with the apostrophe key.
+  ["\u02BB", "'"], ["\u02BD", "'"],
   ["\u201C", "\""], ["\u201D", "\""], ["\u201F", "\""],
   ...[...DASHES].map((d) => [d, "-"]),
 ]);

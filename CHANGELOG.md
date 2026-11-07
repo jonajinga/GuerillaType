@@ -22,6 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The library has 1,560 books on the site: every book Standard Ebooks publishes but two, and the 28 of its own they do not have. Novels, short story collections, plays, poetry, philosophy, history, travel and memoirs, from Homer to the 1920s, each in their proofread edition and credited on its page.
 - A collection we had one work of, such as Melville's stories or Plato's dialogues, is in the library whole as well.
 - Left out: Wittgenstein's Tractatus, which is written in logical notation a keyboard cannot type.
+- The ʻ in a transliterated word ("Tenkʻia", "Abu al-ʻAla") is typed with the apostrophe key, like a curly apostrophe.
 
 ## The contact form is the way in (2026-11-07)
 

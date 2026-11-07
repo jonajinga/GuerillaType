@@ -26,6 +26,7 @@
 
    Usage: node scripts/check-content-style.mjs   (needs _site served)
           BASE_URL=http://127.0.0.1:8623 node scripts/check-content-style.mjs */
+import { GENRES } from "./lib/book-facts.mjs";
 import { chromium } from "playwright";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -262,7 +263,10 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   });
   chk(got !== null, "H1 each book's row has its quiet line");
   if (got) {
-    chk(/ · (Fiction|Adventure|Gothic|Mystery|Children's|Play|Essay|Philosophy|Autobiography|Science|Fables) · \d+k characters$/.test(got.text),
+    /* The genres a row may name, from scripts/lib/book-facts.mjs; the
+       build sets the apostrophe curly (src/assets/js/util/typeset.js). */
+    const ones = GENRES.map(([, , one]) => one.replace(/'/g, "['’]")).join("|");
+    chk(new RegExp(` · (${ones}) · \\d+k characters$`).test(got.text),
       "H2 it names the genre, in sentence case, and the length", got.text);
     chk(got.badges === 0 && got.tr === "none", "H3 no badge, no capitals", `${got.badges} badges, ${got.tr}`);
     chk(/Inter/i.test(got.family) && got.size >= 11, "H4 Inter, at least 11px", `${got.family.split(",")[0]} ${got.size}px`);

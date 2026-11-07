@@ -193,7 +193,13 @@ export function typeable(s) {
   let k = 0;
   /* A straight quote the source left (two in all the books) is set
      curly like the rest. */
-  return smartQuotes(flatten(t).replace(/[\uE000-\uF8FF]/g, () => kept[k++] || ""));
+  /* An ellipsis set with spaces (". . .", Mina Loy's, Babbage's) is
+     typed "...", the one form the site uses (check-typed-text). */
+  return smartQuotes(flatten(t).replace(/[\uE000-\uF8FF]/g, () => kept[k++] || ""))
+    .replace(/(?<!\. )\. \. \.(?! \.)/g, "...")
+    // A dash the source spelled with two hyphens ("C-stlew--d" in Esmond)
+    // is set as the em dash it is.
+    .replace(/(?<=\S)--(?=\S)/g, "\u2014");
 }
 
 /* ── Turning markup into paragraphs ──────────────────────────────────── */

@@ -88,6 +88,16 @@ Two phase-1 books changed with these rules: King Lear (a letter's signature now 
 
 Books whose text is well under Standard Ebooks' own count were read and are right: their editions carry long front or back matter we leave out, as the readiness rules allow (Shaw's prefaces, the commentary in The Art of War and the Tao Te Ching, the answers at the back of A Tangled Tale).
 
+## Phase 2, measured: the whole library built
+
+On branch task/standard-ebooks after merging task/wave6 (now main, with the short stories) and task/style-review (the owner's typography), with every book imported again under the style rule (commit eb57398):
+
+- **Files:** 18,479 in the full build, against Cloudflare Pages' 20,000 on the free plan; 5,544 of them link-preview cards, 6,891 the books' and stories' outlines and parts, 1,576 the library's pages. That leaves about 1,500 files of room: Standard Ebooks releases about 15 books a month, a few files each, so years; raising `PART_BYTES` from 256 KB to 1 MB would win back about 1,500 more if it is ever needed. No paid plan is needed.
+- **Build:** 586 seconds by the clock, 1,510 seconds of processor time, at a load of 9.6 on four processors; Cloudflare allows 20 minutes. The build's memory peaked at 1.9 GB.
+- **Output:** 1.5 GB in `_site`.
+- **Books:** 1,580 in the library, 1,560 on the site: 1,552 from Standard Ebooks (155,046,830 words of source, 8 not in the books) and 28 from Project Gutenberg, 20 of them still drafts.
+- **Two slugs** the short stories already had were given to books: the-alchemist-jonson and the-red-room-strindberg; the gate refuses a clash now.
+
 ## Phase 2, the plan: the other 1,302 books
 
 Held until the coordinator says to start. Everything here was measured or sourced in the sections above; the order matters, because the build has to change before the books arrive.

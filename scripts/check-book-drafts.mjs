@@ -134,8 +134,10 @@ if (!existsSync(join(SITE, "library"))) {
     const b = readBook(s);
     const h1 = (html.match(/<h1[^>]*book-header__title[^>]*>([^<]*)</) || [])[1] || "";
     // A verse paragraph's lines are set with <br> (library-detail.njk).
-    const first = b.chapters[0].paragraphs[0].text.replace(/\n/g, "<br>");
-    return !(h1 === esc(b.title) || h1 === b.title) || !(html.includes(esc(b.chapters[0].paragraphs[0].text).replace(/\n/g, "<br>").slice(0, 80)) || html.includes(first.slice(0, 80)));
+    /* The page sets the text for reading (util/typeset.js readingForm). */
+    const set = readingForm(b.chapters[0].paragraphs[0].text);
+    const first = set.replace(/\n/g, "<br>");
+    return !(h1 === esc(b.title) || h1 === b.title) || !(html.includes(esc(set).replace(/\n/g, "<br>").slice(0, 80)) || html.includes(first.slice(0, 80)));
   });
   chk(wrongPage.length === 0, "every book's page carries its title and its first paragraph", some(wrongPage));
   const cards = existsSync(join(SITE, "og/book")) ? readdirSync(join(SITE, "og/book")).filter((f) => f.endsWith(".png")) : [];
@@ -144,7 +146,8 @@ if (!existsSync(join(SITE, "library"))) {
 
   /* The counts shown are the books on the site. */
   const text = (p) => readFileSync(join(SITE, p), "utf8").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
-  const libCount = (text("library/index.html").match(/(\d+) books/) || [])[1];
+  // "1,560 books": the count is written with a thousands comma.
+  const libCount = ((text("library/index.html").match(/([\d,]+) books/) || [])[1] || "").replace(/,/g, "");
   chk(Number(libCount) === LIVE.length, "/library/ says how many books it lists", `${libCount} vs ${LIVE.length}`);
   /* A hundred books to a page: /library/, then /library/page/2/ and on. */
   const listPages = ["library/index.html", ...(existsSync(join(SITE, "library/page")) ? readdirSync(join(SITE, "library/page")).map((n) => `library/page/${n}/index.html`) : [])];
