@@ -28,6 +28,54 @@ The owner decided on 7 November 2026 to take all 1,541 books, to use the Standar
 - import the other 1,302 books and check them: 3 to 5 days, most of it waiting on a polite download pace and reading the checks;
 - the update script: 1 day.
 
+## Phase 1, done: every book we had, from their edition
+
+Done on branch task/standard-ebooks, 7 November 2026, after the owner's decision (take everything, always use their edition where they have our book, credit them, keep the silent clearing of marks). Phase 2, the other 1,302 books, is held until the coordinator says to start it; its plan is the next section.
+
+**What came in.** 246 books are now the Standard Ebooks editions, 27.9 million words of source in 10,742 chapters and 677,893 paragraphs:
+
+- 225 of our books that are the same work there, drafts and ready books alike (Emma, Hamlet, War and Peace, Ulysses, every play and every book of verse they have);
+- 12 works we had alone that they publish inside a collection, taken out of it so the book stays the one we had: Bartleby and Billy Budd (Melville's Short Fiction), Common Sense (Paine's Essays), Civil Disobedience (Thoreau's Essays), the Apology and the Republic (Plato's Dialogues, Jowett's introductions left out as before), Heart of Darkness and Typhoon (Conrad), The Legend of Sleepy Hollow (The Sketch Book), The Call of Cthulhu (Lovecraft), Taras Bulba (Gogol), and The Man in the Iron Mask (Part III of The Vicomte de Bragelonne);
+- 3 of our story collections replaced by their fuller ones: Poe's Short Fiction for Tales of Mystery and Imagination, Gogol's Short Fiction for The Overcoat and Other Stories, Wells's Short Fiction for The Country of the Blind;
+- the Greek plays as they publish them, one to a book: Oedipus Rex (in place of our Oedipus Trilogy, at its address oedipus-rex), Antigone and Oedipus at Colonus, and Agamemnon, The Libation Bearers and The Eumenides. The Oresteia's file held Agamemnon alone, so /library/oresteia/ now leads to /library/agamemnon/; turn-of-screw, a second copy of turn-of-the-screw, leads there.
+
+The library has 274 books. 28 Standard Ebooks does not have stay Project Gutenberg texts; their em dashes, which our ingest had made "-", are now "--" like the rest (`scripts/fix-book-dashes.mjs`, changed in place, paragraph counts untouched, so their marks stay). Of the 198 drafts, 20 remain, all books Standard Ebooks does not have; Metamorphosis among them for a second reason: Project Gutenberg marks David Wyllie's translation "Copyrighted" (https://www.gutenberg.org/ebooks/5200), so it is not a public-domain text, and Standard Ebooks has no public-domain translation of it.
+
+**Every word checked.** `scripts/import-standard-ebooks.mjs` reads each repository's body matter twice: once into our book, and once on its own, every text node less headings and note markers. The two word lists are walked side by side. A book with more than 1 word in 2,000 missing or added is refused. All 246 passed: 0 words missing in all, and 10 added (a speaker's name set before each of several lines spoken together, which the source writes once, and a "x" for a times sign). Each book's source block holds the counts and a fingerprint of its words, which `npm run standard-ebooks` checks.
+
+**What the import does with their markup**, beyond the pilot: a persona cell naming several speakers over as many rows gives each row its speaker (Shaw's people speaking together); a sung strophe keeps its label ("Strophe 1") on a line of its own; a table keeps its caption (the Bishop's household accounts in Les Miserables); a chapter titled "Stave I: Marley's Ghost" is titled "Marley's Ghost", as the library had it; superscript and subscript figures, vulgar fractions, guillemets, the figure dash and the horizontal bar are made typeable. Seven symbols stay as content and are pinned in the typeable census: Twain's upside-down type in the Camelot newspaper, Sterne's and Dickens's pointing hand, a square root, a Greek semicolon, and the mark that ends Ithaca. Standard Ebooks sets the Dancing Men's cipher as pictures, and pictures are not typed, so that story now reads "the following" with nothing after it. 
+
+**The site.**
+- Pages are cut by length (`pageStarts` in `engine/book-structure.js`): a page takes whole paragraphs until it costs 2,000, a paragraph costing its length but each line at least 60. A prose page is four or five paragraphs; Hamlet's first page went from 216 characters to 1,366. The outline carries each chapter's page starts, so the book page, the reader, the practice page and its first paint agree. A text of your own still has six paragraphs to a page.
+- A stanza's lines sit close together on the practice page, with the gap between stanzas (`tt-paragraph--joined`), and show as lines on the book page and in the reader.
+- Every book page names its source: "Translated by Constance Garnett. Text from the Standard Ebooks edition, which its makers dedicate to the public domain.", with the link, and "of Dialogues" for a work taken from a collection; a Gutenberg book says "Text from Project Gutenberg." /license/, the library's description, the human site map and THIRD-PARTY-NOTICES.md credit them, and /license/ links their donation page.
+- Saved marks in a book whose chapters or paragraph counts changed are cleared when its page opens, silently, by the existing rule.
+
+**Updates.** `node scripts/sync-standard-ebooks.mjs check` asks each repository for its latest commit (one `git ls-remote` each, a second apart) and lists the books whose edition moved on, then reads the open new-releases feed for books we lack. `fetch --sources <dir> --changed` clones those again, text only, a pause between; `import --sources <dir> <slug ...>` brings them in, checked. Monthly is plenty.
+
+**Measured.** An OG_SKIP build takes 1 minute 56 seconds here and writes 7,550 files; a full build, link-preview cards included, takes 7 minutes (420 seconds) and writes 11,191 files, 3,641 of them cards (`npm run standard-ebooks -- --build`), against Cloudflare's 20 minutes and 20,000 files. The book JSON is 177 MB, compact, where the Gutenberg JSON was 187 MB indented.
+
+**Gates passed:** standard-ebooks (new), book-reader, book-chapters, book-drafts, resume-spot, read-mode, typeable-census, search, content-style, voice, offline, css-split, and on the full build og-images, og-meta, og-render and item-pages.
+
+## Phase 2, the plan: the other 1,302 books
+
+Held until the coordinator says to start. Everything here was measured or sourced in the sections above; the order matters, because the build has to change before the books arrive.
+
+1. **Build changes first, measured on today's 274 books.**
+   - `src/_data/books.js` keeps, for each book, its outline (title, author, chapter titles, paragraph counts, page starts) and the first chapter's opening pages, not the whole text. `library-detail.njk` needs only those (`bookShellJson`); the text is read once by `scripts/lib/book-parts.mjs` from the files. Today the build peaks at 1.4 GB holding 187 MB of book text; 940 MB held whole could run it out of memory.
+   - Larger parts in `book-parts.mjs` (`PART_BYTES` 256 KB, or 1 MB), and no second whole copy of each book under `/data/books/<slug>.json` if the book page and the share renderer can read the parts instead (they read the whole file today). Estimated files for all 1,541 books: 27,200 as built today, 17,500 with 256 KB parts, 14,900 with 1 MB parts; the free plan allows 20,000.
+   - The library list a page at a time (about 800 KB as one page otherwise), with its search and filters still reading `/data/library.json` for every book.
+   - Year and genre for every book from their metadata: `schema:genre` (Fiction, Drama, Poetry, Shorts, Nonfiction ...) mapped onto the library's genres, and the year from each colophon ("was published in 1815"), with `src/_data/bookMeta.js` kept for the curated years it already has.
+2. **Slugs for the new books**: the title part of their address (`the-red-house-mystery`), with the author's surname added where two books share a title, and checked against the existing 274 and the retired ones.
+3. **The collections we already took one work from** (Melville's, Conrad's, Thoreau's and Paine's, Plato's Dialogues, The Sketch Book, Lovecraft's): import each whole as a book of its own too; the single works keep their pages.
+4. **Fetch at a polite pace**: `fetch-se` style, one sparse clone at a time with two seconds between, about 1,302 clones and two hours, into a scratch folder outside the repository. Measured: Emma's clone is 1.8 MB, Hamlet's 0.8 MB.
+5. **Import and check**: `sync-standard-ebooks.mjs import` with the map extended to the new slugs. Every book through the word check; a refused book is looked at, its markup handled, and imported again. Read the outline of a sample, and every book whose first chapter is tiny or whose chapter count is 1 or over 300.
+6. **Census and filters**: run the typeable census and pin or map what new symbols arrive; run the content and word-filter gates (the word filter never touches books, by rule).
+7. **Measure and gate**: a full build with cards, `npm run standard-ebooks -- --build`, under 20,000 files and 20 minutes; then book-reader, book-chapters, book-drafts, item-pages, resume-spot, read-mode, typeable-census, search, content-style, voice, offline, css-split, og-images, og-meta, og-render.
+8. **Credit copy**: the library description says "most in the proofread editions of Standard Ebooks", which stays true; the count on the FAQ is computed. Nothing else to change.
+
+**Costs, as measured** (also in "Costs of taking everything" above): no money if the file count stays under 20,000; the repository grows by about 290 MB packed (eight books' JSON packed to 31%); the full build from 7 minutes today (measured) to an expected 15 or so with 1,300 more pages and cards, inside 20 but close enough that the build changes in step 1 must come first; 3 to 5 days for the build changes and the list, 3 to 5 for the import and its checks.
+
 ## 1. Rights, terms and the polite way in
 
 ### Their work: CC0
@@ -209,7 +257,10 @@ In the browser (`GT_SE_PILOT=1 OG_SKIP=1 npm run build`, served on port 8783, Ch
 
 Screenshots are in the session's scratchpad, `shots-standard-ebooks/`: each book's page before and after typing, the practice page part way and at the results, and Hamlet's Act III, Scene I.
 
-### Behind a flag
+### Behind a flag (until phase 1)
+
+This was the pilot's state on 7 November 2026, before the owner's decision. Phase 1 removed the flag and the pilot folder: the books are in `src/data/books/` now.
+
 
 Nothing new goes live if this branch is merged:
 

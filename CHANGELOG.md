@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## The library in the editions of Standard Ebooks (2026-11-07)
+
+- 246 books now read from the proofread editions of Standard Ebooks, a volunteer project that dedicates its work to the public domain. They are 240 of the library's books and six Greek plays: the three Oedipus plays and the three plays of the Oresteia are a book each. Each book's page says where its text comes from, with its translator, and /license/ credits them.
+- Of the 198 books that were held back, 20 still are, books Standard Ebooks does not have. The rest are back: their openings, their chapters and their titles are the books' own again, plays have one entry per scene with a line for each speech, and verse keeps its lines and stanzas, on the book page, in the reader and on the practice page.
+- A page is cut by length now, not six paragraphs, so a page of a play or of a poem is about as long as a page of prose.
+- An em dash is typed "--" in every book, the older ones too.
+- The Oresteia's old address leads to Agamemnon. Typed marks saved in a book whose chapters changed are cleared, as they always have been when a book is split again.
+- Metamorphosis stays held back: its translation is not in the public domain.
+
 ## Test modifiers (2026-11-07)
 
 - Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* Turn one Standard Ebooks source repository into a library book.
 
-   The owner asked on 7 November 2026 to "look into grabbing all ebooks"
-   from Standard Ebooks (standardebooks.org). This is the pilot: it reads
-   one book's source, as cloned from github.com/standardebooks/<repo>,
-   and writes the same JSON shape scripts/ingest-books.mjs writes from a
-   Project Gutenberg text file, plus a "source" block that credits
-   Standard Ebooks. notes/standard-ebooks.md has the research behind it.
+   The owner decided on 7 November 2026 to read every book Standard Ebooks
+   (standardebooks.org) has from their edition. This reads one book's
+   source, as cloned from github.com/standardebooks/<repo>, and makes the
+   same JSON shape scripts/ingest-books.mjs makes from a Project Gutenberg
+   text file, plus a "source" block that credits Standard Ebooks and holds
+   the word check. notes/standard-ebooks.md has the research and the terms;
+   scripts/sync-standard-ebooks.mjs runs this over the whole library.
 
    Usage (the clone fetches only the text, about 1 MB instead of the
    50 MB a full clone of a book with cover art can be):
@@ -14,16 +15,18 @@
        https://github.com/standardebooks/jane-austen_emma <dir>
      git -C <dir> sparse-checkout set --no-cone /src/epub/content.opf /src/epub/toc.xhtml '/src/epub/text/*'
      git -C <dir> checkout
-     node scripts/import-standard-ebooks.mjs <dir> [--slug emma] [--out pilot/standard-ebooks]
+     node scripts/import-standard-ebooks.mjs <dir> --slug emma --out <dir for the JSON>
+         [--only bartleby.xhtml]   one work out of a collection
+         [--title "..."]           the title to show
+
+   As a module (other scripts use it; keep these exports steady):
+     importBook(dir, { slug, only, title, author })  -> book
+     importChecked(dir, opts) -> { book, audit, ok }  (refused if more than
+                                 1 word in 2,000 differs from the source)
+     writeBook(book, outDir), typeable(text), auditBook, bookWords, wordHash
 
    The clone is data, never code: this script reads its files and runs
    nothing from it.
-
-   Nothing it writes reaches the site by default. The output goes to
-   pilot/standard-ebooks/, outside src/, and only a build run with
-   GT_SE_PILOT=1 reads it (src/_data/books.js and the book-parts step in
-   eleventy.config.js), where it stands in for the library book of the
-   same slug. Cloudflare Pages never sets that variable.
 
    WHAT IT READS
      src/epub/content.opf  title, author, translator, genre, word count,
@@ -593,12 +596,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
   const slug = opt("--slug");
-  const out = opt("--out") || "pilot/standard-ebooks";
+  const out = opt("--out");
   const only = opt("--only");
   const title = opt("--title");
   const dir = args[0];
-  if (!dir || !fs.existsSync(path.join(dir, "src/epub/content.opf"))) {
-    console.error("Give the folder of a cloned Standard Ebooks repository: node scripts/import-standard-ebooks.mjs <dir> [--slug <slug>] [--only <file.xhtml[#id]>,...] [--title <title>] [--out <dir>]");
+  if (!dir || !out || !fs.existsSync(path.join(dir, "src/epub/content.opf"))) {
+    console.error("Give the folder of a cloned Standard Ebooks repository: node scripts/import-standard-ebooks.mjs <dir> --out <dir> [--slug <slug>] [--only <file.xhtml[#id]>,...] [--title <title>]");
     process.exit(1);
   }
   const { book, audit, ok, limit } = importChecked(dir, { slug, only: only ? only.split(",") : undefined, title });
@@ -608,5 +611,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const r of audit.missing.slice(0, 5)) console.log(`  missing: ${r.slice(0, 120)}`);
   for (const r of audit.extra.slice(0, 5)) console.log(`  extra:   ${r.slice(0, 120)}`);
   if (!ok) { console.error(`  refused: more than ${limit} words differ from the source`); process.exit(2); }
-  console.log(`  wrote ${writeBook(book, out, { pretty: out.startsWith("pilot") })}`);
+  console.log(`  wrote ${writeBook(book, out)}`);
 }
