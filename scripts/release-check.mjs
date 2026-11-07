@@ -10,7 +10,7 @@
  *   npm run release-check -- --changed=HEAD~3   ...differ from another ref
  *
  * Options:
- *   --jobs=N        browser gates at once (default 4 on 4 cores; node-only
+ *   --jobs=N        browser gates at once (default 6 on 4 cores; node-only
  *                   gates run beside them, two at a time)
  *   --only=a,b      just these gates (builds and servers as needed)
  *   --skip=a,b      leave these out (reported as skipped)
@@ -98,7 +98,7 @@ if (opt("help")) {
 const CHANGED = opt("changed");
 const RELEASE = !CHANGED && !opt("only");
 const CORES = availableParallelism();
-const JOBS = Math.max(1, Number(opt("jobs")) || Math.max(2, CORES));
+const JOBS = Math.max(1, Number(opt("jobs")) || Math.max(2, Math.round(CORES * 1.5)));
 const NODE_JOBS = 2;
 const NO_BUILD = !!opt("no-build");
 const list = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
@@ -262,11 +262,8 @@ function cleanup() {
   children.clear();
   for (const s of servers.splice(0)) { try { process.kill(-s.pid, "SIGTERM"); } catch {} }
   rmSync(PIDS, { force: true });
+  try { if (readFileSync(join(STATE, "lock"), "utf8") === String(process.pid)) rmSync(join(STATE, "lock"), { force: true }); } catch {}
 }
-process.on("SIGINT", () => { console.log("\nrelease-check: stopped."); cleanup(); process.exit(130); });
-process.on("exit", cleanup);
-process.on("uncaughtException", (e) => { console.error(e); cleanup(); process.exit(1); });
-process.on("SIGTERM", () => { cleanup(); process.exit(143); });
 
 /* ── the accounts-on copy of the tree ─────────────────────────────── */
 /* A plain copy (not links: the build deletes files in its own tree), kept
@@ -350,9 +347,6 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
 }
 
 /* ── main ─────────────────────────────────────────────────────────── */
-mkdirSync(LOGS, { recursive: true });
-for (const f of readdirSync(LOGS)) rmSync(join(LOGS, f), { force: true });
-stopOldServers();
 
 let selected;
 let reasons = new Map();
@@ -395,6 +389,23 @@ const est = (g) => last[g] ?? seed[g] ?? 20;
 
 console.log(`release-check: ${RELEASE ? "release run" : CHANGED ? "changed-only run" : "chosen gates"}, ${selected.length} gates, ` +
   `${JOBS} browser gates at a time on ${CORES} cores, ports ${PORT_LO}-${PORT_HI}`);
+
+/* One run per tree at a time: a second would clear the first one's logs
+   and stop its servers. */
+const LOCK = join(STATE, "lock");
+mkdirSync(STATE, { recursive: true });
+try {
+  const holder = Number(readFileSync(LOCK, "utf8"));
+  if (holder && holder !== process.pid) { process.kill(holder, 0); console.error(`release-check: another run (pid ${holder}) is using this tree. Wait for it, or stop it.`); process.exit(2); }
+} catch { /* no lock, or its process is gone */ }
+writeFileSync(LOCK, String(process.pid));
+process.on("SIGINT", () => { console.log("\nrelease-check: stopped."); cleanup(); process.exit(130); });
+process.on("exit", cleanup);
+process.on("uncaughtException", (e) => { console.error(e); cleanup(); process.exit(1); });
+process.on("SIGTERM", () => { cleanup(); process.exit(143); });
+mkdirSync(LOGS, { recursive: true });
+for (const f of readdirSync(LOGS)) rmSync(join(LOGS, f), { force: true });
+stopOldServers();
 
 const results = [];
 let failedEarly = null;
