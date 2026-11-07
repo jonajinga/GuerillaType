@@ -46,8 +46,11 @@ const few = (a, n = 8) => a.slice(0, n).join(", ") + (a.length > n ? ` (+${a.len
 const f = await mod("src/assets/js/engine/wordfilter.js");
 const { BLOCKED_BY_LANG, langOf } = await mod("src/assets/js/engine/wordfilter-langs.js");
 
-/* Names that contain a blocked word and are not one. */
-const NAMES = [/\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g];
+/* Names that contain a blocked word and are not one. Of Human Bondage
+   is Maugham's novel (1915), named by its slug in src/_data/bookDrafts.js;
+   the filter never touches a public-domain book, and "bondage" joined
+   the blocked words with the new English lists. */
+const NAMES = [/\bMoby[- ]Dick\b/gi, /\bPhilip K\. Dick\b/g, /\bof[- ]human[- ]bondage\b/gi];
 const unname = (t) => NAMES.reduce((s, re) => s.replace(re, " "), String(t));
 
 console.log("\nA. whole words only, by language");
