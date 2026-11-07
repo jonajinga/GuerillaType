@@ -14,6 +14,15 @@
                                      paragraphs of chapters first,
                                      first+1, ... as plain strings
 
+   A book whose text fits in one part (about half of the books and
+   stories) has no 0.json: its outline carries that part as `text`, the
+   same { first, chapters }. Every reader fetches the outline and then a
+   part anyway, so this saves a request, and a file each under Cloudflare
+   Pages' 20,000 (notes/standard-ebooks.md, "Wave 8: the file count").
+   Every reader (practice-boot.js, read-boot.js, book-reader.njk, the
+   practice page's early scripts, lib/og/resolve.js) takes part 0 from
+   `text` when the outline has it.
+
    A part holds whole chapters, about PART_BYTES of text at most (one
    chapter bigger than that has a part to itself), so the first page of
    any chapter costs the outline and one part: a few kilobytes and up to
@@ -85,10 +94,10 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
     if (typeof book.home === "string" && book.home) index.home = book.home;
     if (book.kind === "story") index.kind = "story";
     let cur = null, curBytes = 0, k = -1;
+    const written = [];
     const flush = () => {
       if (!cur) return;
-      fs.writeFileSync(path.join(dir, `${k}.json`), JSON.stringify(cur));
-      parts++;
+      written.push({ k, part: cur });
     };
     book.chapters.forEach((c, ci) => {
       const paras = Array.isArray(c.paragraphs) ? c.paragraphs : [];
@@ -118,6 +127,15 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
       index.chapters.push(entry);
     });
     flush();
+    /* One part: it rides in the outline. More: each its own file. */
+    if (written.length === 1) index.text = written[0].part;
+    else for (const w of written) fs.writeFileSync(path.join(dir, `${w.k}.json`), JSON.stringify(w.part));
+    parts += written.length;
+    /* Eleventy never deletes old output: a part an earlier build wrote
+       that this one did not (a 0.json now in the outline, or a part
+       past the book's end) would ship as a stray file. */
+    const keep = new Set(written.length === 1 ? [] : written.map((w) => `${w.k}.json`));
+    for (const f of fs.readdirSync(dir)) if (/^\d+\.json$/.test(f) && !keep.has(f)) fs.rmSync(path.join(dir, f), { force: true });
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(index));
     books++;
   }

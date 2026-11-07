@@ -115,6 +115,9 @@ if (!B) {
      in eleventy.config.js). It asked for 100,000 until the books held
      back on 2 November 2026 took every first chapter that long. */
   const long = live.find((b) => b.chapters[0].paragraphs.reduce((n, p) => n + p.text.length, 0) > 45000);
+  /* The part files a reader fetches for these parts: a book in one part
+     carries it in its outline as `text` (scripts/lib/book-parts.mjs). */
+  const partFiles = (index, ks) => [...new Set(ks)].filter((k) => !(k === 0 && index.text));
   const browser = await chromium.launch();
   const errors = [];
   async function open(slug, hash = "", opts = {}) {
@@ -150,11 +153,12 @@ if (!B) {
     // The site ships a book as its outline and parts (scripts/lib/book-parts.mjs).
     const wholeIndex = JSON.parse(readFileSync(join(SITE, "data", "books", whole.slug, "index.json"), "utf8"));
     const part1 = wholeIndex.chapters[1].part;
-    chk(fetched.length === 2 && fetched[0].endsWith(`/data/books/${whole.slug}/index.json`) && fetched[1].endsWith(`/data/books/${whole.slug}/${part1}.json`), "the book's outline and the part that holds the chapter were fetched, and nothing else", fetched.join(", "));
+    const want1 = [`/data/books/${whole.slug}/index.json`, ...partFiles(wholeIndex, [part1]).map((k) => `/data/books/${whole.slug}/${k}.json`)];
+    chk(fetched.length === want1.length && want1.every((w, i) => fetched[i].endsWith(w)), "the book's outline and the part that holds the chapter were fetched, and nothing else", fetched.join(", "));
     await page.click("#book-next-page");
     await page.selectOption("#book-chapter-select", "3");
     await page.waitForTimeout(200);
-    const parts3 = new Set([part1, wholeIndex.chapters[3].part]).size;
+    const parts3 = partFiles(wholeIndex, [part1, wholeIndex.chapters[3].part]).length;
     chk(same(await shown(page), texts(whole, 3, 0)) && fetched.length === 1 + parts3, "and a later chapter costs at most its own part", String(fetched.length));
     await ctx.close();
   }
@@ -169,7 +173,8 @@ if (!B) {
     chk(fetched.length === 0 && same(await shown(page), texts(long, 0, held - 1)), "its last held page shows with no fetch", String(fetched.length));
     await page.click("#book-next-page");
     await page.waitForFunction(() => document.querySelectorAll("#book-page-content .book-reader__para").length > 0, null, { timeout: 8000 }).catch(() => {});
-    chk(fetched.length === 2 && same(await shown(page), texts(long, 0, held)), "the page after it fetches the outline and the chapter's part, and shows the right text", String(fetched.length));
+    const longIndex = JSON.parse(readFileSync(join(SITE, "data", "books", long.slug, "index.json"), "utf8"));
+    chk(fetched.length === 1 + partFiles(longIndex, [longIndex.chapters[0].part]).length && same(await shown(page), texts(long, 0, held)), "the page after it fetches the outline and the chapter's part, and shows the right text", String(fetched.length));
     await ctx.close();
   }
 

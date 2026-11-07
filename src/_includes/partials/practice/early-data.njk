@@ -44,7 +44,8 @@
       var base = "/data/books/" + encodeURIComponent(book) + "/", ch = parseInt(q.get("ch"), 10);
       get(base + "index.json").then(function (b) {
         var info = b.chapters[ch >= 0 && b.chapters[ch] ? ch : 0];
-        if (info) get(base + info.part + ".json");
+        /* A book in one part has it in the outline (book-parts.mjs). */
+        if (info && !(info.part === 0 && b.text)) get(base + info.part + ".json");
       }).catch(function () {});
     }
     else if (m === "quote" || (!m && !deep && saved.m === "quote")) f.push("/data/quotes.json");

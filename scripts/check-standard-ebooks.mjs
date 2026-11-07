@@ -18,7 +18,9 @@
         check runs again against the sources themselves.
      C. The built site (needs a build in _site): each book's page names
         its edition, with the link; /license/ credits Standard Ebooks;
-        the deployment is under Cloudflare Pages' 20,000 files; and with
+        the deployment is under 19,500 files, 500 under Cloudflare Pages'
+        20,000, counting the link-preview cards a build without them
+        would have drawn (as scripts/gen-og-images.mjs lists them); and with
         --build this script runs the full build itself and holds it under
         Cloudflare's 20 minutes (https://developers.cloudflare.com/pages/platform/limits/).
 
@@ -37,6 +39,11 @@ const BOOKS = "src/data/books";
 const SITE = "_site";
 const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS, `${slug}.json`), "utf8")); } catch { return null; } };
 const FILE_LIMIT = 20000;
+/* What this gate allows: 500 under Cloudflare's 20,000, about half a
+   year of new Standard Ebooks releases at a few files a book, so the
+   gate fails while there is still room to act (notes/standard-ebooks.md,
+   "Wave 8: the file count"). */
+const FILE_BUDGET = 19500;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;
 
 let buildMs = null, buildCpu = null, load = null;
@@ -150,11 +157,23 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
     "the library lists every book once, a hundred to a page", `${listed.length} rows on ${listPages.length} pages for ${liveAll.length} books`);
   const lic = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(lic.includes("https://standardebooks.org/") && /CC0 1\.0 Universal Public Domain Dedication/.test(lic), "/license/ credits Standard Ebooks and their dedication");
+  /* The cards the full build draws, listed as scripts/gen-og-images.mjs
+     lists them, so a build made without them (OG_SKIP=1) is counted as
+     Cloudflare would count the real one. */
+  const ids = (f) => { try { return JSON.parse(fs.readFileSync(path.join("src/data", f), "utf8")).filter((x) => x && x.id).length; } catch { return 0; } };
+  const mods = async (n) => { const m = await import(path.resolve(`src/_data/${n}.js`)); const v = typeof m.default === "function" ? await m.default() : m.default; return v.filter((x) => x && x.id != null).length; };
+  const { BAND_IDS } = await import(path.resolve("lib/og/labels.js"));
+  const storyCards = fs.existsSync("src/data/stories") ? fs.readdirSync("src/data/stories").filter((f) => f.endsWith(".json")).length : 0;
+  const expectedCards = ids("quotes.json") + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards
+    + (await mods("lessons")) + (await mods("challenges")) + (await mods("drills")) + BAND_IDS.length * 202;
   let files = 0;
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) walk(path.join(d, e.name)); else files++; } };
   walk(SITE);
   const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => f.endsWith(".png")).length : 0;
-  chk(files < FILE_LIMIT, `the deployment is under Cloudflare Pages' ${FILE_LIMIT.toLocaleString()} files`, `${files.toLocaleString()} files, ${cards.toLocaleString()} of them link-preview cards${cards ? "" : " (none in this build: build without OG_SKIP for the true count)"}`);
+  const counted = files - cards + expectedCards;
+  if (cards) chk(cards === expectedCards, "the link-preview cards are the ones the build lists", `${cards.toLocaleString()} drawn, ${expectedCards.toLocaleString()} listed`);
+  chk(counted < FILE_BUDGET, `the deployment is under ${FILE_BUDGET.toLocaleString()} files, ${(FILE_LIMIT - FILE_BUDGET).toLocaleString()} under Cloudflare Pages' ${FILE_LIMIT.toLocaleString()}`,
+    `${counted.toLocaleString()} files, ${expectedCards.toLocaleString()} of them link-preview cards${cards ? "" : " (not in this build, counted from the list)"}; ${(FILE_LIMIT - counted).toLocaleString()} to spare`);
   if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds by the clock here, ${buildCpu} seconds of processor time${load ? `, load ${load} on ${os.cpus().length} processors` : ""}`);
   else console.log("    (build time not measured: pass --build to run and time the full build)");
 }

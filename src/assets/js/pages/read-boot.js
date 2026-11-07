@@ -60,6 +60,8 @@ async function openBook(slug) {
   const load = async (ch) => {
     const c = chapters[ch];
     if (!c) return [];
+    /* A book in one part carries it in its outline (book-parts.mjs). */
+    if (!parts.has(c.part) && c.part === 0 && index.text && Array.isArray(index.text.chapters)) parts.set(0, Promise.resolve(index.text));
     if (!parts.has(c.part)) parts.set(c.part, json(`${base}${c.part}.json`).catch((e) => { parts.delete(c.part); throw e; }));
     const part = await parts.get(c.part);
     const raw = part.chapters[ch - part.first] || [];

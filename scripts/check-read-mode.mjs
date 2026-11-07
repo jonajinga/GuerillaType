@@ -208,7 +208,8 @@ console.log("\nB. the reader's paragraphs start where the practice page cuts");
     && !!ownMoral && !/Moral/.test(bl(ownMoral)),
     "the reader's byline credits a borrowed or written moral, and says nothing of the text's own", JSON.stringify([bl(lentMoral), bl(writtenMoral), bl(ownMoral)]));
   const index = JSON.parse(readFileSync(resolve("_site/data/books/alice-in-wonderland/index.json"), "utf8"));
-  const part = JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
+  // A book in one part carries it in its outline (scripts/lib/book-parts.mjs).
+  const part = index.chapters[0].part === 0 && index.text ? index.text : JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
   const texts = part.chapters[0 - part.first].map((x) => (typeof x === "string" ? x : x.text));
   const cp = chapterParas(texts, "alice-in-wonderland");
   const badBook = [];

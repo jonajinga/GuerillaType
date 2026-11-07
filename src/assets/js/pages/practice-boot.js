@@ -276,6 +276,8 @@ async function loadLibraryBook(slug, ch) {
     const book = {
       slug, title: index.title, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
       chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
+      /* A book in one part carries it in its outline (book-parts.mjs). */
+      _text: index.text && Array.isArray(index.text.chapters) ? index.text : null,
     };
     const at = ch != null && book.chapters[ch] ? ch : 0;
     if (book.chapters[at] && !(await loadBookPart(book, at))) throw new Error("part");
@@ -290,7 +292,7 @@ async function loadBookPart(book, ch) {
   if (Array.isArray(c.paragraphs)) return true;
   if (!book._base || c.part == null) return false;
   try {
-    const part = await fetchJson(`${book._base}${c.part}.json`);
+    const part = c.part === 0 && book._text ? book._text : await fetchJson(`${book._base}${c.part}.json`);
     part.chapters.forEach((paras, i) => {
       const into = book.chapters[part.first + i];
       if (into && !Array.isArray(into.paragraphs)) {

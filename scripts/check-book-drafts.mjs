@@ -118,8 +118,11 @@ if (!existsSync(join(SITE, "library"))) {
     if (existsSync(join(SITE, "data/books", `${s}.json`))) { broken.push(`${s}: a whole file`); continue; }
     const outline = join(SITE, "data/books", s, "index.json");
     if (!existsSync(outline)) { broken.push(`${s}: outline`); continue; }
-    const parts = [...new Set(JSON.parse(readFileSync(outline, "utf8")).chapters.map((c) => c.part))];
-    const missing = parts.filter((k) => !existsSync(join(SITE, "data/books", s, `${k}.json`)));
+    const ix = JSON.parse(readFileSync(outline, "utf8"));
+    const parts = [...new Set(ix.chapters.map((c) => c.part))];
+    // A book in one part carries it in its outline (scripts/lib/book-parts.mjs).
+    const missing = ix.text ? (parts.length === 1 && parts[0] === 0 && Array.isArray(ix.text.chapters) && ix.text.chapters.length === ix.chapters.length && !existsSync(join(SITE, "data/books", s, "0.json")) ? [] : ["0 (in the outline, and wrong)"])
+      : parts.filter((k) => !existsSync(join(SITE, "data/books", s, `${k}.json`)));
     if (missing.length) broken.push(`${s}: part ${missing.join(", ")}`);
   }
   chk(broken.length === 0, "every other book has its page, its outline and every part, and no whole file", some(broken));

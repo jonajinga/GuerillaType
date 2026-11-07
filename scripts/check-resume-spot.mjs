@@ -116,7 +116,8 @@ chk(await target() === full, "B. Restart starts the page from the top");
 /* ---------------------------------------------------------------- C */
 console.log("\nC. a paragraph is marked typed only when typed to its end");
 const bookIndex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
-const part = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/${bookIndex.chapters[0].part}.json`), "utf8"));
+// A book in one part carries it in its outline (scripts/lib/book-parts.mjs).
+const part = bookIndex.chapters[0].part === 0 && bookIndex.text ? bookIndex.text : JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/${bookIndex.chapters[0].part}.json`), "utf8"));
 const raw = part.chapters[0 - part.first] || [];
 const paras = raw.map((x, i) => (typeof x === "string" ? { id: "p" + i, text: x } : x));
 const short = paras.find((x) => x.text.length > 20 && x.text.length < 160) || paras[0];

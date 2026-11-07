@@ -161,7 +161,9 @@
       const k = x.chapters[chIx] && x.chapters[chIx].part;
       if (k == null) throw new Error("no such chapter");
       if (!partLoading.has(k)) {
-        partLoading.set(k, getJson(`${BASE}${k}.json`).then((part) => {
+        /* A book in one part carries it in its outline (book-parts.mjs). */
+        const got = k === 0 && x.text && Array.isArray(x.text.chapters) ? Promise.resolve(x.text) : getJson(`${BASE}${k}.json`);
+        partLoading.set(k, got.then((part) => {
           part.chapters.forEach((paras, i) => {
             texts[part.first + i] = paras.map((t, n) => (typeof t === "string" ? { id: `p${n}`, text: t } : t));
           });
