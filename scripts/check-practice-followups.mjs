@@ -40,7 +40,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 
 /* Port from the task id. 8080 is never ours and 8765 is the shared

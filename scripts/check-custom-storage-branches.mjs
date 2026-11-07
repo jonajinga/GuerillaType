@@ -4,7 +4,7 @@
    corpus save path, the pinned-lesson card, and the settings wipe.
 
    Usage: node scripts/check-custom-storage-branches.mjs  (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };

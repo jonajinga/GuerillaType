@@ -1,7 +1,7 @@
 /* Reproduces the reported bug: a multi-segment import must be navigable
    past the first segment, and must remember where you stopped.
    Usage: node scripts/check-custom-segments.mjs  (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };

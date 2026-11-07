@@ -58,7 +58,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { readFileSync, readdirSync, existsSync, statSync, openSync, readSync, closeSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const TASK = "item-pages";
 const PORT = Number(process.env.PORT)

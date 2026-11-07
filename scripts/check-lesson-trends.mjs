@@ -14,7 +14,7 @@
    lessons.
 
    Usage: node scripts/check-lesson-trends.mjs   (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 

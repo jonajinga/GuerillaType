@@ -69,7 +69,7 @@ import { createServer } from "node:http";
 import { readFile, stat, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const PORT = Number(process.env.PORT) || 8782;
 const ROOT = resolve("_site");

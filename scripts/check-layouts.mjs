@@ -28,7 +28,7 @@
      OG_SKIP=1 npm run build
      BASE_URL=http://localhost:8080 node scripts/check-layouts.mjs
      (serve _site at BASE_URL first; SKIP_BROWSER=1 runs the data half) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8080").replace(/\/$/, "");
 

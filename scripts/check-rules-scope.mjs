@@ -163,7 +163,7 @@ if (!B) {
 }
 
 /* ── the browser ────────────────────────────────────────────────────── */
-const { chromium } = await import("playwright");
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errors = [];
 let ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });

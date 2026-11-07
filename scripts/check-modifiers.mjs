@@ -236,7 +236,7 @@ if (!B) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errors = [];
 async function open(path, { viewport = { width: 1280, height: 800 }, reducedMotion = "no-preference", prefs = null, settings = null } = {}) {

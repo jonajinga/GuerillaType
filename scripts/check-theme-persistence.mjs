@@ -14,7 +14,7 @@
    again after Delete and after Reset.
 
    Usage: node scripts/check-theme-persistence.mjs   (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const PROBE = "--bg-0";

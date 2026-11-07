@@ -29,7 +29,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-theme-grid.mjs
    (needs _site served; an OG_SKIP=1 build is fine) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import zlib from "node:zlib";
 
 const B = process.env.BASE_URL || "http://localhost:8765";

@@ -38,7 +38,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 /* The Node-side band table, imported rather than copied. lib/og/labels.js
    is what scripts/gen-og-images.mjs used to NAME the files; if the
    browser's copy in share/share.js disagrees with it, a result links to

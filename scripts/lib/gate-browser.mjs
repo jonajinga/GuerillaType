@@ -1,0 +1,128 @@
+/* The gates' Chromium: Playwright's own, with one change. Every context
+ * it opens answers the site's third-party hosts locally, with an empty
+ * reply, instead of letting the request out.
+ *
+ * Why: the analytics script (cloud.umami.is, which posts to
+ * gateway.umami.is) and the optional typing fonts (fonts.bunny.net)
+ * answer 429 to a busy test machine. Chromium logs each 429 as a console
+ * error, and every gate that holds the console to zero errors then fails
+ * for a reason that has nothing to do with the site. None of these hosts
+ * draws or runs anything a gate checks: the tracker is stubbed where a
+ * gate counts events (window.umami), and the fonts are optional.
+ *
+ * What a gate still sees: the request itself. Playwright fires "request"
+ * and "response" for an answered request, so a gate that asserts no
+ * tracker is loaded, or no third-party request is made, sees exactly what
+ * it saw before. A gate that routes requests itself (page.route or
+ * context.route) turns this off for that page or context, and decides
+ * about these hosts as it always did.
+ *
+ * What changes: nothing else. The HTTP cache stays on (see quietPage).
+ * The two gates that test caching across a deploy, check-upgrade and
+ * check-offline, still import Playwright directly and keep the real
+ * network, so what they measure is exactly a visitor's browser.
+ *
+ * GT_GATE_THIRD_PARTY=live lets these hosts through again, for a run on
+ * a machine whose network they answer.
+ *
+ * Usage, in place of Playwright:  import { chromium } from "./lib/gate-browser.mjs"; */
+import { chromium as playwrightChromium } from "playwright";
+
+export const THIRD_PARTY_HOSTS = new Set([
+  "cloud.umami.is",
+  "gateway.umami.is",
+  "api-gateway.umami.dev",
+  "fonts.bunny.net",
+  "static.cloudflareinsights.com",
+]);
+
+const LIVE = process.env.GT_GATE_THIRD_PARTY === "live";
+
+/* An empty script or stylesheet, and 204 for the rest (the tracker's
+   POST, a font file). Open to every origin, so a cross-origin fetch of
+   it is not a CORS error either. */
+const OPEN = [
+  { name: "access-control-allow-origin", value: "*" },
+  { name: "access-control-allow-headers", value: "*" },
+  { name: "access-control-allow-methods", value: "GET, POST, OPTIONS" },
+];
+const reply = (type) => (type === "Script"
+  ? { responseCode: 200, responseHeaders: [...OPEN, { name: "content-type", value: "text/javascript" }], body: "" }
+  : type === "Stylesheet"
+    ? { responseCode: 200, responseHeaders: [...OPEN, { name: "content-type", value: "text/css" }], body: "" }
+    : { responseCode: 204, responseHeaders: OPEN, body: "" });
+
+/* Through the DevTools protocol, not page.route(): a Playwright route
+   turns off the HTTP cache for the whole context and sends every request
+   through Node, which made each page load about twice as slow (measured
+   on /practice/, eight loads in one context: 6 s against 13 s). Fetch
+   interception with patterns for these hosts alone pauses nothing else,
+   and the cache stays as a visitor's browser has it. */
+const PATTERNS = [...THIRD_PARTY_HOSTS].map((h) => ({ urlPattern: `*://${h}/*` }));
+const sessions = new WeakMap();   // page -> its DevTools session, once quiet
+const routed = new WeakSet();     // pages and contexts the gate routes itself
+
+/* Answer the third-party hosts in one page. */
+export async function quietPage(page) {
+  if (sessions.has(page)) { await sessions.get(page); return page; }
+  if (LIVE || routed.has(page) || routed.has(page.context())) return page;
+  const pending = page.context().newCDPSession(page).then(async (cdp) => {
+    cdp.on("Fetch.requestPaused", (e) => {
+      cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, ...reply(e.resourceType) }).catch(() => {});
+    });
+    await cdp.send("Fetch.enable", { patterns: PATTERNS });
+    return cdp;
+  }).catch(() => null); /* the page closed first: nothing to answer */
+  sessions.set(page, pending);
+  const route = page.route.bind(page);
+  page.route = async (...a) => { await stepAside([page]); routed.add(page); return route(...a); };
+  await pending;
+  return page;
+}
+
+/* A gate that routes requests itself decides about these hosts too, as it
+   did before this helper: two interceptors on one page would hide the
+   request from Playwright's "request" event. So the first route a gate
+   adds turns this one off for that page, or that whole context. */
+async function stepAside(pages) {
+  await Promise.all(pages.map(async (page) => {
+    const cdp = await sessions.get(page);
+    if (cdp) await cdp.send("Fetch.disable").catch(() => {});
+  }));
+}
+
+/* Every page of one context, including pages it opens later. */
+export function quietThirdParty(context) {
+  if (LIVE || routed.has(context) || context.__gtQuiet) return context;
+  context.__gtQuiet = true;
+  const newPage = context.newPage.bind(context);
+  context.newPage = async (...a) => quietPage(await newPage(...a));
+  const route = context.route.bind(context);
+  context.route = async (...a) => { routed.add(context); await stepAside(context.pages()); return route(...a); };
+  context.on("page", (page) => { quietPage(page); });
+  for (const page of context.pages()) quietPage(page);
+  return context;
+}
+
+function wrapBrowser(browser) {
+  const newContext = browser.newContext.bind(browser);
+  /* browser.newPage() calls this.newContext(), then context.newPage(),
+     so this covers it too. */
+  browser.newContext = async (options) => quietThirdParty(await newContext(options));
+  return browser;
+}
+
+export const chromium = new Proxy(playwrightChromium, {
+  get(target, key) {
+    if (key === "launch") return async (options) => wrapBrowser(await target.launch(options));
+    if (key === "launchPersistentContext") {
+      return async (dir, options) => {
+        const context = quietThirdParty(await target.launchPersistentContext(dir, options));
+        await Promise.all(context.pages().map(quietPage));
+        return context;
+      };
+    }
+    const v = Reflect.get(target, key, target);
+    return typeof v === "function" ? v.bind(target) : v;
+  },
+});

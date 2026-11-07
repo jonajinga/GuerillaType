@@ -34,7 +34,7 @@
    hyphen -- is covered by scripts/check-import-whitespace.mjs.
 
    Usage: node scripts/check-import-extraction.mjs   (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

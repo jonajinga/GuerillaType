@@ -6,7 +6,7 @@
 
    Drives the real UI -- real file input, real save button, real picker.
    Usage: node scripts/check-custom-large-import.mjs  (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const OLD_CEILING = 512 * 1024;   // what the bug used to trim to

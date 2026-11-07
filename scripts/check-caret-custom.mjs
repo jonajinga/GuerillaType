@@ -16,7 +16,7 @@
    -19.68px, and stayed wrong for the rest of the passage.
 
    Usage: node scripts/check-caret-custom.mjs   (needs _site on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;

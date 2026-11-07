@@ -28,7 +28,7 @@
 
    Usage: node scripts/check-bigram-chord.mjs
           BASE_URL=http://localhost:8823 node scripts/check-bigram-chord.mjs   */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 

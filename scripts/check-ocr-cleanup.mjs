@@ -682,7 +682,7 @@ if (typeof sanitize !== "function") {
 }
 
 let chromium = null;
-try { ({ chromium } = await import("playwright")); } catch (e) {
+try { ({ chromium } = await import("./lib/gate-browser.mjs")); } catch (e) {
   chk(false, "playwright is installed", `${e.message.slice(0, 120)} — run: npm ci`);
   finish(1);
 }

@@ -4,7 +4,7 @@
    is easy to get wrong -- STAY deleted once the user deletes it.
 
    Usage: node scripts/check-custom-sample.mjs  (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;

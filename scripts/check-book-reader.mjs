@@ -23,7 +23,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-book-reader.mjs
    (A and B need only a built _site; C to G need it served.) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

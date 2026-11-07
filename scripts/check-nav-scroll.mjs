@@ -16,7 +16,7 @@
    phone menu at 568x320 and 740x360 (touch).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-nav-scroll.mjs */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;

@@ -186,7 +186,7 @@ const B = process.env.BASE_URL;
 if (!B) {
   console.log("  (skipped: no BASE_URL. Serve _site and set BASE_URL to run this section.)");
 } else {
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const attempt = async (keys, waitMs) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });

@@ -24,7 +24,7 @@
         of 1 November 2026).
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-contact.mjs */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

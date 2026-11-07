@@ -70,7 +70,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, dirname } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 /* The Node side of the very things the browser is running. Imported,
    never re-stated: a gate carrying its own copy of the band table or the

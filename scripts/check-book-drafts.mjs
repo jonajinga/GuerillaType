@@ -169,7 +169,7 @@ if (!B) {
     chk(answered.length === 0, `every draft's page, file and outline answer 404 (${DRAFT.length} drafts)`, some(answered));
   }
 
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
   const errors = [];
