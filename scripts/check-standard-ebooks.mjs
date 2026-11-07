@@ -155,6 +155,21 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   const liveAll = all.filter((s) => !Object.hasOwn(drafts, s));
   chk(listed.length === liveAll.length && new Set(listed).size === liveAll.length && listPages.every((f) => (fs.readFileSync(path.join(SITE, f), "utf8").match(/data-slug="?[a-z0-9]/g) || []).length <= 100),
     "the library lists every book once, a hundred to a page", `${listed.length} rows on ${listPages.length} pages for ${liveAll.length} books`);
+  /* A bare title ("Poetry", "Short Fiction") carries its author where
+     it stands alone (lib/book-title.js): the outline's `alone`, which the
+     practice page, the reader and a shared run's card read. */
+  {
+    const { genericTitles, titleAlone } = await import(path.resolve("lib/book-title.js"));
+    const lib = JSON.parse(fs.readFileSync("src/data/library.json", "utf8"));
+    const generic = genericTitles(lib);
+    const wrongAlone = lib.filter((b) => !Object.hasOwn(drafts, b.slug)).filter((b) => {
+      let ix; try { ix = JSON.parse(fs.readFileSync(path.join(SITE, "data", "books", b.slug, "index.json"), "utf8")); } catch { return true; }
+      const want = generic.has(b.title.toLowerCase()) ? `${b.title}, by ${b.author}` : undefined;
+      return ix.alone !== want || titleAlone(b.title, b.author, generic) !== (want || b.title);
+    });
+    const bare = lib.filter((b) => generic.has(b.title.toLowerCase())).length;
+    chk(wrongAlone.length === 0, `the ${bare} books with a bare or shared title carry their author where the title stands alone, and no other book does`, wrongAlone.slice(0, 6).map((b) => b.slug).join(", "));
+  }
   const lic = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(lic.includes("https://standardebooks.org/") && /CC0 1\.0 Universal Public Domain Dedication/.test(lic), "/license/ credits Standard Ebooks and their dedication");
   /* The cards the full build draws, listed as scripts/gen-og-images.mjs

@@ -41,6 +41,7 @@ import { readingForm } from "../../src/assets/js/util/typeset.js";
 import fs from "node:fs";
 import path from "node:path";
 import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
+import { titleAlone } from "../../lib/book-title.js";
 
 /* 256 KB since phase 2 of notes/standard-ebooks.md (it was 64 KB): with
    every Standard Ebooks book the library is about a gigabyte of text, and
@@ -70,8 +71,10 @@ export function opening(chapter, starts) {
 
 /* `skip` holds the slugs of books held back (src/_data/bookDrafts.js):
    no parts are written for them, and any an earlier build left behind
-   are removed, so a draft has no files under /data/books/. */
-export function writeBookParts(srcDir, outDir, skip = new Set()) {
+   are removed, so a draft has no files under /data/books/. `generic`,
+   the titles that need their author when they stand alone
+   (lib/book-title.js genericTitles), gives an outline its `alone`. */
+export function writeBookParts(srcDir, outDir, skip = new Set(), generic = new Set()) {
   if (!fs.existsSync(srcDir)) return { books: 0, parts: 0 };
   let books = 0, parts = 0;
   for (const f of fs.readdirSync(srcDir)) {
@@ -89,6 +92,9 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
     const dir = path.join(outDir, slug);
     fs.mkdirSync(dir, { recursive: true });
     const index = { slug, title: book.title || "", author: book.author || "", year: book.year || "", chapters: [] };
+    /* "Poetry, by John Keats": the title where it stands alone. */
+    const alone = titleAlone(index.title, index.author, generic);
+    if (alone !== index.title) index.alone = alone;
     /* Where the practice page sends a reader back to: a short story's
        page is /stories/<slug>/, not /library/<slug>/. Books carry none. */
     if (typeof book.home === "string" && book.home) index.home = book.home;

@@ -1167,7 +1167,8 @@
             if (!info) return;
             title("tt-book-header", info.display || info.title);
             var bl = d.querySelector("#tt-back-link .tt-back-link__label");
-            if (bl && b.title) bl.textContent = "Back to " + b.title;
+            /* "Back to Poetry, by John Keats" for a bare title (lib/book-title.js). */
+            if (bl && b.title) bl.textContent = "Back to " + (b.alone || b.title);
             /* A book in one part carries it in its outline (book-parts.mjs). */
             return (info.part === 0 && b.text && b.text.chapters ? Promise.resolve(b.text) : get(base + info.part + ".json")).then(function (p) {
               var raw = p.chapters[ci - p.first] || [], paras = [];

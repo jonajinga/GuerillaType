@@ -23,6 +23,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A collection we had one work of, such as Melville's stories or Plato's dialogues, is in the library whole as well.
 - Left out: Wittgenstein's Tractatus, which is written in logical notation a keyboard cannot type.
 - The ʻ in a transliterated word ("Tenkʻia", "Abu al-ʻAla") is typed with the apostrophe key, like a curly apostrophe.
+- A book Standard Ebooks names only by its kind, such as Poetry or Short Fiction, keeps that title, and adds its author wherever the title stands without one: "Back to Poetry, by John Keats" on the practice page and in the reader, the practice page's heading and the browser tab, and the title over the text on a shared run's card. So does a title two authors share, such as The Duel.
+- A short book or story now loads with one request instead of two.
 
 ## Settings and Stats in clearer parts (2026-11-07)
 

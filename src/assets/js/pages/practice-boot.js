@@ -274,7 +274,7 @@ async function loadLibraryBook(slug, ch) {
   try {
     const index = await fetchJson(base + "index.json");
     const book = {
-      slug, title: index.title, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
+      slug, title: index.title, alone: index.alone || null, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
       chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
       /* A book in one part carries it in its outline (book-parts.mjs). */
       _text: index.text && Array.isArray(index.text.chapters) ? index.text : null,
@@ -1154,6 +1154,7 @@ async function buildText() {
   state._pageParaEnds = null;
   state._totalPages = null;
   state._bookTitle = null;
+  state._bookAlone = null;
   state._bookAuthor = null;
 
   /* "Practice missed words" / "Practice slow words": a short run built
@@ -1612,6 +1613,9 @@ async function buildText() {
        typing-shell.njk draws the outline's `display`, the same text. */
     state._chapterTitle = readingForm(ch.title || "");
     state._bookTitle = book.title;
+    /* The title where it stands alone: "Poetry, by John Keats" for a
+       bare title (lib/book-title.js), in the way back and the heading. */
+    state._bookAlone = book.alone || book.title;
     state._bookAuthor = book.author;
     const starts = chapterPageStarts(ch);
     const pages = starts.length;
@@ -3140,7 +3144,7 @@ function renderBackLink() {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     /* The book by name once it is known, so the page says which book
        this is without a line of its own. */
-    else { place = state._bookTitle || "book"; href = bookHome(state.bookSlug); }
+    else { place = state._bookAlone || state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
@@ -3379,7 +3383,7 @@ function testLabelPlain() {
   if (state.lessonId != null && state._lesson) return `Lesson ${lessonNumber()}: ${state._lesson.title}`;
   if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
   if (state.drillId) return "Drill";
-  if (state.bookSlug) return [state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
+  if (state.bookSlug) return [state._bookAlone || state._bookTitle, state._chapterTitle].filter(Boolean).join(", ") || "A book";
   if (state.mode === "custom") return state._customTitle ? `Your text: ${state._customTitle}` : "Your text";
   /* Tape is a way of showing a test (decision 16), and the name says so. */
   const tape = tapeOn() ? "on tape" : "";

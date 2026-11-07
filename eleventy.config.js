@@ -12,12 +12,19 @@ import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
    below leaves their files out of _site/data. */
 import bookDrafts from "./src/_data/bookDrafts.js";
 const DRAFT_SLUGS = new Set(Object.keys(bookDrafts));
+/* The book titles that need their author where they stand alone
+   ("Poetry, by John Keats"; lib/book-title.js), from every book in the
+   library, read when the outlines are written. */
+const libraryGenericTitles = () => {
+  try { return genericTitles(JSON.parse(fs.readFileSync(path.resolve("src/data/library.json"), "utf8"))); } catch { return new Set(); }
+};
 import * as esbuild from "esbuild";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
+import { genericTitles } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
 const themesCss = themesData.themesCss;
 
@@ -346,7 +353,7 @@ export default function (eleventyConfig) {
         for (const f of fs.readdirSync(storiesDir)) {
           if (f.endsWith(".json")) fs.rmSync(path.join(booksOut, f), { force: true });
         }
-        writeBookParts(storiesDir, booksOut);
+        writeBookParts(storiesDir, booksOut, new Set(), libraryGenericTitles());
         /* Eleventy never deletes old output: a story taken off the list
            would keep its page, its card and its files. */
         const live = new Set(fs.readdirSync(storiesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
@@ -370,7 +377,7 @@ export default function (eleventyConfig) {
        practice page fetches one chapter's part, not the whole book
        (scripts/lib/book-parts.mjs). None for a draft. */
     try {
-      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS);
+      writeBookParts(path.resolve("src/data/books"), path.resolve("_site/data/books"), DRAFT_SLUGS, libraryGenericTitles());
     } catch (e) {
       console.warn("[book-parts] failed:", e.message);
     }
