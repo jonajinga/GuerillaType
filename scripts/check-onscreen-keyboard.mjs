@@ -161,7 +161,12 @@ async function setPrefs(p, prefs, settings = {}) {
 /* Settings wires its controls after load: ready once the changed count
    has its text. */
 const settingsReady = (p) => p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 20000 }).catch(() => {});
-const ready = (p) => p.waitForSelector('#tt-stage[data-state="ready"], #tt-stage[data-state="idle"]', { timeout: 15000 }).catch(() => {});
+/* The stage is in the HTML with data-state="idle", so the state alone is
+   true before the page's script has made the engine; on a busy machine
+   the script can take longer than the pauses below, and window.__tt
+   was then still missing (section E, "today's quote"). */
+const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0
+  && /^(ready|idle)$/.test((document.getElementById("tt-stage") || {}).dataset?.state || ""), null, { timeout: 15000 }).catch(() => {});
 
 /* ---- A, in a browser: the SVG says what the geometry says ---- */
 {
