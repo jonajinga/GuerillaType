@@ -121,6 +121,18 @@
 .library-row__progress .icon{width:16px;height:16px}
 .library-row__read{display:inline-flex;margin-right:.2rem}
 
+/* A cover in a list (partials/cover.njk, lib/covers.js): a thumbnail at
+   the row's start, 32 by 48 for a book or story and a square of 40 for
+   a parable's picture. Its box is set here and by its width and height,
+   so nothing moves when it arrives; a row without a picture keeps the
+   space, empty, so the titles stay in line. */
+.lib-list--covers .lib-item{grid-template-columns:32px minmax(0, 1fr) auto auto}
+.lib-list--covers .library-row{grid-template-columns:32px minmax(0, 1fr) auto}
+.lib-list--art .lib-item{grid-template-columns:40px minmax(0, 1fr) auto auto}
+.lib-item__cover{display:block;width:32px;height:48px;border-radius:var(--radius-sm);object-fit:cover;background:var(--bg-1)}
+.lib-item__cover--art{width:40px;height:40px}
+.lib-item__cover--none{background:none}
+
 /* The way to suggest a piece, one quiet line under the list. */
 .lib-suggest{margin-block:var(--space-7) 0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .lib-suggest a{color:var(--fg-1);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}

@@ -32,13 +32,15 @@
 
 <div class="lib-list-host" data-corpus-kind="{{ lib.kind }}" id="corpus-root">
   <div id="corpus-list">
-    <ul class="lib-list">
+    {% import "partials/cover.njk" as covers %}
+    <ul class="lib-list{% if lib.kind == "parable" %} lib-list--covers lib-list--art{% endif %}">
       {%- for it in items %}
       {%- if lib.kind == "idiom" %}{% set title = it.text %}{% set line = it.meaning %}{% set extra = (it.tags or []) | join(" ") %}
       {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}
       {%- else %}{% set title = it.title %}{% set line = (it.author or "") + ((" · " + it.year) if it.year else "") %}{% set extra = [it.source or "", (it.tags or []) | join(" ")] | join(" ") %}
       {%- endif %}
       <li class="lib-item" data-id="{{ it.id }}"{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}>
+        {%- if lib.kind == "parable" %}{{ covers.thumb(it | cover, true) }}{% endif %}
         <div class="lib-item__main">
           <a class="lib-item__title" id="t-{{ it.id }}" href="/{{ dir }}/{{ it.id }}/">{{ title }}</a>
           {%- if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}

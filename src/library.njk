@@ -59,7 +59,8 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
    the library is too long for one page). Search and the filters read
    every book, from /data/library.json, and show what they find in
    place of the page. #}
-<ul class="lib-list" id="library-list">
+{% import "partials/cover.njk" as covers %}
+<ul class="lib-list lib-list--covers" id="library-list">
   {% for book in shelf %}
   <li class="lib-item library-row"
       data-title="{{ book.title | lower }}"
@@ -67,6 +68,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
       data-genre="{{ book.genre }}"
       data-year="{{ book.pubYear or "" }}"
       data-chars="{{ book.charCount }}">
+    {{ covers.thumb(book | cover) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
       <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters</p>

@@ -40,12 +40,14 @@ description: "Public-domain short stories, each typed whole from a named edition
   <p class="lib-summary__count" id="stories-count" aria-live="polite">{{ stories.length }} stories</p>
 </div>
 
-<ul class="lib-list" id="stories-list">
+{% import "partials/cover.njk" as covers %}
+<ul class="lib-list lib-list--covers" id="stories-list">
   {% for story in stories %}
   <li class="lib-item story-row"
       data-title="{{ story.title | lower }}"
       data-author="{{ story.author | lower }}"
       data-words="{{ story.wordCount }}">
+    {{ covers.thumb(story | cover) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
       <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ story.wordCount | num }} words</p>

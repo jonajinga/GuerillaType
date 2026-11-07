@@ -29,6 +29,13 @@ eleventyComputed:
 
 <article class="corpus-page corpus-page--parable" data-corpus-kind="parable" data-corpus-id="{{ parable.id }}">
   <header class="corpus-page__head">
+    {# A picture of the fable from an illustrated edition (lib/covers.js),
+       with the book it is from when that is not the one the text is. #}
+    {% import "partials/cover.njk" as covers %}
+    {% set cv = parable | cover %}
+    {% set winter = cv and cv.picture.artist == "Milo Winter" %}
+    {% set sameBook = ("Aesop for Children" if winter else "Vernon Jones") in (parable.source or "") %}
+    {{ covers.page(cv, ("from " + ("The Aesop for Children" if winter else "Aesop's Fables")) if cv and not sameBook else "") }}
     <h1 class="corpus-page__title">{{ parable.title }}</h1>
     {% if parable.source %}<p class="corpus-page__byline">{{ parable.source }}</p>{% endif %}
   </header>
