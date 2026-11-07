@@ -299,6 +299,22 @@ console.log("\nC. links to a part open there, with focus there");
   await ctx.close();
 }
 
+/* With accounts on, the You menu's Account goes to the Account card,
+   which is wired in the dialog as on the page. */
+{
+  const { ctx, p } = await open("/practice/");
+  if (await p.$('meta[name="gt-api"]')) {
+    await p.click("#section-button-you");
+    await p.click('.section-panel a.section-panel__link[href="/settings/#account-card"]');
+    await ready(p, "settings");
+    await p.waitForFunction(() => { const a = document.getElementById("account-signed-out"), b = document.getElementById("account-signed-in"); return a && b && (a.hidden !== b.hidden); }, null, { timeout: 8000 }).catch(() => {});
+    const s = await p.evaluate(() => ({ hash: location.hash, focusIn: !!(document.activeElement && document.activeElement.closest("#account-card, #account")), painted: !document.getElementById("account-signed-out").hidden || !document.getElementById("account-signed-in").hidden }));
+    chk(s.hash === "#account-card" && s.focusIn && s.painted, "accounts on: Account opens Settings at the Account card, wired", JSON.stringify(s));
+    await closeWith(p, "esc");
+  }
+  await ctx.close();
+}
+
 /* ── D. closing ─────────────────────────────────────────────────────── */
 console.log("\nD. Close, Escape and Back each close it");
 for (const how of ["x", "esc", "back"]) {
@@ -342,7 +358,7 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
 {
   const { ctx, p } = await open("/practice/");
   for (const [how, opts] of [["a middle click", { button: "middle" }], ["a Ctrl click", { modifiers: ["Control"] }]]) {
-    await p.click("#section-button-you");
+    if (await p.$eval("#section-button-you", (b) => b.getAttribute("aria-expanded")) !== "true") await p.click("#section-button-you");
     const link = '.section-panel a.section-panel__link[href="/settings/"]';
     const href = await p.$eval(link, (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click(link, opts)]);
