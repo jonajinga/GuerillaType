@@ -63,8 +63,8 @@ function rows() {
     { keys: ["→"], desc: "The next paragraph, reading one at a time" },
     { keys: ["K"], desc: off ? "The previous paragraph: turned off, so use the arrow" : "The previous paragraph, or the one above in the whole chapter" },
     { keys: ["J"], desc: off ? "The next paragraph: turned off, so use the arrow" : "The next paragraph, or the one below in the whole chapter" },
-    { keys: ["Z"], desc: off ? "Zen reading: turned off, so use its button" : "Zen reading: only the text, full screen where the browser allows it" },
-    { keys: ["Esc"], desc: "Leave zen reading" },
+    { keys: ["Z"], desc: off ? "Zen: turned off, so use its button" : "Zen: only the text, full screen where the browser allows it" },
+    { keys: ["Esc"], desc: "Leave Zen" },
   ];
   return { test, site, reading, off };
 }

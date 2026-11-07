@@ -152,9 +152,9 @@ export function mountReader(host, opts) {
   const zenBtn = document.createElement("button");
   zenBtn.type = "button";
   zenBtn.className = "btn btn--icon reader__zen";
-  zenBtn.setAttribute("aria-label", "Zen reading");
+  zenBtn.setAttribute("aria-label", "Zen");
   zenBtn.setAttribute("aria-pressed", "false");
-  zenBtn.dataset.tip = "<strong>Zen reading</strong><br>Only the text, full screen where the browser allows it. <kbd>Z</kbd>, and <kbd>Esc</kbd> to leave.";
+  zenBtn.dataset.tip = "<strong>Zen</strong><br>Only the text, full screen where the browser allows it. <kbd>Z</kbd>, and <kbd>Esc</kbd> to leave.";
   zenBtn.innerHTML = icon("maximize");
   tools.appendChild(zenBtn);
   root.appendChild(tools);
@@ -164,7 +164,7 @@ export function mountReader(host, opts) {
   const zenExit = document.createElement("button");
   zenExit.type = "button";
   zenExit.className = "reader__zen-exit";
-  zenExit.innerHTML = `${icon("x")}<span>Leave zen reading</span>`;
+  zenExit.innerHTML = `${icon("x")}<span>Leave Zen</span>`;
   root.appendChild(zenExit);
   /* What a screen reader is told: entering and leaving Zen reading, and
      which paragraph is shown alone. */
@@ -584,7 +584,7 @@ export function mountReader(host, opts) {
       } catch { fullscreenByUs = false; }
     }
     if (!quiet) {
-      say.textContent = "Zen reading: only the text shows. Press Escape to leave.";
+      say.textContent = "Zen: only the text shows. Press Escape to leave.";
       if (root.contains(document.activeElement) && tools.contains(document.activeElement)) zenExit.focus({ preventScroll: true });
     }
   }
@@ -597,7 +597,7 @@ export function mountReader(host, opts) {
       fullscreenByUs = false;
       document.exitFullscreen().catch(() => {});
     }
-    say.textContent = "Zen reading is off.";
+    say.textContent = "Zen is off.";
     if (focus && (document.activeElement === zenExit || document.activeElement === document.body)) zenBtn.focus({ preventScroll: true });
   }
   zenBtn.addEventListener("click", () => { if (inZen()) leaveZen(); else enterZen(); });

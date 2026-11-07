@@ -525,7 +525,7 @@ await p.click("#tt-read-btn");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
-chk(same(names, ["Smaller text", "Larger text", "Print", "Zen reading"]), "the reader's tools are named", JSON.stringify(names));
+chk(same(names, ["Smaller text", "Larger text", "Print", "Zen"]), "the reader's tools are named", JSON.stringify(names));
 
 /* ---------------------------------------------------------------- K */
 console.log("\nK. at 320 px");
@@ -695,7 +695,7 @@ console.log("\nN. zen reading");
   chk(z.zen && z.header === "none" && z.footer === "none" && z.tabs === "none" && z.back === "none" && z.tools === "none" && z.text !== "none" && z.main,
     "Zen reading: the header, the menus, the bottom bar, the footer and the tools go; the text and the main landmark stay", JSON.stringify(z));
   chk(z.theme === "dark" && z.size === "4" && z.backdrop, "the theme, the text size and the background picture stay", JSON.stringify(z));
-  chk(/Zen reading: only the text shows/.test(z.said || "") && z.stored === "1" && /reader__zen-exit/.test(z.focus || ""), "a screen reader is told; it is kept on this device; focus goes to the way out", JSON.stringify(z));
+  chk(/Zen: only the text shows/.test(z.said || "") && z.stored === "1" && /reader__zen-exit/.test(z.focus || ""), "a screen reader is told; it is kept on this device; focus goes to the way out", JSON.stringify(z));
   const fsOn = await q.evaluate(() => !!document.fullscreenElement || !document.documentElement.requestFullscreen);
   chk(fsOn, "the browser is asked for its full screen (or has none to give)");
   const exitShown = await q.evaluate(() => { const e = document.querySelector(".reader__zen-exit"); const r = e.getBoundingClientRect(); return { op: getComputedStyle(e).opacity, w: r.width, inView: r.top >= 0 && r.right <= innerWidth }; });
@@ -703,7 +703,7 @@ console.log("\nN. zen reading");
   await q.keyboard.press("Escape");
   await q.waitForTimeout(300);
   z = await chrome();
-  chk(!z.zen && z.header !== "none" && z.tools !== "none" && z.stored === "0" && /reader__zen/.test(z.focus || "") && /Zen reading is off/.test(z.said || ""), "Escape leaves it: the site back, focus on its button, and it is said", JSON.stringify(z));
+  chk(!z.zen && z.header !== "none" && z.tools !== "none" && z.stored === "0" && /reader__zen/.test(z.focus || "") && /Zen is off/.test(z.said || ""), "Escape leaves it: the site back, focus on its button, and it is said", JSON.stringify(z));
   chk(await q.evaluate(() => !document.fullscreenElement), "and the browser's full screen goes with it");
   await q.mouse.click(5, 300);
   await q.keyboard.press("z");
@@ -735,7 +735,7 @@ console.log("\nN. zen reading");
   await q.keyboard.press("?");
   await q.waitForSelector("#shortcuts-overlay[open]", { timeout: 5000 }).catch(() => {});
   const listed = await q.evaluate(() => (document.getElementById("shortcuts-overlay") || {}).textContent || "");
-  chk(/Reading/.test(listed) && /Zen reading/.test(listed) && /next paragraph/.test(listed), "the list ? opens has the reader's keys, under Reading", listed.replace(/\s+/g, " ").slice(0, 120));
+  chk(/Reading/.test(listed) && /Zen:/.test(listed) && /next paragraph/.test(listed), "the list ? opens has the reader's keys, under Reading", listed.replace(/\s+/g, " ").slice(0, 120));
   await q.keyboard.press("Escape");
   /* On the practice page: Read, then Z; Escape leaves zen reading first,
      and then the reader. */
