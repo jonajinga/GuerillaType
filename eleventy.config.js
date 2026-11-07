@@ -78,6 +78,7 @@ const CSS_ORDER = [
   "components/results-card.css",
   "components/run-detail.css",
   "components/test-bar.css",
+  "components/modifiers.css",
   "components/site-search.css",
   "components/keyboard.css",
   "components/chart.css",

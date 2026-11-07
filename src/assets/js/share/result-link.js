@@ -256,6 +256,7 @@ export async function build(ctx) {
     keylog: Array.isArray(result.keylog) ? result.keylog : [],
     text: fragmentText(c, src),
     prefs: prefsMask(prefs),
+    mods: typeof result.mods === "string" ? result.mods : "",
     budget: c.budget,
   });
 

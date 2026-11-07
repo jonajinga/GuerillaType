@@ -23,7 +23,7 @@
         them), h being the SHA-256 of the token handed back. Rejected:
         a body that is not JSON, too big (declared or actual), extra or
         missing fields, a query not in canonical form, a fragment key
-        that is not one of five, a key twice, a settings mask out of
+        that is not one of six, a key twice, a settings mask out of
         range, both r and ru, a log that does not decode or inflates
         past 256 KB, own text, and another site's page. No store, or a
         store whose write fails: 503. Two hundred codes are all different.
@@ -188,7 +188,7 @@ const RULES = [
   [false, "a keystroke log with nothing to say what was typed", WORDS_Q, frag({ v: "1", [packedR.key]: packedR.value })],
   [false, "nothing after the # worth keeping", QUOTE_Q, "v=1&o=4"],
   [false, "a query the validator refuses", "v=1&wpm=9999", WORDS_F],
-  [false, "a fragment key that is not one of five", WORDS_Q, WORDS_F + "&x=1"],
+  [false, "a fragment key that is not one of six", WORDS_Q, WORDS_F + "&x=1"],
 ];
 for (const [want, label, q, f] of RULES) {
   const got = rules.shortable(q, f);
@@ -261,7 +261,7 @@ const BAD = [
   ["an array", {}, [WORDS_Q, WORDS_F], 422],
   ["a query with an extra key", {}, { q: WORDS_Q + "&utm_source=x", f: WORDS_F }, 422],
   ["a query out of canonical order", {}, { q: "v=1&raw=62&wpm=60&acc=98&con=80&dur=4&n=19&err=0&w=4&mode=words&lang=en-1k&d=2026-11-01", f: WORDS_F }, 422],
-  ["a fragment key that is not one of five", {}, { q: WORDS_Q, f: WORDS_F + "&name=me" }, 422],
+  ["a fragment key that is not one of six", {}, { q: WORDS_Q, f: WORDS_F + "&name=me" }, 422],
   ["a fragment key twice", {}, { q: WORDS_Q, f: WORDS_F + "&t=again" }, 422],
   ["a fragment version that is not 1", {}, { q: WORDS_Q, f: WORDS_F.replace("v=1", "v=2") }, 422],
   ["a settings mask out of range", {}, { q: WORDS_Q, f: WORDS_F.replace("o=4", "o=999") }, 422],

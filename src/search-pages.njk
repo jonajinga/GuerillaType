@@ -41,6 +41,11 @@ eleventyExcludeFromCollections: true
   {%- set entries = (entries.push({ title: list.name + " word list", url: list.permalink, section: "Library" }), entries) -%}
 {%- endfor -%}
 {%- set entries = (entries.push({ title: "Keyboard layouts", url: "/settings/#set-layout", section: "Keyboard layout" }), entries) -%}
+{#- The test modifiers: one entry, the group in Settings, found by the
+    modifiers' names (src/_data/modifiers.js) and MonkeyType's word. -#}
+{%- set modWords = ["funbox modifiers"] -%}
+{%- for m in modifiers.list %}{% set modWords = (modWords.push(m.name | lower), modWords) %}{% endfor -%}
+{%- set entries = (entries.push({ title: "Test modifiers", url: "/settings/#modifiers", section: "Settings", keywords: modWords | join(" ") }), entries) -%}
 {%- for l in layouts -%}
   {%- set entries = (entries.push({ title: l.name + " keyboard layout", url: "/settings/#set-layout", section: "Keyboard layout", alias: true }), entries) -%}
 {%- endfor -%}

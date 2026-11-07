@@ -11,7 +11,7 @@ import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MI
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
-import { fingerForKey } from "../engine/layouts.js";
+import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
@@ -30,7 +30,11 @@ import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWp
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, wordCount } from "../engine/test-rules.js";
+import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor } from "../engine/modifiers.js";
+import { isBlocked } from "../engine/wordfilter.js";
+import { profileMods, knownIds, writeWholeSet } from "../util/mods-pref.js";
+import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton } from "./practice-mods.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -517,6 +521,14 @@ const startMode = fromUrl ? params.get("mode") : ((remembered && remembered.m) |
    stores its choice and drops the address's for it (ttToggleDecor). */
 const flagParam = (k) => { const v = params.get(k); return v === "1" ? true : v === "0" ? false : null; };
 const urlExtras = { punctuation: flagParam("punctuation"), numbers: flagParam("numbers") };
+/* Test modifiers named in the address (?mods=backward.mirror), for this
+   visit only, as the extras are: an address opens that test and stores
+   nothing until the person changes a modifier, and then the address's
+   set becomes theirs (pages/practice-mods.js, adopt). An address that
+   names none that this page knows (?mods=none) opens with none. Without
+   ?mods, the visitor's own (engine/modifiers.js; util/mods-pref.js). */
+let urlMods = params.has("mods") ? (decodeMods(params.get("mods"), knownIds(), profileMods()) || makeSet([])) : null;
+function modsNow() { return urlMods || profileMods(); }
 const state = {
   mode: publicParam(startMode) || "time",
   duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
@@ -832,6 +844,15 @@ async function buildText() {
   if (state._repeatTarget != null) {
     const again = state._repeatTarget;
     state._repeatTarget = null;
+    /* The same words keep the modifiers that made them; a change of view
+       or layout made since (the Modifiers dialog, before the run began)
+       applies to them. */
+    {
+      const madeBy = (state._mods || []).filter((id) => (modifierById(id) || {}).kind === "words");
+      state._modSet = modsNow();
+      const now = plainTest() ? activeIds(state._modSet, state.mode).filter((id) => (modifierById(id) || {}).kind !== "words") : [];
+      state._mods = cleanOn([...madeBy, ...now]);
+    }
     /* Repeat (ttRepeat) makes this run the same words again, which sets
        no best (engine/test-rules.js). A change of display (tape) keeps
        the words of a run not yet begun, and whatever that run was. */
@@ -842,6 +863,11 @@ async function buildText() {
   /* A fresh text: not a repeat, and not word practice until the branch
      below says so. */
   state._isRepeat = false;
+  /* The test modifiers this run is typed under (engine/modifiers.js):
+     those in force that change a test of this mode, and only for a
+     test from the mode bar. A Repeat, above, keeps the run's. */
+  state._modSet = modsNow();
+  state._mods = plainTest() ? activeIds(state._modSet, state.mode) : [];
   state._repeatAsked = false;
   state._wordPractice = false;
   /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
@@ -878,6 +904,7 @@ async function buildText() {
   if (state._oneShotText) {
     const text = state._oneShotText;
     state._oneShotText = null;
+    state._mods = [];
     /* Practice, though it runs as a word test: its words are the ones
        this person just missed, so it sets no test best. */
     state._wordPractice = true;
@@ -1386,12 +1413,21 @@ async function buildText() {
     const x = extrasNow();
     const fits = first.mode === state.mode && first.lang === state.language
       && (state.mode !== "words" || first.n === state.words)
-      && (state.mode === "zen" || (!x.punctuation && !x.numbers));
+      && (state.mode === "zen" || (!x.punctuation && !x.numbers))
+      && !changesWords(state._mods);
     if (fits && typeof first.text === "string" && first.text) {
       loadWordlist(state.language).catch(() => {});
       adoptedFirst = true;
       return first.text;
     }
+  }
+  /* Modifiers that change the words: the same draw, through them
+     (modText, below). */
+  if (changesWords(state._mods)) {
+    await loadModPools(state._modSet, state._mods);
+    if (state.mode === "time" || state.mode === "words") state._extras = extrasCode(extrasNow());
+    if (state.mode === "adaptive") return modText(60, modPicker());
+    return modText(state.mode === "words" ? state.words : state.mode === "zen" ? 50 : 80);
   }
   const list = await loadWordlist(state.language);
   if (state.mode === "adaptive") {
@@ -1406,6 +1442,64 @@ async function buildText() {
   // Time mode (on tape too, which is only a way of showing it): a long
   // stream that the engine extends as the cursor nears its end.
   return decorated(testText(list, 80));
+}
+
+/* ── Test modifiers: the words (engine/modifiers.js) ───────────────
+   The lists a run's words come from, loaded once for its setup: the
+   word list in the bar, or each list of a mix; with a letter held back,
+   without the words that use it (unless that leaves too few to make a
+   test of, when the list stays whole). When a modifier makes words a
+   list never had (backward, made-up words), the word filter reads each
+   one in its list's language, and the other languages' filter lists
+   (engine/wordfilter-langs.js) are fetched for that, and only then. */
+let modPools = null;
+const filterSets = {};
+const NO_WORDS = new Set();
+const langCode = (id) => { const m = /^([a-z]{2})-/.exec(id || ""); return m && m[1] !== "en" ? m[1] : null; };
+async function loadModPools(set, ids) {
+  const listIds = ids.includes("mixed") ? set.lists : [state.language];
+  const key = JSON.stringify([listIds, ids.includes("noLetter") ? set.letter : ""]);
+  if (modPools && modPools.key === key) return modPools.pools;
+  const pools = [];
+  for (const id of listIds) {
+    try {
+      let words = await loadWordlist(id);
+      if (ids.includes("noLetter")) {
+        const left = withoutLetter(words, set.letter);
+        if (left.length >= 5) words = left;
+      }
+      pools.push({ id, words });
+    } catch (err) { console.warn("[modifiers] list", id, err); }
+  }
+  if (!pools.length) pools.push({ id: state.language, words: await loadWordlist(state.language) });
+  const codes = [...new Set(pools.map((p) => langCode(p.id)).filter((c) => c && !filterSets[c]))];
+  if (codes.length && makesNewWords(ids)) {
+    try {
+      const m = await import("../engine/wordfilter-langs.js");
+      for (const c of codes) filterSets[c] = m.BLOCKED_BY_LANG[c] || NO_WORDS;
+    } catch (err) { console.warn("[modifiers] filter", err); }
+  }
+  modPools = { key, pools };
+  return pools;
+}
+/* The word filter, in the language of the list a word came from. */
+function modBlocked(word, listId) {
+  const c = langCode(listId);
+  return c ? isBlocked(word, filterSets[c] || NO_WORDS) : isBlocked(word);
+}
+/* `n` words through the run's modifiers, with the extras of a timed or
+   word test between the two halves (modWords). `base` draws the plain
+   words for adaptive practice. */
+function modText(n, base = null) {
+  const pools = (modPools && modPools.pools) || [];
+  const extras = state.mode === "time" || state.mode === "words" ? extrasNow() : {};
+  return modWords(n, state._mods || [], { pools, base, extras, blocked: modBlocked, locale: runLocale() }).words.join(" ");
+}
+/* Adaptive practice's own draw, from the run's first list. */
+function modPicker() {
+  const pools = (modPools && modPools.pools) || [];
+  const words = pools.length ? pools[0].words : [];
+  return (n) => buildPicker(words, model).next(n).split(" ");
 }
 
 /* This run's own keys: for each expected character, how often it came
@@ -1463,6 +1557,12 @@ function startEngine(target) {
      a way of showing a timed test, a word test or zen. CSS lays it out
      (.tt-text--tape); the renderer slides it. */
   textEl.classList.toggle("tt-text--tape", tapeOn());
+  /* The view of the run's test modifiers (pages/practice-mods.js), and
+     its layout when layout cycling is on: both before the engine draws
+     and measures the words. */
+  const modIds = state._mods || [];
+  paintView(textEl, modIds, state._modSet || makeSet([]));
+  startCycle(modIds);
   // Tag the typing surface with the literary kind so kind-specific
   // styling (e.g. a centered, italic moral on parables) can target
   // just the last .tt-paragraph block via CSS.
@@ -1506,6 +1606,7 @@ function startEngine(target) {
     // engine has finished updating the cursor.
     requestAnimationFrame(() => {
       if (!engine || !engine.targetArr) return;
+      if (cycle) cycleStep();
       const nextCh = engine.targetArr[engine.cursor] || null;
       highlightChar(nextCh);
       vkbdNext(nextCh);
@@ -1515,6 +1616,7 @@ function startEngine(target) {
   const adaptiveStream = state.mode === "adaptive" || state.mode === "zen" ? {
     onChar: onCharShared,
     nextWords: (n) => {
+      if (changesWords(state._mods)) return modText(n, modPicker());
       const list = wordlistCache[state.language];
       if (!list) return null;
       const picker = buildPicker(list, model);
@@ -1527,6 +1629,7 @@ function startEngine(target) {
        punctuation and numbers if they are on. */
     onChar: onCharShared,
     nextWords: (n) => {
+      if (changesWords(state._mods)) return modText(n);
       const list = wordlistCache[state.language];
       if (list) return decorated(testText(list, n));
       // The list still on its way (a fast start on a slow connection):
@@ -1583,7 +1686,7 @@ function startEngine(target) {
     indicateTypos: rc.indicateTypos,
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
-    markWord: (profile.preferences || {}).highlightWord === true,
+    markWord: (profile.preferences || {}).highlightWord === true || needsWordMarks(modIds),
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
@@ -1686,6 +1789,8 @@ function startEngine(target) {
   adoptedFirst = false;
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
+  /* Memory: the words show for a few seconds, then hide. */
+  state._memorySecs = modIds.includes("memory") ? startMemory(textEl, wordCount(target)) : 0;
 
   // Each startEngine() reassigns this so the global Stop listener
   // (bound once below at module load) always finds the current
@@ -1738,12 +1843,12 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const forceVkbd = params.get("vkbd") === "1";
   if (prefs.showVirtualKeyboard) {
-    mountLiveKeyboard(state.layout || "qwerty");
+    mountLiveKeyboard(runLayout());
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
-    rememberKeyboardBox(state.layout || "qwerty");
+    rememberKeyboardBox(runLayout());
     // target may be a string or paragraph array — derive first char.
     const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
     highlightChar(firstCh || null);
@@ -1851,10 +1956,19 @@ function handleFinish(result) {
   /* The speed a Repeat races, when that is turned on: this try's,
      failed or not, since Repeat is offered either way. */
   state._lastRunWpm = Number(result.wpm) || 0;
+  /* The run's test modifiers, as their code (engine/modifiers.js): kept
+     with the run, named on its card and in history, and the reason it
+     sets no best (engine/test-rules.js, "modified"). With layout
+     cycling the run is filed under the layout it began in, and with
+     mixed languages under the first list of the mix. */
+  const modIds = state._mods || [];
+  result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
   result.lang = state.language;
   result.layout = state.layout;
+  if (cycle) result.layout = cycle.first;
+  if (modIds.includes("mixed") && state._modSet && state._modSet.lists.length) result.lang = state._modSet.lists[0];
   const wpm = Math.round(result.wpm || 0);
   const acc = Math.round(result.accuracy || 0);
   const stopped = !!(engine && engine._stopped);
@@ -2809,17 +2923,39 @@ function captionParts() {
   return [];
 }
 
+/* The run's test modifiers, under the text: what they are, the layout
+   in use when layout cycling is on, and when Memory hides the words.
+   The text's input is described by the caption, so a screen reader
+   hears this before the run starts. */
+function modsCaption() {
+  const ids = state._mods || [];
+  if (!ids.length) return "";
+  const note = modsNote(state._modSet, ids);
+  const parts = [`${note.charAt(0).toUpperCase()}${note.slice(1)}.`];
+  if (cycle) parts.push(`Layout: ${layoutName(cycle.layout)}.`);
+  if (state._memorySecs) parts.push(`The words hide ${state._memorySecs} seconds after they appear.`);
+  return parts.join(" ");
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
-  const html = captionParts().filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
+  const parts = captionParts();
+  const mods = modsCaption();
+  if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
+  const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
 }
 
 /* The test on the page, in words: the page's heading and title, and
-   what a screen reader says when it starts. */
+   what a screen reader says when it starts; with its test modifiers
+   when it has any ("Timed test, 30 seconds, with backward, mirrored"). */
 function testLabel() {
+  const name = testLabelPlain();
+  const note = (state._mods || []).length ? modsNote(state._modSet, state._mods) : "";
+  return note ? `${name}, ${note}` : name;
+}
+function testLabelPlain() {
   const span = (sec) => (sec >= 60 && sec % 60 === 0 ? `${sec / 60} ${sec === 60 ? "minute" : "minutes"}` : `${sec} seconds`);
   if (state.lessonId != null && state._lesson) return `Lesson ${lessonNumber()}: ${state._lesson.title}`;
   if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
@@ -3399,6 +3535,12 @@ function renderResults(r) {
    is, with the rules when they are not standard. A list is named as
    the word list picker names it. */
 function setupLineFor(r) {
+  const line = setupLinePlain(r);
+  /* "with backward, mirrored": the run's test modifiers. */
+  const note = typeof r.mods === "string" && r.mods ? noteForCode(r.mods) : "";
+  return note ? `${line} · ${note}` : line;
+}
+function setupLinePlain(r) {
   const rule = r.rule && r.rule !== "standard" ? r.rule : "";
   const listName = (id) => {
     let opt = null;
@@ -3644,6 +3786,13 @@ function layoutInputOptions() {
     // text on screen actually comes from that list.
     locale: runLocale(),
   };
+  /* Layout cycling types through each layout's key map whatever the
+     computer's own layout is, so it always emulates, and asks which
+     layout at each key (cycle, below). */
+  if (cycle) {
+    out.emulateKey = createEmulator({ getLayoutId: () => runLayout(), isEnabled: () => true }).translate;
+    return out;
+  }
   if (fresh.layoutEmulate) {
     out.emulateKey = createEmulator({ getLayoutId: () => layoutId, isEnabled: () => true }).translate;
     return out;
@@ -3660,6 +3809,45 @@ function layoutInputOptions() {
     });
   }
   return out;
+}
+
+/* ── Layout cycling (engine/modifiers.js) ──────────────────────────
+   The layout a run starts in, and, when it moves on every few words,
+   the layout of the word the cursor has reached. The emulator, the
+   on-screen keyboard and the caption under the text read runLayout().
+   Once a run, each new run takes the next layout in the list. */
+let cycle = null;
+let cycleRuns = 0;
+const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
+function runLayout() { return (cycle && cycle.layout) || state.layout || "qwerty"; }
+function startCycle(ids) {
+  if (!ids.includes("layouts")) { cycle = null; return; }
+  const set = state._modSet || makeSet([]);
+  const run = cycleRuns++;
+  const layout = layoutFor(set, 0, run) || state.layout || "qwerty";
+  cycle = { set, run, words: 0, at: 0, layout, first: layout };
+}
+/* After a key: count the words the cursor has moved past (only ever
+   forward), and move on to the next layout when it is time. */
+function cycleStep() {
+  if (!cycle || !cycle.set.every || !engine) return;
+  const cur = Number(engine.cursor) || 0;
+  if (cur <= cycle.at) return;
+  const arr = engine.targetArr || [];
+  for (let i = cycle.at; i < cur && i < arr.length; i++) if (arr[i] === " ") cycle.words++;
+  cycle.at = cur;
+  const next = layoutFor(cycle.set, cycle.words, cycle.run);
+  if (!next || next === cycle.layout) return;
+  cycle.layout = next;
+  const pr = ((getActive() || profile).preferences) || {};
+  if (pr.showVirtualKeyboard) {
+    mountLiveKeyboard(next);
+    setKeyboardMode(pr.keyboardMode);
+    setKeyboardSize(pr.keyboardSize);
+    showLiveKeyboard(true);
+  }
+  renderCaption();
+  if (srReader) srReader.describe(`Layout now ${layoutName(next)}.`);
 }
 
 /* The word-list picker in the practice bar (typing-shell.njk). One
@@ -3768,6 +3956,9 @@ function writeFirstTest() {
      it in the bar (typing-shell.njk) rather than "standard" for a moment. */
   const rule = ruleNow();
   if (rule !== "standard") out.u = rule;
+  /* x: test modifiers are on, so the first paint leaves the words to
+     this module, which draws them through the modifiers. */
+  if (profileMods(p).on.length) out.x = 1;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
@@ -3779,7 +3970,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.x;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -3825,6 +4016,10 @@ function addressFor() {
     q.set("punctuation", x.punctuation ? "1" : "0");
     q.set("numbers", x.numbers ? "1" : "0");
   }
+  /* The test modifiers in force, when there are any (engine/modifiers.js,
+     encodeMods): ?mods=backward.mirror. */
+  const mods = encodeMods(modsNow());
+  if (mods) q.set("mods", mods);
   return `${location.pathname}?${q.toString()}${location.hash}`;
 }
 /* Put the current test in the address, and nothing left over. */
@@ -3871,6 +4066,7 @@ function syncModeBar() {
   syncDecorButtons();
   syncTapeControls();
   syncRulesButton();
+  paintModsButton(modsNow());
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) sum.textContent = summaryLabel();
 }
@@ -3957,6 +4153,7 @@ function bindModeBar() {
     const decor = e.target.closest("#tt-punct, #tt-nums");
     if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
     if (e.target.closest("#tt-rules")) { openRules(e.target.closest("#tt-rules"), viaKeyboard); return; }
+    if (e.target.closest("#tt-mods")) { openMods(e.target.closest("#tt-mods"), viaKeyboard); return; }
     if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
@@ -4392,6 +4589,42 @@ if (rulesDialog && rulesForm) {
   });
 }
 rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
+
+/* ── Modifiers (pages/practice-mods.js) ─────────────────────────────
+   The dialog, opened from the wand after the rules (and the phone
+   sheet) and from More. Its switches save at once (util/mods-pref.js);
+   when it closes after a change, the address follows and the test
+   starts again: with the same words when only the view or the layout
+   changed and the run had not begun, with new words otherwise. */
+const modsItem = document.getElementById("tt-mods-item");
+const modsUi = mountModsDialog({
+  dialog: document.getElementById("tt-mods-dialog"),
+  form: document.getElementById("tt-mods-form"),
+  mode: () => barMode(),
+  current: () => modsNow(),
+  /* The address's modifiers, in force for this visit, become the
+     person's own at their first change, as an extra's toggle does. */
+  adopt: () => { if (urlMods) { writeWholeSet(urlMods); urlMods = null; } },
+  onClose: async ({ words, any }, { back }) => {
+    paintModsButton(modsNow());
+    if (any) {
+      rewriteAddress();
+      writeFirstTest();
+      if (!words && engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+      resultsEl.hidden = true;
+      await boot();
+    }
+    if (back) back.focus({ preventScroll: true });
+    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  },
+});
+async function openMods(opener, viaKeyboard = false) {
+  if (ranked || rankedParam) return;
+  closeMoreMenu(false);
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  modsUi.open(opener, viaKeyboard);
+}
+modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
 
 async function boot() {
   saveSpotOfRun();

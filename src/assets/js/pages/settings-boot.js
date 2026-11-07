@@ -10,6 +10,7 @@ import { Analytics } from "../analytics.js";
 import "../theme-builder.js";
 import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
+import { syncModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
@@ -786,6 +787,7 @@ function refreshAll() {
   syncSettings();
   syncPreferences();
   syncAutoAdvance();
+  syncModControls();
   const prefs = getActive().preferences || {};
   for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {
     const el = document.getElementById("pref-" + key);

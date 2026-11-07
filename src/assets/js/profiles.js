@@ -82,6 +82,19 @@ const DEFAULT_PREFERENCES = {
      is drawn (a fraction of its full width, 0.5 to 1). */
   keyboardMode: "next",       // next | react | static
   keyboardSize: 1,
+  /* Test modifiers (plans/parity.md, section 2; engine/modifiers.js,
+     util/mods-pref.js). None on: a map of switches, one per modifier,
+     so sync settles each one on its own. The choices below are
+     engine/modifiers.js OPTION_DEFAULTS, written out here so that every
+     page does not load the modifiers to make a profile;
+     check-modifiers holds the two equal. */
+  modifiers: {},
+  modLayouts: ["qwerty", "dvorak", "colemak"],
+  modLayoutEvery: 10,
+  modLists: ["en-1k", "es-1k", "fr-1k", "de-1k"],
+  modAhead: 1,
+  modReadAhead: 1,
+  modLetter: "e",
 };
 
 /* stopOnError, whatever shape the profile holds it in. */
@@ -118,6 +131,10 @@ export function testConfig(profile) {
     numbers: !!settings.numbers,
   };
 }
+
+/* A copy of the defaults, for a gate that holds them against the
+   modifiers' own (check-modifiers). */
+export const defaultPreferences = () => JSON.parse(JSON.stringify(DEFAULT_PREFERENCES));
 
 export function newProfile(name = "Default") {
   return {
