@@ -27,9 +27,15 @@ eleventyComputed:
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
   <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {# The book's length in characters is on the list of books. #}
-  <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed</p>
+  {# The read mark (engine/reading.js) is in the line, [hidden] until the
+     script below reads the profile, in the same moment it writes the
+     share typed. #}
+  <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed<span class="book-header__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-header__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this book from the top again.">{% inlineSvg "eraser" %}</button></span></p>
   <div class="book-header__actions">
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
+    {# The reader (/read/, src/read.njk): the book a chapter at a time,
+       opened where it was left. #}
+    <a class="btn btn--icon" id="book-read-link" href="/read/?book={{ book.slug }}" aria-label="Read" data-tip="Read it in the reader, a chapter at a time, and type from any paragraph">{% inlineSvg "book-open-text" %}</a>
     {# Wired by src/assets/js/share/share.js, which binds every
        button[data-share] on every page. Data only here. #}
     <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this book"
@@ -87,6 +93,8 @@ eleventyComputed:
   import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
   import { bookStructureSig } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
   import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
+  import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
 
   /* Render a public-domain book like TypeLit: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -374,7 +382,7 @@ eleventyComputed:
     resetBtn.addEventListener("click", async () => {
       const ok = await confirmModal({
         title: "Reset your progress in this book?",
-        message: `This takes the typed mark off every paragraph of "${BOOK.title}". It cannot be undone.`,
+        message: `This takes the typed mark off every paragraph of "${BOOK.title}". Your place in the reader and the read mark stay. It cannot be undone.`,
         confirmLabel: "Reset progress",
         danger: true,
       });
@@ -416,4 +424,19 @@ eleventyComputed:
   }
   readHash();
   paint();
+
+  /* The read mark: the book read to the end of its last chapter in the
+     reader, apart from typed. Its eraser takes it off, and the place in
+     the reader with it. */
+  const readMark = document.getElementById("book-read");
+  if (readMark && isRead(null, "book", slug)) readMark.hidden = false;
+  const readClear = document.getElementById("book-read-clear");
+  if (readClear) {
+    readClear.addEventListener("click", () => {
+      clearRead("book", slug);
+      readMark.hidden = true;
+      toast("The read mark is off.");
+      document.getElementById("book-read-link").focus();
+    });
+  }
 </script>

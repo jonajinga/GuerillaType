@@ -28,6 +28,12 @@
       return p;
     };
     var book = q.get("book");
+    /* Read in the test bar (typing-shell.njk; practice-boot.js,
+       readKind, keeps it right after): a text from the library, by the
+       address or the test chosen last. Set on <html> here, before the
+       body is drawn, so the button is in every frame the page paints. */
+    var rm = m || (!deep ? saved.m : "");
+    if (!q.has("challenge") && !q.has("ranked") && (/^(quote|idiom|poem|parable)$/.test(rm || "") || (book && !/^custom:/.test(book)))) document.documentElement.setAttribute("data-read-text", "");
     if (q.has("challenge")) f.push("/data/challenges.json", "/data/words/en-1k.json");
     else if (q.has("lesson") && /^\d+$/.test(q.get("lesson"))) f.push("/data/lessons/" + parseInt(q.get("lesson"), 10) + ".json", "/data/course-order.json", "/data/words/en-1k.json");
     else if (q.has("drill")) f.push("/data/drills.json");

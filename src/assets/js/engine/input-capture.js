@@ -128,6 +128,10 @@ export function attachInput(inputEl, host, handlers) {
        back, the cursor follow scrolled the page to the text, and the
        results card went off the screen under the reader. */
     if (host.dataset.state === "done") return;
+    /* Nor while the text is being read instead (Read on the practice
+       page, practice-boot.js): a letter there is for the page, and the
+       text it would type is not on the screen. */
+    if (host.dataset.reading === "true") return;
     focus();
   });
 

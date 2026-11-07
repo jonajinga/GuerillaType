@@ -1,0 +1,45 @@
+---
+layout: layouts/base.njk
+title: "Reader"
+description: "Read a quote, idiom, poem, parable or book from the library as plain prose, and type it from any paragraph."
+permalink: /read/
+pageSlug: read
+noindex: true
+eleventyExcludeFromCollections: true
+hideBreadcrumbs: true
+---
+{# The reader (the owner's request of 2 November 2026): one page for
+   every kind of text in the library, opened from the text's own page
+   with its kind and id in the address (/read/?poem=<id>,
+   /read/?book=<slug>&ch=2). Kept out of the sitemap and the search
+   engines: the text's own page is the one to find, and this one draws
+   nothing without its address.
+
+   The frame is here; pages/read-boot.js fetches the text (an item from
+   its kind's file, a book a chapter at a time, as the practice page
+   does) and reader/reader.js draws it. The way back is filled from the
+   address before the first paint, so it does not arrive late. #}
+<div class="reader-page">
+  <nav class="breadcrumbs reader-page__back" aria-label="Breadcrumb">
+    <a class="breadcrumbs__link" id="reader-back" href="/library/">{% inlineSvg "chevron-left" %}<span id="reader-back-label">Library</span></a>
+  </nav>
+  <script>{% minscript %}
+    (function(){
+      try{
+        var q = new URLSearchParams(location.search), a = document.getElementById("reader-back"), l = document.getElementById("reader-back-label");
+        var kinds = { quote: ["quotes", "the quote"], idiom: ["idioms", "the idiom"], parable: ["parables", "the parable"], poem: ["poetry", "the poem"] };
+        var slug = q.get("book");
+        if (slug && /^[a-z0-9-]{1,120}$/.test(slug)) { a.href = "/library/" + slug + "/"; l.textContent = "Back to the book"; return; }
+        for (var k in kinds) {
+          var id = q.get(k);
+          if (id && /^[A-Za-z0-9._-]{1,120}$/.test(id)) { a.href = "/" + kinds[k][0] + "/" + id + "/"; l.textContent = "Back to " + kinds[k][1]; window.__readWant = { kind: k, id: id }; return; }
+        }
+      }catch(e){}
+    })();
+  {% endminscript %}</script>
+  <div class="reader-page__host" id="reader-host" aria-live="off">
+    <p class="reader__status" id="reader-status">Loading the text.</p>
+  </div>
+  <noscript><p class="reader__status">The reader needs JavaScript to draw the text. Each text's own page shows it in full: start from the <a href="/library/">library</a>.</p></noscript>
+</div>
+<script type="module" src="/assets/js/pages/read-boot.js?v={{ cssVersion }}"></script>

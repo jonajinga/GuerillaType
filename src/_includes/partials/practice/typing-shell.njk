@@ -221,6 +221,15 @@
           call what Pause and End test in More call: window.ttPause, and
           the stop wiring every [data-tt-stop] gets (practice-boot.js). -#}
       <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test">{% inlineSvg "square" %}</button></span>
+      {#- Read (the owner's request of 2 November 2026): for a text from
+          the library, the text to read in its place, from where the
+          cursor is; pressed again, typing goes on from there. A toggle
+          button, unavailable while a run is going (practice-boot.js,
+          the Read section). Shown only for a text from the library, by
+          html[data-read-text], which the head sets from the address
+          (early-data.njk) before anything is drawn, so it never arrives
+          late. -#}
+      <button type="button" class="test-bar__btn test-bar__read" id="tt-read-btn" aria-pressed="false" aria-controls="tt-read" data-tip="<strong>Read</strong><br>Show the text to read, from where the cursor is. Press again to type from there.">{% inlineSvg "book-open-text" %}<span class="test-bar__read-word">Read</span></button>
       <button type="button" class="test-bar__btn" id="tt-restart" onclick="window.ttRestart && window.ttRestart()" aria-label="Restart the test" data-tip="<strong>Restart the test</strong><br>Or press <kbd>Tab</kbd>, then <kbd>Enter</kbd>, while you type.">{% inlineSvg "rotate-ccw" %}</button>
       <div class="test-bar__more">
         <button type="button" class="test-bar__btn" id="tt-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-more-menu" aria-label="More">{% inlineSvg "ellipsis" %}</button>
@@ -359,6 +368,12 @@
         var qlen = (fromUrl ? q.get("quote") : saved.q) || "medium";
         window.__ttSetup = { mode: mode, duration: dur, words: wds, quote: qlen, lang: q.get("lang") || saved.l || "en-1k", fromUrl: fromUrl };
         if (!shown) { bar.setAttribute("data-plain", "false"); return; }
+        /* A plain test, as practice-boot.js (syncModeBar) will say: on a
+           phone the way back is then its arrow alone, from the first
+           paint, so the mode button beside it does not move when the
+           script arrives (with Read beside Restart, the row has no room
+           to spare for the way back's name). */
+        bar.setAttribute("data-plain", "true");
         mb.setAttribute("data-mode", shown);
         var pick = function (attr, val) {
           var os = mb.querySelectorAll("[role=radio][" + attr + "]"), hit = null;
@@ -586,6 +601,9 @@
     <p id="tt-hint" class="tt-stage__hint" aria-live="polite"></p>
     <div class="tt-progress" aria-hidden="true"><div class="tt-progress__fill" id="tt-progress-fill"></div></div>
   </div>
+  {# Read (practice-boot.js, the Read section): the text to read, in the
+     text's place, drawn by reader/practice-read.js. #}
+  <section id="tt-read" class="tt-read" aria-label="The text to read" hidden></section>
   {# Script-coverage notice (look.js): shown when the chosen typing font
      lacks the letters of the active word list. Under the text, so it
      moves nothing when it appears. #}
@@ -903,6 +921,10 @@
         };
         window.__ttSpotSlice = spotCut;
         var spotFrom = function (key, t) {
+          /* Type from here (the reader): the spot in the address wins,
+             as practice-boot.js has it (resumeAt, startAt). */
+          var at = parseInt(q.get("at"), 10);
+          if (at > 0) { var ca = spotCut(t, at); return ca ? ca.target : t; }
           try {
             var raw = localStorage.getItem("tt:profiles") || "";
             if (raw.indexOf('"' + key + '"') === -1) return t;

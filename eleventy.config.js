@@ -106,6 +106,8 @@ const CSS_ORDER = [
   "pages/bigrams.css",
   "pages/article.css",
   "pages/practice.css",
+  /* The reader: the reader page, and Read on the practice page. */
+  "pages/reader.css",
   "pages/lessons.css",
   "pages/challenges.css",
   "pages/drills.css",
@@ -161,7 +163,8 @@ const CSS_ORDER = [
    selector against the page. Generic class names tie stats.css to the
    games index and the supporters walls, so their bundles carry it. */
 const PAGE_BUNDLES = {
-  practice: ["pages/practice.css"],
+  practice: ["pages/practice.css", "pages/reader.css"],
+  read: ["pages/reader.css"],
   game: ["pages/game.css", "pages/race.css", "pages/boss.css", "pages/snake.css", "pages/storm.css", "pages/story.css",
     "pages/tetris.css", "pages/hangman.css", "pages/memory.css", "pages/bigrams.css"],
   games: ["pages/games.css", "pages/stats.css"],
@@ -210,6 +213,7 @@ const PAGE_CSS_RULES = [
   [/^\/support\/$/, "support"],
   [/^\/(supporters|reviews|thanks-wall)\/$/, "walls"],
   [/^\/(about|guide|license|contact-thanks)\/$/, "article"],
+  [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/)$/, "notfound"],
   [/^\/(faq|privacy|terms|sitemap|search|inbox|offline|why-contribute|r|sw-reset)\/$/, ""],
 ];
