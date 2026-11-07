@@ -121,9 +121,13 @@ async function valueAt(path) {
   for (const k of rest) v = v == null ? undefined : v[k];
   return v;
 }
+/* Settings wires its controls in a few short tasks after its script
+   loads; the count beside Show only changed is written once they all
+   are, so nothing is read or pressed before then. */
+const settingsReady = () => page.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 15000 });
 async function openSettings() {
   await page.goto(BASE + "/settings/", { waitUntil: "domcontentloaded" });
-  await page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent);
+  await settingsReady();
   /* Every fold open, as a person opens the one they need. */
   await page.evaluate(() => { for (const d of document.querySelectorAll(".settings details")) d.open = true; });
 }
@@ -316,7 +320,7 @@ await category("Typing test", async () => {
     await keys(["x" === t[0] ? "z" : "x"]);
     const painted = await page.evaluate(() => document.querySelectorAll("#tt-text .tt-char--incorrect").length);
     await page.keyboard.type(t.slice(1), { delay: 4 });
-    await page.waitForSelector("#tt-results:not([hidden])");
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])");
     const acc = await page.evaluate(() => { const m = [...document.querySelectorAll(".results__metric")].find((x) => /accuracy/.test(x.textContent)); return m ? parseFloat(m.querySelector(".results__value").textContent) : null; });
     return [[painted === 0, "a wrong key is painted like a right one", painted], [acc !== null && acc < 100, "and the results card still counts it", acc]];
   } });
@@ -521,7 +525,7 @@ await category("While you type", async () => {
     const first = await page.evaluate(() => !window.__ttPaceCaret);
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t, { delay: 45 });
-    await page.waitForSelector("#tt-results:not([hidden]) #tt-repeat", { timeout: 15000 });
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-repeat", { timeout: 15000 });
     const tried = Math.round((await profile()).sessions[0].wpm);
     await page.click("#tt-repeat");
     await page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "ready" && window.__tt && !window.__tt.finished);
@@ -535,7 +539,7 @@ await category("While you type", async () => {
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t.slice(0, 5), { delay: 10 });
     await page.keyboard.press("Escape");
-    await page.waitForSelector("#tt-results:not([hidden])", { timeout: 5000 }).catch(() => {});
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 5000 }).catch(() => {});
     const card = await seen("#tt-results");
     return [[r.cls && !r.bar && !r.actions, "the whole bar above the text is gone", JSON.stringify(r)], [card, "Esc still ends the test"]];
   } });
@@ -601,7 +605,7 @@ await category("Look", async () => {
     const before = await attr("html", "data-theme");
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t, { delay: 4 });
-    await page.waitForSelector("#tt-results:not([hidden])");
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])");
     await page.waitForFunction((b) => document.documentElement.getAttribute("data-theme") !== b, before, { timeout: 5000 }).catch(() => {});
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), scheme: getComputedStyle(document.documentElement).colorScheme }));
     return [r.theme !== before && r.scheme === "dark", "a saved run puts on another theme, a dark one", `${before} -> ${JSON.stringify(r)}`];
@@ -932,7 +936,7 @@ await category("After a run", async () => {
     await openPractice("/practice/?mode=words&words=10");
     const t = await page.evaluate(() => window.__tt.target);
     await page.keyboard.type(t, { delay: 4 });
-    await page.waitForSelector("#tt-results:not([hidden]) .tag-chip", { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) .tag-chip", { timeout: 8000 }).catch(() => {});
     const offered = await page.evaluate(() => [...document.querySelectorAll("#tt-results .tag-chip")].map((b) => b.dataset.tag));
     chk(offered.includes(off) && !offered.includes(on), "Result tags: the results card offers the tags chosen, and not the one switched off", offered.join(","));
   }
@@ -1085,7 +1089,7 @@ await category("Shared result", async () => {
   await openPractice("/practice/?mode=words&words=10");
   const t = await page.evaluate(() => window.__tt.target);
   await page.keyboard.type(t, { delay: 60 });
-  await page.waitForSelector("#tt-results:not([hidden])");
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])");
   await page.waitForFunction(() => (document.getElementById("tt-share").getAttribute("data-share-url") || "").includes("#"), null, { timeout: 10000 });
   const url = (await page.evaluate(() => document.getElementById("tt-share").getAttribute("data-share-url"))).replace(/^https?:\/\/[^/]+/, BASE);
   await openSettings();
@@ -1157,7 +1161,7 @@ await category("Profiles", async () => {
   await page.waitForSelector("dialog[open] input");
   await page.keyboard.press("Enter");
   await page.waitForLoadState("load");
-  await page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent);
+  await settingsReady();
   const leaked = await page.evaluate(() => [...document.querySelectorAll(".settings__row[data-changed]")].map((r) => (r.querySelector("input, select") || {}).id));
   chk(leaked.length === 0, "a new profile shows every setting at its default", leaked.join(", "));
   await openPractice();
