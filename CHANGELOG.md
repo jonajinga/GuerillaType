@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Word lists from proven sources, and a few held back (2026-11-07)
+
+- The English lists are new. English 1k, 5k and 10k are counted from Tatoeba's everyday sentences, like the other languages; English 20k and 50k are ranked by wordfreq. The old ones came from counts of a 2006 web crawl whose license does not allow sharing them, and they held names, abbreviations, web junk and even German words. English 1k now holds 1,000 words, where it held 824, and it has everyday words it lacked, such as "really", "help" and "today". Every English list leaves out names, words English writes with a capital, and British spellings.
+- Eleven lists in other languages had too few Tatoeba sentences behind them for their order to mean much. They are now ranked by wordfreq (Norwegian Bokmål 1k, Latvian 1k, Catalan 1k, Icelandic 1k, Malay 1k, Czech 5k, Macedonian 5k) or by FrequencyWords, counted from film and TV subtitles (Estonian 1k, Croatian 1k, Basque 1k, Galician 1k).
+- Six lists are held back until a good enough source is found: Norwegian Nynorsk 1k, Azerbaijani 1k, Swahili 1k, Belarusian 1k, Latin 5k and Tagalog 5k. They are gone from the pickers, /wordlists/, search and the sitemaps. Someone whose settings still name one gets English 1k, with a note the first time; their history and personal bests are kept.
+- Wrong words are out of other lists: German spellings from before the 1996 reform (daß, muß), Romanian "in" for "în", a Vietnamese typo, and misspellings in the Polish, Ukrainian, Dutch, Lithuanian, Portuguese, Turkish and Italian lists. Those languages were counted again from Tatoeba's export of 31 October.
+- Countries now holds every member and observer state of the United Nations, and Taiwan: Côte d'Ivoire and the Democratic Republic of the Congo were missing. Its description counts the list instead of claiming 195. Capitals follow it.
+- "fait accompli", which is French, is out of the Latin phrases. Six words no word-game dictionary has are out of the Scrabble trainer, and its description no longer promises 7-letter words.
+- The Right hand drill no longer has "joint" and "nimbly", which need the left hand.
+- Lists made from ShareAlike sources (wordfreq, FrequencyWords, and Wikipedia for the commonly misspelled words) say so on their pages, under the text on the practice page, on /license/ and in their own data files, and are shared under the same license.
+- The word filter also leaves out a few more sexual words that the new English lists turned up.
+- Ranked boards are unchanged: they keep their own frozen copy of the old English 1k, so every stored run still replays.
+
 ## Fewer books in the library, each one whole and clean (2026-11-02)
 
 - The library holds 73 books now, down from 271. The other 198 are held back until their text is fixed: in some a chapter or a whole part is missing, in some the first line of each chapter became its title, some are split in the wrong places or not at all, some carry editors' notes or picture tags to type, and ten held a different book from the one named. Each comes back when it is fixed.

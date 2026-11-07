@@ -333,7 +333,10 @@ console.log("\n## E. Word lists — each language held to its own alphabet");
   let langLists = 0, otherLists = 0;
   for (const f of readdirSync(WORDS).filter((x) => x.endsWith(".json")).sort()) {
     const id = f.replace(/\.json$/, "");
-    const words = everyString(readJson(WORDS + "/" + f));
+    // A list under ShareAlike carries its licence beside the words
+    // (lib/word-sources.js); only the words are typed.
+    const json = readJson(WORDS + "/" + f);
+    const words = everyString(Array.isArray(json) ? json : json.words);
     const l = byList.get(id);
     if (!l) {
       otherLists++;

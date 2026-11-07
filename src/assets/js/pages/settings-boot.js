@@ -168,6 +168,9 @@ const setSmoothCaret = $("#set-smooth-caret");
 function syncSettings() {
   const p = getActive();
   setLang.value = p.settings.language;
+  // A list held back is not an option here; the practice page moves the
+  // profile to English 1k with a note, and this shows what it will use.
+  if (setLang.value !== p.settings.language) setLang.value = "en-1k";
   setLayout.value = p.settings.layout;
   setCaret.value = p.settings.caret || "line";
   setFreedom.checked = p.settings.freedom !== false;

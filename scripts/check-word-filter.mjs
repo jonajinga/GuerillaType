@@ -77,7 +77,9 @@ console.log("\nB. the word lists");
     const lang = langOf(file);
     const other = lang ? BLOCKED_BY_LANG[lang] : null;
     if (lang && !other) { bad.push(`${file}: no list for ${lang}`); continue; }
-    const words = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    // A list under ShareAlike is { licence, ..., words } (lib/word-sources.js).
+    const json = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    const words = Array.isArray(json) ? json : json.words;
     const hits = words.flatMap((w) => f.blockedIn(w, other));
     if (hits.length) bad.push(`${file}: ${few(hits, 4)}`);
   }
@@ -182,9 +184,9 @@ console.log("\nG. what must not be filtered is not");
 
 console.log("\nH. the builders filter");
 {
-  const en = readFileSync(join(ROOT, "scripts/build-word-lists.mjs"), "utf8");
+  // Since 2026-11-02 one builder makes every frequency list, English too.
   const langs = readFileSync(join(ROOT, "scripts/build-lang-lists.mjs"), "utf8");
-  chk(/wordfilter\.js/.test(en), "build-word-lists.mjs uses the filter");
+  chk(/BLOCKED_EN/.test(langs) && /wordfilter\.js/.test(langs), "build-lang-lists.mjs applies the English filter to the English lists");
   chk(/wordfilter-langs\.js/.test(langs), "build-lang-lists.mjs uses the filter");
 }
 

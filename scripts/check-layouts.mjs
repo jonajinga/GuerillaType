@@ -327,14 +327,28 @@ try {
     const p = document.getElementById("tt-list-credit");
     if (!p) return null;
     const r = p.getBoundingClientRect();
-    return { shown: !p.hidden && r.height > 0 && r.width > 0, text: p.textContent, more: (document.getElementById("tt-list-credit-more") || {}).getAttribute?.("href") || "",
-      deed: !!p.querySelector('a[href="https://creativecommons.org/licenses/by/2.0/fr/"]:not([rel~="license"])') };
+    // Only the line for this list's kind of source is visible (data-credit-kind).
+    const seen = [...p.querySelectorAll("[data-credit-kind]")].filter((x) => !x.hidden).map((x) => x.textContent).join(" ");
+    return { shown: !p.hidden && r.height > 0 && r.width > 0, text: seen, more: (document.getElementById("tt-list-credit-more") || {}).getAttribute?.("href") || "",
+      deed: !!p.querySelector('[data-credit-kind]:not([hidden]) a[href="https://creativecommons.org/licenses/by/2.0/fr/"]:not([rel~="license"])'),
+      sa: !!p.querySelector('[data-credit-kind]:not([hidden]) a[href="https://creativecommons.org/licenses/by-sa/4.0/"]:not([rel~="license"])') };
   });
   const esCredit = await creditOf();
+  /* Since 2026-11-02 English 1k is counted from Tatoeba too, English 20k
+     is ranked by wordfreq (CC BY-SA 4.0), and the code lists need no
+     credit. */
   await openRun("mode=words&words=10&lang=en-1k");
   const enCredit = await creditOf();
-  chk(!!esCredit && esCredit.shown && /Tatoeba/.test(esCredit.text) && esCredit.deed && esCredit.more === "/wordlists/es-1k/" && enCredit && !enCredit.shown,
-    "practice credits Tatoeba (CC BY 2.0 FR deed, link to the list page) while a Spanish list is typed, and not for English", JSON.stringify({ es: esCredit && { ...esCredit, text: undefined }, en: enCredit && enCredit.shown }));
+  await openRun("mode=words&words=10&lang=en-20k");
+  const en20Credit = await creditOf();
+  await openRun("mode=words&words=10&lang=code-js");
+  const codeCredit = await creditOf();
+  chk(!!esCredit && esCredit.shown && /Tatoeba/.test(esCredit.text) && esCredit.deed && esCredit.more === "/wordlists/es-1k/"
+    && enCredit && enCredit.shown && /Tatoeba/.test(enCredit.text) && enCredit.more === "/wordlists/en-1k/"
+    && en20Credit && en20Credit.shown && /wordfreq/.test(en20Credit.text) && en20Credit.sa && !/Tatoeba/.test(en20Credit.text)
+    && codeCredit && !codeCredit.shown,
+    "practice credits each list's source (Tatoeba with its CC BY 2.0 FR deed for Spanish and English 1k, wordfreq with CC BY-SA 4.0 for English 20k, linking the list page), and nothing for a code list",
+    JSON.stringify({ es: esCredit && { ...esCredit, text: undefined }, en: enCredit && enCredit.shown, en20: en20Credit && { shown: en20Credit.shown, sa: en20Credit.sa }, code: codeCredit && codeCredit.shown }));
 
   // C5. The heatmap draws for an ISO layout and for Russian.
   for (const [id, caps, probeCh] of [["qwertz", 48, "ü"], ["russian", 47, "ж"]]) {

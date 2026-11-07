@@ -195,7 +195,7 @@
             {% for g in wordlistGroups %}
             <optgroup label="{{ g }}">
               {% for w in wordlists %}{% if w.group == g %}
-              <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}"{% endif %}>{{ w.name }}</option>
+              <option value="{{ w.id }}"{% if w.id == "en-1k" %} selected{% endif %}{% if w.source and w.source.attribution %} data-credit="{{ w.permalink }}" data-credit-kind="{{ w.source.type }}"{% endif %}>{{ w.name }}</option>
               {% endif %}{% endfor %}
             </optgroup>
             {% endfor %}
@@ -1019,7 +1019,13 @@
      registry stays the one place that knows a list's source. The deed
      link is rel="noopener", not rel="license": the licence covers the
      source, not this page. #}
-  <p id="tt-list-credit" class="tt-list-credit" hidden>Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them. <a id="tt-list-credit-more" href="/wordlists/">About this list</a></p>
+  {# Since 2026-11-02 some lists come from ShareAlike sources (wordfreq,
+     FrequencyWords, Wikipedia), each with its own line; the option's
+     data-credit-kind says which one shows. #}
+  <p id="tt-list-credit" class="tt-list-credit" hidden><span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them.</span><span data-credit-kind="wordfreq" hidden>Words ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span><span data-credit-kind="frequencywords" hidden>Words counted from OpenSubtitles.org subtitles by Hermit Dave's <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span><span data-credit-kind="wikipedia" hidden>Most of these words are from Wikipedia's <a href="https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" rel="noopener">Commonly misspelled English words</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; the list is shared under the same license.</span> <a id="tt-list-credit-more" href="/wordlists/">About this list</a></p>
+  {# Lists held back (src/_data/wordlistsHidden.js), by name, for the note
+     practice-boot.js shows when a saved setting still names one. #}
+  <script type="application/json" id="tt-held-back-lists">{ {%- for w in wordlistsHidden %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }</script>
 
   <div class="practice-page__bottom">
     <p class="tt-keys">
