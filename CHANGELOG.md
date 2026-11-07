@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Covers on the books, stories and parables (2026-11-07)
+
+- A book or short story typed from a Standard Ebooks edition shows that edition's cover picture: small, above its title on its page, and as a thumbnail in the Library and Short stories lists. The stories of one collection share its cover, and the line under the picture names the artist and year, and the collection when it is one.
+- About two parables in five show a picture of their fable: Arthur Rackham's drawings for the 1912 translation most of them are typed from, or Milo Winter's for The Aesop for Children (1919).
+- The pictures are public domain, served from this site, and credited one by one on /license/. They load only as they come into view, take their place before they arrive so nothing moves, and an item without one shows no picture.
+
 ## Short stories (2026-11-07)
 
 - A new collection in the Library: [Short stories](/stories/), 597 public-domain stories by 50 writers, each whole, from Poe, Chekhov and Maupassant to O. Henry, Saki, Kate Chopin and Katherine Mansfield. The list has a search, a filter by author and a filter by length, and marks the stories you have typed.

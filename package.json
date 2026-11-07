@@ -85,6 +85,7 @@
     "share-sheet": "node scripts/check-share-sheet.mjs",
     "share-local-png": "node scripts/check-share-local-png.mjs",
     "item-pages": "node scripts/check-item-pages.mjs",
+    "covers": "node scripts/check-covers.mjs",
     "analytics-privacy": "node scripts/check-analytics-privacy.mjs",
     "share-page": "node scripts/check-share-page.mjs",
     "share-flow": "node scripts/check-share-flow.mjs",

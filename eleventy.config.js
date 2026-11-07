@@ -16,6 +16,7 @@ import * as esbuild from "esbuild";
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
+import { loadCovers, coverOf } from "./lib/covers.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -645,6 +646,11 @@ export default function (eleventyConfig) {
     const y = String((book && book.year) || "").trim();
     return /^(c\. )?\d{1,4}( B?CE)?$/.test(y) ? y : "";
   });
+
+  /* The cover picture of a book, story or parable (lib/covers.js), or
+     null when it has none; partials/cover.njk draws it. */
+  const COVERS = loadCovers();
+  eleventyConfig.addFilter("cover", (item) => coverOf(item, COVERS));
 
   const BOOK_FIRST_CHARS = 40000;
   /* Pages are cut by length (engine/book-structure.js pageStarts); each

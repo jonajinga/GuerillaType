@@ -47,7 +47,8 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   <p class="lib-summary__count" id="library-count" aria-live="polite">{{ books.length }} books</p>
 </div>
 
-<ul class="lib-list" id="library-list">
+{% import "partials/cover.njk" as covers %}
+<ul class="lib-list lib-list--covers" id="library-list">
   {% for book in books %}
   {% set meta = bookMeta[book.slug] %}
   {% set pubYear = meta.pubYear if meta else "" %}
@@ -58,6 +59,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
       data-genre="{{ genre }}"
       data-year="{{ pubYear }}"
       data-chars="{{ book.charCount }}">
+    {{ covers.thumb(book | cover) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
       <p class="lib-item__line">{{ book.author }}{% if pubYear %} · {% if pubYear > 0 %}{{ pubYear }}{% else %}{{ -pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[genre] or genre }} · {{ (book.charCount / 1000) | round }}k characters</p>

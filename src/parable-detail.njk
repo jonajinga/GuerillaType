@@ -29,6 +29,9 @@ eleventyComputed:
 
 <article class="corpus-page corpus-page--parable" data-corpus-kind="parable" data-corpus-id="{{ parable.id }}">
   <header class="corpus-page__head">
+    {# A picture of the fable from an illustrated edition (lib/covers.js). #}
+    {% import "partials/cover.njk" as covers %}
+    {{ covers.page(parable | cover) }}
     <h1 class="corpus-page__title">{{ parable.title }}</h1>
     {% if parable.source %}<p class="corpus-page__byline">{{ parable.source }}</p>{% endif %}
   </header>

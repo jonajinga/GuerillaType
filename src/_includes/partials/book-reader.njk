@@ -10,7 +10,12 @@
    one quiet line under it, one primary action and quiet icon buttons;
    then a bar to choose the chapter and turn the page, and the page in
    the reading face (the owner's request of 1 November 2026). #}
+{% import "partials/cover.njk" as covers %}
 <header class="book-header">
+  {# The cover of the Standard Ebooks edition the text is typed from
+     (lib/covers.js); a story shows its collection's, and says so. #}
+  {% set cv = book | cover %}
+  {{ covers.page(cv, ("on the cover of " + cv.work) if cv and (cv.work | lower) != (book.title | lower) else "") }}
   <h1 class="book-header__title">{{ book.title }}</h1>
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
   <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
