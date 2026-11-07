@@ -27,10 +27,10 @@
         the unread dot carries its count in the tab's name; its CSS pads
         the bottom by env(safe-area-inset-bottom) (read from the
         stylesheet: a headless browser has no inset).
-     E. Pressing a tab: the current tab on a deeper page goes to the
-        section's main page; on its own page it scrolls to the top (You,
-        from Settings to Stats; Learn opens a sheet since 1 November, so
-        it no longer shows this). Menu opens the phone menu, marks the
+     E. Pressing a tab: You, on Settings, opens Stats over the page
+        (since 7 November, as everywhere: check-overlay-panels); on the
+        stats page itself it scrolls to the top (Learn opens a sheet since
+        1 November, so it no longer shows this). Menu opens the phone menu, marks the
         tab while open, and returns focus to it on close.
      F. The header while typing (the owner's request of 1 November
         2026: always shown, so nothing moves as a run begins). At
@@ -340,10 +340,15 @@ console.log("\nE. pressing a tab");
 {
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "E");
+  /* You opens Stats over the page you are on (panels.js, the owner's
+     request of 7 November 2026), Settings included. */
   await p.goto(B + "/settings/", { waitUntil: "load" });
-  await Promise.all([p.waitForURL(/\/stats\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="you"]')]);
-  chk(/\/stats\/$/.test(p.url()), "the current tab on a deeper page goes to the section's main page", p.url());
-  await p.waitForLoadState("load");
+  await p.tap('#tab-bar [data-tab="you"]');
+  await p.waitForSelector('#gt-panel[open][data-panel="stats"][data-ready]', { timeout: 8000 }).catch(() => {});
+  const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, open: !!document.querySelector('#gt-panel[open][data-panel="stats"]') }));
+  chk(over.url === "/stats/" && over.page === "settings" && over.open, "the You tab on a deeper page opens Stats over it", JSON.stringify(over));
+  await p.keyboard.press("Escape");
+  await p.goto(B + "/stats/", { waitUntil: "load" });
   await p.evaluate(() => window.scrollTo(0, 1200));
   await p.waitForTimeout(100);
   const before = p.url();

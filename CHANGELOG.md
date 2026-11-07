@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Settings and Stats open over the page you are on (2026-11-07)
+
+- Choosing Settings or Stats anywhere on the site no longer leaves the page you are on. Each opens over it, filling the screen, from the You menu, the menu and the You tab on a phone, More's Quick settings, a results card, the search and `Alt + S`. Close, Escape or Back closes it, and you are where you were, with focus back on what you pressed.
+- A test you were typing is paused, not ended: every key you typed is kept, and the next key you type carries on.
+- A change in Settings shows on the page underneath: the theme, the background picture, the typing font and the sounds at once, and on a typing test the cursor, the keyboard and the rules when you close Settings, on a test you have not begun.
+- It is the same Settings and the same Stats: the sections list, the search, Show only changed, Reset, links to a setting, profiles, the Account card in a build with accounts, and every chart.
+- The addresses /settings/ and /stats/ still open the pages themselves, typed, bookmarked or shared, and so does a reload while one is open, or a middle click or a Ctrl click, which opens it in a new tab.
+- At 320 px, the keyboard heatmap's legend on Stats no longer runs off the side.
+
 ## Settings opens faster (2026-11-02)
 
 - Settings answers a tap or a key sooner after it opens, most of all on a phone. The theme cards, more than half of the page's elements, are drawn when you scroll near them instead of while the page opens, and the page sets itself up in a few short steps instead of one long one. Nothing looks or works differently: a search still finds a theme by name, a link to a setting still lands on it, and the page does not move as the cards appear.

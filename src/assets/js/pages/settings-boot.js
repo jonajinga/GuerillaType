@@ -1,11 +1,20 @@
-/* Settings page boot. Profile CRUD, preferences, danger zone. */
+/* Settings page boot. Profile CRUD, preferences, danger zone.
+
+   mountSettings() wires the page's markup wherever it is: on /settings/
+   (main.js calls it once), and in the Settings dialog that opens over
+   any other page (panels.js), which puts a fresh copy of the same markup
+   in the dialog each time it opens and calls it again. Everything it
+   starts that is not part of that markup, a listener on the window or a
+   timer, ends when `signal` aborts, as the dialog closes. Its body is
+   kept at the left margin, where it was when this file ran it at load,
+   so its history and the branches still being merged into it line up. */
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
-import "../theme-builder.js";
+import { mountThemeBuilder } from "../theme-builder.js";
 import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { mountSettingsPage } from "./settings-page.js";
@@ -13,8 +22,12 @@ import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picke
 import { TAGS } from "../engine/social.js";
 import { firstPaintLook } from "../util/text-look.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
+import { scrollerOf } from "../util/scroller.js";
 
+export async function mountSettings({ signal } = {}) {
+const gone = () => !!(signal && signal.aborted);
 Analytics.settingsViewed({});
+mountThemeBuilder();
 
 /* The page opens in a few short tasks, not one long one, so a tap or a
    key is never kept waiting behind the whole page's setup (Lighthouse's
@@ -462,10 +475,11 @@ AUTO_ADVANCE_KEYS.forEach((k) => {
 });
 syncAutoAdvance();
 await nextTask();
+if (gone()) return null;
 
 /* The theme grid (settings-themes.js). Choosing a card saves it as the
    profile's theme and puts it on at once, so the page is the preview. */
-const themeGrid = mountThemeGrid({ onChoose: (id) => broadcastPref("themePreset", id) });
+const themeGrid = mountThemeGrid({ signal });
 /* A theme built in Settings covers the chosen card; the grid looks
    again after the builder's buttons have done their work. */
 {
@@ -480,22 +494,11 @@ const themeGrid = mountThemeGrid({ onChoose: (id) => broadcastPref("themePreset"
 }
 
 // Typing-font preview: apply immediately so the user sees the change
-// in the typing surface (visible on /practice/). When this page is
-// loaded inside the settings modal iframe, also postMessage the new
-// value up to the parent so the surrounding page's <html> attribute
-// is updated too -- otherwise the font change only applies inside
-// the iframe and the user sees nothing change behind the modal.
-const isEmbedded = location.search.indexOf("embed=1") !== -1;
-function broadcastPref(name, value) {
-  if (!isEmbedded) return;
-  try { window.parent.postMessage({ type: "tt:pref", name, value }, location.origin); } catch {}
-}
+// in the typing surface, and in the page under the Settings dialog.
 const fontPicker = document.getElementById("pref-typingFont");
 if (fontPicker) {
   fontPicker.addEventListener("change", () => {
-    const v = fontPicker.value || "jetbrains-mono";
     applyPreference("typingFont");
-    broadcastPref("typingFont", v);
   });
 }
 /* M7a: the rest of the look preferences, with live preview where it
@@ -676,10 +679,12 @@ let syncBackground = () => {};
   };
   if (gridRoot) {
     if ("IntersectionObserver" in window) {
+      /* In the Settings dialog its box scrolls, not the window. */
       const near = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting)) { near.disconnect(); draw(); }
-      }, { rootMargin: "600px 0px" });
+      }, { root: scrollerOf(gridRoot).el, rootMargin: "600px 0px" });
       near.observe(gridRoot);
+      if (signal) signal.addEventListener("abort", () => near.disconnect());
     } else draw();
     pick.addEventListener("focus", () => { if (!picker && draw()) pick.dispatchEvent(new Event("focus")); });
     /* The browser may have focused it already, on the way to the link's
@@ -826,11 +831,12 @@ $("#reset-all").addEventListener("click", async () => {
 
 syncProfileSelect();
 await nextTask();
+if (gone()) return null;
 
 /* Search, the list of categories, changed markers and Reset, links to a
    setting, Start here and the preview (settings-page.js). Mounted now,
    when every control shows the profile's values. */
-const settingsPage = mountSettingsPage();
+const settingsPage = mountSettingsPage({ signal });
 
 /* Presets and result tags (M9). Applying a preset changes a couple of
    dozen settings at once, so the cards get a way to repaint every
@@ -870,8 +876,11 @@ function refreshAll() {
 /* Presets and tags fill in after the page has opened; a #link to a
    setting below them is settled again once they have (settings-page.js
    keeps it in place unless the person has moved). */
-import("./settings-personal.js").then((m) => { m.mountPersonal({ refresh: refreshAll }); settingsPage.settle(); }).catch((e) => console.warn("[settings] presets and tags", e));
+import("./settings-personal.js").then((m) => { if (gone()) return; m.mountPersonal({ refresh: refreshAll }); settingsPage.settle(); }).catch((e) => console.warn("[settings] presets and tags", e));
 
 /* The Account card is only in builds with accounts switched on, and its
    code is only fetched when the card is on the page. */
-if (document.getElementById("account-card")) import("./account-panel.js").catch(() => {});
+if (document.getElementById("account-card")) import("./account-panel.js").then((m) => { if (!gone()) m.mountAccountPanel({ signal }); }).catch(() => {});
+
+return { page: settingsPage, refresh: refreshAll };
+}

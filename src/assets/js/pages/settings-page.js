@@ -17,12 +17,19 @@
 
    settings-boot.js calls mountSettingsPage() once every control shows
    the profile's values, and calls refresh() after a preset has changed
-   many of them at once. */
+   many of them at once.
+
+   The page also opens over any other page, in the Settings dialog
+   (panels.js). There the dialog's box scrolls instead of the window
+   (util/scroller.js), and the `signal` settings-boot.js passes takes
+   every listener on the window and the document off again, and stops
+   every timer, when the dialog closes. */
 
 import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
 import { contentsOf } from "../contents.js";
+import { scrollerOf, addressHash } from "../util/scroller.js";
 
 /* Each control's default, as the control shows it: what a brand-new
    profile holds (profiles.js, DEFAULT_SETTINGS and DEFAULT_PREFERENCES,
@@ -242,10 +249,16 @@ const CUSTOM = {
   },
 };
 
-export function mountSettingsPage() {
+export function mountSettingsPage({ signal } = {}) {
   const main = document.getElementById("settings-main");
   const bar = document.getElementById("settings-bar");
-  if (!main || !bar) return { refresh() {} };
+  if (!main || !bar) return { refresh() {}, settle() {} };
+  const scroller = scrollerOf(main);
+  const on = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...(typeof opts === "boolean" ? { capture: opts } : opts), signal });
+  /* Timers that outlive a closed dialog would paint markup that is gone. */
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
+  if (signal) signal.addEventListener("abort", () => { for (const t of timers) clearTimeout(t); timers.clear(); });
   const search = document.getElementById("settings-search");
   const status = document.getElementById("settings-search-status");
   const announcer = document.getElementById("settings-announce");
@@ -522,7 +535,7 @@ export function mountSettingsPage() {
     clearTimeout(announceTimer);
     const say = () => { status.textContent = line; };
     if (announceNow || !line) say();
-    else announceTimer = setTimeout(say, 450);
+    else announceTimer = later(say, 450);
     /* Categories came or went: the list marks the one now in view. */
     contents.update();
     return shown;
@@ -585,12 +598,15 @@ export function mountSettingsPage() {
     if (off) search.removeAttribute("aria-keyshortcuts");
     else search.setAttribute("aria-keyshortcuts", "/");
   }
-  window.addEventListener("keydown", (e) => {
+  /* Not over another dialog; in the Settings dialog, not over one other
+     than itself. */
+  const overDialog = () => [...document.querySelectorAll("dialog[open]")].some((d) => !d.contains(main));
+  on(window, "keydown", (e) => {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     const tag = (t && t.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
-    if (singleKeyOff() || document.querySelector("dialog[open]")) return;
+    if (singleKeyOff() || overDialog()) return;
     e.preventDefault();
     e.stopPropagation();
     search.focus();
@@ -617,7 +633,7 @@ export function mountSettingsPage() {
     clearTimeout(flashTimer);
     void el.offsetWidth;
     el.classList.add("settings-flash");
-    flashTimer = setTimeout(() => el.classList.remove("settings-flash"), 2600);
+    flashTimer = later(() => el.classList.remove("settings-flash"), 2600);
   }
   /* Open what hides it, scroll it clear of the header and the bar, put
      focus on it and, for a setting or a box, light it up briefly. */
@@ -628,8 +644,8 @@ export function mountSettingsPage() {
     const section = target.matches(".settings-section") ? target : null;
     const box = section ? null : target.closest(".settings__row, .settings-links > li, .settings-card, .settings-group, .settings-start, .settings-section");
     const anchor = section || box || target;
-    const y = anchor.getBoundingClientRect().top + window.scrollY - obscuredTop() - 12;
-    window.scrollTo({ top: Math.max(0, y), behavior: smooth && !reduceMotion() ? "smooth" : "auto" });
+    const y = anchor.getBoundingClientRect().top + scroller.top - obscuredTop() - 12;
+    scroller.to(y, smooth && !reduceMotion() ? "smooth" : "auto");
     if (focus) {
       const FOCUSABLE = "input:not([type=hidden]):not([hidden]), select, textarea, button:not(.settings-reset), a[href], summary";
       let f = target;
@@ -648,18 +664,18 @@ export function mountSettingsPage() {
     try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
   };
   const ours = (el) => !!el && (main.contains(el) || bar.contains(el));
-  document.addEventListener("click", (e) => {
+  on(document, "click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || !ours(a) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const el = byHash(a.hash);
     if (!ours(el)) return;
     e.preventDefault();
-    if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+    addressHash(a.hash, main);
     if (contents.isOpen()) contents.close({ focusToggle: false });
     reveal(el, { smooth: true });
   });
-  window.addEventListener("hashchange", () => { const el = byHash(location.hash); if (ours(el)) reveal(el); });
-  window.addEventListener("popstate", () => { const el = byHash(location.hash); if (ours(el)) reveal(el, { flash: false }); });
+  on(window, "hashchange", () => { const el = byHash(location.hash); if (ours(el)) reveal(el); });
+  on(window, "popstate", () => { const el = byHash(location.hash); if (ours(el)) reveal(el, { flash: false }); });
 
   /* A focused control is never left under the bar (WCAG 2.4.11); the
      scroll padding covers Tab, and this covers focus moved by a script,
@@ -668,7 +684,7 @@ export function mountSettingsPage() {
     requestAnimationFrame(() => {
       const r = e.target.getBoundingClientRect();
       const top = obscuredTop();
-      if (r.height && r.top < top) window.scrollBy(0, r.top - top - 12);
+      if (r.height && r.top < top) scroller.by(r.top - top - 12);
       const row = e.target.closest(".settings__row");
       if (row && location.hash === "#" + e.target.id && !row.dataset.flashedFor) {
         row.dataset.flashedFor = location.hash;
@@ -698,13 +714,13 @@ export function mountSettingsPage() {
 
   /* ---------------- the preview ---------------- */
 
-  const preview = mountPreview();
+  const preview = mountPreview({ signal, later });
 
   /* ---------------- one place that repaints ---------------- */
 
   function announce(msg) {
     announcer.textContent = "";
-    setTimeout(() => { announcer.textContent = msg; }, 30);
+    later(() => { announcer.textContent = msg; }, 30);
   }
   let queued = false;
   function refresh() {
@@ -718,7 +734,7 @@ export function mountSettingsPage() {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(refresh); } };
   main.addEventListener("change", queue);
   main.addEventListener("input", (e) => { if (e.target !== search) queue(); });
-  main.addEventListener("click", (e) => { if (e.target.closest("[data-pref-auto], .toggle")) setTimeout(queue, 0); });
+  main.addEventListener("click", (e) => { if (e.target.closest("[data-pref-auto], .toggle")) later(queue, 0); });
 
   /* Somebody with themes of their own sees them without opening the fold. */
   const saved = document.getElementById("theme-builder-saved");
@@ -737,16 +753,19 @@ export function mountSettingsPage() {
   if (ours(first)) {
     reveal(first);
     let moved = false;
-    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
+    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) on(window, ev, () => { moved = true; }, { once: true, passive: true });
+    if (signal) signal.addEventListener("abort", () => { moved = true; });
     settle = () => requestAnimationFrame(() => { if (!moved && document.contains(first)) reveal(first, { focus: false, flash: false }); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
-    if (document.readyState === "complete") setTimeout(settle, 300);
-    else window.addEventListener("load", () => setTimeout(settle, 300), { once: true });
+    if (document.readyState === "complete") later(settle, 300);
+    else on(window, "load", () => later(settle, 300), { once: true });
   }
 
   /* A theme put on by the grid, the header's button or Follow my
      system changes the marker, Start here and the preview's colors. */
-  new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const themeWatch = new MutationObserver(queue);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (signal) signal.addEventListener("abort", () => themeWatch.disconnect());
 
   return { refresh, reveal, items, settle: () => settle() };
 }
@@ -757,7 +776,7 @@ export function mountSettingsPage() {
    here as it will there. After a change to the cursor it types a few
    letters, for about two seconds, so the glide can be seen; Play runs it
    again. With reduced motion it holds still. */
-function mountPreview() {
+function mountPreview({ signal, later = setTimeout } = {}) {
   const box = document.getElementById("settings-preview-text");
   const play = document.getElementById("settings-preview-play");
   if (!box) return { paint() {} };
@@ -843,9 +862,9 @@ function mountPreview() {
       pos++;
       paintChars();
       place();
-      if (pos < REST) timer = setTimeout(step, 120);
+      if (pos < REST) timer = later(step, 120);
     };
-    timer = setTimeout(step, 250);
+    timer = later(step, 250);
   }
   if (play) play.addEventListener("click", run);
   for (const id of ["set-caret", "set-smooth-caret", "pref-caretSmoothSpeed"]) {
@@ -853,7 +872,11 @@ function mountPreview() {
     if (el) el.addEventListener("change", () => requestAnimationFrame(run));
   }
   /* A new font or size moves the letters: put the cursor back on its own. */
-  if (window.ResizeObserver) new ResizeObserver(() => place()).observe(box);
-  if (document.fonts) document.fonts.addEventListener("loadingdone", () => place());
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => place());
+    ro.observe(box);
+    if (signal) signal.addEventListener("abort", () => ro.disconnect());
+  }
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => place(), { signal });
   return { paint };
 }

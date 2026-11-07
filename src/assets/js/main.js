@@ -10,6 +10,7 @@ import "./nav.js";
 import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
+import "./panel-links.js";
 import "./pwa.js";
 import "./debug-overlay.js";
 import { applyLook } from "./look.js";
@@ -151,39 +152,6 @@ syncHeaderHeight();
 window.addEventListener("load", syncHeaderHeight);
 window.addEventListener("resize", syncHeaderHeight);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeaderHeight);
-
-// ── Settings modal pref bridge ───────────────────────────────────
-// When the embedded /settings/ iframe broadcasts a preference change,
-// apply it to the parent document live. This keeps font/theme picks
-// visible behind the open modal so the user gets a real-time preview.
-window.addEventListener("message", (e) => {
-  if (e.origin !== location.origin) return;
-  const data = e.data || {};
-  if (data.type !== "tt:pref") return;
-  const root = document.documentElement;
-  if (data.name === "typingFont") {
-    window.applyTypingFont(data.value || "jetbrains-mono", "");
-  } else if (data.name === "themePreset") {
-    if (data.value) loadThemeCss(data.value).then((ok) => { if (ok) root.setAttribute("data-theme", data.value); });
-    else root.removeAttribute("data-theme");
-  }
-});
-
-// ── Settings modal -- removed ──────────────────────────────────
-// The site no longer overlays an iframe modal for /settings/. Click
-// handlers fall through to native navigation. closeSettingsModal is
-// kept as a no-op so any inline onclick referencing it does not throw.
-window.closeSettingsModal = function () {};
-window.openSettingsModal = function (e) {
-  // The "modal" is now just a normal navigation. The earlier iframe
-  // approach was unreliable across browsers (X-Frame-Options, sandbox
-  // quirks, mobile soft-keyboard sizing, broken-image fallbacks) and
-  // the trade-off was not worth keeping. The full-page /settings/
-  // route renders identically -- the user just clicks back to return.
-  // Returning true lets the click event continue to the native href
-  // navigation; the inline onclick wrappers stay non-breaking.
-  return true;
-};
 
 // ── Light and dark ───────────────────────────────────────────────
 /* The header's switch (from 768 px), the phone menu's "Dark theme" row,
@@ -373,8 +341,10 @@ const map = {
   challenges: () => import("./pages/challenges-boot.js" + _v),
   drills: () => import("./pages/drills-boot.js" + _v),
   custom: () => import("./pages/custom-boot.js" + _v),
-  settings: () => import("./pages/settings-boot.js" + _v),
-  stats: () => import("./pages/stats-boot.js" + _v),
+  /* These two also open over any page (panel-links.js, panels.js), so
+     their modules wait to be called. */
+  settings: () => import("./pages/settings-boot.js" + _v).then((m) => m.mountSettings()),
+  stats: () => import("./pages/stats-boot.js" + _v).then((m) => m.mountStats({ root: document.getElementById("main") || document.body })),
   quotes: () => import("./pages/quotes-boot.js" + _v),
   contact: () => import("./pages/contact-boot.js" + _v),
   idioms: () => import("./pages/corpus-boot.js" + _v),

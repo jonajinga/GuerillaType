@@ -371,6 +371,9 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", fitT
    does nothing more. */
 function goTo(url) {
   if (modal && modal.open) modal.close();
+  /* Settings and Stats open over the page, or, when one is open, go to
+     the part of it the result names (panel-links.js). */
+  if (window.gtOpenPanel && window.gtOpenPanel(url, null)) return true;
   let u;
   try { u = new URL(url, location.href); } catch { return false; }
   if (!u.hash || u.origin !== location.origin || u.pathname !== location.pathname || u.search !== location.search) return false;

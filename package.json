@@ -110,6 +110,7 @@
     "practice-shift": "node scripts/check-practice-shift.mjs",
     "settings-page": "node scripts/check-settings-page.mjs",
     "contents": "node scripts/check-contents.mjs",
+    "overlay-panels": "node scripts/check-overlay-panels.mjs",
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
     "search": "node scripts/check-search.mjs",
     "voice": "node scripts/check-voice.mjs",

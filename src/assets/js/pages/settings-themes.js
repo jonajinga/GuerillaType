@@ -30,7 +30,7 @@ import { Analytics } from "../analytics.js";
 
 const NOT_SAVED = "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.";
 
-export function mountThemeGrid({ onChoose } = {}) {
+export function mountThemeGrid({ onChoose, signal } = {}) {
   const grid = document.getElementById("theme-grid");
   if (!grid) return null;
   const root = document.documentElement;
@@ -179,9 +179,11 @@ export function mountThemeGrid({ onChoose } = {}) {
 
   /* The theme can change without this grid: the light and dark button,
      Follow my system, a theme built in Settings. The mark follows it. */
-  new MutationObserver(markChosen).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  const watch = new MutationObserver(markChosen);
+  watch.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  if (signal) signal.addEventListener("abort", () => watch.disconnect());
   /* A sync from another device can bring stars and a theme with it. */
-  window.addEventListener("gt:synced", () => { markFavorites(); markChosen(); });
+  window.addEventListener("gt:synced", () => { markFavorites(); markChosen(); }, { signal });
 
   markChosen();
   markFavorites();
