@@ -210,6 +210,8 @@ Each repository has `src/epub/content.opf` (metadata and reading order), `src/ep
 
 ### Typography for typing
 
+*Superseded on 7 November 2026 by the owner's style answers (plans/copy.md, Typography; task/style-review): literature now keeps its real em and en dashes, curly quotes and accented letters, and the plain key types each (src/assets/js/engine/plain-keys.js). The importer's `typeable()` keeps them; `flatten()`, the form described in this table, is used only to compare a book's words with its source. Every book was imported again under that rule. The rest of the table (invisible joiners, wide spaces, ligatures, fractions, superscripts) still holds.*
+
 Every character the pilot books still held after the mapping, and what becomes of it (`typeable()` in the script). It follows the site-wide rule in `engine/import-parsers.js`: em dash to `--`, en dash to `-`, straight quotes, `...`.
 
 | Character (count in Emma) | Becomes | Why |
