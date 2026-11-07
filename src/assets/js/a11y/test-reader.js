@@ -24,6 +24,8 @@
    and returns { finish(result), describe(text), detach() }. The caller
    says when the test is over, because only it knows the result. */
 
+import { speedUnit, speedValue, UNIT_NAMES } from "../util/speed-unit.js";
+
 export const READ_ALOUD = ["words", "words-errors", "results"];
 export const readAloudLevel = (prefs) => (READ_ALOUD.includes((prefs || {}).readAloud) ? prefs.readAloud : "words");
 
@@ -151,7 +153,9 @@ export function attachTestReader(engine, { host, input, level = "words", label =
       if (!result) return;
       if (result.failed && result.failed.reason === "short") { say("Test ended. Too short to count, so it was not saved."); return; }
       if (result.failed) { say("Test failed."); return; }
-      say(`Test finished: ${Math.round(result.wpm || 0)} words per minute, ${Math.round(result.accuracy || 0)} percent accuracy.`);
+      /* In the person's speed unit, spoken in full (util/speed-unit.js). */
+      const unit = speedUnit();
+      say(`Test finished: ${speedValue(result.wpm || 0, unit)} ${UNIT_NAMES[unit]}, ${Math.round(result.accuracy || 0)} percent accuracy.`);
     },
     /* Say a line now, outside the run (a lesson's keys, a restart). */
     describe(line) { if (line) say(line); },

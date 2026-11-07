@@ -18,9 +18,9 @@ function describeTest() {
   const results = document.getElementById("tt-results");
   if (results && !results.hidden) {
     const text = (results.textContent || "").replace(/\s+/g, " ");
-    const wpm = text.match(/(\d+)\s*wpm/i);
+    const wpm = text.match(/(\d[\d,.]*)\s*(wpm|cpm|wps|cps|wph)\b/i);
     const acc = text.match(/(\d+(?:\.\d+)?)%\s*accuracy/i) || text.match(/(\d+(?:\.\d+)?)\s*%/);
-    if (wpm) parts.push(`${wpm[1]} wpm`);
+    if (wpm) parts.push(`${wpm[1]} ${wpm[2].toLowerCase()}`);
     if (acc) parts.push(`${acc[1]}% accuracy`);
   }
   return parts.join(", ");

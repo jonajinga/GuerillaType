@@ -39,6 +39,7 @@
 
 import { boardSpec, rankedText } from "../engine/ranked.js";
 import { boardName, preflight, reasonText, errorText, RANKED_ENGINE } from "../lb/boards.js";
+import { speedUnit, preciseText, inUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
@@ -231,7 +232,7 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
       box.innerHTML = `<p class="ranked-result__eyebrow">Ranked run</p>
         <p class="ranked-result__verdict" id="${verdictId}">This run has no ticket, so it cannot be submitted.</p>`;
     } else if (!check.ok) {
-      const why = check.reason === "ticket_expired" ? check.text : `This run cannot be submitted: ${check.text}`;
+      const why = check.reason === "ticket_expired" ? check.text : `This run cannot be submitted: ${inUnit(check.text, speedUnit())}`;
       box.innerHTML = `<p class="ranked-result__eyebrow">Ranked run · ${htmlEscape(boardName(board))}</p>
         <p class="ranked-result__verdict" id="${verdictId}" data-reason="${htmlEscape(check.reason)}">${htmlEscape(why)}</p>
         <p class="ranked-result__actions"><a class="btn btn--ghost btn--small" href="${boardLink}">See the board</a></p>`;
@@ -280,8 +281,10 @@ export function createRankedRun({ board, stage, hintEl } = {}) {
 
   function verdictText(res) {
     if (!res) return "The server did not answer.";
-    if (!res.accepted) return `Not accepted: ${reasonText(res.reason)}`;
-    const wpm = (n) => `${Math.round(Number(n) * 100) / 100} wpm`;
+    /* In the person's speed unit (util/speed-unit.js); the board keeps wpm. */
+    const unit = speedUnit();
+    if (!res.accepted) return `Not accepted: ${inUnit(reasonText(res.reason), unit)}`;
+    const wpm = (n) => (unit === "wpm" ? `${Math.round(Number(n) * 100) / 100} wpm` : preciseText(n, unit));
     const where = spec.daily ? "today's board" : "the board";
     if (res.improved) return `On ${where} at rank ${res.rank}, with ${wpm(res.best.wpm)}. The server's replay is what the board shows.`;
     return `Accepted, but your entry on ${where} is still faster: ${wpm(res.best.wpm)}, rank ${res.rank}. The board keeps your best run only.`;

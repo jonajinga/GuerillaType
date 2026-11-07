@@ -61,6 +61,7 @@
   import { saveText } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   {% if ITEM.kind == "quote" %}import { mountQuoteMarks } from "/assets/js/marks-ui.js?v={{ cssVersion }}";{% endif %}
 
@@ -81,8 +82,8 @@
   const tick = document.getElementById("corpus-done");
   if (tick && done) {
     tick.hidden = false;
-    const wpm = Math.round(done.wpm || 0);
-    if (wpm) document.getElementById("corpus-done-text").textContent = `Typed · ${wpm} wpm`;
+    /* In the person's speed unit (util/speed-unit.js). */
+    if (Math.round(done.wpm || 0)) document.getElementById("corpus-done-text").textContent = `Typed · ${speedText(done.wpm, speedUnit())}`;
   }
   const clear = document.getElementById("corpus-clear");
   if (clear) {

@@ -615,6 +615,15 @@ export default function (eleventyConfig) {
   );
   // A count with thousands separators: "49,906 words", not "49906 words".
   eleventyConfig.addFilter("num", (n) => (Number(n) || 0).toLocaleString("en-US"));
+  /* Speeds in a sentence written in wpm ("Hit 60 wpm at 95%"), each
+     marked for the person's unit (util/speed-unit.js): escaped, then
+     every "60 wpm" wrapped in <span data-speed-wpm="60">, which the
+     inline script in base.njk rewrites before the first
+     paint. Use it with | safe. */
+  eleventyConfig.addFilter("speeds", (str) => {
+    const esc = String(str == null ? "" : str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    return esc.replace(/(\d+(?:\.\d+)?) wpm\b/g, (m, n) => `<span data-speed-wpm="${n}">${n} wpm</span>`);
+  });
   eleventyConfig.addFilter("formatDuration", (sec) => {
     const s = Number(sec) || 0;
     if (s < 60) return `${s} s`;

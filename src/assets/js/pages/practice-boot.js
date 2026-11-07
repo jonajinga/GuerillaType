@@ -27,7 +27,7 @@ import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "..
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
 import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
-import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
+import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
@@ -200,11 +200,19 @@ import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor
 import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
 import { writePreference } from "../util/pref-write.js";
+import { speedUnit, speedValue, speedText, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
    Otherwise 189.47 shows as 189 here and 190 on the stats page. */
 const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
+/* The person's speed unit (util/speed-unit.js), read again as each run
+   starts, so a change in Settings or Quick settings applies to the next
+   run. Speeds are kept in wpm; `sp` and `spv` show one in the unit,
+   with the same rounding as shownWhole for wpm. */
+let unitNow = speedUnit();
+const sp = (wpm) => speedText(wpm, unitNow);
+const spv = (wpm) => speedValue(wpm, unitNow);
 
 let _challengesCache = null;
 async function loadChallenges() {
@@ -414,6 +422,22 @@ if (capsEl) {
    whenever the setting is on (data-avg), even in a mode with no run
    yet, where it stays empty: that way the line above the text is as
    tall in every mode and at the first paint (typing-shell.njk). */
+/* The speed unit on the readouts above the text: their labels, their
+   room, the tip, and the ticker. As each run starts, and when Quick
+   settings changes it. The first paint already showed it (the inline
+   script in base.njk). */
+const LIVE_SPEED_TIP = "<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.";
+function applySpeedUnit() {
+  unitNow = speedUnit();
+  setTickerUnit(unitNow);
+  /* The test rules' two speed minimums, labeled in the unit. */
+  const rd = document.getElementById("tt-rules-dialog");
+  if (rd) fillUnitLabels(rd, unitNow);
+  if (!liveEl) return;
+  fillUnitLabels(liveEl, unitNow);
+  const m = liveEl.querySelector(".live-stats__metric--wpm");
+  if (m) m.setAttribute("data-tip", unitNow === "wpm" ? LIVE_SPEED_TIP : `<strong>Speed</strong><br>${unitTip(unitNow).replace(/^Your speed: c/, "C")} In ${UNIT_NAMES[unitNow]}, the unit chosen in Settings.`);
+}
 function paintRecentAverage(p) {
   const live = liveEl;
   if (!live) return;
@@ -421,7 +445,7 @@ function paintRecentAverage(p) {
   const kind = want === "speed" || want === "acc" || want === "both" ? want : "";
   const avg = kind ? recentAverage(p, state.mode, 10) : null;
   const unit = (u) => `<span class="live-stats__suffix">${u}</span>`;
-  const w = avg ? `${Math.round(avg.wpm)}${unit(" wpm")}` : "";
+  const w = avg ? `${spv(avg.wpm)}${unit(" " + unitNow)}` : "";
   const a = avg && avg.acc != null ? `${Math.round(avg.acc)}${unit("%")}` : "";
   const value = !avg ? "" : kind === "speed" ? w : kind === "acc" ? a : (a ? `${w} · ${a}` : w);
   const v = live.querySelector("[data-live='avg']");
@@ -474,7 +498,7 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const first = burstQ[0];
     const dt = ms - first.ms;
     if (dt >= 400) {
-      const v = String(Math.round(((engine.correctChars - first.chars) / 5) / (dt / 60000)));
+      const v = spv(((engine.correctChars - first.chars) / 5) / (dt / 60000));
       if (burstEl.textContent !== v) burstEl.textContent = v;
     }
   }
@@ -1822,6 +1846,7 @@ function startEngine(target) {
   if (paceCaret) { paceCaret.destroy(); paceCaret = null; }
   burstQ.length = 0;
   warned = false;
+  applySpeedUnit();
   engine = new TypingEngine({
     host: stage,
     inputEl,
@@ -1849,6 +1874,8 @@ function startEngine(target) {
     /* Settings > Live numbers > Update speed and accuracy every: word,
        line or page. Read fresh, as each run starts. */
     reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
+    /* Settings > While you type > Speed unit: display only. */
+    speedUnit: unitNow,
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
@@ -2090,9 +2117,9 @@ function failReasonText(f) {
   const r = f || {};
   if (r.reason === "master") return "a wrong key, on master difficulty";
   if (r.reason === "expert") return "a word left with an error in it, on expert difficulty";
-  if (r.reason === "minWpm") return `speed fell to ${r.value} wpm, under your ${r.min} wpm minimum`;
+  if (r.reason === "minWpm") return `speed fell to ${sp(r.value)}, under your ${sp(r.min)} minimum`;
   if (r.reason === "minAcc") return `accuracy fell to ${r.value}%, under your ${r.min}% minimum`;
-  if (r.reason === "minBurst") return `a word typed at ${r.value} wpm, under your ${r.min} wpm burst minimum`;
+  if (r.reason === "minBurst") return `a word typed at ${sp(r.value)}, under your ${sp(r.min)} burst minimum`;
   return "the run did not meet its rules";
 }
 
@@ -2851,12 +2878,12 @@ async function autoAdvance(result) {
   const meta = result._meta || {};
   const earned = result._earnedAchievements || [];
   const notes = [];
-  if (meta.newBest) notes.push(`New personal best: ${shownWhole(result.wpm)} wpm`);
+  if (meta.newBest) notes.push(`New personal best: ${sp(result.wpm)}`);
   /* With no card to say it, the first sentence of why a test set no
      best ("Paused, so this run sets no best."). */
   const why = noBestText(meta.noBest, result);
   if (why) notes.push(why.slice(0, why.indexOf(".") + 1));
-  if (earned.length) notes.push(`★ ${earned.map((a) => a.name).join(", ")}`);
+  if (earned.length) notes.push(`★ ${earned.map((a) => inUnit(a.name, unitNow)).join(", ")}`);
   if (notes.length) toast(notes.join(" · "));
   resultsEl.hidden = true;
   await boot();
@@ -2867,7 +2894,7 @@ async function autoAdvance(result) {
 }
 
 function lastRunSummary(result, action) {
-  const wpm = Math.round(result.wpm || 0);
+  const wpm = spv(result.wpm || 0);
   const acc = Math.round(result.accuracy || 0);
   let label = "Last run";
   if (action.kind === "segment") label = `Segment ${(state.customSeg || 0) + 1} of ${state._customSegCount} done`;
@@ -2879,14 +2906,14 @@ function lastRunSummary(result, action) {
     const num = lessonNumber();
     label = result.lessonPassed
       ? `Lesson ${num} passed`
-      : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${PASS_WPM} wpm)`;
+      : `Lesson ${num} not passed (aim for ${PASS_ACC}% at ${sp(PASS_WPM)})`;
   }
   else if (action.kind === "drill") label = "Drill done";
   else if (action.kind === "challenge") {
     const name = (activeChallenge && activeChallenge.name) || "Challenge";
     const c = result._challenge;
     label = c && !c.passed
-      ? `${name} missed · ${(c.reasons || []).join("; ") || "goal not met"}`
+      ? `${name} missed · ${inUnit((c.reasons || []).join("; "), unitNow) || "goal not met"}`
       : `${name} cleared`;
   }
   else if (action.kind === "corpus") label = `${action.corpus[0].toUpperCase()}${action.corpus.slice(1)} done`;
@@ -2896,7 +2923,7 @@ let _lastRunTimer = 0;
 function showLastRun({ label, wpm, acc }) {
   const el = document.getElementById("tt-last-run");
   if (!el) return;
-  el.innerHTML = `${htmlEscape(label)} <span class="tt-last-run__stat">· <b>${wpm}</b> wpm · <b>${acc}%</b> accuracy</span>`;
+  el.innerHTML = `${htmlEscape(label)} <span class="tt-last-run__stat">· <b>${wpm}</b> ${unitNow} · <b>${acc}%</b> accuracy</span>`;
   el.hidden = false;
   clearTimeout(_lastRunTimer);
   _lastRunTimer = setTimeout(hideLastRun, 8000);
@@ -3089,7 +3116,7 @@ function captionParts() {
   if (activeChallenge) {
     const g = activeChallenge.goal || {};
     const goal = [];
-    if (g.wpm) goal.push(`${g.wpm} wpm`);
+    if (g.wpm) goal.push(sp(g.wpm));
     if (g.acc) goal.push(`${g.acc}% accuracy`);
     return [
       ["tt-attribution__cite", goal.length ? `Goal: ${goal.join(" · ")}` : ""],
@@ -3101,7 +3128,7 @@ function captionParts() {
     const keys = lesson.keys ? [...lesson.keys] : [];
     return [
       ["tt-lesson-keys", keys.length ? `Keys: <span class="tt-lesson-keys__set">${esc(keys.join(" "))}</span><span class="sr-only">. ${esc(keys.map((k) => `${spokenKey(k)}: ${spokenFinger(fingerForKey(k, state.layout))}`).join("; "))}.</span>` : ""],
-      ["tt-lesson-rule", `Pass with ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster.`],
+      ["tt-lesson-rule", `Pass with ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster.`],
     ];
   }
   if (state.mode === "book") {
@@ -3468,8 +3495,8 @@ function renderResults(r) {
   const noBestLine = r.failed || r._notSaved ? null : noBestText(meta.noBest, r);
   /* A quote's own best, one quiet line: a new one, or the one to beat. */
   const quoteBestLine = r.failed || r._notSaved || !meta.quoteBestKey ? ""
-    : meta.newQuoteBest ? `A new best on this quote: ${shownWhole(r.wpm)} wpm.`
-      : meta.quoteBest ? `Your best on this quote: ${Math.round(meta.quoteBest)} wpm.` : "";
+    : meta.newQuoteBest ? `A new best on this quote: ${sp(r.wpm)}.`
+      : meta.quoteBest ? `Your best on this quote: ${sp(meta.quoteBest)}.` : "";
   /* How long the run took: tenths under ten seconds, whole seconds to
      a minute, then minutes and seconds, as the chart's own ticks. */
   const secs = Math.max(0, Number(r.ms) || 0) / 1000;
@@ -3634,7 +3661,7 @@ function renderResults(r) {
       ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
     </header>
     <div class="results__head">
-      <p class="results__title" data-tip="Your speed: correct characters, divided by 5, per minute. Five characters count as a word, the usual measure of typing speed."><span class="results__title-num">${shownWhole(r.wpm)}</span> <small class="results__title-unit">wpm</small></p>
+      <p class="results__title" data-tip="${htmlEscape(unitTip(unitNow))}"><span class="results__title-num">${spv(r.wpm)}</span> <small class="results__title-unit">${unitNow}</small></p>
       ${prBadge}
       <div class="results__side">
         <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${shownWhole(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
@@ -3644,8 +3671,8 @@ function renderResults(r) {
       ${segLine}
     </div>
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
-    ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${PASS_WPM} wpm or faster to pass this lesson.`}</p>` : ""}
-    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape((r._challenge.reasons || []).join("; "))}</p>` : ""}
+    ${state.lessonId ? `<p class="results__note">${r.lessonPassed ? "Lesson passed. You are ready for the next one." : `Aim for ${PASS_ACC}% accuracy at ${sp(PASS_WPM)} or faster to pass this lesson.`}</p>` : ""}
+    ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}" data-tip="${r._challenge.passed ? "You met the goal for this challenge." : "You fell short of this challenge goal."}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__chart" id="results-speed"></div>
     <div class="results__actions">${row.join("")}</div>
     ${earned.length ? `
@@ -3654,8 +3681,8 @@ function renderResults(r) {
       <ul class="results__achievements-list">
         ${earned.map((a) => `
         <li class="results__achievement">
-          <span class="results__achievement-name">${htmlEscape(a.name)}</span>
-          <span class="results__achievement-desc">${htmlEscape(a.desc || "")}</span>
+          <span class="results__achievement-name">${htmlEscape(inUnit(a.name, unitNow))}</span>
+          <span class="results__achievement-desc">${htmlEscape(inUnit(a.desc || "", unitNow))}</span>
         </li>`).join("")}
       </ul>
     </details>` : ""}
@@ -3665,7 +3692,7 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${shownWhole(r.raw)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${spv(r.raw)}</span><span class="results__label">raw</span></div>
             <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
@@ -3728,7 +3755,7 @@ function renderResults(r) {
   let detail = null;
   try {
     detail = mountRunDetail(null, {
-      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(),
+      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow,
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -3998,11 +4025,14 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
   if (keep && keep.isConnected) keep.focus({ preventScroll: true });
 };
 
-function drawSessionChart(svg, samples) {
-  if (!svg || !samples || samples.length < 2) return;
-  const W = 700, H = 160, PAD_L = 36, PAD_R = 12, PAD_T = 12, PAD_B = 22;
-  const min = Math.max(0, Math.min(...samples) - 5);
-  const max = Math.max(...samples) + 5;
+function drawSessionChart(svg, wpms) {
+  if (!svg || !wpms || wpms.length < 2) return;
+  /* Drawn in the person's unit, with the same margin of 5 wpm. */
+  const samples = wpms.map((w) => toUnit(w, unitNow));
+  const pad = toUnit(5, unitNow);
+  const W = 700, H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
+  const min = Math.max(0, Math.min(...samples) - pad);
+  const max = Math.max(...samples) + pad;
   const span = max - min || 1;
   const x = (i) => PAD_L + (i / Math.max(1, samples.length - 1)) * (W - PAD_L - PAD_R);
   const y = (v) => PAD_T + (1 - (v - min) / span) * (H - PAD_T - PAD_B);
@@ -4017,7 +4047,7 @@ function drawSessionChart(svg, samples) {
     const yt = y(t);
     svg.appendChild(el("line", { x1: PAD_L, y1: yt, x2: W - PAD_R, y2: yt, class: "chart__axis", "stroke-dasharray": "2,4", "stroke-opacity": ".25" }));
     const tx = el("text", { x: PAD_L - 6, y: yt + 3, "text-anchor": "end", class: "chart__tick" });
-    tx.textContent = Math.round(t);
+    tx.textContent = unitValueText(t, unitNow);
     svg.appendChild(tx);
   }
   let path = "";
@@ -4027,7 +4057,7 @@ function drawSessionChart(svg, samples) {
   svg.appendChild(el("path", { d: path, class: "chart__line" }));
   // Label
   const lab = el("text", { x: W - PAD_R, y: PAD_T + 4, "text-anchor": "end", class: "chart__tick" });
-  lab.textContent = "wpm per word";
+  lab.textContent = `${unitNow} per word`;
   svg.appendChild(lab);
 }
 
@@ -4702,7 +4732,7 @@ let quickReboot = false;
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
   "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
-const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
+const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
@@ -4713,6 +4743,7 @@ function quickChanged(key) {
   if (key === "typingFont") reconcileFont();
   if (QUICK_LOOK.has(key)) {
     applyLookPrefs();
+    if (key === "speedUnit") applySpeedUnit();
     paintRecentAverage(fresh);
   }
   /* Finished words applies to the test on screen at once. */
@@ -4780,6 +4811,7 @@ const rulesItem = document.getElementById("tt-rules-item");
 const rulesDialog = document.getElementById("tt-rules-dialog");
 const rulesForm = document.getElementById("tt-rules-form");
 const RULE_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
+const SPEED_RULES = new Set(["minWpm", "minBurst"]);
 let rulesOpener = null;
 let rulesByKeyboard = false;
 let rulesChanged = false;
@@ -4829,7 +4861,13 @@ function fillRules() {
   }
   for (const k of Object.keys(RULE_FLOORS)) {
     const el = rulesForm.elements.namedItem(k);
-    if (el) el.value = cfg[k] ? String(cfg[k]) : "";
+    if (!el) continue;
+    /* The speed minimums show in the person's unit; they are kept in wpm. */
+    if (SPEED_RULES.has(k)) {
+      setSpeedInput(el, unitNow, 1, RULE_FLOORS[k]);
+      el.min = "0";
+      el.value = cfg[k] ? inputValue(cfg[k], unitNow) : "";
+    } else el.value = cfg[k] ? String(cfg[k]) : "";
   }
   for (const r of rulesForm.querySelectorAll('input[name="failRulesAlso"]')) r.checked = cfg.failRulesAlso[r.value] === true;
   syncRulesButton();
@@ -4853,7 +4891,8 @@ function saveRule(el) {
   if (el.type === "checkbox") value = !!el.checked;
   else if (el.type === "radio") { if (!el.checked) return; value = el.value; }
   else if (el.type === "number") {
-    const n = parseInt(el.value, 10);
+    /* A speed minimum is typed in the person's unit and kept in wpm. */
+    const n = SPEED_RULES.has(key) ? inputWpm(parseFloat(el.value), unitNow) : parseInt(el.value, 10);
     value = Number.isFinite(n) && n > 0 ? Math.min(RULE_FLOORS[key] || 400, n) : 0;
   } else return;
   const pr = ((getActive() || profile).preferences) || {};

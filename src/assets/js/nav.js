@@ -25,6 +25,7 @@ import { levelFor } from "./engine/xp.js";
 import { currentStreak } from "./engine/public-summary.js";
 import { Analytics } from "./analytics.js";
 import { swipeToClose } from "./util/sheet-swipe.js";
+import { speedUnit, speedText } from "./util/speed-unit.js";
 
 const doc = document;
 const body = doc.body;
@@ -253,8 +254,8 @@ function paintYouSummary() {
     if (xp > 0) parts.push(`level ${levelFor(xp).level.toLocaleString()}`);
     /* The fastest counted test (engine/test-rules.js); schema 7 removed
        the old lifetime best, which any run could set. */
-    const best = Math.round(lt.bestTestWpm || 0);
-    if (best > 0) parts.push(`best ${best} wpm`);
+    const best = Number(lt.bestTestWpm) || 0;
+    if (Math.round(best) > 0) parts.push(`best ${speedText(best, speedUnit(p))}`);
   }
   const text = parts.join(", ");
   doc.querySelectorAll("[data-you-summary]").forEach((el) => { el.textContent = text; el.hidden = !text; });

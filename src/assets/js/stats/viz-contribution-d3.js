@@ -9,6 +9,7 @@ import { inkRamp } from "./ink-ramp.js";
 import { localDayIso } from "../util/format.js";
 import { wireDayKeys, dayName } from "./viz-contribution.js";
 import { modeName } from "./mode-names.js";
+import { speedUnit, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
 
 /* One formatter each, made once. toLocaleDateString with options builds
    a new Intl.DateTimeFormat on every call, and the year view called it
@@ -280,10 +281,12 @@ function renderDayPanel(panel, dayCell, sessions) {
   // Sort newest first within the day so the most recent session
   // is at the top.
   const ordered = [...sessions].sort((a, b) => new Date(b.at) - new Date(a.at));
+  /* Speeds in the person's unit (util/speed-unit.js). */
+  const unit = speedUnit();
   const rows = ordered.map((s) => {
     const t = new Date(s.at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
     const chars = s.chars || 0;
-    const wpm = Math.round(s.wpm || 0);
+    const wpm = speedValue(s.wpm || 0, unit);
     const acc = Math.round(s.acc || 0);
     // Color the accuracy chip by tier (cheap visual hierarchy).
     const accClass = acc >= 95 ? "good" : (acc >= 80 ? "ok" : "bad");
@@ -291,7 +294,7 @@ function renderDayPanel(panel, dayCell, sessions) {
       <li class="day-panel__row">
         <span class="day-panel__time">${t}</span>
         <span class="day-panel__mode">${escapeText(modeName(s.mode))}</span>
-        <span class="day-panel__wpm tabular">${wpm}<span class="day-panel__unit">wpm</span></span>
+        <span class="day-panel__wpm tabular">${wpm}<span class="day-panel__unit">${unit}</span></span>
         <span class="day-panel__acc day-panel__acc--${accClass} tabular">${acc}%</span>
         <span class="day-panel__chars tabular muted">${chars.toLocaleString()} <span class="day-panel__unit">characters</span></span>
       </li>`;
@@ -300,7 +303,7 @@ function renderDayPanel(panel, dayCell, sessions) {
     `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
     `${total.chars.toLocaleString()} characters`,
     total.ms >= 60000 ? `${Math.round(total.ms / 60000)} min` : null,
-    `best ${Math.round(total.bestWpm)} wpm`,
+    `best ${speedText(total.bestWpm, unit)}`,
     `${Math.round(total.avgAcc)}% accuracy on average`,
   ].filter(Boolean).join(" · ");
   panel.innerHTML = `

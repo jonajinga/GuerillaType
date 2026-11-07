@@ -25,8 +25,8 @@
     <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
   <div class="live-stats__metric live-stats__metric--wpm" data-tip="<strong>Speed</strong><br>Correct characters ÷ 5, per minute: the standard measure of typing speed, in words per minute.">
-    <span class="live-stats__value tabular" data-live="wpm" data-reserve="000">0</span>
-    <span class="live-stats__label">wpm</span>
+    <span class="live-stats__value tabular" data-live="wpm" data-reserve="000" data-speed-reserve>0</span>
+    <span class="live-stats__label" data-speed-unit>wpm</span>
     <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
   <div class="live-stats__metric live-stats__metric--acc" data-tip="<strong>Accuracy</strong><br>Correct keystrokes ÷ total keystrokes. Backspaces don't undo the original press.">
@@ -35,7 +35,7 @@
     <span class="live-stats__bar" aria-hidden="true"><span class="live-stats__bar-fill"></span></span>
   </div>
   <div class="live-stats__metric live-stats__metric--burst" data-tip="<strong>Burst</strong><br>Your speed over the last two seconds. Shows what you can hit in a sprint, as opposed to the run average.">
-    <span class="live-stats__value tabular" data-live="burst" data-reserve="000">0</span>
+    <span class="live-stats__value tabular" data-live="burst" data-reserve="000" data-speed-reserve>0</span>
     <span class="live-stats__label">burst</span>
   </div>
   {# One item: "54 wpm · 86%", then "last 10". The room it holds
@@ -44,7 +44,7 @@
      (data-avg-empty), so filling it moves nothing. #}
   <div class="live-stats__metric live-stats__metric--avg" data-tip="<strong>Recent average</strong><br>Your average over your last runs in this mode, up to ten, from before this run.">
     <span class="sr-only">Recent average:</span>
-    <span class="live-stats__value tabular" data-reserve=""><span class="live-stats__num" data-live="avg">0</span><span class="live-stats__reserve" data-for="speed" aria-hidden="true">000<span class="live-stats__suffix"> wpm</span></span><span class="live-stats__reserve" data-for="acc" aria-hidden="true">100<span class="live-stats__suffix">%</span></span><span class="live-stats__reserve" data-for="both" aria-hidden="true">000<span class="live-stats__suffix"> wpm</span> · 100<span class="live-stats__suffix">%</span></span></span>
+    <span class="live-stats__value tabular" data-reserve=""><span class="live-stats__num" data-live="avg">0</span><span class="live-stats__reserve" data-for="speed" aria-hidden="true"><span data-speed-reserve-text>000</span><span class="live-stats__suffix"> <span data-speed-unit>wpm</span></span></span><span class="live-stats__reserve" data-for="acc" aria-hidden="true">100<span class="live-stats__suffix">%</span></span><span class="live-stats__reserve" data-for="both" aria-hidden="true"><span data-speed-reserve-text>000</span><span class="live-stats__suffix"> <span data-speed-unit>wpm</span></span> · 100<span class="live-stats__suffix">%</span></span></span>
     <span class="live-stats__label" data-live-label="avg" data-reserve="last run" data-reserve-also="last 10">last 10</span>
   </div>
 </div>

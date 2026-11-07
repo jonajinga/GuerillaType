@@ -38,6 +38,7 @@ import { textHash } from "../engine/replay-store.js";
 import { getActive, testConfig, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { prefsMask } from "./codec.js";
+import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { lookTokens, readableAccent } from "../util/text-look.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { HeadlessRun, reachTimes } from "./replay.js";
@@ -157,6 +158,8 @@ export class GhostTest {
   constructor(opts = {}) {
     this.root = opts.root;
     this.run = opts.run || {};
+    /* Speeds show in the reader's own unit (util/speed-unit.js). */
+    this.unit = speedUnit();
     this.onDone = typeof opts.onDone === "function" ? opts.onDone : () => {};
     this.test = testFromLink({ model: this.run.model, target: this.run.target, entries: this.run.entries });
     this.sharerPrefs = this.run.prefs || {};
@@ -207,11 +210,11 @@ export class GhostTest {
       </div>
       <div class="ghost-run__bar">
         <div class="live-stats" data-ghost-live aria-live="off" aria-label="Your live stats">
-          <div class="live-stats__metric"><span class="live-stats__value tabular" data-live="wpm">0</span><span class="live-stats__label">wpm</span></div>
+          <div class="live-stats__metric"><span class="live-stats__value tabular" data-live="wpm">0</span><span class="live-stats__label">${this.unit}</span></div>
           <div class="live-stats__metric"><span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span><span class="live-stats__label">accuracy</span></div>
           <div class="live-stats__metric"><span class="live-stats__value tabular" data-live="time">0</span><span class="live-stats__label" data-live-label="time">seconds left</span></div>
         </div>
-        ${this.hasGhost ? `<p class="ghost-run__them" data-ghost-them><span class="ghost-run__key" aria-hidden="true"></span>Their cursor <strong data-ghost-them-wpm>0</strong> wpm</p>` : ""}
+        ${this.hasGhost ? `<p class="ghost-run__them" data-ghost-them><span class="ghost-run__key" aria-hidden="true"></span>Their cursor <strong data-ghost-them-wpm>0</strong> ${this.unit}</p>` : ""}
       </div>
       <div class="tt-stage" data-ghost-stage data-mode="${esc(this.test.mode)}" data-state="idle" data-focused="false">
         <input class="tt-input" id="tt-ghost-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -304,6 +307,8 @@ export class GhostTest {
       textEl: this.surface,
       liveEl: this.liveEl,
       hintEl: this.hintEl,
+      /* The reader's own speed unit, as on the practice page. */
+      speedUnit: this.unit,
       mode: t.mode,
       durationSec: TIMED.has(t.mode) ? t.seconds : 30,
       words: t.words || 1,
@@ -408,7 +413,7 @@ export class GhostTest {
       this.ghost.advanceTo(t);
       this._place();
       const w = t > 0 ? netWpm(this.ghost.engine ? this.ghost.engine.correctChars : 0, Math.min(t, this.ghost.duration || t)) : 0;
-      if (this.themWpmEl) this.themWpmEl.textContent = String(Math.round(w));
+      if (this.themWpmEl) { const v = speedValue(w, this.unit); if (this.themWpmEl.textContent !== v) this.themWpmEl.textContent = v; }
     }
     if (!e.finished) this.raf = requestAnimationFrame(this._frame);
   }
@@ -514,8 +519,8 @@ export class GhostTest {
     const where = fasterWhere(text, youReach, themReach);
     const s = this.sharerResult || {};
     return {
-      you: { wpm: Math.round(res.wpm), acc: Math.round(res.accuracy), ms: res.ms },
-      them: { wpm: Math.round(s.wpm || 0), acc: Math.round(s.accuracy || 0), ms: s.ms || 0 },
+      you: { wpm: Math.round(res.wpm), exact: Number(res.wpm) || 0, acc: Math.round(res.accuracy), ms: res.ms },
+      them: { wpm: Math.round(s.wpm || 0), exact: Number(s.wpm) || 0, acc: Math.round(s.accuracy || 0), ms: s.ms || 0 },
       where,
     };
   }
@@ -538,7 +543,7 @@ export class GhostTest {
     const side = (who, d, ahead) => `
       <div class="ghost-vs__side${ahead ? " ghost-vs__side--ahead" : ""}" data-ghost-side="${who}">
         <p class="ghost-vs__who">${who === "you" ? "You" : "Them"}</p>
-        <p class="ghost-vs__wpm"><span data-ghost-wpm>${d.wpm}</span><small>wpm</small></p>
+        <p class="ghost-vs__wpm"><span data-ghost-wpm>${speedValue(d.exact, this.unit)}</span><small>${this.unit}</small></p>
         <p class="ghost-vs__row"><span data-ghost-acc>${d.acc}</span>% accuracy · ${esc(secs(d.ms))}</p>
       </div>`;
     const w = c.where;

@@ -25,6 +25,7 @@ import { mountCursorSettings } from "./settings-cursor.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { scrollerOf } from "../util/scroller.js";
+import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
 
 /* The page opens in a few short tasks, not one long one, so a tap or a
    key is never kept waiting behind the whole page's setup (Lighthouse's
@@ -299,9 +300,35 @@ export async function mountSettings({ signal } = {}) {
     "keyboardMode",
     /* The cursor's color, blink, thickness and height, and the pace
        cursor's shape (util/cursor-look.js). */
-    "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle"];
-  /* The three minimums: number inputs where empty or 0 means off. */
+    "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle",
+    /* The unit every speed is shown in (util/speed-unit.js). */
+    "speedUnit"];
+  /* The three minimums: number inputs where empty or 0 means off. The
+     two speeds are typed in the person's unit and kept in wpm. */
   const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
+  const SPEED_FLOORS = new Set(["minWpm", "minBurst"]);
+  /* Every speed this page shows or takes, in the unit chosen now: the
+     labels and hints (the first paint wrote them already, from
+     the inline script in base.njk), and the three speed inputs, whose bounds
+     and values follow the unit. */
+  function syncSpeedUnit() {
+    const unit = speedUnit();
+    fillUnitLabels(document, unit);
+    const p = getActive();
+    const tc = testConfig(p);
+    for (const k of SPEED_FLOORS) {
+      const el = document.getElementById(`pref-${k}`);
+      if (!el) continue;
+      setSpeedInput(el, unit, 1, PREF_FLOORS[k]);
+      el.min = "0";
+      if (document.activeElement !== el) el.value = tc[k] ? inputValue(tc[k], unit) : "";
+    }
+    const pace = document.getElementById("pref-paceCaretWpm");
+    if (pace) {
+      setSpeedInput(pace, unit, 5, 300);
+      if (document.activeElement !== pace) pace.value = inputValue((p.preferences || {}).paceCaretWpm || 60, unit);
+    }
+  }
 
   /* The pace cursor's tag choices are the result tags, in their own
      order (engine/social.js), so the select is filled from that list
@@ -347,8 +374,9 @@ export async function mountSettings({ signal } = {}) {
     if (blind) blind.checked = tc.blindMode;
     Object.keys(PREF_FLOORS).forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
-      if (el && document.activeElement !== el) el.value = tc[k] ? String(tc[k]) : "";
+      if (el && document.activeElement !== el && !SPEED_FLOORS.has(k)) el.value = tc[k] ? String(tc[k]) : "";
     });
+    syncSpeedUnit();
     /* One preference, two controls: the old switch, "Stop cursor on
        error" (on = "letter"), and the three-way select, Stop on error. */
     const soeBox = document.getElementById("pref-stopOnError");
@@ -422,9 +450,16 @@ export async function mountSettings({ signal } = {}) {
   const cursorSettings = mountCursorSettings({ signal });
   bindPreference(document.getElementById("pref-soundVolume"), "soundVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
-    const n = parseInt(v, 10);
+    const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);
     return Number.isFinite(n) && n > 0 ? Math.min(PREF_FLOORS[k], n) : 0;
   }));
+  /* A new unit: every speed on the page follows at once. Deferred a tick
+     so the choice is saved first (bindPreference's own listener). */
+  {
+    const unitSel = document.getElementById("pref-speedUnit");
+    /* settingsPage is mounted further down, before anyone can choose. */
+    if (unitSel) unitSel.addEventListener("change", () => setTimeout(() => { syncSpeedUnit(); settingsPage.refresh(); }, 0));
+  }
   /* stopOnError: written as a string by both controls from now on (an
      old profile's boolean is only ever read, by testConfig). Each
      control re-syncs the other after it saves. */
@@ -646,11 +681,13 @@ export async function mountSettings({ signal } = {}) {
     }
     if (pace && paceRow && paceWpm) {
       const sync = () => { paceRow.hidden = pace.value !== "custom"; };
-      paceWpm.value = String(prefs().paceCaretWpm || 60);
+      setSpeedInput(paceWpm, speedUnit(), 5, 300);
+      paceWpm.value = inputValue(prefs().paceCaretWpm || 60, speedUnit());
       sync();
       pace.addEventListener("change", sync);
+      /* Typed in the person's speed unit, kept in wpm. */
       const saveWpm = () => {
-        const v = Math.max(5, Math.min(300, parseInt(paceWpm.value, 10) || 60));
+        const v = Math.max(5, Math.min(300, inputWpm(parseFloat(paceWpm.value), speedUnit()) || 60));
         writePreference("paceCaretWpm", v, { quiet: true });
       };
       paceWpm.addEventListener("change", saveWpm);
@@ -934,7 +971,7 @@ export async function mountSettings({ signal } = {}) {
       if (out) out.textContent = prefs[key] ? fmt(Number(prefs[key])) : "auto";
     }
     const paceWpm = document.getElementById("pref-paceCaretWpm");
-    if (paceWpm) paceWpm.value = String(prefs.paceCaretWpm || 60);
+    if (paceWpm) paceWpm.value = inputValue(prefs.paceCaretWpm || 60, speedUnit());
     const kbSize = document.getElementById("pref-keyboardSize");
     const kbOut = document.getElementById("pref-keyboardSize-out");
     const kb = Number(prefs.keyboardSize);

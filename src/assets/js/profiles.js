@@ -88,6 +88,10 @@ const DEFAULT_PREFERENCES = {
      Lock is on, which costs nothing until it is needed. */
   capsLockWarning: true,
   liveStyle: "text",          // text | bar | corner: how the live numbers look
+  /* The unit every speed is shown in (util/speed-unit.js, plans/parity.md
+     section 4): wpm | cpm | wps | cps | wph. Display only: runs, bests
+     and every speed setting stay in wpm. */
+  speedUnit: "wpm",
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
   /* How the text looks (group 3; util/text-look.js). Every one off. */
   smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,

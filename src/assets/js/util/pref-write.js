@@ -13,6 +13,7 @@
 
 import { getActive, updateActive, setLiveSpeed } from "../profiles.js";
 import { Analytics } from "../analytics.js";
+import { rememberUnit } from "./speed-unit.js";
 
 /* Save one preference. Returns whether the browser kept it. `quiet`
    for a slider or a number being dragged or typed, which saves at every
@@ -23,6 +24,8 @@ export function writePreference(key, value, { quiet = false } = {}) {
     p.preferences[key] = value;
     return p;
   });
+  /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
+  if (key === "speedUnit" && saved) rememberUnit(value);
   if (quiet) return !!saved;
   if (key === "typingFont") Analytics.fontChanged({ font: value });
   else Analytics.prefToggled({ key, value });

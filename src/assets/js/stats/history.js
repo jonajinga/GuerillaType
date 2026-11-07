@@ -27,6 +27,7 @@ import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags } from "../engine/social.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
+import { speedUnit, speedUnitOf, speedValue, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
 
 export const PAGE_SIZE = 50;
 export const PRESETS_MAX = 8;
@@ -194,8 +195,19 @@ export function sortRows(rows, key, dir) {
    file imported in Settings can carry any string at all, including a
    =HYPERLINK that sends the row to somebody's server. Numbers are
    left alone, so a negative number stays a number. */
-export function toCsv(rows) {
-  const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", "wpm", "raw", "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged", "tags", "punctuation", "numbers", "rules", "no_best"];
+/* `unit` (util/speed-unit.js): the speed and raw columns are in it, and
+   their headers say so: "wpm" and "raw" as they always were, or "cpm"
+   and "raw_cpm", and so on. Converted from the run's wpm to a few more
+   places than the page shows, since a sheet may add them up. */
+const CSV_DECIMALS = { wpm: 1, cpm: 1, wps: 3, cps: 3, wph: 0 };
+export function csvSpeed(wpm, unit) {
+  const u = speedUnitOf(unit);
+  const k = Math.pow(10, CSV_DECIMALS[u]);
+  return Math.round(toUnit(wpm, u) * k) / k;
+}
+export function toCsv(rows, unit = "wpm") {
+  const u = speedUnitOf(unit);
+  const head = ["id", "at", "day", "mode", "list", "layout", "length", "elapsed_ms", u, u === "wpm" ? "raw" : `raw_${u}`, "accuracy", "consistency", "keystrokes", "correct_keystrokes", "errors", "correct", "incorrect", "extra", "missed", "personal_best", "flagged", "tags", "punctuation", "numbers", "rules", "no_best"];
   const cell = (v) => {
     if (v === null || v === undefined) return "";
     let s = String(v);
@@ -206,7 +218,8 @@ export function toCsv(rows) {
   for (const r of rows) {
     lines.push([
       r.id, r.at, r.day, r.mode, r.lang, r.layout, r.lenLabel, r.ms || "",
-      r.wpm, r.raw, r.acc, r.cons, r.chars, r.correctChars, r.errors,
+      u === "wpm" ? r.wpm : csvSpeed(r.wpm, u), u === "wpm" ? r.raw : csvSpeed(r.raw, u),
+      r.acc, r.cons, r.chars, r.correctChars, r.errors,
       r.cs ? r.cs[0] : "", r.cs ? r.cs[1] : "", r.cs ? r.cs[2] : "", r.cs ? r.cs[3] : "",
       r.pb ? 1 : 0, r.suspect ? 1 : 0,
       // Tag ids, space-separated: slugs from a fixed list, so no quoting.
@@ -230,39 +243,56 @@ export function toCsv(rows) {
    the same way they never hold a best. One of them, and a very short
    run can report thousands, stretched the axis to fifty bars with the
    real runs squeezed into two at the left. */
-const BAR_WIDTHS = [5, 10, 20, 50, 100, 200, 500, 1000];
-export function histogram(allRows) {
+/* In the person's speed unit (util/speed-unit.js), with round widths
+   of that unit: 5 wpm is 25 cpm, but a tenth of a word per second. */
+const BAR_WIDTHS = {
+  wpm: [5, 10, 20, 50, 100, 200, 500, 1000],
+  cpm: [25, 50, 100, 250, 500, 1000, 2500, 5000],
+  wps: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20],
+  cps: [0.5, 1, 2, 5, 10, 20, 50, 100],
+  wph: [300, 600, 1200, 3000, 6000, 12000, 30000, 60000],
+};
+export function histogram(allRows, unit = "wpm") {
+  const u = speedUnitOf(unit);
+  const widths = BAR_WIDTHS[u];
+  const k = toUnit(1, u);
+  const val = (r) => toUnit(r.wpm, u);
+  const fix = (v) => Math.round(v * 1000) / 1000;
   const rows = allRows.filter((r) => !r.suspect);
   const flagged = allRows.length - rows.length;
-  if (!rows.length) return { width: 10, bins: [], flagged };
+  if (!rows.length) return { width: widths[1], bins: [], flagged, unit: u };
   let lo = Infinity, hi = -Infinity;
-  for (const r of rows) { if (r.wpm < lo) lo = r.wpm; if (r.wpm > hi) hi = r.wpm; }
-  const span = Math.max(1, hi - lo);
-  let width = span <= 40 ? 5 : span <= 150 ? 10 : 20;
+  for (const r of rows) { const v = val(r); if (v < lo) lo = v; if (v > hi) hi = v; }
+  const span = Math.max(k, hi - lo);
+  let width = span <= 40 * k ? widths[0] : span <= 150 * k ? widths[1] : widths[2];
   const barsAt = (w) => Math.floor(hi / w) - Math.floor(lo / w) + 1;
-  for (const w of BAR_WIDTHS) { if (w >= width && barsAt(w) <= 15) { width = w; break; } }
-  let start = Math.floor(lo / width) * width;
-  let end = Math.floor(hi / width) * width;
+  for (const w of widths) { if (w >= width && barsAt(w) <= 15) { width = w; break; } }
+  let start = fix(Math.floor(lo / width) * width);
+  let end = fix(Math.floor(hi / width) * width);
   /* A profile with one run, or a filter that leaves a tight cluster,
      would otherwise be one bar the full width of the chart. Six bars
      at least, the data in the middle, so a single run reads as a
      single run. */
-  while ((end - start) / width + 1 < 6) {
-    if (start >= width) start -= width;
-    if ((end - start) / width + 1 < 6) end += width;
+  while (Math.round((end - start) / width) + 1 < 6) {
+    if (start >= width) start = fix(start - width);
+    if (Math.round((end - start) / width) + 1 < 6) end = fix(end + width);
   }
   const bins = [];
-  for (let b = start; b <= end; b += width) bins.push({ from: b, to: b + width, n: 0 });
+  const count = Math.round((end - start) / width) + 1;
+  for (let i = 0; i < count; i++) bins.push({ from: fix(start + i * width), to: fix(start + (i + 1) * width), n: 0 });
   for (const r of rows) {
-    const i = Math.min(bins.length - 1, Math.floor((r.wpm - start) / width));
+    const i = Math.max(0, Math.min(bins.length - 1, Math.floor(fix((val(r) - start) / width))));
     bins[i].n++;
   }
-  return { width, bins, flagged };
+  return { width, bins, flagged, unit: u };
 }
 
 export function mountHistory(root, sessions, opts = {}) {
   if (!root) return null;
   const rows = buildRows(sessions);
+  /* Speeds in the person's unit (util/speed-unit.js), rounded as the
+     results card rounds them. */
+  const unit = speedUnitOf(opts.unit || speedUnit());
   const state = {
     filter: { ...EMPTY_FILTER },
     sort: { key: "at", dir: "desc" },
@@ -300,13 +330,13 @@ export function mountHistory(root, sessions, opts = {}) {
       <button type="button" class="btn btn--small" data-history-csv data-tip="Download the rows that match the current filter, every page of them, as a CSV file. Built in your browser; nothing is sent anywhere.">Export CSV</button>
     </div>
     <figure class="history__histogram">
-      <figcaption class="chart__title"><span>wpm distribution</span><span data-histogram-note></span></figcaption>
-      <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of wpm across the filtered runs"></svg>
+      <figcaption class="chart__title"><span>${unit} distribution</span><span data-histogram-note></span></figcaption>
+      <svg class="chart__svg" data-histogram role="img" aria-label="Histogram of ${unit} across the filtered runs"></svg>
       <ul class="visually-hidden" data-histogram-list></ul>
     </figure>
     <div class="history__table-wrap">
       <table class="sessions-table history__table" data-history-table>
-        <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(label)}</button></th>`).join("")}<th class="l history__tags-col" scope="col">Tags</th></tr></thead>
+        <thead><tr>${COLUMNS.map(([k, label, align]) => `<th class="${align}" aria-sort="${k === "at" ? "descending" : "none"}" data-col="${k}"><button type="button" class="history__sort" data-sort="${k}">${htmlEscape(k === "wpm" ? unit : label)}</button></th>`).join("")}<th class="l history__tags-col" scope="col">Tags</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -377,7 +407,7 @@ export function mountHistory(root, sessions, opts = {}) {
     for (const th of root.querySelectorAll("th[data-col]")) {
       th.setAttribute("aria-sort", th.dataset.col === state.sort.key ? (state.sort.dir === "asc" ? "ascending" : "descending") : "none");
     }
-    drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown, $("[data-histogram-list]"));
+    drawHistogram($("[data-histogram]"), $("[data-histogram-note]"), shown, $("[data-histogram-list]"), unit);
   }
 
   /* `data-history-id`, not `data-session-id`: the second is the hook
@@ -393,8 +423,8 @@ export function mountHistory(root, sessions, opts = {}) {
       <td>${htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(r.lang)}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
-      <td class="r history__wpm">${Math.round(r.wpm)}${r.suspect ? ' <span title="flagged: over 250 wpm">⚠</span>' : ""}</td>
-      <td class="r">${Math.round(r.raw)}</td>
+      <td class="r history__wpm">${speedValue(r.wpm, unit)}${r.suspect ? ` <span title="flagged: over ${speedText(250, unit)}">⚠</span>` : ""}</td>
+      <td class="r">${speedValue(r.raw, unit)}</td>
       <td class="r">${Math.round(r.acc)}%</td>
       <td class="r">${Math.round(r.cons)}%</td>
       <td class="r">${r.chars}</td>
@@ -449,7 +479,7 @@ export function mountHistory(root, sessions, opts = {}) {
 
   // CSV
   $("[data-history-csv]").addEventListener("click", () => {
-    const csv = toCsv(shown);
+    const csv = toCsv(shown, unit);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -570,11 +600,12 @@ function lenOrder(a, b) {
    width the box has when it is drawn, so the labels are never
    stretched; a filter change redraws it anyway, and a resize is rare
    enough on this page to leave alone. */
-async function drawHistogram(svg, noteEl, rows, listEl) {
+async function drawHistogram(svg, noteEl, rows, listEl, unit = "wpm") {
   if (!svg) return;
-  const { width, bins, flagged } = histogram(rows);
+  const { width, bins, flagged } = histogram(rows, unit);
+  const v = (n) => unitValueText(n, unit);
   if (noteEl) {
-    const bits = bins.length ? [`${width} wpm per bar`] : [];
+    const bits = bins.length ? [`${v(width)} ${unit} per bar`] : [];
     if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} left out`);
     noteEl.textContent = bits.join(" · ");
   }
@@ -584,9 +615,9 @@ async function drawHistogram(svg, noteEl, rows, listEl) {
      reached somebody hovering with a mouse. */
   const counted = bins.reduce((n, b) => n + b.n, 0);
   svg.setAttribute("aria-label", bins.length
-    ? `wpm distribution of ${counted} ${counted === 1 ? "run" : "runs"}, ${width} wpm per bar, listed below.`
-    : "wpm distribution: no runs to show.");
-  if (listEl) listEl.innerHTML = bins.filter((b) => b.n).map((b) => `<li>${b.from} to ${b.to} wpm: ${b.n}</li>`).join("");
+    ? `${unit} distribution of ${counted} ${counted === 1 ? "run" : "runs"}, ${v(width)} ${unit} per bar, listed below.`
+    : `${unit} distribution: no runs to show.`);
+  if (listEl) listEl.innerHTML = bins.filter((b) => b.n).map((b) => `<li>${v(b.from)} to ${v(b.to)} ${unit}: ${b.n}</li>`).join("");
   if (!bins.length) { svg.innerHTML = ""; return; }
   const d3 = await loadD3();
   const box = svg.getBoundingClientRect();
@@ -608,8 +639,8 @@ async function drawHistogram(svg, noteEl, rows, listEl) {
   bins.forEach((b, i) => {
     const x0 = PL + i * slot + 2;
     const h = (H - PB) - y(b.n);
-    parts.push(`<rect class="chart__bar" x="${x0}" y="${y(b.n)}" width="${Math.max(1, slot - 4)}" height="${h}"><title>${b.from}–${b.to} wpm: ${b.n}</title></rect>`);
-    if (i % every === 0) parts.push(`<text class="chart__tick" x="${x0 + (slot - 4) / 2}" y="${H - 8}" text-anchor="middle">${b.from}</text>`);
+    parts.push(`<rect class="chart__bar" x="${x0}" y="${y(b.n)}" width="${Math.max(1, slot - 4)}" height="${h}"><title>${v(b.from)} to ${v(b.to)} ${unit}: ${b.n}</title></rect>`);
+    if (i % every === 0) parts.push(`<text class="chart__tick" x="${x0 + (slot - 4) / 2}" y="${H - 8}" text-anchor="middle">${v(b.from)}</text>`);
   });
   parts.push(`<line class="chart__axis" x1="${PL}" x2="${W - PR}" y1="${H - PB}" y2="${H - PB}"></line>`);
   svg.innerHTML = parts.join("");

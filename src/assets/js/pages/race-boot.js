@@ -11,6 +11,11 @@ import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
+import { speedUnit, speedValue, speedText, inUnit } from "../util/speed-unit.js";
+/* Speeds in the person's unit (util/speed-unit.js); the best is kept
+   in wpm. The difficulty tips are written in wpm. */
+const UNIT = speedUnit();
+document.querySelectorAll("[data-difficulty][data-tip]").forEach((b) => { b.dataset.tip = inUnit(b.dataset.tip, UNIT); });
 
 const WORDS = [
   "the","quick","brown","fox","jumps","over","lazy","dog","when","every",
@@ -109,7 +114,7 @@ function paintTrack() {
   const elapsedMs = startTs ? performance.now() - startTs : 0;
   const wpm = elapsedMs > 0 ? Math.round((correctChars / 5) / (elapsedMs / 60000)) : 0;
   svgSel.append("text").attr("x", W / 2).attr("y", H - 12).attr("fill", "var(--fg-2)").attr("font-family", "var(--font-mono)").attr("font-size", 13).attr("text-anchor", "middle")
-    .text(`${cursor} / ${TRACK_WORDS} words  ·  ${wpm} wpm  ·  AI ${DIFFICULTY_WPM[difficulty]} wpm`);
+    .text(`${cursor} / ${TRACK_WORDS} words  ·  ${speedText(wpm, UNIT)}  ·  AI ${speedText(DIFFICULTY_WPM[difficulty], UNIT)}`);
 }
 
 /* Lucide's car and ghost (ISC; credited in THIRD-PARTY-NOTICES.md), in
@@ -133,11 +138,11 @@ function paintStats() {
   wordsEl.textContent = String(cursor);
   const elapsedMs = startTs ? performance.now() - startTs : 0;
   const wpm = elapsedMs > 0 ? Math.round((correctChars / 5) / (elapsedMs / 60000)) : 0;
-  wpmEl.textContent = String(wpm);
+  wpmEl.textContent = speedValue(wpm, UNIT);
   const acc = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
   accEl.textContent = acc + "%";
   streakEl.textContent = String(streak);
-  bestEl.textContent = String(readBest().highScore || 0);
+  bestEl.textContent = speedValue(readBest().highScore || 0, UNIT);
 }
 
 function frame() {
@@ -213,7 +218,7 @@ function endRound(playerWon) {
   if (svgSel) {
     svgSel.append("rect").attr("x", 0).attr("y", 0).attr("width", 800).attr("height", 320).attr("fill", "rgba(20, 22, 30, 0.85)");
     svgSel.append("text").attr("x", 400).attr("y", 130).attr("text-anchor", "middle").attr("fill", playerWon ? "var(--accent)" : "var(--bad, #d76050)").attr("font-family", "var(--font-display)").attr("font-size", 48).attr("font-weight", 500).text(playerWon ? "You won!" : "AI won");
-    svgSel.append("text").attr("x", 400).attr("y", 170).attr("text-anchor", "middle").attr("fill", "var(--fg-1)").attr("font-family", "var(--font-mono)").attr("font-size", 18).text(`${wpm} wpm  ·  ${acc}% accuracy  ·  ${cursor}/${TRACK_WORDS} words`);
+    svgSel.append("text").attr("x", 400).attr("y", 170).attr("text-anchor", "middle").attr("fill", "var(--fg-1)").attr("font-family", "var(--font-mono)").attr("font-size", 18).text(`${speedText(wpm, UNIT)}  ·  ${acc}% accuracy  ·  ${cursor}/${TRACK_WORDS} words`);
     if (isNewBest) {
       svgSel.append("text").attr("x", 400).attr("y", 200).attr("text-anchor", "middle").attr("fill", "var(--good, #76c893)").attr("font-family", "var(--font-mono)").attr("font-size", 13).attr("letter-spacing", "0.12em").text(`NEW PERSONAL BEST — ${difficulty.toUpperCase()} TIER`);
     }

@@ -16,6 +16,8 @@
    worst attempt rather than at zero, because the interesting range for
    a typist is 85-100 and a zero-based axis flattens it into a line. */
 
+import { speedUnit, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
+
 const NS = "http://www.w3.org/2000/svg";
 
 const PANEL_W = 168, PANEL_H = 112;
@@ -152,11 +154,14 @@ function panel(s, ox, oy, scale) {
   // Title, and the latest reading — the number people actually look for.
   const last = s.points[n - 1];
   g.appendChild(text(2, 10, s.label, "chart__tick chart__panel-title"));
-  g.appendChild(text(2, 19, `${Math.round(last.wpm)} wpm · ${Math.round(last.acc)}%`, "chart__tick chart__panel-caption"));
+  /* Speeds in the person's unit (util/speed-unit.js); the scale stays
+     in wpm underneath, and only its two labels are converted. */
+  const unit = speedUnit();
+  g.appendChild(text(2, 19, `${speedText(last.wpm, unit)} · ${Math.round(last.acc)}%`, "chart__tick chart__panel-caption"));
 
   // Shared WPM scale, so only the extremes need labelling per panel.
-  g.appendChild(text(PAD_L - 4, yWpm(scale.maxWpm) + 3, String(Math.round(scale.maxWpm)), "chart__tick", "end"));
-  g.appendChild(text(PAD_L - 4, yWpm(scale.minWpm) + 3, String(Math.round(scale.minWpm)), "chart__tick", "end"));
+  g.appendChild(text(PAD_L - 4, yWpm(scale.maxWpm) + 3, unitValueText(toUnit(scale.maxWpm, unit), unit), "chart__tick", "end"));
+  g.appendChild(text(PAD_L - 4, yWpm(scale.minWpm) + 3, unitValueText(toUnit(scale.minWpm, unit), unit), "chart__tick", "end"));
 
   g.appendChild(line(s.points.map((p, i) => [xAt(i), yAcc(p.acc)]), {
     stroke: "var(--good)", "stroke-width": 1.4, "stroke-dasharray": "3 2",
@@ -170,7 +175,7 @@ function panel(s, ox, oy, scale) {
     const dot = el("circle", {
       cx: xAt(i), cy: yWpm(p.wpm), r: 2.4, fill: "var(--accent)", class: "chart__dot",
     });
-    dot.setAttribute("data-tip", `${s.label} · attempt ${i + 1} · ${p.wpm} wpm · ${p.acc}% acc`);
+    dot.setAttribute("data-tip", `${s.label} · attempt ${i + 1} · ${speedText(p.wpm, unit)} · ${p.acc}% acc`);
     dot.setAttribute("data-lesson", String(s.id));
     dot.setAttribute("data-attempt", String(i + 1));
     g.appendChild(dot);

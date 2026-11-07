@@ -35,6 +35,7 @@ import { renderContribution } from "../stats/viz-contribution.js";
 import { levelFor } from "../engine/xp.js";
 import { progressLine } from "../stats/xp-view.js";
 import { localDayIso } from "../util/format.js";
+import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -63,6 +64,10 @@ function embedded() {
 
 const num = (v, lo, hi) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 const fmt = (v) => Math.round(v).toLocaleString();
+/* The reader's own speed unit (util/speed-unit.js), whoever's page
+   this is: the page publishes wpm, and each reader sees their unit. */
+const UNIT = speedUnit();
+fillUnitLabels(document, UNIT);
 const fmtAcc = (v) => (Math.round(v * 10) / 10).toLocaleString() + "%";
 
 function testName(key) {
@@ -162,7 +167,7 @@ function paintBests(bests, verified, handle) {
     const inline = tag(r.kind);
     inline.classList.add("u-bests__src-inline");
     name.append(inline);
-    const wpm = document.createElement("td"); wpm.textContent = fmt(r.wpm); wpm.dataset.col = "wpm";
+    const wpm = document.createElement("td"); wpm.textContent = speedValue(r.wpm, UNIT); wpm.dataset.col = "wpm";
     const acc = document.createElement("td"); acc.textContent = r.acc == null ? "" : fmtAcc(r.acc); acc.dataset.col = "acc";
     const src = document.createElement("td"); src.append(tag(r.kind));
     if (r.proof && handle) src.append(" ", watchButton(r.proof, handle));

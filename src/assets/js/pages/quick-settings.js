@@ -28,6 +28,12 @@
 
 import { getActive, liveSpeedOn } from "../profiles.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
+import { SPEED_UNITS, speedUnit, speedUnitOf, speedText, speedNumber, inputWpm, unitValueText } from "../util/speed-unit.js";
+
+/* The pace cursor's step in each speed unit: 5 wpm, and a round number
+   near it in the others, so a set speed stays a round number in the
+   unit it is shown in. */
+const PACE_STEP = { wpm: 5, cpm: 25, wps: 0.1, cps: 0.5, wph: 300 };
 import { chooseTheme } from "../util/theme-choose.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { favoriteThemes } from "../theme-auto.js";
@@ -183,6 +189,8 @@ const LISTS = {
       ] },
       { label: "Recent average", row: true, items: [["off", "Off"], ["speed", "Speed"], ["acc", "Accuracy"], ["both", "Both"]].map(([v, name]) => ({ kind: "radio", id: "avg:" + v, label: name, checked: avg === v, pick: () => save("showAverage", v) })) },
       { label: "Style", row: true, items: [["text", "Text"], ["bar", "Bar"], ["corner", "Corner"]].map(([v, name]) => ({ kind: "radio", id: "style:" + v, label: name, checked: style === v, pick: () => save("liveStyle", v) })) },
+      /* Settings > While you type > Speed unit (util/speed-unit.js). */
+      { label: "Speed unit", row: true, items: SPEED_UNITS.map((u) => ({ kind: "radio", id: "unit:" + u, label: u, checked: speedUnitOf(p.speedUnit) === u, pick: () => save("speedUnit", u) })) },
     ];
   },
 
@@ -226,17 +234,23 @@ const LISTS = {
     const p = prefs();
     const now = ["off", "average", "best", "last", "today", "tag", "custom"].includes(p.paceCaret) ? p.paceCaret : "off";
     const wpm = Math.max(5, Math.min(300, Number(p.paceCaretWpm) || 60));
-    const choices = [["off", "Off"], ["best", "My personal best"], ["last", "My last run"], ["today", "My average today"], ["custom", `A set speed: ${wpm} wpm`]];
+    /* Shown in the person's speed unit; kept in wpm. */
+    const unit = speedUnit();
+    const choices = [["off", "Off"], ["best", "My personal best"], ["last", "My last run"], ["today", "My average today"], ["custom", `A set speed: ${speedText(wpm, unit)}`]];
     /* Settings has two more; one of them in use shows here too. */
     if (now === "average") choices.splice(1, 0, ["average", "My average"]);
     if (now === "tag") choices.splice(1, 0, ["tag", "My best with a tag"]);
     const groups = [{ label: "Pace cursor", hideLabel: true, items: choices.map(([v, name]) => ({ kind: "radio", id: "pace:" + v, label: name, checked: now === v, pick: () => save("paceCaret", v) })) }];
     if (now === "custom") {
-      /* The speed itself, five at a time, within Settings' limits. */
-      const step = (d) => save("paceCaretWpm", Math.max(5, Math.min(300, wpm + d)));
+      /* The speed itself, five wpm at a time (or the unit's own step),
+         within Settings' limits. */
+      const by = PACE_STEP[unit];
+      const shown = speedNumber(wpm, unit);
+      const step = (d) => save("paceCaretWpm", Math.max(5, Math.min(300, inputWpm(Math.round((shown + d) * 10) / 10, unit))));
+      const stepText = `${unitValueText(by, unit)} ${unit}`;
       groups.push({ label: "Speed", hideLabel: true, row: true, items: [
-        { kind: "action", id: "pace:slower", label: "Slower", ariaLabel: "5 wpm slower", icon: "minus", disabled: wpm <= 5, pick: () => step(-5) },
-        { kind: "action", id: "pace:faster", label: "Faster", ariaLabel: "5 wpm faster", icon: "plus", disabled: wpm >= 300, pick: () => step(5) },
+        { kind: "action", id: "pace:slower", label: "Slower", ariaLabel: `${stepText} slower`, icon: "minus", disabled: wpm <= 5, pick: () => step(-by) },
+        { kind: "action", id: "pace:faster", label: "Faster", ariaLabel: `${stepText} faster`, icon: "plus", disabled: wpm >= 300, pick: () => step(by) },
       ] });
     }
     return groups;

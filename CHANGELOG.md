@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Speed units (2026-11-07)
+
+- Settings has a Speed unit, under While you type: wpm (words per minute, the default), cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). Quick settings has the same five under Live readouts.
+- Every speed you see follows it: the live readout and burst, the recent average, the pace cursor's speed and the two speed minimums (typed in your unit), the results card with its chart, raw speed and each word's speed, stats, history, its histogram and its CSV (whose headers name the unit), personal bests, achievements, lessons' pass mark, challenges' goals, the games, the leaderboards and public profiles, and the screen reader's line at the end of a run.
+- A run someone shares with you shows in your own unit; a new visitor sees wpm. The share text, the link's preview picture and the run's video stay in wpm, since they are made for whoever reads them.
+- Runs, bests and every speed setting are still kept in wpm, so a new unit changes nothing recorded. The unit syncs with the profile and is in a settings file.
+- No page shows wpm first and then changes: the unit is on the page from the first frame.
+- Each unit is rounded its own way: whole numbers for wpm, cpm and wph (with commas, "3,600 wph"), one decimal for wps and cps, and the card, history and stats always agree on a run's number.
+
 ## The contact form is the way in (2026-11-07)
 
 - The contact page no longer shows an email address, and neither does the message when a form does not send. The form is the one way to write in.

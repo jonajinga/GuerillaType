@@ -6,6 +6,9 @@ import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
+import { speedUnit, speedValue, speedText, inUnit } from "../util/speed-unit.js";
+/* Speeds in the person's unit (util/speed-unit.js). */
+const UNIT = speedUnit();
 
 const BIGRAMS = [
   "th","he","in","er","an","re","on","at","en","nd",
@@ -70,7 +73,7 @@ function paintStats() {
   clearedEl.textContent = String(cleared);
   const elapsedMs = startTs ? Math.min(DURATION_MS, performance.now() - startTs) : 0;
   const wpm = elapsedMs > 0 ? Math.round((charsTyped / 5) / (elapsedMs / 60000)) : 0;
-  wpmEl.textContent = String(wpm);
+  wpmEl.textContent = speedValue(wpm, UNIT);
   streakEl.textContent = String(streak);
   bestEl.textContent = String(readBest().highScore || 0);
 }
@@ -134,7 +137,7 @@ function endRound() {
   } catch {}
   if (isNewBest) try { Analytics.gameNewBest({ mode: "bigrams", score }); } catch {}
   playFinish();
-  display.innerHTML = `<span class="bigrams-summary">${score} pts  ·  ${cleared} cleared  ·  ${wpm} wpm  ·  best streak ${bestStreak}</span>`;
+  display.innerHTML = `<span class="bigrams-summary">${score} pts  ·  ${cleared} cleared  ·  ${speedText(wpm, UNIT)}  ·  best streak ${bestStreak}</span>`;
   timer.textContent = isNewBest ? "NEW PERSONAL BEST" : "";
   startBtn.textContent = "Run again";
   startBtn.hidden = false;

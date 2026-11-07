@@ -9,6 +9,8 @@
    their sum. It used to be shown as 1.2 times the average, a number
    nobody had typed, and went on 1 November 2026. */
 
+import { speedUnit, speedText } from "../util/speed-unit.js";
+
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
 
 /* Mastery thresholds. A key is "mastered" once it has enough samples
@@ -16,6 +18,13 @@ const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
 const MIN_SAMPLES_LEARNING = 10;
 const MIN_SAMPLES_MASTERED = 60;
 const ERR_THRESHOLD = 0.05;
+
+/* A key's average speed in the person's unit (util/speed-unit.js):
+   to a tenth in wpm, as it always was. */
+function keySpeed(wpm) {
+  const u = speedUnit();
+  return u === "wpm" ? `${wpm.toFixed(1)} wpm` : speedText(wpm, u);
+}
 
 export function renderKeyStrip(host, keys) {
   if (!host) return;
@@ -56,7 +65,7 @@ export function renderKeyStrip(host, keys) {
     const st = status(s);
     const tip = `
       <strong>${s.ch.toUpperCase()}</strong> · ${st}<br>
-      Average speed: ${s.wpm > 0 ? s.wpm.toFixed(1) + " wpm" : "none yet"}<br>
+      Average speed: ${s.wpm > 0 ? keySpeed(s.wpm) : "none yet"}<br>
       Samples: ${s.n.toLocaleString()}<br>
       Error rate: ${(s.errRate * 100).toFixed(1)}%<br>
       ${s.lastError ? "Last error: " + relativeTime(s.lastError) : "No errors yet"}

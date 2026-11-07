@@ -16,18 +16,18 @@ pageSlug: practice-race
     </div>
     <div class="game-header__stats" id="game-stats">
       <div class="game-stat game-stat--score"><span class="game-stat__label">Words</span><span class="game-stat__value" data-words>0</span></div>
-      <div class="game-stat"><span class="game-stat__label">Speed</span><span class="game-stat__value" data-wpm>0</span></div>
+      <div class="game-stat"><span class="game-stat__label">Speed (<span data-speed-unit>wpm</span>)</span><span class="game-stat__value" data-wpm>0</span></div>
       <div class="game-stat"><span class="game-stat__label">Acc</span><span class="game-stat__value" data-acc>100%</span></div>
       <div class="game-stat"><span class="game-stat__label">Streak</span><span class="game-stat__value" data-streak>0</span></div>
-      <div class="game-stat game-stat--best"><span class="game-stat__label">Best speed</span><span class="game-stat__value" data-best>0</span></div>
+      <div class="game-stat game-stat--best"><span class="game-stat__label">Best speed (<span data-speed-unit>wpm</span>)</span><span class="game-stat__value" data-best>0</span></div>
     </div>
   </header>
 
   <nav class="game-mode-switch" aria-label="Difficulty">
-    <button type="button" class="game-mode-switch__btn is-active" data-difficulty="easy" data-tip="The AI types at 40 wpm. Good for beginners.">Easy 40 wpm</button>
-    <button type="button" class="game-mode-switch__btn" data-difficulty="medium" data-tip="The AI types at 60 wpm, like an average typist.">Medium 60 wpm</button>
-    <button type="button" class="game-mode-switch__btn" data-difficulty="hard" data-tip="The AI types at 80 wpm, like a trained typist.">Hard 80 wpm</button>
-    <button type="button" class="game-mode-switch__btn" data-difficulty="pro" data-tip="The AI types at 100 wpm, like a professional.">Pro 100 wpm</button>
+    <button type="button" class="game-mode-switch__btn is-active" data-difficulty="easy" data-tip="The AI types at 40 wpm. Good for beginners.">Easy <span data-speed-wpm="40">40 wpm</span></button>
+    <button type="button" class="game-mode-switch__btn" data-difficulty="medium" data-tip="The AI types at 60 wpm, like an average typist.">Medium <span data-speed-wpm="60">60 wpm</span></button>
+    <button type="button" class="game-mode-switch__btn" data-difficulty="hard" data-tip="The AI types at 80 wpm, like a trained typist.">Hard <span data-speed-wpm="80">80 wpm</span></button>
+    <button type="button" class="game-mode-switch__btn" data-difficulty="pro" data-tip="The AI types at 100 wpm, like a professional.">Pro <span data-speed-wpm="100">100 wpm</span></button>
   </nav>
 
   <section class="race-stage">
@@ -52,7 +52,7 @@ pageSlug: practice-race
     <h2>How to play Typing Race</h2>
     <ul>
       <li>Type each word as it highlights in the prompt. A correct word advances your car along the track.</li>
-      <li>The ghost AI car moves at a steady speed based on the difficulty you choose: 40, 60, 80 or 100 wpm.</li>
+      <li>The ghost AI car moves at a steady speed based on the difficulty you choose: <span data-speed-wpm="40" data-speed-bare>40</span>, <span data-speed-wpm="60" data-speed-bare>60</span>, <span data-speed-wpm="80" data-speed-bare>80</span> or <span data-speed-wpm="100">100 wpm</span>.</li>
       <li>First car to the finish line (60 words) wins. Your final speed is kept as your personal best for that difficulty.</li>
       <li>Typos clear the input; just try again. Streak grows with each clean word and feeds the score multiplier.</li>
     </ul>

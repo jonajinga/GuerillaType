@@ -18,12 +18,21 @@ import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/c
 import { readPair, writePair, modeNow } from "./util/theme-pair.js";
 import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
 import { initThemeAuto } from "./theme-auto.js";
+import { speedUnit, fillUnitLabels } from "./util/speed-unit.js";
 
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
    page load tries again. The page still has to boot. */
 try { migrate(); } catch (e) { console.warn("[storage] migration did not complete:", e); }
 const _profile = getActive(); // ensure default profile exists
+/* Keeps tt:speed-unit, the copy of the speed unit the first paint reads
+   (util/speed-unit.js), in step with the profile. When the two differed
+   (a unit that arrived by sync, on another tab), the first paint used
+   the old copy, so the page's own labels are put right here. */
+{
+  const unit = speedUnit();
+  if (unit !== (window.__gtUnit || "wpm")) fillUnitLabels(document, unit);
+}
 
 /* Optional accounts. The tag is only in builds that were given an API
    origin, so without it nothing is imported and nothing is requested.

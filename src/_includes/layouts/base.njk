@@ -77,6 +77,61 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 }catch(e){}})();
 </script>
 
+{# The person's speed unit (util/speed-unit.js), from the copy in
+   tt:speed-unit, before anything paints. The page's own markup is
+   written in wpm, with hooks that fillUnitLabels() also reads:
+   [data-speed-unit], the unit alone; [data-speed-wpm="40"], a speed
+   (data-speed-bare for the number alone); [data-speed-reserve] and
+   [data-speed-reserve-text], a readout's room for its widest number.
+   In any other unit, each one is rewritten as the parser adds it, by an
+   observer that stops when the page is parsed, so no frame ever shows
+   wpm first. __gtSpeed(40) is "40 wpm", or "200 cpm" (with true, the
+   number alone), and __gtSpeeds(text) does the same to every "40 wpm"
+   in a sentence, for the inline scripts that write a speed later. The
+   rounding is speedNumber()'s; check-speed-units holds the two equal. #}
+<script>{% minscript %}
+(function(){
+  var u = "wpm";
+  try { var s = localStorage.getItem("tt:speed-unit"); if (/^(cpm|wps|cps|wph)$/.test(s || "")) u = s; } catch (e) {}
+  var k = { wpm: 1, cpm: 5, wps: 1 / 60, cps: 5 / 60, wph: 60 }[u], dec = u === "wps" || u === "cps" ? 1 : 0, p = Math.pow(10, dec);
+  var sp = function (wpm, bare) {
+    var w = Math.round((Number(wpm) || 0) * 10) / 10;
+    var v = Math.round(Math.round(w * k * 1e6) / 1e6 * p) / p;
+    var t = dec ? v.toFixed(dec) : String(v);
+    if (u === "wph") t = t.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return bare ? t : t + " " + u;
+  };
+  window.__gtUnit = u;
+  window.__gtSpeed = sp;
+  window.__gtSpeeds = function (text) {
+    return u === "wpm" ? String(text) : String(text).replace(/(\d[\d,]*(?:\.\d+)?)(\+?) wpm\b/g, function (m, n, plus) { return sp(Number(n.replace(/,/g, "")), true) + plus + " " + u; });
+  };
+  if (u === "wpm" || !window.MutationObserver) return;
+  var R = { cpm: "0000", wps: "0.0", cps: "00.0", wph: "00,000" }[u];
+  var SEL = "[data-speed-unit],[data-speed-wpm],[data-speed-reserve],[data-speed-reserve-text]";
+  var put = function (el, t) { if (el.textContent !== t) el.textContent = t; };
+  var fix = function (el) {
+    if (el.hasAttribute("data-speed-unit")) put(el, u);
+    if (el.hasAttribute("data-speed-wpm")) put(el, sp(el.getAttribute("data-speed-wpm"), el.hasAttribute("data-speed-bare")));
+    if (el.hasAttribute("data-speed-reserve")) el.setAttribute("data-reserve", R);
+    if (el.hasAttribute("data-speed-reserve-text")) put(el, R);
+  };
+  var scan = function (n) {
+    /* The parser may add an element's text after the element itself. */
+    if (n.nodeType === 3) { var par = n.parentElement; if (par && par.matches(SEL)) fix(par); return; }
+    if (n.nodeType !== 1) return;
+    if (n.matches(SEL)) fix(n);
+    var l = n.querySelectorAll(SEL);
+    for (var i = 0; i < l.length; i++) fix(l[i]);
+  };
+  var mo = new MutationObserver(function (recs) {
+    for (var i = 0; i < recs.length; i++) for (var j = 0; j < recs[i].addedNodes.length; j++) scan(recs[i].addedNodes[j]);
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", function () { scan(document.documentElement); mo.disconnect(); });
+})();
+{% endminscript %}</script>
+
 {# Fonts. EB Garamond carries the prose and headings, Inter the
    interface, JetBrains Mono the typing text by default. All three are
    served from this site (scripts/fetch-site-fonts.mjs writes

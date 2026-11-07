@@ -11,9 +11,9 @@ description: "Goals for speed, accuracy and stamina: a 60-second sprint, a 5-min
   {% for c in challenges %}
   <a class="challenge-card" href="/practice/?mode={{ c.mode }}{% if c.durationSec %}&duration={{ c.durationSec }}{% endif %}{% if c.words %}&words={{ c.words }}{% endif %}&challenge={{ c.id }}">
     <span class="challenge-card__title">{{ c.name }}</span>
-    <p class="challenge-card__blurb">{{ c.blurb }}</p>
+    <p class="challenge-card__blurb">{{ c.blurb | speeds | safe }}</p>
     <div class="challenge-card__goal">
-      {% if c.goal.wpm %}<span>{{ c.goal.wpm }} wpm</span>{% endif %}
+      {% if c.goal.wpm %}<span data-speed-wpm="{{ c.goal.wpm }}">{{ c.goal.wpm }} wpm</span>{% endif %}
       {% if c.goal.acc %}<span>{{ c.goal.acc }}% acc</span>{% endif %}
       {% if c.durationSec %}<span>{{ c.durationSec | formatDuration }}</span>{% endif %}
       {% if c.words %}<span>{{ c.words }} words</span>{% endif %}

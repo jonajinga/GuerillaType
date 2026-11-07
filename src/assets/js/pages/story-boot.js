@@ -6,6 +6,9 @@ import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
+import { speedUnit, speedValue, speedText, inUnit } from "../util/speed-unit.js";
+/* Speeds in the person's unit (util/speed-unit.js); the best is kept in wpm. */
+const UNIT = speedUnit();
 
 const PASSAGES = [
   { id: "alice-open", title: "Alice's Adventures in Wonderland — opening", source: "Lewis Carroll, 1865",
@@ -119,11 +122,11 @@ function paintStats() {
   progressEl.textContent = pct + "%";
   const elapsedMs = startTs ? performance.now() - startTs : 0;
   const wpm = elapsedMs > 0 ? Math.round((correctChars / 5) / (elapsedMs / 60000)) : 0;
-  wpmEl.textContent = String(wpm);
+  wpmEl.textContent = speedValue(wpm, UNIT);
   const acc = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
   accEl.textContent = acc + "%";
   wordsEl.textContent = String(cursor);
-  bestEl.textContent = String(readBest().highScore || 0);
+  bestEl.textContent = speedValue(readBest().highScore || 0, UNIT);
 }
 
 function startRound() {
@@ -169,7 +172,7 @@ function finishPassage() {
   playFinish();
   curEl.textContent = "✓ Passage finished.";
   prevEl.textContent = "";
-  nextEl.textContent = `${wpm} wpm · ${acc}% accuracy`;
+  nextEl.textContent = `${speedText(wpm, UNIT)} · ${acc}% accuracy`;
   startBtn.textContent = "Next passage";
   startBtn.hidden = false;
   skipBtn.hidden = true;
