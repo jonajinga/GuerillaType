@@ -350,6 +350,7 @@ chk(stanza2.line.trimStart().replace(/\s+/g, " ").startsWith(early.replace(/\s+/
 chk(!new URL(p.url()).searchParams.has("at"), "the spot leaves the address once used");
 chk(/Typing from the spot you chose/.test(await p.evaluate(() => (document.getElementById("toast") || {}).textContent || "")), "a note says so");
 await p.evaluate(() => window.ttRestart());
+await p.waitForFunction((n) => window.__tt && window.__tt.target && window.__tt.target.length > n, tg.length, { timeout: 10000 }).catch(() => {});
 await ready();
 chk((await target()).length > tg.length, "Restart types it from the top");
 /* A book: paragraph 7 is on page 2. */
@@ -396,7 +397,7 @@ await p.click(".tt-stage").catch(() => {});
 const N = Math.min(60, full.length - 20);
 for (let i = 0; i < N; i++) await p.keyboard.type(full[i], { delay: 15 });
 await p.keyboard.press("Escape");
-await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
 await p.click("#tt-read-btn");
 await p.waitForSelector("#tt-read .reader__here", { timeout: 10000 });
 const hereText = await p.evaluate(() => { const h = document.querySelector("#tt-read .reader__here"); return h ? h.textContent.replace("Your place: ", "") : ""; });
@@ -428,7 +429,7 @@ await p.waitForTimeout(300);
 const during2 = await p.evaluate(() => ({ reading: document.querySelector(".practice-page").hasAttribute("data-reading"), state: document.getElementById("tt-stage").dataset.state, cursor: window.__tt.cursor, toast: (document.getElementById("toast") || {}).textContent }));
 chk(!during2.reading && during2.state === "running" && during2.cursor === 5 && /Read waits until the test ends/.test(during2.toast), "pressed then, the run goes on untouched and a note says why", JSON.stringify(during2));
 await p.keyboard.press("Escape");
-await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
 chk(!(await p.evaluate(() => document.getElementById("tt-read-btn").hasAttribute("aria-disabled"))), "once the run ends, Read is available again");
 
 /* ---------------------------------------------------------------- I */
@@ -544,7 +545,7 @@ await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const fs0 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
 await p.click('[data-step="1"]');
-await p.waitForFunction(() => document.querySelector(".reader").dataset.size === "4", null, { timeout: 5000 }).catch(() => {});
+await p.waitForFunction((f) => document.querySelector(".reader").dataset.size === "4" && parseFloat(getComputedStyle(document.querySelector(".reader__text")).fontSize) > f, fs0, { timeout: 5000 }).catch(() => {});
 const fs1 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
 const sizeInfo = await p.evaluate(() => ({ readers: document.querySelectorAll(".reader").length, size: document.querySelector(".reader").dataset.size }));
 chk(fs1 > fs0 && (await prof()).preferences.readerSize === 4, "Larger text makes it larger and keeps the size", `${fs0} -> ${fs1} ${JSON.stringify(sizeInfo)}`);
