@@ -48,6 +48,14 @@
         line and, for long texts, an excerpt, with no card outline and
         no "Open" call to action. Empty, it lists every page once and
         says how many.
+     J. No key lost on a slow machine. With the CPU slowed six times,
+        "/", Ctrl+K and the header's Search, each used as soon as the
+        page shows (before its script has run) on a first visit and a
+        later one, then a word typed with no pause: the whole word is in
+        the field. On the practice page Ctrl+K at once does the same and
+        the test does not start. Closing with Escape and pressing "/" at
+        once opens it again with the whole word (focus had stayed in the
+        hidden field, and the keys went there).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-search.mjs
    (npm run search; needs _site served; an OG_SKIP=1 build is fine) */
@@ -437,6 +445,66 @@ console.log("\nI. the search page");
   const none = await p.evaluate(() => document.getElementById("search-page-results").textContent.trim());
   chk(/^Nothing matches "zzqxv"\. Try another word, or look through the site map\.$/.test(none), "a search with no results says so and what to do next", JSON.stringify(none));
   await ctx.close();
+}
+
+/* ---------------------------------------------------------------- J */
+console.log("\nJ. no key lost on a slow machine");
+{
+  /* A context with the CPU slowed, as a busy computer or a cheap phone
+     is. A later visit has the page's files in the HTTP cache. */
+  const slow = async (path, later) => {
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, `J ${path}`);
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    if (later) await p.goto(B + path, { waitUntil: "load" });
+    return { ctx, p };
+  };
+  /* As soon as the page shows: the header's Search is drawn, the
+     page's modules may not have run yet. */
+  const shown = async (p, path) => {
+    await p.goto(B + path, { waitUntil: "commit" });
+    await p.waitForSelector("#header-search", { state: "visible", timeout: 15000 });
+  };
+  const box = (p) => p.waitForFunction(() => document.getElementById("site-search")?.open, null, { timeout: 15000 }).catch(() => {})
+    .then(() => p.waitForTimeout(300))
+    .then(() => p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, value: document.querySelector(".site-search__input")?.value ?? null, focus: document.activeElement && document.activeElement.className })));
+  const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["the header's Search", (p) => p.click("#header-search", { noWaitAfter: true })]];
+  for (const later of [false, true]) {
+    for (const [name, open] of ways) {
+      const { ctx, p } = await slow("/about/", later);
+      await shown(p, "/about/");
+      await open(p);
+      await p.keyboard.type("frost");
+      const r = await box(p);
+      chk(r.open && r.value === "frost" && /site-search__input/.test(r.focus), `${later ? "a later" : "a first"} visit: ${name} as the page shows, then "frost" with no pause: the whole word is in the field`, JSON.stringify(r));
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await slow("/practice/", later);
+      await shown(p, "/practice/");
+      await p.keyboard.press("Control+KeyK");
+      await p.keyboard.type("frost");
+      const r = await box(p);
+      const test = await p.evaluate(() => ({ running: document.body.hasAttribute("data-running"), typed: (document.getElementById("tt-input") || {}).value || "" }));
+      chk(r.open && r.value === "frost" && !test.running && !test.typed, `${later ? "a later" : "a first"} visit to the practice page: Ctrl+K as it shows, then "frost": the word is in the field and the test has not started`, JSON.stringify({ ...r, ...test }));
+      await ctx.close();
+    }
+  }
+  /* Closed with Escape (it was opened with nothing focused, so there is
+     nothing to give focus back to), then "/" at once. */
+  for (let i = 0; i < 3; i++) {
+    const { ctx, p } = await slow("/about/", false);
+    await p.goto(B + "/about/", { waitUntil: "load" });
+    await p.keyboard.press("Control+KeyK");
+    await p.keyboard.type("colemak");
+    await p.keyboard.press("Escape");
+    await p.keyboard.press("Slash");
+    await p.keyboard.type("frost");
+    const r = await box(p);
+    chk(r.open && r.value === "frost", `closed with Escape and "/" pressed at once (try ${i + 1}): open again with the whole word`, JSON.stringify(r));
+    await ctx.close();
+  }
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 3).join(" | "));

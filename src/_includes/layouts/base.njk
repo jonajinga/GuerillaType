@@ -132,6 +132,60 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 })();
 {% endminscript %}</script>
 
+{# Search before the page's script has run (assets/js/search.js). The
+   page shows before its modules arrive, and on a slow phone or a busy
+   computer that can take a second, during which Ctrl K, "/" and the
+   header's Search did nothing and the word typed after them was lost
+   (or, on a page with a typing test, typed into the test). From the
+   first frame this takes those three on the same terms as shortcuts.js
+   and keeps every key typed after them, Backspace included, until
+   search.js opens the dialog and puts them in its field. Escape lets
+   go. Before the typing test's own early listener
+   (partials/practice/typing-shell.njk), so a key kept for search never
+   reaches the test. #}
+<script>{% minscript %}
+(function () {
+  var d = document, keys = null, from = null;
+  /* Settings > Keyboard shortcuts: the one-key shortcuts may be off
+     (WCAG 2.1.4), read as profiles.js reads the active profile. */
+  var oneKeyOff = function () {
+    try {
+      var ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"), id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"), p = null;
+      for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].id === id) p = ps[i];
+      p = p || ps[0];
+      return !!(p && p.preferences && p.preferences.singleKeyShortcutsOff);
+    } catch (e) { return false; }
+  };
+  var ask = function () { if (!keys) { keys = []; from = d.activeElement; } };
+  var onKey = function (e) {
+    var k = e.key || "", t = e.target || {}, tag = t.tagName || "";
+    if (keys) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (k === "Escape") keys = null;
+      else if (k === "Backspace") keys.pop();
+      else if (k.length === 1) keys.push(k);
+      else return;
+    } else if ((k === "k" || k === "K") && (e.ctrlKey || e.metaKey) && !e.altKey) ask();
+    else if (k === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !t.isContentEditable
+      && !d.getElementById("tt-input") && !d.getElementById("game-input") && !d.querySelector("dialog[open]") && !oneKeyOff()) ask();
+    else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  d.addEventListener("keydown", onKey, true);
+  /* The header's Search calls this until search.js replaces it. */
+  window.openSearch = function () { ask(); };
+  /* For search.js: stop listening, and say whether search was asked
+     for, with what was typed since and what had focus. */
+  window.openSearch.take = function () {
+    d.removeEventListener("keydown", onKey, true);
+    var r = keys && { text: keys.join(""), opener: from };
+    keys = null;
+    return r;
+  };
+})();
+{% endminscript %}</script>
+
 {# Fonts. EB Garamond carries the prose and headings, Inter the
    interface, JetBrains Mono the typing text by default. All three are
    served from this site (scripts/fetch-site-fonts.mjs writes

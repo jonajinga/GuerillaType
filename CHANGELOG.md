@@ -26,6 +26,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A book Standard Ebooks names only by its kind, such as Poetry or Short Fiction, keeps that title, and adds its author wherever the title stands without one: "Back to Poetry, by John Keats" on the practice page and in the reader, the practice page's heading and the browser tab, and the title over the text on a shared run's card. So does a title two authors share, such as The Duel.
 - A short book or story now loads with one request instead of two.
 
+## Search keeps every key you type (2026-11-07)
+
+- On a slow computer or phone, Ctrl K, "/" and the Search button did nothing until the page's script had loaded, and the word typed after them was lost. On a page with a typing test, the word could even go into the test. Search now takes them from the moment the page shows, and every key typed before it opens appears in the box, in order.
+- Closing search with Escape and pressing "/" straight away could lose the next word on a busy machine: the keys went into the closed search box. Focus now leaves the box the moment it closes.
+
 ## Settings and Stats in clearer parts (2026-11-07)
 
 - The list beside Settings and Stats now names every part of the page, not only the categories: each category with its groups or reports under it, so any of them is one choice away. On a phone, Sections opens the same list in its sheet.
