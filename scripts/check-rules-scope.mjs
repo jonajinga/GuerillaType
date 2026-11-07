@@ -327,7 +327,10 @@ await open("/practice/?mode=time&duration=30");
     return set ? { legend: set.querySelector("legend").textContent.trim(), boxes: [...set.querySelectorAll('input[type="checkbox"]')].map((b) => [b.value, b.checked, b.closest("label").textContent.trim()]) } : null;
   });
   chk(!!dlg && dlg.boxes.length === 6 && dlg.boxes.every((b) => b[1] === false), "Test rules lists the six kinds of practice, none checked", JSON.stringify(dlg));
-  chk(!!dlg && same(dlg.boxes.map((b) => b[2]), R.RULE_GROUPS.map((g) => g.label)), "by the labels the code names them");
+  /* The build sets the page's quotes curly (the style review's
+     curly-copy), the code keeps them straight. */
+  const flatQ = (t) => String(t).replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  chk(!!dlg && same(dlg.boxes.map((b) => flatQ(b[2])), R.RULE_GROUPS.map((g) => g.label)), "by the labels the code names them");
   await page.click('#tt-rules-dialog input[name="failRulesAlso"][value="lessons"]');
   const p1 = await profileNow();
   chk(p1.preferences.failRulesAlso && p1.preferences.failRulesAlso.lessons === true && !!p1.preferencesAt["failRulesAlso.lessons"],

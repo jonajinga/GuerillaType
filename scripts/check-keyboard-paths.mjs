@@ -332,8 +332,9 @@ console.log("\nK. the header's sections are disclosures");
   await p.keyboard.press("ArrowDown");
   const second = await p.evaluate(() => document.activeElement.textContent.trim());
   /* The Practice panel ends at Your texts since Games moved to Learn
-     (1 November; plans/parity.md, section 11, item 2). */
-  chk(last === "Your texts" && home === "Start typing" && second === "Today's quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+     (1 November; plans/parity.md, section 11, item 2). Its labels are
+     set with curly quotes by the build (the style review's curly-copy). */
+  chk(last === "Your texts" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));

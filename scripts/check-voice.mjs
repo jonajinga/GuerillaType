@@ -399,7 +399,9 @@ console.log("\nL. the built pages set curly quotes");
       const body = html.slice(html.search(/<body[\s>]/i))
         .replace(/<(script|style|code|kbd|pre|textarea|svg|template)\b[\s\S]*?<\/\1>/gi, " ")
         .replace(/<span[^>]*class="?[\w-]*__keys?[^>]*>[\s\S]*?<\/span>/g, " ")
-        .replace(/<[^>]+>/g, " ")
+        /* A tag, read past its quoted attributes: a tip's own markup
+           ("<strong>…</strong><br>…") sits inside data-tip. */
+        .replace(/<(?:[^>"']|"[^"]*"|'[^']*')*>/g, " ")
         .replace(/&#39;|&#x27;|&quot;|&#34;/g, (e) => (e === "&quot;" || e === "&#34;" ? "\"" : "'"));
       curly += (body.match(/[\u2018\u2019\u201C\u201D]/g) || []).length;
       const m = body.match(/.{0,30}[A-Za-z]['"][A-Za-z ].{0,20}|.{0,20} ['"][A-Za-z].{0,30}/);

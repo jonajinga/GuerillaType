@@ -950,7 +950,9 @@ if (!BASE) {
   {
     const { context, page } = await fresh();
     await page.goto(BASE + "/license/");
-    const text = await page.evaluate(() => document.querySelector("main").innerText);
+    /* The build sets curly quotes in page text (the style review's
+       curly-copy); the records keep them straight ("Villa d'Este"). */
+    const text = (await page.evaluate(() => document.querySelector("main").innerText)).replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     const links = await page.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.href));
     const missing = [];
     for (const t of recorded) if (!text.includes(t.credit.by) || !links.includes(t.credit.url)) missing.push(t.id);
