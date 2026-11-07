@@ -356,12 +356,15 @@ await p.evaluate(() => window.ttRestart());
 await p.waitForFunction((n) => window.__tt && window.__tt.target && window.__tt.target.length > n, tg.length, { timeout: 10000 }).catch(() => {});
 await ready();
 chk((await target()).length > tg.length, "Restart types it from the top");
-/* A book: paragraph 7 is on page 2. */
+/* A book: the second paragraph of page 2 (pages are cut by length,
+   engine/book-structure.js pageStarts). */
+const aliceIndex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
+const second = aliceIndex.chapters[0].pages[1] + 1;
 await p.goto(B + `/read/?book=${slug}&ch=0&p=0`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-const p7 = await p.evaluate(() => ({ href: document.querySelectorAll(".reader__from")[7].getAttribute("href"), text: document.querySelectorAll(".reader__p")[7].textContent }));
+const p7 = await p.evaluate((k) => ({ href: document.querySelectorAll(".reader__from")[k].getAttribute("href"), text: document.querySelectorAll(".reader__p")[k].textContent }), second);
 const u7 = new URL(B + p7.href);
-chk(u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "a book's eighth paragraph types from page 2, part way in", p7.href);
+chk(u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "a book's second paragraph of page 2 types from page 2, part way in", p7.href);
 await p.goto(B + p7.href, { waitUntil: "load" });
 await ready();
 tg = await target();

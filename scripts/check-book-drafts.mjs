@@ -36,6 +36,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { pageStarts } from "../src/assets/js/engine/book-structure.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -129,8 +130,9 @@ if (!existsSync(join(SITE, "library"))) {
     const html = readFileSync(p, "utf8");
     const b = readBook(s);
     const h1 = (html.match(/<h1[^>]*book-header__title[^>]*>([^<]*)</) || [])[1] || "";
-    const first = b.chapters[0].paragraphs[0].text;
-    return !(h1 === esc(b.title) || h1 === b.title) || !(html.includes(esc(first).slice(0, 80)) || html.includes(first.slice(0, 80)));
+    // A verse paragraph's lines are set with <br> (library-detail.njk).
+    const first = b.chapters[0].paragraphs[0].text.replace(/\n/g, "<br>");
+    return !(h1 === esc(b.title) || h1 === b.title) || !(html.includes(esc(b.chapters[0].paragraphs[0].text).replace(/\n/g, "<br>").slice(0, 80)) || html.includes(first.slice(0, 80)));
   });
   chk(wrongPage.length === 0, "every book's page carries its title and its first paragraph", some(wrongPage));
   const cards = existsSync(join(SITE, "og/book")) ? readdirSync(join(SITE, "og/book")).filter((f) => f.endsWith(".png")) : [];
@@ -185,7 +187,8 @@ if (!B) {
     for (const s of LIVE) {
       const b = readBook(s);
       const lastCh = b.chapters.length - 1;
-      const lastPage = Math.max(0, Math.ceil(b.chapters[lastCh].paragraphs.length / 6) - 1);
+      // Pages are cut by length (engine/book-structure.js pageStarts).
+      const lastPage = pageStarts(b.chapters[lastCh].paragraphs.map((p) => p.text)).length - 1;
       await page.goto(`${B}/library/${s}/#ch=${lastCh}&page=${lastPage}`, { waitUntil: "load" });
       const want = decode(b.chapters[lastCh].paragraphs.at(-1).text);
       const ok = await page.waitForFunction((w) => [...document.querySelectorAll("#book-page-content .book-reader__para")].some((p) => p.textContent.replace(/\s+/g, " ").trim() === w), want, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -209,10 +212,11 @@ if (!B) {
     const loaded = () => page.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.target.length > 0, null, { timeout: 15000 }).then(() => true).catch(() => false);
     for (const s of pick) {
       const b = readBook(s);
-      const pages = b.chapters.map((c) => Math.max(1, Math.ceil(c.paragraphs.length / 6)));
+      const starts = b.chapters.map((c) => pageStarts(c.paragraphs.map((p) => p.text)));
+      const pages = starts.map((s) => s.length);
       const mid = Math.floor(b.chapters.length / 2);
       for (const [ch, pg] of [[0, 0], [mid, Math.floor(pages[mid] / 2)], [b.chapters.length - 1, pages[b.chapters.length - 1] - 1]]) {
-        const paras = b.chapters[ch].paragraphs.slice(pg * 6, pg * 6 + 6);
+        const paras = b.chapters[ch].paragraphs.slice(starts[ch][pg], starts[ch][pg + 1]);
         await page.goto(`${B}/practice/?book=${s}&ch=${ch}&page=${pg}`, { waitUntil: "load" });
         if (!(await loaded())) { bad.push(`${s} ${ch}/${pg}: no text`); continue; }
         const target = await page.evaluate(() => window.__tt.target);
