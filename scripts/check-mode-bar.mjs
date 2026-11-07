@@ -264,7 +264,7 @@ for (const path of ["/", "/practice/"]) {
   await p.waitForSelector("#tt-text .tt-char");
   await p.keyboard.type((await surfaceText(p)).slice(0, 2), { delay: 60 });
   await p.keyboard.press("Escape");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
   chk(await p.evaluate(() => !document.getElementById("tt-results").hidden && /Too short to count/.test(document.getElementById("tt-results").textContent)), "I. an Escape pressed before then ends the run too");
   await p.unroute("**/assets/js/pages/practice-boot.js*");
 
@@ -293,7 +293,7 @@ for (const path of ["/", "/practice/"]) {
   await p.waitForTimeout(250);
   chk(await p.evaluate(() => getComputedStyle(document.getElementById("tt-bar")).opacity) === "1", "G. a mouse move brings the bar back");
   await p.keyboard.press("Escape");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(250);
   chk(await p.evaluate(() => !document.body.hasAttribute("data-running") && getComputedStyle(document.getElementById("tt-bar")).opacity === "1"), "G. and when the run ends it is back");
   await p.goto(B + path + "?mode=words&words=10", { waitUntil: "load" });
@@ -391,7 +391,7 @@ for (const path of ["/", "/practice/"]) {
   const textTop = await p.evaluate(() => document.getElementById("tt-text").getBoundingClientRect().top + scrollY);
   const words10 = await surfaceText(p);
   for (const ch of words10) await p.keyboard.type(ch, { delay: 45 });
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 });
   await p.waitForTimeout(600);
   const res = await p.evaluate(() => ({
     textShown: getComputedStyle(document.getElementById("tt-text")).display !== "none",
@@ -544,7 +544,7 @@ for (const path of ["/", "/practice/"]) {
   await p.keyboard.type((await surfaceText(p)).slice(0, 30), { delay: 45 });
   await p.waitForTimeout(5200);
   await p.keyboard.press("Escape");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
   const lastMode = await p.evaluate(() => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
     const a = ps.find((x) => x.id === id) || ps[0];
@@ -718,8 +718,11 @@ for (const path of ["/", "/practice/"]) {
       legends: [...d.querySelectorAll("legend")].map((l) => l.textContent.trim()) };
   });
   chk(dlg.open && dlg.name === "Test rules" && dlg.expanded === "true" && dlg.focus, "O. one click opens a dialog named Test rules, with focus inside it", JSON.stringify(dlg));
-  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Spaces"]) && dlg.boxes === 6 && dlg.radios === 9 && dlg.nums === 3,
-    "O. holding the assists, difficulty, mistakes, backspace, the minimums and strict space", JSON.stringify(dlg));
+  /* Six switches for the assists and strict space, and six boxes for
+     the kinds of practice difficulty and the minimums also apply to
+     (the owner's decision of 2 November 2026; check-rules-scope). */
+  chk(JSON.stringify(dlg.legends) === JSON.stringify(["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) && dlg.boxes === 12 && dlg.radios === 9 && dlg.nums === 3,
+    "O. holding the assists, difficulty, mistakes, backspace, the minimums, where they apply in practice, and strict space", JSON.stringify(dlg));
   await p.click('#tt-rules-dialog input[name="forgiveErrors"] + .toggle__track');
   const saved = await p.evaluate(async () => ({ prefs: (await import("/assets/js/profiles.js")).getActive().preferences, now: document.querySelector("[data-rules-now]").textContent }));
   chk(saved.prefs.forgiveErrors === true && saved.now === "assisted", "O. a switch writes the profile at once, and the dialog says the new level", JSON.stringify({ f: saved.prefs.forgiveErrors, now: saved.now }));
@@ -758,6 +761,9 @@ for (const path of ["/", "/practice/"]) {
   await p.click("#tt-rules-close");
   // As Settings: the same fields, the same values.
   await p.goto(B + "/settings/", { waitUntil: "load" });
+  /* Settings fills in and wires its controls after the module loads;
+     the changed count comes last. */
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#test-behaviour");
   const set = await p.evaluate(() => ({ forgive: document.getElementById("pref-forgiveErrors").checked, diff: document.getElementById("pref-difficulty").value }));
   chk(set.forgive && set.diff === "expert", "O. Settings shows what the dialog chose: the same profile fields", JSON.stringify(set));

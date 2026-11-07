@@ -42,7 +42,7 @@ import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
 import { testFromLink, testLabel, TIMED } from "./run-link.js";
-import { ruleWord, wordCount } from "../engine/test-rules.js";
+import { ruleWord, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
 import { decodeMods, encodeMods, modsNote, layoutFor } from "../engine/modifiers.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { LAYOUT_LIST } from "../engine/layouts.js";
@@ -244,7 +244,11 @@ export class GhostTest {
     const profile = getActive() || {};
     const prefs = profile.preferences || {};
     const settings = profile.settings || {};
-    const cfg = testConfig(profile);
+    /* Type this test is practice (engine/test-rules.js): difficulty and
+       the minimums apply to it only when the viewer has added it. */
+    const tc = testConfig(profile);
+    const cfg = scopeRules(tc, "shared", tc.failRulesAlso);
+    this.failRulesOn = failRulesApply("shared", tc.failRulesAlso);
     const layout = settings.layout || "qwerty";
     this.layout = layout;
     this.model = new AdaptiveModel(profile, { layout });
@@ -487,7 +491,9 @@ export class GhostTest {
   _paintFailed(res) {
     const why = res.failed && res.failed.reason === "short"
       ? "Too short to count, so it was not saved. Type a little more before you press Esc."
-      : "This run broke one of your test rules, so it was not saved.";
+      : this.failRulesOn
+        ? `This run broke one of your test rules, so it was not saved. You chose to have your difficulty and minimums apply to ${ruleGroupNoun("shared")}. Settings can change that.`
+        : "This run broke one of your test rules, so it was not saved.";
     const hint = this.root.querySelector(".ghost-run__hint");
     if (hint) { hint.textContent = why; hint.setAttribute("role", "alert"); }
     this._teardownRun();

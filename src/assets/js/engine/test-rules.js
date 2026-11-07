@@ -8,7 +8,9 @@
    idioms, parables, Practice my mistakes and slow words, a ranked run
    (which has its own board) and "Type this test" from a link. Practice
    is saved and counts for stats, XP and streaks as before; it never
-   sets a test best.
+   sets a test best, and it never fails for a test's difficulty or
+   minimums unless the person adds its kind (see "Where the fail rules
+   apply", below).
 
    A test sets a best only when every one of these holds:
 
@@ -131,6 +133,66 @@ export function ruleWord(cfg) {
   if (ASSISTS.some((k) => !!c[k])) return "assisted";
   if (c.difficulty === "expert" || c.difficulty === "master") return c.difficulty;
   return "standard";
+}
+
+/* ── Where the fail rules apply ──────────────────────────────────────
+   The owner's decision of 2 November 2026: difficulty (expert, master)
+   and the three minimums (speed, accuracy, burst) apply to tests, and
+   to the kinds of practice a person adds, in Test rules or in Settings.
+   They are kept in preferences.failRulesAlso, a map of switches by
+   group like auto-advance's, empty at first. A lesson, a drill or a
+   book page with no switch on runs at normal difficulty with no
+   minimum, whatever a test is set to.
+
+   Everything else in Test rules (the assists, stop on error, backspace,
+   strict space, blind mode, how typos show) applies to practice as it
+   does to tests, as it always did: it says how the person likes to type. A challenge is
+   judged by the rules it declares and its goal, and a ranked run by the
+   board's fixed settings, so neither takes these.
+
+   The groups follow how the practice page tells runs apart (practice-
+   boot.js, ruleScope; share/ghost.js for Type this test). `label` is
+   what the switch says; `noun` is the group inside a sentence. */
+export const FAIL_RULES = ["difficulty", "minWpm", "minAcc", "minBurst"];
+export const RULE_GROUPS = [
+  { id: "lessons", label: "Lessons", noun: "lessons" },
+  { id: "drills", label: "Drills", noun: "drills" },
+  { id: "texts", label: "Books, poems, idioms, parables and your texts", noun: "books, poems, idioms, parables and your texts" },
+  { id: "zen", label: "Zen and adaptive", noun: "zen and adaptive practice" },
+  { id: "mistakes", label: "Practice my mistakes and slow words", noun: "Practice my mistakes and slow words" },
+  { id: "shared", label: "Type this test, on a shared run's page", noun: "Type this test" },
+];
+export const RULE_GROUP_IDS = RULE_GROUPS.map((g) => g.id);
+
+/* The groups switched on, as a clean map: known groups only, and only
+   the ones that are on. Anything else a profile holds reads as off. */
+export function failRulesAlso(v) {
+  const out = {};
+  if (!v || typeof v !== "object" || Array.isArray(v)) return out;
+  for (const id of RULE_GROUP_IDS) if (v[id] === true) out[id] = true;
+  return out;
+}
+
+/* Do the fail rules apply to a run? `scope` is "test" for a test, a
+   group id for practice, or null for a challenge or a ranked run. */
+export function failRulesApply(scope, also) {
+  if (scope === "test") return true;
+  return RULE_GROUP_IDS.includes(scope) && failRulesAlso(also)[scope] === true;
+}
+
+/* A run's settings (the shape testConfig() gives) with the fail rules
+   set to normal and off where they do not apply. The rest is kept. */
+export function scopeRules(cfg, scope, also) {
+  const out = { ...(cfg || {}) };
+  if (!failRulesApply(scope, also)) Object.assign(out, { difficulty: "normal", minWpm: 0, minAcc: 0, minBurst: 0 });
+  return out;
+}
+
+/* The group in a sentence, for a run failed under rules it was added
+   to: "lessons", "zen and adaptive practice". */
+export function ruleGroupNoun(scope) {
+  const g = RULE_GROUPS.find((x) => x.id === scope);
+  return g ? g.noun : "";
 }
 
 /* The extras as stored: "p", "n", "pn", or "" for neither. */

@@ -157,7 +157,7 @@ const failedReason = () => page.evaluate(() => { const h = document.getElementBy
    practice page that never becomes ready is not a result. */
 const seen = (sel, o) => page.waitForSelector(sel, { timeout: 6000, ...(o || {}) }).catch(() => null);
 const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 6000 }).catch(() => null);
-const card = () => seen("#tt-results:not([hidden])");
+const card = () => seen("#tt-results:not([hidden]):not([data-guard])");
 
 // ================================================================== A
 console.log("\nA. defaults (the control)");
@@ -508,6 +508,9 @@ console.log("\nN. the share mask");
 console.log("\nO. settings");
 await open(WORDS, { stopOnError: true });
 await page.goto(BASE + "/settings/");
+/* Settings fills in and wires its controls after the module loads;
+   the changed count comes last. */
+await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
 {
   await seen("#test-behaviour");
   /* Since the settings redesign of 1 November 2026 the old Test behavior
@@ -645,7 +648,7 @@ console.log("\nP. what sets a best");
   await open("/practice/?mode=time&duration=15");
   bb = await bests();
   await type((await target()).split(" ").slice(0, 4).join(" ") + " ", SLOW);
-  await seen("#tt-results:not([hidden])", { timeout: 20000 });
+  await seen("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   await page.waitForTimeout(200);
   r = await lastRun();
   const idle = String(await line());

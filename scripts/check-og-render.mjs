@@ -178,9 +178,9 @@ const FIXTURES = [
     name: "parable",
     content: {
       kind: "parable", title: "The Frogs and the Ox",
-      source: "Aesop's Fables (public domain)",
+      source: "The Aesop for Children (illustrated by Milo Winter, 1919; public domain)",
       moral: "Do not attempt the impossible.",
-      text: "An ox came down to a reedy pool to drink. As he splashed heavily into the water, he crushed a young frog into the mud.",
+      text: "An Ox came down to a reedy pool to drink. As he splashed heavily into the water, he crushed a young Frog into the mud.",
     },
     parts: [
       ["excerpt", (c) => ({ ...c, text: "" })],

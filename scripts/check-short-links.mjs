@@ -472,7 +472,7 @@ async function typeRun(page, url = `${B}/practice/?mode=words&words=12`) {
   const target = await page.$$eval("#tt-text .tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   for (let i = 0; i < target.length; i++) await page.keyboard.type(target[i], { delay: 45 });
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   await page.waitForFunction(() => (document.getElementById("tt-share").getAttribute("data-share-url") || "").includes("#"), null, { timeout: 15000 });
   const full = await page.getAttribute("#tt-share", "data-share-url");
   const shorten = await page.getAttribute("#tt-share", "data-share-shorten");

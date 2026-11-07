@@ -392,10 +392,12 @@
         var label = { time: "Time · " + dur + " s", words: "Words · " + wds, quote: "Quote · " + (qlen === "daily" ? "today's" : qlen), zen: "Zen", adaptive: "Adaptive" }[shown];
         d.getElementById("tt-mode-summary-text").textContent = label;
         /* The rule level, when it is not standard (practice-boot.js keeps
-           it in tt:first-test as u). */
-        if (/^(assisted|expert|master)$/.test(saved.u || "")) {
+           it in tt:first-test: u for a test, uz for zen and adaptive,
+           where difficulty and the minimums count only when added). */
+        var rule = shown === "zen" || shown === "adaptive" ? saved.uz : saved.u;
+        if (/^(assisted|expert|master)$/.test(rule || "")) {
           var rw = d.getElementById("tt-rules-word"), rb = d.getElementById("tt-rules");
-          if (rw && rb) { rw.textContent = saved.u; rb.setAttribute("aria-label", "Test rules: " + saved.u); }
+          if (rw && rb) { rw.textContent = rule; rb.setAttribute("aria-label", "Test rules: " + rule); }
         }
       }catch(e){}
     })();
@@ -508,8 +510,9 @@
         <label class="rules-row"><span class="rules-row__text"><span class="rules-row__name">Lazy mode</span><span class="rules-row__hint">Accents are optional: e counts for é.</span></span><span class="toggle"><input type="checkbox" name="lazyMode"><span class="toggle__track"></span></span></label>
       </fieldset>
 
-      <fieldset class="rules-dialog__set">
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-diff-hint">
         <legend>Difficulty</legend>
+        <p class="rules-dialog__hint" id="tt-rules-diff-hint">For tests, and for the practice you add below.</p>
         <label class="rules-choice"><input type="radio" name="difficulty" value="normal"><span>Normal</span></label>
         <label class="rules-choice"><input type="radio" name="difficulty" value="expert"><span>Expert: fail on a word left with an error</span></label>
         <label class="rules-choice"><input type="radio" name="difficulty" value="master"><span>Master: fail on the first wrong key</span></label>
@@ -531,12 +534,24 @@
 
       <fieldset class="rules-dialog__set" aria-describedby="tt-rules-min-hint">
         <legend>Minimums</legend>
-        <p class="rules-dialog__hint" id="tt-rules-min-hint">A run that falls under one fails, and is not saved. Empty is off.</p>
+        <p class="rules-dialog__hint" id="tt-rules-min-hint">A test, or practice you add below, fails when it falls under one, and is not saved. Empty is off.</p>
         <div class="rules-nums">
           <label class="rules-num"><span>Speed (wpm)</span><input type="number" name="minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
           <label class="rules-num"><span>Accuracy (%)</span><input type="number" name="minAcc" min="0" max="100" step="1" inputmode="numeric" placeholder="off"></label>
           <label class="rules-num"><span>Burst (wpm)</span><input type="number" name="minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off"></label>
         </div>
+      </fieldset>
+
+      {# Where difficulty and the minimums apply besides tests (the
+         owner's decision of 2 November 2026; engine/test-rules.js,
+         RULE_GROUPS, through _data/ruleGroups.js). One switch per kind
+         of practice, the same field Settings writes. #}
+      <fieldset class="rules-dialog__set" aria-describedby="tt-rules-also-hint">
+        <legend>Difficulty and minimums in practice</legend>
+        <p class="rules-dialog__hint" id="tt-rules-also-hint">They always apply to tests. Check any practice they should apply to as well.</p>
+        {%- for g in ruleGroups %}
+        <label class="rules-choice"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
+        {%- endfor %}
       </fieldset>
 
       <fieldset class="rules-dialog__set">

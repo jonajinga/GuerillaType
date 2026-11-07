@@ -183,7 +183,7 @@ if (!B) {
   chk(s.live === "Started. Word count test, 10 words.", "the next word is not spoken", JSON.stringify(s.live));
   chk(s.words.startsWith(`Type: ${words(hText)[1]}.`), "though the description still moves", JSON.stringify(s.words));
   await page.keyboard.type(hText.slice(firstSpace + 2), { delay: 110 });
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await page.waitForTimeout(300);
   s = await sr();
   chk(/^Test finished: \d+ words per minute, \d+ percent accuracy\.$/.test(s.live || ""), "the end says the speed and accuracy in words", JSON.stringify(s.live));
@@ -261,7 +261,7 @@ if (!B) {
   s = await sr();
   chk(s.live === h2w, "the second word is spoken as you reach it", JSON.stringify(s.live));
   await page.keyboard.press("Escape");
-  await page.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(600);
   s = await sr();
   chk(/^Test (finished: \d+ words per minute, \d+ percent accuracy|ended\. Too short to count, so it was not saved)\.$/.test(s.live || ""), "the end of the run is said, with the card on screen", JSON.stringify(s.live));
@@ -287,7 +287,9 @@ if (!B) {
     const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
     chk(/^These rules are standard\.$/.test(desc.trim()), "and is described by the level in force", desc.trim());
     const groups = [];
-    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g }).count()]);
+    /* Names matched exactly: "Difficulty and minimums in practice" (the
+       kinds of practice they also apply to) holds the words of two others. */
+    for (const g of ["Assists", "Difficulty", "Mistakes", "Backspace", "Minimums", "Difficulty and minimums in practice", "Spaces"]) groups.push([g, await dialog.getByRole("group", { name: g, exact: true }).count()]);
     chk(groups.every(([, n]) => n === 1), "each set of choices is a named group", JSON.stringify(groups));
     const named = [];
     for (const [role, name] of [["checkbox", /^Forgive errors/], ["checkbox", /^Space skips words/], ["checkbox", /^Ignore capitalization/], ["checkbox", /^Skip punctuation/], ["checkbox", /^Lazy mode/], ["checkbox", /^Strict space/],

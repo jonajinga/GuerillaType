@@ -205,7 +205,7 @@ async function runWorks() {
   const target = await ev(() => window.__tt.target);
   await page.click(".tt-stage").catch(() => {});
   await page.keyboard.type(target, { delay: 6 });
-  const finished = await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).then(() => true).catch(() => false);
+  const finished = await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).then(() => true).catch(() => false);
   await page.waitForTimeout(800);
   return { loaded, finished };
 }

@@ -154,7 +154,7 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
     const resumed = await p.evaluate(() => ({ at: !!window.__tt._pauseAt, name: document.getElementById("tt-bar-pause").getAttribute("aria-label"), startTs: window.__tt.startTs, running: window.__tt.running }));
     chk(!resumed.at && resumed.name === "Pause the test" && resumed.running && resumed.startTs > t0 + 500, "B. Resume starts it again, and the pause is left out of the time", JSON.stringify({ ...resumed, t0 }));
     await p.tap("#tt-bar-stop");
-    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(500);
     const after = await state();
     const pos2 = { restart: await box(p, "#tt-restart"), more: await box(p, "#tt-more"), header: await box(p, "#site-header") };
@@ -165,7 +165,7 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
     chk(shift === 0, "A. the header reports no layout shift through the run", String(shift));
   } else if (plain) {
     await p.evaluate(() => window.ttFinish && window.ttFinish());
-    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(300);
     const after = await state();
     chk(after.summary && !after.pause && !after.stop, `A. ${label}: after the run the mode button is back`, JSON.stringify(after));
@@ -189,7 +189,7 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   await p.tap("#tt-bar-pause");
   await p.tap("#tt-text", { position: { x: 10, y: 10 } });
   await p.keyboard.type(text.slice(6), { delay: 40 });
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(500);
   const r1 = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const s = (m.getActive().sessions || [])[0] || {}; return { reason: (document.getElementById("tt-no-best") || {}).dataset?.reason || null, saved: !!s.id, noBest: s.noBest || null }; });
   chk(r1.reason === "paused" && r1.saved && r1.noBest === "paused", "B. a test paused from the header is saved and sets no best", JSON.stringify(r1));
@@ -201,7 +201,7 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   await p.keyboard.type(t2.slice(0, 22), { delay: 260 });
   await p.waitForTimeout(300);
   await p.tap("#tt-bar-stop");
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 10000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 10000 }).catch(() => {});
   await p.waitForTimeout(500);
   const r2 = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const s = (m.getActive().sessions || [])[0] || {}; return { reason: (document.getElementById("tt-no-best") || {}).dataset?.reason || null, noBest: s.noBest || null, mode: s.mode }; });
   chk(r2.reason === "early" && r2.noBest === "early" && r2.mode === "time", "B. a test ended from the header is saved and sets no best", JSON.stringify(r2));
@@ -516,7 +516,7 @@ console.log("\nF. During a run");
   await p.tap("#tt-more");
   await p.waitForTimeout(150);
   await p.evaluate(() => window.ttFinish());
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
   await p.tap("#tt-more");
   await p.waitForTimeout(250);
   chk(await p.evaluate(() => getComputedStyle(document.getElementById("tt-qs")).display !== "none"), "F. after the run Quick settings is back");

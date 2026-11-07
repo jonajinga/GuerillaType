@@ -68,6 +68,7 @@ const DEFAULTS = {
   "pref-minWpm": "",
   "pref-minAcc": "",
   "pref-minBurst": "",
+  "pref-failRulesAlso": "",   // the row's hidden list of groups: none
   "pref-confidenceMode": "off",
   "pref-lazyMode": false,
   "pref-strictSpace": false,
@@ -176,6 +177,7 @@ const KEYWORDS = {
   "pref-minWpm": "minimum fail wpm speed threshold",
   "pref-minAcc": "minimum fail accuracy threshold",
   "pref-minBurst": "minimum fail burst threshold",
+  "pref-failRulesAlso": "fail rules lessons drills books poems zen adaptive practice apply strict",
   "pref-forgiveErrors": "forgive autocorrect",
   "pref-ignoreCapitalization": "case capitals shift uppercase",
   "pref-skipPunctuation": "punctuation",

@@ -435,7 +435,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     await p.keyboard.type(ch, { delay: 60 });
     i++;
   }
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
   /* Since the results card of 31 October the chart is on the card's
      first screen (#results-speed) and the characters and the words are
      in its Details section (#results-detail), opened here. */
@@ -636,7 +636,7 @@ console.log("\n## A run the browser has no room for is reported on the card, not
   await p.click(".tt-stage").catch(() => {});
   const text = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
   for (const ch of text) await p.keyboard.type(ch, { delay: 60 });
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 });
   const card = await p.evaluate(async () => {
     const prof = await import("/assets/js/profiles.js");
     const note = document.getElementById("tt-not-saved");

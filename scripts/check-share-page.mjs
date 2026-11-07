@@ -818,7 +818,7 @@ for (const ch of surfaceText) {
   else await page.keyboard.type(ch, { delay: 70 });
   ix++;
 }
-await waitOr((t) => page.waitForSelector("#tt-results:not([hidden])", { timeout: t }),
+await waitOr((t) => page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: t }),
   "F. the run finished and the card is up");
 await waitOr((t) => page.waitForFunction(() => {
   const b = document.getElementById("tt-share");

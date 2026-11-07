@@ -30,6 +30,37 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## 0. Where work stopped (2 November 2026; read this first)
+
+The session stopped on a usage limit (it resets 7 November, 03:00 UTC).
+Every branch below is pushed to origin. Nothing from 2 November is live
+yet: main is still 3b913d0.
+
+**Ready to release: `task/wave4`** (results card guard, complete
+parables, fail rules on tests only, faster Settings). Next: run the
+full release (rel script: accounts off with all gates, accounts on at
+8791/8795/8796/8798, full build with images, then check-upgrade),
+then push to main. Gates that click the results card now wait for
+`#tt-results:not([hidden]):not([data-guard])`. check-test-config O and
+check-mode-bar O race the Settings page's setup (fix: wait for
+`#settings-changed-count` to have text, as check-settings-page does).
+
+**Unfinished, each ends in a WIP commit (not gated); resume on its branch:**
+- `task/books-ready`: readiness notes and the draft status were in progress. Its server was stopped by another agent around 08:26; rerun gates. The Aesop book has 19 missed chapter headings (a correct parser is `scripts/lib/aesop-editions.mjs` on wave4).
+- `task/settings-qa`: check of every setting; was committing "live numbers refresh". Then finish check-settings-effects and the table of every setting.
+- `task/read-mode`: reader view, Read toggle, read marks; was fixing the gate's load check.
+- `task/more-look-sound`: many more pictures and sounds, random background after each run; was adding the Quick settings check to the random-picture gate block.
+- `task/cursor-options`: cursor shapes, color, blink, thickness and height, parity note; then word effects (keep, fade, hide, dots, burn, explode); was rebuilding with word effects.
+- `task/onscreen-keyboard`: keyboard shown on phones, every layout drawn, shapes and labels, opt-in typing keyboard; was on gate sections C and D.
+- `task/wordlist-sources`: report done (notes/wordlist-sources.md). Executing the owner's rule with ShareAlike now allowed for word data: fixes to 21 lists first, then rebuild the English lists and the 17 weak lists from the best proven source, hide only those that still fail; misspellings stays, credited to Wikipedia (CC BY-SA 4.0). Was adding a shared source-record module.
+- `task/test-modifiers`: modifier layer (eight originals, layout cycling, mixed languages); was adding the Eleventy data file for the dialog and Settings.
+
+**Not started (owner chose all, plans/parity.md section 12):** speed units everywhere; command line inside Search; input extras (opposite-hand Shift, delete on error, British spelling, highlight next one to three words); look extras (timer color and faintness, decimals on the card, graphs from zero, tape cursor position) and your own picture from a file (browser only, with brightness, saturation, opacity).
+
+**Owner decisions of 2 November** are in plans/parity.md section 12: The Blackamoor stays held back; ShareAlike allowed for word data, credited; challenges now keep only their own rules (an opt-in group for them is easy to add if wanted).
+
+**Incident to remember:** the word-list agent once sent the owner's email in a User-Agent header to Wikipedia. Never put personal details in requests; agents keep pid files inside their own worktree, never in the shared scratchpad.
+
 ## 1a. Parity and the test mode (decided 1 November 2026)
 
 The owner's decisions are in [plans/parity.md](plans/parity.md), with the research in `notes/`. In order of work:

@@ -68,7 +68,7 @@ async function typeRun(p, { url = "/practice/?mode=words&words=10", go = true, w
     if (wrong && i === slip) { await p.keyboard.type(t[i] === "x" ? "q" : "x", { delay: 75 }); await p.keyboard.press("Backspace"); }
     await p.keyboard.type(t[i], { delay: 75 });
   }
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   await p.waitForSelector("#results-speed .run-detail__chart svg path", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(500);
   return t;
@@ -294,7 +294,7 @@ for (const size of [
     const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
     await p.keyboard.type(t.slice(0, 8), { delay: 90 });
     await p.keyboard.type(t[8] === "x" ? "q" : "x");
-    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
     const f = await p.evaluate(() => ({
       eyebrow: document.querySelector("#tt-results .results__eyebrow")?.textContent.trim(),
       heading: document.getElementById("tt-failed")?.textContent.trim() || "",
@@ -314,7 +314,7 @@ for (const size of [
     const t2 = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
     await p.keyboard.type(t2.slice(0, 3), { delay: 90 });
     await p.keyboard.press("Escape");
-    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 8000 }).catch(() => {});
     const sh = await p.evaluate(() => ({
       eyebrow: document.querySelector("#tt-results .results__eyebrow")?.textContent.trim(),
       heading: document.getElementById("tt-failed")?.textContent.trim() || "",
@@ -343,7 +343,7 @@ for (const size of [
     await p.waitForTimeout(ch === "o" ? 450 : 80);
     await p.keyboard.type(ch);
   }
-  await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
   const row = await p.evaluate(() => {
     const keys = [...document.querySelectorAll(".results__weakkey")].map((k) => ({
       key: k.querySelector(".results__weakkey-key")?.textContent.trim(),

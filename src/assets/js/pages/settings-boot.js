@@ -1,9 +1,7 @@
 /* Settings page boot. Profile CRUD, preferences, danger zone. */
 
-import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings } from "../profiles.js";
+import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
-import { deleteAllSaved } from "../engine/custom-text.js";
-import { clear as clearReplays } from "../engine/replay-store.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
@@ -18,6 +16,14 @@ import { firstPaintLook } from "../util/text-look.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
 
 Analytics.settingsViewed({});
+
+/* The page opens in a few short tasks, not one long one, so a tap or a
+   key is never kept waiting behind the whole page's setup (Lighthouse's
+   Total Blocking Time; the owner's request of 2 November 2026). Each
+   part binds its controls before the next begins; the changed markers,
+   the search and links to a setting come last, once every control shows
+   the profile's values (settings-page.js). */
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function syncProfileSelect() {
   const sel = $("#profile-select");
@@ -191,6 +197,9 @@ setLiveWpm.addEventListener("change", () => {
   patchFirstTest();
 });
 bindSetting(setSmoothCaret, "smoothCaret");
+/* Here, in the first part, so the controls at the top of the page show
+   the profile's values as soon as anything does. */
+syncSettings();
 
 /* v2 preferences — same pattern as settings, but lives in
    profile.preferences instead of profile.settings. Mirrored to the
@@ -295,6 +304,7 @@ function syncPreferences() {
   if (soeBox) soeBox.checked = tc.stopOnError === "letter";
   const soeSel = document.getElementById("pref-stopOnErrorMode");
   if (soeSel) soeSel.value = tc.stopOnError;
+  syncFailRulesAlso(tc);
 }
 function bindPreference(el, key, parse = (v) => v) {
   if (!el) return;
@@ -378,6 +388,42 @@ Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`
   }
   if (sel) sel.addEventListener("change", () => save(sel.value));
 })();
+/* Difficulty and minimums in practice (engine/test-rules.js, "Where
+   the fail rules apply"): a box per kind of practice, each written
+   through setFailRulesFor, the writer Test rules uses too. The row's
+   hidden input holds the groups that are on as one list, which is the
+   value settings-page.js marks as changed and resets ("" is none). */
+function syncFailRulesAlso(tc = testConfig(getActive())) {
+  const row = document.getElementById("fail-rules-also");
+  const list = document.getElementById("pref-failRulesAlso");
+  if (!row || !list) return;
+  const on = tc.failRulesAlso;
+  for (const box of row.querySelectorAll('input[name="failRulesAlso"]')) box.checked = on[box.value] === true;
+  list.value = Object.keys(on).filter((k) => on[k]).join(" ");
+}
+{
+  const row = document.getElementById("fail-rules-also");
+  const list = document.getElementById("pref-failRulesAlso");
+  const write = (id, value) => {
+    if (setFailRulesFor(id, value)) Analytics.prefToggled({ key: `failRulesAlso.${id}`, value });
+  };
+  if (row && list) {
+    for (const box of row.querySelectorAll('input[name="failRulesAlso"]')) {
+      box.addEventListener("change", () => { write(box.value, box.checked); syncFailRulesAlso(); });
+    }
+    /* Reset sets the list and fires change on it: every group named
+       goes on and the rest off. Focus then goes to the first box, as
+       it goes to the control on any other row. */
+    list.addEventListener("change", () => {
+      const fromReset = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#fail-rules-also .settings-reset"));
+      const want = new Set(list.value.split(/\s+/).filter(Boolean));
+      for (const box of row.querySelectorAll('input[name="failRulesAlso"]')) write(box.value, want.has(box.value));
+      syncFailRulesAlso();
+      const first = row.querySelector('input[name="failRulesAlso"]');
+      if (fromReset && first) setTimeout(() => first.focus({ preventScroll: true }), 0);
+    });
+  }
+}
 syncPreferences();
 
 /* Auto-advance is one preference holding a per-mode map, not a flat
@@ -416,6 +462,7 @@ AUTO_ADVANCE_KEYS.forEach((k) => {
   if (wrap) wrap.addEventListener("click", () => setTimeout(save, 0));
 });
 syncAutoAdvance();
+await nextTask();
 
 /* The theme grid (settings-themes.js). Choosing a card saves it as the
    profile's theme and puts it on at once, so the page is the preview. */
@@ -698,6 +745,14 @@ $("#reset-model").addEventListener("click", async () => {
   resetAdaptiveModel();
   toast("Done. Practice will learn your weak keys again as you type.");
 });
+/* Deleting everything also empties the saved texts and the replays,
+   whose code is fetched while the page is idle rather than while it
+   opens, and is in hand before anything is deleted. */
+let wipeStores = null;
+const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js")])
+  .catch((e) => { wipeStores = null; throw e; }));
+if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
+else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
 $("#reset-all").addEventListener("click", async () => {
   const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
   /* Signed in? Only builds with accounts carry the API tag, and only a
@@ -720,6 +775,7 @@ $("#reset-all").addEventListener("click", async () => {
     danger: true,
   });
   if (!ok) return;
+  const [{ deleteAllSaved }, { clear: clearReplays }] = await loadWipeStores();
   /* Sign out first, for real. Clearing the session cache alone left the
      session cookie valid on the server, so on a shared computer the
      next person to land on a sign-in return could find themselves
@@ -770,7 +826,7 @@ $("#reset-all").addEventListener("click", async () => {
 });
 
 syncProfileSelect();
-syncSettings();
+await nextTask();
 
 /* Search, the list of categories, changed markers and Reset, links to a
    setting, Start here and the preview (settings-page.js). Mounted now,

@@ -293,6 +293,10 @@ const bodyCount = (page) => page.evaluate(() => new Promise((res) => {
   // list, so the store legitimately holds more than the one just saved.
   chk(before >= 1, "a body is in IndexedDB before the wipe", `${before}`);
   await p.goto(B + "/settings/", { waitUntil: "domcontentloaded" });
+  /* Settings wires its controls in three short tasks after the module
+     loads; the changed count is filled in last, once every control is
+     live (as check-settings-page waits for it). */
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.click("#reset-all");
   // confirmModal() builds a <dialog> with [data-ok]. The old selector
   // list guessed at three class names, two of which exist nowhere, and

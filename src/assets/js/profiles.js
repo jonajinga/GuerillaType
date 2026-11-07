@@ -1,6 +1,7 @@
 import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
+import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -61,6 +62,11 @@ const DEFAULT_PREFERENCES = {
      "letter"; an old profile's true reads as "letter", false as "off". */
   difficulty: "normal",       // normal | expert | master
   minWpm: 0, minAcc: 0, minBurst: 0,   // 0 = off
+  /* The kinds of practice the four above also apply to (the owner's
+     decision of 2 November 2026; engine/test-rules.js, RULE_GROUPS): a
+     map of switches by group, { lessons: true }, like autoAdvance, so
+     sync settles each switch on its own. Empty: tests only. */
+  failRulesAlso: {},
   confidenceMode: "off",      // off | on | max
   lazyMode: false,
   strictSpace: false,
@@ -121,6 +127,9 @@ export function testConfig(profile) {
     minWpm: num(prefs.minWpm, 400),
     minAcc: num(prefs.minAcc, 100),
     minBurst: num(prefs.minBurst, 400),
+    /* Where the four above apply besides tests: known groups only. The
+       practice page lays them aside for any other run (scopeRules). */
+    failRulesAlso: failRulesAlso(prefs.failRulesAlso),
     confidenceMode: oneOf(prefs.confidenceMode, ["off", "on", "max"], "off"),
     lazyMode: !!prefs.lazyMode,
     strictSpace: !!prefs.strictSpace,
@@ -487,6 +496,23 @@ export function updateActive(mut, opts = {}) {
     saved = persistProfiles(JSON.stringify(ps), next.id);
   }
   return saved ? ps[i] : null;
+}
+
+/* Turn the fail rules on or off for one kind of practice (engine/
+   test-rules.js, RULE_GROUPS). The one writer Test rules and Settings
+   both call, so the two cannot disagree. Only the part that changes is
+   written, so sync settles it on its own (stampChanges). Returns the
+   saved profile, or null when nothing changed or the write failed. */
+export function setFailRulesFor(id, on) {
+  if (!RULE_GROUP_IDS.includes(id)) return null;
+  const want = on === true;
+  if ((testConfig().failRulesAlso[id] === true) === want) return null;
+  return updateActive((p) => {
+    p.preferences = p.preferences || {};
+    const cur = p.preferences.failRulesAlso;
+    p.preferences.failRulesAlso = { ...(cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {}), [id]: want };
+    return p;
+  });
 }
 
 /* ── Lesson bests ───────────────────────────────────────────────
