@@ -261,7 +261,8 @@ const MUST = [
      turned on, and how it is withdrawn. The settings page says the same
      list in its own words, next to the switch. */
   ["/privacy/", "A public profile is off unless you turn it on, under Settings → Account → Show a public profile. Nothing about you is public before that.", "on"],
-  ["/privacy/", "Your level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days.", "on"],
+  ["/privacy/", "Your level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days.", "on"],
+  ["/privacy/", "Every one of those is a number, apart from the layout, which is a name from the site's own list.", "on"],
   ["/privacy/", "It never shows your email address, your profile's name, the text you typed, or anything you wrote: there is no field on it for words.", "on"],
   ["/privacy/", "The numbers from your browser are labeled as recorded there, because nothing checked them; only replayed leaderboard runs are labeled verified.", "on"],
   ["/privacy/", "Turn the switch off. The summary is deleted from the server at once, not hidden, and the address stops working", "on"],

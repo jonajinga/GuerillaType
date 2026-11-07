@@ -6,7 +6,8 @@
      - NOTHING IS PUBLIC BY DEFAULT. A signed-in person's browser sends
        no summary until they turn "Show a public profile" on, and the
        switch starts off.
-     - WHAT IS PUBLISHED IS EXACTLY THE LIST. Numbers only: level, XP,
+     - WHAT IS PUBLISHED IS EXACTLY THE LIST. Numbers only (and a layout
+       id from the site's list): the level with its layout, its XP,
        streak, timed and word-count bests, an achievement count, sessions
        per day. Never the profile's name, never a word.
      - EVERY NUMBER IS LABELLED. What the server replayed itself is
@@ -184,10 +185,16 @@ const um = await mod("lib/og/u-meta.js");
 {
   chk(um.handleFromPath("/u/AmberFox123") === "AmberFox123" && um.handleFromPath("/u/AmberFox123/") === "AmberFox123", "a handle is read from /u/<handle>, with or without the slash");
   chk([ "/u/", "/u", "/u/a/b", "/u/x", "/u/%3Cscript%3E", "/u/a%20b", "/r/AmberFox123"].every((p) => um.handleFromPath(p) === null), "anything else is no handle at all");
-  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { xp: 1234, level: 6, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
+  const sample = { handle: "AmberFox123", since: "2026-10-01", summary: { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }, streakDays: 3, bests: { "time:60": { wpm: 81.25, acc: 97.4 } }, achievements: 3, activity: {} }, verified: {}, badges: [{ id: "early-adopter" }, { id: "made-up" }] };
   const m = um.uMeta(sample, { origin: "https://example.test" });
   chk(m.ok && m.title === "AmberFox123 on GuerillaType", "the title is the handle", m.title);
-  chk(/Level 6 · 1,234 XP · 3-day streak · best 81 wpm \(60 s\) · Early adopter/.test(m.description), "the description is the numbers, and only known badges", m.description);
+  chk(/^Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 81 wpm \(60 s\) · Early adopter\./.test(m.description), "the description is the level with its layout, the numbers, and only known badges", m.description);
+  const old = um.uMeta({ ...sample, summary: { xp: 1234, level: 6, streakDays: 3 } }, {});
+  chk(/^3-day streak\./.test(old.description) && !/Level|XP/.test(old.description), "an old summary's XP and level (a count of practice, removed) are never shown", old.description);
+  const touch = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "dvorak", input: "touch" } } }, {});
+  chk(/^Level 4 on Dvorak on a touch screen · 1,800 XP/.test(touch.description), "a touch screen's level says so", touch.description);
+  const strange = um.uMeta({ ...sample, summary: { ...sample.summary, skill: { level: 4, xp: 1800, layout: "<b>evil</b>", input: "keyboard" } } }, {});
+  chk(!/Level|evil/.test(strange.description), "a layout not on the site's list is no level at all", strange.description);
   chk(m.url === "https://example.test/u/AmberFox123" && m.image === "https://example.test/assets/img/og-default.png", "absolute url and image");
   const v = um.uMeta({ ...sample, verified: { "time-60": { wpm: 90.4 } } }, {});
   chk(/best 90 wpm \(60 s, verified\)/.test(v.description), "a verified 60-second run is the headline, and says so", v.description);
@@ -284,7 +291,6 @@ if (!up) { stopApi(); die("The local Worker did not come up on " + API + ".\n" +
 
 const { buildSummary } = await mod("src/assets/js/engine/public-summary.js");
 const { localDayIso } = await mod("src/assets/js/util/format.js");
-const { levelFor } = await mod("src/assets/js/engine/xp.js");
 
 /* The profile this browser holds: known numbers, a name that must never
    be published, and things that must be left out (a quote best, a day
@@ -292,16 +298,22 @@ const { levelFor } = await mod("src/assets/js/engine/xp.js");
 const now = new Date();
 const day = (n) => localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
 const PROFILE_ID = "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b";
+const MINUTE = Math.floor(now.getTime() / 60000) - 60;
 const SECRET_NAME = "Zebra Quartz Secret";
 function seededProfile() {
   return {
-    version: 7, id: PROFILE_ID, name: SECRET_NAME, createdAt: "2026-01-01T00:00:00.000Z",
+    version: 8, id: PROFILE_ID, name: SECRET_NAME, createdAt: "2026-01-01T00:00:00.000Z",
     settings: { language: "en-1k", layout: "qwerty" }, preferences: {},
-    lifetime: { sessions: 12, chars: 6000, correctChars: 5800, totalMs: 600000, bestTestWpm: 92.5, bestTestAcc: 99, streakDays: 3, lastDay: day(0), xp: 1234 },
+    lifetime: { sessions: 12, chars: 6000, correctChars: 5800, totalMs: 600000, bestTestWpm: 92.5, bestTestAcc: 99, streakDays: 3, lastDay: day(0) },
+    /* A level, measured (engine/skill.js): one track with a reading. */
+    skill: {
+      tracks: { "qwerty|keyboard": { pace: [1000, 10, 0, 300000, 1000, MINUTE], keys: {}, bg: {}, runs: [5, 80, MINUTE], at: MINUTE, lang: "en", cur: { x: 7400, w: 61.2, l: 13, p: [6120, 600, 280, 400], at: MINUTE } } },
+      days: {}, peak: 13,
+    },
     perKey: {}, perBigram: {}, perTrigram: {}, perFinger: {}, perCharDetail: {}, missedWords: {}, missedWordsPeak: 0,
     sessions: [], hourly: {},
     daily: {
-      [day(0)]: { sessions: 2, timeMs: 60000, chars: 500, xp: 60 },
+      [day(0)]: { sessions: 2, timeMs: 60000, chars: 500 },
       [day(-1)]: { sessions: 1, timeMs: 30000, chars: 250 },
       [day(-2)]: { sessions: 7, timeMs: 30000, chars: 250 },
       [day(-400)]: { sessions: 5, timeMs: 30000, chars: 250 },
@@ -394,7 +406,7 @@ try {
   const handle = st.handle;
   chk(/^[A-Z][a-z]+[A-Z][a-z]+\d{3}(-[a-f0-9]{4})?$/.test(handle), "signed in, with a generated handle", handle);
   chk(!st.checked && !st.linkShown, "the switch is off and there is no link", JSON.stringify(st));
-  chk(/level and XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days/.test(st.text)
+  chk(/level with the keyboard layout it is on, and its XP, your current streak, your best wpm and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days/.test(st.text)
     && /no profile name, no email, no text you typed/.test(st.text), "the sentence beside it says exactly what would be published");
   chk(apiCalls.some((c) => c.method === "GET" && c.path === "/me/public"), "the card asked the server whether it is on");
   chk(!apiCalls.some((c) => c.path === "/me/public" && c.method !== "GET"), "and nothing was published", apiCalls.map((c) => c.method + " " + c.path).join(", "));
@@ -413,7 +425,8 @@ try {
   chk(putRes.status() === 200, "one PUT /me/public, accepted", putRes.status());
   const putBody = JSON.parse(putRes.request().postData() || "{}");
   chk(JSON.stringify(Object.keys(putBody).sort()) === '["profileId","summary"]' && putBody.profileId === PROFILE_ID, "it carries the profile id and the summary, nothing else", Object.keys(putBody).join(","));
-  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","level","streakDays","xp"]', "the summary has exactly the six listed keys", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === '["achievements","activity","bests","skill","streakDays"]', "the summary has exactly the listed keys, and none of the old XP", Object.keys(putBody.summary || {}).join(","));
+  chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}', "the level, its XP, its layout and its kind of input", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
   await page.waitForTimeout(400);
@@ -428,7 +441,13 @@ try {
   const pub = await pubRes.json();
   chk(pubRes.status === 200 && pub.handle === handle, "GET /u/<handle> answers", pubRes.status);
   chk(/max-age=60/.test(pubRes.headers.get("cache-control") || ""), "cached for a minute", pubRes.headers.get("cache-control"));
-  chk(pub.summary.xp === 1234 && pub.summary.level === levelFor(1234).level && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "xp, level, streak and achievements are the profile's", JSON.stringify({ xp: pub.summary.xp, level: pub.summary.level, streak: pub.summary.streakDays, ach: pub.summary.achievements }));
+  chk(JSON.stringify(pub.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard"}' && pub.summary.streakDays === 3 && pub.summary.achievements === 3, "the level with its layout, XP, streak and achievements are the profile's", JSON.stringify(pub.summary));
+  chk(!("xp" in pub.summary) && !("level" in pub.summary), "and the old XP and level are not there");
+  /* A browser still on the old site publishes the old XP and level: the
+     server keeps neither, so an old count never reaches the page. */
+  const oldPut = await page.evaluate(async ([a, id]) => (await fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ profileId: id, summary: { xp: 1234, level: 6, streakDays: 3 } }) })).json(), [API, PROFILE_ID]);
+  chk(oldPut.summary && !("xp" in oldPut.summary) && !("level" in oldPut.summary) && !("skill" in oldPut.summary), "a summary from the old site keeps no XP and no level on the server", JSON.stringify(oldPut.summary));
+  await page.evaluate(async ([a, id, sum]) => fetch(a + "/me/public", { method: "PUT", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ profileId: id, summary: sum }) }), [API, PROFILE_ID, expected]);
   chk(JSON.stringify(pub.summary.bests) === JSON.stringify({ "time:15": { wpm: 92.5, acc: 95 }, "time:60": { wpm: 81.25, acc: 97.4 }, "words:50": { wpm: 77, acc: 99 } }), "the bests are the timed and word-count ones", JSON.stringify(pub.summary.bests));
   chk(JSON.stringify(pub.summary.activity) === JSON.stringify({ [day(-2)]: 7, [day(-1)]: 1, [day(0)]: 2 }), "the activity is the last year's sessions per day", JSON.stringify(pub.summary.activity));
   chk(Array.isArray(pub.badges) && pub.badges.some((b) => b.id === "early-adopter"), "the account's badges come from the server", JSON.stringify(pub.badges));
@@ -450,7 +469,7 @@ try {
   const fnOut = await runFunction(`/u/${handle}`);
   chk(fnOut.status === 200, "the Function answers 200", fnOut.status);
   chk(titleOf(fnOut.html) === `${handle} on GuerillaType`, "the title is rewritten to the handle", titleOf(fnOut.html));
-  chk(metaContent(fnOut.html, "property", "og:title") === `${handle} on GuerillaType` && /Level 6 · 1,234 XP · 3-day streak · best 89 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
+  chk(metaContent(fnOut.html, "property", "og:title") === `${handle} on GuerillaType` && /Level 13 on QWERTY \(US\) · 7,400 XP · 3-day streak · best 89 wpm \(60 s, verified\)/.test(metaContent(fnOut.html, "property", "og:description") || ""),
     "the preview tags carry the numbers", metaContent(fnOut.html, "property", "og:description"));
   chk(metaContent(fnOut.html, "property", "og:url") === `${B}/u/${handle}`, "og:url is the profile's address", metaContent(fnOut.html, "property", "og:url"));
   chk(/noindex/.test(fnOut.headers.get("x-robots-tag") || "") && /max-age=60/.test(fnOut.headers.get("cache-control") || ""), "noindex, and a minute of cache", `${fnOut.headers.get("x-robots-tag")} ${fnOut.headers.get("cache-control")}`);
@@ -498,8 +517,8 @@ try {
   });
   let v = await view();
   chk(v.handle === handle, "the handle", v.handle);
-  chk(v.level === "6" && v.xp === "1,234" && v.streak === "3d" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
-  chk(/244 of 345 XP to level 7/.test(v.into), "how far into the level", v.into);
+  chk(v.level === "13" && v.xp === "7,400" && v.streak === "3d" && v.achievements === "3", "level, XP, streak and achievements", `${v.level} ${v.xp} ${v.streak} ${v.achievements}`);
+  chk(v.into === "on QWERTY (US)", "the layout the level is on", v.into);
   chk(/As recorded in the owner.s browser/.test(v.selfLabel), "and those four are labelled as recorded in the owner's browser", v.selfLabel);
   chk(v.badges.includes("Early adopter"), "the badge", v.badges.join(","));
   const row = (kind, key) => v.rows.find((r) => r.kind === kind && r.key === key);
@@ -532,7 +551,7 @@ try {
   v = await view();
   chk(vApi.length === 1 && vApi[0].path === `/u/${handle}`, "without the Function, the page asks the API once, for this profile", vApi.map((c) => c.path).join(" "));
   chk(vApi.every((c) => !c.cookie), "with no cookie: a public read is not told who is asking");
-  chk(v.level === "6" && v.xp === "1,234" && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xp} ${v.rows.length}`);
+  chk(v.level === "13" && v.xp === "7,400" && v.rows.length === 4, "and paints the same profile", `${v.level} ${v.xp} ${v.rows.length}`);
   // A signed-in visitor: still nothing sent but the read.
   const signedPage = await ctx.newPage();
   const sApi = [];
@@ -562,8 +581,8 @@ try {
   // A run's worth of change, as a sync would leave it.
   await page.evaluate(([d]) => {
     const ps = JSON.parse(localStorage.getItem("tt:profiles"));
-    ps[0].lifetime.xp = 1500;
-    ps[0].daily[d] = { ...(ps[0].daily[d] || {}), sessions: (ps[0].daily[d] ? ps[0].daily[d].sessions : 0) + 1, xp: 326 };
+    ps[0].skill.tracks["qwerty|keyboard"].cur.x = 7500;
+    ps[0].daily[d] = { ...(ps[0].daily[d] || {}), sessions: (ps[0].daily[d] ? ps[0].daily[d].sessions : 0) + 1 };
     localStorage.setItem("tt:profiles", JSON.stringify(ps));
   }, [day(0)]);
   apiCalls = [];
@@ -574,7 +593,7 @@ try {
   chk(rePut.status() === 200, "a sync cycle after a change republishes", rePut.status());
   await sleep(1200);
   const after = await (await fetch(`${API}/u/${handle}`)).json();
-  chk(after.summary.xp === 1500 && after.summary.activity[day(0)] === 3, "and the public page has the new numbers", `${after.summary.xp} ${after.summary.activity[day(0)]}`);
+  chk(after.summary.skill && after.summary.skill.xp === 7500 && after.summary.activity[day(0)] === 3, "and the public page has the new numbers", JSON.stringify(after.summary));
   chk(apiCalls.filter((c) => c.method === "PUT").length === 1, "with one request", apiCalls.filter((c) => c.method === "PUT").length);
 
   /* ---- H ---- */

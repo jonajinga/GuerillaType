@@ -62,6 +62,9 @@ export async function paintSkill(root, profile, now = Date.now()) {
   const tracks = (profile && profile.skill && profile.skill.tracks) || {};
   const tid = mainTrack(profile, now);
   root.hidden = false;
+  /* The page's contents (contents.js) mark the section in view as the
+     page scrolls; tell them this one has appeared above the others. */
+  try { window.dispatchEvent(new Event("scroll")); } catch {}
   const detail = q("detail");
   detail.textContent = "";
   if (!tid) {

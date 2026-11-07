@@ -20,7 +20,8 @@ const site = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 
 export const { keyCellFor } = await site("src/assets/js/engine/layouts.js");
 export const { consistency } = await site("src/assets/js/engine/metrics.js");
-export { xpBreakdown, levelFor as oldLevelFor } from "./old-xp.mjs";
+import { xpBreakdown, levelFor as oldLevelFor } from "./old-xp.mjs";
+export { xpBreakdown, oldLevelFor };
 export const { localDayIso } = await site("src/assets/js/util/format.js");
 
 export const words = (id) => JSON.parse(readFileSync(resolve(ROOT, `src/data/words/${id}.json`), "utf8"));

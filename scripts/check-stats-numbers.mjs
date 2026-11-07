@@ -34,6 +34,12 @@
      I. The page's words: accuracy not "acc", run not "session", samples
         not "hits", Clear not Reset, "under a minute", the modes by name,
         and trend tooltips with no "--" or "@" (the audit's section 2).
+     J. Level and XP (engine/skill.js): the level, speed, XP and its
+        parts are the stored reading, said in words; mastery at the next
+        level's floor and the change in the last month are the numbers
+        skill.js works out from the same table in Node; the other tracks
+        are listed; the menu shows the track used most lately; and a
+        profile with no level says what it needs.
 
    Half of A runs in node against the source; the rest drives a built
    site in a real browser, seeding profiles through the real profile API
@@ -180,7 +186,7 @@ console.log("\n## B. A streak that has ended shows 0, on the tile and in the men
 {
   const SEED_STREAK = `const d = new Date(); d.setDate(d.getDate() - arg);
     const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 9, streakDays: 9, lastDay: iso, bestTestWpm: 64, xp: 0 });
+    x.lifetime = Object.assign(x.lifetime || {}, { sessions: 9, streakDays: 9, lastDay: iso, bestTestWpm: 64 });
     x.sessions = [{ id: "s_st", at: d.toISOString(), mode: "words", wpm: 64, raw: 66, acc: 97, cons: 80, chars: 200, ms: 20000 }];`;
   const read = () => p.evaluate(() => ({
     tile: document.querySelector('[data-tile="streak"]').textContent,
@@ -411,7 +417,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(JSON.stringify(h.labels) === JSON.stringify(["30 seconds · English 1k", "25 words · English 5k · punctuation · assisted", "Short quote"]) && !h.labels.some((l) => /total|\||:/.test(l)),
     "every best is named in words, with no code ids", h.labels.join(" | "));
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
-  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Daily activity", "the page contents start at Daily activity, without the hidden print heading", h.toc.slice(0, 3).join(" | "));
+  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Daily activity", "the page contents start at Level and XP, then Daily activity, without the hidden print heading", h.toc.slice(0, 3).join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "'y'", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);
@@ -497,7 +503,7 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     const ach = document.getElementById("achievements-grid");
     const mine = (e) => !ach || !ach.contains(e);
     const attrs = [...document.querySelectorAll("[data-tip], [aria-label], title")].filter(mine).map((e) => e.tagName === "title" ? e.textContent : (e.getAttribute("data-tip") || "") + " " + (e.getAttribute("aria-label") || ""));
-    const blocks = [...document.querySelectorAll(".page__head, #stats-tiles, #stats-level, .stats-section")].filter((e) => !e.contains(ach));
+    const blocks = [...document.querySelectorAll(".page__head, #stats-tiles, .stats-section")].filter((e) => !e.contains(ach));
     return {
       text: blocks.map((e) => e.innerText).join("\n") + "\n" + attrs.join("\n"),
       summary: document.getElementById("stats-summary").textContent,
@@ -540,6 +546,78 @@ console.log("\n## I. The page says accuracy, run, samples and Clear, and names m
     chk(w.dots.length > 0 && w.dots.every((d) => /accuracy/.test(d) && !/--|@/.test(d)) && w.dots.some((d) => /Your text/.test(d)), `the trend's tooltips read as words${how}`, w.dots[0]);
   }
   await blockD3(false);
+}
+
+/* ── J. Level and XP ──────────────────────────────────────────────── */
+console.log("\n## J. Level and XP: the stored reading, and mastery worked out from the same table");
+{
+  const K = await import("../src/assets/js/engine/skill.js");
+  const S = await import("./xp-model/sim.mjs");
+  const words = S.words("en-1k");
+  const ref = K.buildReference(words);
+  const tr = S.truth("qwerty");
+  const r = S.rng(31);
+  const pick = S.zipfPicker(words, r);
+  /* A real table: a month ago at 45 wpm, now at 58. */
+  let early = K.newTrack();
+  const nowMs = Date.now();
+  for (let i = 0; i < 20; i++) early = K.feedRun(early, { ...S.typeRun({ tr, pick, s: S.factorFor(tr, ref, 45, 1), e: 1, seconds: 60, r }), at: nowMs - 31 * 86400000 + i * 60000, lang: "en-1k" }).track;
+  let t = early;
+  for (let i = 0; i < 40; i++) t = K.feedRun(t, { ...S.typeRun({ tr, pick, s: S.factorFor(tr, ref, 58, 1), e: 1, seconds: 60, r }), at: nowMs - 2 * 86400000 + i * 60000, lang: "en-1k" }).track;
+  const rd = K.reading(t, ref);
+  t = { ...t, cur: K.curOf(rd, t.at) };
+  const cellFor = (c) => S.keyCellFor(c, "qwerty");
+  const iso = (ms) => { const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const dvorak = { ...K.newTrack(), pace: [1000, 10, 0, 300000, 1000, t.at - 5000], at: t.at - 5000, cur: { x: 2600, w: 22.4, l: 5, p: [2240, 120, 40, 200], at: t.at - 5000 } };
+  const skill = {
+    tracks: { "qwerty|keyboard": t, "dvorak|keyboard": dvorak },
+    days: {
+      [iso(nowMs - 31 * 86400000)]: { "qwerty|keyboard": [0, 45, 10, early.at, K.regions(early, ref, cellFor)] },
+      [iso(nowMs - 2 * 86400000)]: { "qwerty|keyboard": [t.cur.x, t.cur.w, t.cur.l, t.cur.at, K.regions(t, ref, cellFor)] },
+    },
+    peak: t.cur.l,
+  };
+  const target = K.masteryTarget(t.cur.l);
+  const lm = K.listMastery(t, words, target);
+  const km = K.keyMastery(t, ref, target);
+  const changes = K.describeChanges(skill.days[iso(nowMs - 31 * 86400000)]["qwerty|keyboard"][4], skill.days[iso(nowMs - 2 * 86400000)]["qwerty|keyboard"][4]);
+  const SEED_SKILL = `x.lifetime = Object.assign(x.lifetime || {}, { sessions: 3, streakDays: 1, lastDay: null, bestTestWpm: 60 });
+    x.sessions = [0, 1, 2].map((i) => ({ id: "s_l" + i, at: new Date(Date.now() - i * 3600e3).toISOString(), mode: "time", duration: 60, wpm: 60, raw: 62, acc: 97, cons: 80, chars: 300, ms: 60000, layout: "qwerty" }));
+    x.skill = arg;`;
+  await seed(SEED_SKILL, skill);
+  await p.waitForFunction(() => { const s = document.getElementById("level"); return s && !s.hidden && s.dataset.state === "ready"; }, null, { timeout: 15000 });
+  const v = await p.evaluate(() => {
+    const q = (k) => document.querySelector(`#level [data-xp="${k}"]`);
+    return {
+      level: q("level").textContent, line: q("line").textContent, sub: q("sub").textContent,
+      items: [...document.querySelectorAll("#level [data-xp=detail] li")].map((li) => li.textContent),
+      head: (document.querySelector("#level .stats-level__head") || {}).textContent || "",
+      how: document.querySelector("#level .stats-level__how").textContent,
+      menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | "),
+      contents: [...document.querySelectorAll('a[href="#level"]')].length,
+    };
+  });
+  const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  const measured = (at) => { const d = K.daysSince(at); return d === 0 ? "Last measured today." : d === 1 ? "Last measured yesterday." : `Last measured ${d} days ago.`; };
+  chk(K.daysSince(Math.floor(nowMs / 60000) - 60 * 24 * 2) === 2, "two days ago is two days ago, by the calendar");
+  chk(v.level === String(t.cur.l), "the level is the stored one", `${v.level} vs ${t.cur.l}`);
+  chk(v.line === `${t.cur.w.toFixed(1)} wpm effective speed on everyday English, mistakes included, on QWERTY (US). Level ${t.cur.l} is ${K.levelBand(t.cur.l)[0]} to ${K.levelBand(t.cur.l)[1]} wpm; ${(Math.round((target - t.cur.w) * 10) / 10).toFixed(1)} wpm to level ${t.cur.l + 1}.`, "the speed, the level's band and the way to the next, in words", v.line);
+  chk(v.sub === `${fmt(t.cur.x)} XP: ${fmt(t.cur.p[0])} for speed, ${fmt(t.cur.p[1])} for keys, ${fmt(t.cur.p[2])} for words, ${fmt(t.cur.p[3])} for consistency. ${measured(t.cur.at)}`, "the XP and its four parts, which add up, and when it was measured", v.sub);
+  chk(t.cur.p.reduce((a, b) => a + b, 0) === t.cur.x, "the parts shown add up to the XP shown");
+  chk(v.items.includes(`Mastery of English 1k at ${target} wpm: ${Math.round(lm.share * 100)}% (${fmt(lm.mastered)} of ${fmt(lm.of)} words, at 95% accuracy or better).`), "word list mastery at the next level's floor, as skill.js counts it", v.items[0]);
+  const k = km.kinds;
+  chk(v.items.some((x) => x.startsWith(`Solid keys at ${target} wpm: ${k.letters.solid} of ${k.letters.of} letters, ${k.digits.solid} of ${k.digits.of} digits, ${k.punctuation.solid} of ${k.punctuation.of} punctuation keys.`)), "solid keys, by kind, as skill.js counts them", v.items[1]);
+  chk(v.items.some((x) => x === `Level 5 on Dvorak: 22.4 wpm, 2,600 XP. ${measured(dvorak.cur.at)}`), "the other track is listed with its level", v.items.join(" | "));
+  chk(changes.length > 0 && v.head === "In the last month:" && changes.every((c) => v.items.includes(c)), "the change in the last month, hand by hand and row by row", `${v.head} ${changes[0]}`);
+  chk(/level \d+/.test(v.menu) && v.menu.includes(`level ${t.cur.l}`), "the menu shows the level of the track used most lately", v.menu);
+  chk(/so the bar rises as you do/.test(v.how) && /does not change while you are away/.test(v.how), "and the page says how it works");
+  chk(v.contents >= 1, "the section is in the page's contents");
+  chk(![v.line, v.sub, v.how, ...v.items].join(" ").match(/[\u2013\u2014]|\bsessions?\b/), "no dashes, and run not session");
+
+  await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_n", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }]; x.skill = { tracks: {}, days: {}, peak: 0 };`);
+  await p.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
+  const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent, menu: [...document.querySelectorAll("[data-you-summary]")].map((e) => e.textContent).join(" | ") }));
+  chk(none.level === "None yet" && /after a few runs of 30 seconds or more/.test(none.line) && !/level/.test(none.menu), "with no level yet, the section says what it needs, and the menu shows none", JSON.stringify(none));
 }
 
 await b.close();

@@ -43,5 +43,9 @@ export function mainTrack(profile, now = Date.now()) {
   return measured[0];
 }
 
-/* How many whole days ago a reading was taken (`at` in minutes). */
-export const daysSince = (atMin, now = Date.now()) => Math.max(0, Math.floor((now - (Number(atMin) || 0) * 60000) / 86400000));
+/* How many days ago a reading was taken (`at` in minutes), by the local
+   calendar: a reading from last night is "yesterday", not "today". */
+export function daysSince(atMin, now = Date.now()) {
+  const day = (ms) => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  return Math.max(0, Math.round((day(now) - day((Number(atMin) || 0) * 60000)) / 86400000));
+}

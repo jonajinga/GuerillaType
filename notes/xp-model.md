@@ -10,6 +10,27 @@ A study and plan, written on 7 November 2026, from the owner's request of the sa
 
 ---
 
+## The owner's decisions (7 November 2026), and what shipped
+
+The owner answered section 9 the same day, and the model shipped all at once, with no period beside the old XP (question 12). Where an answer differs from my recommendation it is marked.
+
+1. The results card always shows the change, gain or loss, with a plain reason when one is clear (differs: I recommended hiding changes inside the wobble). The reason comes from `runReport` and `reasonLine` in `engine/skill.js`: a hand and row that was slower or faster than usual, the misses, or the pace.
+2. No decay while away; stats say "Last measured N days ago".
+3. Skill only. Effort stays visible as time typed, streaks and achievements.
+4. Levels per track (layout and kind of input); the menu and public profile show the one used most in the last 30 days, and stats lists the others.
+5. A level is a 5 wpm band of effective speed, kept until 2 wpm under its floor (the prototype's hold was 1 wpm; 2 is what shipped).
+6. The old XP is removed entirely, with no "practice points" (differs). Schema 8 strips `lifetime.xp`, every day's `xp` and the same in sync's base; the sync fold and a backup import strip it too; the public summary drops it, and the Worker drops it from anything published before.
+7. Mastery targets the next level's floor (differs: I recommended a fixed 40 wpm). XP's key and word parts therefore do not use the target: they are each key's and each word's own effective speed, so XP cannot dip at a level-up. Mastery is a display measure.
+8. 30 seconds is the shortest run that sets the pace.
+9. Assisted runs feed nothing, all five assists alike (differs: I recommended timing only for two of them).
+10. The public profile names the layout with the level ("Level 13 on QWERTY (US)"), as `skill: { level, xp, layout, input }` in the summary, checked by the Worker against the site's layout list.
+11. A touch screen is its own track, labeled "on a touch screen".
+12. All at once.
+
+Also built: the level-ladder achievements (plans/achievements.md), on the highest level ever reached (`skill.peak`), at levels 3, 5, 9, 13, 17, 21, 25 and 31.
+
+What shipped differs from section 3 in three more ways, each found while building: XP is `100 × effective wpm + 10 × the average key's effective wpm + 10 × the average word's effective wpm + 5 × consistency` (parts that never depend on the level, for decision 7); the day readings (`skill.days`, 120 days) store the hand-and-row times the stats page compares a month apart; and a track keeps at most 400 pairs, a profile at most 12 tracks. The code is `src/assets/js/engine/skill.js` (with `skill-summary.js`, the part every page needs, and `skill-ref.js`, which fetches a language's 1k list); its gate is `scripts/check-skill.mjs`. The prototype in `scripts/xp-model/` stays as the study's record, with the old rule kept beside it in `old-xp.mjs`.
+
 ## In short
 
 **Today.** XP counts practice. A run earns about one point per correct word, scaled by accuracy, up to double on a long streak, plus 50 for the first run of the day (`src/assets/js/engine/xp.js`, lines 12 to 14 and 82 to 94). Speed is left out on purpose. Nothing is ever taken away, and nothing caps it: the "hourly cap" in the stats audit is about an activity map, not XP. A level needs 49 more XP than the one before it. So XP and level measure how much someone has typed, and a typist who has not improved in two months climbs from level 8 to level 31 in the prototype.

@@ -24,7 +24,7 @@ describe("public profile: opt-in", () => {
 
   it("publishes, serves publicly with a minute of cache, and withdraws by deleting the row", async () => {
     const { u, h } = await signIn();
-    const summary = { xp: 1234, level: 5, streakDays: 3, bests: { "time:60": { wpm: 88.456, acc: 97.1 } }, achievements: 7, activity: { [day(0)]: 4 } };
+    const summary = { skill: { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }, streakDays: 3, bests: { "time:60": { wpm: 88.456, acc: 97.1 } }, achievements: 7, activity: { [day(0)]: 4 } };
     const put = await call("PUT", "/me/public", h, { profileId: PROFILE, summary });
     expect(put.status).toBe(200);
     const pr = await put.json<any>();
@@ -38,7 +38,7 @@ describe("public profile: opt-in", () => {
     expect(Object.keys(p).sort()).toEqual(["badges", "handle", "since", "summary", "updatedAt", "verified"]);
     expect(p.handle).toBe(u.handle);
     expect(p.since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(p.summary.xp).toBe(1234);
+    expect(p.summary.skill).toEqual({ level: 13, xp: 7400, layout: "qwerty", input: "keyboard" });
     expect(p.summary.activity).toEqual({ [day(0)]: 4 });
     expect(p.verified).toEqual({});
     expect(JSON.stringify(p)).not.toContain(PROFILE);
@@ -74,7 +74,7 @@ describe("public profile: opt-in", () => {
 describe("public profile: the summary is validated and clamped", () => {
   it("drops unknown keys, keeps no free text, clamps numbers and drops wrong types", () => {
     const s = cleanSummary({
-      xp: -5, level: 1e9, streakDays: 12.6, achievements: "12",
+      xp: 1234, level: 6, skill: { level: 1e9, xp: -5, layout: "colemak", input: "touch", note: "x" }, streakDays: 12.6, achievements: "12",
       name: "Jonathan", profileName: "Work laptop", lists: ["my list"], bio: "hello",
       bests: {
         "time:60": { wpm: 9999, acc: 150, note: "fast" },
@@ -86,11 +86,18 @@ describe("public profile: the summary is validated and clamped", () => {
       activity: { [day(0)]: 3, [day(-400)]: 9, [day(5)]: 2, "2026-02-30": 1, "not a day": 4, [day(-1)]: "5", [day(-2)]: 0 },
     });
     expect(s).toEqual({
-      xp: 0, level: 10000, streakDays: 13, achievements: 0,
+      skill: { level: 1000, xp: 0, layout: "colemak", input: "touch" }, streakDays: 13, achievements: 0,
       bests: { "time:60": { wpm: 400, acc: 100 }, "time:15": { wpm: 70.12, acc: 100 } },
       activity: { [day(0)]: 3 },
     });
-    expect(cleanSummary(null)).toEqual({ xp: 0, level: 1, streakDays: 0, bests: {}, achievements: 0, activity: {} });
+    expect(cleanSummary(null)).toEqual({ streakDays: 0, bests: {}, achievements: 0, activity: {} });
+    /* The old XP and level, a count of practice, were removed: a summary
+       that still carries them keeps neither. A level needs a layout from
+       the site's list and a known kind of input. */
+    expect(cleanSummary({ xp: 1234, level: 6 })).toEqual(cleanSummary({}));
+    expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "<b>evil</b>", input: "keyboard" } }).skill).toBeUndefined();
+    expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "qwerty", input: "pen" } }).skill).toBeUndefined();
+    expect(cleanSummary({ skill: { level: 5, xp: 10, layout: "numpad", input: "keyboard" } }).skill).toEqual({ level: 5, xp: 10, layout: "numpad", input: "keyboard" });
     expect(cleanSummary([1, 2])).toEqual(cleanSummary({}));
   });
 

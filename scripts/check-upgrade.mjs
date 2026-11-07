@@ -29,7 +29,10 @@
         build's, and it kept no cache from the old one.
      G. The run typed on the old site is still in the profile, and the
         profile is moved to this build's schema: since schema 7 the old
-        personal bests it holds are removed, and bests start fresh.
+        personal bests it holds are removed, and bests start fresh; since
+        schema 8 the old XP is removed, and the profile has a skill
+        object for the new XP and levels (engine/skill.js), which the
+        run typed after the switch has fed.
      H. No page error or console error on the new site (Cloudflare's
         refused link prefetches, 503s, are not errors).
 
@@ -317,10 +320,12 @@ const moved = await ev(() => {
     meta: meta && meta.version,
     oldBests: ps.some((p) => p && ("modeBests" in p || (p.lifetime && ("bestWpm" in p.lifetime || "bestAccuracy" in p.lifetime)))),
     testBests: ps.length > 0 && ps.every((p) => !p || (p.testBests && typeof p.testBests === "object")),
+    oldXp: ps.some((p) => p && ((p.lifetime && "xp" in p.lifetime) || Object.values(p.daily || {}).some((d) => d && "xp" in d))),
+    skill: ps.length > 0 && ps.every((p) => !p || (p.skill && typeof p.skill === "object" && p.skill.tracks && typeof p.skill.tracks === "object")),
   };
 });
-chk(moved.meta === SCHEMA_VERSION && (SCHEMA_VERSION < 7 || (!moved.oldBests && moved.testBests)),
-  "G. and the profile is at this build's schema: the old site's personal bests are removed, and bests start fresh", JSON.stringify({ ...moved, want: SCHEMA_VERSION }));
+chk(moved.meta === SCHEMA_VERSION && (SCHEMA_VERSION < 7 || (!moved.oldBests && moved.testBests)) && (SCHEMA_VERSION < 8 || (!moved.oldXp && moved.skill)),
+  "G. and the profile is at this build's schema: the old site's personal bests and XP are removed, and the new XP has its place", JSON.stringify({ ...moved, want: SCHEMA_VERSION }));
 
 chk(errors.length === 0, "H. no page errors or console errors on the new site", errors.slice(0, 4).join(" || "));
 
