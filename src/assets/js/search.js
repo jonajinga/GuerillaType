@@ -239,6 +239,8 @@ function search(q) {
  * The dialog                                                         *
  * ---------------------------------------------------------------- */
 let modal = null, input = null, panel = null, listbox = null, none = null, status = null, seeAll = null;
+/* What had focus when the dialog opened, so focus can go back to it. */
+let opener = null;
 let shown = [];
 /* The command line (command-line.js), once loaded. */
 let commands = null;
@@ -292,6 +294,19 @@ function build() {
   seeAll = el.querySelector(".site-search__see-all");
   input.addEventListener("input", render);
   input.addEventListener("keydown", onKey);
+  /* Focus leaves the field in the same moment the dialog closes. Opened
+     by a key with nothing focused, the browser has nothing to give focus
+     back to and leaves it in the hidden field until the page next draws.
+     On a busy machine that took long enough for "/" and the letters after
+     it to go into that hidden field: search did not open, and the word
+     was lost. Every close in this file and in shortcuts.js goes through
+     this; one that does not (a phone's Back) is put right by the close
+     handler below. */
+  const nativeClose = el.close;
+  el.close = function (...args) {
+    nativeClose.apply(el, args);
+    settleFocus();
+  };
   el.querySelector(".site-search__close").addEventListener("click", () => el.close());
   /* A click on the dimmed page around the dialog lands on the dialog. */
   el.addEventListener("click", (e) => { if (e.target === el) el.close(); });
@@ -300,6 +315,7 @@ function build() {
        Enter, then Ctrl+K at once): the new search stays. openSearch has
        emptied the field for it already. */
     if (el.open) return;
+    settleFocus();
     input.value = "";
     render();
     document.documentElement.style.removeProperty("--search-vh");
@@ -464,9 +480,26 @@ function goTo(url) {
   return true;
 }
 
-window.openSearch = function () {
+/* After a close: focus back on what opened the dialog, or, when that
+   was the page itself or is gone, on nothing, so the next key goes to
+   the page and "/" opens search again at once. */
+function settleFocus() {
+  if (!modal || modal.open || !modal.contains(document.activeElement)) return;
+  if (opener && opener !== document.body && opener.isConnected && !modal.contains(opener)) {
+    try { opener.focus({ preventScroll: true }); } catch {}
+  }
+  if (modal.contains(document.activeElement)) document.activeElement.blur();
+}
+
+/* The page may have asked for search before this module ran: the
+   inline script in layouts/base.njk takes Ctrl K, "/" and the Search
+   button from the first frame, and keeps what is typed after them. */
+const early = typeof window.openSearch === "function" && typeof window.openSearch.take === "function" ? window.openSearch : null;
+
+function openSearch() {
   const el = build();
   if (!el.open) {
+    opener = document.activeElement;
     /* Each opening starts empty, even when the last close has not
        been told yet (its handler empties the field too). */
     if (input.value) { input.value = ""; render(); }
@@ -477,7 +510,19 @@ window.openSearch = function () {
   if (!loaded) loadTexts().then(render);
   if (!commands) loadCommandLine().then(() => { if (modal && modal.open) render(); });
   render();
-};
+}
+window.openSearch = openSearch;
+
+/* Search asked for before this module ran: open it now, with every key
+   typed since, in order. */
+if (early) {
+  const asked = early.take();
+  if (asked) {
+    openSearch();
+    if (asked.opener && asked.opener.isConnected) opener = asked.opener;
+    if (asked.text) { input.value = asked.text; render(); }
+  }
+}
 /* For the command line's "Open Settings at" on the Settings page. */
 window.gtSearchGoTo = goTo;
 
