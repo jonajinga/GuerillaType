@@ -47,7 +47,8 @@ export function realDashes(s) {
 }
 
 export function ellipses(s) {
-  return String(s).replace(/\. \. \. \./g, "....").replace(/\. \. \./g, "...");
+  // Leader dots (". . . . . ." in a playbill) are left as they are.
+  return String(s).replace(/(?<!\. )\. \. \. \.(?! \.)/g, "....").replace(/(?<!\. )\. \. \.(?! \.)/g, "...");
 }
 
 /* Words that begin with an apostrophe standing for missing letters. An
@@ -93,6 +94,10 @@ export function smartQuotes(s) {
 export function openingCaps(s) {
   const m = String(s).match(/^([“‘"'(]?)((?:[A-Z][A-Z'’]*\.? +)*?[A-Z][A-Z'’]+\.?)(?= +[A-Za-z]*[a-z])/);
   if (!m) return s;
+  // A speaker's name in a play ("FIRST OUTLAW. Stand, sir") is set in
+  // capitals on purpose: a run of capitals that ends in a period and is
+  // followed by a capital is left alone.
+  if (/\.$/.test(m[2]) && /^ +[A-Z]/.test(String(s).slice(m[0].length))) return s;
   const word = (w) => w.replace(/[A-Z][A-Z'’]*/g, (x) => x.length === 1 ? x : x[0] + x.slice(1).toLowerCase());
   return m[1] + word(m[2]) + String(s).slice(m[0].length);
 }

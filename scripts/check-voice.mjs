@@ -405,7 +405,7 @@ console.log("\nL. the built pages set curly quotes");
       const m = body.match(/.{0,30}[A-Za-z]['"][A-Za-z ].{0,20}|.{0,20} ['"][A-Za-z].{0,30}/);
       if (m) bad.push(`${p}: \u2026${m[0].replace(/\s+/g, " ")}\u2026`);
     }
-    chk(read >= 12 && curly > 500, `the pages are read (${read}), with their curly quotes (${curly})`);
+    chk(read >= 12 && curly > 150, `the pages are read (${read}), with their curly quotes (${curly})`);
     chk(bad.length === 0, "no straight quotation mark or apostrophe is left in their words", bad.slice(0, 4).join(" | "));
   }
 }

@@ -62,6 +62,7 @@
    still made typeable: see typeable() below. Words are compared with the
    source through flatten(), the older, plainer form. */
 
+import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -184,7 +185,9 @@ export function typeable(s) {
      set-aside ones come back in order. (More than 6,400 in one string
      would wrap the private-use range; a paragraph is under 600.) */
   let k = 0;
-  return flatten(t).replace(/[\uE000-\uF8FF]/g, () => kept[k++] || "");
+  /* A straight quote the source left (two in all the books) is set
+     curly like the rest. */
+  return smartQuotes(flatten(t).replace(/[\uE000-\uF8FF]/g, () => kept[k++] || ""));
 }
 
 /* ── Turning markup into paragraphs ──────────────────────────────────── */

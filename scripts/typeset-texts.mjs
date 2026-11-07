@@ -122,6 +122,7 @@ if (args.includes("--books")) {
     /* A Standard Ebooks edition is set by its importer from its own
        source; only a Project Gutenberg book is put back from its file. */
     const fromSe = !!(book.source && book.source.name === "Standard Ebooks");
+    if (fromSe) continue;
     const srcPath = join(ROOT, "src/content/books", `${slug}.txt`);
     const index = !fromSe && existsSync(srcPath) ? sourceIndex(readFileSync(srcPath, "utf8")) : null;
     let at = 0;

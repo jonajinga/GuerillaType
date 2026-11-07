@@ -38,13 +38,13 @@ const load = async (p) => (await import(pathToFileURL(join(ROOT, p)).href)).defa
 const RULES = {
   "a dash written as \"--\"": /\S{0,12}(?:\w--[\w"'‘“]|\w -- \w|\w--$|\s--\s)\S{0,12}/m,
   "an em dash flattened to a hyphen glued to punctuation": /\S{0,12}[,;:!?]-[A-Za-z"'‘“]\S{0,12}/,
-  "a spaced ellipsis (\". . .\")": /.{0,12}\. \. \..{0,12}/,
+  "a spaced ellipsis (\". . .\")": /.{0,12}(?<!\. )\. \. \.(?! \.).{0,12}/,
   "an ellipsis glyph (typed as \"...\")": /.{0,12}….{0,12}/,
 };
 const STRAIGHT = /.{0,16}["'].{0,16}/;
-function offenses(where, text, { quotes = true, typed = true } = {}) {
+function offenses(where, text, { quotes = true, typed = true, glued = true } = {}) {
   const out = [];
-  for (const [rule, re] of Object.entries(RULES)) { const m = String(text).match(re); if (m) out.push(`${where}: ${rule}: …${m[0]}…`); }
+  for (const [rule, re] of Object.entries(RULES)) { if (!glued && /glued/.test(rule)) continue; const m = String(text).match(re); if (m) out.push(`${where}: ${rule}: …${m[0]}…`); }
   if (quotes) { const m = String(text).match(STRAIGHT); if (m) out.push(`${where}: a straight quotation mark or apostrophe: …${m[0]}…`); }
   if (typed && !typedOk(text)) out.push(`${where}: a character no plain key types`);
   return out;
@@ -83,12 +83,15 @@ console.log("\n## C. The live books");
     if (drafts[slug]) continue;
     books++;
     const b = JSON.parse(readFileSync(join(dir, f), "utf8"));
+    const fromSe = !!(b.source && b.source.name === "Standard Ebooks");
     for (const [ci, ch] of (b.chapters || []).entries()) {
       for (const [pi, p] of (ch.paragraphs || []).entries()) {
         paras++;
         /* The symbols a book really holds (£, °, the Gold-Bug's daggers)
            are pinned and explained by check-typeable-census. */
-        if (bad.length < 50) bad.push(...offenses(`${slug} ${ci}:${p.id}`, p.text, { typed: false }));
+        /* A Standard Ebooks edition was never flattened, so a hyphen after a
+           comma there is the author's ("have-a-fire,-die-of-cold"). */
+        if (bad.length < 50) bad.push(...offenses(`${slug} ${ci}:${p.id}`, p.text, { typed: false, glued: !fromSe }));
         if (pi === 0 && openingCaps(p.text) !== p.text) caps.push(`${slug} ${ci}`);
       }
     }
