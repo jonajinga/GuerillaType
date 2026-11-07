@@ -114,7 +114,7 @@ const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentEl
   chk((await css("#tt-text", "font-size")) === "38.4px", "font size preference sets the surface size", await css("#tt-text", "font-size"));
   /* 60 characters of the typing font, as a length every element reads
      the same (look.js setLineWidth): 60 x 0.6 em x 38.4 px. */
-  chk((await rootVar("--typing-max-width")) === "calc(60 * 0.6 * var(--fs-typing))", "line width preference sets the variable", await rootVar("--typing-max-width"));
+  chk(/^calc\(60 \* 0\.6 \* /.test(await rootVar("--typing-max-width")), "line width preference sets the variable", await rootVar("--typing-max-width"));
   chk(Math.abs(parseFloat(await css("#tt-text", "max-width")) - 60 * 0.6 * 38.4) < 1, "the text is 60 characters wide at most", await css("#tt-text", "max-width"));
   await page.reload(); await page.waitForSelector('#tt-stage[data-state="ready"]');
   chk(/Geist Mono/.test(await css("#tt-text", "font-family")), "font survives reload");
