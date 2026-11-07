@@ -27,7 +27,19 @@ eleventyComputed:
      summaries, every other card), and would tell any crawler the page is
      CC BY. It is a credit for a third-party source, not this page's
      licence. #}
-  {% if list.source %}<p class="wordlist-detail__source">Source: {% if list.source.attribution %}sentences by {{ list.source.attribution }}, <a href="{{ list.source.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ list.source.name }}), licensed <a href="{{ list.source.licenceTextUrl or list.source.licenceUrl }}" rel="noopener">{{ list.source.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.{% else %}<a href="{{ list.source.licenceUrl or list.source.url }}" rel="noopener">{{ list.source.name }}</a>, {{ list.source.licence }}. Filtered and ranked by GuerillaType.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
+  {# Since 2026-11-02 a list may also come from wordfreq or FrequencyWords
+     (CC BY-SA 4.0), or, for the misspellings, from Wikipedia (CC BY-SA
+     4.0). ShareAlike asks for the same credit, the licence named and
+     linked, and the changed list shared under the same terms, which the
+     list's own file says too (lib/word-sources.js). #}
+  {% set src = list.source %}
+  {% if src %}<p class="wordlist-detail__source">Source:
+  {%- if src.type == "tatoeba" %} sentences by {{ src.attribution }}, <a href="{{ src.homeUrl }}" rel="noopener">tatoeba.org</a> ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl or src.licenceUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType counted, filtered and ranked the words; no sentence is reproduced.
+  {%- elif src.type == "wordfreq" %} <a href="{{ src.homeUrl }}" rel="noopener">wordfreq</a> by {{ src.attribution }} ({{ src.name }}), licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>, which draws on {{ src.includes }}. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "frequencywords" %} <a href="{{ src.homeUrl }}" rel="noopener">FrequencyWords</a> by {{ src.attribution }} ({{ src.name }}), counted from {{ src.includes }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType filtered the words, and this list is shared under {{ src.licence }}.
+  {%- elif src.type == "wikipedia" %} most of the words are from Wikipedia's <a href="{{ src.url }}" rel="noopener">Commonly misspelled English words</a>, by {{ src.attribution }}, licensed <a href="{{ src.licenceTextUrl }}" rel="noopener">{{ src.licence }}</a>. GuerillaType chose the words and added some, and this list is shared under {{ src.licence }}.
+  {%- else %} <a href="{{ src.licenceUrl or src.url }}" rel="noopener">{{ src.name }}</a>, {{ src.licence }}. Filtered and ranked by GuerillaType.
+  {%- endif %}{% if "BY-SA" in src.licence %} The list's file, <a href="/data/words/{{ list.id }}.json">{{ list.id }}.json</a>, carries the same license.{% endif %} See the <a href="/license/">license page</a> for third-party notices.</p>{% endif %}
   <div class="wordlist-detail__actions">
     <a class="btn btn--primary" href="{{ list.practiceUrl }}">Practice this list</a>
   </div>

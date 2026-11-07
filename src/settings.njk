@@ -127,7 +127,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
+        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, <strong>zen</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
       </div>
     </div>
   </div>
@@ -145,7 +145,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="word">Word: fix the word before you can leave it</option>
           <option value="letter">Letter: the cursor waits for the right key</option>
         </select>
-        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right.</span>
+        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right. Neither lets "Forgive errors" or "Space skips words" leave a mistake behind you.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -170,7 +170,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-stopOnError" aria-labelledby="pref-stopOnError-name" aria-describedby="pref-stopOnError-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">When on, you can keep typing after a mistake (the wrong char is marked red and you move on). When off, the cursor refuses to advance until you fix it.</span></span>
+      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">On, a wrong key turns red and the cursor moves on. Off is Stop on error set to Letter: the cursor waits for the right key.</span></span>
       <label class="toggle"><input type="checkbox" id="set-freedom" aria-labelledby="set-freedom-name" aria-describedby="set-freedom-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -250,11 +250,11 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <h3 class="settings-group__title">Assists</h3>
     <p class="settings-group__sub">Help that makes a test more forgiving. Any of these makes a test assisted, and an assisted test keeps personal bests of its own.</p>
     <div class="settings__row">
-      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Auto-correct trivial mistypes (off-by-one near-miss, swapped adjacent letters).</span></span>
+      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Miss a letter and type the next one, and the test counts the miss and carries on. Off while Stop on error is set to Letter.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-forgiveErrors" aria-labelledby="pref-forgiveErrors-name" aria-describedby="pref-forgiveErrors-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word.</span></span>
+      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word. Off while Stop on error is set to Letter.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-spaceSkipsWords" aria-labelledby="pref-spaceSkipsWords-name" aria-describedby="pref-spaceSkipsWords-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -284,6 +284,75 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint">One key to restart a test. Tab then Enter keeps working whichever you pick.</span>
       </div>
     </div>
+  </div>
+
+  {#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js):
+      the switches of the Modifiers dialog beside a test, from the same
+      list (src/_data/modifiers.js), saved the same way (util/
+      mods-pref.js, through pages/settings-mods.js). The choices some of
+      them take are in the fold. -#}
+  <div class="settings__group settings-group" id="modifiers" data-keywords="funbox modifier mods fun challenge">
+    <h3 class="settings-group__title">Modifiers</h3>
+    <p class="settings-group__sub">Change a test's words, its view or its keyboard layout. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
+    <p class="visually-hidden" id="settings-mods-note" role="status"></p>
+    {%- for g in modifiers.groups %}
+    {%- for m in g.items %}
+    <div class="settings__row">
+      <span><span id="pref-mod-{{ m.id }}-name">{{ m.name }}</span><span class="field__hint" id="pref-mod-{{ m.id }}-hint">{{ m.hint }}</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-mod-{{ m.id }}" data-mod="{{ m.id }}" aria-labelledby="pref-mod-{{ m.id }}-name" aria-describedby="pref-mod-{{ m.id }}-hint"><span class="toggle__track"></span></label>
+    </div>
+    {%- endfor %}
+    {%- endfor %}
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modAhead">Next words hidden: words shown after the one you are on</label>
+        <select id="pref-modAhead" data-mod-option="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modReadAhead">Read ahead: words hidden</label>
+        <select id="pref-modReadAhead" data-mod-option="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modLetter">A letter held back: the letter</label>
+        <select id="pref-modLetter" data-mod-option="modLetter">{% for l in modifiers.letters %}<option value="{{ l }}"{% if l == modifiers.defaults.modLetter %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <span class="field__hint">With or without an accent: holding back e holds back é too.</span>
+      </div>
+    </div>
+    {%- for n in modifiers.slots %}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modList{{ n }}">Mixed languages: word list {{ n }}</label>
+        <select id="pref-modList{{ n }}" data-mod-option="modList{{ n }}" data-fill="lists"{% if n > 2 %} data-none{% endif %}></select>
+        {%- if n == 1 %}
+        <span class="field__hint">Two lists or more. Each word comes from one of them, in turn.</span>
+        {%- endif %}
+      </div>
+    </div>
+    {%- endfor %}
+    {%- for n in modifiers.slots %}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modLayout{{ n }}">Layout cycling: layout {{ n }}</label>
+        <select id="pref-modLayout{{ n }}" data-mod-option="modLayout{{ n }}" data-fill="layouts"{% if n > 2 %} data-none{% endif %}></select>
+        {%- if n == 1 %}
+        <span class="field__hint">Two layouts or more, in the order they come.</span>
+        {%- endif %}
+      </div>
+    </div>
+    {%- endfor %}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modLayoutEvery">Layout cycling: when the layout changes</label>
+        <select id="pref-modLayoutEvery" data-mod-option="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modLayoutEvery %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+  </details>
   </div>
 </section>
 
@@ -352,7 +421,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="line">Line: refresh once per line break</option>
           <option value="page">Page: refresh only at the end of a run</option>
         </select>
-        <span class="field__hint">How often the live numbers above the text refresh.</span>
+        <span class="field__hint">How often the speed and accuracy above the text refresh. The time keeps counting either way. Tape is one line, so there Line waits for the end, as Page does.</span>
       </div>
     </div>
   </div>
@@ -390,6 +459,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
     <div class="settings__row">
+      <div class="field">
+        <label for="pref-paceCaretStyle">Pace cursor style</label>
+        <select id="pref-paceCaretStyle" aria-describedby="pref-paceCaretStyle-hint">
+          <option value="line" selected>Line: thin vertical bar</option>
+          <option value="thick">Thick: a bold bar</option>
+          <option value="block">Block: a faint rectangle over its character</option>
+          <option value="outline">Outline: a hollow rectangle around its character</option>
+          <option value="underline">Underline: thin bar under its character</option>
+          <option value="dot">Dot: a small dot under its character</option>
+        </select>
+        <span class="field__hint" id="pref-paceCaretStyle-hint">How the pace cursor looks. It keeps a faint color of its own, so it is never taken for your cursor.</span>
+      </div>
+    </div>
+    <div class="settings__row">
       <span><span id="pref-paceRepeat-name">Race your last try on Repeat</span><span class="field__hint" id="pref-paceRepeat-hint">When you press Repeat, a pace cursor moves at the speed of the try you just finished, in place of the one chosen above, for that run only. Off by default.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-paceRepeat" aria-labelledby="pref-paceRepeat-name" aria-describedby="pref-paceRepeat-hint"><span class="toggle__track"></span></label>
     </div>
@@ -416,7 +499,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">Strip below the surface pulses green or red per keystroke and shows rolling 5-second speed.</span></span>
+      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">A strip under the text marks each of your last 40 keys, green for right and red for wrong, beside your speed so far.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showTicker" aria-labelledby="pref-showTicker-name" aria-describedby="pref-showTicker-hint"><span class="toggle__track"></span></label>
     </div>
   </details>
@@ -513,7 +596,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, print or textile from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site.</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -532,6 +615,19 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         {% for b in backgrounds %}
         <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
         {% endfor %}
+      </div>
+    </div>
+    {# A random picture after each run (the owner's request of 2 November
+       2026): look.js puts it on when a run is saved. Shown with or
+       without a picture, since it can put one on. #}
+    <div class="settings__row" id="pref-randomBackground-row">
+      <div class="field">
+        <label for="pref-randomBackground">Random picture after each run</label>
+        <select id="pref-randomBackground" aria-describedby="pref-randomBackground-hint">
+          {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
+        </select>
+        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None is chosen. Your dimming and blur stay as they are, and only the new picture is downloaded.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundDim-row" hidden>
@@ -657,7 +753,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
           {% endfor %}
         </select>
-        <span class="field__hint">The font for the practice page only. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
+        <span class="field__hint">The font of the text you type, and of its replays. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -732,28 +828,100 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint" id="pref-typedEffect-hint">A small effect on each letter as you type it.</span>
       </div>
     </div>
+    {# engine/word-effects.js: what a word does once the space after it
+       is typed. Opacity and color only on the word; the moving effects
+       play on a copy over it. #}
     <div class="settings__row">
-      <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide.</span></span>
+      <div class="field">
+        <label for="pref-wordEffect">Finished words</label>
+        <select id="pref-wordEffect" aria-describedby="pref-wordEffect-hint">
+          <option value="keep" selected>Keep: they stay as typed</option>
+          <option value="fade">Fade: each one dims</option>
+          <option value="hide">Hide: each one vanishes and keeps its place</option>
+          <option value="dots">Dots: each letter becomes a dot</option>
+          <option value="burn">Burn: each one glows like an ember and burns away</option>
+          <option value="explode">Explode: each one bursts into letters that fly apart</option>
+          <option value="float">Float away: each one drifts up and fades</option>
+          <option value="shrink">Shrink: each one shrinks to nothing</option>
+        </select>
+        <span class="field__hint" id="pref-wordEffect-hint">What a word does when you type the space after it. The text never moves: a word that goes keeps its place. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view. Backspace brings a word back. A system set to reduce motion gets Fade in place of Burn, Explode, Float away and Shrink.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide. On tape it keeps its one line.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showAllLines" aria-labelledby="pref-showAllLines-name" aria-describedby="pref-showAllLines-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
 
+  {# The cursor (util/cursor-look.js; notes/cursor-parity.md). The shape
+     is profile.settings.caret; the rest are preferences. The practice
+     page draws them from the first paint (tt:first-test c, x, xc), and
+     the preview above shows them as they change. #}
   <div class="settings__group settings-group" id="cursor">
     <h3 class="settings-group__title">Cursor</h3>
     <div class="settings__row">
       <div class="field">
         <label for="set-caret">Cursor style</label>
-        <select id="set-caret">
-          <option value="line">Line: thin vertical bar</option>
-          <option value="thin">Hairline: a one-pixel bar</option>
-          <option value="thick">Thick: a bold bar</option>
-          <option value="block">Block: solid rectangle over the next character</option>
-          <option value="outline">Outline: a hollow rectangle around the next character</option>
-          <option value="box">Box: a tinted cell with an underline</option>
-          <option value="underline">Underline: thin bar under the next character</option>
-          <option value="dot">Dot: a small dot under the next character</option>
+        <select id="set-caret" aria-describedby="set-caret-hint">
+          <optgroup label="Bars">
+            <option value="line">Line: thin vertical bar</option>
+            <option value="thin">Hairline: a one-pixel bar</option>
+            <option value="thick">Thick: a bold bar</option>
+            <option value="ibeam">I-beam: a bar with a short stroke across each end</option>
+            <option value="double">Double bar: two thin bars side by side</option>
+          </optgroup>
+          <optgroup label="Around the character">
+            <option value="block">Block: solid rectangle over the next character</option>
+            <option value="half">Half block: fills the lower half of the next character</option>
+            <option value="outline">Outline: a hollow rectangle around the next character</option>
+            <option value="box">Box: a tinted cell with an underline</option>
+            <option value="bracket">Brackets: a bracket on each side of the next character</option>
+            <option value="glow">Soft glow: a soft pool of color behind the next character</option>
+          </optgroup>
+          <optgroup label="Under the character">
+            <option value="underline">Underline: thin bar under the next character</option>
+            <option value="dot">Dot: a small dot under the next character</option>
+            <option value="wedge">Wedge: a small triangle under the next character</option>
+            <option value="spark">Spark: a small four-pointed star under the next character</option>
+          </optgroup>
+          <optgroup label="None">
+            <option value="none">None: no cursor, only the colors of the text</option>
+          </optgroup>
         </select>
-        <span class="field__hint">How the cursor looks on the practice page.</span>
+        <span class="field__hint" id="set-caret-hint">How the cursor looks on the practice page. With None, the typed and untyped colors still show where you are, and Color the next character still marks it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorColor">Cursor color</label>
+        <select id="pref-cursorColor" aria-describedby="pref-cursorColor-hint">
+          <option value="accent" selected>Accent: the theme's accent color</option>
+          <option value="text">Text: the color of the text you have typed</option>
+          <option value="error">Error: the color of a mistake</option>
+          <option value="custom">My own color</option>
+        </select>
+        <span class="field__hint" id="pref-cursorColor-hint">Every theme keeps its accent, text and error colors easy to see. A color of your own is checked against the page.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-cursorColorCustom-row" hidden>
+      <div class="field">
+        <label for="pref-cursorColorCustom">My cursor color</label>
+        <input type="color" id="pref-cursorColorCustom" value="#e8590c" aria-describedby="pref-cursorColorCustom-hint pref-cursorColorCustom-check">
+        <span class="field__hint" id="pref-cursorColorCustom-hint">Where this color would be hard to see on the page, or over a background picture, the practice page draws the cursor in the nearest color that is easy to see.</span>
+        <span class="field__hint cursor-contrast" id="pref-cursorColorCustom-check" role="status"></span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorBlink">Cursor blink</label>
+        <select id="pref-cursorBlink" aria-describedby="pref-cursorBlink-hint">
+          <option value="normal" selected>Normal: on and off about once a second</option>
+          <option value="slow">Slow</option>
+          <option value="fast">Fast</option>
+          <option value="fade">Fade: fades out and back in</option>
+          <option value="off">Off: the cursor holds still</option>
+        </select>
+        <span class="field__hint" id="pref-cursorBlink-hint">The cursor holds still while you type and starts to blink again after a second without a key. A system set to reduce motion gets no blinking.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -771,6 +939,53 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint">Only matters while smooth motion is on.</span>
       </div>
     </div>
+  <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorThickness">Cursor thickness</label>
+        <select id="pref-cursorThickness" aria-describedby="pref-cursorThickness-hint">
+          <option value="shape" selected>As the style draws it</option>
+          <option value="1">Hairline: 1 pixel</option>
+          <option value="2">Thin: 2 pixels</option>
+          <option value="3">Medium: 3 pixels</option>
+          <option value="4">Bold: 4 pixels</option>
+          <option value="6">Heavy: 6 pixels</option>
+        </select>
+        <span class="field__hint" id="pref-cursorThickness-hint">For the bars, the I-beam, the outline, the box, the brackets and the underline. The block, half block, glow, dot, wedge and spark keep their own size.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-cursorHeight">Cursor height</label>
+        <select id="pref-cursorHeight" aria-describedby="pref-cursorHeight-hint">
+          <option value="text" selected>Text: the height of the text</option>
+          <option value="line">Full line: the whole height of the line</option>
+          <option value="letter">Letter: the height of a capital letter</option>
+        </select>
+        <span class="field__hint" id="pref-cursorHeight-hint">For the bars and the shapes around the character. The underline, dot, wedge and spark stay under it.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-cursorLetter-name">Color the next character</span><span class="field__hint" id="pref-cursorLetter-hint">The character the cursor is on takes the cursor's color, or the nearest color to it that is easy to read. Works with every style, None included.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-cursorLetter" aria-labelledby="pref-cursorLetter-name" aria-describedby="pref-cursorLetter-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-cursorShowsErrors-name">Show a mistake in the cursor</span><span class="field__hint" id="pref-cursorShowsErrors-hint">While the word you are typing holds a mistake, the cursor takes the error color. It goes back when the mistake is fixed or the word is done.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-cursorShowsErrors" aria-labelledby="pref-cursorShowsErrors-name" aria-describedby="pref-cursorShowsErrors-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-cursorTrail-name">Cursor trail</span><span class="field__hint" id="pref-cursorTrail-hint">Each move leaves a faint copy of the cursor behind, which fades away. A system set to reduce motion gets no trail.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-cursorTrail" aria-labelledby="pref-cursorTrail-name" aria-describedby="pref-cursorTrail-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-tapeMargin">Cursor place on the tape <output id="pref-tapeMargin-out" class="field__out" for="pref-tapeMargin"></output></label>
+        <input type="range" id="pref-tapeMargin" min="10" max="90" step="5" value="30" aria-describedby="pref-tapeMargin-hint">
+        <span class="field__hint" id="pref-tapeMargin-hint">On the tape, where the cursor stays, in percent of the width from the left. The words start there and slide past it as you type.</span>
+      </div>
+    </div>
+  </details>
   </div>
 </section>
 
@@ -797,11 +1012,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
           </optgroup>
         </select>
-        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one and press a key in the box below to hear it.</span>
+        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.</span>
         {# The credit for the recorded set that is chosen, and word if
            its file could not be loaded. Filled by settings-boot.js. #}
         <p class="field__hint sound-credit" id="pref-soundTheme-credit" role="status" hidden></p>
         <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
+        <p><button type="button" class="btn btn--small" id="sound-sample">{% inlineSvg "play" %}Play a sample</button></p>
       </div>
     </div>
     <div class="settings__row">
@@ -830,7 +1046,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="10">10 seconds before</option>
           <option value="15">15 seconds before</option>
         </select>
-        <span class="field__hint">A soft double tick, once per run.</span>
+        <span class="field__hint">A soft double tick, once per run. Needs a sound theme other than Off.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -900,6 +1116,44 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint" id="pref-keyboardSize-hint">How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.</span>
       </div>
     </div>
+    {# Its look: shape, labels and how many keys (the owner's request of
+       2 November 2026). viz/keyboard-geometry.js places the keys;
+       pages/settings-keyboard.js saves these three. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardShape">Keyboard shape</label>
+        <select id="pref-keyboardShape" aria-describedby="pref-keyboardShape-hint">
+          <option value="staggered" selected>Staggered rows, like most keyboards</option>
+          <option value="split">Split in two halves</option>
+          <option value="matrix">Straight columns (ortholinear)</option>
+          <option value="split-matrix">Split, in straight columns</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardShape-hint">How the keys are laid out in the drawing. It changes the picture only, not what a key types.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardLabels">Key labels</label>
+        <select id="pref-keyboardLabels" aria-describedby="pref-keyboardLabels-hint">
+          <option value="lower" selected>Lowercase</option>
+          <option value="upper">Capitals</option>
+          <option value="shift">Follow the Shift key</option>
+          <option value="blank">Blank keys</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardLabels-hint">Follow the Shift key shows each key's Shift character while you hold Shift. Blank keys help you learn the keys without reading them.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardKeys">Keys to draw</label>
+        <select id="pref-keyboardKeys" aria-describedby="pref-keyboardKeys-hint">
+          <option value="letters">Letters only</option>
+          <option value="numbers" selected>Letters and the number row</option>
+          <option value="full">The full keyboard</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardKeys-hint">Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter and Backspace.</span>
+      </div>
+    </div>
     <div class="settings__row">
       <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
@@ -914,7 +1168,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-physicalKeyboard" aria-labelledby="pref-physicalKeyboard-name" aria-describedby="pref-physicalKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-mobileKeyboard-name">Tap-to-type keyboard (mobile)</span><span class="field__hint" id="pref-mobileKeyboard-hint">On phones, replaces the OS soft keyboard with a built-in one. No autocorrect, no predictive text. Every keystroke is exactly what you tap.</span></span>
+      <span><span id="pref-mobileKeyboard-name">Typing keyboard</span><span class="field__hint" id="pref-mobileKeyboard-hint">Tap the keys of the site's own keyboard, in the layout chosen above, instead of your phone's or tablet's keyboard: practice Dvorak, Colemak or a language yours lacks. Hold a key for its accented letters. Close, above its keys, brings your own keyboard back. It starts off, on a computer too.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
   </div>

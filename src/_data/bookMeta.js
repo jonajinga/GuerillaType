@@ -17,6 +17,10 @@ export default {
   "aesops-fables":               { pubYear: -600, genre: "fables" },
   "alice-in-wonderland":         { pubYear: 1865, genre: "children" },
   "anne-of-green-gables":        { pubYear: 1908, genre: "children" },
+  /* Added 2 November 2026 with the books held back (bookDrafts.js): of
+     the books on the site, these two are the ones the library filed
+     under Fiction, its genre for a book with no row here. */
+  "apology":                     { pubYear: -399, genre: "philosophy" },
   "around-the-world-eighty-days":{ pubYear: 1873, genre: "adventure" },
   "art-of-war":                  { pubYear: -500, genre: "philosophy" },
   "bartleby":                    { pubYear: 1853, genre: "fiction" },
@@ -70,6 +74,7 @@ export default {
   "tom-sawyer":                  { pubYear: 1876, genre: "children" },
   "treasure-island":             { pubYear: 1883, genre: "adventure" },
   "turn-of-the-screw":           { pubYear: 1898, genre: "gothic" },
+  "up-from-slavery":             { pubYear: 1901, genre: "autobiography" },
   "walden":                      { pubYear: 1854, genre: "essay" },
   "war-of-the-worlds":           { pubYear: 1898, genre: "fiction" },
   "wind-in-the-willows":         { pubYear: 1908, genre: "children" },

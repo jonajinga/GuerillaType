@@ -21,9 +21,19 @@
              build prints.
    source    where the counts came from and under what licence. The same
              facts are recorded in THIRD-PARTY-NOTICES.md.
+   sources   lists ranked by a published frequency list instead of this
+             language's Tatoeba counts, by id: wordfreq or FrequencyWords
+             (CC BY-SA 4.0, allowed since 2026-11-02). Tatoeba still votes
+             names out of them. Chosen where Tatoeba is too small for a
+             stable list (notes/wordlist-sources.md, section 8).
+   hidden    lists held back from the site: no source passes the bar in
+             notes/wordlist-sources.md yet. The file stays in
+             src/data/words/, but no picker, page, search, sitemap or
+             count shows it, it is not published, and a saved setting
+             that names it falls back to English 1k with a note.
 
-   Every list is derived from the Tatoeba sentence export for that
-   language (CC BY 2.0 FR). See the header of build-lang-lists.mjs for
+   Most lists are derived from the Tatoeba sentence export for that
+   language (CC BY 2.0 FR); `sources` names the exceptions. See the header of build-lang-lists.mjs for
    why Tatoeba and not a news corpus.
 
    script    "Latn", "Cyrl" or "Grek". The typing fonts that draw each
@@ -38,30 +48,23 @@
    Georgian (no typing font draws them); the constructed languages other
    than Esperanto (little demand, and Toki Pona has too few words). */
 
+import { tatoeba as tatoebaSource, wordfreq, frequencyWords } from "../../lib/word-sources.js";
+
 const RETRIEVED = "2026-10-06";
 // The languages added on 2026-11-01 were counted from the export of 2026-10-31.
 const RETRIEVED_2 = "2026-11-01";
-const LICENCE_URL = "https://tatoeba.org/en/downloads";
-/* The licence deed itself, and the project home. CC BY asks reusers to
-   name the authors, link the licence and say the work was changed, and
-   Tatoeba's licensing FAQ asks for a link to tatoeba.org and the licence
-   name; wordlist-detail.njk prints all of that from these fields. */
-const LICENCE_TEXT_URL = "https://creativecommons.org/licenses/by/2.0/fr/";
-const TATOEBA_URL = "https://tatoeba.org";
+/* Ten languages were rebuilt on 2026-11-02, from the same export of
+   2026-10-31, to take out words the audit found wrong (old German
+   spellings, Romanian "in" for "în", typos; notes/wordlist-sources.md). */
+const RETRIEVED_3 = "2026-11-02";
+// Built from a published frequency list instead of Tatoeba counts.
+const RETRIEVED_EXT = "2026-11-02";
 
-// Tatoeba files are named by ISO 639-3 code, the site by ISO 639-1.
-function tatoeba(iso3, retrieved = RETRIEVED) {
-  return {
-    name: `Tatoeba sentence export: ${iso3}_sentences.tsv.bz2`,
-    url: `https://downloads.tatoeba.org/exports/per_language/${iso3}/${iso3}_sentences.tsv.bz2`,
-    licence: "CC BY 2.0 FR",
-    licenceUrl: LICENCE_URL,
-    licenceTextUrl: LICENCE_TEXT_URL,
-    homeUrl: TATOEBA_URL,
-    attribution: "the contributors of Tatoeba",
-    retrieved,
-  };
-}
+/* The source records (what the list pages, /license/ and the practice
+   credit line print) live in lib/word-sources.js, shared with the
+   registry and the build. Tatoeba files are named by ISO 639-3 code, the
+   site by ISO 639-1. */
+const tatoeba = (iso3, retrieved = RETRIEVED) => tatoebaSource(iso3, retrieved);
 
 // Vietnamese writes tone as a second diacritic on the vowel, which gives
 // 12 vowels x 6 tones. Composing them here instead of typing 72 look-alike
@@ -87,7 +90,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "o", "à", "é"],
     lists: ["pt-1k", "pt-5k"],
-    source: tatoeba("por"),
+    source: tatoeba("por", RETRIEVED_3),
   },
   {
     code: "fr", name: "French", nativeName: "Français", script: "Latn",
@@ -103,7 +106,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["de-1k", "de-5k"],
-    source: tatoeba("deu"),
+    source: tatoeba("deu", RETRIEVED_3),
   },
   {
     // The Italian alphabet has 21 letters; j k w x y only occur in
@@ -113,7 +116,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "è", "i", "o"],
     lists: ["it-1k", "it-5k"],
-    source: tatoeba("ita"),
+    source: tatoeba("ita", RETRIEVED_3),
   },
   {
     code: "nl", name: "Dutch", nativeName: "Nederlands", script: "Latn",
@@ -121,7 +124,7 @@ export default [
     marks: "",
     oneLetter: ["u"],
     lists: ["nl-1k", "nl-5k"],
-    source: tatoeba("nld"),
+    source: tatoeba("nld", RETRIEVED_3),
   },
   {
     // q v x are not Polish letters.
@@ -130,7 +133,7 @@ export default [
     marks: "",
     oneLetter: ["a", "i", "o", "u", "w", "z"],
     lists: ["pl-1k", "pl-5k"],
-    source: tatoeba("pol"),
+    source: tatoeba("pol", RETRIEVED_3),
   },
   {
     code: "sv", name: "Swedish", nativeName: "Svenska", script: "Latn",
@@ -154,6 +157,7 @@ export default [
     marks: "",
     oneLetter: ["i", "å"],
     lists: ["no-1k"],
+    sources: { "no-1k": wordfreq("nb", RETRIEVED_EXT) },
     source: tatoeba("nob"),
   },
   {
@@ -170,6 +174,7 @@ export default [
     marks: "",
     oneLetter: ["a", "i", "k", "o", "s", "u", "v", "z"],
     lists: ["cs-1k", "cs-5k"],
+    sources: { "cs-5k": wordfreq("cs", RETRIEVED_EXT) },
     source: tatoeba("ces"),
   },
   {
@@ -188,7 +193,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "o"],
     lists: ["ro-1k"],
-    source: tatoeba("ron"),
+    source: tatoeba("ron", RETRIEVED_3),
   },
   {
     // Dotted i and dotless ı are different letters; q w x are not Turkish.
@@ -197,7 +202,7 @@ export default [
     marks: "",
     oneLetter: ["o"],
     lists: ["tr-1k", "tr-5k"],
-    source: tatoeba("tur"),
+    source: tatoeba("tur", RETRIEVED_3),
   },
   {
     code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia", script: "Latn",
@@ -216,6 +221,7 @@ export default [
     marks: "-",
     oneLetter: ["o"],
     lists: ["tl-1k", "tl-5k"],
+    hidden: ["tl-5k"],
     source: tatoeba("tgl"),
   },
   {
@@ -226,7 +232,7 @@ export default [
     marks: "",
     oneLetter: ["à", "ạ", "ô", "ổ", "ở", "ừ", "y", "ý"],
     lists: ["vi-1k"],
-    source: tatoeba("vie"),
+    source: tatoeba("vie", RETRIEVED_3),
   },
   /* ---- Added 2026-11-01 (plans/parity.md, section 3): Latin script. ---- */
   {
@@ -235,7 +241,7 @@ export default [
     marks: "",
     oneLetter: ["o", "į"],
     lists: ["lt-1k", "lt-5k"],
-    source: tatoeba("lit", RETRIEVED_2),
+    source: tatoeba("lit", RETRIEVED_3),
   },
   {
     code: "lv", name: "Latvian", nativeName: "Latviešu", script: "Latn",
@@ -243,6 +249,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["lv-1k"],
+    sources: { "lv-1k": wordfreq("lv", RETRIEVED_EXT) },
     source: tatoeba("lvs", RETRIEVED_2),
   },
   {
@@ -252,6 +259,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["et-1k"],
+    sources: { "et-1k": frequencyWords("et", RETRIEVED_EXT) },
     source: tatoeba("est", RETRIEVED_2),
   },
   {
@@ -268,6 +276,7 @@ export default [
     marks: "",
     oneLetter: ["a", "i", "k", "o", "s", "u"],
     lists: ["hr-1k"],
+    sources: { "hr-1k": frequencyWords("hr", RETRIEVED_EXT) },
     source: tatoeba("hrv", RETRIEVED_2),
   },
   {
@@ -278,6 +287,7 @@ export default [
     marks: "",
     oneLetter: ["a", "i", "o"],
     lists: ["ca-1k"],
+    sources: { "ca-1k": wordfreq("ca", RETRIEVED_EXT) },
     source: tatoeba("cat", RETRIEVED_2),
   },
   {
@@ -287,6 +297,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e", "o", "á", "ó"],
     lists: ["gl-1k"],
+    sources: { "gl-1k": frequencyWords("gl", RETRIEVED_EXT) },
     source: tatoeba("glg", RETRIEVED_2),
   },
   {
@@ -296,6 +307,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["eu-1k"],
+    sources: { "eu-1k": frequencyWords("eu", RETRIEVED_EXT) },
     source: tatoeba("eus", RETRIEVED_2),
   },
   {
@@ -312,6 +324,7 @@ export default [
     marks: "",
     oneLetter: ["á", "í"],
     lists: ["is-1k"],
+    sources: { "is-1k": wordfreq("is", RETRIEVED_EXT) },
     source: tatoeba("isl", RETRIEVED_2),
   },
   {
@@ -320,6 +333,7 @@ export default [
     marks: "",
     oneLetter: ["i", "å"],
     lists: ["nn-1k"],
+    hidden: ["nn-1k"],
     source: tatoeba("nno", RETRIEVED_2),
   },
   {
@@ -330,6 +344,7 @@ export default [
     marks: "",
     oneLetter: ["o"],
     lists: ["az-1k"],
+    hidden: ["az-1k"],
     source: tatoeba("aze", RETRIEVED_2),
   },
   {
@@ -338,6 +353,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["ms-1k"],
+    sources: { "ms-1k": wordfreq("ms", RETRIEVED_EXT) },
     source: tatoeba("zsm", RETRIEVED_2),
   },
   {
@@ -346,6 +362,7 @@ export default [
     marks: "",
     oneLetter: [],
     lists: ["sw-1k"],
+    hidden: ["sw-1k"],
     source: tatoeba("swh", RETRIEVED_2),
   },
   {
@@ -366,6 +383,7 @@ export default [
     marks: "",
     oneLetter: ["a", "e"],
     lists: ["la-1k", "la-5k"],
+    hidden: ["la-5k"],
     source: tatoeba("lat", RETRIEVED_2),
   },
   /* ---- Cyrillic. ---- */
@@ -384,7 +402,7 @@ export default [
     marks: "'",
     oneLetter: ["а", "в", "з", "і", "й", "о", "у", "я", "є"],
     lists: ["uk-1k", "uk-5k"],
-    source: tatoeba("ukr"),
+    source: tatoeba("ukr", RETRIEVED_3),
   },
   /* Added 2026-11-01. */
   {
@@ -414,6 +432,7 @@ export default [
     marks: "",
     oneLetter: ["а", "в", "е", "и", "о", "с", "у"],
     lists: ["mk-1k", "mk-5k"],
+    sources: { "mk-5k": wordfreq("mk", RETRIEVED_EXT) },
     source: tatoeba("mkd", RETRIEVED_2),
   },
   {
@@ -423,6 +442,7 @@ export default [
     marks: "'",
     oneLetter: ["а", "з", "і", "у", "ў"],
     lists: ["be-1k"],
+    hidden: ["be-1k"],
     source: tatoeba("bel", RETRIEVED_2),
   },
   /* ---- Greek (added 2026-11-01). ---- */

@@ -78,7 +78,7 @@
     "year": "March 1, 1998",
     "chapterCount": 69,
     "paragraphCount": 8537,
-    "charCount": 1270213
+    "charCount": 1270191
   },
   {
     "slug": "vicomte-bragelonne",
@@ -132,7 +132,7 @@
     "year": null,
     "chapterCount": 22,
     "paragraphCount": 1946,
-    "charCount": 283502
+    "charCount": 283492
   },
   {
     "slug": "seagull-chekhov",
@@ -195,7 +195,7 @@
     "year": "March 1, 1999",
     "chapterCount": 12,
     "paragraphCount": 2981,
-    "charCount": 555231
+    "charCount": 555225
   },
   {
     "slug": "hound-of-the-baskervilles",
@@ -204,7 +204,7 @@
     "year": null,
     "chapterCount": 15,
     "paragraphCount": 1724,
-    "charCount": 313790
+    "charCount": 313788
   },
   {
     "slug": "the-lost-world",
@@ -240,7 +240,7 @@
     "year": null,
     "chapterCount": 12,
     "paragraphCount": 975,
-    "charCount": 229170
+    "charCount": 229164
   },
   {
     "slug": "valley-of-fear",
@@ -248,8 +248,8 @@
     "author": "Arthur Conan Doyle",
     "year": null,
     "chapterCount": 14,
-    "paragraphCount": 1696,
-    "charCount": 308662
+    "paragraphCount": 1689,
+    "charCount": 307992
   },
   {
     "slug": "scarlet-pimpernel",
@@ -258,7 +258,7 @@
     "year": null,
     "chapterCount": 31,
     "paragraphCount": 2277,
-    "charCount": 479377
+    "charCount": 479353
   },
   {
     "slug": "man-and-superman",
@@ -401,8 +401,8 @@
     "author": "Charles Dickens",
     "year": "1848",
     "chapterCount": 62,
-    "paragraphCount": 8839,
-    "charCount": 1970262
+    "paragraphCount": 8801,
+    "charCount": 1969730
   },
   {
     "slug": "great-expectations",
@@ -492,7 +492,7 @@
     "year": "March 1, 1998",
     "chapterCount": 38,
     "paragraphCount": 4933,
-    "charCount": 1006830
+    "charCount": 1006812
   },
   {
     "slug": "the-yellow-wallpaper",
@@ -528,7 +528,7 @@
     "year": "May 1, 1996",
     "chapterCount": 20,
     "paragraphCount": 1632,
-    "charCount": 617276
+    "charCount": 617274
   },
   {
     "slug": "howards-end",
@@ -581,8 +581,8 @@
     "author": "Edgar Rice Burroughs",
     "year": null,
     "chapterCount": 29,
-    "paragraphCount": 1300,
-    "charCount": 366262
+    "paragraphCount": 1296,
+    "charCount": 365931
   },
   {
     "slug": "at-earths-core",
@@ -617,8 +617,8 @@
     "author": "Edgar Rice Burroughs",
     "year": "1913",
     "chapterCount": 22,
-    "paragraphCount": 1901,
-    "charCount": 439178
+    "paragraphCount": 1900,
+    "charCount": 439095
   },
   {
     "slug": "land-time-forgot",
@@ -636,7 +636,7 @@
     "year": "1913",
     "chapterCount": 27,
     "paragraphCount": 1958,
-    "charCount": 487543
+    "charCount": 487533
   },
   {
     "slug": "warlord-mars",
@@ -752,8 +752,8 @@
     "author": "Frances Hodgson Burnett",
     "year": "December 26, 2005",
     "chapterCount": 27,
-    "paragraphCount": 2365,
-    "charCount": 423275
+    "paragraphCount": 2362,
+    "charCount": 423071
   },
   {
     "slug": "metamorphosis",
@@ -852,7 +852,7 @@
     "year": "1908",
     "chapterCount": 16,
     "paragraphCount": 1515,
-    "charCount": 316838
+    "charCount": 316834
   },
   {
     "slug": "phantom-of-opera",
@@ -924,7 +924,7 @@
     "year": "1859",
     "chapterCount": 55,
     "paragraphCount": 3896,
-    "charCount": 1144856
+    "charCount": 1144852
   },
   {
     "slug": "middlemarch",
@@ -942,7 +942,7 @@
     "year": "1861",
     "chapterCount": 22,
     "paragraphCount": 1323,
-    "charCount": 389144
+    "charCount": 389140
   },
   {
     "slug": "mill-on-the-floss",
@@ -987,7 +987,7 @@
     "year": "1901",
     "chapterCount": 26,
     "paragraphCount": 1776,
-    "charCount": 374167
+    "charCount": 374161
   },
   {
     "slug": "food-of-the-gods",
@@ -1023,7 +1023,7 @@
     "year": "October 2, 2004",
     "chapterCount": 16,
     "paragraphCount": 559,
-    "charCount": 177871
+    "charCount": 177867
   },
   {
     "slug": "war-of-the-worlds",
@@ -1050,7 +1050,7 @@
     "year": "1899",
     "chapterCount": 24,
     "paragraphCount": 2124,
-    "charCount": 466891
+    "charCount": 466889
   },
   {
     "slug": "mountains-of-madness",
@@ -1068,7 +1068,7 @@
     "year": "1928",
     "chapterCount": 4,
     "paragraphCount": 208,
-    "charCount": 69019
+    "charCount": 69011
   },
   {
     "slug": "dolls-house",
@@ -1095,7 +1095,7 @@
     "year": "June 1, 1993",
     "chapterCount": 1,
     "paragraphCount": 143,
-    "charCount": 51014
+    "charCount": 51010
   },
   {
     "slug": "walden",
@@ -1311,7 +1311,7 @@
     "year": "1909",
     "chapterCount": 46,
     "paragraphCount": 3100,
-    "charCount": 762672
+    "charCount": 762652
   },
   {
     "slug": "call-of-the-wild",
@@ -1337,8 +1337,8 @@
     "author": "Jack London",
     "year": "1904",
     "chapterCount": 39,
-    "paragraphCount": 2596,
-    "charCount": 568656
+    "paragraphCount": 2595,
+    "charCount": 568534
   },
   {
     "slug": "star-rover",
@@ -1374,7 +1374,7 @@
     "year": "1916",
     "chapterCount": 5,
     "paragraphCount": 2506,
-    "charCount": 456827
+    "charCount": 456776
   },
   {
     "slug": "dubliners",
@@ -1418,8 +1418,8 @@
     "author": "Jane Austen",
     "year": null,
     "chapterCount": 31,
-    "paragraphCount": 1593,
-    "charCount": 429002
+    "paragraphCount": 1591,
+    "charCount": 428575
   },
   {
     "slug": "persuasion",
@@ -1436,8 +1436,8 @@
     "author": "Jane Austen",
     "year": "June 1, 1998",
     "chapterCount": 61,
-    "paragraphCount": 2957,
-    "charCount": 684825
+    "paragraphCount": 2708,
+    "charCount": 679413
   },
   {
     "slug": "sense-and-sensibility",
@@ -1491,7 +1491,7 @@
     "year": "1915",
     "chapterCount": 10,
     "paragraphCount": 846,
-    "charCount": 211395
+    "charCount": 211393
   },
   {
     "slug": "paradise-lost",
@@ -1554,7 +1554,7 @@
     "year": null,
     "chapterCount": 13,
     "paragraphCount": 2153,
-    "charCount": 512809
+    "charCount": 512787
   },
   {
     "slug": "typhoon",
@@ -1616,8 +1616,8 @@
     "author": "Jules Verne",
     "year": "September 1, 1994",
     "chapterCount": 48,
-    "paragraphCount": 2798,
-    "charCount": 587724
+    "paragraphCount": 2786,
+    "charCount": 587127
   },
   {
     "slug": "the-prophet",
@@ -1689,7 +1689,7 @@
     "year": "June 27, 2008",
     "chapterCount": 38,
     "paragraphCount": 2236,
-    "charCount": 552504
+    "charCount": 552500
   },
   {
     "slug": "tristram-shandy",
@@ -1725,7 +1725,7 @@
     "year": "June 27, 2008",
     "chapterCount": 12,
     "paragraphCount": 850,
-    "charCount": 140899
+    "charCount": 140895
   },
   {
     "slug": "through-the-looking-glass",
@@ -1733,8 +1733,8 @@
     "author": "Lewis Carroll",
     "year": null,
     "chapterCount": 13,
-    "paragraphCount": 1005,
-    "charCount": 159581
+    "paragraphCount": 1004,
+    "charCount": 159549
   },
   {
     "slug": "little-women",
@@ -1904,8 +1904,8 @@
     "author": "Nathaniel Hawthorne",
     "year": null,
     "chapterCount": 25,
-    "paragraphCount": 1586,
-    "charCount": 479733
+    "paragraphCount": 1515,
+    "charCount": 477959
   },
   {
     "slug": "the-prince",
@@ -1968,7 +1968,7 @@
     "year": "October 1, 1994",
     "chapterCount": 20,
     "paragraphCount": 1868,
-    "charCount": 423015
+    "charCount": 423007
   },
   {
     "slug": "metamorphoses",
@@ -2067,7 +2067,7 @@
     "year": "May 1, 2000",
     "chapterCount": 10,
     "paragraphCount": 1495,
-    "charCount": 290865
+    "charCount": 290847
   },
   {
     "slug": "just-so-stories",
@@ -2085,7 +2085,7 @@
     "year": null,
     "chapterCount": 15,
     "paragraphCount": 2949,
-    "charCount": 570527
+    "charCount": 570482
   },
   {
     "slug": "the-jungle-book",
@@ -2283,7 +2283,7 @@
     "year": "1919",
     "chapterCount": 58,
     "paragraphCount": 2142,
-    "charCount": 399199
+    "charCount": 399181
   },
   {
     "slug": "ivanhoe",

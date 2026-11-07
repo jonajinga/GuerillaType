@@ -9,7 +9,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { loadD3 } from "../stats/d3-loader.js";
 import { toast } from "../util/dom.js";
 import { Analytics } from "../analytics.js";
-import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
 
 const WORDS = [
@@ -324,9 +324,5 @@ document.querySelectorAll(".game-mode-switch__btn").forEach((b) => {
 loadD3().then((m) => {
   if (m) { d3 = m; svgSel = d3.select("#race-svg"); paintTrack(); }
 });
-setSoundPrefs({
-  theme: (profile.preferences && profile.preferences.soundTheme) || "off",
-  volume: (profile.preferences && profile.preferences.soundVolume) || 0.5,
-  haptics: !!(profile.preferences && profile.preferences.haptics),
-});
+setSoundPrefs(soundPrefsOf(profile.preferences));
 paintStats();

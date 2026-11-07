@@ -11,13 +11,13 @@ import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MI
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
-import { fingerForKey } from "../engine/layouts.js";
+import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
-import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
@@ -26,11 +26,16 @@ import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-tex
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask } from "../share/codec.js";
-import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun } from "../engine/test-rules.js";
+import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount } from "../engine/test-rules.js";
+import { makeSet, activeIds, cleanOn, modifierById, decodeMods, encodeMods, modsNote, noteForCode, modWords, changesWords, makesNewWords, withoutLetter, layoutFor } from "../engine/modifiers.js";
+import { isBlocked } from "../engine/wordfilter.js";
+import { profileMods, knownIds, writeWholeSet } from "../util/mods-pref.js";
+import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButton } from "./practice-mods.js";
 
 /* ── What a run needs only once it has ended ─────────────────────────
    Loaded after the first text is drawn, not before it: a phone used to
@@ -191,7 +196,10 @@ function _practiceVolumeBucket(sessions) {
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
+import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
+import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
+import { writePreference } from "../util/pref-write.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -319,7 +327,19 @@ function applyLookPrefs() {
   if (look) stage.setAttribute("data-look", look);
   else stage.removeAttribute("data-look");
   if (prefs.colorfulWords === true) paintColorful();
+  /* The cursor's look (util/cursor-look.js): the same tokens and colors
+     the inline script put on the stage before the first paint, worked
+     out again whenever the theme or a picture changes the colors. */
+  const cursor = cursorLook(prefs, settings);
+  applyCursorLook(stage, cursor);
+  if (!cursorWatch && needsInks(cursor)) cursorWatch = watchCursorInks(stage, () => cursorLook(prefs, settings));
+  /* Finished words (engine/word-effects.js): its name on the stage, for
+     CSS. The test's own renderer is told by quickChanged. */
+  const fx = wordEffectOf(prefs.wordEffect);
+  if (fx === "keep") stage.removeAttribute("data-word-fx");
+  else stage.setAttribute("data-word-fx", fx);
 }
+let cursorWatch = null;
 applyLookPrefs();
 /* Colorful words: the accent, or as near to it as reads at 4.5:1 on
    the page and on the current word's band (util/text-look.js), worked
@@ -440,8 +460,11 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const e = engine;
     const timed = (e.mode === "time" || e.mode === "tape" || e.timed) && e.duration;
     setBar("time", timed ? ms / e.duration : (e.targetArr && e.targetArr.length ? e.cursor / e.targetArr.length : 0));
-    setBar("wpm", wpm / barScaleWpm);
-    setBar("acc", (Number(accuracy) || 0) / 100);
+    /* The numbers as the readouts show them, which refresh by word, line
+       or page (Settings), so a bar never runs ahead of its number. */
+    const shown = e.shown || { wpm, acc: accuracy };
+    setBar("wpm", shown.wpm / barScaleWpm);
+    setBar("acc", (Number(shown.acc) || 0) / 100);
   }
   const warnAt = Number(prefs.timeWarning) || 0;
   if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
@@ -517,6 +540,14 @@ const startMode = fromUrl ? params.get("mode") : ((remembered && remembered.m) |
    stores its choice and drops the address's for it (ttToggleDecor). */
 const flagParam = (k) => { const v = params.get(k); return v === "1" ? true : v === "0" ? false : null; };
 const urlExtras = { punctuation: flagParam("punctuation"), numbers: flagParam("numbers") };
+/* Test modifiers named in the address (?mods=backward.mirror), for this
+   visit only, as the extras are: an address opens that test and stores
+   nothing until the person changes a modifier, and then the address's
+   set becomes theirs (pages/practice-mods.js, adopt). An address that
+   names none that this page knows (?mods=none) opens with none. Without
+   ?mods, the visitor's own (engine/modifiers.js; util/mods-pref.js). */
+let urlMods = params.has("mods") ? (decodeMods(params.get("mods"), knownIds(), profileMods()) || makeSet([])) : null;
+function modsNow() { return urlMods || profileMods(); }
 const state = {
   mode: publicParam(startMode) || "time",
   duration: parseInt((fromUrl ? params.get("duration") : remembered && remembered.d) || "30", 10) || 30,
@@ -554,6 +585,28 @@ const state = {
    paint draws it (writeFirstTest). An old ?mode=tape address is a timed
    test on tape, and ?mode=tape-zen is zen on tape, for as long as the
    page is open; the runs are recorded as what they are, time and zen. */
+/* A word list held back until it has a source that passes the bar
+   (notes/wordlist-sources.md, lib/wordlist-registry.js): its file is not
+   published, so a saved setting or an address that still names it gets
+   English 1k instead. The profile's choice moves to English 1k, and a
+   note says so once per list; history and personal bests set on the old
+   list are kept. The names come from typing-shell.njk. */
+const HELD_BACK = (() => {
+  try { return JSON.parse(document.getElementById("tt-held-back-lists").textContent || "{}"); } catch { return {}; }
+})();
+const HELD_BACK_NOTED = "tt:held-back-noted";
+if (Object.prototype.hasOwnProperty.call(HELD_BACK, state.language)) {
+  const was = state.language;
+  state.language = "en-1k";
+  if (settings.language === was) updateActive((p) => { p.settings = p.settings || {}; p.settings.language = "en-1k"; return p; });
+  let noted = [];
+  try { noted = JSON.parse(localStorage.getItem(HELD_BACK_NOTED) || "[]"); } catch {}
+  if (!Array.isArray(noted)) noted = [];
+  if (!noted.includes(was)) {
+    setTimeout(() => toast(`${HELD_BACK[was]} is held back until it has a better source, so this test uses English 1k. Your history and personal bests are kept.`), 0);
+    try { localStorage.setItem(HELD_BACK_NOTED, JSON.stringify([...noted, was])); } catch {}
+  }
+}
 const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
 let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
 if (state.mode === "tape") state.mode = "time";
@@ -632,7 +685,10 @@ async function loadWordlist(id) {
   if (wordlistCache[id]) return wordlistCache[id];
   const res = await fetch(`/data/words/${id}.json`, { cache: "default" });
   if (!res.ok) throw new Error(`Failed to load wordlist ${id}`);
-  const list = await res.json();
+  // A list under ShareAlike carries its licence beside the words:
+  // { licence, ..., words } (lib/word-sources.js).
+  const json = await res.json();
+  const list = Array.isArray(json) ? json : (json && Array.isArray(json.words) ? json.words : []);
   wordlistCache[id] = list;
   return list;
 }
@@ -760,7 +816,21 @@ function runConfig() {
     splitAt: 0,
   }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
-  out.freedom = settings.freedom !== false && out.stopOnError !== "letter";
+  /* testConfig reads an old "Allow forward typing past errors" turned
+     off as "letter", fresh from the profile (this page's own copy of
+     the settings is read once, at load). */
+  out.freedom = out.stopOnError !== "letter";
+  /* The rule level counts every assist that is switched on
+     (engine/test-rules.js), as it counts Space skips words under strict
+     space. */
+  out.rule = ruleWord(out);
+  /* Stop on error, Letter: the cursor waits for the right key. Neither
+     assist that would carry it past a wrong letter acts, Forgive
+     errors' dropped letter nor Space skips words' jump, as Word refuses
+     both at the space (typing-engine.js, _spaceBlocked). Turned off
+     here, not in the engine, so the run's share mask says what the
+     engine did and a replay of it agrees. */
+  if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
   return out;
@@ -778,16 +848,42 @@ let modelBeforeRun = null;
    or all of it. Only when the page has just opened this text, or moved
    to it: Restart and Repeat on the same text start it from the top. */
 let lastSpotKey = null;
+/* Type from here (the reader, src/read.njk, and Read on this page; the
+   owner's request of 2 November 2026): a spot a person chose, used once
+   by the text whose key it names, ahead of any saved spot, and saved as
+   that text's spot. From the address (&at=) for the text the address
+   opens, or set by Read (typeFromSpot, below) for the text it is
+   switching back to. The early script in typing-shell.njk cuts the
+   address's text at the same spot, so the first paint is this text. */
+let startAt = (() => {
+  const at = parseInt(params.get("at"), 10);
+  if (!(at > 0)) return null;
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") });
+  return key ? { key, at } : null;
+})();
+function dropAtParam() {
+  if (!params.has("at")) return;
+  params.delete("at");
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("at");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch {}
+}
 function resumeAt(key, full) {
   state._spotKey = key;
+  state._spotFull = full;
   state._spotFullLen = targetLength(full);
   state._resumeFrom = 0;
   if (!key) return full;
   const fresh = key !== lastSpotKey;
   lastSpotKey = key;
-  if (!fresh) return full;
-  const spot = readSpot(key, state._spotFullLen);
+  const chosen = startAt && startAt.key === key ? startAt : null;
+  startAt = null;
+  if (!chosen && !fresh) return full;
+  const spot = chosen ? { offset: chosen.at } : readSpot(key, state._spotFullLen);
   const cut = spot ? sliceTarget(full, spot.offset) : null;
+  if (chosen) dropAtParam();
   if (!cut) return full;
   state._resumeFrom = cut.offset;
   if (Array.isArray(state._pageParaIds) && Array.isArray(state._pageParaEnds) && state._pageParaIds.length === state._pageParaEnds.length) {
@@ -795,7 +891,12 @@ function resumeAt(key, full) {
     state._pageParaEnds = state._pageParaEnds.slice(cut.skip).map((e) => e - cut.offset);
   }
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
-  setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  if (chosen) {
+    saveSpot(key, cut.offset, state._spotFullLen);
+    setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  } else {
+    setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  }
   return cut.target;
 }
 
@@ -844,6 +945,7 @@ async function buildText() {
      stops (engine/resume-spot.js). Set below for a book page or
      paragraph and a poem or parable by its id; null for the rest. */
   state._spotKey = null;
+  state._spotFull = null;
   state._spotFullLen = 0;
   state._resumeFrom = 0;
   state._spotSaved = 0;
@@ -853,6 +955,15 @@ async function buildText() {
   if (state._repeatTarget != null) {
     const again = state._repeatTarget;
     state._repeatTarget = null;
+    /* The same words keep the modifiers that made them; a change of view
+       or layout made since (the Modifiers dialog, before the run began)
+       applies to them. */
+    {
+      const madeBy = (state._mods || []).filter((id) => (modifierById(id) || {}).kind === "words");
+      state._modSet = modsNow();
+      const now = plainTest() ? activeIds(state._modSet, state.mode).filter((id) => (modifierById(id) || {}).kind !== "words") : [];
+      state._mods = cleanOn([...madeBy, ...now]);
+    }
     /* Repeat (ttRepeat) makes this run the same words again, which sets
        no best (engine/test-rules.js). A change of display (tape) keeps
        the words of a run not yet begun, and whatever that run was. */
@@ -863,6 +974,11 @@ async function buildText() {
   /* A fresh text: not a repeat, and not word practice until the branch
      below says so. */
   state._isRepeat = false;
+  /* The test modifiers this run is typed under (engine/modifiers.js):
+     those in force that change a test of this mode, and only for a
+     test from the mode bar. A Repeat, above, keeps the run's. */
+  state._modSet = modsNow();
+  state._mods = plainTest() ? activeIds(state._modSet, state.mode) : [];
   state._repeatAsked = false;
   state._wordPractice = false;
   /* The extras this text was drawn with ("p", "n", "pn" or ""), kept
@@ -899,6 +1015,7 @@ async function buildText() {
   if (state._oneShotText) {
     const text = state._oneShotText;
     state._oneShotText = null;
+    state._mods = [];
     /* Practice, though it runs as a word test: its words are the ones
        this person just missed, so it sets no test best. */
     state._wordPractice = true;
@@ -1304,7 +1421,15 @@ async function buildText() {
         state._customMeta = (item && item.meta) || null;
       } else {
         state._book = await loadLibraryBook(state.bookSlug, state.bookCh);
-        if (!state._book) return "Book not found.";
+        /* No such book in the library: a mistyped address, or a book
+           held back until its text is clean (src/_data/bookDrafts.js),
+           whose files are not on the site. The way back and the end of
+           the run then lead to the library, not to the book's page,
+           which does not exist. */
+        if (!state._book) {
+          state._bookMissing = true;
+          return "There is no book at this address in the library. Choose one on the /library/ page.";
+        }
       }
     }
     const book = state._book;
@@ -1407,12 +1532,21 @@ async function buildText() {
     const x = extrasNow();
     const fits = first.mode === state.mode && first.lang === state.language
       && (state.mode !== "words" || first.n === state.words)
-      && (state.mode === "zen" || (!x.punctuation && !x.numbers));
+      && (state.mode === "zen" || (!x.punctuation && !x.numbers))
+      && !changesWords(state._mods);
     if (fits && typeof first.text === "string" && first.text) {
       loadWordlist(state.language).catch(() => {});
       adoptedFirst = true;
       return first.text;
     }
+  }
+  /* Modifiers that change the words: the same draw, through them
+     (modText, below). */
+  if (changesWords(state._mods)) {
+    await loadModPools(state._modSet, state._mods);
+    if (state.mode === "time" || state.mode === "words") state._extras = extrasCode(extrasNow());
+    if (state.mode === "adaptive") return modText(60, modPicker());
+    return modText(state.mode === "words" ? state.words : state.mode === "zen" ? 50 : 80);
   }
   const list = await loadWordlist(state.language);
   if (state.mode === "adaptive") {
@@ -1427,6 +1561,64 @@ async function buildText() {
   // Time mode (on tape too, which is only a way of showing it): a long
   // stream that the engine extends as the cursor nears its end.
   return decorated(testText(list, 80));
+}
+
+/* ── Test modifiers: the words (engine/modifiers.js) ───────────────
+   The lists a run's words come from, loaded once for its setup: the
+   word list in the bar, or each list of a mix; with a letter held back,
+   without the words that use it (unless that leaves too few to make a
+   test of, when the list stays whole). When a modifier makes words a
+   list never had (backward, made-up words), the word filter reads each
+   one in its list's language, and the other languages' filter lists
+   (engine/wordfilter-langs.js) are fetched for that, and only then. */
+let modPools = null;
+const filterSets = {};
+const NO_WORDS = new Set();
+const langCode = (id) => { const m = /^([a-z]{2})-/.exec(id || ""); return m && m[1] !== "en" ? m[1] : null; };
+async function loadModPools(set, ids) {
+  const listIds = ids.includes("mixed") ? set.lists : [state.language];
+  const key = JSON.stringify([listIds, ids.includes("noLetter") ? set.letter : ""]);
+  if (modPools && modPools.key === key) return modPools.pools;
+  const pools = [];
+  for (const id of listIds) {
+    try {
+      let words = await loadWordlist(id);
+      if (ids.includes("noLetter")) {
+        const left = withoutLetter(words, set.letter);
+        if (left.length >= 5) words = left;
+      }
+      pools.push({ id, words });
+    } catch (err) { console.warn("[modifiers] list", id, err); }
+  }
+  if (!pools.length) pools.push({ id: state.language, words: await loadWordlist(state.language) });
+  const codes = [...new Set(pools.map((p) => langCode(p.id)).filter((c) => c && !filterSets[c]))];
+  if (codes.length && makesNewWords(ids)) {
+    try {
+      const m = await import("../engine/wordfilter-langs.js");
+      for (const c of codes) filterSets[c] = m.BLOCKED_BY_LANG[c] || NO_WORDS;
+    } catch (err) { console.warn("[modifiers] filter", err); }
+  }
+  modPools = { key, pools };
+  return pools;
+}
+/* The word filter, in the language of the list a word came from. */
+function modBlocked(word, listId) {
+  const c = langCode(listId);
+  return c ? isBlocked(word, filterSets[c] || NO_WORDS) : isBlocked(word);
+}
+/* `n` words through the run's modifiers, with the extras of a timed or
+   word test between the two halves (modWords). `base` draws the plain
+   words for adaptive practice. */
+function modText(n, base = null) {
+  const pools = (modPools && modPools.pools) || [];
+  const extras = state.mode === "time" || state.mode === "words" ? extrasNow() : {};
+  return modWords(n, state._mods || [], { pools, base, extras, blocked: modBlocked, locale: runLocale() }).words.join(" ");
+}
+/* Adaptive practice's own draw, from the run's first list. */
+function modPicker() {
+  const pools = (modPools && modPools.pools) || [];
+  const words = pools.length ? pools[0].words : [];
+  return (n) => buildPicker(words, model).next(n).split(" ");
 }
 
 /* This run's own keys: for each expected character, how often it came
@@ -1484,6 +1676,12 @@ function startEngine(target) {
      a way of showing a timed test, a word test or zen. CSS lays it out
      (.tt-text--tape); the renderer slides it. */
   textEl.classList.toggle("tt-text--tape", tapeOn());
+  /* The view of the run's test modifiers (pages/practice-mods.js), and
+     its layout when layout cycling is on: both before the engine draws
+     and measures the words. */
+  const modIds = state._mods || [];
+  paintView(textEl, modIds, state._modSet || makeSet([]));
+  startCycle(modIds);
   // Tag the typing surface with the literary kind so kind-specific
   // styling (e.g. a centered, italic moral on parables) can target
   // just the last .tt-paragraph block via CSS.
@@ -1527,6 +1725,7 @@ function startEngine(target) {
     // engine has finished updating the cursor.
     requestAnimationFrame(() => {
       if (!engine || !engine.targetArr) return;
+      if (cycle) cycleStep();
       const nextCh = engine.targetArr[engine.cursor] || null;
       highlightChar(nextCh);
       vkbdNext(nextCh);
@@ -1536,6 +1735,7 @@ function startEngine(target) {
   const adaptiveStream = state.mode === "adaptive" || state.mode === "zen" ? {
     onChar: onCharShared,
     nextWords: (n) => {
+      if (changesWords(state._mods)) return modText(n, modPicker());
       const list = wordlistCache[state.language];
       if (!list) return null;
       const picker = buildPicker(list, model);
@@ -1548,6 +1748,7 @@ function startEngine(target) {
        punctuation and numbers if they are on. */
     onChar: onCharShared,
     nextWords: (n) => {
+      if (changesWords(state._mods)) return modText(n);
       const list = wordlistCache[state.language];
       if (list) return decorated(testText(list, n));
       // The list still on its way (a fast start on a slow connection):
@@ -1574,7 +1775,7 @@ function startEngine(target) {
   modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
   /* The rule level this run is typed under (engine/test-rules.js):
      part of its setup, and of the key its best is kept under. */
-  state._runRule = ruleWord(rc);
+  state._runRule = rc.rule || ruleWord(rc);
   /* What kind of run it is, for the card of one that fails, and the
      rule word in the bar, now that the run is known (a challenge, or
      Practice my mistakes, is only known once its text is). */
@@ -1609,7 +1810,10 @@ function startEngine(target) {
     indicateTypos: rc.indicateTypos,
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
-    markWord: (profile.preferences || {}).highlightWord === true,
+    markWord: (profile.preferences || {}).highlightWord === true || needsWordMarks(modIds),
+    /* Settings > Live numbers > Update speed and accuracy every: word,
+       line or page. Read fresh, as each run starts. */
+    reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
@@ -1617,6 +1821,13 @@ function startEngine(target) {
     /* A function: read at the keypress, so the choice follows Settings. */
     quickRestart: () => testConfig(getActive() || profile).quickRestart,
     caret: settings.caret || "line",
+    /* Settings > Look > Cursor: the next letter's color, a mistake shown
+       in the cursor, the trail and the tape stop. Read fresh at each
+       boot, like the shape above, so a change in Settings applies to
+       the next test. */
+    cursor: rendererCursor(cursorLook((getActive() || profile).preferences, (getActive() || profile).settings)),
+    /* Settings > How the text looks > Finished words. */
+    wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
     spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
     // Read fresh so the Settings switch applies on the next boot without a reload.
@@ -1673,7 +1884,7 @@ function startEngine(target) {
     const repeatWpm = state._repeatPaceWpm || 0;
     state._repeatPaceWpm = 0;
     if (repeatWpm > 0 && pacePrefs.paceRepeat === true) paceWpm = Math.max(1, Math.round(repeatWpm));
-    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm);
+    if (paceWpm > 0 && engine.renderer) paceCaret = new PaceCaret(engine, paceWpm, cursorLook(pacePrefs, paceProfile.settings).pace);
     window.__ttPaceCaret = paceCaret;
   }
   /* What else depends on the runs recorded so far, read fresh for the
@@ -1712,6 +1923,8 @@ function startEngine(target) {
   adoptedFirst = false;
   hintEl.textContent = "";
   hintEl.dataset.state = "ready";
+  /* Memory: the words show for a few seconds, then hide. */
+  state._memorySecs = modIds.includes("memory") ? startMemory(textEl, wordCount(target)) : 0;
 
   // Each startEngine() reassigns this so the global Stop listener
   // (bound once below at module load) always finds the current
@@ -1758,20 +1971,24 @@ function startEngine(target) {
   // Live aids — driven by per-profile preferences. Re-read profile
   // fresh each start so toggles made in Settings (potentially in a
   // different tab) apply on next session boot. URL param ?vkbd=1
-  // forces the mobile keyboard on even if the preference is off,
+  // turns the typing keyboard on even if the preference is off,
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const forceVkbd = params.get("vkbd") === "1";
-  if (prefs.showVirtualKeyboard) {
-    mountLiveKeyboard(state.layout || "qwerty");
+  const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+  // target may be a string or paragraph array — derive first char.
+  const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+  /* The typing keyboard takes the drawing's place: it marks the next
+     key itself, and two keyboards would only push the text up. */
+  if (prefs.showVirtualKeyboard && !typingKb) {
+    /* Its shape, labels and key count (Settings > Keyboard). */
+    const look = keyboardLook(prefs);
+    mountLiveKeyboard(runLayout(), look);
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
-    rememberKeyboardBox(state.layout || "qwerty");
-    // target may be a string or paragraph array — derive first char.
-    const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+    rememberKeyboardBox(boxKey(runLayout(), look));
     highlightChar(firstCh || null);
   } else {
     showLiveKeyboard(false);
@@ -1783,18 +2000,47 @@ function startEngine(target) {
     showLiveTicker(false);
   }
 
-  // Mobile tap-to-type keyboard. Defaults OFF -- mobile users have
-  // a native soft keyboard already and the on-page tap-to-type
-  // visual is opt-in. Settings -> Mobile keyboard turns it on.
-  // forceVkbd via ?vkbd=1 bypasses the preference for testing.
-  const mobileKbdEnabled = prefs.mobileKeyboard === true;
-  if (mobileKbdEnabled || forceVkbd) {
-    mountVirtualKeyboard();
-    const firstCh2 = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
-    if (firstCh2) vkbdNext(firstCh2);
+  /* The typing keyboard (Settings > Keyboard > This device): the site's
+     own keyboard, in the chosen layout, typed by touch in place of the
+     device's. Off by default everywhere, a computer included. Its keys
+     cover every character the text can ask for: this text's, and for a
+     word list the whole list's, since a timed test draws more words. */
+  if (typingKb) {
+    const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+    /* Mixed languages (engine/modifiers.js) draw from every list in the
+       mix, so the keys cover each of them. */
+    const lists = modIds.includes("mixed") && state._modSet && state._modSet.lists.length ? state._modSet.lists : [state.language];
+    typingKbOpts = {
+      needed: text + lists.map(listChars).join(""),
+      lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
+      onClose: () => {
+        typingKbOpts = null;
+        writePreference("mobileKeyboard", false);
+        Object.assign(prefs, { mobileKeyboard: false });
+        writeFirstTest();
+        toast("Typing with your own keyboard. Settings, or On-screen keyboard in More, brings this one back.");
+      },
+    };
+    /* In the run's layout, which layout cycling moves on (cycleStep). */
+    mountVirtualKeyboard({ ...typingKbOpts, layout: runLayout() });
+    if (firstCh) vkbdNext(firstCh);
   } else {
+    typingKbOpts = null;
     unmountVirtualKeyboard();
   }
+}
+
+/* What the typing keyboard was last mounted with, while it is up, so
+   layout cycling can draw it again in the next layout. */
+let typingKbOpts = null;
+
+/* Every character of a word list already loaded, for the typing
+   keyboard. Kept per list. */
+const listCharCache = {};
+function listChars(id) {
+  if (!id || !Array.isArray(wordlistCache[id])) return "";
+  if (listCharCache[id] == null) listCharCache[id] = Array.from(new Set(Array.from(wordlistCache[id].join("")))).join("");
+  return listCharCache[id];
 }
 
 /* For a run too short to count: which of the two it fell short of. */
@@ -1872,6 +2118,12 @@ function handleFinish(result) {
     });
     return;
   }
+  /* Where this run stopped in the whole text, for Read (below): the
+     start of the text when it was typed to the end. */
+  {
+    const reached = Number(result.endCursor) || 0;
+    state._afterRunAt = reached >= (Number(result.targetLen) || 0) ? 0 : (state._resumeFrom || 0) + reached;
+  }
   /* Where this run stopped, for coming back to it; a run typed to the
      end clears the spot. Before anything that may end here: a run too short to
      count, or failed, still moved the cursor. */
@@ -1885,10 +2137,19 @@ function handleFinish(result) {
   /* The speed a Repeat races, when that is turned on: this try's,
      failed or not, since Repeat is offered either way. */
   state._lastRunWpm = Number(result.wpm) || 0;
+  /* The run's test modifiers, as their code (engine/modifiers.js): kept
+     with the run, named on its card and in history, and the reason it
+     sets no best (engine/test-rules.js, "modified"). With layout
+     cycling the run is filed under the layout it began in, and with
+     mixed languages under the first list of the mix. */
+  const modIds = state._mods || [];
+  result.mods = modIds.length ? encodeMods(state._modSet, modIds) : "";
   if (result.failed) { handleFailed(result); return; }
   if (srReader) srReader.finish(result);
   result.lang = state.language;
   result.layout = state.layout;
+  if (cycle) result.layout = cycle.first;
+  if (modIds.includes("mixed") && state._modSet && state._modSet.lists.length) result.lang = state._modSet.lists[0];
   const wpm = Math.round(result.wpm || 0);
   const acc = Math.round(result.accuracy || 0);
   const stopped = !!(engine && engine._stopped);
@@ -2658,6 +2919,7 @@ function renderBackLink() {
   else if (from === "parable") { place = "parables"; href = "/parables/"; }
   else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
   else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
   else if (state.bookSlug) {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     /* The book by name once it is known, so the page says which book
@@ -2843,17 +3105,39 @@ function captionParts() {
   return [];
 }
 
+/* The run's test modifiers, under the text: what they are, the layout
+   in use when layout cycling is on, and when Memory hides the words.
+   The text's input is described by the caption, so a screen reader
+   hears this before the run starts. */
+function modsCaption() {
+  const ids = state._mods || [];
+  if (!ids.length) return "";
+  const note = modsNote(state._modSet, ids);
+  const parts = [`${note.charAt(0).toUpperCase()}${note.slice(1)}.`];
+  if (cycle) parts.push(`Layout: ${layoutName(cycle.layout)}.`);
+  if (state._memorySecs) parts.push(`The words hide ${state._memorySecs} seconds after they appear.`);
+  return parts.join(" ");
+}
 function renderCaption() {
   const cap = document.getElementById("tt-caption");
   if (!cap) return;
-  const html = captionParts().filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
+  const parts = captionParts();
+  const mods = modsCaption();
+  if (mods) parts.push(["tt-mods-note", htmlEscape(mods)]);
+  const html = parts.filter((p) => p && p[1]).map(([cls, h]) => `<span class="${cls}">${h}</span>`).join("");
   cap.innerHTML = html;
   cap.hidden = !html;
 }
 
 /* The test on the page, in words: the page's heading and title, and
-   what a screen reader says when it starts. */
+   what a screen reader says when it starts; with its test modifiers
+   when it has any ("Timed test, 30 seconds, with backward, mirrored"). */
 function testLabel() {
+  const name = testLabelPlain();
+  const note = (state._mods || []).length ? modsNote(state._modSet, state._mods) : "";
+  return note ? `${name}, ${note}` : name;
+}
+function testLabelPlain() {
   const span = (sec) => (sec >= 60 && sec % 60 === 0 ? `${sec / 60} ${sec === 60 ? "minute" : "minutes"}` : `${sec} seconds`);
   if (state.lessonId != null && state._lesson) return `Lesson ${lessonNumber()}: ${state._lesson.title}`;
   if (activeChallenge) return `Challenge: ${activeChallenge.name}`;
@@ -3231,7 +3515,7 @@ function renderResults(r) {
      one does not count. */
   const shareBtn = r.failed ? "" : wrap(ICONS.share, "Share", { attrs: `id="tt-share" type="button" data-share data-share-kind="result" data-share-surface="result"` }, "Share this result. A run of a public text may get a short link, which keeps the run on this site for a year. A text of your own never reaches this site.");
   const restartAttrs = `type="button" onclick="window.ttRestart && window.ttRestart()"`;
-  if (state.bookSlug) {
+  if (state.bookSlug && !state._bookMissing) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
@@ -3488,6 +3772,12 @@ function renderResults(r) {
    is, with the rules when they are not standard. A list is named as
    the word list picker names it. */
 function setupLineFor(r) {
+  const line = setupLinePlain(r);
+  /* "with backward, mirrored": the run's test modifiers. */
+  const note = typeof r.mods === "string" && r.mods ? noteForCode(r.mods) : "";
+  return note ? `${line} · ${note}` : line;
+}
+function setupLinePlain(r) {
   const rule = r.rule && r.rule !== "standard" ? r.rule : "";
   const listName = (id) => {
     let opt = null;
@@ -3733,6 +4023,13 @@ function layoutInputOptions() {
     // text on screen actually comes from that list.
     locale: runLocale(),
   };
+  /* Layout cycling types through each layout's key map whatever the
+     computer's own layout is, so it always emulates, and asks which
+     layout at each key (cycle, below). */
+  if (cycle) {
+    out.emulateKey = createEmulator({ getLayoutId: () => runLayout(), isEnabled: () => true }).translate;
+    return out;
+  }
   if (fresh.layoutEmulate) {
     out.emulateKey = createEmulator({ getLayoutId: () => layoutId, isEnabled: () => true }).translate;
     return out;
@@ -3749,6 +4046,52 @@ function layoutInputOptions() {
     });
   }
   return out;
+}
+
+/* ── Layout cycling (engine/modifiers.js) ──────────────────────────
+   The layout a run starts in, and, when it moves on every few words,
+   the layout of the word the cursor has reached. The emulator, the
+   on-screen keyboard and the caption under the text read runLayout().
+   Once a run, each new run takes the next layout in the list. */
+let cycle = null;
+let cycleRuns = 0;
+const layoutName = (id) => (LAYOUT_LIST.find((l) => l.id === id) || {}).name || id;
+function runLayout() { return (cycle && cycle.layout) || state.layout || "qwerty"; }
+function startCycle(ids) {
+  if (!ids.includes("layouts")) { cycle = null; return; }
+  const set = state._modSet || makeSet([]);
+  const run = cycleRuns++;
+  const layout = layoutFor(set, 0, run) || state.layout || "qwerty";
+  cycle = { set, run, words: 0, at: 0, layout, first: layout };
+}
+/* After a key: count the words the cursor has moved past (only ever
+   forward), and move on to the next layout when it is time. */
+function cycleStep() {
+  if (!cycle || !cycle.set.every || !engine) return;
+  const cur = Number(engine.cursor) || 0;
+  if (cur <= cycle.at) return;
+  const arr = engine.targetArr || [];
+  for (let i = cycle.at; i < cur && i < arr.length; i++) if (arr[i] === " ") cycle.words++;
+  cycle.at = cur;
+  const next = layoutFor(cycle.set, cycle.words, cycle.run);
+  if (!next || next === cycle.layout) return;
+  cycle.layout = next;
+  const pr = ((getActive() || profile).preferences) || {};
+  /* The typing keyboard, when it is up, takes the drawing's place
+     (startEngine); either one is drawn again in the next layout, the
+     drawing in its own shape, labels and keys. */
+  if (typingKbOpts) {
+    mountVirtualKeyboard({ ...typingKbOpts, layout: next });
+    const ch = engine.targetArr ? engine.targetArr[engine.cursor] : null;
+    if (ch) vkbdNext(ch);
+  } else if (pr.showVirtualKeyboard) {
+    mountLiveKeyboard(next, keyboardLook(pr));
+    setKeyboardMode(pr.keyboardMode);
+    setKeyboardSize(pr.keyboardSize);
+    showLiveKeyboard(true);
+  }
+  renderCaption();
+  if (srReader) srReader.describe(`Layout now ${layoutName(next)}.`);
 }
 
 /* The word-list picker in the practice bar (typing-shell.njk). One
@@ -3779,6 +4122,8 @@ function syncListCredit(sel) {
   const href = opt && opt.dataset.credit;
   const on = WORD_STREAM_MODES.has(state.mode) && !!href;
   credit.hidden = !on;
+  const kind = (opt && opt.dataset.creditKind) || "tatoeba";
+  credit.querySelectorAll("[data-credit-kind]").forEach((el) => { el.hidden = el.dataset.creditKind !== kind; });
   const more = document.getElementById("tt-list-credit-more");
   if (on && more) more.setAttribute("href", href);
 }
@@ -3848,11 +4193,17 @@ function writeFirstTest() {
   const r = remembered || { m: "time", d: 30 };
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
+  /* tk: the typing keyboard is on, so the first paint keeps the
+     device's own keyboard closed from the first tap. */
+  if (pr.mobileKeyboard === true) out.tk = 1;
   /* v, a, z, r, h, b: how the text, the readouts, the keyboard and the
      bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
   Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  /* c, x, xc, tm: the cursor's shape, look, own color and tape stop
+     (util/cursor-look.js). */
+  Object.assign(out, firstPaintCursor(pr, set));
   /* u: the rule level of a test when it is not standard, so the first
      paint names it in the bar (typing-shell.njk) rather than "standard"
      for a moment; uz: the same for zen and adaptive, where difficulty
@@ -3863,27 +4214,33 @@ function writeFirstTest() {
   if (rule !== "standard") out.u = rule;
   const ruleZen = ruleNow("zen");
   if (ruleZen !== "standard") out.uz = ruleZen;
+  /* mo: test modifiers are on, so the first paint leaves the words to
+     this module, which draws them through the modifiers. (Not x, which
+     is the cursor's look.) */
+  if (profileMods(p).on.length) out.mo = 1;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === (set.layout || "qwerty")) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(set.layout || "qwerty", keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
 }
 
 /* The keyboard's drawing box depends on the layout (an ISO board, the
-   numpad), and the markup can only guess it, so the box the keyboard
-   was last drawn in is kept for the first paint (tt:first-test kv, kl),
-   which draws the keyboard's room at its true height. */
+   numpad) and on its shape and key count, and the markup can only guess
+   it, so the box the keyboard was last drawn in is kept for the first
+   paint (tt:first-test kv), with what it was drawn for (kl, boxKey() in
+   viz/keyboard-geometry.js), which draws the keyboard's room at its
+   true height. */
 function rememberKeyboardBox(layout) {
   const svgEl = document.getElementById("tt-live-keyboard-svg");
   const vb = svgEl && svgEl.getAttribute("viewBox");
@@ -3920,6 +4277,10 @@ function addressFor() {
     q.set("punctuation", x.punctuation ? "1" : "0");
     q.set("numbers", x.numbers ? "1" : "0");
   }
+  /* The test modifiers in force, when there are any (engine/modifiers.js,
+     encodeMods): ?mods=backward.mirror. */
+  const mods = encodeMods(modsNow());
+  if (mods) q.set("mods", mods);
   return `${location.pathname}?${q.toString()}${location.hash}`;
 }
 /* Put the current test in the address, and nothing left over. */
@@ -3966,6 +4327,7 @@ function syncModeBar() {
   syncDecorButtons();
   syncTapeControls();
   syncRulesButton();
+  paintModsButton(modsNow());
   const sum = document.getElementById("tt-mode-summary-text");
   if (sum) sum.textContent = summaryLabel();
 }
@@ -4052,6 +4414,7 @@ function bindModeBar() {
     const decor = e.target.closest("#tt-punct, #tt-nums");
     if (decor) { window.ttToggleDecor(decor.id === "tt-punct" ? "punctuation" : "numbers", viaKeyboard); return; }
     if (e.target.closest("#tt-rules")) { openRules(e.target.closest("#tt-rules"), viaKeyboard); return; }
+    if (e.target.closest("#tt-mods")) { openMods(e.target.closest("#tt-mods"), viaKeyboard); return; }
     if (e.target.closest("#tt-tape-opt")) { toggleTape(viaKeyboard); return; }
     const btn = e.target.closest(".mode-bar__opt[role='radio']");
     if (!btn) return;
@@ -4297,8 +4660,12 @@ if (moreBtn && moreMenu) {
    change. The group is not shown during a run, so none of this happens
    under the person typing. */
 let quickReboot = false;
-const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
-const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
+/* The current word is marked by the engine's renderer, which reads the
+   switch as the test is drawn, so Highlight the current word needs the
+   test drawn again too. */
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
+const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
@@ -4311,6 +4678,8 @@ function quickChanged(key) {
     applyLookPrefs();
     paintRecentAverage(fresh);
   }
+  /* Finished words applies to the test on screen at once. */
+  if (key === "wordEffect" && engine && engine.renderer) engine.renderer.setWordEffect(wordEffectOf(prefs.wordEffect));
   if (QUICK_REDRAW.has(key)) quickReboot = true;
   writeFirstTest();
 }
@@ -4453,7 +4822,14 @@ function saveRule(el) {
   const pr = ((getActive() || profile).preferences) || {};
   const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
   if (JSON.stringify(before) === JSON.stringify(value)) return;
-  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = value; return p; });
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences[key] = value;
+    /* As Settings saves it: an old "Allow forward typing past errors"
+       turned off would keep the cursor stopped (profiles.js testConfig). */
+    if (key === "stopOnError" && value !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    return p;
+  });
   Analytics.prefToggled({ key, value });
   rulesChanged = true;
   syncRulesButton();
@@ -4501,21 +4877,54 @@ if (rulesDialog && rulesForm) {
 }
 rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
 
+/* ── Modifiers (pages/practice-mods.js) ─────────────────────────────
+   The dialog, opened from the wand after the rules (and the phone
+   sheet) and from More. Its switches save at once (util/mods-pref.js);
+   when it closes after a change, the address follows and the test
+   starts again: with the same words when only the view or the layout
+   changed and the run had not begun, with new words otherwise. */
+const modsItem = document.getElementById("tt-mods-item");
+const modsUi = mountModsDialog({
+  dialog: document.getElementById("tt-mods-dialog"),
+  form: document.getElementById("tt-mods-form"),
+  mode: () => barMode(),
+  current: () => modsNow(),
+  /* The address's modifiers, in force for this visit, become the
+     person's own at their first change, as an extra's toggle does. */
+  adopt: () => { if (urlMods) { writeWholeSet(urlMods); urlMods = null; } },
+  onClose: async ({ words, any }, { back }) => {
+    paintModsButton(modsNow());
+    if (any) {
+      rewriteAddress();
+      writeFirstTest();
+      if (!words && engine && !engine.running && stage.dataset.state !== "done" && state._lastTarget != null) state._repeatTarget = state._lastTarget;
+      resultsEl.hidden = true;
+      await boot();
+    }
+    if (back) back.focus({ preventScroll: true });
+    else if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  },
+});
+async function openMods(opener, viaKeyboard = false) {
+  if (ranked || rankedParam) return;
+  closeMoreMenu(false);
+  if (sheet && sheet.open) { await closeModeSheet(); opener = summaryBtn; }
+  modsUi.open(opener, viaKeyboard);
+}
+modsItem && modsItem.addEventListener("click", (e) => openMods(moreBtn, e.detail === 0));
+
 async function boot() {
+  /* A new run puts the text back where Read had it (below). */
+  closeRead({ focus: false });
   saveSpotOfRun();
   refreshAssists();
   if (rankedParam) await loadRanked();
   syncModeBar();
   writeFirstTest();
   reconcileFont();
-  // Refresh sound preferences from the live profile each boot so
-  // a change made in Settings is picked up without a page reload.
-  setSoundPrefs({
-    theme: (prefs && prefs.soundTheme) || "off",
-    errorSound: (prefs && prefs.errorSound) || "thud",
-    volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
-    haptics: !!(prefs && prefs.haptics),
-  });
+  /* The sounds, from this page's copy of the preferences (Quick
+     settings keeps it up to date). */
+  setSoundPrefs(soundPrefsOf(prefs));
   /* No "Loading": the text of a plain test is already on screen (the
      inline script in typing-shell.njk), and anything else arrives in
      a box of the same height. */
@@ -4558,6 +4967,7 @@ async function boot() {
          run (see handleFinish). */
       bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : publicParam(state.bookSlug)) : null,
     });
+    syncReadButton();
   } catch (err) {
     console.error(err);
     hintEl.textContent = "This test did not load. Reload the page to try again.";
@@ -4771,6 +5181,192 @@ window.addEventListener("gt:panel-close", (e) => {
   writeFirstTest();
   rebootForQuick();
 });
+/* ── Read (the owner's request of 2 November 2026) ─────────────────
+   A library text (a quote, idiom, poem, parable or book page) can be
+   read in place of being typed: Read in the test bar, a toggle button
+   (aria-pressed), shows the text from where the cursor is, and pressing
+   it again types from there. "Type from here" on any paragraph types
+   from that one. reader/practice-read.js draws the reader; it loads on
+   the first press, so a run never waits for it.
+
+   Read is off while a run is going, paused or not: a run measures the
+   time between keys, and reading in the middle of one would either
+   count the reading as typing or need a pause, and a paused test sets
+   no best. So the button says it is unavailable (aria-disabled) from
+   the first key until the run ends; ending it (Esc, End test) keeps the
+   place, and Read then opens there. After a run, pressing Read first
+   sets up the next run from where the last one stopped (the start of
+   the text when it was finished), then shows the text: switching back
+   is then only showing the text again.
+
+   The button is in the HTML, shown only for a text from the library
+   (html[data-read-text]): the head sets that from the address before
+   anything is drawn (partials/practice/early-data.njk), and
+   syncReadButton keeps it right after each new text, so it never
+   appears late and moves nothing. */
+const readBtn = document.getElementById("tt-read-btn");
+const readHost = document.getElementById("tt-read");
+const practicePage = stage.closest(".practice-page");
+let readModule = null;
+let readCtl = null;
+let readOpening = false;
+/* Counts the presses that close Read, so a reader still on its way when
+   Read is pressed again is not drawn after all. */
+let readToken = 0;
+const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
+function readKind() {
+  if (ranked || activeChallenge) return null;
+  if (READ_MODES.has(state.mode)) return state._customMeta && state._customMeta.sourceId ? state.mode : null;
+  if (state.mode === "book" && state.bookSlug && !isCustomBook(state.bookSlug) && state._book) return "book";
+  return null;
+}
+function paintReadBusy() {
+  if (!readBtn) return;
+  const busy = document.body.hasAttribute("data-running");
+  if (busy) readBtn.setAttribute("aria-disabled", "true");
+  else readBtn.removeAttribute("aria-disabled");
+}
+function syncReadButton() {
+  if (!readBtn) return;
+  document.documentElement.toggleAttribute("data-read-text", !!readKind());
+  paintReadBusy();
+}
+if (readBtn) new MutationObserver(paintReadBusy).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+
+/* Where the cursor is in the whole text: before a run, where the text
+   starts (a saved spot, or the top) plus what has been typed; after
+   one, where it stopped. */
+function cursorSpot() {
+  const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+  const at = stage.dataset.state === "done"
+    ? Number(state._afterRunAt) || 0
+    : (state._resumeFrom || 0) + (Number(engine && engine.cursor) || 0);
+  return { full, at };
+}
+
+/* Set up the next run from a spot: { at } in the text on the page, or
+   for a book { ch, page, at } (a page of a chapter) or { at } in the
+   page or paragraph on the page. Resolves once the text is drawn. */
+async function typeFromSpot(spec) {
+  const kind = readKind();
+  if (!kind) return;
+  const at = Math.max(0, Number(spec.at) || 0);
+  if (kind === "book") {
+    const ch = spec.ch != null ? spec.ch : state.bookCh || 0;
+    if (spec.page != null && (spec.page !== state.bookPage || ch !== state.bookCh)) {
+      await applyAdvance({ kind: "book", ch, page: spec.page });
+    }
+    const key = spotKey({ book: state.bookSlug, ch: state.bookCh, page: state.bookPage, para: state.bookParaId });
+    startAt = at > 0 ? { key, at } : null;
+    /* From the top of the page: the same page, not the saved spot. */
+    if (!(at > 0)) lastSpotKey = key;
+  } else if (kind === "poem" || kind === "parable") {
+    /* A piece picked at random is pinned by its id first, as Next does
+       (applyAdvance), so the next run types the same one and the spot
+       has a text to belong to. */
+    const sid = state._customMeta.sourceId;
+    if (params.get("pid") !== sid) {
+      params.set("pid", sid);
+      const from = params.get("from");
+      try { history.replaceState(null, "", `/practice/?mode=${kind}&pid=${encodeURIComponent(sid)}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+    }
+    const key = spotKey({ kind, id: sid });
+    startAt = at > 0 ? { key, at } : null;
+    if (!(at > 0)) lastSpotKey = key;
+  } else {
+    /* A quote or an idiom is one paragraph: the same text again, from
+       the top, with everything that describes it. */
+    const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+    if (full != null) state._repeatTarget = full;
+  }
+  resultsEl.hidden = true;
+  await boot();
+}
+
+/* Show the reader in the text's place. */
+async function openRead() {
+  const kind = readKind();
+  if (!kind || readCtl || readOpening || !readHost) return;
+  if (document.body.hasAttribute("data-running")) return;
+  readOpening = true;
+  const token = readToken;
+  try {
+    let spot = cursorSpot();
+    if (stage.dataset.state === "done") {
+      await typeFromSpot({ at: spot.at });
+      spot = cursorSpot();
+    }
+    if (!readKind() || token !== readToken) return;
+    if (!readModule) readModule = await import("../reader/practice-read.js");
+    if (token !== readToken) return;
+    const book = state._book;
+    const ctx = {
+      host: readHost,
+      kind,
+      id: kind === "book" ? state.bookSlug : state._customMeta.sourceId,
+      full: spot.full,
+      at: spot.at,
+      meta: state._customMeta ? { ...state._customMeta, title: state._customTitle || state._customMeta.title } : null,
+      onTypeFrom: (spec) => { closeRead({ focus: false }); typeFromSpot(spec).then(focusText); },
+    };
+    if (kind === "book") {
+      ctx.book = {
+        title: book.title, author: book.author,
+        chapters: book.chapters.map((c) => ({ title: c.title, n: chapterSize(c) })),
+        sig: bookSig(book),
+        ch: state.bookCh || 0, page: state.bookPage, paraId: state.bookParaId,
+        load: async (c) => ((await loadBookPart(book, c)) ? book.chapters[c].paragraphs.map((x) => x.text) : null),
+      };
+    }
+    practicePage.setAttribute("data-reading", "");
+    stage.dataset.reading = "true";
+    readHost.hidden = false;
+    readBtn.setAttribute("aria-pressed", "true");
+    if (document.activeElement === inputEl) inputEl.blur();
+    readCtl = await readModule.openRead(ctx);
+    if (!readCtl || token !== readToken) closeRead({ focus: token === readToken });
+  } catch (err) {
+    console.error(err);
+    closeRead({ focus: true });
+    toast("The text could not be shown to read. Check your connection, then press Read again.", "bad");
+  } finally {
+    readOpening = false;
+  }
+}
+/* Put the text back. The run waiting behind the reader is the one from
+   the spot, so this is all switching back takes. */
+function closeRead({ focus } = {}) {
+  if (!readCtl && !(practicePage && practicePage.hasAttribute("data-reading"))) return;
+  if (readCtl) { readCtl.destroy(); readCtl = null; }
+  if (practicePage) practicePage.removeAttribute("data-reading");
+  delete stage.dataset.reading;
+  if (readHost) readHost.hidden = true;
+  if (readBtn) readBtn.setAttribute("aria-pressed", "false");
+  if (focus) focusText();
+}
+function focusText() {
+  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
+}
+if (readBtn) {
+  readBtn.addEventListener("click", () => {
+    if (readBtn.getAttribute("aria-disabled") === "true") {
+      toast("Read waits until the test ends. End it, and Read opens where you stopped.");
+      return;
+    }
+    if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
+    else openRead();
+  });
+}
+/* Escape while reading switches back to the text. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !readCtl) return;
+  if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  readToken++;
+  closeRead({ focus: true });
+}, true);
 
 /* Document-level Escape fallback. The engine's input-capture
    listens for Escape on the inputEl only, so once focus moves away
@@ -4781,6 +5377,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!engine) return;
+  /* Reading (above): no run to end. */
+  if (stage.dataset.reading === "true") return;
   /* An Escape inside a dialog or a menu (the phone sheet, More) closes
      that, and nothing else. */
   if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;

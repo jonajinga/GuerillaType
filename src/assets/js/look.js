@@ -121,6 +121,31 @@ export function applyBackground(prefs) {
 }
 window.applyBackground = applyBackground;
 
+/* A random picture after each run (preferences.randomBackground; see
+   RANDOM_BACKGROUND_SETS in engine/backgrounds.js). When a run is saved
+   (session-recorder.js announces gt:run-recorded), a picture is picked
+   at random from the chosen set, never the one showing, saved as the
+   person's choice, as the random theme after each run saves its theme
+   (theme-auto.js), and put behind the page. The dimming and blur stay
+   as they are, and only the one new picture is downloaded. Repeat saves
+   a run like any other, so it changes the picture too, as it changes
+   the random theme. Nothing more is imported unless the setting is on. */
+window.addEventListener("gt:run-recorded", () => {
+  import("./profiles.js").then((P) => {
+    const before = ((P.getActive() || {}).preferences) || {};
+    if (!before.randomBackground || before.randomBackground === "off") return null;
+    return Promise.all([import("./engine/backgrounds.js"), import("./util/pref-write.js")]).then(([B, W]) => {
+      const prefs = ((P.getActive() || {}).preferences) || {};
+      const pick = B.pickRandomBackground(prefs.randomBackground, prefs.background);
+      if (!pick) return null;
+      /* Quiet: the site made this change, not the person, so it is not
+         counted as a choice. */
+      if (!W.writePreference("background", pick.id, { quiet: true })) return null;
+      return applyBackground({ ...prefs, background: pick.id });
+    });
+  }).catch(() => {});
+});
+
 /* Everything the page needs at boot. Called once from main.js with
    the active profile's preferences. */
 export function applyLook(prefs) {

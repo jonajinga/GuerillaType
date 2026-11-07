@@ -31,11 +31,12 @@ import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-w
 import { chooseTheme } from "../util/theme-choose.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { favoriteThemes } from "../theme-auto.js";
-import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, backgroundById } from "../engine/backgrounds.js";
+import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, RANDOM_BACKGROUND_SETS, backgroundById, randomBackgroundSet, randomBackgroundName } from "../engine/backgrounds.js";
 import { SOUND_THEMES, playKey } from "../engine/sounds.js";
 import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
 import { icon } from "../util/icons.js";
 import { toast, htmlEscape } from "../util/dom.js";
+import { keyboardLook } from "../viz/keyboard-geometry.js";
 
 const prefs = () => ((getActive() || {}).preferences) || {};
 
@@ -46,7 +47,7 @@ const prefs = () => ((getActive() || {}).preferences) || {};
 const MAX_FAVORITES = 8;
 /* Pictures besides the one in use: the first of each of the first few
    kinds, so the short list is varied. The list (engine/backgrounds.js)
-   has some sixty, and Settings shows them all. */
+   has over two hundred, and Settings shows them all. */
 const PICTURES_SHOWN = 4;
 function picturesToShow(now) {
   const seen = new Set(), out = [];
@@ -60,7 +61,10 @@ function picturesToShow(now) {
   }
   return out;
 }
-const SOUNDS_SHOWN = ["off", "click", "typewriter", "thock", "rec-mechanical"];
+/* A short list of sounds: Off, three made in the browser and two
+   recorded sets, one of them from the sets added on 2 November 2026.
+   The sound in use joins it when it is another; Settings has them all. */
+const SOUNDS_SHOWN = ["off", "click", "typewriter", "thock", "rec-mechanical", "rec-switches"];
 const FONTS_SHOWN = ["jetbrains-mono", "fira-code", "roboto-mono", "source-code-pro", "atkinson-hyperlegible-mono"];
 const VOLUMES = [0.25, 0.5, 0.75, 1];
 /* The typing font size in rem, as the Settings slider writes it; null is
@@ -123,6 +127,12 @@ const LISTS = {
       const dim = DIM_LEVELS.some((d) => d.id === p.backgroundDim) ? p.backgroundDim : DEFAULT_DIM;
       groups.push({ label: "Dimming", row: true, items: DIM_LEVELS.map((d) => ({ kind: "radio", id: "dim:" + d.id, label: d.name, checked: dim === d.id, pick: () => save("backgroundDim", d.id) })) });
     }
+    /* A random picture after each run: Off and the three sets by tone,
+       and the one kind in use when a kind was chosen in Settings. */
+    const rnd = randomBackgroundSet(p.randomBackground);
+    const sets = RANDOM_BACKGROUND_SETS.map((r) => r.id);
+    if (!sets.includes(rnd)) sets.push(rnd);
+    groups.push({ label: "Random picture after each run", items: sets.map((id) => ({ kind: "radio", id: "bgrnd:" + id, label: randomBackgroundName(id), checked: rnd === id, pick: () => save("randomBackground", id) })) });
     groups.push({ items: [{ kind: "link", id: "bg:more", label: "More pictures", href: "/settings/#pref-background" }] });
     return groups;
   },
@@ -179,23 +189,37 @@ const LISTS = {
   keyboard() {
     const p = prefs();
     const mode = ["next", "react", "static"].includes(p.keyboardMode) ? p.keyboardMode : "next";
+    const look = keyboardLook(p);
+    /* Its look, as Settings words it, shorter: the same fields and values. */
+    const row = (label, key, part, choices) => ({ label, row: true, items: choices.map(([v, name]) => ({ kind: "radio", id: `${part}:${v}`, label: name, checked: look[part] === v, pick: () => save(key, v) })) });
     return [
       { label: "Keyboard", hideLabel: true, items: [
         { kind: "check", id: "kb:on", label: "Show the keyboard", checked: !!p.showVirtualKeyboard, pick: (on) => save("showVirtualKeyboard", on) },
+        /* The typing keyboard: Settings > Keyboard > This device. */
+        { kind: "check", id: "kb:type", label: "Type on it by touch", checked: p.mobileKeyboard === true, pick: (on) => save("mobileKeyboard", on) },
       ] },
       { label: "What it lights", items: [["next", "The next key to press"], ["react", "Each key as you press it"], ["static", "Nothing"]].map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
+      row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"]]),
+      row("Labels", "keyboardLabels", "labels", [["lower", "Lowercase"], ["upper", "Capitals"], ["shift", "Shift"], ["blank", "Blank"]]),
+      row("Keys", "keyboardKeys", "keys", [["letters", "Letters"], ["numbers", "Number row"], ["full", "Full"]]),
     ];
   },
 
   look() {
     const p = prefs();
     const check = (key, label) => ({ kind: "check", id: "look:" + key, label, checked: p[key] === true, pick: (on) => save(key, on) });
+    /* Finished words: the common choices, and Settings' others when one
+       of them is in use (engine/word-effects.js). */
+    const fx = ["keep", "fade", "hide", "dots", "burn", "explode", "float", "shrink"].includes(p.wordEffect) ? p.wordEffect : "keep";
+    const fxChoices = [["keep", "Keep"], ["fade", "Fade"], ["hide", "Hide"], ["burn", "Burn"], ["explode", "Explode"]];
+    const more = { dots: "Dots", float: "Float away", shrink: "Shrink" };
+    if (more[fx]) fxChoices.push([fx, more[fx]]);
     return [{ label: "How the text looks", hideLabel: true, items: [
       check("highlightWord", "Highlight the current word"),
       check("flipColors", "Flip the colors"),
       check("colorfulWords", "Colorful words"),
       check("smoothLines", "Smooth line scrolling"),
-    ] }];
+    ] }, { label: "Finished words", items: fxChoices.map(([v, name]) => ({ kind: "radio", id: "wfx:" + v, label: name, checked: fx === v, pick: () => save("wordEffect", v) })) }];
   },
 
   pace() {

@@ -157,13 +157,29 @@ On time and words tests the practice bar has **Punctuation** and **Numbers** tog
 
 On the [Custom](/custom/) page, **Word test** turns any saved text into a word list: repeat, random, or shuffle; limit by words, seconds, or sections; filter words with a regular expression. The filter stays on your device.
 
+## Test modifiers
+
+A modifier changes a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose **Modifiers** in More; [Settings → Typing test → Modifiers](/settings/#modifiers) has the same switches. Several can be on at once. A run with any modifier on is labeled with it on its card and in your history ("with backward, mirrored"), sets no personal best and earns no speed achievement. Its share link carries the modifiers, so **Type this test** types it under them, and the address carries them too.
+
+{% for g in modifiers.groups %}- **{{ g.title }}:** {% for m in g.items %}{% if loop.last and not loop.first %}and {% endif %}{{ m.name if loop.first else m.name | lower }}{% if not loop.last %}, {% endif %}{% endfor %}. {{ g.sub }}
+{% endfor %}
+Each switch says what it does beside it.
+
+Some cannot be on together, because one undoes the other or together they would hide every word: growing and shrinking words; one word at a time with next words hidden, read ahead or memory; next words hidden with read ahead or memory; read ahead with memory. Turning one on turns the other off, and the dialog says so. A modifier that does nothing in a test says why, such as a words modifier on a quote.
+
+Layout cycling reads your keys through each layout's key map, whatever your computer's own layout is, and the on-screen keyboard and the line under the text follow each change. Mixed languages takes two to four word lists, and a letter held back leaves out the letter with or without an accent. The word filter still reads every word a modifier makes, in its list's language.
+
+Nothing in a modifier flashes or shakes. Words that fade, and the words Memory hides, go over a short fade, and at once with reduced motion. A screen reader hears the modifiers before the run starts, and its line of words still names the word to type, however the text is drawn.
+
 ## Mobile
 
 On a phone or a tablet narrower than a laptop, the mode bar folds into one button that names the test, such as "Time · 30 s". Tap it for a sheet with the same choices as large rows; a choice, a swipe down or the back gesture closes it. On a phone that button, the way back, Restart and More sit in the header, beside the mark, and stay there while you type, so the text starts right under the header and nothing moves when a run begins. Tap the text and your keyboard opens. While you type, the button that names the test gives way to Pause and End test, beside Restart, and comes back when the run ends; a phone has no Esc key. Where the bar sits above the text instead (on a tablet, or a phone held sideways), and with Hide UI on, an End test button sits beside the time left while you type.
 
 On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library, You and Menu. Learn opens a short list of Next lesson, Lessons, Drills, Challenges and Games, and Library a list of its collections; a tap outside the list, a swipe down or the back gesture closes it.
 
-Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
+Typing uses your phone's own keyboard, unless you turn on the **typing keyboard** (Settings, Keyboard, This device, or On-screen keyboard under More): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger. Shift once gives one capital, a second tap locks capitals, and a third turns them off. 123 opens the digits and symbols, and #+= the rest; ABC goes back to the letters. Hold a key with a small dot for its accented letters, then tap one, or slide to it and let go; they are on the last symbol page too. Hold Backspace to delete more than one. Return ends a paragraph, and elsewhere is the Enter key. Every character the text needs has a key. Your phone's keyboard stays closed while it is up, and a keyboard you connect still types. **Close**, above the keys, brings your phone's keyboard back in one tap. It is kept on this device, and starts off on a computer too.
+
+Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 
 ## Lessons
 
@@ -250,7 +266,7 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 - **Continue typing** opens the first paragraph you have not typed yet.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
-- **Reset progress** clears your place in that book, and **Reset page** clears one page.
+- **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
 
@@ -260,8 +276,20 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 - **Type** starts a test with exactly that text.
 - **Save** adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
-- An entry you have typed is marked as done; **Reset** clears the mark, and **Reset all** clears every mark on the page.
+- An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. The eraser beside each mark on an entry's page takes that mark off, and **Clear all marks** on a list takes off every typed mark and every read mark on it.
 - **Collections**, on the quotes page, are your own playlists of quotes: type them in sequence, reorder them, or keep a daily warm-up set.
+
+## Reading
+
+Every book, quote, idiom, parable and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
+
+- **Type from here**, beside each paragraph (each stanza of a poem), opens the practice page typing from that paragraph to the end. Restart there begins the text from the top.
+- A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
+- The two letter buttons make the text smaller or larger, and the printer prints the text alone. The size is kept on this device.
+- The reader keeps your place: the paragraph at the top of the window, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it.
+- A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
+
+On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type from here starts from another paragraph. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
 
 ## Tags, presets and favorites
 
@@ -348,13 +376,12 @@ What you type and how strict a test is. Stop on error, difficulty, the minimums,
 
 The pool the engine pulls from in **time**, **words**, and **adaptive** modes. Each option is a different vocabulary:
 
-- **English 1k:** the 1,000 most common English words. The default. Best for warm-ups and pure speed.
-- **English 5k:** top 5,000. Adds vocabulary like *infrastructure*, *paragraph*, *generally*. More variety, slightly slower.
-- **English 10k:** top 10,000. Includes rarer words. Realistic prose-like distribution; harder for raw speed but better for sustained reading-speed typing.
-- **English 20k, 50k and advanced vocabulary:** rarer words still. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
-{#- The count, the names and the number with a 5k come from src/_data/languages.js. -#}
-{%- set fiveK = [] -%}{%- for l in languages -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
-- **Other languages:** {{ languages.length }} of them: {% for l in languages %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. The words were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR).
+- **English 1k:** the most common English words, counted from everyday sentences. The default. Best for warm-ups and pure speed.
+- **English 5k and 10k:** more of the same everyday words, for variety and longer runs.
+- **English 20k, 50k and advanced vocabulary:** rarer words still. The 20k and 50k are ranked across books, news, subtitles, Wikipedia and the web. The advanced list is hand-picked hard words such as *perspicacious* and *zephyr*.
+{#- The count, the names and the number with a 5k come from src/_data/languagesShown.js: lists held back are not counted. -#}
+{%- set fiveK = [] -%}{%- for l in languagesShown -%}{%- if l.lists.length > 1 -%}{%- set fiveK = (fiveK.push(l.code), fiveK) -%}{%- endif -%}{%- endfor %}
+- **Other languages:** {{ languagesShown.length }} of them: {% for l in languagesShown %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. Each list holds that language's 1,000 most common words, and {{ fiveK.length }} also come as 5,000. Most were counted from sentences written by the contributors of Tatoeba (CC BY 2.0 FR). Where Tatoeba has too few sentences, a list is ranked by wordfreq or FrequencyWords (CC BY-SA 4.0), as its page says, and a few lists are held back until a good enough source is found.
 - **Code: JavaScript:** real JS tokens. `function`, `const`, `=>`, `return`, `=== null`. Includes braces, semicolons, indentation.
 - **Code: Python:** `def`, `if __name__`, `lambda`, `import`. Pythonic syntax with colons, decorators, indentation.
 - **Code: HTML:** tags, attributes, common patterns. `<div class="...">`, `<a href="...">`.
@@ -377,6 +404,7 @@ Every word list leaves out swearing, slurs and words you would not want on a cla
 - **Readout style:** Text shows the numbers with their labels. Bar puts each number over a short bar: the time bar fills as the test goes, the speed bar toward your best speed in that mode, and the accuracy bar shows the percent. Corner shows small numbers at the right end of the line above the text. On a narrow screen with several on, the numbers take two or three lines, each one whole.
 - **Pace cursor:** a second, fainter cursor that moves at your average, your best, your last run, your average today, your best among the runs that carry a result tag you choose, or a speed you choose, each measured in the mode you are typing. Race it; it is never recorded. With no run to measure yet, it moves at 40 wpm.
 - **Race your last try on Repeat:** when you press Repeat on the results card, a pace cursor moves at the speed of the try you just finished, for that run only. It starts off.
+- **Pace cursor style:** Line, Thick, Block, Outline, Underline or Dot. It keeps a faint color of its own, so it is never taken for your cursor.
 - **Hide UI** hides the whole bar above the text: the mode, Restart and More.
 - **Caps Lock warning:** a line above the text, in place of the numbers there, while Caps Lock is on. It starts on.
 - **Show ticker** adds a strip below the text that flashes green or red with each key and shows your speed over the last five seconds.
@@ -391,7 +419,7 @@ Settings → Look → Theme shows all {{ themes.length }} color themes as a grid
 - **Follow my system** switches to your light theme or your dark theme when your device switches between light and dark. It starts off.
 - **Random theme after each run** changes to a theme picked at random each time a run is saved: any theme, a light one, a dark one, or one of your favorites. With Follow my system on, it picks only themes of the kind your system shows. It starts off.
 
-**Background**: **Picture behind the page** puts a painting, print or textile behind every page of the site: one of {{ backgrounds.length }}, all in the public domain, from {% for m in backgrounds.sources %}the {{ m.name }}{% if not loop.last %} and {% endif %}{% endfor %}. They are shown as small pictures, None first and then under {{ backgrounds.groups.length }} headings by kind, and Light pictures or Dark pictures narrows the grid, as does typing part of a title or an artist's name. Point at a picture or move to it to see its title and artist; press it, or Enter or Space, to choose it, and the arrow keys move between them. It starts off, and no picture is downloaded until you pick one, apart from the small pictures, which load as they come into view. **Dimming** sets how much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength and gives the words a thin edge of the page color; text can be harder to read over a busy part of the picture. **Blur** softens the picture. The picture is left off when you print, and when your system uses a high contrast mode.
+**Background**: **Picture behind the page** puts a painting, a print, a textile or a decorated paper behind every page of the site: one of {{ backgrounds.length }}, all in the public domain, from {% for m in backgrounds.sources %}{% if loop.last %}and {% endif %}the {{ m.name }}{% if not loop.last %}, {% endif %}{% endfor %}. They are shown as small pictures, None first and then under {{ backgrounds.groups.length }} headings by kind, and Light pictures or Dark pictures narrows the grid, as does typing part of a title or an artist's name. Point at a picture or move to it to see its title and artist; press it, or Enter or Space, to choose it, and the arrow keys move between them. It starts off, and no picture is downloaded until you pick one, apart from the small pictures, which load as they come into view. **Random picture after each run** changes the picture each time a run is saved, to one picked at random from any picture, the light ones, the dark ones or one kind, even when None is chosen; the dimming and blur stay as you set them. Quick settings offers it too. **Dimming** sets how much of the page color covers the picture. At Strong, Medium and Light, faint text and the cursor turn a little brighter, or darker on a light theme, where they need to, so every word stays easy to read. None shows the picture at full strength and gives the words a thin edge of the page color; text can be harder to read over a busy part of the picture. **Blur** softens the picture. The picture is left off when you print, and when your system uses a high contrast mode.
 
 **Your own theme** builds a theme from eight colors, and the whole site changes as you pick them. It warns you when the text and the background have less than the 4.5:1 contrast that body text needs. Save the theme, copy it as JSON to share, or paste someone else's to import it.
 
@@ -399,13 +427,17 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 
 - **Typing font:** the face the practice page uses, JetBrains Mono unless you pick one of the other {{ typingFonts.length - 1 }}. Only the one you pick is downloaded, and System mono downloads nothing. **Local font** uses a font installed on your computer instead.
 - **Whitespace mark** shows each space as a small bar or a dot.
-- **How the text looks**, six choices that each start off, and none of which moves the text (a system set to reduce motion gets no sliding, fading or glow): **Smooth line scrolling** slides the lines up at a new line instead of jumping; **Highlight the current word** puts the word you are typing on a soft band; **Flip the colors** makes the text still to type bright and the typed text dim; **Colorful words** gives the bright text the theme's accent color, or the nearest color that is still easy to read; **Typed letters** fades each letter into its typed color or makes each right letter glow for a moment; **Show all lines in word tests** shows every line of a word test at once, as a quote does.
-- **Cursor style:** Line, Hairline, Thick, Block, Outline, Box, Underline or Dot.
+- **How the text looks**, seven choices that each start off, and none of which moves the text (a system set to reduce motion gets no sliding, fading or glow): **Smooth line scrolling** slides the lines up at a new line instead of jumping; **Highlight the current word** puts the word you are typing on a soft band; **Flip the colors** makes the text still to type bright and the typed text dim; **Colorful words** gives the bright text the theme's accent color, or the nearest color that is still easy to read; **Typed letters** fades each letter into its typed color or makes each right letter glow for a moment; **Show all lines in word tests** shows every line of a word test at once, as a quote does; **Finished words** does something to each word once you type the space after it: *Fade* dims it, *Hide* clears it and keeps its place, *Dots* turns each letter into a dot, *Burn* makes it glow like an ember and burn away, *Explode* bursts it into letters that fly apart, *Float away* lets it drift up and fade, and *Shrink* shrinks it to nothing. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view; Backspace brings a word back. A system set to reduce motion gets Fade, without its easing, in place of the four that move, and a high contrast mode keeps every word readable but those you chose to hide. Quick settings, in the test's More menu, has it too. The replay of a shared run shows the words as they were typed.
+- **Cursor style:** bars (Line, Hairline, Thick, I-beam, Double bar), shapes around the character (Block, Half block, Outline, Box, Brackets, Soft glow), marks under it (Underline, Dot, Wedge, Spark), or None, where the colors of the text alone show where you are.
+- **Cursor color:** the theme's accent, the text color, the error color, or a color of your own. Every theme keeps its own three easy to see. A color of your own is checked against the page: Settings says how easy it is to see, and where it would be hard to see, on the page or over a background picture, the practice page draws the cursor in the nearest color that is easy to see.
+- **Cursor blink:** Normal, Slow, Fast, Fade or Off. The cursor holds still while you type and starts to blink again a second after your last key; a system set to reduce motion gets no blinking.
 - **Smooth cursor motion:** the cursor glides between characters, at the speed set in Cursor glide speed. Off feels lower-latency, and a system set to reduce motion gets the instant cursor anyway.
+- Under **More settings**: **Cursor thickness**, from 1 to 6 pixels, for the bars, the I-beam, the outline, the box, the brackets and the underline; **Cursor height**, the text's height, the full line or a capital letter's height, for the bars and the shapes around the character; **Color the next character**, which gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read, with any style, None included; **Show a mistake in the cursor**, the error color while the word you are typing holds a mistake; **Cursor trail**, a faint copy of the cursor left behind at each move, which fades away (none with reduced motion); and **Cursor place on the tape**, where the cursor stays on the tape, from 10 to 90 percent of the width; the words start there and slide past it.
+- The cursor keeps its shape in a high contrast mode, drawn in your system's highlight color, and a filled shape becomes an outline so the character in it stays readable.
 
 ### Sound
 
-- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings of real keyboards and a typewriter; each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Type in the box under the picker to hear a theme before you keep it.
+- **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings: real keyboards, a typewriter, switches, buttons, clicks, poker chips, and a light tap on wood, a plate or glass. Each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Press **Play a sample**, or type in the box under the picker, to hear a theme before you keep it.
 - **Buzz on a mistake** gives a short buzz when you press a wrong key, on a phone that can buzz, with or without sound. It starts off.
 
 ### Keyboard
@@ -423,7 +455,12 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **On-screen keyboard** draws a keyboard below the text and marks the next key. It starts off and is turned on here, not in the test bar; turn it on for the first weeks, then off again so your eyes stay on the text.
 - **What the keyboard lights:** the next key to press and the finger for it, as at first; each key for a moment as you press it; or nothing, for a plain keyboard.
 - **Keyboard size** draws the keyboard from half its full width to all of it. It is kept on this device, like the typing font size.
+- **Keyboard shape** draws the keys in staggered rows, as on most keyboards, split in two halves, in straight columns (an ortholinear board), or split in straight columns. It changes the drawing only, not what a key types.
+- **Key labels:** lowercase, capitals, blank keys for practice without reading them, or labels that follow the Shift key, showing each key's Shift character while you hold Shift.
+- **Keys to draw:** letters only, the smallest and easiest to read on a phone; letters and the number row, as at first; or the full keyboard, with Tab, Caps Lock, Shift, Enter and Backspace. On the full keyboard a capital lights the Shift key of the other hand too.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
+
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the three Dvoraks and the national and Cyrillic layouts among them, shows what its keys type.
 
 ### After a run
 
@@ -514,6 +551,7 @@ A quote, idiom, parable or poem is marked done on your profile when you type all
 - In the library's lists, an entry you have typed is marked done, with Type again and Reset beside it.
 - A summary at the top of each list shows total completed and offers a "Reset all (N)" affordance when applicable.
 - On book detail pages, a "Reset progress" button next to "Continue typing" deletes all paragraph progress for that book.
+- A text read to its end in the reader is marked read, which is kept apart from typed: clearing one never clears the other, except Clear all marks on a list, which says so and clears both.
 
 All confirmation prompts use the styled modal system (focus-trapped, theme-aware, cancel button auto-focused on destructive actions).
 

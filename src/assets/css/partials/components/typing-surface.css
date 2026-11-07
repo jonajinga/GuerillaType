@@ -177,8 +177,10 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      loop (see _startTapeAnim in renderer.js). A CSS transition
      would get interrupted by every keystroke and produce jank;
      the JS lerp re-targets the SAME animation each frame so
-     fast typing stays buttery. */
-  padding-left:30%;
+     fast typing stays buttery. The words start where the cursor
+     stays: 30 percent across, or Settings > Cursor place on the tape
+     (--tt-tape-at, util/cursor-look.js). */
+  padding-left:var(--tt-tape-at, 30%);
   will-change:transform;
 }
 .tt-text.tt-text--tape .tt-word{
@@ -200,13 +202,13 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    their distinctive shape; the previous rule clobbered them all
    to a thin vertical bar regardless of preference. */
 .tt-text.tt-text--tape .tt-caret--line{
-  height:1.2em;width:2px;top:.18em;
+  height:var(--tt-cursor-h, 1.2em);width:var(--tt-cursor-w, 2px);top:.18em;
 }
 .tt-text.tt-text--tape .tt-caret--block{
-  height:1.2em;width:calc(var(--typing-advance, .6em) - .05em);top:.18em;
+  height:var(--tt-cursor-h, 1.2em);width:calc(var(--typing-advance, .6em) - .05em);top:.18em;
 }
 .tt-text.tt-text--tape .tt-caret--underline{
-  height:2px;width:calc(var(--typing-advance, .6em) - .05em);top:auto;transform:translateY(1.4em);
+  height:var(--tt-cursor-w, 2px);width:calc(var(--typing-advance, .6em) - .05em);top:auto;transform:translateY(1.4em);
 }
 /* Caret-anchor indicator removed. The blinking text caret already
    marks the fixed read position; the vertical accent bar was
@@ -343,6 +345,61 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 .tt-stage[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
 .tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow 420ms ease-out}
 @keyframes ttTypedGlow{from{text-shadow:0 0 .35em var(--accent)}to{text-shadow:0 0 0 transparent}}
+/* Finished words (Settings > How the text looks > Finished words;
+   engine/word-effects.js). The effect's name is on the stage, in
+   data-word-fx; a finished word carries .tt-word--done, and one with a
+   mistake in it .tt-word--wrong too. Where a word ends up is opacity
+   or color, never a size, so no line ever moves. The moving effects
+   play on a copy of the word in .tt-fx, a layer inside the text that
+   slides with it (the tape, the line scroll), and the word itself is
+   cleared at once under it. A word with a mistake keeps its error
+   color and, where the others vanish, stays faintly in view. */
+.tt-text__inner{position:relative}
+[data-word-fx] .tt-word{transition:opacity .3s ease-out}
+[data-word-fx="fade"] .tt-word--done{opacity:.35}
+[data-word-fx="hide"] .tt-word--done,
+[data-word-fx="burn"] .tt-word--done,
+[data-word-fx="explode"] .tt-word--done,
+[data-word-fx="float"] .tt-word--done,
+[data-word-fx="shrink"] .tt-word--done{opacity:0;transition:none}
+[data-word-fx] .tt-word--done.tt-word--wrong{opacity:.35}
+/* Dots: each letter see-through, over a dot of its own color. A wrong
+   letter's dot is the error color, and its underline stays. */
+[data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
+[data-word-fx="dots"] .tt-word--done .tt-char--incorrect:not(.tt-char--space){background:radial-gradient(circle at 50% 62%, var(--bad) 0 .1em, transparent .12em)}
+/* The copy a moving effect plays on, letter by letter at each letter's
+   own place, in the colors the letters had. */
+.tt-fx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}
+.tt-fx__word{position:absolute;white-space:pre;color:var(--fg-0);transform-origin:50% 60%}
+.tt-fx__word[hidden],.tt-fx__ch[hidden]{display:none}
+.tt-fx__ch{position:absolute;top:0;display:inline-block;transform-origin:50% 60%}
+.tt-fx__ch--bad{color:var(--bad)}
+[data-look~="flip"] .tt-fx__ch:not(.tt-fx__ch--bad){color:var(--fg-2)}
+[data-look~="colorful"]:not([data-look~="flip"]) .tt-fx__ch:not(.tt-fx__ch--bad){color:var(--tt-colorful, var(--fg-0))}
+/* Burn: the letters glow like embers as they go. */
+.tt-fx__word--burn .tt-fx__ch{color:var(--warn, var(--bad));text-shadow:0 0 .2em color-mix(in oklab, var(--warn, var(--bad)) 70%, transparent)}
+.tt-fx__word--burn .tt-fx__ch--bad{color:var(--bad);text-shadow:0 0 .16em var(--bad)}
+/* Sparks: a few small dots, unseen until an effect throws them. */
+.tt-fx__spark{position:absolute;left:0;top:0;width:.12em;height:.12em;border-radius:50%;background:var(--fg-0);opacity:0;pointer-events:none}
+.tt-fx__spark--burn{background:var(--warn, var(--bad));box-shadow:0 0 .15em var(--warn, var(--bad))}
+.tt-fx__spark--wrong{background:var(--bad)}
+/* Reduced motion: the moving effects fade instead (the renderer plays
+   no copy), and nothing eases. */
+@media (prefers-reduced-motion:reduce){
+  [data-word-fx="burn"] .tt-word--done,
+  [data-word-fx="explode"] .tt-word--done,
+  [data-word-fx="float"] .tt-word--done,
+  [data-word-fx="shrink"] .tt-word--done{opacity:.35}
+  [data-word-fx] .tt-word{transition:none}
+}
+/* High contrast: finished words stay readable. Hide still hides, as
+   chosen; the rest keep their letters at full strength. */
+@media (forced-colors:active){
+  [data-word-fx] .tt-word--done{opacity:1}
+  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong){opacity:0}
+  [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:CanvasText;background:none}
+  .tt-fx{display:none}
+}
 /* Reduced motion: no slide, no fade, no glow (base.css already cuts
    every transition and animation; said here too, since motion is the
    whole of these three). */
@@ -352,83 +409,166 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
   .tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:none}
 }
 
-/* Caret -- appears at the leading edge of the current char. Three
-   variants:
-     --line       thin vertical bar (default, classic blinking
-                  insertion point)
-     --block      full character-cell rectangle, accent-tinted,
-                  sits BEHIND the character so the glyph stays
-                  readable (terminal-style)
-     --underline  horizontal bar under the character */
+/* The cursor -- an absolutely positioned span at the leading edge of
+   the next character, moved by the renderer with left and top. Its
+   shape is a class (tt-caret--<shape>, profile.settings.caret); the
+   rest of its look is a token on whatever holds the text, in
+   data-cursor-look (util/cursor-look.js), read here:
+     color-text, color-error, color-custom   its color (the accent when
+                                             none); your own color comes
+                                             worked out in --tt-cursor-ink
+     blink-slow, blink-fast, blink-fade, blink-off
+     w1 ... w6                               thickness in pixels
+     h-line, h-letter                        height
+     letter                                  the next letter takes the
+                                             cursor's color
+   Each shape reads three custom properties, so one token changes
+   every shape it makes sense for: --tt-cursor-w (thickness),
+   --tt-cursor-h and --tt-cursor-y (height and how far below the top
+   of the text it starts). None of them costs anything per keystroke:
+   only left and top change as you type. */
+[data-cursor-look~="color-text"]{--tt-cursor-c:var(--fg-0)}
+[data-cursor-look~="color-error"]{--tt-cursor-c:var(--bad)}
+[data-cursor-look~="color-custom"]{--tt-cursor-c:var(--tt-cursor-ink, var(--accent))}
+[data-cursor-look~="w1"]{--tt-cursor-w:1px}
+[data-cursor-look~="w2"]{--tt-cursor-w:2px}
+[data-cursor-look~="w3"]{--tt-cursor-w:3px}
+[data-cursor-look~="w4"]{--tt-cursor-w:4px}
+[data-cursor-look~="w6"]{--tt-cursor-w:6px}
+/* The full line box (1.55em, from a little above the top of the
+   letters), or a capital letter's height, resting on the baseline. */
+[data-cursor-look~="h-line"]{--tt-cursor-h:1.55em;--tt-cursor-y:-.12em}
+[data-cursor-look~="h-letter"]{--tt-cursor-h:.76em;--tt-cursor-y:.27em}
 .tt-caret{
+  --c:var(--tt-cursor-c, var(--accent));
   position:absolute;
   width:2px;height:1.2em;
-  background:var(--accent);
+  background:var(--c);
   top:.18em;
   animation:tt-blink 1.05s steps(1) infinite;
   pointer-events:none;
   z-index:0;
 }
+/* After a wrong key, while the option is on (renderer.js marks it). */
+.tt-caret.tt-caret--wrong{--tt-cursor-c:var(--bad)}
 /* Without the keyboard the cursor still shows where typing will start
    (plans/app.md, 4a: text and cursor in the first paint), but holds
-   still: a blink says "type here now". */
-.tt-stage[data-focused="false"] .tt-caret{animation:none}
+   still: a blink says "type here now". It holds still while you type,
+   too (renderer.js sets data-typing on each key and takes it off after
+   a second's pause), and for a system set to reduce motion. */
+[data-cursor-look~="blink-slow"] .tt-caret{animation-duration:1.6s}
+[data-cursor-look~="blink-fast"] .tt-caret{animation-duration:.6s}
+[data-cursor-look~="blink-fade"] .tt-caret{animation:tt-blink-fade 1.2s ease-in-out infinite}
+[data-cursor-look~="blink-off"] .tt-caret{animation:none}
+.tt-stage[data-focused="false"] .tt-caret,
+.tt-caret[data-typing]{animation:none}
+@media (prefers-reduced-motion:reduce){.tt-caret{animation:none !important}}
 
-/* Line caret: explicit class to win cascades when tape/reader
-   contexts try to apply their own caret rules. */
-.tt-caret--line{width:2px;height:1.2em;top:.18em}
+/* The bars. Line is the default, the classic insertion point. */
+.tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
+.tt-caret--thin{width:var(--tt-cursor-w, 1px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
+.tt-caret--thick{width:var(--tt-cursor-w, 4px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
+/* I-beam: a bar with a short stroke across each end, centred on the
+   gap before the letter. Drawn with three gradients, so one element. */
+.tt-caret--ibeam{
+  width:.4em;height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em);translate:-50% 0;
+  background:
+    linear-gradient(var(--c),var(--c)) center/var(--tt-cursor-w, 2px) 100% no-repeat,
+    linear-gradient(var(--c),var(--c)) top/100% var(--tt-cursor-w, 2px) no-repeat,
+    linear-gradient(var(--c),var(--c)) bottom/100% var(--tt-cursor-w, 2px) no-repeat;
+}
+/* Double bar: two thin bars side by side, centred on the gap. */
+.tt-caret--double{
+  width:calc(var(--tt-cursor-w, 2px) * 2 + .1em);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em);translate:-50% 0;
+  background:
+    linear-gradient(var(--c),var(--c)) left/var(--tt-cursor-w, 2px) 100% no-repeat,
+    linear-gradient(var(--c),var(--c)) right/var(--tt-cursor-w, 2px) 100% no-repeat;
+}
 
-/* Block caret -- full character cell highlight. Drops the .35
-   opacity-only treatment (which read as "broken" because it
-   looked identical to a thin line just slightly wider). Now uses
-   a solid accent-tinted block with reduced opacity AND z-index:0
-   so the character glyph sits on top. */
+/* Around the letter. Block: one character cell plus a hair of bleed,
+   half the cursor's color so the glyph on top stays readable.
+   --typing-advance is the current typing font's advance width
+   (tokens.css): at the .6em default this is the .7em it always was,
+   and a narrow font like Iosevka (.5em) no longer gets a cursor 40%
+   wider than the character under it. */
 .tt-caret--block{
-  /* One character cell plus a hair of bleed. --typing-advance is
-     the current typing font's advance width (tokens.css); at the
-     .6em default this is exactly the .7em it always was, but a
-     narrow font like Iosevka (.5em) no longer gets a caret 40%
-     wider than the character it is sitting on. */
-  width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);
   top:.1em;
-  background:color-mix(in oklab, var(--accent) 50%, transparent);
+  background:color-mix(in oklab, var(--c) 50%, transparent);
   border-radius:0;
 }
-
-/* Underline caret -- horizontal bar that sits beneath the char.
-   Explicit width + height beat the base rules. top:auto frees
-   the bar from the JS-set top value; transform alone positions
-   it under the line (cap height + descender + a hair of breathing
-   room). */
-.tt-caret--underline{
-  width:calc(var(--typing-advance, .6em) + .1em);height:2px;
-  top:auto;
-  /* 1.25em sits just under the descenders; 1.4em read as belonging
-     to the gap between lines. (top:auto loses to the renderer's
-     inline top, so this is measured from the line box top.) */
-  transform:translateY(1.25em);
-  background:var(--accent);
+/* Half block: the lower half of the cell, as a terminal draws it. */
+.tt-caret--half{
+  width:calc(var(--typing-advance, .6em) + .1em);height:calc(var(--tt-cursor-h, 1.25em) / 2);
+  margin-top:calc(var(--tt-cursor-y, 0em) + var(--tt-cursor-h, 1.25em) / 2);
+  background:color-mix(in oklab, var(--c) 55%, transparent);
 }
-
-/* M7a caret shapes. All of them are the same absolutely positioned
-   span the renderer moves with left/top; only the box differs, so
-   none of them costs anything per keystroke. */
-.tt-caret--thin{width:1px;height:1.2em;top:.18em}
-.tt-caret--thick{width:4px;height:1.2em;top:.18em}
 .tt-caret--outline{
-  width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;top:.1em;
-  background:transparent;border:2px solid var(--accent);box-sizing:border-box;
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);top:.1em;
+  background:transparent;border:var(--tt-cursor-w, 2px) solid var(--c);box-sizing:border-box;
 }
 .tt-caret--box{
-  width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;top:.1em;
-  background:color-mix(in oklab, var(--accent) 22%, transparent);
-  border-bottom:2px solid var(--accent);box-sizing:border-box;
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);top:.1em;
+  background:color-mix(in oklab, var(--c) 22%, transparent);
+  border-bottom:var(--tt-cursor-w, 2px) solid var(--c);box-sizing:border-box;
+}
+/* Brackets: an outline with the middle of its top and bottom masked
+   away, which leaves a bracket on each side of the letter. */
+.tt-caret--bracket{
+  width:calc(var(--typing-advance, .6em) + .2em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);translate:-.05em 0;
+  background:transparent;border:var(--tt-cursor-w, 2px) solid var(--c);box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(90deg,#000 0 26%,transparent 26% 74%,#000 74%);
+  mask-image:linear-gradient(90deg,#000 0 26%,transparent 26% 74%,#000 74%);
+}
+/* Soft glow: a pool of the cursor's color behind the letter, fading
+   out at its edges. */
+.tt-caret--glow{
+  width:calc(var(--typing-advance, .6em) + .5em);height:calc(var(--tt-cursor-h, 1.25em) + .2em);margin-top:calc(var(--tt-cursor-y, 0em) - .1em);translate:-.2em 0;
+  background:radial-gradient(closest-side, color-mix(in oklab, var(--c) 34%, transparent), color-mix(in oklab, var(--c) 14%, transparent) 65%, transparent);
+  border-radius:50%;
+}
+
+/* Under the letter. top:auto loses to the renderer's inline top, so
+   these are measured from the top of the text with a transform. */
+.tt-caret--underline{
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-w, 2px);
+  top:auto;
+  /* 1.25em sits just under the descenders; 1.4em read as belonging
+     to the gap between lines. */
+  transform:translateY(1.25em);
 }
 .tt-caret--dot{
   /* Just under the glyph: 1.35em put it on the next line's cap height. */
   width:.35em;height:.35em;top:auto;transform:translateY(1.12em) translateX(calc(var(--typing-advance, .6em) / 2 - .175em));
   border-radius:50%;
 }
+/* Wedge: a small triangle under the letter, pointing up at it. */
+.tt-caret--wedge{
+  width:.5em;height:.32em;top:auto;transform:translateY(1.1em) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+/* Spark: a small four-pointed star under the letter, the site's own
+   in place of the pictures other sites offer. One color, like every
+   other shape. */
+.tt-caret--spark{
+  width:.5em;height:.5em;top:auto;transform:translateY(1.02em) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+}
+/* None: no cursor. The colors of the text still show where you are,
+   and "Color the next letter" still marks the letter. */
+.tt-caret--none{visibility:hidden}
+
+/* Color the next letter: the letter the cursor is on, in the cursor's
+   color worked out to read as text (--tt-cursor-letter, 4.5:1), or the
+   text color for Text. !important because the looks above color the
+   untyped letters with selectors this one should not have to outbid. */
+[data-cursor-look~="letter"] .tt-char--cursor:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--tt-cursor-letter, var(--fg-0)) !important}
+[data-cursor-look~="letter"][data-cursor-look~="color-text"] .tt-char--cursor:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0) !important}
+
+/* Trail: copies of the cursor left behind as it moves, each fading
+   out (renderer.js keeps a few and animates opacity only). */
+.tt-caret.tt-caret--trail{animation:none;opacity:0;transition:none}
+
 /* Smooth caret. The renderer sets left/top; a transition on them
    makes the move glide. Three speeds, and "off" (no attribute) keeps
    the instant jump. The transition is on the compositor-unfriendly
@@ -437,20 +577,48 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 html[data-caret-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
 html[data-caret-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
 html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
+html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
 /* Reduced motion: base.css cuts every transition to .01ms, so the
    glide (on by default) is already an instant jump there. */
 /* Pace caret: a second, fainter caret driven by pace-caret.js from the
    renderer position cache. It uses transform only, so a frame is a
-   compositor update and nothing more. Hidden until the run starts. */
+   compositor update and nothing more. Hidden until the run starts.
+   Its shapes (Settings > Pace cursor style) move with margins, since
+   pace-caret.js owns the transform; its color stays its own, so it is
+   never taken for yours. */
 .tt-pace-caret{
   position:absolute;left:0;top:0;width:2px;height:1.2em;
   background:color-mix(in oklab, var(--fg-2) 55%, transparent);
   pointer-events:none;z-index:0;opacity:0;will-change:transform;
 }
+.tt-pace-caret--thick{width:4px}
+.tt-pace-caret--block{width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;background:color-mix(in oklab, var(--fg-2) 30%, transparent)}
+.tt-pace-caret--outline{width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;background:transparent;border:2px solid color-mix(in oklab, var(--fg-2) 60%, transparent);box-sizing:border-box}
+.tt-pace-caret--underline{width:calc(var(--typing-advance, .6em) + .1em);height:2px;margin-top:1.25em}
+.tt-pace-caret--dot{width:.3em;height:.3em;border-radius:50%;margin-top:1.14em;margin-left:calc(var(--typing-advance, .6em) / 2 - .15em)}
 .tt-pace-caret[data-on="true"]{opacity:1}
 .tt-stage[data-focused="false"] .tt-pace-caret{opacity:0}
 .tt-caret[data-state="active"]{animation:none;opacity:1}
 @keyframes tt-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes tt-blink-fade{0%,100%{opacity:1}50%{opacity:.1}}
+
+/* High contrast (forced colors): the system's colors replace the
+   theme's, and a background color would be dropped, taking every
+   filled shape with it. The cursor keeps its shape in the system's
+   highlight color, a filled cell becomes an outline so the letter in it
+   stays readable, and the pace cursor takes the system's gray. */
+@media (forced-colors:active){
+  .tt-caret{forced-color-adjust:none;--c:Highlight}
+  .tt-caret--block,.tt-caret--half,.tt-caret--box,.tt-caret--glow{background:transparent;outline:2px solid Highlight;outline-offset:-2px}
+  .tt-caret--glow{border-radius:0}
+  .tt-pace-caret{forced-color-adjust:none;background:GrayText}
+  .tt-pace-caret--outline{background:transparent;border-color:GrayText}
+  [data-cursor-look~="letter"] .tt-char--cursor:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:Highlight !important;forced-color-adjust:none}
+}
+/* With a picture at full strength behind the page (dimming None), the
+   cursor gets the thin edge of the page color the text gets
+   (backdrop.css), so it stands out over any part of the picture. */
+html[data-backdrop-dim="0"] .tt-caret:not(.tt-caret--none){box-shadow:0 0 0 1px var(--bg-0)}
 
 /* No blur and no bubble (plans/app.md, 4a). The text is ready to read
    before it has the keyboard; on a computer the line above it says how
@@ -479,7 +647,7 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
      specificity, so on a phone the block, outline, box, underline and
      dot carets all collapsed to a 2px bar (the underline and dot one
      line too low). */
-  .tt-caret--line,.tt-caret--thin,.tt-caret--thick{height:1.05em}
+  .tt-caret--line,.tt-caret--thin,.tt-caret--thick,.tt-caret--ibeam,.tt-caret--double{height:var(--tt-cursor-h, 1.05em)}
 }
 /* Phone-portrait: tighter padding only. Don't touch line-height --
    the caret JS reads computed line-height to drive scroll math, and
@@ -493,8 +661,10 @@ html:not([data-touch="true"]) .tt-stage[data-focused="false"]:not([data-state="r
      and full-text modes which already align correctly. */
   .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--line,
   .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thin,
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thick{
-    margin-top:.22em;
+  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thick,
+  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--ibeam,
+  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--double{
+    margin-top:var(--tt-cursor-y, .22em);
   }
 }
 /* Landscape phones: viewport height is ~360-414, so the typing

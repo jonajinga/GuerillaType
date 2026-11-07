@@ -2,9 +2,11 @@
 /* Fetch and cut the background pictures (src/assets/js/engine/backgrounds.js).
 
    For each picture: download the museum's own file (the Cleveland
-   Museum of Art's print file, or the Met's Open Access original; see
-   THIRD-PARTY-NOTICES.md, "Background pictures"), trim the paper, frame
-   or cloth around the work, crop it to a computer's shape (1920 by
+   Museum of Art's print file, the Met's Open Access original, or the
+   IIIF image of the National Gallery of Art, Statens Museum for Kunst
+   or the Rijksmuseum, 3,000 pixels wide or at full size when smaller;
+   see THIRD-PARTY-NOTICES.md, "Background pictures"), trim the paper,
+   frame, mount or cloth around the work, crop it to a computer's shape (1920 by
    1200) and a phone's (900 by 1600) around the picture's focus, and
    write:
 
@@ -56,7 +58,8 @@ async function source(b) {
     }
   }
   const url = museumImage(b);
-  const res = await fetch(url);
+  /* A User-Agent that names the site, which some image servers ask for. */
+  const res = await fetch(url, { headers: { "User-Agent": "GuerillaTypeBackgrounds/1.0 (https://guerillatype.com)" } });
   if (!res.ok) throw new Error(`${url} answered ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   /* Keep a copy outside the repository, in case of a second run. */

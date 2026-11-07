@@ -1,8 +1,12 @@
+import { WordEffects, wordEffectOf } from "./word-effects.js";
+
 /* Renderer — paints the target string as words/chars and updates spans
    in place as the user types. Caret is positioned absolutely against
    the leading edge of the current char. */
 
 const SPACE = " "; // non-breaking display char for spaces (visual only)
+/* How long after the last key the cursor starts to blink again. */
+const BLINK_REST = 1000;
 
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
@@ -38,6 +42,36 @@ export class Renderer {
        nothing is written. */
     this.markWord = !!options.markWord;
     this._curWord = null;
+    /* Settings > Look > Cursor (util/cursor-look.js rendererCursor): the
+       parts of the cursor's look that act on a key. Each is off unless
+       chosen, and each costs a comparison per key when off.
+         letter  the character under the cursor carries .tt-char--cursor
+         wrong   the cursor carries .tt-caret--wrong while the word being
+                 typed holds a mistake
+         trail   each move leaves a fading copy of the cursor behind
+         tapeAt  how far across the line the cursor stops on the tape */
+    const cur = options.cursor || {};
+    this.markChar = !!cur.letter;
+    this.showWrong = !!cur.wrong;
+    this.trail = !!cur.trail;
+    this.tapeAt = cur.tapeAt >= 0.1 && cur.tapeAt <= 0.9 ? cur.tapeAt : 0.3;
+    this._curChar = null;
+    this._wrongShown = false;
+    this._trailPool = null;
+    this._trailNext = 0;
+    /* The blink holds still while keys arrive: data-typing on the cursor
+       from the first key, off again after BLINK_REST ms with none. One
+       timer at a time, re-armed only when it fires early, so a key costs
+       a clock read and a comparison. */
+    this._lastKeyAt = 0;
+    this._typingShown = false;
+    this._restTimer = 0;
+    this._quietMove = false;
+    /* Settings > How the text looks > Finished words (engine/word-effects.js):
+       what a word does once the cursor passes its space. "keep" builds
+       nothing at all. */
+    this.fx = null;
+    this.setWordEffect(options.wordEffect);
     if (this.typos === "replace") delete container.dataset.typos;
     else container.dataset.typos = this.typos;
     /* Page-follow state. _wantScrollY is where the page is HEADED; the
@@ -124,8 +158,77 @@ export class Renderer {
     if (this._reflowHandle) return;
     this._reflowHandle = requestAnimationFrame(() => {
       this._reflowHandle = null;
+      /* A reflow is not a key: it moves the cursor without stopping its
+         blink or leaving a trail. */
+      this._quietMove = true;
       if (this.chars.length) this.moveCaretTo(this.cursor);
+      this._quietMove = false;
     });
+  }
+
+  /* A key moved the cursor: hold the blink still, and let it start
+     again once the keys stop. */
+  _keyArrived() {
+    this._lastKeyAt = performance.now();
+    if (!this._typingShown) {
+      this._typingShown = true;
+      this.caret.setAttribute("data-typing", "");
+    }
+    if (!this._restTimer) this._restTimer = setTimeout(() => this._restCheck(), BLINK_REST);
+  }
+  _restCheck() {
+    this._restTimer = 0;
+    const left = BLINK_REST - (performance.now() - this._lastKeyAt);
+    if (left > 16) { this._restTimer = setTimeout(() => this._restCheck(), left); return; }
+    this._typingShown = false;
+    if (this.caret) this.caret.removeAttribute("data-typing");
+  }
+
+  /* Does the word the cursor is in hold a mistake, or is the cursor held
+     at a wrong key? Reads classes only, back to the word's start. */
+  _wrongNear(i) {
+    const ch = this.chars;
+    if (ch[i] && ch[i].el.classList.contains("tt-char--incorrect")) return true;
+    for (let k = i - 1; k >= 0 && k >= i - 60; k--) {
+      const c = ch[k];
+      if (!c) break;
+      if (c.isSpace && k !== i - 1) break;
+      if (c.el.classList.contains("tt-char--incorrect")) return true;
+      if (c.isSpace) break;
+    }
+    return false;
+  }
+
+  /* The trail: a few spare cursors, each placed where the cursor was and
+     faded out with the Web Animations API (opacity only, so no layout
+     and no restart trick). With reduced motion there is no trail. */
+  _leaveTrail(left, top) {
+    if (!left) return;
+    if (this._reducedMotionNow()) return;
+    if (!this._trailPool) {
+      this._trailPool = [];
+      for (let k = 0; k < 5; k++) {
+        const t = document.createElement("span");
+        t.setAttribute("aria-hidden", "true");
+        /* After the cursor, so a lookup of .tt-caret finds the cursor. */
+        this.container.appendChild(t);
+        this._trailPool.push(t);
+      }
+    }
+    const t = this._trailPool[this._trailNext];
+    this._trailNext = (this._trailNext + 1) % this._trailPool.length;
+    t.className = this.caret.className.replace(/\s*tt-caret--wrong/, "") + " tt-caret--trail";
+    t.style.left = left;
+    t.style.top = top;
+    if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
+  }
+  _reducedMotionNow() {
+    if (this._reducedMotion == null && typeof matchMedia === "function") {
+      const mq = matchMedia("(prefers-reduced-motion: reduce)");
+      this._reducedMotion = mq.matches;
+      if (mq.addEventListener) mq.addEventListener("change", (e) => { this._reducedMotion = e.matches; });
+    }
+    return !!this._reducedMotion;
   }
 
   _ensureCapacity(n) {
@@ -159,8 +262,10 @@ export class Renderer {
   _followCaretInPage(contY, lineH) {
     if (!this.autoScroll) return;
     if (this._contDocTop == null) return;
-    const vh = window.innerHeight || 0;
-    if (!vh) return;
+    /* The typing keyboard covers the bottom of the screen
+       (engine/virtual-keyboard.js says how much). */
+    const vh = (window.innerHeight || 0) - (window.__ttBottomInset || 0);
+    if (vh <= 0) return;
 
     const line = lineH || 28;
     /* Resync the target from the live position only when nothing is
@@ -250,6 +355,14 @@ export class Renderer {
     if (!n) { this._posCount = 0; this._dirty = false; return; }
     this._ensureCapacity(n);
 
+    /* A mirrored or upside-down text (test modifiers, engine/
+       modifiers.js) is drawn through a transform on the container,
+       which rects include. Positions are measured without it, in the
+       container's own space, where the caret is placed: the transform
+       then draws text and caret mirrored together. Only when the cache
+       is rebuilt, never on a keystroke. */
+    const flipped = this.container.classList.contains("tt-text--flipped");
+    if (flipped) this.container.classList.add("tt-text--measuring");
     const cr = this.container.getBoundingClientRect();
     const ir = this.inner.getBoundingClientRect();
     this._contW = cr.width;
@@ -289,6 +402,7 @@ export class Renderer {
       pos[o + 2] = r.width;
       pos[o + 3] = r.height;
     }
+    if (flipped) this.container.classList.remove("tt-text--measuring");
     /* Is this surface actually monospace? The widths are already in the
        cache, so this costs no extra layout read. It matters because the
        reader surface renders in Lora, a proportional serif with 21
@@ -402,6 +516,7 @@ export class Renderer {
 
     this.cursor = 0;
     this._curWord = null;
+    this._curChar = null;
     this.scrollPx = 0;
     this._tapeShift = 0;
     this._tapeTarget = 0;
@@ -418,7 +533,10 @@ export class Renderer {
     this._dirty = true;
     this._posCount = 0;
     this._zeroWidth = false;   // new passage, re-derive it
+    /* A new text is not a key: the cursor keeps blinking. */
+    this._quietMove = true;
     this.moveCaretTo(0);
+    this._quietMove = false;
   }
 
   appendText(target) {
@@ -541,16 +659,27 @@ export class Renderer {
   removeExtra(extraEl) { if (extraEl && extraEl.parentNode) extraEl.parentNode.removeChild(extraEl); }
 
   moveCaretTo(i) {
+    const prev = this.cursor;
     this.cursor = i;
     const cont = this.container;
     const n = this.chars.length;
     if (!n) return;
     if (this.markWord) this._markWord(i);
+    if (this.markChar) this._markChar(i);
+    if (this.showWrong) {
+      const w = this._wrongNear(i);
+      if (w !== this._wrongShown) { this._wrongShown = w; this.caret.classList.toggle("tt-caret--wrong", w); }
+    }
+    if (!this._quietMove) {
+      this._keyArrived();
+      if (this.trail) this._leaveTrail(this.caret.style.left, this.caret.style.top);
+    }
 
     // Reads the cache; only measures when something actually reflowed.
     // Nothing below this line touches the DOM for layout, which is what
     // keeps a keystroke off the forced-synchronous-layout path.
     this._sync();
+    if (this.fx && !this._quietMove && i !== prev) this._wordFx(prev, i);
 
     // Anchor point relative to `inner`. Past the final char (end of a
     // finished passage) we pin to that char's trailing edge instead.
@@ -576,7 +705,7 @@ export class Renderer {
     if (cont.classList.contains("tt-text--tape")) {
       // contX is already the char's untransformed x, so the old
       // char0-delta bookkeeping (_tapeChar0X) is no longer needed.
-      this._tapeTarget = Math.max(0, contX - this._contW * 0.3);
+      this._tapeTarget = Math.max(0, contX - this._contW * this.tapeAt);
       this._tapeAnchorTop = contY;
       this._tapeCaretContentX = contX;
       this._startTapeAnim();
@@ -637,19 +766,90 @@ export class Renderer {
      (setText), so the word stays marked until the space is typed. Only
      a change of word writes anything: a key inside a word costs one
      comparison and no DOM work. A class swap changes no size, so the
-     position cache stays good. */
+     position cache stays good.
+     A word the cursor has moved on from is marked .tt-word--past, and
+     loses it when the cursor comes back into it, for the test
+     modifiers that hide typed words (engine/modifiers.js, "fade");
+     nothing styles it otherwise. */
   _markWord(i) {
     const c = this.chars[Math.min(i, this.chars.length - 1)];
     const p = c && c.el.parentNode;
     const w = p && p.classList && p.classList.contains("tt-word") ? p : null;
     if (w === this._curWord) return;
-    if (this._curWord) this._curWord.classList.remove("tt-word--current");
-    if (w) w.classList.add("tt-word--current");
+    if (this._curWord) {
+      this._curWord.classList.remove("tt-word--current");
+      if (i > (this._curWordAt || 0)) this._curWord.classList.add("tt-word--past");
+    }
+    if (w) {
+      w.classList.add("tt-word--current");
+      w.classList.remove("tt-word--past");
+    }
     this._curWord = w;
+    this._curWordAt = i;
+  }
+
+  /* Finished words. Forward past a space: the word before it is done.
+     Back into a finished word (backspace): it is as typed again. Only
+     classes are read and written; the effect's copy is placed from the
+     position cache, which _sync has just brought up to date. */
+  setWordEffect(effect) {
+    const e = wordEffectOf(effect);
+    if (e === "keep") {
+      if (this.fx) { this.fx.destroy(); this.fx = null; }
+      if (this.inner) for (const w of this.inner.querySelectorAll(".tt-word--done")) w.classList.remove("tt-word--done", "tt-word--wrong");
+      return;
+    }
+    if (this.fx) this.fx.setEffect(e);
+    else this.fx = new WordEffects(this, e);
+  }
+  _wordFx(prev, i) {
+    const ch = this.chars;
+    if (i > prev) {
+      /* The characters passed are prev to i - 1; k - 1 is each of them. */
+      const end = Math.min(i, ch.length, prev + 400);
+      for (let k = Math.max(prev + 1, 1); k <= end; k++) {
+        const sp = ch[k - 1];
+        if (!sp || !sp.isSpace || k - 2 < 0 || ch[k - 2].isSpace) continue;
+        /* The space after a word lives inside the word's span; the space
+           between two paragraphs does not, so take the word of the letter
+           before it. */
+        const host = sp.el.parentNode && sp.el.parentNode.classList && sp.el.parentNode.classList.contains("tt-word") ? sp.el.parentNode : ch[k - 2].el.parentNode;
+        let first = k - 2;
+        while (first > 0 && ch[first - 1] && !ch[first - 1].isSpace) first--;
+        this.fx.finish(host, first, k - 2, k - 1, this._reducedMotionNow());
+      }
+    } else {
+      for (let k = i; k < prev && k < ch.length; k++) {
+        const w = ch[k].el.parentNode;
+        if (w && w.classList && w.classList.contains("tt-word--done")) this.fx.undo(w);
+      }
+    }
+  }
+
+  /* The character under the cursor, for "Color the next letter". Only a
+     change of character writes anything, and a class swap changes a
+     color, never a size, so the position cache stays good. */
+  _markChar(i) {
+    const c = i < this.chars.length ? this.chars[i] : null;
+    const el = c ? c.el : null;
+    if (el === this._curChar) return;
+    if (this._curChar) this._curChar.classList.remove("tt-char--cursor");
+    if (el) el.classList.add("tt-char--cursor");
+    this._curChar = el;
+  }
+
+  /* The top of the line letter `i` sits on, from the position cache
+     the last caret move filled; nothing is measured here. The engine
+     asks it once a frame when the live numbers refresh once per line
+     (TypingEngine.reportEvery). Past the end, the last letter's line. */
+  lineTop(i) {
+    const n = Math.min(this.chars.length, this._posCount);
+    if (!n || !this._pos) return 0;
+    return this._pos[Math.max(0, Math.min(i, n - 1)) * 4 + 1];
   }
 
   setCaretStyle(style) {
-    this.caret.className = "tt-caret tt-caret--" + style;
+    this.caret.className = "tt-caret tt-caret--" + style + (this._wrongShown ? " tt-caret--wrong" : "");
   }
 
   /* Tape-mode interpolator. Each keystroke updates _tapeTarget;
@@ -686,6 +886,10 @@ export class Renderer {
 
   destroy() {
     this.resetFollow();
+    if (this._restTimer) { clearTimeout(this._restTimer); this._restTimer = 0; }
+    if (this.fx) { this.fx.destroy(); this.fx = null; }
+    this._trailPool = null;
+    this._curChar = null;
     // Mode switches build a fresh Renderer against the same container,
     // so an un-disconnected observer would keep firing against detached
     // nodes and slowly stack up across a session.

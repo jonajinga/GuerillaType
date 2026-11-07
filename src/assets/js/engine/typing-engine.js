@@ -117,6 +117,12 @@ export class TypingEngine {
       typos: opts.indicateTypos,
       /* Settings > How the text looks > Highlight the current word. */
       markWord: !!opts.markWord,
+      /* Settings > Look > Cursor: the parts that act on a key
+         (util/cursor-look.js rendererCursor). Display only. */
+      cursor: opts.cursor || null,
+      /* Settings > How the text looks > Finished words
+         (engine/word-effects.js). Display only. */
+      wordEffect: opts.wordEffect || "keep",
     });
 
     this.target = "";       // chars (string)
@@ -206,6 +212,17 @@ export class TypingEngine {
        clock is borrowed from time mode. */
     this.timed = floor(opts.timeLimitSec) > 0;
     if (this.timed) this.duration = floor(opts.timeLimitSec) * 1000;
+    /* reportEvery: how often the live speed and accuracy readouts are
+       written (Settings > Live numbers > Update speed and accuracy
+       every). "word": when the cursor crosses into a new word; "line":
+       when it reaches a new line of the text; "page": only at the end
+       of the run. Anything else writes them every frame, as before, for
+       the replay player and anything else that builds an engine without
+       it. The time readout is written every frame whatever this says. */
+    this.reportEvery = ["word", "line", "page"].includes(opts.reportEvery) ? opts.reportEvery : null;
+    /* The speed and accuracy on screen now, for a page that draws more
+       from them (the practice page's readout bars). */
+    this.shown = { wpm: 0, acc: 100 };
     /* null while a run is alive or ended normally; { reason, ... } once
        it has failed. A failed run still reaches onFinish (the page
        shows the card) but carries this, and nothing records it. */
@@ -366,7 +383,9 @@ export class TypingEngine {
     this.host.dataset.state = "ready";
     if (this.capturing) setRunning(false);
     this.renderer.setText(this._paragraphs || this.target);
-    this.updateLive(0, 100);
+    this._reportAt = 0;
+    this._reportLine = null;
+    this.updateLive(0, 100, 0, true);
     if (this.timerEl) this.timerEl.style.width = "0%";
     // Mobile: never auto-focus, never tell the user to "press any key".
     // The surface stays blurred until they tap. We re-arm the waiting
@@ -866,14 +885,45 @@ export class TypingEngine {
     this.onTick({ wpm: w, accuracy: acc, ms });
   }
 
-  updateLive(wpm, acc, ms) {
+  /* Whether the speed and accuracy readouts are due a refresh under
+     reportEvery (see the constructor). Asked at most once a frame. A
+     word is due when the cursor has crossed a space since the last
+     look; a line when the cursor's letter sits on another line than it
+     did at the last refresh (tape has one line, so it waits for the
+     end, as a page does). */
+  _reportDue() {
+    const every = this.reportEvery;
+    if (!every) return true;
+    if (every === "page") return false;
+    const cur = this.cursor;
+    if (every === "word") {
+      const from = Math.min(cur, this._reportAt), to = Math.max(cur, this._reportAt);
+      this._reportAt = cur;
+      for (let i = from; i < to; i++) if (this.targetArr[i] === " ") return true;
+      return false;
+    }
+    const r = this.renderer;
+    const line = r && typeof r.lineTop === "function" ? r.lineTop(cur) : 0;
+    if (this._reportLine === null) { this._reportLine = line; return false; }
+    if (line === this._reportLine) return false;
+    this._reportLine = line;
+    return true;
+  }
+
+  /* `force`: write the speed and accuracy whatever reportEvery says,
+     as a run starts and as it ends. */
+  updateLive(wpm, acc, ms, force = false) {
+    if (force || this._reportDue()) this.shown = { wpm, acc };
     if (this.liveEl) {
       const wel = this.liveEl.querySelector("[data-live='wpm']");
       const ael = this.liveEl.querySelector("[data-live='acc']");
       const tel = this.liveEl.querySelector("[data-live='time']");
       const tlb = this.liveEl.querySelector("[data-live-label='time']");
-      if (wel) wel.textContent = String(Math.round(wpm));
-      if (ael) ael.textContent = String(Math.round(acc));
+      /* Only when the number changes: an identical write still replaces
+         the text node, at frame rate. */
+      const w = String(Math.round(this.shown.wpm)), a = String(Math.round(this.shown.acc));
+      if (wel && wel.textContent !== w) wel.textContent = w;
+      if (ael && ael.textContent !== a) ael.textContent = a;
       if (tel) {
         if (this.mode === "time" || this.mode === "tape" || this.timed) {
           const remain = Math.max(0, this.duration - (ms || 0));
@@ -969,7 +1019,7 @@ export class TypingEngine {
     // the last paint reflects the state before the closing keystroke
     // (e.g. 98% on a 50-char quote, since cursor advances to length
     // and finish triggers without a follow-up tickLive frame).
-    this.updateLive(w, acc, ms);
+    this.updateLive(w, acc, ms, true);
     this.finished = true;
     this.running = false;
     this.markRun(false);

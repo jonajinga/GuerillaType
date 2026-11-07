@@ -443,7 +443,7 @@
         },
         {
           "id": "p1",
-          "text": "\"Will you take a little supper?\" asked Gregory politely. \"The _pate de foie gras_ is not good here, but I can recommend the game.\""
+          "text": "\"Will you take a little supper?\" asked Gregory politely. \"The pate de foie gras is not good here, but I can recommend the game.\""
         },
         {
           "id": "p2",
@@ -603,7 +603,7 @@
         },
         {
           "id": "p41",
-          "text": "\"The history of the thing might amuse you,\" he said. \"When first I became one of the New Anarchists I tried all kinds of respectable disguises. I dressed up as a bishop. I read up all about bishops in our anarchist pamphlets, in Superstition the Vampire and _Priests of Prey_. I certainly understood from them that bishops are strange and terrible old men keeping a cruel secret from mankind. I was misinformed."
+          "text": "\"The history of the thing might amuse you,\" he said. \"When first I became one of the New Anarchists I tried all kinds of respectable disguises. I dressed up as a bishop. I read up all about bishops in our anarchist pamphlets, in Superstition the Vampire and Priests of Prey. I certainly understood from them that bishops are strange and terrible old men keeping a cruel secret from mankind. I was misinformed."
         },
         {
           "id": "p42",
@@ -6147,5 +6147,5 @@
   ],
   "chapterCount": 16,
   "paragraphCount": 1515,
-  "charCount": 316838
+  "charCount": 316834
 }

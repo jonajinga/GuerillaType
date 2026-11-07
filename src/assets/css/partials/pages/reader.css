@@ -1,0 +1,171 @@
+/* The reader (reader/reader.js; the owner's request of 2 November
+   2026): a library text as prose, in the reading face and the person's
+   theme, on the reader page (/read/) and in place of the text on the
+   practice page (Read in the test bar).
+
+   - One column, about 65 characters wide at any size: the width is in
+     em of the text's own size, never in ch, which changes when the fonts
+     arrive (layout.css says why).
+   - Five text sizes (readerSize, 1 to 5), the third by default.
+   - "Type from here" for each paragraph: in the margin to its left on a
+     wide screen, on a line of its own above it on a narrow one.
+   - No boxes: over a background picture the text keeps its contrast the
+     way all the site's text does (components/backdrop.css), from the
+     same color tokens and, with no dimming, the same thin edge.
+   - On paper, only the text. */
+
+.reader{
+  --reader-fs:1.25rem;
+  position:relative;max-width:46rem;margin:0 auto;
+  font-family:var(--font-sans);color:var(--fg-0);
+}
+.reader[data-size="1"]{--reader-fs:1rem}
+.reader[data-size="2"]{--reader-fs:1.125rem}
+.reader[data-size="3"]{--reader-fs:1.25rem}
+.reader[data-size="4"]{--reader-fs:1.45rem}
+.reader[data-size="5"]{--reader-fs:1.7rem}
+@media (max-width:480px){
+  .reader[data-size="3"]{--reader-fs:1.175rem}
+  .reader[data-size="4"]{--reader-fs:1.32rem}
+  .reader[data-size="5"]{--reader-fs:1.5rem}
+}
+
+/* ── The tools: a book's chapters, the size, Print ── */
+/* As wide as the column of text, so the tools end where the text does. */
+.reader__tools{
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-1);
+  max-width:calc(26 * var(--reader-fs));margin:0 auto var(--space-5);min-height:44px;
+}
+.reader__chapter-pick{flex:1 1 12rem;min-width:0;margin-right:auto}
+.reader__select{
+  width:100%;max-width:24rem;min-height:40px;padding:0 var(--space-3);
+  border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);
+  font:inherit;font-size:var(--fs-200);text-overflow:ellipsis;
+}
+.reader__size{display:inline-flex;gap:2px}
+.reader__tools .btn--icon:disabled{opacity:.4;cursor:default}
+
+/* ── The text ── */
+.reader__text{
+  max-width:26em;margin:0 auto;
+  font-family:var(--font-reading);font-size:var(--reader-fs);line-height:1.65;
+}
+.reader__text :is(p,h1,h2){max-width:none}
+.reader__head{margin:0 0 1.5em;text-align:center}
+.reader__title{
+  margin:0 0 .35em;font-family:var(--font-sans);font-weight:var(--fw-semibold, 600);
+  font-size:1.5em;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;
+}
+.reader__byline{
+  margin:0;font-family:var(--font-sans);font-size:.72em;line-height:1.5;color:var(--fg-2);
+}
+.reader__chapter{
+  margin:0 0 1.2em;font-family:var(--font-sans);font-weight:var(--fw-semibold, 600);
+  font-size:1.05em;line-height:1.3;text-align:center;
+}
+.reader__body{counter-reset:none}
+.reader__para{position:relative;margin:0 0 .95em;scroll-margin-top:calc(var(--header-h, 56px) + var(--space-4))}
+.reader__para:focus{outline:none}
+.reader__para:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:4px}
+.reader__p{margin:0;text-wrap:pretty;hyphens:auto}
+.reader__stanza{margin:0}
+/* A poem is a block of lines centered in the column and read from its
+   left edge, as on its own page. */
+.reader[data-kind="poem"] .reader__body{width:fit-content;max-width:100%;margin:0 auto}
+.reader__line{display:block;white-space:pre-wrap;padding-left:1.5em;text-indent:-1.5em}
+.reader__para--moral .reader__p{font-style:italic;text-align:center;color:var(--fg-1)}
+/* A quote and an idiom are one paragraph: set larger, as on their page. */
+.reader[data-kind="quote"] .reader__text,
+.reader[data-kind="idiom"] .reader__text{text-align:center}
+.reader[data-kind="quote"] .reader__p,
+.reader[data-kind="idiom"] .reader__p{font-size:1.3em;line-height:1.45;text-wrap:balance}
+.reader[data-kind="quote"] .reader__p::before{content:"\201C"}
+.reader[data-kind="quote"] .reader__p::after{content:"\201D"}
+.reader__after{margin:1em 0 0;text-align:center}
+.reader__after .reader__byline{font-size:.8em}
+.reader__note{margin:.75em 0 0;font-family:var(--font-sans);font-size:.8em;line-height:1.55;color:var(--fg-1)}
+
+/* The cursor's place, on the practice page: the word it is on,
+   underlined in the accent, with a thin bar before it like the typing
+   cursor. Said to a screen reader as "Your place". */
+.reader__here{
+  text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em;
+  box-shadow:-2px 0 0 0 var(--accent);
+}
+
+/* "Type from here": quiet until the paragraph is pointed at or the link
+   has focus. On a narrow screen, a line of its own above the paragraph,
+   in the gap between paragraphs. */
+.reader__from{
+  display:inline-flex;align-items:center;min-height:28px;margin:0 0 .1em;
+  font-family:var(--font-sans);font-size:max(.62em, .8rem);font-weight:var(--fw-medium, 500);line-height:1.2;
+  color:var(--fg-2);text-decoration:none;text-underline-offset:.2em;
+}
+.reader__from:hover,.reader__from:focus-visible,.reader__para:hover .reader__from{color:var(--fg-0);text-decoration:underline}
+.reader__from:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+@media (pointer:coarse){.reader__from{min-height:36px}}
+/* On a wide screen, in the margin to the left of the first line. */
+@media (min-width:1000px){
+  .reader__from{
+    position:absolute;right:calc(100% + 1.25rem);top:.2em;margin:0;white-space:nowrap;min-height:0;
+  }
+  .reader[data-kind="quote"] .reader__from,
+  .reader[data-kind="idiom"] .reader__from{position:static;display:flex;justify-content:center;margin:0 0 .4em}
+}
+@media (max-width:999px){
+  .reader__from{display:flex}
+  .reader[data-kind="quote"] .reader__from,
+  .reader[data-kind="idiom"] .reader__from{justify-content:center}
+}
+
+/* ── The end ── */
+.reader__end{margin:2em 0 0;font-family:var(--font-sans);font-size:var(--fs-300)}
+.reader__done{display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin:0 0 var(--space-5);color:var(--fg-1)}
+.reader__done[hidden]{display:none}
+.reader__done .icon{width:18px;height:18px;flex:none}
+.reader__pager{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+.reader__pager .btn{gap:var(--space-1)}
+.reader__pager .btn .icon{width:18px;height:18px}
+.reader__count{font-size:var(--fs-200);color:var(--fg-2)}
+.reader__status{margin:var(--space-6) auto;max-width:32rem;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+@media (max-width:480px){
+  .reader__pager .btn span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+}
+
+/* ── The reader page ── */
+.reader-page{max-width:60rem;margin:0 auto var(--space-8);padding:0 var(--space-4)}
+/* The way back: placed as partials/nav/breadcrumbs.njk places its
+   link (components/breadcrumbs.css), without being a breadcrumb. */
+.reader-page__back{display:flex;justify-content:center;max-width:var(--max-width);margin:0 auto var(--space-2);padding:var(--space-3) var(--gutter) 0}
+@media (max-width:480px){.reader-page{padding:0}}
+
+/* ── Read on the practice page ──
+   The reader takes the text's place, under the title row; the test bar
+   and the title stay where they were. practice-read.js draws it. */
+.tt-read{max-width:1100px;margin:var(--space-2) auto 0;padding:0 var(--space-4)}
+/* On a computer the bar sits in the page, above the text: while the
+   text is read it stays under the header, so Read is always at hand to
+   switch back. (On a phone it is in the header already.) */
+.practice-page[data-reading] > .test-bar{position:sticky;top:var(--header-h, 56px);z-index:5;background:var(--bg-0)}
+html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mix(in srgb, var(--bg-0) 88%, transparent)}
+.practice-page[data-reading] > .test-bar ~ .tt-read .reader__para{scroll-margin-top:calc(var(--header-h, 56px) + 60px)}
+.tt-read[hidden]{display:none}
+.practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,.tt-list-credit,.practice-page__bottom){display:none}
+
+/* High contrast mode: the system's colors, a link that looks like one. */
+@media (forced-colors:active){
+  .reader__from{color:LinkText;text-decoration:underline}
+  .reader__here{text-decoration-color:Highlight;box-shadow:none;outline:1px solid Highlight}
+}
+
+/* ── On paper: only the text ── */
+@media print{
+  .reader__tools,.reader__from,.reader__pager,.reader__done,.reader-page__back,
+  .practice-page[data-reading] :is(.test-bar,.tt-head),
+  body[data-page="read"] :is(.site-header,.site-footer,.tab-bar,.breadcrumbs){display:none !important}
+  .reader,.reader-page,.tt-read{max-width:none !important;margin:0 !important;padding:0 !important}
+  .reader__text{max-width:none !important;font-size:12pt !important;line-height:1.5 !important;color:#000 !important}
+  .reader__para{break-inside:avoid;margin:0 0 .8em}
+  .reader__title,.reader__chapter{color:#000 !important;break-after:avoid}
+  .reader__here{text-decoration:none !important;box-shadow:none !important}
+}
