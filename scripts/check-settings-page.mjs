@@ -103,7 +103,7 @@ if (!B) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errors = [];
 const DESK = { width: 1440, height: 900 };
@@ -626,7 +626,9 @@ try {
     const far = await drawn();
     chk(far.cv === "auto" && !far.drawn && far.below > 0, "far below the screen, the theme cards are in the page but not drawn", JSON.stringify(far));
     await p.fill("#settings-search", "nord");
-    await p.waitForTimeout(600);
+    /* Until the search has answered (its status line), not a fixed 600 ms:
+       on a busy machine the status came later and the check read it empty. */
+    await p.waitForFunction(() => /match/.test(document.getElementById("settings-search-status").textContent), null, { timeout: 10000 }).catch(() => {});
     const found = await p.evaluate(() => ({
       row: document.getElementById("settings-theme-row").getClientRects().length > 0,
       mark: !!document.querySelector('#theme-grid .theme-card[data-theme-id="nord"] .theme-card__name mark.settings-mark'),
