@@ -31,17 +31,13 @@ async function pdfjs() {
   return _pdfjs;
 }
 
-/* Site-wide rule: typeable content has no smart punctuation. Em-dash
-   becomes "--", en-dash "-", curly quotes/ellipsis become straight
-   ASCII. Run on every imported text so users can actually type the
-   characters without hunting for option-dash combinations. */
+/* Typed texts keep their real dashes and curly quotes, and the plain
+   key types each of them (engine/plain-keys.js; plans/copy.md,
+   Typography). Only the ellipsis is spelled out, as "...": one glyph
+   cannot stand for three keys. (Until November 2026 every dash and
+   curly quote was flattened here.) */
 function asciify(s) {
-  return String(s || "")
-    .replace(/—/g, "--")
-    .replace(/–/g, "-")
-    .replace(/[“”]/g, '"')
-    .replace(/[‘’]/g, "'")
-    .replace(/…/g, "...");
+  return String(s || "").replace(/\u2026/g, "...");
 }
 
 /* Document formats whose name turns up as the last word of a download

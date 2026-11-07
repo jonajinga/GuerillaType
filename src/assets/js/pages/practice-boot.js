@@ -11,11 +11,12 @@ import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MI
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
+import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
-import { poemToLines, parableParts } from "../engine/piece-target.js";
+import { poemToLines, parableParts, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
@@ -1124,6 +1125,9 @@ async function buildText() {
         sourceKind: q.sourceKind || null,
       };
     }
+    /* A quote from verse keeps its lines (plans/copy.md, Typography):
+       typed as a poem is, one block per line, a space between lines. */
+    if (q && /\n/.test(q.text)) return quoteToTarget(q.text);
     return q ? q.text : "the quick brown fox jumps over the lazy dog";
   }
   // Random idiom / poem modes -- pick from the public-domain
@@ -1729,7 +1733,9 @@ function startEngine(target) {
     requestAnimationFrame(() => {
       if (!engine || !engine.targetArr) return;
       if (cycle) cycleStep();
-      const nextCh = engine.targetArr[engine.cursor] || null;
+      /* The key that types it: a hyphen for a dash, ' for a curly
+         apostrophe, e for an é in a library text (engine/plain-keys.js). */
+      const nextCh = keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters);
       highlightChar(nextCh);
       vkbdNext(nextCh);
     });
@@ -1980,7 +1986,7 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
-  const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+  const firstCh = keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
@@ -2425,7 +2431,7 @@ function handleFinish(result) {
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
-  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode }); } catch {}
   result.context = runContext();
   result.rule = state._runRule || "standard";
   result.extras = state._extras || "";
@@ -3708,7 +3714,7 @@ function renderResults(r) {
   let detail = null;
   try {
     detail = mountRunDetail(null, {
-      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(),
+      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode,
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -4099,7 +4105,7 @@ function cycleStep() {
      drawing in its own shape, labels and keys. */
   if (typingKbOpts) {
     mountVirtualKeyboard({ ...typingKbOpts, layout: next });
-    const ch = engine.targetArr ? engine.targetArr[engine.cursor] : null;
+    const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
     mountLiveKeyboard(next, keyboardLook(pr));

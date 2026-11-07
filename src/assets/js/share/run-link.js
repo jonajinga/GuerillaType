@@ -14,7 +14,7 @@
 import { validate } from "../og/validate.js";
 import { resolveSrc } from "../og/resolve.js";
 import { unpackLog, prefsFromMask, MARK_END } from "./codec.js";
-import { poemToLines, parableParts, asTypedString } from "../engine/piece-target.js";
+import { poemToLines, parableParts, asTypedString, quoteToTarget } from "../engine/piece-target.js";
 import { MODES } from "../og/labels.js";
 
 /* The kinds whose resolved `text` really is the string the engine was
@@ -34,6 +34,7 @@ export function targetFromPiece(piece) {
   if (!piece || !REPLAYABLE_KINDS.has(piece.kind)) return "";
   if (piece.kind === "poem") return asTypedString(poemToLines((piece.lines || []).join("\n")));
   if (piece.kind === "parable") return asTypedString(parableParts(piece.text, piece.moral));
+  if (piece.kind === "quote") return asTypedString(quoteToTarget(piece.text));
   return piece.text || "";
 }
 

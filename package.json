@@ -118,6 +118,7 @@
     "bottom-bar": "node scripts/check-bottom-bar.mjs",
     "search": "node scripts/check-search.mjs",
     "voice": "node scripts/check-voice.mjs",
+    "typed-text": "node scripts/check-typed-text.mjs",
     "lighthouse": "node scripts/check-lighthouse.mjs",
     "contact": "node scripts/check-contact.mjs",
     "book-reader": "node scripts/check-book-reader.mjs",

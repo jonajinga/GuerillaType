@@ -988,6 +988,8 @@
             if (!it || !it.text) return;
             var text = String(it.text);
             if (norm) text = text.replace(/^\s+/, "").replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
+            /* Verse keeps its lines, as buildText() types it. */
+            if (/\n/.test(text)) text = text.split("\n").map(function (l) { return l.replace(/[ \t]+$/, ""); }).filter(function (l) { return l.trim(); });
             draw(text, LONG, "quote", "quote");
             caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", srcLine(it)]]);
             window.__ttFirst = { variant: "quote", sel: qid ? "id" : sel, qid: it.id, target: text };

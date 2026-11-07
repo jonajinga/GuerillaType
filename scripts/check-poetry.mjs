@@ -14,6 +14,7 @@
 
    No browser needed. Run: node scripts/check-poetry.mjs */
 
+import { typedOk, typesetProse } from "./lib/typeset.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -39,11 +40,12 @@ const texts = a.map((p) => String(p.text || "").replace(/\s+/g, " ").trim().toLo
 const dupX = texts.filter((t, i) => texts.indexOf(t) !== i);
 chk(dupX.length === 0, "no poem text is duplicated", dupX.length ? `${dupX.length}` : "");
 
-/* This is a typing tutor. The engine compares characters exactly, so an
-   em dash or an accented letter is a wall a US keyboard cannot clear.
+/* This is a typing tutor. A poem keeps its real dashes, curly quotes
+   and accents, and the plain key types each of them (plans/copy.md,
+   Typography); anything else would be a wall a keyboard cannot clear.
    Newlines are allowed and required -- they carry the verse structure. */
-const untypeable = a.filter((p) => /[^\x20-\x7E\n]/.test(String(p.text || "")));
-chk(untypeable.length === 0, "every poem is typeable on a plain keyboard",
+const untypeable = a.filter((p) => !typedOk(p.text));
+chk(untypeable.length === 0, "every poem is typed with plain keys",
   untypeable.length ? untypeable.slice(0, 3).map((p) => p.id).join(", ") : "");
 
 const flat = a.filter((p) => !/\n/.test(String(p.text || "")));

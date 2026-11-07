@@ -50,7 +50,7 @@ description: "Browse every quote in the library. Pick the one you want to type, 
     {%- set n = q.text | length %}
     <li class="lib-item" data-id="{{ q.id }}" data-bucket="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}"{% if q.tags and q.tags.length %} data-more="{{ q.tags | join(' ') }}"{% endif %}>
       <div class="lib-item__main">
-        <a class="lib-item__title" id="t-{{ q.id }}" href="/quotes/{{ q.id }}/">{{ q.text }}</a>
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/quotes/{{ q.id }}/">{{ q.text | verseInline }}</a>
         {%- if q.author %}<p class="lib-item__line">{{ q.author }}</p>{% endif %}
       </div>
       <span class="lib-item__marks"></span>

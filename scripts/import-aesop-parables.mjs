@@ -27,6 +27,7 @@ import fs from "node:fs";
 import {
   parseVernonJones, aesopId, VERNON_JONES, EDITIONS, vernonJonesRef, OTHER_EDITIONS, HELD_BACK,
 } from "./lib/aesop-editions.mjs";
+import { typesetProse } from "./lib/typeset.mjs";
 
 const BOOK = "src/content/books/aesops-fables.txt";
 const FILE = "src/data/parables.json";
@@ -52,8 +53,10 @@ const key = (s) => String(s).toLowerCase().replace(/[^a-z]/g, "");
 function entry(base, { source, sourceRef, text, moral }) {
   const ed = EDITIONS[source];
   if (!ed) throw new Error(`${base.id}: "${source}" is not an edition in scripts/lib/aesop-editions.mjs`);
-  const out = { id: base.id, title: base.title, source, credit: ed.credit, year: ed.year, rights: ed.rights, sourceRef, tags: base.tags, text };
-  if (moral) out.moral = moral;
+  /* Set as the Standard Ebooks manual sets literature (curly quotes,
+     real dashes; scripts/lib/typeset.mjs). The plain key types them. */
+  const out = { id: base.id, title: base.title, source, credit: ed.credit, year: ed.year, rights: ed.rights, sourceRef, tags: base.tags, text: typesetProse(text) };
+  if (moral) out.moral = typesetProse(moral);
   return out;
 }
 
@@ -94,7 +97,7 @@ for (let i = 0; i < fables.length; i++) {
 }
 
 for (const p of out) {
-  if (/[^\x20-\x7E]/.test(p.text + (p.moral || ""))) throw new Error(`${p.id}: a character a plain keyboard cannot type`);
+  if (/[^\x20-\x7E\u2014\u2018\u2019\u201C\u201D\u2E3A\u2E3B]/.test(p.text + (p.moral || ""))) throw new Error(`${p.id}: a character no plain key types`);
 }
 
 const changed = out.filter((p) => {

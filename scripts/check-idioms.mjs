@@ -10,6 +10,7 @@
 
    No browser needed. Run: node scripts/check-idioms.mjs */
 
+import { typedOk } from "./lib/typeset.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -36,8 +37,8 @@ const dupKeys = keys.filter((k, i) => keys.indexOf(k) !== i);
 chk(dupKeys.length === 0, "no idiom appears twice, even reworded",
   dupKeys.length ? `${dupKeys.length}: ${[...new Set(dupKeys)].slice(0, 3).join(" / ")}` : "");
 
-const nonAscii = a.filter((x) => /[^\x20-\x7E]/.test(x.text || ""));
-chk(nonAscii.length === 0, "every phrase is typeable on a plain keyboard",
+const nonAscii = a.filter((x) => !typedOk(x.text));
+chk(nonAscii.length === 0, "every phrase is typed with plain keys (scripts/lib/typeset.mjs)",
   nonAscii.length ? nonAscii.slice(0, 3).map((x) => x.id).join(", ") : "");
 
 /* Ends on a preposition with nothing after it, so it cannot be typed as

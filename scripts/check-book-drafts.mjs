@@ -33,6 +33,7 @@
 
    Usage: node scripts/check-book-drafts.mjs           (A and B; build first)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-book-drafts.mjs */
+import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -225,7 +226,10 @@ if (!B) {
         const text = await page.evaluate(() => window.__tt.target);
         const start = page.url();
         await page.click(".tt-stage").catch(() => {});
-        await page.keyboard.type(text.replace(/\u2029/g, ""));
+        /* Typed with the plain keys a person presses (engine/plain-keys.js):
+           a hyphen for a dash, ' and " for curly quotes, a plain letter
+           for an accented one in a library book. */
+        await page.keyboard.type([...text.replace(/\u2029/g, "")].map((c) => keyFor(c, true)).join(""));
         const ended = await page.waitForFunction((u) => {
           const r = document.getElementById("tt-results");
           return (r && !r.hidden) || location.href !== u;
@@ -267,7 +271,7 @@ if (!B) {
     await p2.goto(`${B}/practice/?book=${draft}&ch=1&page=0`, { waitUntil: "load" });
     await p2.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 }).catch(() => {});
     const said = await p2.evaluate(() => (window.__tt && window.__tt.target) || "");
-    chk(/no book at this address/i.test(said) && /\/library\//.test(said), "/practice/?book=<draft> says there is no such book and where to choose one", said);
+    chk(/no book at this address/i.test(said) && /choose one from the library/i.test(said), "/practice/?book=<draft> says there is no such book and where to choose one", said);
     const back = await p2.evaluate(() => { const a = document.getElementById("tt-back-link"); return a && !a.hidden ? [a.getAttribute("href"), a.textContent.trim()] : null; });
     chk(!!back && back[0] === "/library/", "and its way back goes to /library/", JSON.stringify(back));
     const after = await p2.evaluate(async (d) => JSON.stringify(((await import("/assets/js/profiles.js")).getActive().bookProgress || {})[d]), draft);

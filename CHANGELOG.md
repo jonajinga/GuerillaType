@@ -25,6 +25,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
 - notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
 
+## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
+
+- Books, poems, quotes, parables and idioms show their real em and en dashes, curly quotation marks and apostrophes, and their accented letters, as their authors wrote them. In the live books that is about 37,000 em dashes and 1,500 accented letters, put back from their Project Gutenberg files wherever those had them.
+- Each is typed with the key you already use: a hyphen for a dash, ' and " for curly quotes, and in a library text the plain letter for an accented one (the accented key works too). One key is still one character, so speed and accuracy count as before. Typing "--" for a dash is fine: the second hyphen is set aside.
+- Your own texts keep their dashes and curly quotes too, and type them the same way.
+- Verse keeps its lines in lessons and quotes, as it always did in poems: The Raven, The Road Not Taken and Song of Myself are typed line by line, each line with its capital.
+- A chapter no longer opens with a word in the printer's capitals ("MARLEY was dead" is "Marley was dead"), and the spaced ellipsis ". . ." is "...", the one form typed.
+- Poems name the collection or periodical they first appeared in, where 99 said "Public domain". Parables name their edition, translator and year. A book's title is in italics, a poem's or an essay's in quotation marks, on the item pages and under the text on the practice page.
+- Idioms list their topics as words and say whether the idiom is American or British English.
+- Search finds "don't" in "don’t", "cafe" in "café" and a dash typed as "--".
+- Lessons: four texts from after 1930 (Sagan, Churchill, Mandela, Havel) are now Darwin, Wilson's war message, Jefferson's first inaugural and Thoreau's Civil Disobedience. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
+
 ## Word lists from proven sources, and a few held back (2026-11-07)
 
 - The English lists are new. English 1k, 5k and 10k are counted from Tatoeba's everyday sentences, like the other languages; English 20k and 50k are ranked by wordfreq. The old ones came from counts of a 2006 web crawl whose license does not allow sharing them, and they held names, abbreviations, web junk and even German words. English 1k now holds 1,000 words, where it held 824, and it has everyday words it lacked, such as "really", "help" and "today". Every English list leaves out names, words English writes with a capital, and British spellings.

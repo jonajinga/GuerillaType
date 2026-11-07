@@ -143,11 +143,13 @@ const want = (segs[2] || "").replace(/\s+/g, " ").slice(0, 40);
 chk(!!want && typed.startsWith(want.slice(0, 30)), "the sample actually types, and types segment 3",
   JSON.stringify(typed.slice(0, 44)));
 
-// Site rule: typeable content carries no smart punctuation.
+// Site rule (plans/copy.md, Typography): the sample keeps its dashes and
+// curly quotes, typed with the plain keys, and spells an ellipsis "...".
 const full = segs.join(" ");
-const smart = (full.match(/[‘’“”–—…]/g) || []);
-chk(full.length > 100000 && smart.length === 0, "the sample carries no smart punctuation",
-  `${full.length.toLocaleString()} chars, ${smart.length} smart`);
+const glyph = (full.match(/…/g) || []);
+const curly = (full.match(/[‘’“”—]/g) || []);
+chk(full.length > 100000 && glyph.length === 0 && curly.length > 1000, "the sample keeps its dashes and curly quotes, and no ellipsis glyph",
+  `${full.length.toLocaleString()} chars, ${curly.length} dashes and curly quotes, ${glyph.length} ellipsis glyphs`);
 // Licence boilerplate would be shipped as something to type.
 const leaked = /PROJECT GUTENBERG|MILLENNIUM FULCRUM|gutenberg\.org/i.exec(full);
 chk(full.length > 100000 && !leaked, "no Project Gutenberg boilerplate in the text",

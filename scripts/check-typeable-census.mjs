@@ -111,10 +111,17 @@ const CJK_PUNCTUATION = "。、，？！：；「」『』（）《》";
 
 const ASCII_PRINTABLE = /[\x20-\x7E]/;
 const LETTER_OR_MARK = /[\p{L}\p{M}]/u;
+/* The dashes and curly quotation marks literature keeps, each typed
+   with its plain key: a hyphen, ' or " (src/assets/js/engine/
+   plain-keys.js, the owner's decision of November 7, 2026). Read from
+   the engine's own list so this rule and the engine cannot differ. */
+const { DASHES } = await import("../src/assets/js/engine/plain-keys.js");
+const PLAIN_KEYED = DASHES + "\u2018\u2019\u201C\u201D";
 function typeable(ch) {
   if (ch === "\n" || ch === "\t") return true;
   if (ASCII_PRINTABLE.test(ch)) return true;
   if (LETTER_OR_MARK.test(ch)) return true;
+  if (PLAIN_KEYED.includes(ch)) return true;
   return CJK_PUNCTUATION.includes(ch);
 }
 
@@ -164,8 +171,9 @@ console.log("\n## A. The rule itself — it must be able to fail");
 chk(!typeable("«") && !typeable("»"), "a guillemet is not typeable — the character the user reported");
 chk(!typeable("™") && !typeable("•") && !typeable("†") && !typeable("‡") && !typeable("¶"),
   "™ • † ‡ ¶ are not typeable");
-chk(!typeable("“") && !typeable("”") && !typeable("’"), "curly quotes are not typeable");
-chk(!typeable("—") && !typeable("…") && !typeable("′"), "em dash, ellipsis and prime are not typeable");
+chk(typeable("“") && typeable("”") && typeable("’") && typeable("—") && typeable("–"),
+  "curly quotes and em and en dashes are typeable: the plain key types them");
+chk(!typeable("…") && !typeable("′") && !typeable("″"), "the ellipsis glyph and primes are not typeable: no one key stands for them");
 chk(!typeable(" ") && !typeable(" ") && !typeable("​"),
   "no-break, narrow no-break and zero-width spaces are not typeable");
 chk(!typeable("°") && !typeable("£") && !typeable("½"),

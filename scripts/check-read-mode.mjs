@@ -175,8 +175,12 @@ console.log("\nB. the reader's paragraphs start where the practice page cuts");
   chk(po.n > poems.length && po.bad.length === 0, `every stanza of the ${poems.length} poems (${po.n}) starts where the cut starts, and locate finds it`, JSON.stringify(po.bad.slice(0, 3)));
   const pa = check("parable", parables);
   chk(pa.n >= parables.length && pa.bad.length === 0, `every paragraph of the ${parables.length} parables (${pa.n}) too, the moral included`, JSON.stringify(pa.bad.slice(0, 3)));
-  const qu = check("quote", quotes.slice(0, 50));
-  chk(qu.n === 50 && qu.bad.length === 0, "a quote is one paragraph, from the start", JSON.stringify(qu.bad.slice(0, 2)));
+  /* A quote is one paragraph, or one per line when it is verse
+     (plans/copy.md, Typography: verse keeps its lines in quotes too). */
+  const some = quotes.slice(0, 50);
+  const want = some.reduce((n, q) => n + (/\n/.test(q.text) ? q.text.split("\n").filter((l) => l.trim()).length : 1), 0);
+  const qu = check("quote", some);
+  chk(qu.n === want && qu.bad.length === 0, "a quote is one paragraph, or a line of verse each, from the start", `${qu.n} of ${want}; ${JSON.stringify(qu.bad.slice(0, 2))}`);
   const withMoral = parables.find((p) => p.moral);
   const md = itemDoc("parable", withMoral);
   chk(md.paras.length >= 2 && md.paras[md.paras.length - 1].cls === "moral", "a parable's moral is its last paragraph, marked as the moral");

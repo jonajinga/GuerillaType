@@ -6,6 +6,7 @@
 
 import { analyseRun, perSecondSeries, charStats, wordHistory, smoothSeries, consistency } from "../src/assets/js/engine/metrics.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "../src/assets/js/share/codec.js";
+import { plainKey } from "../src/assets/js/engine/plain-keys.js";
 import { buildRows, applyFilter, sortRows, toCsv, histogram, applyPresetChange } from "../src/assets/js/stats/history.js";
 
 let pass = 0, fail = 0;
@@ -185,7 +186,10 @@ console.log("\n## The real engine and analyseRun agree on random runs (every set
   let seed = 20261008;
   const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
   const pick = (a) => a[Math.floor(rnd() * a.length)];
-  const POOL = ["the", "cat", "Dog", "café", "naïve", "über", "I", "it's", "well-known", "end.", "yes,", "why?", "go!", "İstanbul", "kız", "niño", "a", "to", "and", "Hello,", "x;", "say:", "\"quote\"", "12", "ok", "Ama", "Été", "no", "be", "Is"];
+  const POOL = ["the", "cat", "Dog", "café", "naïve", "über", "I", "it's", "well-known", "end.", "yes,", "why?", "go!", "İstanbul", "kız", "niño", "a", "to", "and", "Hello,", "x;", "say:", "\"quote\"", "12", "ok", "Ama", "Été", "no", "be", "Is",
+    /* Literature's own characters, each typed with its plain key
+       (engine/plain-keys.js): the walk must judge them as the engine does. */
+    "ago\u2014never", "1939\u20131945", "it\u2019s", "\u201Cyes,\u201D", "\u2018no\u2019", "D\u2E3A"];
   const PUNCT = /[.,;:'"!?\-]/;
   const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
   const strip = (c) => c.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -237,6 +241,7 @@ console.log("\n## The real engine and analyseRun agree on random runs (every set
       let k;
       if (r < 0.70) {
         k = exp === undefined ? pick(LETTERS) : exp;
+        if (exp !== undefined && plainKey(exp) !== exp && rnd() < 0.7) k = plainKey(exp);
         if (exp !== undefined && PUNCT.test(exp) && rnd() < 0.6) { let j = cur; while (j < arr.length && PUNCT.test(arr[j])) j++; k = arr[j] === undefined ? " " : arr[j]; }
         if (rnd() < 0.25) k = rnd() < 0.5 ? k.toLowerCase() : k.toUpperCase();
         if (rnd() < 0.4) k = strip(k);
@@ -284,7 +289,7 @@ console.log("\n## The real engine and analyseRun agree on random runs (every set
       if (!d.result) continue;
       runs++;
       const r = d.result;
-      const a = analyseRun(r.keylog, r.target, { ms: r.ms, prefs: { ...prefs, stopOnError: prefs.stopOnError ? "letter" : "off" }, locale });
+      const a = analyseRun(r.keylog, r.target, { ms: r.ms, prefs: { ...prefs, stopOnError: prefs.stopOnError ? "letter" : "off" }, locale, mode });
       const diffs = [];
       const close = (x, y) => Math.abs(x - y) <= 0.05;
       if (!close(a.wpm, r.wpm)) diffs.push("wpm");
@@ -327,6 +332,26 @@ console.log("\n## The engine on the reviewed cases");
   };
   const sp = run("ab, c", ["a", "b", " ", "c"], { skipPunctuation: true });
   chk(sp.result.errors === 0 && sp.result.correctChars === 5, "skip punctuation: the space typed where the comma stood is not a slip", `${sp.result.errors} errors, ${sp.result.correctChars} correct`);
+  /* One key for one character (plans/copy.md, Typography): the plain
+     key types a dash and a curly quote everywhere, and an accented
+     letter in library texts; "--" for a dash sets the second hyphen
+     aside, unlogged; a third is an ordinary wrong key. */
+  const dash = run("a\u2014b \u201Cc\u2019d\u201D", ["a", "-", "b", " ", "\"", "c", "'", "d", "\""]);
+  chk(dash.result.errors === 0 && dash.result.correctChars === 9, "a hyphen types an em dash, and ' and \" type curly quotes", `${dash.result.errors} errors, ${dash.result.correctChars} correct`);
+  const two = run("a\u2014b", ["a", "-", "-", "b"]);
+  chk(two.result.errors === 0 && two.result.keylog.length === 3, "\"--\" types an em dash: the second hyphen is set aside and not logged", `${two.result.errors} errors, ${two.result.keylog.length} keys logged`);
+  const three = run("a\u2014b", ["a", "-", "-", "-", "b"]);
+  chk(three.result.errors === 1, "a third hyphen is an ordinary wrong key", `${three.result.errors} errors`);
+  const en = run("1\u20132", ["1", "-", "2"]);
+  chk(en.result.errors === 0, "a hyphen types an en dash", `${en.result.errors} errors`);
+  const acc = run("caf\u00E9", ["c", "a", "f", "e"]);
+  chk(acc.result.errors === 0, "in a library text (a quote) a plain e types \u00E9", `${acc.result.errors} errors`);
+  const accKey = run("caf\u00E9", ["c", "a", "f", "\u00E9"]);
+  chk(accKey.result.errors === 0, "...and the accented key types it too", `${accKey.result.errors} errors`);
+  const words = run("caf\u00E9", ["c", "a", "f", "e"], { mode: "words" });
+  chk(words.result.errors === 1, "in a word test (a French list) the accent is still asked for", `${words.result.errors} errors`);
+  const back2 = analyseRun(two.result.keylog, two.result.target, { ms: two.result.ms, mode: "quote" });
+  chk(back2.cursor === 3 && near(back2.wpm, two.result.wpm, 0.05), "the run read back from its log agrees", `${back2.cursor}, ${back2.wpm} vs ${two.result.wpm}`);
   const pz = run("abcd ef", ["a", "b", "c", "PAUSE", { k: "d", wait: 2000 }, " ", "e", "f"]);
   const back = analyseRun(pz.result.keylog, pz.result.target, { ms: pz.result.ms });
   chk(!pz.eng._pauseAt && near(back.wpm, pz.result.wpm, 0.05), "a key typed while paused ends the pause, and the log and the card agree on the time", `${back.wpm} vs ${pz.result.wpm}`);
