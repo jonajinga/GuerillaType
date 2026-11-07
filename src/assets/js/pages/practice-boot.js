@@ -200,7 +200,8 @@ import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor
 import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedUnit, speedValue, speedText, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, preciseValue, inUnit, unitTip, fillUnitLabels, unitValueText, toUnit, UNIT_NAMES, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, graphsFromZero, axisFloor } from "../util/number-look.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -213,6 +214,14 @@ const shownWhole = (n) => Math.round(Math.round((Number(n) || 0) * 10) / 10);
 let unitNow = speedUnit();
 const sp = (wpm) => speedText(wpm, unitNow);
 const spv = (wpm) => speedValue(wpm, unitNow);
+/* The card's four numbers (speed, raw, accuracy and consistency), whole
+   by the same rule, or with the one decimal the record keeps when
+   Settings > After a run > Show decimals is on (util/number-look.js).
+   A speed is in the person's unit: with decimals on, one place more
+   than the unit's own (preciseValue), which for wpm is the record's
+   tenth. */
+const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
+const cardSpeed = (wpm) => (showDecimals(prefs) ? preciseValue(wpm, unitNow) : spv(wpm));
 
 let _challengesCache = null;
 async function loadChallenges() {
@@ -342,6 +351,10 @@ function applyLookPrefs() {
     live.setAttribute("data-style", liveStyleOf(prefs));
   }
   body.setAttribute("data-timer-style", prefs.timerStyle || "both");
+  /* The timer and live numbers' color and strength (util/number-look.js),
+     as the inline script in live-stats.njk put them before the first
+     paint. */
+  applyLiveLook(body, liveLook(prefs));
   /* Caret glide: settings.smoothCaret is the switch the Settings page
      has shown for a long time without anything reading it; the speed
      is a separate preference so the switch keeps meaning on/off. */
@@ -3661,10 +3674,10 @@ function renderResults(r) {
       ${noBestLine ? `<p class="results__sub" id="tt-no-best" data-reason="${htmlEscape(meta.noBest)}">Saved. ${htmlEscape(noBestLine)}</p>` : `<p class="results__sub">Saved to this profile. Your stats and adaptive practice already include it.</p>`}`}
     </header>
     <div class="results__head">
-      <p class="results__title" data-tip="${htmlEscape(unitTip(unitNow))}"><span class="results__title-num">${spv(r.wpm)}</span> <small class="results__title-unit">${unitNow}</small></p>
+      <p class="results__title" data-tip="${htmlEscape(unitTip(unitNow))}"><span class="results__title-num">${cardSpeed(r.wpm)}</span> <small class="results__title-unit">${unitNow}</small></p>
       ${prBadge}
       <div class="results__side">
-        <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${shownWhole(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
+        <div class="results__metric" data-tip="The share of keys you typed right the first time."><span class="results__value">${cardNumber(r.accuracy)}%</span><span class="results__label">accuracy</span></div>
         <div class="results__metric" data-tip="How long you typed, from your first key to the end, leaving out any pause."><span class="results__value">${timeText}</span><span class="results__label">time</span></div>
       </div>
       <p class="results__meta" id="tt-setup-line" data-tip="What this run was: its length, word list and extras, and its rules when they are not the standard ones.">${htmlEscape(testLine)}</p>
@@ -3692,8 +3705,8 @@ function renderResults(r) {
         ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
         ${detailRow("Speed", `
           <div class="results__metrics">
-            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${spv(r.raw)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${Math.round(r.consistency)}%</span><span class="results__label">consistency</span></div>
+            <div class="results__metric" data-tip="Your speed counting every key, right or wrong. Compare it with your speed to see what your mistakes cost you."><span class="results__value">${cardSpeed(r.raw)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric" data-tip="How steady your speed was. Higher means an even pace; lower means bursts and pauses."><span class="results__value">${cardNumber(r.consistency)}%</span><span class="results__label">consistency</span></div>
           </div>`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
         ${detailRow("Each word", `
@@ -3755,7 +3768,7 @@ function renderResults(r) {
   let detail = null;
   try {
     detail = mountRunDetail(null, {
-      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow,
+      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs),
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -4027,11 +4040,14 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
 
 function drawSessionChart(svg, wpms) {
   if (!svg || !wpms || wpms.length < 2) return;
-  /* Drawn in the person's unit, with the same margin of 5 wpm. */
+  /* Drawn in the person's unit, with a margin of 5 wpm above. */
   const samples = wpms.map((w) => toUnit(w, unitNow));
   const pad = toUnit(5, unitNow);
   const W = 700, H = 160, PAD_L = 44, PAD_R = 12, PAD_T = 12, PAD_B = 22;
-  const min = Math.max(0, Math.min(...samples) - pad);
+  /* From zero, or fitted to the words' speeds (Settings > After a run >
+     Charts start at zero; util/number-look.js). */
+  const min = axisFloor(samples, graphsFromZero(prefs));
+  svg.setAttribute("data-axis-min", String(min));
   const max = Math.max(...samples) + pad;
   const span = max - min || 1;
   const x = (i) => PAD_L + (i / Math.max(1, samples.length - 1)) * (W - PAD_L - PAD_R);
@@ -4264,8 +4280,8 @@ function writeFirstTest() {
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
   if (pr.mobileKeyboard === true) out.tk = 1;
-  /* v, a, z, r, h, b: how the text, the readouts, the keyboard and the
-     bar look (util/text-look.js), only when chosen, so the record of
+  /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
+     and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
   Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
   /* c, x, xc, tm: the cursor's shape, look, own color and tape stop
@@ -4296,7 +4312,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -4732,7 +4748,7 @@ let quickReboot = false;
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
   "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
-const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
+const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file

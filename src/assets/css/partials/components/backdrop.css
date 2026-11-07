@@ -14,10 +14,16 @@
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;opacity:0;
 }
-.backdrop__img.is-loaded{opacity:1}
+/* The picture's opacity (Settings, Opacity): the page color shows
+   through it, under the dimming layer. */
+.backdrop__img.is-loaded{opacity:var(--backdrop-opacity,1)}
 /* Blurred, the picture is drawn a little larger, so its soft edges
-   stay off the screen. */
-html[data-backdrop-blur] .backdrop__img{filter:blur(var(--backdrop-blur,0px));transform:scale(1.08)}
+   stay off the screen. Brightness and saturation (backdrop.js sets
+   data-backdrop-filter when either is not 100 percent) go through the
+   same filter, before the blur. */
+html[data-backdrop-blur] .backdrop__img,
+html[data-backdrop-filter] .backdrop__img{filter:brightness(var(--backdrop-bright,1)) saturate(var(--backdrop-sat,1)) blur(var(--backdrop-blur,0px))}
+html[data-backdrop-blur] .backdrop__img{transform:scale(1.08)}
 .backdrop::after{
   content:"";position:absolute;inset:0;
   background:var(--bg-0);opacity:var(--backdrop-dim,.88);

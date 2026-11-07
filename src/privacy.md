@@ -22,6 +22,8 @@ All of it:
 
 This is in your browser's `localStorage` under keys prefixed `tt:`. Open dev tools → Application → Local Storage to see it. Clearing browser storage clears it.
 
+**Your background picture.** A picture you choose from your device in Settings → Look → Background is made smaller in your browser and kept in its IndexedDB storage, in a database named `gt-own-picture`, one per profile. Your browser shows it from there; it is never uploaded{% if site.accounts.enabled %}, never synced to your account{% endif %}, and never in a backup, a settings file, a preset or a share link. Its file name and any data the file carried, such as where a photo was taken, are not kept. Delete your picture, deleting the profile, or Delete everything in Settings deletes it.
+
 {% if site.accounts.enabled %}Signed in, a copy of each profile you add to your account is kept there too, so that another device you sign in on can have it. Three things never go: keystroke replays, the texts you import, and the words you mistype in a text of your own. They stay on the device they were made on.{% endif %}
 
 <h2 id="sharing-a-result-or-a-page">Sharing a result or a page</h2>
@@ -81,7 +83,7 @@ Signing in is optional, and nothing on this site is locked behind it. It exists 
 
 **What sync stores.** For each profile you add to your account, one compressed copy per device of what that device knows: settings and preferences, finished runs (numbers, mode, word list, date), personal bests, achievements, XP, lesson and challenge progress, book and quote bookmarks, daily activity, the adaptive model's per-key timing, and the words you have mistyped in public texts. Also the small choices you make in the profile: the result tags you offer and the ones on each run, your settings presets, your favorite quotes and the ratings you gave them, and when you last opened the inbox. Tags come from a fixed list of words, settings presets are named by a letter or by their test, and favorites and ratings are a quote's id and a number, so none of those holds words you typed. Three things do: the name of the profile, the names you give to saved history filters, and the names of your quote collections. They travel so that every device you sign in on shows the same names, and they are as private as the rest: nobody but you can see them. The copies are merged in your browser, never on the server, which only holds them. Nothing in them is public, and nothing is shown to anyone else.
 
-**What sync never stores.** The text you typed. Keystroke replays. The texts you import, their titles, and the words you mistype in them. The keyboard layout and keyboard settings of a device, and the text size and line width chosen on it, which describe the machine and its screen and stay with it.
+**What sync never stores.** The text you typed. Keystroke replays. Your own background picture. The texts you import, their titles, and the words you mistype in them. The keyboard layout and keyboard settings of a device, and the text size and line width chosen on it, which describe the machine and its screen and stay with it.
 
 <h3 id="public-profile">A public profile, if you turn one on</h3>
 

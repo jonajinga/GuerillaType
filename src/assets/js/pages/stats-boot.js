@@ -33,6 +33,7 @@ import { keyNumbers } from "../stats/key-numbers.js";
 import { modeName } from "../stats/mode-names.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
+import { graphsFromZero } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
 import { levelFor } from "../engine/xp.js";
 import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
@@ -59,6 +60,9 @@ import { parseTestKey, parseQuoteKey, quoteBestWords, setupWords, QUOTE_LENGTHS,
 export function mountStats({ root = document.body, signal } = {}) {
 Analytics.statsViewed({});
 const profile = getActive();
+/* The speed charts start at zero unless Settings > After a run > Charts
+   start at zero is off (util/number-look.js). */
+const fromZero = graphsFromZero(profile.preferences);
 const lt = profile.lifetime || {};
 const sessionCount = lt.sessions || 0;
 
@@ -255,6 +259,7 @@ async function mountDayRun(li) {
         prefs: s.link && s.link.prefs != null ? prefsFromMask(s.link.prefs) : {},
         locale: localeForList(s.lang),
         unit: UNIT,
+        fromZero,
       });
       if (drawn !== null) return;
     } catch (err) { console.warn("[stats] run detail", err); }
@@ -299,6 +304,7 @@ function escapeText(s) {
   renderTrendD3(trendSvg, profile.sessions || [], {
     n: Number(trendSvg && trendSvg.dataset.runs) || undefined,
     noteEl: document.getElementById("trend-note"),
+    fromZero,
   });
 }
 
@@ -370,7 +376,7 @@ renderPerFingerD3(document.getElementById("perfinger-svg"), profile.perFinger ||
   } catch {}
   /* The Stats dialog may have closed while the list was on its way. */
   if (!svg || !svg.isConnected) return;
-  renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers });
+  renderLessonTrends(svg, profile.lessonResults || [], { labels, numbers, fromZero });
 })();
 
 // Bigram chord — ribbons are perBigram (recorded since the model

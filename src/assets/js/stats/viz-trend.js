@@ -1,5 +1,6 @@
 import { modeName } from "./mode-names.js";
 import { speedUnit, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
+import { axisFloor } from "../util/number-look.js";
 
 /* Trend line — last N sessions, plot WPM over index. The legacy
    renderer, drawn when d3 cannot load; it draws the same runs as the d3
@@ -62,7 +63,10 @@ export function renderTrend(svg, sessions, opts = {}) {
   const unit = speedUnit();
   const v = (s) => toUnit(s.wpm, unit);
   const wpms = data.map(v);
-  const min = Math.max(0, Math.min(...wpms) - toUnit(5, unit));
+  /* From zero, as the d3 chart draws it, unless Charts start at zero is
+     off (util/number-look.js). */
+  const min = axisFloor(wpms, opts.fromZero !== false);
+  svg.setAttribute("data-axis-min", String(min));
   const max = Math.max(...wpms) + toUnit(5, unit);
   const span = max - min || 1;
 

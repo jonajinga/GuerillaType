@@ -48,7 +48,8 @@
      - no fade with reduced motion, no picture on paper, and switching
        it off in Settings takes it away at once;
      - with a picture and a recorded set on, no new host is contacted;
-     - the picker: None first and every picture grouped by kind under
+     - the picker: Your picture and None first (check-look-extras has
+       Your picture), and every picture grouped by kind under
        headings, one card in the Tab order, the chosen one marked; no
        thumbnail loads until the picker is in sight, then only those in
        view, all from this site; nothing shifts as they load; the arrow
@@ -670,7 +671,8 @@ if (!BASE) {
     await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 0, null, { timeout: 10000 }).catch(() => {});
     const st = await page.evaluate(() => ({
       cards: document.querySelectorAll("#bg-grid .bg-card").length,
-      none: (document.querySelector("#bg-grid .bg-card") || {}).dataset?.backgroundId,
+      own: (document.querySelectorAll("#bg-grid .bg-card")[0] || {}).dataset?.backgroundId,
+      none: (document.querySelectorAll("#bg-grid .bg-card")[1] || {}).dataset?.backgroundId,
       pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
       tabbable: [...document.querySelectorAll("#bg-grid .bg-card__pick")].filter((b) => b.tabIndex === 0).length,
       headings: [...document.querySelectorAll("#bg-grid .bg-grid__heading")].map((h) => h.textContent),
@@ -679,7 +681,8 @@ if (!BASE) {
       frames: [...document.querySelectorAll("#bg-grid .bg-card__frame")].slice(0, 5).map((f) => f.getBoundingClientRect().height),
       selectHidden: (() => { const s = document.getElementById("pref-background"); return s.getAttribute("aria-hidden") === "true" && s.tabIndex === -1; })(),
     }));
-    chk(st.cards === N + 1 && st.none === "", `scrolled near, the grid holds None first and every picture (${st.cards} cards)`);
+    /* Your picture (check-look-extras) first, then None. */
+    chk(st.cards === N + 2 && st.own === "own" && st.none === "", `scrolled near, the grid holds Your picture and None first, and every picture (${st.cards} cards)`);
     chk(JSON.stringify(st.headings) === JSON.stringify(B.BACKGROUND_GROUPS.map((g) => g.name)), "the pictures are grouped by kind, under headings", st.headings.join(" | "));
     chk(st.pressed.length === 1 && st.pressed[0] === "" && st.tabbable === 1, "None is marked chosen, and one card is in the Tab order");
     chk(st.hint.includes(`${N} to choose from`), "the hint's count is the number of pictures", st.hint);
@@ -702,7 +705,7 @@ if (!BASE) {
     await page.waitForTimeout(300); // the name fades in over 120 ms
     const shown = await page.evaluate(() => { const n = document.activeElement.querySelector(".bg-card__name"); return getComputedStyle(n).opacity; });
     chk(Number(shown) === 1, "the focused picture shows its title and artist", shown);
-    const hiddenName = await page.evaluate(() => { const c = [...document.querySelectorAll("#bg-grid .bg-card")].find((x) => x.dataset.backgroundId && x !== document.activeElement.closest(".bg-card")); return getComputedStyle(c.querySelector(".bg-card__name")).opacity; });
+    const hiddenName = await page.evaluate(() => { const c = [...document.querySelectorAll("#bg-grid .bg-card")].find((x) => x.dataset.backgroundId && x.dataset.backgroundId !== "own" && x !== document.activeElement.closest(".bg-card")); return getComputedStyle(c.querySelector(".bg-card__name")).opacity; });
     chk(Number(hiddenName) === 0, "a picture not pointed at or focused keeps its name hidden", hiddenName);
     await page.keyboard.press("ArrowDown");
     const down = await page.evaluate(() => { const c = document.activeElement.closest(".bg-card"); return { id: c?.dataset.backgroundId, top: c?.getBoundingClientRect().top }; });
@@ -721,14 +724,18 @@ if (!BASE) {
     chk(chosen.pressed.length === 1 && chosen.pressed[0] === down.id, "only the chosen picture is marked");
     chk(chosen.credit.length === 1 && chosen.credit[0] === down.id, "its credit shows under the picker");
     chk(chosen.changed, "the setting shows as changed, with its Reset");
+    /* Home goes to the first card, Your picture (check-look-extras), and
+       None is next to it. */
     await page.keyboard.press("Home");
+    const home = await page.evaluate(() => document.activeElement.closest(".bg-card")?.dataset.backgroundId);
+    await page.keyboard.press("ArrowRight");
     await page.keyboard.press(" ");
     await page.waitForTimeout(200);
     const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, layer: !!document.querySelector(".backdrop") }));
-    chk(back.value === "" && !back.layer, "Home goes back to None, and Space chooses it", JSON.stringify(back));
+    chk(home === "own" && back.value === "" && !back.layer, "Home goes back to the first card, Your picture; None is next to it, and Space chooses it", JSON.stringify({ home, ...back }));
     /* Filters and search. */
     await page.click("[data-bg-filter='dark']");
-    const darkShown = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden && c.dataset.backgroundId).map((c) => c.dataset.tone));
+    const darkShown = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden && c.dataset.backgroundId && c.dataset.backgroundId !== "own").map((c) => c.dataset.tone));
     chk(darkShown.length === tones.dark && darkShown.every((t) => t === "dark"), `Dark pictures shows the ${tones.dark} dark ones`, darkShown.length);
     await page.click("[data-bg-filter='all']");
     await page.fill("#bg-grid-search", "hokusai");

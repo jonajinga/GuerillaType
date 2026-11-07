@@ -34,6 +34,12 @@
 .bg-card__frame{display:block;aspect-ratio:16/10;background:var(--bg-2)}
 .bg-card__thumb{display:block;width:100%;height:100%;object-fit:cover}
 .bg-card__frame--none{background:var(--bg-0)}
+/* Your picture: its own thumbnail, or, with none kept in this browser,
+   a picture icon over the page color, its name always shown. */
+.bg-card__frame--own{display:flex;align-items:flex-start;justify-content:center;padding-top:.6rem;background:var(--bg-0);color:var(--fg-1)}
+.bg-card__frame--own .icon{width:1.6rem;height:1.6rem}
+.bg-card--own[data-empty] .bg-card__name{opacity:1;transform:none}
+.bg-card--own:not([data-empty]) .bg-card__frame--own{display:block;padding:0}
 /* The name: title and artist on a strip of the page color, shown on
    hover and on focus, and always on the chosen card and on None. */
 .bg-card__name{

@@ -22,6 +22,7 @@ import { analyseRun } from "../engine/metrics.js";
 import { loadD3 } from "./d3-loader.js";
 import { htmlEscape } from "../util/dom.js";
 import { speedUnit, speedUnitOf, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
+import { axisFloor } from "../util/number-look.js";
 
 /* The chart is drawn at the width its box actually has, measured at
    draw time, rather than stretched from a fixed viewBox: stretching
@@ -50,6 +51,9 @@ export function mountRunDetail(host, input) {
      opened the link, wpm for a new visitor. The run stays in wpm. */
   const unit = speedUnitOf(input.unit || speedUnit());
   const uid = `run-detail-${++mounts}`;
+  /* The speed axis from zero (the default), or fitted to the run when
+     the person turned Charts start at zero off (util/number-look.js). */
+  const fromZero = !(input && input.fromZero === false);
   const n = run.series.seconds;
   /* The chart is a slider over the seconds of the run. A focused
      role="img" never put a screen reader into focus mode, so its arrow
@@ -110,13 +114,13 @@ export function mountRunDetail(host, input) {
   /* The chart draws and reads the series in the unit. */
   const series = inUnitSeries(run.series, unit);
   if (chartEl) {
-    drawChart(chartEl, series, null);
+    drawChart(chartEl, series, null, fromZero);
     wireReadout(chartEl, series);
     if (useD3) {
       loadD3().then((mod) => {
         if (!mod || !anchor.isConnected) return;
         d3 = mod;
-        drawChart(chartEl, series, d3);
+        drawChart(chartEl, series, d3, fromZero);
       }).catch(() => {});
     }
   }
@@ -129,7 +133,7 @@ export function mountRunDetail(host, input) {
   const onResize = () => {
     if (!anchor.isConnected) { window.removeEventListener("resize", onResize); return; }
     clearTimeout(timer);
-    timer = setTimeout(() => { if (anchor.isConnected && chartEl) drawChart(chartEl, series, d3); }, 150);
+    timer = setTimeout(() => { if (anchor.isConnected && chartEl) drawChart(chartEl, series, d3, fromZero); }, 150);
   };
   if (chartEl) window.addEventListener("resize", onResize);
   return run;
@@ -232,7 +236,7 @@ function wireWords(host) {
    the same chart with straight segments and hand-made ticks. Always
    synchronous, so the chart is never an empty box waiting on the
    network. */
-function drawChart(el, series, d3) {
+function drawChart(el, series, d3, fromZero = true) {
   if (!el) return;
   const svg = el.querySelector("svg");
   if (!svg) return;
@@ -240,9 +244,11 @@ function drawChart(el, series, d3) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const n = series.seconds;
   const yMax = Math.max(toUnit(10, series.unit), ...series.wpm, ...series.raw) * 1.08;
+  const yMin = axisFloor([...series.wpm, ...series.raw], fromZero);
+  el.setAttribute("data-axis-min", String(yMin));
   const x = d3 ? d3.scaleLinear().domain([0, n]).range([PAD.l, W - PAD.r]) : linear([0, n], [PAD.l, W - PAD.r]);
-  const y = d3 ? d3.scaleLinear().domain([0, yMax]).range([H - PAD.b, PAD.t]) : linear([0, yMax], [H - PAD.b, PAD.t]);
-  const ticksY = d3 ? y.ticks(4) : niceTicks(yMax, 4);
+  const y = d3 ? d3.scaleLinear().domain([yMin, yMax]).range([H - PAD.b, PAD.t]) : linear([yMin, yMax], [H - PAD.b, PAD.t]);
+  const ticksY = d3 ? y.ticks(4) : niceTicks(yMin, yMax, 4);
   const ticksX = tickSeconds(n, W - PAD.l - PAD.r);
   const pts = (arr) => arr.map((v, i) => [x(i + 1), y(v)]);
   const path = d3
@@ -362,12 +368,12 @@ function linear(domain, range) {
   return (v) => r0 + (v - d0) * k;
 }
 
-function niceTicks(max, count) {
-  const rough = max / count;
+function niceTicks(min, max, count) {
+  const rough = Math.max(1e-6, (max - min) / count);
   const mag = Math.pow(10, Math.floor(Math.log10(rough)));
   const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= rough) || mag * 10;
   const out = [];
-  for (let v = 0; v <= max; v += step) out.push(Math.round(v * 1000) / 1000);
+  for (let v = Math.ceil(min / step) * step; v <= max; v += step) out.push(Math.round(v * 1000) / 1000);
   return out;
 }
 

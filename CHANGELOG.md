@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Your own background picture, and the look of the numbers (2026-11-07)
+
+- Your picture: the first card in Settings, Look, Background puts a picture of your own behind every page, from a JPEG, PNG, WebP, GIF or AVIF file of up to 25 MB. Your browser makes it smaller, to at most 2,560 pixels on its long side, and keeps it in its own storage for that profile. It is never uploaded or synced, backups and the settings file leave it out (the file says so), and another device's copy of the profile simply has no picture. Choose another picture replaces it; Delete your picture, deleting the profile and Delete everything delete it. A random picture after each run never picks it.
+- The text keeps its contrast over your picture: the colors are fitted to the picture's own lightest and darkest parts, where a picture from the list is assumed to hold anything from black to white.
+- Every picture now has Brightness, Saturation and Opacity beside Dimming and Blur.
+- The timer and the live numbers above the text can take the theme's accent, the text color or the faint text color, and show at 100%, 75%, 50% or 25%. Both are in Settings, While you type, and in Quick settings under Live readouts, and the page draws them from its first paint. A high contrast mode always shows them in full.
+- Show decimals on the results card shows speed, raw speed, accuracy and consistency with the one decimal a run is saved with. Consistency was rounded from the raw measure, and could show one more or less than the stats page; it now follows the same rule as the rest.
+- Speed charts start at zero, in Settings, After a run, is on at first. The chart of each word's speed on the results card and the lesson panels on the stats page used to fit their scale to the numbers; they now start at zero like the other speed charts, unless you turn it off, when every speed chart fits its numbers.
+
 ## Speed units (2026-11-07)
 
 - Settings has a Speed unit, under While you type: wpm (words per minute, the default), cpm (characters per minute), wps (words per second), cps (characters per second) or wph (words per hour). Quick settings has the same five under Live readouts.

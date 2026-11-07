@@ -89,3 +89,21 @@ body[data-timer-style="off"] .tt-progress{visibility:hidden !important}
 .tt-font-notice[hidden]{display:none}
 .timer-bar{height:3px;background:var(--bg-2);overflow:hidden;margin-top:var(--space-3);max-width:680px;margin-inline:auto}
 .timer-bar__fill{height:100%;background:var(--accent);width:0;transition:width 100ms linear}
+/* The timer and live numbers' color and strength (Settings > While you
+   type > Live numbers; util/number-look.js). The accent at full
+   strength sets neither attribute. Text and Faint color the numbers,
+   the readout bars and the timer bar; the small numbers of the corner
+   style, drawn in a text color because the accent can be hard to read
+   that small, take Text or Faint too. The strength fades the whole
+   row and the bar, and a high contrast mode shows them in full. */
+body[data-live-color="text"]{--live-ink:var(--fg-0)}
+body[data-live-color="faint"]{--live-ink:var(--fg-2)}
+body[data-live-color] #tt-live .live-stats__value{color:var(--live-ink)}
+body[data-live-color] :is(#tt-live .live-stats__bar-fill,.timer-bar__fill,.tt-progress__fill){background:var(--live-ink)}
+body[data-live-fade="75"]{--live-fade:.75}
+body[data-live-fade="50"]{--live-fade:.5}
+body[data-live-fade="25"]{--live-fade:.25}
+body[data-live-fade] :is(#tt-live,.timer-bar,.tt-progress){opacity:var(--live-fade,1)}
+@media (forced-colors:active){
+  body[data-live-fade] :is(#tt-live,.timer-bar,.tt-progress){opacity:1}
+}

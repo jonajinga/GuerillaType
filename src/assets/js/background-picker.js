@@ -25,9 +25,15 @@
  * one); the arrow keys move by card and by row as the grid is drawn,
  * Home and End go to the ends, Enter or Space chooses. A card's name
  * (title and artist) shows over its picture on hover and on focus, and
- * is the button's own text, so a screen reader reads it. */
+ * is the button's own text, so a screen reader reads it.
+ *
+ * With { own: true }, the first card is Your picture (own-picture.js),
+ * then None. Its thumbnail is the picture kept in this browser, set by
+ * whoever owns the picker (setOwnThumb, below); with none kept, the card
+ * shows an icon, and choosing it asks for a file (`onOwn`). */
 
-import { BACKGROUNDS, BACKGROUND_GROUPS, backgroundFiles } from "./engine/backgrounds.js";
+import { BACKGROUNDS, BACKGROUND_GROUPS, backgroundFiles, OWN_BACKGROUND, OWN_BACKGROUND_NAME } from "./engine/backgrounds.js";
+import { icon } from "./util/icons.js";
 
 const el = (tag, cls, attrs = {}) => {
   const e = document.createElement(tag);
@@ -61,12 +67,42 @@ function card(b) {
   return li;
 }
 
-/* The cards, None first and then each kind under its heading, into
-   `host` (the scroll box). `idPrefix` keeps heading ids unique when two
-   grids share a page. */
-export function renderBackgroundGrid(host, { idPrefix = "bg", compact = false } = {}) {
+/* Your picture: an icon until a thumbnail is set. */
+function ownCard() {
+  const li = el("li", "bg-card bg-card--own", { "data-background-id": OWN_BACKGROUND, "data-tone": "own", "data-empty": "" });
+  const pick = el("button", "bg-card__pick", { type: "button", "aria-pressed": "false", tabindex: "-1" });
+  const frame = el("span", "bg-card__frame bg-card__frame--own", { "aria-hidden": "true" });
+  frame.innerHTML = icon("image");
+  const name = el("span", "bg-card__name");
+  const title = el("span", "bg-card__title");
+  title.textContent = OWN_BACKGROUND_NAME;
+  const by = el("span", "bg-card__by");
+  by.textContent = "From a file, kept in this browser";
+  name.append(title, by);
+  pick.append(frame, name);
+  li.append(pick);
+  return li;
+}
+/* The thumbnail of your picture (a blob: address), or null for none
+   kept in this browser. */
+export function setOwnThumb(root, url) {
+  const frame = root && root.querySelector(".bg-card--own .bg-card__frame");
+  if (!frame) return;
+  const li = frame.closest(".bg-card");
+  li.toggleAttribute("data-empty", !url);
+  if (!url) { frame.innerHTML = icon("image"); return; }
+  const img = el("img", "bg-card__thumb", { alt: "", width: "240", height: "150", decoding: "async" });
+  img.src = url;
+  frame.replaceChildren(img);
+}
+
+/* The cards, None first (Your picture before it, with `own`) and then
+   each kind under its heading, into `host` (the scroll box). `idPrefix`
+   keeps heading ids unique when two grids share a page. */
+export function renderBackgroundGrid(host, { idPrefix = "bg", compact = false, own = false } = {}) {
   host.textContent = "";
-  const first = el("ul", "bg-grid__list bg-grid__list--none", { "aria-label": "No picture" });
+  const first = el("ul", "bg-grid__list bg-grid__list--none", { "aria-label": own ? "Your picture, or no picture" : "No picture" });
+  if (own) first.append(ownCard());
   first.append(card(null));
   host.append(first);
   for (const g of BACKGROUND_GROUPS) {
@@ -85,7 +121,7 @@ export function renderBackgroundGrid(host, { idPrefix = "bg", compact = false } 
    (.bg-grid__scroll), and optionally the filter chips
    ([data-bg-filter]), a search field (.bg-grid__search) and a status
    line (.bg-grid__status). select: the <select> the choice goes to. */
-export function mountBackgroundPicker(root, { select, onChoose } = {}) {
+export function mountBackgroundPicker(root, { select, onChoose, onOwn } = {}) {
   if (!root || !select) return null;
   const scroll = root.querySelector(".bg-grid__scroll") || root;
   const cards = [...root.querySelectorAll(".bg-card")];
@@ -134,6 +170,8 @@ export function mountBackgroundPicker(root, { select, onChoose } = {}) {
   function choose(c) {
     const id = c.dataset.backgroundId;
     setRover(c);
+    /* Your picture, with none kept here yet: ask for a file first. */
+    if (id === OWN_BACKGROUND && c.hasAttribute("data-empty") && typeof onOwn === "function") { onOwn(); return; }
     if (select.value === id) return;
     select.value = id;
     select.dispatchEvent(new Event("input", { bubbles: true }));
@@ -148,7 +186,9 @@ export function mountBackgroundPicker(root, { select, onChoose } = {}) {
     if (q && !names) names = new Map(cards.map((c) => [c, c.querySelector(".bg-card__name").textContent.toLowerCase()]));
     let shown = 0;
     for (const c of cards) {
-      const none = c.dataset.backgroundId === "";
+      /* None and Your picture are not of a tone: they show with every
+         filter, and leave while a search is typed. */
+      const none = c.dataset.backgroundId === "" || c.dataset.backgroundId === OWN_BACKGROUND;
       const ok = none ? !q : (filter === "all" || c.dataset.tone === filter) && (!q || names.get(c).includes(q));
       c.hidden = !ok;
       if (ok && !none) shown++;
@@ -235,7 +275,7 @@ export function mountBackgroundPicker(root, { select, onChoose } = {}) {
   markChosen();
   setRover(chosen || cards[0] || null);
   /* The chosen card in view when the grid is first drawn. */
-  if (chosen && chosen.dataset.backgroundId) {
+  if (chosen && chosen.dataset.backgroundId && chosen.dataset.backgroundId !== OWN_BACKGROUND) {
     const top = chosen.offsetTop - scroll.offsetTop - 40;
     if (top > 0) scroll.scrollTop = top;
   }

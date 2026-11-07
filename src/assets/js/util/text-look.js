@@ -11,6 +11,8 @@
    and read back by the inline script in typing-shell.njk, which puts
    the same tokens on the stage before any module loads. */
 
+import { firstPaintLive } from "./number-look.js";
+
 const EFFECTS = ["fade", "glow"];
 
 /* The data-look tokens for a profile's preferences, in a fixed order:
@@ -34,9 +36,10 @@ export function lookTokens(prefs) {
    finger colors and their legend over it; r, the
    readouts above the text (readoutTokens), which decide how many lines
    that row takes on a narrow screen; h and b, Hide UI and Hide the
-   mode bar, which take the bar away. `extra.speed` says whether live
-   speed is on (profiles.js liveSpeedOn, which needs the whole
-   profile). */
+   mode bar, which take the bar away; lc and lo, the color and strength
+   of the timer and the live numbers (util/number-look.js).
+   `extra.speed` says whether live speed is on (profiles.js liveSpeedOn,
+   which needs the whole profile). */
 export function firstPaintLook(prefs, extra) {
   const p = prefs || {};
   const out = {};
@@ -51,6 +54,7 @@ export function firstPaintLook(prefs, extra) {
   if (r) out.r = r;
   if (p.hideUI === true) out.h = 1;
   else if (p.hideToolbar === true) out.b = 1;
+  Object.assign(out, firstPaintLive(p));
   return out;
 }
 
