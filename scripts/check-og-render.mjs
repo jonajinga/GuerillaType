@@ -336,6 +336,15 @@ for (const b of library) {
   }
 }
 chk(drift.length === 0, `lib/og cuts every chapter of the ${library.length} books into the practice page's pages`, drift.slice(0, 5).join(", "));
+/* A short story is drawn as a book, read from src/data/stories/. */
+const st = await resolveSrcNode("bk:the-gift-of-the-magi");
+chk(!!st && st.kind === "story" && st.title === "The Gift of the Magi" && !st.source && /^One dollar and eighty-seven cents/.test(st.text || ""), "a short story resolves from src/data/stories/, as a story with no chapter or page named", st && `${st.kind} ${st.source}`);
+/* A story in numbered parts names the part (67 stories; their cards
+   failed when the part's title was read from a variable the book path
+   no longer has). */
+const stParts = JSON.parse(readFileSync(join(ROOT, "src", "data", "stories", "a-scandal-in-bohemia.json"), "utf8"));
+const st2 = await resolveSrcNode("bk:a-scandal-in-bohemia:1:0").catch((e) => ({ error: e.message }));
+chk(!!stParts && stParts.chapters.length > 1 && !!st2 && st2.kind === "story" && st2.source === stParts.chapters[1].title, "a story in numbered parts resolves, naming the part", JSON.stringify(st2 && (st2.error || st2.source)));
 
 const lessons = await loadData("lessons");
 const ls = await resolveSrcNode(`ls:${lessons[0].id}`);

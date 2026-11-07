@@ -39,6 +39,25 @@ import { pageStarts } from "../../src/assets/js/engine/book-structure.js";
    compressed on the wire. */
 export const PART_BYTES = 256 * 1024;
 
+/* What a book page holds of the text itself (src/_data/books.js and
+   src/_data/stories.js): the first chapter's opening pages, whole pages
+   up to BOOK_FIRST_CHARS, the whole first chapter for most books.
+   `starts` is the chapter's pageStarts. */
+export const BOOK_FIRST_CHARS = 40000;
+export function opening(chapter, starts) {
+  const paras = chapter ? chapter.paragraphs.map((p) => p.text) : [];
+  const first = [];
+  let chars = 0;
+  for (let k = 0; k < starts.length; k++) {
+    const page = paras.slice(starts[k], k + 1 < starts.length ? starts[k + 1] : paras.length);
+    const size = page.reduce((n, t) => n + t.length, 0);
+    if (first.length && chars + size > BOOK_FIRST_CHARS) break;
+    first.push(...page);
+    chars += size;
+  }
+  return first;
+}
+
 /* `skip` holds the slugs of books held back (src/_data/bookDrafts.js):
    no parts are written for them, and any an earlier build left behind
    are removed, so a draft has no files under /data/books/. */
@@ -60,6 +79,10 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
     const dir = path.join(outDir, slug);
     fs.mkdirSync(dir, { recursive: true });
     const index = { slug, title: book.title || "", author: book.author || "", year: book.year || "", chapters: [] };
+    /* Where the practice page sends a reader back to: a short story's
+       page is /stories/<slug>/, not /library/<slug>/. Books carry none. */
+    if (typeof book.home === "string" && book.home) index.home = book.home;
+    if (book.kind === "story") index.kind = "story";
     let cur = null, curBytes = 0, k = -1;
     const flush = () => {
       if (!cur) return;

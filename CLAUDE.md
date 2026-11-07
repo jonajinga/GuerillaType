@@ -29,6 +29,7 @@ These are the owner's standing decisions.
 - Every sentence on the site must be true in both builds, with accounts on (`GT_ACCOUNTS=1`) and off.
 - A sentence that a gate pins changes in the same commit as the gate.
 - Icons are Lucide only. No color emoji anywhere.
+- No email address on the site, ever, and nothing that invites people to email. The contact form is the only way to reach the owner.
 - The word filter (`src/assets/js/engine/wordfilter.js`) applies to word lists, lessons, drills and games. It never touches public-domain books, quotes, idioms, poems or parables, or a person's own texts.
 
 ## How the site is written

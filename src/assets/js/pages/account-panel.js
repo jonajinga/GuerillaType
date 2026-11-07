@@ -22,6 +22,10 @@ import {
 import { $, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 
+/* Called by settings-boot.js each time the settings markup is wired:
+   once on /settings/, and each time the Settings dialog opens; `signal`
+   ends what this listens to when the dialog closes. */
+export function mountAccountPanel({ signal } = {}) {
 const card = $("#account-card");
 if (card) {
   const signedOut = $("#account-signed-out");
@@ -192,8 +196,8 @@ if (card) {
     if (btn) btn.focus();
     else syncStatus.focus();
   }
-  window.addEventListener("gt:profiles-saved", () => paintAsks());
-  window.addEventListener("gt:profile-deleted", () => paintAsks());
+  window.addEventListener("gt:profiles-saved", () => paintAsks(), { signal });
+  window.addEventListener("gt:profile-deleted", () => paintAsks(), { signal });
 
   /* The sync code is a separate module, fetched the first time somebody
      is signed in. If it cannot be fetched (offline, with this build's
@@ -207,7 +211,7 @@ if (card) {
   function followSync(session) {
     if (!session) { engine = null; paintSync({ status: "off", pending: [] }); return; }
     loadSync().then((e) => {
-      if (getAccount() !== session) return;
+      if (getAccount() !== session || (signal && signal.aborted)) return;
       if (!e) {
         if (!engine) { syncUnavailable = true; paintSync({ status: "error", message: SYNC_UNAVAILABLE, pending: [] }); }
         return;
@@ -225,7 +229,8 @@ if (card) {
         looked = true;
         e.syncNow();
       };
-      e.onSyncState((st) => { paintSync(st); look(); });
+      const off = e.onSyncState((st) => { paintSync(st); look(); });
+      if (signal) signal.addEventListener("abort", off);
       paintSync(e.getSyncState());
       look();
     });
@@ -558,7 +563,7 @@ if (card) {
   followSync(getAccount());
   followPublic(getAccount());
   followFriends(getAccount());
-  onAccountChange((s) => {
+  const stopFollowing = onAccountChange((s) => {
     paint(s);
     followSync(s);
     followFriends(s);
@@ -566,6 +571,7 @@ if (card) {
     if (s && pubFor && pubFor.user && s.user.id === pubFor.user.id) { pubFor = s; paintPublic(s); }
     else followPublic(s);
   });
+  if (signal) signal.addEventListener("abort", stopFollowing);
   bootAccount().then((r) => {
     offline = !!(r && r.offline && r.state === "signed-in");
     paint(getAccount());
@@ -709,4 +715,5 @@ if (card) {
     loadPublisher().then((m) => { if (m) { m.stopPublisher(); m.writePublic(null); } });
     showStatus("Your account has been deleted. Your progress is still in this browser.");
   });
+}
 }

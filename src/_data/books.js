@@ -20,25 +20,11 @@ import drafts from "./bookDrafts.js";
 import bookMeta from "./bookMeta.js";
 import { bookFacts } from "../../scripts/lib/book-facts.mjs";
 import { pageStarts } from "../assets/js/engine/book-structure.js";
+/* The first chapter's opening pages (scripts/lib/book-parts.mjs), shared
+   with the short stories (stories.js). */
+import { opening } from "../../scripts/lib/book-parts.mjs";
 
 const DIR = path.resolve("src/data/books");
-const BOOK_FIRST_CHARS = 40000;
-
-/* The first chapter's opening pages, whole pages up to BOOK_FIRST_CHARS:
-   the whole first chapter for most books. */
-function opening(chapter, starts) {
-  const paras = chapter ? chapter.paragraphs.map((p) => p.text) : [];
-  const first = [];
-  let chars = 0;
-  for (let k = 0; k < starts.length; k++) {
-    const page = paras.slice(starts[k], k + 1 < starts.length ? starts[k + 1] : paras.length);
-    const size = page.reduce((n, t) => n + t.length, 0);
-    if (first.length && chars + size > BOOK_FIRST_CHARS) break;
-    first.push(...page);
-    chars += size;
-  }
-  return first;
-}
 
 function outline(b) {
   const chapters = b.chapters.map((c) => ({ title: c.title || "", n: c.paragraphs.length, pages: pageStarts(c.paragraphs.map((p) => p.text)) }));

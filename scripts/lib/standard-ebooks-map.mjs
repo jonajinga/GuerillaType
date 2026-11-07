@@ -2736,7 +2736,7 @@ export default {
   "the-airlords-of-han": {
     "se": "philip-francis-nowlan/the-airlords-of-han"
   },
-  "the-alchemist": {
+  "the-alchemist-jonson": {
     "se": "ben-jonson/the-alchemist"
   },
   "the-amateur-cracksman": {
@@ -3900,7 +3900,7 @@ export default {
   "the-red-house-mystery": {
     "se": "a-a-milne/the-red-house-mystery"
   },
-  "the-red-room": {
+  "the-red-room-strindberg": {
     "se": "august-strindberg/the-red-room/ellie-schleussner"
   },
   "the-red-thumbmark": {

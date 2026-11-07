@@ -234,7 +234,7 @@ async function loadLibraryBook(slug, ch) {
   try {
     const index = await fetchJson(base + "index.json");
     const book = {
-      slug, title: index.title, author: index.author || null, year: index.year || null, _base: base,
+      slug, title: index.title, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
       chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
     };
     const at = ch != null && book.chapters[ch] ? ch : 0;
@@ -280,6 +280,12 @@ function chapterPageStarts(c) {
 /* The book's structure fingerprint (engine/book-structure.js), from
    titles and paragraph counts, which the outline has for every chapter. */
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
+/* The page a library text lives on: /library/<slug>/ for a book, and
+   the page its outline names for a short story (/stories/<slug>/). */
+const bookHome = (slug) => (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`;
+/* A short story is typed as a book (src/_data/stories.js); what the
+   page calls it is the one difference. */
+const isStory = () => !!(state._book && state._book.kind === "story");
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -2660,7 +2666,7 @@ window.ttToggleAutoAdvance = () => {
   setAutoAdvance(next);
   syncAutoAdvanceButton();
   Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
-  const what = AUTO_ADVANCE_LABELS[key] || key;
+  const what = key === "book" && isStory() ? "this story" : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
   if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
@@ -2953,7 +2959,7 @@ function renderBackLink() {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     /* The book by name once it is known, so the page says which book
        this is without a line of its own. */
-    else { place = state._bookTitle || "book"; href = `/library/${encodeURIComponent(state.bookSlug)}/`; }
+    else { place = state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
@@ -3257,7 +3263,7 @@ function nextBookUrl() {
   // End of book — back to the index it came from.
   return isCustomBook(state.bookSlug)
     ? customChapterListUrl()
-    : `/library/${encodeURIComponent(state.bookSlug)}/`;
+    : bookHome(state.bookSlug);
 }
 
 /* The quote this run typed, when it typed one of the site's quotes (from
@@ -3548,9 +3554,11 @@ function renderResults(r) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
-    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? "Move on to the next paragraph in this chapter." : "Move on to the next page in this book.", true));
+    const whole = isStory() ? "story" : "book";
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isStory() ? "story" : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
-    more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : `/library/${encodeURIComponent(state.bookSlug)}/`}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
+    if (isStory()) more.push(moreBtn("Back to the story", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the story's page."));
+    else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
   } else if (segmented) {
     // A text of your own in segments: "Next test" alone restarted the
     // SAME segment, which is why a 481-segment PDF looked like it only
@@ -5172,6 +5180,44 @@ window.ttRandomMode = () => {
   window.location.href = "/practice/?" + params.toString();
 };
 
+/* Settings and Stats open over this page, in a dialog (panels.js), and
+   the page stays as it was underneath. A run going on is paused, as
+   Pause pauses it: every key typed so far is kept, the clock stops, and
+   the first key typed after the dialog closes carries on, as after
+   Pause. It is never ended. A ranked run cannot pause (the server
+   refuses a paused run), so it is left as it is. More's menu closes
+   first: it holds the page still, which would hold the dialog still. */
+let panelProfile = "";
+const profileNow = () => { try { const p = getActive() || profile; return JSON.stringify([p.settings, p.preferences]); } catch { return ""; } };
+window.addEventListener("gt:panel-open", () => {
+  if (moreMenu && !moreMenu.hidden) closeMoreMenu(false);
+  panelProfile = profileNow();
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng._userPaused = true;
+  eng.pauseTimer("panel");
+  paintPauseButton(eng);
+});
+/* A change made in Settings: the theme, the picture, the fonts and the
+   sounds are on the page already (Settings puts them there). What the
+   test reads for itself is brought up to date when the dialog closes,
+   as after Quick settings: the readouts and the look of the text at
+   once, and a test not yet begun is drawn again, with the same words,
+   so the cursor, the keyboard and the rules are the new ones. A run
+   that is paused keeps the rules it began with; the next test has the
+   change. */
+window.addEventListener("gt:panel-close", (e) => {
+  if (!e.detail || e.detail.kind !== "settings" || profileNow() === panelProfile) return;
+  const fresh = getActive() || profile;
+  Object.assign(prefs, fresh.preferences || {});
+  if (settings && fresh.settings) Object.assign(settings, fresh.settings);
+  if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
+  reconcileFont();
+  applyLookPrefs();
+  paintRecentAverage(fresh);
+  writeFirstTest();
+  rebootForQuick();
+});
 /* ── Read (the owner's request of 2 November 2026) ─────────────────
    A library text (a quote, idiom, poem, parable or book page) can be
    read in place of being typed: Read in the test bar, a toggle button

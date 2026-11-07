@@ -29,7 +29,7 @@ if (form) {
     problem: "Problem report", idea: "Idea", test: "Test feedback", game: "Game idea",
     review: "Review", thanks: "Thank-you note", question: "Question", other: "Message",
   };
-  const KIND_NAMES = { quote: "quote", poem: "poem", idiom: "idiom", parable: "parable", book: "book", drill: "drill" };
+  const KIND_NAMES = { quote: "quote", poem: "poem", idiom: "idiom", parable: "parable", story: "short story", book: "book", drill: "drill" };
   const params = new URLSearchParams(location.search);
 
   const choice = () => (form.querySelector('input[name="about"]:checked') || {}).value || "";
@@ -193,7 +193,7 @@ if (form) {
         ? "Sent. Thank you. If you allowed it, it will appear on the site once I have read it."
         : "Sent. Thank you. If you left an email, I will reply there.", "good");
     } catch {
-      say("It did not send. Check your connection and press Send again, or write to hello@guerillatype.com.", "bad");
+      say("It did not send. Check your connection and press Send again.", "bad");
     } finally {
       send.disabled = false;
     }
