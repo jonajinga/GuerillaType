@@ -50,7 +50,12 @@ $("#profile-select").addEventListener("change", (e) => {
   const sw = $("#profile-switch");
   if (sw) sw.addEventListener("click", () => {
     const id = $("#profile-select").value;
-    if (id && id !== getActiveId()) { setActiveId(id); window.location.reload(); }
+    if (id && id !== getActiveId()) {
+      const before = themeOf();
+      setActiveId(id);
+      settleTheme(before);
+      window.location.reload();
+    }
   });
 }
 $("#profile-add").addEventListener("click", async () => {
@@ -62,7 +67,9 @@ $("#profile-add").addEventListener("click", async () => {
     confirmLabel: "Create profile",
   });
   if (!name) return;
+  const before = themeOf();
   addProfile(name.trim());
+  settleTheme(before);
   window.location.reload();
 });
 $("#profile-rename").addEventListener("click", async () => {
@@ -91,7 +98,9 @@ $("#profile-delete").addEventListener("click", async () => {
     danger: true,
   });
   if (!ok) return;
+  const before = themeOf();
   deleteProfile(getActiveId());
+  settleTheme(before);
   window.location.reload();
 });
 $("#profile-export").addEventListener("click", () => { Analytics.statsExported({ source: "settings" }); exportJson(); });
@@ -127,7 +136,12 @@ function reloadWith(note) {
 /* A theme preset the change cleared or set reaches the key the
    pre-paint script reads, as a theme from sync does (sync/engine.js,
    refreshTheme), so the reloaded page paints in it from the first
-   frame. */
+   frame. A switch to another profile, a new one or the one left after a
+   deletion settles it the same way: the theme one profile chose is not
+   painted over a profile that never chose it. A theme no profile chose
+   (the header's light and dark button) belongs to the browser and
+   stays. */
+function themeOf() { return (getActive().preferences || {}).themePreset || ""; }
 function settleTheme(before) {
   const now = (getActive().preferences || {}).themePreset || "";
   if (now === before) return;
@@ -175,7 +189,8 @@ function syncSettings() {
   if (setLang.value !== p.settings.language) setLang.value = "en-1k";
   setLayout.value = p.settings.layout;
   setCaret.value = p.settings.caret || "line";
-  setFreedom.checked = p.settings.freedom !== false;
+  /* The same choice as Stop on error, Letter (profiles.js testConfig). */
+  setFreedom.checked = testConfig(p).stopOnError !== "letter";
   setLiveWpm.checked = liveSpeedOn(p);
   setSmoothCaret.checked = p.settings.smoothCaret !== false;
 }
@@ -191,7 +206,11 @@ function bindSetting(el, key, parse = (v) => v) {
 bindSetting(setLang, "language");
 bindSetting(setLayout, "layout");
 bindSetting(setCaret, "caret");
-bindSetting(setFreedom, "freedom");
+/* Allow forward typing past errors: off is Stop on error, Letter. It
+   writes that one preference, so the three controls that show it (this
+   switch, "Stop cursor on error" and the Stop on error list), and Test
+   rules beside a test, never disagree; bindStopOnError, below, saves
+   it. */
 /* Live speed: off unless chosen (profiles.js, liveSpeedOn). Saved by
    util/pref-write.js, as Live readouts in the test's Quick settings
    saves it. */
@@ -283,8 +302,10 @@ function syncPreferences() {
   const p = getActive();
   const prefs = p.preferences || {};
   // Preferences that default to ON instead of OFF when undefined.
-  // Each is true unless explicitly set to false in the profile.
-  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll", "capsLockWarning"]);
+  // Each is true unless explicitly set to false in the profile. The
+  // tap-to-type keyboard is not one: the practice page draws it only
+  // when it is set true, so the switch showed on while it was off.
+  const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning"]);
   PREF_BOOLS.forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (!el) return;
@@ -299,7 +320,8 @@ function syncPreferences() {
     if (el && prefs[k]) el.value = prefs[k];
   });
   const vol = document.getElementById("pref-soundVolume");
-  if (vol) vol.value = Math.round((prefs.soundVolume || 0.5) * 100);
+  /* 0 is a volume (silence), not a missing one. */
+  if (vol) vol.value = Math.round((typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5) * 100);
   const tc = testConfig(p);
   /* blindMode can also arrive from the old settings.blindMode flag. */
   const blind = document.getElementById("pref-blindMode");
@@ -395,11 +417,25 @@ Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`
     updateActive((p) => {
       p.preferences = p.preferences || {};
       p.preferences.stopOnError = mode;
+      /* An old "Allow forward typing past errors" turned off would
+         keep the cursor stopped whatever this says. */
+      if (mode !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
       return p;
     });
     Analytics.prefToggled({ key: "stopOnError", value: mode });
     syncPreferences();
+    syncSettings();
   };
+  if (setFreedom) {
+    /* On leaves a mistake behind you: Off, unless the list says Word. */
+    const fromFreedom = () => {
+      const now = testConfig(getActive()).stopOnError;
+      save(setFreedom.checked ? (now === "letter" ? "off" : now) : "letter");
+    };
+    setFreedom.addEventListener("change", fromFreedom);
+    const wrap = setFreedom.closest("label");
+    if (wrap) wrap.addEventListener("click", () => setTimeout(fromFreedom, 0));
+  }
   if (box) {
     const fromBox = () => save(box.checked ? "letter" : "off");
     box.addEventListener("change", fromBox);

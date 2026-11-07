@@ -816,6 +816,16 @@ export class Renderer {
     this._curChar = el;
   }
 
+  /* The top of the line letter `i` sits on, from the position cache
+     the last caret move filled; nothing is measured here. The engine
+     asks it once a frame when the live numbers refresh once per line
+     (TypingEngine.reportEvery). Past the end, the last letter's line. */
+  lineTop(i) {
+    const n = Math.min(this.chars.length, this._posCount);
+    if (!n || !this._pos) return 0;
+    return this._pos[Math.max(0, Math.min(i, n - 1)) * 4 + 1];
+  }
+
   setCaretStyle(style) {
     this.caret.className = "tt-caret tt-caret--" + style + (this._wrongShown ? " tt-caret--wrong" : "");
   }

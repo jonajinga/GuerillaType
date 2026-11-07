@@ -131,6 +131,7 @@
     "tooltips": "node scripts/check-tooltips.mjs",
     "resume-spot": "node scripts/check-resume-spot.mjs",
     "small-settings": "node scripts/check-small-settings.mjs",
+    "settings-effects": "node scripts/check-settings-effects.mjs",
     "combinations": "node scripts/check-combinations.mjs",
     "quick-menu": "node scripts/check-quick-menu.mjs",
     "rules-scope": "node scripts/check-rules-scope.mjs"

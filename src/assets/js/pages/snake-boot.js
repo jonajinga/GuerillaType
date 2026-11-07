@@ -4,7 +4,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { Analytics } from "../analytics.js";
-import { setSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { setRunning } from "../util/run-state.js";
 
 const COLS = 20, ROWS = 15;
@@ -234,10 +234,7 @@ pauseBtn.addEventListener("click", () => {
 });
 resetBtn.addEventListener("click", reset);
 
-setSoundPrefs({
-  theme: (profile.preferences && profile.preferences.soundTheme) || "off",
-  volume: (profile.preferences && profile.preferences.soundVolume) || 0.5,
-});
+setSoundPrefs(soundPrefsOf(profile.preferences));
 resetState();
 paint();
 paintStats();

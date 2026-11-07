@@ -17,7 +17,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
-import { setSoundPrefs, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength } from "../engine/resume-spot.js";
@@ -454,8 +454,11 @@ function onEngineTick({ wpm, accuracy, ms }) {
     const e = engine;
     const timed = (e.mode === "time" || e.mode === "tape" || e.timed) && e.duration;
     setBar("time", timed ? ms / e.duration : (e.targetArr && e.targetArr.length ? e.cursor / e.targetArr.length : 0));
-    setBar("wpm", wpm / barScaleWpm);
-    setBar("acc", (Number(accuracy) || 0) / 100);
+    /* The numbers as the readouts show them, which refresh by word, line
+       or page (Settings), so a bar never runs ahead of its number. */
+    const shown = e.shown || { wpm, acc: accuracy };
+    setBar("wpm", shown.wpm / barScaleWpm);
+    setBar("acc", (Number(shown.acc) || 0) / 100);
   }
   const warnAt = Number(prefs.timeWarning) || 0;
   if (warnAt && !warned && engine.duration && (engine.mode === "time" || engine.mode === "tape" || engine.timed)) {
@@ -799,7 +802,21 @@ function runConfig() {
     splitAt: 0,
   }, rules);
   if (ranked) return Object.assign(out, ranked.engineConfig());
-  out.freedom = settings.freedom !== false && out.stopOnError !== "letter";
+  /* testConfig reads an old "Allow forward typing past errors" turned
+     off as "letter", fresh from the profile (this page's own copy of
+     the settings is read once, at load). */
+  out.freedom = out.stopOnError !== "letter";
+  /* The rule level counts every assist that is switched on
+     (engine/test-rules.js), as it counts Space skips words under strict
+     space. */
+  out.rule = ruleWord(out);
+  /* Stop on error, Letter: the cursor waits for the right key. Neither
+     assist that would carry it past a wrong letter acts, Forgive
+     errors' dropped letter nor Space skips words' jump, as Word refuses
+     both at the space (typing-engine.js, _spaceBlocked). Turned off
+     here, not in the engine, so the run's share mask says what the
+     engine did and a replay of it agrees. */
+  if (!out.freedom) { out.forgiveErrors = false; out.spaceSkipsWords = false; }
   /* A run that can fail is the only kind that needs undoing. */
   out.canFail = out.difficulty !== "normal" || !!(out.minWpm || out.minAcc || out.minBurst);
   return out;
@@ -1621,7 +1638,7 @@ function startEngine(target) {
   modelBeforeRun = rc.canFail ? JSON.stringify(model.serialize()) : null;
   /* The rule level this run is typed under (engine/test-rules.js):
      part of its setup, and of the key its best is kept under. */
-  state._runRule = ruleWord(rc);
+  state._runRule = rc.rule || ruleWord(rc);
   /* What kind of run it is, for the card of one that fails, and the
      rule word in the bar, now that the run is known (a challenge, or
      Practice my mistakes, is only known once its text is). */
@@ -1657,6 +1674,9 @@ function startEngine(target) {
     /* Display only (How the text looks): the word the cursor is in is
        marked for CSS. Read at boot, like the rest of that group. */
     markWord: (profile.preferences || {}).highlightWord === true,
+    /* Settings > Live numbers > Update speed and accuracy every: word,
+       line or page. Read fresh, as each run starts. */
+    reportEvery: ((getActive() || profile).preferences || {}).reportFrequency || "word",
     splitAt: rc.splitAt,
     /* A custom word test limited by time: still mode "custom", ended
        by the clock. 0 everywhere else. */
@@ -1841,15 +1861,28 @@ function startEngine(target) {
   // a native soft keyboard already and the on-page tap-to-type
   // visual is opt-in. Settings -> Mobile keyboard turns it on.
   // forceVkbd via ?vkbd=1 bypasses the preference for testing.
-  const mobileKbdEnabled = prefs.mobileKeyboard === true;
-  if (mobileKbdEnabled || forceVkbd) {
+  vkbdChosen = prefs.mobileKeyboard === true;
+  vkbdForced = forceVkbd;
+  syncTapKeyboard(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]));
+}
+
+/* The tap-to-type keyboard is drawn only up to 768 px wide
+   (virtual-keyboard.css). While it is mounted the input is read-only,
+   so the phone's own keyboard stays down; mounted and hidden, on a
+   tablet or a phone turned on its side, nothing could type at all. So
+   it is mounted only where it shows, and again as the width changes. */
+const TAP_KEYBOARD_ROOM = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
+let vkbdChosen = false, vkbdForced = false;
+function syncTapKeyboard(nextCh) {
+  if (vkbdForced || (vkbdChosen && TAP_KEYBOARD_ROOM && TAP_KEYBOARD_ROOM.matches)) {
     mountVirtualKeyboard();
-    const firstCh2 = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
-    if (firstCh2) vkbdNext(firstCh2);
+    const ch = nextCh !== undefined ? nextCh : (engine && engine.targetArr ? engine.targetArr[engine.cursor] : null);
+    if (ch) vkbdNext(ch);
   } else {
     unmountVirtualKeyboard();
   }
 }
+if (TAP_KEYBOARD_ROOM && TAP_KEYBOARD_ROOM.addEventListener) TAP_KEYBOARD_ROOM.addEventListener("change", () => syncTapKeyboard());
 
 /* For a run too short to count: which of the two it fell short of. */
 function shortfallText(r) {
@@ -4357,7 +4390,10 @@ if (moreBtn && moreMenu) {
    change. The group is not shown during a run, so none of this happens
    under the person typing. */
 let quickReboot = false;
-const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
+/* The current word is marked by the engine's renderer, which reads the
+   switch as the test is drawn, so Highlight the current word needs the
+   test drawn again too. */
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord"]);
 const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
@@ -4515,7 +4551,14 @@ function saveRule(el) {
   const pr = ((getActive() || profile).preferences) || {};
   const before = key === "stopOnError" ? testConfig(getActive() || profile).stopOnError : pr[key];
   if (JSON.stringify(before) === JSON.stringify(value)) return;
-  updateActive((p) => { p.preferences = p.preferences || {}; p.preferences[key] = value; return p; });
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences[key] = value;
+    /* As Settings saves it: an old "Allow forward typing past errors"
+       turned off would keep the cursor stopped (profiles.js testConfig). */
+    if (key === "stopOnError" && value !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    return p;
+  });
   Analytics.prefToggled({ key, value });
   rulesChanged = true;
   syncRulesButton();
@@ -4570,14 +4613,9 @@ async function boot() {
   syncModeBar();
   writeFirstTest();
   reconcileFont();
-  // Refresh sound preferences from the live profile each boot so
-  // a change made in Settings is picked up without a page reload.
-  setSoundPrefs({
-    theme: (prefs && prefs.soundTheme) || "off",
-    errorSound: (prefs && prefs.errorSound) || "thud",
-    volume: (prefs && typeof prefs.soundVolume === "number") ? prefs.soundVolume : 0.5,
-    haptics: !!(prefs && prefs.haptics),
-  });
+  /* The sounds, from this page's copy of the preferences (Quick
+     settings keeps it up to date). */
+  setSoundPrefs(soundPrefsOf(prefs));
   /* No "Loading": the text of a plain test is already on screen (the
      inline script in typing-shell.njk), and anything else arrives in
      a box of the same height. */

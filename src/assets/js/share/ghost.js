@@ -38,6 +38,8 @@ import { textHash } from "../engine/replay-store.js";
 import { getActive, testConfig, physicalKeyboardOn, NO_ROOM_MESSAGE } from "../profiles.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { prefsMask } from "./codec.js";
+import { lookTokens, readableAccent } from "../util/text-look.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { HeadlessRun, reachTimes } from "./replay.js";
 import { saveRunReplay } from "./session-link.js";
 import { wireResultShare } from "./result-link.js";
@@ -257,9 +259,29 @@ export class GhostTest {
     };
     /* The viewer's rule level, kept with the run (engine/test-rules.js). */
     this.viewerRule = ruleWord({ ...this.viewerPrefs, difficulty: cfg.difficulty });
+    /* Stop on error, Letter, outranks the two assists that would carry
+       the cursor past a wrong letter, as on the practice page
+       (practice-boot.js, runConfig). */
+    if (this.viewerPrefs.stopOnError === "letter") {
+      this.viewerPrefs.forgiveErrors = false;
+      this.viewerPrefs.spaceSkipsWords = false;
+    }
     const t = this.test;
     const lang = this.run.model && this.run.model.lang;
     this.ghost = new HeadlessRun({ entries: this.run.entries, text: t.target, prefs: this.sharerPrefs, model: this.run.model });
+    /* The viewer's own look and sound for a test of their own, as the
+       practice page has them: how the text looks (util/text-look.js,
+       tokens the stylesheet reads on the stage), the key sounds and the
+       error sound. */
+    const look = lookTokens(prefs);
+    if (look) this.stage.setAttribute("data-look", look); else this.stage.removeAttribute("data-look");
+    if (prefs.colorfulWords === true) {
+      const cs = getComputedStyle(this.doc.documentElement);
+      const v = (k) => cs.getPropertyValue(k).trim();
+      const c = readableAccent(v("--accent"), v("--fg-0"), [v("--bg-0"), v("--bg-2")]);
+      if (c) this.stage.style.setProperty("--tt-colorful", c);
+    }
+    setSoundPrefs(soundPrefsOf(prefs));
     this.caret = this.doc.createElement("span");
     this.caret.className = "tt-ghost-caret";
     this.caret.setAttribute("aria-hidden", "true");
@@ -296,7 +318,9 @@ export class GhostTest {
       locale: localeForList(lang),
       autoScroll: prefs.autoScroll !== false,
       physicalKeyboard: () => physicalKeyboardOn(),
-      adaptive: { onChar: (prev, ch, ok, ms, prev2) => this.model.record(prev, ch, ok, ms, prev2) },
+      markWord: prefs.highlightWord === true,
+      reportEvery: prefs.reportFrequency || "word",
+      adaptive: { onChar: (prev, ch, ok, ms, prev2) => { this.model.record(prev, ch, ok, ms, prev2); if (ok) playKey(); else playMistake(); } },
       onTick: () => {
         /* Zen has no end of its own; here the text does. */
         const e = this.engine;

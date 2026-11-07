@@ -30,6 +30,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word filter also leaves out a few more sexual words that the new English lists turned up.
 - Ranked boards are unchanged: they keep their own frozen copy of the old English 1k, so every stored run still replays.
 
+## Every setting checked, and the ones that did not do what they said (2026-11-02)
+
+- Update speed and accuracy every (Settings, Live numbers) did nothing: the numbers above the text changed at every frame whatever it said. Word now refreshes them as you finish each word, Line as you reach a new line, and Page only at the end of the run. The time keeps counting either way. Word is the default, so live speed and accuracy, for those who show them, now hold still within a word. Presets save the choice with the other live numbers.
+- Stop on error, Letter, now means what it says with Forgive errors or Space skips words on: the cursor waits for the right key, and neither can carry it past a wrong letter. Word already kept them from leaving a mistake behind.
+- Allow forward typing past errors, Stop cursor on error and Stop on error are one choice now. Turning the first off sets Stop on error to Letter, and the list, the switch and Test rules beside a test all show it. Before, a profile that had turned it off had its cursor stopped while Stop on error said Off.
+- The error sound, the buzz on a mistake and a volume of 0 now reach the games. The games played the thud whatever was chosen, never buzzed in five of them, and played a muted volume at half. A volume of 0 also read back as 50 on the Settings slider.
+- The tap-to-type keyboard (Settings, This device) showed as on for a new profile while it was off. It shows off now. Turned on, it is only used where it is drawn, up to 768 pixels wide: on a phone held sideways, or a tablet, the keyboard hid and the phone's own keyboard could not come up, so nothing could be typed.
+- Highlight the current word, chosen in Quick settings, now shows on the test in front of you, not only from the next one.
+- A theme chosen in one profile no longer shows in another profile that never chose one. Switching to a profile, adding one or deleting one puts on that profile's own theme, or the site's light or dark.
+- Type this test, on a shared result, uses your key sounds and error sound, how the text looks and the refresh of the live numbers, as the practice page does. It already used your cursor, rules and typo display.
+- The Settings preview shows a mistake as blind mode does, colored like a right key.
+- Hints that said something untrue now say what happens: Forgive errors takes a missed letter (it does not correct swapped letters), the ticker shows your speed so far (not over five seconds), the time warning needs a sound theme other than Off, the typing font is used in replays too, the word list feeds zen as well, and tape keeps its one line with Show all lines on.
+- A new gate, `npm run settings-effects`, changes every setting on the Settings page, in Quick settings and in Test rules the way a person does, and checks what it does on the pages it reaches, that it persists, that its Reset works, and that it stays out of a second profile.
+
 ## Effects for finished words (2026-11-02)
 
 - Settings, Look, How the text looks has Finished words: what a word does once you type the space after it. Keep, the default, leaves it as typed. Fade dims it, Hide clears it and keeps its place, and Dots turns each letter into a dot. Burn makes it glow like an ember and burn away, Explode bursts it into letters that fly apart, Float away lets it drift up and fade, and Shrink shrinks it to nothing.

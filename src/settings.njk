@@ -127,7 +127,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
+        <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, <strong>zen</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
       </div>
     </div>
   </div>
@@ -145,7 +145,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="word">Word: fix the word before you can leave it</option>
           <option value="letter">Letter: the cursor waits for the right key</option>
         </select>
-        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right.</span>
+        <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right. Neither lets "Forgive errors" or "Space skips words" leave a mistake behind you.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -170,7 +170,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-stopOnError" aria-labelledby="pref-stopOnError-name" aria-describedby="pref-stopOnError-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">When on, you can keep typing after a mistake (the wrong char is marked red and you move on). When off, the cursor refuses to advance until you fix it.</span></span>
+      <span><span id="set-freedom-name">Allow forward typing past errors</span><span class="field__hint" id="set-freedom-hint">On, a wrong key turns red and the cursor moves on. Off is Stop on error set to Letter: the cursor waits for the right key.</span></span>
       <label class="toggle"><input type="checkbox" id="set-freedom" aria-labelledby="set-freedom-name" aria-describedby="set-freedom-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -250,11 +250,11 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <h3 class="settings-group__title">Assists</h3>
     <p class="settings-group__sub">Help that makes a test more forgiving. Any of these makes a test assisted, and an assisted test keeps personal bests of its own.</p>
     <div class="settings__row">
-      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Auto-correct trivial mistypes (off-by-one near-miss, swapped adjacent letters).</span></span>
+      <span><span id="pref-forgiveErrors-name">Forgive errors</span><span class="field__hint" id="pref-forgiveErrors-hint">Miss a letter and type the next one, and the test counts the miss and carries on. Off while Stop on error is set to Letter.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-forgiveErrors" aria-labelledby="pref-forgiveErrors-name" aria-describedby="pref-forgiveErrors-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word.</span></span>
+      <span><span id="pref-spaceSkipsWords-name">Space skips words</span><span class="field__hint" id="pref-spaceSkipsWords-hint">Pressing space mid-word jumps the cursor to the start of the next word. Off while Stop on error is set to Letter.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-spaceSkipsWords" aria-labelledby="pref-spaceSkipsWords-name" aria-describedby="pref-spaceSkipsWords-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -352,7 +352,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="line">Line: refresh once per line break</option>
           <option value="page">Page: refresh only at the end of a run</option>
         </select>
-        <span class="field__hint">How often the live numbers above the text refresh.</span>
+        <span class="field__hint">How often the speed and accuracy above the text refresh. The time keeps counting either way. Tape is one line, so there Line waits for the end, as Page does.</span>
       </div>
     </div>
   </div>
@@ -430,7 +430,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">Strip below the surface pulses green or red per keystroke and shows rolling 5-second speed.</span></span>
+      <span><span id="pref-showTicker-name">Show ticker</span><span class="field__hint" id="pref-showTicker-hint">A strip under the text marks each of your last 40 keys, green for right and red for wrong, beside your speed so far.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showTicker" aria-labelledby="pref-showTicker-name" aria-describedby="pref-showTicker-hint"><span class="toggle__track"></span></label>
     </div>
   </details>
@@ -671,7 +671,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="{{ f.id }}">{{ f.family or "System mono" }}: {{ f.note }}{% if f.scripts.length %} ({% for sc in f.scripts %}{{ sc | capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}</option>
           {% endfor %}
         </select>
-        <span class="field__hint">The font for the practice page only. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
+        <span class="field__hint">The font of the text you type, and of its replays. The rest of the site stays in Inter and EB Garamond. <strong>System mono</strong> downloads nothing at all. Only the family you pick is downloaded.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -766,7 +766,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
     <div class="settings__row">
-      <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide.</span></span>
+      <span><span id="pref-showAllLines-name">Show all lines in word tests</span><span class="field__hint" id="pref-showAllLines-hint">A word test shows every line at once, as a quote does, in place of three lines that slide. On tape it keeps its one line.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-showAllLines" aria-labelledby="pref-showAllLines-name" aria-describedby="pref-showAllLines-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
@@ -963,7 +963,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="10">10 seconds before</option>
           <option value="15">15 seconds before</option>
         </select>
-        <span class="field__hint">A soft double tick, once per run.</span>
+        <span class="field__hint">A soft double tick, once per run. Needs a sound theme other than Off.</span>
       </div>
     </div>
     <div class="settings__row">
