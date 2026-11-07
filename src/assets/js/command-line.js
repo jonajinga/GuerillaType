@@ -35,6 +35,7 @@ import { chooseTheme } from "./util/theme-choose.js";
 import { isCustomThemeChoice, restoreCustomTheme, THEME_TOKENS } from "./util/custom-theme.js";
 import { profileMods, writeModifier, writeWholeSet } from "./util/mods-pref.js";
 import { patchFirstTest } from "./util/first-test.js";
+import { highlightOf } from "./util/text-look.js";
 import { toast } from "./util/dom.js";
 
 /* ---------------------------------------------------------------- *
@@ -168,6 +169,7 @@ function entry(e) {
   return e;
 }
 
+const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity"]);
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */
@@ -189,7 +191,9 @@ function writerFor(row) {
     get: read,
     set: (v) => {
       const had = prefs()[key];
-      const ok = writePreference(key, v);
+      /* Lists Settings saves as numbers (settings-boot.js PREF_NUMBERS),
+         saved here the same way. */
+      const ok = writePreference(key, NUMBER_PREFS.has(key) && v !== "" && Number.isFinite(Number(v)) ? Number(v) : v);
       applyPreference(key);
       return { key, ok, undo: () => { writePreference(key, had); applyPreference(key); } };
     },
@@ -237,6 +241,9 @@ function writerFor(row) {
   if (!pref) return null;
   if (row.kind === "switch") return plain(pref, () => (prefs()[pref] === undefined ? row.dflt === true : prefs()[pref] === true));
   if (row.kind === "select") {
+    /* Highlight was a switch; an old profile's true reads as the
+       current word (util/text-look.js). */
+    if (pref === "highlightWord") return plain(pref, () => highlightOf(prefs().highlightWord));
     if (/^keyboard(Shape|Labels|Keys)$/.test(pref)) {
       return plain(pref, () => {
         const v = prefs()[pref];
