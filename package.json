@@ -137,7 +137,8 @@
     "combinations": "node scripts/check-combinations.mjs",
     "quick-menu": "node scripts/check-quick-menu.mjs",
     "rules-scope": "node scripts/check-rules-scope.mjs",
-    "read-mode": "node scripts/check-read-mode.mjs"
+    "read-mode": "node scripts/check-read-mode.mjs",
+    "release-check": "node scripts/release-check.mjs"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.0.0",
