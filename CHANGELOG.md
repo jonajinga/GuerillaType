@@ -27,6 +27,43 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The library's lists, contact, search and announcements: the hairline under the page's title is as wide as the list or form under it. Settings, the guide and about start on the page's edge, as Stats does.
 - Line width in Settings now sets the same width for the title and the caption as for the text, whatever the typing font.
 
+## The contact form is the way in (2026-11-07)
+
+- The contact page no longer shows an email address, and neither does the message when a form does not send. The form is the one way to write in.
+
+## The library, a hundred books to a page (2026-11-07)
+
+- The library lists its books a hundred to a page, with the pages numbered under the list. Search and the filters still look through every book, and show what they find in place of the page.
+- More genres to filter by: science fiction, fantasy, short stories, poetry, nonfiction, lives and memoirs, and travel, beside the ones there were. A Standard Ebooks book takes its genre from that edition, and its year from the edition's note on when it first appeared, so many more books show a year.
+- A book's page and the practice page now load a book a few chapters at a time and never the whole file, which makes the first page of a long book quicker to come.
+- A link-preview card for a book page shows the page you would type, now that pages are cut by length.
+
+## Short stories (2026-11-07)
+
+- A new collection in the Library: [Short stories](/stories/), 597 public-domain stories by 50 writers, each whole, from Poe, Chekhov and Maupassant to O. Henry, Saki, Kate Chopin and Katherine Mansfield. The list has a search, a filter by author and a filter by length, and marks the stories you have typed.
+- A story is typed the way a book is: a page at a time, with Continue typing, Type this page, a click on a paragraph, and your place kept. A story in numbered parts keeps them. At the end of a story the practice page offers the way back to it.
+- Every story is typed from one public-domain edition, named and linked on its page: 440 from Standard Ebooks, the rest from Project Gutenberg. The page also says where the story first appeared. All were first published before 1931.
+- The stories are typed as their authors wrote them, as the books are.
+- Short stories are in the site search, in the Library menu and the Library sheet on a phone, and each has its own link-preview card. The contact page takes suggestions for stories.
+
+## The library in the editions of Standard Ebooks (2026-11-07)
+
+- 246 books now read from the proofread editions of Standard Ebooks, a volunteer project that dedicates its work to the public domain. They are 240 of the library's books and six Greek plays: the three Oedipus plays and the three plays of the Oresteia are a book each. Each book's page says where its text comes from, with its translator, and /license/ credits them.
+- Of the 198 books that were held back, 20 still are, books Standard Ebooks does not have. The rest are back: their openings, their chapters and their titles are the books' own again, plays have one entry per scene with a line for each speech, and verse keeps its lines and stanzas, on the book page, in the reader and on the practice page.
+- A page is cut by length now, not six paragraphs, so a page of a play or of a poem is about as long as a page of prose.
+- An em dash is typed "--" in every book, the older ones too.
+- The Oresteia's old address leads to Agamemnon. Typed marks saved in a book whose chapters changed are cleared, as they always have been when a book is split again.
+- Metamorphosis stays held back: its translation is not in the public domain.
+
+## Settings and Stats open over the page you are on (2026-11-07)
+
+- Choosing Settings or Stats anywhere on the site no longer leaves the page you are on. Each opens over it, filling the screen, from the You menu, the menu and the You tab on a phone, More's Quick settings, a results card, the search and `Alt + S`. Close, Escape or Back closes it, and you are where you were, with focus back on what you pressed.
+- A test you were typing is paused, not ended: every key you typed is kept, and the next key you type carries on.
+- A change in Settings shows on the page underneath: the theme, the background picture, the typing font and the sounds at once, and on a typing test the cursor, the keyboard and the rules when you close Settings, on a test you have not begun.
+- It is the same Settings and the same Stats: the sections list, the search, Show only changed, Reset, links to a setting, profiles, the Account card in a build with accounts, and every chart.
+- The addresses /settings/ and /stats/ still open the pages themselves, typed, bookmarked or shared, and so does a reload while one is open, or a middle click or a Ctrl click, which opens it in a new tab.
+- At 320 px, the keyboard heatmap's legend on Stats no longer runs off the side.
+
 ## Test modifiers (2026-11-07)
 
 - Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).

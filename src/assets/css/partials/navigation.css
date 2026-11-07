@@ -429,12 +429,6 @@ html:has(.phone-menu[open]){overflow:hidden}
   .tab-bar__tab:not([aria-current]):not([aria-expanded="true"]):hover{color:var(--fg-2)}
 }
 
-/* ---- Embedded (?embed=1, info-modal.css hides the header): no bar ---- */
-body.is-embedded .tab-bar{display:none!important}
-@media (max-width:767px) and (min-height:500px){
-  body.is-embedded{padding-bottom:0}
-}
-
 /* ---- Printing: no navigation on paper ---- */
 @media print{
   .tab-bar,.tab-sheet,.phone-menu,.section-panel,.site-header__tools{display:none!important}

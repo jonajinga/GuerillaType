@@ -96,7 +96,9 @@ function baseProps(el) {
     offset: [0, 8],
     interactive: false,
     hideOnClick: true,
-    appendTo: () => document.body,
+    /* In a dialog (Settings or Stats over the page, a confirmation), in
+       the dialog: on the body it would be drawn under it. */
+    appendTo: (ref) => (ref && ref.closest && ref.closest("dialog")) || document.body,
     touch: false,
     // data-tip-quiet: the element's own name already says what the
     // tooltip says, so a screen reader is not told it twice.

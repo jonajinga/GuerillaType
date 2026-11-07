@@ -141,6 +141,8 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    the user types to cross from one paragraph to the next. */
 .tt-paragraph{display:block;margin:0 0 1.1em}
 .tt-paragraph:last-child{margin-bottom:0}
+/* A line of verse followed by another line of its stanza (renderer.js). */
+.tt-paragraph--joined{margin-bottom:.2em}
 
 /* Parable typing surface: the last paragraph is the moral. Pull it
    onto its own line, italicize, center it, and lift the spacing so it

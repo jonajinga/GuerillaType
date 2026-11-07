@@ -16,7 +16,7 @@ import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a1
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
 import { poemToLines, parableParts } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
@@ -221,8 +221,9 @@ async function loadChallenges() {
    kilobytes where the whole book is up to 3.8 MB. The same shape as the
    whole file, {title, author, chapters: [{title, paragraphs}]}, except
    that a chapter not fetched yet has `n` and `part` and no paragraphs;
-   loadBookPart fills one in. Falls back to the whole book when the
-   parts cannot be had (a build from before them, say). */
+   loadBookPart fills one in. The site no longer ships a book as one
+   whole file (notes/standard-ebooks.md, phase 2), so there is nothing
+   to fall back to: a book whose outline will not load is not found. */
 async function fetchJson(url) {
   const res = await fetch(url, { cache: "default" });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -233,14 +234,14 @@ async function loadLibraryBook(slug, ch) {
   try {
     const index = await fetchJson(base + "index.json");
     const book = {
-      slug, title: index.title, author: index.author || null, year: index.year || null, _base: base,
-      chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part })),
+      slug, title: index.title, author: index.author || null, year: index.year || null, home: index.home || null, kind: index.kind || null, _base: base,
+      chapters: index.chapters.map((c) => ({ title: c.title, n: c.n, part: c.part, pages: c.pages })),
     };
     const at = ch != null && book.chapters[ch] ? ch : 0;
     if (book.chapters[at] && !(await loadBookPart(book, at))) throw new Error("part");
     return book;
   } catch {
-    try { return await fetchJson(`/data/books/${encodeURIComponent(slug)}.json`); } catch { return null; }
+    return null;
   }
 }
 async function loadBookPart(book, ch) {
@@ -261,9 +262,30 @@ async function loadBookPart(book, ch) {
 }
 /* How many paragraphs a chapter has, fetched or not. */
 const chapterSize = (c) => (c ? (Array.isArray(c.paragraphs) ? c.paragraphs.length : (c.n || 0)) : 0);
+/* Where a chapter's pages start. A library book's pages are cut by length
+   (engine/book-structure.js pageStarts): the outline carries them, or they
+   are worked out from the text. A text of your own read by chapter keeps
+   six paragraphs to a page. */
+function chapterPageStarts(c) {
+  if (!c) return [0];
+  if (isCustomBook(state.bookSlug)) {
+    const s = [];
+    for (let i = 0; i < Math.max(chapterSize(c), 1); i += PARAS_PER_PAGE) s.push(i);
+    return s;
+  }
+  if (Array.isArray(c.pages) && c.pages.length) return c.pages;
+  if (Array.isArray(c.paragraphs)) return pageStarts(c.paragraphs.map((p) => p.text));
+  return [0];
+}
 /* The book's structure fingerprint (engine/book-structure.js), from
    titles and paragraph counts, which the outline has for every chapter. */
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
+/* The page a library text lives on: /library/<slug>/ for a book, and
+   the page its outline names for a short story (/stories/<slug>/). */
+const bookHome = (slug) => (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`;
+/* A short story is typed as a book (src/_data/stories.js); what the
+   page calls it is the one difference. */
+const isStory = () => !!(state._book && state._book.kind === "story");
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -848,6 +870,17 @@ let modelBeforeRun = null;
    or all of it. Only when the page has just opened this text, or moved
    to it: Restart and Repeat on the same text start it from the top. */
 let lastSpotKey = null;
+/* The lines of one verse paragraph are drawn close together
+   (engine/book-structure.js lineJoins; renderer.js reads target.joins). A
+   page opened part way through starts some blocks in, so the marks are
+   cut to match: the blocks dropped from the front are counted from the
+   end, since resuming only ever drops blocks from the front. */
+function withLineJoins(target, joins) {
+  if (!Array.isArray(target) || !joins.some(Boolean)) return target;
+  const cut = joins.slice(joins.length - target.length);
+  Object.defineProperty(target, "joins", { value: cut, enumerable: false });
+  return target;
+}
 /* Type from here (the reader, src/read.njk, and Read on this page; the
    owner's request of 2 November 2026): a spot a person chose, used once
    by the text whose key it names, ahead of any saved spot, and saved as
@@ -1446,7 +1479,8 @@ async function buildText() {
     state._chapterTitle = ch.title;
     state._bookTitle = book.title;
     state._bookAuthor = book.author;
-    const pages = Math.max(1, Math.ceil(ch.paragraphs.length / PARAS_PER_PAGE));
+    const starts = chapterPageStarts(ch);
+    const pages = starts.length;
     state._totalPages = pages;
 
     // Page mode: type the whole page (all paragraphs joined with a
@@ -1454,8 +1488,8 @@ async function buildText() {
     // visible paragraph breaks while the user types continuously
     // across them — the engine auto-skips the separator chars.
     if (state.bookPage != null) {
-      const start = state.bookPage * PARAS_PER_PAGE;
-      const slice = ch.paragraphs.slice(start, start + PARAS_PER_PAGE);
+      const start = starts[state.bookPage];
+      const slice = start == null ? [] : ch.paragraphs.slice(start, state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length);
       if (!slice.length) return "Page out of range.";
       state._pageParaIds = slice.map((p) => p.id);
       // Cumulative end-cursor for each paragraph in the joined target
@@ -1470,7 +1504,7 @@ async function buildText() {
         ends.push(acc);
       });
       state._pageParaEnds = ends;
-      return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.map((p) => p.text));
+      return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, page: state.bookPage }), slice.flatMap((p) => paragraphBlocks(p.text))), lineJoins(slice.map((p) => p.text)));
     }
 
     // Single-paragraph mode (legacy click-a-paragraph).
@@ -1483,7 +1517,8 @@ async function buildText() {
        missing end as 0, and marked the paragraph typed however little
        of it was (the owner's report of 1 November 2026). */
     state._pageParaEnds = [para.text.length];
-    return resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), para.text);
+    const blocks = paragraphBlocks(para.text);
+    return withLineJoins(resumeAt(spotKey({ book: state.bookSlug, ch: chIx, para: para.id }), blocks.length > 1 ? blocks : para.text), lineJoins([para.text]));
   }
   if (state.mode === "drill") {
     // Drill content always comes from the drill's own words array. We
@@ -2631,7 +2666,7 @@ window.ttToggleAutoAdvance = () => {
   setAutoAdvance(next);
   syncAutoAdvanceButton();
   Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
-  const what = AUTO_ADVANCE_LABELS[key] || key;
+  const what = key === "book" && isStory() ? "this story" : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
   if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
@@ -2924,7 +2959,7 @@ function renderBackLink() {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     /* The book by name once it is known, so the page says which book
        this is without a line of its own. */
-    else { place = state._bookTitle || "book"; href = `/library/${encodeURIComponent(state.bookSlug)}/`; }
+    else { place = state._bookTitle || "book"; href = bookHome(state.bookSlug); }
   } else if (state.lessonId != null) { place = "lessons"; href = "/lessons/"; }
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
@@ -3207,7 +3242,7 @@ function nextBookPos() {
     return null;
   }
   const page = state.bookPage;
-  const pagesInChapter = Math.max(1, Math.ceil(chapterSize(chapter) / PARAS_PER_PAGE));
+  const pagesInChapter = chapterPageStarts(chapter).length;
   if (page + 1 < pagesInChapter) return { ch, page: page + 1 };
   if (ch + 1 < book.chapters.length) return { ch: ch + 1, page: 0 };
   return null;
@@ -3228,7 +3263,7 @@ function nextBookUrl() {
   // End of book — back to the index it came from.
   return isCustomBook(state.bookSlug)
     ? customChapterListUrl()
-    : `/library/${encodeURIComponent(state.bookSlug)}/`;
+    : bookHome(state.bookSlug);
 }
 
 /* The quote this run typed, when it typed one of the site's quotes (from
@@ -3519,9 +3554,11 @@ function renderResults(r) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
-    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? "Move on to the next paragraph in this chapter." : "Move on to the next page in this book.", true));
+    const whole = isStory() ? "story" : "book";
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isStory() ? "story" : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
-    more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : `/library/${encodeURIComponent(state.bookSlug)}/`}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
+    if (isStory()) more.push(moreBtn("Back to the story", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the story's page."));
+    else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
   } else if (segmented) {
     // A text of your own in segments: "Next test" alone restarted the
     // SAME segment, which is why a 481-segment PDF looked like it only
@@ -5143,6 +5180,44 @@ window.ttRandomMode = () => {
   window.location.href = "/practice/?" + params.toString();
 };
 
+/* Settings and Stats open over this page, in a dialog (panels.js), and
+   the page stays as it was underneath. A run going on is paused, as
+   Pause pauses it: every key typed so far is kept, the clock stops, and
+   the first key typed after the dialog closes carries on, as after
+   Pause. It is never ended. A ranked run cannot pause (the server
+   refuses a paused run), so it is left as it is. More's menu closes
+   first: it holds the page still, which would hold the dialog still. */
+let panelProfile = "";
+const profileNow = () => { try { const p = getActive() || profile; return JSON.stringify([p.settings, p.preferences]); } catch { return ""; } };
+window.addEventListener("gt:panel-open", () => {
+  if (moreMenu && !moreMenu.hidden) closeMoreMenu(false);
+  panelProfile = profileNow();
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng._userPaused = true;
+  eng.pauseTimer("panel");
+  paintPauseButton(eng);
+});
+/* A change made in Settings: the theme, the picture, the fonts and the
+   sounds are on the page already (Settings puts them there). What the
+   test reads for itself is brought up to date when the dialog closes,
+   as after Quick settings: the readouts and the look of the text at
+   once, and a test not yet begun is drawn again, with the same words,
+   so the cursor, the keyboard and the rules are the new ones. A run
+   that is paused keeps the rules it began with; the next test has the
+   change. */
+window.addEventListener("gt:panel-close", (e) => {
+  if (!e.detail || e.detail.kind !== "settings" || profileNow() === panelProfile) return;
+  const fresh = getActive() || profile;
+  Object.assign(prefs, fresh.preferences || {});
+  if (settings && fresh.settings) Object.assign(settings, fresh.settings);
+  if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
+  reconcileFont();
+  applyLookPrefs();
+  paintRecentAverage(fresh);
+  writeFirstTest();
+  rebootForQuick();
+});
 /* ── Read (the owner's request of 2 November 2026) ─────────────────
    A library text (a quote, idiom, poem, parable or book page) can be
    read in place of being typed: Read in the test bar, a toggle button

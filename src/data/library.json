@@ -1,171 +1,231 @@
 [
   {
-    "slug": "oresteia",
-    "title": "The Oresteia",
+    "slug": "agamemnon",
+    "title": "Agamemnon",
     "author": "Aeschylus",
     "year": "458 BCE",
-    "chapterCount": 5,
-    "paragraphCount": 559,
-    "charCount": 116907
+    "pubYear": -458,
+    "genre": "play",
+    "chapterCount": 1,
+    "paragraphCount": 346,
+    "charCount": 81664
+  },
+  {
+    "slug": "the-eumenides",
+    "title": "The Eumenides",
+    "author": "Aeschylus",
+    "year": "458 BCE",
+    "pubYear": -458,
+    "genre": "play",
+    "chapterCount": 1,
+    "paragraphCount": 222,
+    "charCount": 50354
+  },
+  {
+    "slug": "the-libation-bearers",
+    "title": "The Libation Bearers",
+    "author": "Aeschylus",
+    "year": "458 BCE",
+    "pubYear": -458,
+    "genre": "play",
+    "chapterCount": 1,
+    "paragraphCount": 261,
+    "charCount": 52708
   },
   {
     "slug": "aesops-fables",
-    "title": "Aesop's Fables",
+    "title": "Fables",
     "author": "Aesop",
-    "year": "February 1, 2004",
-    "chapterCount": 265,
-    "paragraphCount": 632,
-    "charCount": 187816
+    "year": "620 BCE",
+    "pubYear": -600,
+    "genre": "fables",
+    "chapterCount": 284,
+    "paragraphCount": 612,
+    "charCount": 187551
   },
   {
     "slug": "mysterious-affair-styles",
     "title": "The Mysterious Affair at Styles",
     "author": "Agatha Christie",
-    "year": null,
-    "chapterCount": 12,
-    "paragraphCount": 2476,
-    "charCount": 291777
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "mystery",
+    "chapterCount": 13,
+    "paragraphCount": 2630,
+    "charCount": 314553
   },
   {
     "slug": "secret-adversary",
     "title": "The Secret Adversary",
     "author": "Agatha Christie",
     "year": "1922",
-    "chapterCount": 28,
-    "paragraphCount": 3319,
-    "charCount": 414475
+    "pubYear": 1922,
+    "genre": "mystery",
+    "chapterCount": 29,
+    "paragraphCount": 3341,
+    "charCount": 417074
   },
   {
     "slug": "federalist-papers",
     "title": "The Federalist Papers",
-    "author": "Alexander Hamilton",
-    "year": "July 1, 1998",
-    "chapterCount": 16,
-    "paragraphCount": 3716,
-    "charCount": 1140608
+    "author": "Alexander Hamilton and John Jay and James Madison",
+    "year": "1787",
+    "pubYear": 1788,
+    "genre": "essay",
+    "chapterCount": 85,
+    "paragraphCount": 3379,
+    "charCount": 1120454
   },
   {
     "slug": "black-tulip",
     "title": "The Black Tulip",
     "author": "Alexandre Dumas",
     "year": "1850",
+    "pubYear": 1850,
+    "genre": "fiction",
     "chapterCount": 33,
-    "paragraphCount": 2864,
-    "charCount": 403959
+    "paragraphCount": 2857,
+    "charCount": 403438
   },
   {
     "slug": "count-of-monte-cristo",
     "title": "The Count of Monte Cristo",
     "author": "Alexandre Dumas",
-    "year": "January 1, 1998",
-    "chapterCount": 118,
-    "paragraphCount": 16340,
-    "charCount": 2588161
+    "year": "1844",
+    "pubYear": 1844,
+    "genre": "adventure",
+    "chapterCount": 117,
+    "paragraphCount": 15831,
+    "charCount": 2580407
   },
   {
     "slug": "man-iron-mask",
     "title": "The Man in the Iron Mask",
     "author": "Alexandre Dumas",
-    "year": "1850",
-    "chapterCount": 60,
-    "paragraphCount": 6179,
-    "charCount": 961473
+    "year": "1847",
+    "pubYear": 1847,
+    "genre": "adventure",
+    "chapterCount": 90,
+    "paragraphCount": 8867,
+    "charCount": 1339949
   },
   {
     "slug": "three-musketeers",
     "title": "The Three Musketeers",
     "author": "Alexandre Dumas",
-    "year": "March 1, 1998",
-    "chapterCount": 69,
-    "paragraphCount": 8537,
-    "charCount": 1270191
+    "year": "1844",
+    "pubYear": 1844,
+    "genre": "adventure",
+    "chapterCount": 67,
+    "paragraphCount": 8525,
+    "charCount": 1267112
   },
   {
     "slug": "vicomte-bragelonne",
     "title": "The Vicomte de Bragelonne",
     "author": "Alexandre Dumas",
     "year": "1847",
-    "chapterCount": 75,
-    "paragraphCount": 7147,
-    "charCount": 1049081
+    "pubYear": 1847,
+    "genre": "adventure",
+    "chapterCount": 269,
+    "paragraphCount": 27109,
+    "charCount": 3984443
   },
   {
     "slug": "twenty-years-after",
     "title": "Twenty Years After",
     "author": "Alexandre Dumas",
     "year": "1845",
-    "chapterCount": 88,
-    "paragraphCount": 10453,
-    "charCount": 1340846
+    "pubYear": 1845,
+    "genre": "adventure",
+    "chapterCount": 90,
+    "paragraphCount": 10346,
+    "charCount": 1338110
   },
   {
     "slug": "penguin-island",
     "title": "Penguin Island",
     "author": "Anatole France",
     "year": "1908",
-    "chapterCount": 9,
-    "paragraphCount": 374,
-    "charCount": 130779
+    "pubYear": 1908,
+    "genre": "fiction",
+    "chapterCount": 69,
+    "paragraphCount": 1930,
+    "charCount": 460589
   },
   {
     "slug": "black-beauty",
     "title": "Black Beauty",
     "author": "Anna Sewell",
-    "year": "January 16, 2006",
+    "year": "1877",
+    "pubYear": 1877,
+    "genre": "children",
     "chapterCount": 49,
-    "paragraphCount": 1187,
-    "charCount": 298548
+    "paragraphCount": 1174,
+    "charCount": 298288
   },
   {
     "slug": "beowulf",
     "title": "Beowulf",
     "author": "Anonymous",
-    "year": null,
-    "chapterCount": 50,
-    "paragraphCount": 1470,
-    "charCount": 231573
+    "year": "975",
+    "pubYear": 975,
+    "genre": "poetry",
+    "chapterCount": 43,
+    "paragraphCount": 325,
+    "charCount": 145979
   },
   {
     "slug": "prisoner-of-zenda",
     "title": "The Prisoner of Zenda",
     "author": "Anthony Hope",
-    "year": null,
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "adventure",
     "chapterCount": 22,
-    "paragraphCount": 1946,
-    "charCount": 283492
+    "paragraphCount": 1923,
+    "charCount": 282819
   },
   {
     "slug": "seagull-chekhov",
     "title": "The Seagull",
     "author": "Anton Chekhov",
     "year": "1895",
-    "chapterCount": 1,
-    "paragraphCount": 769,
-    "charCount": 100583
+    "pubYear": 1895,
+    "genre": "play",
+    "chapterCount": 4,
+    "paragraphCount": 746,
+    "charCount": 100962
   },
   {
     "slug": "uncle-vanya",
     "title": "Uncle Vanya",
     "author": "Anton Chekhov",
-    "year": "1898",
-    "chapterCount": 1,
-    "paragraphCount": 684,
-    "charCount": 87969
+    "year": "1897",
+    "pubYear": 1897,
+    "genre": "play",
+    "chapterCount": 4,
+    "paragraphCount": 660,
+    "charCount": 90855
   },
   {
     "slug": "nicomachean-ethics",
-    "title": "The Nicomachean Ethics of Aristotle",
+    "title": "Nicomachean Ethics",
     "author": "Aristotle",
-    "year": null,
-    "chapterCount": 39,
-    "paragraphCount": 2046,
-    "charCount": 599950
+    "year": "340 BCE",
+    "pubYear": -340,
+    "genre": "philosophy",
+    "chapterCount": 116,
+    "paragraphCount": 1786,
+    "charCount": 498164
   },
   {
     "slug": "poetics",
     "title": "The Poetics of Aristotle",
     "author": "Aristotle",
     "year": "November 1, 1999",
+    "pubYear": 0,
+    "genre": "fiction",
     "chapterCount": 27,
     "paragraphCount": 253,
     "charCount": 84600
@@ -174,115 +234,130 @@
     "slug": "study-in-scarlet",
     "title": "A Study in Scarlet",
     "author": "Arthur Conan Doyle",
-    "year": null,
-    "chapterCount": 15,
-    "paragraphCount": 1015,
-    "charCount": 236125
+    "year": "1887",
+    "pubYear": 1887,
+    "genre": "mystery",
+    "chapterCount": 14,
+    "paragraphCount": 1024,
+    "charCount": 235939
   },
   {
     "slug": "sherlock-his-last-bow",
     "title": "His Last Bow",
     "author": "Arthur Conan Doyle",
     "year": "1917",
-    "chapterCount": 5,
-    "paragraphCount": 1658,
-    "charCount": 319174
+    "pubYear": 1917,
+    "genre": "mystery",
+    "chapterCount": 9,
+    "paragraphCount": 1665,
+    "charCount": 319121
   },
   {
     "slug": "sherlock-holmes",
     "title": "The Adventures of Sherlock Holmes",
     "author": "Arthur Conan Doyle",
-    "year": "March 1, 1999",
-    "chapterCount": 12,
-    "paragraphCount": 2981,
-    "charCount": 555225
+    "year": "1892",
+    "pubYear": 1892,
+    "genre": "mystery",
+    "chapterCount": 14,
+    "paragraphCount": 2974,
+    "charCount": 555395
   },
   {
     "slug": "hound-of-the-baskervilles",
     "title": "The Hound of the Baskervilles",
     "author": "Arthur Conan Doyle",
-    "year": null,
+    "year": "1902",
+    "pubYear": 1902,
+    "genre": "mystery",
     "chapterCount": 15,
-    "paragraphCount": 1724,
-    "charCount": 313788
+    "paragraphCount": 1726,
+    "charCount": 313875
   },
   {
     "slug": "the-lost-world",
     "title": "The Lost World",
     "author": "Arthur Conan Doyle",
-    "year": null,
-    "chapterCount": 18,
-    "paragraphCount": 1705,
-    "charCount": 415629
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "fantasy",
+    "chapterCount": 16,
+    "paragraphCount": 1681,
+    "charCount": 414640
   },
   {
     "slug": "memoirs-sherlock-holmes",
     "title": "The Memoirs of Sherlock Holmes",
     "author": "Arthur Conan Doyle",
-    "year": null,
-    "chapterCount": 2,
-    "paragraphCount": 2625,
-    "charCount": 509858
+    "year": "1893",
+    "pubYear": 1893,
+    "genre": "mystery",
+    "chapterCount": 12,
+    "paragraphCount": 2610,
+    "charCount": 509288
   },
   {
     "slug": "return-of-sherlock-holmes",
     "title": "The Return of Sherlock Holmes",
     "author": "Arthur Conan Doyle",
-    "year": null,
-    "chapterCount": 21,
-    "paragraphCount": 3079,
-    "charCount": 601694
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "mystery",
+    "chapterCount": 13,
+    "paragraphCount": 3067,
+    "charCount": 602025
   },
   {
     "slug": "sign-of-four",
     "title": "The Sign of the Four",
     "author": "Arthur Conan Doyle",
-    "year": null,
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "mystery",
     "chapterCount": 12,
-    "paragraphCount": 975,
-    "charCount": 229164
+    "paragraphCount": 974,
+    "charCount": 229110
   },
   {
     "slug": "valley-of-fear",
     "title": "The Valley of Fear",
     "author": "Arthur Conan Doyle",
-    "year": null,
-    "chapterCount": 14,
-    "paragraphCount": 1689,
-    "charCount": 307992
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "mystery",
+    "chapterCount": 15,
+    "paragraphCount": 1692,
+    "charCount": 308213
   },
   {
     "slug": "scarlet-pimpernel",
     "title": "The Scarlet Pimpernel",
     "author": "Baroness Orczy",
-    "year": null,
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "adventure",
     "chapterCount": 31,
-    "paragraphCount": 2277,
-    "charCount": 479353
-  },
-  {
-    "slug": "man-and-superman",
-    "title": "Man and Superman: a Comedy and a Philosophy",
-    "author": "Bernard Shaw",
-    "year": "March 22, 2006",
-    "chapterCount": 1,
-    "paragraphCount": 2175,
-    "charCount": 379802
+    "paragraphCount": 2267,
+    "charCount": 477706
   },
   {
     "slug": "up-from-slavery",
     "title": "Up from Slavery",
     "author": "Booker T. Washington",
-    "year": null,
-    "chapterCount": 18,
-    "paragraphCount": 1244,
-    "charCount": 417660
+    "year": "1901",
+    "pubYear": 1901,
+    "genre": "autobiography",
+    "chapterCount": 17,
+    "paragraphCount": 1175,
+    "charCount": 399766
   },
   {
     "slug": "penrod",
     "title": "Penrod",
     "author": "Booth Tarkington",
     "year": "1914",
+    "pubYear": 1914,
+    "genre": "fiction",
     "chapterCount": 6,
     "paragraphCount": 257,
     "charCount": 126884
@@ -292,6 +367,8 @@
     "title": "Seventeen",
     "author": "Booth Tarkington",
     "year": "1916",
+    "pubYear": 1916,
+    "genre": "fiction",
     "chapterCount": 4,
     "paragraphCount": 102,
     "charCount": 37064
@@ -301,393 +378,481 @@
     "title": "The Magnificent Ambersons",
     "author": "Booth Tarkington",
     "year": "1918",
-    "chapterCount": 62,
-    "paragraphCount": 2912,
-    "charCount": 805623
+    "pubYear": 1918,
+    "genre": "fiction",
+    "chapterCount": 35,
+    "paragraphCount": 2770,
+    "charCount": 558447
   },
   {
     "slug": "dracula",
     "title": "Dracula",
     "author": "Bram Stoker",
-    "year": "October 1, 1995",
-    "chapterCount": 34,
-    "paragraphCount": 3187,
-    "charCount": 832805
+    "year": "1897",
+    "pubYear": 1897,
+    "genre": "gothic",
+    "chapterCount": 28,
+    "paragraphCount": 3023,
+    "charCount": 829168
   },
   {
     "slug": "pinocchio",
     "title": "The Adventures of Pinocchio",
     "author": "Carlo Collodi",
-    "year": "January 12, 2006",
-    "chapterCount": 38,
-    "paragraphCount": 1782,
-    "charCount": 209184
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "children",
+    "chapterCount": 36,
+    "paragraphCount": 1726,
+    "charCount": 218208
   },
   {
     "slug": "tales-from-shakespeare",
     "title": "Tales from Shakespeare",
     "author": "Charles and Mary Lamb",
     "year": null,
+    "pubYear": 0,
+    "genre": "fiction",
     "chapterCount": 17,
     "paragraphCount": 1590,
     "charCount": 558740
-  },
-  {
-    "slug": "origin-of-species",
-    "title": "On the Origin of Species by Means of Natural Selection",
-    "author": "Charles Darwin",
-    "year": "March 1, 1998",
-    "chapterCount": 31,
-    "paragraphCount": 3041,
-    "charCount": 926310
   },
   {
     "slug": "descent-of-man",
     "title": "The Descent of Man",
     "author": "Charles Darwin",
     "year": "1871",
+    "pubYear": 1871,
+    "genre": "fiction",
     "chapterCount": 81,
     "paragraphCount": 7290,
-    "charCount": 1820143
+    "charCount": 1820759
+  },
+  {
+    "slug": "origin-of-species",
+    "title": "The Origin of Species",
+    "author": "Charles Darwin",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "science",
+    "chapterCount": 99,
+    "paragraphCount": 3003,
+    "charCount": 1122770
   },
   {
     "slug": "a-christmas-carol",
-    "title": "A Christmas Carol in Prose",
+    "title": "A Christmas Carol",
     "author": "Charles Dickens",
-    "year": "August 11, 2004",
+    "year": "1843",
+    "pubYear": 1843,
+    "genre": "fiction",
     "chapterCount": 5,
-    "paragraphCount": 808,
-    "charCount": 156068
+    "paragraphCount": 804,
+    "charCount": 155956
   },
   {
     "slug": "a-tale-of-two-cities",
     "title": "A Tale of Two Cities",
     "author": "Charles Dickens",
-    "year": "January 1, 1994",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "fiction",
     "chapterCount": 45,
-    "paragraphCount": 3807,
-    "charCount": 746850
+    "paragraphCount": 3768,
+    "charCount": 746422
   },
   {
     "slug": "barnaby-rudge",
     "title": "Barnaby Rudge",
     "author": "Charles Dickens",
     "year": "1841",
+    "pubYear": 1841,
+    "genre": "fiction",
     "chapterCount": 82,
-    "paragraphCount": 5741,
-    "charCount": 1406787
+    "paragraphCount": 5649,
+    "charCount": 1400197
   },
   {
     "slug": "bleak-house",
     "title": "Bleak House",
     "author": "Charles Dickens",
-    "year": null,
-    "chapterCount": 68,
-    "paragraphCount": 8761,
-    "charCount": 1915015
+    "year": "1853",
+    "pubYear": 1853,
+    "genre": "fiction",
+    "chapterCount": 67,
+    "paragraphCount": 8570,
+    "charCount": 1915662
   },
   {
     "slug": "david-copperfield",
     "title": "David Copperfield",
     "author": "Charles Dickens",
-    "year": null,
+    "year": "1850",
+    "pubYear": 1850,
+    "genre": "fiction",
     "chapterCount": 64,
-    "paragraphCount": 8577,
-    "charCount": 1909648
+    "paragraphCount": 8527,
+    "charCount": 1909278
   },
   {
     "slug": "dombey-and-son",
     "title": "Dombey and Son",
     "author": "Charles Dickens",
     "year": "1848",
+    "pubYear": 1848,
+    "genre": "fiction",
     "chapterCount": 62,
-    "paragraphCount": 8801,
-    "charCount": 1969730
+    "paragraphCount": 8424,
+    "charCount": 1943590
   },
   {
     "slug": "great-expectations",
     "title": "Great Expectations",
     "author": "Charles Dickens",
-    "year": "July 1, 1998",
-    "chapterCount": 60,
-    "paragraphCount": 4629,
-    "charCount": 983432
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "fiction",
+    "chapterCount": 59,
+    "paragraphCount": 4581,
+    "charCount": 983400
   },
   {
     "slug": "hard-times",
     "title": "Hard Times",
     "author": "Charles Dickens",
-    "year": null,
-    "chapterCount": 36,
-    "paragraphCount": 2613,
-    "charCount": 565745
+    "year": "1854",
+    "pubYear": 1854,
+    "genre": "fiction",
+    "chapterCount": 37,
+    "paragraphCount": 2569,
+    "charCount": 565859
   },
   {
     "slug": "little-dorrit",
     "title": "Little Dorrit",
     "author": "Charles Dickens",
     "year": "1857",
-    "chapterCount": 71,
-    "paragraphCount": 8175,
-    "charCount": 1861496
+    "pubYear": 1857,
+    "genre": "fiction",
+    "chapterCount": 70,
+    "paragraphCount": 7985,
+    "charCount": 1858167
   },
   {
     "slug": "martin-chuzzlewit",
     "title": "Martin Chuzzlewit",
     "author": "Charles Dickens",
-    "year": "1844",
-    "chapterCount": 52,
-    "paragraphCount": 8587,
-    "charCount": 1849712
+    "year": "1843",
+    "pubYear": 1843,
+    "genre": "fiction",
+    "chapterCount": 54,
+    "paragraphCount": 8447,
+    "charCount": 1858301
   },
   {
     "slug": "nicholas-nickleby",
     "title": "Nicholas Nickleby",
     "author": "Charles Dickens",
     "year": "1839",
-    "chapterCount": 68,
-    "paragraphCount": 8624,
-    "charCount": 1831114
+    "pubYear": 1839,
+    "genre": "fiction",
+    "chapterCount": 65,
+    "paragraphCount": 8384,
+    "charCount": 1820390
   },
   {
     "slug": "oliver-twist",
     "title": "Oliver Twist",
     "author": "Charles Dickens",
-    "year": "November 1, 1996",
-    "chapterCount": 52,
-    "paragraphCount": 4306,
-    "charCount": 867720
+    "year": "1837",
+    "pubYear": 1838,
+    "genre": "fiction",
+    "chapterCount": 53,
+    "paragraphCount": 4275,
+    "charCount": 874460
   },
   {
     "slug": "our-mutual-friend",
     "title": "Our Mutual Friend",
     "author": "Charles Dickens",
     "year": "1865",
-    "chapterCount": 70,
-    "paragraphCount": 9530,
-    "charCount": 1784423
+    "pubYear": 1865,
+    "genre": "fiction",
+    "chapterCount": 67,
+    "paragraphCount": 9436,
+    "charCount": 1787154
   },
   {
     "slug": "old-curiosity-shop",
     "title": "The Old Curiosity Shop",
     "author": "Charles Dickens",
     "year": "1841",
+    "pubYear": 1841,
+    "genre": "fiction",
     "chapterCount": 73,
-    "paragraphCount": 4991,
-    "charCount": 1200235
+    "paragraphCount": 4919,
+    "charCount": 1205049
   },
   {
     "slug": "pickwick-papers",
     "title": "The Pickwick Papers",
     "author": "Charles Dickens",
-    "year": null,
-    "chapterCount": 66,
-    "paragraphCount": 9194,
-    "charCount": 1716201
+    "year": "1836",
+    "pubYear": 1836,
+    "genre": "fiction",
+    "chapterCount": 57,
+    "paragraphCount": 8998,
+    "charCount": 1715332
   },
   {
     "slug": "jane-eyre",
-    "title": "Jane Eyre: an Autobiography",
+    "title": "Jane Eyre",
     "author": "Charlotte Bronte",
-    "year": "March 1, 1998",
+    "year": "1847",
+    "pubYear": 1847,
+    "genre": "fiction",
     "chapterCount": 38,
-    "paragraphCount": 4933,
-    "charCount": 1006812
+    "paragraphCount": 4860,
+    "charCount": 1007699
   },
   {
     "slug": "the-yellow-wallpaper",
     "title": "The Yellow Wallpaper",
     "author": "Charlotte Perkins Gilman",
     "year": "November 1, 1999",
+    "pubYear": 1892,
+    "genre": "fiction",
     "chapterCount": 1,
     "paragraphCount": 270,
-    "charCount": 30959
+    "charCount": 31020
   },
   {
     "slug": "doctor-faustus-marlowe",
     "title": "The Tragical History of Doctor Faustus",
     "author": "Christopher Marlowe",
     "year": "1604",
-    "chapterCount": 8,
-    "paragraphCount": 785,
-    "charCount": 112272
+    "pubYear": 1604,
+    "genre": "play",
+    "chapterCount": 17,
+    "paragraphCount": 574,
+    "charCount": 69469
   },
   {
     "slug": "moll-flanders",
     "title": "Moll Flanders",
     "author": "Daniel Defoe",
     "year": "1722",
+    "pubYear": 1722,
+    "genre": "fiction",
     "chapterCount": 1,
-    "paragraphCount": 1998,
-    "charCount": 701011
+    "paragraphCount": 1959,
+    "charCount": 690728
   },
   {
     "slug": "robinson-crusoe",
     "title": "The Life and Adventures of Robinson Crusoe",
     "author": "Daniel Defoe",
-    "year": "May 1, 1996",
+    "year": "1719",
+    "pubYear": 1719,
+    "genre": "adventure",
     "chapterCount": 20,
-    "paragraphCount": 1632,
-    "charCount": 617274
+    "paragraphCount": 1599,
+    "charCount": 617313
   },
   {
     "slug": "howards-end",
     "title": "Howards End",
     "author": "E. M. Forster",
     "year": "1910",
+    "pubYear": 1910,
+    "genre": "fiction",
     "chapterCount": 44,
-    "paragraphCount": 3600,
-    "charCount": 605052
+    "paragraphCount": 3589,
+    "charCount": 604954
   },
   {
     "slug": "where-angels-fear",
     "title": "Where Angels Fear to Tread",
     "author": "E. M. Forster",
     "year": "1905",
+    "pubYear": 1905,
+    "genre": "fiction",
     "chapterCount": 10,
-    "paragraphCount": 767,
-    "charCount": 252768
+    "paragraphCount": 1467,
+    "charCount": 272312
   },
   {
     "slug": "railway-children",
     "title": "The Railway Children",
     "author": "E. Nesbit",
     "year": "1906",
-    "chapterCount": 20,
-    "paragraphCount": 2221,
-    "charCount": 320179
+    "pubYear": 1906,
+    "genre": "children",
+    "chapterCount": 14,
+    "paragraphCount": 2224,
+    "charCount": 319617
   },
   {
     "slug": "short-stories-poe",
-    "title": "Tales of Mystery and Imagination",
+    "title": "Short Fiction",
     "author": "Edgar Allan Poe",
-    "year": "1845",
-    "chapterCount": 7,
-    "paragraphCount": 1598,
-    "charCount": 502300
+    "year": "1832",
+    "pubYear": 1832,
+    "genre": "scifi",
+    "chapterCount": 66,
+    "paragraphCount": 5862,
+    "charCount": 1752496
   },
   {
     "slug": "spoon-river-anthology",
     "title": "Spoon River Anthology",
     "author": "Edgar Lee Masters",
-    "year": "1915",
-    "chapterCount": 6,
-    "paragraphCount": 945,
-    "charCount": 207015
+    "year": "1916",
+    "pubYear": 1916,
+    "genre": "poetry",
+    "chapterCount": 246,
+    "paragraphCount": 679,
+    "charCount": 200684
   },
   {
     "slug": "princess-of-mars",
     "title": "A Princess of Mars",
     "author": "Edgar Rice Burroughs",
-    "year": null,
-    "chapterCount": 29,
-    "paragraphCount": 1296,
-    "charCount": 365931
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "fantasy",
+    "chapterCount": 28,
+    "paragraphCount": 1270,
+    "charCount": 359151
   },
   {
     "slug": "at-earths-core",
     "title": "At the Earth's Core",
     "author": "Edgar Rice Burroughs",
     "year": "1914",
-    "chapterCount": 15,
-    "paragraphCount": 941,
-    "charCount": 263032
+    "pubYear": 1914,
+    "genre": "scifi",
+    "chapterCount": 16,
+    "paragraphCount": 955,
+    "charCount": 266016
   },
   {
     "slug": "tarzan-of-the-apes",
     "title": "Tarzan of the Apes",
     "author": "Edgar Rice Burroughs",
-    "year": null,
-    "chapterCount": 30,
-    "paragraphCount": 2664,
-    "charCount": 472887
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "adventure",
+    "chapterCount": 28,
+    "paragraphCount": 2674,
+    "charCount": 473228
   },
   {
     "slug": "beasts-of-tarzan",
     "title": "The Beasts of Tarzan",
     "author": "Edgar Rice Burroughs",
-    "year": "1914",
+    "year": "1916",
+    "pubYear": 1916,
+    "genre": "adventure",
     "chapterCount": 21,
-    "paragraphCount": 1491,
-    "charCount": 347509
+    "paragraphCount": 1494,
+    "charCount": 347579
   },
   {
     "slug": "gods-of-mars",
     "title": "The Gods of Mars",
     "author": "Edgar Rice Burroughs",
-    "year": "1913",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "fantasy",
     "chapterCount": 22,
-    "paragraphCount": 1900,
-    "charCount": 439095
+    "paragraphCount": 1895,
+    "charCount": 437852
   },
   {
     "slug": "land-time-forgot",
     "title": "The Land That Time Forgot",
     "author": "Edgar Rice Burroughs",
     "year": "1918",
-    "chapterCount": 10,
-    "paragraphCount": 668,
-    "charCount": 198896
+    "pubYear": 1918,
+    "genre": "scifi",
+    "chapterCount": 22,
+    "paragraphCount": 2038,
+    "charCount": 601594
   },
   {
     "slug": "return-of-tarzan",
     "title": "The Return of Tarzan",
     "author": "Edgar Rice Burroughs",
-    "year": "1913",
-    "chapterCount": 27,
-    "paragraphCount": 1958,
-    "charCount": 487533
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "adventure",
+    "chapterCount": 26,
+    "paragraphCount": 1967,
+    "charCount": 487973
   },
   {
     "slug": "warlord-mars",
     "title": "The Warlord of Mars",
     "author": "Edgar Rice Burroughs",
-    "year": "1914",
-    "chapterCount": 11,
-    "paragraphCount": 1343,
-    "charCount": 307966
+    "year": "1919",
+    "pubYear": 1919,
+    "genre": "fantasy",
+    "chapterCount": 16,
+    "paragraphCount": 1340,
+    "charCount": 308074
   },
   {
     "slug": "ethan-frome",
     "title": "Ethan Frome",
     "author": "Edith Wharton",
     "year": "1911",
-    "chapterCount": 10,
-    "paragraphCount": 781,
-    "charCount": 160786
+    "pubYear": 1911,
+    "genre": "fiction",
+    "chapterCount": 11,
+    "paragraphCount": 880,
+    "charCount": 186655
   },
   {
     "slug": "age-of-innocence",
     "title": "The Age of Innocence",
     "author": "Edith Wharton",
     "year": "1920",
+    "pubYear": 1920,
+    "genre": "fiction",
     "chapterCount": 34,
-    "paragraphCount": 2517,
-    "charCount": 571270
+    "paragraphCount": 2467,
+    "charCount": 572103
   },
   {
     "slug": "house-of-mirth",
     "title": "The House of Mirth",
     "author": "Edith Wharton",
     "year": "1905",
-    "chapterCount": 15,
-    "paragraphCount": 1279,
-    "charCount": 358444
+    "pubYear": 1905,
+    "genre": "fiction",
+    "chapterCount": 29,
+    "paragraphCount": 2626,
+    "charCount": 724802
   },
   {
     "slug": "pollyanna",
     "title": "Pollyanna",
     "author": "Eleanor H. Porter",
-    "year": null,
-    "chapterCount": 33,
-    "paragraphCount": 2016,
-    "charCount": 309023
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "children",
+    "chapterCount": 32,
+    "paragraphCount": 2009,
+    "charCount": 307983
   },
   {
     "slug": "therese-raquin",
     "title": "Thérèse Raquin",
     "author": "Émile Zola",
     "year": "1867",
+    "pubYear": 1867,
+    "genre": "fiction",
     "chapterCount": 33,
     "paragraphCount": 1486,
     "charCount": 399536
@@ -696,196 +861,240 @@
     "slug": "wuthering-heights",
     "title": "Wuthering Heights",
     "author": "Emily Bronte",
-    "year": "December 1, 1996",
+    "year": "1847",
+    "pubYear": 1847,
+    "genre": "gothic",
     "chapterCount": 34,
-    "paragraphCount": 2569,
-    "charCount": 639866
+    "paragraphCount": 2524,
+    "charCount": 640298
   },
   {
     "slug": "riddle-of-sands",
     "title": "The Riddle of the Sands",
     "author": "Erskine Childers",
     "year": "1903",
+    "pubYear": 1903,
+    "genre": "fiction",
     "chapterCount": 29,
-    "paragraphCount": 2562,
-    "charCount": 593109
+    "paragraphCount": 2551,
+    "charCount": 592673
+  },
+  {
+    "slug": "evelina",
+    "title": "Evelina",
+    "author": "Fanny Burney",
+    "year": "1778",
+    "pubYear": 1778,
+    "genre": "fiction",
+    "chapterCount": 84,
+    "paragraphCount": 3980,
+    "charCount": 838454
   },
   {
     "slug": "the-good-soldier",
     "title": "The Good Soldier",
     "author": "Ford Madox Ford",
     "year": "1915",
+    "pubYear": 1915,
+    "genre": "fiction",
     "chapterCount": 19,
-    "paragraphCount": 1315,
-    "charCount": 406937
-  },
-  {
-    "slug": "evelina",
-    "title": "Evelina",
-    "author": "Frances Burney",
-    "year": "1778",
-    "chapterCount": 9,
-    "paragraphCount": 4070,
-    "charCount": 851556
+    "paragraphCount": 1311,
+    "charCount": 408801
   },
   {
     "slug": "little-princess",
     "title": "A Little Princess",
     "author": "Frances Hodgson Burnett",
-    "year": null,
-    "chapterCount": 2,
-    "paragraphCount": 1944,
-    "charCount": 358173
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "children",
+    "chapterCount": 19,
+    "paragraphCount": 1921,
+    "charCount": 357807
   },
   {
     "slug": "little-lord-fauntleroy",
     "title": "Little Lord Fauntleroy",
     "author": "Frances Hodgson Burnett",
-    "year": null,
+    "year": "1886",
+    "pubYear": 1886,
+    "genre": "children",
     "chapterCount": 15,
-    "paragraphCount": 1480,
-    "charCount": 310544
+    "paragraphCount": 1470,
+    "charCount": 311349
   },
   {
     "slug": "the-secret-garden",
     "title": "The Secret Garden",
     "author": "Frances Hodgson Burnett",
-    "year": "December 26, 2005",
+    "year": "1910",
+    "pubYear": 1911,
+    "genre": "children",
     "chapterCount": 27,
-    "paragraphCount": 2362,
-    "charCount": 423071
+    "paragraphCount": 2344,
+    "charCount": 422613
   },
   {
     "slug": "metamorphosis",
     "title": "Metamorphosis",
     "author": "Franz Kafka",
     "year": "August 17, 2005",
+    "pubYear": 1915,
+    "genre": "fiction",
     "chapterCount": 3,
     "paragraphCount": 318,
-    "charCount": 117781
+    "charCount": 117858
   },
   {
     "slug": "frederick-douglass",
-    "title": "Narrative of the Life of Frederick Douglass, an American Slave",
+    "title": "Narrative of the Life of Frederick Douglass",
     "author": "Frederick Douglass",
-    "year": "January 12, 2006",
-    "chapterCount": 15,
-    "paragraphCount": 612,
-    "charCount": 222504
+    "year": "1845",
+    "pubYear": 1845,
+    "genre": "autobiography",
+    "chapterCount": 11,
+    "paragraphCount": 474,
+    "charCount": 184805
   },
   {
     "slug": "beyond-good-and-evil",
     "title": "Beyond Good and Evil",
     "author": "Friedrich Nietzsche",
     "year": "1886",
-    "chapterCount": 26,
-    "paragraphCount": 1073,
-    "charCount": 379013
+    "pubYear": 1886,
+    "genre": "philosophy",
+    "chapterCount": 300,
+    "paragraphCount": 1050,
+    "charCount": 372511
   },
   {
     "slug": "thus-spoke-zarathustra",
-    "title": "Thus Spoke Zarathustra",
+    "title": "Thus Spake Zarathustra",
     "author": "Friedrich Nietzsche",
     "year": "1883",
-    "chapterCount": 144,
-    "paragraphCount": 4040,
-    "charCount": 617433
+    "pubYear": 1883,
+    "genre": "philosophy",
+    "chapterCount": 177,
+    "paragraphCount": 3535,
+    "charCount": 502975
+  },
+  {
+    "slug": "crime-and-punishment",
+    "title": "Crime and Punishment",
+    "author": "Fyodor Dostoevsky",
+    "year": "1866",
+    "pubYear": 1866,
+    "genre": "fiction",
+    "chapterCount": 41,
+    "paragraphCount": 5105,
+    "charCount": 1121367
   },
   {
     "slug": "demons",
     "title": "Demons",
     "author": "Fyodor Dostoevsky",
-    "year": "1872",
-    "chapterCount": 99,
-    "paragraphCount": 6579,
-    "charCount": 1401618
-  },
-  {
-    "slug": "crime-and-punishment",
-    "title": "Crime and Punishment",
-    "author": "Fyodor Dostoyevsky",
-    "year": "March 28, 2006",
-    "chapterCount": 15,
-    "paragraphCount": 5147,
-    "charCount": 1120445
+    "year": "1873",
+    "pubYear": 1873,
+    "genre": "fiction",
+    "chapterCount": 106,
+    "paragraphCount": 6619,
+    "charCount": 1418330
   },
   {
     "slug": "notes-from-underground",
-    "title": "Notes From the Underground",
-    "author": "Fyodor Dostoyevsky",
-    "year": "July 1, 1996",
-    "chapterCount": 21,
-    "paragraphCount": 854,
-    "charCount": 236012
+    "title": "Notes from Underground",
+    "author": "Fyodor Dostoevsky",
+    "year": "1864",
+    "pubYear": 1864,
+    "genre": "fiction",
+    "chapterCount": 22,
+    "paragraphCount": 857,
+    "charCount": 237098
   },
   {
     "slug": "brothers-karamazov",
     "title": "The Brothers Karamazov",
-    "author": "Fyodor Dostoyevsky",
-    "year": null,
-    "chapterCount": 98,
-    "paragraphCount": 8043,
-    "charCount": 1912234
+    "author": "Fyodor Dostoevsky",
+    "year": "1880",
+    "pubYear": 1880,
+    "genre": "fiction",
+    "chapterCount": 96,
+    "paragraphCount": 8038,
+    "charCount": 1912112
   },
   {
     "slug": "the-idiot",
     "title": "The Idiot",
-    "author": "Fyodor Dostoyevsky",
-    "year": null,
-    "chapterCount": 49,
-    "paragraphCount": 6147,
-    "charCount": 1308881
+    "author": "Fyodor Dostoevsky",
+    "year": "1868",
+    "pubYear": 1868,
+    "genre": "fiction",
+    "chapterCount": 50,
+    "paragraphCount": 6258,
+    "charCount": 1336619
   },
   {
     "slug": "innocence-father-brown",
     "title": "The Innocence of Father Brown",
     "author": "G. K. Chesterton",
     "year": "1911",
-    "chapterCount": 1,
-    "paragraphCount": 1860,
-    "charCount": 436675
+    "pubYear": 1911,
+    "genre": "mystery",
+    "chapterCount": 12,
+    "paragraphCount": 1843,
+    "charCount": 436034
   },
   {
     "slug": "man-who-was-thursday",
     "title": "The Man Who Was Thursday",
     "author": "G. K. Chesterton",
     "year": "1908",
-    "chapterCount": 16,
-    "paragraphCount": 1515,
-    "charCount": 316834
+    "pubYear": 1908,
+    "genre": "fiction",
+    "chapterCount": 15,
+    "paragraphCount": 1509,
+    "charCount": 314336
   },
   {
     "slug": "phantom-of-opera",
     "title": "The Phantom of the Opera",
     "author": "Gaston Leroux",
     "year": "1910",
-    "chapterCount": 29,
-    "paragraphCount": 2655,
-    "charCount": 463254
+    "pubYear": 1910,
+    "genre": "mystery",
+    "chapterCount": 28,
+    "paragraphCount": 2628,
+    "charCount": 449303
   },
   {
     "slug": "canterbury-tales",
     "title": "The Canterbury Tales",
     "author": "Geoffrey Chaucer",
-    "year": null,
-    "chapterCount": 39,
-    "paragraphCount": 5136,
-    "charCount": 1512191
+    "year": "1400",
+    "pubYear": 1400,
+    "genre": "poetry",
+    "chapterCount": 56,
+    "paragraphCount": 2084,
+    "charCount": 783151
   },
   {
     "slug": "arms-and-the-man",
     "title": "Arms and the Man",
     "author": "George Bernard Shaw",
-    "year": "1894",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "play",
     "chapterCount": 3,
-    "paragraphCount": 866,
-    "charCount": 138292
+    "paragraphCount": 834,
+    "charCount": 129697
   },
   {
     "slug": "caesar-cleopatra",
     "title": "Caesar and Cleopatra",
     "author": "George Bernard Shaw",
     "year": "1898",
+    "pubYear": 1898,
+    "genre": "fiction",
     "chapterCount": 4,
     "paragraphCount": 1540,
     "charCount": 207085
@@ -895,159 +1104,206 @@
     "title": "Heartbreak House",
     "author": "George Bernard Shaw",
     "year": "1919",
-    "chapterCount": 1,
-    "paragraphCount": 1697,
-    "charCount": 264183
+    "pubYear": 1919,
+    "genre": "play",
+    "chapterCount": 3,
+    "paragraphCount": 1449,
+    "charCount": 185528
+  },
+  {
+    "slug": "man-and-superman",
+    "title": "Man and Superman",
+    "author": "George Bernard Shaw",
+    "year": "1904",
+    "pubYear": 1904,
+    "genre": "play",
+    "chapterCount": 4,
+    "paragraphCount": 1997,
+    "charCount": 314763
   },
   {
     "slug": "mrs-warrens-profession",
     "title": "Mrs. Warren's Profession",
     "author": "George Bernard Shaw",
-    "year": "1893",
-    "chapterCount": 2,
-    "paragraphCount": 1067,
-    "charCount": 191240
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "play",
+    "chapterCount": 4,
+    "paragraphCount": 820,
+    "charCount": 132970
   },
   {
     "slug": "pygmalion",
     "title": "Pygmalion",
     "author": "George Bernard Shaw",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 1234,
-    "charCount": 185501
+    "year": "1916",
+    "pubYear": 1916,
+    "genre": "play",
+    "chapterCount": 6,
+    "paragraphCount": 1219,
+    "charCount": 177785
   },
   {
     "slug": "adam-bede",
     "title": "Adam Bede",
     "author": "George Eliot",
     "year": "1859",
+    "pubYear": 1859,
+    "genre": "fiction",
     "chapterCount": 55,
     "paragraphCount": 3896,
-    "charCount": 1144852
+    "charCount": 1146321
   },
   {
     "slug": "middlemarch",
     "title": "Middlemarch",
     "author": "George Eliot",
-    "year": null,
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "fiction",
     "chapterCount": 87,
-    "paragraphCount": 6633,
-    "charCount": 1764376
+    "paragraphCount": 6549,
+    "charCount": 1762848
   },
   {
     "slug": "silas-marner",
     "title": "Silas Marner",
     "author": "George Eliot",
     "year": "1861",
+    "pubYear": 1861,
+    "genre": "fiction",
     "chapterCount": 22,
-    "paragraphCount": 1323,
-    "charCount": 389140
+    "paragraphCount": 1306,
+    "charCount": 389581
   },
   {
     "slug": "mill-on-the-floss",
     "title": "The Mill on the Floss",
     "author": "George Eliot",
     "year": "1860",
-    "chapterCount": 17,
-    "paragraphCount": 2175,
-    "charCount": 550429
+    "pubYear": 1860,
+    "genre": "fiction",
+    "chapterCount": 59,
+    "paragraphCount": 4198,
+    "charCount": 1129261
   },
   {
     "slug": "princess-and-goblin",
     "title": "The Princess and the Goblin",
     "author": "George MacDonald",
     "year": "1872",
+    "pubYear": 1872,
+    "genre": "children",
     "chapterCount": 32,
-    "paragraphCount": 1488,
-    "charCount": 269383
+    "paragraphCount": 1456,
+    "charCount": 268726
   },
   {
     "slug": "madame-bovary",
     "title": "Madame Bovary",
     "author": "Gustave Flaubert",
-    "year": "February 26, 2006",
-    "chapterCount": 3,
-    "paragraphCount": 3276,
-    "charCount": 645102
+    "year": "1857",
+    "pubYear": 1856,
+    "genre": "fiction",
+    "chapterCount": 35,
+    "paragraphCount": 3213,
+    "charCount": 643447
   },
   {
     "slug": "country-of-blind-wells",
-    "title": "The Country of the Blind, and Other Stories",
+    "title": "Short Fiction",
     "author": "H. G. Wells",
-    "year": "1911",
-    "chapterCount": 26,
-    "paragraphCount": 3784,
-    "charCount": 889234
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "scifi",
+    "chapterCount": 89,
+    "paragraphCount": 6936,
+    "charCount": 1674091
   },
   {
     "slug": "first-men-moon",
     "title": "The First Men in the Moon",
     "author": "H. G. Wells",
     "year": "1901",
+    "pubYear": 1901,
+    "genre": "scifi",
     "chapterCount": 26,
-    "paragraphCount": 1776,
-    "charCount": 374161
+    "paragraphCount": 1785,
+    "charCount": 374060
   },
   {
     "slug": "food-of-the-gods",
     "title": "The Food of the Gods",
     "author": "H. G. Wells",
     "year": "1904",
-    "chapterCount": 12,
-    "paragraphCount": 2306,
-    "charCount": 419607
+    "pubYear": 1904,
+    "genre": "scifi",
+    "chapterCount": 62,
+    "paragraphCount": 2186,
+    "charCount": 418606
   },
   {
     "slug": "invisible-man",
     "title": "The Invisible Man",
     "author": "H. G. Wells",
-    "year": null,
-    "chapterCount": 28,
-    "paragraphCount": 1322,
-    "charCount": 267982
+    "year": "1897",
+    "pubYear": 1897,
+    "genre": "scifi",
+    "chapterCount": 29,
+    "paragraphCount": 1319,
+    "charCount": 268322
   },
   {
     "slug": "doctor-moreau",
     "title": "The Island of Doctor Moreau",
     "author": "H. G. Wells",
-    "year": null,
-    "chapterCount": 18,
-    "paragraphCount": 989,
-    "charCount": 235735
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "scifi",
+    "chapterCount": 22,
+    "paragraphCount": 961,
+    "charCount": 235112
   },
   {
     "slug": "the-time-machine",
     "title": "The Time Machine",
     "author": "H. G. Wells",
-    "year": "October 2, 2004",
-    "chapterCount": 16,
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "fiction",
+    "chapterCount": 13,
     "paragraphCount": 559,
-    "charCount": 177867
+    "charCount": 177734
   },
   {
     "slug": "war-of-the-worlds",
     "title": "The War of the Worlds",
     "author": "H. G. Wells",
-    "year": "October 1, 2004",
-    "chapterCount": 16,
-    "paragraphCount": 1199,
-    "charCount": 320897
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "fiction",
+    "chapterCount": 27,
+    "paragraphCount": 1209,
+    "charCount": 333433
   },
   {
     "slug": "tono-bungay",
     "title": "Tono-Bungay",
     "author": "H. G. Wells",
     "year": "1909",
-    "chapterCount": 94,
-    "paragraphCount": 3434,
-    "charCount": 731420
+    "pubYear": 1909,
+    "genre": "fiction",
+    "chapterCount": 96,
+    "paragraphCount": 3455,
+    "charCount": 745557
   },
   {
     "slug": "when-sleeper-wakes",
     "title": "When the Sleeper Wakes",
     "author": "H. G. Wells",
     "year": "1899",
+    "pubYear": 1899,
+    "genre": "fiction",
     "chapterCount": 24,
     "paragraphCount": 2124,
     "charCount": 466889
@@ -1057,69 +1313,85 @@
     "title": "At the Mountains of Madness",
     "author": "H. P. Lovecraft",
     "year": "1936",
-    "chapterCount": 11,
-    "paragraphCount": 725,
-    "charCount": 218815
+    "pubYear": 1936,
+    "genre": "scifi",
+    "chapterCount": 12,
+    "paragraphCount": 733,
+    "charCount": 239540
   },
   {
     "slug": "the-call-of-cthulhu",
     "title": "The Call of Cthulhu",
     "author": "H. P. Lovecraft",
-    "year": "1928",
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "gothic",
     "chapterCount": 4,
-    "paragraphCount": 208,
-    "charCount": 69011
+    "paragraphCount": 201,
+    "charCount": 69339
   },
   {
     "slug": "dolls-house",
     "title": "A Doll's House",
     "author": "Henrik Ibsen",
-    "year": "March 1, 2001",
-    "chapterCount": 1,
-    "paragraphCount": 1358,
-    "charCount": 138912
+    "year": "1879",
+    "pubYear": 1879,
+    "genre": "play",
+    "chapterCount": 3,
+    "paragraphCount": 1350,
+    "charCount": 139089
   },
   {
     "slug": "hedda-gabler",
     "title": "Hedda Gabler",
     "author": "Henrik Ibsen",
     "year": "1890",
-    "chapterCount": 1,
-    "paragraphCount": 3379,
-    "charCount": 144149
+    "pubYear": 1890,
+    "genre": "play",
+    "chapterCount": 4,
+    "paragraphCount": 1721,
+    "charCount": 144240
   },
   {
     "slug": "civil-disobedience",
     "title": "On the Duty of Civil Disobedience",
     "author": "Henry David Thoreau",
-    "year": "June 1, 1993",
+    "year": "1840",
+    "pubYear": 1849,
+    "genre": "essay",
     "chapterCount": 1,
-    "paragraphCount": 143,
-    "charCount": 51010
+    "paragraphCount": 141,
+    "charCount": 51074
   },
   {
     "slug": "walden",
-    "title": "Walden, and on the Duty of Civil Disobedience",
+    "title": "Walden",
     "author": "Henry David Thoreau",
-    "year": "January 1, 1995",
-    "chapterCount": 2,
-    "paragraphCount": 1747,
-    "charCount": 629310
+    "year": "1854",
+    "pubYear": 1854,
+    "genre": "essay",
+    "chapterCount": 18,
+    "paragraphCount": 1628,
+    "charCount": 576639
   },
   {
     "slug": "tom-jones",
     "title": "The History of Tom Jones, a Foundling",
     "author": "Henry Fielding",
     "year": "1749",
-    "chapterCount": 33,
-    "paragraphCount": 6280,
-    "charCount": 1942219
+    "pubYear": 1749,
+    "genre": "fiction",
+    "chapterCount": 226,
+    "paragraphCount": 5620,
+    "charCount": 1909141
   },
   {
     "slug": "daisy-miller",
     "title": "Daisy Miller",
     "author": "Henry James",
     "year": null,
+    "pubYear": 0,
+    "genre": "fiction",
     "chapterCount": 2,
     "paragraphCount": 652,
     "charCount": 121061
@@ -1129,6 +1401,8 @@
     "title": "Roderick Hudson",
     "author": "Henry James",
     "year": "1875",
+    "pubYear": 1875,
+    "genre": "fiction",
     "chapterCount": 13,
     "paragraphCount": 3199,
     "charCount": 730833
@@ -1138,168 +1412,206 @@
     "title": "The Ambassadors",
     "author": "Henry James",
     "year": "1903",
-    "chapterCount": 35,
-    "paragraphCount": 3835,
-    "charCount": 852587
+    "pubYear": 1903,
+    "genre": "fiction",
+    "chapterCount": 36,
+    "paragraphCount": 3815,
+    "charCount": 856837
   },
   {
     "slug": "golden-bowl",
     "title": "The Golden Bowl",
     "author": "Henry James",
     "year": "1904",
-    "chapterCount": 9,
-    "paragraphCount": 893,
-    "charCount": 204871
+    "pubYear": 1904,
+    "genre": "fiction",
+    "chapterCount": 42,
+    "paragraphCount": 4360,
+    "charCount": 1150172
   },
   {
     "slug": "portrait-of-a-lady",
     "title": "The Portrait of a Lady",
     "author": "Henry James",
-    "year": "December 1, 2008",
-    "chapterCount": 28,
-    "paragraphCount": 3153,
-    "charCount": 650762
+    "year": "1881",
+    "pubYear": 1881,
+    "genre": "fiction",
+    "chapterCount": 55,
+    "paragraphCount": 6007,
+    "charCount": 1235746
   },
   {
     "slug": "turn-of-the-screw",
     "title": "The Turn of the Screw",
     "author": "Henry James",
-    "year": "February 1, 1995",
-    "chapterCount": 24,
-    "paragraphCount": 1024,
-    "charCount": 209247
-  },
-  {
-    "slug": "turn-of-screw",
-    "title": "The Turn of the Screw",
-    "author": "Henry James",
     "year": "1898",
-    "chapterCount": 24,
-    "paragraphCount": 1024,
-    "charCount": 209247
+    "pubYear": 1898,
+    "genre": "gothic",
+    "chapterCount": 25,
+    "paragraphCount": 1093,
+    "charCount": 226422
   },
   {
     "slug": "wings-of-dove",
     "title": "The Wings of the Dove",
     "author": "Henry James",
     "year": "1902",
-    "chapterCount": 21,
-    "paragraphCount": 2592,
-    "charCount": 573731
+    "pubYear": 1902,
+    "genre": "fiction",
+    "chapterCount": 37,
+    "paragraphCount": 4080,
+    "charCount": 1019010
   },
   {
     "slug": "washington-square",
     "title": "Washington Square",
     "author": "Henry James",
     "year": "1880",
+    "pubYear": 1880,
+    "genre": "fiction",
     "chapterCount": 35,
-    "paragraphCount": 1908,
-    "charCount": 348019
+    "paragraphCount": 1884,
+    "charCount": 351015
   },
   {
     "slug": "what-maisie-knew",
     "title": "What Maisie Knew",
     "author": "Henry James",
     "year": "1897",
+    "pubYear": 1897,
+    "genre": "fiction",
     "chapterCount": 32,
     "paragraphCount": 2265,
     "charCount": 517173
   },
   {
     "slug": "bartleby",
-    "title": "Bartleby, the Scrivener: a Story of Wall-Street",
+    "title": "Bartleby",
     "author": "Herman Melville",
-    "year": "February 1, 2004",
+    "year": "1853",
+    "pubYear": 1853,
+    "genre": "fiction",
     "chapterCount": 1,
     "paragraphCount": 351,
-    "charCount": 81166
+    "charCount": 81282
   },
   {
     "slug": "billy-budd",
-    "title": "Billy Budd, Sailor",
+    "title": "Billy Budd, Foretopman",
     "author": "Herman Melville",
-    "year": "1924",
-    "chapterCount": 1,
-    "paragraphCount": 599,
-    "charCount": 86403
+    "year": "1853",
+    "pubYear": 1853,
+    "genre": "stories",
+    "chapterCount": 29,
+    "paragraphCount": 557,
+    "charCount": 178736
   },
   {
     "slug": "moby-dick",
     "title": "Moby Dick",
     "author": "Herman Melville",
-    "year": "July 1, 2001",
-    "chapterCount": 148,
-    "paragraphCount": 3956,
-    "charCount": 1177876
+    "year": "1851",
+    "pubYear": 1851,
+    "genre": "adventure",
+    "chapterCount": 136,
+    "paragraphCount": 3970,
+    "charCount": 1167948
   },
   {
     "slug": "typee",
     "title": "Typee",
     "author": "Herman Melville",
     "year": "1846",
-    "chapterCount": 19,
-    "paragraphCount": 1999,
-    "charCount": 651521
+    "pubYear": 1846,
+    "genre": "adventure",
+    "chapterCount": 35,
+    "paragraphCount": 1844,
+    "charCount": 609499
   },
   {
     "slug": "herodotus-histories",
-    "title": "The Histories",
+    "title": "Histories",
     "author": "Herodotus",
-    "year": "c. 440 BCE",
-    "chapterCount": 10,
-    "paragraphCount": 2995,
-    "charCount": 873788
+    "year": "430 BCE",
+    "pubYear": -430,
+    "genre": "nonfiction",
+    "chapterCount": 9,
+    "paragraphCount": 4010,
+    "charCount": 1550348
   },
   {
     "slug": "the-iliad",
     "title": "The Iliad",
     "author": "Homer",
-    "year": null,
-    "chapterCount": 26,
-    "paragraphCount": 3353,
-    "charCount": 1024338
+    "year": "800 BCE",
+    "pubYear": -800,
+    "genre": "poetry",
+    "chapterCount": 24,
+    "paragraphCount": 2402,
+    "charCount": 841213
   },
   {
     "slug": "the-odyssey",
     "title": "The Odyssey",
     "author": "Homer",
-    "year": null,
-    "chapterCount": 20,
-    "paragraphCount": 2110,
-    "charCount": 669658
+    "year": "800 BCE",
+    "pubYear": -800,
+    "genre": "poetry",
+    "chapterCount": 24,
+    "paragraphCount": 1921,
+    "charCount": 641239
   },
   {
     "slug": "eugenie-grandet",
-    "title": "Eugénie Grandet",
-    "author": "Honoré de Balzac",
+    "title": "Eugenie Grandet",
+    "author": "Honore de Balzac",
     "year": "1833",
-    "chapterCount": 15,
-    "paragraphCount": 1798,
-    "charCount": 369720
+    "pubYear": 1833,
+    "genre": "fiction",
+    "chapterCount": 1,
+    "paragraphCount": 1908,
+    "charCount": 415208
   },
   {
     "slug": "fathers-and-sons",
-    "title": "Fathers and Sons",
+    "title": "Fathers and Children",
     "author": "Ivan Turgenev",
     "year": "1862",
-    "chapterCount": 34,
-    "paragraphCount": 2342,
-    "charCount": 422147
+    "pubYear": 1862,
+    "genre": "fiction",
+    "chapterCount": 28,
+    "paragraphCount": 2239,
+    "charCount": 401162
   },
   {
     "slug": "peter-pan",
-    "title": "Peter Pan",
+    "title": "Peter and Wendy",
     "author": "J. M. Barrie",
-    "year": "June 25, 2008",
-    "chapterCount": 16,
-    "paragraphCount": 1707,
-    "charCount": 234304
+    "year": "1911",
+    "pubYear": 1906,
+    "genre": "children",
+    "chapterCount": 17,
+    "paragraphCount": 1770,
+    "charCount": 250547
+  },
+  {
+    "slug": "werther",
+    "title": "The Sorrows of Young Werther",
+    "author": "J. W. von Goethe",
+    "year": "1774",
+    "pubYear": 1774,
+    "genre": "fiction",
+    "chapterCount": 3,
+    "paragraphCount": 767,
+    "charCount": 232914
   },
   {
     "slug": "john-barleycorn",
     "title": "John Barleycorn",
     "author": "Jack London",
     "year": "1913",
+    "pubYear": 1913,
+    "genre": "fiction",
     "chapterCount": 18,
     "paragraphCount": 1091,
     "charCount": 132863
@@ -1309,564 +1621,679 @@
     "title": "Martin Eden",
     "author": "Jack London",
     "year": "1909",
+    "pubYear": 1909,
+    "genre": "fiction",
     "chapterCount": 46,
-    "paragraphCount": 3100,
-    "charCount": 762652
+    "paragraphCount": 3094,
+    "charCount": 762908
   },
   {
     "slug": "call-of-the-wild",
     "title": "The Call of the Wild",
     "author": "Jack London",
-    "year": "July 2, 2008",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "adventure",
     "chapterCount": 7,
-    "paragraphCount": 554,
-    "charCount": 174076
+    "paragraphCount": 553,
+    "charCount": 173962
   },
   {
     "slug": "the-iron-heel",
     "title": "The Iron Heel",
     "author": "Jack London",
     "year": "1908",
-    "chapterCount": 26,
-    "paragraphCount": 1900,
-    "charCount": 494195
+    "pubYear": 1908,
+    "genre": "fiction",
+    "chapterCount": 25,
+    "paragraphCount": 1660,
+    "charCount": 422034
   },
   {
     "slug": "sea-wolf",
     "title": "The Sea-Wolf",
     "author": "Jack London",
     "year": "1904",
+    "pubYear": 1904,
+    "genre": "adventure",
     "chapterCount": 39,
-    "paragraphCount": 2595,
-    "charCount": 568534
+    "paragraphCount": 2587,
+    "charCount": 568445
   },
   {
     "slug": "star-rover",
     "title": "The Star Rover",
     "author": "Jack London",
     "year": "1915",
+    "pubYear": 1915,
+    "genre": "fiction",
     "chapterCount": 23,
     "paragraphCount": 2184,
-    "charCount": 557371
+    "charCount": 557633
   },
   {
     "slug": "white-fang",
     "title": "White Fang",
     "author": "Jack London",
-    "year": null,
-    "chapterCount": 24,
-    "paragraphCount": 1376,
-    "charCount": 379804
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "adventure",
+    "chapterCount": 25,
+    "paragraphCount": 1456,
+    "charCount": 393307
   },
   {
     "slug": "last-of-the-mohicans",
     "title": "The Last of the Mohicans",
     "author": "James Fenimore Cooper",
-    "year": null,
+    "year": "1826",
+    "pubYear": 1826,
+    "genre": "adventure",
     "chapterCount": 33,
-    "paragraphCount": 3068,
-    "charCount": 832205
+    "paragraphCount": 3056,
+    "charCount": 822213
   },
   {
     "slug": "portrait-artist",
     "title": "A Portrait of the Artist as a Young Man",
     "author": "James Joyce",
     "year": "1916",
+    "pubYear": 1916,
+    "genre": "fiction",
     "chapterCount": 5,
-    "paragraphCount": 2506,
-    "charCount": 456776
+    "paragraphCount": 2542,
+    "charCount": 458077
   },
   {
     "slug": "dubliners",
     "title": "Dubliners",
     "author": "James Joyce",
     "year": "1914",
-    "chapterCount": 11,
-    "paragraphCount": 2002,
-    "charCount": 364994
+    "pubYear": 1914,
+    "genre": "stories",
+    "chapterCount": 15,
+    "paragraphCount": 1989,
+    "charCount": 365641
   },
   {
     "slug": "ulysses",
     "title": "Ulysses",
     "author": "James Joyce",
     "year": "1922",
-    "chapterCount": 43,
-    "paragraphCount": 7376,
-    "charCount": 1375480
+    "pubYear": 1922,
+    "genre": "fiction",
+    "chapterCount": 18,
+    "paragraphCount": 8209,
+    "charCount": 1494245
   },
   {
     "slug": "emma",
     "title": "Emma",
     "author": "Jane Austen",
-    "year": null,
-    "chapterCount": 19,
-    "paragraphCount": 1141,
-    "charCount": 314335
+    "year": "1815",
+    "pubYear": 1815,
+    "genre": "fiction",
+    "chapterCount": 55,
+    "paragraphCount": 3074,
+    "charCount": 874889
   },
   {
     "slug": "mansfield-park",
     "title": "Mansfield Park",
     "author": "Jane Austen",
-    "year": null,
+    "year": "1814",
+    "pubYear": 1814,
+    "genre": "fiction",
     "chapterCount": 48,
-    "paragraphCount": 2914,
-    "charCount": 876276
+    "paragraphCount": 2789,
+    "charCount": 876692
   },
   {
     "slug": "northanger-abbey",
     "title": "Northanger Abbey",
     "author": "Jane Austen",
-    "year": null,
+    "year": "1817",
+    "pubYear": 1817,
+    "genre": "fiction",
     "chapterCount": 31,
-    "paragraphCount": 1591,
-    "charCount": 428575
+    "paragraphCount": 1561,
+    "charCount": 428880
   },
   {
     "slug": "persuasion",
     "title": "Persuasion",
     "author": "Jane Austen",
-    "year": null,
+    "year": "1817",
+    "pubYear": 1817,
+    "genre": "fiction",
     "chapterCount": 24,
-    "paragraphCount": 1528,
-    "charCount": 461364
+    "paragraphCount": 1474,
+    "charCount": 462143
   },
   {
     "slug": "pride-and-prejudice",
     "title": "Pride and Prejudice",
     "author": "Jane Austen",
-    "year": "June 1, 1998",
+    "year": "1813",
+    "pubYear": 1813,
+    "genre": "fiction",
     "chapterCount": 61,
-    "paragraphCount": 2708,
-    "charCount": 679413
+    "paragraphCount": 2631,
+    "charCount": 679098
   },
   {
     "slug": "sense-and-sensibility",
     "title": "Sense and Sensibility",
     "author": "Jane Austen",
-    "year": null,
+    "year": "1811",
+    "pubYear": 1811,
+    "genre": "fiction",
     "chapterCount": 50,
-    "paragraphCount": 2528,
-    "charCount": 663612
+    "paragraphCount": 2464,
+    "charCount": 663985
   },
   {
     "slug": "three-men-in-boat",
     "title": "Three Men in a Boat",
     "author": "Jerome K. Jerome",
-    "year": null,
-    "chapterCount": 20,
-    "paragraphCount": 1587,
-    "charCount": 356270
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "travel",
+    "chapterCount": 19,
+    "paragraphCount": 1554,
+    "charCount": 352902
   },
   {
     "slug": "faust",
     "title": "Faust",
     "author": "Johann Wolfgang von Goethe",
     "year": null,
+    "pubYear": 0,
+    "genre": "fiction",
     "chapterCount": 82,
     "paragraphCount": 2194,
-    "charCount": 189752
-  },
-  {
-    "slug": "werther",
-    "title": "The Sorrows of Young Werther",
-    "author": "Johann Wolfgang von Goethe",
-    "year": "1774",
-    "chapterCount": 5,
-    "paragraphCount": 769,
-    "charCount": 233427
+    "charCount": 190001
   },
   {
     "slug": "heidi",
     "title": "Heidi",
     "author": "Johanna Spyri",
-    "year": "September 1, 1998",
+    "year": "1881",
+    "pubYear": 1881,
+    "genre": "children",
     "chapterCount": 23,
-    "paragraphCount": 1896,
-    "charCount": 482724
+    "paragraphCount": 1375,
+    "charCount": 268803
   },
   {
     "slug": "39-steps",
     "title": "The Thirty-Nine Steps",
     "author": "John Buchan",
     "year": "1915",
+    "pubYear": 1915,
+    "genre": "adventure",
     "chapterCount": 10,
-    "paragraphCount": 846,
-    "charCount": 211393
+    "paragraphCount": 853,
+    "charCount": 211427
   },
   {
     "slug": "paradise-lost",
     "title": "Paradise Lost",
     "author": "John Milton",
-    "year": null,
-    "chapterCount": 10,
-    "paragraphCount": 1099,
-    "charCount": 451775
+    "year": "1658",
+    "pubYear": 1658,
+    "genre": "poetry",
+    "chapterCount": 12,
+    "paragraphCount": 1193,
+    "charCount": 469175
   },
   {
     "slug": "on-liberty-mill",
     "title": "On Liberty",
     "author": "John Stuart Mill",
     "year": "1859",
-    "chapterCount": 8,
-    "paragraphCount": 832,
-    "charCount": 303499
+    "pubYear": 1859,
+    "genre": "philosophy",
+    "chapterCount": 5,
+    "paragraphCount": 726,
+    "charCount": 272908
   },
   {
     "slug": "a-modest-proposal",
     "title": "A Modest Proposal",
     "author": "Jonathan Swift",
     "year": "October 1, 1997",
+    "pubYear": 1729,
+    "genre": "essay",
     "chapterCount": 1,
     "paragraphCount": 56,
     "charCount": 19401
   },
   {
     "slug": "gullivers-travels",
-    "title": "Gulliver's Travels Into Several Remote Nations of the World",
+    "title": "Gulliver's Travels",
     "author": "Jonathan Swift",
-    "year": "February 1, 1997",
-    "chapterCount": 16,
-    "paragraphCount": 1655,
-    "charCount": 578680
+    "year": "1727",
+    "pubYear": 1726,
+    "genre": "fiction",
+    "chapterCount": 39,
+    "paragraphCount": 1564,
+    "charCount": 562023
   },
   {
     "slug": "heart-of-darkness",
     "title": "Heart of Darkness",
     "author": "Joseph Conrad",
-    "year": "January 9, 2006",
-    "chapterCount": 2,
-    "paragraphCount": 362,
-    "charCount": 130855
+    "year": "1896",
+    "pubYear": 1899,
+    "genre": "fiction",
+    "chapterCount": 3,
+    "paragraphCount": 571,
+    "charCount": 209589
   },
   {
     "slug": "lord-jim",
     "title": "Lord Jim",
     "author": "Joseph Conrad",
-    "year": null,
-    "chapterCount": 46,
-    "paragraphCount": 1947,
-    "charCount": 706357
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "fiction",
+    "chapterCount": 45,
+    "paragraphCount": 1929,
+    "charCount": 701162
   },
   {
     "slug": "secret-agent",
     "title": "The Secret Agent",
     "author": "Joseph Conrad",
-    "year": null,
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "fiction",
     "chapterCount": 13,
-    "paragraphCount": 2153,
-    "charCount": 512787
+    "paragraphCount": 2126,
+    "charCount": 513839
   },
   {
     "slug": "typhoon",
     "title": "Typhoon",
     "author": "Joseph Conrad",
-    "year": null,
-    "chapterCount": 7,
-    "paragraphCount": 698,
-    "charCount": 172440
-  },
-  {
-    "slug": "journey-center-earth",
-    "title": "A Journey to the Centre of the Earth",
-    "author": "Jules Verne",
-    "year": "July 18, 2006",
-    "chapterCount": 44,
-    "paragraphCount": 2533,
-    "charCount": 466746
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "stories",
+    "chapterCount": 6,
+    "paragraphCount": 669,
+    "charCount": 164374
   },
   {
     "slug": "around-the-world-eighty-days",
     "title": "Around the World in Eighty Days",
     "author": "Jules Verne",
-    "year": "January 1, 1994",
-    "chapterCount": 36,
-    "paragraphCount": 1843,
-    "charCount": 350453
+    "year": "1873",
+    "pubYear": 1873,
+    "genre": "adventure",
+    "chapterCount": 37,
+    "paragraphCount": 1919,
+    "charCount": 361060
   },
   {
     "slug": "five-weeks-balloon",
     "title": "Five Weeks in a Balloon",
     "author": "Jules Verne",
     "year": "1863",
-    "chapterCount": 62,
-    "paragraphCount": 2973,
-    "charCount": 527328
+    "pubYear": 1863,
+    "genre": "adventure",
+    "chapterCount": 44,
+    "paragraphCount": 2894,
+    "charCount": 515428
   },
   {
     "slug": "earth-to-moon",
     "title": "From the Earth to the Moon",
     "author": "Jules Verne",
-    "year": null,
-    "chapterCount": 52,
-    "paragraphCount": 2625,
-    "charCount": 534716
+    "year": "1865",
+    "pubYear": 1865,
+    "genre": "fiction",
+    "chapterCount": 28,
+    "paragraphCount": 1371,
+    "charCount": 295507
+  },
+  {
+    "slug": "journey-center-earth",
+    "title": "Journey to the Center of the Earth",
+    "author": "Jules Verne",
+    "year": "1864",
+    "pubYear": 1864,
+    "genre": "scifi",
+    "chapterCount": 45,
+    "paragraphCount": 2343,
+    "charCount": 399998
   },
   {
     "slug": "mysterious-island",
     "title": "The Mysterious Island",
     "author": "Jules Verne",
-    "year": null,
-    "chapterCount": 25,
-    "paragraphCount": 5513,
-    "charCount": 1101155
+    "year": "1874",
+    "pubYear": 1874,
+    "genre": "fiction",
+    "chapterCount": 62,
+    "paragraphCount": 4817,
+    "charCount": 913917
   },
   {
     "slug": "20000-leagues",
     "title": "Twenty Thousand Leagues Under the Sea",
     "author": "Jules Verne",
     "year": "September 1, 1994",
+    "pubYear": 1870,
+    "genre": "adventure",
     "chapterCount": 48,
     "paragraphCount": 2786,
-    "charCount": 587127
+    "charCount": 587300
   },
   {
     "slug": "the-prophet",
     "title": "The Prophet",
     "author": "Kahlil Gibran",
     "year": "1923",
-    "chapterCount": 2,
-    "paragraphCount": 906,
-    "charCount": 64308
+    "pubYear": 1923,
+    "genre": "stories",
+    "chapterCount": 28,
+    "paragraphCount": 807,
+    "charCount": 62855
   },
   {
     "slug": "communist-manifesto",
     "title": "The Communist Manifesto",
-    "author": "Karl Marx",
-    "year": "January 25, 2005",
-    "chapterCount": 4,
-    "paragraphCount": 264,
-    "charCount": 70741
+    "author": "Karl Marx and Friedrich Engels",
+    "year": "1848",
+    "pubYear": 1848,
+    "genre": "essay",
+    "chapterCount": 8,
+    "paragraphCount": 261,
+    "charCount": 70301
   },
   {
     "slug": "the-awakening",
-    "title": "The Awakening, and Selected Short Stories",
+    "title": "The Awakening",
     "author": "Kate Chopin",
-    "year": "March 11, 2006",
-    "chapterCount": 46,
-    "paragraphCount": 1560,
-    "charCount": 352774
+    "year": "1899",
+    "pubYear": 1899,
+    "genre": "fiction",
+    "chapterCount": 39,
+    "paragraphCount": 1225,
+    "charCount": 277565
   },
   {
     "slug": "wind-in-the-willows",
     "title": "The Wind in the Willows",
     "author": "Kenneth Grahame",
-    "year": "July 1, 1995",
-    "chapterCount": 14,
-    "paragraphCount": 1115,
-    "charCount": 297588
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "children",
+    "chapterCount": 12,
+    "paragraphCount": 1224,
+    "charCount": 321494
   },
   {
     "slug": "land-of-oz",
     "title": "The Marvelous Land of Oz",
     "author": "L. Frank Baum",
     "year": "1904",
-    "chapterCount": 2,
-    "paragraphCount": 1602,
-    "charCount": 232325
+    "pubYear": 1904,
+    "genre": "fiction",
+    "chapterCount": 24,
+    "paragraphCount": 1444,
+    "charCount": 227541
   },
   {
     "slug": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
-    "year": "February 1, 1993",
-    "chapterCount": 25,
-    "paragraphCount": 1178,
-    "charCount": 203346
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "children",
+    "chapterCount": 24,
+    "paragraphCount": 1171,
+    "charCount": 202158
   },
   {
     "slug": "anne-of-avonlea",
     "title": "Anne of Avonlea",
     "author": "L. M. Montgomery",
-    "year": null,
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "fiction",
     "chapterCount": 30,
-    "paragraphCount": 2064,
-    "charCount": 482453
+    "paragraphCount": 2053,
+    "charCount": 479919
   },
   {
     "slug": "anne-of-green-gables",
     "title": "Anne of Green Gables",
     "author": "L. M. Montgomery",
-    "year": "June 27, 2008",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "children",
     "chapterCount": 38,
-    "paragraphCount": 2236,
-    "charCount": 552500
+    "paragraphCount": 2232,
+    "charCount": 552967
   },
   {
     "slug": "tristram-shandy",
     "title": "The Life and Opinions of Tristram Shandy, Gentleman",
     "author": "Laurence Sterne",
     "year": "1759",
-    "chapterCount": 116,
-    "paragraphCount": 3621,
-    "charCount": 1015476
+    "pubYear": 1759,
+    "genre": "fiction",
+    "chapterCount": 324,
+    "paragraphCount": 3085,
+    "charCount": 1018282
   },
   {
     "slug": "anna-karenina",
     "title": "Anna Karenina",
     "author": "Leo Tolstoy",
-    "year": null,
-    "chapterCount": 35,
-    "paragraphCount": 6528,
-    "charCount": 1405093
+    "year": "1878",
+    "pubYear": 1878,
+    "genre": "fiction",
+    "chapterCount": 239,
+    "paragraphCount": 9026,
+    "charCount": 1945653
   },
   {
     "slug": "war-and-peace",
     "title": "War and Peace",
     "author": "Leo Tolstoy",
-    "year": null,
-    "chapterCount": 44,
-    "paragraphCount": 13226,
-    "charCount": 2947593
+    "year": "1869",
+    "pubYear": 1869,
+    "genre": "fiction",
+    "chapterCount": 364,
+    "paragraphCount": 13942,
+    "charCount": 3166064
   },
   {
     "slug": "alice-in-wonderland",
     "title": "Alice's Adventures in Wonderland",
     "author": "Lewis Carroll",
-    "year": "June 27, 2008",
+    "year": "1865",
+    "pubYear": 1865,
+    "genre": "children",
     "chapterCount": 12,
-    "paragraphCount": 850,
-    "charCount": 140895
+    "paragraphCount": 841,
+    "charCount": 140937
   },
   {
     "slug": "through-the-looking-glass",
     "title": "Through the Looking-Glass",
     "author": "Lewis Carroll",
-    "year": null,
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "children",
     "chapterCount": 13,
-    "paragraphCount": 1004,
-    "charCount": 159549
+    "paragraphCount": 968,
+    "charCount": 157003
   },
   {
     "slug": "little-women",
     "title": "Little Women",
     "author": "Louisa May Alcott",
-    "year": "May 1, 1996",
-    "chapterCount": 53,
-    "paragraphCount": 4556,
-    "charCount": 994779
+    "year": "1868",
+    "pubYear": 1868,
+    "genre": "fiction",
+    "chapterCount": 47,
+    "paragraphCount": 4664,
+    "charCount": 1000832
   },
   {
     "slug": "meditations",
     "title": "Meditations",
     "author": "Marcus Aurelius",
-    "year": "June 1, 2001",
-    "chapterCount": 17,
-    "paragraphCount": 1310,
-    "charCount": 395064
+    "year": "170",
+    "pubYear": 180,
+    "genre": "philosophy",
+    "chapterCount": 12,
+    "paragraphCount": 808,
+    "charCount": 244648
   },
   {
     "slug": "connecticut-yankee",
     "title": "A Connecticut Yankee in King Arthur's Court",
     "author": "Mark Twain",
-    "year": null,
-    "chapterCount": 51,
-    "paragraphCount": 2650,
-    "charCount": 626464
-  },
-  {
-    "slug": "huckleberry-finn",
-    "title": "Adventures of Huckleberry Finn",
-    "author": "Mark Twain",
-    "year": "June 29, 2004",
-    "chapterCount": 47,
-    "paragraphCount": 2670,
-    "charCount": 555571
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "fantasy",
+    "chapterCount": 46,
+    "paragraphCount": 2688,
+    "charCount": 628366
   },
   {
     "slug": "following-the-equator",
     "title": "Following the Equator",
     "author": "Mark Twain",
     "year": "1897",
+    "pubYear": 1897,
+    "genre": "fiction",
     "chapterCount": 81,
     "paragraphCount": 3643,
-    "charCount": 1049799
+    "charCount": 1052173
   },
   {
     "slug": "joan-of-arc-twain",
     "title": "Personal Recollections of Joan of Arc",
     "author": "Mark Twain",
     "year": "1896",
-    "chapterCount": 39,
-    "paragraphCount": 1913,
-    "charCount": 423828
+    "pubYear": 1896,
+    "genre": "autobiography",
+    "chapterCount": 74,
+    "paragraphCount": 3565,
+    "charCount": 794263
   },
   {
     "slug": "puddnhead-wilson",
     "title": "Pudd'nhead Wilson",
     "author": "Mark Twain",
     "year": "1894",
+    "pubYear": 1894,
+    "genre": "fiction",
     "chapterCount": 22,
-    "paragraphCount": 1275,
-    "charCount": 278875
+    "paragraphCount": 1291,
+    "charCount": 278165
   },
   {
     "slug": "roughing-it",
     "title": "Roughing It",
     "author": "Mark Twain",
-    "year": null,
-    "chapterCount": 135,
-    "paragraphCount": 3682,
-    "charCount": 925540
+    "year": "1872",
+    "pubYear": 1872,
+    "genre": "autobiography",
+    "chapterCount": 79,
+    "paragraphCount": 2754,
+    "charCount": 845891
+  },
+  {
+    "slug": "huckleberry-finn",
+    "title": "The Adventures of Huckleberry Finn",
+    "author": "Mark Twain",
+    "year": "1884",
+    "pubYear": 1884,
+    "genre": "fiction",
+    "chapterCount": 43,
+    "paragraphCount": 2662,
+    "charCount": 555810
   },
   {
     "slug": "tom-sawyer",
     "title": "The Adventures of Tom Sawyer",
     "author": "Mark Twain",
-    "year": "July 1, 2004",
-    "chapterCount": 36,
-    "paragraphCount": 2195,
-    "charCount": 380716
+    "year": "1876",
+    "pubYear": 1876,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 2186,
+    "charCount": 380380
   },
   {
     "slug": "innocents-abroad",
     "title": "The Innocents Abroad",
     "author": "Mark Twain",
-    "year": null,
-    "chapterCount": 77,
-    "paragraphCount": 3451,
-    "charCount": 1079101
+    "year": "1869",
+    "pubYear": 1869,
+    "genre": "travel",
+    "chapterCount": 61,
+    "paragraphCount": 3447,
+    "charCount": 1073362
   },
   {
     "slug": "mysterious-stranger",
     "title": "The Mysterious Stranger and Other Stories",
     "author": "Mark Twain",
     "year": null,
+    "pubYear": 0,
+    "genre": "fiction",
     "chapterCount": 13,
     "paragraphCount": 912,
     "charCount": 220277
+  },
+  {
+    "slug": "prince-and-pauper",
+    "title": "The Prince and the Pauper",
+    "author": "Mark Twain",
+    "year": "1881",
+    "pubYear": 1881,
+    "genre": "children",
+    "chapterCount": 34,
+    "paragraphCount": 1663,
+    "charCount": 367989
   },
   {
     "slug": "tom-sawyer-abroad",
     "title": "Tom Sawyer Abroad",
     "author": "Mark Twain",
     "year": "1894",
+    "pubYear": 1894,
+    "genre": "fiction",
     "chapterCount": 12,
     "paragraphCount": 811,
-    "charCount": 155380
+    "charCount": 155526
   },
   {
     "slug": "life-on-mississippi",
     "title": "Life on the Mississippi",
     "author": "Mark Twain (Samuel Clemens)",
     "year": null,
+    "pubYear": 0,
+    "genre": "fiction",
     "chapterCount": 101,
     "paragraphCount": 3000,
     "charCount": 797054
-  },
-  {
-    "slug": "prince-and-pauper",
-    "title": "The Prince and the Pauper",
-    "author": "Mark Twain (Samuel Clemens)",
-    "year": null,
-    "chapterCount": 52,
-    "paragraphCount": 1899,
-    "charCount": 386795
   },
   {
     "slug": "hans-brinker",
     "title": "Hans Brinker, or The Silver Skates",
     "author": "Mary Mapes Dodge",
     "year": "1865",
+    "pubYear": 1865,
+    "genre": "fiction",
     "chapterCount": 1,
     "paragraphCount": 2424,
     "charCount": 465073
@@ -1874,134 +2301,164 @@
   {
     "slug": "frankenstein",
     "title": "Frankenstein",
-    "author": "Mary Wollstonecraft Shelley",
-    "year": "October 1, 1993",
-    "chapterCount": 24,
-    "paragraphCount": 1192,
-    "charCount": 385403
+    "author": "Mary Shelley",
+    "year": "1818",
+    "pubYear": 1818,
+    "genre": "gothic",
+    "chapterCount": 29,
+    "paragraphCount": 1306,
+    "charCount": 417937
   },
   {
     "slug": "don-quixote",
     "title": "Don Quixote",
     "author": "Miguel de Cervantes Saavedra",
-    "year": "July 27, 2004",
-    "chapterCount": 137,
-    "paragraphCount": 7367,
-    "charCount": 2239128
+    "year": "1605",
+    "pubYear": 1605,
+    "genre": "fiction",
+    "chapterCount": 128,
+    "paragraphCount": 6601,
+    "charCount": 2154851
   },
   {
     "slug": "tartuffe",
     "title": "Tartuffe",
-    "author": "Molière",
-    "year": "1664",
-    "chapterCount": 16,
-    "paragraphCount": 820,
-    "charCount": 97921
+    "author": "Moliere",
+    "year": "1669",
+    "pubYear": 1669,
+    "genre": "play",
+    "chapterCount": 33,
+    "paragraphCount": 778,
+    "charCount": 94487
   },
   {
     "slug": "the-scarlet-letter",
     "title": "The Scarlet Letter",
     "author": "Nathaniel Hawthorne",
-    "year": null,
-    "chapterCount": 25,
-    "paragraphCount": 1515,
-    "charCount": 477959
+    "year": "1850",
+    "pubYear": 1850,
+    "genre": "fiction",
+    "chapterCount": 24,
+    "paragraphCount": 1266,
+    "charCount": 392320
   },
   {
     "slug": "the-prince",
     "title": "The Prince",
     "author": "Niccolo Machiavelli",
-    "year": "February 11, 2006",
-    "chapterCount": 30,
-    "paragraphCount": 793,
-    "charCount": 273985
+    "year": "1513",
+    "pubYear": 1532,
+    "genre": "philosophy",
+    "chapterCount": 26,
+    "paragraphCount": 466,
+    "charCount": 168772
   },
   {
     "slug": "dead-souls",
     "title": "Dead Souls",
     "author": "Nikolai Gogol",
     "year": "1842",
+    "pubYear": 1842,
+    "genre": "fiction",
     "chapterCount": 15,
-    "paragraphCount": 3190,
-    "charCount": 803971
+    "paragraphCount": 3050,
+    "charCount": 776607
+  },
+  {
+    "slug": "the-overcoat",
+    "title": "Short Fiction",
+    "author": "Nikolai Gogol",
+    "year": "1831",
+    "pubYear": 1831,
+    "genre": "stories",
+    "chapterCount": 39,
+    "paragraphCount": 3719,
+    "charCount": 960800
   },
   {
     "slug": "taras-bulba",
     "title": "Taras Bulba",
     "author": "Nikolai Gogol",
-    "year": "1835",
-    "chapterCount": 23,
-    "paragraphCount": 2225,
-    "charCount": 613012
-  },
-  {
-    "slug": "the-overcoat",
-    "title": "The Overcoat and Other Stories",
-    "author": "Nikolai Gogol",
-    "year": "1842",
-    "chapterCount": 28,
-    "paragraphCount": 2589,
-    "charCount": 642003
+    "year": "1831",
+    "pubYear": 1831,
+    "genre": "stories",
+    "chapterCount": 12,
+    "paragraphCount": 927,
+    "charCount": 259457
   },
   {
     "slug": "oliver-goldsmith-vicar",
     "title": "The Vicar of Wakefield",
     "author": "Oliver Goldsmith",
     "year": "1766",
-    "chapterCount": 33,
-    "paragraphCount": 1016,
-    "charCount": 347135
+    "pubYear": 1766,
+    "genre": "fiction",
+    "chapterCount": 32,
+    "paragraphCount": 995,
+    "charCount": 347205
   },
   {
     "slug": "earnest",
-    "title": "The Importance of Being Earnest: a Trivial Comedy for Serious People",
+    "title": "The Importance of Being Earnest",
     "author": "Oscar Wilde",
-    "year": "March 1, 1997",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "play",
     "chapterCount": 3,
-    "paragraphCount": 976,
-    "charCount": 115202
+    "paragraphCount": 964,
+    "charCount": 114301
   },
   {
     "slug": "dorian-gray",
     "title": "The Picture of Dorian Gray",
     "author": "Oscar Wilde",
-    "year": "October 1, 1994",
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "fiction",
     "chapterCount": 20,
-    "paragraphCount": 1868,
-    "charCount": 423007
+    "paragraphCount": 1865,
+    "charCount": 423038
   },
   {
     "slug": "metamorphoses",
     "title": "Metamorphoses",
     "author": "Ovid",
-    "year": "8 CE",
-    "chapterCount": 14,
-    "paragraphCount": 2329,
-    "charCount": 689384
+    "year": "8",
+    "pubYear": 8,
+    "genre": "poetry",
+    "chapterCount": 147,
+    "paragraphCount": 2090,
+    "charCount": 736140
   },
   {
     "slug": "apology",
     "title": "Apology",
     "author": "Plato",
     "year": null,
+    "pubYear": -399,
+    "genre": "philosophy",
     "chapterCount": 1,
-    "paragraphCount": 181,
-    "charCount": 58851
+    "paragraphCount": 178,
+    "charCount": 58675
   },
   {
     "slug": "the-republic",
     "title": "The Republic",
     "author": "Plato",
     "year": null,
-    "chapterCount": 23,
-    "paragraphCount": 6036,
-    "charCount": 1145324
+    "pubYear": 0,
+    "genre": "philosophy",
+    "chapterCount": 11,
+    "paragraphCount": 4657,
+    "charCount": 631183
   },
   {
     "slug": "plutarchs-lives",
     "title": "Plutarch's Lives",
     "author": "Plutarch",
     "year": "c. 100 CE",
+    "pubYear": 100,
+    "genre": "fiction",
     "chapterCount": 15,
     "paragraphCount": 3275,
     "charCount": 1114622
@@ -2011,141 +2468,195 @@
     "title": "The Coral Island",
     "author": "R. M. Ballantyne",
     "year": "1857",
-    "chapterCount": 36,
-    "paragraphCount": 1975,
-    "charCount": 534820
+    "pubYear": 1857,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 1970,
+    "charCount": 533459
   },
   {
     "slug": "gitanjali",
     "title": "Gitanjali",
     "author": "Rabindranath Tagore",
-    "year": "1912",
-    "chapterCount": 3,
-    "paragraphCount": 537,
-    "charCount": 68973
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "poetry",
+    "chapterCount": 103,
+    "paragraphCount": 410,
+    "charCount": 61190
   },
   {
     "slug": "self-reliance",
-    "title": "Essays by Ralph Waldo Emerson",
+    "title": "Essays",
     "author": "Ralph Waldo Emerson",
-    "year": "September 4, 2005",
-    "chapterCount": 13,
-    "paragraphCount": 1945,
-    "charCount": 530294
+    "year": "1841",
+    "pubYear": 1841,
+    "genre": "essay",
+    "chapterCount": 21,
+    "paragraphCount": 1986,
+    "charCount": 733837
   },
   {
     "slug": "kidnapped",
     "title": "Kidnapped",
     "author": "Robert Louis Stevenson",
-    "year": null,
-    "chapterCount": 31,
-    "paragraphCount": 1845,
-    "charCount": 413721
+    "year": "1886",
+    "pubYear": 1886,
+    "genre": "children",
+    "chapterCount": 30,
+    "paragraphCount": 1769,
+    "charCount": 405701
   },
   {
     "slug": "jekyll-and-hyde",
     "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
     "author": "Robert Louis Stevenson",
-    "year": "June 27, 2008",
-    "chapterCount": 8,
-    "paragraphCount": 475,
-    "charCount": 124673
+    "year": "1886",
+    "pubYear": 1886,
+    "genre": "gothic",
+    "chapterCount": 10,
+    "paragraphCount": 519,
+    "charCount": 137485
   },
   {
     "slug": "treasure-island",
     "title": "Treasure Island",
     "author": "Robert Louis Stevenson",
-    "year": "February 26, 2006",
-    "chapterCount": 33,
-    "paragraphCount": 1591,
-    "charCount": 356109
+    "year": "1881",
+    "pubYear": 1883,
+    "genre": "adventure",
+    "chapterCount": 34,
+    "paragraphCount": 1594,
+    "charCount": 355947
   },
   {
     "slug": "captains-courageous",
-    "title": "\"Captains Courageous\": a Story of the Grand Banks",
+    "title": "Captains Courageous",
     "author": "Rudyard Kipling",
-    "year": "May 1, 2000",
+    "year": "1897",
+    "pubYear": 1897,
+    "genre": "fiction",
     "chapterCount": 10,
     "paragraphCount": 1495,
-    "charCount": 290847
+    "charCount": 290628
   },
   {
     "slug": "just-so-stories",
     "title": "Just So Stories",
     "author": "Rudyard Kipling",
-    "year": "December 22, 2008",
+    "year": "1902",
+    "pubYear": 1902,
+    "genre": "children",
     "chapterCount": 12,
-    "paragraphCount": 757,
-    "charCount": 154833
+    "paragraphCount": 761,
+    "charCount": 154249
   },
   {
     "slug": "kim",
     "title": "Kim",
     "author": "Rudyard Kipling",
-    "year": null,
+    "year": "1901",
+    "pubYear": 1901,
+    "genre": "adventure",
     "chapterCount": 15,
-    "paragraphCount": 2949,
-    "charCount": 570482
+    "paragraphCount": 2950,
+    "charCount": 570932
   },
   {
     "slug": "the-jungle-book",
     "title": "The Jungle Book",
     "author": "Rudyard Kipling",
-    "year": "January 16, 2006",
-    "chapterCount": 5,
-    "paragraphCount": 1146,
-    "charCount": 269089
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "children",
+    "chapterCount": 7,
+    "paragraphCount": 1143,
+    "charCount": 268772
   },
   {
     "slug": "erewhon",
     "title": "Erewhon",
     "author": "Samuel Butler",
     "year": "1872",
-    "chapterCount": 32,
-    "paragraphCount": 1333,
-    "charCount": 459403
+    "pubYear": 1872,
+    "genre": "fiction",
+    "chapterCount": 29,
+    "paragraphCount": 1269,
+    "charCount": 444572
   },
   {
     "slug": "way-of-all-flesh",
     "title": "The Way of All Flesh",
     "author": "Samuel Butler",
     "year": "1903",
-    "chapterCount": 89,
-    "paragraphCount": 2686,
-    "charCount": 866374
+    "pubYear": 1903,
+    "genre": "fiction",
+    "chapterCount": 86,
+    "paragraphCount": 2653,
+    "charCount": 867459
   },
   {
     "slug": "country-pointed-firs",
     "title": "The Country of the Pointed Firs",
     "author": "Sarah Orne Jewett",
     "year": "1896",
-    "chapterCount": 1,
-    "paragraphCount": 778,
-    "charCount": 226906
+    "pubYear": 1896,
+    "genre": "fiction",
+    "chapterCount": 21,
+    "paragraphCount": 733,
+    "charCount": 224243
   },
   {
     "slug": "six-records",
     "title": "Six Records of a Floating Life",
     "author": "Shen Fu",
     "year": "1809",
+    "pubYear": 1809,
+    "genre": "fiction",
     "chapterCount": 9,
     "paragraphCount": 1263,
-    "charCount": 96438
+    "charCount": 96830
+  },
+  {
+    "slug": "antigone",
+    "title": "Antigone",
+    "author": "Sophocles",
+    "year": "441 BCE",
+    "pubYear": -441,
+    "genre": "play",
+    "chapterCount": 1,
+    "paragraphCount": 341,
+    "charCount": 55012
+  },
+  {
+    "slug": "oedipus-at-colonus",
+    "title": "Oedipus at Colonus",
+    "author": "Sophocles",
+    "year": "406 BCE",
+    "pubYear": -401,
+    "genre": "play",
+    "chapterCount": 1,
+    "paragraphCount": 612,
+    "charCount": 74316
   },
   {
     "slug": "oedipus-rex",
-    "title": "The Oedipus Trilogy",
+    "title": "Oedipus Rex",
     "author": "Sophocles",
-    "year": null,
-    "chapterCount": 6,
-    "paragraphCount": 1496,
-    "charCount": 202970
+    "year": "430 BCE",
+    "pubYear": -429,
+    "genre": "play",
+    "chapterCount": 1,
+    "paragraphCount": 513,
+    "charCount": 67942
   },
   {
     "slug": "red-and-black",
     "title": "The Red and the Black",
     "author": "Stendhal",
     "year": "1830",
+    "pubYear": 1830,
+    "genre": "fiction",
     "chapterCount": 79,
     "paragraphCount": 4212,
     "charCount": 1064511
@@ -2155,6 +2666,8 @@
     "title": "Maggie: A Girl of the Streets",
     "author": "Stephen Crane",
     "year": "1893",
+    "pubYear": 1893,
+    "genre": "fiction",
     "chapterCount": 19,
     "paragraphCount": 752,
     "charCount": 127134
@@ -2164,278 +2677,340 @@
     "title": "The Red Badge of Courage",
     "author": "Stephen Crane",
     "year": "1895",
+    "pubYear": 1895,
+    "genre": "fiction",
     "chapterCount": 24,
     "paragraphCount": 1074,
-    "charCount": 255394
+    "charCount": 255561
   },
   {
     "slug": "art-of-war",
     "title": "The Art of War",
     "author": "Sun Tzu",
-    "year": "May 1, 1994",
-    "chapterCount": 15,
-    "paragraphCount": 1472,
-    "charCount": 308024
+    "year": null,
+    "pubYear": -500,
+    "genre": "philosophy",
+    "chapterCount": 13,
+    "paragraphCount": 400,
+    "charCount": 58512
   },
   {
     "slug": "sister-carrie",
     "title": "Sister Carrie",
     "author": "Theodore Dreiser",
     "year": "1900",
-    "chapterCount": 48,
-    "paragraphCount": 5374,
-    "charCount": 862903
+    "pubYear": 1900,
+    "genre": "fiction",
+    "chapterCount": 47,
+    "paragraphCount": 5432,
+    "charCount": 863629
   },
   {
     "slug": "financier-dreiser",
     "title": "The Financier",
     "author": "Theodore Dreiser",
     "year": "1912",
-    "chapterCount": 61,
-    "paragraphCount": 3866,
-    "charCount": 1085171
+    "pubYear": 1912,
+    "genre": "fiction",
+    "chapterCount": 59,
+    "paragraphCount": 3831,
+    "charCount": 1080752
   },
   {
     "slug": "tess-dubervilles",
     "title": "Tess of the d'Urbervilles",
     "author": "Thomas Hardy",
-    "year": null,
-    "chapterCount": 63,
-    "paragraphCount": 3887,
-    "charCount": 827478
+    "year": "1891",
+    "pubYear": 1891,
+    "genre": "fiction",
+    "chapterCount": 59,
+    "paragraphCount": 3841,
+    "charCount": 824235
   },
   {
     "slug": "common-sense",
     "title": "Common Sense",
     "author": "Thomas Paine",
-    "year": "July 1, 1994",
-    "chapterCount": 7,
-    "paragraphCount": 375,
-    "charCount": 123552
+    "year": "1776",
+    "pubYear": 1776,
+    "genre": "essay",
+    "chapterCount": 6,
+    "paragraphCount": 338,
+    "charCount": 109178
   },
   {
     "slug": "the-jungle",
     "title": "The Jungle",
     "author": "Upton Sinclair",
-    "year": null,
-    "chapterCount": 34,
-    "paragraphCount": 2728,
-    "charCount": 802577
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "fiction",
+    "chapterCount": 31,
+    "paragraphCount": 2742,
+    "charCount": 803129
   },
   {
     "slug": "les-miserables",
-    "title": "Les Misérables",
+    "title": "Les Miserables",
     "author": "Victor Hugo",
-    "year": null,
-    "chapterCount": 371,
-    "paragraphCount": 16033,
-    "charCount": 3150484
+    "year": "1862",
+    "pubYear": 1862,
+    "genre": "fiction",
+    "chapterCount": 365,
+    "paragraphCount": 15916,
+    "charCount": 3133548
   },
   {
     "slug": "hunchback-notre-dame",
-    "title": "Notre-Dame De Paris",
+    "title": "Notre-Dame de Paris",
     "author": "Victor Hugo",
-    "year": "April 1, 2001",
-    "chapterCount": 61,
-    "paragraphCount": 5001,
-    "charCount": 1043815
+    "year": "1831",
+    "pubYear": 1831,
+    "genre": "fiction",
+    "chapterCount": 59,
+    "paragraphCount": 4880,
+    "charCount": 1025325
   },
   {
     "slug": "aeneid",
     "title": "The Aeneid",
     "author": "Virgil",
-    "year": "19 BCE",
+    "year": "29 BCE",
+    "pubYear": -29,
+    "genre": "poetry",
     "chapterCount": 12,
-    "paragraphCount": 1663,
-    "charCount": 611165
+    "paragraphCount": 1529,
+    "charCount": 611567
   },
   {
     "slug": "candide",
     "title": "Candide",
     "author": "Voltaire",
     "year": "1759",
-    "chapterCount": 31,
-    "paragraphCount": 912,
-    "charCount": 195540
+    "pubYear": 1759,
+    "genre": "fiction",
+    "chapterCount": 30,
+    "paragraphCount": 844,
+    "charCount": 179335
   },
   {
     "slug": "souls-of-black-folk",
     "title": "The Souls of Black Folk",
     "author": "W. E. B. Du Bois",
-    "year": "January 1, 1996",
-    "chapterCount": 4,
-    "paragraphCount": 951,
-    "charCount": 316952
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "essay",
+    "chapterCount": 14,
+    "paragraphCount": 1139,
+    "charCount": 392838
   },
   {
     "slug": "of-human-bondage",
     "title": "Of Human Bondage",
     "author": "W. Somerset Maugham",
     "year": "1915",
-    "chapterCount": 123,
-    "paragraphCount": 7400,
-    "charCount": 1386911
+    "pubYear": 1915,
+    "genre": "fiction",
+    "chapterCount": 122,
+    "paragraphCount": 7411,
+    "charCount": 1394784
   },
   {
     "slug": "moon-and-sixpence",
     "title": "The Moon and Sixpence",
     "author": "W. Somerset Maugham",
     "year": "1919",
+    "pubYear": 1919,
+    "genre": "fiction",
     "chapterCount": 58,
-    "paragraphCount": 2142,
-    "charCount": 399181
+    "paragraphCount": 2129,
+    "charCount": 398351
   },
   {
     "slug": "ivanhoe",
     "title": "Ivanhoe",
     "author": "Walter Scott",
-    "year": null,
-    "chapterCount": 69,
-    "paragraphCount": 4027,
-    "charCount": 1082899
+    "year": "1820",
+    "pubYear": 1820,
+    "genre": "adventure",
+    "chapterCount": 44,
+    "paragraphCount": 3753,
+    "charCount": 1001074
   },
   {
     "slug": "legend-sleepy-hollow",
     "title": "The Legend of Sleepy Hollow",
     "author": "Washington Irving",
-    "year": null,
-    "chapterCount": 3,
-    "paragraphCount": 194,
-    "charCount": 69218
+    "year": "1820",
+    "pubYear": 1820,
+    "genre": "fantasy",
+    "chapterCount": 1,
+    "paragraphCount": 195,
+    "charCount": 69081
   },
   {
     "slug": "the-moonstone",
     "title": "The Moonstone",
     "author": "Wilkie Collins",
-    "year": null,
-    "chapterCount": 35,
-    "paragraphCount": 4585,
-    "charCount": 1061194
+    "year": "1868",
+    "pubYear": 1868,
+    "genre": "fiction",
+    "chapterCount": 67,
+    "paragraphCount": 4518,
+    "charCount": 1062329
   },
   {
     "slug": "woman-in-white",
     "title": "The Woman in White",
     "author": "Wilkie Collins",
-    "year": null,
-    "chapterCount": 17,
-    "paragraphCount": 4450,
-    "charCount": 1082674
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "fiction",
+    "chapterCount": 62,
+    "paragraphCount": 5408,
+    "charCount": 1339240
   },
   {
     "slug": "my-antonia",
-    "title": "My Ántonia",
+    "title": "My Antonia",
     "author": "Willa Cather",
     "year": "1918",
+    "pubYear": 1918,
+    "genre": "fiction",
     "chapterCount": 45,
-    "paragraphCount": 1486,
-    "charCount": 426725
+    "paragraphCount": 1466,
+    "charCount": 429650
   },
   {
     "slug": "o-pioneers",
     "title": "O Pioneers!",
     "author": "Willa Cather",
     "year": "1913",
+    "pubYear": 1913,
+    "genre": "fiction",
     "chapterCount": 30,
-    "paragraphCount": 1119,
-    "charCount": 294126
+    "paragraphCount": 1123,
+    "charCount": 296190
   },
   {
     "slug": "vanity-fair",
     "title": "Vanity Fair",
     "author": "William Makepeace Thackeray",
-    "year": null,
-    "chapterCount": 71,
-    "paragraphCount": 5621,
-    "charCount": 1696097
+    "year": "1848",
+    "pubYear": 1848,
+    "genre": "fiction",
+    "chapterCount": 68,
+    "paragraphCount": 5417,
+    "charCount": 1693545
   },
   {
     "slug": "midsummer-nights-dream",
     "title": "A Midsummer Night's Dream",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 717,
-    "charCount": 93664
+    "year": "1600",
+    "pubYear": 1600,
+    "genre": "play",
+    "chapterCount": 9,
+    "paragraphCount": 616,
+    "charCount": 92597
   },
   {
     "slug": "hamlet",
     "title": "Hamlet",
     "author": "William Shakespeare",
-    "year": "November 1, 1998",
-    "chapterCount": 1,
-    "paragraphCount": 1520,
-    "charCount": 174059
+    "year": "1600",
+    "pubYear": 1603,
+    "genre": "play",
+    "chapterCount": 20,
+    "paragraphCount": 1352,
+    "charCount": 173035
   },
   {
     "slug": "julius-caesar",
     "title": "Julius Caesar",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 1071,
-    "charCount": 114084
+    "year": "1599",
+    "pubYear": 1599,
+    "genre": "play",
+    "chapterCount": 18,
+    "paragraphCount": 942,
+    "charCount": 112185
   },
   {
     "slug": "king-lear",
     "title": "King Lear",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 1399,
-    "charCount": 151552
+    "year": "1606",
+    "pubYear": 1606,
+    "genre": "play",
+    "chapterCount": 26,
+    "paragraphCount": 1281,
+    "charCount": 150888
   },
   {
     "slug": "macbeth",
     "title": "Macbeth",
     "author": "William Shakespeare",
-    "year": "July 1, 2000",
-    "chapterCount": 1,
-    "paragraphCount": 742,
-    "charCount": 100630
+    "year": "1606",
+    "pubYear": 1606,
+    "genre": "play",
+    "chapterCount": 28,
+    "paragraphCount": 810,
+    "charCount": 99988
   },
   {
     "slug": "othello",
     "title": "Othello",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 1484,
-    "charCount": 150806
+    "year": "1603",
+    "pubYear": 1603,
+    "genre": "play",
+    "chapterCount": 15,
+    "paragraphCount": 1338,
+    "charCount": 149865
   },
   {
     "slug": "romeo-and-juliet",
     "title": "Romeo and Juliet",
     "author": "William Shakespeare",
-    "year": "November 1, 1997",
-    "chapterCount": 1,
-    "paragraphCount": 643,
-    "charCount": 106992
+    "year": "1597",
+    "pubYear": 1597,
+    "genre": "play",
+    "chapterCount": 26,
+    "paragraphCount": 1015,
+    "charCount": 138308
   },
   {
     "slug": "merchant-of-venice",
     "title": "The Merchant of Venice",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 4,
-    "paragraphCount": 863,
-    "charCount": 118998
+    "year": "1596",
+    "pubYear": 1596,
+    "genre": "play",
+    "chapterCount": 20,
+    "paragraphCount": 780,
+    "charCount": 117370
   },
   {
     "slug": "the-tempest",
     "title": "The Tempest",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 805,
-    "charCount": 96237
+    "year": "1623",
+    "pubYear": 1623,
+    "genre": "play",
+    "chapterCount": 10,
+    "paragraphCount": 757,
+    "charCount": 95256
   },
   {
     "slug": "twelfth-night",
     "title": "Twelfth Night",
     "author": "William Shakespeare",
-    "year": null,
-    "chapterCount": 1,
-    "paragraphCount": 1123,
-    "charCount": 111393
+    "year": "1601",
+    "pubYear": 1601,
+    "genre": "play",
+    "chapterCount": 18,
+    "paragraphCount": 1051,
+    "charCount": 110862
   }
 ]
