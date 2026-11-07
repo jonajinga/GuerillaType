@@ -83,7 +83,8 @@ const REMOVED = existsSync(join(ROOT, "src/_data/wordFilterRemoved.json"))
 
 const byId = new Map(wordlists.map((l) => [l.id, l]));
 const langByCode = new Map(LANGUAGES.map((l) => [l.code, l]));
-const read = (id) => JSON.parse(readFileSync(join(WORDS, `${id}.json`), "utf8"));
+// A list under ShareAlike is { licence, ..., words } (lib/word-sources.js).
+const read = (id) => { const j = JSON.parse(readFileSync(join(WORDS, `${id}.json`), "utf8")); return Array.isArray(j) ? j : j.words || []; };
 const fileIds = readdirSync(WORDS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
 const few = (arr, n = 8) => arr.slice(0, n).join(" ") + (arr.length > n ? ` (+${arr.length - n})` : "");
 
