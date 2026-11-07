@@ -7,7 +7,8 @@
 .kb__keylabel{font-family:var(--font-mono);font-size:11px;fill:var(--fg-0);text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:var(--bg-0);stroke-width:2.5px;stroke-linejoin:round}
 .kb__finger{font-family:var(--font-sans);font-size:8px;fill:var(--fg-2);text-anchor:middle;dominant-baseline:hanging;pointer-events:none}
 
-.kb-legend{display:flex;justify-content:center;align-items:center;gap:var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
+/* min-width:0: in the footer's row it may shrink, or at 320 px its bar ran 18 px off the side. */
+.kb-legend{display:flex;justify-content:center;align-items:center;gap:var(--space-3);font-size:var(--fs-200);color:var(--fg-2);min-width:0}
 .kb-legend__bar{width:200px;height:10px;background:linear-gradient(90deg, var(--bg-2), color-mix(in oklab, var(--fg-0) 40%, var(--bg-2)), color-mix(in oklab, var(--fg-0) 82%, var(--bg-2)));border:1px solid var(--rule);border-radius:0}
 .kb-legend__lbl{font-family:var(--font-sans);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
 .kb-help{font-size:var(--fs-200);color:var(--fg-2);margin-bottom:var(--space-3)}

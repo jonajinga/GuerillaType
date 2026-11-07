@@ -3,7 +3,7 @@
    take. Saved through util/mods-pref.js, as the Modifiers dialog beside
    a test saves them, so the two cannot disagree.
 
-   Imported by settings-boot.js before it mounts the page script
+   Mounted by settings-boot.js before it mounts the page script
    (settings-page.js), so every control shows the profile's value, and
    the slot lists have their choices, before the changed markers are
    worked out. A switch turned on that cannot go with another turns
@@ -60,7 +60,11 @@ function bind() {
   }
 }
 
-if (document.getElementById("modifiers") && MODIFIERS.length) {
+/* Called by settings-boot.js each time the settings markup is wired:
+   once on /settings/, and each time the Settings dialog opens over a
+   page (panels.js), which holds a fresh copy of the markup. */
+export function mountModControls() {
+  if (!document.getElementById("modifiers") || !MODIFIERS.length) return;
   syncModControls();
   bind();
 }

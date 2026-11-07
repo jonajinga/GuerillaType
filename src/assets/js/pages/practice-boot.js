@@ -5143,6 +5143,44 @@ window.ttRandomMode = () => {
   window.location.href = "/practice/?" + params.toString();
 };
 
+/* Settings and Stats open over this page, in a dialog (panels.js), and
+   the page stays as it was underneath. A run going on is paused, as
+   Pause pauses it: every key typed so far is kept, the clock stops, and
+   the first key typed after the dialog closes carries on, as after
+   Pause. It is never ended. A ranked run cannot pause (the server
+   refuses a paused run), so it is left as it is. More's menu closes
+   first: it holds the page still, which would hold the dialog still. */
+let panelProfile = "";
+const profileNow = () => { try { const p = getActive() || profile; return JSON.stringify([p.settings, p.preferences]); } catch { return ""; } };
+window.addEventListener("gt:panel-open", () => {
+  if (moreMenu && !moreMenu.hidden) closeMoreMenu(false);
+  panelProfile = profileNow();
+  const eng = window.__tt || engine;
+  if (!eng || ranked || !eng.running || eng._pauseAt || stage.dataset.state !== "running") return;
+  eng._userPaused = true;
+  eng.pauseTimer("panel");
+  paintPauseButton(eng);
+});
+/* A change made in Settings: the theme, the picture, the fonts and the
+   sounds are on the page already (Settings puts them there). What the
+   test reads for itself is brought up to date when the dialog closes,
+   as after Quick settings: the readouts and the look of the text at
+   once, and a test not yet begun is drawn again, with the same words,
+   so the cursor, the keyboard and the rules are the new ones. A run
+   that is paused keeps the rules it began with; the next test has the
+   change. */
+window.addEventListener("gt:panel-close", (e) => {
+  if (!e.detail || e.detail.kind !== "settings" || profileNow() === panelProfile) return;
+  const fresh = getActive() || profile;
+  Object.assign(prefs, fresh.preferences || {});
+  if (settings && fresh.settings) Object.assign(settings, fresh.settings);
+  if (fresh.settingsAt) profile.settingsAt = { ...fresh.settingsAt };
+  reconcileFont();
+  applyLookPrefs();
+  paintRecentAverage(fresh);
+  writeFirstTest();
+  rebootForQuick();
+});
 /* ── Read (the owner's request of 2 November 2026) ─────────────────
    A library text (a quote, idiom, poem, parable or book page) can be
    read in place of being typed: Read in the test bar, a toggle button

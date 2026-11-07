@@ -100,6 +100,7 @@ const CSS_ORDER = [
   "components/live-aids.css",
   "components/virtual-keyboard.css",
   "components/backdrop.css",
+  "components/panel.css",
   "pages/game.css",
   "pages/games.css",
   "pages/race.css",

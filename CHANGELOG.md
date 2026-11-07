@@ -25,6 +25,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
 - notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
 
+## Settings and Stats open over the page you are on (2026-11-07)
+
+- Choosing Settings or Stats anywhere on the site no longer leaves the page you are on. Each opens over it, filling the screen, from the You menu, the menu and the You tab on a phone, More's Quick settings, a results card, the search and `Alt + S`. Close, Escape or Back closes it, and you are where you were, with focus back on what you pressed.
+- A test you were typing is paused, not ended: every key you typed is kept, and the next key you type carries on.
+- A change in Settings shows on the page underneath: the theme, the background picture, the typing font and the sounds at once, and on a typing test the cursor, the keyboard and the rules when you close Settings, on a test you have not begun.
+- It is the same Settings and the same Stats: the sections list, the search, Show only changed, Reset, links to a setting, profiles, the Account card in a build with accounts, and every chart.
+- The addresses /settings/ and /stats/ still open the pages themselves, typed, bookmarked or shared, and so does a reload while one is open, or a middle click or a Ctrl click, which opens it in a new tab.
+- At 320 px, the keyboard heatmap's legend on Stats no longer runs off the side.
+
 ## Word lists from proven sources, and a few held back (2026-11-07)
 
 - The English lists are new. English 1k, 5k and 10k are counted from Tatoeba's everyday sentences, like the other languages; English 20k and 50k are ranked by wordfreq. The old ones came from counts of a 2006 web crawl whose license does not allow sharing them, and they held names, abbreviations, web junk and even German words. English 1k now holds 1,000 words, where it held 824, and it has everyday words it lacked, such as "really", "help" and "today". Every English list leaves out names, words English writes with a capital, and British spellings.
