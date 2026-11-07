@@ -15,6 +15,7 @@ import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picke
 import { TAGS } from "../engine/social.js";
 import { firstPaintLook } from "../util/text-look.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
+import { mountKeyboardSettings } from "./settings-keyboard.js";
 
 Analytics.settingsViewed({});
 
@@ -770,6 +771,9 @@ $("#reset-all").addEventListener("click", async () => {
 
 syncProfileSelect();
 syncSettings();
+/* The on-screen keyboard's shape, labels and keys, and its first-paint
+   box (settings-keyboard.js). */
+mountKeyboardSettings();
 
 /* Search, the list of categories, changed markers and Reset, links to a
    setting, Start here and the preview (settings-page.js). Mounted now,

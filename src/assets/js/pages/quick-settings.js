@@ -36,6 +36,7 @@ import { SOUND_THEMES, playKey } from "../engine/sounds.js";
 import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
 import { icon } from "../util/icons.js";
 import { toast, htmlEscape } from "../util/dom.js";
+import { keyboardLook } from "../viz/keyboard-geometry.js";
 
 const prefs = () => ((getActive() || {}).preferences) || {};
 
@@ -179,11 +180,17 @@ const LISTS = {
   keyboard() {
     const p = prefs();
     const mode = ["next", "react", "static"].includes(p.keyboardMode) ? p.keyboardMode : "next";
+    const look = keyboardLook(p);
+    /* Its look, as Settings words it, shorter: the same fields and values. */
+    const row = (label, key, part, choices) => ({ label, row: true, items: choices.map(([v, name]) => ({ kind: "radio", id: `${part}:${v}`, label: name, checked: look[part] === v, pick: () => save(key, v) })) });
     return [
       { label: "Keyboard", hideLabel: true, items: [
         { kind: "check", id: "kb:on", label: "Show the keyboard", checked: !!p.showVirtualKeyboard, pick: (on) => save("showVirtualKeyboard", on) },
       ] },
       { label: "What it lights", items: [["next", "The next key to press"], ["react", "Each key as you press it"], ["static", "Nothing"]].map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
+      row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"]]),
+      row("Labels", "keyboardLabels", "labels", [["lower", "Lowercase"], ["upper", "Capitals"], ["shift", "Shift"], ["blank", "Blank"]]),
+      row("Keys", "keyboardKeys", "keys", [["letters", "Letters"], ["numbers", "Number row"], ["full", "Full"]]),
     ];
   },
 

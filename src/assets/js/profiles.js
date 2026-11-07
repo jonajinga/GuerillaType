@@ -82,6 +82,12 @@ const DEFAULT_PREFERENCES = {
      is drawn (a fraction of its full width, 0.5 to 1). */
   keyboardMode: "next",       // next | react | static
   keyboardSize: 1,
+  /* Its look (the owner's request of 2 November 2026), read through
+     keyboardLook() in viz/keyboard-geometry.js, which turns anything
+     else into these defaults: the board the site always drew. */
+  keyboardShape: "staggered", // staggered | split | matrix | split-matrix
+  keyboardLabels: "lower",    // lower | upper | blank | shift
+  keyboardKeys: "numbers",    // letters | numbers | full
 };
 
 /* stopOnError, whatever shape the profile holds it in. */

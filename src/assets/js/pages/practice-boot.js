@@ -26,6 +26,7 @@ import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-tex
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
@@ -1738,12 +1739,14 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const forceVkbd = params.get("vkbd") === "1";
   if (prefs.showVirtualKeyboard) {
-    mountLiveKeyboard(state.layout || "qwerty");
+    /* Its shape, labels and key count (Settings > Keyboard). */
+    const look = keyboardLook(prefs);
+    mountLiveKeyboard(state.layout || "qwerty", look);
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
-    rememberKeyboardBox(state.layout || "qwerty");
+    rememberKeyboardBox(boxKey(state.layout || "qwerty", look));
     // target may be a string or paragraph array — derive first char.
     const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
     highlightChar(firstCh || null);
@@ -3773,7 +3776,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === (set.layout || "qwerty")) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(set.layout || "qwerty", keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -3786,9 +3789,11 @@ function writeFirstTest() {
 }
 
 /* The keyboard's drawing box depends on the layout (an ISO board, the
-   numpad), and the markup can only guess it, so the box the keyboard
-   was last drawn in is kept for the first paint (tt:first-test kv, kl),
-   which draws the keyboard's room at its true height. */
+   numpad) and on its shape and key count, and the markup can only guess
+   it, so the box the keyboard was last drawn in is kept for the first
+   paint (tt:first-test kv), with what it was drawn for (kl, boxKey() in
+   viz/keyboard-geometry.js), which draws the keyboard's room at its
+   true height. */
 function rememberKeyboardBox(layout) {
   const svgEl = document.getElementById("tt-live-keyboard-svg");
   const vb = svgEl && svgEl.getAttribute("viewBox");
@@ -4202,7 +4207,8 @@ if (moreBtn && moreMenu) {
    change. The group is not shown during a run, so none of this happens
    under the person typing. */
 let quickReboot = false;
-const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm",
+  "keyboardShape", "keyboardLabels", "keyboardKeys"]);
 const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
