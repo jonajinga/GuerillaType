@@ -236,7 +236,7 @@ if (!B) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errors = [];
 async function open(path, { viewport = { width: 1280, height: 800 }, reducedMotion = "no-preference", prefs = null, settings = null } = {}) {
@@ -382,7 +382,10 @@ try {
     chk(/#.*\bm=backward\.mirror\b/.test(link), "the run's link carries the modifiers", link.slice(0, 120));
     const local = link.replace(/^https?:\/\/[^/]+/, "");
     const { ctx, p } = await open(local || "/r/");
-    await p.waitForTimeout(800);
+    /* Until the page has written its line about the run (and its ghost
+       is there to open), not a fixed 800 ms: under load both came later
+       (the sixth release-check run). */
+    await p.waitForFunction(() => ((document.querySelector("[data-r='meta']") || {}).textContent || "").trim() !== "" && !!window.__ttGhost, null, { timeout: 10000 }).catch(() => {});
     const meta = await p.evaluate(() => (document.querySelector("[data-r='meta']") || {}).textContent || "");
     chk(/with backward, mirrored/.test(meta), "the link's page names them", meta);
     const tryHref = await p.evaluate(() => (document.getElementById("tt-try") || {}).getAttribute?.("href") || "");

@@ -27,7 +27,7 @@
      python3 -m http.server 8765 -d _site
      BASE_URL=http://127.0.0.1:8765 node scripts/check-tooltips.mjs */
 
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 if (!B) { console.log("BASE_URL is not set; skipping (this gate needs a built site served locally)."); process.exit(0); }

@@ -186,7 +186,7 @@ const B = process.env.BASE_URL;
 if (!B) {
   console.log("  (skipped: no BASE_URL. Serve _site and set BASE_URL to run this section.)");
 } else {
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const attempt = async (keys, waitMs) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
@@ -202,10 +202,15 @@ if (!B) {
     await p.waitForTimeout(700);
     /* On a busy machine the card can be drawn after the fixed wait:
        give a run that was ended early up to five seconds to say why. */
+    /* ...and until the run has ended one way or the other: a run ended
+       early says why, and a run that counted shows its card. Before, a
+       stage that had not yet ended passed straight through (a release
+       check of 7 November 2026 read it empty). */
     await p.waitForFunction(() => {
       const st = document.getElementById("tt-stage");
-      if (!st || !st.dataset.failed) return true;
-      return !!((document.getElementById("tt-failed") || {}).textContent || "").trim();
+      if (st && st.dataset.failed) return !!((document.getElementById("tt-failed") || {}).textContent || "").trim();
+      const card = document.getElementById("tt-results");
+      return !!card && !card.hidden;
     }, null, { timeout: 5000 }).catch(() => {});
     const out = await p.evaluate(() => ({
       failed: document.getElementById("tt-stage") && document.getElementById("tt-stage").dataset.failed || "",

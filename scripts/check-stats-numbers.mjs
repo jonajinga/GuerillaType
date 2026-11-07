@@ -48,7 +48,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-stats-numbers.mjs
           (npm run stats-numbers) */
 
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
 
 const B = process.env.BASE_URL || "http://localhost:8765";

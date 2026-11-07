@@ -12,7 +12,7 @@
    follow it each time.
 
    Usage: node scripts/check-lesson-resume.mjs   (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 

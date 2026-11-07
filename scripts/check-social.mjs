@@ -46,7 +46,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -368,6 +368,9 @@ try {
      out (1 November 2026), so the rows counted are the ones shown. */
   await page.goto(B + "/quotes/", { waitUntil: "load" });
   await page.waitForSelector("#quotes-list .lib-item", { timeout: 15000 });
+  /* The hearts come after the rows, once the profile is read: wait for
+     them rather than count the moment the first row appears. */
+  await page.waitForFunction(() => document.querySelectorAll("#quotes-list .lib-item .lib-item__mark--fav").length >= 2, null, { timeout: 10000 }).catch(() => {});
   chk(await page.$$eval("#quotes-list .lib-item .lib-item__mark--fav", (els) => els.length) === 2, "the list marks the two favourites with a heart");
   chk(await page.isHidden("#quote-favorites"), "Type my favorites waits for the Favorites filter");
   await page.click('.lib-chip[data-bucket="favorites"]');

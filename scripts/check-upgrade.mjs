@@ -45,7 +45,7 @@ import { createServer } from "node:http";
 import { readFile, stat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const TASK = "upgrade";
 const PORT = Number(process.env.PORT) || 8100 + ([...TASK].reduce((a, c) => a + c.charCodeAt(0), 0) % 600);

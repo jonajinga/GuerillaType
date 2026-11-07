@@ -35,7 +35,7 @@
           (npm run cursor-options; needs _site served, an OG_SKIP=1 build is fine)
    CURSOR_SHOTS=<dir> also saves a picture of every shape on a light and a
    dark theme there. */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -34,7 +34,7 @@
      OG_SKIP=1 npm run build
      BASE_URL=http://localhost:8765 node scripts/check-engine-restart.mjs
      (serve _site at BASE_URL first) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 

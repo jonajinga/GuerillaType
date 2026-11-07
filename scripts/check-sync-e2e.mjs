@@ -37,7 +37,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -241,6 +241,9 @@ try {
 
   await signIn(laptop, EMAIL);
   chk(apiCalls.laptop.includes("GET /sync"), "signing in looks at the account straight away", apiCalls.laptop.filter((c) => /sync/.test(c)).join(", "));
+  /* The question is drawn after the status line settles; under load it
+     came after the 150 ms the sign-in allows. Wait for it, up to 10 s. */
+  await laptop.page.waitForSelector("#sync-asks li", { timeout: 10000 }).catch(() => {});
   let st = await cardState(laptop);
   chk(st.signedIn, "the laptop is signed in");
   chk(st.asks.length === 1 && /Default on this device has progress that is not in your account/.test(st.asks[0]), "the card asks about the profile instead of uploading it", st.asks.join(" | "));

@@ -264,7 +264,7 @@ chk(/\/assets\/img\/\*\s*\n\s*Cache-Control: public, max-age=31536000, immutable
 if (!BASE) {
   console.log("  (no BASE_URL: the browser checks were skipped)");
 } else {
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const origin = new URL(BASE).origin;
 

@@ -43,7 +43,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 /* Port from the task id, not from habit. 8080 is never ours, and 8765
    is the shared default every other gate in this repo uses — attaching

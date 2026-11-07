@@ -24,7 +24,7 @@
      python3 -m http.server 8765 -d _site
      BASE_URL=http://127.0.0.1:8765 node scripts/check-resume-spot.mjs */
 
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 /* Literature keeps its curly quotes and dashes, and a person types each

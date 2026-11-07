@@ -25,7 +25,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-word-effects.mjs
           (npm run word-effects; needs _site served, an OG_SKIP=1 build is fine)
    WORD_SHOTS=<dir> also saves frames of each effect there. */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { join } from "node:path";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";

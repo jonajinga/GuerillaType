@@ -14,7 +14,7 @@
    C. A click on the card's first button in that moment does nothing.
    D. Once the guard ends the buttons wake, and Enter and a click work.
    E. Keys that keep arriving hold the guard, but never past 2.5 s. */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 let passed = 0, failed = 0;

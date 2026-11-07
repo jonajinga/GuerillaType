@@ -37,7 +37,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-small-settings.mjs
           (npm run small-settings; needs _site served, an OG_SKIP=1 build is fine) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

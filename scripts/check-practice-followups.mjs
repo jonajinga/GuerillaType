@@ -40,7 +40,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 
 /* Port from the task id. 8080 is never ours and 8765 is the shared
@@ -360,7 +360,11 @@ const readSession = (pg) => pg.evaluate(() => {
   await tabTo("tt-share");
   chk((await active()).id === "tt-share", "B. Tab reaches the Share button");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(400);
+  /* Each step waits for the sheet to open or close, not a fixed 300 or
+     400 ms. Closing waits for the dialog's close event, whose handler
+     puts focus back on Share: under load it ran after the Tab presses
+     that follow, and pulled focus back from Details to Share. */
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return !!d && d.open; }, null, { timeout: 5000 }).catch(() => {});
   const sheetOpen = await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !!d && d.open;
@@ -372,8 +376,10 @@ const readSession = (pg) => pg.evaluate(() => {
   chk(inSheet.id !== "tt-input", "B. focus was not stolen by the typing surface", JSON.stringify(inSheet.id));
 
   // B2. Escape closes it and gives focus back to the button.
+  await page.evaluate(() => { const d = document.querySelector("dialog.share-sheet"); window.__sheetClosed = d ? new Promise((r) => d.addEventListener("close", () => setTimeout(r, 0), { once: true })) : null; });
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(400);
+  await Promise.race([page.evaluate(() => window.__sheetClosed), page.waitForTimeout(5000)]);
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !d || !d.open;
@@ -382,13 +388,15 @@ const readSession = (pg) => pg.evaluate(() => {
 
   // B3. Space activates it too -- a button's other keyboard press.
   await page.keyboard.press(" ");
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return !!d && d.open; }, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !!d && d.open;
   }), "B. Space on Share opens the sheet as well");
+  await page.evaluate(() => { const d = document.querySelector("dialog.share-sheet"); window.__sheetClosed = d ? new Promise((r) => d.addEventListener("close", () => setTimeout(r, 0), { once: true })) : null; });
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(300);
+  await Promise.race([page.evaluate(() => window.__sheetClosed), page.waitForTimeout(5000)]);
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
 
   // B4. Enter on Details opens it, and Tab then reaches Send feedback,
   //     which Enter presses. Send feedback lives in Details since the
@@ -408,7 +416,7 @@ const readSession = (pg) => pg.evaluate(() => {
   cardOrder = await tabStops();
   at = cardOrder.indexOf("card/SUMMARY:Details");
   await tabTo("Send feedback");
-  chk(/^card\/.*Send feedback/.test((await active()).key), "B. Tab reaches the card's Send feedback (not the toolbar's)", JSON.stringify((await active()).key));
+  chk(/^card\/.*Send feedback/.test((await active()).key), "B. Tab reaches the card's Send feedback (not the toolbar's)", JSON.stringify({ at: (await active()).key, order: cardOrder }));
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/contact\//, { timeout: 5000 }).catch(() => {});
   const fbUrl = new URL(page.url());

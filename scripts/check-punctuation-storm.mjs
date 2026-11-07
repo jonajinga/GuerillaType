@@ -22,7 +22,7 @@
 
    The build step is not optional. This reads _site, not src -- running
    it against a stale build tests the previous commit. */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const URL_GAME = B + "/practice/storm/";

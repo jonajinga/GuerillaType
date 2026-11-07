@@ -16,7 +16,7 @@
    Usage:  node scripts/check-typing-perf.mjs
            BASE_URL=http://localhost:8765 node scripts/check-typing-perf.mjs
 */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 

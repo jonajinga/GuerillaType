@@ -36,7 +36,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-combinations.mjs
           (npm run combinations; needs _site served, an OG_SKIP=1 build is fine)
           COMBO_QUICK=1 runs one test and the dark theme only. */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { mkdirSync } from "node:fs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";

@@ -33,7 +33,7 @@
    Usage: node scripts/check-adaptive-drills.mjs   (needs _site served on 8765) */
 import { drillText, buildPicker, uniformText } from "../src/assets/js/engine/wordpicker.js";
 import { AdaptiveModel } from "../src/assets/js/engine/adaptive.js";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => {

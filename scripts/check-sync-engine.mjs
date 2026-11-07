@@ -506,7 +506,10 @@ try {
     const prep = timers.find(([, ms]) => ms === 1000);
     chk(!!prep, "a change sets its bytes to be made ready a second later", JSON.stringify(timers.map(([, ms]) => ms)));
     if (prep) prep[0]();
-    await settle();
+    /* Packing is gzip through CompressionStream, which nothing outside the
+       engine can watch; 60 ms was not always enough on a loaded machine
+       (the release check of 7 November 2026), so give it half a second. */
+    await new Promise((r) => realSetTimeout(r, 500));
     let at = requests.length;
     hide();
     const inEvent = requests.slice(at);   // read before anything is awaited

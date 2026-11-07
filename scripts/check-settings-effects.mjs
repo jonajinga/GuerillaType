@@ -29,7 +29,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-settings-effects.mjs
           (npm run settings-effects; needs _site served, an OG_SKIP=1 build is fine) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 

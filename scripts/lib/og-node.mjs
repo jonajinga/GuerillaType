@@ -95,3 +95,21 @@ export function resolve_(src) {
   return resolveSrc(src, loadData);
 }
 export { resolve_ as resolveSrcNode };
+
+/* The model a generator job draws: the card's whole input besides the
+   renderer itself. scripts/lib/og-worker.mjs draws it, and
+   scripts/gen-og-images.mjs hashes it to find a card already drawn
+   (OG_CACHE), so both must build it the same way: here, once. */
+export async function modelFor(job) {
+  if (job.t === "grid") return { layout: "result", variant: "grid", wpm: job.wpm, wpmLabel: job.label, band: job.band };
+  const content = await resolve_(job.src);
+  if (!content) throw new Error(`unresolved src ${job.src}`);
+  return { layout: "content", content };
+}
+
+/* The part of this file that decides a card's pixels, as text: the
+   generator's card cache (OG_CACHE) hashes this rather than the whole
+   file, so a change to how data is found (loadData, modelFor) leaves
+   cached cards valid. Such a change is caught anyway, through the
+   resolved model each card is keyed by. */
+export const RENDERER_SOURCE = [ensureResvg, loadFont, createNodeRenderer].map(String).join("\n");

@@ -220,7 +220,7 @@ if (!B) {
   process.exit(fail ? 1 : 0);
 }
 
-const { chromium } = await import("playwright");
+const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 const errs = [];
 async function newPage(opts = {}) {

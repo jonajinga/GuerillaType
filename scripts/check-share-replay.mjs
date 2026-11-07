@@ -44,7 +44,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 /* Dynamic and guarded, for the same reason check-share-page.mjs does
    it: a verifier's first move is to revert src/ and run this again,

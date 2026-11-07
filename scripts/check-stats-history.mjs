@@ -12,7 +12,7 @@
    Run against a static build: BASE_URL=http://localhost:8765 node
    scripts/check-stats-history.mjs */
 
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

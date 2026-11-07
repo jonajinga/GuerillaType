@@ -14,7 +14,7 @@
    8 of 21 samples.
 
    Usage: node scripts/check-caret-follow.mjs  (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const VH = 700;

@@ -38,7 +38,7 @@
  *   npx serve _site -l 8822 --no-clipboard &
  *   BASE_URL=http://localhost:8822 node scripts/check-game-powerups.mjs
  */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 

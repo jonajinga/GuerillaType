@@ -17,6 +17,11 @@
  *   OG_SKIP=1   skip the whole step (fast local builds, `npm run dev`)
  *   OG_FORCE=1  rebuild even when the PNG is newer than its sources
  *   OG_JOBS=n   pool size (default: os.availableParallelism())
+ *   OG_CACHE=dir  keep every card drawn in <dir> (outside _site), named by
+ *               a hash of all its input, and copy a card from there
+ *               instead of drawing it again. scripts/release-check.mjs
+ *               sets it, so a release that starts from an empty _site
+ *               draws only the cards whose inputs changed.
  *
  * The one committed output is src/assets/img/og-default.png, the
  * site-wide og:image. It is written only when its bytes actually
@@ -29,7 +34,8 @@ import { Worker } from "node:worker_threads";
 import { availableParallelism, cpus } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
-import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync, statSync, rmSync } from "node:fs";
+import { mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync, statSync, rmSync, copyFileSync, renameSync, utimesSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 import { BAND_IDS } from "../lib/og/labels.js";
 
@@ -47,6 +53,7 @@ if (process.env.OG_SKIP === "1") {
 }
 
 const FORCE = process.env.OG_FORCE === "1";
+const CACHE = process.env.OG_CACHE && !FORCE ? resolve(ROOT, process.env.OG_CACHE) : null;
 const POOL = Math.max(1, Math.min(
   Number(process.env.OG_JOBS) || (typeof availableParallelism === "function" ? availableParallelism() : cpus().length),
   16,
@@ -76,12 +83,13 @@ const RENDERER_MTIME = Math.max(
 
 /* ── the job list ────────────────────────────────────────────────── */
 
-const jobs = [];
+let jobs = [];
 let skipped = 0;
 
 function want(out, srcMtime) {
   const full = join(SITE, out);
-  if (!FORCE && mtime(full) > Math.max(srcMtime, RENDERER_MTIME)) { skipped++; return false; }
+  /* With a cache the hash below decides, not the clock. */
+  if (!FORCE && !CACHE && mtime(full) > Math.max(srcMtime, RENDERER_MTIME)) { skipped++; return false; }
   return true;
 }
 
@@ -168,6 +176,78 @@ for (const d of ["quote", "idiom", "parable", "poem", "book", "story", "lesson",
   mkdirSync(join(OG, d), { recursive: true });
 }
 
+/* ── the card cache (OG_CACHE) ───────────────────────────────────────
+   A card is a pure function of its model (scripts/lib/og-node.mjs
+   modelFor: the resolved text, or the grid's wpm and band) and of the
+   renderer: lib/og/, og-worker.mjs, the drawing half of og-node.mjs
+   (RENDERER_SOURCE; its data half is covered by the model), the card
+   fonts and the versions of satori, resvg and yoga. So the hash of exactly those
+   names a card for good, and a card found under its hash is the card
+   this build would draw. Anything else in the renderer's reach would
+   have to join the hash; nothing else is read while drawing (render.js
+   makes no network request and loads no system font). */
+let fromCache = 0;
+const cacheFileFor = new Map();
+if (CACHE) {
+  const h = createHash("sha256");
+  const files = [
+    ...readdirSync(join(ROOT, "lib", "og")).map((f) => join(ROOT, "lib", "og", f)),
+    join(__dirname, "lib", "og-worker.mjs"),
+    ...readdirSync(join(ROOT, "src", "assets", "fonts", "og")).map((f) => join(ROOT, "src", "assets", "fonts", "og", f)),
+  ].sort();
+  for (const f of files) { h.update(f.slice(ROOT.length)); h.update(readFileSync(f)); }
+  const { modelFor, RENDERER_SOURCE } = await import("./lib/og-node.mjs");
+  h.update(RENDERER_SOURCE);
+  for (const pkg of ["satori", "@resvg/resvg-wasm", "yoga-wasm-web"]) {
+    let v = "missing";
+    try { v = JSON.parse(readFileSync(join(ROOT, "node_modules", pkg, "package.json"), "utf8")).version; } catch { /* hashed as missing */ }
+    h.update(`${pkg}@${v}`);
+  }
+  const rendererHash = h.digest("hex");
+  mkdirSync(CACHE, { recursive: true });
+  const now = new Date();
+  const keep = [];
+  for (const job of jobs) {
+    if (job.t === "default") { keep.push(job); continue; }
+    let model;
+    try { model = await modelFor(job); } catch { keep.push(job); continue; } /* the worker reports it */
+    const key = createHash("sha256").update(rendererHash).update("\0").update(JSON.stringify(model)).digest("hex");
+    const file = join(CACHE, key.slice(0, 2), `${key}.png`);
+    if (existsSync(file)) {
+      copyFileSync(file, join(SITE, job.out));
+      try { utimesSync(file, now, now); } catch { /* still a hit */ }
+      fromCache++;
+    } else {
+      cacheFileFor.set(job.out, file);
+      keep.push(job);
+    }
+  }
+  jobs = keep;
+  /* A card no build has asked for in two weeks is dropped, so the store
+     holds about one renderer's worth of cards per live branch. */
+  const old = now.getTime() - 14 * 24 * 3600 * 1000;
+  for (const d of readdirSync(CACHE, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    for (const f of readdirSync(join(CACHE, d.name))) {
+      const p = join(CACHE, d.name, f);
+      if (mtime(p) < old) rmSync(p, { force: true });
+    }
+  }
+}
+
+function keepInCache(out) {
+  const file = cacheFileFor.get(out);
+  if (!file) return;
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    copyFileSync(join(SITE, out), tmp);
+    renameSync(tmp, file);
+  } catch (err) {
+    console.warn(`[og] could not keep ${out} in the cache: ${err.message}`);
+  }
+}
+
 /* ── the pool ────────────────────────────────────────────────────── */
 
 const total = jobs.length;
@@ -200,6 +280,7 @@ await new Promise((resolveAll, rejectAll) => {
       if (msg && msg.ready) { next(); return; }
       done++;
       if (msg && msg.error) { failed++; failures.push(`${msg.out || msg.job}: ${msg.error}`); }
+      else if (msg && msg.out) keepInCache(msg.out);
       if (msg && msg.wroteDefault) console.log(`[og] default card CHANGED — src/assets/img/og-default.png rewritten (${msg.wroteDefault} bytes). Commit it.`);
       if (done % 250 === 0) process.stdout.write(`[og] ${done}/${total}\r`);
       next();
@@ -225,7 +306,7 @@ function dirSize(dir) {
 const { bytes, n } = dirSize(OG);
 const ms = Date.now() - t0;
 console.log(
-  `[og] ${done - failed} rendered, ${skipped} unchanged, ${failed} failed  ` +
+  `[og] ${done - failed} rendered, ${CACHE ? `${fromCache} from cache, ` : ""}${skipped} unchanged, ${failed} failed  ` +
   `(${n} PNGs, ${(bytes / 1048576).toFixed(1)} MB in _site/og)  ${ms} ms, ${poolSize} threads`,
 );
 console.log(

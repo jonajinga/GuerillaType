@@ -14,7 +14,7 @@
      B. With D3 reachable again, Start starts the game on the same page.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-game-d3.mjs */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 let pass = 0, fail = 0;

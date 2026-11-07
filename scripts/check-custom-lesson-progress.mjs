@@ -21,7 +21,7 @@
        untouched.
 
    Usage: node scripts/check-custom-lesson-progress.mjs  (needs _site served on 8765) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 
@@ -179,7 +179,9 @@ chk(card.mastered === "true", "the card is marked mastered", JSON.stringify(card
 chk(/best \d+ wpm/.test(card.text), "…and shows the best run", JSON.stringify(card.text));
 
 await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
-await p.waitForTimeout(800);
+/* Until the trend chart has drawn its panels, not a fixed 800 ms: on a
+   busy machine the chart came later and the check read an empty chart. */
+await p.waitForFunction(() => document.querySelectorAll("#lesson-trends-svg .chart__panel-title").length > 0, null, { timeout: 15000 }).catch(() => {});
 const trends = await p.evaluate(() => {
   const svg = document.getElementById("lesson-trends-svg");
   return [...svg.querySelectorAll(".chart__panel-title")].map((t) => t.textContent);

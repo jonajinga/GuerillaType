@@ -163,7 +163,7 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
 const B = process.env.BASE_URL;
 if (B) {
   console.log("\n## D. In a browser");
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("./lib/gate-browser.mjs");
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
