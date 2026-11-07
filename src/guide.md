@@ -250,7 +250,7 @@ The [library](/library/) holds {{ books.length }} public-domain books to type. E
 
 - **Continue typing** opens the first paragraph you have not typed yet.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
-- **Reset progress** clears your place in that book, and **Reset page** clears one page.
+- **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
 
@@ -260,8 +260,20 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 - **Type** starts a test with exactly that text.
 - **Save** adds it to [your texts](/custom/), so you can type several in a row or come back to one later.
-- An entry you have typed is marked as done; **Reset** clears the mark, and **Reset all** clears every mark on the page.
+- An entry you have typed is marked as done, and one you have read to the end in the reader is marked read. The eraser beside each mark on an entry's page takes that mark off, and **Clear all marks** on a list takes off every typed mark and every read mark on it.
 - **Collections**, on the quotes page, are your own playlists of quotes: type them in sequence, reorder them, or keep a daily warm-up set.
+
+## Reading
+
+Every book, quote, idiom, parable and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
+
+- **Type from here**, beside each paragraph (each stanza of a poem), opens the practice page typing from that paragraph to the end. Restart there begins the text from the top.
+- A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
+- The two letter buttons make the text smaller or larger, and the printer prints the text alone. The size is kept on this device.
+- The reader keeps your place: the paragraph at the top of the window, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it.
+- A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
+
+On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type from here starts from another paragraph. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
 
 ## Tags, presets and favorites
 
@@ -514,6 +526,7 @@ A quote, idiom, parable or poem is marked done on your profile when you type all
 - In the library's lists, an entry you have typed is marked done, with Type again and Reset beside it.
 - A summary at the top of each list shows total completed and offers a "Reset all (N)" affordance when applicable.
 - On book detail pages, a "Reset progress" button next to "Continue typing" deletes all paragraph progress for that book.
+- A text read to its end in the reader is marked read, which is kept apart from typed: clearing one never clears the other, except Clear all marks on a list, which says so and clears both.
 
 All confirmation prompts use the styled modal system (focus-trapped, theme-aware, cancel button auto-focused on destructive actions).
 

@@ -834,16 +834,42 @@ let modelBeforeRun = null;
    or all of it. Only when the page has just opened this text, or moved
    to it: Restart and Repeat on the same text start it from the top. */
 let lastSpotKey = null;
+/* Type from here (the reader, src/read.njk, and Read on this page; the
+   owner's request of 2 November 2026): a spot a person chose, used once
+   by the text whose key it names, ahead of any saved spot, and saved as
+   that text's spot. From the address (&at=) for the text the address
+   opens, or set by Read (typeFromSpot, below) for the text it is
+   switching back to. The early script in typing-shell.njk cuts the
+   address's text at the same spot, so the first paint is this text. */
+let startAt = (() => {
+  const at = parseInt(params.get("at"), 10);
+  if (!(at > 0)) return null;
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") });
+  return key ? { key, at } : null;
+})();
+function dropAtParam() {
+  if (!params.has("at")) return;
+  params.delete("at");
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("at");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+  } catch {}
+}
 function resumeAt(key, full) {
   state._spotKey = key;
+  state._spotFull = full;
   state._spotFullLen = targetLength(full);
   state._resumeFrom = 0;
   if (!key) return full;
   const fresh = key !== lastSpotKey;
   lastSpotKey = key;
-  if (!fresh) return full;
-  const spot = readSpot(key, state._spotFullLen);
+  const chosen = startAt && startAt.key === key ? startAt : null;
+  startAt = null;
+  if (!chosen && !fresh) return full;
+  const spot = chosen ? { offset: chosen.at } : readSpot(key, state._spotFullLen);
   const cut = spot ? sliceTarget(full, spot.offset) : null;
+  if (chosen) dropAtParam();
   if (!cut) return full;
   state._resumeFrom = cut.offset;
   if (Array.isArray(state._pageParaIds) && Array.isArray(state._pageParaEnds) && state._pageParaIds.length === state._pageParaEnds.length) {
@@ -851,7 +877,12 @@ function resumeAt(key, full) {
     state._pageParaEnds = state._pageParaEnds.slice(cut.skip).map((e) => e - cut.offset);
   }
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
-  setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  if (chosen) {
+    saveSpot(key, cut.offset, state._spotFullLen);
+    setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  } else {
+    setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
+  }
   return cut.target;
 }
 
@@ -900,6 +931,7 @@ async function buildText() {
      stops (engine/resume-spot.js). Set below for a book page or
      paragraph and a poem or parable by its id; null for the rest. */
   state._spotKey = null;
+  state._spotFull = null;
   state._spotFullLen = 0;
   state._resumeFrom = 0;
   state._spotSaved = 0;
@@ -1958,6 +1990,12 @@ function handleFinish(result) {
       toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
     });
     return;
+  }
+  /* Where this run stopped in the whole text, for Read (below): the
+     start of the text when it was typed to the end. */
+  {
+    const reached = Number(result.endCursor) || 0;
+    state._afterRunAt = reached >= (Number(result.targetLen) || 0) ? 0 : (state._resumeFrom || 0) + reached;
   }
   /* Where this run stopped, for coming back to it; a run typed to the
      end clears the spot. Before anything that may end here: a run too short to
@@ -4607,6 +4645,8 @@ if (rulesDialog && rulesForm) {
 rulesItem && rulesItem.addEventListener("click", (e) => openRules(moreBtn, e.detail === 0));
 
 async function boot() {
+  /* A new run puts the text back where Read had it (below). */
+  closeRead({ focus: false });
   saveSpotOfRun();
   refreshAssists();
   if (rankedParam) await loadRanked();
@@ -4658,6 +4698,7 @@ async function boot() {
          run (see handleFinish). */
       bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : publicParam(state.bookSlug)) : null,
     });
+    syncReadButton();
   } catch (err) {
     console.error(err);
     hintEl.textContent = "This test did not load. Reload the page to try again.";
@@ -4833,6 +4874,193 @@ window.ttRandomMode = () => {
   window.location.href = "/practice/?" + params.toString();
 };
 
+/* ── Read (the owner's request of 2 November 2026) ─────────────────
+   A library text (a quote, idiom, poem, parable or book page) can be
+   read in place of being typed: Read in the test bar, a toggle button
+   (aria-pressed), shows the text from where the cursor is, and pressing
+   it again types from there. "Type from here" on any paragraph types
+   from that one. reader/practice-read.js draws the reader; it loads on
+   the first press, so a run never waits for it.
+
+   Read is off while a run is going, paused or not: a run measures the
+   time between keys, and reading in the middle of one would either
+   count the reading as typing or need a pause, and a paused test sets
+   no best. So the button says it is unavailable (aria-disabled) from
+   the first key until the run ends; ending it (Esc, End test) keeps the
+   place, and Read then opens there. After a run, pressing Read first
+   sets up the next run from where the last one stopped (the start of
+   the text when it was finished), then shows the text: switching back
+   is then only showing the text again.
+
+   The button is in the HTML, shown only for a text from the library
+   (html[data-read-text]): the head sets that from the address before
+   anything is drawn (partials/practice/early-data.njk), and
+   syncReadButton keeps it right after each new text, so it never
+   appears late and moves nothing. */
+const readBtn = document.getElementById("tt-read-btn");
+const readHost = document.getElementById("tt-read");
+const practicePage = stage.closest(".practice-page");
+let readModule = null;
+let readCtl = null;
+let readOpening = false;
+/* Counts the presses that close Read, so a reader still on its way when
+   Read is pressed again is not drawn after all. */
+let readToken = 0;
+const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
+function readKind() {
+  if (ranked || activeChallenge) return null;
+  if (READ_MODES.has(state.mode)) return state._customMeta && state._customMeta.sourceId ? state.mode : null;
+  if (state.mode === "book" && state.bookSlug && !isCustomBook(state.bookSlug) && state._book) return "book";
+  return null;
+}
+function paintReadBusy() {
+  if (!readBtn) return;
+  const busy = document.body.hasAttribute("data-running");
+  if (busy) readBtn.setAttribute("aria-disabled", "true");
+  else readBtn.removeAttribute("aria-disabled");
+}
+function syncReadButton() {
+  if (!readBtn) return;
+  document.documentElement.toggleAttribute("data-read-text", !!readKind());
+  paintReadBusy();
+}
+if (readBtn) new MutationObserver(paintReadBusy).observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+
+/* Where the cursor is in the whole text: before a run, where the text
+   starts (a saved spot, or the top) plus what has been typed; after
+   one, where it stopped. */
+function cursorSpot() {
+  const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+  const at = stage.dataset.state === "done"
+    ? Number(state._afterRunAt) || 0
+    : (state._resumeFrom || 0) + (Number(engine && engine.cursor) || 0);
+  return { full, at };
+}
+
+/* Set up the next run from a spot: { at } in the text on the page, or
+   for a book { ch, page, at } (a page of a chapter) or { at } in the
+   page or paragraph on the page. Resolves once the text is drawn. */
+async function typeFromSpot(spec) {
+  const kind = readKind();
+  if (!kind) return;
+  const at = Math.max(0, Number(spec.at) || 0);
+  if (kind === "book") {
+    const ch = spec.ch != null ? spec.ch : state.bookCh || 0;
+    if (spec.page != null && (spec.page !== state.bookPage || ch !== state.bookCh)) {
+      await applyAdvance({ kind: "book", ch, page: spec.page });
+    }
+    const key = spotKey({ book: state.bookSlug, ch: state.bookCh, page: state.bookPage, para: state.bookParaId });
+    startAt = at > 0 ? { key, at } : null;
+    /* From the top of the page: the same page, not the saved spot. */
+    if (!(at > 0)) lastSpotKey = key;
+  } else if (kind === "poem" || kind === "parable") {
+    /* A piece picked at random is pinned by its id first, as Next does
+       (applyAdvance), so the next run types the same one and the spot
+       has a text to belong to. */
+    const sid = state._customMeta.sourceId;
+    if (params.get("pid") !== sid) {
+      params.set("pid", sid);
+      const from = params.get("from");
+      try { history.replaceState(null, "", `/practice/?mode=${kind}&pid=${encodeURIComponent(sid)}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+    }
+    const key = spotKey({ kind, id: sid });
+    startAt = at > 0 ? { key, at } : null;
+    if (!(at > 0)) lastSpotKey = key;
+  } else {
+    /* A quote or an idiom is one paragraph: the same text again, from
+       the top, with everything that describes it. */
+    const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+    if (full != null) state._repeatTarget = full;
+  }
+  resultsEl.hidden = true;
+  await boot();
+}
+
+/* Show the reader in the text's place. */
+async function openRead() {
+  const kind = readKind();
+  if (!kind || readCtl || readOpening || !readHost) return;
+  if (document.body.hasAttribute("data-running")) return;
+  readOpening = true;
+  const token = readToken;
+  try {
+    let spot = cursorSpot();
+    if (stage.dataset.state === "done") {
+      await typeFromSpot({ at: spot.at });
+      spot = cursorSpot();
+    }
+    if (!readKind() || token !== readToken) return;
+    if (!readModule) readModule = await import("../reader/practice-read.js");
+    if (token !== readToken) return;
+    const book = state._book;
+    const ctx = {
+      host: readHost,
+      kind,
+      id: kind === "book" ? state.bookSlug : state._customMeta.sourceId,
+      full: spot.full,
+      at: spot.at,
+      meta: state._customMeta ? { ...state._customMeta, title: state._customTitle || state._customMeta.title } : null,
+      onTypeFrom: (spec) => { closeRead({ focus: false }); typeFromSpot(spec).then(focusText); },
+    };
+    if (kind === "book") {
+      ctx.book = {
+        title: book.title, author: book.author,
+        chapters: book.chapters.map((c) => ({ title: c.title, n: chapterSize(c) })),
+        sig: bookSig(book),
+        ch: state.bookCh || 0, page: state.bookPage, paraId: state.bookParaId,
+        load: async (c) => ((await loadBookPart(book, c)) ? book.chapters[c].paragraphs.map((x) => x.text) : null),
+      };
+    }
+    practicePage.setAttribute("data-reading", "");
+    stage.dataset.reading = "true";
+    readHost.hidden = false;
+    readBtn.setAttribute("aria-pressed", "true");
+    if (document.activeElement === inputEl) inputEl.blur();
+    readCtl = await readModule.openRead(ctx);
+    if (!readCtl || token !== readToken) closeRead({ focus: token === readToken });
+  } catch (err) {
+    console.error(err);
+    closeRead({ focus: true });
+    toast("The text could not be shown to read. Check your connection, then press Read again.", "bad");
+  } finally {
+    readOpening = false;
+  }
+}
+/* Put the text back. The run waiting behind the reader is the one from
+   the spot, so this is all switching back takes. */
+function closeRead({ focus } = {}) {
+  if (!readCtl && !(practicePage && practicePage.hasAttribute("data-reading"))) return;
+  if (readCtl) { readCtl.destroy(); readCtl = null; }
+  if (practicePage) practicePage.removeAttribute("data-reading");
+  delete stage.dataset.reading;
+  if (readHost) readHost.hidden = true;
+  if (readBtn) readBtn.setAttribute("aria-pressed", "false");
+  if (focus) focusText();
+}
+function focusText() {
+  if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
+}
+if (readBtn) {
+  readBtn.addEventListener("click", () => {
+    if (readBtn.getAttribute("aria-disabled") === "true") {
+      toast("Read waits until the test ends. End it, and Read opens where you stopped.");
+      return;
+    }
+    if (readCtl || readOpening) { readToken++; closeRead({ focus: true }); }
+    else openRead();
+  });
+}
+/* Escape while reading switches back to the text. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !readCtl) return;
+  if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  readToken++;
+  closeRead({ focus: true });
+}, true);
+
 /* Document-level Escape fallback. The engine's input-capture
    listens for Escape on the inputEl only, so once focus moves away
    (e.g. user clicked Stop, then clicked outside, then tried Esc),
@@ -4842,6 +5070,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!engine) return;
+  /* Reading (above): no run to end. */
+  if (stage.dataset.reading === "true") return;
   /* An Escape inside a dialog or a menu (the phone sheet, More) closes
      that, and nothing else. */
   if (e.target && e.target.closest && e.target.closest("dialog, [role='menu']")) return;

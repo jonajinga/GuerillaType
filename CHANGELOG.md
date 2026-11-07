@@ -30,6 +30,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The word filter also leaves out a few more sexual words that the new English lists turned up.
 - Ranked boards are unchanged: they keep their own frozen copy of the old English 1k, so every stored run still replays.
 
+## Read mode: a reader for the library, Read on the practice page, and read marks (2026-11-02)
+
+- Every book, quote, idiom, parable and poem can be read as well as typed. Read, the open book beside Type this on an item's page and beside Continue typing on a book's page, opens the reader at /read/: the text as plain prose in the reading face and your theme, about 65 characters to a line, with the title and author as headings and a real paragraph for each paragraph (a stanza for each stanza of a poem).
+- Type from here, beside each paragraph, opens the practice page typing from that paragraph: the address carries the spot (&at=), the practice page cuts the text there before its first paint, as it does for a resume spot, and keeps it as the text's spot. Restart begins the text from the top.
+- A book is read a chapter at a time, from the same parts of the book the practice page loads, with a chapter list at the top and Previous chapter and Next chapter at the end.
+- Five text sizes, smaller and larger with the two letter buttons, kept on this device like the typing text's size. Print prints the text alone.
+- The reader keeps your place in each text, the paragraph at the top of the window, and in a book its chapter, and opens there next time. A text read to its end is marked read: an open book with a tick, on its page, in the lists (quotes, idioms, parables, poetry and the library) and on a book's page, apart from the typed tick. Reading never counts as typing, sets no best, earns no XP and counts toward no achievement.
+- The read marks and places are in the profile (profile.reading), in the backup file, and merged between devices like the other progress: the later place, and a read mark from either device. The eraser beside a read mark takes it off, here and on your other devices. Clear all marks on a list now clears the read marks too, and says so; a book's Reset progress leaves the read mark and the place in the reader, and says so.
+- On the practice page, a library text has Read in the bar, a toggle button. Pressed before a run or after one, it shows the text to read in the text's place, from where the cursor is, with that word marked; pressed again (or Escape), typing goes on from that very spot. Type from here in it starts from another paragraph, on another page of a book if need be. Read is unavailable while a run is going, paused or not, so a run's time is only typing; ending the run keeps the place, and Read opens there. The button is drawn with the page, so nothing moves when it appears, and the bar and the title stay put when it is pressed.
+- The guide has a Reading section.
+
 ## 231 background pictures, a new one after each run if you like, and fifteen more key sounds (2026-11-02)
 
 - Settings, Look, Background has 169 more pictures, 231 in all, from five museums: the National Gallery of Art in Washington, Statens Museum for Kunst in Copenhagen and the Rijksmuseum join the Cleveland Museum of Art and the Met. Every one is a public-domain work the museum releases without restriction, from Monet's Japanese Footbridge and Van Gogh's Green Wheat Fields to Turner's Approach to Venice, Hokusai's Lake Suwa and Danish skies by Købke and Eckersberg.

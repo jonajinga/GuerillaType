@@ -115,6 +115,8 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
      that holds them still carries them anywhere, because applying one
      is a choice made on that device. */
   "fontSize", "maxLineWidth",
+  /* The reader's text size (reader/reader.js), for the same reason. */
+  "readerSize",
   /* The on-screen keyboard's size, for the same reason: chosen for
      this screen (plans/parity.md, section 1). */
   "keyboardSize"];
@@ -426,6 +428,8 @@ export function toBlob(profile, deviceId, nowIso) {
     bookProgress: obj(p.bookProgress),
     corpusProgress: obj(p.corpusProgress),
     resume: obj(p.resume),
+    /* What was read, apart from what was typed (engine/reading.js). */
+    reading: obj(p.reading),
     gameStats: obj(p.gameStats),
 
     collections: arr(p.collections),
@@ -660,6 +664,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   let corpus = dropResetCorpus(obj(L.corpusProgress), resets);
   let books = dropResetBooks(obj(L.bookProgress), resets);
   let resume = obj(L.resume);
+  let reading = dropResetReading(obj(L.reading), resets);
   let games = obj(L.gameStats);
   let createdAt = str(L.createdAt), version = num(L.version);
   for (const r of remotes) {
@@ -675,6 +680,7 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
     corpus = mergeCorpus(corpus, dropResetCorpus(obj(r.corpusProgress), resets));
     books = mergeBooks(books, dropResetBooks(obj(r.bookProgress), resets));
     resume = mergeResume(resume, obj(r.resume));
+    reading = mergeReading(reading, dropResetReading(obj(r.reading), resets));
     games = mergeGameStats(games, obj(r.gameStats));
     if (str(r.createdAt) && (!createdAt || str(r.createdAt) < createdAt)) createdAt = str(r.createdAt);
     version = max(version, r.version);
@@ -692,6 +698,9 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.corpusProgress = dropResetCorpus(corpus, resets);
   P.bookProgress = dropResetBooks(books, resets);
   P.resume = dropResetResume(resume, resets);
+  /* Optional, like the social-lite fields below: a profile that has
+     read nothing has no `reading`, folded or not. */
+  if (Object.keys(reading).length) P.reading = reading; else delete P.reading;
   P.gameStats = games;
   // The account is as old as its oldest device.
   if (createdAt) P.createdAt = createdAt;
@@ -872,6 +881,55 @@ function dropResetResume(map, resets) {
     if (book && resetCovers(resets, e.at, "book:" + book)) continue;
     if (kind && resetCovers(resets, e.at, "corpus:" + kind[1], "corpus:" + kind[1] + ":" + kind[2])) continue;
     out[k] = e;
+  }
+  return out;
+}
+
+/* What was read (engine/reading.js): per text, { at, ch, para, sig,
+   done }. The place comes from the record saved last (rule 4, last
+   writer, for one record); the read mark is the later of the two, so a
+   text read to its end on either device is read on both (rule 3, a
+   union). `done` is never later than `at`, and the merged record keeps
+   that. A reset ("read:<kind>" or "read:<kind>:<id>") is applied to
+   each side before the fold, as for the typed marks: a record whose
+   place is from before it goes whole, and a read mark from before it
+   goes on its own. Every field is checked, so a damaged blob cannot put
+   anything else into a profile. */
+const cleanReading = (r) => {
+  if (!r || typeof r !== "object" || !str(r.at) || Number.isNaN(Date.parse(r.at))) return null;
+  const out = { at: r.at };
+  if (Number.isInteger(r.ch) && r.ch >= 0) out.ch = r.ch;
+  if (Number.isInteger(r.para) && r.para >= 0) out.para = r.para;
+  if (str(r.sig) && r.sig.length <= 16) out.sig = r.sig;
+  if (str(r.done) && !Number.isNaN(Date.parse(r.done)) && r.done <= r.at) out.done = r.done;
+  return out;
+};
+const READ_KEY = /^(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}$/;
+function mergeReading(a, b) {
+  const out = {};
+  for (const k of keysOf(a, b)) {
+    const x = cleanReading(a[k]), y = cleanReading(b[k]);
+    const place = laterRecord(x, y);
+    if (!place) continue;
+    const rec = { ...place };
+    delete rec.done;
+    const done = laterStr(x && x.done, y && y.done);
+    if (done) rec.done = done;
+    out[k] = rec;
+  }
+  return out;
+}
+function dropResetReading(map, resets) {
+  const out = {};
+  for (const k of Object.keys(map)) {
+    if (!READ_KEY.test(k)) continue;
+    const r = cleanReading(map[k]);
+    if (!r) continue;
+    const kind = k.slice(0, k.indexOf(":"));
+    const paths = ["read:" + kind, "read:" + k];
+    if (resetCovers(resets, r.at, ...paths)) continue;
+    if (r.done && resetCovers(resets, r.done, ...paths)) delete r.done;
+    out[k] = r;
   }
   return out;
 }
