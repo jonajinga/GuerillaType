@@ -28,7 +28,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import os from "node:os";
-import map, { retired, kept } from "./lib/standard-ebooks-map.mjs";
+import map, { retired, kept, excluded } from "./lib/standard-ebooks-map.mjs";
 import { auditBook, bookWords, wordHash } from "./import-standard-ebooks.mjs";
 
 let pass = 0, fail = 0;
@@ -74,6 +74,9 @@ const noRedirect = Object.entries(retired).filter(([from, to]) => !redirects.inc
 chk(noRedirect.length === 0, "and their old addresses lead to the books that took their place", noRedirect.map(([f]) => f).join(", "));
 const keptWrong = kept.filter((s) => { const b = read(s); return !b || (b.source && b.source.name === "Standard Ebooks"); });
 chk(keptWrong.length === 0, `the ${kept.length} books Standard Ebooks does not have stay Project Gutenberg texts`, keptWrong.join(", "));
+const inMap = new Set(Object.values(map).map((m) => m.se));
+const both = Object.keys(excluded || {}).filter((id) => inMap.has(id));
+chk(both.length === 0, `the ${Object.keys(excluded || {}).length} books left out are not in the map, each with its reason`, both.join(", "));
 const all = fs.readdirSync(BOOKS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
 const unaccounted = all.filter((s) => !map[s] && !kept.includes(s));
 chk(unaccounted.length === 0, `every book in the library is accounted for (${all.length})`, unaccounted.join(", "));

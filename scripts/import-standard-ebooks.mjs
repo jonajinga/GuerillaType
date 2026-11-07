@@ -115,10 +115,10 @@ const LIGATURES = { "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": 
 export function typeable(s) {
   return String(s)
     // Invisible joiners Standard Ebooks sets around dashes and ellipses,
-    // the hair space between nested quotes and before an ellipsis, and
-    // direction marks: none has a key, and a hair space typed as a space
-    // would put a gap where the book has none.
-    .replace(/[⁠​‌‍﻿­ ‎‏]/g, "")
+    // the hair space between nested quotes and before an ellipsis,
+    // direction marks and invisible maths operators: none has a key, and
+    // a hair space typed as a space would put a gap where the book has none.
+    .replace(/[⁠​‌‍﻿­ ‎‏⁡-⁤]/g, "")
     // The no-break space after "Mr." and every other wide space.
     .replace(/[  -   　]/g, " ")
     // Dashes: the two- and three-em dashes stand for a name left out
@@ -131,21 +131,27 @@ export function typeable(s) {
     .replace(/[‘’‚‛′ʼ]/g, "'")
     // Guillemets as quotes, with the space French sets inside them.
     .replace(/«\s?/g, "\"").replace(/\s?»/g, "\"")
+    .replace(/‹\s?/g, "'").replace(/\s?›/g, "'")
     .replace(/…/g, "...")
     // A vertical ellipsis marks lines left out of a quoted poem.
     .replace(/⋮/g, "...")
     .replace(/[ﬀ-ﬆ]/g, (c) => LIGATURES[c] || c)
     // Fractions, as ingest-books.mjs maps them: "1 3/8", never "13/8".
-    .replace(/(\d)\s*([¼-¾⅐-⅞])/g, "$1 $2")
-    .replace(/[¼-¾⅐-⅞]/g, (f) => f.normalize("NFKC"))
+    .replace(/(\d)\s*([¼-¾⅐-⅟])/g, "$1 $2")
+    .replace(/[¼-¾⅐-⅟]/g, (f) => f.normalize("NFKC"))
     // Superscript and subscript figures ("H₂O", "10⁸") as plain ones.
     .replace(/[²³¹⁰-₟]/g, (c) => c.normalize("NFKC"))
     .replace(/⁄/g, "/")
     // Marks with a plain form a keyboard has: times (also the crosses of
     // a school report in The Way of All Flesh, with its noughts),
-    // division, care of, a full-width pound.
-    .replace(/×/g, "x").replace(/○/g, "o").replace(/÷/g, "/")
+    // division, care of, a full-width pound, a ratio's colon (Plato's
+    // "gymnastic : cookery"), an arrow in a chemical formula.
+    .replace(/[×✕]/g, "x").replace(/○/g, "o").replace(/÷/g, "/")
     .replace(/℅/g, "c/o").replace(/￡/g, "£")
+    .replace(/∶/g, ":").replace(/⟶/g, "-->")
+    // The Avenger's transcription sets the long s as an integral sign
+    // ("hi∫ arrival"): it is an s.
+    .replace(/∫/g, "s")
     // Accents off Latin letters; other scripts (Greek, Hebrew) keep
     // their letters, which the typing page allows.
     .replace(/[ÆæŒœßØøŁłĐđÞþÐðı]/g, (c) => FOLD[c])
@@ -164,7 +170,8 @@ const BR = "\u0001";
 function inline(n, opts = {}) {
   if (n.text != null) return n.text;
   if (n.name === "br") return BR;
-  if (n.name === "img" || n.name === "hr") return "";
+  // A figure is a picture (a score, a map); its caption goes with it.
+  if (n.name === "img" || n.name === "hr" || n.name === "figure") return "";
   if (hasType(n, /noteref/)) return "";
   if (/^h[1-6]$/.test(n.name) && opts.skipHeads) return "";
   let s = (n.children || []).map((c) => inline(c, opts)).join("");
@@ -223,21 +230,44 @@ const inVerse = (n) => { for (let p = n; p; p = p.parent) if (isVerse(p)) return
    a <div> with a heading ("Strophe 1") and then the stanza, and each block
    starts a line of its own. */
 const BLOCKS = new Set(["p", "div", "header", "footer", "blockquote", "section", "article", "ol", "ul", "li", "table", "tbody", "tr", "td"]);
+function blockSegments(el) {
+  const kids = el.children || [];
+  if (!kids.some((c) => isEl(c) && BLOCKS.has(c.name))) return [lines(inline(el))];
+  /* Words set between the blocks (a stage direction before a song) are a
+     segment of their own, in their place. */
+  const out = [];
+  let run = [];
+  const flush = () => { if (run.length) { const ls = lines(run.map((n) => inline(n)).join("")); if (ls.length) out.push(ls); run = []; } };
+  for (const c of kids) {
+    if (isEl(c) && BLOCKS.has(c.name)) { flush(); out.push(...blockSegments(c)); }
+    else run.push(c);
+  }
+  flush();
+  return out;
+}
 function blockLines(el) {
-  const kids = (el.children || []).filter((c) => isEl(c) && BLOCKS.has(c.name));
-  if (!kids.length) return lines(inline(el));
-  return kids.flatMap(blockLines);
+  return blockSegments(el).flat();
 }
 
 /* One drama row: a persona cell (or an empty one) and the speech. A
    persona cell can name several speakers, one per line; when it spans as
    many rows as it names speakers, those rows are their lines spoken
    together, in order. */
+/* The cell that names who speaks: marked as a persona, or, in a row of
+   two or more cells, a first cell that holds marked names ("<b>Ancient</b>
+   and <b>Dame</b> together"). The word check passes over it too. */
+function isPersonaCell(td) {
+  if (!td || !(td.name === "td" || td.name === "th")) return false;
+  if (hasType(td, /^z3998:persona$/)) return true;
+  const tds = ((td.parent && td.parent.children) || []).filter((c) => c.name === "td" || c.name === "th");
+  return tds.length >= 2 && tds[0] === td && !!find(td, (e) => hasType(e, /^z3998:persona$/));
+}
+
 function dramaRow(tr, carry) {
   const tds = (tr.children || []).filter((c) => c.name === "td" || c.name === "th");
   if (!tds.length) return [];
   let who = "";
-  const personaTd = tds.find((td) => hasType(td, /persona/));
+  const personaTd = tds.find(isPersonaCell);
   if (personaTd) {
     const names = lines(inline(personaTd)).map((n) => n.toUpperCase());
     const span = parseInt(personaTd.attrs.rowspan || "1", 10);
@@ -255,7 +285,7 @@ function dramaRow(tr, carry) {
     const ls = blockLines(speech);
     return ls.length ? cutVerse(ls, prefix) : [];
   }
-  const paras = (blocks.length ? blocks : [speech]).flatMap((b) => (BLOCKS.has(b.name) && (b.children || []).some((c) => isEl(c) && BLOCKS.has(c.name)) ? blockLines(b) : [lines(inline(b)).join(" ")])).filter(Boolean);
+  const paras = blockSegments(speech).map((ls) => ls.join(" ")).filter(Boolean);
   if (!paras.length) return [];
   paras[0] = prefix + paras[0];
   return paras.flatMap(cutProse);
@@ -362,15 +392,54 @@ function readSource(dir, only) {
   const manifest = Object.fromEntries(findAll(opf, (e) => e.name === "item").map((i) => [i.attrs.id, i.attrs.href]));
   const spine = findAll(opf, (e) => e.name === "itemref").map((r) => manifest[r.attrs.idref]).filter(Boolean).map((h) => h.replace(/^text\//, ""));
   const docs = new Map();
-  const bodyFiles = new Set();
   for (const f of spine) {
     const file = path.join(epub, "text", f);
     if (!fs.existsSync(file)) continue;
-    const body = find(parseXml(fs.readFileSync(file, "utf8")), (e) => e.name === "body");
-    docs.set(f, body);
-    if (hasType(body, /^bodymatter$/)) bodyFiles.add(f);
+    docs.set(f, find(parseXml(fs.readFileSync(file, "utf8")), (e) => e.name === "body"));
   }
-  const toc = tocEntries(parseXml(fs.readFileSync(path.join(epub, "toc.xhtml"), "utf8")), bodyFiles, only);
+  /* The body starts at the file the table of contents' landmarks call
+     "bodymatter" (else the first file whose <body> says so) and runs to
+     the back matter. A file's own type is not enough between them: in a
+     book of parts Standard Ebooks marks a chapter's file by its place in
+     the part, so The Protestant Ethic's chapters say "frontmatter" though
+     they follow Part I. */
+  const tocDoc = parseXml(fs.readFileSync(path.join(epub, "toc.xhtml"), "utf8"));
+  const landmarks = find(tocDoc, (e) => e.name === "nav" && hasType(e, /^landmarks$/));
+  const startA = landmarks && find(landmarks, (e) => e.name === "a" && hasType(e, /^bodymatter$/));
+  const startFile = startA ? splitHref(startA.attrs.href || "").file : null;
+  const bodyFiles = new Set();
+  const typed = (f, t) => docs.get(f) && hasType(docs.get(f), t);
+  const start = startFile && spine.includes(startFile) ? spine.indexOf(startFile) : spine.findIndex((f) => typed(f, /^bodymatter$/));
+  /* The back matter proper: the files the landmarks name as back matter,
+     and the colophon, Uncopyright, endnotes and the like. The body ends
+     before the first of them. A file marked back matter before that (an
+     afterword between Lavengro's two books) is not the text either. */
+  const backA = landmarks ? findAll(landmarks, (e) => e.name === "a" && hasType(e, /^backmatter$/)).map((a) => splitHref(a.attrs.href || "").file) : [];
+  const BACK_FILE = /^(endnotes|colophon|uncopyright|loi|glossary|bibliography|index)(-\d+)?\.xhtml$/;
+  let end = spine.length - 1;
+  if (start >= 0) for (let i = start + 1; i < spine.length; i++) if (backA.includes(spine[i]) || BACK_FILE.test(spine[i])) { end = i - 1; break; }
+  if (start >= 0) {
+    /* Between them, a file marked front matter that is a preface, a
+       foreword, an introduction, an epigraph or the like is left out
+       (The Romany Rye's foreword); one marked front matter that is a
+       chapter (The Protestant Ethic's, marked by their place in a part)
+       is the text, and so is a file marked neither (Synge's plays). */
+    const NOT_TEXT = /^(preface|foreword|introduction|epigraph|dedication|acknowledgments|halftitlepage|titlepage|imprint|toc|loi|z3998:publisher-note|z3998:editorial-note|z3998:translator-note)$/;
+    for (let i = start; i <= end; i++) {
+      const f = spine[i];
+      if (!docs.get(f) || typed(f, /^backmatter$/)) continue;
+      if (typed(f, /^frontmatter$/)) {
+        const sec = find(docs.get(f), (e) => /^(section|article|nav)$/.test(e.name));
+        if (!sec || hasType(sec, NOT_TEXT)) continue;
+      }
+      bodyFiles.add(f);
+    }
+  } else {
+    /* A book with no body marked at all (Shaw's Short Plays): every file
+       that is not marked front or back matter. */
+    for (const f of spine) if (docs.get(f) && !typed(f, /^(frontmatter|backmatter)$/)) bodyFiles.add(f);
+  }
+  const toc = tocEntries(tocDoc, bodyFiles, only);
   /* The roots to read, in reading order: every body file; or, for a work
      taken out of a collection, the picked elements and every file that a
      table of contents entry under them points to (a part's chapters are
@@ -448,7 +517,7 @@ export function importBook(dir, { slug, only, title, author } = {}) {
     if (name === "hr" || name === "img" || name === "figure" || name === "aside" && hasType(n, /note/)) return;
     if (name === "table") {
       const rows = findAll(n, (e) => e.name === "tr");
-      const drama = rows.some((tr) => (tr.children || []).some((td) => hasType(td, /persona/)));
+      const drama = rows.some((tr) => (tr.children || []).some(isPersonaCell));
       // A table's caption ("Note on the regulation of my household expenses") is its first line.
       const caption = (n.children || []).find((c) => c.name === "caption");
       if (caption) push(lines(inline(caption)).join(" "));
@@ -458,7 +527,9 @@ export function importBook(dir, { slug, only, title, author } = {}) {
       }
       return;
     }
-    if (name === "p" || name === "dt" || name === "dd" || (name === "li" && !(n.children || []).some((c) => isEl(c) && /^(p|ol|ul|blockquote|table)$/.test(c.name)))) {
+    // A list item or a definition is a paragraph, unless it holds blocks of
+    // its own (a dictionary entry with a dialogue in it), which are read as blocks.
+    if (name === "p" || (/^(li|dt|dd)$/.test(name) && !(n.children || []).some((c) => isEl(c) && /^(p|div|ol|ul|dl|blockquote|table|section|figure)$/.test(c.name)))) {
       const ls = lines(inline(n));
       if (!ls.length) return;
       if (inVerse(n) || ls.length > 1 && (n.children || []).some((c) => c.name === "span")) push(...cutVerse(ls));
@@ -526,7 +597,9 @@ export function importBook(dir, { slug, only, title, author } = {}) {
    are walked against it. A run of words in one and not the other is
    counted; anything over a few words is a real loss or gain. */
 
-const INLINE = new Set(["span", "i", "em", "b", "strong", "abbr", "a", "sup", "sub", "small", "cite", "code", "q", "var", "time", "u", "s", "mark", "dfn", "bdi", "bdo", "data", "kbd", "samp"]);
+const INLINE = new Set(["span", "i", "em", "b", "strong", "abbr", "a", "sup", "sub", "small", "cite", "code", "q", "var", "time", "u", "s", "mark", "dfn", "bdi", "bdo", "data", "kbd", "samp",
+  // MathML, set inline in a sentence (Babbage's "a·10⁵⁰ + b").
+  "math", "mi", "mn", "mo", "ms", "mtext", "mrow", "msup", "msub", "msubsup", "mfrac", "msqrt", "mroot", "mover", "munder", "munderover", "mfenced", "mspace", "mstyle", "semantics", "annotation"]);
 
 export const wordsOf = (s) => typeable(s).toLowerCase().match(/[a-z0-9]+/g) || [];
 
@@ -537,7 +610,7 @@ function sourceWords(dir, only) {
     if (n.text != null) { out.push(n.text); return; }
     if (/^h[1-6]$/.test(n.name) || n.name === "hgroup" || n.name === "figure" || n.name === "img" || hasType(n, /noteref/)) return;
     if (n.name === "aside" && hasType(n, /note/)) return;
-    if ((n.name === "td" || n.name === "th") && hasType(n, /persona/)) { out.push(" "); return; }
+    if (isPersonaCell(n)) { out.push(" "); return; }
     for (const c of n.children || []) walk(c);
     // A word may end inside an inline element ("un<i>moral</i>"), so only
     // blocks and line breaks part words.

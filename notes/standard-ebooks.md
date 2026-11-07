@@ -57,6 +57,37 @@ The library has 274 books. 28 Standard Ebooks does not have stay Project Gutenbe
 
 **Gates passed:** standard-ebooks (new), book-reader, book-chapters, book-drafts, resume-spot, read-mode, typeable-census, search, content-style, voice, offline, css-split, and on the full build og-images, og-meta, og-render and item-pages.
 
+## Phase 2, step 1 done: a build that holds every book
+
+Started on the owner's word of 7 November 2026 ("everything as soon as possible, all of Standard Ebooks"). Done and gated before any new book came in (commits a901574 and 27eeb50):
+
+- **Outlines in the build.** `src/_data/books.js` keeps each book's outline (chapter titles, paragraph counts, page starts) and the first chapter's opening pages, read one file at a time; the full text is read only by `scripts/lib/book-parts.mjs`, which writes the parts.
+- **No whole files, bigger parts.** The site no longer ships `/data/books/<slug>.json`; the book page, the practice page, the reader and the share card read the outline and the part that holds a chapter. Parts are 256 KB (were 64 KB). On the 274 books of phase 1 the full build fell from 11,191 files to 8,768, link-preview cards included.
+- **The list a hundred to a page**, /library/, /library/page/2/ and on, with search and the filters reading every book from /data/library.json.
+- **Year and genre by one rule** (`scripts/lib/book-facts.mjs`): the curated row in `bookMeta.js`, else the edition's colophon ("was written circa 441 BCE") and Standard Ebooks' `schema:genre`. New genres to filter by: science fiction, fantasy, short stories, poetry, nonfiction, lives and memoirs, travel.
+- **A fix to phase 1:** the share card for a book page still cut six paragraphs to a page, so a card could show another page than the one typed. `lib/og/resolve.js` now cuts by length, and og-render holds its copy of the rule to the practice page's for every chapter of every book.
+- **Measuring the build on a shared machine.** The full build took 420 seconds alone, and 2,481 seconds by the clock while other sessions built on the same four processors (load 30). The gate now prints the build's processor time and the load beside the clock, since Cloudflare's build runs alone.
+
+## Phase 2, step 2 done: every Standard Ebooks book
+
+**Fetched politely.** All 1,541 repositories were cloned from GitHub one at a time, two seconds apart, shallow, blobless and sparse (the text only): 1.9 GB, deleted once the import checked out. Nothing came from their website's book addresses or patron feeds. One repository was not at the name its address gives (Grimmelshausen's Simplicissimus, 404).
+
+**Imported and checked.** 1,552 books from Standard Ebooks are in the library: the 246 of phase 1 and 1,306 new ones, under slugs from their addresses (`the-red-house-mystery`; the author's surname added where two share a title, `short-fiction-chekhov`). The collections we took one work from are in whole as well (`short-fiction-melville`, `dialogues-plato`). Every book passed the word check: 155,046,830 words of source, 13 not in the books. Two are left out, each with its reason in `scripts/lib/standard-ebooks-map.mjs` (`excluded`): the Tractatus, written in logical notation a keyboard cannot type, and the Simplicissimus, not found. With the 28 Gutenberg books, the library has 1,580 books, 1,560 of them on the site (the 20 drafts stay held back).
+
+**What the import learned on the way**, each found by the word check or by comparing each book with Standard Ebooks' own word count:
+- the body of a book is found from the table of contents' landmarks, not each file's own mark: The Protestant Ethic's chapters are marked front matter because they sit inside parts, Shaw's Short Plays mark nothing, and Lavengro has an afterword marked back matter between its two books (the first rule lost The Romany Rye, half the book, on both sides of the check at once, which is why the word count against theirs was added);
+- a dictionary entry or list item that holds a dialogue is read as blocks (The Devil's Dictionary);
+- a speech with a stage direction before a song keeps both (June Moon, The Hairy Ape, The Playboy of the Western World);
+- a speaker cell may be unmarked but hold marked names ("Ancient and Dame together", in the Noh plays);
+- "persona" is matched as Standard Ebooks' exact term, not as part of "personal-name", which had made a table of clues in The Prisoner in the Opal read as a play;
+- a picture's caption goes with the picture (The Beggar's Opera's tunes are printed scores);
+- MathML is read inline (Babbage);
+- more symbols typed as their plain forms (a ratio's colon, the multiplication cross, ⅟, an arrow, single guillemets, invisible maths operators, and The Avenger's long s set as an integral sign), and 26 content symbols pinned in the typeable census, each read in its book (an apothecary's ℞, Pepys's ✓, Spanish ¿, a Sanskrit verse's dandas, the signs of Topsy-Turvy).
+
+Two phase-1 books changed with these rules: King Lear (a letter's signature now joins its letter, one paragraph fewer) and Joan of Arc (its source block only). King Lear's typed marks will be cleared once, by the existing rule.
+
+Books whose text is well under Standard Ebooks' own count were read and are right: their editions carry long front or back matter we leave out, as the readiness rules allow (Shaw's prefaces, the commentary in The Art of War and the Tao Te Ching, the answers at the back of A Tangled Tale).
+
 ## Phase 2, the plan: the other 1,302 books
 
 Held until the coordinator says to start. Everything here was measured or sourced in the sections above; the order matters, because the build has to change before the books arrive.

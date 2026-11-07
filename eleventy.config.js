@@ -305,7 +305,7 @@ export default function (eleventyConfig) {
         filter: (from) => !(from.startsWith(bookFile) && from.endsWith(".json")),
       });
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
-      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)), null, 2));
+      fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
       /* Whole book files an earlier build copied. */
       for (const f of fs.existsSync(path.join(dest, "books")) ? fs.readdirSync(path.join(dest, "books")) : []) {
         if (f.endsWith(".json")) fs.rmSync(path.join(dest, "books", f), { force: true });
