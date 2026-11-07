@@ -3,15 +3,20 @@
    of plans/parity.md, section 10, do what Settings says they do.
 
    Without a browser (always):
-     - the sound list: at least twenty themes made in the browser and
-       at least three recorded sets, ids unique, every recorded set's
-       file on disk, its credit complete, its licence CC0 or CC BY and
-       its fallback a theme made in the browser; every file in
-       src/assets/sounds/ belongs to a set; the recorded files together
-       well under 1 MB;
-     - the pictures: about sixty, each with a kind, a museum and a tone,
-       a wide and a tall AVIF, one JPEG and a thumbnail of a few KB, all
-       on disk and within budget, and nothing else in the folder;
+     - the sound list: at least twenty-eight themes made in the browser
+       and at least eleven recorded sets, ids unique, every recorded
+       set's file on disk, its credit complete (with the site it came
+       from), its licence CC0 or CC BY and its fallback a theme made in
+       the browser; every file in src/assets/sounds/ belongs to a set;
+       the recorded files together well under 1 MB;
+     - the pictures: over two hundred, each with a kind, a museum and a
+       tone, a wide and a tall AVIF, one JPEG and a thumbnail of a few
+       KB, all on disk and within budget, and nothing else in the
+       folder; a picture from the Met, the National Gallery of Art,
+       Statens Museum for Kunst or the Rijksmuseum names its own image
+       file on that museum's image server;
+     - a random picture after each run: the sets it offers, each one's
+       pictures, and a pick that never repeats the picture showing;
      - every recorded file and every picture is credited in
        THIRD-PARTY-NOTICES.md, with its source page;
      - contrast, worked out with this file's own arithmetic (a copy, so
@@ -28,6 +33,9 @@
    With BASE_URL (a built site served locally):
      - every made-in-the-browser theme plays after a gesture without an
        error, and no two make the same sound (with Math.random pinned);
+     - every sound, made or recorded, is about as loud as the rest
+       (rendered offline, its first 100 ms), and Settings has a Play a
+       sample button that plays whichever sound is chosen;
      - a recorded set is fetched only when chosen, from this site, once;
        it decodes, and each key plays one cut that starts at its sound;
        when the file cannot be had, the fallback plays, the file is not
@@ -47,6 +55,12 @@
        keys move, Enter and Space choose, a focused card shows its
        title and artist; the filters and the search narrow it; a choice
        made through the select moves the mark;
+     - the picker draws all its cards quickly, and a credit names each
+       museum and its terms;
+     - a random picture after each run: off, a run changes nothing; on,
+       each run puts on a different picture from the chosen set (dark
+       pictures, one kind, any picture over None), saved as the choice,
+       with the dimming and blur kept and one picture file fetched;
      - None: data-backdrop-dim="0", the layer at opacity 0, no color
        moved, a halo on the typing text (none on fields and filled
        buttons, none in high contrast mode, none under Medium), and a
@@ -74,8 +88,8 @@ const notices = fs.readFileSync(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8
 console.log("sounds");
 const synth = S.SOUND_THEMES.filter((t) => t.kind === "synth");
 const recorded = S.SOUND_THEMES.filter((t) => t.kind === "recorded");
-chk(synth.length >= 20, `at least 20 themes made in the browser (${synth.length})`);
-chk(recorded.length >= 3, `at least 3 recorded sets (${recorded.length})`);
+chk(synth.length >= 28, `at least 28 themes made in the browser (${synth.length})`);
+chk(recorded.length >= 11, `at least 11 recorded sets (${recorded.length})`);
 chk(new Set(S.SOUND_THEMES.map((t) => t.id)).size === S.SOUND_THEMES.length, "sound theme ids are unique");
 chk(S.SOUND_THEMES.every((t) => ["off", "synth", "recorded"].includes(t.kind)), "every theme says what kind it is");
 const soundDir = path.join(ROOT, "src/assets/sounds");
@@ -90,7 +104,7 @@ for (const t of recorded) {
   chk(/-\d+\.mp3$/.test(rel), `${t.id}: the file name carries a version number`, rel);
   chk(Array.isArray(t.clips) && t.clips.length >= 4 && t.clips.every(([a, d]) => a >= 0 && d > 0.03 && d <= 0.2), `${t.id}: at least four cuts, each 30 to 200 ms`);
   const c = t.credit || {};
-  chk(!!(c.by && c.title && /^https:\/\//.test(c.url) && /^https:\/\/creativecommons\.org\//.test(c.licenseUrl)), `${t.id}: credit names author, title, source and licence link`);
+  chk(!!(c.by && c.site && c.title && /^https:\/\//.test(c.url) && /^https:\/\/creativecommons\.org\//.test(c.licenseUrl)), `${t.id}: credit names author, site, title, source and licence link`);
   chk(c.license === "CC0" || /^CC BY \d\.\d$/.test(c.license), `${t.id}: licence is CC0 or CC BY (${c.license})`);
   chk(synth.some((s) => s.id === t.fallback), `${t.id}: falls back to a theme made in the browser (${t.fallback})`);
   chk(notices.includes("`" + rel + "`") && notices.includes(c.url) && notices.includes(c.by), `${t.id}: THIRD-PARTY-NOTICES.md lists ${rel} with its source and author`);
@@ -101,13 +115,16 @@ chk(soundBytes > 0 && soundBytes < 300 * 1024, `the recorded files total well un
 /* ---------------- pictures, without a browser ---------------- */
 console.log("background pictures");
 const N = B.BACKGROUNDS.length;
-chk(N >= 50 && N <= 80, `about sixty pictures (${N})`);
+chk(N >= 200 && N <= 320, `over two hundred pictures (${N})`);
 chk(new Set(B.BACKGROUNDS.map((b) => b.id)).size === N, "picture ids are unique");
 const groupIds = new Set(B.BACKGROUND_GROUPS.map((g) => g.id));
 const badRows = B.BACKGROUNDS.filter((b) => !groupIds.has(b.group) || !(b.source in B.SOURCES) || !["light", "dark"].includes(b.tone)
   || !/^[a-z0-9-]+$/.test(b.id) || !(b.v >= 1) || !Array.isArray(b.trim) || b.trim.length !== 4 || !Array.isArray(b.focus)
-  || (b.source === "met" && !/^https:\/\/images\.metmuseum\.org\//.test(b.img || "")) || (b.source === "met" && !/^\d+$/.test(b.ref)));
-chk(badRows.length === 0, "every picture has a kind, a museum, a tone, a version, a trim and a focus (and a Met picture its Open Access file)", badRows.map((b) => b.id).join(" "));
+  || (b.source === "met" && !/^https:\/\/images\.metmuseum\.org\//.test(b.img || "")) || (b.source === "met" && !/^\d+$/.test(b.ref))
+  || (b.source === "nga" && (!/^https:\/\/api\.nga\.gov\/iiif\/[0-9a-f-]{36}\/full\//.test(b.img || "") || !/^\d+$/.test(b.ref)))
+  || (b.source === "smk" && (!/^https:\/\/iip\.smk\.dk\/iiif\/jp2\//.test(b.img || "") || !/^[A-Za-z0-9-]+$/.test(b.ref)))
+  || (b.source === "rijks" && (!/^https:\/\/iiif\.micr\.io\/[A-Za-z0-9]+\/full\//.test(b.img || "") || !/^[A-Z]+(-[A-Z0-9]+)+$/.test(b.ref))));
+chk(badRows.length === 0, "every picture has a kind, a museum, a tone, a version, a trim and a focus (and a picture from the Met, the National Gallery, SMK or the Rijksmuseum its museum's image file)", badRows.map((b) => b.id).join(" "));
 const perGroup = B.BACKGROUND_GROUPS.map((g) => [g.id, B.BACKGROUNDS.filter((b) => b.group === g.id).length]);
 chk(perGroup.every(([, n]) => n >= 4), "every kind holds at least four pictures", perGroup.map(([g, n]) => `${g} ${n}`).join(", "));
 const tones = { light: B.BACKGROUNDS.filter((b) => b.tone === "light").length, dark: B.BACKGROUNDS.filter((b) => b.tone === "dark").length };
@@ -139,6 +156,43 @@ chk(noticeFails.length === 0, "THIRD-PARTY-NOTICES.md lists every picture's file
 chk(imgFiles.every((f) => expected.has(f)), "nothing else in src/assets/img/backgrounds", imgFiles.filter((f) => !expected.has(f)).join(" "));
 chk(thumbBytes / N < 8, `the thumbnails are a few KB each (${(thumbBytes / N).toFixed(1)} KB on average)`);
 console.log(`  (pictures: ${(imgBytes / 1024).toFixed(2)} MB in all, ${(thumbBytes / 1024).toFixed(2)} MB of it thumbnails; a visitor downloads one picture file)`);
+
+/* ---------------- a random picture after each run, without a browser ---------------- */
+console.log("a random picture after each run");
+{
+  const sets = [...B.RANDOM_BACKGROUND_SETS.map((r) => r.id), ...B.BACKGROUND_GROUPS.map((g) => B.randomKindValue(g.id))];
+  chk(JSON.stringify(B.RANDOM_BACKGROUND_SETS.map((r) => r.id)) === JSON.stringify(["off", "any", "light", "dark"]), "the sets are Off, Any picture, A light picture and A dark picture, then each kind");
+  chk(B.randomBackgroundSet(undefined) === "off" && B.randomBackgroundSet("kind:nowhere") === "off" && B.randomBackgroundSet("sepia") === "off" && B.randomBackgroundSet("kind:water") === "kind:water", "an unknown value counts as off");
+  chk(B.randomBackgroundPool("off").length === 0 && B.pickRandomBackground("off", "") === null, "off picks nothing");
+  chk(B.randomBackgroundPool("any").length === N && B.randomBackgroundPool("light").length === tones.light && B.randomBackgroundPool("dark").length === tones.dark, "Any holds every picture, Light and Dark the pictures of that tone");
+  const empty = sets.filter((v) => v !== "off" && B.randomBackgroundPool(v).length < 2);
+  chk(empty.length === 0, "every set offers at least two pictures, so a run can always change the picture", empty.join(" "));
+  let wrong = 0, repeats = 0;
+  for (const v of sets.filter((x) => x !== "off")) {
+    const pool = new Set(B.randomBackgroundPool(v).map((b) => b.id));
+    let cur = [...pool][0];
+    for (let k = 0; k < 40; k++) {
+      const next = B.pickRandomBackground(v, cur);
+      if (!next || !pool.has(next.id)) wrong++;
+      else if (next.id === cur) repeats++;
+      cur = next ? next.id : cur;
+    }
+  }
+  chk(wrong === 0 && repeats === 0, "a pick always comes from the set and is never the picture showing", `${wrong} outside, ${repeats} repeats`);
+  const first = B.pickRandomBackground("any", "", () => 0), last = B.pickRandomBackground("any", "", () => 0.9999);
+  chk(first && last && first.id === B.BACKGROUNDS[0].id && last.id === B.BACKGROUNDS[N - 1].id, "the pick reaches both ends of the list");
+  const prof = fs.readFileSync(path.join(ROOT, "src/assets/js/profiles.js"), "utf8");
+  chk(/randomBackground: "off"/.test(prof), "a new profile starts with it off");
+  /* It travels like any shared setting: in a settings file, and by sync
+     (field by field, last change wins), not kept to one device. */
+  const P = await imp("src/assets/js/profiles.js");
+  const M = await imp("src/assets/js/sync/merge.js");
+  const file = P.settingsFile({ settings: {}, preferences: { randomBackground: "kind:night" } });
+  chk(file.preferences.randomBackground === "kind:night", "a settings file carries it");
+  chk(!M.DEVICE_PREFERENCES.includes("randomBackground"), "sync carries it to the profile's other devices");
+  const sp = fs.readFileSync(path.join(ROOT, "src/assets/js/pages/settings-page.js"), "utf8");
+  chk(/"pref-randomBackground": "off"/.test(sp) && /"pref-randomBackground": "[^"]*random[^"]*"/.test(sp), "Settings knows its default (for Reset) and its search words");
+}
 
 /* ---------------- contrast, without a browser ---------------- */
 console.log("contrast over any picture");
@@ -282,6 +336,79 @@ if (!BASE) {
     for (const [id, v] of Object.entries(r.themes)) { const prev = sigs.get(v.sig); if (prev) sigs.set(v.sig, prev + " = " + id); else sigs.set(v.sig, id); }
     const same = [...sigs.values()].filter((v) => v.includes("="));
     chk(same.length === 0, "no two themes make the same sound", same.join("; "));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- every sound about as loud as the rest ---- */
+  {
+    const { context, page } = await fresh();
+    await page.goto(BASE + "/about/");
+    await page.mouse.click(5, 300);
+    const r = await page.evaluate(async () => {
+      /* Each sound into an offline context of its own, the noise from a
+         seeded generator so a hiss is a hiss and not a flat line. */
+      let made = [];
+      window.AudioContext = function () { const c = new OfflineAudioContext(1, 44100 * 0.6, 44100); made.push(c); return c; };
+      const list = (await import("/assets/js/engine/sounds.js")).SOUND_THEMES.filter((t) => t.kind !== "off");
+      const out = {};
+      let n = 0;
+      /* Six strokes of each, every one in a context of its own, and
+         their mean: a recorded set plays a different cut each time, and
+         some themes pick a note at random. */
+      const real = Math.random; let seed = 12345;
+      Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      for (const t of list) {
+        let total = 0;
+        for (let k = 0; k < 6; k++) {
+          const S = await import(`/assets/js/engine/sounds.js?loud=${n++}`);
+          if (t.kind === "recorded") await S.loadSoundSet(t.id);
+          S.setSoundPrefs({ theme: t.id, volume: 1 });
+          made = [];
+          S.playKey();
+          if (!made[0]) continue;
+          const d = (await made[0].startRendering()).getChannelData(0);
+          let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v));
+          let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.1) on++;
+          let sum = 0; const len = Math.floor(0.1 * 44100);
+          for (let i = on; i < on + len && i < d.length; i++) sum += d[i] * d[i];
+          total += Math.sqrt(sum / len);
+        }
+        out[t.id] = total / 6;
+      }
+      Math.random = real;
+      return out;
+    });
+    const off = Object.entries(r).filter(([, v]) => !(v >= 0.004 && v <= 0.05)).map(([k, v]) => `${k} ${v.toFixed(4)}`);
+    const vals = Object.values(r).sort((a, b) => a - b);
+    chk(off.length === 0 && vals.length === S.SOUND_THEMES.length - 1, `every sound, made or recorded, is about as loud as the rest (first 100 ms at full volume between 0.004 and 0.05 RMS; ${vals.length} sounds, ${vals[0].toFixed(4)} to ${vals[vals.length - 1].toFixed(4)})`, off.join(", "));
+    await context.close();
+  }
+  /* ---- Settings: a Play a sample button for every sound ---- */
+  {
+    const { context, page, errors } = await fresh();
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    await page.waitForFunction(() => { const b = document.getElementById("sound-sample"); return b && b.disabled; }, null, { timeout: 10000 }).catch(() => {});
+    const offState = await page.evaluate(() => { const b = document.getElementById("sound-sample"); return b ? { disabled: b.disabled, text: b.textContent.trim() } : null; });
+    chk(!!offState && offState.disabled && offState.text === "Play a sample", "Settings has a Play a sample button, with nothing to play while the sound is Off", JSON.stringify(offState));
+    const silent = [], standIn = [];
+    for (const t of S.SOUND_THEMES.filter((x) => x.kind !== "off")) {
+      await page.selectOption("#pref-soundTheme", t.id);
+      /* The page's own copy of the module, so this waits on the very
+         download the choice started. */
+      if (t.kind === "recorded") await page.evaluate(async (id) => { const M = await import("/assets/js/engine/sounds.js"); await M.loadSoundSet(id); }, t.id);
+      const before = await page.evaluate(() => ({ n: window.__audio.osc + window.__audio.buf, cuts: window.__audio.cuts.length }));
+      await page.click("#sound-sample");
+      await page.waitForTimeout(30);
+      const after = await page.evaluate((k) => ({ n: window.__audio.osc + window.__audio.buf, cuts: window.__audio.cuts.slice(k).map((c) => c.dur) }), before.cuts);
+      if (after.n <= before.n) silent.push(t.id);
+      /* A recorded set's own cut has the length its table gives (the
+         stand-in's noise does not). */
+      if (t.kind === "recorded" && !after.cuts.some((d) => t.clips.some(([, len]) => Math.abs(d - len) < 0.004))) standIn.push(t.id);
+    }
+    chk(silent.length === 0, `Play a sample plays every sound in the list (${S.SOUND_THEMES.length - 1})`, silent.join(" "));
+    chk(standIn.length === 0, `for each recorded set (${recorded.length}) it plays one of the set's own cuts, not the stand-in`, standIn.join(" "));
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }
@@ -619,6 +746,138 @@ if (!BASE) {
     await page.waitForTimeout(500);
     const landed = await page.evaluate(() => ({ cls: document.activeElement.className, id: document.activeElement.closest(".bg-card")?.dataset.backgroundId }));
     chk(landed.cls === "bg-card__pick" && landed.id === "", "a link to the setting puts the focus on the chosen card", JSON.stringify(landed));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- the picker with every picture: fast, and each museum credited ---- */
+  {
+    const { context, page, errors } = await fresh();
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const ms = await page.evaluate(async () => {
+      const m = await import("/assets/js/background-picker.js");
+      const times = [];
+      for (let k = 0; k < 3; k++) {
+        const root = document.createElement("div");
+        root.innerHTML = '<div class="bg-grid__scroll"></div>';
+        const sel = document.createElement("select");
+        document.body.append(root, sel);
+        const t0 = performance.now();
+        m.renderBackgroundGrid(root.firstChild, { idPrefix: "t" + k });
+        m.mountBackgroundPicker(root, { select: sel });
+        void root.firstChild.scrollHeight; // the layout of every card, too
+        times.push(performance.now() - t0);
+        root.remove(); sel.remove();
+      }
+      return Math.min(...times);
+    });
+    chk(ms < 250, `the picker draws all ${N + 1} cards in well under a quarter of a second (${ms.toFixed(0)} ms)`);
+    for (const src of Object.keys(B.SOURCES)) {
+      const b = B.BACKGROUNDS.find((x) => x.source === src);
+      await page.selectOption("#pref-background", b.id);
+      await page.waitForTimeout(80);
+      const c = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return { text: p.textContent, href: (p.querySelector("a") || {}).href }; }, b.id);
+      chk(c.text.includes(B.SOURCES[src].name) && c.text.includes(B.SOURCES[src].license) && c.text.includes(b.title) && c.href === B.museumPage(b), `a picture from the ${B.SOURCES[src].name} is credited to it, ${B.SOURCES[src].license}, with a link to its page`, c.text);
+    }
+    await page.selectOption("#pref-background", "");
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- a random picture after each run ---- */
+  console.log("a random picture after each run");
+  {
+    const surfaceText = (page) => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    async function typeRun(page, ready = () => {}) {
+      await page.goto(BASE + "/practice/?mode=words&words=10", { waitUntil: "load" });
+      await page.waitForSelector(".tt-char", { timeout: 15000 });
+      await page.waitForFunction(() => { const b = document.documentElement.getAttribute("data-backdrop"); const i = document.querySelector(".backdrop__img"); return !b || (i && i.complete); }, null, { timeout: 10000 }).catch(() => {});
+      ready();
+      await page.click(".tt-stage").catch(() => {});
+      const t = await surfaceText(page);
+      for (const ch of t) await page.keyboard.type(ch, { delay: 40 });
+      await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+    }
+    const shown = (page) => page.evaluate(() => document.documentElement.getAttribute("data-backdrop"));
+    const saved = (page) => page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences; });
+    const { context, page, errors, requests } = await fresh();
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    const row = await page.evaluate(() => {
+      const sel = document.getElementById("pref-randomBackground");
+      return sel && { value: sel.value, opts: [...sel.options].map((o) => o.value), hint: document.getElementById("pref-randomBackground-hint").textContent, label: document.querySelector('label[for="pref-randomBackground"]').textContent };
+    });
+    chk(!!row && row.value === "off" && row.label === "Random picture after each run", "Settings has Random picture after each run beside the picture, and it starts off", JSON.stringify(row && { value: row.value, label: row.label }));
+    chk(!!row && JSON.stringify(row.opts) === JSON.stringify(["off", "any", "light", "dark", ...B.BACKGROUND_GROUPS.map((g) => "kind:" + g.id)]), "its choices are Off, Any picture, a light or a dark picture, and each kind", row && row.opts.join(" "));
+    chk(!!row && /picked at random from this set/.test(row.hint) && /dimming and blur stay/.test(row.hint), "its hint says what happens, and that the dimming and blur stay", row && row.hint);
+    const start = B.BACKGROUNDS.find((b) => b.tone === "light");
+    await setPrefs(page, { background: start.id, backgroundDim: "strong", backgroundBlur: "soft", randomBackground: "off" });
+    await typeRun(page);
+    await page.waitForTimeout(600);
+    chk(await shown(page) === start.id, "off: a run leaves the picture as it is", await shown(page));
+    await setPrefs(page, { randomBackground: "dark" });
+    const seen = [];
+    for (let k = 0; k < 2; k++) {
+      const before = await shown(page);
+      let mark = 0;
+      /* Counted from once the test is on screen, with the picture
+         already behind it: what the run itself asks for. */
+      await typeRun(page, () => { mark = requests.length; });
+      await page.waitForFunction((b) => document.documentElement.getAttribute("data-backdrop") !== b, before, { timeout: 8000 }).catch(() => {});
+      await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+      const after = await shown(page);
+      const pic = B.backgroundById(after);
+      const p = await saved(page);
+      const files = requests.slice(mark).filter((u) => /\/assets\/img\/backgrounds\/[^/]+\.(avif|jpg)/.test(u));
+      const st = await page.evaluate(() => ({ dim: document.documentElement.getAttribute("data-backdrop-dim"), blur: document.documentElement.getAttribute("data-backdrop-blur") }));
+      chk(after !== before && pic && pic.tone === "dark", `dark pictures, run ${k + 1}: a different picture, and a dark one`, `${before} -> ${after}`);
+      chk(p.background === after, "the new picture is saved as the choice", p.background);
+      chk(p.backgroundDim === "strong" && p.backgroundBlur === "soft" && st.dim === "0.94" && st.blur === "6", "the dimming and blur stay as they were", JSON.stringify(st));
+      chk(files.length === 1 && files[0].startsWith(origin + "/assets/img/backgrounds/" + after + "-"), "one picture file is fetched for the change, the new one, from this site", files.join(" "));
+      seen.push(after);
+    }
+    await page.goto(BASE + "/about/");
+    await page.waitForFunction(() => !!document.documentElement.getAttribute("data-backdrop"), null, { timeout: 8000 }).catch(() => {});
+    chk(await shown(page) === seen[seen.length - 1], "the picture picked stays on the next page", await shown(page));
+    await setPrefs(page, { randomBackground: "kind:night" });
+    {
+      const before = await shown(page);
+      await typeRun(page);
+      await page.waitForFunction((b) => document.documentElement.getAttribute("data-backdrop") !== b, before, { timeout: 8000 }).catch(() => {});
+      const pic = B.backgroundById(await shown(page));
+      chk(!!pic && pic.group === "night" && pic.id !== before, "one kind: the new picture is of that kind", pic && pic.id);
+    }
+    await setPrefs(page, { background: "", randomBackground: "any" });
+    await typeRun(page);
+    await page.waitForFunction(() => !!document.documentElement.getAttribute("data-backdrop"), null, { timeout: 8000 }).catch(() => {});
+    chk(!!B.backgroundById(await shown(page)), "with None chosen, a run puts a picture on", await shown(page));
+    /* Quick settings, in the test's More menu, offers it too. */
+    await setPrefs(page, { randomBackground: "off" });
+    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.click("#tt-more");
+    await page.waitForTimeout(150);
+    await page.click("#tt-qs-background");
+    await page.waitForTimeout(150);
+    const qs = await page.evaluate(() => {
+      const list = document.getElementById("tt-qs-background-list");
+      const opts = [...list.querySelectorAll(".qs-opt")].filter((o) => (o.dataset.qsId || "").startsWith("bgrnd:"));
+      return { ids: opts.map((o) => o.dataset.qsId), names: opts.map((o) => o.textContent.trim()), on: opts.filter((o) => o.getAttribute("aria-checked") === "true").map((o) => o.dataset.qsId) };
+    });
+    chk(JSON.stringify(qs.ids) === JSON.stringify(["bgrnd:off", "bgrnd:any", "bgrnd:light", "bgrnd:dark"]) && JSON.stringify(qs.on) === JSON.stringify(["bgrnd:off"]), "Quick settings, Background picture: Off, Any picture, a light or a dark picture, with Off marked", JSON.stringify(qs));
+    await page.click('[data-qs-id="bgrnd:light"]');
+    await page.waitForTimeout(200);
+    chk((await saved(page)).randomBackground === "light", "choosing one there saves it, the same setting as in Settings");
+    await setPrefs(page, { randomBackground: "kind:winter" });
+    await page.goto(BASE + "/practice/?mode=time&duration=30", { waitUntil: "load" });
+    await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 }).catch(() => {});
+    await page.click("#tt-more");
+    await page.waitForTimeout(150);
+    await page.click("#tt-qs-background");
+    await page.waitForTimeout(150);
+    const kindOpt = await page.evaluate(() => { const o = document.querySelector('[data-qs-id="bgrnd:kind:winter"]'); return o && { name: o.textContent.trim(), on: o.getAttribute("aria-checked") }; });
+    chk(!!kindOpt && kindOpt.name === "Snow and winter" && kindOpt.on === "true", "a kind chosen in Settings shows there by its name, marked", JSON.stringify(kindOpt));
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }

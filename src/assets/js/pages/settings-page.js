@@ -103,6 +103,7 @@ const DEFAULTS = {
   "pref-themeFollowSystem": false,
   "pref-randomTheme": "off",
   "pref-background": "",
+  "pref-randomBackground": "off",
   "pref-backgroundDim": MARKUP,
   "pref-backgroundBlur": MARKUP,
 };
@@ -157,6 +158,7 @@ const KEYWORDS = {
   "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
   "pref-randomTheme": "random shuffle surprise",
   "pref-background": "wallpaper background picture image painting art museum print textile pattern photo gallery",
+  "pref-randomBackground": "wallpaper background picture random shuffle surprise change after each run",
   "pref-backgroundDim": "wallpaper background dim darken none full strength no dimming",
   "pref-backgroundBlur": "wallpaper background blur soften",
   "pref-capsLockWarning": "caps lock capitals uppercase warning",

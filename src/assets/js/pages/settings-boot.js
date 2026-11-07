@@ -231,8 +231,9 @@ const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typing
   "readAloud",
   /* Random theme after each run (theme-auto.js): "off" until chosen. */
   "randomTheme",
-  /* The background picture, its dimming and its blur (look.js). */
-  "background", "backgroundDim", "backgroundBlur",
+  /* The background picture, its dimming and its blur (look.js), and a
+     random picture after each run: "off" until chosen. */
+  "background", "backgroundDim", "backgroundBlur", "randomBackground",
   /* Readouts (plans/parity.md, section 1): their style, and the recent
      average beside the timer. */
   "liveStyle", "showAverage",
@@ -588,7 +589,7 @@ if (fontPicker) {
           const c = row.credit;
           const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; a.textContent = text; return a; };
           credit.append(
-            `Recorded by ${c.by} (`, link(c.url, c.title), " on OpenGameArt), ",
+            `Recorded by ${c.by} (`, link(c.url, c.title), ` on ${c.site || "OpenGameArt"}), `,
             link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
             ". Cut into single keys for this site.");
         }
@@ -596,6 +597,15 @@ if (fontPicker) {
       };
       if (themeSel) themeSel.addEventListener("change", paintCredit);
       paintCredit();
+      /* Play a sample: one key of the chosen sound, for every sound in
+         the list, and nothing to press while the sound is Off. */
+      const sample = document.getElementById("sound-sample");
+      if (sample && themeSel) {
+        const syncSample = () => { sample.disabled = themeSel.value === "off"; };
+        themeSel.addEventListener("change", syncSample);
+        syncSample();
+        sample.addEventListener("click", () => { apply(); S.playKey(); });
+      }
       box.addEventListener("keydown", (e) => {
         if (e.key === "Backspace") S.playMistake();
         else if (e.key.length === 1) S.playKey();
@@ -615,7 +625,7 @@ let syncBackground = () => {};
   if (!pick) return;
   const gridRoot = document.getElementById("bg-grid");
   /* The cards are drawn when the picker nears the screen, not while the
-     page opens: sixty-three cards are work a phone need not do for a
+     page opens: over two hundred cards are work a phone need not do for a
      visitor who never scrolls this far. The box keeps its height either
      way, so drawing them moves nothing. A link to the setting
      (/settings/#pref-background) focuses the select, which draws them

@@ -495,7 +495,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, print or textile from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site.</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -514,6 +514,19 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         {% for b in backgrounds %}
         <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
         {% endfor %}
+      </div>
+    </div>
+    {# A random picture after each run (the owner's request of 2 November
+       2026): look.js puts it on when a run is saved. Shown with or
+       without a picture, since it can put one on. #}
+    <div class="settings__row" id="pref-randomBackground-row">
+      <div class="field">
+        <label for="pref-randomBackground">Random picture after each run</label>
+        <select id="pref-randomBackground" aria-describedby="pref-randomBackground-hint">
+          {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
+        </select>
+        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None is chosen. Your dimming and blur stay as they are, and only the new picture is downloaded.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundDim-row" hidden>
@@ -779,11 +792,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
             {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
           </optgroup>
         </select>
-        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one and press a key in the box below to hear it.</span>
+        <span class="field__hint" id="pref-soundTheme-hint">A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.</span>
         {# The credit for the recorded set that is chosen, and word if
            its file could not be loaded. Filled by settings-boot.js. #}
         <p class="field__hint sound-credit" id="pref-soundTheme-credit" role="status" hidden></p>
         <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
+        <p><button type="button" class="btn btn--small" id="sound-sample">{% inlineSvg "play" %}Play a sample</button></p>
       </div>
     </div>
     <div class="settings__row">
