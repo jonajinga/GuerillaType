@@ -26,19 +26,24 @@
    set of readouts would move the text under the person typing, and the
    menu has never been able to disturb a run. */
 
-import { getActive, liveSpeedOn } from "../profiles.js";
+import { getActive, getActiveId, liveSpeedOn } from "../profiles.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
 import { chooseTheme } from "../util/theme-choose.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { favoriteThemes } from "../theme-auto.js";
-import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, RANDOM_BACKGROUND_SETS, backgroundById, randomBackgroundSet, randomBackgroundName } from "../engine/backgrounds.js";
+import { BACKGROUNDS, DIM_LEVELS, DEFAULT_DIM, RANDOM_BACKGROUND_SETS, OWN_BACKGROUND, OWN_BACKGROUND_NAME, backgroundById, randomBackgroundSet, randomBackgroundName } from "../engine/backgrounds.js";
 import { SOUND_THEMES, playKey } from "../engine/sounds.js";
 import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
 import { icon } from "../util/icons.js";
 import { toast, htmlEscape } from "../util/dom.js";
 import { keyboardLook } from "../viz/keyboard-geometry.js";
+import { liveLook } from "../util/number-look.js";
 
 const prefs = () => ((getActive() || {}).preferences) || {};
+/* Whether this browser keeps a picture of your own for this profile
+   (own-picture.js), asked each time the menu opens. Your picture is
+   offered only then, or while it is the choice. */
+let ownKept = false;
 
 /* ---- the short lists ---- */
 
@@ -116,11 +121,13 @@ const LISTS = {
 
   background() {
     const p = prefs();
-    const now = backgroundById(p.background) ? p.background : "";
+    const own = p.background === OWN_BACKGROUND;
+    const now = backgroundById(p.background) || own ? p.background : "";
     const shown = picturesToShow(now);
-    if (now) shown.unshift(backgroundById(now));
+    if (now && !own) shown.unshift(backgroundById(now));
     const pick = (id, label) => ({ kind: "radio", id: "bg:" + (id || "none"), label, checked: now === id, pick: () => save("background", id) });
-    const groups = [{ label: "Picture", hideLabel: true, items: [pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
+    const first = own || ownKept ? [pick(OWN_BACKGROUND, OWN_BACKGROUND_NAME)] : [];
+    const groups = [{ label: "Picture", hideLabel: true, items: [...first, pick("", "None"), ...shown.map((b) => pick(b.id, b.title))] }];
     /* The dimming matters only with a picture, as in Settings. Its
        choices come from the same list. */
     if (now) {
@@ -176,6 +183,7 @@ const LISTS = {
     const p = a.preferences || {};
     const avg = ["speed", "acc", "both"].includes(p.showAverage) ? p.showAverage : "off";
     const style = p.liveStyle === "bar" || p.liveStyle === "corner" ? p.liveStyle : "text";
+    const look = liveLook(p);
     return [
       { label: "Show", hideLabel: true, items: [
         { kind: "check", id: "ro:speed", label: "Speed", checked: liveSpeedOn(a), pick: (on) => { writeLiveSpeed(on); return changed("showLiveWPM"); } },
@@ -183,6 +191,10 @@ const LISTS = {
       ] },
       { label: "Recent average", row: true, items: [["off", "Off"], ["speed", "Speed"], ["acc", "Accuracy"], ["both", "Both"]].map(([v, name]) => ({ kind: "radio", id: "avg:" + v, label: name, checked: avg === v, pick: () => save("showAverage", v) })) },
       { label: "Style", row: true, items: [["text", "Text"], ["bar", "Bar"], ["corner", "Corner"]].map(([v, name]) => ({ kind: "radio", id: "style:" + v, label: name, checked: style === v, pick: () => save("liveStyle", v) })) },
+      /* Their color and strength (util/number-look.js), as Settings
+         names them. */
+      { label: "Color", row: true, items: [["accent", "Accent"], ["text", "Text"], ["faint", "Faint"]].map(([v, name]) => ({ kind: "radio", id: "lcolor:" + v, label: name, checked: look.color === v, pick: () => save("liveColor", v) })) },
+      { label: "Strength", row: true, items: [100, 75, 50, 25].map((v) => ({ kind: "radio", id: "lfade:" + v, label: `${v}%`, checked: look.fade === v, pick: () => save("liveFade", v) })) },
     ];
   },
 
@@ -449,6 +461,11 @@ export function mountQuickSettings({ menu, change } = {}) {
       menu.toggleAttribute("data-qs-hidden", running);
       if (running) close(false);
       if (!running) askThemeNames().then(() => { if (openId === "theme") redraw(); });
+      if (!running) import("../own-picture.js").then((m) => m.hasOwnPicture(getActiveId())).then((has) => {
+        if (has === ownKept) return;
+        ownKept = has;
+        if (openId === "background") redraw();
+      }).catch(() => {});
     },
     close,
     isOpen: () => !!openId,

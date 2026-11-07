@@ -413,6 +413,32 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
       </div>
     </div>
+    {# The timer and live numbers' color and strength (plans/parity.md,
+       section 12, item 9; util/number-look.js). Kept in the first paint
+       (tt:first-test lc, lo). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveColor">Timer and live numbers color</label>
+        <select id="pref-liveColor" aria-describedby="pref-liveColor-hint">
+          <option value="accent" selected>Accent: the theme's own color</option>
+          <option value="text">Text: the color of the text</option>
+          <option value="faint">Faint: the theme's faint text color</option>
+        </select>
+        <span class="field__hint" id="pref-liveColor-hint">The color of the time, speed and accuracy above the text, of their bars, and of the timer bar. In the Corner style the small numbers use the text color in place of the accent, which can be hard to read that small.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-liveFade">Timer and live numbers strength</label>
+        <select id="pref-liveFade" aria-describedby="pref-liveFade-hint">
+          <option value="100" selected>100%, full strength</option>
+          <option value="75">75%</option>
+          <option value="50">50%</option>
+          <option value="25">25%, faintest</option>
+        </select>
+        <span class="field__hint" id="pref-liveFade-hint">How strongly the numbers and the timer bar show, so they catch the eye less. At 50% and 25% they are hard to read on some themes. A high contrast mode always shows them at full strength.</span>
+      </div>
+    </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-reportFrequency">Update speed and accuracy every</label>
@@ -592,11 +618,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <div class="field">
         <label id="pref-background-label" for="pref-background">Picture behind the page</label>
         <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true">
+          {#- None first: a new profile's select shows it before any script. -#}
           <option value="">None</option>
+          <option value="own">Your picture</option>
           {% for g in backgrounds.groups %}<optgroup label="{{ g.name }}">{% for b in backgrounds %}{% if b.group == g.id %}<option value="{{ b.id }}">{{ b.title }}, {{ b.artist }}</option>{% endif %}{% endfor %}</optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site.</span>
+        <span class="field__hint" id="pref-background-hint">A painting, a print, a textile or a decorated paper from the public domain, behind every page: {{ backgrounds.length }} to choose from. No picture is downloaded until you pick one, and then only that one, from this site. Or Your picture, first in the grid: a picture of your own, below.</span>
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters" role="group" aria-label="Show">
@@ -611,6 +639,17 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {#- Filled by background-picker.js. The box has a fixed height, so
               filling it moves nothing else on the page. -#}
           <div class="bg-grid__scroll" id="bg-grid-scroll" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint"></div>
+        </div>
+        {#- Your picture (own-picture.js; plans/parity.md, section 12,
+            item 10). Wired by settings-boot.js. -#}
+        <div class="own-picture" id="own-picture">
+          <p class="field__hint" id="own-picture-hint">Your picture: a file from this device, behind every page. A {{ backgrounds.ownTypes }} file of up to {{ backgrounds.ownMaxMb }} MB, made smaller in this browser to at most {{ backgrounds.ownMaxSide | num }} pixels on its long side. It is kept in this browser only, for this profile: it is never uploaded or synced, and it is left out of backups and of the settings file. On another device this profile has no picture until you choose one there.</p>
+          <div class="own-picture__actions">
+            <button type="button" class="btn btn--small" id="own-picture-choose" aria-describedby="own-picture-hint">Choose a picture</button>
+            <button type="button" class="btn btn--small" id="own-picture-delete" hidden>Delete your picture</button>
+            <input type="file" id="own-picture-file" accept="{{ backgrounds.ownAccept }}" hidden>
+          </div>
+          <p class="field__hint own-picture__status" id="own-picture-status" role="status"></p>
         </div>
         {% for b in backgrounds %}
         <p class="field__hint background-credit" data-background-credit="{{ b.id }}" hidden>{{ b.title }}, {{ b.artist }}, {{ b.year }}. <a href="{{ b.page }}" rel="noopener">{{ b.museum }}</a>, {{ b.license }}.</p>
@@ -627,7 +666,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
           <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
         </select>
-        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None is chosen. Your dimming and blur stay as they are, and only the new picture is downloaded.</span>
+        <span class="field__hint" id="pref-randomBackground-hint">Each time a run is saved, the picture behind the page changes to one picked at random from this set, even when None or your own picture is chosen. Your own picture is never picked: choose it in the grid. Your dimming and blur stay as they are, and only the new picture is downloaded.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-backgroundDim-row" hidden>
@@ -646,6 +685,35 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
         </select>
         <span class="field__hint" id="pref-backgroundBlur-hint">Softens the picture, so it pulls the eye away from the text less.</span>
+      </div>
+    </div>
+    {# The picture's brightness, saturation and opacity (backdrop.js), for
+       any picture, shown with the dimming and blur once one is chosen. #}
+    <div class="settings__row" id="pref-backgroundBrightness-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundBrightness">Brightness</label>
+        <select id="pref-backgroundBrightness" aria-describedby="pref-backgroundBrightness-hint">
+          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundBrightness-hint">Makes the picture darker or brighter.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundSaturation-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundSaturation">Saturation</label>
+        <select id="pref-backgroundSaturation" aria-describedby="pref-backgroundSaturation-hint">
+          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundSaturation-hint">How strong the picture's colors are, from gray to much richer.</span>
+      </div>
+    </div>
+    <div class="settings__row" id="pref-backgroundOpacity-row" hidden>
+      <div class="field">
+        <label for="pref-backgroundOpacity">Opacity</label>
+        <select id="pref-backgroundOpacity" aria-describedby="pref-backgroundOpacity-hint">
+          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <span class="field__hint" id="pref-backgroundOpacity-hint">Lets the page color show through the picture, under the dimming. Text keeps its contrast whatever you choose here, except under None.</span>
       </div>
     </div>
   </div>
@@ -1234,6 +1302,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
+  {# The results card's numbers and the speed charts (plans/parity.md,
+     section 12, item 9; util/number-look.js). #}
+  <div class="settings__group settings-group" id="results-numbers">
+    <h3 class="settings-group__title">Numbers and charts</h3>
+    <div class="settings__row">
+      <span><span id="pref-showDecimals-name">Show decimals on the results card</span><span class="field__hint" id="pref-showDecimals-hint">Speed, raw speed, accuracy and consistency with one decimal, as each run is saved: 71.5 wpm in place of 72. The stats page shows whole numbers, rounded from the same saved number. Off by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-showDecimals" aria-labelledby="pref-showDecimals-name" aria-describedby="pref-showDecimals-hint"><span class="toggle__track"></span></label>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-graphsFromZero-name">Speed charts start at zero</span><span class="field__hint" id="pref-graphsFromZero-hint">The speed charts on the results card and on the stats page start their scale at 0 wpm. Off, each chart starts a little under its slowest speed, so small changes look larger. On by default.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-graphsFromZero" aria-labelledby="pref-graphsFromZero-name" aria-describedby="pref-graphsFromZero-hint"><span class="toggle__track"></span></label>
+    </div>
+  </div>
+
   {# Result tags (M9). The words come from a fixed list of 24
      (engine/social.js TAGS); pages/settings-personal.js draws them. #}
   <div class="settings__group settings-group settings-card" id="result-tags">
@@ -1379,7 +1461,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings-card__backup" id="settings-file">
       <div class="settings-card__backup-text">
         <h4 class="settings-file__title">Settings file</h4>
-        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme.</p>
+        <p class="settings-card__sub">Only the settings on this page, for this profile: no runs and no stats. Load it on another device, or keep it to come back to. Your saved themes stay out of it; copy those under Your own theme. Your own background picture stays out too: it never leaves this browser.</p>
       </div>
       <div class="settings-card__backup-actions">
         <button type="button" class="btn btn--small" id="settings-export">Export settings</button>

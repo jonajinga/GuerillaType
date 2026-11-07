@@ -44,6 +44,11 @@ const DEFAULT_PREFERENCES = {
   /* A random background picture after each run: "off" until chosen
      (engine/backgrounds.js, RANDOM_BACKGROUND_SETS). */
   randomBackground: "off",
+  /* The background picture's brightness, saturation and opacity, in
+     percent (engine/backgrounds.js, BRIGHTNESS_LEVELS and the rest): the
+     picture as it is. With the dimming and blur, they apply to any
+     picture, your own (own-picture.js) included. */
+  backgroundBrightness: 100, backgroundSaturation: 100, backgroundOpacity: 100,
   // Per-mode auto-advance switches, keyed by the mode family the
   // practice page derives (time, words, quote, custom, book, lesson,
   // drill, challenge, adaptive, idiom, poem, parable). Missing = off.
@@ -88,6 +93,14 @@ const DEFAULT_PREFERENCES = {
      Lock is on, which costs nothing until it is needed. */
   capsLockWarning: true,
   liveStyle: "text",          // text | bar | corner: how the live numbers look
+  /* The timer and the live numbers' color and strength, the results
+     card's decimals and the speed charts' axis (util/number-look.js;
+     plans/parity.md, section 12, item 9): the site as it was before
+     they existed. */
+  liveColor: "accent",        // accent | text | faint
+  liveFade: 100,              // 100 | 75 | 50 | 25 percent
+  showDecimals: false,
+  graphsFromZero: true,
   showAverage: "off",         // off | speed | acc | both: the recent average beside the timer
   /* How the text looks (group 3; util/text-look.js). Every one off. */
   smoothLines: false, highlightWord: false, flipColors: false, colorfulWords: false,
@@ -769,7 +782,10 @@ export function resetSettings() {
    nothing else. No runs, no stats, no presets. Left out: saved themes
    (the Custom theme card copies and imports those on their own), a
    built theme chosen as the theme (its colors are not in the file),
-   and two pieces of page state that are not settings at all. */
+   two pieces of page state that are not settings at all, and your own
+   background picture, which never leaves the browser it was chosen in
+   (own-picture.js): with it chosen, the file names no picture and says
+   why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
 const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
@@ -794,6 +810,10 @@ function fileGroup(src, leave) {
   }
   return out;
 }
+/* engine/backgrounds.js OWN_BACKGROUND, written out so that every page
+   does not load the picture list to make a profile. */
+const OWN_PICTURE_ID = "own";
+export const OWN_PICTURE_NOTE = "Your own background picture is not in this file. It stays in the browser it was chosen in.";
 const isBuiltThemePointer = (v) => typeof v === "string" && v.indexOf("custom:") === 0;
 export function settingsFile(profile) {
   const p = profile || getActive() || {};
@@ -803,7 +823,12 @@ export function settingsFile(profile) {
   settings.showLiveWPM = liveSpeedOn(p);
   const preferences = fileGroup(p.preferences, LEAVE_OUT_OF_FILE);
   if (isBuiltThemePointer(preferences.theme)) delete preferences.theme;
-  return { kind: SETTINGS_FILE_KIND, version: 1, savedAt: new Date().toISOString(), settings, preferences };
+  const out = { kind: SETTINGS_FILE_KIND, version: 1, savedAt: new Date().toISOString(), settings, preferences };
+  if (preferences.background === OWN_PICTURE_ID) {
+    delete preferences.background;
+    out.note = OWN_PICTURE_NOTE;
+  }
+  return out;
 }
 export function exportSettings() {
   downloadJson(settingsFile(), `guerillatype-settings-${localDayIso(new Date())}.json`);

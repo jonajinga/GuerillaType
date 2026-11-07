@@ -1,4 +1,5 @@
 import { modeName } from "./mode-names.js";
+import { axisFloor } from "../util/number-look.js";
 
 /* Trend line — last N sessions, plot WPM over index. The legacy
    renderer, drawn when d3 cannot load; it draws the same runs as the d3
@@ -58,7 +59,10 @@ export function renderTrend(svg, sessions, opts = {}) {
   }
 
   const wpms = data.map((s) => s.wpm);
-  const min = Math.max(0, Math.min(...wpms) - 5);
+  /* From zero, as the d3 chart draws it, unless Charts start at zero is
+     off (util/number-look.js). */
+  const min = axisFloor(wpms, opts.fromZero !== false);
+  svg.setAttribute("data-axis-min", String(min));
   const max = Math.max(...wpms) + 5;
   const span = max - min || 1;
 

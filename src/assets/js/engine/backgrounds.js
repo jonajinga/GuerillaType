@@ -766,6 +766,16 @@ export const BACKGROUNDS = [
 
 export const backgroundById = (id) => BACKGROUNDS.find((b) => b.id === id) || null;
 
+/* Your own picture (the owner's decision of 2 November 2026,
+   plans/parity.md, section 12, item 10): preferences.background is
+   "own", and the picture itself is a file kept in this browser alone
+   (own-picture.js), never in the profile. No picture in the list has
+   this id. The picker shows it first, as "Your picture"; a random
+   picture after each run never picks it, since it is not in the list. */
+export const OWN_BACKGROUND = "own";
+export const OWN_BACKGROUND_NAME = "Your picture";
+export const isOwnBackground = (id) => id === OWN_BACKGROUND;
+
 /* A random picture after each run (the owner's request of 2 November
    2026), preferences.randomBackground. Its values: "off", the default;
    "any", "light" or "dark", by the tone the fetch script measured; or
@@ -857,6 +867,40 @@ export const BLUR_LEVELS = [
   { id: "strong", name: "Strong", px: 18 },
 ];
 export const DEFAULT_BLUR = "off";
+/* The picture's brightness, saturation and opacity, in percent, for any
+   picture (preferences.backgroundBrightness, backgroundSaturation and
+   backgroundOpacity). 100 is the picture as it is. Opacity lets the page
+   color through the picture itself, before the dimming goes over it. */
+export const BRIGHTNESS_LEVELS = [
+  { value: 50, name: "50%, much darker" },
+  { value: 75, name: "75%, darker" },
+  { value: 100, name: "100%, as it is" },
+  { value: 125, name: "125%, brighter" },
+  { value: 150, name: "150%, much brighter" },
+];
+export const SATURATION_LEVELS = [
+  { value: 0, name: "0%, gray" },
+  { value: 50, name: "50%, softer" },
+  { value: 100, name: "100%, as it is" },
+  { value: 150, name: "150%, richer" },
+  { value: 200, name: "200%, much richer" },
+];
+export const OPACITY_LEVELS = [
+  { value: 100, name: "100%, solid" },
+  { value: 75, name: "75%" },
+  { value: 50, name: "50%" },
+  { value: 25, name: "25%, faintest" },
+];
+const levelOf = (list, v) => { const n = Number(v); return list.some((l) => l.value === n) ? n : 100; };
+/* One tolerant read of the three: anything not offered is 100. */
+export function pictureFilters(prefs) {
+  const p = prefs || {};
+  return {
+    brightness: levelOf(BRIGHTNESS_LEVELS, p.backgroundBrightness),
+    saturation: levelOf(SATURATION_LEVELS, p.backgroundSaturation),
+    opacity: levelOf(OPACITY_LEVELS, p.backgroundOpacity),
+  };
+}
 export const dimValue = (id) => (DIM_LEVELS.find((d) => d.id === id) || DIM_LEVELS.find((d) => d.id === DEFAULT_DIM)).value;
 export const blurPx = (id) => (BLUR_LEVELS.find((d) => d.id === id) || BLUR_LEVELS[0]).px;
 
@@ -902,23 +946,72 @@ export const mixRgb = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
 
-/* The two worst backgrounds a token can meet at this dimming. */
-export function worstBackgrounds(paper, dim) {
-  return [mixRgb(WHITE, paper, dim), mixRgb(BLACK, paper, dim)];
+/* The picture's lightest and darkest points, [light, dark], as the
+   browser draws them through brightness() and saturate() (CSS filter
+   functions work in sRGB, and clamp after each step).
+
+   A picture from the list can hold anything from black to white, so
+   for it the two are white and black, with white dimmed by a brightness
+   under 100 (raised again, to be safe, by a saturation over 100, which
+   can push one channel of a dark color up). Your own picture was
+   sampled when it was chosen (own-picture.js): `sample` holds its
+   pixels, three bytes each, and the two are the lightest and darkest of
+   them after the filters, so the plan below fits that picture rather
+   than every picture. A blur only ever brings the two closer, so it is
+   left out, to be safe. */
+const clamp255 = (v) => Math.max(0, Math.min(255, v));
+export function filterRgb(c, filters) {
+  const b = (filters && filters.brightness != null ? filters.brightness : 100) / 100;
+  const s = (filters && filters.saturation != null ? filters.saturation : 100) / 100;
+  const [r, g, bl] = c.map((v) => clamp255(v * b));
+  return [
+    clamp255((0.213 + 0.787 * s) * r + (0.715 - 0.715 * s) * g + (0.072 - 0.072 * s) * bl),
+    clamp255((0.213 - 0.213 * s) * r + (0.715 + 0.285 * s) * g + (0.072 - 0.072 * s) * bl),
+    clamp255((0.213 - 0.213 * s) * r + (0.715 - 0.715 * s) * g + (0.072 + 0.928 * s) * bl),
+  ];
+}
+export function pictureExtremes(sample, filters) {
+  const f = filters || {};
+  if (!sample || sample.length < 3) {
+    const k = Math.min(1, ((f.brightness != null ? f.brightness : 100) / 100) * Math.max(1, (f.saturation != null ? f.saturation : 100) / 100));
+    return [WHITE.map((v) => v * k), BLACK.slice()];
+  }
+  let light = null, dark = null, lo = Infinity, hi = -Infinity;
+  for (let i = 0; i + 2 < sample.length; i += 3) {
+    const c = filterRgb([sample[i], sample[i + 1], sample[i + 2]], f);
+    const l = luminance(c);
+    if (l > hi) { hi = l; light = c; }
+    if (l < lo) { lo = l; dark = c; }
+  }
+  return [light, dark];
+}
+
+/* The two worst backgrounds a token can meet at this dimming: the
+   picture's lightest and darkest points (white and black unless told
+   otherwise), seen through its opacity over the paper (0 to 1, 1 when
+   not given), then under the layer of paper at `dim`. */
+export function worstBackgrounds(paper, dim, extremes, opacity = 1) {
+  const ends = extremes || [WHITE, BLACK];
+  return ends.map((e) => mixRgb(mixRgb(paper, e, opacity), paper, dim));
 }
 
 /* tokens: { "bg-0": "#14161e", "fg-0": ..., ... } (strings).
+   picture (optional): { extremes: [light, dark], opacity: 0 to 1 }, from
+   pictureExtremes() and the picture's opacity; without it, the plan
+   holds over any picture at all.
    Returns { dim, overrides: { "fg-2": "#hex", ... } } where dim is the
    user's dimming or the least higher one that works. A dimming of 0
    (None) comes back as it went in, with no colors moved. */
-export function contrastPlan(tokens, dim) {
+export function contrastPlan(tokens, dim, picture) {
   /* None: the picture as it is, nothing raised and nothing moved. */
   if (!(dim > 0)) return { dim: 0, overrides: {} };
   const paper = parseColor(tokens["bg-0"]);
   if (!paper) return { dim, overrides: {} };
+  const extremes = picture && picture.extremes;
+  const opacity = picture && picture.opacity >= 0 && picture.opacity <= 1 ? picture.opacity : 1;
   const away = luminance(paper) < 0.18 ? WHITE : BLACK;
   for (let d = dim; d <= 1.0001; d += 0.01) {
-    const worst = worstBackgrounds(paper, Math.min(1, d));
+    const worst = worstBackgrounds(paper, Math.min(1, d), extremes, opacity);
     const passes = (c, min) => worst.every((w) => ratio(c, w) >= min) && ratio(c, paper) >= min;
     const overrides = {};
     let ok = true;

@@ -14,7 +14,12 @@
    panels so the panels are comparable at a glance -- which is the whole
    point of the form. Accuracy shares a scale too, floored below the
    worst attempt rather than at zero, because the interesting range for
-   a typist is 85-100 and a zero-based axis flattens it into a line. */
+   a typist is 85-100 and a zero-based axis flattens it into a line.
+   The WPM scale starts at zero unless the person turned Charts start at
+   zero off (`opts.fromZero` false; util/number-look.js), when it is
+   fitted to the attempts drawn. */
+
+import { axisFloor } from "../util/number-look.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -96,7 +101,8 @@ export function renderLessonTrends(svg, lessonResults, opts = {}) {
   const all = series.flatMap((s) => s.points);
   // Shared domains. Comparability across panels is the point of the form.
   const maxWpm = Math.max(...all.map((p) => p.wpm), 30);
-  const minWpm = Math.max(0, Math.min(...all.map((p) => p.wpm)) - 5);
+  const minWpm = axisFloor(all.map((p) => p.wpm), opts.fromZero !== false);
+  svg.setAttribute("data-axis-min", String(minWpm));
   const minAcc = Math.max(0, Math.floor(Math.min(...all.map((p) => p.acc)) - 3));
   const maxAcc = 100;
 

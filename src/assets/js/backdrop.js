@@ -19,13 +19,25 @@
  *     too. The colors are worked out again whenever the theme changes.
  *
  * Off removes all three. Nothing here is saved; the choice lives in the
- * profile (preferences.background, backgroundDim, backgroundBlur). */
+ * profile (preferences.background, backgroundDim, backgroundBlur, and the
+ * picture's brightness, saturation and opacity).
+ *
+ * Your own picture (background "own") is read from this browser's own
+ * store (own-picture.js) and shown from a blob: address made here, so it
+ * is never asked of any server. Its contrast plan fits the picture: the
+ * lightest and darkest points of the pixels kept with it, through the
+ * brightness and saturation chosen, take the place of white and black.
+ * With no picture kept in this browser for the profile (a profile synced
+ * from another device), there is no picture, as with None. */
 
-import { backgroundById, backgroundFiles, dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex } from "./engine/backgrounds.js";
+import { backgroundById, backgroundFiles, dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex, isOwnBackground, pictureFilters, pictureExtremes } from "./engine/backgrounds.js";
+import { getActiveId } from "./profiles.js";
 
 const root = document.documentElement;
 const STYLE_ID = "backdrop-style";
-let current = null;        // { id, dim, blur }
+let current = null;        // { id, dim, blur, filters, extremes }
+let ownUrl = null;         // the blob: address of your own picture, while it shows
+let asked = 0;             // the latest applyBackdrop call, so an older one that waited loses
 let observer = null;
 let painting = 0;
 
@@ -62,13 +74,19 @@ function styleEl() {
 
 function paint() {
   if (!current) return;
-  const plan = contrastPlan(readTokens(), dimValue(current.dim));
+  const f = current.filters;
+  const plan = contrastPlan(readTokens(), dimValue(current.dim), { extremes: current.extremes, opacity: f.opacity / 100 });
   const px = blurPx(current.blur);
   const colors = Object.entries(plan.overrides).map(([k, v]) => `--${k}:${v} !important`).join(";");
-  styleEl().textContent = `html[data-backdrop]{--backdrop-dim:${plan.dim};--backdrop-blur:${px}px${colors ? ";" + colors : ""}}`;
+  const look = `--backdrop-bright:${f.brightness / 100};--backdrop-sat:${f.saturation / 100};--backdrop-opacity:${f.opacity / 100}`;
+  styleEl().textContent = `html[data-backdrop]{--backdrop-dim:${plan.dim};--backdrop-blur:${px}px;${look}${colors ? ";" + colors : ""}}`;
   root.setAttribute("data-backdrop-dim", String(plan.dim));
   if (px) root.setAttribute("data-backdrop-blur", String(px));
   else root.removeAttribute("data-backdrop-blur");
+  /* The filters cost the browser a little, so they are on only when one
+     of them is not the picture as it is. */
+  if (f.brightness !== 100 || f.saturation !== 100) root.setAttribute("data-backdrop-filter", "");
+  else root.removeAttribute("data-backdrop-filter");
 }
 
 /* A theme change (the light and dark switch, a preset, a built theme
@@ -94,9 +112,35 @@ function layer() {
   return el;
 }
 
+function freeOwn() {
+  if (ownUrl) { URL.revokeObjectURL(ownUrl); ownUrl = null; }
+}
+function pictureImg() {
+  const img = document.createElement("img");
+  img.className = "backdrop__img";
+  img.alt = "";
+  img.decoding = "async";
+  img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
+  return img;
+}
+/* Your own picture, from its record (own-picture.js). `at` names the
+   record, so choosing a new file shows the new one. */
+function showOwn(rec) {
+  const el = layer();
+  const key = "own:" + (rec.at || "");
+  if (el.dataset.picture === key) return;
+  freeOwn();
+  el.dataset.picture = key;
+  ownUrl = URL.createObjectURL(rec.blob);
+  const img = pictureImg();
+  img.src = ownUrl;
+  el.replaceChildren(img);
+}
+
 function showPicture(b) {
   const el = layer();
   if (el.dataset.picture === b.id) return;
+  freeOwn();
   el.dataset.picture = b.id;
   const f = backgroundFiles(b);
   const picture = document.createElement("picture");
@@ -107,11 +151,7 @@ function showPicture(b) {
     s.srcset = src;
     return s;
   };
-  const img = document.createElement("img");
-  img.className = "backdrop__img";
-  img.alt = "";
-  img.decoding = "async";
-  img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
+  const img = pictureImg();
   /* The first source that matches wins: the tall cut on a screen taller
      than it is wide, then the wide one. A browser without AVIF takes the
      one JPEG, the wide cut, which the page crops to fit. */
@@ -126,6 +166,7 @@ function showPicture(b) {
 
 function clear() {
   current = null;
+  freeOwn();
   if (observer) { observer.disconnect(); observer = null; }
   const el = document.querySelector("body > .backdrop");
   if (el) el.remove();
@@ -134,14 +175,35 @@ function clear() {
   root.removeAttribute("data-backdrop");
   root.removeAttribute("data-backdrop-dim");
   root.removeAttribute("data-backdrop-blur");
+  root.removeAttribute("data-backdrop-filter");
 }
 
 /* prefs: the profile's preferences. An unknown id (a picture since
-   removed, a value from an old backup) counts as none. */
-export function applyBackdrop(prefs) {
-  const b = backgroundById(prefs && prefs.background);
+   removed, a value from an old backup) counts as none, and so does your
+   own picture when this browser keeps none for the profile. Resolves
+   once the page shows what was asked. */
+export async function applyBackdrop(prefs) {
+  const call = ++asked;
+  const p = prefs || {};
+  if (isOwnBackground(p.background)) {
+    const { loadOwnPicture } = await import("./own-picture.js");
+    const rec = await loadOwnPicture(getActiveId());
+    if (call !== asked) return;
+    if (!rec || !document.body) { clear(); return; }
+    /* Worked out once here, not at every theme change: the kept pixels
+       through the filters chosen. */
+    const filters = pictureFilters(p);
+    current = { id: "own", dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(rec.sample, filters) };
+    root.setAttribute("data-backdrop", "own");
+    showOwn(rec);
+    paint();
+    watchTheme();
+    return;
+  }
+  const b = backgroundById(p.background);
   if (!b || !document.body) { clear(); return; }
-  current = { id: b.id, dim: prefs.backgroundDim, blur: prefs.backgroundBlur };
+  const filters = pictureFilters(p);
+  current = { id: b.id, dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(null, filters) };
   root.setAttribute("data-backdrop", b.id);
   showPicture(b);
   paint();

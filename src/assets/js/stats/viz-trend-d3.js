@@ -12,9 +12,12 @@
 import { loadD3 } from "./d3-loader.js";
 import { trendRuns, trendNote, TREND_RUNS } from "./viz-trend.js";
 import { modeName } from "./mode-names.js";
+import { axisFloor } from "../util/number-look.js";
 
 /* `opts.n`: how many runs (the page passes site.trendRuns, which its
-   heading names). `opts.noteEl`: where to say what was left out. */
+   heading names). `opts.noteEl`: where to say what was left out.
+   `opts.fromZero`: false fits the speed axis to the runs drawn
+   (Settings > After a run > Charts start at zero). */
 export async function renderTrendD3(svg, sessions, opts = {}) {
   const d3 = await loadD3();
   if (!d3) {
@@ -60,8 +63,10 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
     .domain(data.length > 1 ? [0, data.length - 1] : [-1, 1])
     .range([M.left, W - M.right]);
   const yMax = d3.max(data, (d) => d.wpm) + 5;
+  const yMin = axisFloor(data.map((d) => d.wpm), opts.fromZero !== false);
+  svg.setAttribute("data-axis-min", String(yMin));
   const y = d3.scaleLinear()
-    .domain([0, yMax])
+    .domain([yMin, yMax])
     .range([H - M.bottom, M.top]);
 
   // Y gridlines + ticks.
@@ -90,7 +95,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   // Area below the line.
   const area = d3.area()
     .x((d) => x(d.idx))
-    .y0(y(0))
+    .y0(y(yMin))
     .y1((d) => y(d.wpm))
     .curve(d3.curveMonotoneX);
   sel.append("path")

@@ -10,7 +10,7 @@ import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
-import { renderBackgroundGrid, mountBackgroundPicker } from "../background-picker.js";
+import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
 import { firstPaintLook } from "../util/text-look.js";
 import { firstPaintCursor } from "../util/cursor-look.js";
@@ -106,7 +106,10 @@ async function setUp() {
     });
     if (!ok) return;
     const before = themeOf();
-    deleteProfile(getActiveId());
+    /* Its own background picture goes with it (own-picture.js). */
+    const gone = getActiveId();
+    try { await (await import("../own-picture.js")).removeOwnPicture(gone); } catch {}
+    deleteProfile(gone);
     settleTheme(before);
     window.location.reload();
   });
@@ -164,6 +167,9 @@ async function setUp() {
   $("#settings-export").addEventListener("click", () => {
     exportSettings();
     Analytics.prefToggled({ key: "settingsFile", value: "export" });
+    /* Your own background picture is never in the file (profiles.js
+       settingsFile, which says so in the file too). */
+    if ((getActive().preferences || {}).background === "own") toast("Settings saved to a file. Your own background picture is not in it: it stays in this browser.");
   });
   $("#settings-import-button").addEventListener("click", () => $("#settings-import").click());
   $("#settings-import").addEventListener("change", async (e) => {
@@ -263,6 +269,9 @@ async function setUp() {
     "smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines",
     /* The cursor (util/cursor-look.js), every one off by default. */
     "cursorLetter", "cursorShowsErrors", "cursorTrail",
+    /* The results card's decimals, off, and the speed charts from zero,
+       on (util/number-look.js; DEFAULT_ON below). */
+    "showDecimals", "graphsFromZero",
   ];
   const PREF_SELECTS = ["whitespaceMark", "reportFrequency", "soundTheme", "typingFont",
     /* M7a look and feel. */
@@ -288,7 +297,13 @@ async function setUp() {
     "keyboardMode",
     /* The cursor's color, blink, thickness and height, and the pace
        cursor's shape (util/cursor-look.js). */
-    "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle"];
+    "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle",
+    /* The timer and live numbers' color (util/number-look.js). */
+    "liveColor"];
+  /* Lists whose values are numbers, saved as numbers: the timer and live
+     numbers' strength, and the background picture's brightness,
+     saturation and opacity, in percent. 100 when not chosen. */
+  const PREF_NUMBERS = ["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity"];
   /* The three minimums: number inputs where empty or 0 means off. */
   const PREF_FLOORS = { minWpm: 400, minAcc: 100, minBurst: 400 };
 
@@ -313,7 +328,7 @@ async function setUp() {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "graphsFromZero"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -326,6 +341,14 @@ async function setUp() {
     PREF_SELECTS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (el && prefs[k]) el.value = prefs[k];
+    });
+    PREF_NUMBERS.forEach((k) => {
+      const el = document.getElementById(`pref-${k}`);
+      if (!el) return;
+      /* 0 is a value (a gray picture), not a missing one. */
+      const n = Number(prefs[k]);
+      const v = String(prefs[k] != null && Number.isFinite(n) ? n : 100);
+      el.value = [...el.options].some((o) => o.value === v) ? v : "100";
     });
     const vol = document.getElementById("pref-soundVolume");
     /* 0 is a volume (silence), not a missing one. */
@@ -374,6 +397,7 @@ async function setUp() {
   }
   PREF_BOOLS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
   PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
+  PREF_NUMBERS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => { const n = Number(v); return v !== "" && Number.isFinite(n) ? n : 100; }));
   /* The practice page draws its first paint before any module loads,
      from tt:first-test (partials/practice/typing-shell.njk), and keeps
      that record up to date at every visit. A change made here reaches it
@@ -396,11 +420,13 @@ async function setUp() {
       localStorage.setItem(KEY, json);
     } catch {}
   }
-  const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm"];
+  const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm", "lc", "lo"];
   ["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard",
     /* The readouts above the text and the bar, which decide the room
        above the text on a narrow screen. */
     "showLiveAccuracy", "showLiveBurst", "timerStyle", "liveStyle", "showAverage", "hideUI", "hideToolbar", "keyboardFingerColors",
+    /* The timer and live numbers' color and strength. */
+    "liveColor", "liveFade",
     /* The cursor, which the first paint draws. */
     "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight", "cursorLetter", "tapeMargin"].forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
@@ -742,12 +768,84 @@ async function setUp() {
        (/settings/#pref-background) focuses the select, which draws them
        at once and hands the focus to the chosen card. */
     let picker = null;
+    /* Your picture (own-picture.js): kept in this browser's own store for
+       this profile, never in the profile itself. ownUrl is its blob:
+       address for the grid's thumbnail while this page is open. */
+    const fileInput = document.getElementById("own-picture-file");
+    const chooseBtn = document.getElementById("own-picture-choose");
+    const deleteBtn = document.getElementById("own-picture-delete");
+    const status = document.getElementById("own-picture-status");
+    let ownUrl = null;
+    let ownKept = false;
+    const ownModule = () => import("../own-picture.js");
+    const askFile = () => { if (fileInput) fileInput.click(); };
     const draw = () => {
       if (picker || !gridRoot) return picker;
-      renderBackgroundGrid(gridRoot.querySelector(".bg-grid__scroll"), { idPrefix: "bg" });
-      picker = mountBackgroundPicker(gridRoot, { select: pick });
+      renderBackgroundGrid(gridRoot.querySelector(".bg-grid__scroll"), { idPrefix: "bg", own: true });
+      picker = mountBackgroundPicker(gridRoot, { select: pick, onOwn: askFile });
+      setOwnThumb(gridRoot, ownUrl);
       return picker;
     };
+    function showOwnState(rec) {
+      if (ownUrl) { URL.revokeObjectURL(ownUrl); ownUrl = null; }
+      ownKept = !!rec;
+      if (rec) ownUrl = URL.createObjectURL(rec.blob);
+      if (gridRoot && picker) setOwnThumb(gridRoot, ownUrl);
+      if (deleteBtn) deleteBtn.hidden = !rec;
+      if (chooseBtn) chooseBtn.textContent = rec ? "Choose another picture" : "Choose a picture";
+      if (status) {
+        if (rec) status.textContent = `Your picture is kept in this browser, ${rec.w} by ${rec.h} pixels.`;
+        else if (pick.value === "own") status.textContent = "This browser keeps no picture for this profile. Choose one to show it here.";
+        else status.textContent = "";
+      }
+    }
+    const readOwn = () => ownModule().then((m) => m.loadOwnPicture(getActiveId())).then(showOwnState).catch(() => showOwnState(null));
+    readOwn();
+    if (chooseBtn) chooseBtn.addEventListener("click", askFile);
+    if (fileInput) fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = "";
+      if (!file) return;
+      if (status) status.textContent = "Reading the picture.";
+      const m = await ownModule();
+      const res = await m.saveOwnPicture(getActiveId(), file);
+      if (!res.ok) {
+        if (status) status.textContent = res.message;
+        return;
+      }
+      showOwnState(res.record);
+      /* Chosen as the background, as a card press would. */
+      if (pick.value !== "own") {
+        pick.value = "own";
+        pick.dispatchEvent(new Event("input", { bubbles: true }));
+        pick.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        applyPreference("background");
+      }
+      if (picker) picker.refresh();
+      Analytics.prefToggled({ key: "ownPicture", value: "chosen" });
+    });
+    if (deleteBtn) deleteBtn.addEventListener("click", async () => {
+      const ok = await confirmModal({
+        title: "Delete your picture?",
+        message: "It is deleted from this browser. The file on your device stays where it is.",
+        confirmLabel: "Delete it",
+        danger: true,
+      });
+      if (!ok) return;
+      const m = await ownModule();
+      await m.removeOwnPicture(getActiveId());
+      /* With it gone, no picture: None, as the grid shows. */
+      if (pick.value === "own") {
+        pick.value = "";
+        pick.dispatchEvent(new Event("input", { bubbles: true }));
+        pick.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      showOwnState(null);
+      if (status) status.textContent = "Your picture is deleted from this browser.";
+      if (picker) picker.refresh();
+      if (chooseBtn) chooseBtn.focus();
+    });
     if (gridRoot) {
       if ("IntersectionObserver" in window) {
         const near = new IntersectionObserver((entries) => {
@@ -760,10 +858,11 @@ async function setUp() {
          target, before any of this was listening. */
       if (document.activeElement === pick && draw()) pick.dispatchEvent(new Event("focus"));
     }
-    const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur"];
+    const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity"];
     const sync = () => {
       const on = !!pick.value;
-      ["pref-backgroundDim-row", "pref-backgroundBlur-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+      ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+      if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
       document.querySelectorAll("[data-background-credit]").forEach((p) => { p.hidden = p.dataset.backgroundCredit !== pick.value; });
     };
     ids.forEach((id) => {
@@ -822,7 +921,7 @@ async function setUp() {
      whose code is fetched while the page is idle rather than while it
      opens, and is in hand before anything is deleted. */
   let wipeStores = null;
-  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js")])
+  const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js"), import("../own-picture.js")])
     .catch((e) => { wipeStores = null; throw e; }));
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
@@ -840,7 +939,7 @@ async function setUp() {
     try { shortLinks = !!localStorage.getItem("tt:short-links"); } catch {}
     const ok = await confirmModal({
       title: "Delete everything in this browser?",
-      message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme and lesson bests. This cannot be undone."
+      message: "Every profile, run, achievement, replay and saved text will be deleted, with your theme, your background picture and lesson bests. This cannot be undone."
         + (signedIn ? " It also signs you out of your account on this device." : "")
         + (inAccount ? " Your account is not touched: the profiles in it stay there and come back when you sign in again." : "")
         + (shortLinks ? " The short links you made stay on this site until they expire, and this browser can no longer delete them." : ""),
@@ -848,7 +947,7 @@ async function setUp() {
       danger: true,
     });
     if (!ok) return;
-    const [{ deleteAllSaved }, { clear: clearReplays }] = await loadWipeStores();
+    const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
        next person to land on a sign-in return could find themselves
@@ -895,6 +994,9 @@ async function setUp() {
     // they live in their own IndexedDB database that the old wipe never
     // touched.
     await clearReplays();
+    // Your own background pictures, kept in their own IndexedDB
+    // database, one per profile (own-picture.js).
+    await clearOwnPictures();
     location.reload();
   });
 
