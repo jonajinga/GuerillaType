@@ -128,7 +128,7 @@ const sections = [
     href: "/library/",
     /* On a phone the Library tab opens a sheet of this section's links
        instead of going to /library/ (the owner's request of 1 November):
-       the bar's other tabs reach a hub, and Library has six. */
+       the bar's other tabs reach a hub, and Library has seven. */
     sheet: true,
     groups: [
       {
@@ -136,6 +136,7 @@ const sections = [
         label: null,
         items: [
           { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
+          { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
           { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
           { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },

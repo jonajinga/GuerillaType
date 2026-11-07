@@ -1,9 +1,11 @@
 {# The page of a library book or a short story: a header, the chapter
    and page bar, the page itself and the reader script. Shared by
-   library-detail.njk (books) and story-detail.njk (the short-story
-   pilot, notes/short-stories.md); `book` is the book or story. A story
-   is a one-chapter book, so only its header differs: its length in
-   words and the edition it is typed from, and no chapter list. #}
+   library-detail.njk (books) and story-detail.njk (short stories,
+   notes/short-stories.md); `book` is the book or story. A story is a
+   book of one chapter, or of one per numbered section, so only its
+   header differs: its length in words, where it first appeared, the
+   edition it is typed from, a content note when it has one, and no
+   chapter list when it has one chapter. #}
 {# Set like the other item pages (corpus-detail.css): a centered title,
    one quiet line under it, one primary action and quiet icon buttons;
    then a bar to choose the chapter and turn the page, and the page in
@@ -14,9 +16,12 @@
   <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {% if book.kind == "story" %}
   {# A story's length in words, counted from its text by the import
-     script, and the edition the text is typed from. #}
+     script; where it first appeared; the edition it is typed from,
+     linked; and its content note, when it has one. #}
   <p class="book-header__meta">{{ book.wordCount | num }} words · <strong id="book-progress">0%</strong> typed</p>
-  <p class="book-header__meta">{{ book.source }}</p>
+  {% if book.firstPublished %}<p class="book-header__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
+  <p class="book-header__meta book-header__credit">Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}. It is in the public domain.</p>
+  {% if book.note %}<p class="book-header__note"><strong>Content note:</strong> {{ book.note }}</p>{% endif %}
   {% else %}
   {# The book's length in characters is on the list of books. #}
   <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed</p>
@@ -35,7 +40,7 @@
       data-share-title="{{ book.title }} by {{ book.author }}"
       data-share-text="Type your way through {{ book.title }} by {{ book.author }} on GuerillaType."
       data-share-url="{{ site.url }}{{ page.url }}"
-      data-share-image="{{ site.url }}{% if book.kind == "story" %}{{ site.ogImage }}{% else %}/og/book/{{ book.slug }}.png{% endif %}"
+      data-share-image="{{ site.url }}/og/{% if book.kind == "story" %}story{% else %}book{% endif %}/{{ book.slug }}.png"
       data-share-kind="book">{% inlineSvg "share-2" %}</button>
     <button type="button" class="btn btn--icon" id="book-reset" aria-label="Reset progress" data-tip="Reset progress: take the typed mark off every paragraph">{% inlineSvg "eraser" %}</button>
   </div>

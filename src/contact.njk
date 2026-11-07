@@ -38,7 +38,7 @@ pageSlug: contact
       ["problem", "Report a problem", "Something broke or looks wrong."],
       ["idea", "Suggest an idea", "A feature or a change you would like."],
       ["test", "Give feedback on a test", "How a test went, and what to change."],
-      ["type", "Suggest something to type", "A quote, poem, idiom, parable, book or drill."],
+      ["type", "Suggest something to type", "A quote, poem, idiom, parable, short story, book or drill."],
       ["game", "Suggest a game", "A typing game you would play."],
       ["review", "Leave a review", "What you think of the site."],
       ["thanks", "Say thank you", "A short note."],
@@ -114,6 +114,7 @@ pageSlug: contact
         <option value="poem">A poem</option>
         <option value="idiom">An idiom</option>
         <option value="parable">A parable or fable</option>
+        <option value="story">A short story</option>
         <option value="book">A book</option>
         <option value="drill">A drill</option>
       </select>
@@ -157,13 +158,21 @@ pageSlug: contact
       <div class="field"><label for="c-book-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-book-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
     </div>
 
+    <div class="contact__kind" data-kind="story">
+      <div class="field"><label for="c-story-title">Title</label><input type="text" id="c-story-title" name="story_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-story-author">Author</label><input type="text" id="c-story-author" name="story_author" maxlength="160" data-required></div>
+      <div class="field"><label for="c-story-year">Year first published</label><input type="text" id="c-story-year" name="story_year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" data-required></div>
+      <div class="field"><label for="c-story-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-story-url" name="story_url" maxlength="400"></div>
+      <div class="field"><label for="c-story-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-story-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
     <div class="contact__kind" data-kind="drill">
       <div class="field"><label for="c-drill-title">A name for the drill</label><input type="text" id="c-drill-title" name="drill_title" maxlength="120" data-required></div>
       <div class="field"><label for="c-drill-words">Its words or sequences</label><textarea id="c-drill-words" name="drill_words" rows="8" maxlength="4000" data-required></textarea></div>
       <div class="field"><label for="c-drill-why">What it trains</label><textarea id="c-drill-why" name="why_it_matters" rows="3" maxlength="500" data-required></textarea></div>
     </div>
 
-    <label class="contact__check" data-kind-check="quote poem parable book">
+    <label class="contact__check" data-kind-check="quote poem parable story book">
       <input type="checkbox" name="public_domain" value="yes" data-required>
       <span>It is in the public domain (in the United States, published before 1929, or released under CC0).</span>
     </label>

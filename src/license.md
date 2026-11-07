@@ -23,7 +23,7 @@ Earlier versions of GuerillaType were published under the MIT license. Anyone wh
 ## What stays free and open
 
 - **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, runs, stats and progress) as plain JSON whenever you like.
-- **The texts are public domain.** Every book, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page. The word lists in other languages are not: they are derived from Tatoeba under CC BY 2.0 FR (see Third-party assets below).
+- **The texts are public domain.** Every book, short story, poem, quote, idiom, and parable is sourced from the public domain and credited on its own page. The word lists in other languages are not: they are derived from Tatoeba under CC BY 2.0 FR (see Third-party assets below).
 
 ## Third-party assets
 
@@ -33,6 +33,7 @@ Earlier versions of GuerillaType were published under the MIT license. Anyone wh
 - **D3, tippy.js with Popper, fflate and pdf.js:** served from this site and loaded only when a page needs them, under their own ISC, MIT, MIT, MIT and Apache-2.0 licenses. Each library's license text sits beside it under `/assets/vendor/`.
 - **Public-domain quote text:** sourced from established public-domain attributions or marked as paraphrase where the original wording can't be verified.
 - **Public-domain library texts:** sourced from [Project Gutenberg](https://www.gutenberg.org/) and other public-domain repositories, all out of copyright in the United States.
+- **Short stories:** {% set seCount = 0 %}{% for s in stories %}{% if s.sourceName == "Standard Ebooks" %}{% set seCount = seCount + 1 %}{% endif %}{% endfor %}{{ seCount }} of the {{ stories.length }} [short stories](/stories/) are typed from [Standard Ebooks](https://standardebooks.org/) editions, whose makers dedicate their own work on them to the public domain under the [CC0 1.0 dedication](https://creativecommons.org/publicdomain/zero/1.0/), and the rest from [Project Gutenberg](https://www.gutenberg.org/) ebooks. Each story was first published before 1931, and its page names and links the edition its text comes from. The [Library of Short Stories](https://www.libraryofshortstories.com/) was the reading list they were chosen from; no text was taken from it.
 - **Umami:** the analytics script is loaded from Umami's hosted service under its own terms.
 - The Scrabble word list carries its own trademark note on its [list page](/wordlists/scrabble/).
 - **Word lists in other languages:** the {% for l in languages %}{{ l.name }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %} word lists are derived from sentences written by the contributors of [Tatoeba](https://tatoeba.org), released under the [Creative Commons Attribution 2.0 France license (CC BY 2.0 FR)](https://creativecommons.org/licenses/by/2.0/fr/). GuerillaType counted how often each word appears in those sentences, then filtered and ranked the words; no sentence is reproduced, and the lists are a changed work. Each list's page credits its source.

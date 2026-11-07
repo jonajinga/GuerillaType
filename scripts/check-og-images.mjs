@@ -50,6 +50,11 @@ const books = readdirSync(join(ROOT, "src", "data", "books")).filter((f) => f.en
 chk(pngs(join(OG, "book")).length === books.length, "one card per book",
   `${pngs(join(OG, "book")).length} vs ${books.length}`);
 
+/* Short stories (src/_data/stories.js): one card each, drawn as a book's. */
+const stories = readdirSync(join(ROOT, "src", "data", "stories")).filter((f) => f.endsWith(".json"));
+chk(pngs(join(OG, "story")).length === stories.length, "one card per short story",
+  `${pngs(join(OG, "story")).length} vs ${stories.length}`);
+
 for (const [dir, mod] of [["lesson", "lessons"], ["challenge", "challenges"], ["drill", "drills"]]) {
   const items = (await import(`../src/_data/${mod}.js`)).default;
   const list = typeof items === "function" ? await items() : items;
@@ -78,6 +83,7 @@ const SAMPLE = [
   join(OG, "quote", json(join(ROOT, "src/data/quotes.json"))[0].id + ".png"),
   join(OG, "poem", json(join(ROOT, "src/data/poetry.json"))[0].id + ".png"),
   join(OG, "book", books[0].replace(/\.json$/, ".png")),
+  join(OG, "story", stories[0].replace(/\.json$/, ".png")),
 ];
 let bytes = 0, n = 0;
 for (const f of SAMPLE) {

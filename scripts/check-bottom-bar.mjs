@@ -43,7 +43,7 @@
         runs, which hides the bar, and clears it when it ends.
      H. The Library tab opens a sheet (the owner's request of 1
         November; plans/navigation.md, section 12): a dialog named
-        Library holding the Library menu's six links, in its order, each
+        Library holding the Library menu's seven links, in its order, each
         a 48 px row, the current page's marked; the tab says it is
         expanded while it is open. It closes on a tap outside it, a swipe
         down, Escape, its Close button and Back, each time with focus
@@ -135,6 +135,7 @@ console.log("\nB. the current tab");
 {
   const books = readdirSync(resolve("_site/library"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const quotes = readdirSync(resolve("_site/quotes"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const stories = readdirSync(resolve("_site/stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const SAMPLE = [
     ["/", "practice", "page"], ["/practice/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
     ["/custom/", "practice", "true"], ["/games/", "learn", "true"], ["/practice/race/", "learn", "true"], ["/practice/storm/", "learn", "true"],
@@ -142,6 +143,7 @@ console.log("\nB. the current tab");
     ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
     ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wordlists/", "library", "true"],
+    ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
     [`/quotes/${quotes[0]}/`, "library", "true"], ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/stats/", "you", "page"], ["/settings/", "you", "true"], ["/inbox/", "you", "true"],
     ["/about/", null, null], ["/guide/", null, null], ["/privacy/", null, null],

@@ -315,6 +315,9 @@ chk(!!bk && bk.kind === "book" && bk.title === library[0].title, "book page reso
 const book = await loadData(`books/${slug}`);
 const wantParas = book.chapters[0].paragraphs.slice(0, PARAS_PER_PAGE).map((p) => p.text).join(" ");
 chk(!!bk && bk.text === wantParas, `a book page is ${PARAS_PER_PAGE} paragraphs, same as the practice page`);
+/* A short story is drawn as a book, read from src/data/stories/. */
+const st = await resolveSrcNode("bk:the-gift-of-the-magi");
+chk(!!st && st.kind === "book" && st.title === "The Gift of the Magi" && /^One dollar and eighty-seven cents/.test(st.text || ""), "a short story resolves as a book, from src/data/stories/", st && st.title);
 
 /* PARAS_PER_PAGE is duplicated: the practice page imports it from
    engine/book-structure.js, which engine/chapter-detect.js passes on

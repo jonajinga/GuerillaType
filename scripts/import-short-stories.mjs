@@ -1,209 +1,207 @@
 #!/usr/bin/env node
-/* Short stories for the pilot of a new library kind (notes/short-stories.md;
-   the owner, 7 November 2026: "Look into grabbing short stories and what
-   not from here: https://www.libraryofshortstories.com/").
+/* The short stories at /stories/ (notes/short-stories.md).
 
-   That site is used as a reading list only. Its texts are not copied:
-   it names no edition for them and edits some (it lines out slurs), so
-   each story here comes whole from a named public-domain edition, as the
-   parables do (scripts/lib/aesop-editions.mjs), and says which.
+   The owner, 7 November 2026: a Short stories section, every story taken
+   whole from a public-domain edition, "Standard Ebooks first where it
+   has the story, otherwise the named Project Gutenberg edition". The
+   Library of Short Stories (libraryofshortstories.com) was the reading
+   list the stories were chosen from; no text was taken from it.
 
-   Two steps, so the build and the check never need the network:
+   scripts/lib/short-stories.json lists every story: its title and
+   author, the year and place it first appeared, its content note when
+   it has one, and its source:
+     "se": a Standard Ebooks repository, the story's file in it and the
+           commit it was read at;
+     "pg": a Project Gutenberg ebook and the story's first line (its
+           heading) and the first line after it.
 
-     node scripts/import-short-stories.mjs --fetch
-       For each story, reads its Project Gutenberg ebook (downloaded once
-       into .cache/short-stories/, a few seconds apart, and only read,
-       never run) and writes the story as that ebook prints it, line for
-       line, to src/content/stories/<slug>.txt.
+   Three steps, so the build and the gate never need the network:
+
+     node scripts/import-short-stories.mjs --fetch [slug ...]
+       Gets each source once into .cache/ (git ignores it): a shallow,
+       sparse clone of the Standard Ebooks repository with only its
+       text (one at a time, a few seconds apart; never their website's
+       book files), or the Project Gutenberg plain text. Then writes the
+       story exactly as the source has it to src/content/stories/:
+       <slug>.xhtml, the Standard Ebooks file, or <slug>.txt, the lines
+       of the ebook from the story's heading to the line before the next.
+       A Standard Ebooks entry gets the commit it was read at.
 
      node scripts/import-short-stories.mjs
-       Reads src/content/stories/<slug>.txt and writes the typing text to
-       src/data/stories/<slug>.json, in the book format (scripts/lib/
-       book-parts.mjs), so the book reader and the practice page's book
-       mode type it a page at a time and keep the reader's place.
+       Turns each saved source into src/data/stories/<slug>.json, in the
+       book format (scripts/lib/book-parts.mjs), so the story's page and
+       the practice page's book mode type it a page at a time and keep
+       the place.
 
      node scripts/import-short-stories.mjs --check
-       Writes nothing; fails if any JSON differs from what its text gives,
-       holds a character a plain keyboard cannot type, or uses a slug a
-       library book already has.
+       Writes nothing; fails when a JSON is not what its source gives.
+       scripts/check-short-stories.mjs runs this and more.
 
-   How a text is written down: by print conventions only, as the
-   parables are. The transcriber's _italics_ marks are dropped; curly
-   quotes are straight; an em dash is two hyphens and an en dash one; an
-   ellipsis character is three periods; a letter with an accent is the
-   letter alone ("beret", "cafe"), as the library's books have it, and
-   the ligatures ae and oe are two letters. The word a printer set in
-   capitals to open a story or a section ("IT was said") is in ordinary
-   case ("It was said"). Lines are joined within a paragraph; paragraphs
-   are kept as the edition breaks them, never split or merged. A story
-   in numbered sections has one chapter per section, titled with its
-   numeral. Nothing else changes: the spelling and the punctuation are
-   the edition's.
+   A Standard Ebooks story goes through their importer,
+   scripts/import-standard-ebooks.mjs (importBook), one file at a time.
+   A Project Gutenberg story goes through the same typeable() and the
+   same rules: the transcriber's _italics_ marks dropped, an em dash
+   "--", straight quotes, "...", a letter's accent off it, the word a
+   printer set in capitals to open a story or a section in ordinary
+   case, a paragraph over 500 characters cut at a sentence end, and a
+   line that is only a Roman numeral opening a new section. The words
+   and their order are the edition's.
 
-   Re-runnable: a second run changes nothing. */
+   The clones and downloads are data: this script reads them and runs
+   nothing from them. */
 
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { execFileSync } from "node:child_process";
+import { importBook, typeable as seTypeable } from "./import-standard-ebooks.mjs";
 
-const CACHE = ".cache/short-stories";
+const MANIFEST = "scripts/lib/short-stories.json";
 const TEXTS = "src/content/stories";
 const OUT = "src/data/stories";
 const BOOKS = "src/data/books";
-const EBOOK_URL = (n) => `https://www.gutenberg.org/cache/epub/${n}/pg${n}.txt`;
+const SE_CACHE = ".cache/standard-ebooks";
+const PG_CACHE = ".cache/short-stories";
+const PAUSE_MS = 5000;
+const MAX = 500;
 
-/* Every story: the edition it is typed from and where in its ebook it
-   starts and ends. `start` is the story's heading line as the ebook sets
-   it; `end` is the first line after the story (the next story's
-   heading), so the story is every line between them. `firstPublished`
-   is where the story first appeared, as the Library of Short Stories'
-   record gives it (and links a scan of, for most); `year` is that
-   year, the one the page shows. `edition` names the printed book the ebook was made from,
-   and `editionTitle` is the edition's title for a story the site knows
-   by another ("The Diamond Necklace" for "The Necklace").
-   The `source` line follows the parables: the book's title, then who
-   made the English and when, and that it is public domain. */
-export const STORIES = [
-  {
-    slug: "the-gift-of-the-magi",
-    title: "The Gift of the Magi",
-    author: "O. Henry",
-    year: 1905,
-    firstPublished: "St. Louis Post-Dispatch, 10 December 1905",
-    ebook: 2776,
-    edition: "The Four Million (New York: McClure, Phillips & Co., 1906)",
-    source: "The Four Million (O. Henry, 1906; public domain)",
-    start: "THE GIFT OF THE MAGI",
-    end: "A COSMOPOLITE IN A CAF\u00C9",
-  },
-  {
-    slug: "the-tell-tale-heart",
-    title: "The Tell-Tale Heart",
-    author: "Edgar Allan Poe",
-    year: 1843,
-    firstPublished: "The Pioneer, January 1843",
-    ebook: 2148,
-    edition: "The Works of Edgar Allan Poe, The Raven Edition, Volume 2 (New York: P. F. Collier & Son, 1903)",
-    source: "The Works of Edgar Allan Poe, Volume 2 (the Raven Edition, 1903; public domain)",
-    start: "THE TELL-TALE HEART.",
-    end: "BERENICE",
-  },
-  {
-    slug: "desirees-baby",
-    title: "D\u00e9sir\u00e9e's Baby",
-    author: "Kate Chopin",
-    year: 1893,
-    firstPublished: "Vogue, 14 January 1893",
-    ebook: 46650,
-    edition: "Bayou Folk (Boston and New York: Houghton, Mifflin and Company, 1894)",
-    source: "Bayou Folk (Kate Chopin, 1894; public domain)",
-    start: "D\u00c9SIR\u00c9E'S BABY.",
-    end: "A TURKEY HUNT",
-  },
-  {
-    slug: "the-necklace",
-    title: "The Necklace",
-    editionTitle: "The Diamond Necklace",
-    author: "Guy de Maupassant",
-    year: 1884,
-    firstPublished: "Le Gaulois, 1884",
-    ebook: 3090,
-    edition: "The Complete Short Stories of Guy de Maupassant, translated by Albert M. C. McMaster, A. E. Henderson, Mme. Quesada and others (New York: P. F. Collier & Son, 1903)",
-    source: "The Complete Short Stories of Guy de Maupassant (translated by Albert M. C. McMaster, A. E. Henderson, Mme. Quesada and others, 1903; public domain)",
-    start: "THE DIAMOND NECKLACE",
-    end: "THE MARQUIS DE FUMEROL",
-  },
-  {
-    slug: "the-lady-with-the-dog",
-    title: "The Lady with the Dog",
-    author: "Anton Chekhov",
-    year: 1899,
-    firstPublished: "Russkaya Mysl (Russian Thought), 1899",
-    ebook: 13415,
-    edition: "The Lady with the Dog and Other Stories (The Tales of Chekhov, Volume 3), translated by Constance Garnett, 1917",
-    source: "The Lady with the Dog and Other Stories (translated by Constance Garnett, 1917; public domain)",
-    start: "THE LADY WITH THE DOG",
-    end: "A DOCTOR'S VISIT",
-  },
-];
+export const readManifest = () => JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/* -- reading an ebook ----------------------------------------------- */
+/* -- where a story's text is credited ------------------------------- */
+
+export const seUrl = (repo) => `https://standardebooks.org/ebooks/${repo.replace(/_/g, "/")}`;
+export const pgUrl = (n) => `https://www.gutenberg.org/ebooks/${n}`;
+
+/* The line under the title on the story's page, and the reference that
+   finds the text in its source. */
+function credit(s) {
+  if (s.se) {
+    const tr = s.se.translators || [];
+    const by = tr[0] === "various translators" ? ", various translators" : tr.length ? `, translated by ${listOf(tr)}` : "";
+    return {
+      source: `${s.se.title}${by} (Standard Ebooks)`,
+      sourceRef: `Standard Ebooks, ${s.se.repo}, text/${s.se.file}${s.se.commit ? `, commit ${s.se.commit.slice(0, 12)}` : ""}`,
+      sourceUrl: seUrl(s.se.repo),
+      sourceName: "Standard Ebooks",
+    };
+  }
+  const by = !s.pg.translator ? "" : /^an unnamed/.test(s.pg.translator) ? `, ${s.pg.translator}` : `, translated by ${s.pg.translator}`;
+  return {
+    source: `${s.pg.book}${by} (Project Gutenberg ebook ${s.pg.ebook})`,
+    sourceRef: `Project Gutenberg ebook ${s.pg.ebook}, "${s.pg.start}"`,
+    sourceUrl: pgUrl(s.pg.ebook),
+    sourceName: "Project Gutenberg",
+  };
+}
+function listOf(names) {
+  if (names.length <= 2) return names.join(" and ");
+  return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+}
+
+/* -- fetching ------------------------------------------------------- */
+
+function cloneSe(repo) {
+  const dir = path.join(SE_CACHE, repo);
+  if (fs.existsSync(path.join(dir, "src/epub/content.opf"))) return { dir, fresh: false };
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const git = (...a) => execFileSync("git", a, { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+  git("clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout", `https://github.com/standardebooks/${repo}`, dir);
+  git("-C", dir, "sparse-checkout", "set", "--no-cone", "/src/epub/content.opf", "/src/epub/toc.xhtml", "/src/epub/text/*");
+  git("-C", dir, "checkout", "-q");
+  return { dir, fresh: true };
+}
+const headOf = (dir) => execFileSync("git", ["-C", dir, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+
+async function getPg(n) {
+  const file = path.join(PG_CACHE, `pg${n}.txt`);
+  if (fs.existsSync(file) && fs.statSync(file).size > 0) return fs.readFileSync(file, "utf8");
+  fs.mkdirSync(PG_CACHE, { recursive: true });
+  const res = await fetch(`https://www.gutenberg.org/cache/epub/${n}/pg${n}.txt`, { headers: { "User-Agent": "GuerillaType-import/1.0" } });
+  if (!res.ok) throw new Error(`ebook ${n}: HTTP ${res.status}`);
+  const text = await res.text();
+  fs.writeFileSync(file, text);
+  await sleep(PAUSE_MS);
+  return text;
+}
 
 const BODY_START = /\*\*\* ?START OF (?:THIS |THE )?PROJECT GUTENBERG[^*]{0,300}\*\*\*/i;
 const BODY_END = /\*\*\* ?END OF (?:THIS |THE )?PROJECT GUTENBERG[^*]{0,300}\*\*\*/i;
 
-/* The ebook's own text between its banners, lines without their ends. */
-function bodyLines(raw) {
+/* The story's lines in its ebook: from the line that is its heading
+   (`line`, counted in the ebook's text after its START banner) up to
+   the line before `endLine`, the next story's heading. Both lines are
+   checked against the text the manifest gives for them, so a changed
+   ebook stops the import rather than cutting a story in the wrong
+   place. */
+export function pgExcerpt(raw, pg) {
   let s = String(raw).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const a = s.search(BODY_START);
-  if (a < 0) throw new Error("no START banner");
-  s = s.slice(a).replace(BODY_START, "");
+  if (a >= 0) s = s.slice(a).replace(BODY_START, "");
   const b = s.search(BODY_END);
   if (b >= 0) s = s.slice(0, b);
-  return s.split("\n");
-}
-
-/* The story's lines: after the LAST line that is its heading (an
-   ebook's contents list names it first), up to its end line. Throws
-   rather than guess when either line is missing. */
-function excerpt(raw, story) {
-  const lines = bodyLines(raw);
-  const same = (l, h) => l.trim() === h;
-  let at = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (!same(lines[i], story.start)) continue;
-    // The heading that opens the story, not its line in the contents:
-    // text follows it within a few lines, not another heading.
-    const next = lines.slice(i + 1).find((l) => l.trim() !== "");
-    if (next && next.trim().length > 60) { at = i; break; }
-    if (next && /^[IVX]+\.?$/.test(next.trim())) { at = i; break; }
+  const lines = s.split("\n");
+  const at = pg.line;
+  if (!(at >= 0) || (lines[at] || "").trim() !== pg.start) throw new Error(`ebook ${pg.ebook}: line ${at} is not "${pg.start}"`);
+  let end = lines.length;
+  if (pg.end != null) {
+    end = pg.endLine;
+    if (!(end > at) || (lines[end] || "").trim() !== pg.end) throw new Error(`ebook ${pg.ebook}: line ${pg.endLine} is not "${pg.end}"`);
   }
-  if (at < 0) throw new Error(`${story.slug}: heading "${story.start}" not found before its text in ebook ${story.ebook}`);
-  let end = -1;
-  for (let i = at + 1; i < lines.length; i++) if (same(lines[i], story.end)) { end = i; break; }
-  if (end < 0) throw new Error(`${story.slug}: end line "${story.end}" not found after the story in ebook ${story.ebook}`);
-  const out = lines.slice(at, end);
+  let out = lines.slice(at, end);
+  // Project Gutenberg's own closing line, when the story is the ebook.
+  const foot = out.findIndex((l) => /^\s*End of (?:the )?Project Gutenberg/i.test(l));
+  if (foot > 0) out = out.slice(0, foot);
   while (out.length && out[out.length - 1].trim() === "") out.pop();
   return out.join("\n") + "\n";
 }
 
-async function fetchEbook(n) {
-  const file = path.join(CACHE, `pg${n}.txt`);
-  if (fs.existsSync(file) && fs.statSync(file).size > 0) return fs.readFileSync(file, "utf8");
-  fs.mkdirSync(CACHE, { recursive: true });
-  const res = await fetch(EBOOK_URL(n), { headers: { "User-Agent": "GuerillaType-import/1.0" } });
-  if (!res.ok) throw new Error(`ebook ${n}: HTTP ${res.status}`);
-  const text = await res.text();
-  fs.writeFileSync(file, text);
-  await new Promise((r) => setTimeout(r, 3000)); // a few seconds between downloads
-  return text;
-}
-
 /* -- the typing text ------------------------------------------------ */
 
-/* One paragraph of the edition as the typing surface takes it. */
-export function typeable(s) {
-  return String(s)
-    .replace(/_/g, "")
-    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, "\"")
-    .replace(/\u2014/g, "--").replace(/\u2013/g, "-")
-    .replace(/\u2026/g, "...")
-    .replace(/\u00C6/g, "Ae").replace(/\u00E6/g, "ae")
-    .replace(/\u0152/g, "Oe").replace(/\u0153/g, "oe")
-    .normalize("NFD").replace(/[\u0300-\u036F]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+const ABBR = /\b(?:Mr|Mrs|Messrs|Dr|St|Mt|M|Mme|Mlle|Col|Capt|Gen|Lt|Sgt|Rev|Hon|Prof|Sr|Jr|No|vs|viz|i\.e|e\.g|cf|Co|Esq)\.$/;
+
+/* A paragraph over MAX characters in pieces cut at sentence ends, never
+   after a title such as "Mr.", each piece as long as it can be. */
+export function cutParagraph(p) {
+  if (p.length <= MAX) return [p];
+  const bits = p.split(/(?<=[.!?]["')\]]?)\s+(?=["'(\[]?[A-Z0-9])/);
+  const out = [];
+  let cur = "";
+  for (const bit of bits) {
+    if (cur && cur.length + 1 + bit.length > MAX && !ABBR.test(cur)) { out.push(cur); cur = bit; }
+    else cur = cur ? `${cur} ${bit}` : bit;
+  }
+  if (cur) out.push(cur);
+  return out;
 }
 
 /* "IT was said" -> "It was said": the opening word a printer set in
    capitals, when a lower-case word follows it. "I" and "A" stay. */
-function openingCase(p) {
-  return p.replace(/^(["']?)([A-Z]{2,})(?=[ ,;:.!?'-]+[a-z])/, (m, q, w) => q + w.charAt(0) + w.slice(1).toLowerCase());
-}
+const openingCase = (p) => p.replace(/^(["']?)([A-Z]{2,})(?=[ ,;:.!?'-]+[a-z])/, (m, q, w) => q + w.charAt(0) + w.slice(1).toLowerCase());
 
-/* The excerpt (heading line first) -> chapters of paragraphs. A line
-   that is only a Roman numeral opens a section; the text before the
-   first numeral, if any, is a chapter with no title. */
-export function storyChapters(text) {
+const ROMAN = /^(?:[IVXL]+)\.?$/;
+const TO_ROMAN = (n) => [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((acc, [v, r]) => { while (n >= v) { acc += r; n -= v; } return acc; }, "");
+
+/* A Project Gutenberg excerpt (heading line first) -> chapters. */
+/* A block that opens a numbered section, and the section's title:
+   "IV", "IV.", "CHAPTER IV", "4", "Sec.4" (all "IV"), or "I.--SQUATTER
+   AND SELECTOR" ("I. Squatter and Selector"). */
+const titleCase = (t) => t.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, c) => a + c.toUpperCase())
+  .replace(/(?!^)\b(A|An|And|As|At|But|By|For|From|In|Into|Its|Of|On|Or|The|To|With)\b/g, (w) => w.toLowerCase());
+function sectionTitle(one) {
+  let m;
+  if (ROMAN.test(one)) return one.replace(/\.$/, "");
+  if ((m = /^CHAPTER\s+([IVXL]+)\.?$/i.exec(one))) return m[1].toUpperCase();
+  if ((m = /^(?:Sec\.\s*)?(\d{1,2})\.?$/.exec(one))) return TO_ROMAN(parseInt(m[1], 10));
+  if ((m = /^([IVXL]+)\.?\s*(?:--|\u2014)\s*([A-Z][A-Z'\u2019 ,.-]+)$/.exec(one))) return `${m[1]}. ${titleCase(seTypeable(m[2]))}`;
+  return null;
+}
+/* Where a story's own text stops: the edition's "THE END", or the
+   printer's colophon after the last story of a book. */
+const STOP = /^(?:THE END\.?|FINIS\.?|_?Printed by_?.*)$/;
+
+export function pgChapters(text, skip = 0, capsSections = false) {
   const lines = String(text).replace(/\r\n?/g, "\n").split("\n").slice(1);
   const blocks = [];
   let cur = [];
@@ -212,95 +210,160 @@ export function storyChapters(text) {
     else cur.push(l.trim());
   }
   if (cur.length) blocks.push(cur);
-
   const chapters = [];
   let ch = null;
   let opening = true;
+  let skipped = 0;
   for (const b of blocks) {
     const one = b.join(" ");
-    if (b.length === 1 && /^[IVX]+\.?$/.test(one)) {
-      ch = { title: one.replace(/\.$/, ""), paragraphs: [] };
+    // An ornament between parts ("* * * * *") is not typed.
+    if (/^[*.\s]+$/.test(one)) continue;
+    // Front matter of an ebook that is the story alone: its byline,
+    // date or title page, as many blocks as the manifest says.
+    if (skipped < skip) { skipped++; continue; }
+    if (STOP.test(one)) break;
+    // In a story whose edition heads its parts with a line in capitals
+    // ("STORY THE FIRST", "WHICH DESCRIBES A LOOKING-GLASS..."), those
+    // lines are the part's title: consecutive ones make one title.
+    if (capsSections && /^[A-Z][A-Z0-9' ,.;:!?-]+$/.test(one) && one.length < 90) {
+      const t = titleCase(seTypeable(one).replace(/\.$/, ""));
+      if (ch && !ch.paragraphs.length && ch.caps) ch.title += `: ${t}`;
+      else { ch = { title: t, paragraphs: [], caps: true }; chapters.push(ch); }
+      opening = true;
+      continue;
+    }
+    const sec = b.length === 1 ? sectionTitle(one) : null;
+    if (sec) {
+      ch = { title: sec, paragraphs: [] };
       chapters.push(ch);
       opening = true;
       continue;
     }
-    if (/^\[Illustration/i.test(one)) continue;
+    if (/^\[(Illustration|Footnote)/i.test(one)) continue;
+    if (/^[-*._=\s]+$/.test(one)) continue;
     if (!ch) { ch = { title: "", paragraphs: [] }; chapters.push(ch); }
-    let t = typeable(one);
+    let t = seTypeable(one.replace(/_/g, "")).replace(/\s+/g, " ").trim();
+    if (!t) continue;
     if (opening) { t = openingCase(t); opening = false; }
-    ch.paragraphs.push({ id: `p${ch.paragraphs.length}`, text: t });
+    ch.paragraphs.push(...cutParagraph(t));
   }
-  return chapters.filter((c) => c.paragraphs.length);
+  return chapters.filter((c) => c.paragraphs.length).map((c) => ({ title: c.title, paragraphs: c.paragraphs }));
 }
 
-const words = (s) => (String(s).match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g) || []).length;
+/* A Standard Ebooks story file -> chapters, through their importer: a
+   folder holding only this file, with a content.opf and a table of
+   contents made from the file itself (the story, and each numbered
+   section in it), so importBook reads one story as it reads a book. */
+export function seChapters(xhtml, s) {
+  const file = s.se.file;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gt-story-"));
+  try {
+    fs.mkdirSync(path.join(dir, "src/epub/text"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "src/epub/text", file), xhtml);
+    const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    fs.writeFileSync(path.join(dir, "src/epub/content.opf"),
+      `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/"><metadata><dc:identifier>${esc(seUrl(s.se.repo))}</dc:identifier><dc:title>${esc(s.title)}</dc:title><dc:creator>${esc(s.author)}</dc:creator></metadata><manifest><item id="story" href="text/${esc(file)}"/></manifest><spine><itemref idref="story"/></spine></package>`);
+    const sections = [...xhtml.matchAll(/<section[^>]*\bid="([^"]+)"[^>]*>\s*(?:<header>\s*)?<h[3-6][^>]*>([\s\S]*?)<\/h[3-6]>/g)]
+      .map((m) => `<li><a href="text/${esc(file)}#${m[1]}">${m[2].replace(/<[^>]+>/g, "")}</a></li>`).join("");
+    fs.writeFileSync(path.join(dir, "src/epub/toc.xhtml"),
+      `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="text/${esc(file)}">${esc(s.title)}</a>${sections ? `<ol>${sections}</ol>` : ""}</li></ol></nav></body></html>`);
+    const book = importBook(dir, { slug: s.slug });
+    return book.chapters.map((c) => {
+      let title = c.title.startsWith(`${s.title}, `) ? c.title.slice(s.title.length + 2) : c.title;
+      const n = /^Chapter (\d+)$/.exec(title);
+      if (n) title = TO_ROMAN(parseInt(n[1], 10));
+      const norm = (x) => seTypeable(String(x || "")).toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (title === "Opening" || norm(title) === norm(s.title) || norm(title) === norm(s.editionTitle)) title = "";
+      return { title, paragraphs: c.paragraphs.map((p) => p.text) };
+    }).filter((c) => c.paragraphs.length);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
 
-function build(story, text) {
-  const chapters = storyChapters(text);
+const countWords = (t) => (String(t).match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g) || []).length;
+
+export function storyJson(s, sourceText) {
+  const raw = s.se ? seChapters(sourceText, s) : pgChapters(sourceText, s.pg.skip || 0, !!s.pg.capsSections);
+  const chapters = raw.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text })) }));
   const all = chapters.flatMap((c) => c.paragraphs.map((p) => p.text));
-  return {
-    slug: story.slug,
+  const out = {
+    slug: s.slug,
     kind: "story",
-    title: story.title,
-    author: story.author,
-    year: String(story.year),
-    firstPublished: story.firstPublished,
-    source: story.source,
-    sourceRef: `Project Gutenberg ebook ${story.ebook}, "${story.editionTitle || story.title}"`,
-    edition: story.edition,
-    home: `/stories/${story.slug}/`,
-    wordCount: all.reduce((n, t) => n + words(t), 0),
+    title: s.title,
+    author: s.author,
+    year: String(s.year),
+    firstPublished: s.firstPublished,
+    ...credit(s),
+  };
+  if (s.editionTitle && s.editionTitle !== s.title) out.editionTitle = s.editionTitle;
+  if (s.note) out.note = s.note;
+  Object.assign(out, {
+    home: `/stories/${s.slug}/`,
+    wordCount: all.reduce((n, t) => n + countWords(t), 0),
     chapterCount: chapters.length,
     paragraphCount: all.length,
     charCount: all.reduce((n, t) => n + t.length, 0),
     chapters,
-  };
-}
-
-function problems(story, json) {
-  const out = [];
-  if (fs.existsSync(path.join(BOOKS, `${story.slug}.json`))) out.push(`${story.slug}: a library book already has this slug`);
-  for (const c of json.chapters) for (const p of c.paragraphs) {
-    const bad = p.text.match(/[^\x20-\x7E]/);
-    if (bad) out.push(`${story.slug} ${p.id}: "${bad[0]}" (U+${bad[0].charCodeAt(0).toString(16).toUpperCase()}) is not on a plain keyboard`);
-  }
+  });
   return out;
 }
 
+export const sourceFile = (s) => path.join(TEXTS, `${s.slug}.${s.se ? "xhtml" : "txt"}`);
+export const jsonFile = (s) => path.join(OUT, `${s.slug}.json`);
+export const bookSlugTaken = (slug) => fs.existsSync(path.join(BOOKS, `${slug}.json`));
+
 /* -- main ----------------------------------------------------------- */
 
-const args = new Set(process.argv.slice(2));
-const isMain = import.meta.url === `file://${path.resolve(process.argv[1] || "")}`;
-
-if (isMain) {
-  if (args.has("--fetch")) {
-    fs.mkdirSync(TEXTS, { recursive: true });
-    for (const s of STORIES) {
-      const raw = await fetchEbook(s.ebook);
-      fs.writeFileSync(path.join(TEXTS, `${s.slug}.txt`), excerpt(raw, s));
-      console.log(`fetched ${s.slug} from ebook ${s.ebook}`);
-    }
-  }
-  const check = args.has("--check");
+if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
+  const args = process.argv.slice(2);
+  const only = new Set(args.filter((a) => !a.startsWith("--")));
+  const pick = () => readManifest().filter((s) => !only.size || only.has(s.slug));
   let failed = 0;
+
+  if (args.includes("--fetch")) {
+    fs.mkdirSync(TEXTS, { recursive: true });
+    const manifest = readManifest();
+    for (const s of pick()) {
+      try {
+        if (s.se) {
+          const { dir, fresh } = cloneSe(s.se.repo);
+          if (fresh) await sleep(PAUSE_MS);
+          const src = path.join(dir, "src/epub/text", s.se.file);
+          fs.copyFileSync(src, sourceFile(s));
+          manifest.find((m) => m.slug === s.slug).se.commit = headOf(dir);
+        } else {
+          fs.writeFileSync(sourceFile(s), pgExcerpt(await getPg(s.pg.ebook), s.pg));
+        }
+      } catch (e) { console.error(`${s.slug}: ${e.message}`); failed++; }
+    }
+    fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+  }
+
+  // Read again: a fetch has just written each story's commit.
+  const stories = pick();
+  const check = args.includes("--check");
   if (!check) fs.mkdirSync(OUT, { recursive: true });
-  for (const s of STORIES) {
-    const file = path.join(TEXTS, `${s.slug}.txt`);
+  let words = 0;
+  for (const s of stories) {
+    const file = sourceFile(s);
     if (!fs.existsSync(file)) { console.error(`${s.slug}: ${file} is missing; run with --fetch`); failed++; continue; }
-    const json = build(s, fs.readFileSync(file, "utf8"));
-    const bad = problems(s, json);
-    for (const b of bad) console.error(b);
-    failed += bad.length;
-    const outFile = path.join(OUT, `${s.slug}.json`);
+    let json;
+    try { json = storyJson(s, fs.readFileSync(file, "utf8")); }
+    catch (e) { console.error(`${s.slug}: ${e.message}`); failed++; continue; }
+    words += json.wordCount;
     const body = JSON.stringify(json, null, 2) + "\n";
     if (check) {
-      const have = fs.existsSync(outFile) ? fs.readFileSync(outFile, "utf8") : "";
-      if (have !== body) { console.error(`${s.slug}: ${outFile} differs from what its text gives`); failed++; }
-    } else if (!bad.length) {
-      fs.writeFileSync(outFile, body);
+      const have = fs.existsSync(jsonFile(s)) ? fs.readFileSync(jsonFile(s), "utf8") : "";
+      if (have !== body) { console.error(`${s.slug}: ${jsonFile(s)} is not what ${file} gives`); failed++; }
+    } else {
+      fs.writeFileSync(jsonFile(s), body);
     }
-    const longest = Math.max(...json.chapters.flatMap((c) => c.paragraphs.map((p) => p.text.length)));
-    console.log(`${s.slug}: ${json.wordCount} words, ${json.chapterCount} chapter(s), ${json.paragraphCount} paragraphs, longest ${longest} characters`);
   }
-  if (failed) { console.error(`${failed} problem(s)`); process.exit(1); }
+  if (!check && !only.size) {
+    const keep = new Set(stories.map((s) => `${s.slug}.json`));
+    for (const f of fs.readdirSync(OUT)) if (f.endsWith(".json") && !keep.has(f)) fs.rmSync(path.join(OUT, f));
+  }
+  console.log(`${stories.length} stories, ${words} words${failed ? `; ${failed} problem(s)` : ""}`);
+  if (failed) process.exit(1);
 }

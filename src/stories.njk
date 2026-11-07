@@ -1,0 +1,125 @@
+---
+layout: layouts/base.njk
+title: "Short stories"
+description: "Public-domain short stories, each typed whole from a named edition, a page at a time. Your place in each story is kept."
+---
+<header class="page__head">
+  <h1>Short stories</h1>
+</header>
+
+{# Set like the list of books (library.njk): a search and two filters
+   above one row per story, in the HTML so it shows before any script
+   runs. A row is the title, linked to the story, a quiet line with the
+   author, year and length, and how far you are. #}
+{% set storyAuthors = [] %}
+{% for s in stories | sort(false, false, "author") %}{% if s.author not in storyAuthors %}{% set storyAuthors = (storyAuthors.push(s.author), storyAuthors) %}{% endif %}{% endfor %}
+<div class="lib-tools">
+  <div class="lib-tools__row">
+    <label class="lib-search">
+      {% inlineSvg "search" %}
+      <span class="visually-hidden">Search the stories</span>
+      <input type="search" id="stories-search" placeholder="Search titles and authors" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+  </div>
+  <div class="lib-tools__row lib-filters">
+    <select id="stories-author" class="lib-select" aria-label="Author" data-filter="author">
+      <option value="all">All authors</option>
+      {% for a in storyAuthors %}<option value="{{ a | lower }}">{{ a }}</option>{% endfor %}
+    </select>
+    <select id="stories-length" class="lib-select" aria-label="Length" data-filter="length">
+      <option value="all">Any length</option>
+      <option value="short">Under 2,500 words</option>
+      <option value="medium">2,500 to 5,000 words</option>
+      <option value="long">5,000 to 10,000 words</option>
+      <option value="longest">Over 10,000 words</option>
+    </select>
+  </div>
+</div>
+
+<div class="lib-summary">
+  <p class="lib-summary__count" id="stories-count" aria-live="polite">{{ stories.length }} stories</p>
+</div>
+
+<ul class="lib-list" id="stories-list">
+  {% for story in stories %}
+  <li class="lib-item story-row"
+      data-title="{{ story.title | lower }}"
+      data-author="{{ story.author | lower }}"
+      data-words="{{ story.wordCount }}">
+    <div class="lib-item__main">
+      <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
+      <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ story.wordCount | num }} words</p>
+    </div>
+    <span class="library-row__progress" data-slug="{{ story.slug }}" data-total="{{ story.paragraphCount }}"></span>
+  </li>
+  {% endfor %}
+</ul>
+
+<p id="stories-empty" class="lib-empty" hidden>No stories match. Clear the search or choose All in the filters.</p>
+
+<p class="lib-suggest">Each story is typed from the public-domain edition named on its page, from <a href="https://standardebooks.org/">Standard Ebooks</a> or <a href="https://www.gutenberg.org/">Project Gutenberg</a>. Thanks to the <a href="https://www.libraryofshortstories.com/">Library of Short Stories</a>, the reading list these were chosen from; no text was taken from it.</p>
+
+<p class="lib-suggest">Know a public-domain story that belongs here? <a href="/contact/?about=type&amp;kind=story">Suggest a story</a>.</p>
+
+<script type="module">
+  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
+
+  /* How far you are in each story, from the active profile's
+     bookProgress, as on the list of books. */
+  const progMap = getActive().bookProgress || {};
+  const CHECK = '{% inlineSvg "check" %}';
+  document.querySelectorAll(".library-row__progress").forEach((el) => {
+    const prog = progMap[el.dataset.slug];
+    const total = parseInt(el.dataset.total, 10) || 0;
+    const done = prog && prog.typed ? Object.keys(prog.typed).length : 0;
+    if (!done || !total) return;
+    if (done >= total) {
+      el.innerHTML = CHECK + "<span>Typed</span>";
+      el.classList.add("is-done");
+    } else {
+      const pct = Math.max(1, Math.floor((done / total) * 100));
+      el.textContent = `${pct}%`;
+      el.setAttribute("aria-label", `${pct}% typed`);
+      el.setAttribute("role", "img");
+    }
+  });
+
+  /* Search and filters. Each row carries its title, author and length,
+     so filtering needs no fetch and works offline. */
+  const rows = Array.from(document.querySelectorAll(".story-row"));
+  const search = document.getElementById("stories-search");
+  const selects = Array.from(document.querySelectorAll("[data-filter]"));
+  const countEl = document.getElementById("stories-count");
+  const emptyEl = document.getElementById("stories-empty");
+  const state = { q: "", author: "all", length: "all" };
+
+  function lengthOf(words) {
+    const n = parseInt(words, 10) || 0;
+    if (n < 2500) return "short";
+    if (n < 5000) return "medium";
+    if (n < 10000) return "long";
+    return "longest";
+  }
+  function visible(row) {
+    if (state.q && !(row.dataset.title + " " + row.dataset.author).includes(state.q)) return false;
+    if (state.author !== "all" && row.dataset.author !== state.author) return false;
+    if (state.length !== "all" && lengthOf(row.dataset.words) !== state.length) return false;
+    return true;
+  }
+  function applyFilters() {
+    let shown = 0;
+    for (const r of rows) {
+      const ok = visible(r);
+      r.hidden = !ok;
+      if (ok) shown++;
+    }
+    countEl.textContent = shown === rows.length ? `${rows.length} stories` : `${shown} of ${rows.length} stories`;
+    emptyEl.hidden = shown !== 0;
+  }
+  search.addEventListener("input", () => { state.q = search.value.trim().toLowerCase(); applyFilters(); });
+  for (const s of selects) s.addEventListener("change", () => { state[s.dataset.filter] = s.value; applyFilters(); });
+  /* A browser that restores the form on Back restores the filters too. */
+  state.q = search.value.trim().toLowerCase();
+  for (const s of selects) state[s.dataset.filter] = s.value;
+  applyFilters();
+</script>
