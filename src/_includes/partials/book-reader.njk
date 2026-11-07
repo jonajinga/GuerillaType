@@ -59,7 +59,9 @@
        script still reads the select, so it is hidden, not gone. #}
     <select id="book-chapter-select" class="book-reader__chapter-select"{% if book.kind == "story" and book.chapters.length == 1 %} hidden{% endif %}>
       {% for ch in book.chapters %}
-      <option value="{{ loop.index0 }}">{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}</option>
+      {# A story's parts are named by their own numerals ("IV"), so the
+         list does not number them a second time. #}
+      <option value="{{ loop.index0 }}">{% if book.kind == "story" and ch.title %}{{ ch.title }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}{% endif %}</option>
       {% endfor %}
     </select>
     {% set firstPages = ((book.chapters[0].paragraphs.length / 6) | round(0, "ceil")) or 1 %}

@@ -331,6 +331,21 @@ export default function (eleventyConfig) {
           if (f.endsWith(".json")) fs.copyFileSync(path.join(storiesDir, f), path.join(booksOut, f));
         }
         writeBookParts(storiesDir, booksOut);
+        /* Eleventy never deletes old output: a story taken off the list
+           would keep its page, its card and its files. */
+        const live = new Set(fs.readdirSync(storiesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
+        const pagesOut = path.resolve("_site/stories");
+        if (fs.existsSync(pagesOut)) {
+          for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
+            if (!d.isDirectory() || live.has(d.name)) continue;
+            fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
+            fs.rmSync(path.resolve("_site/og/story", `${d.name}.png`), { force: true });
+            if (!fs.existsSync(path.resolve("src/data/books", `${d.name}.json`))) {
+              fs.rmSync(path.join(booksOut, `${d.name}.json`), { force: true });
+              fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
+            }
+          }
+        }
       }
     } catch (e) {
       console.warn("[stories] failed:", e.message);

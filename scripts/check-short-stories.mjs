@@ -127,7 +127,8 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
   console.log("  (skipped: no _site/stories/; run npm run build first)");
 } else {
   const list = fs.readFileSync(path.join(SITE, "stories", "index.html"), "utf8");
-  const notListed = slugs.filter((s) => !list.includes(`href="/stories/${s}/"`));
+  // The HTML is minified, so an address may stand without its quotes.
+  const notListed = slugs.filter((s) => !list.includes(`href="/stories/${s}/"`) && !list.includes(`href=/stories/${s}/ `) && !list.includes(`href=/stories/${s}/>`));
   chk(notListed.length === 0, "/stories/ lists every story", some(notListed));
   chk(list.includes("https://www.libraryofshortstories.com/"), "/stories/ thanks the Library of Short Stories, with a link");
   const pageFaults = [];

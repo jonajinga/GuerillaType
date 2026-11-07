@@ -4,14 +4,13 @@ The owner, 7 November 2026: "Look into grabbing short stories and what not from 
 
 ## In short
 
-- The Library of Short Stories is one person's Australian reading site: 1,099 stories by 76 authors, free to read, funded by Ko-fi. It says its stories are public domain in Australia, lets anyone redistribute a story that is public domain in their own country, and keeps the copyright in the site and its reviews. It names where each story first appeared but not the text it transcribed, and it lines out slurs in some stories.
-- So the site is a reading list, not a source. Every story here comes whole from a named public-domain edition (Project Gutenberg for now), held to that edition word for word, as the parables are.
-- From the site's catalog: 544 stories are clearly public domain in the United States and were found in a named Project Gutenberg edition; 503 of them need no care; 32 need a reader's judgment and 9 are held back. 246 more are public domain by date but no edition was found yet; 174 are not clearly public domain and are left out; 135 are poems or Aesop fables, which the site has already.
-- Recommended fit: a new library kind, Short stories, at /stories/, stored in the book format (one chapter, or one per numbered section) and typed in the practice page's book mode, a page at a time with the place kept. Parable mode cannot carry them: the median story is about 3,900 words, an hour and a half of typing at 40 wpm.
-- The pilot works: five stories, `scripts/import-short-stories.mjs`, pages at /stories/<slug>/, typed in book mode. It is off unless the build runs with `GT_STORIES=1`.
-- Cost: about 5 files a story (page, link-preview card, three data files). 503 stories add about 2,550 files to a build of about 10,300; the limit is 20,000.
+- Launched on branch `task/short-stories` on 7 November 2026, after the owner's decisions (section 5): a Short stories section at /stories/ with 535 stories by 50 writers, each typed whole from a named public-domain edition, 378 from Standard Ebooks and 157 from Project Gutenberg. All were first published before 1931.
+- The Library of Short Stories (libraryofshortstories.com) was the reading list, nothing more. It says its stories are public domain in Australia and lets anyone pass on a story that is public domain where they live, but it names no edition for its texts and lines out slurs in some. Its titles, authors and years were read once from its catalog; none of its texts, descriptions, ratings or reviews was used. The stories list thanks it, with a link.
+- A story is stored and typed as a book of one chapter (or one per numbered part): its page has the book page's reader, Continue typing, Type this page, the read mark and the reader link, and the practice page types it a page at a time with the place kept. Only the words differ ("Back to the story").
+- 36 stories carry a one-sentence content note at the top of their page. 9 stories are left out because their translations could not be tied to a named edition (section 4).
+- `npm run short-stories` (scripts/check-short-stories.mjs) holds every story to its saved source and the build to the list.
 
-Every claim below carries its source. The site's pages are drawn by a script, so its words were read from the script that draws them, `https://www.libraryofshortstories.com/dist/bundle.js`, and are cited by the page that shows them.
+The research that led here is sections 1 to 3, as written before the decisions; section 2's counts are the first pass and section 4 says what changed when each story was imported.
 
 ## 1. The Library of Short Stories
 
@@ -138,69 +137,63 @@ The word filter (`src/assets/js/engine/wordfilter.js`) never touches a public-do
 - Size: the five pilot stories (15,850 words) take 513 KB in `_site`, about 32 bytes a word, and a card is about 75 KB (271 book cards take 20 MB). All 503: about 76 MB of pages and data and 38 MB of cards. In the repository a story takes about 13 bytes a word (`src/content/stories/` and `src/data/stories/`), about 31 MB for all 503; the books already take 349 MB there.
 - Build time: 503 more pages and 503 more cards; cards are drawn only when their source changes.
 
-## 4. The pilot
 
-On this branch only. Nothing changes on the live site unless a build sets `GT_STORIES=1`.
+## 4. The launch
 
-- `scripts/import-short-stories.mjs`. `--fetch` reads each story's Project Gutenberg ebook (downloaded once into `.cache/short-stories/`, which git ignores, a few seconds apart, and only read) and writes the story as the ebook prints it, line for line, to `src/content/stories/<slug>.txt`. A plain run turns those into `src/data/stories/<slug>.json` in the book format. `--check` writes nothing and fails if a JSON differs from its text, holds a character a plain keyboard cannot type, or takes a slug a library book has.
-- How a text is written down, by print conventions only, as the parables are (`scripts/lib/aesop-editions.mjs`): the transcriber's `_italics_` marks dropped; curly quotes straight; an em dash two hyphens, as the parables have it (the books have one); an ellipsis three periods; an accented letter the plain letter, as the books have it ("beret", "Valmonde"); the opening word a printer set in capitals in ordinary case ("IT was said" to "It was said"); lines joined within a paragraph; the edition's paragraphs kept, never split or merged; a Roman numeral on its own line opens a section, which becomes a chapter. The spelling and the punctuation are the edition's.
-- Each JSON carries `kind: "story"`, title, author, year of first publication, `firstPublished`, `source` (shown on the page), `sourceRef` (the ebook and the edition's title for the story), `edition` (the printed book), `home` (`/stories/<slug>/`), word count, and the chapters.
-- `src/_data/stories.js` gives the stories to the build only with `GT_STORIES=1`. `src/story-detail.njk` makes /stories/<slug>/. The book page's body moved into `src/_includes/partials/book-reader.njk`, shared by books and stories; a book's page comes out the same (compared on Bartleby). A story's header shows its length in words and its edition, and hides the chapter list when there is one chapter.
-- `eleventy.config.js` no longer copies `src/data/stories/` as itself; with the flag it copies each story to `/data/books/<slug>.json` and writes its outline and parts there, so the book reader and book mode read it like a book. Item pages for stories get the item page styles.
-- The outline carries `home`, and the practice page sends a reader back to it at the end of a story and from "Back to chapter list" (`bookHome` in `practice-boot.js`). Books carry no `home` and still go to /library/<slug>/.
+### Where each story comes from
 
-### The five
+`scripts/lib/short-stories.json` lists every story: its slug, title, author, year and place of first publication (from the reading list's record, which it links), the reading list's word count, its content note, and its source.
 
-| Story | Author | First published | Edition | Ebook | Words | Parts | Paragraphs | Longest paragraph |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| The Gift of the Magi | O. Henry | 1905 | The Four Million (New York: McClure, Phillips & Co., 1906) | 2776 | 2,077 | 1 | 44 | 803 characters |
-| The Tell-Tale Heart | Edgar Allan Poe | 1843 | The Works of Edgar Allan Poe, The Raven Edition, Volume 2 (New York: P. F. Collier & Son, 1903) | 2148 | 2,146 | 1 | 18 | 1,601 |
-| Désirée's Baby | Kate Chopin | 1893 | Bayou Folk (Boston and New York: Houghton, Mifflin and Company, 1894) | 46650 | 2,155 | 1 | 49 | 844 |
-| The Necklace ("The Diamond Necklace" in the edition) | Guy de Maupassant | 1884 | The Complete Short Stories of Guy de Maupassant, translated by Albert M. C. McMaster, A. E. Henderson, Mme. Quesada and others (New York: P. F. Collier & Son, 1903) | 3090 | 2,848 | 1 | 122 | 1,018 |
-| The Lady with the Dog | Anton Chekhov | 1899 | The Lady with the Dog and Other Stories (The Tales of Chekhov, Volume 3), translated by Constance Garnett, 1917 | 13415 | 6,624 | 4 | 125 | 1,496 |
+- **Standard Ebooks (378 stories, 44 repositories).** Their own work on each edition is dedicated to the public domain under CC0 (https://standardebooks.org/about). Each repository was cloned shallow, blobless and sparse (its `content.opf`, `toc.xhtml` and `src/epub/text/` only) from https://github.com/standardebooks, one at a time with a pause of several seconds, never from their website's book files. A story is one file of a collection there, found by its entry in the collection's table of contents; 12 were found under another title ("The Reigate Puzzle" for "The Reigate Squires", "Hänsel and Grethel", "Letter Found on a Drowned Man", "The Little Soldier" for "Two Little Soldiers", and others), each compared with the Gutenberg text to be sure it is the same story ("The Frog Prince" is the same tale as Margaret Hunt's "The Frog-King, or Iron Henry", in her translation). The manifest records the repository, the file and the commit it was read at.
+- **Project Gutenberg (157 stories, 63 ebooks)**, where Standard Ebooks does not have the story. The manifest records the ebook, the line of its text where the story's heading is and the line where the next story's heading is; the import refuses to run if either line has changed. A few ebooks needed a hand: a start that was a book's title page (The Man That Corrupted Hadleyburg, Was It Heaven? Or Hell?), a story's own front matter to skip (The Willows, The Wendigo, To Be Read at Dusk and four more), and a printer's colophon or "THE END" to stop at.
+- **The 28 translations whose ebooks named no translator** (the first pass said 30): 12 now come from Standard Ebooks translations it names (9 Grimm tales in Margaret Hunt's, 2 Chekhov stories in Constance Garnett's, 1 Tolstoy); 7 Andersen tales come from *Hans Andersen's Fairy Tales*, First and Second Series, edited by J. H. Stickney (Boston: Ginn and Company, 1914; Project Gutenberg ebooks 32571 and 32572), whose title page names the edition though not the translator; and 9 are left out:
 
-Sources for the table: first printings from the site's records (https://www.libraryofshortstories.com/storymetadata/the-gift-of-the-magi, .../the-tell-tale-heart, .../desirees-baby, .../the-necklace, .../the-lady-with-the-dog; the Gift of the Magi record links a scan of the St. Louis Post-Dispatch of 10 December 1905). Editions: https://www.gutenberg.org/ebooks/2776, /2148 ("The Raven Edition"), /46650 (made from Internet Archive images), /3090 (translators in its header), /13415 ("The Tales of Chekhov, Volume 3", Constance Garnett). Printings: the Internet Archive has The Four Million, McClure, Phillips, 1906 (https://archive.org/details/fourmillion09henrgoog); Bayou Folk, Houghton, Mifflin, 1894 (https://archive.org/details/bayoufolk00chop); the Collier Works of Poe, 1903 (https://archive.org/details/bwb_C0-BSH-747_1); the Collier Complete Short Stories of Maupassant, 1903 (https://archive.org/details/completeshortsto1903maup); and The Lady with the Dog, 1917 (https://archive.org/details/ladywithdogando00chekgoog).
+| Left out | Author | Why |
+| --- | --- | --- |
+| Bobok, The Dream of a Ridiculous Man, The Heavenly Christmas Tree, An Honest Thief | Fyodor Dostoevsky | only in Project Gutenberg ebook 40745 (Books, Inc., "The World's Popular Classics"), which names no translator and no date; Constance Garnett's translations (1919) are not in Project Gutenberg or Standard Ebooks |
+| The Nightingale, The Phoenix Bird, The Puppet-show Man, The Shirt-Collar, The Wicked Prince | Hans Christian Andersen | only in Project Gutenberg ebook 27200, which names neither its translator nor the book it was made from |
 
-The pilot's Chopin story was going to be The Story of an Hour, but it is not in the site's catalog and no printing of it in a book in Chopin's lifetime was found; the only clean text found (https://en.wikisource.org/wiki/The_Story_of_an_Hour) has no scan behind it. Désirée's Baby, from Bayou Folk, took its place.
+### How a text is written down
 
-### Checks
+Every story goes through the Standard Ebooks importer's `typeable()` (scripts/import-standard-ebooks.mjs, merged from `task/standard-ebooks`): an em dash is "--", an en dash "-", quotes are straight, an ellipsis is "...", and an accent comes off its letter. A Standard Ebooks story goes through its `importBook()` whole, one file at a time; a Gutenberg story through the same rules in `pgChapters()`, which also drops the transcriber's `_italics_` marks, puts the opening word a printer set in capitals into ordinary case, and starts a new part at a line that is only a numeral ("IV", "CHAPTER IV", "Sec. 4", "4") or, in two stories, at the edition's headings in capitals. A paragraph over 500 characters is cut at a sentence end, as the library's books are. Verse in a story keeps its lines.
 
-- `node scripts/import-short-stories.mjs --check`: passes.
-- `GT_STORIES=1 OG_SKIP=1 npm run build`, served with `python3 -m http.server 8784 -d _site`:
-  - /stories/the-lady-with-the-dog/: title, "Anton Chekhov · 1899", "6,624 words · 0% typed", the edition line, chapters I to IV, "Page 1 of 4", the first paragraph in the reading face. /stories/the-gift-of-the-magi/: one chapter, list hidden.
-  - Type this page went to `/practice/?book=the-gift-of-the-magi&ch=0&page=0`; the page showed the story and took typed keys ("3% complete" after 60 characters); its outline's `home` is /stories/the-gift-of-the-magi/.
-  - `npm run book-reader`: 27 passed. `npm run book-chapters`: 22 passed. `npm run item-pages`: 107 passed, 10 failed, every failure a link-preview card that `OG_SKIP=1` does not draw.
-- Without the flag the build has no /stories/ and no story data: 6,675 files.
+The title on the page is the one people know; where the edition's differs, the page says so ("where it is titled 'The Telltale Heart'"). Standard Ebooks modernizes some spelling ("seafront", "everyone"), so its texts differ in small ways from the old printings.
 
-### Not done in the pilot
+### Content notes
 
-- The /stories/ list page (search, author, length in minutes; a random story), its place in the Library menu, search (`src/assets/js/search.js` reads the books), and the sitemap's human page.
-- Link-preview cards: `scripts/gen-og-images.mjs` and its worker know books by `bk:<slug>` from `src/data/books`; stories need their own source and an `og/story/` folder. Until then a story's page uses the default card.
-- Words the practice page uses for books ("Return to the book's chapter index", the chapter list as "1. I"), the stats page's name for a story run, and the voice gate's coverage of the new pages.
-- A gate, `scripts/check-short-stories.mjs`, holding every story to its excerpt and the excerpt to its ebook, as `npm run parables` does.
-- A CHANGELOG entry when it launches.
+36 stories carry a note, written plainly and without spoilers, shown at the top of the page as "Content note: ...". The notes were written from each story's own text: every story was searched for slurs and period words for race, and each hit read in its sentence.
 
-## 5. The plan, and the owner's decisions
+- 32 of the 41 stories the first pass marked care or held back have a note. The other 9 have none because their imported text has nothing that needs one: Mr. Braddy's Bottle (the first pass read "wop" as a slur; it is the sound of hands slapping a man's back, "Wop, wop, wop"), and The Argonauts of the Air ("political greaser", a flunky), The Battle of Washington Square, A Day's Lodging, In the Avu Observatory, The Plattner Story and The Remarkable Case of Davidson's Eyes (the first scan ran past the story's end into the next), Pickman's Model and The Curious Case of Benjamin Button (the Standard Ebooks text has no slur).
+- 4 stories the first pass missed have one: The God of the Gongs (Chesterton), The Adventure of the Western Star (Christie), The Adventure of Wisteria Lodge (Doyle) and The Call of Cthulhu (Lovecraft).
 
-### Plan
+### What the site has now
 
-1. The owner decides the questions below.
-2. Name the printed edition for the 30 translations whose ebooks do not, and pick one edition per author where Project Gutenberg has two.
-3. Import in batches by author, starting with the 503 that need no care: add each to `STORIES` in the import script with its ebook, edition and heading lines, run `--fetch`, read the excerpt's first and last lines, then build and check. A batch of 50 is a few hours, most of it reading the ends of excerpts.
-4. Build the list page, the cards, search, the gate and the copy (above), then turn the flag into a normal build.
-5. Later: the 246 unverified, from a named scan or another ebook, and the stories already in library books, if the owner wants them as stories too.
+- `/stories/`: the list, with a search and filters by author and by length (under 2,500 words, to 5,000, to 10,000, over), each row with its author, year, words and how far you are, and the thanks to the Library of Short Stories. In the Library menu, the phone's Library sheet, the site search ("Story") and the sitemap.
+- `/stories/<slug>/`: the book page's reader (`src/_includes/partials/book-reader.njk`, shared with `/library/<slug>/`), with the story's words, where it first appeared, its edition linked, its content note, the reader link and read mark, and its link-preview card (`/og/story/<slug>.png`, drawn as a book's).
+- The practice page and the reader: a story's outline (`/data/books/<slug>/index.json`) carries `home` and `kind: "story"`, so the practice page and the reader send the reader back to the story's page and the practice page says "story" where it said "book".
+- The contact page takes a suggestion of a short story. The guide, the license page and THIRD-PARTY-NOTICES.md credit the sources.
 
-### How it relates to the Standard Ebooks work
+### Files and size
 
-Standard Ebooks "dedicates its own work to the public domain" (https://standardebooks.org/about), so its texts are as free to use as Project Gutenberg's, and it publishes short fiction collections for several of these authors. Another agent is studying it on `task/standard-ebooks`; that branch was not on origin when this was written, so nothing here depends on it. The import script reads a plain text between two heading lines; a Standard Ebooks source would need its own reader (its books are XHTML), and the page would name its edition the same way. Which source is the reference for a story is decision 4.
+Measured on the full build of this branch (`npm run build`, with the link-preview cards), after merging `task/wave5` (which holds 198 library books back as drafts, so the build is smaller than section 3 assumed):
 
-### The owner's decisions
+- **10,925 files**, of which 3,995 are cards, against Cloudflare Pages' 20,000 a deployment. The stories are about 2,690 of them: 536 pages (the list and one per story), 535 cards, 1,616 data files (each story's whole file, its outline and one part, two for the longest) and the search list.
+- **Size**: 43 MB of story pages, 40 MB of story cards and 34 MB of story data, of a 471 MB `_site`. In the repository, `src/content/stories/` (the saved sources) is 17 MB and `src/data/stories/` 20 MB.
+- **Build time**: the full build took 12 minutes here with every card drawn afresh; a build where only stories change draws only their cards.
 
-1. Launch Short stories as a kind of its own at /stories/, stored as books and typed in book mode? Or put them in the library with the books, or not at all?
-2. How many to start with: the 503 that need no care, a first batch (say the 100 best known), or fewer?
-3. The 32 marked care and the 9 held back: which go in? Désirée's Baby is in the pilot and marked care.
-4. Source per story: Project Gutenberg (the pilot), Standard Ebooks where it has the story, or a scan of the first printing?
-5. Titles: the edition's ("The Diamond Necklace") or the one people know ("The Necklace", as the pilot has it, with the edition's in `sourceRef`)?
-6. Dashes: two hyphens for an em dash, as the parables and the pilot have it, or one, as the books have it?
-7. Credit to the Library of Short Stories: a line and a link on the stories list ("Many of these were chosen from the Library of Short Stories"), or none? Its titles, authors and years were used; none of its texts or writing.
-8. Stories that are already chapters of library books (at least 63): add them as stories too, or leave them in their books?
+The same build passed `npm run short-stories` and the gates named in section 5.
+
+## 5. Decisions taken, and what is left
+
+The owner, 7 November 2026: a Short stories section at /stories/ as recommended; all 503 that need no care at once, and all 41 that need judgment, each with a short, plain content note where it applies; Standard Ebooks first where it has the story, otherwise the named Project Gutenberg edition. The coordinator's defaults: the title people know, with the edition's in the source note; an em dash as "--"; a thank-you line naming the Library of Short Stories, with a link and no text from it; stories that are also chapters of a library book included as stories too.
+
+Left for later, each the owner's call:
+
+1. **62 more stories are ready to add.** The first pass could not find them in Project Gutenberg, but Standard Ebooks has them, among them The Necklace (the pilot's Maupassant), Cinderella, Little Snow-White, The Horla, The Outsider, The Music of Erich Zann, Winter Dreams and 20 of Kuprin's. Adding them is a line each in the manifest. The Rats in the Walls (Lovecraft) among them is built on a racial slur, the name of the narrator's cat, and would need the owner's word.
+2. **The other 184 unverified stories** wait on a named scan or ebook (Flora Annie Steel, most of Lovecraft's magazine stories, Kuprin, Hodgson).
+3. **The 9 translations left out** could come back from a named printing, such as Garnett's *An Honest Thief and Other Stories* (1919), from its scans.
+4. **Updates from Standard Ebooks**: the manifest keeps the commit each story was read at; a run of `git ls-remote` per repository would show which have changed.
+
+### Gates
+
+On this branch's full build, served on port 8784: `short-stories` 33 passed; `book-reader` 27; `book-chapters` 22; `item-pages` 117; `resume-spot` 21; `search` 67; `menu-coverage` 31; `bottom-bar` 102; `content-style` 143; `voice` 18; `typeable-census` 28; `word-filter` 22; `offline` 11; `css-split` 54; `og-images` 29; `og-meta` 65; `og-render` 122. None failed.
