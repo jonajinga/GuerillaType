@@ -761,6 +761,9 @@ for (const path of ["/", "/practice/"]) {
   await p.click("#tt-rules-close");
   // As Settings: the same fields, the same values.
   await p.goto(B + "/settings/", { waitUntil: "load" });
+  /* Settings fills in and wires its controls after the module loads;
+     the changed count comes last. */
+  await p.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   await p.waitForSelector("#test-behaviour");
   const set = await p.evaluate(() => ({ forgive: document.getElementById("pref-forgiveErrors").checked, diff: document.getElementById("pref-difficulty").value }));
   chk(set.forgive && set.diff === "expert", "O. Settings shows what the dialog chose: the same profile fields", JSON.stringify(set));

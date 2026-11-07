@@ -508,6 +508,9 @@ console.log("\nN. the share mask");
 console.log("\nO. settings");
 await open(WORDS, { stopOnError: true });
 await page.goto(BASE + "/settings/");
+/* Settings fills in and wires its controls after the module loads;
+   the changed count comes last. */
+await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
 {
   await seen("#test-behaviour");
   /* Since the settings redesign of 1 November 2026 the old Test behavior
