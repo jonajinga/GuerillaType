@@ -36,7 +36,7 @@ Most drafts share a few faults of the ingest (`scripts/ingest-books.mjs`) and th
 - **An opening lost.** The ingest keeps only the text after the first chapter head it recognizes. Where a contents page near that head swept it away, or the opening has no head the ingest knows, the opening is gone: Frankenstein's letters, chapter 1 of Oliver Twist, Peter Pan, White Fang, The War of the Worlds, The Wind in the Willows, Jekyll and Hyde, Around the World in Eighty Days and others.
 - **Front matter in chapter 1's place**, so every "Chapter N" holds chapter N - 1 (Barnaby Rudge, Lord Jim, Middlemarch, Nicholas Nickleby, Vanity Fair, Pinocchio and others): the polish pass numbers untitled chapters by position.
 - **Prologues and frames dropped as front matter** (At the Earth's Core, The Secret Adversary, The Riddle of the Sands): the polish pass drops any entry titled Preface, Prolog or Introduction, including those that are part of the story.
-- **Whole parts missing** from the source cut: Emma starts in Volume III, Anna Karenina loses Parts One and Two, The House of Mirth in Book Two, The Mill on the Floss loses its middle, War and Peace its first 41,000 words.
+- **Whole parts missing** from the source cut: Emma starts in Volume III, Anna Karenina loses Parts One and Two, The House of Mirth starts in Book Two, The Mill on the Floss loses its middle, War and Peace its first 41,000 words.
 - **The wrong book under the title** (10): the file for Billy Budd holds a novel by Paul Leicester Ford, The Golden Bowl holds The Aspern Papers, Penrod holds Descartes, and so on. Two more are partial: The Oresteia is Agamemnon only, and Herodotus is volume 1 of 2.
 - **Plays and verse.** Every play is one entry or a few wrongly titled ones, and verse (Paradise Lost, the Aeneid, the Iliad, Beowulf, Faust, Spoon River, Gitanjali) runs its lines together, which the site treats as a fault in its own poems.
 - **Editorial apparatus**: translators' and editors' footnotes by the hundred (Plutarch, Ovid, Emerson, the Iliad, the Nicomachean Ethics), image file names in Don Quixote and Roughing It, Gutenberg's old "Executive Director's Notes" in Macbeth, The Tempest and Romeo and Juliet.
@@ -49,7 +49,7 @@ Across every book, the site has no link to a book's source; the Gutenberg number
 `scripts/clean-book-markup.mjs` fixes three faults a script can find without judging the text, in the ready books only (a draft is left exactly as it is, so the progress saved in it still fits it when it comes back):
 
 - **Stray `_` italics marks**, where a pair spanned a line break and the ingest left both: 187 paragraphs in 33 books. Text only; a run like "Mr. B____" is kept.
-- **Illustration tags and their captions**: 385 paragraphs in 9 books (249 of them in Pride and Prejudice, with "Copyright 1894 by George Allen" in each caption).
+- **Illustration tags and their captions**: 385 paragraphs in 9 books (249 of them in Pride and Prejudice, many of its captions with "Copyright 1894 by George Allen").
 - **Matter after the end**: "A Note on the Text" from a modern edition at the end of Northanger Abbey, and printers' lines at the end of The Sea-Wolf and The Scarlet Letter.
 
 The last two remove paragraphs, so the typed marks saved in those 11 books are cleared the next time their pages open, by the rule in `library-detail.njk` (marks are kept only for the structure they were made on).
