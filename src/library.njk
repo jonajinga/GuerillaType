@@ -77,7 +77,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   </li>
   {% endfor %}
 </ul>
-<ul class="lib-list" id="library-found" hidden></ul>
+<ul class="lib-list lib-list--covers" id="library-found" hidden></ul>
 <p class="lib-more" id="library-more-wrap" hidden><button type="button" class="btn" id="library-more">Show more</button></p>
 
 {% if pagination.pages.length > 1 %}
@@ -172,9 +172,16 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   const esc = (s) => String(s == null ? "" : s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
   /* A found book is drawn like the page's own rows, with their class. */
   const ROW_CLASS = (list.querySelector("li") || {}).className || "";
+  /* Its cover's thumbnail, as partials/cover.njk draws it on the page's
+     own rows (/data/library-covers.json, fetched with the list). */
+  let covers = {};
+  function thumb(slug) {
+    const c = covers[slug];
+    return c ? `<img class="lib-item__cover" src="${esc(c[0])}" alt="" width="${Number(c[1]) || 32}" height="${Number(c[2]) || 48}" loading="lazy" decoding="async">` : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
+  }
   function row(b) {
     const y = b.pubYear ? ` · ${b.pubYear > 0 ? b.pubYear : `${-b.pubYear} BC`}` : "";
-    return `<li class="${ROW_CLASS}"><div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(b.slug)}/">${esc(b.title)}</a><p class="lib-item__line">${esc(b.author)}${y} · ${esc(GENRE_ONE[b.genre] || b.genre)} · ${Math.round(b.charCount / 1000)}k characters</p></div><span class="library-row__progress" data-slug="${esc(b.slug)}" data-total="${b.paragraphCount}"></span></li>`;
+    return `<li class="${ROW_CLASS}">${thumb(b.slug)}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(b.slug)}/">${esc(b.title)}</a><p class="lib-item__line">${esc(b.author)}${y} · ${esc(GENRE_ONE[b.genre] || b.genre)} · ${Math.round(b.charCount / 1000)}k characters</p></div><span class="library-row__progress" data-slug="${esc(b.slug)}" data-total="${b.paragraphCount}"></span></li>`;
   }
   function showMore() {
     const next = matches.slice(shown, shown + 100);
@@ -185,7 +192,12 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   }
   function loadAll() {
     if (all) return Promise.resolve(all);
-    if (!loading) loading = fetch("/data/library.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((x) => (all = x)).catch((e) => { loading = null; throw e; });
+    if (!loading) {
+      /* The thumbnails are a nicety: a list without them still shows. */
+      const pics = fetch("/data/library-covers.json", { cache: "default" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+      loading = fetch("/data/library.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then(async (x) => { covers = Object.fromEntries((Array.isArray(await pics) ? await pics : []).map((c) => [c[0], c.slice(1)])); return (all = x); }).catch((e) => { loading = null; throw e; });
+    }
     return loading;
   }
   function applyFilters() {
