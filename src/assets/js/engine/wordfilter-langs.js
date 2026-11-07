@@ -17,7 +17,10 @@
    left out too: as a noun it is a kiss.
 
    Used by scripts/filter-words.mjs and scripts/check-word-filter.mjs at
-   build time only; nothing here is sent to the browser. */
+   build time. In the browser it is fetched only when a test modifier
+   makes new words from a list in another language (backward or made-up
+   words, engine/modifiers.js), so the filter can read each of them in
+   that language; nothing else loads it. */
 
 const L = (s) => new Set(s.trim().split(/\s+/).map((w) => w.normalize("NFC").toLowerCase()));
 
