@@ -6,17 +6,28 @@
 
    Node half (always):
      S. The source: both pages include the one partial and neither keeps
-        another contents list; the component's styles ride in those two
-        pages' stylesheets and no other; npm run contents runs this gate.
+        another contents list, or a list of its own sections: the list is
+        made from the page when it is built (lib/contents-list.js, the
+        "contents-list" transform; notes/settings-stats-sections.md); the
+        component's styles ride in those two pages' stylesheets and no
+        other; npm run contents runs this gate.
+     T. The list maker, on a page of its own: categories and their parts,
+        nested, in page order, each named by its heading or its own
+        shorter label, the first marked and named on the button; a mark
+        with no id or no heading stops the build.
    Browser half (with BASE_URL), on /stats/ (with a few hundred runs, so
    every section is drawn) and on /settings/:
-     A. Every section heading of the page is listed, in page order, and
+     A. Every heading of a category (h2) and of a part of one (h3) is
+        listed, in page order, under the words of its heading (or a
+        shorter label the page gives it), each part under its category;
         every link names a section of the page.
      B. A wide screen (1440x900): a sidebar, a navigation landmark with a
         name, no Sections button; the sidebar stays in view, just under
         the header, as the page scrolls.
      C. The section in view is the one marked (aria-current="true", one
-        link at a time) as the page scrolls, and the last at the bottom.
+        link at a time) as the page scrolls, or a part of it whose top is
+        just under it; the button names the category; the last is marked
+        at the bottom.
      D. A link moves focus to its section's heading, scrolls the section
         to just under the header, puts it in the address and marks it,
         by mouse and by keyboard; a last section too short to reach the
@@ -69,12 +80,38 @@ console.log("\nS. the source");
   for (const [name, src] of [["Stats", stats], ["Settings", settings]]) {
     chk(/\{%\s*include\s+"partials\/contents\.njk"\s*%\}/.test(src), `${name} includes the shared contents`);
     chk(!/page-toc\.njk|data-toc-root|settings-nav__|settings-bar__panel/.test(src), `${name} keeps no other contents list`);
+    chk(!/\bitems:\s*\[|contents\.items/.test(src) && /data-contents-level="1"/.test(src) && /data-contents-level="2"/.test(src), `${name} lists no sections by hand, and marks its categories and their parts`);
   }
   const cfg = read("eleventy.config.js");
   const bundles = cfg.split("const PAGE_BUNDLES = {")[1].split("};")[0];
   const holders = [...bundles.matchAll(/(\w+):\s*\[([^\]]*)\]/g)].filter((m) => m[2].includes("pages/contents.css")).map((m) => m[1]);
   chk(holders.sort().join() === "settings,stats", "the component's styles ride in the stats and settings stylesheets only", holders.join(", "));
   chk(/"contents":\s*"node scripts\/check-contents\.mjs"/.test(read("package.json")), "npm run contents runs this gate");
+  chk(/data-contents-list><\/ul>/.test(read("src/_includes/partials/contents.njk")) && !/contents\.items/.test(read("src/_includes/partials/contents.njk")), "the partial leaves the list for the page to fill");
+  chk(/addTransform\("contents-list"[\s\S]{0,300}fillContents\(content\)/.test(cfg) && cfg.indexOf('addTransform("contents-list"') < cfg.indexOf('addTransform("curly-copy"'), "the build fills it, before the quotes are curled");
+}
+
+/* ── T. the list maker ──────────────────────────────────────────────── */
+console.log("\nT. the list maker");
+{
+  const { fillContents, contentsEntries } = await import(join(ROOT, "lib/contents-list.js"));
+  const page = `<div data-contents><button><span class="contents__now" data-contents-now></span></button><nav><ul class="contents__list" data-contents-list></ul></nav></div>
+    <main><section id="one" data-contents-level="1"><h2 id="one-h">One &amp; <span class="x">only</span></h2>
+      <div id="a" data-contents-level="2"><h3>Part A</h3><h4>not listed</h4></div>
+      <div id="b" data-contents-level="2" data-contents-label="Short B"><div><h3>A much longer part B</h3></div></div></section>
+    <section id="two" data-contents-level="1"><header><h2>Two</h2></header><h3>A heading that is not marked</h3></section></main>`;
+  const out = fillContents(page);
+  const links = [...out.matchAll(/<a class="([^"]+)" href="#([^"]+)"( aria-current="true")?>([^<]*)<\/a>/g)].map((m) => `${m[1].includes("--sub") ? "  " : ""}${m[2]}=${m[4]}${m[3] ? "*" : ""}`);
+  chk(JSON.stringify(links) === JSON.stringify(["one=One &amp; only*", "  a=Part A", "  b=Short B", "two=Two"]), "categories and parts, in page order, named by their headings or their own label, the first marked", JSON.stringify(links));
+  chk(/<li><a[^>]*#one[^>]*>[^<]*<\/a><ul class="contents__sub"><li>[\s\S]*?<\/ul><\/li><li><a[^>]*#two/.test(out), "each category's parts are a list inside its item");
+  chk(/data-contents-now>One &amp; only<\/span>/.test(out), "the button names the first category");
+  chk(fillContents("<p>no contents here</p>") === "<p>no contents here</p>", "a page without contents is left as it was");
+  let threw = 0;
+  for (const bad of ['<ul data-contents-list></ul><div data-contents-level="1"><h2>No id</h2></div>', '<ul data-contents-list></ul><div id="x" data-contents-level="1"><p>no heading</p></div>']) {
+    try { fillContents(bad); } catch { threw++; }
+  }
+  chk(threw === 2, "a mark with no id, or with no heading to name it, stops the build");
+  chk(contentsEntries(page).length === 4, "only what is marked is listed");
 }
 
 if (!B) {
@@ -102,12 +139,12 @@ function runs(n) {
 }
 const SEED = runs(240);
 
-/* The two pages, and what counts as a section heading on each: every
-   heading of the page's own column, apart from the opening "Start here"
-   on Settings, which leads the page and is not a category. */
+/* The two pages, and what counts as a section heading on each: every h2
+   of the page's own column (a category, and Settings' Start here), and
+   the h3 of every part of one (a report on Stats, a group on Settings). */
 const PAGES = [
-  { name: "Stats", path: "/stats/", id: "stats", label: "Stats sections", heads: "#stats-main h2", skip: null, seed: true },
-  { name: "Settings", path: "/settings/", id: "settings", label: "Settings sections", heads: "#settings-main h2", skip: "#start-here" },
+  { name: "Stats", path: "/stats/", id: "stats", label: "Stats sections", heads: "#stats-main h2, #stats-main .stats-section__title h3", skip: null, seed: true },
+  { name: "Settings", path: "/settings/", id: "settings", label: "Settings sections", heads: "#settings-main h2, #settings-main h3.settings-group__title", skip: null },
 ];
 
 async function open(pg, { viewport = DESK, mobile = false, reducedMotion = "no-preference", path = pg.path, block = false, init = null } = {}) {
@@ -145,6 +182,13 @@ async function settle(p) {
   }
 }
 const frames = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+/* The words of the category a link sits under (itself, for a category):
+   what the Sections button names. */
+const categoryOf = (p, id, href) => p.evaluate(([id, href]) => {
+  const a = document.querySelector(`#${id}-bar .contents__link[href="${href}"]`);
+  const sub = a.closest(".contents__sub");
+  return (sub ? sub.closest("li").querySelector(":scope > .contents__link") : a).textContent.trim();
+}, [id, href]);
 const marked = (p, id) => p.evaluate((id) => [...document.querySelectorAll(`#${id}-bar .contents__link[aria-current]`)].map((a) => a.getAttribute("href") + "=" + a.getAttribute("aria-current")), id);
 /* The heading, the bar and the header, as the page stands. */
 const where = (p, pg, hash) => p.evaluate(([id, hash]) => {
@@ -171,22 +215,43 @@ try {
     {
       const { ctx, p } = await open(pg);
       const r = await p.evaluate(([id, headSel, skip]) => {
+        const words = (el) => el.textContent.replace(/\s+/g, " ").trim();
         const links = [...document.querySelectorAll(`#${id}-bar .contents__link`)];
         const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
         const heads = [...document.querySelectorAll(headSel)].filter((h) => h.getClientRects().length && h.textContent.trim() && !(skip && h.closest(skip)) && !h.closest("dialog, [aria-hidden='true']"));
-        const owner = heads.map((h) => targets.findIndex((t) => t && t.contains(h)));
+        /* A heading's link: the last in the list whose section holds it (a part comes after its category). */
+        const owner = heads.map((h) => { let o = -1; targets.forEach((t, i) => { if (t && t.contains(h)) o = i; }); return o; });
+        /* Each link's words: its section's own heading (the first h2 or h3 in it), or the shorter label it gives. */
+        const misnamed = links.filter((a, i) => {
+          const t = targets[i];
+          if (!t) return false;
+          const h = t.querySelector("h2, h3");
+          const want = t.dataset.contentsLabel || (h ? words(h) : "");
+          return words(a) !== want;
+        }).map((a) => a.getAttribute("href") + "=" + words(a));
+        /* A part sits in the list under the category that holds it. */
+        const misplaced = links.filter((a, i) => {
+          if (!a.classList.contains("contents__link--sub")) return !!a.closest(".contents__sub");
+          const cat = a.closest(".contents__sub").closest("li").querySelector(":scope > .contents__link");
+          const ct = cat && document.getElementById(cat.hash.slice(1));
+          return !(ct && targets[i] && ct.contains(targets[i]) && ct !== targets[i]);
+        }).map((a) => a.getAttribute("href"));
         return {
           links: links.map((a) => a.getAttribute("href")),
+          cats: links.filter((a) => !a.classList.contains("contents__link--sub")).length,
           missingTargets: links.filter((a, i) => !targets[i]).map((a) => a.getAttribute("href")),
-          unlisted: heads.filter((h, i) => owner[i] < 0).map((h) => h.textContent.trim()),
+          unlisted: heads.filter((h, i) => owner[i] < 0 || targets[owner[i]].querySelector("h2, h3") !== h).map((h) => h.textContent.trim()),
           ordered: owner.every((o, i) => i === 0 || o >= owner[i - 1]),
-          everyLinkUsed: targets.every((t, i) => owner.includes(i)),
+          everyLinkUsed: targets.every((t, i) => owner.includes(i) || (t && !t.getClientRects().length)),
+          misnamed, misplaced,
           heads: heads.length,
         };
       }, [pg.id, pg.heads, pg.skip]);
-      chk(r.links.length >= 8 && r.missingTargets.length === 0, `every link names a section of the page (${r.links.length} links)`, r.missingTargets.join(" "));
-      chk(r.unlisted.length === 0, `every section heading of the page is listed (${r.heads} headings)`, r.unlisted.join(" | "));
+      chk(r.links.length >= 15 && r.cats >= 6 && r.missingTargets.length === 0, `every link names a section of the page (${r.links.length} links, ${r.cats} categories)`, r.missingTargets.join(" "));
+      chk(r.unlisted.length === 0, `every heading of a category or a part is listed (${r.heads} headings)`, r.unlisted.join(" | "));
       chk(r.ordered && r.everyLinkUsed, "in page order, and no link without a heading", JSON.stringify(r.links));
+      chk(r.misnamed.length === 0, "each link says its heading's words, or the shorter label its section gives", r.misnamed.join(" | "));
+      chk(r.misplaced.length === 0, "each part is listed under the category that holds it", r.misplaced.join(" "));
       await ctx.close();
     }
 
@@ -242,9 +307,23 @@ try {
         tried++;
         await frames(p);
         const m = await marked(p, pg.id);
-        if (JSON.stringify(m) !== JSON.stringify([`${h}=true`])) wrong.push(`${h} -> ${m.join(",")}`);
+        /* That one, or a part of it that starts just under its heading;
+           the button names its category. */
+        const ok = await p.evaluate(([id, h, m]) => {
+          if (m.length !== 1) return false;
+          const got = m[0].replace(/=true$/, "");
+          const link = document.querySelector(`#${id}-bar .contents__link[aria-current="true"]`);
+          const li = link.closest(".contents__sub") ? link.closest(".contents__sub").closest("li") : link.closest("li");
+          const cat = li.querySelector(":scope > .contents__link").textContent.trim();
+          const named = document.querySelector(`#${id}-bar [data-contents-now]`).textContent.trim() === cat;
+          if (got === h) return named;
+          const outer = document.getElementById(h.slice(1)), inner = document.getElementById(got.slice(1));
+          /* A part of it, or a short neighbor, that starts just under its heading. */
+          return named && inner.getBoundingClientRect().top - outer.getBoundingClientRect().top < 200;
+        }, [pg.id, h, m]);
+        if (!ok) wrong.push(`${h} -> ${m.join(",")}`);
       }
-      chk(tried >= 6 && wrong.length === 0, `scrolled to each section in turn (${tried}), that one alone is marked`, wrong.join(" | "));
+      chk(tried >= 6 && wrong.length === 0, `scrolled to each section in turn (${tried}), that one alone is marked, or a part just under its heading, and the button names its category`, wrong.join(" | "));
       await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await frames(p);
       chk(JSON.stringify(await marked(p, pg.id)) === JSON.stringify([`${hrefs[hrefs.length - 1]}=true`]), "at the bottom the last section is marked", JSON.stringify(await marked(p, pg.id)));
@@ -344,7 +423,8 @@ try {
         top: Math.round(document.getElementById(`${id}-bar`).getBoundingClientRect().top),
         header: Math.round(document.getElementById("site-header").getBoundingClientRect().bottom),
       }), [pg.id]);
-      chk(s.name === label, "scrolled down, the button names the section now in view", JSON.stringify({ ...s, want: label }));
+      const want = await categoryOf(p, pg.id, h);
+      chk(s.name === want, "scrolled down, the button names the category now in view", JSON.stringify({ ...s, want, part: label }));
       chk(Math.abs(s.top - s.header) <= 1, "and the bar stays right under the header", JSON.stringify(s));
       await ctx.close();
     }
@@ -369,7 +449,7 @@ try {
         const a = document.activeElement;
         return {
           open: d.open, modal: d.matches(":modal"), name: (document.getElementById(d.getAttribute("aria-labelledby")) || {}).textContent,
-          links: links.map((l) => l.getAttribute("href")), heights: links.map((l) => Math.round(l.getBoundingClientRect().height)),
+          links: links.map((l) => l.getAttribute("href")), heights: links.map((l) => (l.classList.contains("contents__link--sub") ? "p" : "c") + Math.round(l.getBoundingClientRect().height)),
           focus: d.contains(a) && a.classList.contains("contents__link") && a.getAttribute("aria-current") === "true",
           marked: links.filter((l) => l.getAttribute("aria-current") === "true").length,
           expanded: document.getElementById(`${id}-sections-toggle`).getAttribute("aria-expanded"),
@@ -380,7 +460,7 @@ try {
       chk(o.open && o.modal && o.name === "Sections" && o.expanded === "true", "Sections opens a modal sheet named Sections, and says it is expanded", JSON.stringify(o));
       chk(JSON.stringify(o.links) === JSON.stringify(wide), "it holds the same links, in the same order", JSON.stringify(o.links));
       chk(o.focus && o.marked === 1, "focus moves into it, to the section in view, which is marked", JSON.stringify(o));
-      chk(o.heights.every((h) => h >= 48) && o.close, "each row is at least 48 px tall, and there is a Close button", o.heights.join(" "));
+      chk(o.heights.every((h) => +h.slice(1) >= (h[0] === "c" ? 48 : 44)) && o.close, "each category's row is at least 48 px tall and each part's 44, and there is a Close button", o.heights.join(" "));
       chk(o.tabBar === "none", "the bottom bar steps aside under it", o.tabBar);
 
       await p.keyboard.press("Escape");
@@ -430,7 +510,7 @@ try {
       const w = await where(p, pg, target);
       s = await state();
       const name = await p.evaluate(([id]) => document.querySelector(`#${id}-bar [data-contents-now]`).textContent.trim(), [pg.id]);
-      const label = await p.evaluate(([id, h]) => document.querySelector(`#${id}-bar .contents__link[href="${h}"]`).textContent.trim(), [pg.id, target]);
+      const label = await categoryOf(p, pg.id, target);
       chk(!s.open && s.home && w.focusInSection, "a link closes it and puts focus on its section's heading", JSON.stringify({ ...s, focus: w.focus }));
       chk(w.bar != null && w.top >= w.bar && w.top < w.bar + 80, "the section lands just under the bar that stays under the header", JSON.stringify(w));
       chk(w.hash === target && name === label, "the address names it, and so does the button", JSON.stringify({ hash: w.hash, name }));

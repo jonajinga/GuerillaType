@@ -42,7 +42,7 @@ export class Renderer {
        nothing is written. */
     this.markWord = !!options.markWord;
     this._curWord = null;
-    /* Settings > Look > Cursor (util/cursor-look.js rendererCursor): the
+    /* Settings > Text and cursor > Cursor (util/cursor-look.js rendererCursor): the
        parts of the cursor's look that act on a key. Each is off unless
        chosen, and each costs a comparison per key when off.
          letter  the character under the cursor carries .tt-char--cursor

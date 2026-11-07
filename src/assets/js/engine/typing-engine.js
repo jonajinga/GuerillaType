@@ -125,7 +125,7 @@ export class TypingEngine {
       typos: opts.indicateTypos,
       /* Settings > How the text looks > Highlight the current word. */
       markWord: !!opts.markWord,
-      /* Settings > Look > Cursor: the parts that act on a key
+      /* Settings > Text and cursor > Cursor: the parts that act on a key
          (util/cursor-look.js rendererCursor). Display only. */
       cursor: opts.cursor || null,
       /* Settings > How the text looks > Finished words

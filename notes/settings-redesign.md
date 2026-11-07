@@ -149,6 +149,10 @@ Every new control has its default in `DEFAULTS`; the dimming, the blur and the p
 
 On `task/nav-contents` the list of categories became the contents component the stats page now uses too (`partials/contents.njk`, `assets/js/contents.js`, `css/partials/pages/contents.css`; plans/parity.md, section 11, item 1). The search and Show only changed are this page's own, in the component's two slots. What changed for a reader: on a phone or tablet the Sections button names the category in view, and opens the list in a sheet from the bottom of the screen (a modal dialog, closed by Escape, a tap outside, Close or a swipe down) instead of a panel under the bar, with Show only changed in it. The ids are kept (`settings-bar`, `settings-sections-toggle`, `settings-search`, `settings-changed-only`); the links are `.contents__link` in `nav.contents__nav`, and `check-settings-page` follows them. The category marking, the sheet and going to a category live in `contents.js`; `settings-page.js` shows a category hidden by a filter before the list goes to it (the `gt:contents-go` event) and keeps its own handling of the address.
 
+### Two more categories, 7 November 2026
+
+On `task/sections`, Modifiers became a category of its own, Look was split into Look and Text and cursor, and the list beside the page names every group under its category, made from the page when it is built. The reasons and the measurements are in `notes/settings-stats-sections.md`.
+
 Left for later:
 - The hints themselves still need the copy plan's phase 3 (plain words, one idea each).
 - The parity branches' new rows (theme grid, caps lock warning, readout styles, keyboard modes, speed units, test rules) slot into the categories above: the theme grid replaces the Preset row under Look, Theme; the caps lock warning and readout styles go under While you type, Live numbers; keyboard modes under Keyboard, On-screen keyboard; speed units under While you type; the Test rules dialog belongs beside Typing test, Difficulty.

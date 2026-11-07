@@ -18,6 +18,7 @@ import * as esbuild from "esbuild";
 import themesData from "./src/_data/themes.js";
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
+import { fillContents } from "./lib/contents-list.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -459,6 +460,14 @@ export default function (eleventyConfig) {
     });
     return head + out;
   }
+  /* The list in the contents of Stats and Settings, made from the page
+     itself (lib/contents-list.js), before the quotes are curled so its
+     words match the headings' to the letter. */
+  eleventyConfig.addTransform("contents-list", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (!out || !String(out).endsWith(".html")) return content;
+    return fillContents(content);
+  });
   eleventyConfig.addTransform("curly-copy", function (content) {
     const out = this.page && this.page.outputPath;
     if (!out || !String(out).endsWith(".html")) return content;

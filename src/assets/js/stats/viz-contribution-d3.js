@@ -265,7 +265,7 @@ function renderDayPanel(panel, dayCell, sessions) {
     panel.innerHTML = `
       <div class="day-panel">
         <header class="day-panel__head">
-          <h3 class="day-panel__title">${fmt}</h3>
+          <h4 class="day-panel__title">${fmt}</h4>
           <p class="day-panel__sub muted">No runs recorded that day.</p>
         </header>
       </div>`;
@@ -309,7 +309,7 @@ function renderDayPanel(panel, dayCell, sessions) {
   panel.innerHTML = `
     <div class="day-panel">
       <header class="day-panel__head">
-        <h3 class="day-panel__title">${fmt}</h3>
+        <h4 class="day-panel__title">${fmt}</h4>
         <p class="day-panel__sub muted">${summary}</p>
       </header>
       <ul class="day-panel__list">${rows}</ul>

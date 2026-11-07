@@ -1,4 +1,4 @@
-/* Settings > Look > Cursor: the two controls that are not a plain switch
+/* Settings > Text and cursor > Cursor: the two controls that are not a plain switch
    or list (util/cursor-look.js; notes/cursor-parity.md).
 
      - My cursor color: shown while Cursor color is "My own color",

@@ -15,8 +15,10 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
     Where a new setting goes:
       - what a test is (rules, mistakes, assists)    Typing test
+      - a test's modifiers and their choices         Modifiers
       - what the screen shows during a test          While you type
-      - colors, fonts, the cursor                    Look
+      - the site's colors and background picture     Look
+      - the typing text's font and look, the cursor  Text and cursor
       - sounds and the buzz                          Sound
       - the layout, the on-screen keyboard, devices  Keyboard
       - what happens when a run ends                 After a run
@@ -32,9 +34,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     search words in KEYWORDS there are optional: every setting is found
     by its name, its hint and its choices.
 
-    A new category needs a <section> here and an entry in the list of
-    sections below (contents.items); the gates check-settings-page and
-    check-contents fail if one is missing.
+    A new category is a <section class="settings-section"> with an h2
+    and data-contents-level="1"; a new group with a heading carries
+    data-contents-level="2". The list of sections is made from those
+    when the page is built (lib/contents-list.js), so there is no list
+    to keep in step; check-contents fails if a heading is left out.
+    The reasons for the categories are in notes/settings-stats-sections.md.
     The page's own script is settings-page.js (search, the sections list,
     changed markers, links to a setting, the preview); settings-boot.js
     saves every control. -#}
@@ -47,24 +52,12 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     Sections button that opens them in a sheet. The search and Show only
     changed are this page's own, in the component's two slots: the search
     before the list, and Show only changed after it, so it goes into the
-    sheet with the list on a phone. One entry in contents.items for each
-    <section class="settings-section"> below, in the same order. -#}
-{%- set contents = {
-  id: "settings",
-  label: "Settings sections",
-  hash: "page",
-  items: [
-    { href: "#typing-test", label: "Typing test" },
-    { href: "#while-you-type", label: "While you type" },
-    { href: "#look", label: "Look" },
-    { href: "#sound", label: "Sound" },
-    { href: "#keyboard", label: "Keyboard" },
-    { href: "#after-a-run", label: "After a run" },
-    { href: "#accessibility", label: "Accessibility" },
-    { href: "#profile-and-data", label: "Profile and data" }
-  ]
-} -%}
-{%- if site.accounts.enabled %}{% set contents = (contents.items.push({ href: "#account", label: "Account" }), contents) %}{% endif -%}
+    sheet with the list on a phone. The list itself is made from this
+    page when it is built (lib/contents-list.js): every element marked
+    data-contents-level="1" (Start here and each category) or "2" (each
+    group with a heading) is listed, nested, under its own heading's
+    words. -#}
+{%- set contents = { id: "settings", label: "Settings sections", hash: "page" } -%}
 {%- set contentsLead %}
 <div class="settings-search" role="search">
   <label for="settings-search" class="visually-hidden">Search settings</label>
@@ -91,7 +84,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <button type="button" class="btn btn--small" id="settings-empty-clear">Clear search</button>
 </div>
 
-<section class="settings-start" id="start-here" aria-labelledby="start-here-title">
+<section class="settings-start" id="start-here" aria-labelledby="start-here-title" data-contents-level="1">
   <h2 class="settings-start__title" id="start-here-title">Start here</h2>
   <p class="settings-start__sub">The settings to set first.</p>
   <ul class="settings-start__list">
@@ -105,7 +98,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ Typing test ═══════════════════════════ #}
-<section class="settings-section" id="typing-test" aria-labelledby="typing-test-title">
+<section class="settings-section" id="typing-test" aria-labelledby="typing-test-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="typing-test-title" tabindex="-1">Typing test</h2>
   <p class="settings-section__sub">What you type, and how strict a test is. Each profile keeps its own choices. The rules here are also in Test rules, beside a test: press the rule word after the word list, or choose Test rules in More.</p>
@@ -140,7 +133,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   {#- id="test-behaviour": the old Test behavior card's address, which
       the guide and older links use. -#}
-  <div class="settings__group settings-group" id="test-behaviour">
+  <div class="settings__group settings-group" id="test-behaviour" data-contents-level="2">
     <h3 class="settings-group__title">Mistakes</h3>
     <p class="settings-group__sub">What counts as a wrong key, what it does, and how it shows.</p>
     <div class="settings__row">
@@ -214,7 +207,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   </details>
   </div>
 
-  <div class="settings__group settings-group" id="difficulty">
+  <div class="settings__group settings-group" id="difficulty" data-contents-level="2">
     <h3 class="settings-group__title">Difficulty</h3>
     <p class="settings-group__sub">What fails a test, and any practice you add below. Nothing does unless you choose it. Expert and master each keep personal bests of their own.</p>
     <div class="settings__row">
@@ -269,7 +262,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="assists">
+  <div class="settings__group settings-group" id="assists" data-contents-level="2">
     <h3 class="settings-group__title">Assists</h3>
     <p class="settings-group__sub">Help that makes a test more forgiving. Any of these makes a test assisted, and an assisted test keeps personal bests of its own.</p>
     <div class="settings__row">
@@ -294,7 +287,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="restart">
+  <div class="settings__group settings-group" id="restart" data-contents-level="2">
+    <h3 class="settings-group__title">Restart</h3>
+    <p class="settings-group__sub">The keys that start a test or a paragraph again.</p>
     <div class="settings__row">
       <div class="field">
         <label for="pref-quickRestart">Quick restart</label>
@@ -318,38 +313,38 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
   </div>
+</section>
 
-  {#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js):
-      the switches of the Modifiers dialog beside a test, from the same
-      list (src/_data/modifiers.js), saved the same way (util/
-      mods-pref.js, through pages/settings-mods.js). The choices some of
-      them take are in the fold. -#}
-  <div class="settings__group settings-group" id="modifiers" data-keywords="funbox modifier mods fun challenge">
-    <h3 class="settings-group__title">Modifiers</h3>
-    <p class="settings-group__sub">Change a test's words, its view or its keyboard layout. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
-    <p class="visually-hidden" id="settings-mods-note" role="status"></p>
-    {%- for g in modifiers.groups %}
+{# ═══════════════════════════ Modifiers ═══════════════════════════ #}
+{#- Test modifiers (plans/parity.md, section 2; engine/modifiers.js):
+    the switches of the Modifiers dialog beside a test, from the same
+    list (src/_data/modifiers.js), saved the same way (util/
+    mods-pref.js, through pages/settings-mods.js), one group for each
+    kind. The choices some of them take are in each group's fold. Its
+    own category since 7 November 2026 (notes/settings-stats-sections.md):
+    the largest group on the page, and the one people look for by name.
+    The section keeps the id the group had, so /settings/#modifiers
+    still lands here. -#}
+<section class="settings-section" id="modifiers" aria-labelledby="modifiers-title" data-contents-level="1" data-keywords="funbox modifier mods fun challenge">
+<header class="settings-section__head">
+  <h2 id="modifiers-title" tabindex="-1">Modifiers</h2>
+  <p class="settings-section__sub">Change a test's words, its view or its keyboard layout. A run with any modifier on is labeled with it and sets no personal best. The same switches are beside a test, under Modifiers in the mode bar and in More.</p>
+</header>
+  <p class="visually-hidden" id="settings-mods-note" role="status"></p>
+  {%- for g in modifiers.groups %}
+
+  <div class="settings__group settings-group" id="modifiers-{{ g.kind }}" data-contents-level="2">
+    <h3 class="settings-group__title">{{ g.title }}</h3>
+    <p class="settings-group__sub">{{ g.sub }}</p>
     {%- for m in g.items %}
     <div class="settings__row">
       <span><span id="pref-mod-{{ m.id }}-name">{{ m.name }}</span><span class="field__hint" id="pref-mod-{{ m.id }}-hint">{{ m.hint }}</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mod-{{ m.id }}" data-mod="{{ m.id }}" aria-labelledby="pref-mod-{{ m.id }}-name" aria-describedby="pref-mod-{{ m.id }}-hint"><span class="toggle__track"></span></label>
     </div>
     {%- endfor %}
-    {%- endfor %}
-  <details class="settings-more">
+    {%- if g.kind == "words" %}
+    <details class="settings-more">
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modAhead">Next words hidden: words shown after the one you are on</label>
-        <select id="pref-modAhead" data-mod-option="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-      </div>
-    </div>
-    <div class="settings__row">
-      <div class="field">
-        <label for="pref-modReadAhead">Read ahead: words hidden</label>
-        <select id="pref-modReadAhead" data-mod-option="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-      </div>
-    </div>
     <div class="settings__row">
       <div class="field">
         <label for="pref-modLetter">A letter held back: the letter</label>
@@ -368,6 +363,26 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       </div>
     </div>
     {%- endfor %}
+    </details>
+    {%- elif g.kind == "view" %}
+    <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modAhead">Next words hidden: words shown after the one you are on</label>
+        <select id="pref-modAhead" data-mod-option="modAhead">{% for o in modifiers.ahead %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-modReadAhead">Read ahead: words hidden</label>
+        <select id="pref-modReadAhead" data-mod-option="modReadAhead">{% for o in modifiers.hidden %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modReadAhead %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+      </div>
+    </div>
+    </details>
+    {%- elif g.kind == "layout" %}
+    <details class="settings-more">
+    <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}Modifier choices</summary>
     {%- for n in modifiers.slots %}
     <div class="settings__row">
       <div class="field">
@@ -385,18 +400,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <select id="pref-modLayoutEvery" data-mod-option="modLayoutEvery">{% for o in modifiers.every %}<option value="{{ o.value }}"{% if o.value == modifiers.defaults.modLayoutEvery %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
       </div>
     </div>
-  </details>
+    </details>
+    {%- endif %}
   </div>
+  {%- endfor %}
 </section>
 
 {# ═══════════════════════════ While you type ═══════════════════════════ #}
-<section class="settings-section" id="while-you-type" aria-labelledby="while-you-type-title">
+<section class="settings-section" id="while-you-type" aria-labelledby="while-you-type-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="while-you-type-title" tabindex="-1">While you type</h2>
   <p class="settings-section__sub">What the screen shows during a test, besides the text.</p>
 </header>
 
-  <div class="settings__group settings-group" id="live-numbers">
+  <div class="settings__group settings-group" id="live-numbers" data-contents-level="2">
     <h3 class="settings-group__title">Live numbers</h3>
     {# Speed units (plans/parity.md, section 4; util/speed-unit.js). #}
     <div class="settings__row">
@@ -499,7 +516,9 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="pace-cursor">
+  <div class="settings__group settings-group" id="pace-cursor" data-contents-level="2">
+    <h3 class="settings-group__title">Pace cursor</h3>
+    <p class="settings-group__sub">A second cursor that moves at a speed you choose, to type against.</p>
     <div class="settings__row">
       <div class="field">
         <label for="pref-paceCaret">Pace cursor</label>
@@ -551,7 +570,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="around-the-text">
+  <div class="settings__group settings-group" id="around-the-text" data-contents-level="2">
     <h3 class="settings-group__title">Around the text</h3>
     <div class="settings__row">
       <span><span id="pref-hideUI-name">Hide UI</span><span class="field__hint" id="pref-hideUI-hint">Hide the whole bar above the text: the mode, Restart, and More. <kbd>Esc</kbd> still ends a test, and <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts it.</span></span>
@@ -580,13 +599,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ Look ═══════════════════════════ #}
-<section class="settings-section" id="look" aria-labelledby="look-title">
+<section class="settings-section" id="look" aria-labelledby="look-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="look-title" tabindex="-1">Look</h2>
-  <p class="settings-section__sub">Colors, the text you type, and the cursor.</p>
+  <p class="settings-section__sub">The colors of the whole site, and a picture behind it.</p>
 </header>
 
-  <div class="settings__group settings-group" id="theme">
+  <div class="settings__group settings-group" id="theme" data-contents-level="2">
     <h3 class="settings-group__title">Theme</h3>
     <div class="settings__row">
       <span>Light / dark<span class="field__hint">Switches between your light theme and your dark theme, as the button in the header does. Each keeps the theme you last chose for it.</span></span>
@@ -659,7 +678,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
      know. Saved per profile like every preference here; look.js shows
      the picture, live on this page too. Off by default. The dimming and
      blur rows show only once a picture is chosen. #}
-  <div class="settings__group settings-group" id="background-settings">
+  <div class="settings__group settings-group" id="background-settings" data-contents-level="2">
     <h3 class="settings-group__title">Background</h3>
     <div class="settings__row settings__row--block" id="pref-background-row">
       <div class="field">
@@ -765,7 +784,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="own-theme">
+  <div class="settings__group settings-group" id="own-theme" data-contents-level="2">
     <h3 class="settings-group__title">Your own theme</h3>
     <p class="settings-group__sub">Build a palette of your own. The page changes as you pick the colors; save it when you like what you see.</p>
   <details class="settings-more" id="theme-builder-more">
@@ -839,12 +858,21 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   </details>
   </div>
 
+</section>
+
+{# ═══════════════════════════ Text and cursor ═══════════════════════════ #}
+<section class="settings-section" id="text-and-cursor" aria-labelledby="text-and-cursor-title" data-contents-level="1">
+<header class="settings-section__head">
+  <h2 id="text-and-cursor-title" tabindex="-1">Text and cursor</h2>
+  <p class="settings-section__sub">How the words you type and the cursor look, with a preview.</p>
+</header>
+
   {#- A few words drawn with the practice page's own classes, so the
       typing font, size, line width, cursor, whitespace mark and typo
       display show here as they will there. settings-page.js keeps it
       in step with the controls. Hidden from screen readers: it shows
       nothing the controls do not already say. -#}
-  <div class="settings__group settings-group settings-preview-group" id="look-preview">
+  <div class="settings__group settings-group settings-preview-group" id="look-preview" data-contents-level="2">
     <div class="settings-preview__head">
       <h3 class="settings-group__title">Preview</h3>
       <button type="button" class="btn btn--small settings-preview__play" id="settings-preview-play">{% inlineSvg "play" %}Play</button>
@@ -854,7 +882,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="typing-text">
+  <div class="settings__group settings-group" id="typing-text" data-contents-level="2">
     <h3 class="settings-group__title">Text</h3>
     <div class="settings__row">
       <div class="field">
@@ -913,7 +941,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   {# How the text looks (plans/parity.md, section 1, group 3). Tokens
      on the stage (util/text-look.js) that typing-surface.css reads; the
      preview above shows them too. #}
-  <div class="settings__group settings-group" id="text-look">
+  <div class="settings__group settings-group" id="text-look" data-contents-level="2">
     <h3 class="settings-group__title">How the text looks</h3>
     <p class="settings-group__sub">How the words of a test are drawn. All off by default, and none of them moves the text. A system set to reduce motion gets no sliding, fading or glow.</p>
     <div class="settings__row">
@@ -981,7 +1009,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
      is profile.settings.caret; the rest are preferences. The practice
      page draws them from the first paint (tt:first-test c, x, xc), and
      the preview above shows them as they change. #}
-  <div class="settings__group settings-group" id="cursor">
+  <div class="settings__group settings-group" id="cursor" data-contents-level="2">
     <h3 class="settings-group__title">Cursor</h3>
     <div class="settings__row">
       <div class="field">
@@ -1114,7 +1142,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ Sound ═══════════════════════════ #}
-<section class="settings-section" id="sound" aria-labelledby="sound-title">
+<section class="settings-section" id="sound" aria-labelledby="sound-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="sound-title" tabindex="-1">Sound</h2>
   <p class="settings-section__sub">Sounds for each key, for a mistake and for the end of a timed test. Sound starts off.</p>
@@ -1181,13 +1209,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ Keyboard ═══════════════════════════ #}
-<section class="settings-section" id="keyboard" aria-labelledby="keyboard-title">
+<section class="settings-section" id="keyboard" aria-labelledby="keyboard-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="keyboard-title" tabindex="-1">Keyboard</h2>
   <p class="settings-section__sub">Your keyboard layout, the keyboard on the screen, and the keyboard on this device.</p>
 </header>
 
-  <div class="settings__group settings-group" id="layout">
+  <div class="settings__group settings-group" id="layout" data-contents-level="2">
     <h3 class="settings-group__title">Layout</h3>
     <div class="settings__row" id="settings-layout-row">
       <div class="field">
@@ -1214,7 +1242,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="on-screen-keyboard">
+  <div class="settings__group settings-group" id="on-screen-keyboard" data-contents-level="2">
     <h3 class="settings-group__title">On-screen keyboard</h3>
     <div class="settings__row">
       <span><span id="pref-showVirtualKeyboard-name">On-screen keyboard</span><span class="field__hint" id="pref-showVirtualKeyboard-hint">A keyboard under the text that marks the next key to press, unless you choose otherwise below. It starts off.</span></span>
@@ -1284,7 +1312,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="this-device">
+  <div class="settings__group settings-group" id="this-device" data-contents-level="2">
     <h3 class="settings-group__title">This device</h3>
     {% if site.accounts.enabled %}<p class="settings-group__sub">Both belong to this device: your account does not carry them to your other devices.</p>{% endif %}
     <div class="settings__row">
@@ -1299,13 +1327,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ After a run ═══════════════════════════ #}
-<section class="settings-section" id="after-a-run" aria-labelledby="after-a-run-title">
+<section class="settings-section" id="after-a-run" aria-labelledby="after-a-run-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="after-a-run-title" tabindex="-1">After a run</h2>
   <p class="settings-section__sub">What happens when a run ends.</p>
 </header>
 
-  <div class="settings__group settings-group" id="auto-advance">
+  <div class="settings__group settings-group" id="auto-advance" data-contents-level="2">
     <h3 class="settings-group__title">Auto-advance</h3>
     <p class="settings-group__sub">Skip the results card and go straight into the next run, mode by mode. All off at first. Your stats are saved either way, and <kbd>Esc</kbd> or End test always shows the card. <strong>Auto-advance</strong> in the More menu above the text switches it for the mode you are in. On a phone or tablet the next run takes your next key if the phone&rsquo;s keyboard is still up; otherwise one tap on the text starts it. Zen and tape zen only end when you stop them, so they always show the card.</p>
     <div class="settings__row">
@@ -1360,7 +1388,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   {# The results card's numbers and the speed charts (plans/parity.md,
      section 12, item 9; util/number-look.js). #}
-  <div class="settings__group settings-group" id="results-numbers">
+  <div class="settings__group settings-group" id="results-numbers" data-contents-level="2">
     <h3 class="settings-group__title">Numbers and charts</h3>
     <div class="settings__row">
       <span><span id="pref-showDecimals-name">Show decimals on the results card</span><span class="field__hint" id="pref-showDecimals-hint">Speed, raw speed, accuracy and consistency with one decimal, as each run is saved: 71.5 wpm in place of 72. The stats page shows whole numbers, rounded from the same saved number. Off by default.</span></span>
@@ -1374,7 +1402,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   {# Result tags (M9). The words come from a fixed list of 24
      (engine/social.js TAGS); pages/settings-personal.js draws them. #}
-  <div class="settings__group settings-group settings-card" id="result-tags">
+  <div class="settings__group settings-group settings-card" id="result-tags" data-contents-level="2">
     <header class="settings-card__head">
       <h3 class="settings-group__title">Result tags</h3>
       <p class="settings-card__sub">Words you can put on a finished run from its results card, and filter your history by on the stats page. Choose up to 16 to offer.</p>
@@ -1385,13 +1413,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ Accessibility ═══════════════════════════ #}
-<section class="settings-section" id="accessibility" aria-labelledby="accessibility-title">
+<section class="settings-section" id="accessibility" aria-labelledby="accessibility-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="accessibility-title" tabindex="-1">Accessibility</h2>
   <p class="settings-section__sub">For screen readers and speech input, and links to the settings that make the text easier to read.</p>
 </header>
 
-  <div class="settings__group settings-group" id="screen-reader">
+  <div class="settings__group settings-group" id="screen-reader" data-contents-level="2">
     <h3 class="settings-group__title">Screen reader</h3>
     <div class="settings__row">
       <div class="field">
@@ -1406,7 +1434,8 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group" id="shortcuts">
+  <div class="settings__group settings-group" id="shortcuts" data-contents-level="2">
+    <h3 class="settings-group__title">Shortcuts</h3>
     <div class="settings__row">
       <span><span id="pref-singleKeyShortcutsOff-name">Turn off the one-key shortcuts</span><span class="field__hint" id="pref-singleKeyShortcutsOff-hint">When you are not typing, the ? key opens the list of keyboard shortcuts and the / key opens search. Turn this on if they get in your way, or if you use speech input. Ctrl+/ still opens the list, and Ctrl+K still opens search.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-singleKeyShortcutsOff" aria-labelledby="pref-singleKeyShortcutsOff-name" aria-describedby="pref-singleKeyShortcutsOff-hint"><span class="toggle__track"></span></label>
@@ -1415,7 +1444,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   {#- Links, not copies: every setting lives in one place, and these
       take you to it. -#}
-  <div class="settings__group settings-group" id="easier-to-read">
+  <div class="settings__group settings-group" id="easier-to-read" data-contents-level="2">
     <h3 class="settings-group__title">Easier to read</h3>
     <ul class="settings-links">
       <li><a href="#pref-typingFont">Typing font</a><span class="field__hint">Atkinson Hyperlegible, Lexend and Intel One Mono are made to be easy to read.</span></li>
@@ -1429,13 +1458,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 </section>
 
 {# ═══════════════════════════ Profile and data ═══════════════════════════ #}
-<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title">
+<section class="settings-section" id="profile-and-data" aria-labelledby="profile-and-data-title" data-contents-level="1">
 <header class="settings-section__head">
   <h2 id="profile-and-data-title" tabindex="-1">Profile and data</h2>
   <p class="settings-section__sub">Your profiles on this device, presets, backups, and starting over.</p>
 </header>
 
-  <div class="settings__group settings-group settings-card" id="profiles">
+  <div class="settings__group settings-group settings-card" id="profiles" data-contents-level="2">
     <header class="settings-card__head">
       <h3 class="settings-group__title">Profiles</h3>
       <p class="settings-card__sub">Several profiles can live on one device. All your data is kept with the active profile.</p>
@@ -1461,7 +1490,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
      the test it is for, both from fixed lists (engine/social.js). What
      it saves is PRESET_SETTINGS and PRESET_PREFERENCES there; the
      sentence below names them. #}
-  <div class="settings__group settings-group settings-card" id="presets">
+  <div class="settings__group settings-group settings-card" id="presets" data-contents-level="2">
     <header class="settings-card__head">
       <h3 class="settings-group__title">Presets</h3>
       <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
@@ -1497,7 +1526,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <p class="settings-card__sub" id="preset-status" role="status"></p>
   </div>
 
-  <div class="settings__group settings-group settings-card" id="backup">
+  <div class="settings__group settings-group settings-card" id="backup" data-contents-level="2">
     <div class="settings-card__backup">
       <div class="settings-card__backup-text">
         <h3 class="settings-group__title">Backup and transfer</h3>
@@ -1532,7 +1561,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
   </div>
 
-  <div class="settings__group settings-group settings-group--danger" id="start-over">
+  <div class="settings__group settings-group settings-group--danger" id="start-over" data-contents-level="2">
     <h3 class="settings-group__title">Start over</h3>
     <p class="settings-group__sub">These cannot be undone.</p>
     <div class="settings__row">
@@ -1556,7 +1585,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     (/settings/#account-card) and this section's (#account) land on
     the same place. -#}
 {% if site.accounts.enabled %}
-<section class="settings-section settings-section--account" id="account" aria-labelledby="account-title">
+<section class="settings-section settings-section--account" id="account" aria-labelledby="account-title" data-contents-level="1">
   {# Optional accounts. Only in builds with accounts switched on; see
      src/_data/site.js. Wired by assets/js/pages/account-panel.js. #}
   <div class="settings__group settings-card" id="account-card">

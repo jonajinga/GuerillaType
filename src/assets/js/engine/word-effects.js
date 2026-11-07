@@ -1,5 +1,5 @@
 /* Finished words: what a word does once you type the space after it
-   (Settings > Look > How the text looks > Finished words; the owner's
+   (Settings > Text and cursor > How the text looks > Finished words; the owner's
    request of 2 November 2026).
 
      keep     it stays as typed (the default, and how it always was)

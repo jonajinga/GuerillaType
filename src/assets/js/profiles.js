@@ -133,7 +133,7 @@ const DEFAULT_PREFERENCES = {
      is drawn (a fraction of its full width, 0.5 to 1). */
   keyboardMode: "next",       // next | react | static
   keyboardSize: 1,
-  /* The cursor (Settings > Look > Cursor; util/cursor-look.js, the
+  /* The cursor (Settings > Text and cursor > Cursor; util/cursor-look.js, the
      owner's request of 2 November 2026). Each default is the cursor as
      it was before the setting existed: the accent color, the blink it
      always had, each shape's own thickness and the text's height, and
