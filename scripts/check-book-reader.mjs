@@ -37,7 +37,15 @@ const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"} 
 const { bookStructureSig } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/book-structure.js")).href);
 const { default: bookMeta } = await import(pathToFileURL(join(ROOT, "src/_data/bookMeta.js")).href);
 const BOOKS_DIR = join(ROOT, "src/data/books");
-const books = readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(BOOKS_DIR, f), "utf8")));
+let books = readdirSync(BOOKS_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(BOOKS_DIR, f), "utf8")));
+/* A build made with GT_SE_PILOT=1 shows the Standard Ebooks pilot books
+   in place of their library editions (src/_data/books.js), so the gate
+   reads them the same way when it is run with the same variable. */
+const PILOT_DIR = join(ROOT, "pilot/standard-ebooks");
+if (process.env.GT_SE_PILOT === "1" && existsSync(PILOT_DIR)) {
+  const pilot = new Map(readdirSync(PILOT_DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(PILOT_DIR, f), "utf8"))).map((b) => [b.slug, b]));
+  books = books.map((b) => pilot.get(b.slug) || b);
+}
 
 console.log("\nA. what the page relies on in the data");
 {
@@ -66,7 +74,9 @@ const shellOf = (html) => {
       const article = (html.match(/<article[^>]*book-reader__page-content[\s\S]*?<\/article>/) || [""])[0];
       const p0 = b.chapters[0].paragraphs[0];
       const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-      if (p0 && !article.includes(esc(p0.text).slice(0, 60)) && !article.includes(p0.text.slice(0, 60))) noFirst.push(b.slug);
+      // A verse paragraph's lines are set with <br> (library-detail.njk).
+      const shown = (t) => esc(t).replace(/\n/g, "<br>");
+      if (p0 && !article.includes(shown(p0.text).slice(0, 60)) && !article.includes(p0.text.slice(0, 60))) noFirst.push(b.slug);
       const ch2 = b.chapters[1] && b.chapters[1].paragraphs.find((p) => p.text.length > 80);
       if (ch2 && html.includes(ch2.text.slice(0, 80).replace(/</g, "\\u003c"))) leaks.push(b.slug);
       const byline = ((html.match(/class="?book-header__byline"?>([^<]*)</) || [])[1] || "");

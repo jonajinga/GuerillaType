@@ -286,6 +286,24 @@ export default function (eleventyConfig) {
     } catch (e) {
       console.warn("[book-parts] failed:", e.message);
     }
+    /* The Standard Ebooks pilot (notes/standard-ebooks.md), only with
+       GT_SE_PILOT=1, as in src/_data/books.js: each pilot book replaces
+       the library book of the same slug in /data/books/, its whole file
+       and its parts. Without the variable nothing here runs. */
+    const pilotDir = path.resolve("pilot/standard-ebooks");
+    if (process.env.GT_SE_PILOT === "1" && fs.existsSync(pilotDir)) {
+      try {
+        const out = path.resolve("_site/data/books");
+        for (const f of fs.readdirSync(pilotDir).filter((x) => x.endsWith(".json"))) {
+          fs.rmSync(path.join(out, f.replace(/\.json$/, "")), { recursive: true, force: true });
+          fs.copyFileSync(path.join(pilotDir, f), path.join(out, f));
+        }
+        const r = writeBookParts(pilotDir, out);
+        console.log(`[se-pilot] ${r.books} Standard Ebooks books stand in for their library editions`);
+      } catch (e) {
+        console.warn("[se-pilot] failed:", e.message);
+      }
+    }
   });
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });

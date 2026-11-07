@@ -28,6 +28,11 @@ eleventyComputed:
   <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {# The book's length in characters is on the list of books. #}
   <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed</p>
+  {# Only a book imported from Standard Ebooks carries a source block
+     (scripts/import-standard-ebooks.mjs); none is live yet. #}
+  {% if book.source and book.source.name == "Standard Ebooks" %}
+  <p class="book-header__meta book-header__credit">Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
+  {% endif %}
   <div class="book-header__actions">
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
     {# Wired by src/assets/js/share/share.js, which binds every
@@ -66,7 +71,7 @@ eleventyComputed:
     <h2 class="book-reader__chapter-title">{{ book.chapters[0].title }}</h2>
     {% for p in book.chapters[0].paragraphs.slice(0, 6) %}
     <div class="book-reader__para-wrap">
-      <p class="book-reader__para">{{ p.text }}</p>
+      <p class="book-reader__para">{{ p.text | escape | replace("\n", "<br>") | safe }}</p>
     </div>
     {% endfor %}
   </article>

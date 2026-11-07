@@ -11,6 +11,7 @@
 .book-header__byline{max-width:32.8em;margin:0 auto var(--space-1);font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
 .book-header__meta{max-width:none;margin:0 auto;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .book-header__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
+.book-header__credit{margin-top:var(--space-1)}
 .book-header__actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-5)}
 .book-header__actions .btn--primary{margin-right:var(--space-2)}
 
@@ -53,6 +54,9 @@
   flex:1 1 auto;min-width:0;margin:0 -.75rem var(--space-3);padding:.5rem .75rem;
   border-radius:var(--radius);cursor:pointer;font-family:var(--font-reading);
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  /* A paragraph of verse or a speech in verse holds its lines with
+     "\n" (scripts/import-standard-ebooks.mjs); prose has none. */
+  white-space:pre-line;
 }
 .book-reader__para:hover{background:var(--bg-1)}
 .book-reader__para.is-typed{color:var(--fg-2)}

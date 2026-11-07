@@ -954,14 +954,17 @@
                 var slice = paras.slice(page * 6, page * 6 + 6);
                 if (!slice.length) return;
                 target = [];
-                for (var s = 0; s < slice.length; s++) target.push(slice[s].text);
+                /* A verse paragraph's lines, each its own block, as
+                   paragraphBlocks in engine/book-structure.js draws it. */
+                for (var s = 0; s < slice.length; s++) { var ls = String(slice[s].text).split("\n"); for (var k = 0; k < ls.length; k++) target.push(ls[k]); }
                 target = spotFrom("b:" + slug + ":" + ci + ":p" + page, target);
                 counter = "Page " + (page + 1) + " of " + Math.max(1, Math.ceil(info.n / 6));
               } else {
                 var at = 0;
                 if (pid) { at = -1; for (var x = 0; x < paras.length; x++) if (paras[x].id === pid) at = x; }
                 if (at < 0 || !paras[at]) return;
-                target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, paras[at].text);
+                var one = String(paras[at].text).split("\n");
+                target = spotFrom("b:" + slug + ":" + ci + ":" + paras[at].id, one.length > 1 ? one : paras[at].text);
                 counter = "Paragraph " + (at + 1) + " of " + paras.length;
               }
               draw(target, LONG, "book", "book");

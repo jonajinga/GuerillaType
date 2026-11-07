@@ -34,6 +34,15 @@ export const CUSTOM_BOOK_PREFIX = "custom:";
    custom reader's. engine/chapter-detect.js explains why there is one
    copy, and passes this one on. */
 export const PARAS_PER_PAGE = 6;
+
+/* A paragraph as the blocks the typing page draws. A paragraph of verse
+   (a stanza, or a speech in verse) holds its lines joined by "\n"
+   (scripts/import-standard-ebooks.mjs); each line is drawn as its own
+   block and crossed with one typed space, as a poem's lines are. The
+   space and the "\n" are one character each, so the offsets that mark a
+   paragraph typed are the same either way. Prose has no "\n" and comes
+   back as it is. */
+export const paragraphBlocks = (text) => (String(text).includes("\n") ? String(text).split("\n") : [String(text)]);
 export const isCustomBookSlug = (slug) =>
   typeof slug === "string" && slug.startsWith(CUSTOM_BOOK_PREFIX);
 export const customBookSlug = (id) => CUSTOM_BOOK_PREFIX + String(id || "");
