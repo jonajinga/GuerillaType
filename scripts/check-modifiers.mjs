@@ -201,7 +201,7 @@ console.log("\nG. defaults");
   const d = M.OPTION_DEFAULTS;
   const lit = (k, v) => prof.includes(`${k}: ${JSON.stringify(v).replace(/,/g, ", ")},`);
   chk(lit("modLayouts", d.modLayouts) && lit("modLists", d.modLists) && lit("modLayoutEvery", d.modLayoutEvery) && lit("modAhead", d.modAhead) && lit("modReadAhead", d.modReadAhead) && lit("modLetter", d.modLetter) && /modifiers: \{\},/.test(prof), "a new profile holds the engine's defaults, and no modifier on");
-  const sp = read("src/assets/js/pages/settings-page.js");
+  const sp = read("src/assets/js/util/settings-meta.js");
   const defs = sp.slice(sp.indexOf("const DEFAULTS = {"), sp.indexOf("};", sp.indexOf("const DEFAULTS = {")));
   chk(M.MODIFIER_IDS.every((id) => defs.includes(`"pref-mod-${id}": false,`)), "Settings has a default for every switch");
   const slot = (k, i) => `"pref-${k}${i + 1}": "${(k === "modList" ? d.modLists : d.modLayouts)[i] || ""}"`;

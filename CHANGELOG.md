@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A command line in Search (2026-11-07)
+
+- Search (Ctrl K, or /) also finds every setting and a few actions. Type a setting's name or a value, and the result says what Enter will do: "dark" offers Theme: Dark, "dvorak" Keyboard layout: Dvorak, "blind" Turn on blind mode, "tape" Turn on tape, "60" a 60-second test and "words 50" a 50-word test. A setting's name alone lists its choices.
+- Enter saves the change in the same place Settings saves it, puts it on the page at once, and says so at the foot of the page with Undo. "undo" in Search does the same. On the Settings page the control follows at once.
+- On the typing test it also restarts, repeats, and opens Test rules and Modifiers; anywhere it shows the keyboard shortcuts and opens Settings at a setting.
+- During a run, opening Search pauses nothing, and a setting changed there waits until the run ends. Turning off the one-key shortcuts turns off "/" for Search too; Ctrl K still opens it.
+- Nothing is listed by hand: the settings are read from the Settings page as it is built, with their names, choices and search words, the themes from the theme list and the tests from the mode bar.
+
 ## Test modifiers (2026-11-07)
 
 - Modifiers change a test's words, its view or its keyboard layout. Press the wand after the rule word in the mode bar, or choose Modifiers in More; Settings has the same switches under Typing test, Modifiers. Eighteen of them: backward words, random capitals, capitals, more punctuation, numbers mixed in, made-up words, growing and shrinking words, a letter held back, mixed languages (two to four word lists), words that fade once typed, the next words hidden, one word at a time, a mirrored or upside-down line, read ahead, memory (the words show for a few seconds, then hide), and layout cycling (two to four layouts, every few words or once a run, through each layout's key map, with the on-screen keyboard following).

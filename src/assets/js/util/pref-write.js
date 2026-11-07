@@ -1,9 +1,10 @@
-/* Changing a setting: one way, for the two places that change one, the
-   Settings page (pages/settings-boot.js) and Quick settings in the
-   test's More menu (pages/quick-settings.js). Both save the same field
-   of the active profile, with the same kind of value, through here, and
-   both put the change on the page with applyPreference below, so the
-   two can never disagree (plans/parity.md, section 11, item 5).
+/* Changing a setting: one way, for the places that change one, the
+   Settings page (pages/settings-boot.js), Quick settings in the test's
+   More menu (pages/quick-settings.js) and the command line in Search
+   (command-line.js). Each saves the same field of the active profile,
+   with the same kind of value, through here, and each puts the change
+   on the page with applyPreference below, so they can never disagree
+   (plans/parity.md, section 11, item 5, and section 8).
 
    What each preference holds is what the Settings control writes: a
    switch true or false, a list its option's value ("speed", "bar",
@@ -11,7 +12,7 @@
    size in rem or null for automatic. Live speed is the one setting kept
    in profile.settings, with its stamp (profiles.js, setLiveSpeed). */
 
-import { getActive, updateActive, setLiveSpeed } from "../profiles.js";
+import { getActive, updateActive, setLiveSpeed, testConfig } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 
 /* Save one preference. Returns whether the browser kept it. `quiet`
@@ -26,6 +27,50 @@ export function writePreference(key, value, { quiet = false } = {}) {
   if (quiet) return !!saved;
   if (key === "typingFont") Analytics.fontChanged({ font: value });
   else Analytics.prefToggled({ key, value });
+  return !!saved;
+}
+
+/* One of the settings kept in profile.settings rather than in the
+   preferences: the word list ("language"), the keyboard layout
+   ("layout"), the cursor's shape ("caret"), smooth cursor motion
+   ("smoothCaret"), and the mode bar's punctuation and numbers. */
+export function writeSetting(key, value) {
+  const saved = updateActive((p) => { p.settings = p.settings || {}; p.settings[key] = value; return p; });
+  if (key === "layout") Analytics.layoutChanged({ layout: value });
+  else if (key === "caret") Analytics.caretStyleChanged({ caret: value });
+  else Analytics.prefToggled({ key, value });
+  return !!saved;
+}
+
+/* Stop on error: "off", "word" or "letter". Three controls in Settings
+   show it (the list, "Stop cursor on error" and "Allow forward typing
+   past errors"), and Test rules beside a test. */
+export function writeStopOnError(mode) {
+  if (testConfig(getActive()).stopOnError === mode) return true;
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    p.preferences.stopOnError = mode;
+    /* An old "Allow forward typing past errors" turned off would keep
+       the cursor stopped whatever this says. */
+    if (mode !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
+    return p;
+  });
+  Analytics.prefToggled({ key: "stopOnError", value: mode });
+  return !!saved;
+}
+
+/* Auto-advance after a run, one switch per kind of run, kept as one
+   map so the practice page asks one key for the run it is on. */
+export function writeAutoAdvance(kind, on) {
+  const val = !!on;
+  const saved = updateActive((p) => {
+    p.preferences = p.preferences || {};
+    const cur = p.preferences.autoAdvance;
+    p.preferences.autoAdvance = (cur && typeof cur === "object") ? cur : {};
+    p.preferences.autoAdvance[kind] = val;
+    return p;
+  });
+  Analytics.prefToggled({ key: `autoAdvance.${kind}`, value: val });
   return !!saved;
 }
 

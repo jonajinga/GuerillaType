@@ -4691,6 +4691,57 @@ async function rebootForQuick() {
   if (keep && keep !== document.body && keep !== inputEl && keep.isConnected) keep.focus({ preventScroll: true });
 }
 
+/* ── The command line in Search (command-line.js; plans/parity.md,
+   section 8) ───────────────────────────────────────────────────────
+   It saves a setting the way Settings saves it (util/pref-write.js)
+   and then says so with "gt:settings-changed". The test follows here
+   as it follows Quick settings, and is drawn again at once, with the
+   words of a run not yet begun. Never during a run: the command line
+   holds a change until the run has ended, and a finished run's card
+   stays (the next test has the change). The tests it starts and the
+   rest of what it does go through this page's own code, below. */
+window.addEventListener("gt:settings-changed", (e) => {
+  const key = (e.detail && e.detail.key) || "";
+  const fresh = getActive() || profile;
+  if (key === "language" && fresh.settings && fresh.settings.language && fresh.settings.language !== state.language) {
+    applyChoice({ language: fresh.settings.language });
+    return;
+  }
+  quickChanged(key);
+  state.layout = (fresh.settings && fresh.settings.layout) || "qwerty";
+  document.body.classList.toggle("is-hide-toolbar", !!(prefs.hideToolbar || prefs.hideUI));
+  document.body.classList.toggle("is-hide-ui", !!prefs.hideUI);
+  if (key === "modifiers") { paintModsButton(modsNow()); rewriteAddress(); }
+  syncRulesButton();
+  syncDecorButtons();
+  syncTapeControls();
+  quickReboot = false;
+  /* The extras and tape have drawn the test already when they could
+     (their own switches); the theme, the sounds, the picture and what
+     happens after a run do not touch the test on screen. */
+  if (COMMAND_KEEPS_TEST.has(key)) return;
+  rebootForQuick();
+});
+const COMMAND_KEEPS_TEST = new Set(["punctuation", "numbers", "tapeDisplay", "themePreset", "themeFollowSystem", "randomTheme",
+  "soundTheme", "errorSound", "soundVolume", "haptics", "timeWarning", "background", "backgroundDim", "backgroundBlur", "randomBackground",
+  "autoAdvance", "paceRepeat", "singleKeyShortcutsOff", "readAloud", "quickRestart"]);
+window.ttCommandHooks = {
+  /* A test from the mode bar: { mode, duration, words, quote }. */
+  start: (change) => applyChoice(change),
+  canRepeat: () => state._lastTarget != null,
+  extras: () => ({ ...extrasNow(), applies: decorApplies() }),
+  toggleExtra: (key) => window.ttToggleDecor(key, false),
+  tape: () => ({ on: tapeOn(), allowed: tapeAllowed() }),
+  toggleTape: () => toggleTape(false),
+  /* The address's modifiers become the person's own before a change,
+     as at their first change in the Modifiers dialog. */
+  adoptMods: () => { if (urlMods) { writeWholeSet(urlMods); urlMods = null; } },
+  canRules: () => !!rulesDialog && !(ranked || rankedParam),
+  openRules: () => openRules(rulesBtn && rulesBtn.offsetParent ? rulesBtn : moreBtn, true),
+  canMods: () => !!document.getElementById("tt-mods-dialog") && !(ranked || rankedParam),
+  openMods: () => { const w = document.getElementById("tt-mods"); return openMods(w && w.offsetParent ? w : moreBtn, true); },
+};
+
 /* The on-screen keyboard is off by default everywhere (decision 39) and
    turned on in Settings or in More's Quick settings, never by a button
    in the bar (the owner's request of 1 November 2026); each test reads

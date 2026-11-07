@@ -18,7 +18,13 @@
    old description words), and every quote, book, poem, idiom and fable,
    each opening its own page. Long texts match only where they hold the
    words as typed; titles, authors and sections also match letters in
-   order, so "chrstmas" still finds A Christmas Carol. */
+   order, so "chrstmas" still finds A Christmas Carol.
+
+   The dialog is also a command line (command-line.js; plans/parity.md,
+   section 8): it finds every setting and a few actions too, and a
+   setting's name or value offers to change it there. Those results
+   are rows like the rest, saying what Enter will do; the module and
+   its index arrive the first time the dialog opens. */
 
 const PAGES = [
   { title: "Practice page", url: "/practice/", section: "Practice" },
@@ -222,6 +228,22 @@ function search(q) {
  * ---------------------------------------------------------------- */
 let modal = null, input = null, panel = null, listbox = null, none = null, status = null, seeAll = null;
 let shown = [];
+/* The command line (command-line.js), once loaded. */
+let commands = null;
+let commandsAsked = null;
+function loadCommandLine() {
+  if (commandsAsked) return commandsAsked;
+  commandsAsked = import("./command-line.js")
+    .then((m) => m.loadCommands().then(() => { commands = m; }))
+    .catch(() => { commandsAsked = null; });
+  return commandsAsked;
+}
+/* How many commands a search lists among the pages, unless it names a
+   setting whose choices it then lists ("theme", "keyboard layout"). */
+const COMMANDS_SHOWN = 5;
+const CHOICES_SHOWN = 40;
+/* "open stats", "go to settings": the pages are found by the rest. */
+const pageQuery = (q) => q.replace(/^(open|go to|show)\s+(?=\S)/i, "");
 let active = -1;
 let statusTimer = 0;
 
@@ -262,6 +284,9 @@ function build() {
   /* A click on the dimmed page around the dialog lands on the dialog. */
   el.addEventListener("click", (e) => { if (e.target === el) el.close(); });
   el.addEventListener("close", () => {
+    /* Opened again before this close was told (a command picked with
+       Enter, then Ctrl+K at once): the new search stays. */
+    if (el.open) return;
     input.value = "";
     render();
     document.documentElement.style.removeProperty("--search-vh");
@@ -272,6 +297,7 @@ function build() {
   });
   listbox.addEventListener("click", (e) => {
     const row = e.target.closest(".site-search__row");
+    if (row && row.hasAttribute("data-cmd")) { pick(shown[Number(row.dataset.idx)]); return; }
     // A new tab or window is the browser's business; leave it alone.
     if (!row || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (goTo(row.getAttribute("href"))) e.preventDefault();
@@ -282,7 +308,14 @@ function build() {
 
 /* The line under a result's title: a page's section; for a text, its
    kind and then what else is known ("Quote · Robert Frost"). */
-const meta = (r) => (r.kind === "Page" ? r.sub : [r.kind, r.sub].filter(Boolean).join(" · "));
+const meta = (r) => (r.kind === "Page" || r.kind === "Command" ? r.sub : [r.kind, r.sub].filter(Boolean).join(" · "));
+const rowHtml = (r, i) => {
+  const inner = `<span class="site-search__title">${esc(r.title)}</span>${meta(r) ? `<span class="site-search__sub">${esc(meta(r))}</span>` : ""}`;
+  const attrs = `id="site-search-opt-${i}" role="option" aria-selected="${i === active}" tabindex="-1" data-idx="${i}"`;
+  return r.kind === "Command"
+    ? `<div class="site-search__row site-search__row--cmd" ${attrs} data-cmd="${esc(r.id)}">${inner}</div>`
+    : `<a class="site-search__row" ${attrs} href="${esc(r.url)}">${inner}</a>`;
+};
 
 function render() {
   if (!modal) return;
@@ -298,11 +331,17 @@ function render() {
     announce("");
     return;
   }
-  const all = search(q);
-  shown = all.slice(0, SHOWN);
+  const pages = search(pageQuery(q));
+  /* The commands, a few among the pages by the same scores (a command
+     whose name or value is the query comes first), or all the choices
+     of a setting the query names. */
+  const found = commands ? commands.findCommands(q) : { list: [], listing: false };
+  const cmds = found.list.slice(0, found.listing ? CHOICES_SHOWN : COMMANDS_SHOWN).map((c) => ({ ...c, kind: "Command" }));
+  const all = cmds.concat(pages).sort((a, b) => b.score - a.score);
+  shown = all.slice(0, Math.max(SHOWN, found.listing ? cmds.length : 0));
   active = shown.length ? 0 : -1;
   panel.hidden = false;
-  listbox.innerHTML = shown.map((r, i) => `<a class="site-search__row" id="site-search-opt-${i}" role="option" aria-selected="${i === active}" tabindex="-1" href="${esc(r.url)}" data-idx="${i}"><span class="site-search__title">${esc(r.title)}</span>${meta(r) ? `<span class="site-search__sub">${esc(meta(r))}</span>` : ""}</a>`).join("");
+  listbox.innerHTML = shown.map(rowHtml).join("");
   none.hidden = shown.length > 0;
   none.textContent = shown.length ? "" : (loaded ? `Nothing matches "${q}". Try another word.` : "Searching…");
   input.setAttribute("aria-expanded", shown.length ? "true" : "false");
@@ -340,11 +379,26 @@ function onKey(e) {
     const q = input.value.trim();
     if (e.shiftKey && q) { window.location.href = `/search/?q=${encodeURIComponent(q)}`; return; }
     const r = shown[active];
-    if (r && !goTo(r.url)) window.location.href = r.url;
+    if (r && r.kind === "Command") pick(r);
+    else if (r && !goTo(r.url)) window.location.href = r.url;
   } else if (e.key === "Escape") {
     e.preventDefault();
     modal && modal.close();
   }
+}
+
+/* A command picked. One that lists a setting's choices puts that
+   setting's name in the field; any other closes the dialog (focus goes
+   back to what opened it) and then does what it said. */
+function pick(r) {
+  if (!r) return;
+  if (r.stay) {
+    input.value = r.stay;
+    render();
+    return;
+  }
+  if (modal && modal.open) modal.close();
+  try { if (r.act) r.act(); } catch (e) { console.warn("[command line]", e); }
 }
 
 /* On a phone the dialog covers the screen; its height follows the
@@ -402,8 +456,11 @@ window.openSearch = function () {
   }
   input.focus();
   if (!loaded) loadTexts().then(render);
+  if (!commands) loadCommandLine().then(() => { if (modal && modal.open) render(); });
   render();
 };
+/* For the command line's "Open Settings at" on the Settings page. */
+window.gtSearchGoTo = goTo;
 
 /* The texts start loading the moment search looks wanted, so results
    are complete by the time the first word is typed. */

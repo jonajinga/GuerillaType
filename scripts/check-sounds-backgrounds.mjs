@@ -190,7 +190,7 @@ console.log("a random picture after each run");
   const file = P.settingsFile({ settings: {}, preferences: { randomBackground: "kind:night" } });
   chk(file.preferences.randomBackground === "kind:night", "a settings file carries it");
   chk(!M.DEVICE_PREFERENCES.includes("randomBackground"), "sync carries it to the profile's other devices");
-  const sp = fs.readFileSync(path.join(ROOT, "src/assets/js/pages/settings-page.js"), "utf8");
+  const sp = fs.readFileSync(path.join(ROOT, "src/assets/js/util/settings-meta.js"), "utf8");
   chk(/"pref-randomBackground": "off"/.test(sp) && /"pref-randomBackground": "[^"]*random[^"]*"/.test(sp), "Settings knows its default (for Reset) and its search words");
 }
 

@@ -369,6 +369,28 @@ export default function (eleventyConfig) {
       fs.mkdirSync(dir, { recursive: true });
       for (const [id, css] of Object.entries(themesData.themeFiles())) fs.writeFileSync(path.join(dir, `${id}.css`), css);
     } catch (e) { console.warn("[11ty:theme-css] failed:", e && e.message); }
+    /* The command line's index (src/assets/js/command-line.js): every
+       setting as the built Settings page shows it, with the defaults
+       and search words of util/settings-meta.js, and the tests the
+       practice page's mode bar offers (scripts/lib/command-index.mjs). */
+    try {
+      const { settingsIndex, modeBarIndex } = await import("./scripts/lib/command-index.mjs");
+      const meta = await import("./src/assets/js/util/settings-meta.js");
+      const read = (p) => fs.readFileSync(path.resolve("_site", p), "utf8");
+      const s = settingsIndex(read("settings/index.html"));
+      for (const r of s.rows) {
+        const kw = meta.KEYWORDS[r.id];
+        if (kw) r.keywords = kw;
+        const d = meta.DEFAULTS[r.id];
+        if (d === meta.MARKUP) r.dflt = r.markup;
+        else if (d !== undefined && d !== meta.AUTO) r.dflt = d;
+        delete r.markup;
+      }
+      for (const g of s.groups) if (meta.KEYWORDS[g.id]) g.keywords = meta.KEYWORDS[g.id];
+      const out = { ...s, themeKeywords: meta.KEYWORDS["settings-theme-row"] || "", modeBar: modeBarIndex(read("practice/index.html")) };
+      fs.mkdirSync(path.resolve("_site/data"), { recursive: true });
+      fs.writeFileSync(path.resolve("_site/data/commands.json"), JSON.stringify(out));
+    } catch (e) { console.warn("[11ty:commands] the command line's index was not written:", e && e.message); }
   });
 
   // CSS concatenation + minification

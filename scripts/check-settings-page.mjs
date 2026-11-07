@@ -71,7 +71,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 console.log("\nS. the source");
 {
   const page = read("src/settings.njk");
-  const js = read("src/assets/js/pages/settings-page.js");
+  const js = read("src/assets/js/util/settings-meta.js");
   /* The Modifiers group draws its rows from the modifiers' list
      (src/_data/modifiers.js): its templated ids are read as the ids they
      become, one per modifier and one per slot. */
@@ -92,7 +92,7 @@ console.log("\nS. the source");
   const controls = [...page.matchAll(/<(?:input|select)[^>]*\bid="((?:set|pref)-[^"]+)"/g)].flatMap((m) => expand(m[1]));
   const noDefault = controls.filter((id) => !all.includes(id));
   chk(noDefault.length === 0, `every setting on the page has a default, so it can show as changed (${controls.length})`, noDefault.join(", "));
-  chk(!/localStorage|sessionStorage|updateActive|indexedDB/.test(js), "the page script writes no storage of its own: Reset goes through the controls");
+  chk(!/localStorage|sessionStorage|updateActive|indexedDB/.test(js + read("src/assets/js/pages/settings-page.js")), "the page script writes no storage of its own: Reset goes through the controls");
   chk(/Where a new setting goes:/.test(page) && /settings-more/.test(page), "the page says where a new setting goes, and how to fold a rare one");
   chk(/"settings-page":\s*"node scripts\/check-settings-page\.mjs"/.test(read("package.json")), "npm run settings-page runs this gate");
 }
