@@ -5,6 +5,7 @@
 
    The list names only shortcuts this site has, read from the code that
    handles them: this file (search, the list, Alt and a letter), the
+   reader (reader/reader.js: Enter, the arrows, J, K, Z, Esc), the
    typing input (engine/input-capture.js: Tab then Enter, Esc, Enter,
    Ctrl+Backspace) and the practice page (pages/practice-boot.js: Enter
    on the results card). It is drawn each time it opens, so it follows
@@ -54,7 +55,18 @@ function rows() {
     { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
     { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
   ];
-  return { test, site, off };
+  /* The reader's keys (reader/reader.js), listed where a reader is open:
+     the reader page, and Read on the practice page. */
+  const reading = !document.querySelector(".reader") ? [] : [
+    { keys: ["Enter"], desc: "Read the paragraph with focus alone" },
+    { keys: ["←"], desc: "The previous paragraph, reading one at a time" },
+    { keys: ["→"], desc: "The next paragraph, reading one at a time" },
+    { keys: ["K"], desc: off ? "The previous paragraph: turned off, so use the arrow" : "The previous paragraph, or the one above in the whole chapter" },
+    { keys: ["J"], desc: off ? "The next paragraph: turned off, so use the arrow" : "The next paragraph, or the one below in the whole chapter" },
+    { keys: ["Z"], desc: off ? "Zen reading: turned off, so use its button" : "Zen reading: only the text, full screen where the browser allows it" },
+    { keys: ["Esc"], desc: "Leave zen reading" },
+  ];
+  return { test, site, reading, off };
 }
 
 const ROUTES = {
@@ -97,8 +109,8 @@ function build() {
   return el;
 }
 function fill(el) {
-  const { test, site, off } = rows();
-  el.querySelector("[data-shortcuts-body]").innerHTML = listHtml("In a test", test) + listHtml("Anywhere", site);
+  const { test, site, reading, off } = rows();
+  el.querySelector("[data-shortcuts-body]").innerHTML = (reading.length ? listHtml("Reading", reading) : "") + listHtml("In a test", test) + listHtml("Anywhere", site);
   el.querySelector("[data-shortcuts-foot]").innerHTML = (off
     ? `<p>The one-key shortcuts, <kbd>?</kbd> and <kbd>/</kbd>, are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
     : `<p><kbd>?</kbd> and <kbd>/</kbd> act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)

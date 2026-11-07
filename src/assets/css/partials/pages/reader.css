@@ -1,5 +1,5 @@
-/* The reader (reader/reader.js; the owner's request of 2 November
-   2026): a library text as prose, in the reading face and the person's
+/* The reader (reader/reader.js; the owner's requests of 2 and 7
+   November 2026): a library text as prose, in the reading face and the person's
    theme, on the reader page (/read/) and in place of the text on the
    practice page (Read in the test bar).
 
@@ -7,8 +7,11 @@
      em of the text's own size, never in ch, which changes when the fonts
      arrive (layout.css says why).
    - Five text sizes (readerSize, 1 to 5), the third by default.
-   - "Type from here" for each paragraph: in the margin to its left on a
-     wide screen, on a line of its own above it on a narrow one.
+   - One row of tools at the top, Type this book among them; no label
+     beside the paragraphs.
+   - Two views: the whole chapter, and one paragraph alone with the way
+     back and forth above it.
+   - Zen reading: only the text (html[data-zen]).
    - No boxes: over a background picture the text keeps its contrast the
      way all the site's text does (components/backdrop.css), from the
      same color tokens and, with no dimming, the same thin edge.
@@ -34,15 +37,24 @@
 /* As wide as the column of text, so the tools end where the text does. */
 .reader__tools{
   display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-1);
-  max-width:calc(26 * var(--reader-fs));margin:0 auto var(--space-5);min-height:44px;
+  max-width:max(calc(26 * var(--reader-fs)), 38rem);margin:0 auto var(--space-5);min-height:44px;
 }
-.reader__chapter-pick{flex:1 1 12rem;min-width:0;margin-right:auto}
+.reader__chapter-pick{flex:1 1 10rem;min-width:0;margin-right:auto}
 .reader__select{
   width:100%;max-width:24rem;min-height:40px;padding:0 var(--space-3);
   border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);
   font:inherit;font-size:var(--fs-200);text-overflow:ellipsis;
 }
 .reader__size{display:inline-flex;gap:2px}
+.reader__type.btn{margin-right:var(--space-2);white-space:nowrap}
+/* A narrow screen: the chapters on a line of their own, then Type this
+   book across the width, then the buttons. */
+@media (max-width:520px){
+  .reader__tools{justify-content:center}
+  .reader__chapter-pick{flex-basis:100%;margin-right:0}
+  .reader__select{max-width:none}
+  .reader__type.btn{flex:1 1 100%;margin-right:0;justify-content:center}
+}
 .reader__tools .btn--icon:disabled{opacity:.4;cursor:default}
 
 /* ── The text ── */
@@ -93,30 +105,53 @@
   box-shadow:-2px 0 0 0 var(--accent);
 }
 
-/* "Type from here": quiet until the paragraph is pointed at or the link
-   has focus. On a narrow screen, a line of its own above the paragraph,
-   in the gap between paragraphs. */
-.reader__from{
-  display:inline-flex;align-items:center;min-height:28px;margin:0 0 .1em;
-  font-family:var(--font-sans);font-size:max(.62em, .8rem);font-weight:var(--fw-medium, 500);line-height:1.2;
-  color:var(--fg-2);text-decoration:none;text-underline-offset:.2em;
+/* A paragraph can be chosen (a click, a tap, Enter) to be read alone:
+   it says so to the pointer, and its focus ring is the site's. */
+.reader[data-view="chapter"] .reader__para[aria-describedby]{cursor:pointer}
+@media (hover:hover){
+  .reader[data-view="chapter"] .reader__para[aria-describedby]:hover{background:color-mix(in srgb, var(--fg-0) 4%, transparent);box-shadow:0 0 0 6px color-mix(in srgb, var(--fg-0) 4%, transparent);border-radius:2px}
 }
-.reader__from:hover,.reader__from:focus-visible,.reader__para:hover .reader__from{color:var(--fg-0);text-decoration:underline}
-.reader__from:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
-@media (pointer:coarse){.reader__from{min-height:36px}}
-/* On a wide screen, in the margin to the left of the first line. */
-@media (min-width:1000px){
-  .reader__from{
-    position:absolute;right:calc(100% + 1.25rem);top:.2em;margin:0;white-space:nowrap;min-height:0;
-  }
-  .reader[data-kind="quote"] .reader__from,
-  .reader[data-kind="idiom"] .reader__from{position:static;display:flex;justify-content:center;margin:0 0 .4em}
+
+/* ── One paragraph alone ── */
+.reader[data-view="paragraph"] .reader__para:not(.is-current){display:none}
+.reader[data-view="paragraph"] .reader__pager{display:none}
+.reader__single{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
+  margin:0 0 1em;font-family:var(--font-sans);font-size:var(--fs-200);
 }
-@media (max-width:999px){
-  .reader__from{display:flex}
-  .reader[data-kind="quote"] .reader__from,
-  .reader[data-kind="idiom"] .reader__from{justify-content:center}
+.reader__single[hidden]{display:none}
+.reader__single .btn--icon:disabled{opacity:.4;cursor:default}
+.reader__single-where{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--space-3);text-align:center;color:var(--fg-2)}
+.reader__single-all{
+  min-height:36px;padding:0 var(--space-2);border:0;border-radius:var(--radius-sm);background:none;
+  font:inherit;font-weight:var(--fw-medium);color:var(--fg-1);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
 }
+.reader__single-all:hover{color:var(--fg-0);background:var(--bg-1)}
+.reader__single-all:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (pointer:coarse){.reader__single .btn--icon{width:44px;height:44px}.reader__single-all{min-height:44px}}
+
+/* ── Zen reading: only the text ──
+   The site's chrome goes, and the reader's tools; the theme, the size
+   and the background picture stay. The way out sits in the corner,
+   shown on a hover, a focus or a tap (data-zen-awake). */
+html[data-zen] :is(.site-header,.tab-bar,.phone-menu,.site-footer,.breadcrumbs,.reader-page__back,.back-to-top,.skip-link,.reader__tools),
+html[data-zen] .practice-page[data-reading] :is(.test-bar,.tt-head){display:none !important}
+html[data-zen] .site-main{padding-top:var(--space-6)}
+html[data-zen] body{padding-bottom:0}
+.reader__zen-exit{display:none}
+html[data-zen] .reader__zen-exit{
+  position:fixed;top:max(var(--space-3), env(safe-area-inset-top));right:max(var(--space-3), env(safe-area-inset-right));z-index:60;
+  display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);
+  border:1px solid var(--rule);border-radius:var(--radius-pill);background:var(--bg-0);color:var(--fg-0);
+  font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);cursor:pointer;
+  opacity:0;
+}
+html[data-zen] .reader__zen-exit .icon{width:16px;height:16px}
+html[data-zen][data-zen-awake] .reader__zen-exit,
+html[data-zen] .reader__zen-exit:hover,
+html[data-zen] .reader__zen-exit:focus{opacity:1}
+html[data-zen] .reader__zen-exit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){html[data-zen] .reader__zen-exit{transition:opacity var(--t-fast, .15s) ease}}
 
 /* ── The end ── */
 .reader__end{margin:2em 0 0;font-family:var(--font-sans);font-size:var(--fs-300)}
@@ -138,6 +173,10 @@
    link (components/breadcrumbs.css), without being a breadcrumb. */
 .reader-page__back{display:flex;justify-content:center;max-width:var(--max-width);margin:0 auto var(--space-2);padding:var(--space-3) var(--gutter) 0}
 @media (max-width:480px){.reader-page{padding:0}}
+/* The text arrives after the page: its box holds the margins of what it
+   shows while it waits, and is a window tall, so neither what is above
+   it nor the footer moves when the text replaces "Loading the text." */
+.reader-page__host{display:flow-root;min-height:calc(100vh - 10rem)}
 
 /* ── Read on the practice page ──
    The reader takes the text's place, under the title row; the test bar
@@ -152,15 +191,17 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 .tt-read[hidden]{display:none}
 .practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,.tt-list-credit,.practice-page__bottom){display:none}
 
-/* High contrast mode: the system's colors, a link that looks like one. */
+/* High contrast mode: the system's colors; the way out of Zen reading
+   always shown, as a hover is not to be counted on. */
 @media (forced-colors:active){
-  .reader__from{color:LinkText;text-decoration:underline}
+  .reader__single-all{color:LinkText}
+  html[data-zen] .reader__zen-exit{opacity:1}
   .reader__here{text-decoration-color:Highlight;box-shadow:none;outline:1px solid Highlight}
 }
 
 /* ── On paper: only the text ── */
 @media print{
-  .reader__tools,.reader__from,.reader__pager,.reader__done,.reader-page__back,
+  .reader__tools,.reader__single,.reader__zen-exit,.reader__pager,.reader__done,.reader-page__back,
   .practice-page[data-reading] :is(.test-bar,.tt-head),
   body[data-page="read"] :is(.site-header,.site-footer,.tab-bar,.breadcrumbs){display:none !important}
   .reader,.reader-page,.tt-read{max-width:none !important;margin:0 !important;padding:0 !important}

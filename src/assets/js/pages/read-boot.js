@@ -1,17 +1,19 @@
 /* The reader page, /read/ (src/read.njk; the owner's request of 2
    November 2026). The address names the text: ?quote=, ?idiom=,
    ?parable= or ?poem= with its id, or ?book=<slug> with &ch= for the
-   chapter; &p= opens at a paragraph. Without &p= the reader opens where
-   it was left (engine/reading.js).
+   chapter; &p= opens at a paragraph, and &view=paragraph shows that
+   paragraph alone. Without &p= the reader opens where it was left
+   (engine/reading.js). The address follows the reader: the chapter, the
+   paragraph and the view, so a reload comes back to them.
 
    An item comes from its kind's file in /data/, the one its page and the
    practice page read. A book comes a chapter at a time: its outline,
    then the part of the book that holds the chapter
    (scripts/lib/book-parts.mjs), as the practice page loads it.
 
-   "Type from here" goes to the practice page with the spot in the
-   address (&at=, practice-boot.js resumeAt): the page types the text
-   from that paragraph. */
+   Type this book goes to the practice page with the spot in the address
+   (&at=, practice-boot.js resumeAt): the page types the text from the
+   paragraph being read. */
 
 import { mountReader } from "../reader/reader.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
@@ -30,6 +32,15 @@ async function json(url) {
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.json();
 }
+/* The address follows the reader's place and view. */
+function follow({ ch, para, view }) {
+  const u = new URL(location.href);
+  if (u.searchParams.has("book")) u.searchParams.set("ch", String(ch || 0));
+  u.searchParams.set("p", String(para || 0));
+  if (view === "paragraph") u.searchParams.set("view", "paragraph"); else u.searchParams.delete("view");
+  try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+}
+const VIEW = q.get("view") === "paragraph" ? "paragraph" : "chapter";
 const whole = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n >= 0 ? n : null; };
 const SLUG = /^[a-z0-9-]{1,120}$/;
 const ID = /^[A-Za-z0-9._-]{1,120}$/;
@@ -65,13 +76,14 @@ async function openBook(slug) {
     heading: 1,
     book: { slug, title: index.title, author: index.author, chapters, sig, load },
     open: ch != null ? { ch: Math.min(ch, chapters.length - 1), para: para || 0 } : null,
+    view: VIEW,
     hrefFor: (s) => practiceHref("book", slug, s.at, { ch: s.ch, page: s.page }),
     onChapter: (c) => {
       const u = new URL(location.href);
       u.searchParams.set("ch", String(c));
-      u.searchParams.delete("p");
       try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
     },
+    onPlace: follow,
   });
 }
 
@@ -100,7 +112,9 @@ async function openItem(kind, id) {
     doc,
     srTitle: name,
     open: para != null ? { para } : null,
+    view: VIEW,
     hrefFor: (s) => practiceHref(kind, id, s.at),
+    onPlace: follow,
   });
 }
 

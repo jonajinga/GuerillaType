@@ -19,7 +19,7 @@
 {% set kindName = ITEM.kind %}
 <div class="corpus-page__actions">
   <a class="btn btn--primary" href="{{ typeHref }}" data-type-this>Type this</a>
-  {% set readTip = "Read it in the reader, and type from any stanza" if ITEM.kind == "poem" else ("Read it in the reader, and type from any paragraph" if ITEM.kind == "parable" else "Read it in the reader") %}
+  {% set readTip = "Read it in the reader, a stanza at a time if you like" if ITEM.kind == "poem" else ("Read it in the reader, a paragraph at a time if you like" if ITEM.kind == "parable" else "Read it in the reader") %}
   <a class="btn btn--icon" href="/read/?{{ ITEM.kind }}={{ ITEM.id }}" id="corpus-read-link" aria-label="Read" data-tip="{{ readTip }}">{% inlineSvg "book-open-text" %}</a>
   <button type="button" class="btn btn--icon" id="corpus-save" aria-label="Save to my texts" data-tip="Save to my texts">{% inlineSvg "file-plus" %}</button>
   <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this {{ kindName }}"

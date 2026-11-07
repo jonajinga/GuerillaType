@@ -1,7 +1,8 @@
 /* Read on the practice page (the owner's request of 2 November 2026):
    the text of a library run (a quote, idiom, poem, parable or book
    page) shown to read in the text's place, from where the cursor is,
-   with "Type from here" on every paragraph. practice-boot.js loads this
+   with Type this book (poem, parable...) at the top typing from the
+   paragraph being read. practice-boot.js loads this
    on the first press of Read, and owns the switch: it hides the text,
    shows this, and types again from the spot it is handed back.
 

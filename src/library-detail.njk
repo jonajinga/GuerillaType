@@ -35,7 +35,7 @@ eleventyComputed:
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
     {# The reader (/read/, src/read.njk): the book a chapter at a time,
        opened where it was left. #}
-    <a class="btn btn--icon" id="book-read-link" href="/read/?book={{ book.slug }}" aria-label="Read" data-tip="Read it in the reader, a chapter at a time, and type from any paragraph">{% inlineSvg "book-open-text" %}</a>
+    <a class="btn btn--icon" id="book-read-link" href="/read/?book={{ book.slug }}" aria-label="Read" data-tip="Read it in the reader, a chapter or a paragraph at a time">{% inlineSvg "book-open-text" %}</a>
     {# Wired by src/assets/js/share/share.js, which binds every
        button[data-share] on every page. Data only here. #}
     <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this book"
