@@ -146,15 +146,11 @@ export function attachInput(inputEl, host, handlers) {
     // cycles, scroll handlers stealing focus, dropdown chevrons
     // taking focus, settings-modal opens), the only consistent
     // user-experience is "blur never pauses". Users pause via
-    // Pause button or Esc. If focus left because they tapped a
-    // vkbd key, refocus the input so subsequent keystrokes still
-    // route to the engine.
-    const goingTo = e.relatedTarget || document.activeElement;
-    if (goingTo && goingTo.closest && goingTo.closest(".vkbd")) {
-      setTimeout(() => {
-        try { if (document.activeElement !== inputEl) inputEl.focus({ preventScroll: true }); } catch {}
-      }, 0);
-    }
+    // Pause button or Esc. A tap on the typing keyboard never takes
+    // focus (engine/virtual-keyboard.js cancels its pointerdown), so
+    // focus that moves onto one of its keys was moved there by the
+    // keyboard's Tab, and stays: that is how a keyboard user reaches
+    // its keys.
   });
 
   on(inputEl, "compositionstart", () => { imeActive = true; handlers.onImeStart && handlers.onImeStart(); });

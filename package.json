@@ -67,6 +67,7 @@
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",
     "layouts": "node scripts/check-layouts.mjs",
+    "onscreen-keyboard": "node scripts/check-onscreen-keyboard.mjs",
     "custom-header": "node scripts/check-custom-header.mjs",
     "custom-card": "node scripts/check-custom-card.mjs",
     "running-heads": "node scripts/check-running-heads.mjs",

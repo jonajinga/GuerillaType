@@ -15,6 +15,7 @@ import { firstPaintLook } from "../util/text-look.js";
 import { firstPaintCursor } from "../util/cursor-look.js";
 import { mountCursorSettings } from "./settings-cursor.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
+import { mountKeyboardSettings } from "./settings-keyboard.js";
 
 Analytics.settingsViewed({});
 
@@ -892,6 +893,9 @@ $("#reset-all").addEventListener("click", async () => {
 });
 
 syncProfileSelect();
+/* The on-screen keyboard's shape, labels and keys, and its first-paint
+   box (settings-keyboard.js). */
+const keyboardSettings = mountKeyboardSettings();
 await nextTask();
 
 /* Search, the list of categories, changed markers and Reset, links to a
@@ -909,6 +913,7 @@ function refreshAll() {
   syncSettings();
   syncPreferences();
   cursorSettings.sync();
+  keyboardSettings.sync();
   syncAutoAdvance();
   const prefs = getActive().preferences || {};
   for (const [key, dflt, fmt] of [["fontSize", 1.8, (v) => v.toFixed(1) + " rem"], ["maxLineWidth", 120, (v) => v + " ch"]]) {

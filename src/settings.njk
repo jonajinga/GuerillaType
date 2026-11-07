@@ -1047,6 +1047,44 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint" id="pref-keyboardSize-hint">How wide the on-screen keyboard is drawn, from half its full width to all of it. Kept on this device, like the typing font size.</span>
       </div>
     </div>
+    {# Its look: shape, labels and how many keys (the owner's request of
+       2 November 2026). viz/keyboard-geometry.js places the keys;
+       pages/settings-keyboard.js saves these three. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardShape">Keyboard shape</label>
+        <select id="pref-keyboardShape" aria-describedby="pref-keyboardShape-hint">
+          <option value="staggered" selected>Staggered rows, like most keyboards</option>
+          <option value="split">Split in two halves</option>
+          <option value="matrix">Straight columns (ortholinear)</option>
+          <option value="split-matrix">Split, in straight columns</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardShape-hint">How the keys are laid out in the drawing. It changes the picture only, not what a key types.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardLabels">Key labels</label>
+        <select id="pref-keyboardLabels" aria-describedby="pref-keyboardLabels-hint">
+          <option value="lower" selected>Lowercase</option>
+          <option value="upper">Capitals</option>
+          <option value="shift">Follow the Shift key</option>
+          <option value="blank">Blank keys</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardLabels-hint">Follow the Shift key shows each key's Shift character while you hold Shift. Blank keys help you learn the keys without reading them.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-keyboardKeys">Keys to draw</label>
+        <select id="pref-keyboardKeys" aria-describedby="pref-keyboardKeys-hint">
+          <option value="letters">Letters only</option>
+          <option value="numbers" selected>Letters and the number row</option>
+          <option value="full">The full keyboard</option>
+        </select>
+        <span class="field__hint" id="pref-keyboardKeys-hint">Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter and Backspace.</span>
+      </div>
+    </div>
     <div class="settings__row">
       <span><span id="pref-keyboardFingerColors-name">Color-code keyboard by finger</span><span class="field__hint" id="pref-keyboardFingerColors-hint">Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-keyboardFingerColors" aria-labelledby="pref-keyboardFingerColors-name" aria-describedby="pref-keyboardFingerColors-hint"><span class="toggle__track"></span></label>
@@ -1061,7 +1099,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-physicalKeyboard" aria-labelledby="pref-physicalKeyboard-name" aria-describedby="pref-physicalKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-mobileKeyboard-name">Tap-to-type keyboard (mobile)</span><span class="field__hint" id="pref-mobileKeyboard-hint">On phones, replaces the OS soft keyboard with a built-in one. No autocorrect, no predictive text. Every keystroke is exactly what you tap.</span></span>
+      <span><span id="pref-mobileKeyboard-name">Typing keyboard</span><span class="field__hint" id="pref-mobileKeyboard-hint">Tap the keys of the site's own keyboard, in the layout chosen above, instead of your phone's or tablet's keyboard: practice Dvorak, Colemak or a language yours lacks. Hold a key for its accented letters. Close, above its keys, brings your own keyboard back. It starts off, on a computer too.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-mobileKeyboard" aria-labelledby="pref-mobileKeyboard-name" aria-describedby="pref-mobileKeyboard-hint"><span class="toggle__track"></span></label>
     </div>
   </div>

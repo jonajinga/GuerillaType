@@ -26,6 +26,7 @@ import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-tex
 import { PASS_ACC, PASS_WPM, lessonPassed, nextInCourse, courseNumber } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { keyboardLook, boxKey } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
@@ -194,6 +195,7 @@ import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
 import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
+import { writePreference } from "../util/pref-write.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -1864,20 +1866,24 @@ function startEngine(target) {
   // Live aids — driven by per-profile preferences. Re-read profile
   // fresh each start so toggles made in Settings (potentially in a
   // different tab) apply on next session boot. URL param ?vkbd=1
-  // forces the mobile keyboard on even if the preference is off,
+  // turns the typing keyboard on even if the preference is off,
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const forceVkbd = params.get("vkbd") === "1";
-  if (prefs.showVirtualKeyboard) {
-    mountLiveKeyboard(state.layout || "qwerty");
+  const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+  // target may be a string or paragraph array — derive first char.
+  const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+  /* The typing keyboard takes the drawing's place: it marks the next
+     key itself, and two keyboards would only push the text up. */
+  if (prefs.showVirtualKeyboard && !typingKb) {
+    /* Its shape, labels and key count (Settings > Keyboard). */
+    const look = keyboardLook(prefs);
+    mountLiveKeyboard(state.layout || "qwerty", look);
     /* What it lights and how wide it is (Settings > Visual aids). */
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
-    rememberKeyboardBox(state.layout || "qwerty");
-    // target may be a string or paragraph array — derive first char.
-    const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+    rememberKeyboardBox(boxKey(state.layout || "qwerty", look));
     highlightChar(firstCh || null);
   } else {
     showLiveKeyboard(false);
@@ -1889,32 +1895,38 @@ function startEngine(target) {
     showLiveTicker(false);
   }
 
-  // Mobile tap-to-type keyboard. Defaults OFF -- mobile users have
-  // a native soft keyboard already and the on-page tap-to-type
-  // visual is opt-in. Settings -> Mobile keyboard turns it on.
-  // forceVkbd via ?vkbd=1 bypasses the preference for testing.
-  vkbdChosen = prefs.mobileKeyboard === true;
-  vkbdForced = forceVkbd;
-  syncTapKeyboard(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]));
-}
-
-/* The tap-to-type keyboard is drawn only up to 768 px wide
-   (virtual-keyboard.css). While it is mounted the input is read-only,
-   so the phone's own keyboard stays down; mounted and hidden, on a
-   tablet or a phone turned on its side, nothing could type at all. So
-   it is mounted only where it shows, and again as the width changes. */
-const TAP_KEYBOARD_ROOM = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
-let vkbdChosen = false, vkbdForced = false;
-function syncTapKeyboard(nextCh) {
-  if (vkbdForced || (vkbdChosen && TAP_KEYBOARD_ROOM && TAP_KEYBOARD_ROOM.matches)) {
-    mountVirtualKeyboard();
-    const ch = nextCh !== undefined ? nextCh : (engine && engine.targetArr ? engine.targetArr[engine.cursor] : null);
-    if (ch) vkbdNext(ch);
+  /* The typing keyboard (Settings > Keyboard > This device): the site's
+     own keyboard, in the chosen layout, typed by touch in place of the
+     device's. Off by default everywhere, a computer included. Its keys
+     cover every character the text can ask for: this text's, and for a
+     word list the whole list's, since a timed test draws more words. */
+  if (typingKb) {
+    const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+    mountVirtualKeyboard({
+      layout: state.layout || "qwerty",
+      needed: text + listChars(state.language),
+      lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
+      onClose: () => {
+        writePreference("mobileKeyboard", false);
+        Object.assign(prefs, { mobileKeyboard: false });
+        writeFirstTest();
+        toast("Typing with your own keyboard. Settings, or On-screen keyboard in More, brings this one back.");
+      },
+    });
+    if (firstCh) vkbdNext(firstCh);
   } else {
     unmountVirtualKeyboard();
   }
 }
-if (TAP_KEYBOARD_ROOM && TAP_KEYBOARD_ROOM.addEventListener) TAP_KEYBOARD_ROOM.addEventListener("change", () => syncTapKeyboard());
+
+/* Every character of a word list already loaded, for the typing
+   keyboard. Kept per list. */
+const listCharCache = {};
+function listChars(id) {
+  if (!id || !Array.isArray(wordlistCache[id])) return "";
+  if (listCharCache[id] == null) listCharCache[id] = Array.from(new Set(Array.from(wordlistCache[id].join("")))).join("");
+  return listCharCache[id];
+}
 
 /* For a run too short to count: which of the two it fell short of. */
 function shortfallText(r) {
@@ -3976,7 +3988,10 @@ function writeFirstTest() {
   const r = remembered || { m: "time", d: 30 };
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
+  /* tk: the typing keyboard is on, so the first paint keeps the
+     device's own keyboard closed from the first tap. */
+  if (pr.mobileKeyboard === true) out.tk = 1;
   /* v, a, z, r, h, b: how the text, the readouts, the keyboard and the
      bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
@@ -3999,22 +4014,24 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === (set.layout || "qwerty")) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(set.layout || "qwerty", keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
 }
 
 /* The keyboard's drawing box depends on the layout (an ISO board, the
-   numpad), and the markup can only guess it, so the box the keyboard
-   was last drawn in is kept for the first paint (tt:first-test kv, kl),
-   which draws the keyboard's room at its true height. */
+   numpad) and on its shape and key count, and the markup can only guess
+   it, so the box the keyboard was last drawn in is kept for the first
+   paint (tt:first-test kv), with what it was drawn for (kl, boxKey() in
+   viz/keyboard-geometry.js), which draws the keyboard's room at its
+   true height. */
 function rememberKeyboardBox(layout) {
   const svgEl = document.getElementById("tt-live-keyboard-svg");
   const vb = svgEl && svgEl.getAttribute("viewBox");
@@ -4431,7 +4448,8 @@ let quickReboot = false;
 /* The current word is marked by the engine's renderer, which reads the
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
-const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord"]);
+const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
 const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;

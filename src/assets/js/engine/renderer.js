@@ -262,8 +262,10 @@ export class Renderer {
   _followCaretInPage(contY, lineH) {
     if (!this.autoScroll) return;
     if (this._contDocTop == null) return;
-    const vh = window.innerHeight || 0;
-    if (!vh) return;
+    /* The typing keyboard covers the bottom of the screen
+       (engine/virtual-keyboard.js says how much). */
+    const vh = (window.innerHeight || 0) - (window.__ttBottomInset || 0);
+    if (vh <= 0) return;
 
     const line = lineH || 28;
     /* Resync the target from the live position only when nothing is

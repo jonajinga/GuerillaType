@@ -57,6 +57,11 @@ const DEFAULT_PREFERENCES = {
      (it lives in the profile, which is per browser). Off by default:
      the tap-to-start path is the safe direction to be wrong in. */
   physicalKeyboard: false,
+  /* The typing keyboard (engine/virtual-keyboard.js): the site's own
+     keyboard, typed by touch, in place of the device's. Off by default
+     on every device; it stays on the device it was turned on on
+     (DEVICE_PREFERENCES in sync/merge.js). */
+  mobileKeyboard: false,
   /* Test behaviour (Settings -> "Test behaviour"). Every default is
      "what the site did before the setting existed". Profiles written
      before these keys were added simply lack them, and every reader
@@ -107,6 +112,12 @@ const DEFAULT_PREFERENCES = {
   cursorLetter: false, cursorShowsErrors: false, cursorTrail: false,
   tapeMargin: 30,             // percent of the width, 10 to 90
   paceCaretStyle: "line",     // line | thick | block | outline | underline | dot
+  /* Its look (the owner's request of 2 November 2026), read through
+     keyboardLook() in viz/keyboard-geometry.js, which turns anything
+     else into these defaults: the board the site always drew. */
+  keyboardShape: "staggered", // staggered | split | matrix | split-matrix
+  keyboardLabels: "lower",    // lower | upper | blank | shift
+  keyboardKeys: "numbers",    // letters | numbers | full
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for

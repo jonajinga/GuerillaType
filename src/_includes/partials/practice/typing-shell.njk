@@ -670,6 +670,17 @@
           st.addEventListener("touchend", tap, { passive: true });
           st.addEventListener("click", tap);
         }
+        /* The typing keyboard (tt:first-test tk): the device's own
+           keyboard stays closed from the first tap, and the bar at the
+           bottom of a phone gives way to it at once
+           (engine/virtual-keyboard.js does the same once it loads). */
+        try {
+          if ((JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}).tk) {
+            inp.setAttribute("inputmode", "none");
+            inp.setAttribute("readonly", "");
+            d.body.classList.add("has-vkbd");
+          }
+        } catch (e0) {}
         var set = window.__ttSetup;
         if (!set) return;
         var saved = {};
