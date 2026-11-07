@@ -10,6 +10,24 @@ Taking all of them is not a matter of running the script 1,541 times. The build 
 
 Everything below was checked on 7 November 2026. Downloads went into their own empty folders and were only read, never run. Every request carried the User-Agent "GuerillaType-research/1.0" and nothing else about the owner.
 
+## Costs of taking everything
+
+The owner decided on 7 November 2026 to take all 1,541 books, to use the Standard Ebooks edition wherever we have the same book, to credit them, and to keep clearing saved progress silently when a book's structure changes. This is what that costs.
+
+**Money: nothing, if the site stays under 20,000 files.** Cloudflare Pages' free plan allows 20,000 files a deployment (https://developers.cloudflare.com/pages/platform/limits/). Built as today, all the books would make about 27,200 files. Writing each book's text in larger parts (256 KB to 1 MB instead of 64 KB) brings the estimate to 14,900 to 17,500, under the limit, so no paid plan is needed. Larger parts mean a reader's first page of a chapter downloads more: up to a few hundred kilobytes, compressed in transit, instead of a few tens. If the count still came out too high, Cloudflare's limits page says paid plans "such as Pro, Business, and Enterprise" allow 100,000 files (same page). Pro is $20 a month billed yearly or $25 billed monthly (https://www.cloudflare.com/plans/). The Workers Paid plan, from $5 a month (https://developers.cloudflare.com/workers/platform/pricing/), is also a paid plan, but the limits page does not name it, so that would need confirming before paying for it. Standard Ebooks charges nothing for any of this; their texts come from GitHub, which is free for public repositories.
+
+**The repository: from about 300 MB to about 600 MB.** I measured it: eight books' JSON, 9.4 MB raw, packs to 3.0 MB in git (31%). All 1,541 books are about 940 MB of JSON, so about 290 MB packed, added once. The 187 MB of Gutenberg JSON they replace stays in the history. Corrections Standard Ebooks makes later add only the changed bytes. GitHub asks for "ideally less than 1 GB" (https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github), so this fits. A fresh clone of the repository gets slower, about twice as long as today.
+
+**Build time and memory.** Today a build without the link-preview cards takes about 1 minute 46 seconds and peaks at 1.4 GB of memory, holding 187 MB of book text. Holding 940 MB the same way could run out of memory, so the build will read each book's full text only to write its files and keep just the outline and first pages in memory for the pages. With that, I expect the build to take 5 to 10 minutes including about 1,300 new link-preview cards, inside Cloudflare's 20 minutes (same limits page). It will be measured, and the new gate checks it.
+
+**The library page.** It lists every book on one page: 144 KB for 271 books, so about 800 KB for 1,550. It will show the books a page at a time, with search and the filters still working across all of them, and year and genre filled in from Standard Ebooks' own data for every book.
+
+**The work.** About two to three weeks in all:
+- replace our 243 books that Standard Ebooks has, check each, credit them, and fix plays and verse on the practice page: 5 to 8 days;
+- the build changes and the library list: 3 to 5 days;
+- import the other 1,302 books and check them: 3 to 5 days, most of it waiting on a polite download pace and reading the checks;
+- the update script: 1 day.
+
 ## 1. Rights, terms and the polite way in
 
 ### Their work: CC0
