@@ -45,9 +45,12 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
 
    - the recorder, and the achievements it judges (engine/
      session-recorder.js, engine/achievements.js);
-   - the card's run detail (stats/run-detail.js) and its "+37 XP" line
+   - the card's run detail (stats/run-detail.js) and its XP line
      (stats/xp-view.js: the recorder works it out, that only draws the
-     line, so the card and the stats page cannot word it differently);
+     line, so the card and the stats page cannot word it differently),
+     with the skill model and the reference text XP is read against
+     (engine/skill.js, engine/skill-ref.js), fetched here so it is in
+     hand when the run is recorded;
    - the tag chips and a quote's favourite and rating (marks-ui.js);
    - everything the card's Share button needs: the /r/ query, the
      public `src` id, the accuracy band that names the pre-rendered
@@ -64,7 +67,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
 let recordSession, recheckAchievements, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
-  achievementById, wireResultShare, isOwnTextOf, textHash, saveRunReplay;
+  achievementById, wireResultShare, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
 function loadLate() {
@@ -78,8 +81,14 @@ function loadLate() {
       import("../share/result-link.js"),
       import("../engine/replay-store.js"),
       import("../share/session-link.js"),
+      import("../engine/skill.js"),
+      import("../engine/skill-ref.js"),
       loadCustomText(),
-    ]).then(([rec, detail, xp, marks, ach, link, replay, sess]) => {
+    ]).then(([rec, detail, xp, marks, ach, link, replay, sess, sk, skr]) => {
+      skillMod = sk;
+      skillRef = skr;
+      // Not awaited: the run is long enough, as a rule, for it to land.
+      skillRef.loadReference(skillLang());
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
       ({ xpResultHtml } = xp);
@@ -95,6 +104,17 @@ function loadLate() {
   }
   return lateLoading;
 }
+/* The language of the reference text this run's XP is read against
+   (engine/skill.js): the run's word list's language, or the one its
+   track was last read in, or English. */
+function skillLang() {
+  const lang = skillMod.listLanguage(state.language);
+  if (lang) return lang;
+  const p = getActive();
+  const t = p && p.skill && p.skill.tracks && p.skill.tracks[skillMod.trackId(state.layout, isMobileLike() ? "touch" : "keyboard")];
+  return (t && t.lang) || "en";
+}
+
 /* The custom-text store: your texts' segments and chapters, the word
    tests built from them, and the bookmarks. */
 let customText = null;
@@ -1762,6 +1782,9 @@ function modPicker() {
    left out of the time). Reset as each test starts; read by the results
    card's "Keys that slowed you down", which shows these numbers. */
 let runKeyStats = {};
+/* Every key of the run, as the adaptive model saw it, for the skill
+   model (engine/skill.js) the recorder feeds. Kept in memory only. */
+let runPresses = [];
 const KEY_PAUSE_MS = 2000;
 
 function startEngine(target) {
@@ -1839,8 +1862,10 @@ function startEngine(target) {
   // the model still gets every sample, the ticker pushes a green/red
   // cell, and the live keyboard re-highlights the next expected char.
   runKeyStats = {};
+  runPresses = [];
   const onCharShared = (prev, ch, ok, ms, prev2) => {
     model.record(prev, ch, ok, ms, prev2);
+    if (typeof ch === "string" && ch.length === 1 && runPresses.length < 20000) runPresses.push({ prev: typeof prev === "string" && prev.length === 1 ? prev : null, ch, ok: !!ok, ms });
     if (typeof ch === "string" && ch.length === 1) {
       const e = runKeyStats[ch] || (runKeyStats[ch] = { n: 0, missed: 0, timed: 0, sumMs: 0 });
       e.n++;
@@ -2272,6 +2297,14 @@ function handleFinish(result) {
     });
     return;
   }
+  /* The reference XP is read against, once (a first run that ended
+     before it arrived waits for it; offline, the run is recorded
+     without a reading, and the next one has it). */
+  if (!result._refTried && !skillRef.referenceFor(skillLang())) {
+    result._refTried = true;
+    skillRef.loadReference(skillLang()).then(() => handleFinish(result), () => handleFinish(result));
+    return;
+  }
   /* Where this run stopped in the whole text, for Read (below): the
      start of the text when it was typed to the end. */
   {
@@ -2582,6 +2615,12 @@ function handleFinish(result) {
      a stored session has room for. */
   try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
   result.context = runContext();
+  /* For the skill model (engine/skill.js): the keys, whether a touch
+     screen typed them, and whether an input method did, which a phone
+     reports on every tap and so only counts on a keyboard. */
+  result.skillPresses = runPresses;
+  result.touch = isMobileLike();
+  result.ime = !!result.ime && !result.touch;
   result.rule = state._runRule || "standard";
   result.extras = state._extras || "";
   /* Which of the site's quotes a quote test typed, for that quote's own

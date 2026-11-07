@@ -29,7 +29,9 @@
    and this file adds none. It makes no request of its own; the text is
    already here. */
 
-import { TypingEngine } from "../engine/typing-engine.js";
+import { TypingEngine, isMobileLike } from "../engine/typing-engine.js";
+import { loadReference } from "../engine/skill-ref.js";
+import { listLanguage } from "../engine/skill.js";
 import { localeForList } from "../engine/case-fold.js";
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { recordSession } from "../engine/session-recorder.js";
@@ -301,6 +303,12 @@ export class GhostTest {
     this.caret = this.doc.createElement("span");
     this.caret.className = "tt-ghost-caret";
     this.caret.setAttribute("aria-hidden", "true");
+    /* Every key of the run, for the level (engine/skill.js): a run typed
+       from a link is practice, and practice counts toward it. The
+       reference its XP is read against is fetched now, so it is in hand
+       when the run is saved. */
+    this.presses = [];
+    loadReference(listLanguage(lang) || "en");
     this.engine = new TypingEngine({
       host: this.stage,
       inputEl: this.input,
@@ -345,6 +353,7 @@ export class GhostTest {
       reportEvery: prefs.reportFrequency || "word",
       adaptive: { onChar: (prev, ch, ok, ms, prev2) => {
         this.model.record(prev, ch, ok, ms, prev2);
+        if (typeof ch === "string" && ch.length === 1 && this.presses.length < 20000) this.presses.push({ prev: typeof prev === "string" && prev.length === 1 ? prev : null, ch, ok: !!ok, ms });
         if (ok) playKey(); else playMistake();
         if (this.cycle && this.mods.every) requestAnimationFrame(() => this._cycleStep());
       } },
@@ -469,6 +478,9 @@ export class GhostTest {
        best (engine/test-rules.js). */
     res.context = "link";
     res.rule = this.viewerRule || "standard";
+    res.skillPresses = this.presses || [];
+    res.touch = isMobileLike() && !physicalKeyboardOn();
+    res.ime = !!res.ime && !res.touch;
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
     let rec = null;
     try {

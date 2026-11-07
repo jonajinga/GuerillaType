@@ -321,7 +321,7 @@ On a results card, open Details and press a tag to put it on that run and press 
 
 ## XP and levels
 
-XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 2x at a 100-day streak), plus 50 for the first run of the day. Flagged and failed runs earn nothing. Level L needs 49 × (L − 1) + 100 XP to reach the next.
+XP and levels measure skill, not time spent. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm, and you keep a level until you are 2 wpm under it. Each keyboard layout has its own level, and so does typing on a touch screen. XP adds up your effective speed (100 for each wpm), the speed of each key and of each word in your language's 1k list (10 for each wpm of the average), and your consistency (5 for each point). Both go up when you get faster or more accurate and down when you slip; one bad run moves them only a little, and time away changes nothing. Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds and runs typed through an input method do not count, and only runs of 30 seconds or more set your speed. Stats, under Level and XP, shows what changed and how much of the word list and which keys you have mastered at the speed of your next level.
 
 {% if site.accounts.enabled %}## Leaderboards and public profiles
 

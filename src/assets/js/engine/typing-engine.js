@@ -144,6 +144,7 @@ export class TypingEngine {
     this.totalKeystrokes = 0;
     this.correctChars = 0;
     this.suspect = false;
+    this.imeUsed = false;
     this.running = false;
     this.finished = false;
     // Pause / typing-guard state. Initialized to 0 (not undefined)
@@ -279,7 +280,12 @@ export class TypingEngine {
       // (virtual keyboard taps) which was the last remaining
       // accidental-pause source. Pause now happens via the
       // Pause button or Esc -- nowhere else.
-      onImeStart: () => {},
+      /* Noted, not acted on: a run typed through an input method on a
+         keyboard (Vietnamese Telex, say) turns several keys into one
+         character, so it is no measure of key speed and feeds no level
+         (engine/skill.js). A phone fires this on every tap, so the
+         practice page only counts it on a keyboard. */
+      onImeStart: () => { this.imeUsed = true; },
       onImeEnd: () => {},
       /* M7b layout emulation and the layout-mismatch hint. Both are
          optional and both are null unless practice-boot passes them. */
@@ -404,6 +410,7 @@ export class TypingEngine {
     this.perWordWpm = [];
     this.lastWordStartTs = 0;
     this.suspect = false;
+    this.imeUsed = false;
     this.running = false;
     this.finished = false;
     // Reset pause-related state on every new session so a stale
@@ -1295,6 +1302,7 @@ export class TypingEngine {
          capital retyped after a wrong one is judged again. */
       wrongShift: this.oppositeShift ? this.wrongShift : null,
       shiftJudged: this.oppositeShift ? this.shiftJudged : null,
+      ime: !!this.imeUsed,
       duration: Math.round(this.duration / 1000),
       /* A skipped place reads as its own letter here, so nothing that
          looks for mistakes in this list (the missed words) counts a

@@ -30,6 +30,17 @@ const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
 
 const ANNOUNCEMENTS = [
   {
+    id: "xp-measures-skill",
+    date: "2026-11-07T18:00:00.000Z",
+    title: "XP and levels now measure how well you type",
+    body: [
+      "XP and levels used to count how much you had typed: every run added points and nothing took them away, so they said nothing about whether you were getting better. Now they measure skill. Your level is your effective speed: how fast you would type everyday text in your language, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide, so level 13 is 60 to 65 wpm.",
+      "XP adds up that speed, the speed of each of your keys and of each word in your language's 1k list, and how steady your runs are. Both go up when you get faster or more accurate, and both go down when you slow down. One bad run moves them only a little, and time away changes nothing until you type again. The results card says how much a run moved your XP, and why, when the reason is clear.",
+      "Each keyboard layout has its own level, and so does typing on a touch screen, so learning a new layout costs nothing on the old one. Runs with assists or modifiers, and very short runs, do not count toward a level, and only runs of 30 seconds or more set its speed. Your level shows after a few such runs.",
+      "I removed the old XP and levels for every profile. They were a count of practice, and they could not be turned into a measure of skill, so the old totals are gone. Your runs, personal bests, achievements, streak and everything else are still here. Stats has a new Level and XP section that shows what changed in the last month, and how much of the word list and which keys you have mastered at the speed of your next level. There are new achievements for reaching levels.",
+    ],
+  },
+  {
     id: "a-test-of-its-own",
     date: "2026-11-01T12:00:00.000Z",
     title: "A test of its own, and personal bests that start fresh",

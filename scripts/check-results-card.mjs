@@ -19,7 +19,8 @@
         it. Never the whole catalog.
      D. A new personal best is said once, beside the speed.
      E. Details is closed for a new visitor; opened, it holds the
-        characters, raw speed and consistency, XP, each word, the keys
+        characters, raw speed and consistency, XP (what the run did to
+        the level, engine/skill.js), each word, the keys
         that slowed you down, the tags, a replay and every other action
         (View stats, Send feedback, Leave a review, Practice weak keys);
         and it is remembered, open on the next run and closed on the one
@@ -200,6 +201,7 @@ for (const size of [
       chars: (d.querySelector("[data-run-chars]") || {}).textContent?.replace(/\s+/g, " ").trim() || "",
       raw: drawn(".results__metric"),
       xp: drawn("#tt-xp"),
+      xpText: ((d.querySelector("#tt-xp") || {}).textContent || "").replace(/\s+/g, " ").trim(),
       words: d.querySelectorAll(".run-words__word").length,
       weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
       tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
@@ -213,6 +215,11 @@ for (const size of [
   chk(det.open, `E. ${size.name}: Details opens`);
   chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
   chk(det.raw && det.xp, `E. ${size.name}: raw speed, consistency and XP`, JSON.stringify([det.raw, det.xp]));
+  /* XP measures skill (engine/skill.js): the line is a level still to
+     come, a run that does not count and why, or the XP with its change.
+     Never the old "+37 XP" for showing up. */
+  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
+    `E. ${size.name}: the XP line says what the run did to the level`, det.xpText);
   chk(det.words === 10 && det.weak, `E. ${size.name}: each word and the keys that slowed you down`, JSON.stringify([det.words, det.weak]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);

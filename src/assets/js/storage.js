@@ -19,7 +19,7 @@ export const KEY_META = NS + "meta";
 export const KEY_THEME = NS + "theme";
 export const KEY_DEVICE = NS + "device-id";
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /* What follows a person and what stays with a browser.
 
@@ -174,6 +174,7 @@ const STEPS = [
   [5, () => migrateV4ToV5()],
   [6, () => migrateV5ToV6()],
   [7, () => migrateV6ToV7()],
+  [8, () => migrateV7ToV8()],
 ];
 export function migrate() {
   const meta = getMeta();
@@ -189,6 +190,55 @@ export function migrate() {
     if (to < SCHEMA_VERSION) setMeta({ version: to, migratedAt: new Date().toISOString() });
   }
   setMeta({ version: SCHEMA_VERSION, migratedAt: new Date().toISOString() });
+}
+
+/* v7 -> v8: the old XP is removed, and XP measures skill.
+
+   The owner's decisions of 7 November 2026 (notes/xp-model.md). XP used
+   to count practice: every saved run added points and nothing took them
+   away, so it said how much somebody had typed, not how well. XP and
+   levels now come from engine/skill.js, which measures speed and
+   accuracy key by key and can go down as well as up. The old totals
+   cannot be turned into the new measure, and the owner chose to remove
+   them rather than keep them under another name: lifetime.xp, every
+   day's xp, and the same two in sync's stored base. Every profile gains
+   an empty `skill`, filled by the next runs.
+
+   Nothing else is touched. Written with setItem, not write(), so a
+   refused write throws and the marker stays at 7 for the next load. */
+function migrateV7ToV8() {
+  const raw = localStorage.getItem(KEY_PROFILES);
+  if (!raw) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    clearOldXp(p);
+    p.version = 8;
+  }
+  localStorage.setItem(KEY_PROFILES, JSON.stringify(ps));
+}
+
+/* The removal itself, for one profile, shared with an imported backup
+   (profiles.js upgradeProfile) and the sync fold (sync/merge.js), so a
+   file or a device still on an older build cannot bring the old XP
+   back. Also gives the profile its `skill` object if it has none. */
+export function clearOldXp(p) {
+  if (!p || typeof p !== "object") return p;
+  const strip = (lt) => { if (lt && typeof lt === "object") delete lt.xp; };
+  const stripDays = (d) => {
+    if (!d || typeof d !== "object") return;
+    for (const k of Object.keys(d)) if (d[k] && typeof d[k] === "object") delete d[k].xp;
+  };
+  strip(p.lifetime);
+  stripDays(p.daily);
+  if (p.sync && typeof p.sync === "object" && p.sync.base && typeof p.sync.base === "object") {
+    strip(p.sync.base.lifetime);
+    stripDays(p.sync.base.daily);
+  }
+  if (!p.skill || typeof p.skill !== "object" || Array.isArray(p.skill)) p.skill = { tracks: {}, days: {}, peak: 0 };
+  return p;
 }
 
 /* v6 -> v7: old personal bests are removed, and bests start fresh.

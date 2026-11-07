@@ -10,7 +10,9 @@ import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS } from "./limits.js";
 import { isCustomBookSlug } from "./book-structure.js";
-import { xpBreakdown, levelFor } from "./xp.js";
+import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId } from "./skill.js";
+import { referenceFor } from "./skill-ref.js";
+import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
 import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
@@ -109,6 +111,54 @@ function intOrNull(n) {
   return Number.isFinite(v) ? v : null;
 }
 
+/* One run into its track, and what the results card says about it:
+   { track, layout, input, fed, skipped, pending, provisional, xp,
+   change, level, levelBefore, band, wpm, reason }. `change` is null for a first
+   reading. Mutates `p.skill`; called inside the recorder's save. */
+function skillStep(p, entry, result, now) {
+  const tid = trackId(entry.layout, result.touch ? "touch" : "keyboard");
+  const { layout, input } = parseTrackId(tid);
+  p.skill = p.skill && typeof p.skill === "object" ? cleanSkill(p.skill) : emptySkill();
+  const before = p.skill.tracks[tid] || null;
+  const run = {
+    keys: result.skillPresses, seconds: (Number(result.ms) || 0) / 1000, at: now.getTime(),
+    cons: Number(result.consistency), lang: result.lang, suspect: !!result.suspect, failed: result.failed,
+    rule: result.rule, mods: result.mods, ime: !!result.ime,
+  };
+  const base = { track: tid, layout, input, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
+  /* A run recorded without its keys (a shared run typed again, from a
+     page that does not collect them) is said as what it is when it
+     would not have counted anyway, and otherwise as nothing at all. */
+  if (!Array.isArray(run.keys)) return { ...base, skipped: skipReason({ ...run, seconds: Infinity, keys: new Array(20) }) || "none" };
+  const fed = feedRun(before || newTrack(), run);
+  if (!fed.used) return { ...base, skipped: fed.reason };
+  let t = fed.track;
+  const ref = referenceFor(t.lang || "en");
+  /* No reference yet (the practice page loads it before a run is
+     recorded; offline on a first visit it may not have it): the table
+     is fed, and the reading waits for the next run. */
+  const out = { ...base, fed: true, pending: !ref };
+  if (ref) {
+    const cellFor = (c) => keyCellFor(c, layout);
+    const r = reading(t, ref, undefined, { prevLevel: base.levelBefore });
+    if (!r.provisional) {
+      t = { ...t, cur: curOf(r, t.at) };
+      const report = before ? runReport(before, run.keys, cellFor) : null;
+      const change = base.xp == null ? null : t.cur.x - base.xp;
+      Object.assign(out, {
+        provisional: false, xp: t.cur.x, change, level: t.cur.l, band: levelBand(t.cur.l), wpm: t.cur.w, parts: t.cur.p,
+        reason: change ? reasonLine(report, change > 0) : "",
+      });
+      p.skill.peak = Math.max(Number(p.skill.peak) || 0, t.cur.l);
+      const day = todayIso();
+      p.skill.days[day] = { ...(p.skill.days[day] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, regions(t, ref, cellFor)] };
+    }
+  }
+  p.skill.tracks[tid] = t;
+  capSkill(p.skill);
+  return out;
+}
+
 /* `link` is optional and additive: every caller that does not pass it
    keeps exactly the record it had before, minus the `link` key. */
 export function recordSession(result, modelSerialized, link) {
@@ -140,6 +190,10 @@ export function recordSession(result, modelSerialized, link) {
        sessions list already tried to read. */
     ms: numOrNull(result.ms),
   };
+  /* Typed on a touch screen: the run belongs to that track of the
+     layout's level (engine/skill.js), not to the keyboard's. Only when
+     it was, so a keyboard run's record is the one it always was. */
+  if (result.touch) entry.tch = 1;
   /* How long the text was, for the modes whose length is the text
      itself: "w:50" for fifty words, "q:long" for a long quote (the
      quotes page's own three lengths). The history table could not say
@@ -259,24 +313,13 @@ export function recordSession(result, modelSerialized, link) {
        2; a run stored before with 1 keeps it. */
     if (entry.link && meta.newBest) entry.link.pb = 2;
 
-    /* XP (engine/xp.js). Worked out here, from the profile as it was
-       before this run touched the day bucket and the streak, because
-       both the daily bonus ("first run today") and the streak
-       multiplier are questions about what came BEFORE this run. And
-       added here, inside this callback, for the same reason the `pb`
-       mark above is: updateActive saves what the callback returns, so
-       a run the browser has no room for adds no XP either, and the
-       card is never told about points that were not kept.
-
-       A suspect run is recorded (it is listed, flagged) but earns
-       nothing; xpBreakdown says 0 for it. Nothing is written for a run
-       that earns 0, so a day with no XP has no `xp` key at all, which
-       is the shape every day had before XP existed and the shape the
-       sync fold keeps for it (sync/merge.js, `sparse`). */
-    const xp = xpBreakdown(result, p, now);
-    if (xp.xp > 0) p.lifetime.xp = (Number(p.lifetime.xp) || 0) + xp.xp;
-    const xpTotal = Number(p.lifetime.xp) || 0;
-    meta.xp = { ...xp, total: xpTotal, level: levelFor(xpTotal), levelBefore: levelFor(xpTotal - xp.xp) };
+    /* Skill: XP and level (engine/skill.js). The run's keystrokes feed
+       the table of its track (layout and kind of input) inside this
+       same save, so a run the browser has no room for changes nothing
+       and the card is never told about XP that was not kept. A flagged,
+       failed, assisted or modified run, or one typed through an input
+       method, feeds nothing (the owner's decisions of 7 November). */
+    meta.xp = skillStep(p, entry, result, now);
 
     /* A suspect run (over 250 wpm) is listed, flagged, and counts toward
        nothing (owner's decision, 15 October): no XP, as above, and no
@@ -290,7 +333,6 @@ export function recordSession(result, modelSerialized, link) {
       day.sessions++;
       day.timeMs += result.ms || 0;
       day.chars += entry.chars;
-      if (xp.xp > 0) day.xp = (Number(day.xp) || 0) + xp.xp;
       p.daily[today] = day;
 
       // Streak

@@ -55,6 +55,8 @@
 
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP } from "../engine/limits.js";
 import { isTagId, cleanTags, isPresetSlot, cleanPreset, isQuoteId, isRating, FAVORITES_CAP } from "../engine/social.js";
+import { mergeSkill, cleanSkill } from "../engine/skill.js";
+import { clearOldXp } from "../storage.js";
 
 /* ---------------- small helpers ---------------- */
 
@@ -74,16 +76,13 @@ export const max = (a, b) => (num(a) >= num(b) ? num(a) : num(b));
    `sum` fields add across devices; `max` fields take the latest.
 
    `sparse` lists sum fields that are left out of a bucket while they
-   are zero. XP (engine/xp.js) is the one so far: it arrived long after
-   the daily buckets did, most days in most profiles have none, and a
-   bucket that never earned any keeps exactly the shape it had before XP
-   existed. Without this every day in every profile would grow an
-   `xp: 0` the first time it went through a fold, which costs bytes on
-   every upload and makes a profile that has merged look different from
-   one that has not when nothing about it differs. The arithmetic is the
-   same as any other sum field; only the zero is not written. */
+   are zero, so a field added long after the buckets were does not
+   grow a zero on every day of every profile. None at the moment: the
+   one there was, the old XP, was removed in schema 8 (storage.js
+   migrateV7ToV8), and a bucket folded here keeps only the fields
+   listed, so an old device's `xp` cannot come back through it. */
 export const ADDITIVE = {
-  daily:         { sum: ["sessions", "timeMs", "chars", "xp"], max: [], sparse: ["xp"] },
+  daily:         { sum: ["sessions", "timeMs", "chars"], max: [] },
   hourly:        { sum: ["sessions", "timeMs", "chars"], max: [] },
   perFinger:     { sum: ["n", "errors", "sumMs"], max: [] },
   perCharDetail: { sum: ["n", "errors", "sumMs"], max: ["lastSeen", "lastError"] },
@@ -91,14 +90,12 @@ export const ADDITIVE = {
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
 export const EPOCH_BOUND = ["perFinger", "perCharDetail"];
-/* `xp` is a sum like `chars`: each device uploads the XP it earned
-   itself (its own contribution, rule 1), so a run's points are counted
-   once however many devices fold them in and however often. */
-export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs", "xp"];
+/* The old XP was a lifetime sum here until schema 8 removed it; XP now
+   comes from skill (engine/skill.js), which is folded by rule 2. */
+export const LIFETIME_SUMS = ["sessions", "chars", "correctChars", "totalMs"];
 /* Lifetime sums left out while zero, for the reason `sparse` gives in
-   ADDITIVE: a profile that has never earned XP keeps the lifetime
-   object it always had, in the totals, in the base and in the blob. */
-export const LIFETIME_SPARSE = ["xp"];
+   ADDITIVE. None at the moment. */
+export const LIFETIME_SPARSE = [];
 const sparseLifetime = (lt) => { for (const k of LIFETIME_SPARSE) if (lt[k] === 0) delete lt[k]; return lt; };
 export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
 
@@ -414,6 +411,9 @@ export function toBlob(profile, deviceId, nowIso) {
     modelEpoch: p.modelEpoch || null,
     modelAt: p.modelAt || null,
     model: { perKey: obj(p.perKey), perBigram: obj(p.perBigram), perTrigram: obj(p.perTrigram) },
+    /* XP and levels (engine/skill.js): per track, a table of evidence,
+       folded like the model, entry by entry. */
+    skill: cleanSkill(p.skill),
 
     missedWords: publicMissed(p.missedWords),
     missedWordsPeak: num(p.missedWordsPeak),
@@ -594,6 +594,10 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   delete lifetime.bestAccuracy;
   Object.assign(lifetime, recomputeStreak(P.daily));
   P.lifetime = lifetime;
+  /* The old XP (removed in schema 8): a local copy that has not
+     migrated, or a lifetime carried over from it, loses it here, so no
+     fold can bring it back. */
+  clearOldXp(P);
 
   /* ---- 2. model ---- */
   const sources = [];
@@ -609,6 +613,17 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   // time THIS device last recorded keystrokes (or nothing, if its own
   // data was wiped by a reset it has only now heard about).
   P.modelAt = localStale ? null : (L.modelAt || null);
+
+  /* Skill (engine/skill.js): for each track's pace, key and pair, the
+     entry with more evidence, then the newer; the reading shown follows
+     the copy typed last; each day's reading, the later; the peak level,
+     the higher. Not tied to the model's epoch: "Reset adaptive model"
+     resets what practice drills, not a person's level. */
+  {
+    let sk = cleanSkill(L.skill);
+    for (const r of remotes) sk = mergeSkill(sk, r.skill);
+    P.skill = sk;
+  }
 
   /* Missed words: a rolling list of what is currently hard, so the same
      reasoning as the model -- the highest count and the latest sighting,

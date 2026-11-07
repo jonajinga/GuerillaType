@@ -9,14 +9,16 @@
    This file decides what is in it, and it is the list the design gives
    and nothing more:
 
-     { xp, level, streakDays,
+     { skill: { level, xp, layout, input }, streakDays,
        bests: { "time:60": { wpm, acc }, "words:50": ... },
        achievements: <a count>,
        activity: { "YYYY-MM-DD": <sessions that day> } }
 
    No free text of any kind. Not the profile's name, not a list or text
-   name, not a word typed: every value is a number, and every key is a
-   date or a "mode:length" pair. The Worker validates the same shape
+   name, not a word typed: every value is a number, a layout id from the
+   site's fixed list, or "keyboard" or "touch", and every key is a date
+   or a "mode:length" pair. The old XP and level (a count of practice,
+   removed in schema 8) are not sent. The Worker validates the same shape
    again (workers/api/src/profile/routes.ts, cleanSummary), drops what it
    does not know and clamps what it does, so this file is the first of
    two fences, not the only one. The settings page says the same list
@@ -25,7 +27,7 @@
    Pure: a profile and a clock in, an object out. scripts/check-xp.mjs
    and scripts/check-public-profile.mjs both read it. */
 
-import { levelFor } from "./xp.js";
+import { mainTrack, parseTrackId } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
 import { parseTestKey } from "./test-rules.js";
 
@@ -59,8 +61,6 @@ export function currentStreak(profile, now = new Date()) {
 
 export function buildSummary(profile, now = new Date()) {
   const p = profile && typeof profile === "object" ? profile : {};
-  const lt = p.lifetime || {};
-  const xp = int(lt.xp);
 
   /* Bests: only timed and word-count tests, the two whose "best" means
      the same thing on everybody's profile. Quote bests are about a
@@ -110,9 +110,20 @@ export function buildSummary(profile, now = new Date()) {
     if (n) activity[day] = n;
   }
 
+  /* The level, its XP, and the layout and kind of input it is on, from
+     the track used most lately (engine/skill.js): "Level 13 on QWERTY".
+     Left out until a track has a level. A layout is an id from the
+     site's fixed list, never words; the Worker checks it against the
+     same list. */
+  const out = {};
+  const tid = mainTrack(p, now.getTime());
+  const cur = tid && p.skill.tracks[tid].cur;
+  if (cur && cur.l >= 1) {
+    const t = parseTrackId(tid);
+    out.skill = { level: int(cur.l), xp: int(cur.x), layout: t.layout, input: t.input };
+  }
   return {
-    xp,
-    level: levelFor(xp).level,
+    ...out,
     streakDays: currentStreak(p, now),
     bests,
     achievements: Array.isArray(p.achievements) ? p.achievements.filter((a) => typeof a === "string").length : 0,

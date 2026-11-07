@@ -57,7 +57,7 @@ Pasting would let you "type" thousands of words instantly and skew your stats. T
 
 {% if site.accounts.enabled %}## What does my public profile show?
 
-Only if you turn it on: your level, XP, current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. Turn the switch off and the page is deleted at once.
+Only if you turn it on: your level with the keyboard layout it is on, its XP, your current streak, best speed and accuracy for timed and word-count tests, how many achievements you have, and how many runs you typed on each of the last 365 days, with your handle, when you joined, any badges, and leaderboard runs the server replayed. Never your email, your profile's name or anything you typed. Numbers from your browser are labeled as recorded there, because the server never reads your synced data; only replayed leaderboard runs are labeled verified. Turn the switch off and the page is deleted at once.
 
 {% endif %}## Can I sync between devices?
 

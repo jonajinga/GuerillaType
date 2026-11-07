@@ -1,37 +1,7 @@
-/* Experience points and levels (M4).
-
-   XP is a measure of practice, not of skill. It is worked out here, in
-   the browser, from a run that has just been recorded, and kept in the
-   profile beside the other lifetime totals: `lifetime.xp`, and per day
-   in `daily[day].xp`. Nothing on a server computes it, and nothing on a
-   server could check it, which is why a public profile labels it as
-   recorded in the owner's browser.
-
-   The rule, from the design (design-profiles-leaderboards-social.md):
-
-     xp = round(correctChars / 5 * accuracy)          accuracy 0..1
-          times a streak multiplier 1 + min(streakDays, 100) / 100
-          plus 50 for the first run of a local day
-
-   correctChars / 5 is the typing world's "word", so a run earns about
-   one point per correct word, scaled down by the share of keystrokes
-   that were wrong. Speed is deliberately absent: ten minutes at 30 wpm
-   earns what five minutes at 60 earns, because what XP rewards is
-   turning up and typing carefully. The streak multiplier reaches 2x at
-   a hundred days and stops there. The daily bonus is what makes one
-   short run on a busy day worth doing.
-
-   Failed and suspect runs earn nothing. A failed run is not a session
-   at all (session-recorder.js never records one), and a suspect run is
-   one the engine itself did not believe; neither should move a number
-   that is going to be shown to other people. The recorder also adds
-   nothing for a run the browser had no room to save, which falls out
-   of where it adds: inside the same write as the run.
-
-   Pure. No storage, no DOM, no clock except the one handed in, so
-   scripts/check-xp.mjs can hold every rule to its numbers in Node. */
-
-import { localDayIso } from "../util/format.js";
+/* The XP rule the site had until 7 November 2026 (src/assets/js/engine/xp.js
+   at cdd1a65), kept here only so the study in notes/xp-model.md can still
+   compare the new model with it. Nothing on the site uses it. */
+import { localDayIso } from "../../src/assets/js/util/format.js";
 
 /* The daily bonus, and the cap on the streak the multiplier counts. */
 export const DAILY_BONUS = 50;

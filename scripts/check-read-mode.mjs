@@ -313,7 +313,7 @@ const after = await prof();
 const rr = (after.reading || {})[`poem:${longPoem.id}`];
 chk(!!(rr && rr.done), "its end on the screen for a second: marked read", JSON.stringify(rr));
 chk(!((after.corpusProgress || {}).poem || {})[longPoem.id], "and not marked typed");
-chk((after.sessions || []).length === (before.sessions || []).length && ((after.lifetime || {}).xp || 0) === ((before.lifetime || {}).xp || 0) && same(after.achievements || [], before.achievements || []) && same(after.testBests || {}, before.testBests || {}),
+chk((after.sessions || []).length === (before.sessions || []).length && JSON.stringify(after.skill || null) === JSON.stringify(before.skill || null) && same(after.achievements || [], before.achievements || []) && same(after.testBests || {}, before.testBests || {}),
   "no run, no XP, no achievement, no best");
 chk(await p.evaluate(() => !document.querySelector(".reader__done").hidden), "the reader says it was read to the end");
 await p.goto(B + `/poetry/${longPoem.id}/`, { waitUntil: "load" });

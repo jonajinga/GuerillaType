@@ -56,3 +56,10 @@ export const MISSED_WORDS_CAP = 500;
 /* Distinct trigrams. perKey and perBigram are naturally bounded (a
    keyboard has about ninety keys); the trigram map is not. */
 export const TRIGRAM_CAP = 600;
+
+/* XP and levels (engine/skill.js): at most 400 pairs of keys per track,
+   12 tracks and 120 days of readings per profile. Those three live in
+   skill.js (MAX_PAIRS, MAX_TRACKS, MAX_DAYS), because its own fold
+   (mergeSkill), which the sync fold calls, is what trims to them, and
+   skill.js imports only its own skill-summary.js. A well-used track is about
+   20,000 characters. */

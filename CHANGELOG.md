@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## XP and levels that measure skill (2026-11-07)
+
+- XP and levels now measure how well you type, not how much. Your level is your effective speed: how fast you would type everyday text in your language, from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide (level 13 is 60 to 65 wpm), and you keep a level until you are 2 wpm under it.
+- XP is 100 for each wpm of that speed, plus 10 for each wpm of your average key and of your average word in the language's 1k list, plus 5 for each point of consistency. It goes up when you improve and down when you slip. One bad run counts for about a third of a normal one, and time away changes nothing.
+- The results card always says how much the run moved your XP, up or down, and why when the reason is clear ("Your left hand's home row was slower than usual in this run."). A new level says so.
+- Each keyboard layout has its own level, and so does typing on a touch screen. The menu and a public profile show the one you used most in the last 30 days; Stats lists the others.
+- Runs with assists or modifiers, flagged and failed runs, runs under 10 seconds and runs typed through an input method do not count toward a level. Only runs of 30 seconds or more set its speed; shorter runs still teach it which keys are hard.
+- Stats has a Level and XP section: the level and its speed, the parts of your XP, when it was last measured, what changed in the last month by hand and row, how much of the 1k list and which keys you have mastered at the speed of your next level (at 95% accuracy), and your other layouts.
+- The old XP and levels, a count of practice, are removed from every profile, from a backup you import and from any device still on the old site when it syncs. They are gone from the results card, the menu, Stats and public profiles.
+- A public profile, if you turned it on, shows your level with its layout ("Level 13 on QWERTY (US)") and its XP. The server checks the layout against the site's list and drops the old numbers.
+- Eight new achievements, for reaching levels 3, 5, 9, 13, 17, 21, 25 and 31 on any layout. They follow the highest level you have reached, so a level that falls costs no achievement.
+- notes/xp-model.md has the study, the model and the owner's decisions.
+
 ## The reader: Type this book, one paragraph at a time, and zen reading (2026-11-07)
 
 - "Type from here" is gone from beside every paragraph, in the reader and in Read on the practice page (the owner's request of 7 November). The bar at the top has one Type this book button instead (Type this poem, parable, quote or idiom for the others), beside the chapters, the text size and Print. It types from the paragraph being read: the one at the top of the window, or the one read alone, through the same &at= spot the links used.
