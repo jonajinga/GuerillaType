@@ -103,12 +103,14 @@
      live in this file so the output never depends on hand edits to the
      JSON. */
 
-import { BLOCKED_INTL } from "../src/assets/js/engine/wordfilter.js";
+import { BLOCKED_INTL, BLOCKED_EN } from "../src/assets/js/engine/wordfilter.js";
 import { BLOCKED_BY_LANG } from "../src/assets/js/engine/wordfilter-langs.js";
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import languages from "../src/_data/languages.js";
+import { tatoeba as tatoebaSource, wordfreq as wordfreqSource, WORDFREQ_VERSION, FREQUENCYWORDS_COMMIT, listFile } from "../lib/word-sources.js";
 
 // ---------------------------------------------------------------------------
 // The one source table: site language code -> corpus id and download URL.
@@ -128,7 +130,30 @@ const SOURCES = {
   ms: tatoeba("zsm"), sw: tatoeba("swh"), oc: tatoeba("oci"),
   mk: tatoeba("mkd"), sr: tatoeba("srp"), bg: tatoeba("bul"), be: tatoeba("bel"),
   el: tatoeba("ell"), la: tatoeba("lat"),
+  // English, added 2026-11-02: see ENGLISH below.
+  en: tatoeba("eng"),
 };
+
+/* English (added 2026-11-02, when the old lists from Norvig's counts of the
+   Google Web Trillion Word Corpus were found to come from data whose
+   licence forbids redistribution; notes/wordlist-sources.md). It is not in
+   src/_data/languages.js, which is the table of the OTHER languages, so
+   its entry lives here. The 1k, 5k and 10k are counted from Tatoeba like
+   every other language. Tatoeba is too small for a stable 20k or 50k (word
+   20,000 is seen in 8 contexts), so those two are ranked by wordfreq. All
+   five then keep only words the en_US Hunspell dictionary (SCOWL, MIT and
+   BSD licensed) accepts in lower case: that drops names, words English
+   capitalizes (days, months, languages), British spellings (the site is
+   written in American English) and web junk. "i" is the one exception: the
+   lists are lowercase throughout. Needs the hunspell command; the
+   dictionary is fetched from the npm registry (dictionary-en 4.0.0). */
+const ENGLISH = {
+  code: "en", name: "English", letters: "abcdefghijklmnopqrstuvwxyz", marks: "", oneLetter: ["a", "i"],
+  lists: ["en-1k", "en-5k", "en-10k", "en-20k", "en-50k"],
+  source: tatoebaSource("eng", "2026-11-02"),
+  sources: { "en-20k": wordfreqSource("en", "2026-11-02"), "en-50k": wordfreqSource("en", "2026-11-02") },
+};
+const HUNSPELL_EN = { url: "https://registry.npmjs.org/dictionary-en/-/dictionary-en-4.0.0.tgz", dir: "dictionary-en-4.0.0" };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = process.env.LANG_CORPORA_DIR ? path.resolve(process.env.LANG_CORPORA_DIR) : path.join(ROOT, ".cache", "lang-corpora");
@@ -161,6 +186,9 @@ const DEFAULT_POLICY = { apostrophe: "drop", hyphen: "drop", joiner: "", proper:
 const words = (s) => s.split(/\s+/).filter(Boolean);
 
 const POLICY = {
+  // English: "i" survives the vote (it is always capitalized); the English
+  // leak list does not apply to English itself.
+  en: { keep: words("i"), stop: words(""), english: true },
   es: { stop: words("") },
   // idéia is the spelling the 2009 reform replaced (ideia); sra is an abbreviation.
   pt: { keep: words("sul mundial"), stop: words("idéia sra") },
@@ -196,7 +224,8 @@ const POLICY = {
   pl: { stop: words("sie") },
   sv: { stop: words("") },
   da: { stop: words("") },
-  no: { stop: words("") },
+  // Found by inspecting the wordfreq list (2026-11-02): places, abbreviations (Ap, OL) and fragments.
+  no: { stop: words("trondheim stavanger tromsø jan ap ol di") },
   fi: { stop: words("") },
   // tom is the locative of ten (o tom, v tom); the name must not take it out.
   cs: { syllabic: "rl", keep: words("tom"), stop: words("dan petr") },
@@ -232,21 +261,27 @@ const POLICY = {
   // dėmėsio is a typo of dėmesio; perdaug and darkart are two words run together.
   lt: { stop: words("dėmėsio perdaug darkart") },
   // saule (sun) is capitalised in the zodiac and planet sentences.
-  lv: { keep: words("saule saules"), stop: words("") },
-  et: { stop: words("") },
+  // Places and abbreviations found by inspecting the wordfreq list (2026-11-02).
+  lv: { keep: words("saule saules"), stop: words("rīgas latvija latviju latvijai liepājas saeimas ventspils jelgavas daugavpils cēsu valmieras jēkabpils utt de la eur lu") },
+  // English "okei", a misspelling of võib-olla, and a name, found in the FrequencyWords list.
+  et: { stop: words("okei võibolla jeesus") },
   // zem (earth, ground) and pán (sir, Mr) are everyday words that the
   // planet and the Lord outvote.
   sk: { syllabic: "rlŕĺ", keep: words("zem zeme pán"), stop: words("") },
-  hr: { syllabic: "r", stop: words("") },
+  // Serbian forms (ekavian, or without diacritics) and names that reach the
+  // FrequencyWords list through subtitles labeled Croatian (2026-11-02).
+  hr: { syllabic: "r", stop: words("šta ovde gde vreme uvek video ko ce cu sta jel dr gđo frank joe isuse") },
   // com (how, as) is the commonest Catalan adverb, not the web suffix;
   // día is Spanish.
-  ca: { apostrophe: "elide", hyphen: "split", joiner: "·", keep: words("com"), stop: words("día") },
+  ca: { apostrophe: "elide", hyphen: "split", joiner: "·", keep: words("com"), stop: words("día josep jordi carles jaume david girona tarragona lo los ne") },
   // le is Spanish; Galician writes lle.
-  gl: { stop: words("le") },
+  // Spanish (el, sí, qué) and names found in the FrequencyWords list.
+  gl: { stop: words("le el sí qué lannister vietnam orleáns compostela cineclube") },
   // samik is the name Sami with the ergative ending, nearly always first.
-  eu: { stop: words("samik") },
+  eu: { stop: words("samik oh mike benga") },
   oc: { apostrophe: "elide", hyphen: "split", joiner: "·", keep: words("com"), stop: words("le") },
-  is: { stop: words("") },
+  // Names and places found by inspecting the wordfreq list (2026-11-02).
+  is: { stop: words("reykjavík reykjavíkur akureyri vestmannaeyjum svíþjóð jón jónsson þór gunnar guðmundur sigurður ólafur páll davíð reynir bjarni jesús magnús anna david paul harry james de") },
   nn: { stop: words("") },
   // con, uilyam and emili are John, William and Emily; ne is Turkish.
   az: { stop: words("con uilyam emili ne") },
@@ -254,7 +289,12 @@ const POLICY = {
   // capitalised inside place names.
   ms: {
     keep: words("isnin selasa rabu khamis jumaat sabtu ahad januari februari mac april mei jun julai ogos september oktober november disember utara"),
-    stop: words(""),
+    // Found by inspecting the wordfreq list (2026-11-02): English, the states
+    // (capitalized names), people's names and abbreviations (yg, mohd).
+    stop: words(
+      "okay no bye best life single love man team group bro go hi oh united de en yg mohd " +
+      "david james ahmad ali muhammad johor kedah sarawak kelantan selangor terengganu melaka pahang umno shah tun"
+    ),
   },
   // Days and months are capitalised; bwana (sir, mister) is an everyday word.
   sw: {
@@ -271,7 +311,7 @@ const POLICY = {
   bg: { syllabic: "ъ", keep: words("спри луната"), stop: words("") },
   sr: { syllabic: "р", stop: words("") },
   // ве (you) and вашиот (your) are capitalised when they are polite.
-  mk: { syllabic: "р", keep: words("ве вашиот"), stop: words("") },
+  mk: { syllabic: "р", keep: words("ве вашиот"), stop: words("калифорнија истанбул јордан гевгелија ерменија обама твитови ѓа сјо") },
   // барковіч is a surname that only opens sentences.
   be: { apostrophe: "keep", stop: words("барковіч") },
   // Greek writes languages in lower case and capitalises the days, which
@@ -640,7 +680,18 @@ function vowelTest(lang, policy) {
   return (word) => { for (const ch of word) if (nucleus.has(ch)) return true; return false; };
 }
 
-function rankWords(stats, lang, policy) {
+/* The stoplist every source shares: the policy's own, the slurs, the
+   names, the site's word filter, and English leaking into other
+   languages. */
+function stopSet(lang, policy) {
+  const keep = new Set(policy.keep);
+  const stop = new Set([...policy.stop, ...SLURS, ...NAMES.filter((w) => !keep.has(w)), ...(BLOCKED_BY_LANG[lang.code] || []), ...BLOCKED_INTL]);
+  if (policy.english) for (const w of BLOCKED_EN) stop.add(w);
+  else for (const w of ENGLISH_LEAK) if (!keep.has(w)) stop.add(w);
+  return stop;
+}
+
+function rankWords(stats, lang, policy, max = 5000) {
   const hasVowel = vowelTest(lang, policy);
   const oneLetter = new Set(lang.oneLetter);
   const keep = new Set(policy.keep);
@@ -649,16 +700,15 @@ function rankWords(stats, lang, policy) {
      a rebuilt list comes out clean and still full length. */
   // A name in NAMES that is a word in this language is kept when the
   // policy says so (Latin felix); the slurs and the word filter never are.
-  const stop = new Set([...policy.stop, ...SLURS, ...NAMES.filter((w) => !keep.has(w)), ...(BLOCKED_BY_LANG[lang.code] || []), ...BLOCKED_INTL]);
   // English is only a leak where the word is not listed as kept vocabulary.
-  for (const w of ENGLISH_LEAK) if (!keep.has(w)) stop.add(w);
+  const stop = stopSet(lang, policy);
 
   // Count first, then code point order, so ties never depend on Map order or ICU.
   const ranked = [...stats.entries()].sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const kept = [], rows = [];
   const dropped = { proper: 0, stop: 0, noVowel: 0, hyphenShape: 0 };
   for (const [word, s] of ranked) {
-    if (kept.length >= 5000 || s.n < MIN_COUNT_1K) break;
+    if (kept.length >= max || s.n < MIN_COUNT_1K) break;
     let reason = "";
     if (policy.proper && !keep.has(word) && s.mid > 0 && s.capMid / s.mid > PROPER_RATIO) reason = "proper";
     else if (stop.has(word)) reason = "stop";
@@ -673,6 +723,136 @@ function rankWords(stats, lang, policy) {
 }
 
 // ---------------------------------------------------------------------------
+// Published frequency lists (CC BY-SA 4.0, allowed since 2026-11-02).
+// ---------------------------------------------------------------------------
+/* WHY THESE TWO, AND HOW THEY ARE CLEANED
+   Where a language's Tatoeba corpus is too small for a stable list (the
+   last word seen in fewer than 20 distinct contexts, or two halves of the
+   corpus disagreeing on more than a sixth of it; notes/wordlist-sources.md),
+   the list is ranked by a published frequency list instead, named per list
+   in `sources` (src/_data/languages.js):
+   - wordfreq 3.1.1, which blends at least three kinds of text per language
+     and drops each word's highest and lowest source, so no one corpus's
+     quirks (a film's character names, one site's jargon) carry a word.
+     Preferred where it covers the language. Its "small" lists stop at a
+     Zipf frequency of 3 (one in a million words), and the last word of a
+     list must be at least that common (English, a "large" list, 1.5;
+     see WORDFREQ_FLOOR). Read through Python (WORDFREQ_PYTHON,
+     default python3) with wordfreq 3.1.1 installed.
+   - FrequencyWords, Hermit Dave's counts of the OpenSubtitles 2018 corpus,
+     where wordfreq has no data (Estonian, Basque, Galician) or merges the
+     language with another (Croatian, which wordfreq counts together with
+     Serbian and Bosnian). Subtitles repeat across releases of one film, so
+     the last word of a list must occur at least 100 times.
+   Both are lower case already, so names cannot be voted out by their
+   capitals in the list itself. This language's Tatoeba counts do it
+   instead: a word Tatoeba capitalizes mid-sentence more often than not is
+   dropped, as in a Tatoeba list. The alphabet, the one-letter rule, the
+   vowel rule, the stoplists and the word filter apply unchanged. English
+   that leaks in is dropped when it is common in English (wordfreq Zipf 4
+   or more) and, in this language, either a whole Zipf point rarer
+   (wordfreq lists) or never seen in Tatoeba (FrequencyWords lists). */
+/* wordfreq's "small" lists stop at Zipf 3. Its English list is "large"
+   (seven kinds of text, billions of words), where a word at Zipf 1.5
+   still occurs some thirty times per billion words, so English may go
+   that far down. */
+const WORDFREQ_FLOOR = { en: 1.5, default: 3.0 };
+const FREQUENCYWORDS_FLOOR = 100;
+
+function wordfreqRows(lang, n) {
+  const file = path.join(CACHE_DIR, `wordfreq-${WORDFREQ_VERSION}-${lang}-${n}.tsv`);
+  if (!fs.existsSync(file)) {
+    const code = [
+      "import sys, importlib.metadata as md",
+      "import wordfreq",
+      `v = md.version("wordfreq")`,
+      `if v != "${WORDFREQ_VERSION}": sys.exit("wordfreq ${WORDFREQ_VERSION} is needed, found " + v)`,
+      "lang, n = sys.argv[1], int(sys.argv[2])",
+      "for w in wordfreq.top_n_list(lang, n, wordlist='best'):",
+      "    print(w + '\\t' + format(wordfreq.zipf_frequency(w, lang), '.2f'))",
+    ].join("\n");
+    const run = spawnSync(process.env.WORDFREQ_PYTHON || "python3", ["-I", "-c", code, lang, String(n)], { encoding: "utf8", maxBuffer: 1 << 28 });
+    if (run.status !== 0) throw new Error(`wordfreq export failed: ${(run.stderr || String(run.error)).trim()}`);
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(file, run.stdout);
+  }
+  return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => {
+    const [w, z] = line.split("\t");
+    return { word: w, f: Number(z) };
+  });
+}
+
+async function frequencyWordsRows(lang) {
+  const file = path.join(CACHE_DIR, `frequencywords-${FREQUENCYWORDS_COMMIT.slice(0, 7)}-${lang}_50k.txt`);
+  if (!fs.existsSync(file) || !fs.statSync(file).size) {
+    const url = `https://raw.githubusercontent.com/hermitdave/FrequencyWords/${FREQUENCYWORDS_COMMIT}/content/2018/${lang}/${lang}_50k.txt`;
+    const res = await fetch(url, { headers: { "user-agent": "GuerillaType build-lang-lists" } });
+    if (!res.ok) throw new Error(`download failed: ${res.status} ${url}`);
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  }
+  return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => {
+    const cut = line.lastIndexOf(" ");
+    return { word: line.slice(0, cut), f: Number(line.slice(cut + 1)) };
+  });
+}
+
+/* A published list, through the same filters as a Tatoeba list. */
+function rankExternal(rows, lang, policy, stats, enZipf, ownZipf, max) {
+  const hasVowel = vowelTest(lang, policy);
+  const oneLetter = new Set(lang.oneLetter);
+  const keep = new Set(policy.keep);
+  const stop = stopSet(lang, policy);
+  const allowed = new Set([...lang.letters, ...lang.marks]);
+  const lower = TURKIC.has(lang.code) ? (w) => w.toLocaleLowerCase(lang.code) : (w) => w.toLowerCase();
+  const kept = [], out = [], seen = new Set();
+  const dropped = { alphabet: 0, oneLetter: 0, proper: 0, stop: 0, noVowel: 0, english: 0, hyphenShape: 0 };
+  for (const row of rows) {
+    if (kept.length >= max) break;
+    let word = lower(row.word.normalize("NFC"));
+    for (const [from, to] of policy.fold) word = word.replaceAll(from, to);
+    if (seen.has(word)) continue;
+    seen.add(word);
+    const s = stats.get(word);
+    const en = enZipf ? enZipf.get(word) || 0 : 0;
+    let reason = "";
+    if ([...word].some((ch) => !allowed.has(ch))) reason = "alphabet";
+    else if ([...word].length === 1 && !oneLetter.has(word)) reason = "oneLetter";
+    else if (policy.proper && !keep.has(word) && s && s.mid >= 2 && s.capMid / s.mid > PROPER_RATIO) reason = "proper";
+    else if (stop.has(word)) reason = "stop";
+    else if (!hasVowel(word) && !oneLetter.has(word)) reason = "noVowel";
+    else if (word.includes("-") && !/^[^-]{2,}(-[^-]{2,})+$/u.test(word)) reason = "hyphenShape";
+    else if (!keep.has(word) && en >= 4 && (ownZipf ? (ownZipf.get(word) || 0) < en - 1 : !s)) reason = "english";
+    if (reason) dropped[reason]++;
+    else kept.push({ word, n: row.f });
+    out.push([reason || "kept", word, row.f, s ? s.n : 0, s ? s.mid : 0, s ? s.capMid : 0].join("\t"));
+  }
+  return { kept, dropped, rows: out };
+}
+
+/* English only: keep the words en_US Hunspell accepts in lower case. */
+async function hunspellEnglish() {
+  const dir = path.join(CACHE_DIR, HUNSPELL_EN.dir);
+  if (!fs.existsSync(path.join(dir, "index.dic"))) {
+    const res = await fetch(HUNSPELL_EN.url);
+    if (!res.ok) throw new Error(`download failed: ${res.status} ${HUNSPELL_EN.url}`);
+    fs.mkdirSync(dir, { recursive: true });
+    const tgz = path.join(dir, "package.tgz");
+    fs.writeFileSync(tgz, Buffer.from(await res.arrayBuffer()));
+    const untar = spawnSync("tar", ["-xzf", tgz, "-C", dir, "--strip-components=1", "package/index.aff", "package/index.dic", "package/license"]);
+    if (untar.status !== 0) throw new Error("could not unpack dictionary-en");
+  }
+  return (words) => {
+    const run = spawnSync("hunspell", ["-d", path.join(dir, "index"), "-l", "-i", "utf-8"], { input: words.join("\n") + "\n", encoding: "utf8", maxBuffer: 1 << 28 });
+    if (run.error || run.status !== 0) throw new Error(`hunspell failed: ${run.error ? run.error.message : run.stderr}`);
+    const bad = new Set(run.stdout.split("\n").filter(Boolean));
+    return new Set(words.filter((w) => w !== "i" && bad.has(w)));
+  };
+}
+
+const sizeOf = (id) => Number(/-(\d+)k$/.exec(id)[1]) * 1000;
+
+// ---------------------------------------------------------------------------
 // Main.
 // ---------------------------------------------------------------------------
 const args = process.argv.slice(2);
@@ -681,45 +861,83 @@ const wanted = args.filter((a) => !a.startsWith("--"));
 for (const code of wanted) if (!SOURCES[code]) throw new Error(`unknown language code: ${code}`);
 
 let failed = false;
-for (const lang of languages) {
+let enZipf = null;
+const englishZipf = () => (enZipf ||= new Map(wordfreqRows("en", 150000).map((r) => [r.word, r.f])));
+for (const lang of [...languages, ENGLISH]) {
   if (wanted.length && !wanted.includes(lang.code)) continue;
   try {
     const source = SOURCES[lang.code];
     const policy = { ...DEFAULT_POLICY, ...POLICY[lang.code] };
+    const ext = lang.sources || {};
+    const hidden = new Set(lang.hidden || []);
     const file = await fetchCorpus(source);
     const tsv = bunzip2(fs.readFileSync(file)).toString("utf8");
     const counted = countWords(tsv, lang, policy);
-    const { kept, dropped, rows } = rankWords(counted.stats, lang, policy);
+    const tatoebaIds = lang.code === "en" ? lang.lists.filter((id) => !ext[id]) : [`${lang.code}-1k`, `${lang.code}-5k`].filter((id) => !ext[id]);
+    // English loses words to the dictionary after ranking, so it ranks more.
+    const tatoebaMax = Math.ceil(Math.max(1000, ...tatoebaIds.map(sizeOf)) * (lang.code === "en" ? 1.3 : 1));
+    const ranked = rankWords(counted.stats, lang, policy, tatoebaMax);
+    const dropped = { ...counted.dropped, ...ranked.dropped };
+    let inspectRows = ranked.rows;
+    const english = lang.code === "en" ? await hunspellEnglish() : null;
+    const clean = (kept) => {
+      if (!english) return kept;
+      const bad = english(kept.map((k) => k.word));
+      dropped.hunspell = (dropped.hunspell || 0) + bad.size;
+      return kept.filter((k) => !bad.has(k.word));
+    };
+    const tatoebaKept = clean(ranked.kept);
+
+    const write = (id, words, src) => fs.writeFileSync(path.join(OUT_DIR, `${id}.json`), JSON.stringify(listFile(words, src)));
+    const wrote = [];
+    // The Tatoeba lists: the 1k always, the larger ones only while their
+    // last word still clears MIN_COUNT_5K (as before 2026-11-02).
+    for (const id of tatoebaIds) {
+      const n = sizeOf(id), out = path.join(OUT_DIR, `${id}.json`);
+      if (n === 1000) {
+        if (tatoebaKept.length >= 1000) { write(id, tatoebaKept.slice(0, 1000).map((k) => k.word), lang.source); wrote.push(`${id} (min count ${tatoebaKept[999].n})`); }
+        else { failed = true; wrote.push(`NO ${id}: corpus too small`); }
+      } else if (tatoebaKept.length >= n && tatoebaKept[n - 1].n >= MIN_COUNT_5K) {
+        write(id, tatoebaKept.slice(0, n).map((k) => k.word), lang.source);
+        wrote.push(`${id} (min count ${tatoebaKept[n - 1].n})`);
+      } else {
+        // A stale list from an earlier, larger export must not outlive the
+        // decision to skip it; a hidden list's file is kept (the owner's rule).
+        if (!hidden.has(id)) fs.rmSync(out, { force: true });
+        const at = tatoebaKept.length >= n ? `word ${n} seen ${tatoebaKept[n - 1].n}x` : `only ${tatoebaKept.length} words seen ${MIN_COUNT_1K}x or more`;
+        wrote.push(`no ${id} (${at})`);
+      }
+    }
+    // The lists ranked by a published list.
+    for (const [id, src] of Object.entries(ext)) {
+      const n = sizeOf(id);
+      const isWordfreq = src.type === "wordfreq";
+      const rows = isWordfreq ? wordfreqRows(src.lang, Math.max(20000, n * 4)) : await frequencyWordsRows(src.lang);
+      const own = isWordfreq ? new Map(rows.map((r) => [r.word, r.f])) : null;
+      const r = rankExternal(rows, lang, policy, counted.stats, lang.code === "en" ? null : englishZipf(), own, Math.ceil(n * (lang.code === "en" ? 2 : 1.6)));
+      const kept = clean(r.kept);
+      inspectRows = inspectRows.concat(r.rows.map((row) => `${id}:${row}`));
+      const floor = isWordfreq ? WORDFREQ_FLOOR[src.lang] || WORDFREQ_FLOOR.default : FREQUENCYWORDS_FLOOR;
+      if (kept.length >= n && kept[n - 1].n >= floor) {
+        write(id, kept.slice(0, n).map((k) => k.word), src);
+        wrote.push(`${id} from ${src.type} (last ${kept[n - 1].n}; dropped ${Object.entries(r.dropped).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(" ")})`);
+      } else {
+        failed = true;
+        wrote.push(`NO ${id}: ${src.type} gives ${kept.length} words${kept.length >= n ? `, the last at ${kept[n - 1].n}, under ${floor}` : ""}`);
+      }
+    }
 
     if (inspect) {
       const dir = path.join(CACHE_DIR, "inspect");
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, `${lang.code}.tsv`), "verdict\tword\tcontexts\tmid\tcapMid\traw\n" + rows.join("\n") + "\n");
+      fs.writeFileSync(path.join(dir, `${lang.code}.tsv`), "verdict\tword\tcontexts\tmid\tcapMid\traw\n" + inspectRows.join("\n") + "\n");
     }
 
-    const list = kept.map((k) => k.word);
-    const wrote = [];
-    if (list.length >= 1000) {
-      fs.writeFileSync(path.join(OUT_DIR, `${lang.code}-1k.json`), JSON.stringify(list.slice(0, 1000)));
-      wrote.push(`1k (min count ${kept[999].n})`);
-    }
-    const fiveK = path.join(OUT_DIR, `${lang.code}-5k.json`);
-    if (list.length >= 5000 && kept[4999].n >= MIN_COUNT_5K) {
-      fs.writeFileSync(fiveK, JSON.stringify(list.slice(0, 5000)));
-      wrote.push(`5k (min count ${kept[4999].n})`);
-    } else {
-      // A stale 5k from an earlier, larger export must not outlive the decision to skip it.
-      fs.rmSync(fiveK, { force: true });
-      const at = list.length >= 5000 ? `word 5000 seen ${kept[4999].n}x` : `only ${list.length} words seen ${MIN_COUNT_1K}x or more`;
-      wrote.push(`no 5k (${at})`);
-    }
-    if (list.length < 1000) { failed = true; wrote.push("NO 1k: corpus too small"); }
-
-    const d = { ...counted.dropped, ...dropped };
+    const d = dropped;
     console.log(
       `${lang.code}  ${source.id}  sentences ${counted.sentences}  tokens ${counted.tokens}  types ${counted.stats.size}` +
       `  dropped tokens: digit ${d.digit} apostrophe ${d.apostrophe} clitic ${d.clitic} hyphen ${d.hyphen} joiner ${d.joiner} alphabet ${d.alphabet} oneLetter ${d.oneLetter}` +
-      `  dropped words: proper ${d.proper} stop ${d.stop} noVowel ${d.noVowel} hyphenShape ${d.hyphenShape}` +
+      `  dropped words: proper ${d.proper} stop ${d.stop} noVowel ${d.noVowel} hyphenShape ${d.hyphenShape}${d.hunspell ? ` hunspell ${d.hunspell}` : ""}` +
       `  wrote ${wrote.join(", ")}`
     );
   } catch (err) {

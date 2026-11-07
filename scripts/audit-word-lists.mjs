@@ -2,7 +2,7 @@
 /* Audit every word list against the bar in notes/wordlist-sources.md.
 
    Read-only: it never writes to src/. It reads the registry
-   (src/_data/wordlists.js), the language table (src/_data/languages.js),
+   (lib/wordlist-registry.js, shown and held-back lists), the language table (src/_data/languages.js),
    every JSON file in src/data/words/ (registered or not) and the key
    drills in src/_data/drills.js, and prints one row per list with what
    it found.
@@ -45,7 +45,8 @@
      - enable1.txt: the public-domain ENABLE word list, for the Scrabble
        trainer (https://www.norvig.com/ngrams/enable1.txt).
 
-   SOURCE CHECKS. --norvig FILE reruns the filter of build-word-lists.mjs
+   SOURCE CHECKS. --norvig FILE reruns the filter of the old build-word-lists.mjs
+   (removed 2026-11-02; this check only explains the lists it made)
    on Norvig's count_1w.txt and compares position by position. --rebuilt
    DIR compares each language list with the JSON of the same name in DIR,
    written by running build-lang-lists.mjs in a scratch copy of the repo
@@ -73,7 +74,8 @@ const NORVIG = arg("--norvig") && resolve(arg("--norvig"));
 const REBUILT = arg("--rebuilt") && resolve(arg("--rebuilt"));
 const JSON_OUT = arg("--json") && resolve(arg("--json"));
 
-const wordlists = (await import(pathToFileURL(join(ROOT, "src/_data/wordlists.js")).href)).default;
+// Every list, shown or held back (lib/wordlist-registry.js).
+const wordlists = (await import(pathToFileURL(join(ROOT, "lib/wordlist-registry.js")).href)).ALL_LISTS;
 const LANGUAGES = (await import(pathToFileURL(join(ROOT, "src/_data/languages.js")).href)).default;
 const DRILLS = (await import(pathToFileURL(join(ROOT, "src/_data/drills.js")).href)).default;
 const { isBlocked } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/wordfilter.js")).href);
@@ -83,7 +85,8 @@ const REMOVED = existsSync(join(ROOT, "src/_data/wordFilterRemoved.json"))
 
 const byId = new Map(wordlists.map((l) => [l.id, l]));
 const langByCode = new Map(LANGUAGES.map((l) => [l.code, l]));
-const read = (id) => JSON.parse(readFileSync(join(WORDS, `${id}.json`), "utf8"));
+// A list under ShareAlike is { licence, ..., words } (lib/word-sources.js).
+const read = (id) => { const j = JSON.parse(readFileSync(join(WORDS, `${id}.json`), "utf8")); return Array.isArray(j) ? j : j.words || []; };
 const fileIds = readdirSync(WORDS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
 const few = (arr, n = 8) => arr.slice(0, n).join(" ") + (arr.length > n ? ` (+${arr.length - n})` : "");
 
@@ -329,7 +332,7 @@ if (NORVIG) {
   const BLOCK = new Set(("fuck shit cunt cock dick pussy tits ass asshole bitch bastard damn hell piss crap whore slut retard retarded " +
     "fag faggot nigger nigga kike spic chink gook wetback dyke tranny negro queer homo jap cracker raghead pron porn sex sexy xxx milf " +
     "pussycat boobs boob tit anal oral masturbate masturbation cum semen sperm penis vagina clit clitoris scrotum orgasm orgy sodomy " +
-    "rape rapist molest molester pedo pedophile").split(" ")); // as in scripts/build-word-lists.mjs
+    "rape rapist molest molester pedo pedophile").split(" ")); // as in the old scripts/build-word-lists.mjs
   const out = [], seen = new Set();
   for (const line of readFileSync(NORVIG, "utf8").split("\n")) {
     const w = line.split("\t")[0].trim().toLowerCase();

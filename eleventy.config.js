@@ -9,6 +9,7 @@ import * as esbuild from "esbuild";
 /* Theme token blocks are generated from one data file; see the long
    comment at the top of src/_data/themes.js. */
 import themesData from "./src/_data/themes.js";
+import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -275,6 +276,11 @@ export default function (eleventyConfig) {
       if (!fs.existsSync(src)) return;
       fs.mkdirSync(dest, { recursive: true });
       fs.cpSync(src, dest, { recursive: true, force: true });
+      /* A word list held back (lib/wordlist-registry.js, `hidden`) keeps
+         its file in src/data/words/ but is not published: no page offers
+         it, and a saved setting that names it falls back to English 1k
+         (practice-boot.js) rather than fetching it. */
+      for (const l of HIDDEN_LISTS) fs.rmSync(path.join(dest, "words", `${l.id}.json`), { force: true });
     } catch (e) {
       console.warn("[passthrough] src/data copy failed:", e.message);
     }

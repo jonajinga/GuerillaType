@@ -113,7 +113,7 @@ Type someone's handle exactly under Settings → Account → Friends to follow t
 
 Yes, through the [contact page](/contact/). Especially welcome:
 
-- A native speaker's eye on the word lists. The twenty non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
+- A native speaker's eye on the word lists. Most of the non-English lists were counted from Tatoeba's sentences, and a person who speaks the language will spot what a count cannot.
 - Keyboard layouts that are still missing, such as BÉPO or Neo.
 - Word lists for languages not covered yet.
 - Bug reports with reproducer steps.

@@ -688,12 +688,13 @@ console.log("\nP. what sets a best");
   chk(await page.textContent("#tt-setup-line") === "10 words · English 1k · expert", "P. a harder rule level is said too", await page.textContent("#tt-setup-line"));
 
   // A word test longer than its list still gets every word it asks for.
-  await open("/practice/?mode=words&words=1000");
+  // English 1k holds 1,000 words since 2026-11-02 (824 before), so the test asks for 1,500.
+  await open("/practice/?mode=words&words=1500");
   const long = (await target()).split(" ");
   const kinds = new Set(long).size;
-  chk(long.length === 1000 && kinds < 1000 && long.every((w, i) => i === 0 || w !== long[i - 1]),
-    "P. a 1,000-word test on English 1k, a shorter list, has all 1,000 words, the list shuffled again, never a word twice in a row", `${long.length} words, ${kinds} different`);
-  chk(await page.textContent('#tt-live [data-live="time"]') === "1000", "P. and the counter says 1,000 words left", await page.textContent('#tt-live [data-live="time"]'));
+  chk(long.length === 1500 && kinds < 1500 && long.every((w, i) => i === 0 || w !== long[i - 1]),
+    "P. a 1,500-word test on English 1k, a shorter list, has all 1,500 words, the list shuffled again, never a word twice in a row", `${long.length} words, ${kinds} different`);
+  chk(await page.textContent('#tt-live [data-live="time"]') === "1500", "P. and the counter says 1,500 words left", await page.textContent('#tt-live [data-live="time"]'));
 
   // Zen: practice by its mode, and nothing extra stored on the run.
   await open("/practice/?mode=zen");

@@ -36,7 +36,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 
 - Books: Project Gutenberg plain text, US public domain. Gutenberg boilerplate is stripped before shipping (`scripts/ingest-books.mjs`).
 - Quotes, idioms, parables, poems: public domain, or marked as paraphrase where wording can't be verified. `scripts/remove-non-pd-poems.mjs` enforces the poem cutoff.
-- Word lists: the `en-*` frequency lists are derived from public n-gram counts; the code lists are original token lists.
+- Word lists: the frequency lists are derived from Tatoeba (CC BY 2.0 FR), wordfreq and FrequencyWords (CC BY-SA 4.0), recorded under "Word lists" below; the code lists are original token lists. Until 2026-11-02 the English 5k to 50k came from Peter Norvig's `count_1w.txt`, a subset of the Google Web Trillion Word Corpus, whose LDC licence forbids redistribution; they were replaced that day (notes/wordlist-sources.md).
 - `en-advanced` (advanced vocabulary) was picked by hand and has been in the repository since its first commit (2026-05-09); there is no record of what it was picked from. The audit of 2026-11-02 found every word in the public-domain ENABLE list and all but three ("deflagrate", "perorate", "puissant", all real words) in the en_US Hunspell dictionary. The countries and capitals follow the United Nations' list of members and observer states (2026-11-02).
 - The Scrabble list carries a trademark note on its page.
 
@@ -61,9 +61,9 @@ Conclusion: a word-frequency list derived from the exports is an adaptation CC B
 | French | `fr-1k`, `fr-5k` | https://downloads.tatoeba.org/exports/per_language/fra/fra_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Swedish | `sv-1k` | https://downloads.tatoeba.org/exports/per_language/swe/swe_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Danish | `da-1k` | https://downloads.tatoeba.org/exports/per_language/dan/dan_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Norwegian Bokmal | `no-1k` | https://downloads.tatoeba.org/exports/per_language/nob/nob_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
+| Norwegian Bokmal | none since 2026-11-02 (the export votes names out of `no-1k`, ranked by wordfreq) | https://downloads.tatoeba.org/exports/per_language/nob/nob_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Finnish | `fi-1k`, `fi-5k` | https://downloads.tatoeba.org/exports/per_language/fin/fin_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
-| Czech | `cs-1k`, `cs-5k` | https://downloads.tatoeba.org/exports/per_language/ces/ces_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
+| Czech | `cs-1k` (`cs-5k` is ranked by wordfreq since 2026-11-02) | https://downloads.tatoeba.org/exports/per_language/ces/ces_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Hungarian | `hu-1k`, `hu-5k` | https://downloads.tatoeba.org/exports/per_language/hun/hun_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Indonesian | `id-1k` | https://downloads.tatoeba.org/exports/per_language/ind/ind_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
 | Tagalog | `tl-1k`, `tl-5k` | https://downloads.tatoeba.org/exports/per_language/tgl/tgl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-10-06 |
@@ -73,24 +73,24 @@ Added on 2026-11-01 (plans/parity.md, section 3), counted from the Tatoeba weekl
 
 | Language | Lists | Source (Tatoeba weekly export of 2026-10-31) | Licence | Retrieved |
 |---|---|---|---|---|
-| Latvian | `lv-1k` | https://downloads.tatoeba.org/exports/per_language/lvs/lvs_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Estonian | `et-1k` | https://downloads.tatoeba.org/exports/per_language/est/est_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Latvian | none since 2026-11-02 (the export votes names out of `lv-1k`, ranked by wordfreq) | https://downloads.tatoeba.org/exports/per_language/lvs/lvs_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Estonian | none since 2026-11-02 (the export votes names out of `et-1k`, ranked by FrequencyWords) | https://downloads.tatoeba.org/exports/per_language/est/est_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Slovak | `sk-1k` | https://downloads.tatoeba.org/exports/per_language/slk/slk_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Croatian | `hr-1k` | https://downloads.tatoeba.org/exports/per_language/hrv/hrv_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Catalan | `ca-1k` | https://downloads.tatoeba.org/exports/per_language/cat/cat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Galician | `gl-1k` | https://downloads.tatoeba.org/exports/per_language/glg/glg_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Basque | `eu-1k` | https://downloads.tatoeba.org/exports/per_language/eus/eus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Croatian | none since 2026-11-02 (the export votes names out of `hr-1k`, ranked by FrequencyWords) | https://downloads.tatoeba.org/exports/per_language/hrv/hrv_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Catalan | none since 2026-11-02 (the export votes names out of `ca-1k`, ranked by wordfreq) | https://downloads.tatoeba.org/exports/per_language/cat/cat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Galician | none since 2026-11-02 (the export votes names out of `gl-1k`, ranked by FrequencyWords) | https://downloads.tatoeba.org/exports/per_language/glg/glg_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Basque | none since 2026-11-02 (the export votes names out of `eu-1k`, ranked by FrequencyWords) | https://downloads.tatoeba.org/exports/per_language/eus/eus_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Occitan | `oc-1k` | https://downloads.tatoeba.org/exports/per_language/oci/oci_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Icelandic | `is-1k` | https://downloads.tatoeba.org/exports/per_language/isl/isl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Icelandic | none since 2026-11-02 (the export votes names out of `is-1k`, ranked by wordfreq) | https://downloads.tatoeba.org/exports/per_language/isl/isl_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Norwegian Nynorsk | `nn-1k` | https://downloads.tatoeba.org/exports/per_language/nno/nno_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Azerbaijani | `az-1k` | https://downloads.tatoeba.org/exports/per_language/aze/aze_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Malay | `ms-1k` | https://downloads.tatoeba.org/exports/per_language/zsm/zsm_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Malay | none since 2026-11-02 (the export votes names out of `ms-1k`, ranked by wordfreq) | https://downloads.tatoeba.org/exports/per_language/zsm/zsm_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Swahili | `sw-1k` | https://downloads.tatoeba.org/exports/per_language/swh/swh_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Esperanto | `eo-1k`, `eo-5k` | https://downloads.tatoeba.org/exports/per_language/epo/epo_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Latin | `la-1k`, `la-5k` | https://downloads.tatoeba.org/exports/per_language/lat/lat_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Bulgarian | `bg-1k` | https://downloads.tatoeba.org/exports/per_language/bul/bul_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Serbian | `sr-1k` | https://downloads.tatoeba.org/exports/per_language/srp/srp_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
-| Macedonian | `mk-1k`, `mk-5k` | https://downloads.tatoeba.org/exports/per_language/mkd/mkd_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
+| Macedonian | `mk-1k` (`mk-5k` is ranked by wordfreq since 2026-11-02) | https://downloads.tatoeba.org/exports/per_language/mkd/mkd_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Belarusian | `be-1k` | https://downloads.tatoeba.org/exports/per_language/bel/bel_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 | Greek | `el-1k` | https://downloads.tatoeba.org/exports/per_language/ell/ell_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-01 |
 
@@ -108,6 +108,44 @@ Rebuilt on 2026-11-02 from the Tatoeba weekly export of 2026-10-31 by the same b
 | Vietnamese | `vi-1k` | https://downloads.tatoeba.org/exports/per_language/vie/vie_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
 | Lithuanian | `lt-1k`, `lt-5k` | https://downloads.tatoeba.org/exports/per_language/lit/lit_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
 | Ukrainian | `uk-1k`, `uk-5k` | https://downloads.tatoeba.org/exports/per_language/ukr/ukr_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+
+### English (rebuilt 2026-11-02)
+
+The English lists are made by the same build as the other languages (`scripts/build-lang-lists.mjs`, the ENGLISH entry), and keep only words the en_US Hunspell dictionary accepts in lower case (dictionary-en 4.0.0, from SCOWL, MIT and BSD licences; used as a filter at build time, not shipped).
+
+| Lists | Source | Licence | Retrieved |
+|---|---|---|---|
+| `en-1k`, `en-5k`, `en-10k` | Tatoeba weekly export of 2026-10-31: https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2 | CC BY 2.0 FR | 2026-11-02 |
+| `en-20k`, `en-50k` | wordfreq 3.1.1, language "en": https://github.com/rspeer/wordfreq | CC BY-SA 4.0 | 2026-11-02 |
+
+### ShareAlike sources (allowed for word data since 2026-11-02)
+
+The owner allowed CC BY-SA word data, with credit, on 2026-11-02. NonCommercial, NoDerivatives and GPL-family licences stay refused, and the rule is for word data only, never code. A list made from a CC BY-SA source is a changed work under CC BY-SA 4.0 itself: its JSON file in `src/data/words/` (published at `/data/words/<id>.json`) carries the licence, the deed, the source and its authors beside the words (`lib/word-sources.js`, `listFile`), its page and `/license/` credit the source, and no other list or code is made from it. `scripts/check-word-lists.mjs` (section C3) checks the files.
+
+- **wordfreq** 3.1.1 by Robyn Speer (https://github.com/rspeer/wordfreq). Its README, "License": "it includes data files that may be redistributed under a Creative Commons Attribution-ShareAlike 4.0 license". It asks that the SUBTLEX authors (Marc Brysbaert et al.) be credited and that it remain clear SUBTLEX is freely available data, that Google Books Ngram be acknowledged with a link to http://books.google.com/ngrams, and says the OpenSubtitles data "may be used with attribution to OpenSubtitles". The list pages and `/license/` say all of that. Read through Python at build time (`WORDFREQ_PYTHON`).
+- **FrequencyWords** by Hermit Dave (https://github.com/hermitdave/FrequencyWords), pinned to commit 525f9b560de45753a5ea01069454e72e9aa541c6. Its README: "MIT License for code. CC-by-sa-4.0 for content." The counts come from the OPUS OpenSubtitles 2018 corpus, from OpenSubtitles.org, which is credited too.
+- **Wikipedia**, "Commonly misspelled English words" (https://en.wikipedia.org/wiki/Commonly_misspelled_English_words), CC BY-SA 4.0: most of the words in `misspellings` are in it (108 of 142 when checked on 2026-11-02). The list is credited to Wikipedia's contributors and shared under CC BY-SA 4.0.
+
+| Language | List | Source | Licence | Retrieved |
+|---|---|---|---|---|
+| Norwegian Bokmål | `no-1k` | wordfreq 3.1.1, language "nb": https://github.com/rspeer/wordfreq | CC BY-SA 4.0 | 2026-11-02 |
+| Latvian | `lv-1k` | wordfreq 3.1.1, language "lv" (same URL) | CC BY-SA 4.0 | 2026-11-02 |
+| Catalan | `ca-1k` | wordfreq 3.1.1, language "ca" (same URL) | CC BY-SA 4.0 | 2026-11-02 |
+| Icelandic | `is-1k` | wordfreq 3.1.1, language "is" (same URL) | CC BY-SA 4.0 | 2026-11-02 |
+| Malay | `ms-1k` | wordfreq 3.1.1, language "ms" (same URL) | CC BY-SA 4.0 | 2026-11-02 |
+| Czech | `cs-5k` | wordfreq 3.1.1, language "cs" (same URL) | CC BY-SA 4.0 | 2026-11-02 |
+| Macedonian | `mk-5k` | wordfreq 3.1.1, language "mk" (same URL) | CC BY-SA 4.0 | 2026-11-02 |
+| Estonian | `et-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/et/et_50k.txt | CC BY-SA 4.0 | 2026-11-02 |
+| Croatian | `hr-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/hr/hr_50k.txt | CC BY-SA 4.0 | 2026-11-02 |
+| Basque | `eu-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/eu/eu_50k.txt | CC BY-SA 4.0 | 2026-11-02 |
+| Galician | `gl-1k` | https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/gl/gl_50k.txt | CC BY-SA 4.0 | 2026-11-02 |
+| English | `misspellings` | https://en.wikipedia.org/wiki/Commonly_misspelled_English_words | CC BY-SA 4.0 | 2026-11-02 |
+
+These languages' Tatoeba exports, listed above, are still read: Tatoeba's capitals vote the names out of the published lists.
+
+### Lists held back (2026-11-02)
+
+`nn-1k`, `az-1k`, `sw-1k`, `be-1k`, `la-5k` and `tl-5k` have no source that passes the bar in notes/wordlist-sources.md: Tatoeba is too small for them, wordfreq and FrequencyWords do not cover Nynorsk, Azerbaijani, Swahili, Belarusian or Latin, and wordfreq's Filipino is too mixed with English. Their files stay in `src/data/words/` (from Tatoeba, as recorded above) but are not published or offered on the site.
 
 ## Colour themes
 

@@ -37,7 +37,12 @@ const chk = (ok, name, extra = "") => {
 };
 const few = (arr, n = 6) => arr.slice(0, n).join(", ") + (arr.length > n ? ` … (+${arr.length - n})` : "");
 
-const wordlists = (await import("../src/_data/wordlists.js")).default;
+/* Every list, shown or held back (lib/wordlist-registry.js); the site's
+   own data file (src/_data/wordlists.js) holds only the shown ones. */
+const REGISTRY = await import("../lib/wordlist-registry.js");
+const wordlists = REGISTRY.ALL_LISTS;
+const SHOWN = (await import("../src/_data/wordlists.js")).default;
+const { isShareAlike } = await import("../lib/word-sources.js");
 const LANGUAGES = (await import("../src/_data/languages.js")).default;
 const { validate } = await import("../lib/og/validate.js");
 const FONTS = await import("../src/assets/js/engine/typing-fonts.js");
@@ -121,9 +126,11 @@ for (const l of LANGUAGES) {
     const edge = reg.words.filter((w) => /^['-]|['-]$/.test(w));
     if (edge.length) problems.push(`${id} words starting or ending in a mark: ${few(edge, 3)}`);
   }
-  // The 1k is the head of the 5k, so the two never disagree on rank.
+  // The 1k is the head of the 5k when both come from one source, so the
+  // two never disagree on rank. Since 2026-11-02 a 5k may come from
+  // another source than its 1k (sources in languages.js).
   const k1 = byId.get(`${l.code}-1k`), k5 = byId.get(`${l.code}-5k`);
-  if (k1 && k5 && k1.words.some((w, i) => k5.words[i] !== w)) problems.push("1k is not the first 1,000 of the 5k");
+  if (k1 && k5 && k1.source === k5.source && k1.words.some((w, i) => k5.words[i] !== w)) problems.push("1k is not the first 1,000 of the 5k");
   chk(problems.length === 0, `${l.name} (${l.code}): ${(l.lists || []).join(", ")}`, problems.join("; "));
 }
 
@@ -155,21 +162,45 @@ console.log("\n## B2. Typing fonts know every language's script");
 
 console.log("\n## C. Provenance: a source and an allowed licence, recorded");
 chk(/^## Word lists/m.test(NOTICES), "THIRD-PARTY-NOTICES.md has a Word lists section");
-for (const l of LANGUAGES) {
-  const s = l.source || {};
+/* Each list's own source: a language's Tatoeba export, or the published
+   list named for that id in `sources` (wordfreq, FrequencyWords, CC BY-SA
+   4.0, allowed since 2026-11-02), and the English lists and the
+   misspellings, which carry theirs in the registry. */
+const DEEDS = { "CC BY 2.0 FR": "https://creativecommons.org/licenses/by/2.0/fr/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/" };
+const HOMES = { tatoeba: "https://tatoeba.org", wordfreq: "https://github.com/rspeer/wordfreq", frequencywords: "https://github.com/hermitdave/FrequencyWords", wikipedia: "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" };
+const sourced = wordlists.filter((w) => w.source);
+for (const id of ["en-1k", "en-5k", "en-10k", "en-20k", "en-50k", "misspellings"]) {
+  chk(sourced.some((w) => w.id === id), `${id} names its source`);
+}
+for (const w of sourced) {
+  const s = w.source;
   const problems = [];
   if (!/^https:\/\//.test(s.url || "")) problems.push("no source URL");
   if (!LICENCE_OK.test(s.licence || "") || LICENCE_BAD.test(s.licence || "")) problems.push(`licence "${s.licence}" is not on the allowed list`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.retrieved || "")) problems.push("no retrieval date");
   if (s.url && !NOTICES.includes(s.url)) problems.push("source URL not in THIRD-PARTY-NOTICES.md");
-  if (!NOTICES.includes(`${l.code}-1k`)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
-  /* CC BY wants the credit where the work is offered, and the repo is
-     private: the list pages print these three fields (2026-10-06
-     licence review), so they must be there. */
-  if (!/^https:\/\/creativecommons\.org\/licenses\/by\/2\.0\/fr\/?$/.test(s.licenceTextUrl || "")) problems.push("no link to the CC BY 2.0 FR deed");
-  if (s.homeUrl !== "https://tatoeba.org") problems.push("no link to tatoeba.org");
-  if (!/contributors of Tatoeba/.test(s.attribution || "")) problems.push("no attribution line");
-  chk(problems.length === 0, `${l.name}: ${s.licence || "?"}`, problems.join("; "));
+  if (!NOTICES.includes(`\`${w.id}\``)) problems.push("list id not in THIRD-PARTY-NOTICES.md");
+  /* The licence asks for the credit where the work is offered, and the
+     repo is private: the list pages print these fields, so they must be
+     there (2026-10-06 licence review). */
+  if (!DEEDS[s.licence] || s.licenceTextUrl !== DEEDS[s.licence]) problems.push("no link to the licence deed");
+  if (!HOMES[s.type] || s.homeUrl !== HOMES[s.type]) problems.push(`no link to the source's home (${s.type})`);
+  if (!s.attribution) problems.push("no attribution line");
+  chk(problems.length === 0, `${w.id}: ${s.licence || "?"} (${s.type || "?"})`, problems.join("; "));
+}
+
+console.log("\n## C3. A ShareAlike list carries its licence in its own file");
+{
+  const shapes = [];
+  for (const w of wordlists) {
+    const json = JSON.parse(readFileSync(join("src/data/words", `${w.id}.json`), "utf8"));
+    const sa = isShareAlike(w.source);
+    if (sa && (Array.isArray(json) || json.licence !== w.source.licence || json.licenceUrl !== w.source.licenceTextUrl || !json.attribution || !Array.isArray(json.words))) shapes.push(`${w.id} lacks its licence`);
+    if (!sa && !Array.isArray(json)) shapes.push(`${w.id} is not a plain array`);
+  }
+  chk(shapes.length === 0, "every CC BY-SA list's JSON names its licence, deed and authors; every other list is a plain array", few(shapes));
+  const saIds = wordlists.filter((w) => isShareAlike(w.source)).map((w) => w.id);
+  chk(saIds.length > 0 && !saIds.includes("en-1k"), "English 1k, which the first paint and ranked boards draw on, is not under ShareAlike", few(saIds));
 }
 chk(NOTICES.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "THIRD-PARTY-NOTICES.md links the licence deed");
 /* The places a visitor can actually see, since this repository is
@@ -188,6 +219,11 @@ const creditLine = (SHELL.match(/<p id="tt-list-credit"[\s\S]*?<\/p>/) || [""])[
 chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
   && /function syncListCredit/.test(src("src/assets/js/pages/practice-boot.js")),
   "the practice page carries the credit line, and the picker marks the lists that need it");
+chk(["wordfreq", "frequencywords", "wikipedia"].every((k) => creditLine.includes(`data-credit-kind="${k}"`)) && creditLine.includes("https://creativecommons.org/licenses/by-sa/4.0/")
+  && /data-credit-kind=/.test(SHELL.replace(creditLine, "")),
+  "and it has a CC BY-SA line for each ShareAlike source, chosen by the option's data-credit-kind");
+chk(["https://github.com/rspeer/wordfreq", "https://github.com/hermitdave/FrequencyWords", "https://en.wikipedia.org/wiki/Commonly_misspelled_English_words", "https://creativecommons.org/licenses/by-sa/4.0/", "SUBTLEX"].every((u) => LIC.includes(u)),
+  "/license/ credits wordfreq (with SUBTLEX), FrequencyWords and Wikipedia under CC BY-SA 4.0");
 chk(/tatoeba/i.test(src("src/humans.txt")) && !/Content is public domain\./.test(src("src/humans.txt")), "/humans.txt credits Tatoeba and no longer calls all content public domain");
 const relLicence = ["src/wordlists.njk", "src/wordlist-detail.njk", "src/_includes/partials/practice/typing-shell.njk"].filter((p) => /rel="[^"]*license/.test(src(p)));
 chk(relLicence.length === 0, "no deed link is rel=license (the licence covers Tatoeba's sentences, not our pages)", few(relLicence));
@@ -226,6 +262,48 @@ const rejected = wordlists.filter((l) => {
 chk(rejected.length === 0, "lib/og/validate.js keeps the lang of every registered list", few(rejected));
 const bogus = validate(new URLSearchParams({ v: "1", mode: "time", lang: "xx-1k", wpm: "60", acc: "97" }));
 chk(!bogus || !bogus.lang, "and still drops an id that is not registered (the check can fail)");
+
+console.log("\n## H. Lists held back stay off the site, and the people who used them are told");
+{
+  /* A list with no source that passes the bar (notes/wordlist-sources.md)
+     is `hidden` in languages.js or the registry: its file is kept, but no
+     picker, page, search, sitemap, count or data export shows it, and a
+     saved setting that names it falls back to English 1k with a note. */
+  const hidden = wordlists.filter((w) => w.hidden).map((w) => w.id);
+  const fromTable = LANGUAGES.flatMap((l) => l.hidden || []);
+  chk(hidden.length > 0 && fromTable.every((id) => hidden.includes(id)), "every list languages.js holds back is hidden in the registry", few(hidden));
+  chk(hidden.every((id) => existsSync(join("src/data/words", `${id}.json`))), "and its file is kept in src/data/words/");
+  chk(hidden.every((id) => !SHOWN.some((w) => w.id === id)), "and it is not among the lists the site offers (src/_data/wordlists.js)");
+  const cfg = src("eleventy.config.js");
+  chk(/HIDDEN_LISTS/.test(cfg) && /rmSync\(path\.join\(dest, "words"/.test(cfg), "the build does not publish a hidden list's file");
+  const boot = src("src/assets/js/pages/practice-boot.js");
+  chk(/tt-held-back-lists/.test(SHELL) && /wordlistsHidden/.test(SHELL) && /HELD_BACK/.test(boot) && /state\.language = "en-1k"/.test(boot) && /tt:held-back-noted/.test(boot)
+    && /Your history and personal bests are kept/.test(boot),
+    "a saved setting or address naming one gets English 1k and a one-time note that history and bests are kept");
+  chk(/wordlistsHidden/.test(src("src/stats.njk")), "the stats page can still name a best set on one");
+  chk(/setLang\.value = "en-1k"/.test(src("src/assets/js/pages/settings-boot.js")), "Settings shows English 1k for a profile that still names one");
+  const counts = ["src/guide.md", "src/about.md", "src/license.md"].filter((p) => /\blanguages\.length|in languages %/.test(src(p)));
+  chk(counts.length === 0, "no page counts or lists the languages from languages.js, which includes held-back lists", few(counts));
+  /* The built site, when there is one (npm run build): nothing of a
+     hidden list is published. */
+  if (existsSync("_site/wordlists/index.html")) {
+    const site = (p) => (existsSync(join("_site", p)) ? readFileSync(join("_site", p), "utf8") : "");
+    const leaks = [];
+    for (const id of hidden) {
+      if (existsSync(join("_site/data/words", `${id}.json`))) leaks.push(`${id}: data file`);
+      if (existsSync(join("_site/wordlists", id))) leaks.push(`${id}: page`);
+      if (site("wordlists/index.html").includes(`/wordlists/${id}/`)) leaks.push(`${id}: /wordlists/`);
+      if (site("sitemap.xml").includes(`/wordlists/${id}/`)) leaks.push(`${id}: sitemap.xml`);
+      if (site("sitemap/index.html").includes(`/wordlists/${id}/`)) leaks.push(`${id}: /sitemap/`);
+      if (site("practice/index.html").includes(`<option value="${id}"`)) leaks.push(`${id}: practice picker`);
+      if (site("settings/index.html").includes(`<option value="${id}"`)) leaks.push(`${id}: settings picker`);
+    }
+    for (const f of ["search-pages.json", "search-index.json"]) if (hidden.some((id) => site(f).includes(`/wordlists/${id}/`))) leaks.push(f);
+    chk(leaks.length === 0, "the built site publishes no page, file, picker entry, sitemap or search entry for a hidden list", few(leaks));
+  } else {
+    console.log("  SKIP  the built-site checks (no _site; run npm run build first)");
+  }
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

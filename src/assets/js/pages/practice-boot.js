@@ -554,6 +554,28 @@ const state = {
    paint draws it (writeFirstTest). An old ?mode=tape address is a timed
    test on tape, and ?mode=tape-zen is zen on tape, for as long as the
    page is open; the runs are recorded as what they are, time and zen. */
+/* A word list held back until it has a source that passes the bar
+   (notes/wordlist-sources.md, lib/wordlist-registry.js): its file is not
+   published, so a saved setting or an address that still names it gets
+   English 1k instead. The profile's choice moves to English 1k, and a
+   note says so once per list; history and personal bests set on the old
+   list are kept. The names come from typing-shell.njk. */
+const HELD_BACK = (() => {
+  try { return JSON.parse(document.getElementById("tt-held-back-lists").textContent || "{}"); } catch { return {}; }
+})();
+const HELD_BACK_NOTED = "tt:held-back-noted";
+if (Object.prototype.hasOwnProperty.call(HELD_BACK, state.language)) {
+  const was = state.language;
+  state.language = "en-1k";
+  if (settings.language === was) updateActive((p) => { p.settings = p.settings || {}; p.settings.language = "en-1k"; return p; });
+  let noted = [];
+  try { noted = JSON.parse(localStorage.getItem(HELD_BACK_NOTED) || "[]"); } catch {}
+  if (!Array.isArray(noted)) noted = [];
+  if (!noted.includes(was)) {
+    setTimeout(() => toast(`${HELD_BACK[was]} is held back until it has a better source, so this test uses English 1k. Your history and personal bests are kept.`), 0);
+    try { localStorage.setItem(HELD_BACK_NOTED, JSON.stringify([...noted, was])); } catch {}
+  }
+}
 const TAPE_MODES = new Set(["time", "words", "zen", "adaptive", "quote", "lesson", "drill", "book", "custom", "idiom", "poem", "parable"]);
 let tapeFromUrl = startMode === "tape" || startMode === "tape-zen";
 if (state.mode === "tape") state.mode = "time";
@@ -632,7 +654,10 @@ async function loadWordlist(id) {
   if (wordlistCache[id]) return wordlistCache[id];
   const res = await fetch(`/data/words/${id}.json`, { cache: "default" });
   if (!res.ok) throw new Error(`Failed to load wordlist ${id}`);
-  const list = await res.json();
+  // A list under ShareAlike carries its licence beside the words:
+  // { licence, ..., words } (lib/word-sources.js).
+  const json = await res.json();
+  const list = Array.isArray(json) ? json : (json && Array.isArray(json.words) ? json.words : []);
   wordlistCache[id] = list;
   return list;
 }
@@ -3690,6 +3715,8 @@ function syncListCredit(sel) {
   const href = opt && opt.dataset.credit;
   const on = WORD_STREAM_MODES.has(state.mode) && !!href;
   credit.hidden = !on;
+  const kind = (opt && opt.dataset.creditKind) || "tatoeba";
+  credit.querySelectorAll("[data-credit-kind]").forEach((el) => { el.hidden = el.dataset.creditKind !== kind; });
   const more = document.getElementById("tt-list-credit-more");
   if (on && more) more.setAttribute("href", href);
 }

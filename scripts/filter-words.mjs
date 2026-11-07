@@ -2,7 +2,7 @@
 /* Take the words the site never shows (src/assets/js/engine/wordfilter.js
    and wordfilter-langs.js) out of the word lists in src/data/words/.
 
-   The builders filter too (build-word-lists.mjs, build-lang-lists.mjs),
+   The builder filters too (build-lang-lists.mjs, English included),
    so a list rebuilt from its corpus comes out clean and full length. This
    script is for the lists as they stand, when the corpus is not at hand
    or a word has just been added to the filter:
@@ -35,7 +35,15 @@ const WRITE = process.argv.includes("--write");
 export const UNFILTERED = new Set(["latin-phrases"]);
 
 const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
-const read = (id) => JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
+/* A list under ShareAlike is { licence, ..., words } (lib/word-sources.js):
+   only the words are filtered, and the licence is written back with them. */
+const raw = new Map();
+const read = (id) => {
+  const json = JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
+  raw.set(id, json);
+  return Array.isArray(json) ? json : json.words;
+};
+const shaped = (id, words) => { const json = raw.get(id); return Array.isArray(json) ? words : { ...json, words }; };
 const ids = readdirSync(DIR).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
 
 /* Families: lists named <code>-<size> share a ranking (en-5k ... en-50k). */
@@ -71,7 +79,7 @@ for (const [key, members] of families) {
     const lost = before.length - after.length;
     changes.push({ id, removed, lost, refilled: after.length === before.length });
     if (WRITE) {
-      writeFileSync(join(DIR, `${id}.json`), JSON.stringify(after));
+      writeFileSync(join(DIR, `${id}.json`), JSON.stringify(shaped(id, after)));
       if (lost) manifest[id] = (manifest[id] || 0) + lost;
     }
   }
