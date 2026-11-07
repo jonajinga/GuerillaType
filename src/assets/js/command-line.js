@@ -155,7 +155,7 @@ function request(change) {
    choices; `needsValue` keeps a choice out of a search that names only
    its setting ("font" lists the setting once, not twenty-nine fonts). */
 let entries = [];
-let scopes = [];       // [{ names: [full, short], id }] for listing choices
+let scopes = [];       // [{ id, names: [full name, nicknames...] }] for listing choices
 let loading = null;
 let ready = false;
 
@@ -578,19 +578,17 @@ function phraseScore(e, q, exactOnly = false) {
    the custom fields' limits, when the bar has no such button. */
 function numberTests(q) {
   if (!bar) return [];
-  const out = [];
+  const m = /^(time|words?)?\s*(\d{1,4})\s*(s|secs?|seconds?|words?)?$/.exec(q);
+  if (!m) return [];
+  const n = Number(m[2]);
+  const said = m[1] || m[3] || "";
+  const time = !/^w/.test(said);
+  const wordsToo = !said || /^w/.test(said);
   const lim = bar.limits || {};
-  const t = /^(?:time\s+)?(\d{1,4})(?:\s*(?:s|sec|secs|second|seconds))?$/.exec(q);
-  const w = /^(?:words?\s+)?(\d{1,4})(?:\s*words?)?$/.exec(q);
-  const within = (n, [a, b] = [1, 9999]) => n >= a && n <= b;
-  if (t && !/words?/.test(q)) {
-    const n = Number(t[1]);
-    if (!(bar.durations || []).includes(n) && within(n, lim.duration)) out.push({ c: { mode: "time", duration: n }, score: 190 });
-  }
-  if (w && !/^time|s$|sec|second/.test(q)) {
-    const n = Number(w[1]);
-    if (!(bar.words || []).includes(n) && within(n, lim.words)) out.push({ c: { mode: "words", words: n }, score: /word/.test(q) ? 300 : 150 });
-  }
+  const within = ([a, b] = [1, 9999]) => n >= a && n <= b;
+  const out = [];
+  if (time && !(bar.durations || []).includes(n) && within(lim.duration)) out.push({ c: { mode: "time", duration: n }, score: said ? 300 : 190 });
+  if (wordsToo && !(bar.words || []).includes(n) && within(lim.words)) out.push({ c: { mode: "words", words: n }, score: said ? 300 : 150 });
   return out.map(({ c, score }) => ({
     id: `test:${c.mode}:${c.duration || c.words}`, score,
     title: testTitle(c), sub: "Test", act: () => startTest(c),

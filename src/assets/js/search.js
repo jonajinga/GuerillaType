@@ -285,7 +285,8 @@ function build() {
   el.addEventListener("click", (e) => { if (e.target === el) el.close(); });
   el.addEventListener("close", () => {
     /* Opened again before this close was told (a command picked with
-       Enter, then Ctrl+K at once): the new search stays. */
+       Enter, then Ctrl+K at once): the new search stays. openSearch has
+       emptied the field for it already. */
     if (el.open) return;
     input.value = "";
     render();
@@ -451,6 +452,9 @@ function goTo(url) {
 window.openSearch = function () {
   const el = build();
   if (!el.open) {
+    /* Each opening starts empty, even when the last close has not
+       been told yet (its handler empties the field too). */
+    if (input.value) { input.value = ""; render(); }
     el.showModal();
     fitToViewport();
   }

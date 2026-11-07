@@ -179,6 +179,7 @@ console.log("\nB. queries");
     ["mirror", "Turn on modifier: Mirrored"],
     ["shortcuts", "Show the keyboard shortcuts"],
     ["45", "Start a 45-second test"],
+    ["45 words", "Start a 45-word test"],
   ];
   for (const [q, want] of CASES) {
     const r = await query(p, q);
