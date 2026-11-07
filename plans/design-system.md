@@ -93,7 +93,7 @@ You wrote on 7 November 2026: "I think the text/UI text can be better aligned on
 **One column per page.** A page is one column, at most `--max-width` (1120 px) wide, with `--gutter` inside each side. The column's edges are the content box of `.site-main`.
 
 - The header and the footer span the window, but their contents keep to the column's edges (`--frame-pad`): the mark starts where the page starts, and the header's last icon ends where the page ends.
-- A page that is one list, one form or one feed (the library's lists, contact, search, announcements) narrows its column to `--col-list` (48rem). Its head, and the hairline under the head, narrow with it, so the hairline ends where the list ends.
+- A page that is one list, one form or one feed (the library's lists of books, stories, poems, parables, quotes and idioms; contact; search; announcements) narrows its column to `--col-list` (48rem). Its head, and the hairline under the head, narrow with it, so the hairline ends where the list ends.
 - No wrapper inside the column adds a second gutter.
 
 **One left edge.** Within the column, everything starts on its left edge: ways back, headings, prompts, captions, labels, and the first letter of the text you type. Two kinds of thing need a word on what "starts" means:

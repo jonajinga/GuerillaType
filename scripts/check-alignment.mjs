@@ -207,7 +207,7 @@ const PAGES = [
   { name: "practice-hide-ui", url: "/practice/", practice: true, prefs: { hideUI: true }, checks: practice([], { bar: false }) },
 
   /* The library's lists: a narrow column, its head as wide. */
-  ...["library", "poetry", "parables", "quotes", "idioms"].map((n) => ({
+  ...["library", "stories", "poetry", "parables", "quotes", "idioms"].map((n) => ({
     name: n, url: `/${n}/`,
     checks: () => [
       { side: "left", items: [["the head", ".page__head", "box"], ["the tools", ".lib-tools", "box"], ["the count", ".lib-summary__count", "text"]] },

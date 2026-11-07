@@ -14,7 +14,7 @@
    --col-list, and its head and the head's hairline narrow with it, so
    the hairline ends where the column ends. The page's own partial
    gives its content the same width. */
-body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-page="quotes"],[data-page="idioms"],[data-page="contact"],[data-page="search"]){--page-col:var(--col-list)}
+body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-page="quotes"],[data-page="idioms"],[data-page="stories"],[data-page="contact"],[data-page="search"]){--page-col:var(--col-list)}
 .page__head{max-width:var(--page-col, none);margin-inline:auto}
 /* Widths above the fold are in em, not ch. A ch is the width of the
    digit zero in whatever font is drawing, and the size-matched stand-in
