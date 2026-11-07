@@ -215,6 +215,11 @@
 .results__details .results__words-chart{height:auto;max-width:640px;margin:0 0 var(--space-3)}
 .results__details .results__words-chart svg{height:auto}
 .results__details .results__xp{margin:0}
+/* Where the text came from (practice-boot.js, sourceCreditLines): the
+   word list's credit, quiet, in Details rather than under the text. */
+.results__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.results__credit + .results__credit{margin-top:var(--space-2)}
+.results__credit a{color:inherit}
 
 /* Tags for the run (marks-ui.js), laid out as a row of Details. */
 .results__row--tags:empty{display:none}

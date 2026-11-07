@@ -17,8 +17,10 @@
    drives real key presses and checks both directions: with emulation on
    the physical key decides, with it off the OS-reported character
    decides, and a Ctrl chord is never swallowed. It also completes a
-   Spanish run that contains an accented word, and draws the stats
-   heatmap for an ISO layout and a Cyrillic one.
+   Spanish run that contains an accented word, checks that a word
+   list's source credit is on the results card and never on the typing
+   surface, and draws the stats heatmap for an ISO layout and a
+   Cyrillic one.
 
    Playwright presses keys as a US keyboard would report them
    (keyboard.press("KeyS") sends key "s", code "KeyS"), which is exactly
@@ -206,6 +208,44 @@ const openRun = async (query) => {
   return surfaceText();
 };
 const done = () => page.waitForFunction(() => document.getElementById("tt-stage").dataset.state === "done", null, { timeout: 15000 }).then(() => true, () => false);
+/* Text on the practice page, outside the results card, that would be a
+   source credit: the old line's element, or any visible words naming a
+   list's source or its licence. innerText skips what is hidden. */
+const surfaceCredit = () => page.evaluate(() => {
+  const root = document.querySelector(".practice-page") || document.body;
+  const res = document.getElementById("tt-results");
+  const shown = res && !res.hidden;
+  if (res) res.hidden = true;
+  const text = root.innerText;
+  if (res) res.hidden = !shown;
+  const hit = (text.match(/[^\n]*(Tatoeba|wordfreq|FrequencyWords|CC BY|licensed)[^\n]*/) || [""])[0];
+  return { quiet: !document.getElementById("tt-list-credit") && !hit, hit };
+});
+/* The Source row in the results card's Details, once the card is armed. */
+const cardCredit = async () => {
+  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
+  return page.evaluate(() => {
+    const row = document.getElementById("results-source-row");
+    if (!row) return null;
+    const more = row.querySelector("a[data-credit-more]");
+    return { text: row.textContent.replace(/\s+/g, " ").trim(), more: more ? more.getAttribute("href") : "",
+      inDetails: !!row.closest("#tt-results details.results__details"),
+      deed: !!row.querySelector('a[href="https://creativecommons.org/licenses/by/2.0/fr/"]:not([rel~="license"])'),
+      sa: !!row.querySelector('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]:not([rel~="license"])') };
+  });
+};
+/* Types the text as a US QWERTY keyboard would; a character it has no
+   key for arrives as composed text, after input-capture.js's 50 ms
+   double-fire guard. */
+const typeAll = async (text) => {
+  for (const ch of text) {
+    let stroke = null;
+    try { stroke = /[\x00-\x7F]/.test(ch) ? strokeFor(ch, "qwerty") : null; } catch {}
+    if (stroke) { await page.keyboard.press(stroke); continue; }
+    await page.waitForTimeout(70);
+    await page.keyboard.insertText(ch);
+  }
+};
 /* The physical key (and Shift) that produces `ch` on a layout. */
 const strokeFor = (ch, layout) => {
   if (ch === " ") return "Space";
@@ -306,6 +346,7 @@ try {
     accented = (text.split(" ").find((w) => /[^\x00-\x7F]/.test(w))) || "";
   }
   chk(!!accented, "a Spanish (es-1k) run puts an accented word on the surface", accented);
+  const esSurface = await surfaceCredit();
   /* ASCII goes in as key presses. An accented letter cannot: this
      browser's keyboard is a US one and has no such key. It arrives the
      way a composing keyboard delivers it, as inserted text, after the
@@ -320,35 +361,32 @@ try {
   const picker = await page.$eval("#tt-wordlist", (s) => ({ n: s.options.length, groups: s.querySelectorAll("optgroup").length, value: s.value, hidden: s.closest("label").hidden }));
   chk(picker.n === WORDLIST_COUNT && picker.n > 60 && picker.groups === 4 && picker.value === "es-1k" && !picker.hidden,
     `the toolbar word-list picker lists all ${WORDLIST_COUNT} registered lists in four groups and shows the current one`, JSON.stringify(picker));
-  /* The Tatoeba credit is on the page where the list is typed, visibly
-     (CC BY 2.0 FR asks for it where the work is used), points at the
-     list's own page, and is absent for a list that needs none. */
-  const creditOf = () => page.evaluate(() => {
-    const p = document.getElementById("tt-list-credit");
-    if (!p) return null;
-    const r = p.getBoundingClientRect();
-    // Only the line for this list's kind of source is visible (data-credit-kind).
-    const seen = [...p.querySelectorAll("[data-credit-kind]")].filter((x) => !x.hidden).map((x) => x.textContent).join(" ");
-    return { shown: !p.hidden && r.height > 0 && r.width > 0, text: seen, more: (document.getElementById("tt-list-credit-more") || {}).getAttribute?.("href") || "",
-      deed: !!p.querySelector('[data-credit-kind]:not([hidden]) a[href="https://creativecommons.org/licenses/by/2.0/fr/"]:not([rel~="license"])'),
-      sa: !!p.querySelector('[data-credit-kind]:not([hidden]) a[href="https://creativecommons.org/licenses/by-sa/4.0/"]:not([rel~="license"])') };
-  });
-  const esCredit = await creditOf();
-  /* Since 2026-11-02 English 1k is counted from Tatoeba too, English 20k
-     is ranked by wordfreq (CC BY-SA 4.0), and the code lists need no
-     credit. */
-  await openRun("mode=words&words=10&lang=en-1k");
-  const enCredit = await creditOf();
-  await openRun("mode=words&words=10&lang=en-20k");
-  const en20Credit = await creditOf();
-  await openRun("mode=words&words=10&lang=code-js");
-  const codeCredit = await creditOf();
-  chk(!!esCredit && esCredit.shown && /Tatoeba/.test(esCredit.text) && esCredit.deed && esCredit.more === "/wordlists/es-1k/"
-    && enCredit && enCredit.shown && /Tatoeba/.test(enCredit.text) && enCredit.more === "/wordlists/en-1k/"
-    && en20Credit && en20Credit.shown && /wordfreq/.test(en20Credit.text) && en20Credit.sa && !/Tatoeba/.test(en20Credit.text)
-    && codeCredit && !codeCredit.shown,
-    "practice credits each list's source (Tatoeba with its CC BY 2.0 FR deed for Spanish and English 1k, wordfreq with CC BY-SA 4.0 for English 20k, linking the list page), and nothing for a code list",
-    JSON.stringify({ es: esCredit && { ...esCredit, text: undefined }, en: enCredit && enCredit.shown, en20: en20Credit && { shown: en20Credit.shown, sa: en20Credit.sa }, code: codeCredit && codeCredit.shown }));
+  /* A list's credit (the owner's request of 7 November 2026): nothing
+     about the source shows on the page while its words are typed, and
+     the results card's Details names it, with the licence deed, and
+     links the list's own page (notes/credit-placement.md). A code list
+     needs no credit and gets none. */
+  const esCard = await cardCredit();
+  const runFor = async (lang) => {
+    const words = await openRun(`mode=words&words=10&lang=${lang}`);
+    const surface = await surfaceCredit();
+    await typeAll(words);
+    const finished = await done();
+    return { surface, finished, card: await cardCredit() };
+  };
+  const en = await runFor("en-1k");
+  const en20 = await runFor("en-20k");
+  const code = await runFor("code-js");
+  const surfaces = { es: esSurface, en: en.surface, en20: en20.surface, code: code.surface };
+  chk(Object.values(surfaces).every((v) => v && v.quiet),
+    "no credit shows on the practice page while a list's words are typed (Spanish 1k, English 1k and 20k, a code list)", JSON.stringify(surfaces));
+  chk(en.finished && en20.finished && code.finished, "the English 1k, English 20k and code runs complete");
+  chk(!!esCard && /Tatoeba/.test(esCard.text) && esCard.deed && esCard.more === "/wordlists/es-1k/" && esCard.inDetails
+    && en.card && /Tatoeba/.test(en.card.text) && en.card.deed && en.card.more === "/wordlists/en-1k/"
+    && en20.card && /wordfreq/.test(en20.card.text) && en20.card.sa && !/Tatoeba/.test(en20.card.text) && en20.card.more === "/wordlists/en-20k/"
+    && code.card === null,
+    "the card's Details credits each list's source (Tatoeba with its CC BY 2.0 FR deed for Spanish and English 1k, wordfreq with CC BY-SA 4.0 for English 20k, linking the list page), and nothing for a code list",
+    JSON.stringify({ es: esCard, en: en.card, en20: en20.card, code: code.card }).slice(0, 600));
 
   // C5. The heatmap draws for an ISO layout and for Russian.
   for (const [id, caps, probeCh] of [["qwertz", 48, "ü"], ["russian", 47, "ж"]]) {
@@ -360,6 +398,8 @@ try {
   }
   const settingsOpts = await (async () => {
     await page.goto(`${BASE}/settings/`);
+    // Settings wires its controls after load; the count is filled last.
+    await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
     return page.$eval("#set-layout", (s) => ({ n: s.options.length, groups: s.querySelectorAll("optgroup").length, value: s.value, emu: !!document.getElementById("pref-layoutEmulate") }));
   })();
   chk(settingsOpts.n === EXPECTED.length && settingsOpts.groups === L.LAYOUT_FAMILIES.length && settingsOpts.value === "russian" && settingsOpts.emu,

@@ -15,7 +15,7 @@ import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
-import { poemToLines, parableParts } from "../engine/piece-target.js";
+import { poemToLines, parableParts, workName } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
@@ -3295,7 +3295,7 @@ function captionParts() {
   if (meta) {
     return [
       ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
-      ["tt-attribution__source", meta.source ? `from <em>${esc(meta.source)}</em>` : ""],
+      ["tt-attribution__source", workName(meta.source) ? `from <em>${esc(workName(meta.source))}</em>` : ""],
       ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
     ];
   }
@@ -3561,6 +3561,55 @@ document.addEventListener("keydown", (e) => {
    rest of the actions) is in a Details section, closed until the
    person opens it, and open on later runs if they left it open. A new
    personal best is said once, beside the speed. */
+/* Where this run's text came from, for the Source row in the card's
+   Details. Until 7 November 2026 a word list's credit was a line under
+   the typing surface; the owner asked for it out of sight, because it
+   pulled the eye from the words, and Creative Commons lets the credit
+   sit wherever is reasonable for the medium (notes/credit-placement.md).
+   So no credit shows while someone types or reads, and the card says it
+   after the run, with a link to the page that carries the full
+   statement.
+
+   A word list: one line for each list the words were drawn from (two to
+   four with Mixed languages) whose picker option carries data-credit,
+   which typing-shell.njk sets from the registry for the lists derived
+   from Tatoeba, wordfreq, FrequencyWords and Wikipedia. The words are
+   those of #tt-list-credits there, chosen by data-credit-kind. Keyed on
+   the mode and the list, not on the picker: a challenge hides the
+   picker but still draws its words from state.language. Zen draws no
+   words.
+
+   A poem or a parable whose source carries a credit after the work's
+   name (a translator, "public domain"): the full source, which the
+   caption under the text shortens to the work (workName). */
+function sourceCreditLines() {
+  const out = [];
+  const line = (html) => `<p class="results__credit">${html}</p>`;
+  if (WORD_STREAM_MODES.has(state.mode) && state.mode !== "zen") {
+    const sel = document.getElementById("tt-wordlist");
+    const tpl = document.getElementById("tt-list-credits");
+    const mixed = (state._mods || []).includes("mixed") && state._modSet && Array.isArray(state._modSet.lists) && state._modSet.lists.length > 1;
+    const ids = [...new Set(mixed ? state._modSet.lists : [state.language])];
+    for (const id of sel && tpl ? ids : []) {
+      let opt = null;
+      try { opt = sel.querySelector(`option[value="${CSS.escape(id || "")}"]`); } catch {}
+      if (!opt || !opt.dataset.credit) continue;
+      const words = tpl.content.querySelector(`[data-credit-kind="${opt.dataset.creditKind || "tatoeba"}"]`);
+      if (!words) continue;
+      const name = ids.length > 1 ? `${htmlEscape(opt.textContent.trim())}: ` : "";
+      out.push(line(`${name}${words.innerHTML} <a href="${htmlEscape(opt.dataset.credit)}" data-credit-more>About this list</a>`));
+    }
+  }
+  const meta = state._customMeta;
+  const pages = { poem: ["poetry", "poem"], parable: ["parables", "parable"] };
+  if (meta && pages[meta.kind] && state.mode === meta.kind && meta.source && workName(meta.source) !== meta.source) {
+    const [dir, noun] = pages[meta.kind];
+    const more = meta.sourceId ? ` <a href="/${dir}/${encodeURIComponent(meta.sourceId)}/" data-credit-more>About this ${noun}</a>` : "";
+    out.push(line(`${htmlEscape(meta.source.replace(/\.?$/, "."))}${more}`));
+  }
+  return out;
+}
+
 /* The keys that slowed this run down, from its own numbers (runKeyStats):
    a key typed at least twice, ranked by how often it was missed and how
    much slower than the run's average key it was (the same weighting as
@@ -3792,6 +3841,7 @@ function renderResults(r) {
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
   const detailsOpen = resultDetailsOpen();
+  const credits = sourceCreditLines();
   resultsEl.innerHTML = `
     <header class="results__intro">
       ${r.failed && r.failed.reason === "short" ? `
@@ -3858,6 +3908,7 @@ function renderResults(r) {
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
+        ${credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : ""}
         ${detailRow("More", `<div class="results__more">${more.join("")}</div>`)}
       </div>
     </details>
@@ -4342,28 +4393,6 @@ function syncWordlistPicker() {
   const show = WORD_STREAM_MODES.has(state.mode) && !activeChallenge && !ranked;
   wrap.hidden = !show;
   if (show && sel.value !== state.language) sel.value = state.language;
-  syncListCredit(sel);
-}
-/* The source credit under the surface (typing-shell.njk explains why it
-   exists). Shown whenever this run's words come from a list whose
-   option carries data-credit, which the template sets from the
-   registry for the Tatoeba-derived language lists. Keyed on the mode
-   and the list, not on whether the picker is visible: a challenge
-   hides the picker but still draws its words from state.language, and
-   the credit follows the words. "About this list" goes to that list's
-   own page, which carries the export name and the full statement. */
-function syncListCredit(sel) {
-  const credit = document.getElementById("tt-list-credit");
-  if (!credit) return;
-  let opt = null;
-  try { opt = sel.querySelector(`option[value="${CSS.escape(state.language || "")}"]`); } catch {}
-  const href = opt && opt.dataset.credit;
-  const on = WORD_STREAM_MODES.has(state.mode) && !!href;
-  credit.hidden = !on;
-  const kind = (opt && opt.dataset.creditKind) || "tatoeba";
-  credit.querySelectorAll("[data-credit-kind]").forEach((el) => { el.hidden = el.dataset.creditKind !== kind; });
-  const more = document.getElementById("tt-list-credit-more");
-  if (on && more) more.setAttribute("href", href);
 }
 /* ── The mode bar (plans/app.md, 4b; decisions 15 to 19) ─────────────
    One quiet line above the text: the mode (time, words, quote, zen,

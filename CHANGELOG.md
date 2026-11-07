@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Credits out of the way of the words (2026-11-07)
+
+- The line under the text that credited a word list's source (Tatoeba, wordfreq, FrequencyWords or Wikipedia) is gone; it pulled the eye from the words. The credit is now in the results card, under Details, Source, with a link to the list's page. A run in mixed languages credits each list that needs it. Each list's page, the word lists page and the license page still credit the source in full.
+- Under a poem or a parable, and in the reader, the line names the work and no longer adds the translation or "public domain" ("from Aesop's Fables"). The full source is on the piece's own page and in the card's Source row.
+- notes/credit-placement.md quotes each license and says why this placement meets it.
+
 ## XP and levels that measure skill (2026-11-07)
 
 - XP and levels now measure how well you type, not how much. Your level is your effective speed: how fast you would type everyday text in your language, from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix it. Each level is 5 wpm wide (level 13 is 60 to 65 wpm), and you keep a level until you are 2 wpm under it.
