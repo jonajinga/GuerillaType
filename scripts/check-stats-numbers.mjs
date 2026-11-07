@@ -290,7 +290,7 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
       const xs = dots.map((c) => Number(c.getAttribute("cx")));
       const ticks = [...svg.querySelectorAll("text")].map((x) => Number(x.textContent)).filter(Number.isFinite);
       return {
-        heading: document.querySelector("#trend h2").textContent,
+        heading: document.querySelector("#trend h3").textContent,   // a report under Progress since 7 November 2026
         note: document.getElementById("trend-note").textContent,
         dots: dots.length, maxX: Math.max(...xs), width: vb.width, topTick: Math.max(...ticks),
       };
@@ -417,7 +417,7 @@ console.log("\n## H. Mode names in the bests, one id per element, the contents, 
   chk(JSON.stringify(h.labels) === JSON.stringify(["30 seconds · English 1k", "25 words · English 5k · punctuation · assisted", "Short quote"]) && !h.labels.some((l) => /total|\||:/.test(l)),
     "every best is named in words, with no code ids", h.labels.join(" | "));
   chk(h.dup.length === 0, "no two elements on the stats page share an id (the History section and its heading did)", h.dup.join(", "));
-  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Daily activity", "the page contents start at Level and XP, then Daily activity, without the hidden print heading", h.toc.slice(0, 3).join(" | "));
+  chk(h.toc.length > 5 && !h.toc.includes("Typing statistics") && h.toc[0] === "Level and XP" && h.toc[1] === "Progress" && h.toc[2] === "Daily activity", "the page contents start at Level and XP, then Progress and its Daily activity (the categories of 7 November 2026), without the hidden print heading", h.toc.slice(0, 3).join(" | "));
   chk(!/column header/i.test(h.charSub), "the character report's line no longer says to click a column header", h.charSub.replace(/\s+/g, " "));
   chk(h.firstSlow === "'y'", "Slowest keys opens with the slowest key", h.firstSlow);
   chk(!/cool|warm/.test(h.finger) && /darker a bar, the slower/.test(h.finger), "the per-finger caption describes the ink, not colors it does not use", (h.finger.match(/Error rate \(%\)[^]*$/) || [""])[0]);

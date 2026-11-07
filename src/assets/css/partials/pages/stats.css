@@ -61,6 +61,15 @@
 
 .stats-section{margin-top:var(--space-6)}
 .stats-section__title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.6rem;margin-bottom:var(--space-3)}
+/* The categories (stats.njk): an h2 and a line under it, the reports in
+   each with an h3, so the page reads as six parts rather than fifteen
+   of one weight. */
+.stats-category{margin-top:var(--space-10)}
+.stats-category__head{padding-bottom:var(--space-3);border-bottom:1px solid var(--rule-soft)}
+.stats-category__head h2{margin:0 0 var(--space-1)}
+.stats-category__sub{margin:0;max-width:40rem;font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2)}
+.stats-category > .stats-section:first-of-type{margin-top:var(--space-5)}
+.stats-section__title h3{margin:0}
 /* Mode-toggle bars inside stats sections (kb-toggle, contrib-toggle,
    tabs__btn rows) -- on mobile they should slide horizontally rather
    than wrap to a second line, matching the practice toolbar. */
@@ -329,9 +338,9 @@ td .session-row__link{justify-content:flex-end}
 
 /* Dim heavy viz when there's no data yet — keeps the page feeling alive
    without giving the false impression that empty heatmaps are real. */
-.stats-empty-mode .stats-section:not(:nth-of-type(-n+2)) .chart,
-.stats-empty-mode .stats-section:not(:nth-of-type(-n+2)) .kb__svg,
-.stats-empty-mode .stats-section:not(:nth-of-type(-n+2)) .contrib__svg{opacity:.45}
+.stats-empty-mode .stats-category .chart,
+.stats-empty-mode .stats-category .kb__svg,
+.stats-empty-mode .stats-category .contrib__svg{opacity:.45}
 
 /* Achievements grid */
 .achievements-grid{

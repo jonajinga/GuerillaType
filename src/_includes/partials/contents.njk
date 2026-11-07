@@ -15,12 +15,17 @@
     Everything is in the page as built, the first section already
     marked, so the page does not move when the script arrives.
 
+    The list is made from the page when it is built
+    (lib/contents-list.js, the "contents-list" transform): each element
+    of the page marked data-contents-level="1" (a category) or "2" (a
+    part of the category before it) is listed, nested, under the words
+    of its own h2 or h3, or its data-contents-label. The list here is
+    left empty for it to fill.
+
     Set before including it:
       contents.id     a short name; gives the ids <id>-bar,
                       <id>-sections-toggle, <id>-sheet
       contents.label  the navigation's name for a screen reader
-      contents.items  [{ href: "#section-id", label }], one for each
-                      section of the page, in page order
       contents.hash   "page" when the page's own script follows the
                       address (Settings); otherwise this component scrolls
                       to a section named in the address, on load and later
@@ -37,18 +42,14 @@
   <button type="button" class="contents__toggle" id="{{ contents.id }}-sections-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="{{ contents.id }}-sheet" data-contents-toggle>
     <span class="contents__toggle-text">
       <span class="contents__toggle-label">Sections</span><span class="visually-hidden">, </span>
-      <span class="contents__now" data-contents-now>{{ contents.items[0].label }}</span>
+      <span class="contents__now" data-contents-now></span>
     </span>
     {% inlineSvg "chevron-down" %}
   </button>
   <div class="contents__home" data-contents-home>
     <div class="contents__panel" data-contents-panel>
       <nav class="contents__nav" aria-label="{{ contents.label }}">
-        <ul class="contents__list">
-          {%- for i in contents.items %}
-          <li><a class="contents__link" href="{{ i.href }}"{% if loop.first %} aria-current="true"{% endif %}>{{ i.label }}</a></li>
-          {%- endfor %}
-        </ul>
+        <ul class="contents__list" data-contents-list></ul>
       </nav>
       {%- if contentsExtra %}
       {{ contentsExtra | safe }}

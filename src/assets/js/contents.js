@@ -2,9 +2,12 @@
    section 11, item 1). The markup is partials/contents.njk, the look
    css/partials/pages/contents.css.
 
-   - The section in view is marked in the list (aria-current="true") and
-     named on the Sections button, as the page scrolls. A section that is
-     hidden (Settings filters them) is passed over.
+   - The list is nested: categories, and under each its parts (made from
+     the page when it is built, lib/contents-list.js). The deepest entry
+     in view is marked (aria-current="true", one link at a time), its
+     category is drawn in full ink, and the category is named on the
+     Sections button, as the page scrolls. A section that is hidden
+     (Settings filters them) is passed over.
    - A link in the list moves focus to its section's heading and scrolls
      the section to just under the header, and under the bar when the bar
      stays in view, and puts the section in the address. The section
@@ -57,8 +60,14 @@ function mount(root, signal) {
     try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return null; }
   };
   const entries = [...panel.querySelectorAll(".contents__link")]
-    .map((a) => ({ a, el: byHash(a.hash), label: a.textContent.trim() }))
+    .map((a) => ({ a, el: byHash(a.hash), label: a.textContent.trim(), sub: a.classList.contains("contents__link--sub") }))
     .filter((e) => e.el);
+  /* Each part's category: the last category before it in the list. */
+  let category = null;
+  for (const e of entries) {
+    if (!e.sub) category = e;
+    e.category = e.sub ? category || e : e;
+  }
   const shown = (e) => e.el.getClientRects().length > 0;
 
   /* ---------------- where the page is covered ---------------- */
@@ -112,9 +121,10 @@ function mount(root, signal) {
       for (const e of entries) {
         if (e === cur) e.a.setAttribute("aria-current", "true");
         else e.a.removeAttribute("aria-current");
+        e.a.classList.toggle("is-within", !!cur && cur.sub && e === cur.category);
       }
       marked = cur;
-      if (now) now.textContent = cur ? cur.label : "";
+      if (now) now.textContent = cur ? cur.category.label : "";
     }
     /* In a sidebar that scrolls within itself, keep the marked link in its view. */
     if (cur && wide.matches && root.scrollHeight > root.clientHeight + 1 && home.contains(cur.a)) {

@@ -146,7 +146,9 @@ try {
     const s = await p.evaluate(() => {
       const main = document.getElementById("settings-main");
       const sections = [...main.querySelectorAll(":scope > .settings-section")];
-      const links = [...document.querySelectorAll(".contents__link")].map((a) => a.getAttribute("href"));
+      /* The categories in the list: its top level, after Start here. Their
+         groups are listed under them; check-contents checks those. */
+      const links = [...document.querySelectorAll(".contents__link:not(.contents__link--sub)")].map((a) => a.getAttribute("href")).filter((h) => h !== "#start-here");
       const rows = [...document.querySelectorAll(".settings__row")];
       const heads = [...document.querySelectorAll("main h1, main h2, main h3, main h4")].filter((h) => !h.closest("dialog"));
       let skip = null;

@@ -548,9 +548,9 @@ grid.innerHTML = catalog.map((a) => {
         .sort((a, b) => size(a.s) - size(b.s) || a.name.localeCompare(b.name));
       const quotes = mode === "quote" ? byQuote : [];
       if (!group.length && !quotes.length) return "";
-      return `<div class="mode-bests__group" data-kind="${mode}"><h3 class="mode-bests__kind">${title}</h3>`
+      return `<div class="mode-bests__group" data-kind="${mode}"><h4 class="mode-bests__kind">${title}</h4>`
         + (group.length ? `<div class="mode-bests__list">${group.map(card).join("")}</div>` : "")
-        + (quotes.length ? `<h4 class="mode-bests__sub">By quote</h4><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
+        + (quotes.length ? `<h5 class="mode-bests__sub">By quote</h5><div class="mode-bests__list" data-by="quote">${quotes.map(card).join("")}</div>` : "")
         + `</div>`;
     }).join("");
   }

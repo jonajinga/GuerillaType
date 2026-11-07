@@ -2006,7 +2006,7 @@ function startEngine(target) {
     paragraphRestart: () => testConfig(getActive() || profile).paragraphRestart,
     onLongText: (name, out) => toldLongText(name, out),
     caret: settings.caret || "line",
-    /* Settings > Look > Cursor: the next letter's color, a mistake shown
+    /* Settings > Text and cursor > Cursor: the next letter's color, a mistake shown
        in the cursor, the trail and the tape stop. Read fresh at each
        boot, like the shape above, so a change in Settings applies to
        the next test. */

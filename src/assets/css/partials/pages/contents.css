@@ -62,10 +62,17 @@
 .contents__link:hover{background:var(--bg-2);color:var(--fg-0)}
 /* The section in view: a fill, the full ink and a heavier weight, not color alone. */
 .contents__link[aria-current="true"]{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-semibold)}
+/* The parts of a category, under it: indented, smaller and in a lighter
+   ink, with a rule down their left edge that ties them to it. The
+   category of the part in view keeps the full ink. */
+.contents__sub{display:flex;flex-direction:column;gap:1px;margin:0 0 var(--space-1) .8rem;padding:0 0 0 2px;list-style:none;border-left:1px solid var(--rule-soft)}
+.contents__link--sub{padding-block:calc((36px - 1.3em) / 2);padding-left:.7rem;font-size:var(--fs-200);color:var(--fg-2)}
+.contents__link.is-within{color:var(--fg-0)}
 
 /* ---- The sheet ---- */
 .contents-sheet__body{padding-bottom:var(--space-1)}
 .contents-sheet .contents__link{padding:calc((48px - 1.3em) / 2) var(--space-3);border-radius:var(--radius);color:var(--fg-0);font-size:1rem}
+.contents-sheet .contents__link--sub{padding-block:calc((44px - 1.3em) / 2);color:var(--fg-1);font-size:.9375rem}
 
 /* ---- From 1024 px: the sidebar ---- */
 @media (min-width:1024px){
@@ -84,6 +91,7 @@
 }
 @media (min-width:1024px) and (pointer:fine){
   .contents__link{padding-block:calc((38px - 1.3em) / 2)}
+  .contents__link--sub{padding-block:calc((28px - 1.3em) / 2);font-size:.8125rem}
 }
 
 /* ---- Short screens and 400% zoom: nothing stays in view ---- */
@@ -103,14 +111,16 @@ html:has(.contents){scroll-padding-top:calc(var(--header-h, 57px) + 4.75rem)}
 }
 
 /* A section's heading takes focus from the list: a ring for the keyboard only. */
-.contents-main h2[tabindex="-1"]:focus{outline:none}
-.contents-main h2[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+.contents-main :is(h2, h3)[tabindex="-1"]:focus{outline:none}
+.contents-main :is(h2, h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
 
 /* ---- Touch screens: a tap leaves no hover fill behind ---- */
 @media (hover:none){
   .contents__toggle:hover{background:var(--bg-1)}
   .contents__link:not([aria-current]):hover{background:transparent;color:var(--fg-1)}
+  .contents__link--sub:not([aria-current]):hover{color:var(--fg-2)}
   .contents-sheet .contents__link:not([aria-current]):hover{color:var(--fg-0)}
+  .contents-sheet .contents__link--sub:not([aria-current]):hover{color:var(--fg-1)}
 }
 
 /* ---- Windows High Contrast ---- */

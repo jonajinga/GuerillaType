@@ -333,7 +333,7 @@ export class GhostTest {
       indicateTypos: cfg.indicateTypos,
       quickRestart: () => testConfig(getActive() || profile).quickRestart,
       caret: settings.caret || "line",
-      /* Your own cursor (Settings > Look > Cursor), as on the practice page. */
+      /* Your own cursor (Settings > Text and cursor > Cursor), as on the practice page. */
       cursor: rendererCursor(cursorLook(prefs, settings)),
       /* And your own Finished words: these are your keys. */
       wordEffect: prefs.wordEffect || "keep",

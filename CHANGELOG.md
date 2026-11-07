@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Settings and Stats in clearer parts (2026-11-07)
+
+- The list beside Settings and Stats now names every part of the page, not only the categories: each category with its groups or reports under it, so any of them is one choice away. On a phone, Sections opens the same list in its sheet.
+- Settings has two more categories. Modifiers, the largest group on the page, is now a category of its own, after Typing test, in three groups: The words, The view and The layout, each with its own choices. Look keeps the theme and the background picture, and a new category, Text and cursor, holds the preview, the typing font, how the text looks and the cursor. The longest category is now about five screens on a phone instead of eight.
+- Restart, Pace cursor and Shortcuts have headings of their own, so they can be found in the list.
+- Stats is in six parts, in the order you would ask: Level and XP, Progress, Keys and fingers, Letters and words, Runs and bests, and Achievements. Achievements, the longest part, is now last, so Personal bests, History and Recent runs are about 8 to 12 screens down on a phone instead of 38 to 43.
+- Every old link still lands where it did: /settings/#modifiers, #look, #cursor, /stats/#mode-bests, #trend and the rest.
+- The list is made from the page each time the site is built, so a new setting group or a new report is listed without anyone remembering to add it.
+
 ## Settings and You at the top right (2026-11-07)
 
 - On a computer or a tablet (768 px and wider), Settings and You are now two buttons at the top right of the header, after Search and the light and dark switch: a gear for Settings and a person for You. Practice, Learn and Library stay in the row beside the name.
