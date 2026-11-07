@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## A command line in Search (2026-11-07)
+
+- Search (Ctrl K, or /) also finds every setting and a few actions. Type a setting's name or a value, and the result says what Enter will do: "dark" offers Theme: Dark, "dvorak" Keyboard layout: Dvorak, "blind" Turn on blind mode, "tape" Turn on tape, "60" a 60-second test and "words 50" a 50-word test. A setting's name alone lists its choices.
+- Enter saves the change in the same place Settings saves it, puts it on the page at once, and says so at the foot of the page with Undo. "undo" in Search does the same. On the Settings page the control follows at once.
+- On the typing test it also restarts, repeats, and opens Test rules and Modifiers; anywhere it shows the keyboard shortcuts and opens Settings at a setting.
+- During a run, opening Search pauses nothing, and a setting changed there waits until the run ends. Turning off the one-key shortcuts turns off "/" for Search too; Ctrl K still opens it.
+- Nothing is listed by hand: the settings are read from the Settings page as it is built, with their names, choices and search words, the themes from the theme list and the tests from the mode bar.
+
 ## Your own background picture, and the look of the numbers (2026-11-07)
 
 - Your picture: the first card in Settings, Look, Background puts a picture of your own behind every page, from a JPEG, PNG, WebP, GIF or AVIF file of up to 25 MB. Your browser makes it smaller, to at most 2,560 pixels on its long side, and keeps it in its own storage for that profile. It is never uploaded or synced, backups and the settings file leave it out (the file says so), and another device's copy of the profile simply has no picture. Choose another picture replaces it; Delete your picture, deleting the profile and Delete everything delete it. A random picture after each run never picks it.

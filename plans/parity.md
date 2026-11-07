@@ -113,6 +113,12 @@ Inside Search (Ctrl K, or /): it also finds settings and actions, and
 typing "dark", "font", "tape" or "punctuation" offers to change it on the
 spot. It respects "Turn off the one-key shortcuts".
 
+Built on 7 November 2026: `src/assets/js/command-line.js`, with its index
+`/data/commands.json`, read at build time from the built Settings page
+and mode bar (`scripts/lib/command-index.mjs`) and the defaults and search
+words in `src/assets/js/util/settings-meta.js`. Gate: `npm run
+command-line`.
+
 ## 9. Stats
 
 A summary at the top (today's runs and minutes, recent average speed and

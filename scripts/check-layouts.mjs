@@ -422,7 +422,18 @@ try {
     await page.evaluate(() => window.openSearch());
     await page.fill(".site-search__input", "colemak");
     await page.waitForFunction(() => /Colemak keyboard layout/.test(document.querySelector(".site-search__results").innerText), null, { timeout: 15000 });
-    if (how === "enter") await page.keyboard.press("Enter");
+    /* The command line's "Keyboard layout: Colemak" comes first and
+       would choose the layout (check-command-line); the page result is
+       reached with Down, as a person reaches it. */
+    if (how === "enter") {
+      await page.waitForFunction(() => document.querySelector("#site-search [data-cmd]"), null, { timeout: 15000 }).catch(() => {});
+      for (let i = 0; i < 12; i++) {
+        const t = await page.evaluate(() => { const id = document.querySelector(".site-search__input").getAttribute("aria-activedescendant"); const r = id && document.getElementById(id); return r ? r.querySelector(".site-search__title").textContent : ""; });
+        if (t === "Colemak keyboard layout") break;
+        await page.keyboard.press("ArrowDown");
+      }
+      await page.keyboard.press("Enter");
+    }
     else await page.click(".site-search__row >> text=Colemak keyboard layout");
     await page.waitForTimeout(300);
     return page.evaluate(() => ({

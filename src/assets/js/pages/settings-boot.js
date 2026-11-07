@@ -19,10 +19,9 @@ import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb } from "../background-picker.js";
 import { TAGS } from "../engine/social.js";
-import { firstPaintLook } from "../util/text-look.js";
-import { firstPaintCursor } from "../util/cursor-look.js";
+import { patchFirstTest } from "../util/first-test.js";
 import { mountCursorSettings } from "./settings-cursor.js";
-import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
+import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { scrollerOf } from "../util/scroller.js";
 import { speedUnit, fillUnitLabels, inputValue, inputWpm, setSpeedInput } from "../util/speed-unit.js";
@@ -219,13 +218,10 @@ export async function mountSettings({ signal } = {}) {
     setLiveWpm.checked = liveSpeedOn(p);
     setSmoothCaret.checked = p.settings.smoothCaret !== false;
   }
+  /* util/pref-write.js saves it, as the command line in Search does. */
   function bindSetting(el, key, parse = (v) => v) {
     el.addEventListener("change", () => {
-      const val = parse(el.type === "checkbox" ? el.checked : el.value);
-      updateActive((p) => { p.settings[key] = val; return p; });
-      if (key === "layout") Analytics.layoutChanged({ layout: val });
-      else if (key === "caret") Analytics.caretStyleChanged({ caret: val });
-      else Analytics.prefToggled({ key, value: val });
+      writeSetting(key, parse(el.type === "checkbox" ? el.checked : el.value));
     });
   }
   bindSetting(setLang, "language");
@@ -438,28 +434,8 @@ export async function mountSettings({ signal } = {}) {
   PREF_SELECTS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k));
   PREF_NUMBERS.forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => { const n = Number(v); return v !== "" && Number.isFinite(n) ? n : 100; }));
   /* The practice page draws its first paint before any module loads,
-     from tt:first-test (partials/practice/typing-shell.njk), and keeps
-     that record up to date at every visit. A change made here reaches it
-     at once, so the next practice page paints the text as it will stay,
-     with no color change or growing box when its script arrives. */
-  function patchFirstTest() {
-    try {
-      const KEY = "tt:first-test";
-      const had = localStorage.getItem(KEY);
-      const rec = JSON.parse(had || "{}") || {};
-      for (const k of FIRST_PAINT_KEYS) delete rec[k];
-      Object.assign(rec, firstPaintLook(getActive().preferences || {}, { speed: liveSpeedOn(getActive()) }));
-      /* The cursor: its shape, look and own color (util/cursor-look.js).
-         A line, the shape the first paint draws when told nothing, is
-         left out, so choosing nothing still stores nothing. */
-      Object.assign(rec, firstPaintCursor(getActive().preferences || {}, getActive().settings || {}));
-      if (rec.c === "line") delete rec.c;
-      const json = JSON.stringify(rec);
-      if (json === (had || "{}") || (had == null && json === "{}")) return;
-      localStorage.setItem(KEY, json);
-    } catch {}
-  }
-  const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "r", "h", "b", "c", "x", "xc", "tm", "lc", "lo"];
+     from tt:first-test; a change made here reaches that record at once
+     (util/first-test.js). */
   ["smoothLines", "highlightWord", "flipColors", "colorfulWords", "showAllLines", "typedEffect", "showVirtualKeyboard",
     /* The readouts above the text and the bar, which decide the room
        above the text on a narrow screen. */
@@ -494,15 +470,7 @@ export async function mountSettings({ signal } = {}) {
     const sel = document.getElementById("pref-stopOnErrorMode");
     const save = (mode) => {
       if (testConfig(getActive()).stopOnError === mode) return;
-      updateActive((p) => {
-        p.preferences = p.preferences || {};
-        p.preferences.stopOnError = mode;
-        /* An old "Allow forward typing past errors" turned off would
-           keep the cursor stopped whatever this says. */
-        if (mode !== "letter" && p.settings && p.settings.freedom === false) p.settings.freedom = true;
-        return p;
-      });
-      Analytics.prefToggled({ key: "stopOnError", value: mode });
+      writeStopOnError(mode);
       syncPreferences();
       syncSettings();
     };
@@ -581,17 +549,7 @@ export async function mountSettings({ signal } = {}) {
   AUTO_ADVANCE_KEYS.forEach((k) => {
     const el = document.getElementById(`pref-autoAdvance-${k}`);
     if (!el) return;
-    const save = () => {
-      const val = !!el.checked;
-      updateActive((p) => {
-        p.preferences = p.preferences || {};
-        const cur = p.preferences.autoAdvance;
-        p.preferences.autoAdvance = (cur && typeof cur === "object") ? cur : {};
-        p.preferences.autoAdvance[k] = val;
-        return p;
-      });
-      Analytics.prefToggled({ key: `autoAdvance.${k}`, value: val });
-    };
+    const save = () => writeAutoAdvance(k, el.checked);
     el.addEventListener("change", save);
     el.addEventListener("input", save);
     const wrap = el.closest("label");
@@ -1090,6 +1048,13 @@ export async function mountSettings({ signal } = {}) {
     syncBackground();
     settingsPage.refresh();
   }
+  /* A setting changed by the command line in Search (command-line.js),
+     on this page: every control shows the profile again, the theme grid
+     marks the theme in use, and the changed markers follow. */
+  window.addEventListener("gt:settings-changed", () => {
+    refreshAll();
+    if (themeGrid && themeGrid.refresh) themeGrid.refresh();
+  });
   /* Presets and tags fill in after the page has opened; a #link to a
      setting below them is settled again once they have (settings-page.js
      keeps it in place unless the person has moved). */

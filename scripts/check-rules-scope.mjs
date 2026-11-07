@@ -108,7 +108,7 @@ console.log("\nB. the profile, and where the groups are named");
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(shell), "Test rules lists the groups from it");
   const page = read("src/settings.njk");
   chk(/\{%-? for g in ruleGroups %\}[\s\S]{0,200}name="failRulesAlso" value="\{\{ g\.id \}\}"/.test(page) && /id="pref-failRulesAlso"/.test(page), "and so does the row in Settings, with its hidden list");
-  const sp = read("src/assets/js/pages/settings-page.js");
+  const sp = read("src/assets/js/util/settings-meta.js");
   chk(/"pref-failRulesAlso": "",/.test(sp) && /"pref-failRulesAlso": "[^"]+lessons[^"]*"/.test(sp), "the row has its one default (none) and its search words");
   chk(/apply to tests/.test(page) && (page.match(/practice you add below/g) || []).length >= 4,
     "Settings says difficulty and the minimums are for tests and the practice added below", (page.match(/practice you add below/g) || []).length);

@@ -113,6 +113,8 @@ function open() {
 function close() {
   if (overlay && overlay.open) overlay.close();
 }
+/* For the command line in Search ("Show the keyboard shortcuts"). */
+window.openShortcuts = open;
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
 
 document.addEventListener("keydown", (e) => {
