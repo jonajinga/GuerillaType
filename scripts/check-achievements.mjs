@@ -116,7 +116,7 @@ console.log("\nD. a suspect run counts toward nothing");
   const p = profiles.getActive();
   chk((p.achievements || []).length === 0, "no achievement", (p.achievements || []).join(","));
   chk(!p.daily || Object.keys(p.daily).length === 0, "no day of activity", JSON.stringify(p.daily));
-  chk(!(r.meta.xp && r.meta.xp.xp > 0), "no XP");
+  chk(!r.meta.xp || r.meta.xp.skipped === "flagged", "no XP: it feeds no level (engine/skill.js)", JSON.stringify(r.meta.xp));
   chk(p.sessions.length === 1 && p.sessions[0].suspect === true, "but it is listed, flagged");
 }
 

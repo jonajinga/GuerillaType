@@ -35,10 +35,15 @@
    H. Schema 7 removes the old personal bests for everyone (the owner's
       decision of 1 November 2026): the mode bests and the lifetime best
       speed and accuracy go, testBests starts empty, and nothing else is
-      touched: runs, lesson and challenge bests, achievements and XP
-      stay. A full disk leaves the old schema for the next load to
+      touched: runs, lesson and challenge bests and achievements stay. A full disk leaves the old schema for the next load to
       finish. A backup from before, or a run written by a tab still on
       the old build, cannot bring the old bests back into anything read.
+
+   I. Schema 8 removes the old XP for everyone (the owner's decisions of
+      7 November 2026): lifetime.xp, every day's xp and the same two in
+      sync's stored base go, every profile gains an empty `skill`, and
+      nothing else is touched. A full disk leaves schema 7 for the next
+      load, and a backup from before brings no old XP back.
 
    Usage: node scripts/check-storage-migrations.mjs
           npm run storage-migrations */
@@ -107,7 +112,7 @@ function v4Profile(id, name, over = {}) {
 }
 const BEST = (wpm) => ({ wpm, acc: 95, at: "2026-06-02T00:00:00.000Z" });
 
-chk(SCHEMA_VERSION === 7, "this gate was written for schema 7 (extend it with the schema)", SCHEMA_VERSION);
+chk(SCHEMA_VERSION === 8, "this gate was written for schema 8 (extend it with the schema)", SCHEMA_VERSION);
 
 /* ------------------------------------------------------------------ */
 console.log("\n## A. The silent skip: a browser with data and no version marker");
@@ -565,12 +570,12 @@ console.log("\n## H. Schema 7 removes the old bests, and nothing else");
   const before = get("tt:profiles");
   migrate();
   const ps = get("tt:profiles");
-  chk(get("tt:meta").version === 7 && ps.every((p) => p.version === 7), "a browser at 6 is migrated to 7", JSON.stringify(get("tt:meta")));
+  chk(get("tt:meta").version === SCHEMA_VERSION && ps.every((p) => p.version === SCHEMA_VERSION), "a browser at 6 is migrated through 7 to the current schema", JSON.stringify(get("tt:meta")));
   chk(ps.every((p) => !("modeBests" in p)), "the old mode bests are gone from every profile, practice ones included");
   chk(ps.every((p) => !("bestWpm" in p.lifetime) && !("bestAccuracy" in p.lifetime)), "the old lifetime best speed and accuracy are gone", JSON.stringify(ps[0].lifetime));
   chk(ps.every((p) => same(p.testBests, {}) && p.lifetime.bestTestWpm === 0 && p.lifetime.bestTestAcc === 0), "bests start fresh: no test best, a lifetime best of 0");
-  chk(ps.every((p, i) => same(p.sessions, before[i].sessions) && p.lifetime.sessions === 2 && p.lifetime.chars === 700 && p.lifetime.xp === 321 && p.lifetime.streakDays === 2),
-    "the runs, the totals, XP and the streak stay as they were");
+  chk(ps.every((p, i) => same(p.sessions, before[i].sessions) && p.lifetime.sessions === 2 && p.lifetime.chars === 700 && p.lifetime.streakDays === 2),
+    "the runs, the totals and the streak stay as they were (the old XP goes in schema 8, section I)");
   chk(ps.every((p) => same(p.lessonBests, { "1": BEST(31) }) && same(p.challengeBests, { sprint: BEST(61) })), "the bests that belong to practice stay: lessons and challenges");
   chk(ps.every((p) => same(p.achievements, before[0].achievements) && p.achievementDates["wpm-100"] === "2026-10-01T10:00:00.000Z"), "every achievement earned stays, with its date");
   const ev = evaluate(ps[0], null);
@@ -588,7 +593,7 @@ console.log("\n## H. Schema 7 removes the old bests, and nothing else");
   chk(threw && get("tt:meta").version === 6 && store.getItem("tt:profiles") === untouched, "a refused write leaves the profiles and the marker as they were", JSON.stringify(get("tt:meta")));
   store.refuse = null;
   migrate();
-  chk(get("tt:meta").version === 7 && !("modeBests" in get("tt:profiles")[0]), "and the next load finishes schema 7");
+  chk(get("tt:meta").version === SCHEMA_VERSION && !("modeBests" in get("tt:profiles")[0]), "and the next load finishes schema 7, and the rest");
 
   // A tab still on the old build writes the old bests again: nothing reads them.
   profiles.updateActive((p) => { p.modeBests = { "time:30": BEST(200), "time:300": BEST(200) }; p.lifetime.bestWpm = 200; p.lifetime.bestAccuracy = 100; return p; });
@@ -598,6 +603,45 @@ console.log("\n## H. Schema 7 removes the old bests, and nothing else");
   const after = profiles.getActive();
   chk(r.meta.newBest === true && after.lifetime.bestTestWpm === 64, "a counted test is a new personal best, measured against the new bests only", JSON.stringify({ meta: r.meta.newBest, best: after.lifetime.bestTestWpm }));
   chk(Object.keys(after.testBests).join() === "time:30|en-1k|-|standard|qwerty", "filed under its whole setup", Object.keys(after.testBests).join());
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## I. Schema 8 removes the old XP, and nothing else");
+{
+  const v7 = (id, name) => ({
+    ...v4Profile(id, name), version: 7, testBests: { "time:60|en-1k|-|standard|qwerty": BEST(70) },
+    lifetime: { sessions: 2, chars: 700, correctChars: 680, totalMs: 120000, bestTestWpm: 70, bestTestAcc: 97, streakDays: 2, lastDay: "2026-10-02", xp: 321 },
+    daily: { "2026-10-01": { sessions: 1, timeMs: 60000, chars: 350, xp: 200 }, "2026-10-02": { sessions: 1, timeMs: 60000, chars: 350, xp: 121 } },
+    sync: { mode: "account", base: { lifetime: { sessions: 1, xp: 121 }, daily: { "2026-10-02": { sessions: 1, timeMs: 60000, chars: 350, xp: 121 } } } },
+    lessonBests: { "1": BEST(31) }, achievements: ["first-session"], collections: [], gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
+    sessions: [{ id: "s_1", at: "2026-10-01T10:00:00.000Z", mode: "time", wpm: 70, acc: 97, chars: 350 }], missedWordsPeak: 0,
+  });
+  reset({ "tt:profiles": [v7("p_aaaaaa", "Default"), v7("p_bbbbbb", "Work")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 7 } });
+  const before = get("tt:profiles");
+  migrate();
+  const ps = get("tt:profiles");
+  chk(get("tt:meta").version === 8 && ps.every((p) => p.version === 8), "a browser at 7 is migrated to 8");
+  chk(ps.every((p) => !("xp" in p.lifetime) && Object.values(p.daily).every((d) => !("xp" in d))), "the old XP is gone from the lifetime and from every day", JSON.stringify(ps[0].lifetime));
+  chk(ps.every((p) => !("xp" in p.sync.base.lifetime) && !("xp" in p.sync.base.daily["2026-10-02"])), "and from sync's stored base");
+  chk(ps.every((p) => same(p.skill, { tracks: {}, days: {}, peak: 0 })), "every profile gains an empty skill object");
+  const strip = (p) => { const q = JSON.parse(JSON.stringify(p)); delete q.lifetime.xp; for (const d of Object.values(q.daily)) delete d.xp; delete q.sync.base.lifetime.xp; delete q.sync.base.daily["2026-10-02"].xp; delete q.skill; q.version = 8; return q; };
+  chk(ps.every((p, i) => same(strip(p), strip(before[i]))), "nothing else is touched: runs, totals, days, bests, achievements, sync's base");
+  store.writes = 0;
+  migrate();
+  chk(store.writes === 0, "a second load writes nothing");
+
+  reset({ "tt:profiles": [v7("p_aaaaaa", "Default")], "tt:active-profile": "p_aaaaaa", "tt:meta": { version: 7 } });
+  const untouched = store.getItem("tt:profiles");
+  store.refuse = (k) => k === "tt:profiles";
+  let threw = false;
+  try { migrate(); } catch { threw = true; }
+  chk(threw && get("tt:meta").version === 7 && store.getItem("tt:profiles") === untouched, "a refused write leaves the profiles and the marker at 7");
+  store.refuse = null;
+  migrate();
+  chk(get("tt:meta").version === 8 && !("xp" in get("tt:profiles")[0].lifetime), "and the next load finishes schema 8");
+
+  const up = profiles.upgradeProfile(v7("p_cccccc", "Old backup"));
+  chk(!("xp" in up.lifetime) && Object.values(up.daily).every((d) => !("xp" in d)) && up.version === 8 && same(up.skill, { tracks: {}, days: {}, peak: 0 }), "a backup from schema 7 is read without its old XP");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

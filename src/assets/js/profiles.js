@@ -1,4 +1,4 @@
-import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
+import { read, write, writeText, getMeta, setMeta, getDeviceId, clearOldBests, clearOldXp, KEY_PROFILES, KEY_ACTIVE, KEY_RUNNING, KEY_SYNC_DELETES, SCHEMA_VERSION } from "./storage.js";
 import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
@@ -235,6 +235,10 @@ export function newProfile(name = "Default") {
     // every profile: tt:lesson-best-<n> and tt:collections.
     lessonBests: {},
     collections: [],
+    /* Schema 8: XP and levels, measured from skill (engine/skill.js):
+       a table per layout and kind of input, the last reading of each
+       day, and the highest level reached. */
+    skill: { tracks: {}, days: {}, peak: 0 },
   };
 }
 
@@ -692,6 +696,8 @@ export function upgradeProfile(p) {
      they were removed for everyone, and an import must not bring them
      back (storage.js migrateV6ToV7). */
   clearOldBests(out);
+  /* And from before schema 8, the old XP (storage.js migrateV7ToV8). */
+  clearOldXp(out);
   out.version = SCHEMA_VERSION;
   return out;
 }

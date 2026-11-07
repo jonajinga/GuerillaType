@@ -4,6 +4,7 @@ import { DAY_MS, nowIso } from "../crypto.js";
 import { PROFILE_RE } from "../sync/routes.js";
 import { cacheHeaders, isDay, limitClient, limitUser, readJsonObject, round2, HANDLE_RE } from "../social/common.js";
 import { proofPath } from "../lb/routes.js";
+import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -27,9 +28,24 @@ const ACTIVITY_DAYS = 365;
    hand-written user_badges row says. */
 export const KNOWN_BADGES = ["donor", "early-adopter"] as const;
 
-export interface Summary {
-  xp: number;
+/* The keyboard layouts a level may be on: the site's own list
+   (engine/layout-registry.js), plus the numeric pad. */
+export const LAYOUT_IDS: readonly string[] = [...REGISTRY.map((l: { id: string }) => l.id), "numpad"];
+
+/* A level and its XP measure skill on one keyboard layout and kind of
+   input (src/assets/js/engine/skill.js). They replaced the old `xp` and
+   `level`, which counted practice and were removed on 8 November 2026:
+   a summary stored before then still has them, and they are dropped
+   here like any other unknown key, so an old count is never shown. */
+export interface Skill {
   level: number;
+  xp: number;
+  layout: string;
+  input: "keyboard" | "touch";
+}
+
+export interface Summary {
+  skill?: Skill;
   streakDays: number;
   bests: Record<string, { wpm: number; acc: number }>;
   achievements: number;
@@ -49,13 +65,24 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
 export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summary {
   const s = isPlainObject(input) ? input : {};
   const out: Summary = {
-    xp: num(s.xp, 0, 1e9, true) ?? 0,
-    level: num(s.level, 1, 10000, true) ?? 1,
     streakDays: num(s.streakDays, 0, 36500, true) ?? 0,
     bests: {},
     achievements: num(s.achievements, 0, 10000, true) ?? 0,
     activity: {},
   };
+
+  /* The level: kept only whole, with a layout from the list and a
+     known kind of input. A level is a 5 wpm band, so 1000 is far past
+     anything typed. */
+  if (isPlainObject(s.skill)) {
+    const k = s.skill;
+    const level = num(k.level, 1, 1000, true);
+    const xp = num(k.xp, 0, 1e9, true);
+    if (level !== undefined && xp !== undefined && typeof k.layout === "string" && LAYOUT_IDS.includes(k.layout)
+      && (k.input === "keyboard" || k.input === "touch")) {
+      out.skill = { level, xp, layout: k.layout, input: k.input };
+    }
+  }
 
   /* "time:60", "words:50": a mode and a length, nothing else. */
   if (isPlainObject(s.bests)) {

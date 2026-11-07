@@ -1,31 +1,31 @@
 #!/usr/bin/env node
-/* XP, levels and the public summary, held to their numbers (M4).
+/* XP and levels, as the site records, says and publishes them.
 
-   No browser: a localStorage stand-in and the real xp.js, profiles.js,
-   session-recorder.js and public-summary.js.
+   XP and levels measure skill since the owner's decisions of 7 November
+   2026 (notes/xp-model.md): the measure itself is engine/skill.js, held
+   by scripts/check-skill.mjs. This gate holds everything around it, in
+   Node, with a localStorage stand-in and the real recorder, profiles,
+   storage, card line and public summary, fed by a made-up typist
+   (scripts/xp-model/sim.mjs).
 
-   Why a gate at all for a points system: XP becomes public the moment
-   somebody turns a public profile on, and it is computed in the browser
-   where nothing on the server can check it. So the rule has to be
-   exactly the one the design states and the privacy page describes,
-   and the recorder has to add it in exactly the cases the design says
-   and no others. Each section says which promise it holds.
-
-     A. levelFor: level L needs 49 (L - 1) + 100 XP to reach L + 1. The
-        closed form is checked against a plain loop, including at the
-        server's ceiling of 1e9 XP.
-     B. xpForRun: round(correctChars / 5 * accuracy), times
-        1 + min(streak, 100) / 100, plus 50 for the first run of a local
-        day. Failed and suspect runs earn nothing; a run with nothing
-        correct earns no bonus.
-     C. The streak a run belongs to, read one run early.
-     D. The recorder: it adds the run's XP to lifetime.xp and
-        daily[day].xp, pays the bonus once a day, adds nothing for a
-        suspect run, a failed run, or a run the browser had no room to
-        save, and leaves a day with no XP without an `xp` key.
-     E. The public summary: exactly the keys the design lists, numbers
-        only, the right bests, the last 365 days, a streak that is still
-        true today, and never the profile's name.
+     A. The recorder: a run's keys feed its track inside the same save;
+        no level until a few runs; then the card is told the XP, its
+        change (up or down), the level and a reason; the day's reading
+        and the peak level are kept. The old XP is written nowhere.
+     B. What counts toward nothing: a flagged, assisted, modified,
+        input-method or very short run, and a failed one; a run the
+        browser had no room to save.
+     C. Tracks: a touch screen's runs are their own track, a second
+        layout its own; the track shown is the one used most lately.
+     D. The card's line: always the change, with the reason; a new level
+        says so; a run that does not count says why. No dashes.
+     E. The public summary: exactly the listed keys, the level with its
+        layout from the track shown, numbers otherwise, and none of the
+        old XP.
+     F. The old XP is gone: schema 8 removes it, and so does importing a
+        backup that still has it.
+     G. The level achievements follow the highest level reached, so a
+        level that falls takes none away.
 
    Usage: node scripts/check-xp.mjs      (npm run xp) */
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,7 +41,6 @@ function chk(ok, label, detail = "") {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/* ---- a localStorage that can be made to refuse ---- */
 const store = {
   _d: new Map(),
   getItem(k) { return this._d.has(k) ? this._d.get(k) : null; },
@@ -55,152 +54,132 @@ globalThis.localStorage = store;
 globalThis.window = globalThis.window || globalThis;
 if (typeof globalThis.CustomEvent !== "function") globalThis.CustomEvent = class extends Event { constructor(t, o) { super(t); this.detail = o && o.detail; } };
 
-const xpMod = await mod("src/assets/js/engine/xp.js");
-const { xpForRun, xpBreakdown, levelFor, xpToNext, streakForRun, DAILY_BONUS } = xpMod;
 const { localDayIso } = await mod("src/assets/js/util/format.js");
 const storage = await mod("src/assets/js/storage.js");
 const profiles = await mod("src/assets/js/profiles.js");
 const { recordSession } = await mod("src/assets/js/engine/session-recorder.js");
 const { buildSummary, currentStreak, MAX_BESTS } = await mod("src/assets/js/engine/public-summary.js");
+const { setReferenceWords } = await mod("src/assets/js/engine/skill-ref.js");
+const K = await mod("src/assets/js/engine/skill.js");
+const { xpResultHtml } = await mod("src/assets/js/stats/xp-view.js");
+const S = await mod("scripts/xp-model/sim.mjs");
 
+const words = S.words("en-1k");
+const ref = setReferenceWords("en", words);
+const tr = S.truth("qwerty");
+const rng = S.rng(21);
+const pick = S.zipfPicker(words, rng);
 const dayOff = (now, n) => localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
 
-/* ------------------------------------------------------------------ */
-console.log("\n## A. Levels");
-{
-  // The rule, as a loop: the oracle the closed form must agree with.
-  const oracle = (xp) => {
-    let level = 1, left = xp;
-    while (left >= xpToNext(level)) { left -= xpToNext(level); level++; }
-    return { level, into: left, needed: xpToNext(level) };
+/* One finished run as the practice page hands it to the recorder: the
+   engine's result, plus the keys it saw (skillPresses) and whether a
+   touch screen typed them. */
+function result(wpm, over = {}) {
+  const t = S.typeRun({ tr, pick, s: S.factorFor(tr, ref, wpm, over.e || 1), e: over.e || 1, seconds: over.seconds || 60, r: rng, day: over.day || 1, dayErr: over.dayErr || 1 });
+  return {
+    mode: "time", duration: 60, wpm: t.wpm, raw: t.wpm, accuracy: t.accuracy, consistency: t.cons,
+    chars: t.keys.length, correctChars: t.correctChars, errors: t.keys.length - t.correctChars, ms: t.seconds * 1000,
+    lang: "en-1k", layout: "qwerty", rule: "standard", target: "the quick brown fox", skillPresses: t.keys, ...over,
   };
-  chk(xpToNext(1) === 100 && xpToNext(2) === 149 && xpToNext(10) === 541, "level L needs 49 (L - 1) + 100 to reach L + 1", [xpToNext(1), xpToNext(2), xpToNext(10)].join(","));
-  chk(same(levelFor(0), { level: 1, into: 0, needed: 100 }), "0 XP is level 1, 0 of 100", JSON.stringify(levelFor(0)));
-  chk(same(levelFor(99), { level: 1, into: 99, needed: 100 }), "99 XP is still level 1");
-  chk(same(levelFor(100), { level: 2, into: 0, needed: 149 }), "100 XP is level 2, exactly", JSON.stringify(levelFor(100)));
-  chk(same(levelFor(249), { level: 3, into: 0, needed: 198 }), "249 XP is level 3, exactly", JSON.stringify(levelFor(249)));
-  chk(same(levelFor(248), { level: 2, into: 148, needed: 149 }), "248 XP is one short of it");
-  let bad = null;
-  for (let xp = 0; xp < 60000 && !bad; xp++) if (!same(levelFor(xp), oracle(xp))) bad = xp;
-  chk(bad === null, "the closed form agrees with the loop for every total up to 60,000", bad === null ? "" : `${bad}: ${JSON.stringify(levelFor(bad))} vs ${JSON.stringify(oracle(bad))}`);
-  // Level boundaries far out, where floating point would slip first.
-  const reach = (L) => 100 * (L - 1) + (49 * (L - 1) * (L - 2)) / 2;
-  let edge = null;
-  for (const L of [500, 1000, 2500, 5000, 6000, 6389, 6390]) {
-    for (const d of [-1, 0, 1]) {
-      const got = levelFor(reach(L) + d);
-      const want = d < 0 ? L - 1 : L;
-      if (got.level !== want || got.into < 0 || got.into >= got.needed) edge = `${L}${d}: ${JSON.stringify(got)}`;
-    }
+}
+const fresh = () => { store.clear(); storage.migrate(); profiles.getActive(); };
+
+/* ------------------------------------------------------------------ */
+console.log("\n## A. The recorder");
+{
+  fresh();
+  const metas = [];
+  for (let i = 0; i < 8; i++) metas.push(recordSession(result(50), null).meta.xp);
+  const p = profiles.getActive();
+  const t = p.skill.tracks["qwerty|keyboard"];
+  chk(metas[0].fed && metas[0].provisional && metas[0].xp === null && metas[0].level === 0, "the first run feeds the table and shows no level yet", JSON.stringify(metas[0]));
+  const firstLevel = metas.findIndex((m) => !m.provisional);
+  chk(firstLevel >= 1 && firstLevel <= 4, "a level comes after a few one-minute runs", `run ${firstLevel + 1}`);
+  const m1 = metas[firstLevel];
+  chk(m1.change === null && m1.levelBefore === 0 && m1.level >= 1 && same(m1.band, K.levelBand(m1.level)), "the first reading has a level and its band, and no change yet", JSON.stringify(m1));
+  const last = metas.at(-1);
+  chk(last.xp === t.cur.x && last.level === t.cur.l && last.wpm === t.cur.w, "the card is told exactly what the profile keeps", `${last.xp} ${t.cur.x}`);
+  chk(metas.slice(firstLevel + 1).every((m, i) => m.change === m.xp - metas[firstLevel + i].xp), "each change is this reading minus the last one");
+  chk(Math.abs(t.cur.w - 50) < 5 && t.cur.l === K.levelFor(t.cur.w, t.cur.l), "a 50 wpm typist reads near 50 wpm, at the level for it", `${t.cur.w} L${t.cur.l}`);
+  chk(Array.isArray(p.skill.days[localDayIso(new Date())]["qwerty|keyboard"]) && p.skill.peak === t.cur.l, "today's reading is kept, and the highest level reached");
+  chk(!("xp" in p.lifetime) && Object.values(p.daily).every((d) => !("xp" in d)), "the old XP is written nowhere: not the lifetime, not the day", JSON.stringify(p.lifetime));
+  // Slow down for a while: XP falls, and the card says by how much.
+  const down = [];
+  for (let i = 0; i < 12; i++) down.push(recordSession(result(32, { e: 2 }), null).meta.xp);
+  chk(down.at(-1).xp < last.xp - 500 && down.some((m) => m.change < 0), "a slowdown costs XP, run by run", `${last.xp} -> ${down.at(-1).xp}`);
+  chk(down.at(-1).level < last.level, "and in time a level", `${last.level} -> ${down.at(-1).level}`);
+  chk(down.filter((m) => m.change < 0 && m.reason).length >= 3 && down.every((m) => !m.reason || /^(Your (left|right) hand's (number|top|home|bottom) row was slower than usual in this run\.|This run was \d+% slower than your usual pace\.|You missed \d+% of keys in this run, against about \d+% usually\.)$/.test(m.reason)), "a loss comes with its reason when one is clear", down.map((m) => m.reason).filter(Boolean)[0]);
+  chk(profiles.getActive().skill.peak === last.level, "the peak level stays the highest reached");
+  const up = [];
+  for (let i = 0; i < 12; i++) up.push(recordSession(result(55), null).meta.xp);
+  chk(up.at(-1).xp > down.at(-1).xp + 500 && up.some((m) => m.level > m.levelBefore), "speed coming back wins XP back, and a level", `${down.at(-1).xp} -> ${up.at(-1).xp}`);
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## B. What counts toward nothing");
+{
+  fresh();
+  for (let i = 0; i < 6; i++) recordSession(result(50), null);
+  const before = JSON.stringify(profiles.getActive().skill.tracks);
+  for (const [label, over, why] of [
+    ["a flagged run", { suspect: true }, "flagged"],
+    ["an assisted run", { rule: "assisted" }, "assisted"],
+    ["a run with modifiers", { mods: "mirror" }, "modified"],
+    ["a run typed through an input method", { ime: true }, "ime"],
+    ["a run of 8 seconds", { seconds: 8, ms: 8000 }, "short"],
+  ]) {
+    const r = recordSession(result(50, over), null);
+    chk(r.saved && r.meta.xp.skipped === why && r.meta.xp.change === null && JSON.stringify(profiles.getActive().skill.tracks) === before, `${label} is saved and changes no XP and no level`, JSON.stringify(r.meta.xp));
   }
-  chk(edge === null, "and at level boundaries thousands of levels deep, one XP either side", edge || "");
-  const top = levelFor(1e9);
-  chk(top.level > 6000 && top.level <= 10000 && top.into < top.needed, "1e9 XP (the server's ceiling) lands under its level ceiling of 10,000", JSON.stringify(top));
-  chk(same(levelFor(-5), levelFor(0)) && same(levelFor("x"), levelFor(0)) && same(levelFor(100.9), levelFor(100)), "garbage, negatives and fractions are read as what they could honestly be");
-}
-
-/* ------------------------------------------------------------------ */
-console.log("\n## B. What a run earns");
-{
-  const now = new Date(2026, 5, 10, 14, 0, 0);
-  const today = localDayIso(now), yest = dayOff(now, -1);
-  const run = (over = {}) => ({ mode: "time", duration: 30, wpm: 60, accuracy: 96, correctChars: 250, ...over });
-  const fresh = { lifetime: { streakDays: 0, lastDay: null }, daily: {} };
-  const b = xpBreakdown(run(), fresh, now);
-  chk(b.base === 48, "base is round(correctChars / 5 * accuracy): 250 / 5 * 0.96 = 48", b.base);
-  chk(b.streakDays === 1 && b.multiplier === 1.01, "a first day is a one-day streak: x1.01", `${b.streakDays} ${b.multiplier}`);
-  chk(b.bonus === DAILY_BONUS && DAILY_BONUS === 50, "the first run of the day earns the bonus of 50", b.bonus);
-  chk(b.xp === Math.round(48 * 1.01) + 50 && xpForRun(run(), fresh, now) === b.xp, "xp = round(base * multiplier) + bonus = 98", b.xp);
-
-  const later = { lifetime: { streakDays: 1, lastDay: today }, daily: { [today]: { sessions: 1, xp: 98 } } };
-  const b2 = xpBreakdown(run(), later, now);
-  chk(b2.bonus === 0 && b2.xp === 48, "the second run that day earns no bonus", JSON.stringify(b2));
-
-  const streak = { lifetime: { streakDays: 9, lastDay: yest }, daily: { [yest]: { sessions: 2, xp: 120 } } };
-  const b3 = xpBreakdown(run(), streak, now);
-  chk(b3.streakDays === 10 && b3.multiplier === 1.1 && b3.xp === Math.round(48 * 1.1) + 50, "a run the day after extends the streak: 10 days is x1.10", JSON.stringify(b3));
-
-  const long = { lifetime: { streakDays: 250, lastDay: today }, daily: { [today]: { sessions: 1, xp: 5 } } };
-  const b4 = xpBreakdown(run(), long, now);
-  chk(b4.multiplier === 2 && b4.xp === 96, "the multiplier stops at 2x, at 100 days", JSON.stringify(b4));
-
-  const broken = { lifetime: { streakDays: 40, lastDay: dayOff(now, -3) }, daily: {} };
-  chk(xpBreakdown(run(), broken, now).multiplier === 1.01, "a broken streak is not paid at the rate it had", xpBreakdown(run(), broken, now).multiplier);
-
-  chk(xpForRun(run({ failed: { reason: "master" } }), fresh, now) === 0, "a failed run earns nothing");
-  chk(xpForRun(run({ suspect: true }), fresh, now) === 0, "a suspect run earns nothing, bonus included");
-  chk(xpForRun(null, fresh, now) === 0, "no run earns nothing");
-  const empty = xpBreakdown(run({ correctChars: 0 }), fresh, now);
-  chk(empty.xp === 0 && empty.bonus === 0, "a run with nothing correct earns no bonus either", JSON.stringify(empty));
-  const suspectFirst = { lifetime: { streakDays: 1, lastDay: today }, daily: { [today]: { sessions: 1 } } };
-  chk(xpBreakdown(run(), suspectFirst, now).bonus === 50, "a day whose only run so far earned nothing still has its bonus to give");
-  chk(xpForRun(run({ accuracy: 140 }), later, now) === Math.round(50 * 1.01) && xpForRun(run({ accuracy: -3 }), later, now) === 0 && xpForRun(run({ correctChars: -10 }), later, now) === 0,
-    "accuracy and counts are clamped: no more than a perfect run, never negative");
-  const speed = xpForRun(run({ wpm: 150 }), later, now) === xpForRun(run({ wpm: 20 }), later, now);
-  chk(speed, "speed does not enter into it: the same correct characters at the same accuracy earn the same");
-}
-
-/* ------------------------------------------------------------------ */
-console.log("\n## C. The streak a run belongs to");
-{
-  const now = new Date(2026, 0, 1, 0, 30, 0); // just after local midnight, on a year boundary
-  chk(streakForRun({ lifetime: { streakDays: 4, lastDay: localDayIso(now) } }, now) === 4, "same day: the streak as it stands");
-  chk(streakForRun({ lifetime: { streakDays: 4, lastDay: "2025-12-31" } }, now) === 5, "yesterday, across a year boundary: one more");
-  chk(streakForRun({ lifetime: { streakDays: 4, lastDay: "2025-12-30" } }, now) === 1, "any longer gap: a new streak of one");
-  chk(streakForRun({}, now) === 1 && streakForRun(null, now) === 1, "no history: one");
-  chk(streakForRun({ lifetime: { streakDays: 0, lastDay: localDayIso(now) } }, now) === 1, "a same-day profile with a zero on it still counts the day it is in");
-}
-
-/* ------------------------------------------------------------------ */
-console.log("\n## D. The recorder");
-{
-  store.clear();
-  storage.migrate();
-  profiles.getActive();
-  const today = localDayIso(new Date());
-  const result = (over = {}) => ({ mode: "time", duration: 30, wpm: 60, raw: 62, accuracy: 96, consistency: 80, chars: 260, correctChars: 250, errors: 10, ms: 30000, target: "the quick", ...over });
-
-  const r1 = recordSession(result(), null);
-  let p = profiles.getActive();
-  chk(r1.saved && r1.meta.xp && r1.meta.xp.xp === 98 && r1.meta.xp.bonus === 50, "the first run today earns 98, bonus included, and the card is told", JSON.stringify(r1.meta.xp));
-  chk(p.lifetime.xp === 98 && p.daily[today].xp === 98, "lifetime.xp and daily[today].xp both hold it", `${p.lifetime.xp} ${JSON.stringify(p.daily[today])}`);
-  chk(r1.meta.xp.total === 98 && r1.meta.xp.level.level === 1 && r1.meta.xp.levelBefore.level === 1, "the card is told the total and the level before and after");
-
-  const r2 = recordSession(result(), null);
-  p = profiles.getActive();
-  chk(r2.meta.xp.xp === 48 && r2.meta.xp.bonus === 0, "the second run today earns no bonus", JSON.stringify(r2.meta.xp));
-  chk(p.lifetime.xp === 146 && p.daily[today].xp === 146, "and adds to both totals", `${p.lifetime.xp} ${p.daily[today].xp}`);
-  chk(r2.meta.xp.level.level === 2 && r2.meta.xp.levelBefore.level === 1, "crossing 100 is a level up the card can say", JSON.stringify(r2.meta.xp.level));
-
-  const r3 = recordSession(result({ suspect: true }), null);
-  p = profiles.getActive();
-  chk(r3.saved && r3.meta.xp && r3.meta.xp.xp === 0, "a suspect run is recorded and earns 0", JSON.stringify(r3.meta.xp));
-  chk(p.lifetime.xp === 146 && p.daily[today].xp === 146 && p.lifetime.sessions === 3, "nothing is added for it, though it is listed", `${p.lifetime.xp} ${p.lifetime.sessions}`);
-
-  const r4 = recordSession(result({ failed: { reason: "master" } }), null);
-  chk(r4.meta && !r4.meta.xp && profiles.getActive().lifetime.xp === 146, "a failed run is not recorded and earns nothing");
-
-  // A run the browser had no room for.
+  const failed = recordSession(result(50, { failed: { reason: "minAcc" } }), null);
+  chk(!failed.meta.xp && JSON.stringify(profiles.getActive().skill.tracks) === before, "a failed run is not recorded at all");
+  const noKeys = recordSession({ ...result(50), skillPresses: undefined }, null);
+  chk(noKeys.meta.xp.skipped === "none" && xpResultHtml(noKeys.meta.xp) === "", "a run recorded without its keys (a shared run typed again) says nothing about XP");
   const realSet = store.setItem.bind(store);
-  const before = store.getItem("tt:profiles");
   store.setItem = (k, v) => { if (k === "tt:profiles") { const e = new Error("QuotaExceededError"); e.name = "QuotaExceededError"; throw e; } return realSet(k, v); };
-  const r5 = recordSession(result({ correctChars: 5000 }), null);
+  const full = recordSession(result(50), null);
   store.setItem = realSet;
-  chk(r5.saved === false && r5.meta.xp === null, "a run with no room to save is told no XP", JSON.stringify(r5.meta));
-  chk(store.getItem("tt:profiles") === before && profiles.getActive().lifetime.xp === 146, "and none is stored");
+  chk(full.saved === false && full.meta.xp === null && JSON.stringify(profiles.getActive().skill.tracks) === before, "a run the browser had no room for changes nothing, and the card is told no XP");
+}
 
-  // A day that only ever had suspect runs: no `xp` key on it.
-  store.clear();
-  storage.migrate();
-  profiles.getActive();
-  recordSession(result({ suspect: true }), null);
+/* ------------------------------------------------------------------ */
+console.log("\n## C. Tracks");
+{
+  fresh();
+  for (let i = 0; i < 6; i++) recordSession(result(55), null);
+  const kb = JSON.stringify(profiles.getActive().skill.tracks["qwerty|keyboard"]);
+  const touches = [];
+  for (let i = 0; i < 6; i++) touches.push(recordSession(result(30, { touch: true }), null));
+  let p = profiles.getActive();
+  chk(touches[0].meta.xp.track === "qwerty|touch" && p.sessions[0].tch === 1 && !("tch" in p.sessions.at(-1)), "a run on a touch screen is its own track, and its record says so; a keyboard run's record is unchanged");
+  chk(JSON.stringify(p.skill.tracks["qwerty|keyboard"]) === kb && p.skill.tracks["qwerty|touch"].cur.l < p.skill.tracks["qwerty|keyboard"].cur.l, "a touch screen's slower runs leave the keyboard's level alone");
+  for (let i = 0; i < 2; i++) recordSession(result(30, { touch: true }), null);
   p = profiles.getActive();
-  chk((!p.daily || !p.daily[today] || !("xp" in p.daily[today])) && !("xp" in p.lifetime), "a day and a lifetime that earned nothing carry no xp key (the shape the sync fold keeps)", JSON.stringify(p.daily && p.daily[today]));
-  /* Owner's decision, 15 October: a suspect run counts toward nothing,
-     and that includes the day of activity a streak is worked out from. */
-  chk(!p.daily || !p.daily[today], "a suspect run makes no day of activity, so it can make no streak", JSON.stringify(p.daily && p.daily[today]));
-  const r6 = recordSession(result(), null);
-  chk(r6.meta.xp.bonus === 50, "and the first run that day that does earn something still gets the bonus");
+  chk(K.mainTrack(p) === "qwerty|touch", "the track shown is the one used most in the last 30 days", K.mainTrack(p));
+  const tracks = { ...p.skill.tracks, "qwerty|keyboard": { ...p.skill.tracks["qwerty|keyboard"], cur: { ...p.skill.tracks["qwerty|keyboard"].cur, at: p.skill.tracks["qwerty|touch"].cur.at + 10 } } };
+  const old = { ...p, skill: { ...p.skill, tracks }, sessions: p.sessions.map((s) => ({ ...s, at: "2020-01-01T00:00:00.000Z" })) };
+  chk(K.mainTrack(old) === "qwerty|keyboard" && K.mainTrack({ skill: K.emptySkill(), sessions: [] }) === null, "with no runs lately, the one measured last; with no level anywhere, none");
+  const dv = recordSession(result(40, { layout: "dvorak" }), null);
+  chk(dv.meta.xp.track === "dvorak|keyboard" && dv.meta.xp.provisional, "a second layout starts its own track, with no level yet");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## D. The card's line");
+{
+  const base = { track: "qwerty|keyboard", fed: true, skipped: null, provisional: false, xp: 7377, level: 12, levelBefore: 12, wpm: 57.2, parts: [5720, 600, 657, 400] };
+  const gain = xpResultHtml({ ...base, change: 178, reason: "Your right hand's top row was faster than usual in this run." });
+  const loss = xpResultHtml({ ...base, change: -127, reason: "" });
+  const text = (h) => h.replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  chk(text(gain) === "XP 7,377, up 178. Your right hand's top row was faster than usual in this run. Level 12 on QWERTY (US): 55 to 60 wpm.", "a gain: the XP, the change, the reason and the level", text(gain));
+  chk(text(loss) === "XP 7,377, down 127. One run moves XP only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 to 60 wpm.", "a loss is shown as a loss", text(loss));
+  chk(/New level\. Level 13 on QWERTY \(US\): 60 to 65 wpm\./.test(text(xpResultHtml({ ...base, change: 90, level: 13 }))), "a new level says so");
+  chk(/Level 11 on QWERTY \(US\): 50 to 55 wpm, down from level 12\./.test(text(xpResultHtml({ ...base, change: -90, level: 11 }))), "a lost level says so");
+  chk(/^XP 7,377, no change\./.test(text(xpResultHtml({ ...base, change: 0 }))) && /^XP 7,377\. Your first level\./.test(text(xpResultHtml({ ...base, change: null, levelBefore: 0 }))), "no change, and a first level, are said plainly");
+  chk(/on a touch screen/.test(text(xpResultHtml({ ...base, track: "qwerty|touch", change: 5 }))), "a touch screen's level says so");
+  chk(text(xpResultHtml({ ...base, skipped: "assisted", change: null })).startsWith("No change to XP. Runs with assists count toward your stats but not your level."), "a run that does not count says why");
+  chk(/^XP and level soon\. Your level on Dvorak shows after a few more runs of 30 seconds or more\.$/.test(text(xpResultHtml({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }))), "a new track says what it needs");
+  chk(/data-xp="7377" data-change="-127"/.test(loss) && /data-tip="5,720 for speed, 600 for keys, 657 for words, 400 for consistency\."/.test(loss), "the numbers are on the line for the page, and the parts in its tooltip");
+  chk(![gain, loss].join("").match(/[–—]/), "no dashes");
 }
 
 /* ------------------------------------------------------------------ */
@@ -209,15 +188,11 @@ console.log("\n## E. The public summary");
   const now = new Date(2026, 5, 10, 12, 0, 0);
   const today = localDayIso(now);
   const daily = {};
-  daily[today] = { sessions: 3, timeMs: 1, chars: 1, xp: 10 };
+  daily[today] = { sessions: 3, timeMs: 1, chars: 1 };
   daily[dayOff(now, -1)] = { sessions: 1, timeMs: 1, chars: 1 };
   daily[dayOff(now, -364)] = { sessions: 2, timeMs: 1, chars: 1 };
   daily[dayOff(now, -365)] = { sessions: 9, timeMs: 1, chars: 1 };
   daily[dayOff(now, 1)] = { sessions: 9, timeMs: 1, chars: 1 };
-  daily[dayOff(now, -5)] = { sessions: 0, timeMs: 0, chars: 0 };
-  /* Bests per setup (engine/test-rules.js): several setups at one
-     length, an assisted one, a quote, and keys that are not a timed or
-     word test of up to four digits. */
   const k = (kl, rule = "standard", list = "en-1k", extras = "-", layout = "qwerty") => `${kl}|${list}|${extras}|${rule}|${layout}`;
   const testBests = {
     [k("time:60")]: { wpm: 81.25, acc: 97.4, at: "2026-06-01T00:00:00.000Z" },
@@ -226,52 +201,86 @@ console.log("\n## E. The public summary");
     [k("time:15")]: { wpm: 90, acc: 95, at: "x" },
     [k("words:50", "standard", "en-1k", "-", "dvorak")]: { wpm: 77, acc: 99, at: "x" },
     "quote:short|-|-|standard|qwerty": { wpm: 70, acc: 96, at: "x" },
-    [k("time:9999")]: { wpm: 10, acc: 50 },
-    [k("time:12345")]: { wpm: 10, acc: 50 },
-    [k("words:bad")]: { wpm: 10, acc: 50 },
     "custom:total": { wpm: 70, acc: 96, at: "x" },
   };
   for (let i = 1; i <= 20; i++) testBests[k(`words:${200 + i}`)] = { wpm: i, acc: 90 };
+  const minute = Math.floor(now.getTime() / 60000);
+  const skill = {
+    tracks: {
+      "qwerty|keyboard": { pace: [1000, 10, 0, 1, 1, minute], keys: {}, bg: {}, runs: [1, 80, minute], at: minute, cur: { x: 7400, w: 61.2, l: 13, p: [6120, 600, 280, 400], at: minute - 5 } },
+      "dvorak|keyboard": { pace: [1000, 10, 0, 1, 1, minute], keys: {}, bg: {}, runs: [1, 80, minute], at: minute, cur: { x: 3000, w: 25, l: 6, p: [2500, 200, 100, 200], at: minute } },
+    },
+    days: {}, peak: 13,
+  };
+  const sessions = [...Array(5)].map((_, i) => ({ id: `s${i}`, at: new Date(now.getTime() - i * 3600e3).toISOString(), layout: "qwerty" }))
+    .concat([{ id: "d", at: new Date(now.getTime() - 60e3).toISOString(), layout: "dvorak" }]);
   const profile = {
     id: "11111111-2222-4333-8444-555555555555", name: "My secret profile name",
     lifetime: { xp: 1234, streakDays: 7, lastDay: today, sessions: 99 },
-    testBests, daily, achievements: ["first-run", "ten-runs", 7, null],
-    // Removed for everyone in schema 7, and never read again.
-    modeBests: { "time:30": { wpm: 99, acc: 99, at: "x" } },
+    testBests, daily, sessions, skill, achievements: ["first-run", "ten-runs", 7, null],
     collections: [{ name: "a list name" }],
   };
   const s = buildSummary(profile, now);
-  chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "level", "streakDays", "xp"]), "exactly the six keys the design lists", Object.keys(s).join(","));
+  chk(same(Object.keys(s).sort(), ["achievements", "activity", "bests", "skill", "streakDays"]), "exactly the listed keys: no old xp or level", Object.keys(s).join(","));
+  chk(same(s.skill, { level: 13, xp: 7400, layout: "qwerty", input: "keyboard" }), "the level, its XP, layout and kind of input, from the track used most lately", JSON.stringify(s.skill));
   const json = JSON.stringify(s);
-  chk(!/secret|list name/i.test(json), "never the profile's name or a list name");
+  chk(!/secret|list name|1234/.test(json), "never the profile's name, a list name, or the old XP");
   const strings = [];
   const walk = (v, path) => {
     if (typeof v === "string") strings.push(path);
-    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, path + "." + k);
+    else if (v && typeof v === "object") for (const [key, x] of Object.entries(v)) walk(x, path + "." + key);
   };
   walk(s, "");
-  chk(strings.length === 0, "every value is a number: there is no string anywhere in it", strings.join(" "));
-  chk(s.xp === 1234 && s.level === levelFor(1234).level && s.level === 6, "xp, and the level worked out from it", `${s.xp} ${s.level}`);
-  chk(s.streakDays === 7, "a streak whose last day is today is published as it stands");
-  chk(s.achievements === 2, "achievements is a count of real achievement ids", s.achievements);
+  chk(same(strings, [".skill.layout", ".skill.input"]), "every value is a number but the layout id and the kind of input", strings.join(" "));
+  chk(s.streakDays === 7 && s.achievements === 2, "the streak as it stands, and a count of real achievement ids");
   const keys = Object.keys(s.bests);
-  chk(keys.length === MAX_BESTS && MAX_BESTS === 16, "at most 16 bests (the Worker's cap)", keys.length);
-  chk(keys.slice(0, 3).join() === "time:15,time:60,words:50", "the standard tests first", keys.slice(0, 4).join());
-  chk(keys.every((k) => /^(time|words):\d{1,4}$/.test(k)), "only timed and word-count tests: no quote, custom or malformed key", keys.filter((k) => !/^(time|words):\d{1,4}$/.test(k)).join());
-  chk(same(s.bests["time:60"], { wpm: 81.25, acc: 97.4 }), "a best is its wpm and accuracy and nothing else (no date)", JSON.stringify(s.bests["time:60"]));
-  chk(s.bests["time:60"].wpm === 81.25, "of several setups at one length, the fastest is published, and an assisted one is left out", JSON.stringify(s.bests["time:60"]));
-  chk(!("time:30" in s.bests), "the old mode bests are never read", keys.join());
-  chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()), "activity: the last 365 days, today included, days with sessions only", Object.keys(s.activity).join(","));
-  chk(s.activity[today] === 3 && same(Object.values(s.activity).map((v) => typeof v), ["number", "number", "number"]), "each day is its session count, nothing about time or characters");
-
-  const stale = buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now);
-  chk(stale.streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a streak that has lapsed is published as 0; one that ended yesterday is still alive");
+  chk(keys.length === MAX_BESTS && keys.slice(0, 3).join() === "time:15,time:60,words:50" && keys.every((x) => /^(time|words):\d{1,4}$/.test(x)), "at most 16 bests, the standard ones first, timed and word-count only", keys.slice(0, 4).join());
+  chk(same(s.bests["time:60"], { wpm: 81.25, acc: 97.4 }), "of several setups at one length, the fastest, and an assisted one is left out");
+  chk(same(Object.keys(s.activity).sort(), [dayOff(now, -364), dayOff(now, -1), today].sort()) && s.activity[today] === 3, "activity: the last 365 days, today included, days with sessions only");
+  chk(buildSummary({ ...profile, lifetime: { ...profile.lifetime, lastDay: dayOff(now, -2) } }, now).streakDays === 0 && currentStreak({ lifetime: { streakDays: 4, lastDay: dayOff(now, -1) } }, now) === 4, "a lapsed streak is published as 0; one that ended yesterday is still alive");
   const blank = buildSummary({}, now);
-  chk(same(blank, { xp: 0, level: 1, streakDays: 0, bests: {}, achievements: 0, activity: {} }), "an empty profile publishes zeros, not errors", JSON.stringify(blank));
-  chk(JSON.stringify(s).length < 16 * 1024, "a full year of activity fits the Worker's 16 KB with room to spare", JSON.stringify(s).length + " bytes");
+  chk(same(blank, { streakDays: 0, bests: {}, achievements: 0, activity: {} }), "a profile with no level publishes none, and no errors", JSON.stringify(blank));
   const year = {};
   for (let i = 0; i < 365; i++) year[dayOff(now, -i)] = { sessions: 9999 };
-  chk(JSON.stringify(buildSummary({ ...profile, daily: year }, now)).length < 16 * 1024, "even with a session every day of the year", JSON.stringify(buildSummary({ ...profile, daily: year }, now)).length + " bytes");
+  chk(JSON.stringify(buildSummary({ ...profile, daily: year }, now)).length < 16 * 1024, "a session every day of the year fits the Worker's 16 KB");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## F. The old XP is gone");
+{
+  store.clear();
+  const day = "2026-10-20";
+  const v7 = {
+    id: "p_aaaaaa", name: "Default", version: 7,
+    lifetime: { sessions: 3, chars: 10, correctChars: 9, totalMs: 1, bestTestWpm: 60, bestTestAcc: 97, streakDays: 1, lastDay: day, xp: 4321 },
+    daily: { [day]: { sessions: 3, timeMs: 1, chars: 10, xp: 4321 }, "2026-10-19": { sessions: 1, timeMs: 1, chars: 1 } },
+    sync: { base: { lifetime: { sessions: 1, xp: 100 }, daily: { [day]: { sessions: 1, xp: 100 } } } },
+    sessions: [], testBests: {},
+  };
+  store.setItem("tt:profiles", JSON.stringify([v7]));
+  store.setItem("tt:meta", JSON.stringify({ version: 7 }));
+  storage.migrate();
+  const [p] = JSON.parse(store.getItem("tt:profiles"));
+  chk(storage.SCHEMA_VERSION === 8 && JSON.parse(store.getItem("tt:meta")).version === 8 && p.version === 8, "schema 8 runs on a browser at 7");
+  chk(!("xp" in p.lifetime) && Object.values(p.daily).every((d) => !("xp" in d)) && p.lifetime.sessions === 3 && p.daily[day].sessions === 3, "it removes the old XP from the lifetime and every day, and nothing else", JSON.stringify(p.lifetime));
+  chk(!("xp" in p.sync.base.lifetime) && !("xp" in p.sync.base.daily[day]) && p.sync.base.lifetime.sessions === 1, "and from sync's stored base, so it is not uploaded as a difference");
+  chk(same(p.skill, { tracks: {}, days: {}, peak: 0 }), "and gives the profile an empty skill object");
+  const up = profiles.upgradeProfile(JSON.parse(JSON.stringify(v7)));
+  chk(!("xp" in up.lifetime) && !("xp" in up.daily[day]) && up.version === 8 && up.skill && up.skill.peak === 0, "a backup from before is read without its old XP");
+}
+
+/* ------------------------------------------------------------------ */
+console.log("\n## G. Level achievements");
+{
+  const { evaluate, ACHIEVEMENTS } = await mod("src/assets/js/engine/achievements.js");
+  const ladder = ACHIEVEMENTS.filter((a) => a.group === "Levels");
+  chk(ladder.length >= 6 && ladder.every((a) => /^Reach level \d+ on any keyboard layout: an effective speed of \d+ wpm or more\.$/.test(a.desc)), "a ladder of levels, each saying its level and its speed", ladder.map((a) => a.id).join(","));
+  chk(ladder.every((a) => { const [, lv, w] = /level (\d+).* (\d+) wpm/.exec(a.desc); return K.levelBand(Number(lv))[0] === Number(w); }), "each speed is its level's floor");
+  const at = (peak, have = []) => evaluate({ skill: { tracks: {}, days: {}, peak }, achievements: have, lifetime: {} }, null);
+  const e13 = at(13);
+  chk(["level-3", "level-5", "level-9", "level-13"].every((id) => e13.unlocked.includes(id)) && !e13.unlocked.includes("level-17"), "the highest level reached earns every rung up to it, and no more");
+  const fell = at(13, e13.unlocked);
+  chk(e13.unlocked.every((id) => fell.unlocked.includes(id)), "a level that falls later keeps them all (the peak never goes down)");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

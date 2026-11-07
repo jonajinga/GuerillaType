@@ -42,6 +42,8 @@ function nextDay(iso) {
   t.setUTCDate(t.getUTCDate() + 1);
   return t.toISOString().slice(0, 10);
 }
+/* The highest level ever shown on any track (engine/skill.js). */
+const peakLevel = (p) => Number(p.skill && p.skill.peak) || 0;
 const langs = (p) => new Set((p.sessions || []).map((s) => s.lang).filter(Boolean));
 /* A run whose speed is no fair measure: a test ended early (a sprint of
    a few seconds can be very fast) or paused (two short runs with a rest
@@ -181,6 +183,27 @@ export const ACHIEVEMENTS = [
     test: (p) => minutes(p) >= 600 },
   { id: "time-50h", name: "Fifty hours", desc: "Type for 50 hours total. Real practice.", group: "Time invested",
     test: (p) => minutes(p) >= 3000 },
+
+  // ── Levels ─────────────────────────────────────────────────
+  /* A ladder on the highest level ever reached, on any layout or kind
+     of input (engine/skill.js keeps it as skill.peak): a level can fall,
+     and an achievement is never taken away (plans/achievements.md). */
+  { id: "level-3", name: "Level 3", desc: "Reach level 3 on any keyboard layout: an effective speed of 10 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 3 },
+  { id: "level-5", name: "Level 5", desc: "Reach level 5 on any keyboard layout: an effective speed of 20 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 5 },
+  { id: "level-9", name: "Level 9", desc: "Reach level 9 on any keyboard layout: an effective speed of 40 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 9 },
+  { id: "level-13", name: "Level 13", desc: "Reach level 13 on any keyboard layout: an effective speed of 60 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 13 },
+  { id: "level-17", name: "Level 17", desc: "Reach level 17 on any keyboard layout: an effective speed of 80 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 17 },
+  { id: "level-21", name: "Level 21", desc: "Reach level 21 on any keyboard layout: an effective speed of 100 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 21 },
+  { id: "level-25", name: "Level 25", desc: "Reach level 25 on any keyboard layout: an effective speed of 120 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 25 },
+  { id: "level-31", name: "Level 31", desc: "Reach level 31 on any keyboard layout: an effective speed of 150 wpm or more.", group: "Levels",
+    test: (p) => peakLevel(p) >= 31 },
 
   // ── Streaks ────────────────────────────────────────────────
   { id: "streak-2", name: "Day two", desc: "Practice on two consecutive days.", group: "Streaks",

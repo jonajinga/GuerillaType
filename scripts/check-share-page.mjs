@@ -285,7 +285,9 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
      pure, importing only validate, labels and r-meta. The share codec
      is the one file from src/ on the list: it has no imports at all,
      and the Function that keeps a run decodes its keystroke log with
-     exactly the code the browser encoded it with. */
+     exactly the code the browser encoded it with. The layout registry
+     is the second: data with no imports, which u-meta.js reads to name
+     the layout a public level is on ("Level 13 on QWERTY (US)"). */
   const ALLOW = [
     "lib/og/validate.js",
     "lib/og/labels.js",
@@ -294,6 +296,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     "lib/og/short-run.js",
     "lib/og/s-meta.js",
     "src/assets/js/share/codec.js",
+    "src/assets/js/engine/layout-registry.js",
   ].map((p) => r(REPO, p));
 
   const walk = async (dir) => {
@@ -381,7 +384,7 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
     }
   }
   chk(bad.length === 0,
-    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta}.js or the share codec, and nothing else",
+    "G. every import under functions/ is lib/og/{validate,labels,r-meta,u-meta,short-run,s-meta}.js, the share codec or the layout registry, and nothing else",
     bad.length ? bad.join(" | ") : `${seen.size} files walked, all clean`);
 
   /* Named rather than counted: satori and resvg are the two that

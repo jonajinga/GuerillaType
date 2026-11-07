@@ -36,6 +36,7 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   id: "stats",
   label: "Stats sections",
   items: [
+    { href: "#level", label: "Level and XP" },
     { href: "#contribution", label: "Daily activity" },
     { href: "#trend", label: "Speed trend" },
     { href: "#heatmap", label: "Keyboard heatmap" },
@@ -79,19 +80,22 @@ description: "Your progress: totals, your speed over time, a calendar of the day
   <div class="stats-tile"><span class="stats-tile__label">Streak</span><span class="stats-tile__value" data-tile="streak">0d</span></div>
 </div>
 
-{# Level and XP (engine/xp.js). A strip under the tiles rather than a
-   fifth tile: the tiles are a row of four at every width that has a
-   row, and the level needs a bar and a sentence that a tile has no
-   room for. Filled by stats-boot.js; hidden until there is a run. #}
-<div class="stats-level" id="stats-level" hidden>
-  <span class="stats-level__label">Level</span>
-  <span class="stats-level__value" data-xp="level">1</span>
-  <span class="stats-level__body">
-    <span class="stats-level__line" data-xp="line"></span>
-    <span data-xp="meter"></span>
-    <span class="stats-level__sub" data-xp="sub"></span>
-  </span>
-</div>
+{# Level and XP (engine/skill.js): what they measure, and what changed.
+   Filled by stats/skill-view.js; hidden until there is a run. #}
+<section class="stats-section" id="level" hidden>
+  <div class="stats-section__title"><h2 id="level-and-xp" tabindex="-1">Level and XP</h2></div>
+  <div class="stats-level">
+    <span class="stats-level__label">Level</span>
+    <span class="stats-level__value" data-xp="level">1</span>
+    <span class="stats-level__body">
+      <span class="stats-level__line" data-xp="line"></span>
+      <span data-xp="meter"></span>
+      <span class="stats-level__sub" data-xp="sub"></span>
+    </span>
+  </div>
+  <div class="stats-level__detail" data-xp="detail"></div>
+  <p class="muted stats-level__how">Your level is your effective speed: how fast you would type everyday text in your language on one keyboard layout, worked out from the last few thousand keys you pressed, with each mistake counted as the time it takes to fix. Each level is 5 wpm wide. It goes up when you get faster and down when you get slower, and it does not change while you are away. Each layout has its own level, and so does typing on a touch screen. Runs with assists or modifiers, and runs under 10 seconds, do not count toward it, and only runs of 30 seconds or more set its speed. A key or a word is mastered when it is solid at the speed of your next level, at 95% accuracy or better, so the bar rises as you do. XP adds up your speed, the speed of each key and of each word in the list, and your consistency, so it rises when you improve and falls when you slip.</p>
+</section>
 
 <section class="stats-section" id="contribution">
   <div class="stats-section__title">

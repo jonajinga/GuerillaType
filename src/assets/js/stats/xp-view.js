@@ -1,52 +1,103 @@
-/* How XP is drawn, in the three places it appears: the results card
-   ("+37 XP"), the stats page and the menu's profile card. One file, so
-   the three say the same thing in the same words; the numbers all come
-   from engine/xp.js.
+/* How XP and levels are said, everywhere they appear: the results card,
+   the stats page, the menu's line and the public profile. One file, so
+   they all say the same thing in the same words; the numbers all come
+   from engine/skill.js, through what the recorder stored.
+
+   XP and levels measure skill (notes/xp-model.md): a level is a band of
+   5 wpm of effective speed on one keyboard layout and kind of input,
+   and XP goes down as well as up.
 
    Every value written into HTML here is a number this module formatted
-   itself, so nothing needs escaping, and the markup is plain enough
-   that the results card can drop it straight into its template. */
+   itself or a layout name from the site's own list, escaped, so the
+   markup is safe to drop into the card's template. */
 
-import { levelFor } from "../engine/xp.js";
+import { LAYOUT_LIST } from "../engine/layouts.js";
+import { parseTrackId, levelBand, masteryTarget } from "../engine/skill.js";
 
-const fmt = (n) => Math.round(Number(n) || 0).toLocaleString();
-const pct = (into, needed) => Math.max(0, Math.min(100, needed > 0 ? (into / needed) * 100 : 0));
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* A thin bar: how far into the current level. Decorative (aria-hidden):
-   the sentence beside it always says the same thing in words. */
-export function xpMeterHtml(totalXp) {
-  const { into, needed } = levelFor(totalXp);
-  return `<span class="xp-meter" aria-hidden="true"><span class="xp-meter__fill" style="width:${pct(into, needed).toFixed(1)}%"></span></span>`;
+/* "QWERTY (US)", or the id when the list does not know it. */
+export function layoutName(id) {
+  const l = LAYOUT_LIST.find((x) => x.id === id);
+  return l ? l.name : String(id || "");
+}
+/* "QWERTY (US)", or "QWERTY (US) on a touch screen". */
+export function trackLabel(tid) {
+  const t = parseTrackId(tid);
+  if (!t) return "";
+  return `${layoutName(t.layout)}${t.input === "touch" ? " on a touch screen" : ""}`;
+}
+/* "55 to 60 wpm". */
+export function bandWords(level) {
+  const [lo, hi] = levelBand(level);
+  return `${lo} to ${hi} wpm`;
+}
+/* "Level 12 on QWERTY (US)". */
+export const levelOn = (level, tid) => `Level ${fmt(level)} on ${trackLabel(tid)}`;
+/* "3.2 wpm to level 13". */
+export function toNext(level, wpm) {
+  const gap = Math.max(0.1, masteryTarget(level) - (Number(wpm) || 0));
+  return `${(Math.round(gap * 10) / 10).toFixed(1)} wpm to level ${fmt(level + 1)}`;
 }
 
-/* "120 of 247 XP to level 5". */
-export function progressLine(totalXp) {
-  const { level, into, needed } = levelFor(totalXp);
-  return `${fmt(into)} of ${fmt(needed)} XP to level ${fmt(level + 1)}`;
+/* A thin bar: how far the effective speed is into its level's band.
+   Decorative (aria-hidden): the sentence beside it says the same. */
+export function levelMeterHtml(level, wpm) {
+  const [lo, hi] = levelBand(level);
+  const pct = Math.max(0, Math.min(100, ((Number(wpm) - lo) / (hi - lo)) * 100));
+  return `<span class="xp-meter" aria-hidden="true"><span class="xp-meter__fill" style="width:${pct.toFixed(1)}%"></span></span>`;
 }
 
-/* "Level 4 · 120 of 247 XP to level 5". */
-export function levelLine(totalXp) {
-  return `Level ${fmt(levelFor(totalXp).level)} · ${progressLine(totalXp)}`;
-}
+/* Why a run did not count toward XP, in a sentence. */
+const SKIPPED = {
+  flagged: "This run was flagged as unusual, so it counts toward nothing.",
+  assisted: "Runs with assists count toward your stats but not your level.",
+  modified: "Runs with modifiers count toward your stats but not your level.",
+  ime: "Runs typed through an input method count toward your stats but not your level.",
+  short: "A run needs 10 seconds of typing to count toward your level.",
+  failed: "A failed run counts toward nothing.",
+};
 
 /* The results card's line, from the `xp` the recorder put in its meta
-   (engine/session-recorder.js). Nothing at all for a run that was not
-   saved (the recorder hands back no xp then), and a plain reason for a
-   flagged run, which is recorded but earns nothing. The breakdown is in
-   the tooltip, so a number that looks high or low can be checked. */
-export function xpResultHtml(xp, { suspect = false } = {}) {
-  if (!xp) return "";
-  if (suspect) {
-    return `<p class="results__xp" id="tt-xp" data-xp="0"><span class="results__xp-gain">No XP</span> <span class="results__xp-level">This run was flagged as unusual, so it earns nothing.</span></p>`;
+   (engine/session-recorder.js, skillStep). The change is always shown,
+   gain or loss, with its reason when one is clear (the owner's decision
+   of 7 November). Nothing for a run that was not saved. */
+export function xpResultHtml(xp) {
+  if (!xp || xp.skipped === "none") return "";
+  const parts = [];
+  let head;
+  let data = "";
+  if (xp.skipped) {
+    head = "No change to XP";
+    parts.push(SKIPPED[xp.skipped] || "");
+  } else if (xp.pending) {
+    head = "XP not worked out";
+    parts.push("The word list it is measured against did not load. Your next run will show it.");
+  } else if (xp.provisional) {
+    head = "XP and level soon";
+    parts.push(`Your level on ${esc(trackLabel(xp.track))} shows after a few more runs of 30 seconds or more.`);
+  } else {
+    const ch = xp.change;
+    data = ` data-xp="${Math.max(0, Math.round(Number(xp.xp) || 0))}" data-change="${ch == null ? "" : Math.round(ch)}"`;
+    head = ch == null ? `XP ${fmt(xp.xp)}` : ch > 0 ? `XP ${fmt(xp.xp)}, up ${fmt(ch)}` : ch < 0 ? `XP ${fmt(xp.xp)}, down ${fmt(-ch)}` : `XP ${fmt(xp.xp)}, no change`;
+    if (xp.reason) parts.push(esc(xp.reason));
+    if (ch != null && ch < 0 && !xp.reason) parts.push("One run moves XP only a little; a few runs in a row show a real change.");
   }
-  const parts = [`${fmt(xp.base)} for correct words at this accuracy`];
-  if (xp.multiplier > 1) parts.push(`×${xp.multiplier.toFixed(2)} for a ${fmt(xp.streakDays)}-day streak`);
-  if (xp.bonus) parts.push(`+${fmt(xp.bonus)} for the first run today`);
-  const up = xp.level && xp.levelBefore && xp.level.level > xp.levelBefore.level;
-  return `<p class="results__xp" id="tt-xp" data-xp="${Math.max(0, Math.round(Number(xp.xp) || 0))}" data-tip="${parts.join(", ")}.">`
-    + `<span class="results__xp-gain">+${fmt(xp.xp)} XP</span> `
-    + `<span class="results__xp-level">${up ? `New level. ` : ""}${levelLine(xp.total)}</span>`
-    + xpMeterHtml(xp.total)
+  let level = "";
+  if (xp.level >= 1 && !xp.provisional) {
+    const up = xp.levelBefore >= 1 && xp.level > xp.levelBefore;
+    const first = !(xp.levelBefore >= 1) && !xp.skipped;
+    const down = xp.levelBefore >= 1 && xp.level < xp.levelBefore;
+    const what = `${esc(levelOn(xp.level, xp.track))}: ${bandWords(xp.level)}`;
+    level = up ? `New level. ${what}.` : first ? `Your first level. ${what}.` : down ? `${what}, down from level ${fmt(xp.levelBefore)}.` : `${what}.`;
+  }
+  const tip = Array.isArray(xp.parts) && xp.parts.length === 4 && !xp.skipped
+    ? ` data-tip="${fmt(xp.parts[0])} for speed, ${fmt(xp.parts[1])} for keys, ${fmt(xp.parts[2])} for words, ${fmt(xp.parts[3])} for consistency."` : "";
+  return `<p class="results__xp" id="tt-xp"${data}${tip}>`
+    + `<span class="results__xp-gain">${head}.</span>`
+    + (parts.filter(Boolean).length ? ` <span class="results__xp-why">${parts.filter(Boolean).join(" ")}</span>` : "")
+    + (level ? ` <span class="results__xp-level">${level}</span>` : "")
+    + (xp.level >= 1 && !xp.provisional && Number.isFinite(Number(xp.wpm)) ? levelMeterHtml(xp.level, xp.wpm) : "")
     + `</p>`;
 }

@@ -21,7 +21,7 @@
 
 import { sectionOf, pageKey } from "./nav-current.js";
 import { getActive } from "./profiles.js";
-import { levelFor } from "./engine/xp.js";
+import { mainTrack } from "./engine/skill-summary.js";
 import { currentStreak } from "./engine/public-summary.js";
 import { Analytics } from "./analytics.js";
 import { swipeToClose } from "./util/sheet-swipe.js";
@@ -249,8 +249,11 @@ function paintYouSummary() {
        rewritten when a run is saved (engine/public-summary.js). */
     const streak = currentStreak(p);
     if (streak > 0) parts.push(`${streak}-day streak`);
-    const xp = Number(lt.xp) || 0;
-    if (xp > 0) parts.push(`level ${levelFor(xp).level.toLocaleString()}`);
+    /* The level of the track used most lately (engine/skill.js): a
+       measure of speed on one layout, not of time typed. */
+    const tid = mainTrack(p);
+    const cur = tid && p.skill.tracks[tid].cur;
+    if (cur && cur.l >= 1) parts.push(`level ${cur.l.toLocaleString()}`);
     /* The fastest counted test (engine/test-rules.js); schema 7 removed
        the old lifetime best, which any run could set. */
     const best = Math.round(lt.bestTestWpm || 0);

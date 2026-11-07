@@ -32,8 +32,8 @@
 
 import { apiConfigured, getPublicProfile } from "../net/api.js";
 import { renderContribution } from "../stats/viz-contribution.js";
-import { levelFor } from "../engine/xp.js";
-import { progressLine } from "../stats/xp-view.js";
+import { trackLabel } from "../stats/xp-view.js";
+import { trackId } from "../engine/skill-summary.js";
 import { localDayIso } from "../util/format.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
@@ -110,18 +110,24 @@ function paint(data) {
   }
   ul.hidden = !badges.length;
 
-  /* Level from XP, worked out here as well as read: the summary carries
-     both, the server clamps both, and if the two disagree the XP is the
-     one that was earned. */
-  const xp = num(s.xp, 0, 1e9) ?? 0;
-  const lv = levelFor(xp);
+  /* The level and its XP measure skill on one keyboard layout (engine/
+     skill.js), so the layout is said with the level: "on QWERTY (US)".
+     A profile with no level yet says so. The server has already checked
+     the layout against the site's list; it is checked again here. */
   const card = $("u-card");
   const set = (k, v) => { const el = card.querySelector(`[data-u="${k}"]`); if (el) el.textContent = v; };
-  set("level", fmt(lv.level));
-  set("xp", fmt(xp));
-  set("into", progressLine(xp));
-  const fill = card.querySelector('[data-u="meter"]');
-  if (fill) fill.style.width = `${Math.min(100, (lv.into / lv.needed) * 100).toFixed(1)}%`;
+  const sk = s.skill && typeof s.skill === "object" ? s.skill : null;
+  const level = sk ? num(sk.level, 1, 1000) : null;
+  const label = level != null && typeof sk.layout === "string" ? trackLabel(trackId(sk.layout, sk.input)) : "";
+  if (level != null && label) {
+    set("level", fmt(level));
+    set("into", `on ${label}`);
+    set("xp", fmt(num(sk.xp, 0, 1e9) ?? 0));
+  } else {
+    set("level", "None yet");
+    set("into", "");
+    set("xp", "None yet");
+  }
   set("streak", `${fmt(num(s.streakDays, 0, 36500) ?? 0)}d`);
   set("achievements", fmt(num(s.achievements, 0, 10000) ?? 0));
 

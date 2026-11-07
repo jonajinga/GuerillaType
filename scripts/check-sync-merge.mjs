@@ -19,13 +19,14 @@ import {
   ADDITIVE, DEVICE_SETTINGS, DEVICE_PREFERENCES,
 } from "../src/assets/js/sync/merge.js";
 import { SESSIONS_CAP, MISSED_WORDS_CAP } from "../src/assets/js/engine/limits.js";
+import { feedRun, newTrack, curOf, reading, buildReference, cleanSkill } from "../src/assets/js/engine/skill.js";
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const eq = (a, b, msg) => assert.deepEqual(clone(a), clone(b), msg);
 
 function blank(id = "11111111-2222-4333-8444-555555555555", name = "Default") {
   return {
-    version: 7, id, name, createdAt: "2026-01-01T00:00:00.000Z",
+    version: 8, id, name, createdAt: "2026-01-01T00:00:00.000Z",
     settings: { layout: "qwerty", language: "en-1k" },
     preferences: { soundTheme: "off", physicalKeyboard: false },
     lifetime: { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null },
@@ -35,6 +36,7 @@ function blank(id = "11111111-2222-4333-8444-555555555555", name = "Default") {
     sessionsByLesson: {}, bookProgress: {}, corpusProgress: {},
     gameStats: { rounds: 0, totalCaught: 0, highScore: 0, bestStreak: 0, byMode: {} },
     collections: [],
+    skill: { tracks: {}, days: {}, peak: 0 },
   };
 }
 
@@ -46,6 +48,9 @@ function device(id, profile = blank()) {
 /* One finished run, written the way session-recorder.js writes it: the
    totals go up, the day and hour buckets go up, the model is replaced. */
 function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 30000, keys = { a: 5 }, miss = [], at, xp = 0 } = {}) {
+  /* `xp` writes the OLD XP (removed in schema 8), the way a device still
+     on an older build keeps adding it: for the tests that it cannot come
+     back. */
   const p = dev.p;
   const stamp = at || `${day}T${hour}:00:${String(seq++ % 60).padStart(2, "0")}.000Z`;
   p.sessions.unshift({ id: `s_${dev.id}_${seq}`, at: stamp, mode: "time", wpm, acc, chars, correctChars: chars - 3, ms, suspect: false });
@@ -55,8 +60,6 @@ function type(dev, { day, hour = "10", wpm = 60, acc = 97, chars = 100, ms = 300
   const bk = "time:30|en-1k|-|standard|qwerty";
   if (!p.testBests[bk] || wpm > p.testBests[bk].wpm) p.testBests[bk] = { wpm, acc, raw: wpm + 2, cons: 80, at: stamp, id: `s_${dev.id}_${seq}` };
   const d = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 }; d.sessions++; d.timeMs += ms; d.chars += chars; p.daily[day] = d;
-  // XP the way session-recorder.js adds it: only when there is some, so
-  // a day and a lifetime that never earned any have no `xp` key at all.
   if (xp > 0) { p.lifetime.xp = (p.lifetime.xp || 0) + xp; d.xp = (d.xp || 0) + xp; }
   const hk = `${day}T${hour}`;
   const h = p.hourly[hk] || { sessions: 0, timeMs: 0, chars: 0 }; h.sessions++; h.timeMs += ms; h.chars += chars; p.hourly[hk] = h;
@@ -194,79 +197,125 @@ test("lifetime bests of counted tests are the best anywhere; the streak is recom
     { streakDays: 2, lastDay: "2026-03-06" });
 });
 
-/* ---------------- XP (M4): an own-contribution sum ----------------
+/* ---------------- the old XP: removed in schema 8 ----------------
 
-   XP is earned in the browser (engine/xp.js) and kept as lifetime.xp and
-   daily[day].xp. It is public the moment somebody turns a public profile
-   on, so the two ways a sum can go wrong across devices -- counted twice
-   when a device folds another in, or inflated a little on every round
-   trip -- would both end up on a page other people read. These are the
-   same laws the other sums are held to, for this one. */
+   XP used to be a sum like `chars`, kept as lifetime.xp and
+   daily[day].xp. The owner removed it on 7 November 2026: XP now
+   measures skill (engine/skill.js, below). A device still on an older
+   build keeps adding the old XP and uploads it in its contribution, and
+   a backup from before has it. None of those may bring it back. */
 
-test("XP: each run's points are counted once, however many devices fold them in", () => {
-  const a = type(device("devA"), { day: "2026-05-01", xp: 120 });
-  const b = type(type(device("devB"), { day: "2026-05-01", xp: 80 }), { day: "2026-05-02", xp: 30 });
-  const c = device("devC");
-  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); catchUp(c, [upload(a), upload(b)]);
-  for (const d of [a, b, c]) {
-    assert.equal(d.p.lifetime.xp, 230, d.id);
-    assert.equal(d.p.daily["2026-05-01"].xp, 200, d.id);
-    assert.equal(d.p.daily["2026-05-02"].xp, 30, d.id);
-  }
-  // What each would upload is still only what it earned itself.
-  assert.equal(ownOf(a.p).lifetime.xp, 120);
-  assert.equal(ownOf(b.p).lifetime.xp, 110);
-  assert.equal(ownOf(c.p).lifetime.xp, undefined, "a device that earned nothing contributes no XP (and no xp key)");
-});
-
-test("XP: THE ROUND TRIP does not inflate it", () => {
-  const a = type(device("devA"), { day: "2026-05-01", xp: 100 });
-  const b = type(device("devB"), { day: "2026-05-02", xp: 40 });
-  catchUp(a, [upload(b)]);
-  type(a, { day: "2026-05-03", xp: 7 });
-  catchUp(b, [upload(a)]);
-  for (let i = 0; i < 3; i++) { catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); }
-  const c = catchUp(device("devC"), [upload(a), upload(b)]);
-  for (const d of [a, b, c]) {
-    assert.equal(d.p.lifetime.xp, 147, d.id);
-    eq([d.p.daily["2026-05-01"].xp, d.p.daily["2026-05-02"].xp, d.p.daily["2026-05-03"].xp], [100, 40, 7], d.id);
-  }
-  eq(comparable(a.p), comparable(b.p));
-  // Folding the same blobs in again changes nothing.
-  const once = clone(a.p);
-  catchUp(a, [upload(b)]); catchUp(a, [upload(b)]);
-  eq(a.p, once);
-});
-
-test("XP: a day and a lifetime that never earned any keep their old shape", () => {
+test("the old XP: a device still on an older build cannot bring it back", () => {
   const a = type(device("devA"), { day: "2026-05-01" });
-  const b = type(device("devB"), { day: "2026-05-01", xp: 9 });
-  type(b, { day: "2026-05-02" });
-  catchUp(a, [upload(b)]);
-  eq(a.p.daily["2026-05-02"], { sessions: 1, timeMs: 30000, chars: 100 }, "no xp: 0 written into a day without XP");
-  eq(a.p.daily["2026-05-01"], { sessions: 2, timeMs: 60000, chars: 200, xp: 9 });
-  const quiet = catchUp(device("devQ"), [upload(type(device("devR"), { day: "2026-05-04" }))]);
-  assert.equal("xp" in quiet.p.lifetime, false, "a profile that never earned XP has no lifetime.xp after a fold");
-  assert.equal("xp" in ownOf(quiet.p).lifetime, false, "and uploads none");
+  const old = type(device("devOld"), { day: "2026-05-01", xp: 120 });
+  const blob = upload(old);
+  blob.own.lifetime.xp = 120;                  // an older build sends it
+  blob.own.daily["2026-05-01"].xp = 120;
+  catchUp(a, [blob]);
+  assert.equal("xp" in a.p.lifetime, false);
+  assert.equal("xp" in a.p.daily["2026-05-01"], false);
+  assert.equal(a.p.daily["2026-05-01"].sessions, 2, "and everything else still adds up");
+  assert.equal("xp" in ownOf(a.p).lifetime, false, "and none is uploaded");
+  assert.equal("xp" in a.p.sync.base.lifetime, false, "nor kept in the base");
 });
 
-test("XP: a blob from a device that predates XP takes nothing away", () => {
+test("the old XP: a local copy that has not migrated loses it in the fold", () => {
   const a = type(device("devA"), { day: "2026-05-01", xp: 60 });
-  const old = upload(type(device("devOld"), { day: "2026-05-01" }));
-  delete old.own.lifetime.xp;                  // an older build never wrote one
-  catchUp(a, [old]);
-  assert.equal(a.p.lifetime.xp, 60);
-  assert.equal(a.p.daily["2026-05-01"].xp, 60);
-  assert.equal(a.p.daily["2026-05-01"].sessions, 2);
+  const b = type(device("devB"), { day: "2026-05-02" });
+  catchUp(a, [upload(b)]);
+  assert.equal("xp" in a.p.lifetime, false);
+  assert.equal(Object.values(a.p.daily).some((d) => "xp" in d), false);
 });
 
-test("XP: a backup of the same profile takes the larger total, never the sum", () => {
-  const a = type(type(device("devA"), { day: "2026-05-01", xp: 50 }), { day: "2026-05-02", xp: 25 });
-  const backup = clone(a.p);
-  type(a, { day: "2026-05-03", xp: 5 });
+test("the old XP: a backup that has it brings none back", () => {
+  const a = type(device("devA"), { day: "2026-05-01" });
+  const backup = type(device("devA"), { day: "2026-05-02", xp: 80 }).p;
   const merged = mergeSnapshot(a.p, backup, { now: Date.parse("2026-06-01T00:00:00Z") });
-  assert.equal(merged.lifetime.xp, 80);
-  assert.equal(merged.daily["2026-05-01"].xp, 50);
+  assert.equal("xp" in merged.lifetime, false);
+  assert.equal(Object.values(merged.daily).some((d) => "xp" in d), false);
+  const kept = mergeSnapshot({ ...a.p, sync: { base: {} } }, backup, { keepTotals: true, now: Date.parse("2026-06-01T00:00:00Z") });
+  assert.equal("xp" in kept.lifetime, false, "nor into a syncing profile");
+});
+
+/* ---------------- skill: XP and levels (engine/skill.js) ----------------
+
+   Per track (a layout and a kind of input), a table of evidence: the
+   pace, each key and each pair, each a window that the fold settles
+   entry by entry (more presses, then the newer), never by adding, as it
+   does the adaptive model. The reading shown goes with the copy typed
+   last, the day readings by time, and the peak level is the higher. */
+
+const REF = buildReference("the of and to in is you that it he was for on are as with his they at be this have from or one had by word but not what all were we when your can said there use an each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part".split(" "));
+/* A device's runs on one track, from a seed: keys at about `ms` each. */
+function practise(track, { seed, runs = 6, ms = 220, at = Date.parse("2026-05-01T10:00:00Z") }) {
+  let x = seed;
+  const rnd = () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  let t = track || newTrack();
+  for (let r = 0; r < runs; r++) {
+    const keys = [];
+    let prev = null;
+    for (let i = 0; i < 300; i++) {
+      const w = REF.words[Math.floor(rnd() * REF.words.length)] + " ";
+      for (const ch of w) { keys.push({ prev, ch, ok: rnd() > 0.02, ms: prev ? ms * (0.6 + rnd() * 0.8) : NaN }); prev = ch; }
+    }
+    t = feedRun(t, { keys, seconds: 60, at: at + r * 3600e3, cons: 80, lang: "en-1k" }).track;
+  }
+  const rd = reading(t, REF);
+  return { ...t, cur: curOf(rd, t.at) };
+}
+function withSkill(dev, tid, opts, peakDay = "2026-05-01") {
+  const t = practise(dev.p.skill.tracks[tid], opts);
+  dev.p.skill.tracks[tid] = t;
+  dev.p.skill.days[peakDay] = { ...(dev.p.skill.days[peakDay] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, null] };
+  dev.p.skill.peak = Math.max(dev.p.skill.peak, t.cur.l);
+  return dev;
+}
+
+test("skill: two devices fold to one table, one XP and one level, in any order", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 1, ms: 200 });
+  const b = withSkill(type(device("devB"), { day: "2026-05-02" }), "qwerty|keyboard", { seed: 2, ms: 260, at: Date.parse("2026-05-02T10:00:00Z") }, "2026-05-02");
+  const c = device("devC");
+  catchUp(a, [upload(b)]); catchUp(b, [upload(a)]); catchUp(c, [upload(b), upload(a)]);
+  eq(a.p.skill, b.p.skill);
+  eq(c.p.skill, a.p.skill);
+  assert.equal(a.p.skill.tracks["qwerty|keyboard"].cur.at, b.p.skill.tracks["qwerty|keyboard"].cur.at, "the reading shown is from the device typed last");
+  assert.ok(a.p.skill.tracks["qwerty|keyboard"].cur.w < 60, "B typed last, and slower: the level shown is B's");
+  assert.equal(Object.keys(a.p.skill.days).length, 2, "each device's day reading is kept");
+  const once = clone(a.p.skill);
+  catchUp(a, [upload(b)]); catchUp(a, [upload(b)]);
+  eq(a.p.skill, once, "folding the same blobs in again changes nothing");
+});
+
+test("skill: THE ROUND TRIP adds nothing: a table is never summed", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 3 });
+  const b = type(device("devB"), { day: "2026-05-02" });
+  for (let i = 0; i < 4; i++) { catchUp(b, [upload(a)]); catchUp(a, [upload(b)]); }
+  const pace = a.p.skill.tracks["qwerty|keyboard"].pace;
+  assert.ok(pace[0] <= 3000, "the pace window stays a window");
+  eq(b.p.skill, a.p.skill);
+});
+
+test("skill: a touch screen's track never mixes with a keyboard's, and the peak is the higher", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 4, ms: 180 });
+  const b = withSkill(type(device("devB"), { day: "2026-05-01" }), "qwerty|touch", { seed: 5, ms: 400 });
+  const kb = clone(a.p.skill.tracks["qwerty|keyboard"]), touch = clone(b.p.skill.tracks["qwerty|touch"]);
+  catchUp(a, [upload(b)]);
+  eq(a.p.skill.tracks["qwerty|keyboard"], kb);
+  eq(a.p.skill.tracks["qwerty|touch"], touch);
+  assert.equal(a.p.skill.peak, Math.max(kb.cur.l, touch.cur.l));
+});
+
+test("skill: a blob from a device that predates it takes nothing away, and garbage is dropped", () => {
+  const a = withSkill(type(device("devA"), { day: "2026-05-01" }), "qwerty|keyboard", { seed: 6 });
+  const mine = clone(a.p.skill);
+  const old = upload(type(device("devOld"), { day: "2026-05-01" }));
+  delete old.skill;
+  catchUp(a, [old]);
+  eq(a.p.skill, cleanSkill(mine));
+  const bad = upload(type(device("devBad"), { day: "2026-05-01" }));
+  bad.skill = { tracks: { "qwerty|keyboard": { pace: "x" }, "<b>|touch": mine.tracks["qwerty|keyboard"] }, days: { nope: 1 }, peak: "99" };
+  catchUp(a, [bad]);
+  eq(a.p.skill, cleanSkill(mine));
 });
 
 /* ---------------- rule 2: model ---------------- */

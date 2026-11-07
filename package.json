@@ -106,6 +106,7 @@
     "account-card": "node scripts/check-account-card.mjs",
     "xp": "node scripts/check-xp.mjs",
     "xp-model": "node scripts/xp-model/check.mjs",
+    "skill": "node scripts/check-skill.mjs",
     "achievements": "node scripts/check-achievements.mjs",
     "offline": "node scripts/check-offline.mjs",
     "course": "node scripts/check-course.mjs",

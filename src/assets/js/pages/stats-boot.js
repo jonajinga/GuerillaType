@@ -26,8 +26,7 @@ import { modeName } from "../stats/mode-names.js";
 import { ACHIEVEMENTS } from "../engine/achievements.js";
 import { localDayIso } from "../util/format.js";
 import { currentStreak } from "../engine/public-summary.js";
-import { levelFor } from "../engine/xp.js";
-import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
+import { paintSkill } from "../stats/skill-view.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 /* A past run, turned back into the link the results card would have
@@ -74,24 +73,11 @@ $('[data-tile="bestAcc"]').textContent = Math.round(lifetimeBest(profile).acc) +
    run is saved, so a streak that ended a week ago would still show. */
 $('[data-tile="streak"]').textContent = currentStreak(profile) + "d";
 
-/* Level and XP. XP counts from the release that introduced it, so a
-   profile with years of runs and no XP yet is told why the number is
-   small rather than left to wonder. */
-{
-  const strip = document.getElementById("stats-level");
-  if (strip && sessionCount > 0) {
-    const total = Number(lt.xp) || 0;
-    const { level } = levelFor(total);
-    strip.querySelector('[data-xp="level"]').textContent = level.toLocaleString();
-    strip.querySelector('[data-xp="line"]').textContent = `${Math.round(total).toLocaleString()} XP · ${progressLine(total)}`;
-    strip.querySelector('[data-xp="meter"]').innerHTML = xpMeterHtml(total);
-    const today = (profile.daily || {})[localDayIso(new Date())];
-    const earnedToday = Number(today && today.xp) || 0;
-    strip.querySelector('[data-xp="sub"]').textContent = earnedToday
-      ? `${earnedToday.toLocaleString()} XP earned today.`
-      : total ? "No XP yet today. The first run of the day earns 50 extra." : "XP is counted from the first run after it was introduced. Every saved run earns some.";
-    strip.hidden = false;
-  }
+/* Level and XP (engine/skill.js): a measure of skill, not of practice.
+   Shown once there is a run; the section says what a level needs when
+   no track has one yet. */
+if (sessionCount > 0) {
+  paintSkill(document.getElementById("level"), profile).catch((e) => console.error(e));
 }
 
 const summary = $("#stats-summary");
