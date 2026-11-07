@@ -134,7 +134,9 @@
 
 /* ── The reader page ── */
 .reader-page{max-width:60rem;margin:0 auto var(--space-8);padding:0 var(--space-4)}
-.reader-page__back{margin-bottom:var(--space-2)}
+/* The way back: placed as partials/nav/breadcrumbs.njk places its
+   link (components/breadcrumbs.css), without being a breadcrumb. */
+.reader-page__back{display:flex;justify-content:center;max-width:var(--max-width);margin:0 auto var(--space-2);padding:var(--space-3) var(--gutter) 0}
 @media (max-width:480px){.reader-page{padding:0}}
 
 /* ── Read on the practice page ──

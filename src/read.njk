@@ -20,9 +20,14 @@ hideBreadcrumbs: true
    does) and reader/reader.js draws it. The way back is filled from the
    address before the first paint, so it does not arrive late. #}
 <div class="reader-page">
-  <nav class="breadcrumbs reader-page__back" aria-label="Breadcrumb">
+  {#- The way back to the text's own page. Drawn like a breadcrumb's
+      link, but not one: only item pages have a breadcrumb
+      (partials/nav/breadcrumbs.njk, check-menu-coverage.mjs, I), and
+      this page is a view of the text, as the practice page is, whose
+      way back is a plain link too. -#}
+  <p class="reader-page__back">
     <a class="breadcrumbs__link" id="reader-back" href="/library/">{% inlineSvg "chevron-left" %}<span id="reader-back-label">Library</span></a>
-  </nav>
+  </p>
   <script>{% minscript %}
     (function(){
       try{
