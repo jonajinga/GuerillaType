@@ -305,7 +305,13 @@ if (!BASE) {
       m.updateActive((prof) => { prof.preferences = prof.preferences || {}; Object.assign(prof.preferences, p); return prof; });
     }, prefs);
   }
-  const settled = (page) => page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 15000 }).catch(() => {});
+  /* Settings is ready when its controls are wired: the line-width
+     readout has its text, and so has the changed count where the page
+     wires its controls after load. */
+  const settled = (page) => page.waitForFunction(() => {
+    const c = document.getElementById("settings-changed-count");
+    return (document.getElementById("pref-maxLineWidth-out") || {}).textContent && (!c || c.textContent !== "");
+  }, null, { timeout: 15000 }).catch(() => {});
 
   /* ---- made in the browser: every theme plays, and each is its own ---- */
   console.log("sounds in the browser");
@@ -797,7 +803,7 @@ if (!BASE) {
       await page.click(".tt-stage").catch(() => {});
       const t = await surfaceText(page);
       for (const ch of t) await page.keyboard.type(ch, { delay: 40 });
-      await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+      await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
     }
     const shown = (page) => page.evaluate(() => document.documentElement.getAttribute("data-backdrop"));
     const saved = (page) => page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences; });
