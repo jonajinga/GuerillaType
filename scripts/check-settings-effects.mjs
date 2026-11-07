@@ -877,19 +877,34 @@ await category("Keyboard", async () => {
   } });
   {
     await openSettings(); await settle();
-    chk(await controlValue("pref-mobileKeyboard") === false && !(await rowChanged("pref-mobileKeyboard")), "Tap-to-type keyboard shows off by default, as the practice page has it");
+    chk(await controlValue("pref-mobileKeyboard") === false && !(await rowChanged("pref-mobileKeyboard")), "Typing keyboard shows off by default, as the practice page has it");
   }
-  await setting("Tap-to-type keyboard", "pref-mobileKeyboard", { click: true }, { path: "p.mobileKeyboard", value: true, effect: async () => {
+  await setting("Typing keyboard", "pref-mobileKeyboard", { click: true }, { path: "p.mobileKeyboard", value: true, effect: async () => {
     const store = await page.evaluate(() => localStorage.getItem("tt:profiles"));
     const phone = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, userAgent: PHONE_UA, serviceWorkers: "block" });
     const p = await phone.newPage();
     await p.goto(BASE + "/about/"); await p.evaluate((raw) => { localStorage.clear(); localStorage.setItem("tt:profiles", raw); }, store);
     await p.goto(BASE + WORDS); await p.waitForFunction(() => window.__tt && window.__tt.target);
     const upright = await p.evaluate(() => { const v = document.getElementById("tt-vkbd"); return !!v && v.getBoundingClientRect().height > 100 && document.getElementById("tt-input").readOnly; });
-    await p.setViewportSize({ width: 900, height: 400 }); await p.waitForTimeout(200);
-    const side = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), ro: document.getElementById("tt-input").readOnly }));
+    /* The typing keyboard (onscreen-keyboard) is drawn at every width,
+       so on its side and on a tablet it is still there to type on, and
+       a tap on the key it lights types that letter. */
+    const typesAt = async (width, height) => {
+      await p.setViewportSize({ width, height }); await p.waitForTimeout(250);
+      const before = await p.evaluate(() => window.__tt.cursor);
+      const shown = await p.evaluate(() => { const v = document.getElementById("tt-vkbd"); if (!v) return null; const r = v.getBoundingClientRect(); return { h: Math.round(r.height), bottom: Math.round(r.bottom), vh: innerHeight, ro: document.getElementById("tt-input").readOnly }; });
+      if (shown && shown.h > 0) await p.tap("#tt-vkbd .vkbd__key.is-next");
+      await p.waitForTimeout(150);
+      const after = await p.evaluate(() => window.__tt.cursor);
+      return { shown, typed: after === before + 1 };
+    };
+    const side = await typesAt(900, 400);
+    const tablet = await typesAt(820, 1180);
     await phone.close();
-    return [[upright, "a phone gets the built-in keyboard, and its own stays down"], [!side.kb && !side.ro, "turned on its side, where it is not drawn, the phone's own keyboard can type", JSON.stringify(side)]];
+    const ok = (x) => !!x.shown && x.shown.h > 0 && x.shown.bottom <= x.shown.vh + 1 && x.shown.ro && x.typed;
+    return [[upright, "a phone gets the built-in keyboard, and its own stays down"],
+      [ok(side), "turned on its side, the built-in keyboard is still drawn, and a tap on it types", JSON.stringify(side)],
+      [ok(tablet), "on a tablet the built-in keyboard is drawn, and a tap on it types", JSON.stringify(tablet)]];
   } });
 });
 
@@ -1159,8 +1174,11 @@ await category("Profiles", async () => {
   await openSettings();
   await page.click("#profile-add");
   await page.waitForSelector("dialog[open] input");
-  await page.keyboard.press("Enter");
-  await page.waitForLoadState("load");
+  /* Creating the profile reloads the page. Wait for that navigation
+     itself: waitForLoadState alone is satisfied by the page already
+     loaded, and the checks below then ran on the old page, or left it
+     before the profile was made. */
+  await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.keyboard.press("Enter")]);
   await settingsReady();
   const leaked = await page.evaluate(() => [...document.querySelectorAll(".settings__row[data-changed]")].map((r) => (r.querySelector("input, select") || {}).id));
   chk(leaked.length === 0, "a new profile shows every setting at its default", leaked.join(", "));
@@ -1172,8 +1190,7 @@ await category("Profiles", async () => {
   await openSettings();
   const firstId = await page.evaluate(() => document.getElementById("profile-select").options[0].value);
   await page.selectOption("#profile-select", firstId);
-  await page.click("#profile-switch");
-  await page.waitForLoadState("load");
+  await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("#profile-switch")]);
   await openPractice();
   const back = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme"), caret: document.querySelector("#tt-text .tt-caret").className, look: document.getElementById("tt-stage").dataset.look || "", bg: document.documentElement.getAttribute("data-backdrop") }));
   chk(same(back, mine), "switching back brings the first profile's settings back", JSON.stringify(back));
