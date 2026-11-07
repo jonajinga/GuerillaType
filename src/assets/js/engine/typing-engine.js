@@ -120,6 +120,9 @@ export class TypingEngine {
       /* Settings > Look > Cursor: the parts that act on a key
          (util/cursor-look.js rendererCursor). Display only. */
       cursor: opts.cursor || null,
+      /* Settings > How the text looks > Finished words
+         (engine/word-effects.js). Display only. */
+      wordEffect: opts.wordEffect || "keep",
     });
 
     this.target = "";       // chars (string)

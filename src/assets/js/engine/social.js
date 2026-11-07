@@ -188,6 +188,8 @@ export const PRESET_PREFERENCES = [
      says a preset keeps the cursor, and these are the rest of it. */
   "cursorColor", "cursorColorCustom", "cursorBlink", "cursorThickness", "cursorHeight",
   "cursorLetter", "cursorShowsErrors", "cursorTrail", "tapeMargin", "paceCaretStyle",
+  /* How the text looks: what a finished word does (engine/word-effects.js). */
+  "wordEffect",
 ];
 
 /* A setting's value as a preset may hold it: a switch, a number, an

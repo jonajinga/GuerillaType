@@ -345,6 +345,61 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 .tt-stage[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
 .tt-stage[data-look~="fx-glow"] .tt-char--correct{animation:ttTypedGlow 420ms ease-out}
 @keyframes ttTypedGlow{from{text-shadow:0 0 .35em var(--accent)}to{text-shadow:0 0 0 transparent}}
+/* Finished words (Settings > How the text looks > Finished words;
+   engine/word-effects.js). The effect's name is on the stage, in
+   data-word-fx; a finished word carries .tt-word--done, and one with a
+   mistake in it .tt-word--wrong too. Where a word ends up is opacity
+   or color, never a size, so no line ever moves. The moving effects
+   play on a copy of the word in .tt-fx, a layer inside the text that
+   slides with it (the tape, the line scroll), and the word itself is
+   cleared at once under it. A word with a mistake keeps its error
+   color and, where the others vanish, stays faintly in view. */
+.tt-text__inner{position:relative}
+[data-word-fx] .tt-word{transition:opacity .3s ease-out}
+[data-word-fx="fade"] .tt-word--done{opacity:.35}
+[data-word-fx="hide"] .tt-word--done,
+[data-word-fx="burn"] .tt-word--done,
+[data-word-fx="explode"] .tt-word--done,
+[data-word-fx="float"] .tt-word--done,
+[data-word-fx="shrink"] .tt-word--done{opacity:0;transition:none}
+[data-word-fx] .tt-word--done.tt-word--wrong{opacity:.35}
+/* Dots: each letter see-through, over a dot of its own color. A wrong
+   letter's dot is the error color, and its underline stays. */
+[data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:transparent;background:radial-gradient(circle at 50% 62%, var(--fg-2) 0 .09em, transparent .11em)}
+[data-word-fx="dots"] .tt-word--done .tt-char--incorrect:not(.tt-char--space){background:radial-gradient(circle at 50% 62%, var(--bad) 0 .1em, transparent .12em)}
+/* The copy a moving effect plays on, letter by letter at each letter's
+   own place, in the colors the letters had. */
+.tt-fx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}
+.tt-fx__word{position:absolute;white-space:pre;color:var(--fg-0);transform-origin:50% 60%}
+.tt-fx__word[hidden],.tt-fx__ch[hidden]{display:none}
+.tt-fx__ch{position:absolute;top:0;display:inline-block;transform-origin:50% 60%}
+.tt-fx__ch--bad{color:var(--bad)}
+[data-look~="flip"] .tt-fx__ch:not(.tt-fx__ch--bad){color:var(--fg-2)}
+[data-look~="colorful"]:not([data-look~="flip"]) .tt-fx__ch:not(.tt-fx__ch--bad){color:var(--tt-colorful, var(--fg-0))}
+/* Burn: the letters glow like embers as they go. */
+.tt-fx__word--burn .tt-fx__ch{color:var(--warn, var(--bad));text-shadow:0 0 .16em var(--warn, var(--bad)),0 0 .4em color-mix(in oklab, var(--warn, var(--bad)) 55%, transparent)}
+.tt-fx__word--burn .tt-fx__ch--bad{color:var(--bad);text-shadow:0 0 .16em var(--bad)}
+/* Sparks: a few small dots, unseen until an effect throws them. */
+.tt-fx__spark{position:absolute;left:0;top:0;width:.12em;height:.12em;border-radius:50%;background:var(--fg-0);opacity:0;pointer-events:none}
+.tt-fx__spark--burn{background:var(--warn, var(--bad));box-shadow:0 0 .15em var(--warn, var(--bad))}
+.tt-fx__spark--wrong{background:var(--bad)}
+/* Reduced motion: the moving effects fade instead (the renderer plays
+   no copy), and nothing eases. */
+@media (prefers-reduced-motion:reduce){
+  [data-word-fx="burn"] .tt-word--done,
+  [data-word-fx="explode"] .tt-word--done,
+  [data-word-fx="float"] .tt-word--done,
+  [data-word-fx="shrink"] .tt-word--done{opacity:.35}
+  [data-word-fx] .tt-word{transition:none}
+}
+/* High contrast: finished words stay readable. Hide still hides, as
+   chosen; the rest keep their letters at full strength. */
+@media (forced-colors:active){
+  [data-word-fx] .tt-word--done{opacity:1}
+  [data-word-fx="hide"] .tt-word--done:not(.tt-word--wrong){opacity:0}
+  [data-word-fx="dots"] .tt-word--done .tt-char:not(.tt-char--space){color:CanvasText;background:none}
+  .tt-fx{display:none}
+}
 /* Reduced motion: no slide, no fade, no glow (base.css already cuts
    every transition and animation; said here too, since motion is the
    whole of these three). */

@@ -192,6 +192,7 @@ import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
 import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor, firstPaintCursor } from "../util/cursor-look.js";
+import { wordEffectOf } from "../engine/word-effects.js";
 import { mountQuickSettings } from "./quick-settings.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
@@ -326,6 +327,11 @@ function applyLookPrefs() {
   const cursor = cursorLook(prefs, settings);
   applyCursorLook(stage, cursor);
   if (!cursorWatch && needsInks(cursor)) cursorWatch = watchCursorInks(stage, () => cursorLook(prefs, settings));
+  /* Finished words (engine/word-effects.js): its name on the stage, for
+     CSS. The test's own renderer is told by quickChanged. */
+  const fx = wordEffectOf(prefs.wordEffect);
+  if (fx === "keep") stage.removeAttribute("data-word-fx");
+  else stage.setAttribute("data-word-fx", fx);
 }
 let cursorWatch = null;
 applyLookPrefs();
@@ -1604,6 +1610,8 @@ function startEngine(target) {
        boot, like the shape above, so a change in Settings applies to
        the next test. */
     cursor: rendererCursor(cursorLook((getActive() || profile).preferences, (getActive() || profile).settings)),
+    /* Settings > How the text looks > Finished words. */
+    wordEffect: wordEffectOf(((getActive() || profile).preferences || {}).wordEffect),
     spaceSkipsWords: rc.spaceSkipsWords,
     forgiveErrors: rc.forgiveErrors,
     // Read fresh so the Settings switch applies on the next boot without a reload.
@@ -4219,7 +4227,7 @@ if (moreBtn && moreMenu) {
    under the person typing. */
 let quickReboot = false;
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm"]);
-const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
+const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;
   /* The module's own copy, read at load, is what the rest of this file
@@ -4232,6 +4240,8 @@ function quickChanged(key) {
     applyLookPrefs();
     paintRecentAverage(fresh);
   }
+  /* Finished words applies to the test on screen at once. */
+  if (key === "wordEffect" && engine && engine.renderer) engine.renderer.setWordEffect(wordEffectOf(prefs.wordEffect));
   if (QUICK_REDRAW.has(key)) quickReboot = true;
   writeFirstTest();
 }
