@@ -360,7 +360,10 @@ const readSession = (pg) => pg.evaluate(() => {
   await tabTo("tt-share");
   chk((await active()).id === "tt-share", "B. Tab reaches the Share button");
   await page.keyboard.press("Enter");
-  await page.waitForTimeout(400);
+  /* Each step waits for the sheet to open or close (and focus to come
+     back), not a fixed 300 or 400 ms: under load it came later, and the
+     Tab presses that follow then started from the wrong place. */
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return !!d && d.open; }, null, { timeout: 5000 }).catch(() => {});
   const sheetOpen = await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !!d && d.open;
@@ -373,7 +376,7 @@ const readSession = (pg) => pg.evaluate(() => {
 
   // B2. Escape closes it and gives focus back to the button.
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !d || !d.open;
@@ -382,13 +385,13 @@ const readSession = (pg) => pg.evaluate(() => {
 
   // B3. Space activates it too -- a button's other keyboard press.
   await page.keyboard.press(" ");
-  await page.waitForTimeout(400);
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return !!d && d.open; }, null, { timeout: 5000 }).catch(() => {});
   chk(await page.evaluate(() => {
     const d = document.querySelector("dialog.share-sheet");
     return !!d && d.open;
   }), "B. Space on Share opens the sheet as well");
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
 
   // B4. Enter on Details opens it, and Tab then reaches Send feedback,
   //     which Enter presses. Send feedback lives in Details since the

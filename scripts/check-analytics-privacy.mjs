@@ -255,7 +255,13 @@ async function snapshot(key) {
 
 // ================================================================ B
 console.log("\nB. the same text read by chapter: ?book=custom:<id>&ch=0&page=0");
-const chapText = await openPractice(`book=${encodeURIComponent(SLUG)}&ch=0&page=0`, "B. chapter 1 page 1");
+let chapText = await openPractice(`book=${encodeURIComponent(SLUG)}&ch=0&page=0`, "B. chapter 1 page 1");
+/* The surface can show a short placeholder before the page's text
+   arrives; under load the check below read that. Wait for the page. */
+if (chapText.length <= 200) {
+  await page.waitForFunction(() => document.querySelectorAll(".tt-char").length > 200, null, { timeout: 15000 }).catch(() => {});
+  chapText = await surfaceText();
+}
 chk(chapText.length > 200, "B. a real page of the reader's own text is on the surface", `${chapText.length} chars`);
 /* Forty characters with two wrong keys in them, not four correct ones.
    The first version of this phase typed "Alic" into a page that opens
