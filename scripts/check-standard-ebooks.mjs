@@ -27,6 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
+import os from "node:os";
 import map, { retired, kept } from "./lib/standard-ebooks-map.mjs";
 import { auditBook, bookWords, wordHash } from "./import-standard-ebooks.mjs";
 
@@ -38,12 +39,19 @@ const read = (slug) => { try { return JSON.parse(fs.readFileSync(path.join(BOOKS
 const FILE_LIMIT = 20000;
 const BUILD_LIMIT_MS = 20 * 60 * 1000;
 
-let buildMs = null;
+let buildMs = null, buildCpu = null, load = null;
 if (process.argv.includes("--build")) {
   console.log("Building the whole site, link-preview cards and all ...");
   const t = Date.now();
-  execSync("npm run build", { stdio: "ignore", env: { ...process.env, OG_SKIP: "" } });
+  /* The build's own processor time as well as the clock's: a machine
+     shared with other work stretches the clock, and Cloudflare's build
+     runs alone. bash's `times` prints the children's user and system time. */
+  const out = execSync("npm run build > /dev/null 2>&1; times", { shell: "/bin/bash", encoding: "utf8", env: { ...process.env, OG_SKIP: "" } });
   buildMs = Date.now() - t;
+  const secs = (m) => { const x = m.match(/(\d+)m([\d.]+)s/); return x ? Number(x[1]) * 60 + Number(x[2]) : 0; };
+  const kids = out.trim().split("\n").pop().trim().split(/\s+/);
+  buildCpu = Math.round(secs(kids[0]) + secs(kids[1] || ""));
+  try { load = fs.readFileSync("/proc/loadavg", "utf8").split(" ")[0]; } catch {}
 }
 
 console.log("\nA. the editions and their credits");
@@ -99,6 +107,18 @@ if (process.env.SE_SOURCES) {
   chk(again.length === 0, "and checked again now, against the sources in SE_SOURCES", again.slice(0, 8).join("; "));
 }
 
+console.log("\nB2. year and genre, one rule (scripts/lib/book-facts.mjs)");
+{
+  const { bookFacts, GENRES } = await import("./lib/book-facts.mjs");
+  const bookMeta = (await import(path.resolve("src/_data/bookMeta.js"))).default;
+  const index = JSON.parse(fs.readFileSync("src/data/library.json", "utf8"));
+  const off = index.filter((e) => { const b = read(e.slug); if (!b) return true; const f = bookFacts(b, bookMeta[e.slug]); return f.genre !== e.genre || f.pubYear !== e.pubYear; });
+  chk(index.length === all.length && off.length === 0, "/data/library.json gives every book the year and genre its page and the list give it", off.slice(0, 6).map((e) => e.slug).join(", "));
+  const ids = new Set(GENRES.map((g) => g[0]));
+  const stray = index.filter((e) => !ids.has(e.genre));
+  chk(stray.length === 0, "and every genre is one the list's filter offers", stray.slice(0, 6).map((e) => `${e.slug}: ${e.genre}`).join(", "));
+}
+
 console.log("\nC. the built site");
 if (!fs.existsSync(path.join(SITE, "library"))) {
   chk(false, "_site exists (build first: OG_SKIP=1 npm run build, or pass --build)");
@@ -112,6 +132,13 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
     return !html.includes(`https://standardebooks.org/ebooks/${map[s].se}`) || !/Standard Ebooks edition/.test(html);
   });
   chk(noLine.length === 0, `each of their ${live.length} books on the site names its edition, with the link`, noLine.slice(0, 8).join(", "));
+  const whole = fs.readdirSync(path.join(SITE, "data", "books")).filter((f) => f.endsWith(".json"));
+  chk(whole.length === 0, "no book ships as one whole file, only its outline and parts", whole.slice(0, 5).join(", "));
+  const listPages = ["library/index.html", ...(fs.existsSync(path.join(SITE, "library", "page")) ? fs.readdirSync(path.join(SITE, "library", "page")).map((n) => `library/page/${n}/index.html`) : [])];
+  const listed = listPages.flatMap((f) => [...fs.readFileSync(path.join(SITE, f), "utf8").matchAll(/data-slug="?([a-z0-9-]+)/g)].map((m) => m[1]));
+  const liveAll = all.filter((s) => !Object.hasOwn(drafts, s));
+  chk(listed.length === liveAll.length && new Set(listed).size === liveAll.length && listPages.every((f) => (fs.readFileSync(path.join(SITE, f), "utf8").match(/data-slug="?[a-z0-9]/g) || []).length <= 100),
+    "the library lists every book once, a hundred to a page", `${listed.length} rows on ${listPages.length} pages for ${liveAll.length} books`);
   const lic = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(lic.includes("https://standardebooks.org/") && /CC0 1\.0 Universal Public Domain Dedication/.test(lic), "/license/ credits Standard Ebooks and their dedication");
   let files = 0;
@@ -119,7 +146,7 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
   walk(SITE);
   const cards = fs.existsSync(path.join(SITE, "og")) ? fs.readdirSync(path.join(SITE, "og"), { recursive: true }).filter((f) => f.endsWith(".png")).length : 0;
   chk(files < FILE_LIMIT, `the deployment is under Cloudflare Pages' ${FILE_LIMIT.toLocaleString()} files`, `${files.toLocaleString()} files, ${cards.toLocaleString()} of them link-preview cards${cards ? "" : " (none in this build: build without OG_SKIP for the true count)"}`);
-  if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds here`);
+  if (buildMs != null) chk(buildMs < BUILD_LIMIT_MS, "the full build is under Cloudflare's 20 minutes", `${Math.round(buildMs / 1000)} seconds by the clock here, ${buildCpu} seconds of processor time${load ? `, load ${load} on ${os.cpus().length} processors` : ""}`);
   else console.log("    (build time not measured: pass --build to run and time the full build)");
 }
 

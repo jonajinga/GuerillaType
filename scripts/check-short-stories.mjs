@@ -141,11 +141,13 @@ if (!fs.existsSync(path.join(SITE, "stories", "index.html"))) {
     if (/content note/i.test(h) || h.includes("book-header__note")) pageFaults.push(`${st.slug}: a content note`);
     if (!h.includes(`/og/story/${st.slug}.png`)) pageFaults.push(`${st.slug}: no card of its own`);
     const idx = path.join(SITE, "data", "books", st.slug, "index.json");
-    if (!fs.existsSync(path.join(SITE, "data", "books", `${st.slug}.json`)) || !fs.existsSync(idx)) { pageFaults.push(`${st.slug}: no files for the practice page`); continue; }
+    if (!fs.existsSync(idx)) { pageFaults.push(`${st.slug}: no files for the practice page`); continue; }
+    /* No whole file ships, as for the books: the outline and parts. */
+    if (fs.existsSync(path.join(SITE, "data", "books", `${st.slug}.json`))) pageFaults.push(`${st.slug}: a whole file shipped`);
     const ix = JSON.parse(fs.readFileSync(idx, "utf8"));
     if (ix.home !== `/stories/${st.slug}/` || ix.kind !== "story") pageFaults.push(`${st.slug}: its outline does not say where its page is`);
   }
-  chk(pageFaults.length === 0, "every story has its page, its edition linked, no content note, its card, and its files for the practice page", some(pageFaults));
+  chk(pageFaults.length === 0, "every story has its page, its edition linked, no content note, its card, and its outline and parts (no whole file) for the practice page", some(pageFaults));
   const sources = new Set(stories.map((st) => st.sourceUrl));
   chk([...sources].every((u) => u.startsWith("https://standardebooks.org/ebooks/") || /^https:\/\/www\.gutenberg\.org\/ebooks\/\d+$/.test(u)), "every edition link goes to Standard Ebooks or Project Gutenberg");
   const searchList = JSON.parse(fs.readFileSync(path.join(SITE, "data", "stories.json"), "utf8"));

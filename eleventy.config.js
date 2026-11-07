@@ -5,7 +5,6 @@ import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
-import { pageStarts } from "./src/assets/js/engine/book-structure.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -210,6 +209,8 @@ const PAGE_CSS_RULES = [
   [/^\/practice\/(game|race|boss|snake|storm|story|tetris|hangman|memory|bigrams)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/(library|quotes|poetry|idioms|parables|stories)\/$/, "corpus"],
+  // The library's further pages of books (src/library.njk), a hundred to a page.
+  [/^\/library\/page\/\d+\/$/, "corpus"],
   [/^\/(library|quotes|poetry|idioms|parables|stories)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/stats\/$/, "stats"],
@@ -301,13 +302,20 @@ export default function (eleventyConfig) {
       fs.cpSync(src, dest, {
         recursive: true,
         force: true,
-        filter: (from) => from !== storiesSrc
-          && !(from.startsWith(bookFile) && DRAFT_SLUGS.has(path.basename(from, ".json")) && from.endsWith(".json")),
+        /* No book is copied whole any more (notes/standard-ebooks.md,
+           phase 2): the pages read its outline and parts, which
+           writeBookParts writes below, and a second whole copy of every
+           book would cost a file each under Cloudflare Pages' 20,000.
+           The stories are written below, the same way. */
+        filter: (from) => from !== storiesSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
       });
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug)), null, 2));
+      /* Whole book files an earlier build copied. */
+      for (const f of fs.existsSync(path.join(dest, "books")) ? fs.readdirSync(path.join(dest, "books")) : []) {
+        if (f.endsWith(".json")) fs.rmSync(path.join(dest, "books", f), { force: true });
+      }
       for (const slug of DRAFT_SLUGS) {
-        fs.rmSync(path.join(dest, "books", `${slug}.json`), { force: true });
         fs.rmSync(path.join(dest, "books", slug), { recursive: true, force: true });
         fs.rmSync(path.resolve("_site/library", slug), { recursive: true, force: true });
         fs.rmSync(path.resolve("_site/og/book", `${slug}.png`), { force: true });
@@ -321,16 +329,18 @@ export default function (eleventyConfig) {
       console.warn("[passthrough] src/data copy failed:", e.message);
     }
     /* A short story is a one-chapter book, so the book reader and the
-       practice page's book mode read it from /data/books/<slug>.json and
-       /data/books/<slug>/, like any book. The import script and
-       scripts/check-short-stories.mjs refuse a slug a book already has. */
+       practice page's book mode read it from /data/books/<slug>/ (its
+       outline and parts), like any book. As with the books, no whole file
+       ships: nothing reads it, and it would cost a file each. The import
+       script and scripts/check-short-stories.mjs refuse a slug a book
+       already has. */
     try {
       const storiesDir = path.resolve("src/data/stories");
       const booksOut = path.resolve("_site/data/books");
       if (fs.existsSync(storiesDir)) {
         fs.mkdirSync(booksOut, { recursive: true });
         for (const f of fs.readdirSync(storiesDir)) {
-          if (f.endsWith(".json")) fs.copyFileSync(path.join(storiesDir, f), path.join(booksOut, f));
+          if (f.endsWith(".json")) fs.rmSync(path.join(booksOut, f), { force: true });
         }
         writeBookParts(storiesDir, booksOut);
         /* Eleventy never deletes old output: a story taken off the list
@@ -629,8 +639,8 @@ export default function (eleventyConfig) {
      BOOK_FIRST_CHARS of text, so the first chapter
      is there for search engines and a reader can page through it
      without waiting. That is the whole first chapter for most books
-     (the median is 12 KB). The rest comes from /data/books/<slug>.json,
-     the file the practice page already fetches, the first time a
+     (the median is 12 KB). The rest comes from /data/books/<slug>/, the
+     outline and parts the practice page fetches, the first time a
      reader goes past what the page holds.
      Paragraph ids are not carried: every book's are p0, p1, p2 ... in
      order, which check-book-reader asserts. Written as JSON with "<"
@@ -646,36 +656,22 @@ export default function (eleventyConfig) {
     return /^(c\. )?\d{1,4}( B?CE)?$/.test(y) ? y : "";
   });
 
-  const BOOK_FIRST_CHARS = 40000;
-  /* Pages are cut by length (engine/book-structure.js pageStarts); each
-     chapter carries where its pages start, so the reader can page a
-     chapter whose text has not arrived. */
-  const chapterPages = (c) => pageStarts(((c && c.paragraphs) || []).map((p) => p.text));
+  /* The book's outline and opening pages come ready from
+     src/_data/books.js (chapters with their page starts, and `first`, the
+     first chapter's opening pages): pages are cut by length
+     (engine/book-structure.js pageStarts). */
   eleventyConfig.addFilter("bookFirstPage", (book) => {
-    const paras = (book.chapters[0] && book.chapters[0].paragraphs) || [];
-    const starts = chapterPages(book.chapters[0]);
-    return paras.slice(0, starts[1] || paras.length);
+    const c = book.chapters[0];
+    const end = c && c.pages.length > 1 ? c.pages[1] : book.first.length;
+    return book.first.slice(0, end).map((text) => ({ text }));
   });
-  eleventyConfig.addFilter("bookFirstPageCount", (book) => chapterPages(book.chapters[0]).length);
-  eleventyConfig.addFilter("bookShellJson", (book) => {
-    const first = [];
-    const paras = (book.chapters[0] && book.chapters[0].paragraphs) || [];
-    const starts = chapterPages(book.chapters[0]);
-    let chars = 0;
-    for (let k = 0; k < starts.length; k++) {
-      const page = paras.slice(starts[k], starts[k + 1] || paras.length).map((p) => p.text);
-      const size = page.reduce((n, t) => n + t.length, 0);
-      if (first.length && chars + size > BOOK_FIRST_CHARS) break;
-      first.push(...page);
-      chars += size;
-    }
-    return JSON.stringify({
-      slug: book.slug,
-      title: book.title,
-      chapters: book.chapters.map((c) => ({ title: c.title, n: c.paragraphs.length, pages: chapterPages(c) })),
-      first,
-    }).replace(/</g, "\\u003c");
-  });
+  eleventyConfig.addFilter("bookFirstPageCount", (book) => (book.chapters[0] ? book.chapters[0].pages.length : 1));
+  eleventyConfig.addFilter("bookShellJson", (book) => JSON.stringify({
+    slug: book.slug,
+    title: book.title,
+    chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages })),
+    first: book.first,
+  }).replace(/</g, "\\u003c"));
 
   // Strip an array of any item equal to `val`. Drop-in for jinja2 reject.
   eleventyConfig.addFilter("without", (arr, val) =>

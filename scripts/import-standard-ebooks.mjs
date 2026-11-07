@@ -62,6 +62,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { genreFromSE } from "./lib/book-facts.mjs";
 
 /* ── A small XML reader ────────────────────────────────────────────────
    Standard Ebooks' sources are well-formed XHTML (their linter enforces
@@ -391,6 +392,17 @@ function readSource(dir, only) {
   return { info, spine, docs, bodyFiles, roots, toc };
 }
 
+export function colophonYear(colophon) {
+  if (!colophon) return 0;
+  const t = plain(colophon).replace(/\s+/g, " ");
+  const at = t.search(/\b(?:was|were|is thought to have been|are thought to have been)\b/);
+  if (at < 0) return 0;
+  const sentence = t.slice(at).split(/\. (?=[A-Z])| It was translated| This ebook/)[0];
+  const m = sentence.match(/\b(\d{1,4})\b(?!\s*(?:st|nd|rd|th)\b)/);
+  if (!m) return 0;
+  return /\bB\.?C\.?(?:E\.?)?\b/.test(sentence) ? -Number(m[1]) : Number(m[1]);
+}
+
 /* importBook(dir, options) reads a cloned Standard Ebooks repository and
    returns a library book. Options:
      slug    the book's address on our site (default: the last part of
@@ -471,10 +483,14 @@ export function importBook(dir, { slug, only, title, author } = {}) {
   book.paragraphCount = book.chapters.reduce((n, c) => n + c.paragraphs.length, 0);
   book.charCount = book.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0);
 
-  // The year the work first appeared, from the colophon ("was published in 1815").
-  const colophon = docs.get("colophon.xhtml");
-  const y = colophon && plain(colophon).replace(/\s+/g, " ").match(/(?:first )?published in (\d{3,4})/);
-  if (y) book.year = y[1];
+  /* The year the work first appeared, from the colophon's first sentence
+     ("Emma was published in 1815 by Jane Austen.", "Antigone was written
+     circa 441 BCE by Sophocles."): "1815", or "441 BCE", and as a number
+     for the library's era filter; and the library's genre from their
+     schema:genre tags (scripts/lib/book-facts.mjs). */
+  const year = colophonYear(docs.get("colophon.xhtml"));
+  if (year) { book.year = year > 0 ? String(year) : `${-year} BCE`; book.pubYear = year; }
+  book.genre = genreFromSE(info.genre);
 
   const transcriptions = info.sources.filter((u) => /gutenberg|wikisource|fadedpage|shakespeare\.mit|opensourceshakespeare|spoonriveranthology|sacred-texts|perseus|bartleby|gutenberg\.net\.au|gutenberg\.ca/.test(u));
   book.source = {

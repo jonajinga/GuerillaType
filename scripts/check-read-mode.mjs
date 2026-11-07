@@ -336,6 +336,9 @@ await p.evaluate(() => { const d = document.querySelector("dialog[open]") || doc
 await p.waitForTimeout(300);
 chk(!!((await reading())[`book:${slug}`] || {}).done, "and it does stay");
 await p.goto(B + "/library/", { waitUntil: "load" });
+/* The list is a hundred books to a page; searching finds the book wherever it is. */
+await p.fill("#library-search", "alice's adventures");
+await p.waitForFunction((s) => !!document.querySelector(`#library-found .library-row__progress[data-slug="${s}"]`), slug, { timeout: 10000 }).catch(() => {});
 chk(await p.evaluate((s) => !!document.querySelector(`.library-row__progress[data-slug="${s}"] .library-row__read[aria-label=Read]`), slug), "the library list shows the book's read mark");
 
 /* ---------------------------------------------------------------- F */

@@ -39,6 +39,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import map, { retired } from "./lib/standard-ebooks-map.mjs";
 import { importChecked, writeBook } from "./import-standard-ebooks.mjs";
+import { bookFacts } from "./lib/book-facts.mjs";
+import bookMeta from "../src/_data/bookMeta.js";
 
 const BOOKS = "src/data/books";
 const INDEX = "src/data/library.json";
@@ -73,17 +75,18 @@ function clone(se, dir) {
   git(["-c", "core.hooksPath=/dev/null", "checkout", "-q"], dir);
 }
 
-/* The library's index of books, in the order it had, the retired ones
-   gone and new ones at the end. */
+/* The library's index of books, /data/library.json: what search and the
+   list's filters read, in the list's order (author, then title, as
+   src/_data/books.js sorts), with each book's year and genre by the one
+   rule in scripts/lib/book-facts.mjs. Drafts are in it; the build leaves
+   them out (eleventy.config.js). */
 export function writeLibraryIndex() {
-  const old = JSON.parse(fs.readFileSync(INDEX, "utf8"));
   const files = fs.readdirSync(BOOKS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
-  const order = old.map((e) => e.slug).filter((s) => files.includes(s));
-  for (const s of files.sort()) if (!order.includes(s)) order.push(s);
-  const index = order.map((s) => {
+  const index = files.map((s) => {
     const b = readBook(s);
-    return { slug: s, title: b.title, author: b.author, year: b.year, chapterCount: b.chapters.length, paragraphCount: b.chapters.reduce((n, c) => n + c.paragraphs.length, 0), charCount: b.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0) };
-  });
+    const f = bookFacts(b, bookMeta[s]);
+    return { slug: s, title: b.title, author: b.author, year: b.year, pubYear: f.pubYear, genre: f.genre, chapterCount: b.chapters.length, paragraphCount: b.chapters.reduce((n, c) => n + c.paragraphs.length, 0), charCount: b.chapters.reduce((n, c) => n + c.paragraphs.reduce((m, p) => m + p.text.length, 0), 0) };
+  }).sort((a, b) => (a.author || "").localeCompare(b.author || "") || (a.title || "").localeCompare(b.title || ""));
   fs.writeFileSync(INDEX, JSON.stringify(index, null, 2));
   return index.length;
 }
@@ -157,7 +160,9 @@ if (cmd === "check") {
   const n = writeLibraryIndex();
   console.log(`\n${wrote} books written; the library has ${n}.`);
   if (refused.length) { console.log(`${refused.length} left as they were:\n  ${refused.join("\n  ")}`); process.exitCode = 2; }
+} else if (cmd === "index") {
+  console.log(`${writeLibraryIndex()} books in ${INDEX}.`);
 } else {
-  console.error("Usage: node scripts/sync-standard-ebooks.mjs check | fetch --sources <dir> [slug ...] | import --sources <dir> [slug ...]");
+  console.error("Usage: node scripts/sync-standard-ebooks.mjs check | index | fetch --sources <dir> [slug ...] | import --sources <dir> [slug ...]");
   process.exit(1);
 }

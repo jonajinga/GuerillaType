@@ -37,7 +37,8 @@ const die = (msg) => { console.log(`  FAIL  ${msg}`); console.log("\nRUN ABORTED
 const { FONT_FILES, CARD } = await import("../lib/og/theme.js");
 const { MODES, LANGS, LAYOUTS, BANDS, BAND_IDS, bandFor, durationLabel } = await import("../lib/og/labels.js");
 const { validate, parseSrc } = await import("../lib/og/validate.js");
-const { resolveSrc, PARAS_PER_PAGE } = await import("../lib/og/resolve.js");
+const { resolveSrc, pageStarts: ogPageStarts } = await import("../lib/og/resolve.js");
+const { pageStarts } = await import("../src/assets/js/engine/book-structure.js");
 const { createNodeRenderer, resolveSrcNode, loadData } = await import("./lib/og-node.mjs");
 
 // ── A. the fonts the cards are drawn with ───────────────────────────
@@ -316,23 +317,28 @@ const slug = library[0].slug;
 const bk = await resolveSrcNode(`bk:${slug}:0:0`);
 chk(!!bk && bk.kind === "book" && bk.title === library[0].title, "book page resolves", slug);
 const book = await loadData(`books/${slug}`);
-const wantParas = book.chapters[0].paragraphs.slice(0, PARAS_PER_PAGE).map((p) => p.text).join(" ");
-chk(!!bk && bk.text === wantParas, `a book page is ${PARAS_PER_PAGE} paragraphs, same as the practice page`);
+/* A library book's pages are cut by length (engine/book-structure.js
+   pageStarts). lib/og keeps its own copy of the rule, because it is
+   served from two places; the card must show the page the practice page
+   types, so the copies must agree, for every chapter of every book. */
+const texts0 = book.chapters[0].paragraphs.map((p) => p.text);
+const starts0 = pageStarts(texts0);
+const wantParas = texts0.slice(0, starts0[1] || texts0.length).join(" ");
+chk(!!bk && bk.text === wantParas, "a book page card holds the practice page's first page");
+const bk2 = await resolveSrcNode(`bk:${slug}:0:1`);
+chk(starts0.length < 2 || (!!bk2 && bk2.text === texts0.slice(starts0[1], starts0[2] || texts0.length).join(" ")), "and its second page, the practice page's second page");
+let drift = [];
+for (const b of library) {
+  const full = await loadData(`books/${b.slug}`);
+  for (const c of (full && full.chapters) || []) {
+    const t = c.paragraphs.map((p) => p.text);
+    if (JSON.stringify(pageStarts(t)) !== JSON.stringify(ogPageStarts(t))) { drift.push(b.slug); break; }
+  }
+}
+chk(drift.length === 0, `lib/og cuts every chapter of the ${library.length} books into the practice page's pages`, drift.slice(0, 5).join(", "));
 /* A short story is drawn as a book, read from src/data/stories/. */
 const st = await resolveSrcNode("bk:the-gift-of-the-magi");
 chk(!!st && st.kind === "story" && st.title === "The Gift of the Magi" && !st.source && /^One dollar and eighty-seven cents/.test(st.text || ""), "a short story resolves from src/data/stories/, as a story with no chapter or page named", st && `${st.kind} ${st.source}`);
-
-/* PARAS_PER_PAGE is duplicated: the practice page imports it from
-   engine/book-structure.js, which engine/chapter-detect.js passes on
-   (it used to be defined in chapter-detect.js, and before that a local
-   const). If the two ever drift, book cards would show a different page
-   than the reader. */
-const js = (...p) => readFileSync(join(ROOT, "src", "assets", "js", ...p), "utf8");
-const bootParas = /export const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(js("engine", "book-structure.js"))
-  || /export const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(js("engine", "chapter-detect.js"))
-  || /const PARAS_PER_PAGE\s*=\s*(\d+)/.exec(js("pages", "practice-boot.js"));
-chk(!!bootParas && Number(bootParas[1]) === PARAS_PER_PAGE,
-  "PARAS_PER_PAGE matches the practice page's constant", bootParas ? bootParas[1] : "not found");
 
 const lessons = await loadData("lessons");
 const ls = await resolveSrcNode(`ls:${lessons[0].id}`);

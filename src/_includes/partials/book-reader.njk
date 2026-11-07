@@ -114,38 +114,57 @@
 
   /* The page holds each chapter's title and paragraph count, and the
      text of the first chapter's opening pages (eleventy.config.js,
-     bookShellJson). The whole text is fetched from the file the
-     practice page uses, the first time a reader goes past that. */
+     bookShellJson). The rest is fetched a part at a time, the first time
+     a reader goes past that. */
   const BOOK = {{ book | bookShellJson | safe }};
   const CHAPTERS = BOOK.chapters;
   // bookStructureSig reads a chapter's title and paragraph count only.
   const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
   const slug = BOOK.slug;
 
-  let fullChapters = null;
-  let loading = null;
+  /* The rest of the book comes as the practice page reads it
+     (scripts/lib/book-parts.mjs): the outline, /data/books/<slug>/index.json,
+     then the part that holds a chapter, a few chapters at a time. */
+  const BASE = `/data/books/${encodeURIComponent(slug)}/`;
+  const texts = [];
+  let index = null;
+  let indexLoading = null;
+  const partLoading = new Map();
   let loadFailed = false;
   let bookChanged = false;
-  function loadBook() {
-    if (fullChapters) return Promise.resolve(fullChapters);
-    if (!loading) {
-      loading = fetch(`/data/books/${encodeURIComponent(slug)}.json`, { cache: "default" })
-        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-        .then((b) => {
-          /* A page and a book file from different builds would put the
-             marks on the wrong paragraphs, so the reader says so and
-             asks for a reload rather than guess. */
-          if (bookStructureSig(b.chapters) !== BOOK_SIG) { bookChanged = true; throw new Error("structure changed"); }
-          fullChapters = b.chapters;
-          loadFailed = false;
-          return fullChapters;
-        })
-        .catch((e) => { loading = null; loadFailed = true; throw e; });
+  const getJson = (u) => fetch(u, { cache: "default" }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  function loadIndex() {
+    if (index) return Promise.resolve(index);
+    if (!indexLoading) {
+      indexLoading = getJson(BASE + "index.json").then((x) => {
+        /* A page and a book from different builds would put the marks on
+           the wrong paragraphs, so the reader says so and asks for a
+           reload rather than guess. */
+        if (bookStructureSig(x.chapters.map((c) => ({ title: c.title, paragraphs: { length: c.n } }))) !== BOOK_SIG) { bookChanged = true; throw new Error("structure changed"); }
+        index = x;
+        return x;
+      }).catch((e) => { indexLoading = null; loadFailed = true; throw e; });
     }
-    return loading;
+    return indexLoading;
+  }
+  function loadChapter(chIx) {
+    if (texts[chIx]) return Promise.resolve(texts[chIx]);
+    return loadIndex().then((x) => {
+      const k = x.chapters[chIx] && x.chapters[chIx].part;
+      if (k == null) throw new Error("no such chapter");
+      if (!partLoading.has(k)) {
+        partLoading.set(k, getJson(`${BASE}${k}.json`).then((part) => {
+          part.chapters.forEach((paras, i) => {
+            texts[part.first + i] = paras.map((t, n) => (typeof t === "string" ? { id: `p${n}`, text: t } : t));
+          });
+          loadFailed = false;
+        }).catch((e) => { partLoading.delete(k); loadFailed = true; throw e; }));
+      }
+      return partLoading.get(k).then(() => texts[chIx]);
+    });
   }
   // Start the fetch as soon as a reader shows they may need it.
-  const warm = () => { loadBook().catch(() => {}); };
+  const warm = (chIx) => { (chIx == null ? loadIndex() : loadChapter(chIx)).catch(() => {}); };
 
   const profile = getActive();
   let prog = (profile.bookProgress || {})[slug] || { typed: {}, lastChapter: 0, lastParagraphId: null };
@@ -197,7 +216,7 @@
     const ch = CHAPTERS[chIx];
     if (!ch) return [];
     const [from, to] = pageRange(ch, pIx);
-    if (fullChapters) return fullChapters[chIx].paragraphs.slice(from, to);
+    if (texts[chIx]) return texts[chIx].slice(from, to);
     if (chIx === 0 && (to <= BOOK.first.length || BOOK.first.length >= ch.n)) {
       return BOOK.first.slice(from, to).map((text, i) => ({ id: `p${from + i}`, text }));
     }
@@ -245,7 +264,7 @@
       if (retry) retry.addEventListener("click", () => { loadFailed = false; paint(); });
       if (!loadFailed && !bookChanged) {
         // Repaint when the text arrives, unless the reader has moved on.
-        loadBook().then(() => { if (`${chapterIx}:${pageIx}` === want) paint(); })
+        loadChapter(chapterIx).then(() => { if (`${chapterIx}:${pageIx}` === want) paint(); })
           .catch(() => { if (`${chapterIx}:${pageIx}` === want) paint(); });
       }
       return;
@@ -366,12 +385,13 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
   nextBtn.addEventListener("click", nextPage);
-  chSel.addEventListener("focus", warm);
-  chSel.addEventListener("pointerdown", warm);
+  chSel.addEventListener("focus", () => warm());
+  chSel.addEventListener("pointerdown", () => warm());
   // Warm the fetch when the next page is one the page does not hold.
   nextBtn.addEventListener("pointerenter", () => {
     const last = pageIx >= pagesIn(CHAPTERS[chapterIx]) - 1;
-    if (!pageIsHere(last ? chapterIx + 1 : chapterIx, last ? 0 : pageIx + 1)) warm();
+    const c = last ? chapterIx + 1 : chapterIx;
+    if (c < CHAPTERS.length && !pageIsHere(c, last ? 0 : pageIx + 1)) warm(c);
   });
   prevBtn.addEventListener("click", prevPage);
   typeBtn.addEventListener("click", typePage);
