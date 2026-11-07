@@ -3334,11 +3334,6 @@ function captionParts() {
     return [
       ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
       ["tt-attribution__source", sourceLine(meta)],
-      /* A parable's moral that is not its edition's own says whose it
-         is, as the source does (the early paint in typing-shell.njk
-         says the same). */
-      ["tt-attribution__moral", meta.moralSource && meta.moralSource !== SITE_MORAL && meta.moral
-        ? `Moral from <cite class="work">${esc(meta.moralSource)}</cite>` : esc(moralCredit(meta))],
       ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
     ];
   }
@@ -3624,7 +3619,9 @@ document.addEventListener("keydown", (e) => {
 
    A poem or a parable whose source carries a credit after the work's
    name (a translator, "public domain"): the full source, which the
-   caption under the text shortens to the work (workName). */
+   caption under the text shortens to the work (workName). And a
+   parable's moral taken from another edition or written for the site:
+   whose it is, which the typing screen does not say. */
 function sourceCreditLines() {
   const out = [];
   const line = (html) => `<p class="results__credit">${html}</p>`;
@@ -3652,6 +3649,14 @@ function sourceCreditLines() {
        written as one string, that string. */
     const full = meta.credit ? sourceLine(meta, true).replace(/^from /, "From ") : htmlEscape(meta.source);
     out.push(line(`${full.replace(/\.?$/, ".")}${more}`));
+  }
+  /* A parable's moral that is not its own edition's says whose it is
+     here, out of the way of the words (the owner: credits off the
+     typing screen), as the parable's page and the reader say it beside
+     the text (engine/moral-credit.js). */
+  if (meta && meta.kind === "parable" && state.mode === "parable" && meta.moral && meta.moralSource) {
+    out.push(line(meta.moralSource === SITE_MORAL ? `${htmlEscape(moralCredit(meta))}.`
+      : `Moral from <cite class="work">${htmlEscape(meta.moralSource)}</cite>.`));
   }
   return out;
 }

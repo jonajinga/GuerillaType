@@ -45,6 +45,8 @@ const L = await import("../src/assets/js/engine/layouts.js");
 const { createEmulator, createMismatchDetector } = await import("../src/assets/js/engine/layout-emulation.js");
 const { sameIgnoringCase, localeForList } = await import("../src/assets/js/engine/case-fold.js");
 const { validate } = await import("../lib/og/validate.js");
+const { keyFor } = await import("../src/assets/js/engine/plain-keys.js");
+const { readFileSync } = await import("node:fs");
 // Resolves its word files off the working directory: run from the repo root.
 const WORDLIST_COUNT = (await import("../src/_data/wordlists.js")).default.length;
 
@@ -387,6 +389,41 @@ try {
     && code.card === null,
     "the card's Details credits each list's source (Tatoeba with its CC BY 2.0 FR deed for Spanish and English 1k, wordfreq with CC BY-SA 4.0 for English 20k, linking the list page), and nothing for a code list",
     JSON.stringify({ es: esCard, en: en.card, en20: en20.card, code: code.card }).slice(0, 600));
+
+  /* A parable's moral taken from another edition, or written for the
+     site, says whose it is in the same place: on the card's Details,
+     never on the typing screen (the owner's request of 7 November 2026:
+     credits off the typing screen). The shortest of each kind is typed
+     to its end with the plain keys (engine/plain-keys.js). */
+  const fables = JSON.parse(readFileSync("src/data/parables.json", "utf8"));
+  const shortest = (list) => list.sort((x, y) => (x.text + x.moral).length - (y.text + y.moral).length)[0];
+  const moralRuns = {};
+  for (const [kind, fable] of [["lent", shortest(fables.filter((f) => f.moralSource && f.moralSource !== "GuerillaType"))], ["written", shortest(fables.filter((f) => f.moralSource === "GuerillaType"))]]) {
+    await page.goto(`${BASE}/practice/?mode=parable&pid=${encodeURIComponent(fable.id)}`);
+    await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelectorAll(".tt-char").length > 10, null, { timeout: 15000 });
+    const surface = await page.evaluate(() => {
+      const root = document.querySelector(".practice-page") || document.body;
+      const res = document.getElementById("tt-results");
+      const shown = res && !res.hidden;
+      if (res) res.hidden = true;
+      const text = root.innerText;
+      if (res) res.hidden = !shown;
+      return (text.match(/[^\n]*(Moral from|Moral written|written for this site)[^\n]*/) || [""])[0];
+    });
+    await page.click("#tt-stage");
+    const target = await page.evaluate(() => window.__tt.target);
+    for (const ch of target) {
+      if (ch === "\n") { await page.keyboard.press("Enter"); continue; }
+      await typeAll(keyFor(ch, true));
+    }
+    const finished = await done();
+    moralRuns[kind] = { id: fable.id, source: fable.moralSource, surface, finished, card: await cardCredit() };
+  }
+  chk(!moralRuns.lent.surface && !moralRuns.written.surface && moralRuns.lent.finished && moralRuns.written.finished,
+    "a parable's moral credit is not on the typing screen, for a borrowed moral or one written for the site", JSON.stringify(moralRuns).slice(0, 500));
+  chk(!!moralRuns.lent.card && moralRuns.lent.card.inDetails && moralRuns.lent.card.text.includes(`Moral from ${moralRuns.lent.source}.`)
+    && !!moralRuns.written.card && moralRuns.written.card.inDetails && moralRuns.written.card.text.includes("Moral written for this site."),
+    "the card's Details names whose the moral is: the edition it is from, or the site", JSON.stringify({ lent: moralRuns.lent.card, written: moralRuns.written.card }).slice(0, 500));
 
   // C5. The heatmap draws for an ISO layout and for Russian.
   for (const [id, caps, probeCh] of [["qwertz", 48, "ü"], ["russian", 47, "ж"]]) {

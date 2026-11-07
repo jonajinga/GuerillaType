@@ -197,6 +197,16 @@ console.log("\nB. the reader's paragraphs start where the practice page cuts");
   const withMoral = parables.find((p) => p.moral);
   const md = itemDoc("parable", withMoral);
   chk(md.paras.length >= 2 && md.paras[md.paras.length - 1].cls === "moral", "a parable's moral is its last paragraph, marked as the moral");
+  /* The reader is a reading view: a moral that is not the text's own
+     edition's says whose it is in the byline, as on the parable's page
+     (the typing screen leaves it to the results card; check-layouts). */
+  const lentMoral = parables.find((p) => p.moralSource && p.moralSource !== "GuerillaType");
+  const writtenMoral = parables.find((p) => p.moralSource === "GuerillaType");
+  const ownMoral = parables.find((p) => p.moral && !p.moralSource);
+  const bl = (p) => (p ? itemDoc("parable", p).byline : "");
+  chk(!!lentMoral && bl(lentMoral).endsWith(` · Moral from ${lentMoral.moralSource}`) && !!writtenMoral && bl(writtenMoral).endsWith(" · Moral written for this site")
+    && !!ownMoral && !/Moral/.test(bl(ownMoral)),
+    "the reader's byline credits a borrowed or written moral, and says nothing of the text's own", JSON.stringify([bl(lentMoral), bl(writtenMoral), bl(ownMoral)]));
   const index = JSON.parse(readFileSync(resolve("_site/data/books/alice-in-wonderland/index.json"), "utf8"));
   const part = JSON.parse(readFileSync(resolve(`_site/data/books/alice-in-wonderland/${index.chapters[0].part}.json`), "utf8"));
   const texts = part.chapters[0 - part.first].map((x) => (typeof x === "string" ? x : x.text));

@@ -212,6 +212,19 @@ const creditOff = a.filter((p) => {
   return page !== `Moral from ${p.moralSource}` || !card.startsWith(`Moral (${title}`);
 });
 chk(creditOff.length === 0, "the page and the card credit each moral alike: nothing for the text's own, the edition for a borrowed one, the site for a written one", some(creditOff));
+/* Where the credit shows: the parable's page and the reader (reading
+   views), the results card's Details and the link-preview card; never
+   the typing screen, whose caption names only the work (the owner's
+   request of 7 November 2026; check-layouts types a fable to its end
+   and reads both places). */
+const bootSrc = readFileSync(resolve("src/assets/js/pages/practice-boot.js"), "utf8");
+const shellSrc = readFileSync(resolve("src/_includes/partials/practice/typing-shell.njk"), "utf8");
+const captionSrc = (bootSrc.match(/function captionParts\(\)[\s\S]*?\n}\n/) || [""])[0];
+const cardSrc = (bootSrc.match(/function sourceCreditLines\(\)[\s\S]*?\n}\n/) || [""])[0];
+chk(captionSrc.length > 0 && !/moral/i.test(captionSrc) && !/tt-attribution__moral|Moral from|written for this site/.test(shellSrc),
+  "the typing screen's caption, in its first paint and after, says nothing of whose a moral is");
+chk(/moralSource/.test(cardSrc) && /Moral from/.test(cardSrc) && /moralCredit\(meta\)/.test(cardSrc),
+  "the results card's Details says whose a moral is, in the words of moral-credit.js");
 
 /* The owner reviews the site's own lessons in notes/fable-morals.md. */
 const note = readFileSync(resolve("notes/fable-morals.md"), "utf8");

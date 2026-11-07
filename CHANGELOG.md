@@ -28,7 +28,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Every fable has its moral (2026-11-07)
 
 - All 287 fables now end with a moral. 91 already had their own edition's; 119 now take the moral another public-domain edition prints for the same fable (Townsend, The Aesop for Children, Lovell's revised version of 1884, Jacobs, Thomas James), and 77, which no edition gives a moral, have a short lesson written for the site.
-- A moral that is not the text's own edition's says whose it is, quietly, as the source does: under the moral on the fable's page, beside the source under the text on the practice page, beside it in the reader and on a shared run, and in brackets after "Moral" on the link-preview card. A lesson written for the site says so.
+- A moral that is not the text's own edition's says whose it is, quietly, as the source does: under the moral on the fable's page, beside the source in the reader and on a shared run, in the results card's Details after you type it, and in brackets after "Moral" on the link-preview card. The typing screen keeps credits out of the way and does not show it. A lesson written for the site says so.
 - The moral is typed after the story, as the morals already were.
 
 ## Text and controls on one edge (2026-11-07)
