@@ -12,6 +12,11 @@
      - eleven fables from other public-domain editions, copied there
        word for word (OTHER_EDITIONS).
 
+   A fable whose edition sets no moral takes one from BORROWED_MORALS
+   (another edition's, with `moralSource` and `moralRef`) or from
+   WRITTEN_MORALS (written for the site, `moralSource: SITE_MORAL`), so
+   every fable has one. The fable's own moral always wins.
+
    Every parable keeps its id, title, tags and place in the list, so no
    link, mark or resume spot moves. A fable of the 1912 book that is not
    in the file yet is added after the one before it in the book, with
@@ -26,6 +31,7 @@
 import fs from "node:fs";
 import {
   parseVernonJones, aesopId, VERNON_JONES, vernonJonesRef, OTHER_EDITIONS, HELD_BACK,
+  BORROWED_MORALS, WRITTEN_MORALS, SITE_MORAL,
 } from "./lib/aesop-editions.mjs";
 
 const BOOK = "src/content/books/aesops-fables.txt";
@@ -48,10 +54,27 @@ function pickTags(title) {
 
 const key = (s) => String(s).toLowerCase().replace(/[^a-z]/g, "");
 
-/* One parable in the order its fields have always been written. */
+/* One parable in the order its fields have always been written, with
+   its moral: the edition's own, else another edition's, else the one
+   written for the site. */
 function entry(base, { source, sourceRef, text, moral }) {
   const out = { id: base.id, title: base.title, source, sourceRef, tags: base.tags, text };
-  if (moral) out.moral = moral;
+  const lent = BORROWED_MORALS[base.id];
+  const written = WRITTEN_MORALS[base.id];
+  if (moral) {
+    if (lent || written) throw new Error(`${base.id}: its edition sets a moral, so it needs no other`);
+    out.moral = moral;
+  } else if (lent) {
+    if (written) throw new Error(`${base.id}: both a borrowed and a written moral`);
+    out.moral = lent.moral;
+    out.moralSource = lent.moralSource;
+    out.moralRef = lent.moralRef;
+  } else if (written) {
+    out.moral = written;
+    out.moralSource = SITE_MORAL;
+  } else {
+    throw new Error(`${base.id}: no moral, from its edition or any other`);
+  }
   return out;
 }
 
@@ -97,7 +120,8 @@ for (const p of out) {
 
 const changed = out.filter((p) => {
   const b = before.find((x) => x.id === p.id);
-  return !b || b.text !== p.text || (b.moral || null) !== (p.moral || null) || b.source !== p.source || b.sourceRef !== p.sourceRef;
+  return !b || b.text !== p.text || (b.moral || null) !== (p.moral || null) || b.source !== p.source || b.sourceRef !== p.sourceRef
+    || (b.moralSource || null) !== (p.moralSource || null) || (b.moralRef || null) !== (p.moralRef || null);
 }).length;
 fs.writeFileSync(FILE, JSON.stringify(out, null, 2));
 console.log(`parables: ${out.length} (${added} added, ${changed} written anew)`);

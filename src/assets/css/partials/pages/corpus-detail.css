@@ -61,6 +61,13 @@
   max-width:32em;margin:0 auto var(--space-6);
   font-family:var(--font-reading);font-style:italic;font-size:var(--fs-500);line-height:1.5;color:var(--fg-1);
 }
+/* Where a moral is not the text's own edition's, the line under it
+   says whose it is, set as quietly as the source line under the title. */
+.corpus-page__moral:has(+ .corpus-page__moral-credit){margin-bottom:var(--space-2)}
+.corpus-page__moral-credit{
+  max-width:32.8em;margin:0 auto var(--space-6);
+  font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-2);
+}
 
 /* One primary action, then the quiet ones. A quote's favorite and
    rating sit on a line of their own below, and the line that confirms

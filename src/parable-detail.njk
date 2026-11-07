@@ -21,7 +21,8 @@ eleventyComputed:
   saveTitle: parable.title,
   text: parable.text,
   source: parable.source,
-  moral: parable.moral
+  moral: parable.moral,
+  moralSource: parable.moralSource
 } %}
 {% set typeHref = "/practice/?mode=parable&pid=" + parable.id + "&from=parable" %}
 {% set shareTitle = parable.title %}
@@ -35,6 +36,7 @@ eleventyComputed:
 
   <div class="corpus-page__text corpus-page__text--parable"><p>{{ parable.text }}</p></div>
   {% if parable.moral %}<p class="corpus-page__moral"><span class="visually-hidden">Moral: </span>{{ parable.moral }}</p>{% endif %}
+  {% if parable.moralCredit %}<p class="corpus-page__moral-credit">{{ parable.moralCredit }}</p>{% endif %}
 
   {% include "partials/corpus/detail-actions.njk" %}
 </article>

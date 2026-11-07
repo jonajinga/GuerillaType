@@ -189,6 +189,21 @@ const FIXTURES = [
       ["byline", (c) => ({ ...c, source: null })],
     ],
   },
+  /* A moral its own edition does not print names whose it is on the
+     card, in brackets after "Moral" (lib/og/card.js moralLabel). */
+  {
+    name: "parable with a borrowed moral",
+    content: {
+      kind: "parable", title: "The Fox and the Grapes",
+      source: "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)",
+      moral: "Revile not things beyond your reach.",
+      moralSource: "Aesop's Fables: A New Revised Version from Original Sources (Frank F. Lovell and Company, 1884; public domain)",
+      text: "A famished Fox saw some clusters of ripe black grapes hanging from a trellised vine.",
+    },
+    parts: [
+      ["moral's edition", (c) => ({ ...c, moralSource: null })],
+    ],
+  },
   {
     name: "idiom",
     content: { kind: "idiom", text: "kick the bucket", meaning: "die" },

@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Every fable has its moral (2026-11-07)
+
+- All 287 fables now end with a moral. 91 already had their own edition's; 119 now take the moral another public-domain edition prints for the same fable (Townsend, The Aesop for Children, Lovell's revised version of 1884, Jacobs, Thomas James), and 77, which no edition gives a moral, have a short lesson written for the site.
+- A moral that is not the text's own edition's says whose it is, quietly, as the source does: under the moral on the fable's page, beside the source under the text on the practice page, beside it in the reader and on a shared run, and in brackets after "Moral" on the link-preview card. A lesson written for the site says so.
+- The moral is typed after the story, as the morals already were.
+
 ## The contact form is the way in (2026-11-07)
 
 - The contact page no longer shows an email address, and neither does the message when a form does not send. The form is the one way to write in.

@@ -11,7 +11,8 @@
 
    And each is the WHOLE fable (the owner, 2 November 2026: "The whole
    idea is to have the complete parable not just a portion of it").
-   Section B holds every text to its edition, word for word: the Vernon
+   Section C gives every fable a moral and says whose it is. Section B
+   holds every text to its edition, word for word: the Vernon
    Jones fables to the copy of Project Gutenberg ebook 11339 in the repo,
    the other eleven to the texts copied from their editions in
    scripts/lib/aesop-editions.mjs. The old corpus had both kinds of
@@ -23,7 +24,12 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseVernonJones, VERNON_JONES, vernonJonesRef, OTHER_EDITIONS, HELD_BACK } from "./lib/aesop-editions.mjs";
+import {
+  parseVernonJones, VERNON_JONES, TOWNSEND, JACOBS, JAMES, FOR_CHILDREN, LOVELL, GUTENBERG, vernonJonesRef,
+  OTHER_EDITIONS, HELD_BACK, BORROWED_MORALS, WRITTEN_MORALS, SITE_MORAL,
+} from "./lib/aesop-editions.mjs";
+import { moralCredit, SITE_MORAL as PAGE_SITE_MORAL } from "../src/assets/js/engine/moral-credit.js";
+import { moralLabel } from "../lib/og/card.js";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -88,9 +94,17 @@ const other = a.filter((p) => p.source !== VERNON_JONES);
 const notInBook = vj.filter((p) => !inBook.has(key(p.title)));
 chk(notInBook.length === 0, "every Vernon Jones parable is a fable of ebook 11339", some(notInBook));
 
+/* The edition's own moral, where it sets one, is the moral, and is not
+   credited to anyone else; where it sets none, section C says where
+   the moral comes from. */
+const ownMoral = (p) => {
+  if (p.source === VERNON_JONES) { const f = inBook.get(key(p.title)); return f ? f.moral : undefined; }
+  const e = OTHER_EDITIONS[p.id];
+  return e ? e.moral || null : undefined;
+};
 const vjOff = vj.filter((p) => {
   const f = inBook.get(key(p.title));
-  return f && (p.text !== f.body || (p.moral || null) !== f.moral);
+  return f && (p.text !== f.body || (f.moral && (p.moral !== f.moral || p.moralSource)));
 });
 chk(vjOff.length === 0, "every Vernon Jones parable is its whole fable and its moral, word for word", some(vjOff));
 
@@ -101,7 +115,7 @@ const unvetted = other.filter((p) => !OTHER_EDITIONS[p.id]);
 chk(unvetted.length === 0, "every other parable is one of the eleven copied from their editions", some(unvetted));
 const otherOff = other.filter((p) => {
   const e = OTHER_EDITIONS[p.id];
-  return e && (p.text !== e.text || (p.moral || null) !== (e.moral || null) || p.source !== e.source || p.sourceRef !== e.sourceRef);
+  return e && (p.text !== e.text || (e.moral && (p.moral !== e.moral || p.moralSource)) || p.source !== e.source || p.sourceRef !== e.sourceRef);
 });
 chk(otherOff.length === 0, "each of the eleven is word for word the text copied from its edition", some(otherOff));
 chk(Object.keys(OTHER_EDITIONS).every((id) => ids.includes(id)), "all eleven are published");
@@ -117,6 +131,84 @@ chk(heldIn.length === 0, "no fable held back is published", heldIn.map((f) => f.
 chk(Object.keys(HELD_BACK).every((h) => book.some((f) => f.heading === h)), "every fable held back is a heading of ebook 11339");
 
 chk(a.length >= 287, "corpus has not shrunk unexpectedly", `${a.length}`);
+
+console.log("\n## C. Every fable has a moral, and says whose it is");
+/* The owner, 7 November 2026: "every fable/parable should have a
+   lesson, some are missing theirs". A moral the text's edition does not
+   print is either another public-domain edition's, named as
+   `moralSource` with `moralRef` saying where to check it, or written
+   for the site and marked SITE_MORAL, so no page passes it off as the
+   translator's. */
+const noMoral = a.filter((p) => !String(p.moral || "").trim());
+chk(noMoral.length === 0, "every parable has a moral", some(noMoral));
+
+const own = a.filter((p) => ownMoral(p));
+const notOwn = a.filter((p) => !ownMoral(p));
+chk(own.every((p) => !p.moralSource && !p.moralRef), "a moral from the text's own edition carries no other credit", some(own.filter((p) => p.moralSource || p.moralRef)));
+const uncredited = notOwn.filter((p) => !p.moralSource);
+chk(uncredited.length === 0, "every moral not from the text's own edition names where it is from (moralSource)", some(uncredited));
+
+const EDITIONS = [VERNON_JONES, TOWNSEND, JACOBS, JAMES, FOR_CHILDREN, LOVELL];
+const lent = notOwn.filter((p) => p.moralSource !== SITE_MORAL);
+const written = notOwn.filter((p) => p.moralSource === SITE_MORAL);
+const badEdition = lent.filter((p) => !EDITIONS.includes(p.moralSource) || p.moralSource === p.source);
+chk(badEdition.length === 0, "a borrowed moral names another of the editions, never the text's own", some(badEdition));
+const lentOff = lent.filter((p) => {
+  const b = BORROWED_MORALS[p.id];
+  return !b || p.moral !== b.moral || p.moralSource !== b.moralSource || p.moralRef !== b.moralRef;
+});
+chk(lentOff.length === 0, "every borrowed moral is word for word the one copied from its edition, with its reference", some(lentOff));
+const writtenOff = written.filter((p) => p.moral !== WRITTEN_MORALS[p.id] || p.moralRef);
+chk(writtenOff.length === 0, "every moral written for the site is the one listed for it, with no edition's reference", some(writtenOff));
+const spare = [...Object.keys(BORROWED_MORALS), ...Object.keys(WRITTEN_MORALS)].filter((id) => {
+  const p = a.find((x) => x.id === id);
+  return !p || ownMoral(p);
+});
+chk(spare.length === 0, "no moral is borrowed or written for a fable that has its own, or for one that is not here", spare.slice(0, 3).join(", "));
+chk(Object.keys(BORROWED_MORALS).every((id) => !WRITTEN_MORALS[id]), "no fable has both a borrowed and a written moral");
+
+/* The site's own lessons are site copy, so they follow plans/copy.md:
+   one short plain sentence, no dashes, no exclamation, no "we". */
+const offVoice = written.filter((p) => {
+  const m = String(p.moral);
+  return m.length > 90 || /--|[\u2013\u2014!]/.test(m) || /\b(we|our|us)\b/i.test(m) || !/^[A-Z][^.]*\.$/.test(m);
+});
+chk(offVoice.length === 0, "every lesson written for the site is one short plain sentence in the site's voice", some(offVoice));
+
+/* The reference names the ebook of the edition it is given for. A
+   Project Gutenberg number that belongs to another edition is the
+   fault the owner found in October: a fable credited to one
+   translator and checked against another's book. */
+const pgOf = (ref) => { const m = String(ref || "").match(/Project Gutenberg ebook (\d+)/); return m ? Number(m[1]) : null; };
+const refOff = [];
+for (const p of a) {
+  for (const [ed, ref] of [[p.source, p.sourceRef], ...(p.moralRef ? [[p.moralSource, p.moralRef]] : [])]) {
+    const n = pgOf(ref);
+    const ok = n != null ? GUTENBERG[n] === ed
+      : ed === JAMES && /^John Murray, London, 1882 printing, Fable \d+, ".+" \(Internet Archive aesopsfablesnewv00rcla\)$/.test(ref);
+    if (!ok) refOff.push(p.id);
+  }
+}
+chk(refOff.length === 0, "every reference names the ebook (or, for James, the printing) of the edition it is given for", some(refOff));
+chk(Object.entries(GUTENBERG).every(([, ed]) => EDITIONS.includes(ed)), "every Gutenberg number stands for one of the editions");
+
+/* What the pages and the link-preview card say about it. */
+chk(PAGE_SITE_MORAL === SITE_MORAL, "the pages and the data mark a written moral the same way", `${PAGE_SITE_MORAL} / ${SITE_MORAL}`);
+const creditOff = a.filter((p) => {
+  const page = moralCredit(p), card = moralLabel(p);
+  if (ownMoral(p)) return page !== "" || card !== "Moral";
+  if (p.moralSource === SITE_MORAL) return page !== "Moral written for this site" || card !== "Moral (written for this site)";
+  const title = String(p.moralSource || "").replace(/\s*\(.*$/, "");
+  return page !== `Moral from ${p.moralSource}` || !card.startsWith(`Moral (${title}`);
+});
+chk(creditOff.length === 0, "the page and the card credit each moral alike: nothing for the text's own, the edition for a borrowed one, the site for a written one", some(creditOff));
+
+/* The owner reviews the site's own lessons in notes/fable-morals.md. */
+const note = readFileSync(resolve("notes/fable-morals.md"), "utf8");
+const unlisted = written.filter((p) => !note.includes(p.id) || !note.includes(p.moral));
+chk(unlisted.length === 0, "notes/fable-morals.md lists every lesson written for the site, word for word", some(unlisted));
+
+console.log(`  (${own.length} morals from the text's own edition, ${lent.length} from another edition, ${written.length} written for the site)`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

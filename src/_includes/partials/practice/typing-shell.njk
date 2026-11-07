@@ -1147,7 +1147,11 @@
             if (cm !== "idiom") target = spotFrom(cm + ":" + pin, target);
             if (cm !== "idiom") title("tt-attribution", it.title);
             draw(target, LONG, cm, cm);
-            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && it.source ? "from <em>" + esc(it.source) + "</em>" : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
+            /* A moral that is not the parable's own edition's: the words
+               of engine/moral-credit.js, as practice-boot.js paints them. */
+            var moralBy = cm === "parable" && it.moral && it.moralSource
+              ? (it.moralSource === "GuerillaType" ? "Moral written for this site" : "Moral from <em>" + esc(it.moralSource) + "</em>") : "";
+            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && it.source ? "from <em>" + esc(it.source) + "</em>" : ""], ["tt-attribution__moral", moralBy], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
             window.__ttFirst = { variant: cm, id: pin, target: target };
             listen();
           }).catch(function () {});
