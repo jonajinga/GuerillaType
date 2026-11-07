@@ -125,7 +125,7 @@ export default [
     id: "code-html-tags",
     name: "Code: HTML tags",
     keys: "abcdefghijklmnopqrstuvwxyz<>/=",
-    desc: "Common HTML opening + closing tags. Type each pair fully.",
+    desc: "Common HTML opening and closing tags. Type each pair fully.",
     words: ["<div>", "</div>", "<span>", "</span>", "<a>", "</a>", "<p>", "</p>", "<h1>", "</h1>", "<ul>", "<li>", "</li>", "</ul>", "<form>", "</form>", "<input/>", "<br/>", "<hr/>", "<img/>"],
   },
   {
@@ -177,7 +177,7 @@ export default [
     id: "numpad-phone",
     name: "Numpad: phone numbers",
     keys: "0123456789-",
-    desc: "Hyphen-separated phone-number patterns. Trains the dash + digit muscle memory together.",
+    desc: "Hyphen-separated phone-number patterns. Trains the hyphen and the digits together.",
     words: ["555-0100", "212-555-0123", "1-800-555-0199", "404-555-0177", "917-555-0142", "303-555-0188", "718-555-0145", "415-555-0162", "646-555-0191", "773-555-0124", "212-867-5309", "555-1212"],
   },
   {
@@ -286,7 +286,7 @@ export default [
     words: ["userName", "firstName", "lastName", "emailAddress", "phoneNumber", "isAdmin", "hasAccess", "getUser", "setName", "fetchUsers", "createOrder", "updateProfile", "deleteAccount", "validateInput", "renderComponent", "handleClick", "onSubmit", "onError"] },
 
   // ── Code-flavored drills
-  { id: "code-strings", name: "Code: strings + escapes", keys: "abcdefghijklmnopqrstuvwxyz \"'\\$",
+  { id: "code-strings", name: "Code: strings and escapes", keys: "abcdefghijklmnopqrstuvwxyz \"'\\$",
     desc: "Quoted strings with escape sequences.",
     words: ["\"hello\"", "'world'", "\"line\\none\"", "\"tab\\there\"", "'quote\\''", "\"$var\"", "\"${name}\"", "\"\\u00e9\"", "'a\\\\b\\\\c'"] },
   { id: "code-imports", name: "Code: import statements", keys: "abcdefghijklmnopqrstuvwxyz {} ./;",
@@ -301,12 +301,12 @@ export default [
 
   // ── Real-world content
   { id: "real-emails", name: "Email addresses", keys: "abcdefghijklmnopqrstuvwxyz0123456789.@-_+",
-    desc: "Real-style email addresses. Trains the @ key with name + domain rhythm.",
+    desc: "Real-style email addresses. Trains the @ key with the rhythm of a name and a domain.",
     words: ["alice@example.com", "bob.smith@example.com", "j.doe@company.co.uk", "support@example.org", "no-reply@example.io", "admin+tag@host.com", "user_42@gmail.com", "first.last@uni.edu", "info@startup.dev", "team@example.app"] },
   { id: "real-urls", name: "URLs", keys: "abcdefghijklmnopqrstuvwxyz0123456789:/.?=&-_#",
     desc: "Real URL shapes including paths, query strings, fragments.",
     words: ["https://example.com", "https://www.example.org/about", "https://api.example.com/v2/users/42", "https://example.com/?q=typing", "https://example.com/#section-3", "ftp://files.example.com", "ssh://git@github.com:user/repo.git"] },
-  { id: "real-hashtags", name: "Hashtags + handles", keys: "abcdefghijklmnopqrstuvwxyz0123456789#@_-",
+  { id: "real-hashtags", name: "Hashtags and handles", keys: "abcdefghijklmnopqrstuvwxyz0123456789#@_-",
     desc: "Social-media style hashtags and at-handles.",
     words: ["#typing", "#productivity", "#100daysofcode", "#programming", "@alice", "@user_name", "@dev-team", "#WebDev", "#OpenSource", "@github", "@guerillatype"] },
   { id: "real-paths", name: "File paths", keys: "abcdefghijklmnopqrstuvwxyz0123456789./-_~",
@@ -315,10 +315,10 @@ export default [
 
   // ── Specialty drills
   { id: "speciality-roman", name: "Roman numerals", keys: "IVXLCDM ",
-    desc: "Roman numerals. Pure shift-key + rare-letter drill.",
+    desc: "Roman numerals. A drill of the shift key and rare letters.",
     words: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XV", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC", "C", "CD", "D", "DCC", "CM", "M", "MM", "MMI", "MMXX", "MMXXIV"] },
   { id: "speciality-greek", name: "Greek letter names", keys: "abcdefghijklmnopqrstuvwxyz ",
-    desc: "Greek alphabet spelled out. Useful for math + science notation.",
+    desc: "Greek alphabet spelled out. Useful for math and science notation.",
     words: ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega"] },
   { id: "speciality-doubles", name: "Double-letter words", keys: "abcdefghijklmnopqrstuvwxyz ",
     desc: "Words containing doubled letters. Drills repeat-key rhythm.",
@@ -348,11 +348,11 @@ export default [
   { id: "punct-quotes", name: "Quote punctuation", keys: "abcdefghijklmnopqrstuvwxyz \"'.,?!",
     desc: "Quoted dialogue with terminal punctuation.",
     words: ["\"hello,\"", "\"yes!\"", "\"no.\"", "\"why?\"", "\"go,\"", "\"wait!\"", "\"stop.\"", "'maybe'", "'sure,'", "\"okay.\"", "\"now?\"", "\"never!\""] },
-  { id: "punct-dashes", name: "Hyphens + dashes", keys: "abcdefghijklmnopqrstuvwxyz -",
+  { id: "punct-dashes", name: "Hyphens and dashes", keys: "abcdefghijklmnopqrstuvwxyz -",
     desc: "Compound modifiers and ranges.",
     words: ["well-known", "self-aware", "twenty-one", "mid-century", "first-class", "high-quality", "long-term", "ten-fold", "two-thirds", "father-in-law", "state-of-the-art", "real-time"] },
   { id: "punct-mix", name: "Punctuation mix", keys: "abcdefghijklmnopqrstuvwxyz .,?!:;'-",
-    desc: "Common terminal + internal punctuation in real word patterns.",
+    desc: "Common end-of-sentence and mid-sentence punctuation in real word patterns.",
     words: ["yes,", "no.", "why?", "wait!", "okay,", "sure;", "well:", "don't", "won't", "can't", "let's", "she'd", "they're", "I'm", "you'll", "we've", "it's", "that's"] },
 
   // ── Numbers

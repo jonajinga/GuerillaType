@@ -41,4 +41,4 @@ GuerillaType is a hobby project. I am not liable for any lost data, missed deadl
 
 ## License
 
-The site and its code are proprietary, copyright Pikes Peak Web Designs. Versions released before 6 October 2026 were MIT licensed and remain so for anyone who received them. See [License](/license/).
+The site and its code are proprietary, copyright Pikes Peak Web Designs. Versions released before October 6, 2026, were MIT licensed and remain so for anyone who received them. See [License](/license/).

@@ -17,6 +17,7 @@
 
    Usage: node scripts/build-custom-sample.mjs   (also runs in prebuild) */
 
+import { typesetProse } from "./lib/typeset.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -55,12 +56,11 @@ const ACCENT_MAP = {
   "Ŭ":"U","ŭ":"u","Ŏ":"O","ŏ":"o",
 };
 
-/* Site-wide rule: typeable content has no smart punctuation, so the
-   characters are ones a keyboard actually produces. */
-const asciify = (s) => s
-  .replace(/—/g, "--").replace(/–/g, "-")
-  .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
-  .replace(/…/g, "...")
+/* The import path's rule (engine/import-parsers.js): real dashes and
+   curly quotes stay, typed with the plain key; "..." for an ellipsis.
+   Accents are folded as before, since a text of your own asks for the
+   accented key (only library texts take the plain letter). */
+const asciify = (s) => typesetProse(s.replace(/…/g, "..."))
   .replace(/[À-ſ]/g, (c) => ACCENT_MAP[c] || c);
 
 const raw = await readFile(SRC, "utf8");
@@ -100,8 +100,10 @@ if (leaked) throw new Error(`Boilerplate leaked into the sample: ${leaked[0]}`);
 /* This used to test for [''""--...] -- exactly the class asciify had
    just removed -- so it could not fire, and an accented letter sailed
    through it. Assert the property that actually matters: every
-   character is one a plain keyboard produces. */
-const untypeable = [...new Set(text.replace(/[\n\t]/g, "").split("").filter((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) > 126))];
+   character is one a plain keyboard produces, or a dash or curly quote
+   the plain key types (engine/plain-keys.js). */
+const TYPOGRAPHIC = "\u2014\u2013\u2018\u2019\u201C\u201D\u2E3A\u2E3B";
+const untypeable = [...new Set(text.replace(/[\n\t]/g, "").split("").filter((c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) > 126) && !TYPOGRAPHIC.includes(c)))];
 if (untypeable.length) {
   throw new Error(`${untypeable.length} untypeable character(s) survived: ${JSON.stringify(untypeable.join(""))}`);
 }

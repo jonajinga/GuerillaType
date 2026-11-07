@@ -24,6 +24,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseVernonJones, VERNON_JONES, vernonJonesRef, OTHER_EDITIONS, HELD_BACK } from "./lib/aesop-editions.mjs";
+import { typesetProse, typedOk } from "./lib/typeset.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -44,19 +45,27 @@ const texts = a.map((p) => String(p.text || "").replace(/\s+/g, " ").trim().toLo
 const dupX = texts.filter((t, i) => texts.indexOf(t) !== i);
 chk(dupX.length === 0, "no parable text is duplicated", dupX.length ? `${dupX.length}` : "");
 
-const untypeable = a.filter((p) => /[^\x20-\x7E\n]/.test(String(p.text || "") + String(p.moral || "")));
-chk(untypeable.length === 0, "every parable and moral is typeable on a plain keyboard", some(untypeable));
+/* Typed with the plain keys: what a keyboard sends, letters, and the
+   dashes and curly quotes the plain keys type (scripts/lib/typeset.mjs). */
+const untypeable = a.filter((p) => !typedOk(String(p.text || "") + String(p.moral || "")));
+chk(untypeable.length === 0, "every parable and moral is typed with plain keys", some(untypeable));
 
 const missing = a.filter((p) => !p.id || !String(p.title || "").trim()
   || !String(p.source || "").trim() || !String(p.text || "").trim()
   || !Array.isArray(p.tags) || !p.tags.length);
 chk(missing.length === 0, "every parable carries a title, a source and tags", some(missing));
 
-/* The source is the provenance evidence, so it has to say something.
-   A bare "Aesop" would not identify which translation is being used. */
-const weakSource = a.filter((p) => !/public domain/i.test(String(p.source || "")) || !/\b1[89]\d\d\b/.test(String(p.source || "")));
-chk(weakSource.length === 0, "every source names its year and states its public-domain standing",
+/* The edition is the provenance evidence, so it has to say something:
+   its title, who made the English, the year, and its public-domain
+   standing. The standing stays in the data, as evidence, and is stated
+   on /license/; the source line a reader sees carries the title, the
+   credit and the year only (the owner, November 7, 2026). */
+const weakSource = a.filter((p) => !String(p.source || "").trim() || !String(p.credit || "").trim()
+  || !/^1[89]\d\d$/.test(String(p.year || "")) || p.rights !== "public domain");
+chk(weakSource.length === 0, "every parable names its edition, its translator, its year and its public-domain standing",
   weakSource.length ? `${weakSource.length}, e.g. ${weakSource[0].id}: "${weakSource[0].source}"` : "");
+const rightsShown = a.filter((p) => /public domain|\(/i.test(`${p.source} ${p.credit}`));
+chk(rightsShown.length === 0, "no source line carries rights or a parenthesis", some(rightsShown));
 
 const noRef = a.filter((p) => !String(p.sourceRef || "").trim());
 chk(noRef.length === 0, "every parable says where in its edition to check it (sourceRef)", some(noRef));
@@ -67,7 +76,7 @@ chk(noRef.length === 0, "every parable says where in its edition to check it (so
    into the moral he sets on its own line. */
 const truncated = a.filter((p) => {
   const t = String(p.text || "").trim();
-  return !(/[.!?"']$/.test(t) || (/:$/.test(t) && String(p.moral || "").trim()));
+  return !(/[.!?"'\u201D\u2019]$/.test(t) || (/:$/.test(t) && String(p.moral || "").trim()));
 });
 chk(truncated.length === 0, "no parable stops mid-sentence", some(truncated));
 
@@ -90,7 +99,7 @@ chk(notInBook.length === 0, "every Vernon Jones parable is a fable of ebook 1133
 
 const vjOff = vj.filter((p) => {
   const f = inBook.get(key(p.title));
-  return f && (p.text !== f.body || (p.moral || null) !== f.moral);
+  return f && (p.text !== typesetProse(f.body) || (p.moral || null) !== (f.moral ? typesetProse(f.moral) : null));
 });
 chk(vjOff.length === 0, "every Vernon Jones parable is its whole fable and its moral, word for word", some(vjOff));
 
@@ -101,7 +110,7 @@ const unvetted = other.filter((p) => !OTHER_EDITIONS[p.id]);
 chk(unvetted.length === 0, "every other parable is one of the eleven copied from their editions", some(unvetted));
 const otherOff = other.filter((p) => {
   const e = OTHER_EDITIONS[p.id];
-  return e && (p.text !== e.text || (p.moral || null) !== (e.moral || null) || p.source !== e.source || p.sourceRef !== e.sourceRef);
+  return e && (p.text !== typesetProse(e.text) || (p.moral || null) !== (e.moral ? typesetProse(e.moral) : null) || p.source !== e.source || p.sourceRef !== e.sourceRef);
 });
 chk(otherOff.length === 0, "each of the eleven is word for word the text copied from its edition", some(otherOff));
 chk(Object.keys(OTHER_EDITIONS).every((id) => ids.includes(id)), "all eleven are published");

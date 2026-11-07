@@ -55,10 +55,14 @@
      <i>, <em>, <b>,       the tags go, the words stay
        <abbr>, small caps
 
-   TYPOGRAPHY, made typeable (the site-wide rule in
-   engine/import-parsers.js: em dash "--", en dash "-", straight quotes,
-   "..."): see typeable() below. */
+   TYPOGRAPHY: literature keeps its real dashes, curly quotes and
+   accented letters, and the plain key types each of them
+   (src/assets/js/engine/plain-keys.js; plans/copy.md, Typography, the
+   owner's decisions of November 7, 2026). What no plain key types is
+   still made typeable: see typeable() below. Words are compared with the
+   source through flatten(), the older, plainer form. */
 
+import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -112,7 +116,9 @@ const plain = (n) => n.text != null ? n.text : (n.children || []).map(plain).joi
 const FOLD = { "Æ": "AE", "æ": "ae", "Œ": "OE", "œ": "oe", "ß": "ss", "Ø": "O", "ø": "o", "Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "Þ": "Th", "þ": "th", "Ð": "D", "ð": "d", "ı": "i" };
 const LIGATURES = { "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st" };
 
-export function typeable(s) {
+/* The plainest form of a text: straight quotes, "--", no accents. Used
+   to compare a book's words with its source (wordsOf), never stored. */
+export function flatten(s) {
   return String(s)
     // Invisible joiners Standard Ebooks sets around dashes and ellipses,
     // the hair space between nested quotes and before an ellipsis,
@@ -157,6 +163,37 @@ export function typeable(s) {
     .replace(/[ÆæŒœßØøŁłĐđÞþÐðı]/g, (c) => FOLD[c])
     .replace(/[A-Za-zÀ-ɏḀ-ỿ][̀-ͯ]*/g, (c) => c.normalize("NFD").replace(/[̀-ͯ]/g, ""))
     .replace(/[ \t]+/g, " ");
+}
+
+/* The text as the library stores it: everything flatten() does to what
+   no key types (invisible joiners, wide spaces, ligatures, fractions,
+   superscripts, the letters with no plain form), but the dashes, curly
+   quotes and accented letters stay, each typed with its plain key. A
+   low or reversed quote, a prime and a guillemet become the curly quote
+   they stand for. They are set aside before flatten() runs and put back
+   after it. */
+const KEEP = "\u2014\u2013\u2015\u2012\u2E3A\u2E3B\u201C\u201D\u2018\u2019";
+const PUA = 0xE000;
+export function typeable(s) {
+  let t = String(s).normalize("NFC")
+    .replace(/[\u201E\u201F]/g, "\u201C").replace(/\u201A/g, "\u2018").replace(/[\u201B\u02BC]/g, "\u2019")
+    .replace(/\u2033/g, "\u201D").replace(/\u2032/g, "\u2019")
+    .replace(/\u00AB[\s\u00A0\u202F]?/g, "\u201C").replace(/[\s\u00A0\u202F]?\u00BB/g, "\u201D")
+    // A ligature before a small letter is spelled with one capital: Aesop.
+    .replace(/\u00C6(?=[a-z])/g, "Ae").replace(/\u0152(?=[a-z])/g, "Oe");
+  const kept = [];
+  t = t.replace(/[\u2014\u2013\u2015\u2012\u2E3A\u2E3B\u201C\u201D\u2018\u2019]|[\u00C0-\u024F\u1E00-\u1EFF]/g, (c) => {
+    if (FOLD[c] || c === "\u00D7" || c === "\u00F7") return c;
+    kept.push(c);
+    return String.fromCharCode(PUA + Math.min(kept.length - 1, 0x18FF));
+  });
+  /* A keyboard's own characters stay as flatten() leaves them; the
+     set-aside ones come back in order. (More than 6,400 in one string
+     would wrap the private-use range; a paragraph is under 600.) */
+  let k = 0;
+  /* A straight quote the source left (two in all the books) is set
+     curly like the rest. */
+  return smartQuotes(flatten(t).replace(/[\uE000-\uF8FF]/g, () => kept[k++] || ""));
 }
 
 /* ── Turning markup into paragraphs ──────────────────────────────────── */
@@ -601,7 +638,7 @@ const INLINE = new Set(["span", "i", "em", "b", "strong", "abbr", "a", "sup", "s
   // MathML, set inline in a sentence (Babbage's "a·10⁵⁰ + b").
   "math", "mi", "mn", "mo", "ms", "mtext", "mrow", "msup", "msub", "msubsup", "mfrac", "msqrt", "mroot", "mover", "munder", "munderover", "mfenced", "mspace", "mstyle", "semantics", "annotation"]);
 
-export const wordsOf = (s) => typeable(s).toLowerCase().match(/[a-z0-9]+/g) || [];
+export const wordsOf = (s) => flatten(s).toLowerCase().match(/[a-z0-9]+/g) || [];
 
 function sourceWords(dir, only) {
   const { roots } = readSource(dir, only);

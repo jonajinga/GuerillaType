@@ -24,6 +24,7 @@
 
    Run: node scripts/clean-idioms.mjs [--write]   (default is a dry run) */
 
+import { typesetProse } from "./lib/typeset.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = "src/data/idioms.json";
@@ -33,10 +34,10 @@ const a = JSON.parse(readFileSync(FILE, "utf8"));
 const ACCENTS = { "à":"a","á":"a","â":"a","ã":"a","ä":"a","å":"a","ç":"c","è":"e","é":"e","ê":"e","ë":"e",
   "ì":"i","í":"i","î":"i","ï":"i","ñ":"n","ò":"o","ó":"o","ô":"o","õ":"o","ö":"o","ø":"o",
   "ù":"u","ú":"u","û":"u","ü":"u","ý":"y","ÿ":"y","æ":"ae","œ":"oe","ß":"ss" };
-const asciify = (s) => String(s || "")
-  .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
-  .replace(/—/g, "--").replace(/–/g, "-").replace(/…/g, "...")
-  .replace(/[À-ɏ]/g, (c) => ACCENTS[c.toLowerCase()] || c);
+/* Set as literature is set (plans/copy.md, Typography): real dashes,
+   curly quotes, accents as written, "..." for an ellipsis; the plain
+   key types each of them. Until November 2026 this flattened them. */
+const asciify = (s) => typesetProse(String(s || "").replace(/\u2026/g, "..."));
 
 const normKey = (t) => String(t || "").toLowerCase().trim()
   .replace(/^(a|an|the)\s+/, "")

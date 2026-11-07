@@ -11,11 +11,13 @@ import { TypingEngine, isMobileLike as isTouchFirstDevice, SHORT_RUN_MESSAGE, MI
 import { AdaptiveModel } from "../engine/adaptive.js";
 import { buildPicker, uniformText, testText, drillText, decorate } from "../engine/wordpicker.js";
 import { charStats } from "../engine/metrics.js";
+import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
+import { readingForm } from "../util/typeset.js";
 import { fingerForKey, LAYOUT_LIST } from "../engine/layouts.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
-import { poemToLines, parableParts } from "../engine/piece-target.js";
+import { poemToLines, parableParts, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
@@ -1154,8 +1156,12 @@ async function buildText() {
         author: q.author || null,
         year: q.year || null,
         source: q.source || null,
+        sourceKind: q.sourceKind || null,
       };
     }
+    /* A quote from verse keeps its lines (plans/copy.md, Typography):
+       typed as a poem is, one block per line, a space between lines. */
+    if (q && /\n/.test(q.text)) return quoteToTarget(q.text);
     return q ? q.text : "the quick brown fox jumps over the lazy dog";
   }
   // Random idiom / poem modes -- pick from the public-domain
@@ -1300,6 +1306,8 @@ async function buildText() {
           sourceId: item.id || null,
           title: item.title || null,
           source: item.source || null,
+          credit: item.credit || null,
+          sourceYear: item.year || null,
           // The moral is rendered as its own centered paragraph by
           // .tt-text[data-kind="parable"] .tt-paragraph:last-child.
           moral: item.moral || null,
@@ -1321,9 +1329,9 @@ async function buildText() {
     // report every imported book as empty.
     await loadCustomText();
     const item = customText.getSaved(state.customId) || customText.listSaved()[0];
-    if (!item) return "Add a custom text on the /custom/ page first.";
+    if (!item) return "You have no texts of your own yet. Add one under Your texts, then come back.";
     const segments = await customText.getSegments(item.id);
-    if (!segments.length) return "That text could not be read back from this browser's storage. Re-import it on the /custom/ page.";
+    if (!segments.length) return "This text could not be read back from this browser's storage. Import it again under Your texts.";
     // Stash meta + title so renderAttributionHeader can paint
     // author/year/source above the typing surface.
     state._customTitle = item.title;
@@ -1338,8 +1346,8 @@ async function buildText() {
     state._timeLimitSec = 0;
     if (params.get("cm") === "1" && item.play) {
       const built = customText.buildPlayText(segments, item.play);
-      if (built.error) return "This text's word filter is not valid. Fix it on the /custom/ page.";
-      if (!built.text) return "No words in this text match its filter. Change it on the /custom/ page.";
+      if (built.error) return "This text's word filter is not valid. Fix it under Your texts.";
+      if (!built.text) return "No words in this text match its filter. Change the filter under Your texts.";
       state._timeLimitSec = built.timeSec;
       return built.text;
     }
@@ -1406,7 +1414,7 @@ async function buildText() {
     /* The lesson's own small file and the course order (2 KB), not the
        whole list of 500 lessons. */
     const [lesson, order] = await Promise.all([getLessonById(state.lessonId), loadCourseOrder()]);
-    if (!lesson) return "Lesson not found.";
+    if (!lesson) return "There is no lesson at this address. Choose one from the list of lessons.";
     /* Kept for the lesson header, the "Lesson n passed" strip and the
        Next lesson link, which all go by the course, not the id. */
     state._lesson = lesson;
@@ -1441,7 +1449,7 @@ async function buildText() {
         const item = customText.getSaved(cid);
         const chapters = await customText.getChapters(cid).catch(() => []);
         if (!chapters.length) {
-          return "This text could not be read back from storage. Import it again on the page for your texts.";
+          return "This text could not be read back from this browser's storage. Import it again under Your texts.";
         }
         state._book = {
           title: (item && item.title) || "Your text",
@@ -1461,7 +1469,7 @@ async function buildText() {
            which does not exist. */
         if (!state._book) {
           state._bookMissing = true;
-          return "There is no book at this address in the library. Choose one on the /library/ page.";
+          return "There is no book at this address in the library. Choose one from the library.";
         }
       }
     }
@@ -1470,13 +1478,16 @@ async function buildText() {
     // A library book arrives a part at a time: fetch the part that holds
     // this chapter if it is not here yet (the next chapter, say).
     if (book.chapters[chIx] && !Array.isArray(book.chapters[chIx].paragraphs)) {
-      if (!(await loadBookPart(book, chIx))) return "Chapter not found.";
+      if (!(await loadBookPart(book, chIx))) return "This book has no such chapter. Open the book's page and choose a chapter.";
     }
     const ch = book.chapters[chIx];
-    if (!ch) return "Chapter not found.";
+    if (!ch) return "This book has no such chapter. Open the book's page and choose a chapter.";
     // Cache chapter context so the reader header in renderBookHeader()
     // has it without another lookup.
-    state._chapterTitle = ch.title;
+    /* Set for reading (real dashes, curly quotes); the stored title
+       stays as it is for the book's fingerprint. The early script in
+       typing-shell.njk draws the outline's `display`, the same text. */
+    state._chapterTitle = readingForm(ch.title || "");
     state._bookTitle = book.title;
     state._bookAuthor = book.author;
     const starts = chapterPageStarts(ch);
@@ -1490,7 +1501,7 @@ async function buildText() {
     if (state.bookPage != null) {
       const start = starts[state.bookPage];
       const slice = start == null ? [] : ch.paragraphs.slice(start, state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length);
-      if (!slice.length) return "Page out of range.";
+      if (!slice.length) return "This book has no such page. Open the book's page and choose where to start.";
       state._pageParaIds = slice.map((p) => p.id);
       // Cumulative end-cursor for each paragraph in the joined target
       // (paragraphs are joined with one space). Used at finish time to
@@ -1511,7 +1522,7 @@ async function buildText() {
     const para = state.bookParaId
       ? ch.paragraphs.find((p) => p.id === state.bookParaId)
       : ch.paragraphs[0];
-    if (!para) return "Paragraph not found.";
+    if (!para) return "This chapter has no such paragraph. Open the book's page and choose where to start.";
     state._pageParaIds = [para.id];
     /* Its end, as on a page. Without it the finish handler read a
        missing end as 0, and marked the paragraph typed however little
@@ -1761,7 +1772,9 @@ function startEngine(target) {
     requestAnimationFrame(() => {
       if (!engine || !engine.targetArr) return;
       if (cycle) cycleStep();
-      const nextCh = engine.targetArr[engine.cursor] || null;
+      /* The key that types it: a hyphen for a dash, ' for a curly
+         apostrophe, e for an é in a library text (engine/plain-keys.js). */
+      const nextCh = keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters);
       highlightChar(nextCh);
       vkbdNext(nextCh);
     });
@@ -2012,7 +2025,7 @@ function startEngine(target) {
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
-  const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+  const firstCh = keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode));
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
@@ -2457,7 +2470,7 @@ function handleFinish(result) {
      keystroke log the same way the card below reads it, so the row
      and the card cannot disagree. Four small integers, which is all
      a stored session has room for. */
-  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale() }); } catch {}
+  try { result.charStats = charStats(result.keylog, result.target, { ms: result.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode }); } catch {}
   result.context = runContext();
   result.rule = state._runRule || "standard";
   result.extras = state._extras || "";
@@ -3082,6 +3095,20 @@ function renderHead() {
   if (h.textContent !== text) h.textContent = text;
 }
 
+/* Where a text is from, for the caption: "from" and the work's title,
+   in italics when the work stands alone and in quotation marks when it
+   is part of something larger (the Standard Ebooks manual, 8.2.11),
+   then who made the English and when. The early script in
+   partials/practice/typing-shell.njk draws the same line (srcLine). */
+function sourceLine(meta) {
+  if (!meta || !meta.source) return "";
+  const t = htmlEscape(meta.source);
+  const title = meta.sourceKind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  const credit = meta.credit ? `, ${htmlEscape(meta.credit)}` : "";
+  const year = meta.credit && meta.sourceYear ? ` (${htmlEscape(String(meta.sourceYear))})` : "";
+  return `from ${title}${credit}${year}`;
+}
+
 /* The caption's parts, each [class, html], in order. Empty parts are
    left out. */
 function captionParts() {
@@ -3116,7 +3143,9 @@ function captionParts() {
       const cite = [meta.author || state._bookAuthor, meta.year].filter(Boolean).join(" · ");
       return [["tt-book-title", esc(state._bookTitle || "")], ["tt-custom-author", esc(cite)], ["tt-book-page", counter]];
     }
-    return [["tt-book-title", esc(state._bookTitle || "")], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
+    /* A library book's title, in italics as the title of a work
+       (plans/copy.md, Typography). */
+    return [["tt-book-title", `<cite class="work">${esc(state._bookTitle || "")}</cite>`], ["tt-book-author", esc(state._bookAuthor || "")], ["tt-book-page", counter]];
   }
   if (isSegmentedCustom()) {
     /* The counter only when there is more than one segment: "Segment 1
@@ -3133,7 +3162,7 @@ function captionParts() {
   if (meta) {
     return [
       ["tt-attribution__cite", esc([meta.author, meta.year].filter(Boolean).join(" · "))],
-      ["tt-attribution__source", meta.source ? `from <em>${esc(meta.source)}</em>` : ""],
+      ["tt-attribution__source", sourceLine(meta)],
       ["tt-attribution__meaning", meta.meaning ? `<strong>Meaning:</strong> ${esc(meta.meaning)}` : ""],
     ];
   }
@@ -3728,7 +3757,7 @@ function renderResults(r) {
   let detail = null;
   try {
     detail = mountRunDetail(null, {
-      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(),
+      keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), mode: state.mode,
       slots: {
         chart: document.getElementById("results-speed"),
         chars: document.getElementById("results-chars"),
@@ -4119,7 +4148,7 @@ function cycleStep() {
      drawing in its own shape, labels and keys. */
   if (typingKbOpts) {
     mountVirtualKeyboard({ ...typingKbOpts, layout: next });
-    const ch = engine.targetArr ? engine.targetArr[engine.cursor] : null;
+    const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
     mountLiveKeyboard(next, keyboardLook(pr));

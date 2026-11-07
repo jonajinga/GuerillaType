@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Games"
-description: "Typing games for when drills start to feel like chores: falling words, races, boss fights, puzzles and memory games, each keeping your best score."
+description: "Typing games for when drills start to feel like chores: falling words, races, boss fights, puzzles, and memory games, each keeping your best score."
 permalink: /games/
 pageSlug: games
 ---
@@ -37,7 +37,7 @@ pageSlug: games
 </section>
 
 <section class="games-section">
-  <h2>Race & combat</h2>
+  <h2>Race and combat</h2>
   <p class="muted">Games with a clear way to win: beat the AI, beat the boss, beat the timer.</p>
   <div class="game-grid">
     {% for g in games %}{% if g.section == "combat" %}{{ gamecard(g) }}{% endif %}{% endfor %}
@@ -45,7 +45,7 @@ pageSlug: games
 </section>
 
 <section class="games-section">
-  <h2>Puzzle & memory</h2>
+  <h2>Puzzle and memory</h2>
   <p class="muted">Games for the mind as well as the fingers: pattern matching, working memory, reading flow, and pure muscle-memory drills.</p>
   <div class="game-grid">
     {% for g in games %}{% if g.section == "puzzle" %}{{ gamecard(g) }}{% endif %}{% endfor %}

@@ -9,6 +9,7 @@
 
    No browser needed. Run: node scripts/check-quotes.mjs */
 
+import { typedOk } from "./lib/typeset.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -37,8 +38,8 @@ const conflicts = [...byText.entries()].filter(([, s]) => s.size > 1);
 chk(conflicts.length === 0, "no quote is attributed to two different people",
   conflicts.length ? conflicts.slice(0, 3).map(([, s]) => [...s].join(" vs ")).join("; ") : "");
 
-const untypeable = a.filter((q) => /[^\x20-\x7E]/.test(String(q.text || "")));
-chk(untypeable.length === 0, "every quote is typeable on a plain keyboard",
+const untypeable = a.filter((q) => !typedOk(q.text));
+chk(untypeable.length === 0, "every quote is typed with plain keys (verse keeps its lines; scripts/lib/typeset.mjs)",
   untypeable.length ? untypeable.slice(0, 3).map((q) => q.id).join(", ") : "");
 
 const missing = a.filter((q) => !q.id || !String(q.text || "").trim()

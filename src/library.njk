@@ -97,6 +97,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 <script type="module">
   import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { readIds } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
+  import { foldText as fold } from "/assets/js/util/fold.js?v={{ cssVersion }}";
 
   /* How far you are in each book, from the active profile's
      bookProgress: nothing until a paragraph is typed, then the share
@@ -160,7 +161,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     return "epic";
   }
   function visible(b) {
-    if (state.q && !((b.title || "").toLowerCase() + " " + (b.author || "").toLowerCase()).includes(state.q)) return false;
+    if (state.q && !fold((b.title || "") + " " + (b.author || "")).includes(state.q)) return false;
     if (state.genre !== "all" && b.genre !== state.genre) return false;
     if (state.era !== "all" && eraOf(b.pubYear) !== state.era) return false;
     if (state.length !== "all" && lengthOf(b.charCount) !== state.length) return false;
@@ -205,10 +206,10 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     });
   }
   more.addEventListener("click", showMore);
-  search.addEventListener("input", () => { state.q = search.value.trim().toLowerCase(); applyFilters(); });
+  search.addEventListener("input", () => { state.q = fold(search.value.trim()); applyFilters(); });
   for (const s of selects) s.addEventListener("change", () => { state[s.dataset.filter] = s.value; applyFilters(); });
   /* A browser that restores the form on Back restores the filters too. */
-  state.q = search.value.trim().toLowerCase();
+  state.q = fold(search.value.trim());
   for (const s of selects) state[s.dataset.filter] = s.value;
   applyFilters();
 </script>

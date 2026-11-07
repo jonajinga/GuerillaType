@@ -44,7 +44,7 @@ export function mountRunDetail(host, input) {
   const keylog = input && input.keylog;
   const target = input && input.target;
   if (!Array.isArray(keylog) || !keylog.length || !target) { if (host) host.hidden = true; return null; }
-  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, smooth: 3 });
+  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth: 3 });
   const uid = `run-detail-${++mounts}`;
   const n = run.series.seconds;
   /* The chart is a slider over the seconds of the run. A focused

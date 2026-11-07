@@ -5,6 +5,7 @@ import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import Image from "@11ty/eleventy-img";
 import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
+import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -391,6 +392,77 @@ export default function (eleventyConfig) {
      accepts, and the failure is a blank preview nobody notices. */
   eleventyConfig.addPassthroughCopy({ "lib/og": "assets/js/og" });
 
+  /* Curly quotes in the site's own words, made here so nobody types them
+     by hand (plans/copy.md, Typography; the owner's decision of
+     November 7, 2026). Every text node in a page's body, and the words
+     in aria-label, title, placeholder, alt, aria-description and
+     data-tip, have their straight quotation marks and apostrophes set
+     curly by the same rule literature uses (util/typeset.js
+     smartQuotes). Left straight, because a reader types them or reads
+     them as code: <code>, <kbd>, <pre>, <script>, <style>, <textarea>,
+     <svg>, <template>, and an element marked data-plain or a key list
+     (class *__key, *__keys). Not the <head>: the title and the link
+     preview words are read by other programs. */
+  const COPY_ATTRS = /\s(aria-label|title|placeholder|alt|aria-description|data-tip)=("[^"]*"|'[^']*'|[^\s>"']+)/g;
+  const SKIP_TAGS = new Set(["code", "kbd", "pre", "script", "style", "textarea", "svg", "template", "math"]);
+  const SKIP_CLASS = /(?:^|\s)[\w-]*__keys?(?:\s|$)/;
+  const decode = (t) => t.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;|&#34;|&#x22;/g, "\"");
+  const smartCopy = (t, before = " ") => {
+    if (!/['"]|&#39;|&#x27;|&quot;|&#34;/.test(t)) return t;
+    const out = smartQuotes(before + decode(t)).slice(before.length);
+    return out;
+  };
+  function curlyCopy(html) {
+    const bodyAt = html.search(/<body[\s>]/i);
+    if (bodyAt < 0) return html;
+    const head = html.slice(0, bodyAt);
+    const body = html.slice(bodyAt);
+    const stack = [];
+    let skipDepth = 0;
+    let last = " ";
+    /* A script, style or textarea is one token, read to its closing tag:
+       a "<svg" inside a script's string is not a tag. */
+    const out = body.replace(/<!--[\s\S]*?-->|<(script|style|textarea)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|[^<]+/gi, (m, raw, close, tag, attrs) => {
+      if (m.startsWith("<!--") || raw) return m;
+      if (tag) {
+        const name = tag.toLowerCase();
+        if (close) {
+          for (let i = stack.length - 1; i >= 0; i--) {
+            if (stack[i].name === name) { for (let j = stack.length - 1; j >= i; j--) if (stack[j].skip) skipDepth--; stack.length = i; break; }
+          }
+          if (!SKIP_TAGS.has(name) && /^(p|div|li|h[1-6]|td|th|br|section|article|header|footer|nav|main|ul|ol|dl|dd|dt|button|label|option)$/.test(name)) last = " ";
+          return m;
+        }
+        const cls = ((attrs || "").match(/\sclass=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/) || []).slice(1).find(Boolean) || "";
+        const selfClosing = /\/\s*$/.test(attrs || "") || /^(br|hr|img|input|meta|link|source|wbr|area|col|embed|param|track)$/.test(name);
+        const skip = SKIP_TAGS.has(name) || /\sdata-plain\b/.test(attrs || "") || SKIP_CLASS.test(cls);
+        let tagOut = m;
+        if (!skipDepth && !skip && attrs) {
+          tagOut = "<" + tag + attrs.replace(COPY_ATTRS, (a, k, v) => {
+            const q = v[0] === "\"" || v[0] === "'" ? v[0] : "";
+            const inner = q ? v.slice(1, -1) : v;
+            const set = smartCopy(inner);
+            if (set === inner) return a;
+            return ` ${k}="${set.replace(/"/g, "&quot;")}"`;
+          }) + ">";
+        }
+        if (!selfClosing) { stack.push({ name, skip }); if (skip) skipDepth++; }
+        if (/^(p|div|li|h[1-6]|td|th|br|section|article|header|footer|nav|main|ul|ol|dl|dd|dt|button|label|option)$/.test(name)) last = " ";
+        return tagOut;
+      }
+      if (skipDepth) return m;
+      const set = smartCopy(m, last);
+      last = m.length ? m[m.length - 1] : last;
+      return set;
+    });
+    return head + out;
+  }
+  eleventyConfig.addTransform("curly-copy", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (!out || !String(out).endsWith(".html")) return content;
+    return curlyCopy(content);
+  });
+
   // Plugins
   if (process.env.NODE_ENV !== "development") {
     eleventyConfig.addPlugin(pluginTinyHtml);
@@ -573,6 +645,32 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("isoDate", (date) =>
     DateTime.fromJSDate(new Date(date), { zone: "utc" }).toISO()
   );
+
+  /* The title of a work in a byline or caption, set as the Standard
+     Ebooks manual sets it (8.2.11): in italics when the work stands
+     alone (a book, a play, a periodical, a long poem), in quotation
+     marks when it is part of something larger (a short poem, an essay,
+     a speech, a story, a chapter). `kind` is "part" for the second.
+     plans/copy.md, Typography. */
+  eleventyConfig.addFilter("workTitle", (title, kind) => {
+    if (!title) return "";
+    const t = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return kind === "part" ? `<cite class="work work--part">\u201C${t}\u201D</cite>` : `<cite class="work">${t}</cite>`;
+  });
+
+  /* Verse in a quote keeps its lines (plans/copy.md, Typography): on
+     its own page as lines (verseBr), and run into a line of a list with
+     " / " between them, each keeping its capital (verseInline; the
+     Standard Ebooks manual, 8.14.4). */
+  const escHtml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  eleventyConfig.addFilter("verseBr", (t) => String(t || "").split("\n").map(escHtml).join("<br>"));
+  eleventyConfig.addFilter("verseInline", (t) => String(t || "").replace(/[ \t]*\n+[ \t]*/g, " / "));
+
+  /* Literature set for reading, on a page where it is read and not typed
+     (src/assets/js/util/typeset.js readingForm; plans/copy.md,
+     Typography): the ellipsis glyph, and real dashes and curly quotes
+     where a chapter title still has the old forms. */
+  eleventyConfig.addFilter("reading", (t) => readingForm(String(t == null ? "" : t)));
 
   // Content filters
   eleventyConfig.addFilter("head", (arr, n) => {

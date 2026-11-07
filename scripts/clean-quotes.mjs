@@ -12,6 +12,7 @@
 
    Run: node scripts/clean-quotes.mjs [--write]   (default is a dry run) */
 
+import { typesetProse } from "./lib/typeset.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = "src/data/quotes.json";
@@ -24,10 +25,10 @@ const ACCENTS = { "à":"a","á":"a","â":"a","ã":"a","ä":"a","å":"a","ç":"c"
 /* Text only. Author names keep their diacritics -- nobody types the
    attribution, and stripping accents from a person's name to no purpose
    is worse than leaving it. */
-const asciify = (s) => String(s || "")
-  .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
-  .replace(/—/g, "--").replace(/–/g, "-").replace(/…/g, "...")
-  .replace(/[À-ɏ]/g, (c) => ACCENTS[c.toLowerCase()] || c);
+/* Set as literature is set (plans/copy.md, Typography): real dashes,
+   curly quotes, accents as written, "..." for an ellipsis; the plain
+   key types each of them. Until November 2026 this flattened them. */
+const asciify = (s) => typesetProse(String(s || "").replace(/\u2026/g, "..."));
 
 /* Where one line is filed under two names, the better-supported
    attribution wins. All three are documented misattributions:

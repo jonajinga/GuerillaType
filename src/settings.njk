@@ -410,7 +410,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="bar">Bar: each number over a short bar that fills</option>
           <option value="corner">Corner: small numbers at the right end of the line</option>
         </select>
-        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
+        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed, and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -481,7 +481,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-group" id="around-the-text">
     <h3 class="settings-group__title">Around the text</h3>
     <div class="settings__row">
-      <span><span id="pref-hideUI-name">Hide UI</span><span class="field__hint" id="pref-hideUI-hint">Hide the whole bar above the text: the mode, Restart and More. <kbd>Esc</kbd> still ends a test, and <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts it.</span></span>
+      <span><span id="pref-hideUI-name">Hide UI</span><span class="field__hint" id="pref-hideUI-hint">Hide the whole bar above the text: the mode, Restart, and More. <kbd>Esc</kbd> still ends a test, and <kbd>Tab</kbd> then <kbd>Enter</kbd> restarts it.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-hideUI" aria-labelledby="pref-hideUI-name" aria-describedby="pref-hideUI-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -495,7 +495,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <details class="settings-more">
     <summary class="settings-more__summary">{% inlineSvg "chevron-down" %}More settings</summary>
     <div class="settings__row">
-      <span><span id="pref-hideToolbar-name">Hide the mode bar</span><span class="field__hint" id="pref-hideToolbar-hint">Hides only the mode, length and word list above the text. Restart and More stay. Implied when "Hide UI" is on.</span></span>
+      <span><span id="pref-hideToolbar-name">Hide the mode bar</span><span class="field__hint" id="pref-hideToolbar-hint">Hides only the mode, length, and word list above the text. Restart and More stay. Implied when "Hide UI" is on.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-hideToolbar" aria-labelledby="pref-hideToolbar-name" aria-describedby="pref-hideToolbar-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
@@ -777,7 +777,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <div class="settings__row">
       <div class="field">
         <label for="pref-typingFontLocal">Local font</label>
-        <input type="text" id="pref-typingFontLocal" maxlength="60" placeholder="e.g. Berkeley Mono" autocomplete="off" spellcheck="false">
+        <input type="text" id="pref-typingFontLocal" maxlength="60" placeholder="For example, Berkeley Mono" autocomplete="off" spellcheck="false">
         <span class="field__hint">The name of a font installed on this computer. Overrides the picker above while it is filled in. Stays on this device: it is not synced, because the font would not be there.</span>
       </div>
     </div>
@@ -844,7 +844,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="float">Float away: each one drifts up and fades</option>
           <option value="shrink">Shrink: each one shrinks to nothing</option>
         </select>
-        <span class="field__hint" id="pref-wordEffect-hint">What a word does when you type the space after it. The text never moves: a word that goes keeps its place. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view. Backspace brings a word back. A system set to reduce motion gets Fade in place of Burn, Explode, Float away and Shrink.</span>
+        <span class="field__hint" id="pref-wordEffect-hint">What a word does when you type the space after it. The text never moves: a word that goes keeps its place. A word with a mistake keeps its error color, and where the others vanish it stays faintly in view. Backspace brings a word back. A system set to reduce motion gets Fade in place of Burn, Explode, Float away, and Shrink.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -900,7 +900,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="error">Error: the color of a mistake</option>
           <option value="custom">My own color</option>
         </select>
-        <span class="field__hint" id="pref-cursorColor-hint">Every theme keeps its accent, text and error colors easy to see. A color of your own is checked against the page.</span>
+        <span class="field__hint" id="pref-cursorColor-hint">Every theme keeps its accent, text, and error colors easy to see. A color of your own is checked against the page.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-cursorColorCustom-row" hidden>
@@ -952,7 +952,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="4">Bold: 4 pixels</option>
           <option value="6">Heavy: 6 pixels</option>
         </select>
-        <span class="field__hint" id="pref-cursorThickness-hint">For the bars, the I-beam, the outline, the box, the brackets and the underline. The block, half block, glow, dot, wedge and spark keep their own size.</span>
+        <span class="field__hint" id="pref-cursorThickness-hint">For the bars, the I-beam, the outline, the box, the brackets, and the underline. The block, half block, glow, dot, wedge, and spark keep their own size.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -963,7 +963,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="line">Full line: the whole height of the line</option>
           <option value="letter">Letter: the height of a capital letter</option>
         </select>
-        <span class="field__hint" id="pref-cursorHeight-hint">For the bars and the shapes around the character. The underline, dot, wedge and spark stay under it.</span>
+        <span class="field__hint" id="pref-cursorHeight-hint">For the bars and the shapes around the character. The underline, dot, wedge, and spark stay under it.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -1079,13 +1079,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           </optgroup>
           {% endfor %}
         </select>
-        <span class="field__hint">Tells the heatmap, the live keyboard and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.{% for l in layouts %}{% if l.credit %} {{ l.credit.text }}: <a href="{{ l.credit.url }}" rel="noopener">{{ l.credit.url | replace("https://", "") }}</a>.{% endif %}{% endfor %}</span>
+        <span class="field__hint">Tells the heatmap, the live keyboard, and the finger stats which key carries which character. Unless emulation (below) is on, typing itself follows your operating system's layout, so set this to match it. Pick <strong>Numpad</strong> alongside the <a href="/drills/">numpad drills</a> to see the 10-key pad and its right-hand finger assignments instead of the main board.{% for l in layouts %}{% if l.credit %} {{ l.credit.text }}: <a href="{{ l.credit.url }}" rel="noopener">{{ l.credit.url | replace("https://", "") }}</a>.{% endif %}{% endfor %}</span>
       </div>
     </div>
     {# M7b layout emulation. Lives beside the layout picker because it
        changes what that picker means. #}
     <div class="settings__row" id="settings-emulate-row">
-      <span><span id="pref-layoutEmulate-name">Emulate this layout</span><span class="field__hint" id="pref-layoutEmulate-hint">Type as if the keyboard above were installed: each physical key produces that layout's character, whatever your operating system is set to. Practice Dvorak on a QWERTY machine. Covers the unshifted and Shift layers only; AltGr characters, phone keyboards, input methods and the games keep using your system layout.</span></span>
+      <span><span id="pref-layoutEmulate-name">Emulate this layout</span><span class="field__hint" id="pref-layoutEmulate-hint">Type as if the keyboard above were installed: each physical key produces that layout's character, whatever your operating system is set to. Practice Dvorak on a QWERTY machine. Covers the unshifted and Shift layers only; AltGr characters, phone keyboards, input methods, and the games keep using your system layout.</span></span>
       <label class="toggle"><input type="checkbox" id="pref-layoutEmulate" aria-labelledby="pref-layoutEmulate-name" aria-describedby="pref-layoutEmulate-hint"><span class="toggle__track"></span></label>
     </div>
   </div>
@@ -1151,7 +1151,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="numbers" selected>Letters and the number row</option>
           <option value="full">The full keyboard</option>
         </select>
-        <span class="field__hint" id="pref-keyboardKeys-hint">Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter and Backspace.</span>
+        <span class="field__hint" id="pref-keyboardKeys-hint">Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -1326,7 +1326,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
   <div class="settings__group settings-group settings-card" id="presets">
     <header class="settings-card__head">
       <h3 class="settings-group__title">Presets</h3>
-      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer and the Caps Lock warning, the pace cursor, the typing font, size, line width and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
+      <p class="settings-card__sub">Save your test settings as they are now, and put them all back with one press: the word list, punctuation and numbers, the rules and assists, the live numbers, the timer, and the Caps Lock warning, the pace cursor, the typing font, size, line width, and cursor, how the text looks, and what the on-screen keyboard lights and its size. Your theme, sounds and keyboard layout stay as they are. Up to eight, in slots A to H.</p>
     </header>
     <div class="presets__save" role="group" aria-label="Save a preset">
       <label class="presets__field"><span>Slot</span>
@@ -1398,7 +1398,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     <h3 class="settings-group__title">Start over</h3>
     <p class="settings-group__sub">These cannot be undone.</p>
     <div class="settings__row">
-      <span>Put every setting back to its default. Your runs, personal bests, presets and result tags stay.</span>
+      <span>Put every setting back to its default. Your runs, personal bests, presets, and result tags stay.</span>
       <button type="button" class="btn btn--small" id="reset-settings">Reset settings</button>
     </div>
     <div class="settings__row">
@@ -1514,7 +1514,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <p class="settings-card__sub">Follow someone by typing their handle exactly. When they follow you back you are friends, and the leaderboards&rsquo; friends filter shows you both. Nobody is told when you follow or block them, and only you see these lists.</p>
           <form class="settings-card__inline-row" id="friends-add-form" novalidate>
             <label for="friends-add-handle" class="visually-hidden">Handle to follow</label>
-            <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="e.g. BrassKestrel482">
+            <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
             <button type="submit" class="btn btn--small" id="friends-add">Follow</button>
           </form>
           <p class="settings-card__sub" id="friends-status" role="status" hidden></p>

@@ -47,7 +47,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 246 books now read from the proofread editions of Standard Ebooks, a volunteer project that dedicates its work to the public domain. They are 240 of the library's books and six Greek plays: the three Oedipus plays and the three plays of the Oresteia are a book each. Each book's page says where its text comes from, with its translator, and /license/ credits them.
 - Of the 198 books that were held back, 20 still are, books Standard Ebooks does not have. The rest are back: their openings, their chapters and their titles are the books' own again, plays have one entry per scene with a line for each speech, and verse keeps its lines and stanzas, on the book page, in the reader and on the practice page.
 - A page is cut by length now, not six paragraphs, so a page of a play or of a poem is about as long as a page of prose.
-- An em dash is typed "--" in every book, the older ones too.
+- An em dash is a real dash in every book, the older ones too, and a hyphen types it.
 - The Oresteia's old address leads to Agamemnon. Typed marks saved in a book whose chapters changed are cleared, as they always have been when a book is split again.
 - Metamorphosis stays held back: its translation is not in the public domain.
 
@@ -67,6 +67,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A run with a modifier is labeled with it on its card and in history ("with backward, mirrored"), sets no personal best, and earns no speed achievement. Its share link carries the modifiers, so Type this test types it under them, and the address carries them as it carries the extras.
 - The word filter reads every word a modifier makes, in its word list's language. Nothing flashes or shakes; words that fade go at once with reduced motion. A screen reader hears the modifiers before the run, and its line of words still names the word to type.
 - notes/modifiers.md maps each of MonkeyType's 48 funbox entries to what this site does or leaves out, and why.
+
+## Literature set as Standard Ebooks sets it, typed with the plain keys (2026-11-07)
+
+- Books, poems, quotes, parables and idioms show their real em and en dashes, curly quotation marks and apostrophes, and their accented letters, as their authors wrote them. In the live books that is about 37,000 em dashes and 1,500 accented letters, put back from their Project Gutenberg files wherever those had them.
+- Each is typed with the key you already use: a hyphen for a dash, ' and " for curly quotes, and in a library text the plain letter for an accented one (the accented key works too). One key is still one character, so speed and accuracy count as before. Typing "--" for a dash is fine: the second hyphen is set aside.
+- Your own texts keep their dashes and curly quotes too, and type them the same way.
+- Verse keeps its lines in lessons and quotes, as it always did in poems: The Raven, The Road Not Taken and Song of Myself are typed line by line, each line with its capital.
+- A chapter no longer opens with a word in the printer's capitals ("MARLEY was dead" is "Marley was dead"), and the spaced ellipsis ". . ." is "...", the one form typed.
+- Poems name the collection or periodical they first appeared in, where 99 said "Public domain". Parables name their edition, translator and year. A book's title is in italics, a poem's or an essay's in quotation marks, on the item pages and under the text on the practice page.
+- Idioms list their topics as words and say whether the idiom is American or British English.
+- Search finds "don't" in "don’t", "cafe" in "café" and a dash typed as "--".
+- Lessons: nine texts still under copyright (Sagan twice, Churchill twice, Mandela, Havel, Hemingway, Mary Oliver, and the 1971 "Chief Seattle" speech) are now Darwin, Emerson, Wilson's war message, Elizabeth I at Tilbury, Jefferson's first inaugural, Thoreau's Civil Disobedience, Crane's "The Open Boat", Whitman's "Song of the Open Road" and Red Jacket's reply to the missionary, each in the same place and for the same purpose. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- Pages that are only read (a book's page, a poem's, a quote's, a parable's, an idiom's) set an ellipsis as "…" and a chapter title with real dashes and curly quotes; the practice page shows a book's title in italics.
+- The site's own words have curly quotation marks and apostrophes (keys and code keep straight ones), the serial comma, and buttons and settings named in bold rather than in quotation marks.
+- A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
 
 ## Word lists from proven sources, and a few held back (2026-11-07)
 

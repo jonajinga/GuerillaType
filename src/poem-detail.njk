@@ -32,14 +32,14 @@ eleventyComputed:
 <article class="corpus-page corpus-page--poem" data-corpus-kind="poem" data-corpus-id="{{ poem.id }}">
   <header class="corpus-page__head">
     <h1 class="corpus-page__title">{{ poem.title }}</h1>
-    <p class="corpus-page__byline">{{ poem.author }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source }}{% endif %}</p>
+    <p class="corpus-page__byline">{{ poem.author }}{% if poem.year %} · {{ poem.year }}{% endif %}{% if poem.source %} · {{ poem.source | workTitle | safe }}{% endif %}</p>
   </header>
 
   {# One <p> per source line, blank lines kept as stanza breaks. The
      poem's shape is the poem; reflowing it into prose would lose it. #}
   <div class="corpus-page__text corpus-page__text--poem">
     {%- for line in poem.lines %}
-    {%- if line %}<p class="poem-line">{{ line }}</p>
+    {%- if line %}<p class="poem-line">{{ line | reading }}</p>
     {%- else %}<p class="poem-line poem-line--break" aria-hidden="true">&nbsp;</p>
     {%- endif %}
     {%- endfor %}

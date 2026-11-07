@@ -22,6 +22,7 @@
 
    Usage: node scripts/check-support-copy.mjs   (needs a build in _site)
           npm run support-copy */
+import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -39,6 +40,10 @@ const page = (route) => {
   return existsSync(f) ? readFileSync(f, "utf8") : null;
 };
 /* Visible text, roughly: scripts, styles and tags out, entities in. */
+/* The build sets the site's own words with curly quotes (eleventy.config.js
+   curly-copy; plans/copy.md, Typography), so a pinned sentence is looked
+   for as the build sets it. */
+const asBuilt = (s) => smartQuotes(" " + s).slice(1);
 const text = (html) => (html || "")
   .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
   .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
@@ -69,7 +74,7 @@ if (sp) {
     if (link) {
       chk(re.test(sp), `offers ${w.label} as a plain link to ${link}`);
       chk(new RegExp(`data-support-kind=["']?${w.kind}`).test(sp), `and marks it as ${w.kind}`);
-      chk(t.includes(w.body), `with its own sentence`, w.body.slice(0, 50));
+      chk(t.includes(asBuilt(w.body)), `with its own sentence`, w.body.slice(0, 50));
     } else {
       chk(!DOMAINS[w.kind].test(sp), `does not point at ${w.kind} while its link is empty`);
       chk(!t.includes(w.label), `and does not offer "${w.label}"`);
@@ -90,7 +95,7 @@ if (sp) {
     "No receipts for tax.",
     "A payment made by mistake is refunded if you write within fourteen days.",
     "Names, and nothing else, go on the supporters wall",
-  ]) chk(t.includes(s), `says "${s.slice(0, 60)}"`);
+  ]) chk(t.includes(asBuilt(s)), `says "${s.slice(0, 60)}"`);
 }
 
 console.log("\nB. the supporters wall");
@@ -112,7 +117,7 @@ console.log("\nC. the money pages agree");
 const say = (route, sentence) => {
   const html = page(route);
   if (html === null) { chk(false, `${route} was built`, "missing"); return; }
-  chk(text(html).includes(sentence), `${route} says "${sentence.slice(0, 64)}${sentence.length > 64 ? "..." : ""}"`);
+  chk(text(html).includes(asBuilt(sentence)), `${route} says "${sentence.slice(0, 64)}${sentence.length > 64 ? "..." : ""}"`);
 };
 say("/terms/", "A donation is a gift to the site's maintainer, not a purchase.");
 say("/terms/", "It buys no feature, no priority and no perk");

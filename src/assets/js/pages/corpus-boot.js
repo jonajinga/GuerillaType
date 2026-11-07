@@ -8,6 +8,7 @@
    picks one at random, and clears the marks. Saving and sharing are on
    the piece's own page, beside Type this. */
 
+import { foldText } from "../util/fold.js";
 import { toast } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
@@ -31,7 +32,7 @@ if (root) {
     id: el.dataset.id,
     marks: el.querySelector(".lib-item__marks"),
     type: el.querySelector(".lib-item__type"),
-    hay: `${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ").toLowerCase(),
+    hay: foldText(`${el.querySelector(".lib-item__main").textContent} ${el.dataset.more || ""}`.replace(/\s+/g, " ")),
   }));
   let q = "";
 
@@ -70,7 +71,7 @@ if (root) {
     clearBtn.hidden = Object.keys(done).length === 0 && read.size === 0;
   }
 
-  search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); filter(); });
+  search.addEventListener("input", () => { q = foldText(search.value.trim()); filter(); });
 
   randomBtn.addEventListener("click", () => {
     const shown = rows.filter((r) => !r.el.hidden);
@@ -112,6 +113,6 @@ if (root) {
      from memory, so draw the marks again. A search the browser kept in
      the field is applied too. */
   window.addEventListener("pageshow", (e) => { if (e.persisted) mark(); });
-  q = search.value.trim().toLowerCase();
+  q = foldText(search.value.trim());
   mark();
 }

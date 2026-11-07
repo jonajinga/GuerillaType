@@ -329,6 +329,7 @@ async function boot() {
         ms: runMsFor(model, log.entries),
         prefs,
         locale: localeForList(model.lang),
+        mode: model.mode,
       });
     }
   } catch (err) {

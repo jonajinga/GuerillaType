@@ -57,15 +57,24 @@ export function aesopId(title) {
     .slice(0, 60);
 }
 
-/* The `source` line of each edition. The part before the parenthesis
-   is the book's title, which the /parables/ list shows under each
-   fable; the parenthesis says who made the English, when, and that it
-   is public domain, for the fable's own page and the typing page. */
-export const VERNON_JONES = "Aesop's Fables (translated by V. S. Vernon Jones, 1912; public domain)";
-export const TOWNSEND = "Three Hundred Aesop's Fables (translated by George Fyler Townsend, 1867; public domain)";
-export const JACOBS = "The Fables of Aesop (told anew by Joseph Jacobs, 1894; public domain)";
-export const JAMES = "Aesop's Fables: A New Version (translated by Thomas James, 1848; public domain)";
-export const FOR_CHILDREN = "The Aesop for Children (illustrated by Milo Winter, 1919; public domain)";
+/* Each edition, as a parable names it: `source` is the book's title
+   (shown in italics), `credit` who made the English, `year` when, and
+   `rights` its standing, which is the evidence the fable may be
+   published. The rights are kept in the data and stated on /license/;
+   a source line on the site never carries them (the owner, November 7,
+   2026: "rights only on /license/"). */
+export const VERNON_JONES = "Aesop's Fables";
+export const TOWNSEND = "Three Hundred Aesop's Fables";
+export const JACOBS = "The Fables of Aesop";
+export const JAMES = "Aesop's Fables: A New Version";
+export const FOR_CHILDREN = "The Aesop for Children";
+export const EDITIONS = {
+  [VERNON_JONES]: { credit: "translated by V. S. Vernon Jones", year: 1912, rights: "public domain" },
+  [TOWNSEND]: { credit: "translated by George Fyler Townsend", year: 1867, rights: "public domain" },
+  [JACOBS]: { credit: "told anew by Joseph Jacobs", year: 1894, rights: "public domain" },
+  [JAMES]: { credit: "translated by Thomas James", year: 1848, rights: "public domain" },
+  [FOR_CHILDREN]: { credit: "illustrated by Milo Winter", year: 1919, rights: "public domain" },
+};
 
 /* The reference that finds a Vernon Jones fable in its ebook. The
    ebook does not number its fables, so the heading is the reference. */

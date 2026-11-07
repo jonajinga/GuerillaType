@@ -247,6 +247,7 @@ async function mountDayRun(li) {
         ms: Number(s.ms) || undefined,
         prefs: s.link && s.link.prefs != null ? prefsFromMask(s.link.prefs) : {},
         locale: localeForList(s.lang),
+        mode: s.mode,
       });
       if (drawn !== null) return;
     } catch (err) { console.warn("[stats] run detail", err); }

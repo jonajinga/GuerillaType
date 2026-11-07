@@ -773,7 +773,7 @@ function togglePlayForm(id, btn) {
       <div class="field"><label for="play-n-${id}">How many</label>
         <input id="play-n-${id}" data-play="n" type="number" min="1" max="9999" step="1" inputmode="numeric" value="${cur.limit.n}"></div>
       <div class="field"><label for="play-filter-${id}">Word filter (optional)</label>
-        <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="e.g. ^th or ing$">
+        <input id="play-filter-${id}" data-play="filter" type="text" maxlength="200" autocomplete="off" spellcheck="false" value="${htmlEscape(cur.filter)}" placeholder="For example, ^th or ing$">
         <span class="field__hint">A regular expression. Only the words it matches are used.</span></div>
       <p class="saved-item__hint" data-play="error" role="alert" hidden></p>
       <button class="btn btn--small btn--primary" type="submit" data-play="start">Start word test</button>

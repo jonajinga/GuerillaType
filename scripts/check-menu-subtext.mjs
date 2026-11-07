@@ -26,6 +26,7 @@
      OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
      node scripts/check-menu-subtext.mjs        # same GT_ACCOUNTS as the build
 */
+import { smartQuotes } from "../src/assets/js/util/typeset.js";
 import { createServer } from "node:http";
 import { readFile, stat, readdir } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -108,14 +109,16 @@ await page.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() 
 await page.goto(`${B}/about/`, { waitUntil: "load" });
 
 // E. labels and hrefs match the navigation data, in order
-const expected = items.map((i) => [i.label, i.href]);
+/* Labels as the build sets them: curly quotes (eleventy.config.js
+   curly-copy; plans/copy.md, Typography). */
+const expected = items.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]);
 const rendered = await page.$$eval(".section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
 chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render every link in the data", `${rendered.length} of ${expected.length}`);
 chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
 const phoneExpected = [
-  ...items.filter((i) => i.phoneTop).map((i) => [i.label, i.href]),
-  ...items.filter((i) => !i.phoneTop).map((i) => [i.label, i.href]),
-  ...nav.footer.map((i) => [i.label, i.href]),
+  ...items.filter((i) => i.phoneTop).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+  ...items.filter((i) => !i.phoneTop).map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
+  ...nav.footer.map((i) => [smartQuotes(" " + i.label).slice(1), i.href]),
 ];
 const phoneRendered = await page.$$eval("#phone-menu .phone-menu__action, #phone-menu .phone-menu__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
 chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), "E. and in the phone menu: the two top buttons, each section, then More", `${phoneRendered.length} of ${phoneExpected.length}`);

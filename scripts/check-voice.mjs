@@ -101,6 +101,8 @@ const ALLOWED = [
   "Kipling: If—",                             // Kipling's poem is titled "If—", a lesson title
 ];
 
+const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+
 function problems(text) {
   const out = [];
   let t = String(text);
@@ -113,6 +115,19 @@ function problems(text) {
   for (const w of BRITISH) if (new RegExp(`\\b${w}\\b`).test(low)) out.push(`British "${w}"`);
   for (const [re, why] of NEVER) if (re.test(t)) out.push(why);
   if (/!(?=\s|$|["')])/.test(t)) out.push("exclamation mark");
+  /* Typography (plans/copy.md, November 7, 2026). */
+  /* "+" stays in a key combination (Alt + letter, Control + Command +
+     F, written as <kbd> or code) and a formula (anything with "="). */
+  if (/[A-Za-z0-9)] [+&] [A-Za-z(]/.test(t.replace(/\b(?:Alt|Ctrl|Control|Shift|Cmd|Command|Option|Fn|code) \+ (?=\S)/g, "")) && !/=/.test(t)) out.push("\"+\" or \"&\" for \"and\"");
+  if (new RegExp(`\\b\\d{1,2} (?:${MONTHS}) \\d{4}\\b`).test(t)) out.push("date as day month year: write \"November 7, 2026\"");
+  for (const m of t.matchAll(/(?<![\d,.#:/x-])\d{4,}(?![\d,.:-]|px|ms|p\b)/g)) {
+    const n = Number(m[0]);
+    if (m[0].length > 4 || n < 1500 || n > 2099) { out.push(`"${m[0]}": a number of four digits or more takes commas`); break; }
+  }
+  if (/(?<![\d.:/#-])\d{1,3}-\d{1,3}(?![\d-])/.test(t)) out.push("a hyphen for a range: write \"5 to 15\"");
+  if (/\bvs\b(?!\.)/.test(t)) out.push("\"vs\" without its period");
+  if (/\be\.g\.|\bi\.e\./.test(t)) out.push("\"e.g.\" or \"i.e.\": write \"for example\" or \"that is\"");
+  if (/\(c\)\s*\d{4}/i.test(t)) out.push("\"(c)\": write \"©\"");
   return out;
 }
 
@@ -331,6 +346,68 @@ console.log("\nJ. the stats, sync, leaderboard and account scripts");
      reads it aloud as "dash". An empty cell, or a word, says it better. */
   const lone = files.flatMap((p) => strings(read(p)).filter((t) => /^\s*[—–]\s*$/.test(t)).map(() => p.replace("src/assets/js/", "")));
   chk(lone.length === 0, "no dash stands alone for a missing value", lone.join(", "));
+}
+
+console.log("\nK. headings");
+{
+  /* Every heading of every page and template: sentence case, and no
+     period at the end (plans/copy.md, rule 13 and Typography; the
+     Standard Ebooks manual, 8.1.3). A name keeps its own capitals: a
+     heading that is only a name is listed in NAMES, exactly. */
+  const SMALL = new Set("a an the and but or nor for so yet as at by in of on to up via per with from into onto over than vs".split(" "));
+  const NAMES = new Set(["GuerillaType", "Pikes Peak Web Designs"]);
+  const titleCase = (h) => {
+    const w = h.replace(/\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}/g, " ").match(/[A-Za-z][\w'’-]*/g) || [];
+    const rest = w.slice(1).filter((x) => !SMALL.has(x.toLowerCase()) && !/^[A-Z0-9]+$/.test(x));
+    return rest.length >= 2 && rest.every((x) => /^[A-Z]/.test(x));
+  };
+  const heads = [];
+  for (const p of pages) {
+    const src = read(p).replace(/^---\n[\s\S]*?\n---\n/, "").replace(/{#[\s\S]*?#}/g, " ").replace(/<!--[\s\S]*?-->/g, " ").replace(/<script[\s\S]*?<\/script>/gi, " ");
+    for (const m of src.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)) heads.push([p, m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()]);
+    for (const m of src.matchAll(/^#{1,6} +(.+)$/gm)) heads.push([p, m[1].trim()]);
+  }
+  const bad = [];
+  for (const [p, h] of heads) {
+    if (!h || /^\{[{%]/.test(h)) continue;
+    if (/[^.]\.$/.test(h) && !/\b(?:etc|vs|Mr|Mrs|Dr|St)\.$/.test(h)) bad.push(`${p}: "${h}" ends in a period`);
+    if (!NAMES.has(h) && titleCase(h)) bad.push(`${p}: "${h}" is in Title Case`);
+  }
+  chk(heads.length > 250, `the headings are read (${heads.length})`);
+  chk(bad.length === 0, "every heading is in sentence case, with no period at the end", bad.slice(0, 6).join(" | ") + (bad.length > 6 ? ` (+${bad.length - 6})` : ""));
+}
+
+console.log("\nL. the built pages set curly quotes");
+{
+  /* Curly quotes in the site's own words are made at build time
+     (eleventy.config.js, curly-copy; plans/copy.md, Typography), so the
+     sources keep straight ones and this reads the build. Straight marks
+     stay in code, keys and anything a reader types. Skipped, and said
+     so, when there is no build to read. */
+  const SITE = join(ROOT, "_site");
+  const PAGES = ["index.html", "about/index.html", "faq/index.html", "guide/index.html", "privacy/index.html", "terms/index.html", "license/index.html", "support/index.html", "settings/index.html", "stats/index.html", "inbox/index.html", "offline/index.html", "games/index.html", "library/index.html", "custom/index.html"];
+  let haveSite = true;
+  try { readdirSync(SITE); } catch { haveSite = false; }
+  if (!haveSite) console.log("  SKIP  no _site to read: build first (npm run build)");
+  else {
+    const bad = [];
+    let read = 0, curly = 0;
+    for (const p of PAGES) {
+      let html;
+      try { html = readFileSync(join(SITE, p), "utf8"); } catch { continue; }
+      read++;
+      const body = html.slice(html.search(/<body[\s>]/i))
+        .replace(/<(script|style|code|kbd|pre|textarea|svg|template)\b[\s\S]*?<\/\1>/gi, " ")
+        .replace(/<span[^>]*class="?[\w-]*__keys?[^>]*>[\s\S]*?<\/span>/g, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&#39;|&#x27;|&quot;|&#34;/g, (e) => (e === "&quot;" || e === "&#34;" ? "\"" : "'"));
+      curly += (body.match(/[\u2018\u2019\u201C\u201D]/g) || []).length;
+      const m = body.match(/.{0,30}[A-Za-z]['"][A-Za-z ].{0,20}|.{0,20} ['"][A-Za-z].{0,30}/);
+      if (m) bad.push(`${p}: \u2026${m[0].replace(/\s+/g, " ")}\u2026`);
+    }
+    chk(read >= 12 && curly > 150, `the pages are read (${read}), with their curly quotes (${curly})`);
+    chk(bad.length === 0, "no straight quotation mark or apostrophe is left in their words", bad.slice(0, 4).join(" | "));
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

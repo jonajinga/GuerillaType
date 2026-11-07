@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Reset service worker + caches"
+title: "Reset the service worker and caches"
 description: "Clears this site's stored copies from your browser and reloads the home page. Use it if the site seems stuck on an old version."
 permalink: /sw-reset/
 pageSlug: sw-reset
@@ -15,7 +15,7 @@ noindex: true
   <div id="sw-reset-status" class="prose" style="margin:var(--space-4) 0;padding:var(--space-3);background:var(--bg-2);border:1px solid var(--rule);border-radius:var(--radius);font-family:var(--font-mono);font-size:.85rem;white-space:pre-line">Press the button below to begin.</div>
 
   <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:var(--space-4)">
-    <button type="button" class="btn btn--primary" id="sw-reset-go">Reset service worker + caches</button>
+    <button type="button" class="btn btn--primary" id="sw-reset-go">Reset the service worker and caches</button>
     <a class="btn btn--ghost" href="/">Cancel</a>
   </div>
 
@@ -23,7 +23,7 @@ noindex: true
   <ul>
     <li><code>navigator.serviceWorker.getRegistrations()</code> &rarr; unregister each one.</li>
     <li><code>caches.keys()</code> &rarr; <code>caches.delete(name)</code> for every cache bucket.</li>
-    <li><code>localStorage</code> is <strong>not touched</strong>. Your profile, settings, runs, texts and streaks survive the reset.</li>
+    <li><code>localStorage</code> is <strong>not touched</strong>. Your profile, settings, runs, texts, and streaks survive the reset.</li>
     <li><code>location.replace("/")</code> &rarr; reload to the home page so the next page-load installs a fresh worker from scratch.</li>
   </ul>
 </div>

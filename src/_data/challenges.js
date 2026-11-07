@@ -142,7 +142,7 @@ export default [
   },
   {
     id: "word-1000",
-    name: "1000 words",
+    name: "1,000 words",
     blurb: "Pure endurance. A thousand words at 50 wpm.",
     mode: "words", words: 1000,
     source: { type: "wordlist", id: "en-5k", words: 1000 },
@@ -293,8 +293,8 @@ export default [
   },
   {
     id: "numbers-alphabet",
-    name: "Numbers + alphabet",
-    blurb: "Digits 0-9 then A-Z. Shift between rows cleanly.",
+    name: "Numbers and alphabet",
+    blurb: "Digits 0 to 9, then A to Z. Shift between rows cleanly.",
     mode: "words", words: 5,
     source: { type: "literal", text: "0123456789 abcdefghijklmnopqrstuvwxyz 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
     goal: { wpm: 50, acc: 100 },
