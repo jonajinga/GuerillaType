@@ -27,6 +27,12 @@
 import { chromium } from "playwright";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+/* Literature keeps its curly quotes and dashes, and a person types each
+   with its plain key (engine/plain-keys.js). Playwright sends a
+   character with no key as text input, which the capture takes for an
+   echo of the key before it when it comes within 50 ms
+   (input-capture.js), so the gate types the plain keys, as a person does. */
+import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 if (!B) { console.log("BASE_URL is not set; skipping (this gate needs a built site served locally)."); process.exit(0); }
@@ -51,7 +57,7 @@ const target = () => p.evaluate(() => window.__tt.target);
 const typeN = async (n) => {
   await p.click(".tt-stage").catch(() => {});
   const t = await target();
-  for (let i = 0; i < n && i < t.length; i++) await p.keyboard.type(t[i], { delay: 25 });
+  for (let i = 0; i < n && i < t.length; i++) await p.keyboard.type(keyFor(t[i], true), { delay: 25 });
   return t;
 };
 const resumeMap = () => p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive() || {}).resume || {});
@@ -128,7 +134,7 @@ await ready();
 const rest = await target();
 chk(rest === pt.slice(firstNonSpace(pt, 12)), "C. opened again, it starts where it was left", JSON.stringify(rest.slice(0, 20)));
 await p.click(".tt-stage").catch(() => {});
-for (const ch of rest) await p.keyboard.type(ch, { delay: 20 });
+for (const ch of rest) await p.keyboard.type(keyFor(ch, true), { delay: 20 });
 await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
 await p.waitForTimeout(300);
 chk((await marks()).includes(`0:${short.id}`), "C. typed to its end, it is marked typed", JSON.stringify(await marks()));
@@ -149,7 +155,7 @@ await ready();
 const prest = await target();
 chk(prest === pfull.slice(firstNonSpace(pfull, 25)), "D. opened again, it starts at the spot", JSON.stringify(prest.slice(0, 20)));
 await p.click(".tt-stage").catch(() => {});
-for (const ch of prest) await p.keyboard.type(ch, { delay: 20 });
+for (const ch of prest) await p.keyboard.type(keyFor(ch, true), { delay: 20 });
 await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 }).catch(() => {});
 await p.waitForTimeout(300);
 const done = await p.evaluate(async (id) => { const a = (await import("/assets/js/profiles.js")).getActive() || {}; return { typed: !!(a.corpusProgress && a.corpusProgress.poem && a.corpusProgress.poem[id]), spot: (a.resume || {})["poem:" + id] }; }, poem.id);
@@ -179,7 +185,7 @@ chk(frest === ffull.slice(firstNonSpace(ffull, 300)), "E. opened again, it start
 chk(!!fdrawn && frest.replace(/\s+/g, " ").startsWith(fdrawn.replace(/\s+/g, " ").slice(0, 25)), "E. and is drawn from the spot before the page's script loads", JSON.stringify((fdrawn || "").slice(0, 25)));
 chk(await p.evaluate(() => document.querySelectorAll(".tt-text .tt-paragraph").length) === 2, "E. the moral is still its own paragraph");
 await p.click(".tt-stage").catch(() => {});
-for (const ch of frest) await p.keyboard.type(ch, { delay: 15 });
+for (const ch of frest) await p.keyboard.type(keyFor(ch, true), { delay: 15 });
 await p.waitForSelector("#tt-results:not([hidden])", { timeout: 20000 }).catch(() => {});
 await p.waitForTimeout(300);
 const fdone = await p.evaluate(async (id) => { const a = (await import("/assets/js/profiles.js")).getActive() || {}; return { typed: !!(a.corpusProgress && a.corpusProgress.parable && a.corpusProgress.parable[id]), spot: (a.resume || {})["parable:" + id] }; }, fable.id);
