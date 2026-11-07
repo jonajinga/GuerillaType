@@ -54,7 +54,7 @@ eleventyComputed:
     <label class="visually-hidden" for="book-chapter-select">Chapter</label>
     <select id="book-chapter-select" class="book-reader__chapter-select">
       {% for ch in book.chapters %}
-      <option value="{{ loop.index0 }}">{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}</option>
+      <option value="{{ loop.index0 }}">{{ loop.index }}{% if ch.title %}. {{ ch.title | reading }}{% endif %}</option>
       {% endfor %}
     </select>
     {% set firstPages = ((book.chapters[0].paragraphs.length / 6) | round(0, "ceil")) or 1 %}
@@ -69,10 +69,10 @@ eleventyComputed:
      and search engines read it. The script paints the same six
      paragraphs over it, with their buttons, so nothing moves. #}
   <article class="book-reader__page-content" id="book-page-content" aria-live="polite">
-    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title }}</h2>
+    <h2 class="book-reader__chapter-title">{{ book.chapters[0].title | reading }}</h2>
     {% for p in book.chapters[0].paragraphs.slice(0, 6) %}
     <div class="book-reader__para-wrap">
-      <p class="book-reader__para">{{ p.text }}</p>
+      <p class="book-reader__para">{{ p.text | reading }}</p>
     </div>
     {% endfor %}
   </article>
@@ -95,6 +95,9 @@ eleventyComputed:
   import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
   import { isRead, clearRead } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
   import { toast } from "/assets/js/util/dom.js?v={{ cssVersion }}";
+  /* The book set for reading (plans/copy.md, Typography): the ellipsis
+     glyph here, "..." on the practice page, where it is three keys. */
+  import { readingForm } from "/assets/js/util/typeset.js?v={{ cssVersion }}";
 
   /* Render a public-domain book like TypeLit: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -221,7 +224,7 @@ eleventyComputed:
         : loadFailed
           ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
           : `<p class="book-reader__status">Loading this chapter.</p>`;
-      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>${status}`;
+      content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>${status}`;
       const reload = content.querySelector("[data-book-reload]");
       if (reload) reload.addEventListener("click", () => location.reload());
       const retry = content.querySelector("[data-book-retry]");
@@ -234,7 +237,7 @@ eleventyComputed:
       return;
     }
     content.innerHTML = `
-      <h2 class="book-reader__chapter-title">${escape(ch.title)}</h2>
+      <h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>
       ${paras.map((p) => {
         const typed = isTyped(chapterIx, p.id);
         return `
@@ -244,7 +247,7 @@ eleventyComputed:
              data-pid="${escape(p.id)}"
              tabindex="0"
              role="button"
-             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${escape(p.text)}</p>
+             aria-describedby="${typed ? "book-para-typed" : "book-para-to-type"}">${escape(readingForm(p.text))}</p>
           ${typed ? `
             <button type="button" class="btn btn--icon book-reader__para-reset"
               data-pid-reset="${escape(p.id)}"

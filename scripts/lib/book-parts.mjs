@@ -27,6 +27,7 @@
    Run from eleventy.config.js, after src/data is copied to _site/data.
    The practice page's early script (partials/practice/typing-shell.njk)
    and practice-boot.js read these files. */
+import { readingForm } from "../../src/assets/js/util/typeset.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -72,7 +73,16 @@ export function writeBookParts(srcDir, outDir, skip = new Set()) {
       }
       cur.chapters.push(body);
       curBytes += bytes;
-      index.chapters.push({ title: c.title || "", n: paras.length, part: k });
+      /* `display`: the title set for reading (real dashes, curly quotes),
+         when that differs from the stored title. The stored title stays
+         as it is: it is part of the book's structure fingerprint
+         (engine/book-structure.js), and changing it would clear the
+         marks readers have made. The practice page's early script
+         draws `display`; practice-boot.js sets the same with
+         readingForm. */
+      const title = c.title || "";
+      const display = readingForm(title);
+      index.chapters.push(display !== title ? { title, display, n: paras.length, part: k } : { title, n: paras.length, part: k });
     });
     flush();
     fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify(index));

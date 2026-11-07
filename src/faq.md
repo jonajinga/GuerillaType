@@ -6,7 +6,7 @@ description: "Short answers about GuerillaType: how practice adapts to you, what
 
 ## What's the keyboard shortcut to restart?
 
-`Tab` then `Enter`: two keys, in that order. Tab arms a "press Enter to restart" prompt; Enter within 2 seconds confirms; any other key cancels. The two-key combo prevents accidental restarts and avoids collisions with overlay tools (NVIDIA GeForce, etc.) that grab Alt+letter combinations. Old `Alt+R` no longer works.
+`Tab` then `Enter`: two keys, in that order. Tab arms a **press Enter to restart** prompt; Enter within 2 seconds confirms; any other key cancels. The two-key combo prevents accidental restarts and avoids collisions with overlay tools (NVIDIA GeForce, etc.) that grab Alt+letter combinations. Old `Alt+R` no longer works.
 
 ## How does completion tracking work for books, quotes, idioms, parables, and poems?
 
@@ -25,7 +25,7 @@ Long dashes aren't on a normal keyboard, so a typing tutor can't use them: the u
 
 ## How do I suggest a quote, drill, or other content?
 
-Use the [contact page](/contact/?about=type) and choose "Suggest something to type": a quote, a poem, an idiom, a parable, a book or a drill. Game ideas, reviews and thanks notes are choices on the same page. It is free, needs no signup, and sends through Web3Forms straight to me. A review or a thanks note appears on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you allow it and I approve it.
+Use the [contact page](/contact/?about=type) and choose **Suggest something to type**: a quote, a poem, an idiom, a parable, a book or a drill. Game ideas, reviews and thanks notes are choices on the same page. It is free, needs no signup, and sends through Web3Forms straight to me. A review or a thanks note appears on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you allow it and I approve it.
 
 ## Where is my data stored?
 
@@ -81,13 +81,13 @@ Reading speed for long-form content (the lessons, FAQ, about) is highest with se
 
 ## I'm typing 250+ wpm and it says "flagged"
 
-Runs over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast (legend), please [write to me](/contact/) and I'll raise the cap.
+Runs over 250 wpm are flagged as suspect and excluded from "best" totals. If you're genuinely that fast, please [write to me](/contact/) and I'll raise the cap.
 
 ## Why did my run set no personal best?
 
-A personal best belongs to a test: a timed, word or quote test chosen in the mode bar. A test sets one only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none. Neither do Repeat, which types the same words again (though a Repeat of a quote may still set that quote's own best), and Type this test on a shared run's page, whose words came in the link. Practice sets none either: zen, adaptive, lessons, drills, challenges, books, poems, idioms, parables and your texts. The run is still saved, and its results card says why it set no best.
+A personal best belongs to a test: a timed, word or quote test chosen in the mode bar. A test sets one only when you type it to its end, it is at least 15 seconds or 10 words long (a quote may be any length), and you did not pause it. A timed test with no key in its last 5 seconds sets none. Neither do Repeat, which types the same words again (though a Repeat of a quote may still set that quote's own best), and Type this test on a shared run's page, whose words came in the link. Practice sets none either: zen, adaptive, lessons, drills, challenges, books, poems, idioms, parables, and your texts. The run is still saved, and its results card says why it set no best.
 
-A best also belongs to one setup: the test's length, word list, punctuation and numbers, rules and your keyboard layout. A test on a new setup sets that setup's first best, and leaves the others as they were. Every best kept before November 1, 2026, was removed, because those were kept by mode and length alone and runs that were not tests could set them.
+A best also belongs to one setup: the test's length, word list, punctuation and numbers, rules, and keyboard layout. A test on a new setup sets that setup's first best, and leaves the others as they were. Every best kept before November 1, 2026, was removed, because those were kept by mode and length alone and runs that were not tests could set them.
 
 ## Does the adaptive engine actually work?
 

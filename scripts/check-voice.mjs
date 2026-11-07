@@ -377,5 +377,38 @@ console.log("\nK. headings");
   chk(bad.length === 0, "every heading is in sentence case, with no period at the end", bad.slice(0, 6).join(" | ") + (bad.length > 6 ? ` (+${bad.length - 6})` : ""));
 }
 
+console.log("\nL. the built pages set curly quotes");
+{
+  /* Curly quotes in the site's own words are made at build time
+     (eleventy.config.js, curly-copy; plans/copy.md, Typography), so the
+     sources keep straight ones and this reads the build. Straight marks
+     stay in code, keys and anything a reader types. Skipped, and said
+     so, when there is no build to read. */
+  const SITE = join(ROOT, "_site");
+  const PAGES = ["index.html", "about/index.html", "faq/index.html", "guide/index.html", "privacy/index.html", "terms/index.html", "license/index.html", "support/index.html", "settings/index.html", "stats/index.html", "inbox/index.html", "offline/index.html", "games/index.html", "library/index.html", "custom/index.html"];
+  let haveSite = true;
+  try { readdirSync(SITE); } catch { haveSite = false; }
+  if (!haveSite) console.log("  SKIP  no _site to read: build first (npm run build)");
+  else {
+    const bad = [];
+    let read = 0, curly = 0;
+    for (const p of PAGES) {
+      let html;
+      try { html = readFileSync(join(SITE, p), "utf8"); } catch { continue; }
+      read++;
+      const body = html.slice(html.search(/<body[\s>]/i))
+        .replace(/<(script|style|code|kbd|pre|textarea|svg|template)\b[\s\S]*?<\/\1>/gi, " ")
+        .replace(/<span[^>]*class="?[\w-]*__keys?[^>]*>[\s\S]*?<\/span>/g, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&#39;|&#x27;|&quot;|&#34;/g, (e) => (e === "&quot;" || e === "&#34;" ? "\"" : "'"));
+      curly += (body.match(/[\u2018\u2019\u201C\u201D]/g) || []).length;
+      const m = body.match(/.{0,30}[A-Za-z]['"][A-Za-z ].{0,20}|.{0,20} ['"][A-Za-z].{0,30}/);
+      if (m) bad.push(`${p}: \u2026${m[0].replace(/\s+/g, " ")}\u2026`);
+    }
+    chk(read >= 12 && curly > 500, `the pages are read (${read}), with their curly quotes (${curly})`);
+    chk(bad.length === 0, "no straight quotation mark or apostrophe is left in their words", bad.slice(0, 4).join(" | "));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

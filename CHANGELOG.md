@@ -35,7 +35,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Poems name the collection or periodical they first appeared in, where 99 said "Public domain". Parables name their edition, translator and year. A book's title is in italics, a poem's or an essay's in quotation marks, on the item pages and under the text on the practice page.
 - Idioms list their topics as words and say whether the idiom is American or British English.
 - Search finds "don't" in "don’t", "cafe" in "café" and a dash typed as "--".
-- Lessons: four texts from after 1930 (Sagan, Churchill, Mandela, Havel) are now Darwin, Wilson's war message, Jefferson's first inaugural and Thoreau's Civil Disobedience. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- Lessons: nine texts still under copyright (Sagan twice, Churchill twice, Mandela, Havel, Hemingway, Mary Oliver, and the 1971 "Chief Seattle" speech) are now Darwin, Emerson, Wilson's war message, Elizabeth I at Tilbury, Jefferson's first inaugural, Thoreau's Civil Disobedience, Crane's "The Open Boat", Whitman's "Song of the Open Road" and Red Jacket's reply to the missionary, each in the same place and for the same purpose. Lesson and drill names say "and" instead of "+" and "&", and the dashes lesson types real dashes.
+- Pages that are only read (a book's page, a poem's, a quote's, a parable's, an idiom's) set an ellipsis as "…" and a chapter title with real dashes and curly quotes; the practice page shows a book's title in italics.
+- The site's own words have curly quotation marks and apostrophes (keys and code keep straight ones), the serial comma, and buttons and settings named in bold rather than in quotation marks.
 - A place you had saved in a page of a book that gained a real dash starts that page from its beginning; the marks of typed paragraphs stay.
 
 ## Word lists from proven sources, and a few held back (2026-11-07)

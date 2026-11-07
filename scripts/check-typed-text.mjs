@@ -143,5 +143,17 @@ console.log("\n## F. The engine, the census and this gate agree");
   chk(!typedOk("…") && !typedOk("′"), "an ellipsis glyph and a prime are not typed text");
 }
 
+console.log("\n## G. No lesson types a text still under copyright");
+{
+  /* The owner's decision (November 7, 2026): a lesson types only
+     public-domain text, published before 1931 or a US government work.
+     These were found and replaced; their words must not come back. */
+  const lessons = await load("src/_data/lessons.js");
+  const GONE = [/Sagan/, /Hemingway/, /Churchill/, /Mandela/, /Havel/, /Chief Seattle/, /Look again at that dot/, /We shall fight on the beaches/,
+    /He was an old man who fished alone/, /Whoever you are, no matter how lonely/, /How can you buy or sell the sky/, /post-totalitarian system/, /We dedicate this day to all the heroes/];
+  const back = lessons.filter((l) => GONE.some((re) => re.test(`${l.title} ${l.text || ""}`))).map((l) => `${l.id} ${l.title}`);
+  chk(back.length === 0, "none of the nine replaced texts is back", back.join(", "));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
