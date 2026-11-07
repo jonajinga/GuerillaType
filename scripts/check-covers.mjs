@@ -67,8 +67,12 @@ const unnoticed = records.filter(([k]) => !notices.includes(`\`${k}\``));
 chk(unnoticed.length === 0, "THIRD-PARTY-NOTICES.md lists every picture by its key", unnoticed.map(([k]) => k).slice(0, 10).join(" "));
 const licenseHtml = fs.existsSync(site("license/index.html")) ? fs.readFileSync(site("license/index.html"), "utf8") : "";
 const unescape = (s) => s.replace(/&amp;/g, "&").replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-const licText = unescape(licenseHtml);
-const offLicense = records.filter(([, r]) => !licText.includes(r.picture.title || r.work));
+/* The build sets curly quotes in page text and alt text (the style
+   review's curly-copy transform), so a name is matched with its quotes
+   read straight. */
+const flatQ = (s) => String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+const licText = flatQ(unescape(licenseHtml));
+const offLicense = records.filter(([, r]) => !licText.includes(flatQ(r.picture.title || r.work)));
 chk(licenseHtml.length > 0 && offLicense.length === 0, "/license/ names every picture", offLicense.map(([k]) => k).slice(0, 10).join(" "));
 
 console.log("\nB. every picture is within its size budget");
@@ -144,22 +148,28 @@ if (!fs.existsSync(site("index.html"))) {
     const img = tags(fig, "img")[0] || {};
     const source = tags(fig, "source")[0] || {};
     const ok = source.type === "image/avif" && source.srcset === cv.avif
-      && img.src === cv.jpg && img.alt === cv.alt && cv.alt.length > 0
+      && img.src === cv.jpg && flatQ(img.alt) === flatQ(cv.alt) && cv.alt.length > 0
       && img.width === String(cv.pageSize[0]) && img.height === String(cv.pageSize[1])
       && img.loading === "lazy" && /<figcaption/.test(fig);
     if (!ok) pageFaults.push(`${url}`); else shown++;
   }
   chk(pageFaults.length === 0, `${shown} item pages show their picture with alt, width, height, lazy loading and AVIF; the rest show none`, pageFaults.slice(0, 8).join(" "));
   /* The list rows: one thumbnail or one empty space each. */
-  for (const [url, list] of [["/library/", books], ["/stories/", stories], ["/parables/", parables]]) {
-    const h = html(url);
+  for (const [url, all] of [["/library/", books], ["/stories/", stories], ["/parables/", parables]]) {
+    /* The page's own rows, not its scripts (the library draws the rows a
+       search finds from a template in its script). The library shows a
+       hundred books to a page (wave6), so its rows are the books whose
+       slugs the page carries. */
+    const h = html(url).replace(/<script\b[\s\S]*?<\/script>/g, "");
+    const onPage = new Set([...h.matchAll(/data-slug=["']?([^"'\s>]+)/g)].map((m) => m[1]));
+    const list = url === "/library/" ? all.filter((b) => onPage.has(b.slug)) : all;
     const rows = tags(h, "li").filter((a) => /(^|\s)lib-item(\s|$)/.test(a.class || "")).length;
     const imgs = tags(h, "img").filter((a) => /(^|\s)lib-item__cover(\s|$)/.test(a.class || ""));
     const thumbs = imgs.filter((a) => a.alt === "" && a.width && a.height && a.loading === "lazy" && a.src.startsWith("/assets/img/covers/thumbs/"));
     const empties = tags(h, "span").filter((a) => /lib-item__cover--none/.test(a.class || "")).length;
     const want = withCover(list);
     chk(rows === list.length && imgs.length === thumbs.length && thumbs.length === want && thumbs.length + empties === rows,
-      `${url}: ${thumbs.length} thumbnails and ${empties} empty spaces in ${rows} rows`, `rows ${rows}, items ${list.length}, covered ${want}`);
+      `${url}: ${thumbs.length} thumbnails and ${empties} empty spaces in ${rows} rows`, `rows ${rows}, items ${list.length} of ${all.length}, covered ${want}`);
     const kb = Buffer.byteLength(h) / 1024;
     console.log(`        ${url} is ${kb.toFixed(0)} KB of HTML`);
   }
