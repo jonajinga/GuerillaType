@@ -51,6 +51,9 @@
      L. Inside: the contents follow the dialog's own scrolling, the
         settings search works, Stats draws its charts to the width of
         their boxes.
+     M. A book page underneath keeps its page: the arrow keys in the
+        dialog turn no page under it and put no hash on its address,
+        and they turn pages again once it closes.
 
    Usage: node scripts/check-overlay-panels.mjs                      (node half)
           BASE_URL=http://127.0.0.1:8765 npm run overlay-panels       (both) */
@@ -584,6 +587,30 @@ console.log("\nL. inside the dialog");
   await closeWith(p, "back");
   const s = await state(p);
   chk(!s.open && s.address === "/practice/", "Back closes it after moving within it", JSON.stringify(s));
+  await ctx.close();
+}
+
+/* ── M. a book page underneath ──────────────────────────────────────── */
+console.log("\nM. a book page underneath keeps its page");
+{
+  const { ctx, p } = await open("/library/pinocchio/#ch=0&page=1");
+  const label = () => p.$eval("#book-page-label", (el) => el.textContent.trim());
+  const l0 = await label();
+  await p.evaluate(() => window.gtOpenPanel("/settings/", null));
+  await ready(p, "settings");
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowLeft");
+  await p.waitForTimeout(300);
+  const during = await state(p);
+  const l1 = await label();
+  chk(l1 === l0 && during.address === "/settings/" && during.hash === "", "the arrow keys in the dialog turn no page underneath and leave its address alone", `${l0} -> ${l1}, ${during.address}${during.hash}`);
+  await closeWith(p, "esc");
+  const after = await state(p);
+  await p.keyboard.press("ArrowRight");
+  await p.waitForTimeout(300);
+  const l2 = await label();
+  chk(after.address === "/library/pinocchio/" && after.hash === "#ch=0&page=1" && l2 !== l0, "closed, the book is at its page and address, and the arrow keys turn its pages again", `${after.address}${after.hash}, ${l0} -> ${l2}`);
   await ctx.close();
 }
 

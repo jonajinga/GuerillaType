@@ -226,7 +226,9 @@
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;
-    location.hash = `ch=${chapterIx}&page=${pageIx}`;
+    /* A page painted while a dialog is open (its text arriving late)
+       leaves the address alone: the address is the dialog's then. */
+    if (!dialogUp()) location.hash = `ch=${chapterIx}&page=${pageIx}`;
 
     const paras = paragraphsForPage(chapterIx, pageIx);
     if (!paras) {
@@ -422,9 +424,15 @@
   }
 
   // Keyboard nav: ← / → flip pages.
+  /* Not while Settings or Stats is open over the page (panels.js), or
+     any other dialog: an arrow key there belongs to the dialog, and a
+     page turned underneath would write its hash onto the dialog's
+     address. */
+  function dialogUp() { return document.documentElement.hasAttribute("data-panel-open"); }
   document.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (dialogUp() || (e.target && e.target.closest && e.target.closest("dialog"))) return;
     if (e.key === "ArrowLeft") prevPage();
     if (e.key === "ArrowRight") nextPage();
   });
