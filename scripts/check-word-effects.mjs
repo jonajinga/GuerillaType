@@ -202,6 +202,9 @@ console.log("D. Fast typing");
   await page.keyboard.type(t.split(" ").slice(0, 20).join(" ") + " ", { delay: 2 });
   const pool = await page.evaluate(() => ({ live: document.querySelectorAll("#tt-text .tt-fx__word:not([hidden])").length, copies: document.querySelectorAll("#tt-text .tt-fx__word").length, sparks: document.querySelectorAll("#tt-text .tt-fx__spark").length }));
   chk(pool.live <= 4 && pool.copies <= 5 && pool.sparks <= 16, "D. at most four words play at once, from pools of five copies and 16 sparks", JSON.stringify(pool));
+  /* The last word is marked on the next frame; on a loaded machine that
+     frame can come after the typing returns. */
+  await page.waitForFunction(() => document.querySelectorAll("#tt-text .tt-word--done").length >= 20, null, { timeout: 2000 }).catch(() => {});
   const done = await page.evaluate(() => document.querySelectorAll("#tt-text .tt-word--done").length);
   chk(done === 20, "D. and every finished word still ends cleared", done);
 }
@@ -288,9 +291,9 @@ console.log("G. The setting");
   chk(await page.evaluate(async () => (await import("/assets/js/profiles.js")).newProfile().preferences.wordEffect === "keep"), "G. Keep by default");
   await page.goto(BASE + "/settings/#text-look");
   await page.waitForSelector("#pref-wordEffect");
-  /* Until the page has set itself up (its changed count is written),
-     as the other Settings readers wait: under load the select was there
-     before its handler, and the choice below went nowhere. */
+  /* The control is in the HTML before the page wires it; under load a
+     choice made in between is never saved. Wait for the count the page
+     writes once it is ready, as the other Settings gates do. */
   await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   const opts = await page.evaluate(() => [...document.querySelectorAll("#pref-wordEffect option")].map((o) => o.value));
   chk(JSON.stringify(opts) === JSON.stringify(EFFECTS), "G. Finished words offers the eight effects", opts.join(" "));
@@ -298,14 +301,12 @@ console.log("G. The setting");
   chk(/Finished words/.test(label || ""), "G. labeled", label);
   chk(await page.evaluate(() => !document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed")), "G. not marked changed at its default");
   await page.selectOption("#pref-wordEffect", "burn");
-  /* Until the row says it changed (the page marks it once the choice is
-     saved), not a fixed 80 ms: under load the save came later. */
-  await page.waitForFunction(() => document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed"), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(async () => (await import("/assets/js/profiles.js")).getActive().preferences.wordEffect === "burn", null, { timeout: 5000 }).catch(() => {});
   const prof = await page.evaluate(async () => (await import("/assets/js/profiles.js")).getActive());
   chk(prof.preferences.wordEffect === "burn" && prof.preferencesAt.wordEffect, "G. the choice is saved and stamped for sync");
   chk(await page.evaluate(() => document.getElementById("pref-wordEffect").closest(".settings__row").hasAttribute("data-changed")), "G. and marked changed");
   await page.fill("#settings-search", "explode");
-  await page.waitForFunction(() => /match/.test((document.getElementById("settings-search-status") || {}).textContent || ""), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(250);
   chk(await page.evaluate(() => !document.getElementById("pref-wordEffect").closest("[data-settings-hidden]")), "G. searching \"explode\" finds it");
   await page.fill("#settings-search", "");
   const kept = await page.evaluate(async () => { const s = await import("/assets/js/engine/social.js"); const m = await import("/assets/js/profiles.js"); return { preset: s.capturePreset(m.getActive(), "time-30", false, new Date().toISOString()).preferences.wordEffect, file: m.settingsFile().preferences.wordEffect }; });

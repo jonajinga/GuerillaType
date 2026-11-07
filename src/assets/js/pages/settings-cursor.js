@@ -17,7 +17,7 @@ import { cursorLook, contrastOn, inkToward, cursorPapers, TAPE_MARGIN } from "..
 
 const prefs = () => ((getActive() || {}).preferences) || {};
 
-export function mountCursorSettings() {
+export function mountCursorSettings({ signal } = {}) {
   const syncs = [];
   const kind = document.getElementById("pref-cursorColor");
   const row = document.getElementById("pref-cursorColorCustom-row");
@@ -52,7 +52,10 @@ export function mountCursorSettings() {
     pick.addEventListener("change", () => { save(false); paint(); });
     /* A theme put on by the grid, the header's button or a picture
        changes what is easy to see. */
-    new MutationObserver(() => requestAnimationFrame(paint)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "data-backdrop-dim"] });
+    const watch = new MutationObserver(() => requestAnimationFrame(paint));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "data-backdrop-dim"] });
+    /* The Settings dialog closing ends it (panels.js). */
+    if (signal) signal.addEventListener("abort", () => watch.disconnect());
   }
 
   const tape = document.getElementById("pref-tapeMargin");

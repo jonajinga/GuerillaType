@@ -75,7 +75,7 @@ console.log("\nB. the kinds of suggestion");
 {
   const { ctx, page } = await fresh();
   await page.goto(B + "/contact/?about=type", { waitUntil: "load" });
-  for (const [kind, pd] of [["quote", true], ["poem", true], ["idiom", false], ["parable", true], ["book", true], ["drill", false]]) {
+  for (const [kind, pd] of [["quote", true], ["poem", true], ["idiom", false], ["parable", true], ["story", true], ["book", true], ["drill", false]]) {
     await page.selectOption("#c-kind", kind);
     const r = await page.evaluate(() => ({
       kinds: [...document.querySelectorAll("[data-kind]")].filter((k) => k.offsetParent !== null).map((k) => k.dataset.kind),

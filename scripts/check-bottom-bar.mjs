@@ -27,10 +27,10 @@
         the unread dot carries its count in the tab's name; its CSS pads
         the bottom by env(safe-area-inset-bottom) (read from the
         stylesheet: a headless browser has no inset).
-     E. Pressing a tab: the current tab on a deeper page goes to the
-        section's main page; on its own page it scrolls to the top (You,
-        from Settings to Stats; Learn opens a sheet since 1 November, so
-        it no longer shows this). Menu opens the phone menu, marks the
+     E. Pressing a tab: You, on Settings, opens Stats over the page
+        (since 7 November, as everywhere: check-overlay-panels); on the
+        stats page itself it scrolls to the top (Learn opens a sheet since
+        1 November, so it no longer shows this). Menu opens the phone menu, marks the
         tab while open, and returns focus to it on close.
      F. The header while typing (the owner's request of 1 November
         2026: always shown, so nothing moves as a run begins). At
@@ -43,7 +43,7 @@
         runs, which hides the bar, and clears it when it ends.
      H. The Library tab opens a sheet (the owner's request of 1
         November; plans/navigation.md, section 12): a dialog named
-        Library holding the Library menu's six links, in its order, each
+        Library holding the Library menu's seven links, in its order, each
         a 48 px row, the current page's marked; the tab says it is
         expanded while it is open. It closes on a tap outside it, a swipe
         down, Escape, its Close button and Back, each time with focus
@@ -135,6 +135,7 @@ console.log("\nB. the current tab");
 {
   const books = readdirSync(resolve("_site/library"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const quotes = readdirSync(resolve("_site/quotes"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const stories = readdirSync(resolve("_site/stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const SAMPLE = [
     ["/", "practice", "page"], ["/practice/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
     ["/custom/", "practice", "true"], ["/games/", "learn", "true"], ["/practice/race/", "learn", "true"], ["/practice/storm/", "learn", "true"],
@@ -142,6 +143,7 @@ console.log("\nB. the current tab");
     ["/practice/?drill=home-row", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],
     ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wordlists/", "library", "true"],
+    ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
     [`/quotes/${quotes[0]}/`, "library", "true"], ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/stats/", "you", "page"], ["/settings/", "you", "true"], ["/inbox/", "you", "true"],
     ["/about/", null, null], ["/guide/", null, null], ["/privacy/", null, null],
@@ -340,10 +342,15 @@ console.log("\nE. pressing a tab");
 {
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "E");
+  /* You opens Stats over the page you are on (panels.js, the owner's
+     request of 7 November 2026), Settings included. */
   await p.goto(B + "/settings/", { waitUntil: "load" });
-  await Promise.all([p.waitForURL(/\/stats\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="you"]')]);
-  chk(/\/stats\/$/.test(p.url()), "the current tab on a deeper page goes to the section's main page", p.url());
-  await p.waitForLoadState("load");
+  await p.tap('#tab-bar [data-tab="you"]');
+  await p.waitForSelector('#gt-panel[open][data-panel="stats"][data-ready]', { timeout: 8000 }).catch(() => {});
+  const over = await p.evaluate(() => ({ url: location.pathname, page: document.body.dataset.page, open: !!document.querySelector('#gt-panel[open][data-panel="stats"]') }));
+  chk(over.url === "/stats/" && over.page === "settings" && over.open, "the You tab on a deeper page opens Stats over it", JSON.stringify(over));
+  await p.keyboard.press("Escape");
+  await p.goto(B + "/stats/", { waitUntil: "load" });
   await p.evaluate(() => window.scrollTo(0, 1200));
   await p.waitForTimeout(100);
   const before = p.url();

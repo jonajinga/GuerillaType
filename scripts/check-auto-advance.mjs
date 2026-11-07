@@ -44,6 +44,7 @@
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 
@@ -416,11 +417,13 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
 //    advances paragraph by paragraph and rolls into the next chapter.
 {
   await setAuto({ book: true });
-  const book = await page.evaluate(async () => {
+  /* The site ships a book as its outline and parts, not one file
+     (notes/standard-ebooks.md, phase 2), so the book is read here. */
+  const howards = JSON.parse(readFileSync("src/data/books/howards-end.json", "utf8"));
+  const book = await page.evaluate(async (b) => {
     /* Howards End: a one-line first paragraph, and a first chapter that
        ends on a short one. The Good Soldier was used until it was held
        back on 2 November 2026 (src/_data/bookDrafts.js). */
-    const b = await (await fetch("/data/books/howards-end.json")).json();
     const chs = b.chapters.map((c) => c.paragraphs.map((p) => ({ id: p.id, len: p.text.length })));
     // A chapter whose last paragraph is short and that has a successor,
     // so the chapter roll-over can be typed at human pace.
@@ -430,7 +433,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
       if (last && last.len < 220 && chs[i + 1].length) { roll = { ch: i, para: last.id, nextPara: chs[i + 1][0].id }; break; }
     }
     return { slug: b.slug || "howards-end", first: chs[0][0].id, second: chs[0][1] && chs[0][1].id, total: chs[0].length, roll };
-  });
+  }, howards);
   await page.goto(`${B}/practice/?book=${book.slug}&ch=0&p=${encodeURIComponent(book.first)}`, { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 8000 });
   chk(await autoShown(page) && (await page.getAttribute("#tt-autoadvance", "aria-disabled")) === null, "M. Auto-advance available in paragraph mode");

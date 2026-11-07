@@ -153,14 +153,6 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 {% endif %}
 </head>
 <body data-page="{{ pageSlug or page.fileSlug or 'page' }}"{% if noThirdPartyScripts %} data-no-third-party="true"{% endif %}>
-<script>
-/* Mark the body as embedded when the URL has ?embed=1 so iframe
-   hosts (settings modal) can hide site chrome via CSS. Inline +
-   synchronous so there is no flash of header/footer before paint. */
-(function(){try{
-if (location.search.indexOf("embed=1") !== -1) document.body.classList.add("is-embedded");
-}catch(e){}})();
-</script>
 
 <a class="skip-link" href="#main">Skip to content</a>
 

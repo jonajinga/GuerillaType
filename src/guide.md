@@ -252,7 +252,7 @@ What happens to your text:
 Each saved text can be typed two ways, and its card always offers both:
 
 - **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, the way the [library](/library/) shows a book, with your place kept paragraph by paragraph. An EPUB brings its own chapters. In a plain file, lines such as `CHAPTER I`, `Part 2` or a `#` heading start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. An EPUB brings its own chapters. In a plain file, lines such as `CHAPTER I`, `Part 2` or a `#` heading start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
 
 **Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
 
@@ -262,13 +262,19 @@ The text stays on your device unless you share a run of it. There is no upload, 
 
 ## Library
 
-The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of six paragraphs.
+The [library](/library/) holds {{ books.length }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
 - **Continue typing** opens the first paragraph you have not typed yet.
 - **Type this page** types the page in front of you, and clicking a paragraph types just that one. You can skip ahead; any paragraph you finish is marked, in any order.
 - **Reset progress** clears your typed place in that book, and **Reset page** clears one page. Neither touches your place in the reader or the read mark; the eraser beside the read mark takes that off.
 
 Books are long. A chapter or two at a sitting is plenty.
+
+## Short stories
+
+The [short stories](/stories/) are {{ stories.length }} public-domain stories, each whole, from Poe and Chekhov to O. Henry and Katherine Mansfield. Search them by title or author, or keep one author or one length. A story is typed the way a book is: a page at a time, with **Continue typing**, **Type this page** and your place kept paragraph by paragraph. A story in numbered parts keeps them, and the list above the page moves between them.
+
+Each story's page says where it first appeared and which edition its text is typed from, with a link. Stories are typed as their authors wrote them.
 
 ## Quotes, idioms, parables and poems
 
@@ -310,6 +316,8 @@ XP = correct characters ÷ 5 × accuracy, times 1 + streak days ÷ 100 (at most 
 {% endif %}## Stats
 
 The [stats page](/stats/) summarizes everything you've typed. On a wide screen its sections are listed on the left, with the one you are reading marked; choose one to go there. On a phone or tablet, **Sections**, in the bar under the header, names the section you are in and opens the list.
+
+Choose Stats anywhere on the site (in the You menu, the menu on a phone, the You tab, a results card, or with `Alt + S`) and it opens over the page you are on, filling the screen. The page stays as it was underneath: a test you were typing is paused, not ended, and goes on with the next key you type. Close, Escape or Back closes Stats and puts you where you were. The address /stats/ still opens it as a page of its own, and so does a middle click or a Ctrl click, which opens it in a new tab.
 
 ### Lifetime tiles
 
@@ -357,6 +365,8 @@ Your last 60 runs, each with its mode, its length (the time you chose, for a tim
 
 The [settings page](/settings/) puts everything you can change into categories, in the order you meet them: Typing test, While you type, Look, Sound, Keyboard, After a run, Accessibility, and Profile and data{% if site.accounts.enabled %}, then Account{% endif %}. {% if site.accounts.enabled %}Settings are kept in this browser, and in your account for each profile you add to it.{% else %}Settings are kept in this browser, in its localStorage, and nowhere else.{% endif %}
 
+Settings opens over the page you are on, as Stats does: from the You menu, the menu on a phone, More's Quick settings or the search, it fills the screen and leaves the page underneath as it was, with a test paused, not ended. The theme, the background picture, the typing font and the sounds change on that page at once. Under a typing test the rest of a change shows when you close Settings: a test you have not begun starts again with the same words and the new settings, and a paused test keeps the rules it began with until the next one. Close, Escape or Back closes Settings. The address /settings/ still opens it as a page of its own.
+
 - **Search.** Type in **Search settings**, or press `/` on the page (unless the one-key shortcuts are turned off), and only the settings whose name, explanation or choices match stay on the page, with the words marked. Enter takes you to the first one; Escape clears the search.
 - **Categories.** On a wide screen they are listed on the left, with the one you are reading marked. On a phone or tablet, **Sections** beside the search names the one you are in and opens the list, with **Show only changed** under it.
 - **Start here**, at the top, shows your theme, keyboard layout, word list, typing font, live speed and key sound, and takes you to each.
@@ -389,7 +399,7 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills and games. The books, quotes, poems, idioms and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills and games. The books, short stories, quotes, poems, idioms and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
@@ -496,7 +506,7 @@ The keyboard shows on phones and tablets too, drawn to the width of the screen u
 | `Shift + ?` | Open a short list of the keyboard shortcuts, when you are not typing |
 | `Ctrl + /` | Open the same list, even while you type |
 | `Ctrl + K` | Open site search |
-| `/` | Open site search, on pages without a typing test; on the settings page, search the settings |
+| `/` | Open site search, on pages without a typing test; in Settings, search the settings |
 | `Esc` | Close any open overlay or modal |
 | `Alt + T` | Toggle day / night theme |
 
@@ -535,7 +545,7 @@ You can install the site as an app: in Chrome or Edge on a computer, with the in
 
 The [contact page](/contact/) is where you report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. It is one form: choose what you would like to do, and it shows only the fields that choice needs. It sends through Web3Forms straight to me, with no signup and no captcha, and an email address is asked for only if you want a reply.
 
-- **Suggest something to type:** a quote, a poem, an idiom, a parable, a book or a drill. Texts must be in the public domain.
+- **Suggest something to type:** a quote, a poem, an idiom, a parable, a short story, a book or a drill. Texts must be in the public domain.
 - **Leave a review** or **say thank you:** they appear on [the reviews page](/reviews/) or [the thanks wall](/thanks-wall/) only if you tick the box that allows it.
 
 Every list in the library has a "Suggest a..." button that opens the contact page at the matching choice, and "Send feedback" on the practice page opens it with your test filled in. Each message comes to my inbox, and nothing is published on its own: I check a suggestion's source before I add it, and I add a review or a note by hand, only if its writer asked me to.
@@ -573,7 +583,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables and poems. `Ctrl + K` opens a quick search on any page, and so does `/` on a page without a typing test. On a computer, Search is also in the header. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. Each result opens its own page: a quote, a book or a poem opens where you can read it and type it.
 
 ## Announcements
 

@@ -160,3 +160,17 @@
 }
 @media (pointer:coarse){.lib-chip{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.lib-item,.lib-chip{transition:none}}
+
+/* The library a hundred books to a page (src/library.njk). */
+.lib-pager{max-width:48rem;margin:var(--space-6) auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-2)}
+.lib-pager[hidden]{display:none}
+.lib-pager .btn{gap:var(--space-1)}
+.lib-pager .btn .icon{width:18px;height:18px}
+.lib-pager__list{display:flex;flex-wrap:wrap;gap:var(--space-1);list-style:none;margin:0;padding:0}
+.lib-pager__list a,.lib-pager__here{display:inline-flex;align-items:center;justify-content:center;min-width:2.25rem;min-height:2.25rem;padding:0 var(--space-1);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.lib-pager__list a{color:var(--fg-1)}
+.lib-pager__list a:hover{background:var(--bg-1)}
+.lib-pager__here{background:var(--bg-2);color:var(--fg-0);font-weight:var(--fw-medium)}
+.lib-more{max-width:48rem;margin:var(--space-4) auto 0;text-align:center}
+.lib-more[hidden]{display:none}
+

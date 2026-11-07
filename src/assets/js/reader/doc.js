@@ -14,7 +14,7 @@
    scripts/check-read-mode.mjs imports this in node. */
 
 import { poemToLines, parableParts } from "../engine/piece-target.js";
-import { PARAS_PER_PAGE } from "../engine/book-structure.js";
+import { PARAS_PER_PAGE, pageStarts, pageOf, isCustomBookSlug } from "../engine/book-structure.js";
 
 /* The target the practice page types for an item opened by its id
    (practice-boot.js buildText, the pinned branches). */
@@ -102,14 +102,18 @@ export function itemDoc(kind, item, target) {
 
 /* One chapter of a book, as the reader shows it: its paragraphs, each
    with the page the practice page types it on and where it starts on
-   that page (PARAS_PER_PAGE to a page, joined with one typed space). */
-export function chapterParas(texts) {
+   that page (joined with one typed space). A library book's pages are cut
+   by length (engine/book-structure.js pageStarts); a text of your own,
+   whose slug says so, has PARAS_PER_PAGE to a page. */
+export function chapterParas(texts, slug) {
   const out = [];
   let pageStart = 0;
+  const plain = texts.map((raw) => String(raw && typeof raw === "object" ? raw.text : raw || ""));
+  const starts = isCustomBookSlug(slug) ? null : pageStarts(plain);
   texts.forEach((raw, i) => {
-    const text = String(raw && typeof raw === "object" ? raw.text : raw || "");
-    const page = Math.floor(i / PARAS_PER_PAGE);
-    if (i % PARAS_PER_PAGE === 0) pageStart = 0;
+    const text = plain[i];
+    const page = starts ? pageOf(starts, i) : Math.floor(i / PARAS_PER_PAGE);
+    if (starts ? starts[page] === i : i % PARAS_PER_PAGE === 0) pageStart = 0;
     out.push({ parts: [{ text, start: pageStart }], page, idx: i });
     pageStart += text.length + 1;
   });
