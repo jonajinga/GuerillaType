@@ -553,15 +553,6 @@ html[data-touch="true"] .tt-stage[data-state="running"] .tt-live-end{visibility:
 .tt-keys__group{display:inline-flex;align-items:center;gap:.3rem}
 .tt-keys kbd{font-family:var(--font-sans);font-size:.8125rem;line-height:1.4;padding:0 .35rem;border:0;border-radius:4px;background:var(--bg-2);color:var(--fg-1)}
 
-/* ---- The word list's source credit, under the text ---- */
-.tt-list-credit{
-  margin:var(--space-3) auto 0;max-width:60rem;padding:0 var(--space-3);
-  text-align:center;color:var(--fg-2);
-  font-family:var(--font-sans);font-size:var(--fs-200);
-}
-.tt-list-credit[hidden]{display:none}
-.tt-list-credit a{color:inherit}
-
 @media (prefers-reduced-motion:reduce){
   .test-bar,.mode-bar__opt,.test-bar__btn{transition:none}
 }

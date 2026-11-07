@@ -13,7 +13,7 @@
    No DOM here, and nothing but piece-target.js and book-structure.js:
    scripts/check-read-mode.mjs imports this in node. */
 
-import { poemToLines, parableParts } from "../engine/piece-target.js";
+import { poemToLines, parableParts, workName } from "../engine/piece-target.js";
 import { PARAS_PER_PAGE } from "../engine/book-structure.js";
 
 /* The target the practice page types for an item opened by its id
@@ -77,14 +77,16 @@ export function itemDoc(kind, item, target) {
   const doc = { kind, id: item && item.id, title: "", byline: "", note: "", paras: [], target: t };
   if (!item) return doc;
   const by = (...xs) => xs.filter((x) => x !== undefined && x !== null && x !== "").join(" · ");
+  /* The byline names the work, not its credit (workName): the reader is
+     for reading, and the piece's own page, one link back, has the credit. */
   if (kind === "poem") {
     doc.title = item.title || "";
-    doc.byline = by(item.author, item.year, item.source);
+    doc.byline = by(item.author, item.year, workName(item.source));
     doc.paras = poemStanzas(item.text, Array.isArray(t) ? t : poemToLines(String(t)));
     doc.unit = "stanza";
   } else if (kind === "parable") {
     doc.title = item.title || "";
-    doc.byline = by(item.source);
+    doc.byline = by(workName(item.source));
     doc.paras = proseParas(t);
     /* The moral is the last element of the target when there is one. */
     if (item.moral && Array.isArray(t)) for (const p of doc.paras) if (p.el === t.length - 1) p.cls = "moral";
@@ -93,7 +95,7 @@ export function itemDoc(kind, item, target) {
     doc.note = item.meaning || "";
     doc.paras = proseParas(t);
   } else {
-    doc.byline = by(item.author, item.year, item.source);
+    doc.byline = by(item.author, item.year, workName(item.source));
     doc.paras = proseParas(t);
   }
   doc.unit = doc.unit || "paragraph";

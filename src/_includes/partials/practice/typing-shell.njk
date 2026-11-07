@@ -905,6 +905,8 @@
           cap.hidden = !html;
         };
         var cite = function (m) { var a = []; if (m.author) a.push(m.author); if (m.year) a.push(m.year); return esc(a.join(" · ")); };
+        /* The work a piece is from, without its credit: workName in engine/piece-target.js. */
+        var work = function (src) { var w = String(src || "").trim(); return /^public domain$/i.test(w) ? "" : w.replace(/\s*\([^()]*public domain[^()]*\)$/i, ""); };
         /* Data, unless the page's script has drawn its test in the
            meantime (practice-boot.js sets __ttBooted as it starts the
            engine): then this script leaves the surface alone. */
@@ -982,7 +984,7 @@
             var text = String(it.text);
             if (norm) text = text.replace(/^\s+/, "").replace(/^([a-z])/, function (m) { return m.toUpperCase(); });
             draw(text, LONG, "quote", "quote");
-            caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", it.source ? "from <em>" + esc(it.source) + "</em>" : ""]]);
+            caption([["tt-attribution__cite", cite(it)], ["tt-attribution__source", work(it.source) ? "from <em>" + esc(work(it.source)) + "</em>" : ""]]);
             window.__ttFirst = { variant: "quote", sel: qid ? "id" : sel, qid: it.id, target: text };
             listen();
           }).catch(function () {});
@@ -1135,7 +1137,7 @@
             if (cm !== "idiom") target = spotFrom(cm + ":" + pin, target);
             if (cm !== "idiom") title("tt-attribution", it.title);
             draw(target, LONG, cm, cm);
-            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && it.source ? "from <em>" + esc(it.source) + "</em>" : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
+            caption([["tt-attribution__cite", cm === "poem" ? cite(it) : ""], ["tt-attribution__source", cm !== "idiom" && work(it.source) ? "from <em>" + esc(work(it.source)) + "</em>" : ""], ["tt-attribution__meaning", cm === "idiom" && it.meaning ? "<strong>Meaning:</strong> " + esc(it.meaning) : ""]]);
             window.__ttFirst = { variant: cm, id: pin, target: target };
             listen();
           }).catch(function () {});
@@ -1152,22 +1154,27 @@
      text and takes its place while it shows (test-bar.css). #}
   <div id="tt-results" class="results" tabindex="-1" hidden></div>
 
-  {# Credit for a list derived from someone else's work, shown while the
-     run's words come from one (practice-boot.js, syncListCredit). The
-     language lists are counted from Tatoeba sentences under CC BY 2.0
-     FR, which asks for credit where the work is used, and this page is
-     where almost everybody uses them: the list pages and /wordlists/
-     carry the full credit, but someone who only ever picks "Spanish 1k"
-     in the mode bar never sees those. One quiet line under the text,
-     not optional on a phone. The options that need it carry
-     data-credit (the list's own page) in the picker above, so the
-     registry stays the one place that knows a list's source. The deed
-     link is rel="noopener", not rel="license": the licence covers the
-     source, not this page. #}
-  {# Since 2026-11-02 some lists come from ShareAlike sources (wordfreq,
-     FrequencyWords, Wikipedia), each with its own line; the option's
-     data-credit-kind says which one shows. #}
-  <p id="tt-list-credit" class="tt-list-credit" hidden><span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them.</span><span data-credit-kind="wordfreq" hidden>Words ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span><span data-credit-kind="frequencywords" hidden>Words counted from OpenSubtitles.org subtitles by Hermit Dave's <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span><span data-credit-kind="wikipedia" hidden>Most of these words are from Wikipedia's <a href="https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" rel="noopener">Commonly misspelled English words</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; the list is shared under the same license.</span> <a id="tt-list-credit-more" href="/wordlists/">About this list</a></p>
+  {# The credit for a list derived from someone else's work. Until
+     7 November 2026 it was a line under the text whenever the run's
+     words came from such a list; the owner asked for it out of sight,
+     because it pulled the eye from the words. Creative Commons lets the
+     credit go wherever is reasonable for the medium, a link to a page
+     that holds it included (notes/credit-placement.md), so nothing
+     shows while someone types: the results card's Details has it, in
+     these words, with a link to the list's own page
+     (practice-boot.js, sourceCreditLines), and the list pages,
+     /wordlists/ and /license/ carry it in full. The options that need
+     it carry data-credit (the list's own page) and data-credit-kind
+     (which line) in the picker above, so the registry stays the one
+     place that knows a list's source. The deed links are
+     rel="noopener", not rel="license": the licence covers the source,
+     not this page. #}
+  <template id="tt-list-credits">
+    <span data-credit-kind="tatoeba">Words counted from sentences by the contributors of <a href="https://tatoeba.org" rel="noopener">Tatoeba</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/fr/" rel="noopener">CC BY 2.0 FR</a>; GuerillaType counted, filtered and ranked them.</span>
+    <span data-credit-kind="wordfreq">Words ranked by <a href="https://github.com/rspeer/wordfreq" rel="noopener">wordfreq</a> by Robyn Speer, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
+    <span data-credit-kind="frequencywords">Words counted from OpenSubtitles.org subtitles by Hermit Dave's <a href="https://github.com/hermitdave/FrequencyWords" rel="noopener">FrequencyWords</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; GuerillaType filtered them, and the list is shared under the same license.</span>
+    <span data-credit-kind="wikipedia">Most of these words are from Wikipedia's <a href="https://en.wikipedia.org/wiki/Commonly_misspelled_English_words" rel="noopener">Commonly misspelled English words</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; the list is shared under the same license.</span>
+  </template>
   {# Lists held back (src/_data/wordlistsHidden.js), by name, for the note
      practice-boot.js shows when a saved setting still names one. #}
   <script type="application/json" id="tt-held-back-lists">{ {%- for w in wordlistsHidden %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }</script>

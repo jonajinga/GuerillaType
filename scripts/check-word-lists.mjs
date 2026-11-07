@@ -208,17 +208,23 @@ chk(NOTICES.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "THIRD-
    (layouts review, 2026-10-08). /license/ is where every footer and
    every list page sends people for third-party notices, so it must
    name Tatoeba and link the deed; the practice page is where the lists
-   are typed, so it must carry the credit line; /humans.txt must not
+   are typed, so its results card must carry the credit (in Details,
+   since 2026-11-07: the owner asked for nothing under the text, and the
+   licences allow any reasonable place, notes/credit-placement.md); and
+   nothing may sit under the typing surface; /humans.txt must not
    call everything public domain. And no deed link may be
    rel="license", which would declare GuerillaType's own page CC BY. */
 const src = (p) => readFileSync(join(ROOT, p), "utf8");
 const LIC = src("src/license.md");
 chk(LIC.includes("https://tatoeba.org") && LIC.includes("https://creativecommons.org/licenses/by/2.0/fr/"), "/license/ credits Tatoeba and links the CC BY 2.0 FR deed");
 const SHELL = src("src/_includes/partials/practice/typing-shell.njk");
-const creditLine = (SHELL.match(/<p id="tt-list-credit"[\s\S]*?<\/p>/) || [""])[0];
+const creditLine = (SHELL.match(/<template id="tt-list-credits">[\s\S]*?<\/template>/) || [""])[0];
+const BOOT = src("src/assets/js/pages/practice-boot.js");
 chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
-  && /function syncListCredit/.test(src("src/assets/js/pages/practice-boot.js")),
-  "the practice page carries the credit line, and the picker marks the lists that need it");
+  && /function sourceCreditLines/.test(BOOT) && /detailRow\("Source"/.test(BOOT),
+  "the practice page holds the credit for the results card's Details, and the picker marks the lists that need it");
+chk(!/id="tt-list-credit"|syncListCredit|\.tt-list-credit/.test(SHELL + BOOT + src("src/assets/css/partials/components/test-bar.css")),
+  "and no credit line is drawn under the typing surface");
 chk(["wordfreq", "frequencywords", "wikipedia"].every((k) => creditLine.includes(`data-credit-kind="${k}"`)) && creditLine.includes("https://creativecommons.org/licenses/by-sa/4.0/")
   && /data-credit-kind=/.test(SHELL.replace(creditLine, "")),
   "and it has a CC BY-SA line for each ShareAlike source, chosen by the option's data-credit-kind");

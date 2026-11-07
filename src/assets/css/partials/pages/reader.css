@@ -150,7 +150,7 @@
 html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mix(in srgb, var(--bg-0) 88%, transparent)}
 .practice-page[data-reading] > .test-bar ~ .tt-read .reader__para{scroll-margin-top:calc(var(--header-h, 56px) + 60px)}
 .tt-read[hidden]{display:none}
-.practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,.tt-list-credit,.practice-page__bottom){display:none}
+.practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,.practice-page__bottom){display:none}
 
 /* High contrast mode: the system's colors, a link that looks like one. */
 @media (forced-colors:active){

@@ -39,6 +39,20 @@ export function parableParts(text, moral) {
   return moral ? [body, String(moral).trim()] : body;
 }
 
+/* The work a piece comes from, as the typing surface and the reader
+   name it: "from Aesop's Fables", not the translation and license
+   credit the record carries after it, and nothing for a source that is
+   only "Public domain", which names no work. The full source stays on
+   the piece's own page and in the results card's Details (the owner's
+   request of 7 November 2026: no credit where people type or read;
+   notes/credit-placement.md). The early script in
+   partials/practice/typing-shell.njk does the same; change both. */
+export function workName(source) {
+  const s = String(source || "").trim();
+  if (/^public domain$/i.test(s)) return "";
+  return s.replace(/\s*\([^()]*public domain[^()]*\)$/i, "");
+}
+
 /* The engine's target as one string, the form the run detail and the
    replay take. An array of paragraphs is joined with a single space,
    exactly as TypingEngine.start joins one. */
