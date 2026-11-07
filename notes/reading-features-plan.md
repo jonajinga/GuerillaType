@@ -706,3 +706,50 @@ All read on 7 November 2026.
 - Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
 - Chrome autoplay policy: https://developer.chrome.com/blog/autoplay
 - Opus support: https://caniuse.com/opus
+
+## The owner's answers (November 7, 2026)
+
+Wikipedia
+1. Fetching: the option that costs nothing and is best in class: our own Cloudflare Pages Function with caching and no logs, on the free plan (which cannot bill; at its daily limit it refuses requests). Visitors stay private from Wikipedia.
+2. Offer: search, today's featured article, and a random pick from the vital articles.
+3. Word filter: not applied to Wikipedia at all.
+4. Report button: none.
+5. Typing: the whole article, sections as chapters; the introduction alone as a quick choice.
+6. Article changes: keep the version started on, with a note when a newer one exists.
+7. Sync (accounts on): place and read marks sync like books.
+8. Stats: its own mode; counts toward totals, streaks and the new skill XP; no personal best; no library badges.
+9. Languages: the site's word-list languages, one at a time, after English.
+10. Name: "Wikipedia", in Library.
+11. Contact in the User-Agent: the site's contact page address (never an email address).
+12. Pictures: the lead picture, through our Function, only when its license allows (check each file's license; credit it).
+13. Short links: allowed.
+
+Highlights and notes
+1. Where: the reader, and the practice page when no run is going.
+2. Styles: four, tinted from the theme, each with its own underline.
+3. A note on the whole text: yes, one per text.
+4. Notes: longer, with Markdown.
+5. Span: across paragraphs within a chapter, no overlaps.
+6. Own texts (accounts on): highlights stay on the device.
+7. Library texts and Wikipedia (accounts on): sync privately.
+8. Limits: no set limit beyond the browser's storage.
+9. List of all highlights: /highlights/ under You.
+10. Export: Markdown and plain text, plus the backup file.
+11. Print: optional, with or without highlights and notes.
+12. While typing: hidden during a run, with a setting to show them as an underline.
+13. Settings: a new Reading section; background sound stays under Sound.
+14. A highlight that can no longer be found: kept and listed with "Find it again".
+
+Background sound
+1. Scope: noise, then recorded ambience, then music.
+2. Where: typing pages only, with a one-press resume.
+3. Music: CC0 only, about 10 tracks; Kevin MacLeod (CC BY) only to fill a gap; the owner listens and picks.
+4. More menu: "Key sound" becomes "Sound", with both lists; still eight items.
+5. Mix: two volumes, no dipping.
+6. Cafe and fire: the owner fetches CC0 recordings from Freesound; otherwise left out.
+7. One sound at a time for now.
+8. Files: in the site, under 40 MB.
+9. Offline: noise works offline; recordings use the browser's cache.
+10. Analytics: none.
+11. "Start with my first key": offered, off at first.
+12. Stop timer: not now.
