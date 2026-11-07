@@ -43,6 +43,7 @@ description: "Lessons in teaching order, from the home row to numbers, symbols, 
 <script type="module">
   import { listLessonPinned, segCountOf } from "/assets/js/engine/custom-text.js?v={{ cssVersion }}";
   import { getLessonBest } from "/assets/js/profiles.js?v={{ cssVersion }}";
+  import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
   const stage = document.getElementById("user-lessons-stage");
   const grid = document.getElementById("user-lessons-grid");
   const pinned = listLessonPinned();
@@ -70,7 +71,7 @@ description: "Lessons in teaching order, from the home row to numbers, symbols, 
         <span class="lesson-card__keys"><span class="lesson-card__key">${count} segments</span>${
           resuming ? `<span class="lesson-card__key">resuming at ${seg + 1} of ${count}</span>` : ""
         }${
-          best ? `<span class="lesson-card__key">best ${Math.round(best.wpm)} wpm</span>` : ""
+          best ? `<span class="lesson-card__key">best ${speedText(best.wpm, speedUnit())}</span>` : ""
         }</span>
       </a>
     `;

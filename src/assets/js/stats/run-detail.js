@@ -21,6 +21,7 @@
 import { analyseRun } from "../engine/metrics.js";
 import { loadD3 } from "./d3-loader.js";
 import { htmlEscape } from "../util/dom.js";
+import { speedUnit, speedUnitOf, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
 
 /* The chart is drawn at the width its box actually has, measured at
    draw time, rather than stretched from a fixed viewBox: stretching
@@ -45,6 +46,9 @@ export function mountRunDetail(host, input) {
   const target = input && input.target;
   if (!Array.isArray(keylog) || !keylog.length || !target) { if (host) host.hidden = true; return null; }
   const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, smooth: 3 });
+  /* The reader's own speed unit (util/speed-unit.js): on /r/, whoever
+     opened the link, wpm for a new visitor. The run stays in wpm. */
+  const unit = speedUnitOf(input.unit || speedUnit());
   const uid = `run-detail-${++mounts}`;
   const n = run.series.seconds;
   /* The chart is a slider over the seconds of the run. A focused
@@ -65,19 +69,19 @@ export function mountRunDetail(host, input) {
     </p>`;
   const chartHtml = `
     <figure class="run-detail__figure" data-run-chart>
-      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second. The solid line is net wpm so far, the dashed line is the raw pace, averaged over three seconds, and a cross marks a second with a wrong key. Hover, tap, or focus and use the arrow keys, to read a second.">
+      <div class="run-detail__chart" tabindex="0" role="slider" aria-label="Speed per second" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}" aria-describedby="${uid}-sum" data-tip="Speed second by second. The solid line is net ${unit} so far, the dashed line is the raw pace, averaged over three seconds, and a cross marks a second with a wrong key. Hover, tap, or focus and use the arrow keys, to read a second.">
         <svg aria-hidden="true"></svg>
         <output class="run-detail__readout" aria-hidden="true"></output>
       </div>
-      <p class="visually-hidden" id="${uid}-sum">${htmlEscape(chartLabel(run))}</p>
+      <p class="visually-hidden" id="${uid}-sum">${htmlEscape(chartLabel(run, unit))}</p>
       <figcaption class="run-detail__legend">
-        <span class="run-detail__key run-detail__key--wpm">wpm</span>
+        <span class="run-detail__key run-detail__key--wpm">${unit}</span>
         <span class="run-detail__key run-detail__key--raw">raw</span>
         <span class="run-detail__key run-detail__key--err">errors</span>
       </figcaption>
     </figure>`;
   const wordsHtml = run.words.length ? `
-    <ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed. Use the arrow keys to move between words.">${run.words.map(wordHtml).join("")}</ol>
+    <ol class="run-words" data-run-words aria-label="Each word, tinted by how fast it was typed. Use the arrow keys to move between words.">${run.words.map((w, i, all) => wordHtml(w, i, all, unit)).join("")}</ol>
     <p class="run-words__detail" data-run-word-detail aria-live="polite"${noTips() ? "" : " hidden"}>${htmlEscape(WORD_HINT)}</p>` : "";
   if (slots) {
     for (const [el, html] of [[slots.chars, charsHtml], [slots.chart, chartHtml], [slots.words, wordsHtml]]) {
@@ -103,14 +107,16 @@ export function mountRunDetail(host, input) {
      It is the same chart. */
   const useD3 = input.d3 !== false && !(document.body && document.body.dataset.noThirdParty !== undefined);
   let d3 = null;
+  /* The chart draws and reads the series in the unit. */
+  const series = inUnitSeries(run.series, unit);
   if (chartEl) {
-    drawChart(chartEl, run.series, null);
-    wireReadout(chartEl, run.series);
+    drawChart(chartEl, series, null);
+    wireReadout(chartEl, series);
     if (useD3) {
       loadD3().then((mod) => {
         if (!mod || !anchor.isConnected) return;
         d3 = mod;
-        drawChart(chartEl, run.series, d3);
+        drawChart(chartEl, series, d3);
       }).catch(() => {});
     }
   }
@@ -123,7 +129,7 @@ export function mountRunDetail(host, input) {
   const onResize = () => {
     if (!anchor.isConnected) { window.removeEventListener("resize", onResize); return; }
     clearTimeout(timer);
-    timer = setTimeout(() => { if (anchor.isConnected && chartEl) drawChart(chartEl, run.series, d3); }, 150);
+    timer = setTimeout(() => { if (anchor.isConnected && chartEl) drawChart(chartEl, series, d3); }, 150);
   };
   if (chartEl) window.addEventListener("resize", onResize);
   return run;
@@ -131,11 +137,17 @@ export function mountRunDetail(host, input) {
 
 const WORD_HINT = "Point at a word, or tab to the words and use the arrow keys, to see how fast it was typed.";
 
-function chartLabel(run) {
+function chartLabel(run, unit) {
   const s = run.series;
-  const peak = Math.round(Math.max(0, ...s.burst));
+  const peak = speedValue(Math.max(0, ...s.burst), unit);
   const errs = s.errors.reduce((a, b) => a + b, 0);
-  return `Speed over ${s.seconds} seconds: finished at ${Math.round(run.wpm)} wpm, fastest second ${peak} raw, ${errs} wrong ${errs === 1 ? "key" : "keys"}.`;
+  return `Speed over ${s.seconds} seconds: finished at ${speedText(run.wpm, unit)}, fastest second ${peak} raw, ${errs} wrong ${errs === 1 ? "key" : "keys"}.`;
+}
+
+/* The series with its speeds in a unit, for the chart and its readout;
+   `unit` rides along for the readout's text. */
+function inUnitSeries(series, unit) {
+  return { ...series, unit, wpm: series.wpm.map((v) => toUnit(v, unit)), raw: series.raw.map((v) => toUnit(v, unit)) };
 }
 
 /* One word of the strip. The tint is a 0..1 share of the fastest word
@@ -152,13 +164,13 @@ function chartLabel(run) {
    strip is ONE tab stop: the first word takes the tab, the arrow keys
    move along the rest. Seventy words used to be seventy tab stops in
    front of the card's own buttons. */
-function wordHtml(w, i, all) {
+function wordHtml(w, i, all, unit) {
   const max = all.reduce((m, x) => Math.max(m, x.burst || 0), 0);
   const t = w.burst && max ? Math.max(0.08, w.burst / max) : 0;
   const cls = ["run-words__word"];
   if (w.errors) cls.push("run-words__word--err");
   if (w.partial) cls.push("run-words__word--partial");
-  const detail = wordDetail(w);
+  const detail = wordDetail(w, unit);
   const said = htmlEscape(w.word + ": " + detail);
   /* data-tip-touch: the word's only job is to show this, so a tap opens
      it on a touch screen, as for any element that is not a control.
@@ -170,9 +182,9 @@ function wordHtml(w, i, all) {
   return `<li><button type="button" class="${cls.join(" ")}" style="--t:${t.toFixed(3)}" tabindex="${i === 0 ? 0 : -1}" data-detail="${said}" aria-label="${said}"${tip}>${htmlEscape(w.word)}</button></li>`;
 }
 /* "59 wpm", "59 wpm, 1 wrong key, fixed", or, when the word was left
-   wrong, "59 wpm, 1 wrong key: typed "actualy"". */
-function wordDetail(w) {
-  const speed = w.burst ? `${Math.round(w.burst)} wpm` : "not finished";
+   wrong, "59 wpm, 1 wrong key: typed "actualy"", in the reader's unit. */
+function wordDetail(w, unit) {
+  const speed = w.burst ? speedText(w.burst, unit) : "not finished";
   if (!w.errors) return speed;
   const keys = `${w.errors} wrong ${w.errors === 1 ? "key" : "keys"}`;
   return w.typed === w.word ? `${speed}, ${keys}, fixed` : `${speed}, ${keys}: typed ${JSON.stringify(w.typed)}`;
@@ -227,7 +239,7 @@ function drawChart(el, series, d3) {
   const { W, H } = sizeOf(svg);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const n = series.seconds;
-  const yMax = Math.max(10, ...series.wpm, ...series.raw) * 1.08;
+  const yMax = Math.max(toUnit(10, series.unit), ...series.wpm, ...series.raw) * 1.08;
   const x = d3 ? d3.scaleLinear().domain([0, n]).range([PAD.l, W - PAD.r]) : linear([0, n], [PAD.l, W - PAD.r]);
   const y = d3 ? d3.scaleLinear().domain([0, yMax]).range([H - PAD.b, PAD.t]) : linear([0, yMax], [H - PAD.b, PAD.t]);
   const ticksY = d3 ? y.ticks(4) : niceTicks(yMax, 4);
@@ -241,7 +253,7 @@ function drawChart(el, series, d3) {
   for (const tv of ticksY) {
     const ty = y(tv);
     parts.push(`<line class="chart__axis" x1="${PAD.l}" x2="${W - PAD.r}" y1="${ty}" y2="${ty}" stroke-dasharray="2,4" stroke-opacity=".3"></line>`);
-    parts.push(`<text class="chart__tick" x="${PAD.l - 6}" y="${ty + 3}" text-anchor="end">${tv}</text>`);
+    parts.push(`<text class="chart__tick" x="${PAD.l - 6}" y="${ty + 3}" text-anchor="end">${unitValueText(tv, series.unit)}</text>`);
   }
   for (const tv of ticksX) {
     parts.push(`<text class="chart__tick" x="${x(tv)}" y="${H - PAD.b + 16}" text-anchor="middle">${secondsLabel(tv)}</text>`);
@@ -291,7 +303,7 @@ function wireReadout(el, series) {
     /* "raw" here is the dashed line at this second, which is the raw
        pace averaged over three seconds; reading the unsmoothed figure
        gave a number that was not where the line was drawn. */
-    const text = `${i + 1}s: ${Math.round(series.wpm[i])} wpm, ${Math.round(series.raw[i])} raw${e ? `, ${e} wrong ${e === 1 ? "key" : "keys"}` : ""}`;
+    const text = `${i + 1}s: ${unitValueText(series.wpm[i], series.unit)} ${series.unit}, ${unitValueText(series.raw[i], series.unit)} raw${e ? `, ${e} wrong ${e === 1 ? "key" : "keys"}` : ""}`;
     out.textContent = text;
     el.setAttribute("aria-valuenow", String(i + 1));
     el.setAttribute("aria-valuetext", text);
@@ -355,7 +367,7 @@ function niceTicks(max, count) {
   const mag = Math.pow(10, Math.floor(Math.log10(rough)));
   const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= rough) || mag * 10;
   const out = [];
-  for (let v = 0; v <= max; v += step) out.push(Math.round(v));
+  for (let v = 0; v <= max; v += step) out.push(Math.round(v * 1000) / 1000);
   return out;
 }
 

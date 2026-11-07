@@ -60,6 +60,10 @@ reader's own unit (wpm for a new visitor); the ready-made preview images
 stay in wpm. CLAUDE.md's "write wpm after a number" becomes "write the
 person's unit after a number, wpm by default", in the same change.
 
+Built on 7 November 2026 (util/speed-unit.js, check-speed-units). The
+run video stays in wpm, like the preview images and the share text: all
+three are made for whoever reads them.
+
 ## 5. Themes
 
 To about 190 presets, matching MonkeyType: about 130 new original

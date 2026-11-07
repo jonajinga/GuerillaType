@@ -4,7 +4,13 @@
    The WPM number is driven by the engine's tick callback so it
    matches the toolbar exactly (same cumulative net-WPM calculation). */
 
+import { speedText, speedUnitOf } from "../util/speed-unit.js";
+
 const MAX_CELLS = 40;
+/* The person's speed unit (util/speed-unit.js), set by the practice page
+   as each run starts. */
+let unit = "wpm";
+export function setTickerUnit(u) { unit = speedUnitOf(u); }
 
 let strip = null;
 let wpmEl = null;
@@ -38,10 +44,12 @@ export function recordKeystroke(ok, ms) {
 /* updateWpm(w) — called by the engine's onTick. Mirrors the toolbar's
    live WPM so the two never drift. */
 export function updateWpm(wpm) {
-  if (wpmEl) wpmEl.textContent = `${Math.round(wpm)} wpm`;
+  if (!wpmEl) return;
+  const t = speedText(wpm, unit);
+  if (wpmEl.textContent !== t) wpmEl.textContent = t;
 }
 
 export function resetTicker() {
   if (strip) strip.innerHTML = "";
-  if (wpmEl) wpmEl.textContent = "0 wpm";
+  if (wpmEl) wpmEl.textContent = speedText(0, unit);
 }

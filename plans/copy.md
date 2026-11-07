@@ -121,7 +121,7 @@ One word for one thing, everywhere. Each entry is a recommendation for you to co
 | **profile** | one set of progress and settings in this browser; there may be several | account |
 | **account** | your sign-in, which keeps the profiles you choose the same on every device | profile |
 | **public page** | the page at /u/ that shows a profile's numbers | public profile |
-| **speed**, and **wpm** after a number | typing speed ("Speed: 54 wpm") | WPM, words-per-minute score |
+| **speed**, and the person's unit after a number, wpm by default (cpm, wps, cps or wph when chosen in Settings) | typing speed ("Speed: 54 wpm", "272 cpm") | WPM, words-per-minute score |
 | **accuracy** | the share of keys typed correctly | precision, acc |
 | **personal best** | your best result for a test | PR, high score, lifetime best, mode best |
 | **cursor** | the marker showing where you are in the text | caret |

@@ -25,6 +25,7 @@ import { readableAccent } from "../util/text-look.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { WordEffects, wordEffectOf, MOVING_EFFECTS } from "../engine/word-effects.js";
 import { contentsOf } from "../contents.js";
+import { speedUnit, inputValue } from "../util/speed-unit.js";
 
 /* Each control's default, as the control shows it: what a brand-new
    profile holds (profiles.js, DEFAULT_SETTINGS and DEFAULT_PREFERENCES,
@@ -49,6 +50,7 @@ const DEFAULTS = {
   "set-caret": "line",
   "set-freedom": true,
   "set-live-wpm": false,
+  "pref-speedUnit": "wpm",
   "pref-showLiveAccuracy": false,
   "pref-showLiveBurst": false,
   "pref-showAverage": "off",
@@ -191,6 +193,7 @@ const KEYWORDS = {
   "pref-paceCaretWpm": "pace caret wpm speed",
   "set-freedom": "freedom forward",
   "set-live-wpm": "wpm speed live counter",
+  "pref-speedUnit": "speed unit units wpm cpm wps cps wph words characters per minute second hour measure",
   "pref-showLiveAccuracy": "accuracy live",
   "pref-showLiveBurst": "burst wpm live",
   "pref-timerStyle": "timer clock countdown progress bar",
@@ -375,10 +378,12 @@ export function mountSettingsPage() {
     if (it.custom) return it.custom.name;
     const label = it.el.querySelector(".field > label");
     if (label) {
-      /* Without the live value a slider's label carries ("2.2 rem"). */
+      /* Without the live value a slider's label carries ("2.2 rem"),
+         or the speed unit a speed's label names, which can change while
+         the page is open: "Pace cursor speed", not "(cpm)". */
       const c = label.cloneNode(true);
-      c.querySelectorAll("output").forEach((x) => x.remove());
-      return c.textContent.replace(/\s+/g, " ").trim();
+      c.querySelectorAll("output, [data-speed-unit]").forEach((x) => x.remove());
+      return c.textContent.replace(/\s*\(\s*\)/g, "").replace(/\s+/g, " ").trim();
     }
     const named = it.el.querySelector('[id$="-name"]');
     if (named) return named.textContent.trim();
@@ -401,6 +406,8 @@ export function mountSettingsPage() {
   }
   function defaultOf(c) {
     const d = DEFAULTS[c.id];
+    /* A speed input shows the person's unit; its default is kept in wpm. */
+    if (c.dataset && c.dataset.speedInput !== undefined && d !== "" && d !== MARKUP) return inputValue(d, speedUnit());
     if (d !== MARKUP) return d;
     const o = [...c.options].find((x) => x.defaultSelected) || c.options[0];
     return o ? o.value : "";

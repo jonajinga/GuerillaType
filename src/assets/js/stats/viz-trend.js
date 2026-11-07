@@ -1,4 +1,5 @@
 import { modeName } from "./mode-names.js";
+import { speedUnit, speedText, toUnit, unitValueText } from "../util/speed-unit.js";
 
 /* Trend line — last N sessions, plot WPM over index. The legacy
    renderer, drawn when d3 cannot load; it draws the same runs as the d3
@@ -36,7 +37,7 @@ export function trendNote({ runs, flagged, empty }, n = TREND_RUNS) {
   const bits = [];
   const drawn = Array.isArray(runs) ? runs.length : 0;
   if (drawn && drawn < n) bits.push(`${drawn} ${drawn === 1 ? "run" : "runs"} so far`);
-  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over 250 wpm) left out`);
+  if (flagged) bits.push(`${flagged} flagged ${flagged === 1 ? "run" : "runs"} (over ${speedText(250, speedUnit())}) left out`);
   if (empty) bits.push(`${empty} ${empty === 1 ? "run" : "runs"} with no speed left out`);
   return bits.join(" · ");
 }
@@ -57,9 +58,12 @@ export function renderTrend(svg, sessions, opts = {}) {
     return;
   }
 
-  const wpms = data.map((s) => s.wpm);
-  const min = Math.max(0, Math.min(...wpms) - 5);
-  const max = Math.max(...wpms) + 5;
+  /* In the person's speed unit (util/speed-unit.js). */
+  const unit = speedUnit();
+  const v = (s) => toUnit(s.wpm, unit);
+  const wpms = data.map(v);
+  const min = Math.max(0, Math.min(...wpms) - toUnit(5, unit));
+  const max = Math.max(...wpms) + toUnit(5, unit);
   const span = max - min || 1;
 
   const x = (i) => PAD_L + (i / Math.max(1, data.length - 1)) * (W - PAD_L - PAD_R);
@@ -75,13 +79,13 @@ export function renderTrend(svg, sessions, opts = {}) {
     const ln = el("line", { x1: PAD_L, y1: yt, x2: W - PAD_R, y2: yt, class: "chart__axis", "stroke-dasharray": "2,4", "stroke-opacity": ".25" });
     svg.appendChild(ln);
     const tx = el("text", { x: PAD_L - 6, y: yt + 3, "text-anchor": "end", class: "chart__tick" });
-    tx.textContent = Math.round(t);
+    tx.textContent = unitValueText(t, unit);
     svg.appendChild(tx);
   }
 
   // Area + line
   let path = "";
-  data.forEach((s, i) => { path += (i === 0 ? "M" : "L") + x(i) + "," + y(s.wpm); });
+  data.forEach((s, i) => { path += (i === 0 ? "M" : "L") + x(i) + "," + y(v(s)); });
   const area = path + `L${x(data.length - 1)},${H - PAD_B} L${PAD_L},${H - PAD_B} Z`;
   svg.appendChild(el("path", { d: area, class: "chart__area" }));
   svg.appendChild(el("path", { d: path, class: "chart__line" }));
@@ -89,8 +93,8 @@ export function renderTrend(svg, sessions, opts = {}) {
   // Points -- data-tip for the page-wide tippy promoter so the
   // tooltip styling matches the rest of the stats page.
   data.forEach((s, i) => {
-    const c = el("circle", { cx: x(i), cy: y(s.wpm), r: 2.5, fill: "currentColor", class: "chart__line" });
-    c.setAttribute("data-tip", `${Math.round(s.wpm)} wpm · ${Math.round(s.acc)}% accuracy · ${modeName(s.mode)}`);
+    const c = el("circle", { cx: x(i), cy: y(v(s)), r: 2.5, fill: "currentColor", class: "chart__line" });
+    c.setAttribute("data-tip", `${speedText(s.wpm, unit)} · ${Math.round(s.acc)}% accuracy · ${modeName(s.mode)}`);
     svg.appendChild(c);
   });
 }

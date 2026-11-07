@@ -50,6 +50,7 @@
     "lesson-trends": "node scripts/check-lesson-trends.mjs",
     "stats-history": "node scripts/check-stats-history.mjs",
     "stats-numbers": "node scripts/check-stats-numbers.mjs",
+    "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",
     "verify": "node scripts/check-verify.mjs",
     "leaderboards": "node scripts/check-leaderboards.mjs",

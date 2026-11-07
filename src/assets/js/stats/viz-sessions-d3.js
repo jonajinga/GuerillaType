@@ -12,6 +12,7 @@ import { loadD3 } from "./d3-loader.js";
 import { inkRamp } from "./ink-ramp.js";
 import { fmtDuration } from "../util/format.js";
 import { modeName } from "./mode-names.js";
+import { speedUnit, speedText, speedValue, toUnit, unitValueText } from "../util/speed-unit.js";
 
 /* How long a run was, for its row. `duration` is the timer setting,
    and the engine stores it for every mode (a words run typed in five
@@ -93,6 +94,7 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
   });
 
   const scrollEl = host.querySelector("#sessions-d3-scroll");
+  const unit = speedUnit();
   scrollEl.innerHTML = all.map((s, idx) => `
     <article class="session-row" data-idx="${idx}" data-session-id="${escape(s.id)}">
       <div class="session-row__head">
@@ -102,8 +104,8 @@ export async function renderSessionsD3(host, sessions, opts = {}) {
         </div>
         <div class="session-row__mode">${escape(modeName(s.mode))}${s.length ? ` · ${escape(s.length)}` : ""}</div>
         <div class="session-row__metric">
-          <span class="session-row__wpm" style="color:var(--accent)">${Math.round(s.wpm)}</span>
-          <span class="session-row__wpm-label">wpm</span>
+          <span class="session-row__wpm" style="color:var(--accent)">${speedValue(s.wpm, unit)}</span>
+          <span class="session-row__wpm-label">${unit}</span>
         </div>
         <div class="session-row__acc" style="color:${accColor(s.acc)}">${Math.round(s.acc)}%</div>
       </div>

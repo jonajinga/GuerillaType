@@ -207,7 +207,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-minWpm">Minimum speed (wpm)</label>
+        <label for="pref-minWpm">Minimum speed (<span data-speed-unit>wpm</span>)</label>
         <input type="number" id="pref-minWpm" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
         <span class="field__hint">Fail a test, or practice you add below, if your speed drops under this. Checked at the end of each word from the third word on. 0 or empty is off.</span>
       </div>
@@ -221,7 +221,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
     </div>
     <div class="settings__row">
       <div class="field">
-        <label for="pref-minBurst">Minimum burst (wpm)</label>
+        <label for="pref-minBurst">Minimum burst (<span data-speed-unit>wpm</span>)</label>
         <input type="number" id="pref-minBurst" min="0" max="400" step="1" inputmode="numeric" placeholder="off">
         <span class="field__hint">Fail a test, or practice you add below, if any single word is typed slower than this.</span>
       </div>
@@ -241,7 +241,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <label class="settings-check"><input type="checkbox" name="failRulesAlso" value="{{ g.id }}"><span>{{ g.label }}</span></label>
           {%- endfor %}
         </span>
-        <span class="field__hint" id="pref-failRulesAlso-hint">They always apply to tests. Check any practice they should apply to as well. Lessons keep their own pass mark, {{ course.passAcc }}% accuracy at {{ course.passWpm }} wpm, either way.</span>
+        <span class="field__hint" id="pref-failRulesAlso-hint">They always apply to tests. Check any practice they should apply to as well. Lessons keep their own pass mark, {{ course.passAcc }}% accuracy at <span data-speed-wpm="{{ course.passWpm }}">{{ course.passWpm }} wpm</span>, either way.</span>
       </div>
     </div>
   </div>
@@ -365,6 +365,20 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
 
   <div class="settings__group settings-group" id="live-numbers">
     <h3 class="settings-group__title">Live numbers</h3>
+    {# Speed units (plans/parity.md, section 4; util/speed-unit.js). #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-speedUnit">Speed unit</label>
+        <select id="pref-speedUnit" aria-describedby="pref-speedUnit-hint">
+          <option value="wpm" selected>wpm: words per minute</option>
+          <option value="cpm">cpm: characters per minute</option>
+          <option value="wps">wps: words per second</option>
+          <option value="cps">cps: characters per second</option>
+          <option value="wph">wph: words per hour</option>
+        </select>
+        <span class="field__hint" id="pref-speedUnit-hint">The unit for every speed the site shows you, from the readout above the text to your stats and history. A word is five characters. What you share, its text, picture and video, stays in wpm. Runs are kept the same way whatever you choose, so a new unit changes nothing recorded.</span>
+      </div>
+    </div>
     <div class="settings__row">
       <span><span id="set-live-wpm-name">Show live speed during test</span><span class="field__hint" id="set-live-wpm-hint">The speed readout above the text while you type. Off by default, so the time or the words left is all that shows.</span></span>
       <label class="toggle"><input type="checkbox" id="set-live-wpm" aria-labelledby="set-live-wpm-name" aria-describedby="set-live-wpm-hint"><span class="toggle__track"></span></label>
@@ -410,7 +424,7 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="bar">Bar: each number over a short bar that fills</option>
           <option value="corner">Corner: small numbers at the right end of the line</option>
         </select>
-        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (100 wpm before its first run), and the accuracy bar shows the percent.</span>
+        <span class="field__hint" id="pref-liveStyle-hint">How the time, speed and accuracy above the text look. In Bar, the time bar fills as the test goes, the speed bar fills toward your best speed in the mode you are typing (<span data-speed-wpm="100">100 wpm</span> before its first run), and the accuracy bar shows the percent.</span>
       </div>
     </div>
     <div class="settings__row">
@@ -439,13 +453,13 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
           <option value="tag">My best among runs with a tag I choose</option>
           <option value="custom">A speed I choose</option>
         </select>
-        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded. With no run to measure yet, it moves at 40 wpm.</span>
+        <span class="field__hint">A second, fainter cursor that moves at the target speed from the moment you start. Race it. It is never recorded. With no run to measure yet, it moves at <span data-speed-wpm="40">40 wpm</span>.</span>
       </div>
     </div>
     <div class="settings__row" id="pref-paceCaretWpm-row">
       <div class="field">
-        <label for="pref-paceCaretWpm">Pace cursor speed (wpm)</label>
-        <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric">
+        <label for="pref-paceCaretWpm">Pace cursor speed (<span data-speed-unit>wpm</span>)</label>
+        <input type="number" id="pref-paceCaretWpm" min="5" max="300" step="1" value="60" inputmode="numeric" data-speed-input>
       </div>
     </div>
     {# The tag a "best among runs with a tag" pace cursor measures. The

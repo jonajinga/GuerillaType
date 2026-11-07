@@ -39,6 +39,7 @@
  */
 import { TypingEngine } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
+import { speedUnit } from "../util/speed-unit.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END } from "./codec.js";
@@ -136,7 +137,7 @@ function injectStyle(doc) {
 
 /* The engine options for replaying a run. `events` decides the
    deadline (see the note inside); `now` is the caller's virtual clock. */
-export function replayEngineOptions({ host, textEl, liveEl = null, text = "", prefs = {}, model = {}, duration = 0, now, onFinish, onError, onCorrect }) {
+export function replayEngineOptions({ host, textEl, liveEl = null, text = "", prefs = {}, model = {}, duration = 0, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
   const mode = model.mode || "custom";
   const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
   /* The deadline, and why it is not simply the shared duration.
@@ -159,6 +160,10 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", pr
     inputEl: null,
     textEl,
     liveEl,
+    /* The unit the live speed is written in: the reader's, for the
+       player; wpm for the video, which is made once like the preview
+       images (util/speed-unit.js). */
+    speedUnit: unit,
     mode,
     durationSec: deadlineMs / 1000,
     words: words || 1,
@@ -341,6 +346,8 @@ export class ReplayPlayer {
   constructor(opts = {}) {
     this.root = opts.root;
     this.own = opts.own === true;
+    /* The live speed shows in the reader's own unit (util/speed-unit.js). */
+    this.unit = speedUnit();
     this.events = (opts.entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
     this.text = typeof opts.text === "string" ? opts.text : "";
     this.prefs = opts.prefs || {};
@@ -415,7 +422,7 @@ export class ReplayPlayer {
         <div class="live-stats replay__live" data-replay-live aria-live="off" aria-label="Replay stats">
           <div class="live-stats__metric">
             <span class="live-stats__value tabular" data-live="wpm">0</span>
-            <span class="live-stats__label">wpm</span>
+            <span class="live-stats__label">${this.unit}</span>
           </div>
           <div class="live-stats__metric">
             <span class="live-stats__value tabular"><span data-live="acc">100</span><span class="live-stats__suffix">%</span></span>
@@ -556,6 +563,7 @@ export class ReplayPlayer {
       duration: this.duration,
       now: () => this.clock,
       onFinish: (res) => this._onFinish(res),
+      speedUnit: this.unit,
     }));
     /* The caret is hidden on an unfocused stage, and this stage never
        takes focus -- so say plainly that it is "focused". Nothing is

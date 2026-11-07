@@ -29,6 +29,7 @@ import { currentStreak } from "../engine/public-summary.js";
 import { levelFor } from "../engine/xp.js";
 import { xpMeterHtml, progressLine } from "../stats/xp-view.js";
 import { $, htmlEscape, toast } from "../util/dom.js";
+import { speedUnit, speedValue, speedText, inUnit, fillUnitLabels } from "../util/speed-unit.js";
 import { confirmModal } from "../util/modal.js";
 /* A past run, turned back into the link the results card would have
    offered for it. Every rule about what may be in one lives there and
@@ -68,7 +69,13 @@ if (printProfileEl && profile.name) {
 $('[data-tile="sessions"]').textContent = sessionCount;
 /* The fastest counted test, and the best accuracy of one
    (engine/test-rules.js); schema 7 removed the old lifetime bests. */
-$('[data-tile="bestWpm"]').textContent = Math.round(lifetimeBest(profile).wpm);
+/* Every speed on this page is in the person's unit (util/speed-unit.js),
+   rounded as the results card rounds it, so the two always agree. */
+const UNIT = speedUnit(profile);
+const spv = (wpm) => speedValue(wpm, UNIT);
+const sp = (wpm) => speedText(wpm, UNIT);
+fillUnitLabels(document, UNIT);
+$('[data-tile="bestWpm"]').textContent = spv(lifetimeBest(profile).wpm);
 $('[data-tile="bestAcc"]').textContent = Math.round(lifetimeBest(profile).acc) + "%";
 /* The streak as of today: lifetime.streakDays is only rewritten when a
    run is saved, so a streak that ended a week ago would still show. */
@@ -166,7 +173,7 @@ function openDay(iso) {
       `${sessions.length} ${sessions.length === 1 ? "run" : "runs"}`,
       `${chars.toLocaleString()} characters`,
       ms >= 60000 ? `${Math.round(ms / 60000)} min` : null,
-      `best ${Math.round(best)} wpm`,
+      `best ${sp(best)}`,
       `${Math.round(acc)}% accuracy on average`,
     ].filter(Boolean).join(", ");
   }
@@ -186,15 +193,15 @@ function dayRunHtml(s, r) {
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
   const facts = [
-    fact("speed", `${Math.round(Number(s.wpm) || 0)} wpm`),
-    fact("raw", Number(s.raw) > 0 ? `${Math.round(Number(s.raw))} wpm` : ""),
+    fact("speed", sp(Number(s.wpm) || 0)),
+    fact("raw", Number(s.raw) > 0 ? sp(Number(s.raw)) : ""),
     fact("accuracy", `${Math.round(Number(s.acc) || 0)}%`),
     fact("consistency", Number(s.cons) > 0 ? `${Math.round(Number(s.cons))}%` : ""),
     fact("time", secs),
     fact("characters", cs || (Number(s.chars) > 0 ? String(s.chars) : "")),
     fact("word list", r && LIST_MODE_SET.has(s.mode) ? r.lang : ""),
     fact("tags", r && r.tags.length ? r.tags.join(", ") : ""),
-    fact("note", s.suspect ? "Over 250 wpm, so it counts toward nothing." : ""),
+    fact("note", s.suspect ? `Over ${sp(250)}, so it counts toward nothing.` : ""),
   ].join("");
   return `
     <li class="day-run" data-session-id="${htmlEscape(s.id || "")}">
@@ -202,7 +209,7 @@ function dayRunHtml(s, r) {
         <summary class="day-run__summary">
           <span class="day-run__time">${htmlEscape(hhmm)}</span>
           <span class="day-run__kind">${htmlEscape(kind)}</span>
-          <span class="day-run__wpm tabular"><strong>${Math.round(Number(s.wpm) || 0)}</strong> wpm</span>
+          <span class="day-run__wpm tabular"><strong>${spv(Number(s.wpm) || 0)}</strong> ${UNIT}</span>
           <span class="day-run__acc tabular">${Math.round(Number(s.acc) || 0)}%</span>
         </summary>
         <div class="day-run__body">
@@ -237,6 +244,7 @@ async function mountDayRun(li) {
         ms: Number(s.ms) || undefined,
         prefs: s.link && s.link.prefs != null ? prefsFromMask(s.link.prefs) : {},
         locale: localeForList(s.lang),
+        unit: UNIT,
       });
       if (drawn !== null) return;
     } catch (err) { console.warn("[stats] run detail", err); }
@@ -465,11 +473,11 @@ $("#achievements-count").textContent = `${earnedShown} of ${catalog.length} unlo
 grid.innerHTML = catalog.map((a) => {
   const earned = earnedSet.has(a.id);
   return `
-    <div class="ach ${earned ? "ach--earned" : "ach--locked"}" data-id="${a.id}" title="${htmlEscape(a.desc)}">
+    <div class="ach ${earned ? "ach--earned" : "ach--locked"}" data-id="${a.id}" title="${htmlEscape(inUnit(a.desc, UNIT))}">
       <span class="ach__icon" aria-hidden="true">${earned ? "★" : "·"}</span>
       <div class="ach__body">
-        <div class="ach__name">${htmlEscape(a.name)}</div>
-        <div class="ach__desc">${htmlEscape(a.desc)}</div>
+        <div class="ach__name">${htmlEscape(inUnit(a.name, UNIT))}</div>
+        <div class="ach__desc">${htmlEscape(inUnit(a.desc, UNIT))}</div>
         <div class="ach__group">${htmlEscape(a.group)}</div>
       </div>
     </div>
@@ -511,13 +519,13 @@ grid.innerHTML = catalog.map((a) => {
     const size = (s) => (s.mode === "quote" ? QUOTE_LENGTHS.indexOf(s.length) : Number(s.length));
     const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : null);
     const card = ({ key, b, name }) => {
-      const more = [num(b.raw) != null ? `raw ${num(b.raw)} wpm` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
+      const more = [num(b.raw) != null ? `raw ${sp(b.raw)}` : "", num(b.cons) != null ? `consistency ${num(b.cons)}%` : ""].filter(Boolean).join(" · ");
       const when = b.at && !isNaN(Date.parse(b.at)) ? new Date(b.at).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
       return `
         <div class="mode-best" data-best-key="${htmlEscape(key)}">
           <div class="mode-best__label">${htmlEscape(name)}</div>
           <div class="mode-best__values">
-            <span class="mode-best__wpm">${num(b.wpm)}<small>wpm</small></span>
+            <span class="mode-best__wpm">${spv(b.wpm)}<small>${UNIT}</small></span>
             <span class="mode-best__acc">${num(b.acc)}<small>%</small></span>
           </div>
           ${more ? `<div class="mode-best__more">${more}</div>` : ""}
@@ -554,6 +562,7 @@ grid.innerHTML = catalog.map((a) => {
     historyRoot.classList.remove("stats-empty");
     try {
       mountHistory(historyRoot, all, {
+        unit: UNIT,
         presets: (profile.preferences || {}).historyPresets,
         /* The change is applied to the presets as they are stored at
            this moment, not to the list this page read when it loaded,
@@ -865,9 +874,9 @@ if (sessions.length) {
          answers is not a claim worth publishing. */
       sl.innerHTML = `
         <table class="sessions-table">
-          <thead><tr><th>When</th><th>Mode</th><th class="r">wpm</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
+          <thead><tr><th>When</th><th>Mode</th><th class="r">${UNIT}</th><th class="r">accuracy</th><th class="r">cons</th><th></th></tr></thead>
           <tbody>
-          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${Math.round(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
+          ${sessions.slice(0, 60).map((s) => `<tr data-session-id="${htmlEscape(s.id || "")}"><td>${new Date(s.at).toLocaleString()}</td><td>${htmlEscape(modeName(s.mode))} ${runLength(s) ? `· ${htmlEscape(runLength(s))}` : ""}</td><td class="r" style="color:var(--accent)">${spv(s.wpm)}</td><td class="r">${Math.round(s.acc)}%</td><td class="r">${Math.round(s.cons)}%</td><td class="r" data-share-slot></td></tr>`).join("")}
           </tbody></table>`;
       await wireRowShare(sl);
     }

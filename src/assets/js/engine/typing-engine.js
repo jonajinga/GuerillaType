@@ -13,6 +13,7 @@ import { Renderer } from "./renderer.js";
 import { netWpm, rawWpm, accuracy, consistency } from "./metrics.js";
 import { toast } from "../util/dom.js";
 import { setRunning } from "../util/run-state.js";
+import { speedUnitOf, speedValue } from "../util/speed-unit.js";
 /* The four non-character markers a keystroke log can carry. They live
    in share/codec.js because that file is the one that has to turn them
    into bytes, and a second table would be a second opinion. codec.js
@@ -223,6 +224,10 @@ export class TypingEngine {
     /* The speed and accuracy on screen now, for a page that draws more
        from them (the practice page's readout bars). */
     this.shown = { wpm: 0, acc: 100 };
+    /* The unit the live speed is written in (util/speed-unit.js): the
+       page passes the person's. Display only: everything the engine
+       measures and reports stays in wpm. */
+    this.speedUnit = speedUnitOf(opts.speedUnit);
     /* null while a run is alive or ended normally; { reason, ... } once
        it has failed. A failed run still reaches onFinish (the page
        shows the card) but carries this, and nothing records it. */
@@ -918,7 +923,7 @@ export class TypingEngine {
       const tlb = this.liveEl.querySelector("[data-live-label='time']");
       /* Only when the number changes: an identical write still replaces
          the text node, at frame rate. */
-      const w = String(Math.round(this.shown.wpm)), a = String(Math.round(this.shown.acc));
+      const w = speedValue(this.shown.wpm, this.speedUnit), a = String(Math.round(this.shown.acc));
       if (wel && wel.textContent !== w) wel.textContent = w;
       if (ael && ael.textContent !== a) ael.textContent = a;
       if (tel) {

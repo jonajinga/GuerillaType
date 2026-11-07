@@ -24,6 +24,7 @@
 
 import { BOARD_ORDER, boardName, isBoard, todayUtc, FIRST_DAY, errorText, watchUrl } from "../lb/boards.js";
 import { confirmModal } from "../util/modal.js";
+import { speedUnit, preciseValue, preciseText, fillUnitLabels } from "../util/speed-unit.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -75,6 +76,12 @@ function say(text) {
 }
 
 const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
+/* Each reader sees the boards in their own speed unit
+   (util/speed-unit.js), to one more place than elsewhere so that ties
+   show, as the boards' one decimal of wpm always did. The boards keep
+   wpm. */
+const UNIT = speedUnit();
+fillUnitLabels(document, UNIT);
 
 function fmtDate(iso) {
   const d = new Date(iso);
@@ -145,7 +152,7 @@ function render(data) {
     const m = data.me;
     el.me.hidden = false;
     el.me.textContent = m
-      ? `Your entry: rank ${m.rank}${friends ? " among your friends" : ""}, ${fmt1(m.wpm)} wpm at ${fmt1(m.acc)}% accuracy.`
+      ? `Your entry: rank ${m.rank}${friends ? " among your friends" : ""}, ${preciseText(m.wpm, UNIT)} at ${fmt1(m.acc)}% accuracy.`
       : (daily && !isToday ? "You have no entry on this day's board." : "You are not on this board yet.");
   } else {
     el.me.hidden = true;
@@ -206,7 +213,7 @@ function row(e, me) {
     who.appendChild(you);
   }
   tr.appendChild(who);
-  tr.appendChild(cell(fmt1(e.wpm), "lb__num lb__wpm"));
+  tr.appendChild(cell(preciseValue(e.wpm, UNIT), "lb__num lb__wpm"));
   tr.appendChild(cell(`${fmt1(e.acc)}%`, "lb__num lb__acc"));
   tr.appendChild(cell(fmt1(e.raw), "lb__num lb__wide"));
   tr.appendChild(cell(fmtDate(e.at), "lb__wide"));
@@ -246,7 +253,7 @@ function report(e) {
   if (!current || !el.report || typeof el.report.showModal !== "function") return;
   const period = current.period;
   const boardId = current.board;
-  el.reportWho.textContent = `${e.handle}, rank ${e.rank}, ${fmt1(e.wpm)} wpm on the ${boardName(boardId).toLowerCase()} board.`;
+  el.reportWho.textContent = `${e.handle}, rank ${e.rank}, ${preciseText(e.wpm, UNIT)} on the ${boardName(boardId).toLowerCase()} board.`;
   const form = el.report.querySelector("form");
   form.reset();
   el.report.returnValue = "";

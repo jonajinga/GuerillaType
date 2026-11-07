@@ -43,6 +43,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run-link.js";
 import { CODE_RE, SHORT_PATH } from "../og/short-run.js";
 import { noteForCode } from "../engine/modifiers.js";
+import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
 export { targetFromPiece, runMsFor };
 
 /* What the page says about a run that came by a short link: it is kept
@@ -101,13 +102,18 @@ function setText(role, value) {
 }
 
 function paintNumbers(model) {
-  const wpm = String(Math.round(model.wpm));
+  /* In the reader's own unit (util/speed-unit.js): wpm for a new
+     visitor, whatever the sharer used. The link and its preview image
+     stay in wpm. */
+  const unit = speedUnit();
+  fillUnitLabels(cardEl, unit);
+  const wpm = speedValue(model.wpm, unit);
   setText("wpm", wpm);
   setText("wpm2", wpm);
   /* "n/a" rather than a dash. A link is allowed to carry the wpm and
      nothing else (validate.js requires only that), and an empty metric
      cell under a label reads as a number that failed to load. */
-  setText("raw", model.raw == null ? "n/a" : String(Math.round(model.raw)));
+  setText("raw", model.raw == null ? "n/a" : speedValue(model.raw, unit));
   setText("acc", model.acc == null ? "n/a" : `${Math.round(model.acc)}%`);
   setText("con", model.con == null ? "n/a" : `${Math.round(model.con)}%`);
 

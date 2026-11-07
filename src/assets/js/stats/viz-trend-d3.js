@@ -12,6 +12,7 @@
 import { loadD3 } from "./d3-loader.js";
 import { trendRuns, trendNote, TREND_RUNS } from "./viz-trend.js";
 import { modeName } from "./mode-names.js";
+import { speedUnit, toUnit, speedText, unitValueText } from "../util/speed-unit.js";
 
 /* `opts.n`: how many runs (the page passes site.trendRuns, which its
    heading names). `opts.noteEl`: where to say what was left out. */
@@ -28,9 +29,13 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
      the newest dot was drawn off the right edge. */
   const picked = trendRuns(sessions, opts.n || TREND_RUNS);
   if (opts.noteEl) opts.noteEl.textContent = trendNote(picked, opts.n || TREND_RUNS);
+  /* Drawn in the person's speed unit (util/speed-unit.js); `w` keeps
+     the run's own wpm for the tip, rounded as the card rounds it. */
+  const unit = speedUnit();
   const data = picked.runs.map((s, i) => ({
     idx: i,
-    wpm: Number(s.wpm) || 0,
+    w: Number(s.wpm) || 0,
+    wpm: toUnit(Number(s.wpm) || 0, unit),
     acc: Number(s.acc) || 0,
     mode: s.mode || "?",
     at: s.at ? new Date(s.at) : new Date(),
@@ -59,7 +64,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   const x = d3.scaleLinear()
     .domain(data.length > 1 ? [0, data.length - 1] : [-1, 1])
     .range([M.left, W - M.right]);
-  const yMax = d3.max(data, (d) => d.wpm) + 5;
+  const yMax = d3.max(data, (d) => d.wpm) + toUnit(5, unit);
   const y = d3.scaleLinear()
     .domain([0, yMax])
     .range([H - M.bottom, M.top]);
@@ -85,7 +90,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
     .attr("x", M.left - 6).attr("y", (d) => y(d) + 3)
     .attr("text-anchor", "end")
     .attr("class", "chart__tick")
-    .text((d) => d);
+    .text((d) => unitValueText(d, unit));
 
   // Area below the line.
   const area = d3.area()
@@ -147,7 +152,7 @@ export async function renderTrendD3(svg, sessions, opts = {}) {
   // One formatter for every dot; toLocaleDateString builds one per call.
   const dotFmt = new Intl.DateTimeFormat();
   dots.append("title")
-    .text((d) => `${dotFmt.format(d.at)}: ${Math.round(d.wpm)} wpm, ${Math.round(d.acc)}% accuracy, ${modeName(d.mode)}`);
+    .text((d) => `${dotFmt.format(d.at)}: ${speedText(d.w, unit)}, ${Math.round(d.acc)}% accuracy, ${modeName(d.mode)}`);
 
   // X-axis label: range of dates.
   const first = data[0].at;
