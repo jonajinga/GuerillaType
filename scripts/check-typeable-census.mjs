@@ -241,7 +241,7 @@ chk(tier1.chars.size === 0,
   tier1.chars.size === 0 ? "" : "\n          " + report(tier1).join("\n          "));
 
 console.log("\n## C. Tier 2 — the book corpus, pinned to what ships today");
-/* These 271 books reach the typing surface through normalizeTypeable
+/* The library's books reach the typing surface through normalizeTypeable
    only. Every entry below was measured, read in context, and left
    alone on purpose: mapping them away is an editorial decision about
    somebody's book, and this gate is not the place to take it. What it
@@ -252,10 +252,17 @@ const PINNED = {
   "§": "§  section mark, real (art-of-war, beowulf: scholarly cross-references, \"Chapter V. § 19\")",
   "‡": "‡  double dagger. Footnote marker in Marlowe -- and part of the GOLD-BUG CRYPTOGRAM in Poe, which is the puzzle the story turns on",
   "†": "†  dagger. Same two uses (count-of-monte-cristo: \"Caes...ar † Spada\")",
-  "・": "・ katakana middle dot, inside an ENGLISH story -- the Dancing Men dot code (return-of-sherlock-holmes)",
+  /* Since the Standard Ebooks editions came in (7 November 2026; notes/standard-ebooks.md).
+     The Gutenberg Ulysses's "✠" and "•" and the Dancing Men's "・" went with the old
+     texts: Standard Ebooks sets the Dancing Men as pictures, which are not typed. */
+  "☞": "☞  manicule, the pointing hand, set by the authors as a mark of their own (tristram-shandy, our-mutual-friend: \"(☞ Mr. Lightwood's offices\")",
+  "∀": "∀  type set upside down on purpose: the Camelot Weekly Hosannah's misprints are the joke (connecticut-yankee: \"King ∀grivance\")",
+  "┴": "┴  the same joke, an upside-down T (connecticut-yankee: \"last ┴uesday\")",
+  "⊥": "⊥  the same joke again (connecticut-yankee: \"⊥urn out, all hands!\")",
+  "√": "√  square root, real (origin-of-species: \"radius x √2\"). No faithful ASCII",
+  "·": "·  Greek ano teleia, the Greek semicolon, inside a quotation in Greek (penguin-island)",
+  "▪": "▪  the whole of Ithaca's last answer, \"Where?\" and then this mark: the full stop Joyce set as the end of the episode (ulysses)",
   "¶": "¶  pilcrow -- part of the Gold-Bug cryptogram (short-stories-poe)",
-  "✠": "✠  maltese cross, real -- Joyce's episcopal signature joke (ulysses: \"William ✠. Ascot meeting\")",
-  "•": "•  bullet, and it is CONTENT, not licence boilerplate. The nine that were boilerplate went with the Gutenberg purge; this one is the whole of Ithaca's last answer -- \"Where?\" / \"•\" -- the full stop Joyce set as the end of the episode (ulysses)",
 };
 
 const BOOKS = R("src/data/books");
@@ -298,7 +305,7 @@ console.log("\n## D. The census cannot pass by looking at nothing");
 chk(tier1.scanned > 100000, "tier 1 really read a corpus", `${tier1.scanned.toLocaleString()} characters`);
 chk(tier2.scanned > 10000000, "tier 2 really read the books", `${tier2.scanned.toLocaleString()} characters`);
 chk(tier2.chars.size > 0,
-  "tier 2 found something — a census of 271 books that flags nothing at all is not a census");
+  "tier 2 found something — a census of the books that flags nothing at all is not a census");
 
 /* Feed the real pipeline text it must reject, and confirm the census
    built from it is not empty. If this passes with an empty result the

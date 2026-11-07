@@ -58,6 +58,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 
 /* ── A small XML reader ────────────────────────────────────────────────
    Standard Ebooks' sources are well-formed XHTML (their linter enforces
@@ -110,26 +111,37 @@ const LIGATURES = { "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": 
 export function typeable(s) {
   return String(s)
     // Invisible joiners Standard Ebooks sets around dashes and ellipses,
-    // and the hair space between nested quotes (’ ”) and before an
-    // ellipsis: none has a key, and a hair space typed as a space would
-    // put a gap where the book has none.
-    .replace(/[⁠​‌‍﻿­ ]/g, "")
+    // the hair space between nested quotes and before an ellipsis, and
+    // direction marks: none has a key, and a hair space typed as a space
+    // would put a gap where the book has none.
+    .replace(/[⁠​‌‍﻿­ ‎‏]/g, "")
     // The no-break space after "Mr." and every other wide space.
     .replace(/[  -   　]/g, " ")
     // Dashes: the two- and three-em dashes stand for a name left out
-    // ("Miss F⸺", "the ⸻ regiment").
+    // ("Miss F⸺", "the ⸻ regiment"); a horizontal bar opens
+    // speech in Joyce.
     .replace(/⸻/g, "------").replace(/⸺/g, "----")
-    .replace(/—/g, "--")
-    .replace(/[–‑‐−]/g, "-")
+    .replace(/[—―]/g, "--")
+    .replace(/[‐-–−]/g, "-")
     .replace(/[“”„‟″]/g, "\"")
     .replace(/[‘’‚‛′ʼ]/g, "'")
+    // Guillemets as quotes, with the space French sets inside them.
+    .replace(/«\s?/g, "\"").replace(/\s?»/g, "\"")
     .replace(/…/g, "...")
+    // A vertical ellipsis marks lines left out of a quoted poem.
+    .replace(/⋮/g, "...")
     .replace(/[ﬀ-ﬆ]/g, (c) => LIGATURES[c] || c)
-    // Fractions and the times sign, as ingest-books.mjs maps them.
-    .replace(/(\d)\s*½/g, "$1 1/2").replace(/½/g, "1/2")
-    .replace(/(\d)\s*¼/g, "$1 1/4").replace(/¼/g, "1/4")
-    .replace(/(\d)\s*¾/g, "$1 3/4").replace(/¾/g, "3/4")
-    .replace(/(\d\s*)×(\s*\d)/g, "$1x$2")
+    // Fractions, as ingest-books.mjs maps them: "1 3/8", never "13/8".
+    .replace(/(\d)\s*([¼-¾⅐-⅞])/g, "$1 $2")
+    .replace(/[¼-¾⅐-⅞]/g, (f) => f.normalize("NFKC"))
+    // Superscript and subscript figures ("H₂O", "10⁸") as plain ones.
+    .replace(/[²³¹⁰-₟]/g, (c) => c.normalize("NFKC"))
+    .replace(/⁄/g, "/")
+    // Marks with a plain form a keyboard has: times (also the crosses of
+    // a school report in The Way of All Flesh, with its noughts),
+    // division, care of, a full-width pound.
+    .replace(/×/g, "x").replace(/○/g, "o").replace(/÷/g, "/")
+    .replace(/℅/g, "c/o").replace(/￡/g, "£")
     // Accents off Latin letters; other scripts (Greek, Hebrew) keep
     // their letters, which the typing page allows.
     .replace(/[ÆæŒœßØøŁłĐđÞþÐðı]/g, (c) => FOLD[c])
@@ -203,28 +215,43 @@ function cutVerse(ls, prefix = "") {
 const isVerse = (n) => hasType(n, /z3998:(poem|verse|song|hymn|lyrics)$/);
 const inVerse = (n) => { for (let p = n; p; p = p.parent) if (isVerse(p)) return true; return false; };
 
-/* One drama row: a persona cell (or an empty one) and the speech. */
+/* An element's lines, block by block: a speech cell may hold a stanza, or
+   a <div> with a heading ("Strophe 1") and then the stanza, and each block
+   starts a line of its own. */
+const BLOCKS = new Set(["p", "div", "header", "footer", "blockquote", "section", "article", "ol", "ul", "li", "table", "tbody", "tr", "td"]);
+function blockLines(el) {
+  const kids = (el.children || []).filter((c) => isEl(c) && BLOCKS.has(c.name));
+  if (!kids.length) return lines(inline(el));
+  return kids.flatMap(blockLines);
+}
+
+/* One drama row: a persona cell (or an empty one) and the speech. A
+   persona cell can name several speakers, one per line; when it spans as
+   many rows as it names speakers, those rows are their lines spoken
+   together, in order. */
 function dramaRow(tr, carry) {
   const tds = (tr.children || []).filter((c) => c.name === "td" || c.name === "th");
   if (!tds.length) return [];
   let who = "";
   const personaTd = tds.find((td) => hasType(td, /persona/));
   if (personaTd) {
-    who = typeable(plain(personaTd).replace(/\s+/g, " ").trim()).toUpperCase();
+    const names = lines(inline(personaTd)).map((n) => n.toUpperCase());
     const span = parseInt(personaTd.attrs.rowspan || "1", 10);
-    carry.who = who; carry.left = span - 1;
-  } else if (carry.left > 0) { who = carry.who; carry.left--; }
+    if (span > 1 && names.length === span) { who = names[0]; carry.queue = names.slice(1); carry.who = ""; carry.left = 0; }
+    else { who = names.join(", "); carry.who = who; carry.left = span - 1; carry.queue = []; }
+  } else if (carry.queue && carry.queue.length) { who = carry.queue.shift(); }
+  else if (carry.left > 0) { who = carry.who; carry.left--; }
+  if (who) (carry.speakers ||= new Set()).add(who);
   const speech = tds[tds.length - 1] === personaTd ? null : tds[tds.length - 1];
   if (!speech) return [];
   const prefix = who ? `${who}. ` : "";
-  const blocks = (speech.children || []).filter((c) => c.name === "p" || c.name === "blockquote" || c.name === "div");
-  const verse = isVerse(speech) || inVerse(speech) || blocks.some(isVerse);
+  const blocks = (speech.children || []).filter((c) => isEl(c) && BLOCKS.has(c.name));
+  const verse = isVerse(speech) || inVerse(speech) || blocks.some((b) => isVerse(b) || find(b, isVerse));
   if (verse) {
-    const ls = [];
-    for (const b of (blocks.length ? blocks : [speech])) ls.push(...lines(inline(b)));
+    const ls = blockLines(speech);
     return ls.length ? cutVerse(ls, prefix) : [];
   }
-  const paras = (blocks.length ? blocks : [speech]).map((b) => lines(inline(b)).join(" ")).filter(Boolean);
+  const paras = (blocks.length ? blocks : [speech]).flatMap((b) => (BLOCKS.has(b.name) && (b.children || []).some((c) => isEl(c) && BLOCKS.has(c.name)) ? blockLines(b) : [lines(inline(b)).join(" ")])).filter(Boolean);
   if (!paras.length) return [];
   paras[0] = prefix + paras[0];
   return paras.flatMap(cutProse);
@@ -235,37 +262,53 @@ function dramaRow(tr, carry) {
 const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 const romanToInt = (r) => [...r].reduce((acc, ch, i, a) => acc + (ROMAN[a[i + 1]] > ROMAN[ch] ? -ROMAN[ch] : ROMAN[ch]), 0);
 
-function tocEntries(tocDoc, bodyFiles) {
+/* "bartleby.xhtml" or "dialogues.xhtml#apology": the part of a collection
+   to take, when a book of ours is one work inside one of theirs. */
+const splitHref = (h) => { const [file, frag] = String(h).replace(/^text\//, "").split("#"); return { file: /\.xhtml$/.test(file) ? file : `${file}.xhtml`, frag: frag || null }; };
+
+function tocEntries(tocDoc, bodyFiles, only) {
   const nav = find(tocDoc, (e) => e.name === "nav" && hasType(e, /^toc$/));
   const out = [];
-  const visit = (ol, trail) => {
+  const picks = only ? only.map(splitHref) : null;
+  const picked = (file, frag) => picks.some((p) => p.file === file && (!p.frag || p.frag === frag));
+  const visit = (ol, trail, inside) => {
     for (const li of (ol.children || []).filter((c) => c.name === "li")) {
       const a = (li.children || []).find((c) => c.name === "a");
       const sub = (li.children || []).find((c) => c.name === "ol");
-      if (!a) { if (sub) visit(sub, trail); continue; }
-      const href = a.attrs.href || "";
-      const [file, frag] = href.replace(/^text\//, "").split("#");
+      if (!a) { if (sub) visit(sub, trail, inside); continue; }
+      const { file, frag } = splitHref(a.attrs.href || "");
       const label = typeable(plain(a).replace(/\s+/g, " ").trim());
       /* The half-title page heads the body ("Emma", "Hamlet"): its
          entries are the book's own, and its name is the book's. */
-      if (/halftitle/.test(file)) { if (sub) visit(sub, trail); continue; }
+      if (/halftitle/.test(file)) { if (sub) visit(sub, trail, inside); continue; }
+      const here = inside || (picks ? picked(file, frag) : true);
+      /* A picked entry with parts under it ("The Republic", then "Book I")
+         names the book, not its chapters, so it is left out of their titles. */
+      const own = picks && !inside && here && sub;
       const inBody = bodyFiles.has(file);
-      if (inBody) out.push({ file, frag: frag || null, label, trail: [...trail] });
-      if (sub) visit(sub, inBody ? [...trail, label] : trail);
+      if (inBody && here) out.push({ file, frag, label, trail: [...trail], own: !!own });
+      if (sub) visit(sub, inBody && here && !own ? [...trail, label] : trail, here);
     }
   };
   const top = nav && (nav.children || []).find((c) => c.name === "ol");
-  if (top) visit(top, []);
+  if (top) visit(top, [], false);
   return out;
 }
 
-function chapterTitle(e) {
+function chapterTitle(e, bookTitle) {
   const fix = (l) => {
     if (/^[IVXLCDM]+\.?$/.test(l)) return `Chapter ${romanToInt(l.replace(".", ""))}`;
     if (/^\d+\.?$/.test(l)) return `Chapter ${parseInt(l, 10)}`;
-    const m = l.match(/^(?:[IVXLCDM]+|\d+)[.:]\s+(.+)$/);
-    return m ? m[1] : l;
+    // "Stave I: Marley's Ghost" and "Chapter IV: The Pool" are titled by
+    // their names, as the library's other books are; a bare "Stave III"
+    // keeps its word with the number in figures.
+    const m = l.match(/^(?:(?:Chapter|Stave|Letter)\s+)?(?:[IVXLCDM]+|\d+)[.:]\s+(.+)$/);
+    if (m) return m[1];
+    const w = l.match(/^(Chapter|Stave|Letter)\s+([IVXLCDM]+|\d+)\.?$/);
+    if (w) return `${w[1]} ${/\d/.test(w[2]) ? parseInt(w[2], 10) : romanToInt(w[2])}`;
+    return l;
   };
+  if (e.own) return bookTitle;
   return [...e.trail, e.label].map((l, i, a) => (i === a.length - 1 ? fix(l) : l)).join(", ");
 }
 
@@ -289,28 +332,76 @@ function meta(opf) {
     genre: metaProp("schema:genre").concat(metaProp("se:subject")),
     wordCount: parseInt(metaProp("schema:wordCount")[0] || "0", 10) || null,
     sources: els("source").map((e) => plain(e).trim()),
+    language: plain(els("language")[0] || { text: "" }).trim(),
     repo: repo ? repo.attrs.href : null,
   };
 }
 
-export function importBook(dir, { slug } = {}) {
+function headCommit(dir) {
+  try {
+    const head = fs.readFileSync(path.join(dir, ".git/HEAD"), "utf8").trim();
+    if (!head.startsWith("ref: ")) return head;
+    const ref = head.slice(5);
+    const loose = path.join(dir, ".git", ref);
+    if (fs.existsSync(loose)) return fs.readFileSync(loose, "utf8").trim();
+    const packed = fs.readFileSync(path.join(dir, ".git/packed-refs"), "utf8").split("\n").find((l) => l.endsWith(" " + ref));
+    return packed ? packed.split(" ")[0] : null;
+  } catch { return null; }
+}
+
+/* Everything importBook and auditBook share: the parsed files, which of
+   them are the body, and the part to take. */
+function readSource(dir, only) {
   const epub = path.join(dir, "src/epub");
   const opf = parseXml(fs.readFileSync(path.join(epub, "content.opf"), "utf8"));
   const info = meta(opf);
   const manifest = Object.fromEntries(findAll(opf, (e) => e.name === "item").map((i) => [i.attrs.id, i.attrs.href]));
   const spine = findAll(opf, (e) => e.name === "itemref").map((r) => manifest[r.attrs.idref]).filter(Boolean).map((h) => h.replace(/^text\//, ""));
-
-  // Parse the spine's files; keep those whose <body> is body matter.
   const docs = new Map();
   const bodyFiles = new Set();
   for (const f of spine) {
-    const doc = parseXml(fs.readFileSync(path.join(epub, "text", f), "utf8"));
-    const body = find(doc, (e) => e.name === "body");
+    const file = path.join(epub, "text", f);
+    if (!fs.existsSync(file)) continue;
+    const body = find(parseXml(fs.readFileSync(file, "utf8")), (e) => e.name === "body");
     docs.set(f, body);
     if (hasType(body, /^bodymatter$/)) bodyFiles.add(f);
   }
+  const toc = tocEntries(parseXml(fs.readFileSync(path.join(epub, "toc.xhtml"), "utf8")), bodyFiles, only);
+  /* The roots to read, in reading order: every body file; or, for a work
+     taken out of a collection, the picked elements and every file that a
+     table of contents entry under them points to (a part's chapters are
+     often files of their own). */
+  const roots = [];
+  if (only) {
+    const picks = only.map(splitHref);
+    for (const p of picks) {
+      if (!docs.get(p.file)) throw new Error(`${dir}: there is no ${p.file} in the spine`);
+      if (p.frag && !find(docs.get(p.file), (x) => x.attrs.id === p.frag)) throw new Error(`${dir}: there is no #${p.frag} in ${p.file}`);
+    }
+    const files = new Set(toc.map((e) => e.file));
+    for (const f of spine) {
+      const fragPicks = picks.filter((p) => p.file === f && p.frag);
+      if (fragPicks.length) for (const p of fragPicks) roots.push(find(docs.get(f), (x) => x.attrs.id === p.frag));
+      else if (files.has(f) || picks.some((p) => p.file === f)) roots.push(docs.get(f));
+    }
+  } else for (const f of spine) if (bodyFiles.has(f)) roots.push(docs.get(f));
+  return { info, spine, docs, bodyFiles, roots, toc };
+}
 
-  const toc = tocEntries(parseXml(fs.readFileSync(path.join(epub, "toc.xhtml"), "utf8")), bodyFiles);
+/* importBook(dir, options) reads a cloned Standard Ebooks repository and
+   returns a library book. Options:
+     slug    the book's address on our site (default: the last part of
+             its Standard Ebooks address)
+     only    ["bartleby.xhtml"] or ["dialogues.xhtml#apology"]: take one
+             work out of a collection; its chapters come from the table
+             of contents entries at and under the picked ones
+     title   the title to show (default: theirs, or for a work taken out
+             of a collection, its table of contents entry)
+     author  the author to show (default: theirs) */
+export function importBook(dir, { slug, only, title, author } = {}) {
+  const { info, docs, roots, toc } = readSource(dir, only);
+  const bookTitle = typeable(title || (only && toc.length && (toc.find((e) => e.own) || toc.length === 1) ? (toc.find((e) => e.own) || toc[0]).label : info.title));
+
   /* Where each chapter starts: the element the entry points to, or for
      an entry without a fragment the file's first section. */
   const starts = new Map();
@@ -318,7 +409,7 @@ export function importBook(dir, { slug } = {}) {
     const body = docs.get(e.file);
     if (!body) continue;
     const el = e.frag ? find(body, (x) => x.attrs.id === e.frag) : find(body, (x) => /^(section|article)$/.test(x.name)) || body;
-    if (el && !starts.has(el)) starts.set(el, chapterTitle(e));
+    if (el && !starts.has(el)) starts.set(el, chapterTitle(e, bookTitle));
   }
 
   const chapters = [];
@@ -335,7 +426,7 @@ export function importBook(dir, { slug } = {}) {
     const name = n.name;
     if (/^h[1-6]$/.test(name) || name === "hgroup") {
       // A chapter's own heading is its title, already in the list.
-      const owner = n.parent && (starts.has(n.parent) || (n.parent.name === "header" && starts.has(n.parent.parent)) || (n.parent.name === "hgroup"));
+      const owner = n.parent && (starts.has(n.parent) || (n.parent.name === "header" && starts.has(n.parent.parent)) || (n.parent.name === "hgroup") || roots.includes(n.parent));
       if (!owner && name !== "hgroup") push(lines(inline(n)).join(" "));
       return;
     }
@@ -343,13 +434,16 @@ export function importBook(dir, { slug } = {}) {
     if (name === "table") {
       const rows = findAll(n, (e) => e.name === "tr");
       const drama = rows.some((tr) => (tr.children || []).some((td) => hasType(td, /persona/)));
+      // A table's caption ("Note on the regulation of my household expenses") is its first line.
+      const caption = (n.children || []).find((c) => c.name === "caption");
+      if (caption) push(lines(inline(caption)).join(" "));
       for (const tr of rows) {
         if (drama) push(...dramaRow(tr, carry));
         else push(lines(inline(tr)).join(" ") || "");
       }
       return;
     }
-    if (name === "p" || name === "dt" || name === "dd" || (name === "li" && !(n.children || []).some((c) => isEl(c) && /^(p|ol|ul|blockquote)$/.test(c.name)))) {
+    if (name === "p" || name === "dt" || name === "dd" || (name === "li" && !(n.children || []).some((c) => isEl(c) && /^(p|ol|ul|blockquote|table)$/.test(c.name)))) {
       const ls = lines(inline(n));
       if (!ls.length) return;
       if (inVerse(n) || ls.length > 1 && (n.children || []).some((c) => c.name === "span")) push(...cutVerse(ls));
@@ -358,15 +452,15 @@ export function importBook(dir, { slug } = {}) {
     }
     for (const c of n.children || []) block(c);
   };
-  for (const f of spine) if (bodyFiles.has(f)) block(docs.get(f));
+  for (const r of roots) block(r);
 
   const kept = chapters.filter((c) => c.paragraphs.length);
   // Text before the first entry (rare) joins the first chapter.
-  if (kept.length && !kept[0].title) kept[0].title = kept[1] ? "Opening" : info.title;
+  if (kept.length && !kept[0].title) kept[0].title = kept[1] ? "Opening" : bookTitle;
   const book = {
     slug: slug || path.basename(info.url || dir),
-    title: typeable(info.title),
-    author: typeable(info.authors.join(" and ")),
+    title: bookTitle,
+    author: typeable(author || info.authors.join(" and ")),
     year: null,
     chapters: kept.map((c) => ({ title: c.title, paragraphs: c.paragraphs.map((text, i) => ({ id: `p${i}`, text })) })),
   };
@@ -379,30 +473,118 @@ export function importBook(dir, { slug } = {}) {
   const y = colophon && plain(colophon).replace(/\s+/g, " ").match(/(?:first )?published in (\d{3,4})/);
   if (y) book.year = y[1];
 
-  const transcriptions = info.sources.filter((u) => /gutenberg|wikisource|fadedpage|shakespeare\.mit|opensourceshakespeare|spoonriveranthology|sacred-texts|perseus|bartleby/.test(u));
-  let commit = null;
-  try {
-    const head = fs.readFileSync(path.join(dir, ".git/HEAD"), "utf8").trim();
-    commit = head.startsWith("ref: ") ? fs.readFileSync(path.join(dir, ".git", head.slice(5)), "utf8").trim() : head;
-  } catch {}
+  const transcriptions = info.sources.filter((u) => /gutenberg|wikisource|fadedpage|shakespeare\.mit|opensourceshakespeare|spoonriveranthology|sacred-texts|perseus|bartleby|gutenberg\.net\.au|gutenberg\.ca/.test(u));
   book.source = {
     name: "Standard Ebooks",
     url: info.url,
+    title: typeable(info.title),
     repository: info.repo,
-    commit,
+    commit: headCommit(dir),
+    only: only || undefined,
     dedication: "CC0 1.0 Universal Public Domain Dedication",
     dedicationUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     rights: "The text is believed to be in the U.S. public domain; Standard Ebooks dedicates its own work on this edition to the public domain under CC0.",
-    translators: info.translators,
+    translators: info.translators.map(typeable),
     transcriptions,
     pageScans: info.sources.filter((u) => !transcriptions.includes(u)),
-    transcribers: info.transcribers,
-    producers: info.producers,
-    genre: info.genre,
+    transcribers: info.transcribers.map(typeable),
+    producers: info.producers.map(typeable),
+    genre: info.genre.map(typeable),
     wordCount: info.wordCount,
-    importedAt: new Date().toISOString().slice(0, 10),
+    language: info.language,
+    /* The speakers set before speeches ("HAMLET. "), which the word check
+       leaves out on both sides: a name is written once in the source for
+       lines spoken together, and before each of them here. */
+    speakers: carry.speakers ? [...carry.speakers].sort() : undefined,
   };
   return book;
+}
+
+/* ── The check: every word of the source, in order ─────────────────────
+   Read independently of the paragraph rules above: every text node of the
+   body matter (or of the picked part), less headings, note references
+   and figures, through the same typography folds. Then the book's words
+   are walked against it. A run of words in one and not the other is
+   counted; anything over a few words is a real loss or gain. */
+
+const INLINE = new Set(["span", "i", "em", "b", "strong", "abbr", "a", "sup", "sub", "small", "cite", "code", "q", "var", "time", "u", "s", "mark", "dfn", "bdi", "bdo", "data", "kbd", "samp"]);
+
+export const wordsOf = (s) => typeable(s).toLowerCase().match(/[a-z0-9]+/g) || [];
+
+function sourceWords(dir, only) {
+  const { roots } = readSource(dir, only);
+  const out = [];
+  const walk = (n) => {
+    if (n.text != null) { out.push(n.text); return; }
+    if (/^h[1-6]$/.test(n.name) || n.name === "hgroup" || n.name === "figure" || n.name === "img" || hasType(n, /noteref/)) return;
+    if (n.name === "aside" && hasType(n, /note/)) return;
+    if ((n.name === "td" || n.name === "th") && hasType(n, /persona/)) { out.push(" "); return; }
+    for (const c of n.children || []) walk(c);
+    // A word may end inside an inline element ("un<i>moral</i>"), so only
+    // blocks and line breaks part words.
+    if (!INLINE.has(n.name)) out.push(" ");
+  };
+  for (const r of roots) walk(r);
+  return wordsOf(out.join(""));
+}
+
+export function bookWords(book) {
+  const names = ((book.source && book.source.speakers) || []).map((n) => `${n}. `).sort((x, y) => y.length - x.length);
+  const bare = (t) => { for (const n of names) if (t.startsWith(n)) return t.slice(n.length); return t; };
+  return wordsOf(book.chapters.map((c) => c.paragraphs.map((p) => bare(p.text)).join(" ")).join(" "));
+}
+
+/* Walk two word lists; on a mismatch, find the nearest point where five
+   words agree again and count what was skipped on each side. */
+export function compareWords(src, ours, look = 400) {
+  let i = 0, j = 0;
+  const missing = [], extra = [];
+  const agree = (a, b) => { for (let k = 0; k < 5; k++) { if (a + k >= src.length || b + k >= ours.length) return a + k >= src.length && b + k >= ours.length; if (src[a + k] !== ours[b + k]) return false; } return true; };
+  while (i < src.length || j < ours.length) {
+    if (i < src.length && j < ours.length && src[i] === ours[j]) { i++; j++; continue; }
+    let found = null;
+    for (let d = 1; d <= look && !found; d++) {
+      for (let a = 0; a <= d; a++) {
+        const b = d - a;
+        if (agree(i + a, j + b)) { found = [a, b]; break; }
+      }
+    }
+    if (!found) found = [src.length - i, ours.length - j];
+    if (found[0]) missing.push(src.slice(i, i + found[0]).join(" "));
+    if (found[1]) extra.push(ours.slice(j, j + found[1]).join(" "));
+    i += found[0]; j += found[1];
+  }
+  const n = (runs) => runs.reduce((k, r) => k + r.split(" ").length, 0);
+  return { sourceWords: src.length, bookWords: ours.length, missingWords: n(missing), extraWords: n(extra), missing, extra };
+}
+
+export function auditBook(dir, book, { only } = {}) {
+  return compareWords(sourceWords(dir, only), bookWords(book));
+}
+
+/* A fingerprint of the book's words, so a gate can tell the words are
+   still the ones that were checked against the source. */
+export function wordHash(book) {
+  return crypto.createHash("sha256").update(bookWords(book).join(" ")).digest("hex").slice(0, 16);
+}
+
+/* Import, check and stamp one book. The audit goes into the book's source
+   block; a book whose words differ from the source by more than a few is
+   refused rather than written. */
+export function importChecked(dir, opts = {}) {
+  const book = importBook(dir, opts);
+  const a = auditBook(dir, book, opts);
+  const limit = Math.max(3, Math.round(a.sourceWords * 0.0005));
+  book.source.check = { sourceWords: a.sourceWords, bookWords: a.bookWords, missingWords: a.missingWords, extraWords: a.extraWords, hash: wordHash(book) };
+  const ok = a.missingWords <= limit && a.extraWords <= limit && book.chapters.length > 0;
+  return { book, audit: a, ok, limit };
+}
+
+export function writeBook(book, outDir, { pretty = false } = {}) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const file = path.join(outDir, `${book.slug}.json`);
+  fs.writeFileSync(file, pretty ? JSON.stringify(book, null, 2) + "\n" : JSON.stringify(book) + "\n");
+  return file;
 }
 
 /* ── Command line ────────────────────────────────────────────────────── */
@@ -412,16 +594,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
   const slug = opt("--slug");
   const out = opt("--out") || "pilot/standard-ebooks";
+  const only = opt("--only");
+  const title = opt("--title");
   const dir = args[0];
   if (!dir || !fs.existsSync(path.join(dir, "src/epub/content.opf"))) {
-    console.error("Give the folder of a cloned Standard Ebooks repository: node scripts/import-standard-ebooks.mjs <dir> [--slug <slug>] [--out <dir>]");
+    console.error("Give the folder of a cloned Standard Ebooks repository: node scripts/import-standard-ebooks.mjs <dir> [--slug <slug>] [--only <file.xhtml[#id]>,...] [--title <title>] [--out <dir>]");
     process.exit(1);
   }
-  const book = importBook(dir, { slug });
-  fs.mkdirSync(out, { recursive: true });
-  const file = path.join(out, `${book.slug}.json`);
-  fs.writeFileSync(file, JSON.stringify(book, null, 2) + "\n");
+  const { book, audit, ok, limit } = importChecked(dir, { slug, only: only ? only.split(",") : undefined, title });
   const odd = new Set();
   for (const c of book.chapters) for (const p of c.paragraphs) for (const ch of p.text) if (ch.charCodeAt(0) > 126 && !/\p{L}/u.test(ch)) odd.add(ch);
-  console.log(`${file}: ${book.title}, ${book.author}; ${book.chapterCount} chapters, ${book.paragraphCount} paragraphs, ${book.charCount} characters${odd.size ? `; still untypeable: ${[...odd].join(" ")}` : ""}`);
+  console.log(`${book.slug}: ${book.title}, ${book.author}; ${book.chapterCount} chapters, ${book.paragraphCount} paragraphs; words ${audit.bookWords} of ${audit.sourceWords}, ${audit.missingWords} missing, ${audit.extraWords} extra${odd.size ? `; untypeable: ${[...odd].join(" ")}` : ""}`);
+  for (const r of audit.missing.slice(0, 5)) console.log(`  missing: ${r.slice(0, 120)}`);
+  for (const r of audit.extra.slice(0, 5)) console.log(`  extra:   ${r.slice(0, 120)}`);
+  if (!ok) { console.error(`  refused: more than ${limit} words differ from the source`); process.exit(2); }
+  console.log(`  wrote ${writeBook(book, out, { pretty: out.startsWith("pilot") })}`);
 }

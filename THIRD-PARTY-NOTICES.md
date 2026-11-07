@@ -34,7 +34,7 @@ with their licence text alongside, and the LGPL dependency is build-time only.
 
 ## Content
 
-- Books: Project Gutenberg plain text, US public domain. Gutenberg boilerplate is stripped before shipping (`scripts/ingest-books.mjs`).
+- Books: most are the editions of Standard Ebooks (https://standardebooks.org/), read from each book's public repository at https://github.com/standardebooks by `scripts/import-standard-ebooks.mjs`. The texts are believed to be in the US public domain, and Standard Ebooks dedicates its own work on them (markup, corrections, metadata) to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/; each repository's `LICENSE.md` and Uncopyright page). CC0 asks for no credit; each book's page credits the edition anyway, with its translators, and each book's JSON keeps the edition's address, repository, commit, sources and producers in its `source` block. Their production tools (https://github.com/standardebooks/tools) are GPLv3 and none of their code is used. The books Standard Ebooks does not have are Project Gutenberg plain text, US public domain, with the Gutenberg boilerplate stripped before shipping (`scripts/ingest-books.mjs`). Research and terms: `notes/standard-ebooks.md`.
 - Quotes, idioms, parables, poems: public domain, or marked as paraphrase where wording can't be verified. `scripts/remove-non-pd-poems.mjs` enforces the poem cutoff.
 - Word lists: the `en-*` frequency lists are derived from public n-gram counts; the code lists are original token lists.
 - The Scrabble list carries a trademark note on its page.

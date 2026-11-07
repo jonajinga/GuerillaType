@@ -358,6 +358,9 @@ export class Renderer {
     blocks.forEach((block, bi) => {
       const blockEl = isBlocks ? document.createElement("div") : this.inner;
       if (isBlocks) blockEl.className = "tt-paragraph";
+      /* A line of verse that runs on to another line of the same stanza
+         (target.joins, practice-boot.js withLineJoins) sits close to it. */
+      if (isBlocks && target.joins && target.joins[bi]) blockEl.classList.add("tt-paragraph--joined");
 
       const words = String(block).split(" ");
       words.forEach((w, wi) => {

@@ -28,10 +28,14 @@ eleventyComputed:
   <p class="book-header__byline">{{ book.author }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {# The book's length in characters is on the list of books. #}
   <p class="book-header__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs · <strong id="book-progress">0%</strong> typed</p>
-  {# Only a book imported from Standard Ebooks carries a source block
-     (scripts/import-standard-ebooks.mjs); none is live yet. #}
+  {# Where the text comes from. A book imported from Standard Ebooks carries
+     a source block (scripts/import-standard-ebooks.mjs): its translators,
+     the edition, and for a work taken out of one of their collections,
+     that collection's title. The rest are Project Gutenberg texts. #}
   {% if book.source and book.source.name == "Standard Ebooks" %}
-  <p class="book-header__meta book-header__credit">Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
+  <p class="book-header__meta book-header__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title }}{% endif %}, which its makers dedicate to the public domain.</p>
+  {% else %}
+  <p class="book-header__meta book-header__credit">Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.</p>
   {% endif %}
   <div class="book-header__actions">
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
@@ -56,7 +60,7 @@ eleventyComputed:
       <option value="{{ loop.index0 }}">{{ loop.index }}{% if ch.title %}. {{ ch.title }}{% endif %}</option>
       {% endfor %}
     </select>
-    {% set firstPages = ((book.chapters[0].paragraphs.length / 6) | round(0, "ceil")) or 1 %}
+    {% set firstPages = book | bookFirstPageCount %}
     <div class="book-reader__pager">
       <button type="button" class="btn btn--icon" id="book-prev-page" aria-label="Previous page" data-tip="Previous page" disabled>{% inlineSvg "chevron-left" %}</button>
       <span class="book-reader__page" id="book-page-label">Page 1 of {{ firstPages }}</span>
@@ -65,11 +69,11 @@ eleventyComputed:
   </nav>
 
   {# The first page is in the HTML, so it shows before any script runs
-     and search engines read it. The script paints the same six
-     paragraphs over it, with their buttons, so nothing moves. #}
+     and search engines read it. The script paints the same paragraphs
+     over it, with their buttons, so nothing moves. #}
   <article class="book-reader__page-content" id="book-page-content" aria-live="polite">
     <h2 class="book-reader__chapter-title">{{ book.chapters[0].title }}</h2>
-    {% for p in book.chapters[0].paragraphs.slice(0, 6) %}
+    {% for p in book | bookFirstPage %}
     <div class="book-reader__para-wrap">
       <p class="book-reader__para">{{ p.text | escape | replace("\n", "<br>") | safe }}</p>
     </div>
@@ -90,7 +94,7 @@ eleventyComputed:
 <script type="module">
   import { getActive, updateActive, markReset } from "/assets/js/profiles.js?v={{ cssVersion }}";
   import { confirmModal } from "/assets/js/util/modal.js?v={{ cssVersion }}";
-  import { bookStructureSig } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
+  import { bookStructureSig, pageOf } from "/assets/js/engine/book-structure.js?v={{ cssVersion }}";
   import { icon } from "/assets/js/util/icons.js?v={{ cssVersion }}";
 
   /* Render a public-domain book like TypeLit: chapter dropdown,
@@ -108,7 +112,6 @@ eleventyComputed:
   // bookStructureSig reads a chapter's title and paragraph count only.
   const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
   const slug = BOOK.slug;
-  const PARAS_PER_PAGE = 6;
 
   let fullChapters = null;
   let loading = null;
@@ -171,14 +174,20 @@ eleventyComputed:
   let chapterIx = 0;
   let pageIx = 0;
 
+  /* A chapter's pages are cut by length; the outline says where each
+     starts (engine/book-structure.js, pageStarts). */
   function pagesIn(ch) {
-    return Math.max(1, Math.ceil(ch.n / PARAS_PER_PAGE));
+    return Math.max(1, (ch.pages || [0]).length);
+  }
+  function pageRange(ch, pIx) {
+    const starts = ch.pages || [0];
+    return [starts[pIx] || 0, pIx + 1 < starts.length ? starts[pIx + 1] : ch.n];
   }
   /* The paragraphs of one page, or null while their text is not here. */
   function paragraphsForPage(chIx, pIx) {
     const ch = CHAPTERS[chIx];
     if (!ch) return [];
-    const from = pIx * PARAS_PER_PAGE, to = from + PARAS_PER_PAGE;
+    const [from, to] = pageRange(ch, pIx);
     if (fullChapters) return fullChapters[chIx].paragraphs.slice(from, to);
     if (chIx === 0 && (to <= BOOK.first.length || BOOK.first.length >= ch.n)) {
       return BOOK.first.slice(from, to).map((text, i) => ({ id: `p${from + i}`, text }));
@@ -366,7 +375,7 @@ eleventyComputed:
       for (let i = 0; i < CHAPTERS[c].n; i++) {
         if (!isTyped(c, `p${i}`)) {
           targetCh = c;
-          targetPage = Math.floor(i / PARAS_PER_PAGE);
+          targetPage = pageOf(CHAPTERS[c].pages || [0], i);
           found = true;
           break;
         }
