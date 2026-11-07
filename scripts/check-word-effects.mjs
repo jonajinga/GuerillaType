@@ -288,6 +288,10 @@ console.log("G. The setting");
   chk(await page.evaluate(async () => (await import("/assets/js/profiles.js")).newProfile().preferences.wordEffect === "keep"), "G. Keep by default");
   await page.goto(BASE + "/settings/#text-look");
   await page.waitForSelector("#pref-wordEffect");
+  /* Until the page has set itself up (its changed count is written),
+     as the other Settings readers wait: under load the select was there
+     before its handler, and the choice below went nowhere. */
+  await page.waitForFunction(() => { const c = document.getElementById("settings-changed-count"); return !!c && c.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
   const opts = await page.evaluate(() => [...document.querySelectorAll("#pref-wordEffect option")].map((o) => o.value));
   chk(JSON.stringify(opts) === JSON.stringify(EFFECTS), "G. Finished words offers the eight effects", opts.join(" "));
   const label = await page.evaluate(() => { const el = document.getElementById("pref-wordEffect"); return (el.labels[0] || {}).textContent; });

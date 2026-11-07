@@ -864,6 +864,9 @@ const onPress = (r) => { let b = ""; try { b = r.postData() || ""; } catch {} pr
 page.on("request", onPress);
 await page.click("#tt-share");
 await page.waitForTimeout(400);
+/* The copy can land after those 400 ms on a busy machine: wait up to
+   5 s more for the clipboard to change, still listening for requests. */
+for (let i = 0; i < 50 && (await page.evaluate(() => navigator.clipboard.readText())) === "__nothing__"; i++) await page.waitForTimeout(100);
 page.off("request", onPress);
 const pressed = await page.evaluate(() => navigator.clipboard.readText());
 /* This gate's server has no Functions, so no short link is made and
