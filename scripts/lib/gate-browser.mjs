@@ -17,10 +17,10 @@
  * context.route) turns this off for that page or context, and decides
  * about these hosts as it always did.
  *
- * What changes: nothing else. The HTTP cache stays on (see quietPage).
- * The two gates that test caching across a deploy, check-upgrade and
- * check-offline, still import Playwright directly and keep the real
- * network, so what they measure is exactly a visitor's browser.
+ * What changes: nothing else. The HTTP cache and the service worker work
+ * as in a visitor's browser (see quietPage), so check-upgrade and
+ * check-offline, which test caching across a deploy, use this too.
+ * check-look does not: it checks the optional fonts themselves.
  *
  * GT_GATE_THIRD_PARTY=live lets these hosts through again, for a run on
  * a machine whose network they answer.
