@@ -45,7 +45,7 @@
           (npm run command-line; needs _site served, an OG_SKIP=1 build is fine) */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;

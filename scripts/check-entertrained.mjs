@@ -40,7 +40,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-entertrained.mjs
           (npm run entertrained; Part A runs without BASE_URL) */
-import { chromium } from "playwright";
+import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
