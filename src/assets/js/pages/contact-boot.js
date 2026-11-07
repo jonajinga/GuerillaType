@@ -193,7 +193,7 @@ if (form) {
         ? "Sent. Thank you. If you allowed it, it will appear on the site once I have read it."
         : "Sent. Thank you. If you left an email, I will reply there.", "good");
     } catch {
-      say("It did not send. Check your connection and press Send again, or write to hello@guerillatype.com.", "bad");
+      say("It did not send. Check your connection and press Send again.", "bad");
     } finally {
       send.disabled = false;
     }
