@@ -47,6 +47,10 @@
      M. The preview follows the cursor, the typo display and the
         whitespace mark.
      N. A visit, a search and a trip through the list store nothing.
+     O. The page opens in parts: the theme cards are drawn only near the
+        screen, yet a search finds a theme by name before they are, a
+        link to the grid lands on it with its cards drawn, and drawing
+        them moves nothing.
 
    Usage: node scripts/check-settings-page.mjs                 (node half)
           BASE_URL=http://127.0.0.1:8765 npm run settings-page  (both) */
@@ -596,6 +600,69 @@ try {
     await p.waitForTimeout(300);
     const keys = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("tt:")));
     chk(keys.length === 0, "searching, filtering and moving through the list store nothing", keys.join(", "));
+    await ctx.close();
+  }
+
+  /* ── O. the page opens in parts ─────────────────────────────────── */
+  /* Since 2 November 2026 the theme grid's cards are drawn only when
+     their box nears the screen (content-visibility: auto), and the
+     page's script sets up in a few short tasks, the search and the
+     links last. Neither may cost a reader anything: a search and a link
+     reach what has not been drawn yet, and drawing it moves nothing. */
+  console.log("\nO. the page opens in parts");
+  {
+    const { ctx, p } = await open();
+    const drawn = () => p.evaluate(() => {
+      const box = document.querySelector("#theme-grid .theme-grid__scroll");
+      const card = box.querySelector(".theme-card");
+      return { cv: getComputedStyle(box).contentVisibility, drawn: card.checkVisibility({ contentVisibilityAuto: true }), h: box.getBoundingClientRect().height, below: box.getBoundingClientRect().top - innerHeight };
+    });
+    const far = await drawn();
+    chk(far.cv === "auto" && !far.drawn && far.below > 0, "far below the screen, the theme cards are in the page but not drawn", JSON.stringify(far));
+    await p.fill("#settings-search", "nord");
+    await p.waitForTimeout(600);
+    const found = await p.evaluate(() => ({
+      row: document.getElementById("settings-theme-row").getClientRects().length > 0,
+      mark: !!document.querySelector('#theme-grid .theme-card[data-theme-id="nord"] .theme-card__name mark.settings-mark'),
+      status: document.getElementById("settings-search-status").textContent,
+    }));
+    chk(found.row && found.mark && /match/.test(found.status), "a search for a theme's name finds the Theme setting and marks the name, before its card is drawn", JSON.stringify(found));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(100);
+    await p.evaluate(() => window.__shift = 0);
+    await p.evaluate(() => new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shift += e.value; }).observe({ type: "layout-shift" }));
+    await p.evaluate(() => document.getElementById("settings-theme-row").scrollIntoView({ block: "start" }));
+    await p.waitForTimeout(400);
+    const near = await drawn();
+    const moved = await p.evaluate(() => window.__shift);
+    chk(near.drawn && Math.abs(near.h - far.h) < 1 && moved < 0.001, "on screen the cards are drawn, and their box keeps its height, so nothing moves", JSON.stringify({ far: far.h, near: near.h, moved }));
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: DESK, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(`O link: ${String(e.message || e).slice(0, 160)}`));
+    await p.goto(B + "/settings/#settings-theme-row", { waitUntil: "load" });
+    await p.waitForFunction(() => (document.getElementById("settings-changed-count") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const row = document.getElementById("settings-theme-row");
+      const chosen = document.querySelector('#theme-grid .theme-card__pick[aria-pressed="true"]');
+      return {
+        focus: row.contains(document.activeElement) && document.activeElement.matches("[data-theme-filter]"),
+        top: row.getBoundingClientRect().top, header: document.querySelector(".site-header").getBoundingClientRect().bottom,
+        drawn: !!chosen && chosen.checkVisibility({ contentVisibilityAuto: true }), tab: !!chosen && chosen.tabIndex === 0,
+      };
+    });
+    chk(r.focus && r.top >= r.header && r.top < 200, "a link to the theme grid lands on it, clear of the header, with focus on its first control", JSON.stringify(r));
+    /* No shift is asked of this load: a link this far down the page
+       moves a little as the fonts arrive above it (0.036 on 2 November
+       2026, before and after the cards were drawn lazily). The cards
+       themselves move nothing; the block above checks that. */
+    chk(r.drawn && r.tab, "its cards are drawn there, and the theme in use is the Tab stop", JSON.stringify(r));
+    await p.focus("#theme-grid-search");
+    await p.keyboard.press("Tab");
+    chk(await p.evaluate(() => !!document.activeElement.closest(".theme-card") && document.activeElement.getAttribute("aria-pressed") === "true"), "Tab from its search reaches the card in use", await p.evaluate(() => document.activeElement.className));
     await ctx.close();
   }
 

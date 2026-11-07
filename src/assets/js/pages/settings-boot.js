@@ -2,8 +2,6 @@
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor } from "../profiles.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
-import { deleteAllSaved } from "../engine/custom-text.js";
-import { clear as clearReplays } from "../engine/replay-store.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
@@ -17,6 +15,14 @@ import { firstPaintLook } from "../util/text-look.js";
 import { writePreference, writeLiveSpeed, applyPreference } from "../util/pref-write.js";
 
 Analytics.settingsViewed({});
+
+/* The page opens in a few short tasks, not one long one, so a tap or a
+   key is never kept waiting behind the whole page's setup (Lighthouse's
+   Total Blocking Time; the owner's request of 2 November 2026). Each
+   part binds its controls before the next begins; the changed markers,
+   the search and links to a setting come last, once every control shows
+   the profile's values (settings-page.js). */
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function syncProfileSelect() {
   const sel = $("#profile-select");
@@ -190,6 +196,9 @@ setLiveWpm.addEventListener("change", () => {
   patchFirstTest();
 });
 bindSetting(setSmoothCaret, "smoothCaret");
+/* Here, in the first part, so the controls at the top of the page show
+   the profile's values as soon as anything does. */
+syncSettings();
 
 /* v2 preferences — same pattern as settings, but lives in
    profile.preferences instead of profile.settings. Mirrored to the
@@ -452,6 +461,7 @@ AUTO_ADVANCE_KEYS.forEach((k) => {
   if (wrap) wrap.addEventListener("click", () => setTimeout(save, 0));
 });
 syncAutoAdvance();
+await nextTask();
 
 /* The theme grid (settings-themes.js). Choosing a card saves it as the
    profile's theme and puts it on at once, so the page is the preview. */
@@ -734,6 +744,14 @@ $("#reset-model").addEventListener("click", async () => {
   resetAdaptiveModel();
   toast("Done. Practice will learn your weak keys again as you type.");
 });
+/* Deleting everything also empties the saved texts and the replays,
+   whose code is fetched while the page is idle rather than while it
+   opens, and is in hand before anything is deleted. */
+let wipeStores = null;
+const loadWipeStores = () => wipeStores || (wipeStores = Promise.all([import("../engine/custom-text.js"), import("../engine/replay-store.js")])
+  .catch((e) => { wipeStores = null; throw e; }));
+if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
+else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
 $("#reset-all").addEventListener("click", async () => {
   const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
   /* Signed in? Only builds with accounts carry the API tag, and only a
@@ -756,6 +774,7 @@ $("#reset-all").addEventListener("click", async () => {
     danger: true,
   });
   if (!ok) return;
+  const [{ deleteAllSaved }, { clear: clearReplays }] = await loadWipeStores();
   /* Sign out first, for real. Clearing the session cache alone left the
      session cookie valid on the server, so on a shared computer the
      next person to land on a sign-in return could find themselves
@@ -806,7 +825,7 @@ $("#reset-all").addEventListener("click", async () => {
 });
 
 syncProfileSelect();
-syncSettings();
+await nextTask();
 
 /* Search, the list of categories, changed markers and Reset, links to a
    setting, Start here and the preview (settings-page.js). Mounted now,
