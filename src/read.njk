@@ -7,11 +7,13 @@ pageSlug: read
 noindex: true
 eleventyExcludeFromCollections: true
 hideBreadcrumbs: true
+headScript: "partials/read/early.njk"
 ---
 {# The reader (the owner's request of 2 November 2026): one page for
    every kind of text in the library, opened from the text's own page
    with its kind and id in the address (/read/?poem=<id>,
-   /read/?book=<slug>&ch=2). Kept out of the sitemap and the search
+   /read/?book=<slug>&ch=2, with &p=5&view=paragraph for one paragraph
+   alone). Kept out of the sitemap and the search
    engines: the text's own page is the one to find, and this one draws
    nothing without its address.
 

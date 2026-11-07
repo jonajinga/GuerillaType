@@ -27,14 +27,16 @@
         typed mark, no XP, no achievement. The item's page and its list
         show the read mark and not the typed one, the eraser takes it
         off, and Clear all marks says it clears read marks and does.
-     F. "Type from here" opens the practice page typing from that
-        paragraph (a poem's stanza, a book's paragraph on a later page),
-        drawn so before the page's script and typed so by it.
+     F. No "Type from here" beside the paragraphs (the owner's request
+        of 7 November 2026): one Type this poem (book...) at the top,
+        which types from the paragraph being read (a poem's stanza, a
+        book's paragraph on a later page), drawn so before the page's
+        script and typed so by it.
      G. Read on the practice page: before a run it shows the text from
         the cursor, with that word marked, and switching back types from
         the very spot; after a run ended early it opens where the run
-        stopped and switching back types from there; Type from here in
-        it starts from another stanza.
+        stopped and switching back types from there; a stanza read alone
+        there, then Type this poem, types from that stanza.
      H. While a run is going Read is unavailable (aria-disabled) and
         pressing it leaves the run alone.
      I. Nothing moves: the button is there from the first paint, the
@@ -48,6 +50,16 @@
         width, and the bar's buttons fit, during a run too.
      L. The text size control, kept and restored; the print stylesheet
         shows only the text.
+     M. One paragraph alone: chosen by a click or Enter, with Previous
+        and Next paragraph, the arrow keys, J and K, on into the chapters
+        either side; Whole chapter back at that paragraph; the address,
+        the place and the read mark follow; told to a screen reader;
+        printed alone; fits 320 px.
+     N. Zen reading: its button and Z hide everything of the site but
+        the text, keep the theme, the size and the background picture,
+        say so to a screen reader, and Escape or the corner control
+        leaves; kept on this device and drawn so from the first paint,
+        without a layout shift; on the practice page too.
 
    Usage: node scripts/check-read-mode.mjs            (A and B)
           BASE_URL=http://127.0.0.1:8775 node scripts/check-read-mode.mjs */
@@ -255,6 +267,8 @@ for (const [kind, id, dir] of ITEMS) {
   chk(h1.n === 1 && (titled ? h1.text === item.title && !h1.sr : h1.sr && h1.text.length > 3), `${kind}: one h1, ${titled ? "its title" : "for a screen reader"}`, JSON.stringify(h1));
   if (kind === "poem") chk((await p.$$eval(".reader__stanza", (e) => e.length)) === item.text.split(/\n[ \t]*\n+/).filter((s) => s.trim()).length, "poem: one block per stanza");
   chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === dir + id + "/", `${kind}: the way back goes to its page`);
+  const typeBtn = await p.evaluate(() => ({ from: document.querySelectorAll(".reader__from").length, said: /Type from here/.test(document.querySelector(".reader").textContent), type: (document.querySelector(".reader__tools .reader__type") || {}).textContent }));
+  chk(typeBtn.from === 0 && !typeBtn.said && typeBtn.type === `Type this ${kind}`, `${kind}: no Type from here anywhere; Type this ${kind} at the top`, JSON.stringify(typeBtn));
 }
 const slug = "alice-in-wonderland";
 const bindex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
@@ -342,11 +356,16 @@ await p.waitForFunction((s) => !!document.querySelector(`#library-found .library
 chk(await p.evaluate((s) => !!document.querySelector(`.library-row__progress[data-slug="${s}"] .library-row__read[aria-label=Read]`), slug), "the library list shows the book's read mark");
 
 /* ---------------------------------------------------------------- F */
-console.log("\nF. Type from here types from that paragraph");
+console.log("\nF. Type this poem (book) types from the paragraph being read");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-const stanza2 = await p.evaluate(() => { const a = document.querySelectorAll(".reader__from")[1]; return { href: a.getAttribute("href"), name: a.textContent.trim(), line: document.querySelectorAll(".reader__para")[1].querySelector(".reader__line").textContent }; });
-chk(/at=\d+/.test(stanza2.href) && stanza2.name === "Type from here: stanza 2", "the second stanza's link names it, and carries the spot", JSON.stringify(stanza2));
+await p.evaluate(() => scrollTo(0, 0));
+const top0 = await p.evaluate(() => document.querySelector(".reader__type").getAttribute("href"));
+chk(!/[?&]at=/.test(top0) && /pid=/.test(top0), "at the top, Type this poem types it from the start", top0);
+await p.click('.reader__para[data-para="1"]');
+await p.waitForFunction(() => document.querySelector(".reader").dataset.view === "paragraph", null, { timeout: 5000 }).catch(() => {});
+const stanza2 = await p.evaluate(() => { const a = document.querySelector(".reader__type"); return { href: a.getAttribute("href"), name: a.getAttribute("aria-label"), line: document.querySelectorAll(".reader__para")[1].querySelector(".reader__line").textContent }; });
+chk(/at=\d+/.test(stanza2.href) && stanza2.name === "Type this poem, from stanza 2", "the second stanza read alone: Type this poem carries its spot, and says so", JSON.stringify(stanza2));
 await p.goto(B + stanza2.href, { waitUntil: "domcontentloaded" });
 const early = await p.waitForFunction(() => { const c = document.querySelectorAll("#tt-text .tt-char"); return c.length ? [...c].slice(0, 20).map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("") : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
 await ready();
@@ -359,15 +378,15 @@ await p.evaluate(() => window.ttRestart());
 await p.waitForFunction((n) => window.__tt && window.__tt.target && window.__tt.target.length > n, tg.length, { timeout: 10000 }).catch(() => {});
 await ready();
 chk((await target()).length > tg.length, "Restart types it from the top");
-/* A book: the second paragraph of page 2 (pages are cut by length,
-   engine/book-structure.js pageStarts). */
+/* A book: the second paragraph of page 2, read alone from the address
+   (pages are cut by length, engine/book-structure.js pageStarts). */
 const aliceIndex = JSON.parse(readFileSync(resolve(`_site/data/books/${slug}/index.json`), "utf8"));
 const second = aliceIndex.chapters[0].pages[1] + 1;
-await p.goto(B + `/read/?book=${slug}&ch=0&p=0`, { waitUntil: "load" });
-await p.waitForSelector(".reader__para", { timeout: 10000 });
-const p7 = await p.evaluate((k) => ({ href: document.querySelectorAll(".reader__from")[k].getAttribute("href"), text: document.querySelectorAll(".reader__p")[k].textContent }), second);
+await p.goto(B + `/read/?book=${slug}&ch=0&p=${second}&view=paragraph`, { waitUntil: "load" });
+await p.waitForFunction(() => document.querySelector(".reader") && document.querySelector(".reader").dataset.view === "paragraph" && document.querySelector(".reader__para.is-current"), null, { timeout: 10000 }).catch(() => {});
+const p7 = await p.evaluate(() => ({ href: document.querySelector(".reader__type").getAttribute("href"), label: document.querySelector(".reader__type").textContent, text: document.querySelector(".reader__para.is-current .reader__p").textContent }));
 const u7 = new URL(B + p7.href);
-chk(u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "a book's second paragraph of page 2 types from page 2, part way in", p7.href);
+chk(p7.label === "Type this book" && u7.searchParams.get("page") === "1" && Number(u7.searchParams.get("at")) > 0, "Type this book, on the second paragraph of page 2 alone, types from page 2, part way in", p7.href);
 await p.goto(B + p7.href, { waitUntil: "load" });
 await ready();
 tg = await target();
@@ -415,14 +434,18 @@ chk(full.slice(o).startsWith(hereText) && hereText.length > 0, "after a run ende
 await p.click("#tt-read-btn");
 await p.waitForTimeout(300);
 chk(await target() === full.slice(o) && (await p.evaluate(() => document.getElementById("tt-stage").dataset.state)) === "ready", "and pressed again, the next run types from that very spot", JSON.stringify((await target()).slice(0, 20)));
-/* Type from here inside the practice page's reader. */
+/* The third stanza read alone in the practice page's reader, then Type
+   this poem. */
 await p.click("#tt-read-btn");
 await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
 const third = await p.evaluate(() => document.querySelectorAll("#tt-read .reader__para")[2].querySelector(".reader__line").textContent);
-await p.evaluate(() => document.querySelectorAll("#tt-read .reader__from")[2].click());
+chk(await p.evaluate(() => !document.querySelector("#tt-read .reader__from") && !/Type from here/.test(document.getElementById("tt-read").textContent)), "no Type from here in Read on the practice page either");
+await p.click('#tt-read .reader__para[data-para="2"]');
+await p.waitForFunction(() => document.querySelector("#tt-read .reader").dataset.view === "paragraph", null, { timeout: 5000 }).catch(() => {});
+await p.click("#tt-read .reader__type");
 await p.waitForFunction((t) => window.__tt && window.__tt.target && String(window.__tt.target).startsWith(t), third.trimStart().slice(0, 20), { timeout: 10000 }).catch(() => {});
 st = await p.evaluate(() => ({ reading: document.querySelector(".practice-page").hasAttribute("data-reading"), pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed") }));
-chk(String(await target()).startsWith(third.trimStart()) && !st.reading && st.pressed === "false", "Type from here on the third stanza: the reader closes and the test types from there", JSON.stringify(st));
+chk(String(await target()).startsWith(third.trimStart()) && !st.reading && st.pressed === "false", "the third stanza alone, then Type this poem: the reader closes and the test types from there", JSON.stringify(st));
 
 /* ---------------------------------------------------------------- H */
 console.log("\nH. while a run is going, Read waits");
@@ -495,8 +518,9 @@ await p.keyboard.press("Enter");
 await p.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
 const kb = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), focus: document.activeElement && document.activeElement.className, region: document.getElementById("tt-read").getAttribute("aria-label") }));
 chk(kb.pressed === "true" && /reader__para/.test(kb.focus) && !!kb.region, "Enter presses it; focus goes to the paragraph with the cursor, in a named region", JSON.stringify(kb));
-await p.keyboard.press("Tab");
-chk(await p.evaluate(() => document.activeElement && /^Type from here/.test(document.activeElement.textContent)), "Tab from there reaches the next Type from here");
+await p.keyboard.press("ArrowDown");
+const down = await p.evaluate(() => ({ para: document.activeElement && document.activeElement.dataset.para, tab: [...document.querySelectorAll("#tt-read .reader__para")].filter((e) => e.tabIndex === 0).length, desc: document.activeElement && (document.getElementById(document.activeElement.getAttribute("aria-describedby")) || {}).textContent }));
+chk(down.para === "1" && down.tab === 1 && /Press Enter to read this stanza alone/.test(down.desc || ""), "the down arrow moves to the next stanza; one stanza is in the Tab order; each says what Enter does", JSON.stringify(down));
 await p.keyboard.press("Escape");
 await p.waitForTimeout(200);
 const esc = await p.evaluate(() => ({ pressed: document.getElementById("tt-read-btn").getAttribute("aria-pressed"), focus: document.activeElement && document.activeElement.id, state: document.getElementById("tt-stage").dataset.state }));
@@ -510,7 +534,7 @@ await p.click("#tt-read-btn");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
-chk(same(names, ["Smaller text", "Larger text", "Print"]), "the reader's tools are named", JSON.stringify(names));
+chk(same(names, ["Smaller text", "Larger text", "Print", "Zen"]), "the reader's tools are named", JSON.stringify(names));
 
 /* ---------------------------------------------------------------- K */
 console.log("\nK. at 320 px");
@@ -568,9 +592,180 @@ const lineChars = await p.evaluate(() => {
 chk(lineChars >= 55 && lineChars <= 80, "the column holds about 60 to 75 characters", String(lineChars));
 await p.click('[data-step="-1"]');
 await p.emulateMedia({ media: "print" });
-const pr = await p.evaluate(() => ({ tools: getComputedStyle(document.querySelector(".reader__tools")).display, header: getComputedStyle(document.querySelector(".site-header")).display, from: getComputedStyle(document.querySelector(".reader__from")).display, text: getComputedStyle(document.querySelector(".reader__text")).display }));
-chk(pr.tools === "none" && pr.header === "none" && pr.from === "none" && pr.text !== "none", "printed: only the text", JSON.stringify(pr));
+const pr = await p.evaluate(() => ({ tools: getComputedStyle(document.querySelector(".reader__tools")).display, header: getComputedStyle(document.querySelector(".site-header")).display, type: document.querySelector(".reader__type").getClientRects().length ? "shown" : "none", text: getComputedStyle(document.querySelector(".reader__text")).display }));
+chk(pr.tools === "none" && pr.header === "none" && pr.type === "none" && pr.text !== "none", "printed: only the text", JSON.stringify(pr));
 await p.emulateMedia({ media: "screen" });
+
+/* ---------------------------------------------------------------- M */
+console.log("\nM. one paragraph alone");
+{
+  const view = () => p.evaluate(() => {
+    const r = document.querySelector(".reader");
+    const shown = [...document.querySelectorAll(".reader__para")].filter((e) => getComputedStyle(e).display !== "none");
+    return { view: r.dataset.view, shown: shown.length, para: shown.length === 1 ? shown[0].dataset.para : null, count: (document.querySelector(".reader__single-count") || {}).textContent, said: (document.querySelector('.reader > [role="status"]') || {}).textContent, ch: (document.querySelector(".reader__chapter") || {}).textContent, url: location.search };
+  });
+  const settle = () => p.waitForTimeout(250);
+  await p.goto(B + `/read/?book=${slug}&ch=0&p=0`, { waitUntil: "load" });
+  await p.waitForSelector(".reader__para", { timeout: 10000 });
+  await p.click('.reader__para[data-para="2"]');
+  await settle();
+  let v = await view();
+  chk(v.view === "paragraph" && v.shown === 1 && v.para === "2" && v.count === `Paragraph 3 of ${bindex.chapters[0].n}, chapter 1` && v.said === v.count, "a click on the third paragraph shows it alone, and says which, of how many", JSON.stringify(v));
+  await p.keyboard.press("ArrowRight"); await settle();
+  await p.keyboard.press("j"); await settle();
+  v = await view();
+  chk(v.para === "4" && v.count === `Paragraph 5 of ${bindex.chapters[0].n}, chapter 1`, "the right arrow and J go on, a paragraph at a time", JSON.stringify(v));
+  await p.keyboard.press("k"); await settle();
+  await p.keyboard.press("ArrowLeft"); await settle();
+  v = await view();
+  chk(v.para === "2", "K and the left arrow go back", JSON.stringify(v));
+  await p.click(".reader__single-next"); await settle();
+  chk((await view()).para === "3", "so does Next paragraph");
+  await p.waitForTimeout(900);
+  v = await view();
+  const rp = (await reading())[`book:${slug}`] || {};
+  chk(/[?&]p=3\b/.test(v.url) && /view=paragraph/.test(v.url) && rp.ch === 0 && rp.para === 3, "the address and the read place follow the paragraph", JSON.stringify({ url: v.url, rp }));
+  await p.reload({ waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector(".reader") && document.querySelector(".reader").dataset.view === "paragraph" && document.querySelector(".reader__para.is-current"), null, { timeout: 10000 }).catch(() => {});
+  v = await view();
+  chk(v.view === "paragraph" && v.para === "3", "reloaded, the same paragraph alone", JSON.stringify(v));
+  /* On into the next chapter, and back. */
+  await p.goto(B + `/read/?book=${slug}&ch=0&p=${bindex.chapters[0].n - 1}&view=paragraph`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  await p.click(".reader__single-next");
+  await p.waitForFunction((t) => document.querySelector(".reader__chapter").textContent === t && document.querySelector(".reader__para.is-current"), bindex.chapters[1].title, { timeout: 10000 }).catch(() => {});
+  v = await view();
+  chk(v.ch === bindex.chapters[1].title && v.para === "0" && v.count === `Paragraph 1 of ${bindex.chapters[1].n}, chapter 2`, "Next paragraph after a chapter's last goes on to the next chapter's first", JSON.stringify(v));
+  await p.keyboard.press("ArrowLeft");
+  await p.waitForFunction((t) => document.querySelector(".reader__chapter").textContent === t && document.querySelector(".reader__para.is-current"), bindex.chapters[0].title, { timeout: 10000 }).catch(() => {});
+  v = await view();
+  chk(v.ch === bindex.chapters[0].title && v.para === String(bindex.chapters[0].n - 1), "and back, to the last paragraph of the chapter before", JSON.stringify(v));
+  await p.goto(B + `/read/?book=${slug}&ch=0&p=0&view=paragraph`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  chk(await p.evaluate(() => document.querySelector(".reader__single-prev").disabled && !document.querySelector(".reader__single-next").disabled), "at the book's first paragraph there is nothing before");
+  /* Whole chapter, at that paragraph. */
+  await p.goto(B + `/read/?book=${slug}&ch=0&p=20&view=paragraph`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  await p.click(".reader__single-all");
+  await settle();
+  const all = await p.evaluate(() => { const el = document.querySelector('.reader__para[data-para="20"]'); const r = el.getBoundingClientRect(); const hb = document.querySelector(".site-header").getBoundingClientRect().bottom; return { view: document.querySelector(".reader").dataset.view, shown: [...document.querySelectorAll(".reader__para")].filter((e) => getComputedStyle(e).display !== "none").length, top: Math.round(r.top - hb), focus: document.activeElement === el, tab: el.tabIndex }; });
+  chk(all.view === "chapter" && all.shown === bindex.chapters[0].n && all.top >= -2 && all.top < 80 && all.focus && all.tab === 0, "Whole chapter: the chapter again, that paragraph at the top, with focus", JSON.stringify(all));
+  await p.waitForTimeout(900);
+  chk(!/view=paragraph/.test(await p.evaluate(() => location.search)), "and the address says so");
+  /* Enter on a paragraph with focus. */
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await settle();
+  v = await view();
+  chk(v.view === "paragraph" && v.para === "21" && await p.evaluate(() => document.activeElement && document.activeElement.classList.contains("is-current")), "with the keyboard: the down arrow to the next paragraph, Enter reads it alone, focus on it", JSON.stringify(v));
+  /* Printed: the one paragraph, no controls. */
+  await p.emulateMedia({ media: "print" });
+  const pr = await p.evaluate(() => ({ shown: [...document.querySelectorAll(".reader__para")].filter((e) => getComputedStyle(e).display !== "none").length, nav: getComputedStyle(document.querySelector(".reader__single")).display }));
+  await p.emulateMedia({ media: "screen" });
+  chk(pr.shown === 1 && pr.nav === "none", "printed, one paragraph alone shows alone", JSON.stringify(pr));
+  /* A poem read a stanza at a time is read at its last stanza only. */
+  await p.evaluate(async (id) => { const r = await import("/assets/js/engine/reading.js"); r.clearRead("poem", id); }, longPoem.id);
+  await p.goto(B + `/read/?poem=${longPoem.id}&p=0&view=paragraph`, { waitUntil: "load" });
+  await p.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  await p.waitForTimeout(1500);
+  chk(!((await reading())[`poem:${longPoem.id}`] || {}).done, "a poem's first stanza alone, its end on the screen: not read yet");
+  const nStanzas = await p.evaluate(() => document.querySelectorAll(".reader__para").length);
+  for (let i = 1; i < nStanzas; i++) { await p.keyboard.press("ArrowRight"); await p.waitForTimeout(60); }
+  await p.waitForTimeout(1600);
+  chk(!!((await reading())[`poem:${longPoem.id}`] || {}).done, "its last stanza alone for a second: read", JSON.stringify((await reading())[`poem:${longPoem.id}`]));
+  /* 320 px. */
+  const q = await newPage({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  await q.goto(B + `/read/?book=${slug}&ch=0&p=5&view=paragraph`, { waitUntil: "load" });
+  await q.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, nav: [...document.querySelectorAll(".reader__single button, .reader__tools .reader__type")].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= 320; }) }));
+  chk(w.sw <= 320 && w.nav, "at 320 px, one paragraph alone fits, its controls and Type this book too", JSON.stringify(w));
+  await q.context().close();
+}
+
+/* ---------------------------------------------------------------- N */
+console.log("\nN. zen reading");
+{
+  const q = await newPage();
+  const qerrs = [];
+  q.on("pageerror", (e) => qerrs.push(String(e).slice(0, 200)));
+  await q.goto(B + "/about/", { waitUntil: "load" });
+  await q.evaluate(async () => { localStorage.setItem("tt:theme", "dark"); const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.background = "twilight"; p.preferences.readerSize = 4; return p; }); });
+  await q.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
+  await q.waitForSelector(".reader__para", { timeout: 10000 });
+  const chrome = () => q.evaluate(() => {
+    const d = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).display : "absent"; };
+    return { zen: document.documentElement.hasAttribute("data-zen"), header: d(".site-header"), footer: d(".site-footer"), tabs: d(".tab-bar"), back: d(".reader-page__back"), tools: d(".reader__tools"), text: d(".reader__text"), exit: d(".reader__zen-exit"), theme: document.documentElement.dataset.theme, size: document.querySelector(".reader").dataset.size, backdrop: document.documentElement.hasAttribute("data-backdrop"), said: (document.querySelector('.reader > [role="status"]') || {}).textContent, stored: localStorage.getItem("tt:reader-zen"), focus: document.activeElement && (document.activeElement.className || document.activeElement.tagName), main: !!document.querySelector("main") };
+  });
+  let z = await chrome();
+  chk(!z.zen && z.header !== "none" && z.exit === "none", "out of zen reading, the site is all there", JSON.stringify(z));
+  await q.click(".reader__zen");
+  await q.waitForTimeout(300);
+  z = await chrome();
+  chk(z.zen && z.header === "none" && z.footer === "none" && z.tabs === "none" && z.back === "none" && z.tools === "none" && z.text !== "none" && z.main,
+    "Zen reading: the header, the menus, the bottom bar, the footer and the tools go; the text and the main landmark stay", JSON.stringify(z));
+  chk(z.theme === "dark" && z.size === "4" && z.backdrop, "the theme, the text size and the background picture stay", JSON.stringify(z));
+  chk(/Zen: only the text shows/.test(z.said || "") && z.stored === "1" && /reader__zen-exit/.test(z.focus || ""), "a screen reader is told; it is kept on this device; focus goes to the way out", JSON.stringify(z));
+  const fsOn = await q.evaluate(() => !!document.fullscreenElement || !document.documentElement.requestFullscreen);
+  chk(fsOn, "the browser is asked for its full screen (or has none to give)");
+  const exitShown = await q.evaluate(() => { const e = document.querySelector(".reader__zen-exit"); const r = e.getBoundingClientRect(); return { op: getComputedStyle(e).opacity, w: r.width, inView: r.top >= 0 && r.right <= innerWidth }; });
+  chk(exitShown.op === "1" && exitShown.w > 40 && exitShown.inView, "the way out shows while it has focus", JSON.stringify(exitShown));
+  await q.keyboard.press("Escape");
+  await q.waitForTimeout(300);
+  z = await chrome();
+  chk(!z.zen && z.header !== "none" && z.tools !== "none" && z.stored === "0" && /reader__zen/.test(z.focus || "") && /Zen is off/.test(z.said || ""), "Escape leaves it: the site back, focus on its button, and it is said", JSON.stringify(z));
+  chk(await q.evaluate(() => !document.fullscreenElement), "and the browser's full screen goes with it");
+  await q.mouse.click(5, 300);
+  await q.keyboard.press("z");
+  await q.waitForTimeout(300);
+  chk((await chrome()).zen, "Z enters it");
+  await q.mouse.move(400, 400); await q.mouse.move(420, 410);
+  await q.waitForTimeout(100);
+  chk(await q.evaluate(() => getComputedStyle(document.querySelector(".reader__zen-exit")).opacity === "1"), "the way out shows when the pointer moves");
+  /* Kept on this device, and drawn so from the first paint. */
+  await q.addInitScript(() => { window.__ls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} });
+  await q.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "domcontentloaded" });
+  const atParse = await q.evaluate(() => ({ zen: document.documentElement.hasAttribute("data-zen"), header: getComputedStyle(document.querySelector(".site-header")).display }));
+  await q.waitForSelector(".reader__para", { timeout: 10000 });
+  await q.waitForTimeout(800);
+  const ls = await q.evaluate(() => window.__ls);
+  chk(atParse.zen && atParse.header === "none" && ls < 0.01, "reloaded: still zen reading, set before the page is drawn, with no layout shift", JSON.stringify({ atParse, ls }));
+  await q.click(".reader__zen-exit");
+  await q.waitForTimeout(200);
+  chk(!(await chrome()).zen, "the corner control leaves it");
+  /* One-key shortcuts off: Z does nothing. */
+  await q.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.singleKeyShortcutsOff = true; return p; }); });
+  await q.mouse.click(5, 300);
+  await q.keyboard.press("z");
+  await q.waitForTimeout(200);
+  chk(!(await chrome()).zen, "with the one-key shortcuts off in Settings, Z does nothing");
+  await q.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.singleKeyShortcutsOff = false; return p; }); });
+  /* The shortcuts list names the reader's keys. */
+  await q.mouse.click(5, 300);
+  await q.keyboard.press("?");
+  await q.waitForSelector("#shortcuts-overlay[open]", { timeout: 5000 }).catch(() => {});
+  const listed = await q.evaluate(() => (document.getElementById("shortcuts-overlay") || {}).textContent || "");
+  chk(/Reading/.test(listed) && /Zen:/.test(listed) && /next paragraph/.test(listed), "the list ? opens has the reader's keys, under Reading", listed.replace(/\s+/g, " ").slice(0, 120));
+  await q.keyboard.press("Escape");
+  /* On the practice page: Read, then Z; Escape leaves zen reading first,
+     and then the reader. */
+  await q.goto(B + pUrl, { waitUntil: "load" });
+  await ready(q);
+  await q.click("#tt-read-btn");
+  await q.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+  await q.keyboard.press("z");
+  await q.waitForTimeout(300);
+  const pz = await q.evaluate(() => ({ zen: document.documentElement.hasAttribute("data-zen"), bar: getComputedStyle(document.getElementById("tt-bar")).display, head: (() => { const h = document.querySelector(".tt-head"); return h ? getComputedStyle(h).display : "none"; })(), text: getComputedStyle(document.querySelector("#tt-read .reader__text")).display }));
+  chk(pz.zen && pz.bar === "none" && pz.head === "none" && pz.text !== "none", "on the practice page, zen reading leaves only the text too", JSON.stringify(pz));
+  await q.keyboard.press("Escape");
+  await q.waitForTimeout(250);
+  const p1 = await q.evaluate(() => ({ zen: document.documentElement.hasAttribute("data-zen"), reading: document.querySelector(".practice-page").hasAttribute("data-reading") }));
+  await q.keyboard.press("Escape");
+  await q.waitForTimeout(250);
+  const p2 = await q.evaluate(() => ({ zen: document.documentElement.hasAttribute("data-zen"), reading: document.querySelector(".practice-page").hasAttribute("data-reading") }));
+  chk(!p1.zen && p1.reading && !p2.reading, "Escape leaves zen reading first, then the reader", JSON.stringify([p1, p2]));
+  chk(qerrs.length === 0, "no page errors in zen reading", qerrs.slice(0, 2).join(" | "));
+  await q.context().close();
+}
 
 chk(errs.length === 0, "no page errors", errs.slice(0, 3).join(" | "));
 await browser.close();

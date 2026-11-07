@@ -304,13 +304,16 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 Every book, quote, idiom, parable and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
 
-- **Type from here**, beside each paragraph (each stanza of a poem), opens the practice page typing from that paragraph to the end. Restart there begins the text from the top.
+- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), the text size, Print and **Zen**.
+- **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
-- The two letter buttons make the text smaller or larger, and the printer prints the text alone. The size is kept on this device.
-- The reader keeps your place: the paragraph at the top of the window, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it.
+- Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one; **Whole chapter** goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
+- **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the button that shows in the corner when you move the pointer, tap or press `Tab`, leaves it. It is kept on this device until you leave it.
+- The two letter buttons make the text smaller or larger, and the printer prints the text as you see it: the chapter, or the one paragraph. The size is kept on this device.
+- The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
 - A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
 
-On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type from here starts from another paragraph. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
+On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
 
 ## Tags, presets and favorites
 

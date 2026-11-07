@@ -4,7 +4,7 @@
    A text to read is a list of paragraphs, each made of parts: one part
    for a paragraph of prose, one per line for a stanza of a poem. Every
    part carries `start`, where it begins in the target the practice page
-   types (engine/piece-target.js), so "Type from here" can name the very
+   types (engine/piece-target.js), so Type this book can name the very
    character to start from, and the practice page's Read can find the
    paragraph the cursor is in. The offsets go through the same cut the
    resume spot uses (engine/resume-spot.js, sliceTarget), so the two
@@ -143,7 +143,7 @@ function next(paras, i, j) {
   return { para: i, part: j, char: paras[i].parts[j].text.length };
 }
 
-/* The practice page's address for "Type from here". `at` is left out
+/* The practice page's address for Type this book, from a paragraph. `at` is left out
    at the very start, where it means nothing. */
 export function practiceHref(kind, id, at, extra = {}) {
   const q = new URLSearchParams();

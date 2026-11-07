@@ -46,7 +46,7 @@
     <button type="button" class="btn btn--primary" id="book-resume">Continue typing</button>
     {# The reader (/read/, src/read.njk): the book a chapter at a time,
        opened where it was left. A story opens there the same way. #}
-    <a class="btn btn--icon" id="book-read-link" href="/read/?book={{ book.slug }}" aria-label="Read" data-tip="Read it in the reader, {% if book.kind == "story" %}a part at a time{% else %}a chapter at a time{% endif %}, and type from any paragraph">{% inlineSvg "book-open-text" %}</a>
+    <a class="btn btn--icon" id="book-read-link" href="/read/?book={{ book.slug }}" aria-label="Read" data-tip="Read it in the reader, {% if book.kind == "story" %}a part{% else %}a chapter{% endif %} or a paragraph at a time">{% inlineSvg "book-open-text" %}</a>
     {# Wired by src/assets/js/share/share.js, which binds every
        button[data-share] on every page. Data only here. #}
     <button type="button" class="btn btn--icon" aria-label="Share" data-tip="Share this {% if book.kind == "story" %}story{% else %}book{% endif %}"

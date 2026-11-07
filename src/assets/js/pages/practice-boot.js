@@ -971,7 +971,7 @@ function withLineJoins(target, joins) {
   Object.defineProperty(target, "joins", { value: cut, enumerable: false });
   return target;
 }
-/* Type from here (the reader, src/read.njk, and Read on this page; the
+/* Type this book (the reader, src/read.njk, and Read on this page; the
    owner's request of 2 November 2026): a spot a person chose, used once
    by the text whose key it names, ahead of any saved spot, and saved as
    that text's spot. From the address (&at=) for the text the address
@@ -5447,8 +5447,8 @@ window.addEventListener("gt:panel-close", (e) => {
    A library text (a quote, idiom, poem, parable or book page) can be
    read in place of being typed: Read in the test bar, a toggle button
    (aria-pressed), shows the text from where the cursor is, and pressing
-   it again types from there. "Type from here" on any paragraph types
-   from that one. reader/practice-read.js draws the reader; it loads on
+   it again types from there. Type this book (or poem, parable and so on)
+   in it types from the paragraph being read. reader/practice-read.js draws the reader; it loads on
    the first press, so a run never waits for it.
 
    Read is off while a run is going, paused or not: a run measures the
