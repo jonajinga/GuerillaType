@@ -60,8 +60,19 @@
 .mode-bar__mods-count:empty{display:none}
 .mode-bar__mods-count{font-variant-numeric:tabular-nums}
 .test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0;border-left:0}
-.test-bar__modes .mode-bar__mods{min-width:28px;padding:0 .3rem}
+/* In the bar the number sits on the wand's corner and takes no room. */
+.test-bar__modes .mode-bar__mods{position:relative;min-width:28px;padding:0 .3rem}
+.test-bar__modes .mode-bar__mods-count{position:absolute;top:1px;right:0;font-size:10px;line-height:1;font-weight:var(--fw-semibold)}
 .test-bar__modes .mode-bar__mods-word{display:none}
+/* The room the wand takes: the bar's choices and groups sit a pixel or
+   two closer than test-bar.css sets them, so the whole test, rules and
+   wand included, stays on one line from 1024 px (check-mode-bar P,
+   check-modifiers P). Same selectors, later in the bundle. */
+.test-bar__modes .mode-bar__opt{padding:0 .34rem}
+.test-bar__modes .mode-bar > * + *{margin-left:4px;padding-left:4px}
+.test-bar__modes .mode-bar > .mode-bar__group--rules,
+.test-bar__modes .mode-bar > .mode-bar__group--mods{margin-left:2px;padding-left:0}
+.test-bar__modes .mode-bar__mods{padding:0 .3rem}
 .mode-sheet .mode-bar__mods-count{display:none}
 .mode-sheet .mode-bar__group--mods{display:flex;flex-direction:column;align-items:stretch}
 .mode-sheet .mode-bar__mods{justify-content:flex-start;padding:0 var(--space-3)}
