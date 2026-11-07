@@ -272,6 +272,10 @@ export const RANKED_ENGINE = Object.freeze({
   forgiveErrors: RANKED_PREFS.forgiveErrors,
   ignoreCapitalization: RANKED_PREFS.ignoreCapitalization,
   skipPunctuation: RANKED_PREFS.skipPunctuation,
+  /* The input extras (plans/parity.md, section 6): off, so a ranked
+     run judges every key the same way for everyone. */
+  oppositeShift: false,
+  deleteOnError: "off",
   splitAt: 0,
   canFail: false,
 });

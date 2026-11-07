@@ -15,13 +15,30 @@ import { firstPaintLive } from "./number-look.js";
 
 const EFFECTS = ["fade", "glow"];
 
+/* Highlight (Settings > How the text looks): the current word, and
+   up to three words after it (plans/parity.md, section 12). The setting
+   was a switch for the current word; a profile's true reads as
+   "current" and false, or anything unknown, as "off". */
+export const HIGHLIGHTS = ["off", "current", "next", "next2", "next3"];
+export function highlightOf(v) {
+  if (v === true) return "current";
+  return HIGHLIGHTS.includes(v) ? v : "off";
+}
+/* How many words after the current one carry the band. */
+const AHEAD = { next: "next-one", next2: "next-two", next3: "next-three" };
+
 /* The data-look tokens for a profile's preferences, in a fixed order:
-   "smooth word flip colorful fx-fade". Empty when every one is off. */
+   "smooth word next-two flip colorful fx-fade". Empty when every one
+   is off. The words after the current one are marked by the stylesheet
+   alone, from the current word's mark (typing-surface.css), so a key
+   costs no more with three words lit than with one. */
 export function lookTokens(prefs) {
   const p = prefs || {};
   const out = [];
   if (p.smoothLines === true) out.push("smooth");
-  if (p.highlightWord === true) out.push("word");
+  const hl = highlightOf(p.highlightWord);
+  if (hl !== "off") out.push("word");
+  if (AHEAD[hl]) out.push(AHEAD[hl]);
   if (p.flipColors === true) out.push("flip");
   if (p.colorfulWords === true) out.push("colorful");
   if (EFFECTS.includes(p.typedEffect)) out.push("fx-" + p.typedEffect);
@@ -37,9 +54,9 @@ export function lookTokens(prefs) {
    readouts above the text (readoutTokens), which decide how many lines
    that row takes on a narrow screen; h and b, Hide UI and Hide the
    mode bar, which take the bar away; lc and lo, the color and strength
-   of the timer and the live numbers (util/number-look.js).
-   `extra.speed` says whether live speed is on (profiles.js liveSpeedOn,
-   which needs the whole profile). */
+   of the timer and the live numbers (util/number-look.js); g, British
+   spelling. `extra.speed` says whether live speed is on (profiles.js
+   liveSpeedOn, which needs the whole profile). */
 export function firstPaintLook(prefs, extra) {
   const p = prefs || {};
   const out = {};
@@ -55,6 +72,9 @@ export function firstPaintLook(prefs, extra) {
   if (p.hideUI === true) out.h = 1;
   else if (p.hideToolbar === true) out.b = 1;
   Object.assign(out, firstPaintLive(p));
+  /* g: British spelling, so the first paint draws English 1k's words
+     as the page's script will (practiceShell.firstWordsGb). */
+  if (p.britishSpelling === true) out.g = 1;
   return out;
 }
 

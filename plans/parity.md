@@ -76,6 +76,26 @@ Opposite-hand Shift; a wrong key that deletes itself (the letter, or the
 word; off by default); British spelling for English word tests; the
 on-screen keyboard drawn as a split board or an ortholinear grid.
 
+**Done (7 November 2026, `task/input-extras`, with section 12's
+highlighting of the next words), and how each was decided:**
+
+- Opposite-hand Shift: a capital is a wrong key unless the Shift on the
+  other hand from its letter was held, by the layout's finger map (the
+  emulated layout under emulation); Caps Lock counts as wrong; only a
+  physical keyboard is judged. It makes a test "strict", a rule level
+  with its own bests, because it can only make a test harder; under
+  expert or master it adds nothing (a wrong Shift is a wrong key there),
+  and an assist makes the test assisted as always. The card counts the
+  capitals that used the wrong Shift.
+- Delete on error: the wrong key is counted, then erased (the letter, or
+  the word typed so far) and logged as a backspace, so a replay agrees.
+  It changes no rule level: like Stop on error, it changes how a mistake
+  is put right, not what counts as one. Forgive errors and Space skips
+  words do nothing while it is on, as under Stop on error, Letter.
+- British spelling: from VarCon (permissive licence, credited), only
+  words whose spelling does not depend on their meaning. Part of the
+  setup ("b" in the extras), so a British test keeps its own bests.
+
 ## 7. The test mode
 
 A test is a timed, word or quote run whose setup is fixed before the

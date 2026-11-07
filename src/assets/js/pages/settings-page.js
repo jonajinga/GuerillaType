@@ -736,7 +736,11 @@ function mountPreview({ signal, later = setTimeout } = {}) {
     /* How the text looks: the same tokens the practice page puts on its
        stage (util/text-look.js), and the accent colorful words use. */
     const look = [];
-    if (val("pref-highlightWord")) look.push("word");
+    /* Highlight: the current word, and the words after it. */
+    const hl = val("pref-highlightWord");
+    if (hl && hl !== "off") look.push("word");
+    const ahead = { next: "next-one", next2: "next-two", next3: "next-three" }[hl];
+    if (ahead) look.push(ahead);
     if (val("pref-flipColors")) look.push("flip");
     if (val("pref-colorfulWords")) look.push("colorful");
     const fx = val("pref-typedEffect");

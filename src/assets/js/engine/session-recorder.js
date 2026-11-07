@@ -161,12 +161,13 @@ export function recordSession(result, modelSerialized, link) {
   if (link) entry.link = linkRecord(result, link);
   /* The rest of the setup (engine/test-rules.js): the rule level, one
      word, on every run, since every run is typed under some rules; and
-     the extras, "p", "n" or "pn", on a timed or word run that had any,
-     the only two that draw from the word list with them. The list and
+     the extras, "p", "n" or "pn", and "b" after them for British
+     spelling, on a timed or word run that had any, the only two that
+     draw from the word list with them. The list and
      the layout are above. A run recorded before these existed has no
      `rule`, and the stats page says its setup was not kept. */
   if (RULE_WORDS.includes(result.rule)) entry.rule = result.rule;
-  if ((entry.mode === "time" || entry.mode === "words") && /^p?n?$/.test(result.extras || "") && result.extras) entry.extras = result.extras;
+  if ((entry.mode === "time" || entry.mode === "words") && /^p?n?b?$/.test(result.extras || "") && result.extras) entry.extras = result.extras;
   /* The test modifiers the run was typed under, as their code
      (engine/modifiers.js, encodeMods): "backward.mirror". Only when
      there were any, so a plain run's record is the one it always was.

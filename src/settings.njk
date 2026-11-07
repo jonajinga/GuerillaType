@@ -130,13 +130,19 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         <span class="field__hint">The pool the engine pulls from in <strong>time</strong>, <strong>words</strong>, <strong>zen</strong>, and <strong>adaptive</strong> modes. English lists run 1k → 50k by frequency. Code lists draw from real syntax. Punctuation and Numbers are focused drills. <a href="/wordlists/">Browse the full lists →</a></span>
       </div>
     </div>
+    {# British spelling (plans/parity.md, sections 6 and 12): the map is
+       src/data/spelling/en-gb.json, from VarCon (THIRD-PARTY-NOTICES.md). #}
+    <div class="settings__row">
+      <span><span id="pref-britishSpelling-name">British spelling</span><span class="field__hint" id="pref-britishSpelling-hint">An English list's words in British spelling, in timed, word, zen and adaptive tests: <code>colour</code>, <code>organise</code>, <code>centre</code>, <code>travelled</code>. A word whose spelling depends on its meaning, like <code>practice</code> or <code>check</code>, stays as it is. A test in British spelling keeps personal bests of its own. Lessons, drills, challenges and texts keep their own spelling.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-britishSpelling" aria-labelledby="pref-britishSpelling-name" aria-describedby="pref-britishSpelling-hint"><span class="toggle__track"></span></label>
+    </div>
   </div>
 
   {#- id="test-behaviour": the old Test behavior card's address, which
       the guide and older links use. -#}
   <div class="settings__group settings-group" id="test-behaviour">
     <h3 class="settings-group__title">Mistakes</h3>
-    <p class="settings-group__sub">What a wrong key does, and how it shows.</p>
+    <p class="settings-group__sub">What counts as a wrong key, what it does, and how it shows.</p>
     <div class="settings__row">
       <div class="field">
         <label for="pref-stopOnErrorMode">Stop on error</label>
@@ -147,6 +153,23 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
         </select>
         <span class="field__hint">Letter is the same setting as "Stop cursor on error" below. In Word, the space that would leave a word with a mistake in it does nothing until the word is right. Neither lets "Forgive errors" or "Space skips words" leave a mistake behind you.</span>
       </div>
+    </div>
+    {# The input extras (plans/parity.md, sections 6 and 12;
+       engine/typing-engine.js). Test rules beside a test has both. #}
+    <div class="settings__row">
+      <div class="field">
+        <label for="pref-deleteOnError">Delete on error</label>
+        <select id="pref-deleteOnError" aria-describedby="pref-deleteOnError-hint">
+          <option value="off" selected>Off: a wrong key stays</option>
+          <option value="letter">Letter: the wrong letter erases itself</option>
+          <option value="word">Word: the word typed so far erases itself</option>
+        </select>
+        <span class="field__hint" id="pref-deleteOnError-hint">A wrong key still counts as a mistake, and then you type it again. With Stop on error set to Letter, the cursor still waits where it is. "Forgive errors" and "Space skips words" do nothing while it is on. It does not change a test's rule level.</span>
+      </div>
+    </div>
+    <div class="settings__row">
+      <span><span id="pref-oppositeShift-name">Opposite-hand Shift</span><span class="field__hint" id="pref-oppositeShift-hint">A capital counts only when you hold the Shift on the other hand from its letter: the right Shift for A, the left Shift for J. A capital typed with Caps Lock counts as wrong. Judged on a physical keyboard, by the hand your keyboard layout gives each letter. A test with it is strict, with personal bests of its own, unless it is assisted, expert or master. Off while "Ignore capitalization" is on.</span></span>
+      <label class="toggle"><input type="checkbox" id="pref-oppositeShift" aria-labelledby="pref-oppositeShift-name" aria-describedby="pref-oppositeShift-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
       <div class="field">
@@ -888,8 +911,17 @@ description: "Choose how tests look, sound and behave, manage your profiles, and
       <label class="toggle"><input type="checkbox" id="pref-smoothLines" aria-labelledby="pref-smoothLines-name" aria-describedby="pref-smoothLines-hint"><span class="toggle__track"></span></label>
     </div>
     <div class="settings__row">
-      <span><span id="pref-highlightWord-name">Highlight the current word</span><span class="field__hint" id="pref-highlightWord-hint">The word you are typing sits on a soft band, in the text color.</span></span>
-      <label class="toggle"><input type="checkbox" id="pref-highlightWord" aria-labelledby="pref-highlightWord-name" aria-describedby="pref-highlightWord-hint"><span class="toggle__track"></span></label>
+      <div class="field">
+        <label for="pref-highlightWord">Highlight</label>
+        <select id="pref-highlightWord" aria-describedby="pref-highlightWord-hint">
+          <option value="off" selected>Off</option>
+          <option value="current">The current word</option>
+          <option value="next">The current word and the next</option>
+          <option value="next2">The current word and the next two</option>
+          <option value="next3">The current word and the next three</option>
+        </select>
+        <span class="field__hint" id="pref-highlightWord-hint">The word you are typing, and the words after it that you choose, sit on a soft band, in the text color.</span>
+      </div>
     </div>
     <div class="settings__row">
       <span><span id="pref-flipColors-name">Flip the colors</span><span class="field__hint" id="pref-flipColors-hint">The text still to type is bright and the text you have typed is dim, the reverse of the usual.</span></span>

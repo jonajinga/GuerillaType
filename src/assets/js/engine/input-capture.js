@@ -55,6 +55,29 @@ export function attachInput(inputEl, host, handlers) {
   function focus() {
     if (document.activeElement !== inputEl) inputEl.focus({ preventScroll: true });
   }
+
+  /* Which Shift keys are held, for Opposite-hand Shift (typing-
+     engine.js). KeyboardEvent says whether Shift is down but not which
+     one, so each Shift's own press and release is watched, on the
+     document and before anything else sees it, since the Shift of the
+     first capital is often pressed while focus is still elsewhere. A
+     key with no Shift down clears both, in case a release was missed
+     (the window lost focus with Shift held). Only a key the browser
+     marks as a real one (isTrusted) says anything: the site's own
+     typing keyboard sends keys of its own, with no Shift to read. */
+  let shiftL = false, shiftR = false;
+  const watchShift = (down) => (e) => {
+    if (e.code === "ShiftLeft") shiftL = down;
+    else if (e.code === "ShiftRight") shiftR = down;
+  };
+  on(document, "keydown", watchShift(true), { capture: true });
+  on(document, "keyup", watchShift(false), { capture: true });
+  on(window, "blur", () => { shiftL = false; shiftR = false; });
+  function keyInfo(e) {
+    if (!e.isTrusted) return undefined;
+    if (!e.shiftKey) { shiftL = false; shiftR = false; return { shift: "none" }; }
+    return { shift: shiftL && shiftR ? "both" : shiftL ? "left" : shiftR ? "right" : null };
+  }
   // Force focus when host is clicked or any non-modifier key is pressed.
   on(host, "mousedown", (e) => {
     if (e.button === 0) { e.preventDefault(); focus(); }
@@ -286,7 +309,8 @@ export function attachInput(inputEl, host, handlers) {
         e.preventDefault();
         lastKeydownCharAt = performance.now();
         const ts = e.timeStamp || performance.now();
-        for (const c of out) handlers.onChar && handlers.onChar(c, ts);
+        const info = keyInfo(e);
+        for (const c of out) handlers.onChar && handlers.onChar(c, ts, info);
         return;
       }
     }
@@ -294,7 +318,7 @@ export function attachInput(inputEl, host, handlers) {
     if (e.key.length === 1) {
       e.preventDefault();
       lastKeydownCharAt = performance.now();
-      handlers.onChar && handlers.onChar(e.key, e.timeStamp || performance.now());
+      handlers.onChar && handlers.onChar(e.key, e.timeStamp || performance.now(), keyInfo(e));
     }
   });
 

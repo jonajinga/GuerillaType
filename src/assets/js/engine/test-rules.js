@@ -125,13 +125,26 @@ export const ASSISTS = ["forgiveErrors", "spaceSkipsWords", "ignoreCapitalizatio
 
 /* The rule level, one word (the owner's decision of 1 November 2026):
    "assisted" when any assist is on; otherwise "expert" or "master" by
-   difficulty; otherwise "standard". `cfg` is the run's settings, the
-   shape testConfig() and the practice page's runConfig() give. */
-export const RULE_WORDS = ["standard", "assisted", "expert", "master"];
+   difficulty; otherwise "strict" under Opposite-hand Shift; otherwise
+   "standard". `cfg` is the run's settings, the shape testConfig() and
+   the practice page's runConfig() give.
+
+   Opposite-hand Shift (plans/parity.md, sections 6 and 12) only ever
+   makes a test harder: a capital typed with the wrong Shift is a wrong
+   key. So it is a level of its own, "strict", with bests of its own,
+   as expert and master have, and a best set under it is never compared
+   with a standard one. Under expert or master it adds no level, since
+   there a wrong Shift is a wrong key like any other and fails the test
+   the same way; with an assist on the test is assisted, as every
+   assisted test is, whatever else is on. Delete on error and Stop on
+   error change how a mistake is put right, not what counts as one, so
+   neither changes the level. */
+export const RULE_WORDS = ["standard", "assisted", "expert", "master", "strict"];
 export function ruleWord(cfg) {
   const c = cfg || {};
   if (ASSISTS.some((k) => !!c[k])) return "assisted";
   if (c.difficulty === "expert" || c.difficulty === "master") return c.difficulty;
+  if (c.oppositeShift && !c.ignoreCapitalization) return "strict";
   return "standard";
 }
 
@@ -195,15 +208,21 @@ export function ruleGroupNoun(scope) {
   return g ? g.noun : "";
 }
 
-/* The extras as stored: "p", "n", "pn", or "" for neither. */
+/* The extras as stored: "p", "n", "pn", or "" for neither, and "b"
+   after them for an English list in British spelling (Settings >
+   Typing test > British spelling). British spelling changes the words
+   a test is made of (colour is a letter longer than color, travelled
+   has two l's), so it is part of the setup the way punctuation is, and
+   a test in British spelling keeps bests of its own. */
 export function extrasCode(x) {
   const e = x || {};
-  return `${e.punctuation ? "p" : ""}${e.numbers ? "n" : ""}`;
+  return `${e.punctuation ? "p" : ""}${e.numbers ? "n" : ""}${e.british ? "b" : ""}`;
 }
 export function extrasWords(code) {
   const c = String(code || "");
-  const p = c.includes("p"), n = c.includes("n");
-  return p && n ? "punctuation and numbers" : p ? "punctuation" : n ? "numbers" : "";
+  const p = c.includes("p"), n = c.includes("n"), b = c.includes("b");
+  const extra = p && n ? "punctuation and numbers" : p ? "punctuation" : n ? "numbers" : "";
+  return [b ? "British spelling" : "", extra].filter(Boolean).join(" · ");
 }
 
 const count = (n) => Number(n).toLocaleString("en-US");

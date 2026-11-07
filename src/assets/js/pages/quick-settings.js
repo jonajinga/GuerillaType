@@ -42,6 +42,7 @@ import { SOUND_THEMES, playKey } from "../engine/sounds.js";
 import { TYPING_FONTS, fontById } from "../engine/typing-fonts.js";
 import { icon } from "../util/icons.js";
 import { toast, htmlEscape } from "../util/dom.js";
+import { highlightOf } from "../util/text-look.js";
 import { keyboardLook } from "../viz/keyboard-geometry.js";
 import { liveLook } from "../util/number-look.js";
 
@@ -234,12 +235,16 @@ const LISTS = {
     const fxChoices = [["keep", "Keep"], ["fade", "Fade"], ["hide", "Hide"], ["burn", "Burn"], ["explode", "Explode"]];
     const more = { dots: "Dots", float: "Float away", shrink: "Shrink" };
     if (more[fx]) fxChoices.push([fx, more[fx]]);
+    /* Highlight: the current word, and up to three after it, as
+       Settings words it, shorter (util/text-look.js). */
+    const hl = highlightOf(p.highlightWord);
+    const hlChoices = [["off", "Off"], ["current", "The current word"], ["next", "And the next word"], ["next2", "And the next two"], ["next3", "And the next three"]];
     return [{ label: "How the text looks", hideLabel: true, items: [
-      check("highlightWord", "Highlight the current word"),
       check("flipColors", "Flip the colors"),
       check("colorfulWords", "Colorful words"),
       check("smoothLines", "Smooth line scrolling"),
-    ] }, { label: "Finished words", items: fxChoices.map(([v, name]) => ({ kind: "radio", id: "wfx:" + v, label: name, checked: fx === v, pick: () => save("wordEffect", v) })) }];
+    ] }, { label: "Highlight", items: hlChoices.map(([v, name]) => ({ kind: "radio", id: "hl:" + v, label: name, checked: hl === v, pick: () => save("highlightWord", v) })) },
+    { label: "Finished words", items: fxChoices.map(([v, name]) => ({ kind: "radio", id: "wfx:" + v, label: name, checked: fx === v, pick: () => save("wordEffect", v) })) }];
   },
 
   pace() {

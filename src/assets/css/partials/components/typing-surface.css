@@ -338,10 +338,27 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 /* The current word sits on a soft band (the raised surface), drawn in
    the text color, which the themes keep at 4.5:1 on that surface too.
    The renderer marks it (.tt-word--current). Wrong letters stay red. */
-.tt-stage[data-look~="word"] .tt-word--current{background:var(--bg-2);border-radius:var(--radius-sm);box-shadow:0 0 0 .1em var(--bg-2)}
-.tt-stage[data-look~="word"] .tt-word--current .tt-char:not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
+/* Highlight the next words too (next-one, next-two, next-three): the one,
+   two or three words after the current one share its band, found from
+   its mark alone, so no key does more work for them. A band is a
+   background and a shadow, which take no room: nothing moves. */
+.tt-stage[data-look~="word"] .tt-word--current,
+.tt-stage:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word,
+.tt-stage:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word,
+.tt-stage[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word{background:var(--bg-2);border-radius:var(--radius-sm);box-shadow:0 0 0 .1em var(--bg-2)}
+.tt-stage[data-look~="word"] .tt-word--current .tt-char:not(.tt-char--incorrect):not(.tt-char--extra),
+.tt-stage:is([data-look~="next-one"],[data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word .tt-char,
+.tt-stage:is([data-look~="next-two"],[data-look~="next-three"]) .tt-word--current + .tt-word + .tt-word .tt-char,
+.tt-stage[data-look~="next-three"] .tt-word--current + .tt-word + .tt-word + .tt-word .tt-char{color:var(--fg-0)}
 .tt-stage[data-look~="word"][data-look~="colorful"]:not([data-look~="flip"]) .tt-word--current .tt-char--correct,
 .tt-stage[data-look~="word"][data-look~="colorful"][data-look~="flip"] .tt-word--current .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--tt-colorful, var(--fg-0))}
+/* Delete on error (typing-engine.js): an outline in the error color
+   flashes round the cursor when a wrong key is taken back. Two names for one flash, so a
+   second one straight after starts again. */
+.tt-stage[data-erased="1"] .tt-caret{animation:ttErased1 .28s ease-out}
+.tt-stage[data-erased="2"] .tt-caret{animation:ttErased2 .28s ease-out}
+@keyframes ttErased1{from{outline:2px solid var(--bad);outline-offset:1px}to{outline:2px solid transparent;outline-offset:1px}}
+@keyframes ttErased2{from{outline:2px solid var(--bad);outline-offset:1px}to{outline:2px solid transparent;outline-offset:1px}}
 /* Typed letters. Fade: each letter eases into its typed color. Glow:
    each right letter glows in the accent for a moment. */
 .tt-stage[data-look~="fx-fade"] .tt-char{transition:color 320ms ease-out}
