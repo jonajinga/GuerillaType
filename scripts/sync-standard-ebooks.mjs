@@ -25,11 +25,14 @@
          --changed, then import the books it names.
          <dir> is downloaded data: nothing in it is ever run.
 
-     node scripts/sync-standard-ebooks.mjs import --sources <dir> [slug ...]
+     node scripts/sync-standard-ebooks.mjs import --sources <dir> [--fetch] [--clean] [slug ...]
          Imports each book from its clone in <dir>, checks every word
          against the source, and writes src/data/books/<slug>.json. A book
          whose words do not match is left as it was and reported. Then
          removes the retired slugs and rewrites src/data/library.json.
+         --fetch clones a book that has no clone yet, text only, a pause
+         after each; --clean deletes each clone once its book is written,
+         so the catalog (about 2 GB of clones) is never on disk at once.
 
    A book that comes back with other chapters or paragraph counts loses
    the typed marks saved in it, by the rule in library-detail.njk (the
@@ -53,7 +56,11 @@ const args = process.argv.slice(2);
 const cmd = args.shift();
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const sources = opt("--sources");
-const changedOnly = args.includes("--changed") ? (args.splice(args.indexOf("--changed"), 1), true) : false;
+const flag = (k) => (args.includes(k) ? (args.splice(args.indexOf(k), 1), true) : false);
+const changedOnly = flag("--changed");
+const fetchEach = flag("--fetch");
+const cleanEach = flag("--clean");
+const cloned = new Set();
 const only = args.length ? args : Object.keys(map);
 for (const s of only) if (!map[s]) { console.error(`${s} is not in scripts/lib/standard-ebooks-map.mjs`); process.exit(1); }
 
@@ -147,9 +154,20 @@ if (cmd === "check") {
   for (const slug of only) {
     const m = map[slug];
     const dir = path.join(sources, repoOf(m.se));
+    /* With --fetch, a book with no clone is cloned now (text only, a pause
+       after), and with --clean every clone is deleted once its book is
+       written, so the whole catalog never sits on disk at once. */
+    if (fetchEach && !fs.existsSync(path.join(dir, "src/epub/content.opf")) && !cloned.has(m.se)) {
+      try { clone(m.se, dir); cloned.add(m.se); } catch (e) { refused.push(`${slug}: could not fetch ${m.se} (${String(e.message).split("\n")[0]})`); continue; }
+      await sleep(2000);
+    }
     if (!fs.existsSync(path.join(dir, "src/epub/content.opf"))) { refused.push(`${slug}: no clone of ${m.se} in ${sources}`); continue; }
     let r;
     try { r = importChecked(dir, { slug, only: m.only, title: m.title }); } catch (e) { refused.push(`${slug}: ${e.message}`); continue; }
+    finally {
+      // A clone another slug still needs (a collection we also took a work from) waits for it.
+      if (cleanEach && !only.slice(only.indexOf(slug) + 1).some((x) => map[x].se === m.se)) fs.rmSync(dir, { recursive: true, force: true });
+    }
     const { book, audit, ok } = r;
     if (!ok) { refused.push(`${slug}: ${audit.missingWords} words missing and ${audit.extraWords} extra of ${audit.sourceWords} (${[...audit.missing, ...audit.extra].slice(0, 3).map((x) => x.slice(0, 60)).join(" | ")})`); continue; }
     writeBook(book, BOOKS);

@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Every book Standard Ebooks publishes (2026-11-07)
+
+- The library has 1,560 books on the site: every book Standard Ebooks publishes but two, and the 28 of its own they do not have. Novels, short story collections, plays, poetry, philosophy, history, travel and memoirs, from Homer to the 1920s, each in their proofread edition and credited on its page.
+- A collection we had one work of, such as Melville's stories or Plato's dialogues, is in the library whole as well.
+- Left out: Wittgenstein's Tractatus, which is written in logical notation a keyboard cannot type.
+- The ʻ in a transliterated word ("Tenkʻia", "Abu al-ʻAla") is typed with the apostrophe key, like a curly apostrophe.
+
 ## Settings and Stats in clearer parts (2026-11-07)
 
 - The list beside Settings and Stats now names every part of the page, not only the categories: each category with its groups or reports under it, so any of them is one choice away. On a phone, Sections opens the same list in its sheet.
