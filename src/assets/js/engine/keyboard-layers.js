@@ -29,7 +29,9 @@
 import { layoutRows, getLayout } from "./layouts.js";
 
 export const MAX_ROW = 11;
-const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
+/* A letter with a capital and a small form: not º or ª, which the
+   Spanish number row carries and which are typed as symbols. */
+const isLetter = (c) => typeof c === "string" && /^[\p{Ll}\p{Lu}]$/u.test(c);
 
 /* Letters a phone keyboard keeps under another letter, where the
    alphabet has no rule to find it by. */

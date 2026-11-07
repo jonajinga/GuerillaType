@@ -265,7 +265,7 @@ function syncPreferences() {
   const prefs = p.preferences || {};
   // Preferences that default to ON instead of OFF when undefined.
   // Each is true unless explicitly set to false in the profile.
-  const DEFAULT_ON = new Set(["mobileKeyboard", "autoScroll", "capsLockWarning"]);
+  const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning"]);
   PREF_BOOLS.forEach((k) => {
     const el = document.getElementById(`pref-${k}`);
     if (!el) return;

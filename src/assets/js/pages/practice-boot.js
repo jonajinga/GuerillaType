@@ -193,6 +193,7 @@ import { $, htmlEscape, toast } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { lookTokens, firstPaintLook, readableAccent } from "../util/text-look.js";
 import { mountQuickSettings } from "./quick-settings.js";
+import { writePreference } from "../util/pref-write.js";
 
 /* A speed or a share as the card shows it: the record keeps one decimal
    (session-recorder.js), so the card rounds that, not the raw measure.
@@ -1733,12 +1734,16 @@ function startEngine(target) {
   // Live aids — driven by per-profile preferences. Re-read profile
   // fresh each start so toggles made in Settings (potentially in a
   // different tab) apply on next session boot. URL param ?vkbd=1
-  // forces the mobile keyboard on even if the preference is off,
+  // turns the typing keyboard on even if the preference is off,
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const forceVkbd = params.get("vkbd") === "1";
-  if (prefs.showVirtualKeyboard) {
+  const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+  // target may be a string or paragraph array — derive first char.
+  const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
+  /* The typing keyboard takes the drawing's place: it marks the next
+     key itself, and two keyboards would only push the text up. */
+  if (prefs.showVirtualKeyboard && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard). */
     const look = keyboardLook(prefs);
     mountLiveKeyboard(state.layout || "qwerty", look);
@@ -1747,8 +1752,6 @@ function startEngine(target) {
     setKeyboardSize(prefs.keyboardSize);
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(state.layout || "qwerty", look));
-    // target may be a string or paragraph array — derive first char.
-    const firstCh = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
     highlightChar(firstCh || null);
   } else {
     showLiveKeyboard(false);
@@ -1760,18 +1763,37 @@ function startEngine(target) {
     showLiveTicker(false);
   }
 
-  // Mobile tap-to-type keyboard. Defaults OFF -- mobile users have
-  // a native soft keyboard already and the on-page tap-to-type
-  // visual is opt-in. Settings -> Mobile keyboard turns it on.
-  // forceVkbd via ?vkbd=1 bypasses the preference for testing.
-  const mobileKbdEnabled = prefs.mobileKeyboard === true;
-  if (mobileKbdEnabled || forceVkbd) {
-    mountVirtualKeyboard();
-    const firstCh2 = Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]);
-    if (firstCh2) vkbdNext(firstCh2);
+  /* The typing keyboard (Settings > Keyboard > This device): the site's
+     own keyboard, in the chosen layout, typed by touch in place of the
+     device's. Off by default everywhere, a computer included. Its keys
+     cover every character the text can ask for: this text's, and for a
+     word list the whole list's, since a timed test draws more words. */
+  if (typingKb) {
+    const text = Array.isArray(target) ? target.join(" ") : String(target || "");
+    mountVirtualKeyboard({
+      layout: state.layout || "qwerty",
+      needed: text + listChars(state.language),
+      lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
+      onClose: () => {
+        writePreference("mobileKeyboard", false);
+        Object.assign(prefs, { mobileKeyboard: false });
+        writeFirstTest();
+        toast("Typing with your own keyboard. Settings, or On-screen keyboard in More, brings this one back.");
+      },
+    });
+    if (firstCh) vkbdNext(firstCh);
   } else {
     unmountVirtualKeyboard();
   }
+}
+
+/* Every character of a word list already loaded, for the typing
+   keyboard. Kept per list. */
+const listCharCache = {};
+function listChars(id) {
+  if (!id || !Array.isArray(wordlistCache[id])) return "";
+  if (listCharCache[id] == null) listCharCache[id] = Array.from(new Set(Array.from(wordlistCache[id].join("")))).join("");
+  return listCharCache[id];
 }
 
 /* For a run too short to count: which of the two it fell short of. */
@@ -3762,7 +3784,10 @@ function writeFirstTest() {
   const r = remembered || { m: "time", d: 30 };
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
+  /* tk: the typing keyboard is on, so the first paint keeps the
+     device's own keyboard closed from the first tap. */
+  if (pr.mobileKeyboard === true) out.tk = 1;
   /* v, a, z, r, h, b: how the text, the readouts, the keyboard and the
      bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
@@ -3782,7 +3807,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.r && !out.h && !out.b && !out.u;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -4208,7 +4233,7 @@ if (moreBtn && moreMenu) {
    under the person typing. */
 let quickReboot = false;
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm",
-  "keyboardShape", "keyboardLabels", "keyboardKeys"]);
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "mobileKeyboard"]);
 const QUICK_LOOK = new Set(["showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "highlightWord", "flipColors", "colorfulWords", "smoothLines"]);
 function quickChanged(key) {
   const fresh = getActive() || profile;

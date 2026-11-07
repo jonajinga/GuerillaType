@@ -162,7 +162,9 @@ On a phone or a tablet narrower than a laptop, the mode bar folds into one butto
 
 On a phone held upright, a bar at the bottom of the screen holds Practice, Learn, Library, You and Menu. Learn opens a short list of Next lesson, Lessons, Drills, Challenges and Games, and Library a list of its collections; a tap outside the list, a swipe down or the back gesture closes it.
 
-Typing uses the OS soft keyboard (`inputmode="text"` on the input). Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
+Typing uses your phone's own keyboard, unless you turn on the **typing keyboard** (Settings, Keyboard, This device, or On-screen keyboard under More): the site's own keyboard, in the layout you chose, across the bottom of the screen. With it you can practice Dvorak, Colemak or a language your phone has no keyboard for. A key types the moment you touch it, or, if it has accented letters under it, when you lift your finger. Shift once gives one capital, a second tap locks capitals, and a third turns them off. 123 opens the digits and symbols, and #+= the rest; ABC goes back to the letters. Hold a key with a small dot for its accented letters, then tap one, or slide to it and let go; they are on the last symbol page too. Hold Backspace to delete more than one. Return ends a paragraph, and elsewhere is the Enter key. Every character the text needs has a key. Your phone's keyboard stays closed while it is up, and a keyboard you connect still types. **Close**, above the keys, brings your phone's keyboard back in one tap. It is kept on this device, and starts off on a computer too.
+
+Runs never pause while you're typing: the engine refuses any pause request within 450 ms of the last keystroke.
 
 ## Lessons
 
@@ -423,7 +425,7 @@ With emulation off, typing uses whatever your system produces, so set this to th
 - **Keys to draw:** letters only, the smallest and easiest to read on a phone; letters and the number row, as at first; or the full keyboard, with Tab, Caps Lock, Shift, Enter and Backspace. On the full keyboard a capital lights the Shift key of the other hand too.
 - **Color-code keyboard by finger** tints each key with the color of the finger that types it.
 
-The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. It is drawn from the same table that Emulate this layout types from, so every layout, the three Dvoraks and the national and Cyrillic layouts among them, shows what its keys type.
+The keyboard shows on phones and tablets too, drawn to the width of the screen under the text. While the typing keyboard (under Mobile, above) is up, it takes this drawing's place. It is drawn from the same table that Emulate this layout types from, so every layout, the three Dvoraks and the national and Cyrillic layouts among them, shows what its keys type.
 
 ### After a run
 

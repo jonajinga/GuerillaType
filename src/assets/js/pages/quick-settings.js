@@ -186,6 +186,8 @@ const LISTS = {
     return [
       { label: "Keyboard", hideLabel: true, items: [
         { kind: "check", id: "kb:on", label: "Show the keyboard", checked: !!p.showVirtualKeyboard, pick: (on) => save("showVirtualKeyboard", on) },
+        /* The typing keyboard: Settings > Keyboard > This device. */
+        { kind: "check", id: "kb:type", label: "Type on it by touch", checked: p.mobileKeyboard === true, pick: (on) => save("mobileKeyboard", on) },
       ] },
       { label: "What it lights", items: [["next", "The next key to press"], ["react", "Each key as you press it"], ["static", "Nothing"]].map(([v, name]) => ({ kind: "radio", id: "kbm:" + v, label: name, checked: mode === v, pick: () => save("keyboardMode", v) })) },
       row("Shape", "keyboardShape", "shape", [["staggered", "Staggered"], ["split", "Split"], ["matrix", "Columns"], ["split-matrix", "Split columns"]]),

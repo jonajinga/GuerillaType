@@ -357,7 +357,11 @@ function bind() {
     if (!btn || !host.contains(btn)) return;
     e.preventDefault();
     if (btn.dataset.action === "close") { close(); return; }
-    if (performance.now() - lastPointerAt < 700) return;
+    /* The click that follows a pointerdown already handled is dropped
+       (it may land on another key, when a long press's row has closed
+       under the finger); any other, a keyboard's (detail 0) or a click
+       with no press just before it, acts. */
+    if (e.detail > 0 && performance.now() - lastPointerAt < 1000) return;
     if (btn.classList.contains("vkbd__alt")) { typeChar(btn.dataset.k); closePop(); return; }
     if (btn.dataset.alts && e.detail === 0) { hold = { btn, open: false }; openPop(btn); return; }
     act(btn);

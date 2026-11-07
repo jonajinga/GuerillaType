@@ -34,6 +34,22 @@
         defaults and odd values are cleaned; sync carries the look and
         keeps the typing keyboard on the device; a settings file carries
         them.
+     E. The typing keyboard. Off by default everywhere. Every layout's
+        letter keys type what emulation types, every letter of every
+        language the site offers can be reached on the layout for its
+        script, and the keys are at least 29 px wide on a 320 px phone
+        (32 px where the board is ten keys across). On a phone, with it
+        turned on in Settings: a text of your own with capitals,
+        digits, symbols, accented letters (by long press) and a second
+        paragraph (Return) is typed whole by tapping, with a mistake
+        taken back by Backspace, and the run is saved with the right
+        numbers; a key types on pointerdown, before the finger lifts,
+        in a few milliseconds; Backspace held repeats; the phone's
+        keyboard is never asked for (inputmode none, readonly, no other
+        field focused); a Bluetooth keyboard still types; tape, a
+        lesson and today's quote take taps too; Close switches back in
+        one tap, focusing the input for the phone's keyboard; Quick
+        settings turns it on and off.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-onscreen-keyboard.mjs
           (npm run onscreen-keyboard; needs _site served, an OG_SKIP=1
@@ -405,6 +421,235 @@ console.log("D. Settings, Quick settings, the profile, sync and the first paint"
   const file = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const f = m.settingsFile(); return [f.preferences.keyboardShape, f.preferences.keyboardLabels, f.preferences.keyboardKeys]; });
   chk(file.join(",") === "matrix,shift,full", "D. Export settings carries the keyboard's look", file.join(","));
   await ctx.close();
+}
+
+/* ---- E. The typing keyboard ---- */
+console.log("E. The typing keyboard");
+{
+  const K = await import("../src/assets/js/engine/keyboard-layers.js");
+  const LANGS = (await import("../src/_data/languages.js")).default;
+  const langs = Array.isArray(LANGS) ? LANGS : Object.values(LANGS);
+  /* Node half: the keys and the emulation map, and every language. */
+  const wrongKeys = [], unreachable = [], narrow = [];
+  for (const id of LAYOUT_IDS) {
+    const T = K.typingLayers(id, "");
+    for (const k of T.rows.flat()) {
+      if (L.translateCode(id, k.code, false) !== k.base || L.translateCode(id, k.code, true) !== k.shift) wrongKeys.push(`${id} ${k.code}`);
+    }
+    const lay = L.getLayout(id);
+    const chars = Object.keys(lay.codes).flatMap((c) => [lay.codes[c].base, lay.codes[c].shift]).filter((c) => c && c !== " ");
+    const missing = chars.filter((c) => !T.reach(c));
+    if (missing.length) unreachable.push(`${id}: ${missing.join("")}`);
+    const keyPx = 320 / T.width;
+    if (keyPx < 29 || (T.width <= 10 && keyPx < 32)) narrow.push(`${id} ${T.width} across`);
+    if (T.rows.some((r) => r.length > K.MAX_ROW)) narrow.push(`${id} a row of more than ${K.MAX_ROW}`);
+  }
+  chk(wrongKeys.length === 0, `E. on all ${LAYOUT_IDS.length} layouts, each letter key of the typing keyboard types what emulation types, with and without Shift`, wrongKeys.slice(0, 5).join(", "));
+  chk(unreachable.length === 0, "E. and every character on a layout's keys, both layers, has a key, a long press or a place on a page of its typing keyboard", unreachable.slice(0, 4).join("; "));
+  chk(narrow.length === 0, "E. the keys are at least 29 px wide on a 320 px phone, and 32 px on a board ten keys across", narrow.join(", "));
+  const SCRIPT_LAYOUT = { Latn: "qwerty", Cyrl: "russian", Grek: "qwerty" };
+  const langMiss = [];
+  for (const lang of langs) {
+    const layout = lang.id === "uk" ? "ukrainian" : SCRIPT_LAYOUT[lang.script] || "qwerty";
+    const T = K.typingLayers(layout, lang.letters + lang.letters.toUpperCase() + (lang.marks || ""));
+    const miss = Array.from(lang.letters + lang.letters.toUpperCase()).filter((c) => !T.reach(c));
+    if (miss.length) langMiss.push(`${lang.id}: ${miss.join("")}`);
+  }
+  chk(langMiss.length === 0, `E. every letter of all ${langs.length} languages' lists, small and capital, can be typed (on QWERTY, or the Russian or Ukrainian board)`, langMiss.slice(0, 4).join("; "));
+  const qw = K.typingLayers("qwerty", "café “hi” — £5");
+  chk(qw.rows[0].find((k) => k.base === "e").alts.includes("é") && ["“", "”", "—", "£"].every((c) => qw.reach(c) && typeof qw.reach(c).layer === "number")
+      && qw.reach("é").alt && qw.reach("É") && qw.reach("É").shift, "E. an accented letter goes under its base letter's long press; a symbol the layout lacks goes on a page", JSON.stringify(qw.reach("“")));
+
+  /* Off by default. */
+  {
+    const ctx = await touchCtx(390, 844);
+    const p = await newPage(ctx);
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
+    const off = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), im: document.getElementById("tt-input").getAttribute("inputmode") }));
+    await p.goto(BASE + "/settings/");
+    await settingsReady(p);
+    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").checked, name: document.getElementById("pref-mobileKeyboard-name").textContent, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
+    chk(!off.kb && off.im !== "none" && !row.on && !row.changed, "E. off by default: no typing keyboard, the phone's own keyboard, and Settings shows it off", JSON.stringify({ off, row }));
+    /* Turned on in Settings. */
+    await p.click("label:has(#pref-mobileKeyboard)");
+    await p.waitForTimeout(250);
+    const on = await p.evaluate(() => ({ pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}") }));
+    chk(on.pref === true && on.ft.tk === 1, "E. Settings turns it on, and tells the first paint", JSON.stringify(on));
+
+    /* A text of your own, a parable with its moral: capitals, digits,
+       symbols, accents and a second paragraph. */
+    await setPrefs(p, { mobileKeyboard: true, keyboardMode: "next" }, { layout: "dvorak" });
+    const id = await p.evaluate(async () => { const ct = await import("/assets/js/engine/custom-text.js"); const r = await ct.saveText({ title: "Typing keyboard", raw: "Café crème, 42 x! Zoë sì.", meta: { kind: "parable", moral: "Ok." }, clean: false }); return r.id; });
+    await p.goto(BASE + `/practice/?mode=custom&custom=${id}`);
+    await ready(p);
+    await p.waitForTimeout(500);
+    const start = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), name: document.querySelector("#tt-vkbd .vkbd__name").textContent, im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").hasAttribute("readonly"), target: window.__tt.targetArr.join(""), bar: getComputedStyle(document.querySelector(".tab-bar, #tab-bar, nav.tab-bar") || document.body).display, live: !document.getElementById("tt-live-keyboard").hidden }));
+    chk(start.kb && start.name === "Dvorak" && start.im === "none" && start.ro && !start.live, "E. on a phone it is up, in the layout chosen (Dvorak), with the phone's keyboard told to stay closed (inputmode none, readonly), and no drawing beside it", JSON.stringify(start));
+    const cdp = await ctx.newCDPSession(p);
+    const centre = (sel) => p.evaluate((sel) => { const el = typeof sel === "string" ? document.querySelector(sel) : null; if (!el) return null; const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel);
+    const touch = async (xy, holdMs = 0) => {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: xy[0], y: xy[1] }] });
+      if (holdMs) await p.waitForTimeout(holdMs);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    const keySel = (ch) => `#tt-vkbd .vkbd__row [data-k="${ch.replace(/["\\]/g, "\\$&")}"]`;
+    let longPresses = 0, layerSwitches = 0, shifts = 0, returns = 0;
+    /* Tap whatever gets ch typed: the key, Shift then the key, the page
+       key until it shows, or a long press and the accented letter. */
+    async function typeOne(ch) {
+      if (ch === " ") {
+        const para = await p.evaluate(() => { const e = window.__tt; const c = e.renderer.chars[e.cursor]; return !!(c && c.el.classList.contains("tt-char--paraspace")); });
+        if (para) { returns++; return touch(await centre('#tt-vkbd [data-action="return"]')); }
+        return touch(await centre("#tt-vkbd .vkbd__key--space"));
+      }
+      for (let tries = 0; tries < 6; tries++) {
+        const direct = await centre(keySel(ch));
+        if (direct) return touch(direct);
+        const state = await p.evaluate((ch) => {
+          const host = document.getElementById("tt-vkbd");
+          const lower = ch.toLowerCase();
+          const alt = [...host.querySelectorAll("[data-alts]")].find((b) => Array.from(b.dataset.alts).includes(lower));
+          const onLetters = host.dataset.layer === "letters";
+          const shifted = host.dataset.shift !== "off";
+          const keyOfShift = [...host.querySelectorAll(".vkbd__row [data-code]")].some((b) => b.dataset.k.toLowerCase() === lower);
+          return { onLetters, shifted, alt: alt ? alt.dataset.code : null, keyOfShift };
+        }, ch);
+        if (state.onLetters && state.alt) {
+          const wantShift = ch !== ch.toLowerCase();
+          if (wantShift !== state.shifted) { shifts++; await touch(await centre('#tt-vkbd [data-action="shift"]')); continue; }
+          longPresses++;
+          await touch(await centre(`#tt-vkbd [data-code="${state.alt}"]`), 600);
+          const altXY = await centre(`#tt-vkbd .vkbd__pop [data-k="${ch}"]`);
+          if (!altXY) return false;
+          return touch(altXY);
+        }
+        if (state.onLetters && state.keyOfShift) { shifts++; await touch(await centre('#tt-vkbd [data-action="shift"]')); continue; }
+        layerSwitches++;
+        /* A letter: back to the letters (ABC); anything else: the next page. */
+        const toLetters = !state.onLetters && /^[\p{L}]$/u.test(ch) && await centre('#tt-vkbd [data-to="letters"]');
+        await touch(toLetters || await centre('#tt-vkbd .vkbd__row [data-action="layer"]'));
+      }
+      return false;
+    }
+    /* A mistake first, taken back. */
+    await touch(await centre(keySel("q")));
+    await touch(await centre('#tt-vkbd [data-action="backspace"]'));
+    const afterBack = await p.evaluate(() => window.__tt.cursor);
+    const target = start.target;
+    let stuck = null;
+    for (let i = 0; i < target.length; i++) {
+      const before = await p.evaluate(() => window.__tt && window.__tt.cursor);
+      if (before !== i) { stuck = `at ${i} the cursor is ${before}`; break; }
+      const ok = await typeOne(target[i]);
+      if (ok === false) { stuck = `no way to type ${JSON.stringify(target[i])}`; break; }
+    }
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
+    const done = await p.evaluate(() => {
+      const prof = JSON.parse(localStorage.getItem("tt:profiles"))[0];
+      const last = (prof.sessions || [])[prof.sessions.length - 1] || {};
+      return { results: !document.getElementById("tt-results").hidden, sessions: (prof.sessions || []).length, acc: last.acc ?? last.accuracy, wpm: last.wpm, mode: last.mode, kb: getComputedStyle(document.getElementById("tt-vkbd")).display, im: document.getElementById("tt-input").getAttribute("inputmode") };
+    });
+    chk(afterBack === 0 && !stuck && done.results && done.sessions >= 1 && done.wpm > 0, `E. a text with capitals, digits, symbols, accents and two paragraphs is typed whole by tapping, and the run is saved (${shifts} Shift, ${layerSwitches} page, ${longPresses} long press, ${returns} Return)`, JSON.stringify({ afterBack, stuck, done }));
+    chk(longPresses >= 3 && returns === 1 && shifts >= 2 && layerSwitches >= 2, "E. the run took Shift, the number and symbol pages, long presses and Return", JSON.stringify({ shifts, layerSwitches, longPresses, returns }));
+    chk(done.kb === "none" && done.im === "none", "E. the results card has the screen to itself; the input still asks for no keyboard", JSON.stringify(done));
+    const stats = await p.evaluate(() => { const r = window.__ttLastResult || null; const prof = JSON.parse(localStorage.getItem("tt:profiles"))[0]; const last = prof.sessions[prof.sessions.length - 1]; return { last }; });
+    const last = stats.last || {};
+    const accOk = Number(last.acc ?? last.accuracy) < 100 && Number(last.acc ?? last.accuracy) > 85;
+    chk(accOk, "E. its stats count the mistake that Backspace took back (accuracy under 100%)", JSON.stringify({ acc: last.acc ?? last.accuracy, wpm: last.wpm }));
+
+    /* Speed: a key types on pointerdown, before the finger lifts. */
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
+    await p.waitForTimeout(300);
+    const first = await p.evaluate(() => window.__tt.targetArr[0]);
+    await p.evaluate(() => {
+      window.__lat = [];
+      document.getElementById("tt-vkbd").addEventListener("pointerdown", (e) => { window.__down = e.timeStamp; }, true);
+      const eng = window.__tt, orig = eng.onChar.bind(eng);
+      eng.onChar = (...a) => { window.__lat.push(performance.now() - window.__down); return orig(...a); };
+    });
+    const xy = await centre(keySel(first));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: xy[0], y: xy[1] }] });
+    await p.waitForTimeout(30);
+    const mid = await p.evaluate(() => ({ cursor: window.__tt.cursor, lat: window.__lat }));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await p.waitForTimeout(400);
+    const end = await p.evaluate(() => ({ cursor: window.__tt.cursor, n: window.__lat.length }));
+    chk(mid.cursor === 1 && mid.lat.length === 1 && mid.lat[0] < 16 && end.cursor === 1 && end.n === 1, `E. a tap types on pointerdown, before the finger lifts, once, in ${mid.lat[0] != null ? mid.lat[0].toFixed(1) : "?"} ms (no 300 ms wait, no second key from the click)`, JSON.stringify({ mid, end }));
+    /* Backspace held repeats. */
+    for (const ch of "qqqq") await touch(await centre(keySel(ch)));
+    await touch(await centre('#tt-vkbd [data-action="backspace"]'), 1000);
+    const rep = await p.evaluate(() => window.__tt.cursor);
+    chk(rep <= 1, "E. Backspace held repeats until it is let go", `cursor ${rep} after four letters`);
+    /* Never the phone's keyboard; a Bluetooth keyboard still types. */
+    const fieldFocus = await p.evaluate(() => ({ active: document.activeElement && document.activeElement.id, im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").readOnly }));
+    const c0 = await p.evaluate(() => window.__tt.cursor);
+    const nextCh = await p.evaluate(() => window.__tt.targetArr[window.__tt.cursor]);
+    await p.keyboard.type(nextCh);
+    const c1 = await p.evaluate(() => window.__tt.cursor);
+    chk(fieldFocus.active === "tt-input" && fieldFocus.im === "none" && fieldFocus.ro && c1 === c0 + 1, "E. focus stays on the typing input, which never asks for the phone's keyboard, and a physical key still types", JSON.stringify({ fieldFocus, c0, c1 }));
+    /* Tape, a lesson, today's quote, every line shown. */
+    const places = [];
+    for (const [label, url, prefs] of [["tape", "/practice/?mode=time&duration=30", { tapeDisplay: true }], ["a lesson", "/practice/?lesson=1", { tapeDisplay: false }], ["today's quote", "/practice/?mode=quote&quote=daily", {}], ["every line", "/practice/?mode=words&words=50", { showAllLines: true }]]) {
+      await setPrefs(p, { mobileKeyboard: true, ...prefs }, { layout: "qwerty" });
+      await p.goto(BASE + url);
+      await ready(p);
+      await p.waitForTimeout(500);
+      const ch = await p.evaluate(() => window.__tt && window.__tt.targetArr[0]);
+      const ok = ch ? await typeOne(ch) : false;
+      await p.waitForTimeout(150);
+      const r = await p.evaluate(() => ({ cursor: window.__tt.cursor, caret: document.querySelector("#tt-text .tt-caret") ? document.querySelector("#tt-text .tt-caret").getBoundingClientRect().bottom : 0, kbTop: document.getElementById("tt-vkbd").getBoundingClientRect().top }));
+      if (ok === false || r.cursor !== 1 || !(r.caret <= r.kbTop)) places.push(`${label}: ${JSON.stringify(r)}`);
+    }
+    await setPrefs(p, { tapeDisplay: false, showAllLines: false });
+    chk(places.length === 0, "E. tape, a lesson, today's quote and every line shown take taps, with the cursor above the keyboard", places.join("; "));
+    /* Close: back to the phone's keyboard in one tap. */
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
+    await p.tap("#tt-vkbd .vkbd__close");
+    await p.waitForTimeout(300);
+    const closed = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").readOnly, active: document.activeElement && document.activeElement.id, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}").tk }));
+    chk(!closed.kb && closed.pref === false && closed.im === "text" && !closed.ro && closed.active === "tt-input" && !closed.ft, "E. Close switches back in one tap: the keyboard goes, the choice is saved, and the input, focused inside the tap, asks for the phone's keyboard", JSON.stringify(closed));
+    /* Quick settings turns it back on. */
+    await p.click("#tt-more");
+    await p.click("#tt-qs-keyboard");
+    await p.waitForTimeout(150);
+    await p.click('[data-qs-id="kb:type"]');
+    await p.keyboard.press("Escape");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(600);
+    const back = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard }));
+    chk(back.kb && back.pref === true, "E. Quick settings' Type on it by touch turns it back on, and the test is drawn with it", JSON.stringify(back));
+    /* The first paint keeps the phone's keyboard closed from the first tap. */
+    await p.goto(BASE + "/practice/?mode=time&duration=30");
+    const early = await p.evaluate(() => ({ im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").hasAttribute("readonly") }));
+    chk(early.im === "none" && early.ro, "E. from the first paint, before any module loads, the input asks for no keyboard", JSON.stringify(early));
+    await ctx.close();
+  }
+  /* A computer: off unless turned on there. */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await newPage(ctx);
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
+    const off = await p.evaluate(() => !!document.getElementById("tt-vkbd"));
+    await setPrefs(p, { mobileKeyboard: true });
+    await p.goto(BASE + "/practice/?mode=words&words=10");
+    await ready(p);
+    await p.waitForTimeout(300);
+    const word = await p.evaluate(() => window.__tt.target.split(" ")[0]);
+    for (const ch of word) await p.click(`#tt-vkbd .vkbd__row [data-k="${ch}"]`);
+    const on = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), cursor: window.__tt.cursor, focus: document.activeElement && document.activeElement.id }));
+    chk(!off && on.kb && on.cursor === word.length && on.focus === "tt-input", "E. on a computer it is off until turned on there; turned on, a mouse click types, once, and focus stays on the input", JSON.stringify({ off, on }));
+    /* Keyboard users: Tab to a key, Enter types it. */
+    await p.focus('#tt-vkbd .vkbd__key--space');
+    await p.keyboard.press("Enter");
+    const kbd = await p.evaluate(() => window.__tt.cursor);
+    const names = await p.evaluate(() => [...document.querySelectorAll("#tt-vkbd button")].filter((b) => !(b.getAttribute("aria-label") || b.textContent.trim())).length);
+    chk(kbd === on.cursor + 1 && names === 0, "E. every key is a button with a name, and Enter on a focused key types it", JSON.stringify({ kbd, names }));
+    await ctx.close();
+  }
 }
 
 chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 3).join(" | "));
