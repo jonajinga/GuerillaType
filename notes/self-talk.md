@@ -11,7 +11,7 @@ The owner's decisions of 8 November 2026: a Self-talk mode built like Songs, pub
 
 ## Dated printings
 
-An ebook whose transcription shows its printing's date is used as it is: Coué (1922), Trine (London, 1903), Marden (1899), Smiles (1897), Emerson (Merrill, 1907). Three ebooks show no date, or a late one: James Allen (ebook 4507), George Long's Marcus Aurelius (15877) and Higginson's Epictetus (45109, a 1948 reprint). Their lines were each checked word for word against a dated scan on the Internet Archive (Crowell 1913; Little, Brown 1889; Little, Brown 1865), allowing only for the scan's OCR errors, and the sources name those printings.
+An ebook whose transcription shows its printing's date is used as it is: Coué (1922), Trine (London, 1903), Marden (1899), Smiles (1897), Emerson (Merrill, 1907). Three ebooks show no date, or a late one: James Allen (ebook 4507), George Long's Marcus Aurelius (15877) and Higginson's Epictetus (45109, a 1948 reprint). Their lines were each checked word for word against a dated scan on the Internet Archive (Crowell 1913; Little, Brown 1889; Little, Brown 1865), allowing only for the scan's OCR errors, and the sources name those printings. A line whose words differ from the scan was left out, however small the difference: the 1948 reprint of Higginson modernized some words ("anyone" for "any one", "toward" for "towards", "what precedes and what follows"), and one line of Allen's ebook reads "accomplished" where the 1913 printing has "accomplish".
 
 ## Themes
 

@@ -117,13 +117,6 @@
    "text": "To put away aimlessness and weakness, and to begin to think with purpose, is to enter the ranks of those strong ones who only recognize failure as one of the pathways to attainment; who make all conditions serve them, and who think strongly, attempt fearlessly, and accomplish masterfully."
   },
   {
-   "id": "allen-4",
-   "source": "allen",
-   "chapter": "Thought and Purpose",
-   "theme": "courage",
-   "text": "Thoughts of doubt and fear never accomplished anything, and never can."
-  },
-  {
    "id": "allen-5",
    "source": "allen",
    "chapter": "Thought and Purpose",
@@ -747,13 +740,6 @@
    "text": "Never proclaim yourself a philosopher, nor make much talk among the ignorant about your principles, but show them by actions."
   },
   {
-   "id": "epictetus-5",
-   "source": "epictetus",
-   "chapter": "Chapter L",
-   "theme": "focus",
-   "text": "Whatever rules you have adopted, abide by them as laws, and as if you would be impious to transgress them; and do not regard what anyone says of you, for this, after all, is no concern of yours."
-  },
-  {
    "id": "epictetus-6",
    "source": "epictetus",
    "chapter": "Chapter L",
@@ -810,20 +796,6 @@
    "text": "When you set about any action, remind yourself of what nature the action is."
   },
   {
-   "id": "epictetus-14",
-   "source": "epictetus",
-   "chapter": "Chapter XX",
-   "theme": "calm",
-   "text": "When, therefore, anyone provokes you, be assured that it is your own opinion which provokes you."
-  },
-  {
-   "id": "epictetus-15",
-   "source": "epictetus",
-   "chapter": "Chapter X",
-   "theme": "courage",
-   "text": "Upon every accident, remember to turn toward yourself and inquire what faculty you have for its use."
-  },
-  {
    "id": "epictetus-16",
    "source": "epictetus",
    "chapter": "Chapter XX",
@@ -850,6 +822,76 @@
    "chapter": "Chapter XXV",
    "theme": "kindness",
    "text": "If these things are good, you ought to rejoice that he has them; and if they are evil, do not be grieved that you have them not."
+  },
+  {
+   "id": "epictetus-20",
+   "source": "epictetus",
+   "chapter": "Chapter II",
+   "theme": "calm",
+   "text": "Where it is practically necessary for you to pursue or avoid anything, do even this with discretion and gentleness and moderation."
+  },
+  {
+   "id": "epictetus-21",
+   "source": "epictetus",
+   "chapter": "Chapter IX",
+   "theme": "courage",
+   "text": "Lameness is an impediment to the leg, but not to the will; and say this to yourself with regard to everything that happens."
+  },
+  {
+   "id": "epictetus-22",
+   "source": "epictetus",
+   "chapter": "Chapter IX",
+   "theme": "courage",
+   "text": "Sickness is an impediment to the body, but not to the will unless itself pleases."
+  },
+  {
+   "id": "epictetus-23",
+   "source": "epictetus",
+   "chapter": "Chapter XLII",
+   "theme": "kindness",
+   "text": "When any person does ill by you, or speaks ill of you, remember that he acts or speaks from an impression that it is right for him to do so."
+  },
+  {
+   "id": "epictetus-24",
+   "source": "epictetus",
+   "chapter": "Chapter V",
+   "theme": "calm",
+   "text": "When, therefore, we are hindered or disturbed, or grieved, let us never impute it to others, but to ourselves—that is, to our own views."
+  },
+  {
+   "id": "epictetus-25",
+   "source": "epictetus",
+   "chapter": "Chapter V",
+   "theme": "calm",
+   "text": "Men are disturbed not by things, but by the views which they take of things."
+  },
+  {
+   "id": "epictetus-26",
+   "source": "epictetus",
+   "chapter": "Chapter XLIII",
+   "theme": "calm",
+   "text": "Everything has two handles: one by which it may be borne, another by which it cannot."
+  },
+  {
+   "id": "epictetus-27",
+   "source": "epictetus",
+   "chapter": "Chapter I",
+   "theme": "calm",
+   "text": "Within our power are opinion, aim, desire, aversion, and, in one word, whatever affairs are our own."
+  },
+  {
+   "id": "epictetus-28",
+   "source": "epictetus",
+   "chapter": "Chapter I",
+   "theme": "calm",
+   "text": "Beyond our power are body, property, reputation, office, and, in one word, whatever are not properly our own affairs."
+  },
+  {
+   "id": "epictetus-29",
+   "source": "epictetus",
+   "chapter": "Chapter XLVIII",
+   "theme": "growth",
+   "text": "The condition and characteristic of a philosopher is that he looks to himself for all help or harm."
   },
   {
    "id": "emerson-1",
