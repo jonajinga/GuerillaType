@@ -21,7 +21,9 @@
    Hare and the Tortoise stopped before the race), and nineteen fables
    run on inside the one before them, heading and all.
 
-   No browser needed. Run: node scripts/check-parables.mjs */
+   Run: node scripts/check-parables.mjs
+   With BASE_URL set, section D also opens the pages: a fable with no
+   moral, and the typed marks of the fables whose text changed. */
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -232,5 +234,67 @@ chk(unlisted.length === 0, "notes/fable-morals.md lists every moral found that d
 
 console.log(`  (${own.length} morals from the text's own edition, ${lent.length} from another edition, ${none.length} fables with none)`);
 
+if (process.env.BASE_URL) await pagesHalf(process.env.BASE_URL.replace(/\/$/, ""));
+else console.log("\n(BASE_URL not set: section D, in the browser, is skipped)");
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
+
+async function pagesHalf(B) {
+  console.log("\n## D. In the browser: a fable with no moral, and typed marks on a changed text");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext()).newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e && e.message || e)));
+  const bare = none.slice().sort((x, y) => x.text.length - y.text.length)[0];
+  const found = lent.filter((p) => changedSet.has(p.id))[0];
+  try {
+    /* Its page shows the story alone: no moral, no credit for one. */
+    await page.goto(`${B}/parables/${bare.id}/`, { waitUntil: "domcontentloaded" });
+    const shown = await page.evaluate(() => ({ moral: !!document.querySelector(".corpus-page__moral"), credit: !!document.querySelector(".corpus-page__moral-credit"), text: (document.querySelector(".corpus-page") || document.body).textContent }));
+    chk(!shown.moral && !shown.credit && !/Moral/.test(shown.text), "a fable with no moral shows no moral and no credit on its page", bare.id);
+    await page.goto(`${B}/parables/${found.id}/`, { waitUntil: "domcontentloaded" });
+    const credit = await page.evaluate(() => (document.querySelector(".corpus-page__moral-credit") || {}).textContent || "");
+    chk(credit.trim() === `Moral from ${found.moralSource}`, "a moral found on 8 November names the edition it is from", credit.trim());
+
+    /* A typed mark made on the old text goes; one made since stays. */
+    const setMarks = (marks) => page.evaluate(async (m) => {
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((p) => { p.corpusProgress = { ...(p.corpusProgress || {}), parable: m }; return p; });
+    }, marks);
+    const marksNow = () => page.evaluate(async () => {
+      const prof = await import("/assets/js/profiles.js");
+      return Object.keys(((prof.getActive() || {}).corpusProgress || {}).parable || {}).sort();
+    });
+    const old = { wpm: 40, acc: 99, at: "2026-11-01T10:00:00.000Z" };
+    const ownId = own[0].id;
+    await setMarks({ [bare.id]: old, [found.id]: { ...old, v: TEXT_CHANGED }, [ownId]: old });
+    await page.goto(`${B}/parables/${bare.id}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => document.querySelector("#corpus-done") && document.readyState === "complete", null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const tick = await page.evaluate(() => !document.getElementById("corpus-done").hidden);
+    const after = await marksNow();
+    chk(!tick && !after.includes(bare.id) && after.includes(found.id) && after.includes(ownId), "on the fable's page, a typed mark made before its text changed goes quietly, and the others stay", JSON.stringify({ tick, after }));
+    await setMarks({ [found.id]: old, [ownId]: old });
+    await page.goto(`${B}/parables/`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction((id) => { const r = document.querySelector(`.lib-item[data-id="${id}"]`); return r && r.dataset.changed; }, found.id, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const listed = await page.evaluate(([a, b]) => [a, b].map((id) => document.querySelector(`.lib-item[data-id="${id}"]`).classList.contains("is-done")), [found.id, ownId]);
+    const after2 = await marksNow();
+    chk(JSON.stringify(listed) === "[false,true]" && !after2.includes(found.id) && after2.includes(ownId), "on the parables list too, and an unchanged fable keeps its mark", JSON.stringify({ listed, after2 }));
+
+    /* Typing a changed fable to its end marks its new text. */
+    await page.goto(`${B}/practice/?mode=parable&pid=${bare.id}`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelectorAll(".tt-char").length > 10, null, { timeout: 15000 });
+    await page.click("#tt-stage").catch(() => {});
+    const target = await page.evaluate(() => String(window.__tt.target));
+    await page.keyboard.type(target.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2014/g, "-"), { delay: 25 });
+    await page.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 }).catch(() => {});
+    const mark = await page.evaluate(async (id) => { const prof = await import("/assets/js/profiles.js"); return (((prof.getActive() || {}).corpusProgress || {}).parable || {})[id] || null; }, bare.id);
+    chk(!!mark && mark.v === TEXT_CHANGED, "typing a changed fable to its end marks it with the date of its text", JSON.stringify(mark));
+    chk(errors.length === 0, "no page error on the way", errors.slice(0, 2).join(" | "));
+  } finally {
+    await browser.close();
+  }
+}

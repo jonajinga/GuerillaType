@@ -155,20 +155,20 @@ async function browserHalf(B) {
 
     /* The quote's old page goes to the list, which says why. */
     await page.goto(`${B}/quotes/?gone=1`, { waitUntil: "domcontentloaded" });
-    const note = await page.evaluate(() => { const n = document.getElementById("quotes-gone"); return n && !n.hidden ? n.textContent.trim() : ""; });
+    const note = await page.waitForFunction(() => { const n = document.getElementById("quotes-gone"); return n && !n.hidden ? n.textContent.trim() : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
     const rows = await page.evaluate(() => document.querySelectorAll("#quotes-list .lib-item").length);
     const count = await page.evaluate(() => document.getElementById("quotes-count").textContent.trim());
     chk(/no longer on the site/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);
     chk(rows === a.length && count.startsWith(`${a.length} quotes`), "the list holds every quote on the site and says how many, from the data", `${rows} rows, "${count}"`);
 
     /* A profile's marks on a gone quote are let go quietly there. */
-    await page.evaluate(([g, l]) => {
-      const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
-      const p = ps[0];
-      if (!p) return;
-      p.corpusProgress = { ...(p.corpusProgress || {}), quote: { [g]: { wpm: 50, acc: 99, at: "2026-11-01T00:00:00.000Z" }, [l]: { wpm: 50, acc: 99, at: "2026-11-01T00:00:00.000Z" } } };
-      p.favorites = [{ id: g, at: "2026-11-01T00:00:00.000Z" }, { id: l, at: "2026-11-01T00:00:00.000Z" }];
-      localStorage.setItem("tt:profiles", JSON.stringify(ps));
+    await page.evaluate(async ([g, l]) => {
+      const prof = await import("/assets/js/profiles.js");
+      prof.updateActive((p) => {
+        p.corpusProgress = { ...(p.corpusProgress || {}), quote: { [g]: { wpm: 50, acc: 99, at: "2026-11-01T00:00:00.000Z" }, [l]: { wpm: 50, acc: 99, at: "2026-11-01T00:00:00.000Z" } } };
+        p.favorites = [{ id: g, at: "2026-11-01T00:00:00.000Z" }, { id: l, at: "2026-11-01T00:00:00.000Z" }];
+        return p;
+      });
     }, [goneId, live.id]);
     await page.goto(`${B}/quotes/`, { waitUntil: "domcontentloaded" });
     const kept = await page.waitForFunction(([g]) => {
