@@ -114,7 +114,8 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    cursor/highlight machinery; reader mode gives those spans clean
    prose typography. */
 .tt-text--reader{
-  font-family:var(--font-display);
+  /* Inter, never swapped in after the box has drawn (tokens.css). */
+  font-family:var(--font-box);
   /* WCAG AA preferred body text: at least 16 px (1 rem), with
      larger sizes recommended for sustained reading. --fs-500
      clamps to roughly 1.15-1.4 rem (18-22 px) -- comfortably

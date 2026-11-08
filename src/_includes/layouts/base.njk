@@ -237,8 +237,11 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    swaps to the fonts when they arrive, and on a slow phone the fonts do
    not compete with the page itself for the first second. (A plain
    non-blocking link still let the browser find six font files before it
-   painted, which Lighthouse counts against the first paint.) #}
-<script>requestAnimationFrame(function(){setTimeout(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";document.head.appendChild(l);},0);});</script>
+   painted, which Lighthouse counts against the first paint.)
+   Once Inter has loaded, tt:fonts-cached says so, and on the next visit
+   data-fonts-cached, set before the first paint, lets the typing test's
+   reading box ask for Inter from the start (tokens.css, --font-box). #}
+<script>(function(){var d=document;try{if(localStorage.getItem("tt:fonts-cached"))d.documentElement.setAttribute("data-fonts-cached","");}catch(e){}requestAnimationFrame(function(){setTimeout(function(){var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";l.onload=function(){d.fonts&&d.fonts.load('1em "Inter GT"').then(function(f){try{if(f.length)localStorage.setItem("tt:fonts-cached","1");}catch(e){}},function(){});};d.head.appendChild(l);},0);});})();</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
 {#- The typing test's modules, all at once (plans/app.md, section 5):
     main.js, practice-boot.js and everything they import, so the browser

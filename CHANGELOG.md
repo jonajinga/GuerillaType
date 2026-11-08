@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Book pages and quotes no longer move as they load (2026-11-08)
+
+- On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
+- The text is now drawn once. On the first page you open on the site, it stays in the stand-in font, a close match for Inter; from the next page on, it is in Inter from the start.
+
 ## Search, filters and sort on every list (2026-11-08)
 
 - Challenges, drills, lessons, word lists, quotes, poems, idioms, parables and short stories share one set of controls: a search that finds as you type (capitals and accents do not matter), filters that suit each list, a sort, and a count of what is shown. Clear filters, beside the count and in an empty list, puts the whole list back.

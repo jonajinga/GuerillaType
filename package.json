@@ -130,6 +130,7 @@
     "results-guard": "node scripts/check-results-guard.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",
     "practice-shift": "node scripts/check-practice-shift.mjs",
+    "font-shift": "node scripts/check-font-shift.mjs",
     "settings-page": "node scripts/check-settings-page.mjs",
     "contents": "node scripts/check-contents.mjs",
     "overlay-panels": "node scripts/check-overlay-panels.mjs",
