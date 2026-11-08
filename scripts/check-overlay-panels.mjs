@@ -381,7 +381,9 @@ console.log("\nF. a middle click and a Ctrl click open a new tab");
     const link = "#header-settings";
     const href = await p.$eval(link, (a) => a.getAttribute("href"));
     const [tab] = await Promise.all([ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null), p.click(link, opts)]);
-    if (tab) await tab.waitForLoadState("load").catch(() => {});
+    /* A new tab starts as about:blank, whose load is over at once: wait
+       for the address it was opened for. */
+    if (tab) await tab.waitForURL(/\/settings\/$/, { timeout: 15000 }).catch(() => {});
     const s = await state(p);
     chk(!!tab && tab.url().endsWith("/settings/") && !s.open && s.address === "/practice/" && href === "/settings/", `${how} opens Settings in a new tab and leaves this page alone`, `${tab && tab.url()} ${JSON.stringify(s)}`);
     if (tab) await tab.close();
