@@ -154,7 +154,10 @@ export function mountSettingsPage({ signal } = {}) {
       .concat([...it.el.querySelectorAll("input, select, button")].map((c) => KEYWORDS[c.id] || "")).join(" ");
   }
   function optionsOf(it) {
-    return [...it.el.querySelectorAll("select option")].map((o) => o.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+    /* The covers' options in the background's select (over a thousand
+       book titles, added when its picker is drawn) are not searched:
+       the picker's own search finds a cover. */
+    return [...it.el.querySelectorAll("select option:not([value^='cover:'])")].map((o) => o.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
   }
 
   /* ---------------- changed markers and Reset ---------------- */

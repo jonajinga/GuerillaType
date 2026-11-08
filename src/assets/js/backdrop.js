@@ -28,9 +28,16 @@
  * lightest and darkest points of the pixels kept with it, through the
  * brightness and saturation chosen, take the place of white and black.
  * With no picture kept in this browser for the profile (a profile synced
- * from another device), there is no picture, as with None. */
+ * from another device), there is no picture, as with None.
+ *
+ * A cover (background "cover:<key>", engine/backgrounds.js) is the one
+ * AVIF its book's page shows, found by its version in
+ * /data/cover-files.json (engine/cover-backgrounds.js). Like a museum
+ * picture it may hold anything from white to black, so its text colors
+ * are worked out the same way. A key the list does not have (a cover
+ * since removed) counts as none. */
 
-import { backgroundById, backgroundFiles, dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex, isOwnBackground, pictureFilters, pictureExtremes } from "./engine/backgrounds.js";
+import { backgroundById, backgroundFiles, dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex, isOwnBackground, isCoverBackground, pictureFilters, pictureExtremes } from "./engine/backgrounds.js";
 import { getActiveId } from "./profiles.js";
 
 const root = document.documentElement;
@@ -164,6 +171,17 @@ function showPicture(b) {
   el.replaceChildren(picture);
 }
 
+/* A cover: one file, cut to fill the screen as any picture is. */
+function showCover(id, url) {
+  const el = layer();
+  if (el.dataset.picture === id) return;
+  freeOwn();
+  el.dataset.picture = id;
+  const img = pictureImg();
+  img.src = url;
+  el.replaceChildren(img);
+}
+
 function clear() {
   current = null;
   freeOwn();
@@ -196,6 +214,19 @@ export async function applyBackdrop(prefs) {
     current = { id: "own", dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(rec.sample, filters) };
     root.setAttribute("data-backdrop", "own");
     showOwn(rec);
+    paint();
+    watchTheme();
+    return;
+  }
+  if (isCoverBackground(p.background)) {
+    const { coverFileOf } = await import("./engine/cover-backgrounds.js");
+    const url = await coverFileOf(p.background);
+    if (call !== asked) return;
+    if (!url || !document.body) { clear(); return; }
+    const filters = pictureFilters(p);
+    current = { id: p.background, dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(null, filters) };
+    root.setAttribute("data-backdrop", p.background);
+    showCover(p.background, url);
     paint();
     watchTheme();
     return;
