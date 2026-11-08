@@ -170,7 +170,10 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
      a phone's largest paint, and it came two seconds late. */
   const raw = await (await p.request.get(B + path)).text();
   const inHtml = (raw.match(/\blib-item(?![\w-])/g) || []).length;
-  chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
+  /* The library's HTML holds a page's hundred books; the list controls
+     draw the rest from /data/library-list.json, below them. */
+  if (path === "/library/") chk(inHtml === 100 && got.rows > inHtml, `D1 ${path}: the first hundred rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
+  else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
   chk(got.linked === got.rows, `D2 ${path}: every row's title links to the piece's own page`, `${got.linked} of ${got.rows}`);
   chk(got.glyphs === "", `D3 ${path}: no text glyph stands in for an icon`, got.glyphs);
   chk(/Inter/i.test(got.family) && got.tr === "none", `D4 ${path}: titles are Inter, in sentence case`, `${got.family.split(",")[0]} ${got.tr}`);

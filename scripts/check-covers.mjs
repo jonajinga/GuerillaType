@@ -22,7 +22,7 @@
      D. In the build: each item page with a picture shows its AVIF, with
         its alt text, width, height and lazy loading, and an item without
         one shows none; each list row carries a cell of a sheet or an
-        empty space; the library's search list (/data/library-covers.json)
+        empty space; the library's whole list (/data/library-list.json)
         and the background picker's list (/data/cover-backgrounds.json)
         say the same as the pages; every sheet the pages name is built,
         of the size its cells need, and nothing is from another host;
@@ -247,16 +247,18 @@ if (!fs.existsSync(site("index.html"))) {
   chk(libRows === books.length && libCells === withCover(books), `the ${libPages.length} library pages: ${libCells} of ${libRows} rows draw a cell, each page from its one sheet`, `${books.length} books, ${withCover(books)} with a cover`);
   console.log(`        /library/ is ${(Buffer.byteLength(html("/library/")) / 1024).toFixed(0)} KB of HTML`);
 
-  /* The library's list for a search says the same as its pages. */
-  const libJson = JSON.parse(fs.readFileSync(site("data/library-covers.json"), "utf8"));
+  /* The library's whole list (the rows drawn past a page's own hundred)
+     says the same as its pages. */
+  const libJson = JSON.parse(fs.readFileSync(site("data/library-list.json"), "utf8"));
   const jsonFaults = [];
-  for (const [slug, s, col, row] of libJson.rows) {
+  const withCell = libJson.books.filter((b) => b[7] >= 0);
+  for (const [slug, , , , , , , s, col, row] of withCell) {
     const w = libJsonWant.get(slug);
     const sh = libJson.sheets[s];
     if (!w || !sh || sh[0] !== w.sheet || col !== w.col || row !== w.row) jsonFaults.push(slug);
   }
-  chk(jsonFaults.length === 0 && libJson.rows.length === libJsonWant.size && String(libJson.shown) === String(SHOWN.list.book),
-    `/data/library-covers.json puts each of its ${libJson.rows.length} books in the cell its page draws`, jsonFaults.slice(0, 8).join(" "));
+  chk(jsonFaults.length === 0 && withCell.length === libJsonWant.size && libJson.books.length === books.length && String(libJson.shown) === String(SHOWN.list.book),
+    `/data/library-list.json lists the ${libJson.books.length} books and puts each of its ${withCell.length} covers in the cell its page draws`, jsonFaults.slice(0, 8).join(" "));
 
   /* The picker's list: every cover on the site once, each in a cell of
      a picker sheet. */
@@ -376,18 +378,26 @@ if (!BASE) {
         new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
       });
       await page.goto(BASE + url, { waitUntil: "load" });
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.waitForFunction(() => document.querySelector("[data-lc][data-lc-ready]"), null, { timeout: 15000 }).catch(() => {});
+      /* Down the list a screen at a time, so each row the list shows
+         comes near the screen (the library draws a row's cover then). */
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); }
+        window.scrollTo(0, document.body.scrollHeight);
+      });
       await page.waitForTimeout(600);
       const r = await page.evaluate(() => {
-        const thumbs = [...document.querySelectorAll(".lib-item__cover:not(.lib-item__cover--none)")];
+        const thumbs = [...document.querySelectorAll(".lib-item__cover:not(.lib-item__cover--none)")].filter((t) => t.offsetParent);
         const bytes = performance.getEntriesByType("resource").filter((e) => e.name.includes("/assets/img/covers/")).reduce((n, e) => n + (e.encodedBodySize || e.transferSize || 0), 0);
         const page = performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((n, e) => n + (e.encodedBodySize || 0), 0);
-        return { cls: window.__cls, thumbs: thumbs.length, bytes, page, drawn: thumbs.filter((t) => getComputedStyle(t).backgroundImage.includes("sheets/")).length };
+        return { cls: window.__cls, thumbs: thumbs.length, rows: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((t) => t.offsetParent).length, bytes, page, drawn: thumbs.filter((t) => getComputedStyle(t).backgroundImage.includes("sheets/")).length };
       });
       const sheets = new Set(pics.filter((p) => p.includes("/sheets/")));
       const perCover = pics.filter((p) => !p.includes("/sheets/"));
-      const want = url.startsWith("/library/") ? 1 : Math.ceil(r.thumbs / 1);
-      chk(sheets.size >= 1 && (url.startsWith("/library/") ? sheets.size === 1 : sheets.size <= 2) && perCover.length === 0 && r.drawn === r.thumbs && r.cls < 0.01 && other.length === 0,
+      /* A library page shows a hundred books a sheet: /library/ the first
+         200 of every book, a page past it its own hundred. */
+      const want = url.startsWith("/library/") ? Math.ceil(r.rows / 100) : Math.ceil(r.thumbs / 1);
+      chk(sheets.size >= 1 && (url.startsWith("/library/") ? sheets.size === want : sheets.size <= 2) && perCover.length === 0 && r.drawn === r.thumbs && r.cls < 0.01 && other.length === 0,
         `${url}: ${r.thumbs} thumbnails from ${sheets.size} sheet${sheets.size === 1 ? "" : "s"} (${(r.bytes / 1024).toFixed(0)} KB), no file per cover, layout shift ${r.cls.toFixed(4)}`,
         `${perCover.length} single files, ${other.length} from other hosts, want ${want}`);
       if (url === "/library/") {
@@ -408,15 +418,21 @@ if (!BASE) {
       await page.goto(BASE + "/library/", { waitUntil: "load" });
       await page.waitForTimeout(300);
       const before = sheets.size;
+      await page.waitForFunction(() => document.querySelector("[data-lc][data-lc-ready]"), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      const before2 = sheets.size;
       await page.fill("#library-search", "the");
-      await page.waitForFunction(() => document.querySelectorAll("#library-found li").length > 0, null, { timeout: 15000 });
+      await page.waitForFunction(() => /^[\d,]+ of /.test(document.querySelector("[data-lc-count]").textContent), null, { timeout: 15000 });
       await page.waitForTimeout(800);
       const seen = sheets.size;
-      const r = await page.evaluate(() => ({ rows: document.querySelectorAll("#library-found li").length, sheets: new Set([...document.querySelectorAll("#library-found .lib-item__cover[style]")].map((e) => getComputedStyle(e).backgroundImage)).size, all: new Set([...document.querySelectorAll("#library-found .lib-item__cover[data-sheet]")].map((e) => e.dataset.sheet)).size }));
+      const r = await page.evaluate(() => {
+        const found = [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden);
+        return { rows: found.length, all: new Set(found.map((el) => el.querySelector(".lib-item__cover[data-sheet]")).filter(Boolean).map((e) => e.dataset.sheet)).size };
+      });
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await page.waitForTimeout(800);
-      chk(r.rows > 20 && r.all > 1 && seen - before < r.all && sheets.size > seen - 0,
-        `a library search finds ${r.rows} books on ${r.all} pages' sheets, and asks for ${seen - before} of them before the rows below are seen, ${sheets.size - before} once scrolled`);
+      chk(r.rows > 20 && r.all > 1 && seen - before2 < r.all && sheets.size > seen - 0,
+        `a library search finds ${r.rows} books on ${r.all} pages' sheets, and asks for ${seen - before2} of them before the rows below are seen, ${sheets.size - before2} once scrolled`, `${before} on opening`);
       await ctx.close();
     }
   } finally {

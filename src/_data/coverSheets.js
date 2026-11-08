@@ -4,8 +4,9 @@
      coverSheets.at("library", slug)   where a list draws a thumbnail,
      coverSheets.at("stories", slug)   or null for an item without a
      coverSheets.at("parables", id)    picture (partials/cover.njk)
-     coverSheets.libraryJson           the library's thumbnails for the
-                                       rows a search finds on other pages
+     coverSheets.libraryList           every book of the library, with
+                                       its thumbnail, for the rows the
+                                       list draws from /data/library-list.json
      coverSheets.picker                every cover as a background, for
                                        /data/cover-backgrounds.json
      coverSheets.files                 key to file version, for
@@ -23,6 +24,8 @@ import parables from "./parables.js";
 import { loadCovers, keyOf } from "../../lib/covers.js";
 import { COVER_GROUPS } from "../assets/js/engine/backgrounds.js";
 import { planSheets, writeSheets } from "../../lib/cover-sheets.js";
+import { smartQuotes } from "../assets/js/util/typeset.js";
+import bookGenres from "./bookGenres.js";
 
 const covers = loadCovers();
 const key = (it) => keyOf(it, covers);
@@ -33,15 +36,27 @@ console.log(`[cover-sheets] ${plan.sheets.length} sheets (${done.made} made, ${d
 
 const sheetIndex = new Map(plan.sheets.map((s, i) => [s.id, i]));
 
-/* The library's rows found by a search: [slug, sheet, col, row], with
-   each sheet as [url, cols, rows]. */
+/* The library's whole list, for src/library.njk: the HTML of a library
+   page holds its own hundred books (the list without JavaScript, a page
+   at a time), and the list controls draw every other book from this, in
+   the same order (books.js), with the same words. Each book is
+   [slug, title, author, year, genre, characters, paragraphs, sheet,
+   column, row]: year 0 when unknown (a year BC is negative), and sheet
+   -1 for a book without a picture, whose row keeps the space empty, as
+   the page's own rows do. `sheets` are the library's thumbnail sheets,
+   a hundred books to a sheet, as [address, columns, rows]; `shown` a
+   cell's size on the page. The titles and names are set with curly
+   quotes, as the build sets the page's own words (eleventy.config.js). */
 const libSheets = plan.sheets.filter((s) => s.id.startsWith("library-"));
-const libraryJson = {
+const curly = (t) => (/['"]/.test(t || "") ? smartQuotes(" " + t).slice(1) : t || "");
+const libraryList = {
   shown: libSheets.length ? libSheets[0].shown : [32, 48],
   sheets: libSheets.map((s) => [s.url, s.cols, s.rows]),
-  rows: books.filter((b) => plan.at.library[b.slug]).map((b) => {
+  genres: bookGenres.one,
+  books: books.map((b) => {
     const p = plan.at.library[b.slug];
-    return [b.slug, libSheets.findIndex((s) => s.id === p.sheet), p.col, p.row];
+    return [b.slug, curly(b.title), curly(b.author), b.pubYear || 0, b.genre || "", b.charCount, b.paragraphCount,
+      p ? libSheets.findIndex((s) => s.id === p.sheet) : -1, p ? p.col : 0, p ? p.row : 0];
   }),
 };
 
@@ -85,7 +100,7 @@ const files = Object.fromEntries([...users.keys()].filter((k) => covers.images[k
 export default {
   at: (list, id) => (plan.at[list] && plan.at[list][id]) || null,
   sheets: plan.sheets,
-  libraryJson,
+  libraryList,
   picker,
   files,
   /* Counts for the pages that say how many (computed, never written). */

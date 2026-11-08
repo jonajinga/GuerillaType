@@ -19,7 +19,11 @@
      prepare(rows)    work out filter values that depend on the person
                       (the drills' rows and fingers on their layout).
      tally(matched)   words after the count (" · 3 cleared").
-     onRender()       after each draw.
+     onRender(matched, shown, { idle })   after each draw.
+     idle(row)        with nothing searched, filtered or sorted, only
+                      the rows this keeps are shown, and `idleCount` is
+                      the count's words (a library page shows its own
+                      hundred books until something is chosen).
 
    What is chosen lives in the address (?q=…&kind=…&sort=…), so a list
    can be shared and Back undoes a filter, and in this browser
@@ -169,7 +173,7 @@ export function mountListControls(opts) {
   function order(list) {
     const s = state.sort;
     if (!s) return list;
-    const key = s.replace(/-asc$/, "");
+    const key = s.replace(/-(asc|desc)$/, "");
     const opt = sortEl.selectedOptions[0];
     const dir = Number(opt && opt.dataset.dir) || 1;
     return list.slice().sort((a, b) => {
@@ -185,7 +189,9 @@ export function mountListControls(opts) {
   function draw() {
     const words = foldText(state.q.trim()).split(/\s+/).filter(Boolean);
     matched = [];
+    const idle = !!opts.idle && !filtered() && !state.sort;
     for (const r of rows) {
+      if (idle && !opts.idle(r)) continue;
       let ok = true;
       if (words.length) { const h = hay(r); ok = words.every((w) => h.includes(w)); }
       if (ok) for (const k in state.f) if (!matches(r, k, state.f[k])) { ok = false; break; }
@@ -235,20 +241,20 @@ export function mountListControls(opts) {
       moreWrap.hidden = left <= 0;
       if (left > 0) moreBtn.textContent = `Show ${fmt(Math.min(pageSize, left))} more`;
     }
-    say();
-    if (opts.onRender) { try { opts.onRender(matched, shown); } catch (e) { console.warn("[list] render", e); } }
+    say(idle);
+    if (opts.onRender) { try { opts.onRender(matched, shown, { idle }); } catch (e) { console.warn("[list] render", e); } }
     results.removeAttribute("data-lc-wait");
     if (!window.__lcDrawnAt) window.__lcDrawnAt = performance.now();
   }
 
   let liveTimer = 0;
-  function say() {
+  function say(idle) {
     const n = matched.length;
     const f = filtered();
     const noun = (k) => (k === 1 ? one : many);
     let tally = "";
     try { tally = opts.tally ? opts.tally(matched) || "" : ""; } catch {}
-    countEl.textContent = (f ? `${fmt(n)} of ${fmt(total)} ${many}` : `${fmt(total)} ${noun(total)}`) + tally;
+    countEl.textContent = (f ? `${fmt(n)} of ${fmt(total)} ${many}` : idle && opts.idleCount ? opts.idleCount : `${fmt(total)} ${noun(total)}`) + tally;
     const nChosen = Object.keys(state.f).length;
     if (badge) {
       badge.hidden = nChosen === 0;

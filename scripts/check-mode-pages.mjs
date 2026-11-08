@@ -2,14 +2,17 @@
 /* The list pages' controls (partials/list-controls.njk,
    util/list-controls.js; the owner's request of 8 November 2026: "sort,
    search and filter on each mode page"): /challenges/, /drills/,
-   /lessons/, /wordlists/, and the library's lists of quotes, poems,
-   idioms, parables and stories.
+   /lessons/, /wordlists/, and the library's lists of books, quotes,
+   poems, idioms, parables and stories.
 
      A. The data: each mode page's rows are its catalog, every one, and
         each filter value a row carries is one of the filter's options
         (engine/mode-lists.js, read here as the build reads it).
      B. Without JavaScript: the page is its whole list, every row shown,
-        the controls hidden, and the count true to the data.
+        the controls hidden, and the count true to the data. The
+        library's list is a hundred books to a page, with a pager to
+        every page; with JavaScript, /library/ is every book, and a page
+        past the first shows its own hundred until something is chosen.
      C. Search: as you type, capitals and accents aside; the rows shown
         are exactly the rows whose text holds every word, and the count
         says how many of how many.
@@ -35,6 +38,9 @@
      K. A screen reader: the search and every field are named, the count
         is announced (a live region), and the Filters button says how
         many filters are chosen.
+     M. The library's further pages: a page's own hundred and its pager
+        until something is chosen, then every book, each cover from its
+        own page's sheet.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-pages.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -61,6 +67,10 @@ const DATA = {
   parables: (await imp("src/_data/parables.js")).length,
   stories: (await imp("src/_data/stories.js")).length,
 };
+/* The library's books, in the list's order, as the build wrote them
+   (reading src/_data/books.js here would read every book). */
+const LIBRARY = await fetch(`${B}/data/library-list.json`).then((r) => r.json()).catch(() => null);
+DATA.library = LIBRARY ? LIBRARY.books.length : 0;
 for (const k of ["challenges", "drills", "lessons", "wordlists"]) {
   const L = modeLists[k];
   chk(L.rows.length === DATA[k], `A1 ${k}: one row per item in the catalog`, `${L.rows.length} of ${DATA[k]}`);
@@ -88,6 +98,7 @@ const PAGES = [
   { key: "idiom", path: "/idioms/", many: "idioms", data: "idioms" },
   { key: "parable", path: "/parables/", many: "parables", data: "parables" },
   { key: "stories", path: "/stories/", many: "stories" },
+  { key: "library", path: "/library/", many: "books", paged: 100 },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
@@ -155,10 +166,23 @@ for (const pg of PAGES) {
     /* The page's own order, as the HTML has it: a draw moves the rows
        it shows, so the order in the page after it is not this. */
     pg.order = new Map(got.ids.map((id, i) => [id, i]));
-    chk(got.rows === total && got.shown === total, `B1 no JavaScript: every row is there and shown`, `${got.shown} shown, ${got.rows} rows, ${total} in the data`);
+    if (pg.paged) {
+      /* A hundred to a page, in the list's order, and a pager to every
+         page. */
+      pg.order = new Map(LIBRARY.books.map((b, i) => [b[0], i]));
+      const want = LIBRARY.books.slice(0, pg.paged).map((b) => b[0]);
+      const pages = Math.ceil(total / pg.paged);
+      const pager = await p.$$eval("#library-pager a[href], #library-pager [aria-current]", (els) => els.map((e) => e.getAttribute("href") || "here"));
+      chk(got.rows === pg.paged && got.shown === pg.paged && same(got.ids, want), `B1 no JavaScript: the first ${pg.paged} rows, in the list's order, are there and shown`, `${got.shown} shown, ${got.rows} rows`);
+      chk(new Set(pager.filter((h) => /^\/library\/page\/\d+\/$/.test(h))).size === pages - 1 && pager.includes("here"), `B5 no JavaScript: the pager reaches every one of the ${pages} pages`, pager.slice(0, 6).join(" "));
+      chk(got.count.trim() === `${fmt(total)} ${pg.many}, 1 to ${pg.paged} on this page`, "B3 no JavaScript: the count is the data's", got.count);
+      chk(got.starts >= pg.paged, "B4 every row links to its book", `${got.starts} links`);
+    } else {
+      chk(got.rows === total && got.shown === total, `B1 no JavaScript: every row is there and shown`, `${got.shown} shown, ${got.rows} rows, ${total} in the data`);
+      chk(got.count.trim() === `${fmt(total)} ${pg.many}`, "B3 no JavaScript: the count is the data's", got.count);
+      chk(got.starts >= total, "B4 every row links to its start", `${got.starts} links`);
+    }
     chk(got.bar === "none", "B2 no JavaScript: the controls are hidden", got.bar);
-    chk(got.count.trim() === `${fmt(total)} ${pg.many}`, "B3 no JavaScript: the count is the data's", got.count);
-    chk(got.starts >= total, "B4 every row links to its start", `${got.starts} links`);
     await ctx.close();
   }
 
@@ -212,7 +236,10 @@ for (const pg of PAGES) {
   let dBad = [];
   let dn = 0;
   for (const f of filters) {
-    for (const v of f.values) {
+    /* A filter with many choices (the library's 688 authors) is tried
+       on 30 of them, spread from first to last. */
+    const values = f.values.length > 40 ? Array.from({ length: 30 }, (_, i) => f.values[Math.round((i * (f.values.length - 1)) / 29)]) : f.values;
+    for (const v of values) {
       await choose(p, `[data-lc-filter="${f.key}"]`, v);
       s = await p.evaluate(READ, pg.key);
       let want;
@@ -239,11 +266,11 @@ for (const pg of PAGES) {
     let want;
     if (!so.v || so.v === "best" || so.v === "recent") want = all.map((r) => r.id);
     else {
-      const key = so.v.replace(/-asc$/, "");
+      const key = so.v.replace(/-(asc|desc)$/, "");
       const val = (r) => { const x = key === "name" && r.s.name == null ? r.title : r.s[key]; return x == null || x === "" ? null : /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : fold(x); };
       want = all.map((r, i) => ({ r, i, x: val(r) })).sort((a, b) => {
         if (a.x == null || b.x == null) return a.x == null && b.x == null ? a.i - b.i : a.x == null ? 1 : -1;
-        const c = typeof a.x === "number" ? (a.x - b.x) * so.dir : String(a.x).localeCompare(String(b.x)) * so.dir;
+        const c = typeof a.x === "number" && typeof b.x === "number" ? (a.x - b.x) * so.dir : String(a.x).localeCompare(String(b.x)) * so.dir;
         return c || a.i - b.i;
       }).map((o) => o.r.id);
     }
@@ -366,6 +393,46 @@ for (const pg of PAGES) {
     chk(cls < 0.01, "I3 a phone, opened with a sort in the address: nothing moves", cls.toFixed(4));
     await pctx.close();
   }
+}
+
+/* ── M. the library's further pages ───────────────────────────────── */
+if (LIBRARY && (!ONLY || ONLY.has("library"))) {
+  console.log("\nM. the library's further pages");
+  const ctx = await desk();
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const sheets = new Set();
+  p.on("request", (r) => { const u = new URL(r.url()); if (u.pathname.includes("/assets/img/covers/sheets/")) sheets.add(u.pathname); });
+  await p.goto(`${B}/library/page/2/`, { waitUntil: "load" });
+  await waitDrawn(p);
+  const look = () => p.evaluate(() => ({
+    shown: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id),
+    count: document.querySelector("[data-lc-count]").textContent,
+    pager: !!(document.getElementById("library-pager") || {}).offsetParent,
+    /* The covers of the rows on the screen. */
+    covers: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => { if (el.hidden) return false; const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; })
+      .map((el) => el.querySelector(".lib-item__cover")).filter((c) => !c.classList.contains("lib-item__cover--none")).map((c) => c.style.backgroundImage),
+  }));
+  let r = await look();
+  const want = LIBRARY.books.slice(100, 200).map((b) => b[0]);
+  chk(same(r.shown, want) && r.pager && r.count === `${fmt(LIBRARY.books.length)} books, 101 to 200 on this page`, "M1 /library/page/2/ with nothing chosen: its own hundred, its count and its pager", `${r.shown.length} shown; ${r.count}`);
+  await p.fill("[data-lc-q]", "the");
+  await waitDrawn(p);
+  r = await look();
+  const found = LIBRARY.books.filter((b) => fold(`${b[1]} ${b[2]}`).includes("the")).length;
+  chk(!r.pager && r.shown.length === Math.min(200, found) && /^[\d,]+ of 1,/.test(r.count), "M2 a search there looks through every book, without the pager", `${r.shown.length} shown; ${r.count}`);
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await p.waitForTimeout(600);
+  r = await look();
+  const cells = new Set(r.covers.filter(Boolean)).size;
+  chk(r.covers.length > 5 && r.covers.every(Boolean) && cells >= 1 && sheets.size >= 2, "M3 the books found on the screen draw their covers from their own pages' sheets", `${r.covers.length} covers from ${sheets.size} sheets`);
+  await p.fill("[data-lc-q]", "");
+  await waitDrawn(p);
+  r = await look();
+  chk(same(r.shown, want) && r.pager, "M4 cleared, the page is its own hundred again");
+  chk(errors.length === 0, "M5 no script error", errors.slice(0, 2).join(" | "));
+  await ctx.close();
 }
 
 /* ── G. the person's record ───────────────────────────────────────── */

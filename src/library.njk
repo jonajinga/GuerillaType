@@ -13,61 +13,43 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   <h1>Library</h1>
 </header>
 
-{# A calm list (the owner's request of 1 November 2026): a search and
-   three filters above one row per book, in the HTML so it shows before
-   any script runs. A row is the title, linked to the book, a quiet line
-   with the author, year, genre and length, and how far you are. #}
-{# The genres come from scripts/lib/book-facts.mjs (src/_data/bookGenres.js),
-   and each book's genre and year from src/_data/books.js, by one rule. #}
-{% set GENRES = bookGenres.list %}
+{# A calm list (the owner's request of 1 November 2026): one row per
+   book, the title linked to the book, a quiet line with the author,
+   year, genre and length, and how far you are. Above it, the list
+   controls every list page shares (partials/list-controls.njk; the
+   owner's request of 8 November 2026): a search, the genre, the era,
+   the author, the length and how far you are, and a sort.
+
+   The HTML holds this page's hundred books, so without JavaScript the
+   library is a hundred to a page with a pager (phase 2 of
+   notes/standard-ebooks.md: every book in one page's HTML would be
+   about 800 KB). With it, pages/library-boot.js draws every other book
+   from /data/library-list.json, and the list controls run over all of
+   them, 200 at a time. A page past the first shows its own hundred and
+   the pager until something is chosen. The genres come from
+   scripts/lib/book-facts.mjs (src/_data/bookGenres.js), and each book's
+   genre and year from src/_data/books.js, by one rule. #}
+{% import "partials/list-controls.njk" as lc %}
 {% set GENRE_ONE = bookGenres.one %}
-<div class="lib-tools">
-  <div class="lib-tools__row">
-    <label class="lib-search">
-      {% inlineSvg "search" %}
-      <span class="visually-hidden">Search the library</span>
-      <input type="search" id="library-search" placeholder="Search titles and authors" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </label>
-  </div>
-  <div class="lib-tools__row lib-filters">
-    <select id="library-genre" class="lib-select" aria-label="Genre" data-filter="genre">
-      <option value="all">All genres</option>
-      {% for g in GENRES %}<option value="{{ g[0] }}">{{ g[1] }}</option>{% endfor %}
-    </select>
-    <select id="library-era" class="lib-select" aria-label="Era" data-filter="era">
-      <option value="all">All eras</option>
-      <option value="ancient">Before 1500</option>
-      <option value="early">1500 to 1800</option>
-      <option value="1800s">19th century</option>
-      <option value="1900s">20th century</option>
-    </select>
-    <select id="library-length" class="lib-select" aria-label="Length" data-filter="length">
-      <option value="all">Any length</option>
-      <option value="short">Short, under 100k characters</option>
-      <option value="medium">Medium, 100k to 400k</option>
-      <option value="long">Long, 400k to 1M</option>
-      <option value="epic">Epic, over 1M</option>
-    </select>
-  </div>
-</div>
-
-<div class="lib-summary">
-  <p class="lib-summary__count" id="library-count" aria-live="polite">{{ books.length | num }} books{% if pagination.pages.length > 1 %}, {{ pagination.pageNumber * 100 + 1 }} to {{ pagination.pageNumber * 100 + shelf.length }} on this page{% endif %}</p>
-</div>
-
-{# The books a hundred to a page (phase 2 of notes/standard-ebooks.md:
-   the library is too long for one page). Search and the filters read
-   every book, from /data/library.json, and show what they find in
-   place of the page. #}
+{% set FROM = pagination.pageNumber * 100 %}
+{% set countText = (books.length | num) + " books" %}
+{% if pagination.pages.length > 1 %}{% set countText = countText + ", " + (FROM + 1) + " to " + (FROM + shelf.length) + " on this page" %}{% endif %}
+{% set cfg = { key: "library", one: "book", many: "books", search: "Search the library", placeholder: "Search titles and authors", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
+  filters: [
+    { key: "genre", label: "Genre", all: "All genres", options: bookGenres.list },
+    { key: "era", label: "Era", all: "All eras", options: [["ancient", "Before 1500"], ["early", "1500 to 1799"], ["1800s", "19th century"], ["1900s", "20th century"]] },
+    { key: "by", label: "Author", all: "All authors", options: [] },
+    { key: "length", label: "Length", all: "Any length", options: [["short", "Short, under 100k characters"], ["medium", "Medium, 100k to 400k"], ["long", "Long, 400k to 1M"], ["epic", "Epic, over 1M"]] },
+    { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
+  ],
+  sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["year", "Oldest first", 1], ["year-desc", "Newest first", -1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
+{{ lc.bar(cfg) }}
 {% import "partials/cover.njk" as covers %}
-<ul class="lib-list lib-list--covers" id="library-list">
+<div class="lc-results" data-lc-results>
+{{ lc.wait(cfg) }}
+<ul class="lib-list lib-list--covers" id="library-list" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
   {% for book in shelf %}
-  <li class="lib-item library-row"
-      data-title="{{ book.title | lower }}"
-      data-author="{{ book.author | lower }}"
-      data-genre="{{ book.genre }}"
-      data-year="{{ book.pubYear or "" }}"
-      data-chars="{{ book.charCount }}">
+  <li class="lib-item lc-row library-row" data-id="{{ book.slug }}">
     {{ covers.thumb(coverSheets.at("library", book.slug)) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
@@ -77,8 +59,8 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   </li>
   {% endfor %}
 </ul>
-<ul class="lib-list lib-list--covers" id="library-found" hidden></ul>
-<p class="lib-more" id="library-more-wrap" hidden><button type="button" class="btn" id="library-more">Show more</button></p>
+{{ lc.tail(cfg) }}
+</div>
 
 {% if pagination.pages.length > 1 %}
 <nav class="lib-pager" id="library-pager" aria-label="Pages of the library">
@@ -92,160 +74,9 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 </nav>
 {% endif %}
 
-<p id="library-empty" class="lib-empty" hidden>No books match. Clear the search or choose All in the filters.</p>
-
 <p class="lib-suggest">Know a public-domain book that belongs here? <a href="/contact/?about=type&amp;kind=book">Suggest a book</a>.</p>
 
-<script type="module">
-  import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
-  import { readIds } from "/assets/js/engine/reading.js?v={{ cssVersion }}";
-  import { foldText as fold } from "/assets/js/util/fold.js?v={{ cssVersion }}";
-
-  /* How far you are in each book, from the active profile's
-     bookProgress: nothing until a paragraph is typed, then the share
-     typed, then a check. Before it, an open book when the book has been
-     read to its end in the reader (engine/reading.js), which is apart
-     from typing. The space is kept for both, so nothing moves. */
-  const active = getActive();
-  const progMap = active.bookProgress || {};
-  const read = readIds(active, "book");
-  const CHECK = '{% inlineSvg "check" %}';
-  const READ = '<span class="library-row__read" role="img" aria-label="Read" data-tip="You read this book to its end">{% inlineSvg "book-open-check" %}</span>';
-  function progress(el) {
-    const prog = progMap[el.dataset.slug];
-    const total = parseInt(el.dataset.total, 10) || 0;
-    const done = prog && prog.typed ? Object.keys(prog.typed).length : 0;
-    const mark = read.has(el.dataset.slug) ? READ : "";
-    if (!done || !total) { if (mark) el.innerHTML = mark; return; }
-    if (done >= total) {
-      el.innerHTML = mark + CHECK + "<span>Typed</span>";
-      el.classList.add("is-done");
-    } else {
-      const pct = Math.max(1, Math.floor((done / total) * 100));
-      el.innerHTML = `${mark}<span role="img" aria-label="${pct}% typed">${pct}%</span>`;
-    }
-  }
-  document.querySelectorAll("#library-list .library-row__progress").forEach(progress);
-
-  /* Search and filters, over every book: /data/library.json holds each
-     one's title, author, genre, year and length (the same as the rows
-     here, scripts/lib/book-facts.mjs). With nothing chosen the page shows
-     its hundred and the pager; with a search or a filter, what matches,
-     a hundred at a time. */
-  const TOTAL = {{ books.length }};
-  const GENRE_ONE = {{ GENRE_ONE | dump | safe }};
-  const list = document.getElementById("library-list");
-  const found = document.getElementById("library-found");
-  const pager = document.getElementById("library-pager");
-  const moreWrap = document.getElementById("library-more-wrap");
-  const more = document.getElementById("library-more");
-  const search = document.getElementById("library-search");
-  const selects = Array.from(document.querySelectorAll("[data-filter]"));
-  const countEl = document.getElementById("library-count");
-  const pageCount = countEl.textContent;
-  const emptyEl = document.getElementById("library-empty");
-  const state = { q: "", genre: "all", era: "all", length: "all" };
-  let all = null, loading = null, matches = [], shown = 0;
-
-  function eraOf(year) {
-    const y = parseInt(year, 10);
-    if (!y) return null;
-    if (y < 1500) return "ancient";
-    if (y < 1800) return "early";
-    if (y < 1900) return "1800s";
-    return "1900s";
-  }
-  function lengthOf(chars) {
-    const n = parseInt(chars, 10) || 0;
-    if (n < 100000) return "short";
-    if (n < 400000) return "medium";
-    if (n < 1000000) return "long";
-    return "epic";
-  }
-  function visible(b) {
-    if (state.q && !fold((b.title || "") + " " + (b.author || "")).includes(state.q)) return false;
-    if (state.genre !== "all" && b.genre !== state.genre) return false;
-    if (state.era !== "all" && eraOf(b.pubYear) !== state.era) return false;
-    if (state.length !== "all" && lengthOf(b.charCount) !== state.length) return false;
-    return true;
-  }
-  const esc = (s) => String(s == null ? "" : s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
-  /* A found book is drawn like the page's own rows, with their class. */
-  const ROW_CLASS = (list.querySelector("li") || {}).className || "";
-  /* Its cover's thumbnail, as partials/cover.njk draws it on the page's
-     own rows: a cell of a library page's sheet (/data/library-covers.json,
-     fetched with the list). A found book may be on any page, so a row's
-     sheet is asked for only as the row comes near the screen: a search
-     that finds a book on each of ten pages does not fetch ten sheets
-     before they are seen. */
-  let covers = {}, sheets = [], cellSize = [32, 48];
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { draw(e.target); io.unobserve(e.target); }
-  }, { rootMargin: "300px 0px" }) : null;
-  function draw(el) {
-    const s = sheets[Number(el.dataset.sheet)];
-    if (!s) return;
-    const [w, h] = cellSize;
-    el.style.cssText = `background-image:url(${s[0]});background-size:${s[1] * w}px ${s[2] * h}px;background-position:${-Number(el.dataset.col) * w}px ${-Number(el.dataset.row) * h}px`;
-  }
-  function thumb(slug) {
-    const c = covers[slug];
-    return c ? `<span class="lib-item__cover" data-sheet="${Number(c[0])}" data-col="${Number(c[1])}" data-row="${Number(c[2])}" aria-hidden="true"></span>` : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
-  }
-  function row(b) {
-    const y = b.pubYear ? ` · ${b.pubYear > 0 ? b.pubYear : `${-b.pubYear} BC`}` : "";
-    return `<li class="${ROW_CLASS}">${thumb(b.slug)}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(b.slug)}/">${esc(b.title)}</a><p class="lib-item__line">${esc(b.author)}${y} · ${esc(GENRE_ONE[b.genre] || b.genre)} · ${Math.round(b.charCount / 1000)}k characters</p></div><span class="library-row__progress" data-slug="${esc(b.slug)}" data-total="${b.paragraphCount}"></span></li>`;
-  }
-  function showMore() {
-    const next = matches.slice(shown, shown + 100);
-    found.insertAdjacentHTML("beforeend", next.map(row).join(""));
-    found.querySelectorAll(".library-row__progress:not([data-drawn])").forEach((el) => { el.dataset.drawn = "1"; progress(el); });
-    found.querySelectorAll(".lib-item__cover[data-sheet]:not([style])").forEach((el) => { if (io) io.observe(el); else draw(el); });
-    shown += next.length;
-    moreWrap.hidden = shown >= matches.length;
-  }
-  function loadAll() {
-    if (all) return Promise.resolve(all);
-    if (!loading) {
-      /* The thumbnails are a nicety: a list without them still shows. */
-      const pics = fetch("/data/library-covers.json", { cache: "default" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      loading = fetch("/data/library.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-        .then(async (x) => {
-          const p = await pics;
-          if (p && Array.isArray(p.rows) && Array.isArray(p.sheets)) {
-            covers = Object.fromEntries(p.rows.map((c) => [c[0], c.slice(1)]));
-            sheets = p.sheets;
-            if (Array.isArray(p.shown)) cellSize = p.shown;
-          }
-          return (all = x);
-        }).catch((e) => { loading = null; throw e; });
-    }
-    return loading;
-  }
-  function applyFilters() {
-    const active = state.q || state.genre !== "all" || state.era !== "all" || state.length !== "all";
-    if (!active) {
-      list.hidden = false; found.hidden = true; moreWrap.hidden = true; emptyEl.hidden = true;
-      if (pager) pager.hidden = false;
-      countEl.textContent = pageCount;
-      return;
-    }
-    loadAll().then((books) => {
-      matches = books.filter(visible);
-      list.hidden = true; if (pager) pager.hidden = true;
-      found.hidden = false; found.innerHTML = ""; shown = 0;
-      showMore();
-      countEl.textContent = `${matches.length.toLocaleString("en-US")} of ${TOTAL.toLocaleString("en-US")} books`;
-      emptyEl.hidden = matches.length !== 0;
-    }).catch(() => {
-      countEl.textContent = "The list of books did not load. Check your connection, then search again.";
-    });
-  }
-  more.addEventListener("click", showMore);
-  search.addEventListener("input", () => { state.q = fold(search.value.trim()); applyFilters(); });
-  for (const s of selects) s.addEventListener("change", () => { state[s.dataset.filter] = s.value; applyFilters(); });
-  /* A browser that restores the form on Back restores the filters too. */
-  state.q = fold(search.value.trim());
-  for (const s of selects) state[s.dataset.filter] = s.value;
-  applyFilters();
-</script>
+{# The list of every book is asked for at once, before the page's
+   scripts arrive; pages/library-boot.js waits for it. #}
+<script>try{window.__libraryList=fetch("/data/library-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__libraryList.catch(function(){})}catch(e){}</script>
+<script type="module" src="/assets/js/pages/library-boot.js?v={{ cssVersion }}"></script>
