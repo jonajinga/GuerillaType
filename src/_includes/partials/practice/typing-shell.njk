@@ -1103,7 +1103,7 @@
           window.__ttWait = get("/data/quotes.json").then(function (all) {
             var it = null, norm = false;
             if (qid) it = byId(all, qid);
-            else if (sel === "daily") { it = all[Math.floor(Date.now() / 86400000) % all.length]; norm = true; }
+            else if (sel === "daily") { var dh = Math.imul(Math.floor(Date.now() / 86400000) ^ 0x9e3779b9, 0x85ebca6b); dh = Math.imul(dh ^ (dh >>> 13), 0xc2b2ae35); dh ^= dh >>> 16; it = all[(dh >>> 0) % all.length]; norm = true; }
             else {
               var pool = all;
               if (sel === "short" || sel === "medium" || sel === "long") {

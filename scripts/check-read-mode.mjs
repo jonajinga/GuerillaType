@@ -299,10 +299,15 @@ const files = { quote: "quotes", idiom: "idioms", parable: "parables", poem: "po
 /* ---------------------------------------------------------------- C */
 console.log("\nC. the reader opens from each kind of item page and from a book's page");
 for (const [kind, id, dir] of ITEMS) {
-  await p.goto(B + dir + id + "/", { waitUntil: "load" });
-  const link = await p.$("#corpus-read-link");
-  chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
-  await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);
+  /* A quote has no page of its own (notes/quotes.md): its row on the
+     list opens it in the reader. */
+  await p.goto(B + (kind === "quote" ? dir : dir + id + "/"), { waitUntil: "load" });
+  const link = kind === "quote" ? await p.$(`#quotes-list .lib-item[data-id="${id}"] .lib-item__title`) : await p.$("#corpus-read-link");
+  if (kind === "quote") chk(!!link && (await link.getAttribute("href")) === `/read/?quote=${id}`, "quote: its row on the list opens it in the reader");
+  else chk(!!link && (await link.getAttribute("aria-label")) === "Read", `${kind}: its page has a Read link, named Read`);
+  /* A row past the first page of the list is not shown: go to its address. */
+  if (kind === "quote") await p.goto(B + `/read/?quote=${id}`, { waitUntil: "load" });
+  else await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);
   await p.waitForSelector(".reader__para", { timeout: 10000 });
   const item = JSON.parse(readFileSync(resolve(`_site/data/${files[kind]}.json`), "utf8")).find((x) => x.id === id);
   const t = itemTarget(kind, item);
@@ -313,7 +318,7 @@ for (const [kind, id, dir] of ITEMS) {
   const titled = kind === "poem" || kind === "parable";
   chk(h1.n === 1 && (titled ? h1.text === item.title && !h1.sr : h1.sr && h1.text.length > 3), `${kind}: one h1, ${titled ? "its title" : "for a screen reader"}`, JSON.stringify(h1));
   if (kind === "poem") chk((await p.$$eval(".reader__stanza", (e) => e.length)) === item.text.split(/\n[ \t]*\n+/).filter((s) => s.trim()).length, "poem: one block per stanza");
-  chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === dir + id + "/", `${kind}: the way back goes to its page`);
+  chk(await p.evaluate(() => document.getElementById("reader-back").getAttribute("href")) === (kind === "quote" ? dir : dir + id + "/"), `${kind}: the way back goes to ${kind === "quote" ? "the list" : "its page"}`);
   const typeBtn = await p.evaluate(() => ({ from: document.querySelectorAll(".reader__from").length, said: /Type from here/.test(document.querySelector(".reader").textContent), type: (document.querySelector(".reader__tools .reader__type") || {}).textContent }));
   chk(typeBtn.from === 0 && !typeBtn.said && typeBtn.type === `Type this ${kind}`, `${kind}: no Type from here anywhere; Type this ${kind} at the top`, JSON.stringify(typeBtn));
 }

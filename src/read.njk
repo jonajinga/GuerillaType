@@ -44,6 +44,8 @@ headScript: "partials/read/early.njk"
         if (/^[a-z0-9-]{1,80}$/.test(q.get("twister") || "")) { a.href = "/tongue-twisters/"; l.textContent = "Back to tongue twisters"; return; }
         var slug = q.get("book");
         if (slug && /^[a-z0-9-]{1,120}$/.test(slug)) { a.href = "/library/" + slug + "/"; l.textContent = "Back to the book"; return; }
+        /* A quote has no page of its own (notes/quotes.md): the way back is the list. */
+        if (/^[A-Za-z0-9._-]{1,120}$/.test(q.get("quote") || "")) { a.href = "/quotes/"; l.textContent = "Back to quotes"; window.__readWant = { kind: "quote", id: q.get("quote") }; return; }
         for (var k in kinds) {
           var id = q.get(k);
           if (id && /^[A-Za-z0-9._-]{1,120}$/.test(id)) { a.href = "/" + kinds[k][0] + "/" + id + "/"; l.textContent = "Back to " + kinds[k][1]; window.__readWant = { kind: k, id: id }; return; }

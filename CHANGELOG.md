@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## More quotes, on one list (2026-11-08)
+
+- [Quotes](/quotes/) has 1,661 quotes now, from 199: famous lines from Shakespeare, Milton, Pope, Byron, Wordsworth, Tennyson, Burns, Longfellow, Burke, Emerson, Lincoln and more, every one published in 1930 or earlier, or said by a United States official in office. More are coming.
+- A quote has no page of its own. Its words open it in the reader, where Add to favorites and your rating sit under it, and Type types it on the practice page, as before. An old link to a quote's page opens that quote in the reader. Your typed marks, read marks, favorites, ratings, collections, personal bests and shared links all keep working.
+- Search the list by words, author, work or year. Keep one time, one author, where it was found (a text on this site, a quotation dictionary, or the earlier picks) or a length, or your marks, and sort by author, year, length or what you typed last.
+- Each new quote was found through John Bartlett's Familiar Quotations (1905) and is typed from its own work: as the book, play, poem or speech on this site prints it, or as an early printing on Project Gutenberg has it. After a run, the results card's Details names the work and the place in it, links that place on this site or the printing, names the dictionary page, and says why the quote may be here. The license page credits the dictionary.
+- Today's quote is picked from all of them, and one day's quote is no guide to the next.
+
 ## Swipe to turn the page (2026-11-08)
 
 - On a phone or a tablet, swipe left to go on and right to go back wherever you read: in the reader, one paragraph when you read one alone and a chapter (a page of a Wikipedia article, a part of a song) when you read a whole one; on a book's, story's or speech's own page, its pages; and on the page of a quote, idiom, parable or poem, the one either side. Read on the practice page and Zen swipe the same way.

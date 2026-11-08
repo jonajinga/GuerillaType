@@ -1,13 +1,14 @@
 /* The quotes page: the list and your collections (src/quotes.njk).
 
-   The rows are in the page's HTML: one per quote, the quote linked to its
-   own page, its author, a space kept for its marks, and Type. This adds a
+   The rows are in the page's HTML: one per quote, the quote linked to the
+   reader (no quote has a page of its own; notes/quotes.md), its author,
+   work and year, a space kept for its marks, and Type. This adds a
    check to the quotes this profile has typed, an open book to the ones
    it has read in the reader (engine/reading.js) and a heart to its
    favorites, runs the search and the length filters (which hide the rows
    they rule out, so focus stays where it was), picks one at random, and
-   clears the marks. Favorite, rating, Save to my texts and Share are on
-   the quote's own page.
+   clears the marks. Favorite and rating are in the reader under the
+   quote, and on its results card.
 
    A collection is a list of quotes you choose, typed in the order you
    set. "Add quotes" on a collection turns each row's Type into Add or
@@ -54,7 +55,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /* The search, the length and the marks, and the sort: the list controls
    every list page shares (util/list-controls.js). "Favorites" is one of
    the marks: the quotes this profile has made favorites, read again on
-   each draw so a favorite added on a quote's page shows when you come
+   each draw so a favorite added in the reader shows when you come
    back. The marks go in the space each row keeps for them, so nothing
    moves. */
 const list = mountListControls({
@@ -86,7 +87,7 @@ const list = mountListControls({
     return (typed ? ` · ${typed} typed` : "") + (read ? ` · ${read} read` : "");
   },
   emptyText(state) {
-    if (state.f.status === "fav" && !favSet.size) return "No favorites yet. Open a quote and press its heart, or the heart on a quote's results card.";
+    if (state.f.status === "fav" && !favSet.size) return "No favorites yet. Open a quote and press Add to favorites under it, or on a quote's results card.";
     const said = state.q.trim();
     return said ? `No quotes match "${said}". Try fewer letters, or clear the filters.` : "No quotes match these filters.";
   },
@@ -283,14 +284,14 @@ document.getElementById("collection-new").addEventListener("click", async () => 
   setCollecting(c.id);
 });
 
-/* Back to this page from a quote's page or a test: the browser may show
+/* Back to this page from the reader or a test: the browser may show
    it from memory, so draw the marks, favorites and collections again. A
    search the browser kept in the field is applied too. */
 window.addEventListener("pageshow", (e) => { if (e.persisted) renderCollections(); });
 renderCollections();
 
 /* Quotes taken off the site (engine/gone-quotes.js). A link to one of
-   their pages lands here with ?gone=1, and the page says so. A mark this
+   their old pages lands here with ?gone=1, and the page says so. A mark this
    profile still holds on one (typed, read, a favorite, a place in a
    collection) is let go quietly; the list is asked for only when the
    profile holds an id that is not on this page. */

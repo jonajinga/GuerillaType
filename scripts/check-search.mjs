@@ -385,7 +385,7 @@ console.log("\nE. every kind of result, each opening its own page");
   const speech = pick(json("speeches.json"), (x) => /gettysburg/i.test(x.title));
   const CASES = [
     ["Page", "short stories", "/stories/"],
-    ["Quote", quote.text.split(" ").slice(0, 5).join(" "), `/quotes/${quote.id}/`],
+    ["Quote", quote.text.split(" ").slice(0, 5).join(" "), `/read/?quote=${quote.id}`],
     ["Book", book.title, `/library/${book.slug}/`],
     ["Poem", poem.title, `/poetry/${poem.id}/`],
     ["Idiom", idiom.text, `/idioms/${idiom.id}/`],
@@ -404,7 +404,7 @@ console.log("\nE. every kind of result, each opening its own page");
     const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), sub: a.querySelector(".site-search__sub")?.textContent || "", title: a.querySelector(".site-search__title")?.textContent || "" })));
     const hit = rows.find((r) => r.href === url);
     const said = hit && (kind === "Page" ? hit.sub === "Library" : hit.sub.startsWith(kind));
-    chk(!!hit && said && existsSync(resolve("_site" + url, "index.html")), `E. a ${kind.toLowerCase()} ("${q.slice(0, 30)}") comes up, says what it is, and opens its built page`, hit ? JSON.stringify(hit) : JSON.stringify(rows.slice(0, 3)));
+    chk(!!hit && said && existsSync(resolve("_site" + url.split("?")[0], "index.html")), `E. a ${kind.toLowerCase()} ("${q.slice(0, 30)}") comes up, says what it is, and opens its built page`, hit ? JSON.stringify(hit) : JSON.stringify(rows.slice(0, 3)));
   }
   /* A loose match finds a title with a letter missing; a long text needs
      the words as typed (no more hundreds of matches for one name). */
@@ -491,7 +491,7 @@ console.log("\nI. the search page");
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
     chk(r.groups.length >= 2 && r.groups.every((g) => g.count === g.n && g.n > 0) && r.groups.map((g) => g.title).every((t) => ["Pages", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Rhymes", "Tongue twisters", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
-    chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words and its author`, JSON.stringify(r.quoteRow));
+    chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words, then its author and work`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));
     chk(r.summary === `${r.total} ${r.total === 1 ? "result" : "results"} for "frost"`, `${label}: the summary counts what is listed`, JSON.stringify(r.summary));
     await ctx.close();
