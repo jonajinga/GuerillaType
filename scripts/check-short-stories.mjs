@@ -168,15 +168,23 @@ if (B) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(`${B}/stories/`, { waitUntil: "load" });
-  const all = await page.locator(".story-row:not([hidden])").count();
+  /* The list controls every list page shares (util/list-controls.js,
+     8 November 2026): a filter is in the address, and the list shows
+     200 rows at a time, with Show more. */
+  const rowsFor = async (query) => {
+    await page.goto(`${B}/stories/${query}`, { waitUntil: "load" });
+    await page.waitForFunction(() => !document.querySelector("[data-lc-results]").hasAttribute("data-lc-wait"), null, { timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 20 && await page.locator("[data-lc-more]:visible").count(); i++) {
+      await page.click("[data-lc-more]");
+      await page.waitForTimeout(100);
+    }
+    return page.locator(".story-row:not([hidden])").count();
+  };
+  const all = await rowsFor("");
   chk(all === stories.length, "/stories/ shows every story", `${all}`);
-  await page.selectOption("#stories-author", "o. henry");
-  const henry = await page.locator(".story-row:not([hidden])").count();
+  const henry = await rowsFor("?by=o-henry");
   chk(henry === stories.filter((s) => s.author === "O. Henry").length && henry > 0, "the author filter keeps that author's stories", `${henry}`);
-  await page.selectOption("#stories-author", "all");
-  await page.selectOption("#stories-length", "short");
-  const short = await page.locator(".story-row:not([hidden])").count();
+  const short = await rowsFor("?length=short");
   chk(short === stories.filter((s) => s.wordCount < 2500).length, "the length filter keeps the stories of that length", `${short}`);
 
   const st = stories.find((s) => s.slug === "the-gift-of-the-magi") || stories[0];
