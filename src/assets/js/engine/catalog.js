@@ -14,38 +14,74 @@
 
 import { getLayout, ROW_CODES } from "./layouts.js";
 
-/* The letter block: the first ten keys of the top, home and bottom
-   rows, where the fingers rest and reach. */
-const BLOCK = [1, 2, 3].flatMap((r) => ROW_CODES[r].slice(0, 10).map((code, col) => ({ code, row: r, col })));
+/* Every key of the main block, rows 0 (numbers) to 3, with its row and
+   column. The letter block is the first ten keys of rows 1 to 3, where
+   the fingers rest and reach. */
+const ALL_KEYS = [0, 1, 2, 3].flatMap((r) => ROW_CODES[r].map((code, col) => ({ code, row: r, col, block: r >= 1 && col < 10 })));
 const FINGER_IDS = ["l-pinky", "l-ring", "l-middle", "l-index", "r-index", "r-middle", "r-ring", "r-pinky"];
+const FINGER_NAMES = ["left little finger", "left ring finger", "left middle finger", "left index finger", "right index finger", "right middle finger", "right ring finger", "right little finger"];
+/* The keys added to the home row one at a time, in teaching order. */
+const TEACH = ["KeyE", "KeyI", "KeyR", "KeyU", "KeyT", "KeyY", "KeyO", "KeyW", "KeyN", "KeyM", "KeyV", "KeyC", "KeyB", "KeyX", "KeyQ", "KeyP", "KeyZ", "Comma", "Period", "Slash",
+  "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
+const QWERTY_CAP = Object.fromEntries(ALL_KEYS.map((k, i) => [k.code, ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"][k.row][k.col]]));
 
-/* The positional drills, by id: which keys of the letter block each
-   names. `shift` adds the keys' shifted characters (the finger drills
-   type capitals too, as they always did). */
+/* The positional drills, by id: which keys each names (`keys`), the key
+   it is about (`focus`, typed in every word and group), and whether it
+   types the keys' capitals and shifted marks too (`shift`). */
+const homeBlock = (k) => k.block && k.row === 2;
 export const POSITIONAL = {
-  "home-row": { name: "Home row", keys: (k) => k.row === 2 },
-  "top-row": { name: "Top row", keys: (k) => k.row === 1 },
-  "bottom-row": { name: "Bottom row", keys: (k) => k.row === 3 },
-  "left-hand": { name: "Left hand", keys: (k) => k.finger >= 1 && k.finger <= 4 },
-  "right-hand": { name: "Right hand", keys: (k) => k.finger >= 5 && k.finger <= 8 },
-  ...Object.fromEntries(FINGER_IDS.map((f, i) => [`finger-${f}`, { finger: i + 1, shift: true, keys: (k) => k.finger === i + 1 }])),
+  "home-row": { name: "Home row", keys: (k) => k.block && k.row === 2 },
+  "top-row": { name: "Top row", keys: (k) => k.block && k.row === 1 },
+  "bottom-row": { name: "Bottom row", keys: (k) => k.block && k.row === 3 },
+  "number-row": { name: "Number row", kind: "rows", keys: (k) => k.row === 0 && k.col >= 1 && k.col <= 10, desc: "The ten digits of the number row, each with the finger that reaches it." },
+  "left-hand": { name: "Left hand", keys: (k) => k.block && k.finger >= 1 && k.finger <= 4 },
+  "right-hand": { name: "Right hand", keys: (k) => k.block && k.finger >= 5 && k.finger <= 8 },
+  ...Object.fromEntries(FINGER_IDS.map((f, i) => [`finger-${f}`, { finger: i + 1, shift: true, keys: (k) => k.block && k.finger === i + 1 }])),
+  /* One key, with the other keys of its finger. */
+  /* Ids in lower case, as an address parameter is kept: key-j,
+     key-digit1, key-semicolon. */
+  ...Object.fromEntries(ALL_KEYS.map((key) => [`key-${key.code.replace(/^Key/, "").toLowerCase()}`, {
+    kind: "keys", code: key.code, name: `One key: the ${QWERTY_CAP[key.code]} key on QWERTY`, focusCode: key.code,
+    desc: "One key and the other keys under its finger, as your layout has them.",
+    keys: (k, f) => k.code === key.code || (k.block && k.finger === f),
+  }])),
+  /* The home row and one key more, then another: the order a course
+     adds them. */
+  ...Object.fromEntries(TEACH.map((code, i) => [`block-${i + 1}`, {
+    kind: "blocks", name: `Building block ${i + 1}: the home row and ${i + 1} ${i ? "keys" : "key"} more`, focusCode: code,
+    desc: `The home row, then ${TEACH.slice(0, i + 1).map((c) => `the ${QWERTY_CAP[c]}`).join(", ")} key${i ? "s" : ""} (QWERTY's places), one added at a time.`,
+    keys: (k) => homeBlock(k) || TEACH.slice(0, i + 1).includes(k.code),
+  }])),
+  "rows-home-top": { kind: "reaches", name: "Home and top rows", keys: (k) => k.block && (k.row === 2 || k.row === 1), desc: "The reach up from the home row." },
+  "rows-home-bottom": { kind: "reaches", name: "Home and bottom rows", keys: (k) => k.block && (k.row === 2 || k.row === 3), desc: "The reach down from the home row." },
+  "rows-top-bottom": { kind: "reaches", name: "Top and bottom rows", keys: (k) => k.block && (k.row === 1 || k.row === 3), desc: "The long reach, over the home row." },
+  "rows-letters": { kind: "reaches", name: "All three letter rows", keys: (k) => k.block, desc: "Every key of the letter block." },
+  ...Object.fromEntries(FINGER_IDS.map((f, i) => [`reach-${f}`, {
+    kind: "reaches", name: `Reach: ${FINGER_NAMES[i]}`, finger: i + 1,
+    desc: `The ${FINGER_NAMES[i]}'s whole column, the number row included.`,
+    keys: (k) => k.finger === i + 1 && (k.block || (k.row === 0 && k.col >= 1 && k.col <= 10)),
+  }])),
+  "same-finger": { kind: "reaches", name: "Same-finger pairs", special: "sameFinger", keys: (k) => k.block, desc: "Words with two keys in a row under one finger, the slowest pairs to type, as your layout places them." },
+  "shift-opposite": { kind: "shift", name: "Shift with the other hand", special: "shift", keys: (k) => k.block, desc: "Capitalized words: hold Shift with the hand that is not typing the letter." },
+  "space-fingers": { kind: "rows", name: "Space after every finger", special: "space", keys: (k) => k.block, desc: "Short words, each ending under a different finger, so the thumb meets the space bar from every side." },
 };
 export const isPositional = (id) => Object.hasOwn(POSITIONAL, String(id || ""));
 
 /* The keys of a positional drill on a layout: each as { code, base,
-   shift, row, finger }, in board order. A dead key (an accent that
+   shift, row, col, finger }, in board order. A dead key (an accent that
    waits for the next letter) is left out: it types nothing by itself. */
 export function positionalKeys(id, layoutId = "qwerty") {
   const def = POSITIONAL[id];
   if (!def) return [];
   const lay = getLayout(layoutId) || getLayout("qwerty");
   const dead = new Set(Array.from(lay.dead || ""));
+  const focusFinger = def.focusCode && lay.codes[def.focusCode] ? lay.codes[def.focusCode].finger : null;
   const out = [];
-  for (const b of BLOCK) {
+  for (const b of ALL_KEYS) {
     const k = lay.codes[b.code];
     if (!k) continue;
-    const key = { code: b.code, base: k.base, shift: k.shift, row: b.row, finger: k.finger };
-    if (!def.keys(key)) continue;
+    const key = { code: b.code, base: k.base, shift: k.shift, row: b.row, col: b.col, block: b.block, finger: k.finger };
+    if (!def.keys(key, focusFinger)) continue;
     if (dead.has(k.base) || !k.base || !k.base.trim()) continue;
     out.push(key);
   }
@@ -59,8 +95,16 @@ export function positionalChars(id, layoutId = "qwerty") {
   const lay = getLayout(layoutId) || getLayout("qwerty");
   const dead = new Set(Array.from(lay.dead || ""));
   const chars = keys.map((k) => k.base);
-  if (def && def.shift) for (const k of keys) if (k.shift && k.shift !== k.base && !dead.has(k.shift) && k.shift.trim()) chars.push(k.shift);
+  if (def && (def.shift || def.special === "shift")) for (const k of keys) if (k.shift && k.shift !== k.base && !dead.has(k.shift) && k.shift.trim()) chars.push(k.shift);
   return [...new Set(chars)];
+}
+/* The character a drill of one key, or a building block, is about. */
+export function positionalFocus(id, layoutId = "qwerty") {
+  const def = POSITIONAL[id];
+  if (!def || !def.focusCode) return [];
+  const lay = getLayout(layoutId) || getLayout("qwerty");
+  const k = lay.codes[def.focusCode];
+  return k && k.base && !Array.from(lay.dead || "").includes(k.base) ? [k.base] : [];
 }
 
 /* A small seeded random source (mulberry32), so a gate can ask for the
@@ -87,12 +131,13 @@ function shuffled(list, rng) {
    with groups of the keys themselves (two to five, never three of one
    key in a row) for the rest, and for any key the words leave out, so
    every key is typed. Capitals, when the set has them, open a group. */
-export function keysText(chars, words, { n = 40, rng = Math.random, enough = 12 } = {}) {
+export function keysText(chars, words, { n = 40, rng = Math.random, enough = 12, focus = [] } = {}) {
   const set = new Set(chars);
+  const must = new Set(focus);
   const lower = chars.filter((c) => c.toLowerCase() === c);
   const upper = chars.filter((c) => c.toLowerCase() !== c);
   const base = lower.length ? lower : chars;
-  const pool = [...new Set((words || []).map((w) => String(w)).filter((w) => w.length >= 2 && Array.from(w).every((c) => set.has(c))))];
+  const pool = [...new Set((words || []).map((w) => String(w)).filter((w) => w.length >= 2 && Array.from(w).every((c) => set.has(c)) && (!must.size || Array.from(w).some((c) => must.has(c)))))];
   const items = [];
   if (pool.length >= enough) {
     const round = [];
@@ -112,6 +157,12 @@ export function keysText(chars, words, { n = 40, rng = Math.random, enough = 12 
       if (base.length === 1 && a.length >= 1) break;
     }
     if (upper.length && rng() < 0.25) g = pick(upper, rng) + Array.from(g).slice(1).join("");
+    /* A drill about one key types it in every group. */
+    if (must.size && !Array.from(g).some((c) => must.has(c))) {
+      const a = Array.from(g);
+      a[Math.floor(rng() * a.length)] = pick([...must], rng);
+      g = a.join("");
+    }
     return g;
   };
   while (items.length < n) items.push(group());
@@ -127,7 +178,49 @@ export function keysText(chars, words, { n = 40, rng = Math.random, enough = 12 
 /* The text of a positional drill on a layout, from a word list of the
    person's language. */
 export function positionalText(id, layoutId, words, opts = {}) {
-  return keysText(positionalChars(id, layoutId), words, opts);
+  const def = POSITIONAL[id] || {};
+  const rng = opts.rng || Math.random;
+  const n = opts.n || 40;
+  const chars = positionalChars(id, layoutId);
+  /* Words are matched on the keys' own characters, unshifted: lowering a
+     capital is not always its key ("I" is the shift of "ı" on Turkish Q). */
+  const set = new Set(positionalKeys(id, layoutId).map((k) => k.base));
+  const real = [...new Set((words || []).map(String).filter((w) => w.length >= 2 && Array.from(w).every((c) => set.has(c))))];
+  if (def.special === "sameFinger") {
+    /* Words with two different keys in a row under one finger. */
+    const lay = getLayout(layoutId) || getLayout("qwerty");
+    const fingerOf = {};
+    for (const k of positionalKeys(id, layoutId)) fingerOf[k.base] = k.finger;
+    const sfb = real.filter((w) => { const a = Array.from(w); for (let i = 1; i < a.length; i++) if (a[i] !== a[i - 1] && fingerOf[a[i]] && fingerOf[a[i]] === fingerOf[a[i - 1]]) return true; return false; });
+    if (sfb.length >= 12) return pickN(sfb, n, rng).join(" ");
+    return keysText(chars, words, opts);
+  }
+  if (def.special === "shift" && real.length >= 12) {
+    /* The capital is the layout's own: Shift on the key, as the Turkish
+       board makes "İ" of "i". */
+    const up = {};
+    for (const k of positionalKeys(id, layoutId)) up[k.base] = k.shift;
+    return pickN(real, n, rng).map((w) => { const a = Array.from(w); return (up[a[0]] || a[0]) + a.slice(1).join(""); }).join(" ");
+  }
+  if (def.special === "space" && real.length >= 12) {
+    /* Short words, their last letters spread over the fingers. */
+    const fingerOf = {};
+    for (const k of positionalKeys(id, layoutId)) fingerOf[k.base] = k.finger;
+    const by = {};
+    for (const w of real.filter((x) => x.length <= 4)) { const f = fingerOf[w[w.length - 1]]; if (f) (by[f] ||= []).push(w); }
+    const fs = Object.keys(by);
+    if (fs.length >= 4) return Array.from({ length: n }, (_, i) => pick(by[fs[i % fs.length]], rng)).join(" ");
+  }
+  return keysText(chars, words, { ...opts, focus: positionalFocus(id, layoutId) });
+}
+function pickN(pool, n, rng) {
+  const out = [];
+  let round = [];
+  while (out.length < n) {
+    if (!round.length) round = shuffled(pool, rng);
+    out.push(round.pop());
+  }
+  return out;
 }
 
 /* Which characters of `text` a layout cannot type: not a key's
@@ -375,4 +468,197 @@ export function challengeFamilyOf(id) {
   const s = resolveChallengeId(id);
   if (Object.hasOwn(SPECIAL, s)) return "special";
   return FAMILY_BY_PREFIX[s.split("-")[0]] || null;
+}
+
+/* ══ Drills ══════════════════════════════════════════════════════════
+
+   The drills the site began with stay as they were written (their words
+   in src/_data/drills.js), but for the drills of places, which follow
+   the layout (above). The rest are recipes, made from the data:
+
+     places    a key, a building block, rows together, a finger's reach,
+               same-finger pairs, Shift, the space bar (POSITIONAL)
+     pairs     the 60 commonest letter pairs and 40 commonest groups of
+               each language with a 5,000-word list: bg-<lang>-<letters>
+     bands     that list's words by rank, 1 to 100 and on:
+               fq-<lang>-<from>-<to>
+     numbers   money, dates, times, phone numbers, two-digit numbers:
+               num-<kind>
+     symbols   each mark of the keyboard, between words: sym-<name>
+     code      each code list's keywords, symbols and brackets:
+               cx-<list>-<part>
+     yours     your weakest keys, your weakest pairs, your missed words:
+               you-<kind>
+
+   A recipe's text is made when the run starts, from its id, the
+   person's layout and language, and the lists it names. */
+
+export const DRILL_ALIASES = {
+  "bigram-th": "bg-en-th", "bigram-he": "bg-en-he", "bigram-in": "bg-en-in", "bigram-er": "bg-en-er", "bigram-an": "bg-en-an", "bigram-re": "bg-en-re",
+  "trigram-tion": "bg-en-tion", "trigram-ing": "bg-en-ing", "trigram-ent": "bg-en-ent", "trigram-est": "bg-en-est",
+};
+export const resolveDrillId = (id) => (Object.hasOwn(DRILL_ALIASES, String(id || "")) ? DRILL_ALIASES[id] : String(id || ""));
+export const drillAliasesOf = (id) => Object.keys(DRILL_ALIASES).filter((k) => DRILL_ALIASES[k] === id);
+
+const LETTER = /^\p{L}+$/u;
+/* The commonest letter pairs and groups of a language, from its word
+   list in rank order: each counted once a word, a common word counting
+   more (1 / (1 + rank / 500)), and kept only when at least 12 words of
+   the list hold it, so its drill has words to type. */
+export function ngramTop(words, { pairs = 60, triples = 30, quads = 10 } = {}) {
+  const score = { 2: new Map(), 3: new Map(), 4: new Map() };
+  const hold = { 2: new Map(), 3: new Map(), 4: new Map() };
+  (words || []).forEach((w, rank) => {
+    const a = Array.from(String(w).toLowerCase());
+    for (const n of [2, 3, 4]) {
+      const seen = new Set();
+      for (let i = 0; i + n <= a.length; i++) {
+        const g = a.slice(i, i + n).join("");
+        if (seen.has(g) || !LETTER.test(g)) continue;
+        seen.add(g);
+        score[n].set(g, (score[n].get(g) || 0) + 1 / (1 + rank / 500));
+        hold[n].set(g, (hold[n].get(g) || 0) + 1);
+      }
+    }
+  });
+  const top = (n, k) => [...score[n].entries()].filter(([g]) => hold[n].get(g) >= 12).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).slice(0, k).map(([g]) => g);
+  return { pairs: top(2, pairs), groups: [...top(3, triples), ...top(4, quads)] };
+}
+
+export const BANDS = [...Array.from({ length: 10 }, (_, i) => [i * 100 + 1, (i + 1) * 100]), ...Array.from({ length: 8 }, (_, i) => [1001 + i * 500, 1500 + i * 500])];
+
+/* The pairs, groups and bands of one language: `words` its 5,000-word
+   list, `name` its name. */
+export function languageDrills(lang, name, words) {
+  const { pairs, groups } = ngramTop(words);
+  const out = [];
+  for (const g of [...pairs, ...groups]) {
+    const pair = Array.from(g).length === 2;
+    out.push({ id: `bg-${lang}-${g}`, name: `${pair ? "Pair" : "Group"}: ${g}`, kind: "pairs", lang, keys: g,
+      desc: `${name} words with "${g}" in them, from its 5,000 commonest.` });
+  }
+  for (const [a, b] of BANDS) {
+    if (a > (words || []).length) break;
+    out.push({ id: `fq-${lang}-${a}-${b}`, name: `Words ${a.toLocaleString("en-US")} to ${b.toLocaleString("en-US")}`, kind: "bands", lang, keys: "",
+      desc: `${name}'s ${a === 1 ? "100 commonest words" : `words ${a.toLocaleString("en-US")} to ${b.toLocaleString("en-US")} by how common they are`}.` });
+  }
+  return out;
+}
+
+const SYMBOLS = [
+  ["excl", "!", "Exclamation point"], ["at", "@", "At sign"], ["hash", "#", "Hash"], ["dollar", "$", "Dollar sign"], ["percent", "%", "Percent sign"],
+  ["circumflex", "^", "Circumflex"], ["amp", "&", "Ampersand"], ["star", "*", "Asterisk"], ["parens", "()", "Parentheses"], ["minus", "-", "Hyphen"],
+  ["underscore", "_", "Underscore"], ["equals", "=", "Equals sign"], ["plus", "+", "Plus sign"], ["brackets", "[]", "Square brackets"],
+  ["braces", "{}", "Braces"], ["semicolon", ";", "Semicolon"], ["colon", ":", "Colon"], ["apostrophe", "'", "Apostrophe"], ["quote", "\"", "Quotation marks"],
+  ["comma", ",", "Comma"], ["period", ".", "Period"], ["angles", "<>", "Angle brackets"], ["slash", "/", "Slash"], ["question", "?", "Question mark"],
+  ["backslash", "\\", "Backslash"], ["pipe", "|", "Vertical bar"], ["backtick", "`", "Backtick"], ["tilde", "~", "Tilde"],
+];
+const NUMBER_DRILLS = [
+  ["pairs", "Two-digit numbers", "Every number from 10 to 99, in any order."],
+  ["money", "Money", "Prices with a dollar sign, cents and thousands."],
+  ["dates", "Dates", "Dates written as 2026-11-08 and 11/08/2026."],
+  ["times", "Times", "Times of day written as 9:30 and 14:05."],
+  ["phone", "Phone numbers", "Phone numbers written as 555-0123 and (555) 012-3456."],
+];
+const CODE_PARTS = {
+  keywords: { name: "keywords", test: (t) => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(t) },
+  symbols: { name: "symbols", test: (t) => /^[^\p{L}\p{N}\s]+$/u.test(t) },
+  brackets: { name: "brackets", test: (t) => /[()[\]{}<>]/.test(t) },
+};
+export const codePart = (part, tokens) => (tokens || []).filter((t) => CODE_PARTS[part] && !/\s/.test(String(t)) && CODE_PARTS[part].test(String(t)));
+
+/* The drills /drills/ lists beyond the ones the site began with:
+   `codeLists` [{ id, name, words }]. */
+export function generatedDrills(codeLists = []) {
+  const out = [];
+  for (const [id, def] of Object.entries(POSITIONAL)) {
+    if (!def.kind) continue;
+    out.push({ id, name: def.name, kind: def.kind, desc: def.desc || "", positional: true });
+  }
+  for (const [k, name, desc] of NUMBER_DRILLS) out.push({ id: `num-${k}`, name, kind: "numbers", desc, keys: "0123456789" });
+  for (const [k, ch, name] of SYMBOLS) out.push({ id: `sym-${k}`, name: `Symbol: ${name}`, kind: "symbols", desc: `The ${name.toLowerCase()}, typed with words and numbers as it is in real text.`, keys: ch, words: [ch] });
+  for (const l of codeLists) {
+    const label = String(l.name).replace(/^Code: /, "");
+    for (const part of Object.keys(CODE_PARTS)) {
+      const toks = [...new Set(codePart(part, l.words))];
+      if (toks.length < 8) continue;
+      out.push({ id: `cx-${l.id}-${part}`, name: `${label}: ${CODE_PARTS[part].name}`, kind: "code", desc: `The ${CODE_PARTS[part].name} of the ${label} list, ${toks.length} of them.`, keys: [...new Set(toks.join(""))].join("").replace(/\s/g, ""), words: toks });
+    }
+  }
+  out.push({ id: "you-keys", name: "Your weakest keys", kind: "yours", desc: "Words chosen for the keys you type slowest or miss most, from your own record.", keys: "" });
+  out.push({ id: "you-pairs", name: "Your weakest pairs", kind: "yours", desc: "Words that hold the letter pairs you type slowest or miss most.", keys: "" });
+  out.push({ id: "you-missed", name: "Your missed words", kind: "yours", desc: "The words you mistyped lately, most missed first.", keys: "" });
+  return out;
+}
+
+/* What a generated drill's run needs: { family, list } where list names
+   the word list to load (or "lang", the person's language list). */
+export function drillRecipe(id) {
+  const s = resolveDrillId(id);
+  if (isPositional(s)) return { family: "places", list: "lang" };
+  let m;
+  if ((m = /^bg-([a-z]{2})-(\p{L}{2,4})$/u.exec(s))) return { family: "pairs", lang: m[1], gram: m[2], list: `${m[1]}-5k` };
+  if ((m = /^fq-([a-z]{2})-(\d+)-(\d+)$/.exec(s))) return { family: "bands", lang: m[1], from: +m[2], to: +m[3], list: `${m[1]}-5k` };
+  if ((m = /^num-([a-z]+)$/.exec(s)) && NUMBER_DRILLS.some((d) => d[0] === m[1])) return { family: "numbers", kind: m[1], list: null };
+  if ((m = /^sym-([a-z]+)$/.exec(s))) { const d = SYMBOLS.find((x) => x[0] === m[1]); if (d) return { family: "symbols", ch: d[1], list: "lang" }; }
+  if ((m = /^cx-(code-[a-z]+)-(keywords|symbols|brackets)$/.exec(s))) return { family: "code", list: m[1], part: m[2] };
+  if ((m = /^you-(keys|pairs|missed)$/.exec(s))) return { family: "yours", kind: m[1], list: m[1] === "missed" ? "missed" : "lang" };
+  return null;
+}
+
+/* The text of a generated drill: `ctx` { layout, words (its list), model
+   (the adaptive model, for yours), rng, n }. */
+export function generatedDrillText(id, ctx = {}) {
+  const r = drillRecipe(id);
+  const rng = ctx.rng || Math.random;
+  const n = ctx.n || 40;
+  const words = (ctx.words || []).map(String);
+  if (!r) return "";
+  const int = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const p2 = (x) => String(x).padStart(2, "0");
+  switch (r.family) {
+    case "places": return positionalText(resolveDrillId(id), ctx.layout || "qwerty", words, { rng, n });
+    case "pairs": {
+      const pool = words.filter((w) => w.toLowerCase().includes(r.gram));
+      return pickN(pool.length ? pool : [r.gram], n, rng).join(" ");
+    }
+    case "bands": return pickN(words.slice(r.from - 1, r.to).filter(Boolean), n, rng).join(" ");
+    case "numbers": {
+      const make = {
+        pairs: () => String(int(10, 99)),
+        money: () => `$${int(0, 1) ? int(1, 99) : int(1, 9).toLocaleString("en-US") + "," + String(int(0, 999)).padStart(3, "0")}.${p2(int(0, 99))}`,
+        dates: () => (int(0, 1) ? `${int(1900, 2030)}-${p2(int(1, 12))}-${p2(int(1, 28))}` : `${p2(int(1, 12))}/${p2(int(1, 28))}/${int(1900, 2030)}`),
+        times: () => `${int(0, 1) ? int(1, 12) : p2(int(0, 23))}:${p2(int(0, 59))}`,
+        phone: () => (int(0, 1) ? `555-${String(int(0, 9999)).padStart(4, "0")}` : `(${int(200, 999)}) ${String(int(0, 999)).padStart(3, "0")}-${String(int(0, 9999)).padStart(4, "0")}`),
+      }[r.kind];
+      return Array.from({ length: n }, make).join(" ");
+    }
+    case "symbols": {
+      const short = words.filter((w) => w.length >= 2 && w.length <= 6 && LETTER.test(w));
+      const pool = short.length ? short : ["word", "key", "type", "line"];
+      const ch = Array.from(r.ch);
+      return Array.from({ length: n }, () => {
+        const w = pick(pool, rng), w2 = pick(pool, rng);
+        if (ch.length === 2) return `${ch[0]}${w}${ch[1]}`;
+        const shapes = [`${w}${ch[0]}`, `${ch[0]}${w}`, `${w}${ch[0]}${w2}`, `${int(1, 99)}${ch[0]}`];
+        return pick(shapes, rng);
+      }).join(" ");
+    }
+    case "code": {
+      const toks = [...new Set(codePart(r.part, words))];
+      return pickN(toks.length ? toks : ["x"], n, rng).join(" ");
+    }
+    case "yours": {
+      if (r.kind === "missed") return pickN(words.length ? words : ["the"], n, rng).join(" ");
+      const model = ctx.model;
+      if (r.kind === "pairs" && model && model.weakBigrams) {
+        const weak = (model.weakBigrams(10) || []).map((b) => (Array.isArray(b) ? b[0] : b && b.bg) || b).filter((b) => typeof b === "string");
+        const pool = words.filter((w) => weak.some((b) => w.includes(b)));
+        if (pool.length >= 12) return pickN(pool, n, rng).join(" ");
+      }
+      if (ctx.picker) return ctx.picker(n);
+      return pickN(words.length ? words : ["the"], n, rng).join(" ");
+    }
+    default: return "";
+  }
 }

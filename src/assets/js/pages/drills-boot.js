@@ -17,18 +17,39 @@
    (engine/challenge-runner.js): drillBests holds the best such run, and
    the runs in history count too, so a drill done before the record
    began is still done. Typed but not done is "Tried". */
-import { getActive } from "../profiles.js";
+import { getActive, physicalKeyboardOn } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { keyMap, LAYOUT_LIST } from "../engine/layouts.js";
 import { drillPlaces, drillSuits } from "../engine/mode-lists.js";
-import { positionalChars } from "../engine/catalog.js";
+import { positionalChars, resolveDrillId } from "../engine/catalog.js";
 import { drillRunDone } from "../engine/challenge-runner.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 
-const root = document.querySelector('[data-lc="drills"]');
+/* /drills/, or a language's drills (/drills/fr/, key "drills-fr"). */
+const root = document.querySelector('[data-lc^="drills"]');
 if (root) {
-  mountListControls({
+  /* On a touch screen with no keyboard switched on in Settings, the
+     drills of places are left out (the owner's decision of 8 November
+     2026): there are no keys under the fingers. One line says so, with
+     a way to show them, remembered in this browser. */
+  const SHOW = "tt:drills:touch-show";
+  const touchOnly = (() => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(hover: hover)").matches && !physicalKeyboardOn(); } catch { return false; } })();
+  let showPlaces = (() => { try { return localStorage.getItem(SHOW) === "1"; } catch { return false; } })();
+  const note = document.querySelector("[data-touch-note]");
+  const placeRow = (r) => r.el.hasAttribute("data-follows") || r.el.hasAttribute("data-positional") || r.el.dataset.fKind === "numpad";
+  /* drills.css hides them on a touch screen from the first paint; here
+     they come back when a keyboard is on, or Show them was pressed. */
+  if (!touchOnly || showPlaces) document.documentElement.setAttribute("data-touch-show", "");
+  let list = null;
+  if (note) note.querySelector("[data-touch-show]").addEventListener("click", () => {
+    showPlaces = true;
+    try { localStorage.setItem(SHOW, "1"); } catch {}
+    document.documentElement.setAttribute("data-touch-show", "");
+    if (list) list.redraw();
+  });
+  list = mountListControls({
+    skip: (r) => touchOnly && !showPlaces && placeRow(r),
     root,
     results: document.querySelector("[data-lc-results]"),
     prepare(rows) {
@@ -58,9 +79,14 @@ if (root) {
     progress() {
       const p = getActive() || {};
       const unit = speedUnit(p);
-      const bests = p.drillBests && typeof p.drillBests === "object" ? p.drillBests : {};
-      const runs = fromHistory(p.sessions, (s) => (s.link && s.link.drillId) || null);
-      const done = fromHistory((p.sessions || []).filter(drillRunDone), (s) => (s.link && s.link.drillId) || null);
+      /* An old id (bigram-th) counts for the drill it became (bg-en-th). */
+      const bests = {};
+      for (const [k, v] of Object.entries(p.drillBests && typeof p.drillBests === "object" ? p.drillBests : {})) {
+        const id = resolveDrillId(k);
+        if (v && (!bests[id] || v.wpm > bests[id].wpm)) bests[id] = v;
+      }
+      const runs = fromHistory(p.sessions, (s) => (s.link && s.link.drillId ? resolveDrillId(s.link.drillId) : null));
+      const done = fromHistory((p.sessions || []).filter(drillRunDone), (s) => (s.link && s.link.drillId ? resolveDrillId(s.link.drillId) : null));
       const out = new Map();
       for (const id of new Set([...Object.keys(bests), ...runs.keys()])) {
         const h = runs.get(id), dh = done.get(id), b = bests[id];

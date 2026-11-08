@@ -4,7 +4,7 @@
    toasts. */
 
 import { isOutsideLibrarySlug } from "./book-structure.js";
-import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns } from "./catalog.js";
+import { CHALLENGE_ALIASES, CHALLENGE_FAMILIES, challengeFamilyOf, dayRuns, resolveDrillId, drillRecipe } from "./catalog.js";
 
 const minutes = (p) => Math.floor((p.lifetime?.totalMs || 0) / 60_000);
 const sessions = (p) => p.lifetime?.sessions || 0;
@@ -81,6 +81,10 @@ const won = (p, old) => !!(p.challengeBests || {})[old] || !!(p.challengeBests |
 const challengesWon = (p) => wonIds(p).size;
 const familyWon = (p, fam) => [...wonIds(p)].some((id) => challengeFamilyOf(id) === fam);
 const dailyRun = (p) => dayRuns(Object.keys(((p.dailyChallenges || {}).d) || {})).longest;
+/* Drills done (95% over 20 keys, engine/challenge-runner.js): the
+   drills drillBests holds, an old id counted as the drill it became. */
+const drillsDone = (p) => new Set(Object.keys(p.drillBests || {}).map(resolveDrillId));
+const drillFamilyDone = (p, fam) => [...drillsDone(p)].some((id) => { const r = drillRecipe(id); return r && r.family === fam; });
 const weeksWon = (p) => Object.keys(((p.dailyChallenges || {}).w) || {}).length;
 /* Lesson bests are in the profile since schema 6. They used to be one
    localStorage key per lesson, which every test below read directly --
@@ -301,6 +305,21 @@ export const ACHIEVEMENTS = [
     test: (p) => dailyRun(p) >= 7 },
   { id: "daily-30", name: "A month of dailies", desc: "Clear the daily challenge 30 days in a row.", group: "Challenges",
     test: (p) => dailyRun(p) >= 30 },
+  // ── Drills (plans/challenges-drills.md, phase 3)
+  { id: "drills-10", name: "Ten drills done", desc: "Finish 10 different drills at 95% accuracy or better.", group: "Drills",
+    test: (p) => drillsDone(p).size >= 10 },
+  { id: "drills-50", name: "Fifty drills done", desc: "Finish 50 different drills at 95% accuracy or better.", group: "Drills",
+    test: (p) => drillsDone(p).size >= 50 },
+  { id: "drills-100", name: "A hundred drills done", desc: "Finish 100 different drills at 95% accuracy or better.", group: "Drills",
+    test: (p) => drillsDone(p).size >= 100 },
+  { id: "drills-250", name: "Drill hall", desc: "Finish 250 different drills at 95% accuracy or better.", group: "Drills",
+    test: (p) => drillsDone(p).size >= 250 },
+  { id: "drill-places", name: "Under the fingers", desc: "Finish a drill of a key, a row or a finger, on your own layout.", group: "Drills",
+    test: (p) => drillFamilyDone(p, "places") },
+  { id: "drill-pairs", name: "Pairs and groups", desc: "Finish a drill of a letter pair or group.", group: "Drills",
+    test: (p) => drillFamilyDone(p, "pairs") },
+  { id: "drill-yours", name: "Your own keys", desc: "Finish a drill made from your own weakest keys, pairs or missed words.", group: "Drills",
+    test: (p) => drillFamilyDone(p, "yours") },
   { id: "weekly-4", name: "Four weeklies", desc: "Clear the weekly challenge in four different weeks.", group: "Challenges",
     test: (p) => weeksWon(p) >= 4 },
 

@@ -4,6 +4,17 @@ A challenge should be a clear goal a person can meet, see they have met, and wan
 
 The lists themselves (search, filters, sort and progress on /challenges/, /drills/, /lessons/, /wordlists/ and the library's lists) were built on 8 November 2026, on `task/mode-pages`. They are the first part of the work below, and they are made to hold catalogs of this size.
 
+## Where this stands (8 November 2026, `task/library-lists`)
+
+The owner accepted all twelve decisions below on 8 November 2026.
+
+- **Phase 0, done.** Assists off in a challenge and nothing cleared by a flagged, modified or assisted run; timed challenges stream; `testText` everywhere; Mountain climb's third part; the numbers, punctuation, symbols and code sources read the site's lists; Zen out (its old link opens Zen); `challengeTries`; the finger drills on their own keys; the drill data made true from its words; a message when a drill cannot be typed on the layout; `drillBests` and the done rule (95% over 20 keys), with sync.
+- **Phase 1, done.** `engine/catalog.js` holds the families, recipes and aliases (`CHALLENGE_ALIASES`, `DRILL_ALIASES`); positional key sets from the registry on all 31 layouts; text recipes for every family, made per run. No separate practice-word generator: a drill of keys too few words fit types groups of its own keys, every key at least once. `scripts/check-catalog.mjs` (`npm run catalog`) is the gate.
+- **Phase 2, done.** 539 challenges in 145 ladders from 14 families; the page by ladder; a daily and a weekly by the date; consistency goals; achievement ladders (a first tier per family, totals, dailies in a row, weeklies). Tiers are named by goal; Bronze to Diamond keep their names on Speed, 60 seconds. One link-preview card per ladder, none per tier (`lib/og/content-cards.js`).
+- **Phase 3, done.** 250 drills on /drills/ (the 72 written ones and the recipes not about one language) and 2,006 on 17 language pages, /drills/<code>/; done, best and last typed on the list and the card; your keys from the adaptive model and the missed words; drill achievements. No page and no card per drill: each is a query-parameter link.
+- **Phase 4, half done.** The touch rule (drills of places hidden on a touch screen, one line and Show them). Not done: the "For you" line, and a phone's challenge bests kept apart.
+- **Phase 5, partly done.** Counts computed everywhere; `check-mode-pages` covers the ladders and a language page. Not done: `menu-coverage` changed to "every family and every old id".
+
 ## Where things stand
 
 From a survey of the code on main (85a4527) on 8 November 2026: `src/_data/challenges.js`, `src/_data/drills.js`, `engine/challenge-runner.js`, the practice page (`pages/practice-boot.js`), `engine/session-recorder.js`, `engine/achievements.js`, `engine/skill.js` and `engine/adaptive.js`.

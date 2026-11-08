@@ -69,6 +69,8 @@ const DATA = {
   idioms: (await imp("src/_data/idioms.js")).length,
   parables: (await imp("src/_data/parables.js")).length,
   stories: (await imp("src/_data/stories.js")).length,
+  /* A language's drills, a page each (src/drills-language.njk). */
+  drillsEn: ((await imp("src/_data/drillsByLanguage.js")).find((l) => l.code === "en") || { drills: [] }).drills.length,
 };
 /* The library's books, in the list's order, as the build wrote them
    (reading src/_data/books.js here would read every book). */
@@ -94,6 +96,7 @@ chk(suitsOn("dvorak").has("home-row") && suitsOn("dvorak").has("short-3") && !su
 const PAGES = [
   { key: "challenges", path: "/challenges/", many: "ladders" },
   { key: "drills", path: "/drills/", many: "drills" },
+  { key: "drills-en", path: "/drills/en/", many: "drills", data: "drillsEn" },
   { key: "lessons", path: "/lessons/", many: "lessons" },
   { key: "wordlists", path: "/wordlists/", many: "word lists" },
   { key: "quotes", path: "/quotes/", many: "quotes" },
@@ -253,7 +256,9 @@ for (const pg of PAGES) {
 
   /* ── D. every filter, every choice ──────────────────────────────── */
   const filters = await p.$$eval("[data-lc-filter]", (els) => els.map((el) => ({ key: el.dataset.lcFilter, values: [...el.options].map((o) => o.value).filter(Boolean) })));
-  const suits = pg.key === "drills" ? suitsOn("qwerty") : null;
+  /* A language's drills type its own words: on QWERTY (the gate's
+     layout) each English drill suits. */
+  const suits = pg.key === "drills" ? suitsOn("qwerty") : pg.key.startsWith("drills-") ? new Set(all.map((r) => r.id)) : null;
   let dBad = [];
   let dn = 0;
   for (const f of filters) {
@@ -515,10 +520,11 @@ if (!ONLY || ONLY.has("record")) {
   const home = await p.evaluate(() => [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).map((el) => el.dataset.id));
   await p.goto(`${B}/drills/?layout=mine`, { waitUntil: "load" });
   await waitDrawn(p);
-  const mine = await p.evaluate(() => ({ ids: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).map((el) => el.dataset.id), label: document.querySelector('[data-lc-filter="layout"] option[value="mine"]').textContent }));
+  const mine = await p.evaluate(() => ({ ids: [...document.querySelectorAll("[data-lc-results] .lc-row")].filter((el) => !el.hidden).map((el) => el.dataset.id), label: document.querySelector('[data-lc-filter="layout"] option[value="mine"]').textContent, count: document.querySelector('[data-lc="drills"] [data-lc-count]').textContent }));
   const want = suitsOn("dvorak");
   chk(home.includes("vowels") && home.includes("home-row") && !home.includes("top-row"), "G9 on Dvorak, the Home row filter means Dvorak's home row: the vowels are on it, and the Home row drill follows it", home.join(","));
-  chk(mine.ids.length === want.size && mine.ids.every((id) => want.has(id)) && /Dvorak/.test(mine.label), "G10 on Dvorak, Suits Dvorak keeps exactly the drills that suit it", `${mine.ids.length} of ${want.size}; ${mine.label}`);
+  /* 200 shown at a time; the count says how many in all. */
+  chk(mine.ids.length === Math.min(200, want.size) && mine.ids.every((id) => want.has(id)) && mine.count.startsWith(`${fmt(want.size)} of `) && /Dvorak/.test(mine.label), "G10 on Dvorak, Suits Dvorak keeps exactly the drills that suit it", `${mine.ids.length} shown, ${mine.count}, ${want.size} suit; ${mine.label}`);
   await ctx.close();
 }
 

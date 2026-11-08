@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Drills"
-description: "Short drills on one part of the keyboard: a row, a hand, one finger, numbers, symbols or code."
+description: "Short drills on one part of the keyboard, on your own layout: a key, a row, a hand, a finger, numbers, symbols, code, and letter pairs and common words in many languages."
 ---
 <header class="page__head">
   <h1>Drills</h1>
@@ -14,32 +14,21 @@ description: "Short drills on one part of the keyboard: a row, a hand, one finge
    for the person's keyboard layout (pages/drills-boot.js), and QWERTY's
    in the HTML (engine/mode-lists.js). #}
 {% import "partials/list-controls.njk" as lc %}
+{% import "partials/drill-list.njk" as dl %}
 {% set L = modeLists.drills %}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
 {{ lc.bar(cfg) }}
-<p class="lc-note">The filters for rows, hands and fingers follow the keyboard layout chosen in <a href="/settings/#keyboard">Settings</a>.</p>
+<p class="lc-note">The filters for rows, hands and fingers follow the keyboard layout chosen in <a href="/settings/#keyboard">Settings</a>. A drill is done at 95% accuracy over at least 20 keys.</p>
+<p class="lc-note" data-touch-note>Drills of rows, hands, fingers and single keys are hidden on a touch screen, where there are no keys under the fingers. <button type="button" class="lib-summary__link" data-touch-show>Show them</button></p>
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
-<ul class="lib-list lc-list">
-  {%- for r in L.rows %}
-  <li class="lib-item lc-row lc-row--start drill-card" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-row="{{ r.row }}" data-f-hand="{{ r.hand }}" data-f-finger="{{ r.finger }}" data-s-newest="{{ r.added }}" data-keys="{{ r.keys }}" data-chars="{{ r.chars }}"{% if r.positional %} data-positional{% endif %}{% if r.follows %} data-follows{% endif %}>
-    <div class="lib-item__main">
-      <span class="lib-item__title" id="d-{{ r.id }}">{{ r.name }}</span>
-      {%- if r.line %}<p class="lib-item__line">{{ r.line }}</p>{% endif %}
-      <p class="lc-meta">
-        <span>{{ r.kindLabel }}</span>
-        {%- if r.positional %}<span>Keys placed as on QWERTY</span>{% endif %}
-        {%- if r.follows %}<span>Follows your keyboard layout</span>{% endif %}
-        <span><span class="lc-keys drill-card__keys" translate="no">{{ r.keys }}</span></span>
-      </p>
-    </div>
-    <span class="lc-row__progress" data-lc-progress></span>
-    <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="d-{{ r.id }}">Start</a>
-  </li>
-  {%- endfor %}
-</ul>
+{{ dl.rows(L) }}
 {{ lc.tail(cfg) }}
 </div>
+
+{# Below the list (which keeps a screen's height), so its links never
+   rewrap above the rows as the page's font arrives. #}
+<p class="lc-note lc-note--after">Letter pairs, groups and words by how common they are, in {{ modeLists.drillLanguages.length }} languages: {% for l in modeLists.drillLanguages %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
 
 <aside class="corpus-suggest-cta">
   <div class="corpus-suggest-cta__copy">

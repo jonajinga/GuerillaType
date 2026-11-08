@@ -58,10 +58,12 @@ const stories = readdirSync(join(ROOT, "src", "data", "stories")).filter((f) => 
 chk(pngs(join(OG, "story")).length === stories.length, "one card per short story",
   `${pngs(join(OG, "story")).length} vs ${stories.length}`);
 
+const { cardItems } = await import("../lib/og/content-cards.js");
 for (const [dir, mod] of [["lesson", "lessons"], ["challenge", "challenges"], ["drill", "drills"]]) {
   const items = (await import(`../src/_data/${mod}.js`)).default;
-  const list = typeof items === "function" ? await items() : items;
-  chk(pngs(join(OG, dir)).length === list.length, `one card per ${dir}`,
+  const list = cardItems(mod, typeof items === "function" ? await items() : items);
+  /* A lesson each, a challenge ladder each, no drill (lib/og/content-cards.js). */
+  chk(pngs(join(OG, dir)).length === list.length, `one card per ${dir === "challenge" ? "challenge ladder" : dir}${dir === "drill" ? " (none)" : ""}`,
     `${pngs(join(OG, dir)).length} vs ${list.length}`);
 }
 

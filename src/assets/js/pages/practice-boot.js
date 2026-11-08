@@ -16,7 +16,7 @@ import { charStats } from "../engine/metrics.js";
 import { keyFor, LIBRARY_MODES } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
 import { fingerForKey, keyCellFor, LAYOUT_LIST } from "../engine/layouts.js";
-import { isPositional, positionalText, positionalChars, untypeable, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
+import { isPositional, positionalText, positionalChars, untypeable, resolveDrillId, drillRecipe, generatedDrillText, resolveChallengeId, dailyChallenge, weeklyChallenge, dayKey, weekKey } from "../engine/catalog.js";
 import { attachTestReader, readAloudLevel, spokenFinger, spokenKey } from "../a11y/test-reader.js";
 import { createEmulator, createMismatchDetector } from "../engine/layout-emulation.js";
 import { localeForList } from "../engine/case-fold.js";
@@ -663,10 +663,11 @@ const customChapterListUrl = () =>
    value ENTERS the page rather than at the analytics call, because
    state.mode alone is echoed by a dozen later events and patching one
    call site would have left the other eleven. Every id the site itself
-   ships passes it: 23 wordlists, 72 drills, every mode, every book slug.
+   ships passes it: every wordlist, every drill (a language's letter
+   pair is in its own letters, "bg-ru-ст"), every mode, every book slug.
    An unknown value behaves exactly as it did before -- "other" resolves
    to no wordlist and no drill, same as the garbage did. */
-const PUBLIC_PARAM = /^[a-z0-9-]{1,80}$/;
+const PUBLIC_PARAM = /^[\p{Ll}\p{Lo}\p{M}0-9-]{1,80}$/u;
 const publicParam = (v, fallback = "other") => {
   if (v == null || v === "") return null;
   const s = String(v);
@@ -1830,8 +1831,32 @@ async function buildText() {
     // cause every drill to render whatever wordlist the user last
     // practiced (typically "numbers"), which was the bug.
     const drills = await loadDrills();
-    const drill = drills.find((d) => d.id === state.drillId);
+    /* An old id opens the drill it became (bigram-th, the English pair
+       "th"; engine/catalog.js). */
+    state.drillId = resolveDrillId(state.drillId);
+    const drill = drills.find((d) => d.id === state.drillId) || (isPositional(state.drillId) ? { id: state.drillId } : null);
     state._drillNote = "";
+    /* A recipe made from the data (a language's pair, a band of words, a
+       symbol, a code list's part, your keys): its text is made now, from
+       its id and the list it names. */
+    const recipe = drillRecipe(state.drillId);
+    if (recipe && recipe.family !== "places") {
+      const lay = (getActive() && getActive().settings && getActive().settings.layout) || state.layout || "qwerty";
+      let words = [];
+      try {
+        words = recipe.list === "lang" ? await drillWords() : recipe.list ? await loadWordlist(recipe.list) : [];
+      } catch (e) { console.warn("[drill] list", recipe.list, e); }
+      const text = generatedDrillText(state.drillId, { layout: lay, words, model, picker: (n) => buildPicker(words, model).next(n) });
+      if (lay !== "numpad") {
+        const missing = untypeable(text, lay, keyCellFor);
+        if (missing.length) {
+          const name = (LAYOUT_LIST.find((l) => l.id === lay) || {}).name || lay;
+          state._drillNote = `This drill types ${missing.length === 1 ? "a character" : "characters"} the ${name} layout does not have (${missing.slice(0, 8).join(" ")}). Choose another drill, or another layout in Settings.`;
+          toast(state._drillNote);
+        }
+      }
+      if (text) return text;
+    }
     /* A drill of places (a row, a hand, a finger) follows the layout
        chosen in Settings: its keys are that layout's keys there, and its
        words are words of the person's language that use only them
@@ -2982,12 +3007,12 @@ function handleFinish(result) {
     }
     result.lessonPassed = passed;
   }
-  /* The challenge and lesson bests above are written after recordSession
+  /* The challenge, drill and lesson bests above are written after recordSession
      judged this run's achievements, so the ones that read them arrived a
      run late, or never if this was the last run. Judge again now that
      they are in, with this run as the context. */
   let earnedIds = (meta && meta.achievementsEarned) || [];
-  if (!result._notSaved && !result.suspect && (activeChallenge || lessonKey)) {
+  if (!result._notSaved && !result.suspect && (activeChallenge || lessonKey || state.drillId)) {
     try {
       const thisRun = rec.profile && Array.isArray(rec.profile.sessions) ? rec.profile.sessions[0] : null;
       const more = recheckAchievements(thisRun);

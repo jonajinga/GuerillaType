@@ -3,6 +3,7 @@
    A default export only (see wordlistGroups.js for why). */
 import challenges from "./challenges.js";
 import drills from "./drills.js";
+import drillsByLanguage from "./drillsByLanguage.js";
 import lessonStages from "./lessonStages.js";
 import wordlists from "./wordlists.js";
 import wordlistGroups from "./wordlistGroups.js";
@@ -18,6 +19,9 @@ export default {
      browser. */
   challengePools: { day: dailyPool(challenges).map((c) => c.id), week: weeklyPool(challenges).map((c) => c.id) },
   drills: drillList(drills, keyMap),
+  /* A page a language (src/drills-language.njk): its pairs, groups and
+     words by rank. */
+  drillLanguages: drillsByLanguage.map((l) => ({ code: l.code, name: l.name, list: drillList(l.drills, keyMap, `drills-${l.code}`) })),
   lessons: lessonList(lessonStages),
   wordlists: wordlistList(wordlists, wordlistGroups, languages),
 };

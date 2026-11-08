@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## More than 2,000 drills, on your own layout and in 17 languages (2026-11-08)
+
+- New drills of places, each following your keyboard layout: every key with the other keys under its finger, building blocks that add one key at a time to the home row, the number row, rows together, each finger's reach, same-finger pairs, Shift with the other hand, and the space bar after every finger.
+- New drills of numbers (money, dates, times, phone numbers, two-digit numbers), of each symbol on the keyboard, of each code list's keywords, symbols and brackets, and of your own weakest keys, weakest pairs and missed words.
+- Each language with a 5,000-word list has a page of drills: its 60 commonest letter pairs, its 40 commonest groups, and its words by how common they are, 100 at a time and then 500. /drills/ links to each. Every drill's text is made fresh from the word list when you start it.
+- The old letter-pair drills open the English pair they were, and what you did in them counts there.
+- On a touch screen without a keyboard switched on in Settings, the drills of places are hidden, with one line saying so and a button to show them.
+- New achievements for drills done: 10, 50, 100 and 250, and a first drill of places, of pairs and of your own keys.
+
 ## Over 500 challenges, in ladders, with a daily and a weekly (2026-11-08)
 
 - The challenges are made from 14 families: speed, distance, accuracy, endurance, consistency, no fixing, stop on error, second wind, each language's word list, each code list, numbers and symbols and capitals, real texts, your own slowest keys, and a few special ones. Each family has ladders of tiers, named by their goal ("Speed, 60 seconds, 70 wpm"); the page counts them from the data.

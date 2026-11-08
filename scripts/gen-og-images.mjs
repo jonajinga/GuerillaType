@@ -141,15 +141,18 @@ for (const f of storyFiles) {
 }
 
 /* lessons / challenges / drills live in src/_data as ESM */
+const { cardItems } = await import(new URL("../lib/og/content-cards.js", import.meta.url).href);
 for (const [name, prefix, dir] of [["lessons", "ls", "lesson"], ["challenges", "ch", "challenge"], ["drills", "dr", "drill"]]) {
   const mod = await import(new URL(`../src/_data/${name}.js`, import.meta.url).href);
   const items = typeof mod.default === "function" ? await mod.default() : mod.default;
   const m = mtime(join(ROOT, "src", "_data", `${name}.js`));
-  counts[dir] = items.length;
-  for (const it of items) {
-    if (!it || it.id == null) continue;
+  /* One card a lesson, one a challenge ladder, none a drill
+     (lib/og/content-cards.js). */
+  const cards = cardItems(name, items);
+  counts[dir] = cards.length;
+  for (const it of cards) {
     const out = `og/${dir}/${it.id}.png`;
-    if (want(out, m)) jobs.push({ t: "content", src: `${prefix}:${it.id}`, out });
+    if (want(out, m)) jobs.push({ t: "content", src: it.src, out });
   }
 }
 

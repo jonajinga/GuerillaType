@@ -101,6 +101,12 @@ export function challengeList(challenges) {
 export const DRILL_KINDS = [
   ["rows", "Rows and hands"],
   ["fingers", "Fingers"],
+  ["keys", "One key"],
+  ["blocks", "Building blocks"],
+  ["reaches", "Rows together and reaches"],
+  ["bands", "Common words by rank"],
+  ["symbols", "Symbols"],
+  ["yours", "Your keys"],
   ["letters", "Letters"],
   ["pairs", "Letter pairs and groups"],
   ["words", "Words"],
@@ -118,6 +124,8 @@ export const POSITIONAL = new Set(["rows", "fingers"]);
 
 /* A drill's kind, from its id: each family was named with a prefix. */
 export function drillKind(d) {
+  /* A recipe of engine/catalog.js says its own kind. */
+  if (d.kind && DRILL_KINDS.some((k) => k[0] === d.kind)) return d.kind;
   const id = d.id;
   if (/^(home-row|top-row|bottom-row|left-hand|right-hand|top-right)$/.test(id)) return "rows";
   if (id.startsWith("finger-")) return "fingers";
@@ -185,10 +193,10 @@ export function drillSuits(d, map, qwerty) {
 }
 
 export function drillHref(d) {
-  return `/practice/?mode=words&words=20&drill=${d.id}`;
+  return `/practice/?mode=words&words=20&drill=${encodeURIComponent(d.id)}`;
 }
 
-export function drillList(drills, keyMap) {
+export function drillList(drills, keyMap, key = "drills") {
   const qwerty = keyMap ? keyMap("qwerty") : null;
   const rows = drills.map((d, i) => {
     const kind = drillKind(d);
@@ -199,12 +207,12 @@ export function drillList(drills, keyMap) {
       /* On QWERTY, in the HTML; the browser works them out again for
          the person's layout. */
       row: places.row, hand: places.hand, finger: places.finger,
-      chars: [...new Set(Array.from(d.words.join("")).filter((ch) => ch.trim()))].join(""),
+      chars: [...new Set(Array.from((d.words || []).join("")).filter((ch) => ch.trim()))].join(""),
       added: i,
     };
   });
   return {
-    key: "drills", one: "drill", many: "drills",
+    key, one: "drill", many: "drills",
     search: "Search drills", placeholder: "Search drills and keys",
     filters: [
       { key: "kind", label: "Kind", all: "All kinds", options: DRILL_KINDS.filter(([v]) => rows.some((r) => r.kind === v)) },

@@ -20,6 +20,9 @@
                       (the drills' rows and fingers on their layout).
      tally(matched)   words after the count (" · 3 cleared").
      onRender(matched, shown, { idle })   after each draw.
+     skip(row)        leave this row out altogether, from the list and
+                      its count (the drills of places on a touch
+                      screen); read again on each draw.
      idle(row)        with nothing searched, filtered or sorted, only
                       the rows this keeps are shown, and `idleCount` is
                       the count's words (a library page shows its own
@@ -184,12 +187,15 @@ export function mountListControls(opts) {
   }
 
   /* ── drawing ─────────────────────────────────────────────────────── */
+  let skipped = 0;
   let limit = pageSize, matched = [], shown = [], mode = groups.length ? "grouped" : "flat", lastOrder = null;
   function draw() {
     const words = foldText(state.q.trim()).split(/\s+/).filter(Boolean);
     matched = [];
     const idle = !!opts.idle && !filtered() && !state.sort;
+    skipped = 0;
     for (const r of rows) {
+      if (opts.skip && opts.skip(r)) { skipped++; continue; }
       if (idle && !opts.idle(r)) continue;
       let ok = true;
       if (words.length) { const h = hay(r); ok = words.every((w) => h.includes(w)); }
@@ -247,6 +253,7 @@ export function mountListControls(opts) {
   function say(idle) {
     const n = matched.length;
     const f = filtered();
+    const total = rows.length - skipped;
     const noun = (k) => (k === 1 ? one : many);
     let tally = "";
     try { tally = opts.tally ? opts.tally(matched) || "" : ""; } catch {}

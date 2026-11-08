@@ -245,6 +245,8 @@ const PAGE_CSS_RULES = [
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
   [/^\/drills\/$/, "drills"],
+  // A language's drills (src/drills-language.njk).
+  [/^\/drills\/[a-z]{2}\/$/, "drills"],
   [/^\/challenges\/$/, "challenges"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],

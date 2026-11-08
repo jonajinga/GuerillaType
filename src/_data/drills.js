@@ -1,4 +1,7 @@
-import { isPositional, positionalChars } from "../assets/js/engine/catalog.js";
+import fs from "node:fs";
+import path from "node:path";
+import wordlists from "./wordlists.js";
+import { isPositional, positionalChars, generatedDrills } from "../assets/js/engine/catalog.js";
 /* Drill definitions -- each drill's `words` set uses ONLY the keys
    listed in its `keys` field. (Pure-key drills.) Bottom row and vowels
    have no English words obeying that constraint, so those use
@@ -375,7 +378,7 @@ const DRILLS = [
    hand, a finger; engine/catalog.js) carries the keys it names on
    QWERTY, since its text is made from the person's own layout when it
    runs. */
-export default DRILLS.map((d) => {
+const written = DRILLS.map((d) => {
   if (isPositional(d.id)) {
     const chars = positionalChars(d.id, "qwerty");
     return { ...d, keys: chars.join(""), words: chars, positional: true };
@@ -385,3 +388,16 @@ export default DRILLS.map((d) => {
   const more = [...new Set(Array.from(words.join("")).filter((c) => c.trim() && !have.has(c) && !have.has(c.toLowerCase())))];
   return { ...d, words, keys: d.keys + more.join("") };
 });
+
+/* The drills /drills/ lists: the ones above, then the recipes of
+   engine/catalog.js that are not about one language (the places, the
+   numbers and symbols, each code list's parts, and your keys). The
+   pairs, groups and common words of each language are in
+   drillsByLanguage.js, a page each. A drill of places carries its keys
+   on QWERTY, as above. */
+const codeLists = wordlists.filter((l) => l.group === "Code" && !l.hidden).map((l) => ({ id: l.id, name: l.name, words: l.words || readList(l.id) }));
+function readList(id) {
+  try { const j = JSON.parse(fs.readFileSync(path.resolve("src/data/words", `${id}.json`), "utf8")); return Array.isArray(j) ? j : j.words || []; } catch { return []; }
+}
+const made = generatedDrills(codeLists).map((d) => (d.positional ? { ...d, keys: positionalChars(d.id, "qwerty").join(""), words: positionalChars(d.id, "qwerty") } : { words: [], ...d }));
+export default [...written, ...made];

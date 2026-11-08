@@ -139,7 +139,7 @@ console.log("\nB. every drill types on every layout it claims");
 {
   const layouts = LAYOUT_LIST.filter((l) => l.id !== "numpad").map((l) => l.id);
   const words = { en: list("en-5k"), ru: list("ru-5k"), uk: list("uk-5k") };
-  const positional = drills.filter((d) => catalog.isPositional(d.id));
+  const positional = Object.keys(catalog.POSITIONAL).map((id) => drills.find((d) => d.id === id) || { id });
   const bad = [];
   let runs = 0;
   for (const d of positional) {
@@ -154,13 +154,15 @@ console.log("\nB. every drill types on every layout it claims");
         const set = new Set(chars);
         const typed = new Set(Array.from(text.replace(/ /g, "")));
         const stray = [...typed].filter((c) => !set.has(c));
-        const left = chars.filter((c) => !typed.has(c));
+        /* Same-finger pairs, Shift and the space bar choose words, not
+           every key. */
+        const left = catalog.POSITIONAL[d.id].special ? [] : chars.filter((c) => !typed.has(c));
         const cannot = [...typed].filter((c) => !keyCellFor(c, lay));
         if (stray.length || left.length || cannot.length || text.split(" ").length < 30) bad.push(`${d.id} on ${lay} (${lang}): stray ${stray.join("")} left ${left.join("")} cannot ${cannot.join("")}`);
       }
     }
   }
-  chk(positional.length === 13 && bad.length === 0, `B1 the ${positional.length} drills of places, on each of ${layouts.length} layouts (${runs} texts): each types its own keys there, every one of them, and nothing else`, bad.slice(0, 4).join("; "));
+  chk(positional.length > 100 && positional.every((d) => drills.some((x) => x.id === d.id)) && bad.length === 0, `B1 the ${positional.length} drills of places, on each of ${layouts.length} layouts (${runs} texts): each types its own keys there, every one of them, and nothing else`, bad.slice(0, 4).join("; "));
   const dv = catalog.positionalChars("home-row", "dvorak").join("");
   const cm = catalog.positionalChars("finger-l-index", "colemak").join("");
   chk(dv === "aoeuidhtns" && cm === "pgtdvbPGTDVB", "B2 Home row on Dvorak is a o e u i d h t n s; the left index finger on Colemak is p g t d v b", `${dv} ${cm}`);
@@ -189,6 +191,46 @@ console.log("\nB. every drill types on every layout it claims");
   chk(!right.words.includes("limpy") && !/limpy/.test(fs.readFileSync("src/_data/drills.js", "utf8")) && tw.ordered && top.words.filter((w) => w === "tower").length <= 1, "B5 no made-up word, no word twice, the tongue twisters in order");
   const done = [runner.drillOutcome({ accuracy: 95, chars: 20 }).done, runner.drillOutcome({ accuracy: 94.9, chars: 200 }).done, runner.drillOutcome({ accuracy: 100, chars: 19 }).done, runner.drillOutcome({ accuracy: 100, chars: 50, rule: "assisted" }).done];
   chk(String(done) === "true,false,false,false", "B6 a drill is done at 95% over 20 keys, by a fair run", String(done));
+}
+
+{
+  const byLang = (await imp("src/_data/drillsByLanguage.js")).default;
+  const langDrills = byLang.flatMap((l) => l.drills);
+  const all = [...drills, ...langDrills];
+  const ids = new Set(all.map((d) => d.id));
+  const lost = Object.entries(catalog.DRILL_ALIASES).filter(([, to]) => !ids.has(to)).map(([k]) => k);
+  const fives = fs.readdirSync(path.join(ROOT, "src/data/words")).filter((f) => /^[a-z]{2}-5k\.json$/.test(f));
+  chk(ids.size === all.length && lost.length === 0 && all.length > 2000 && all.length < 2600, `B7 the catalog: ${drills.length} drills on /drills/ and ${langDrills.length} on ${byLang.length} language pages, ${all.length} in all, no id twice, and every old id (bigram-th and the rest) opening the drill it became`, lost.join(" "));
+  chk(byLang.every((l) => l.drills.length > 100) && byLang.length >= 17, `B8 every language with a 5,000-word list on the site has its page of pairs, groups and words by rank (${byLang.map((l) => l.code).join(" ")})`, fives.length);
+  const bad = [];
+  for (const l of byLang) {
+    const words = list(l.list);
+    for (const d of l.drills) {
+      const r = catalog.drillRecipe(d.id);
+      const text = catalog.generatedDrillText(d.id, { words, rng: catalog.seeded(5) });
+      const toks = text.split(" ");
+      if (!r || toks.length < 30) { bad.push(`${d.id}: ${toks.length} words`); continue; }
+      if (r.family === "pairs" && !toks.every((t) => t.toLowerCase().includes(r.gram))) bad.push(`${d.id}: a word without ${r.gram}`);
+      if (r.family === "bands") { const band = new Set(words.slice(r.from - 1, r.to)); if (!toks.every((t) => band.has(t))) bad.push(`${d.id}: a word outside its band`); }
+    }
+  }
+  chk(bad.length === 0, `B9 every language drill types words of its list that hold its pair or group, or of its band`, bad.slice(0, 4).join("; "));
+  const gen = drills.filter((d) => /^(num|sym|cx|you)-/.test(d.id));
+  const bad2 = [];
+  for (const d of gen) {
+    const r = catalog.drillRecipe(d.id);
+    const words = r.list === "lang" ? list("en-5k") : r.list === "missed" ? list("missed") : r.list ? list(r.list) : [];
+    const text = catalog.generatedDrillText(d.id, { words, rng: catalog.seeded(9) });
+    if (text.split(" ").length < 30) bad2.push(`${d.id}: short`);
+    if (r.family === "symbols" && !Array.from(r.ch).every((c) => text.includes(c))) bad2.push(`${d.id}: no ${r.ch}`);
+    if (r.family === "code") { const have = new Set(words); if (!text.split(" ").every((t) => have.has(t))) bad2.push(`${d.id}: a token not in ${r.list}`); }
+    if (r.family === "numbers" && /[^\d\s$.,:/()-]/.test(text)) bad2.push(`${d.id}: ${text.slice(0, 20)}`);
+    for (const lay of ["qwerty", "azerty", "qwertz", "dvorak"]) {
+      const suits = drillSuits(d, keyMap(lay), keyMap("qwerty"));
+      if (r.family === "symbols" && suits !== Array.from(r.ch).every((c) => !!keyMap(lay)[c])) bad2.push(`${d.id} on ${lay}: suits says ${suits}`);
+    }
+  }
+  chk(gen.length > 60 && bad2.length === 0, `B10 the ${gen.length} drills of numbers, symbols, code and your keys each make their text from their list, and a symbol suits a layout only where the layout has it`, bad2.slice(0, 4).join("; "));
 }
 
 /* ── D. progress survives ──────────────────────────────────────────── */
@@ -288,6 +330,33 @@ if (!B) {
   await page.waitForSelector("[data-lc][data-lc-ready]");
   const daily = await page.evaluate(() => ({ text: document.querySelector("[data-daily-day]").textContent.replace(/\s+/g, " ").trim(), href: document.querySelector("[data-daily-day] a").getAttribute("href") }));
   chk(daily.href.includes(`challenge=${today.id}`) && /Cleared/.test(daily.text), "E11 today's challenge is the date's pick, and says Cleared once cleared", JSON.stringify(daily));
+  /* Drills made from the data. */
+  await open("/practice/?mode=words&words=20&drill=bg-fr-ou");
+  const fr = await eng("e.target");
+  chk(fr.split(" ").length >= 20 && fr.split(" ").every((w) => w.toLowerCase().includes("ou")), "E12 a language's pair (French \"ou\") types French words that hold it", fr.slice(0, 60));
+  await open("/practice/?mode=words&words=20&drill=bigram-th");
+  const th = await eng("e.target");
+  chk(th.split(" ").every((w) => w.toLowerCase().includes("th")), "E13 an old drill id (bigram-th) opens the drill it became, the English pair", th.slice(0, 60));
+  await open("/practice/?mode=words&words=20&drill=key-j", {}, { layout: "colemak" });
+  const kj = await eng("e.target");
+  chk(kj.split(" ").every((w) => w.includes("n")), "E14 one key follows the layout: QWERTY's J is Colemak's n, in every word", kj.slice(0, 60));
+  await page.goto(B + "/drills/en/");
+  await page.waitForSelector("[data-lc][data-lc-ready]");
+  const en = await page.evaluate(() => ({ count: document.querySelector("[data-lc-count]").textContent, rows: document.querySelectorAll(".drill-card").length }));
+  const enWant = ((await imp("src/_data/drillsByLanguage.js")).default.find((l) => l.code === "en") || { drills: [] }).drills.length;
+  chk(en.rows === enWant && en.count.startsWith(`${enWant} drills`), "E15 /drills/en/ lists English's pairs, groups and bands, counted from the data", JSON.stringify(en));
+  {
+    const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const q = await pctx.newPage();
+    await q.goto(B + "/drills/");
+    await q.waitForSelector("[data-lc][data-lc-ready]");
+    const before = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-card[data-follows]")].filter((el) => el.offsetParent).length, count: document.querySelector("[data-lc-count]").textContent }));
+    await q.click("[data-touch-show]");
+    await q.waitForTimeout(300);
+    const after = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-card[data-follows]")].filter((el) => el.offsetParent).length }));
+    chk(before.note && before.places === 0 && !after.note && after.places > 0, "E16 on a touch screen the drills of places are hidden, one line says so, and Show them shows them", JSON.stringify({ before, after }));
+    await pctx.close();
+  }
   chk(errors.length === 0, "E9 no script error", errors.slice(0, 2).join(" | "));
   await browser.close();
 }

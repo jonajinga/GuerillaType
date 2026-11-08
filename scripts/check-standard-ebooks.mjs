@@ -196,7 +196,8 @@ if (!fs.existsSync(path.join(SITE, "library"))) {
      lists them, so a build made without them (OG_SKIP=1) is counted as
      Cloudflare would count the real one. */
   const ids = (f) => { try { return JSON.parse(fs.readFileSync(path.join("src/data", f), "utf8")).filter((x) => x && x.id).length; } catch { return 0; } };
-  const mods = async (n) => { const m = await import(path.resolve(`src/_data/${n}.js`)); const v = typeof m.default === "function" ? await m.default() : m.default; return v.filter((x) => x && x.id != null).length; };
+  const { cardItems } = await import(path.resolve("lib/og/content-cards.js"));
+  const mods = async (n) => { const m = await import(path.resolve(`src/_data/${n}.js`)); const v = typeof m.default === "function" ? await m.default() : m.default; return cardItems(n, v).length; };
   const { BAND_IDS } = await import(path.resolve("lib/og/labels.js"));
   const storyCards = fs.existsSync("src/data/stories") ? fs.readdirSync("src/data/stories").filter((f) => f.endsWith(".json")).length : 0;
   const expectedCards = ids("quotes.json") + ids("idioms.json") + ids("parables.json") + ids("poetry.json") + liveAll.length + storyCards
