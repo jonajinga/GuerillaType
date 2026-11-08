@@ -55,7 +55,7 @@ means with accounts on, after a sync.
 | Idiom | **No** | No | As a quote | Idiom page and list | No spot | Spot by its id (`idiom:<id>`) |
 | Wikipedia article | Per page, but only reachable by the page's own address | **No**: Type on the Wikipedia page always went to the introduction's first page; the reader's way back opened the chapter at its top; nothing said where typing stopped | Typed marks per paragraph; read mark; reader place | **None** until a paragraph was finished ("2 paragraphs typed" on Recent articles), no %, no page, no marks in the reader | See "What the owner saw" below | Continue from the very character by every route; "page 3 of 12, 41% typed" on Recent articles, in the reader and on the practice page; typed ticks in the reader and on its list of pages |
 | Your text, by segment | **No**: the segment, not the character | The segment last finished plus one (Resume) | Last segment, on the device | Your texts: "resuming at n of m" | No spot inside a segment | Spot per segment (`b:custom:<id>:s:<n>`), cleared with the text |
-| Your text, by chapter | Yes, per page | Resume goes to the page of the last finished run (lastPage); a page left part way after that one is found only from its own address | As a book | Your texts: % per chapter | As described | Unchanged (see Left) |
+| Your text, by chapter | Yes, per page | Resume goes on from the character where typing last stopped, in any chapter | As a book | Your texts: % per chapter | Resume went to the page of the last finished run (lastPage) | Resume names no page and the practice page finds the character (wave 11) |
 | Lesson | Not kept | Not kept | Pass, best, history | Lessons list and Stats | A lesson is one run of about a minute and passes only typed whole; starting again is the rule | Unchanged, by design |
 
 ### What the owner saw (reproduced on a fresh profile, 8 November)
@@ -119,13 +119,12 @@ come. That is "no tracking at all", as the owner saw it.
 
 ## Left, with steps
 
-- **Your texts by chapter: Resume** still goes to the page of the last
-  finished run (`lastPage`), so a later page left part way is reached
-  only from its own address or Choose chapter. The practice page already
-  understands `?book=custom:<id>` with no page (continueBook); pointing
-  Resume at it changes what check-custom-chapters pins (Resume follows
-  the last chapter opened, typed or not), so it waits for the owner's
-  word on which is right.
+- **Your texts by chapter: Resume** (done in wave 11, the owner's
+  decision of 8 November 2026): Resume goes to `?book=custom:<id>` with
+  no page, so the practice page goes on from the very character where
+  typing last stopped (continueBook), even in a later chapter left part
+  way; with nothing typed it falls back to lastChapter and lastPage.
+  check-custom-chapters E and G pin it.
 - **The reader's place when Type is pressed**: the tools are at the top,
   and scrolling up to them moves the reading place to the top of the
   chapter. The typing spot is not affected, but the reading place is.

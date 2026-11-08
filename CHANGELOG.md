@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Resume in your texts goes on where you last typed (2026-11-08)
+
+- Typing one of your texts by chapter, Resume on its card goes on from the very character where you last typed, in whichever chapter that was, even a later one left part way. Before, it went to the page of the last run you finished, and a page left part way after it was reached only by choosing its chapter. Opening a chapter without typing in it does not move it. The card's "reading chapter n, page n" and the chapter list's current chapter say the same place.
+
 ## Your place in every text, to the character, and a Wikipedia article's pages (2026-11-08)
 
 - Wikipedia articles keep your place as a library book does, to the character. Type on the Wikipedia page (Continue, once you have typed some of an article) and Continue typing in the reader go on from the very character where you stopped, on any device your profile is on. Before, Type always started again at the introduction.
