@@ -3,7 +3,7 @@
    (quotes.css); this is the rest. Each block keeps its height while its
    script fills it, so nothing below it moves. */
 .wiki-tools,.wiki-status,.wiki-block,.wiki-about{max-width:var(--col-list);margin-inline:auto}
-.wiki-note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2);max-width:none}
+
 .wiki-status:empty{min-height:0}
 .wiki-block{margin-block:var(--space-6) 0}
 .wiki-block[hidden]{display:none}
