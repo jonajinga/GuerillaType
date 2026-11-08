@@ -308,6 +308,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        is off. */
     "src/_includes/layouts/base.njk",
     "src/_includes/partials/practice/typing-shell.njk",
+    /* Since 8 November: the background sound follows a change made in
+       another tab. It only compares a storage event's key with the
+       name, and reads the profile through getActive(). */
+    "src/assets/js/bg-sound-ui.js",
     /* Since 31 October: the line beside Stats and the unread count,
        which moved here from main.js with the old menu's profile card. */
     "src/assets/js/nav.js",
