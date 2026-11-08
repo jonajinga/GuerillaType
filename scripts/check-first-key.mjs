@@ -16,13 +16,17 @@
         nothing else; every such list and drill has a word that does
         not begin with one.
      C. A text typed as itself (leadingSlashes): the slashes at its
-        start and the spaces after them are what is skipped, and a text
-        of nothing else skips nothing.
+        start and the spaces after them are what is left out, and a text
+        of nothing else loses nothing.
 
    Against a built site (BASE_URL):
      D. One of your texts that begins with "// " starts at its first
-        other character, the slashes skipped, and says why; "/" before
-        the first key opens search and types nothing.
+        other character, the slashes left out, and says why; "/" before
+        the first key opens search and types nothing. The slashes are no
+        skip (the person skipped nothing): typed to its end, the card
+        says nothing of a skip, the saved run keeps no count skipped,
+        the log holds no skip for the replay, and in the chapter view
+        the paragraph it begins is marked typed.
      E. A drill of comments, most of whose entries begin with "/",
         drawn ten times, never begins with one.
 
@@ -134,16 +138,68 @@ console.log("\nD. one of your texts that begins with \"/\"");
   await p.goto(B + `/practice/?mode=custom&custom=${id}`, { waitUntil: "load" });
   await ready();
   await p.waitForTimeout(400);
-  const st = await p.evaluate(() => ({ cursor: window.__tt.cursor, next: window.__tt.targetArr[window.__tt.cursor], skipped: document.querySelectorAll("#tt-text .tt-char--skipped").length, running: document.body.hasAttribute("data-running"), toast: [...document.querySelectorAll(".toast, [role='status']")].map((e) => e.textContent).join(" | ") }));
-  chk(st.cursor === 3 && st.next === "n" && st.skipped === 3 && !st.running, "it starts at its first other character, the slashes and the space after them skipped", JSON.stringify(st));
+  const st = await p.evaluate(() => ({ cursor: window.__tt.cursor, start: window.__tt.target.slice(0, 4), skipped: document.querySelectorAll("#tt-text .tt-char--skipped").length, running: document.body.hasAttribute("data-running"), toast: [...document.querySelectorAll(".toast, [role='status']")].map((e) => e.textContent).join(" | ") }));
+  chk(st.cursor === 0 && st.start === "note" && st.skipped === 0 && !st.running, "it starts at its first other character, the slashes and the space after them left out, nothing shown skipped", JSON.stringify(st));
   chk(/begins with \/, which opens search before a test, so the test starts after it/.test(st.toast), "and says why", st.toast.slice(0, 200));
   await p.focus("#tt-input");
   await p.keyboard.press("Slash");
   await p.waitForTimeout(250);
   const s = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, cursor: window.__tt.cursor, running: document.body.hasAttribute("data-running") }));
-  chk(s.open && s.cursor === 3 && !s.running, "\"/\" before the first key opens search and types nothing", JSON.stringify(s));
+  chk(s.open && s.cursor === 0 && !s.running, "\"/\" before the first key opens search and types nothing", JSON.stringify(s));
   await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
   await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.deleteSaved(id, { remember: false }); }, id);
+}
+
+/* Typed to the end, the opening slashes are no skip anywhere. */
+async function typeToEnd() {
+  await p.focus("#tt-input");
+  const text = await p.evaluate(() => window.__tt.target);
+  for (const ch of text) {
+    if (ch === "\n") await p.keyboard.press("Enter");
+    else await p.keyboard.type(ch, { delay: 25 });
+  }
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  await p.waitForTimeout(300);
+  return p.evaluate(async () => {
+    const { analyseRun } = await import("/assets/js/engine/metrics.js");
+    const { MARK_SKIP } = await import("/assets/js/share/codec.js");
+    const e = window.__tt;
+    const a = (await import("/assets/js/profiles.js")).getActive();
+    const run = (a.sessions || [])[0] || {};
+    return {
+      card: document.getElementById("tt-skipped") ? document.getElementById("tt-skipped").textContent : null,
+      cardText: /You skipped/.test(document.getElementById("tt-results").textContent),
+      sk: run.sk == null ? null : run.sk,
+      logSkips: e.keylog.filter((x) => x[0] === MARK_SKIP).length,
+      readSkipped: analyseRun(e.keylog, e.target, {}).chars.skipped || 0,
+      summary: e.skippedSummary().chars,
+      book: a.bookProgress || {},
+    };
+  });
+}
+{
+  const id = await p.evaluate(async () => { const ct = await import("/assets/js/engine/custom-text.js"); const r = await ct.saveText({ title: "Comments", raw: "// note the loop below runs twice", clean: false }); return r.id; });
+  await p.goto(B + `/practice/?mode=custom&custom=${id}`, { waitUntil: "load" });
+  await ready();
+  const r = await typeToEnd();
+  chk(r.card === null && !r.cardText, "typed to its end: the card says nothing of a skip", JSON.stringify({ card: r.card, cardText: r.cardText }));
+  chk(r.sk === null && r.summary === 0, "the saved run keeps no count skipped", JSON.stringify({ sk: r.sk, summary: r.summary }));
+  chk(r.logSkips === 0 && r.readSkipped === 0, "the log, which the replay plays, holds no skip", JSON.stringify({ logSkips: r.logSkips, readSkipped: r.readSkipped }));
+  await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.deleteSaved(id, { remember: false }); }, id);
+
+  /* The chapter view: the paragraph the slashes begin is marked typed,
+     at its own place in the text. */
+  const id2 = await p.evaluate(async () => { const ct = await import("/assets/js/engine/custom-text.js"); const r = await ct.saveText({ title: "Two paragraphs", raw: "// first part here\n\nthen the second one", clean: false }); return r.id; });
+  await p.goto(B + `/practice/?book=${encodeURIComponent("custom:" + id2)}&ch=0&page=0`, { waitUntil: "load" });
+  await ready();
+  await p.waitForTimeout(300);
+  const start = await p.evaluate(() => window.__tt.target.slice(0, 5));
+  const r2 = await typeToEnd();
+  const marks = Object.keys((r2.book["custom:" + id2] || {}).typed || {}).sort();
+  chk(start === "first" && r2.card === null && r2.sk === null && r2.logSkips === 0, "a text in chapters starts after its slashes too, with no skip", JSON.stringify({ start, card: r2.card, sk: r2.sk, logSkips: r2.logSkips }));
+  chk(marks.length === 2 && marks[0] === "0:p0", "both paragraphs are marked typed, the first one too", JSON.stringify(marks));
+  await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.deleteSaved(id, { remember: false }); }, id2);
 }
 
 /* ---------------------------------------------------------------- E */

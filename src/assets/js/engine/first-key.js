@@ -11,10 +11,12 @@
        word that does not begin with "/" changes places with the first
        word. Nothing is lost, and the order was chance anyway.
      - A text typed as itself (one of your texts, or a book from a spot
-       in it): the slashes at its start, and the space after them, are
-       skipped before the first key, as Skip sentence skips (they count
-       toward nothing), so the test starts at the first other
-       character. */
+       in it): the slashes at its start, and the spaces after them, are
+       left out of the run's text, as a spot to come back to leaves out
+       what comes before it (pages/practice-boot.js, dropLeadSlashes), so
+       the test starts at the first other character. They are not a
+       skip: the person skipped nothing, so the card, the stats and the
+       replay know nothing of them. */
 
 /* A string of words: the same words, none of them first that begins
    with "/". Unchanged when it does not begin with one, or when every

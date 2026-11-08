@@ -1086,9 +1086,7 @@ function saveSpotOfRun() {
     const st = stage && stage.dataset.state;
     if (st !== "running" && st !== "ready") return;
     const cur = Number(engine.cursor) || 0;
-    /* Past the opening slashes skipped for it (startEngine), or it has
-       not moved. */
-    if (cur <= (state._leadSkip || 0) || cur === state._spotSaved) return;
+    if (cur <= 0 || cur === state._spotSaved) return;
     state._spotSaved = cur;
     saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen);
   } catch {}
@@ -1859,8 +1857,41 @@ let runKeyStats = {};
 let runPresses = [];
 const KEY_PAUSE_MS = 2000;
 
-/* The texts told, this visit, that their opening "/" is skipped. */
+/* The texts told, this visit, that their opening "/" is left out. */
 const toldLeadSlash = new Set();
+/* A text typed as itself that begins with "/" (one of your texts, or a
+   book from a spot in it) starts at its first other character: "/"
+   opens search until a run begins (engine/first-key.js). The slashes
+   and the spaces after them are left out of the run's text, as a spot
+   to come back to leaves out what comes before it: the run starts
+   further in (state._resumeFrom), so a place saved, Read and the
+   paragraph marks still point at the whole text. They are not a skip:
+   the person skipped nothing, so no card line, no record of a skip, no
+   skip in the replay, and a paragraph typed to its end is marked. */
+function dropLeadSlashes(target) {
+  if (ranked || !longTextRun()) return target;
+  const chars = Array.from(Array.isArray(target) ? target.map(String).join(" ") : typeof target === "string" ? target : "");
+  const lead = leadingSlashes(chars);
+  if (!lead) {
+    if (chars.length && chars.every((ch) => ch === "/" || /\s/.test(ch))) {
+      setTimeout(() => toast("This text has nothing in it but /, which opens search before a test, so it cannot be typed. Add some words to it in your texts."), 0);
+    }
+    return target;
+  }
+  const cut = sliceTarget(target, lead);
+  if (!cut) return target;
+  state._resumeFrom = (state._resumeFrom || 0) + cut.offset;
+  if (Array.isArray(state._pageParaIds) && Array.isArray(state._pageParaEnds) && state._pageParaIds.length === state._pageParaEnds.length) {
+    state._pageParaIds = state._pageParaIds.slice(cut.skip);
+    state._pageParaEnds = state._pageParaEnds.slice(cut.skip).map((e) => e - cut.offset);
+  }
+  const key = state._spotKey || state.customId || state.bookSlug || "text";
+  if (!toldLeadSlash.has(key)) {
+    toldLeadSlash.add(key);
+    setTimeout(() => toast("This text begins with /, which opens search before a test, so the test starts after it."), 0);
+  }
+  return cut.target;
+}
 function startEngine(target) {
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
@@ -2155,24 +2186,6 @@ function startEngine(target) {
     for (const k of ["time", "wpm", "acc"]) setBar(k, 0);
   }
   engine.start(target);
-  /* A text typed as itself that begins with "/" (one of your texts, or
-     a book from a spot in it) starts at its first other character: "/"
-     opens search until a run begins (engine/first-key.js). */
-  state._leadSkip = 0;
-  if (!ranked && longTextRun()) {
-    const lead = leadingSlashes(engine.targetArr);
-    if (lead) {
-      engine.skip(lead, "part");
-      state._leadSkip = engine.cursor;
-      const key = state._spotKey || state.customId || state.bookSlug || "text";
-      if (!toldLeadSlash.has(key)) {
-        toldLeadSlash.add(key);
-        setTimeout(() => toast("This text begins with /, which opens search before a test, so the test starts after it."), 0);
-      }
-    } else if (engine.targetArr.every((ch) => ch === "/" || /\s/.test(ch)) && engine.targetArr.length) {
-      setTimeout(() => toast("This text has nothing in it but /, which opens search before a test, so it cannot be typed. Add some words to it in your texts."), 0);
-    }
-  }
   /* Typed into the test they were typed against, each at the moment it
      was pressed: the engine's clock is lent the key's own time. */
   if (early && early.length && adoptedFirst) {
@@ -5424,10 +5437,11 @@ async function boot() {
     let target = ranked ? await ranked.nextText() : await buildText();
     if (target == null) { hintEl.textContent = ""; return; }
     /* Words in a random order never begin with "/", which opens search
-       until a run begins (engine/first-key.js). A text typed as itself
-       is seen to in startEngine; a lesson's own text never begins with
-       one (scripts/check-first-key.mjs). */
+       until a run begins (engine/first-key.js). A lesson's own text
+       never begins with one (scripts/check-first-key.mjs). A text typed
+       as itself starts after its opening slashes (dropLeadSlashes). */
     if (!ranked && typeof target === "string" && !longTextRun() && !(state.mode === "lesson" && lessonSetsText(state._lesson))) target = firstNotSlash(target);
+    else target = dropLeadSlashes(target);
     /* The early script's text (a quote, a book page, a lesson's set
        text, a poem) is this run's when it is the very same text: the
        keys pressed while it waited for this module are typed into it.
