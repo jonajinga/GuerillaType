@@ -101,10 +101,9 @@ describe("blocks", () => {
 describe("account deletion", () => {
   it("removes every new row and every leaderboard proof of the account", async () => {
     const me = await signIn(), other = await signIn();
-    // A public profile, a badge, two board entries with proofs, an
+    // A public profile, two board entries with proofs, an
     // unspent ticket, reports by and about me, follows and blocks both ways.
     await call("PUT", "/me/public", me.h, { profileId: PROFILE, summary: { xp: 5 } });
-    await env.DB.prepare("INSERT INTO user_badges (user_id, badge, granted_at) VALUES (?, 'contributor', ?)").bind(me.u.id, new Date().toISOString()).run();
     for (const board of ["words-50", "daily"]) {
       const s = await honestSubmission(me.u.id, board, { agoMs: 60_000 });
       expect((await (await call("POST", "/lb/submit", me.h, s.body)).json<any>()).accepted).toBe(true);
@@ -126,7 +125,6 @@ describe("account deletion", () => {
 
     const tables: [string, string][] = [
       ["public_profiles", "user_id = ?1"],
-      ["user_badges", "user_id = ?1"],
       ["lb_entries", "user_id = ?1"],
       ["lb_tickets", "user_id = ?1"],
       ["lb_flags", "user_id = ?1 OR reporter_id = ?1"],

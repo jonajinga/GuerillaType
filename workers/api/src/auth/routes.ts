@@ -196,7 +196,7 @@ export async function logout(request: Request, env: Env): Promise<Response> {
 
    The privacy page promises this, so it has to actually be complete: the
    user row, whose ON DELETE CASCADE takes identities, sessions, the sync
-   index and the tombstones with it, and also the public profile, badges,
+   index and the tombstones with it, and also the public profile,
    leaderboard entries and tickets, reports made by or about the account,
    and follows and blocks in either direction (migrations 0006-0008);
    unused sign-in links for the address, which are keyed by email, not by
