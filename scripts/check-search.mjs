@@ -404,7 +404,7 @@ console.log("\nE. every kind of result, each opening its own page");
     const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), sub: a.querySelector(".site-search__sub")?.textContent || "", title: a.querySelector(".site-search__title")?.textContent || "" })));
     const hit = rows.find((r) => r.href === url);
     const said = hit && (kind === "Page" ? hit.sub === "Library" : hit.sub.startsWith(kind));
-    chk(!!hit && said && existsSync(resolve("_site" + url, "index.html")), `E. a ${kind.toLowerCase()} ("${q.slice(0, 30)}") comes up, says what it is, and opens its built page`, hit ? JSON.stringify(hit) : JSON.stringify(rows.slice(0, 3)));
+    chk(!!hit && said && existsSync(resolve("_site" + url.split("?")[0], "index.html")), `E. a ${kind.toLowerCase()} ("${q.slice(0, 30)}") comes up, says what it is, and opens its built page`, hit ? JSON.stringify(hit) : JSON.stringify(rows.slice(0, 3)));
   }
   /* A loose match finds a title with a letter missing; a long text needs
      the words as typed (no more hundreds of matches for one name). */

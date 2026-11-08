@@ -129,6 +129,11 @@ async function openItem(kind, id) {
     return;
   }
   const item = Array.isArray(all) ? all.find((x) => x && x.id === id) : null;
+  /* A quote taken off the site says so (engine/gone-quotes.js). */
+  if (!item && kind === "quote") {
+    const { goneQuoteIds, GONE_MESSAGE } = await import("../engine/gone-quotes.js");
+    if ((await goneQuoteIds()).has(id)) { say(`${GONE_MESSAGE} Pick another from the <a href="/quotes/">quotes</a>.`); return; }
+  }
   if (!item) {
     say(`There is no such ${info.one} in the library. Find one in <a href="/${info.list}/">${info.list === "poetry" ? "poetry" : "the " + info.list}</a>.`);
     return;

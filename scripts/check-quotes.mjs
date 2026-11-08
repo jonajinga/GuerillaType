@@ -239,7 +239,7 @@ async function browserHalf(B) {
     const rows = await page.evaluate(() => document.querySelectorAll("#quotes-list .lib-item").length);
     const count = await page.evaluate(() => document.getElementById("quotes-count").textContent.trim());
     chk(/no longer on the site/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);
-    chk(rows === a.length && count.startsWith(`${a.length} quotes`), "the list holds every quote on the site and says how many, from the data", `${rows} rows, "${count}"`);
+    chk(rows === a.length && count.startsWith(`${a.length.toLocaleString("en-US")} quotes`), "the list holds every quote on the site and says how many, from the data", `${rows} rows, "${count}"`);
 
     /* A profile's marks on a gone quote are let go quietly there. */
     await page.evaluate(async ([g, l]) => {
