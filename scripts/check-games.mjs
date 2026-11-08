@@ -418,7 +418,14 @@ if (!ONLY.length) {
       if (!t) { await p.waitForTimeout(60); continue; }
       const typed = plain(t);
       for (let i = 0; i < t.length; i++) if (t[i] !== typed[i]) accented++;
-      await p.keyboard.type(typed, { delay: 8 });
+      /* A letter with no key on the gate's keyboard (Vietnamese đ) comes
+         as an input event, and the key catcher takes one within 50 ms of
+         a key as a phone's double (engine/input-capture.js): a person
+         typing it on their own keyboard is not that fast, so wait. */
+      for (const c of typed) {
+        if (c.charCodeAt(0) > 127) await p.waitForTimeout(60);
+        await p.keyboard.type(c, { delay: 8 });
+      }
     }
     const s = await snap(p);
     const foreign = [...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w));

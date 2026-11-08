@@ -65,7 +65,13 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     link.href = game.url;
     head.append(link);
     box.append(head);
+    /* A phone scrolls the table sideways: the box can be reached and
+       scrolled from the keyboard, and is named by its game. */
+    head.id = `game-stats-${game.id}`;
     const wrap = make("div", "game-stats__scroll");
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-labelledby", head.id);
     const table = make("table", "chart-table game-stats__table");
     const cols = ["Mode", "Best score", "Rounds", ...(game.wins ? ["Wins"] : []), "Best accuracy", "Last played"];
     const thead = make("thead");
