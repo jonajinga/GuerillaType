@@ -412,6 +412,34 @@
    "publisher": "Smithsonian Institution",
    "url": "https://nationalzoo.si.edu/animals/komodo-dragon",
    "checked": "2026-11-08"
+  },
+  {
+   "id": "s60",
+   "title": "Comet Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/solar-system/comets/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s61",
+   "title": "Asteroid Facts",
+   "publisher": "NASA",
+   "url": "https://science.nasa.gov/solar-system/asteroids/facts/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s62",
+   "title": "Blood",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/blood/",
+   "checked": "2026-11-08"
+  },
+  {
+   "id": "s63",
+   "title": "Structure of Bone Tissue",
+   "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+   "url": "https://training.seer.cancer.gov/anatomy/skeletal/tissue.html",
+   "checked": "2026-11-08"
   }
  ],
  "facts": [
@@ -2628,6 +2656,120 @@
    "topic": "animals",
    "text": "Komodo dragons have a venomous bite.",
    "source": "s59"
+  },
+  {
+   "id": "space-148",
+   "topic": "space",
+   "text": "Comets are leftovers from the birth of the solar system, made mostly of ice coated with dark organic material, and are sometimes called dirty snowballs.",
+   "source": "s60"
+  },
+  {
+   "id": "space-155",
+   "topic": "space",
+   "text": "Halley's comet never comes closer to the Sun than about 89 million kilometers.",
+   "source": "s60"
+  },
+  {
+   "id": "space-167",
+   "topic": "space",
+   "text": "Some comets, called sungrazers, fly into the Sun or come so close that they break up.",
+   "source": "s60"
+  },
+  {
+   "id": "space-178",
+   "topic": "space",
+   "text": "In 1951, the astronomer Gerard Kuiper suggested that a belt of icy bodies lies beyond Neptune, and many short-period comets come from there.",
+   "source": "s60"
+  },
+  {
+   "id": "space-179",
+   "topic": "space",
+   "text": "In 2005, NASA's Deep Impact mission crashed a probe into a comet on purpose, to see what lay beneath its surface.",
+   "source": "s60"
+  },
+  {
+   "id": "space-180",
+   "topic": "space",
+   "text": "Comets are usually named after the person or the spacecraft that discovered them.",
+   "source": "s60"
+  },
+  {
+   "id": "space-181",
+   "topic": "space",
+   "text": "Most asteroids travel around the Sun between Mars and Jupiter, in the main asteroid belt.",
+   "source": "s61"
+  },
+  {
+   "id": "space-182",
+   "topic": "space",
+   "text": "All the asteroids put together have less mass than Earth's Moon.",
+   "source": "s61"
+  },
+  {
+   "id": "space-183",
+   "topic": "space",
+   "text": "An asteroid about 10 meters across hits Earth about once a decade, making a bright fireball and a loud sonic boom.",
+   "source": "s61"
+  },
+  {
+   "id": "space-184",
+   "topic": "space",
+   "text": "Barringer Crater, also called Meteor Crater, in Arizona is about 1.2 kilometers wide and was made by an asteroid about 50,000 years ago.",
+   "source": "s61"
+  },
+  {
+   "id": "space-185",
+   "topic": "space",
+   "text": "In 2013, a house-sized asteroid exploded over Chelyabinsk, Russia, and its shock wave blew out windows across about 200 square miles.",
+   "source": "s61"
+  },
+  {
+   "id": "space-186",
+   "topic": "space",
+   "text": "The Chicxulub crater, buried off the coast of Mexico's Yucatan Peninsula, is about 180 kilometers wide.",
+   "source": "s61"
+  },
+  {
+   "id": "space-187",
+   "topic": "space",
+   "text": "In 1908, a rock or comet less than 100 yards across burst over Tunguska in Siberia and flattened trees across hundreds of square miles.",
+   "source": "s61"
+  },
+  {
+   "id": "space-188",
+   "topic": "space",
+   "text": "Comets hit Earth far less often than asteroids, because there are far fewer comets.",
+   "source": "s61"
+  },
+  {
+   "id": "space-189",
+   "topic": "space",
+   "text": "Most asteroids are lumpy rather than round, and many tumble as they travel.",
+   "source": "s61"
+  },
+  {
+   "id": "space-190",
+   "topic": "space",
+   "text": "One asteroid is named Mr. Spock, after a cat, not after the character from Star Trek.",
+   "source": "s61"
+  },
+  {
+   "id": "body-23",
+   "topic": "body",
+   "text": "Blood carries oxygen from the lungs to the body's tissues, and carbon dioxide from the tissues back to the lungs.",
+   "source": "s62"
+  },
+  {
+   "id": "body-24",
+   "topic": "body",
+   "text": "Bone has two kinds of tissue: dense compact bone and lighter spongy bone.",
+   "source": "s63"
+  },
+  {
+   "id": "body-25",
+   "topic": "body",
+   "text": "Cells called osteoblasts build new bone, while cells called osteoclasts break old bone down.",
+   "source": "s63"
   }
  ]
 }

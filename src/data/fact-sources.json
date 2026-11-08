@@ -839,5 +839,56 @@
    "animals-92",
    "animals-93"
   ]
+ },
+ {
+  "title": "Comet Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/solar-system/comets/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-148",
+   "space-155",
+   "space-167",
+   "space-178",
+   "space-179",
+   "space-180"
+  ]
+ },
+ {
+  "title": "Asteroid Facts",
+  "publisher": "NASA",
+  "url": "https://science.nasa.gov/solar-system/asteroids/facts/",
+  "checked": "2026-11-08",
+  "facts": [
+   "space-181",
+   "space-182",
+   "space-183",
+   "space-184",
+   "space-185",
+   "space-186",
+   "space-187",
+   "space-188",
+   "space-189",
+   "space-190"
+  ]
+ },
+ {
+  "title": "Blood",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/cardiovascular/blood/",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-23"
+  ]
+ },
+ {
+  "title": "Structure of Bone Tissue",
+  "publisher": "National Cancer Institute, U.S. National Institutes of Health",
+  "url": "https://training.seer.cancer.gov/anatomy/skeletal/tissue.html",
+  "checked": "2026-11-08",
+  "facts": [
+   "body-24",
+   "body-25"
+  ]
  }
 ]
