@@ -31,7 +31,7 @@ description: "Every word list on GuerillaType: English by frequency, other langu
     <div class="lib-item__main">
       <a class="lib-item__title wordlist-card__title" id="wl-{{ r.id }}" href="{{ r.href }}">{{ r.name }}</a>
       <p class="lib-item__line wordlist-card__summary">{{ r.line }}</p>
-      <p class="lc-meta"><span class="wordlist-card__count" data-count-for="{{ r.id }}">{{ r.count | num }} words</span><span class="lc-row__stage">{{ g.label }}</span></p>
+      <p class="lc-meta"><span class="lc-row__stage">{{ g.label }}</span><span class="wordlist-card__count" data-count-for="{{ r.id }}">{{ r.count | num }} words</span></p>
     </div>
     <span class="lc-row__progress" data-lc-progress></span>
     <a class="btn btn--small lib-item__type" href="{{ r.practice }}" aria-describedby="wl-{{ r.id }}">Practice</a>

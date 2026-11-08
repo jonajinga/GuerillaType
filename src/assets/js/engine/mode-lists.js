@@ -237,7 +237,7 @@ export function lessonList(stages) {
     search: "Search lessons", placeholder: "Search lessons and keys",
     filters: [
       { key: "stage", label: "Stage", all: "All stages", options: groups.map((g) => [g.key, g.label]) },
-      { key: "text", label: "Text", all: "Any text", options: [["fresh", "New text each time"], ["passage", "The same passage"]] },
+      { key: "text", label: "Text", all: "Any text", options: [["fresh", "Fresh text each time"], ["passage", "A set passage"]] },
       { key: "level", label: "Difficulty", all: "Any difficulty", options: LESSON_LEVELS.filter(([v]) => rows.some((r) => r.level === v)) },
       { key: "status", label: "Progress", all: "Passed or not", options: [["done", "Passed"], ["todo", "Not passed yet"]] },
     ],

@@ -35,7 +35,7 @@ description: "Lessons in teaching order, from the home row to numbers, symbols, 
           <span class="lc-row__stage">{{ r.stageLabel }}</span>
           {%- if r.keys %}<span><span class="lc-keys" translate="no">{{ r.keys }}</span></span>{% endif %}
           {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}">{{ r.levelLabel }}</span>{% endif %}
-          <span>{{ "New text each time" if r.text == "fresh" else "A set passage" }}</span>
+          <span>{{ "Fresh text" if r.text == "fresh" else "Set passage" }}</span>
         </p>
       </div>
       <span class="lc-row__progress" data-lc-progress></span>
