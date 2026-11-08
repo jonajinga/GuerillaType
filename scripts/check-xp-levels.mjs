@@ -499,10 +499,12 @@ if (B) {
     }
     /* /u/, when this build has it: the summary the browser publishes,
        drawn by the page a visitor sees. */
-    const hasU = (await (await fetch(B + "/u/")).text()).includes('data-u="level"');
-    if (hasU) {
+    const uPage = await (await fetch(B + "/u/")).text();
+    if (/data-u=["']?level/.test(uPage)) {
       const sum = buildSummary(moved, new Date(now));
-      const html = (await (await fetch(B + "/u/")).text()).replace("</body>", `<script type="application/json" id="gt-u-data">${JSON.stringify({ handle: "SimTypist-42", since: "2026-07-01", summary: sum, verified: {}, badges: [] })}</script></body>`);
+      const data = `<script type="application/json" id="gt-u-data">${JSON.stringify({ handle: "SimTypist-42", since: "2026-07-01", summary: sum, verified: {}, badges: [] })}</script>`;
+      /* The minified page may have no closing body tag. */
+      const html = uPage.includes("</body>") ? uPage.replace("</body>", `${data}</body>`) : uPage + data;
       await p.route(B + "/u/SimTypist-42/", (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
       await p.goto(B + "/u/SimTypist-42/", { waitUntil: "domcontentloaded" });
       await p.waitForFunction(() => { const e = document.querySelector('[data-u="level"]'); return e && e.textContent && !/^\s*1\s*$/.test(e.textContent) && document.getElementById("u-card") && !document.getElementById("u-card").hidden; }, null, { timeout: 15000 }).catch(() => {});
