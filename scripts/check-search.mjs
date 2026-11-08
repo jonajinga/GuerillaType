@@ -17,7 +17,7 @@
         there. "/" opens it on every page whenever no run is going:
         on the practice page before the first key (focus in the text or
         not), while paused and on the results card, and in a game before
-        it starts; during a run, and in a game being played, it types.
+        it starts; during a run it types, and in a game being played it is a key of the game.
         With the one-key shortcuts turned off it does nothing; a "/"
         typed in a field is typed.
      C. Quiet. Until something is typed the dialog is the field and its
@@ -230,15 +230,19 @@ console.log("\nB. fast to open and type into");
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
   await p.click("#game-start, .game-start, [data-game-start]").catch(() => {});
-  await p.waitForFunction(() => document.body.hasAttribute("data-running"), null, { timeout: 8000 }).catch(() => {});
+  /* The games' shell (games/shell.js) counts down before a round:
+     "/" is a key of the round once it is being played. */
+  await p.waitForFunction(() => window.__ttGame && window.__ttGame.state === "play", null, { timeout: 15000 }).catch(() => {});
   await p.focus("#game-input").catch(() => {});
-  /* The race clears a word that does not fit, so what reached the field
-     is read as it arrives. */
-  await p.evaluate(() => { window.__gv = []; document.getElementById("game-input")?.addEventListener("input", (e) => window.__gv.push(e.target.value), true); });
+  /* A key the word does not want is counted and not typed (the guide,
+     Games), so the key is seen in the round's count of keys. */
+  const keysOf = () => p.evaluate(() => { const s = window.__ttGame ? window.__ttGame.snapshot() : {}; return (s.right || 0) + (s.wrong || 0); });
+  const k0 = await keysOf();
   await p.keyboard.press("Slash");
   await p.waitForTimeout(150);
-  const g = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), typed: window.__gv }));
-  chk(g.running && !g.open && g.typed.some((v) => /\/$/.test(v)), "and while it is going, \"/\" types", JSON.stringify(g));
+  const g = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, running: document.body.hasAttribute("data-running"), state: window.__ttGame && window.__ttGame.state }));
+  g.keys = (await keysOf()) - k0;
+  chk(g.running && !g.open && g.state === "play" && g.keys === 1, "and while it is going, \"/\" is a key of the game", JSON.stringify(g));
 
   await p.goto(B + "/about/", { waitUntil: "load" });
   await p.evaluate(async () => { (await import("/assets/js/profiles.js")).updateActive((q) => { q.preferences.singleKeyShortcutsOff = true; return q; }); });
