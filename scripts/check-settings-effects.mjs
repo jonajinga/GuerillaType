@@ -1215,6 +1215,10 @@ await category("Profiles", async () => {
   await openSettings();
   await page.click("#profile-add");
   await page.waitForSelector("dialog[open] input");
+  /* The name field has the focus the moment the dialog is open: it used
+     to take it 30 ms later, and an Enter pressed in between went to the
+     Close button, so no profile was made and this gate timed out. */
+  chk(await page.evaluate(() => (document.activeElement || {}).id === "prompt-modal-input"), "the new profile's name field has the focus as soon as its dialog opens");
   /* Creating the profile reloads the page. Wait for that navigation
      itself: waitForLoadState alone is satisfied by the page already
      loaded, and the checks below then ran on the old page, or left it

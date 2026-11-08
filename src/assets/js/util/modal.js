@@ -168,7 +168,12 @@ export function promptModal({
   el.addEventListener("click", onBackdrop);
 
   if (!el.open) el.showModal();
-  setTimeout(() => { input.focus(); input.select(); }, 30);
+  /* The field at once. showModal puts focus on the dialog's first
+     control, the Close button, and the field used to take it 30 ms
+     later: an Enter pressed in between, on a busy machine, pressed
+     Close, and the profile was never made. */
+  input.focus();
+  input.select();
 
   return awaitClose(el, () => result).finally(() => {
     form.removeEventListener("submit", onSubmit);
