@@ -45,13 +45,15 @@
      L. Re-anchoring in the browser: a highlight saved against an older
         text is found and saved again; one that is gone is listed as not
         found, and Find it again attaches it.
-     M. /highlights/: grouped, search, filters, delete with Undo, export,
-        print.
+     M. /highlights/: grouped, search, filters, delete with Undo, export;
+        no print (the owner's request of 8 November 2026).
      N. The practice page: shown before a run, hidden during one (or a
         line, with the setting), made from a selection.
-     O. Print: with or without highlights and notes.
-     P. A phone: the bar docks at the foot, clear of the selection; More
-        holds the text size and Print; nothing wider than 320 px.
+     O. No printing: the reader has no Print, no text size buttons and no
+        More, and nothing asks to print (the owner's request of 8
+        November 2026; the size is in Settings, Reading).
+     P. A phone: the bar docks at the foot, clear of the selection;
+        nothing wider than 320 px.
      Q. Settings > Reading, after Look; the backup file carries them.
      R. A Wikipedia article (the relay answered from the recorded answers
         of scripts/fixtures/wikipedia/): the reader names its text
@@ -498,27 +500,11 @@ try {
   await p.keyboard.press("Escape");
 
   /* ── O ── */
-  console.log("\nO. Print");
-  await p.evaluate(() => { window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
-  await p.click(".reader__print");
-  await p.waitForSelector(".hl-print[open]");
-  await p.click(".hl-print [data-with]");
-  await p.waitForTimeout(200);
-  let pr = await p.evaluate(() => ({ attr: document.documentElement.hasAttribute("data-print-hl"), notes: document.querySelector(".reader__print-notes") && document.querySelector(".reader__print-notes").textContent, n: [...document.querySelectorAll(".hl-note-mark[data-n]")].map((m) => m.dataset.n), printed: window.__printed }));
-  chk(pr.attr && /Hope sings|sings/.test(pr.notes || "") && /whole poem/.test(pr.notes) && pr.n.join() === "1" && pr.printed === 1, "with highlights and notes: numbered notes after the text", JSON.stringify(pr));
-  await p.emulateMedia({ media: "print" });
-  chk(await p.evaluate(() => getComputedStyle(document.querySelector(".reader__print-notes")).display === "block" && getComputedStyle(document.querySelector(".reader__tools")).display === "none"), "they print, the tools do not");
-  await p.emulateMedia({ media: "screen" });
-  await p.evaluate(() => dispatchEvent(new Event("afterprint")));
-  await p.click(".reader__print");
-  await p.waitForSelector(".hl-print[open]");
-  await p.click(".hl-print [data-plain]");
-  await p.waitForTimeout(200);
-  pr = await p.evaluate(() => ({ hl: [...CSS.highlights.keys()].length, marks: document.querySelectorAll(".hl-note-mark").length }));
-  chk(pr.hl === 0 && pr.marks === 0, "the text alone: no highlight, no mark", JSON.stringify(pr));
-  await p.evaluate(() => dispatchEvent(new Event("afterprint")));
-  await p.waitForTimeout(200);
-  chk(await p.evaluate(() => [...CSS.highlights.keys()].length > 0), "and they come back after printing");
+  console.log("\nO. No printing, no size buttons");
+  {
+    const o = await p.evaluate(() => ({ print: !!document.querySelector(".reader__print, .hl-print, [data-print-hl]"), size: !!document.querySelector(".reader__size, .reader__more, .reader__extra"), tools: [...document.querySelectorAll(".reader__tools button, .reader__tools a")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()) }));
+    chk(!o.print && !o.size, "the reader has no Print, no text size buttons and no More", JSON.stringify(o));
+  }
 
   /* ── L ── */
   console.log("\nL. A text that changed");
@@ -594,9 +580,7 @@ try {
     const dl2 = await download(q, '#hl-export [data-export="txt"]');
     const txt = readFileSync(await dl2.path(), "utf8");
     chk(/^HIGHLIGHTS AND NOTES/.test(txt) && txt.includes('"Richard Hannay"') && txt.includes("first note"), "export everything as plain text", txt.slice(0, 80));
-    await q.emulateMedia({ media: "print" });
-    chk(await q.evaluate(() => getComputedStyle(document.getElementById("hl-tools")).display === "none" && getComputedStyle(document.querySelector(".hl-item__actions")).display === "none"), "it prints as a clean list");
-    await q.emulateMedia({ media: "screen" });
+    chk(await q.evaluate(() => !document.getElementById("hl-print") && !/print/i.test(document.getElementById("hl-export").textContent)), "no Print the list: printing is gone");
     await q.screenshot({ path: `${SHOTS}/highlights-page.png`, fullPage: true });
     /* Q, the backup file. */
     console.log("\nQ. The backup file");
@@ -674,12 +658,6 @@ try {
     await m.screenshot({ path: `${SHOTS}/phone-bar.png` });
     await m.evaluate(() => getSelection().removeAllRanges());
     await m.waitForTimeout(300);
-    const more = await m.evaluate(() => ({ more: getComputedStyle(document.querySelector(".reader__more")).display, extra: getComputedStyle(document.querySelector(".reader__extra")).display }));
-    chk(more.more !== "none" && more.extra === "none", "on a phone, the text size and Print are under More", JSON.stringify(more));
-    await m.click(".reader__more");
-    chk(await m.evaluate(() => document.querySelector(".reader__more").getAttribute("aria-expanded") === "true" && getComputedStyle(document.querySelector(".reader__extra")).display !== "none" && document.activeElement.closest(".reader__extra") !== null), "More opens them, with focus on the first");
-    await m.keyboard.press("Escape");
-    chk(await m.evaluate(() => document.activeElement.classList.contains("reader__more") && document.querySelector(".reader__more").getAttribute("aria-expanded") === "false"), "Escape closes it, back on More");
     await m.setViewportSize({ width: 320, height: 640 });
     await m.waitForTimeout(300);
     chk(await m.evaluate(() => document.documentElement.scrollWidth <= 320), "nothing wider than 320 px", await m.evaluate(() => document.documentElement.scrollWidth));

@@ -6,7 +6,8 @@
    - One column, about 65 characters wide at any size: the width is in
      em of the text's own size, never in ch, which changes when the fonts
      arrive (layout.css says why).
-   - Five text sizes (readerSize, 1 to 5), the third by default.
+   - Five text sizes (readerSize, 1 to 5, Settings, Reading), the
+     third by default.
    - One row of tools at the top, Type this book among them; no label
      beside the paragraphs.
    - Two views: the whole chapter, and one paragraph alone with the way
@@ -14,8 +15,7 @@
    - Zen reading: only the text (html[data-zen]).
    - No boxes: over a background picture the text keeps its contrast the
      way all the site's text does (components/backdrop.css), from the
-     same color tokens and, with no dimming, the same thin edge.
-   - On paper, only the text. */
+     same color tokens and, with no dimming, the same thin edge. */
 
 .reader{
   --reader-fs:1.25rem;
@@ -33,7 +33,8 @@
   .reader[data-size="5"]{--reader-fs:1.5rem}
 }
 
-/* ── The tools: a book's chapters, the size, Print ── */
+/* ── The tools: a book's chapters, Type this book, Highlights and
+   notes, Zen ── */
 /* As wide as the column of text, so the tools end where the text does. */
 .reader__tools{
   display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-1);
@@ -45,7 +46,6 @@
   border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);
   font:inherit;font-size:var(--fs-200);text-overflow:ellipsis;
 }
-.reader__size{display:inline-flex;gap:2px}
 .reader__type.btn{margin-right:var(--space-2);white-space:nowrap}
 /* A narrow screen: the chapters on a line of their own, then Type this
    book across the width, then the buttons. */
@@ -117,23 +117,28 @@
   .reader[data-view="chapter"] .reader__para[aria-describedby]:hover{background:color-mix(in srgb, var(--fg-0) 4%, transparent);box-shadow:0 0 0 6px color-mix(in srgb, var(--fg-0) 4%, transparent);border-radius:2px}
 }
 
-/* ── One paragraph alone ── */
+/* ── One paragraph alone ──
+   Only the paragraph, with a thin line above it: how far through the
+   chapter it is, between Previous and Next, and the way back to the
+   whole chapter (the owner's request of 8 November 2026). The title,
+   the byline, the chapter's name, a quote's author, an article's
+   picture and credit and the counts are left out; the title and the
+   chapter's name stay for a screen reader, so the page keeps its
+   headings. */
 .reader[data-view="paragraph"] .reader__para:not(.is-current){display:none}
-.reader[data-view="paragraph"] .reader__pager{display:none}
+.reader[data-view="paragraph"] :is(.reader__pager,.reader__after,.reader__lead,.reader__foot){display:none}
+.reader[data-view="paragraph"] :is(.reader__head,.reader__chapter){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .reader__single{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);
+  display:flex;align-items:center;gap:var(--space-2);
   margin:0 0 1em;font-family:var(--font-sans);font-size:var(--fs-200);
 }
 .reader__single[hidden]{display:none}
 .reader__single .btn--icon:disabled{opacity:.4;cursor:default}
-.reader__single-where{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--space-3);text-align:center;color:var(--fg-2)}
-.reader__single-all{
-  min-height:36px;padding:0 var(--space-2);border:0;border-radius:var(--radius-sm);background:none;
-  font:inherit;font-weight:var(--fw-medium);color:var(--fg-1);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
-}
-.reader__single-all:hover{color:var(--fg-0);background:var(--bg-1)}
-.reader__single-all:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-@media (pointer:coarse){.reader__single .btn--icon{width:44px;height:44px}.reader__single-all{min-height:44px}}
+.reader__single-line{flex:1 1 auto;height:2px;border-radius:1px;background:var(--rule-soft, var(--rule));overflow:hidden}
+.reader__single-fill{display:block;width:0;height:100%;background:var(--fg-2)}
+@media (prefers-reduced-motion:no-preference){.reader__single-fill{transition:width var(--t-fast, .15s) ease}}
+.reader__single-all{margin-left:var(--space-1)}
+@media (pointer:coarse){.reader__single .btn--icon{width:44px;height:44px}}
 
 /* ── Zen reading: only the text ──
    The site's chrome goes, and the reader's tools; the theme, the size
@@ -223,26 +228,19 @@ html[data-zen] .bg-corner:focus-visible{outline:2px solid var(--focus);outline-o
 html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mix(in srgb, var(--bg-0) 88%, transparent)}
 .practice-page[data-reading] > .test-bar ~ .tt-read .reader__para{scroll-margin-top:calc(var(--header-h, 56px) + 60px)}
 .tt-read[hidden]{display:none}
+/* One paragraph alone shows no title (the owner's request of 8 November
+   2026): the title row above it is left out of sight, keeping its room,
+   so the paragraph does not move as the view changes. */
+.practice-page[data-reading]:has(#tt-read .reader[data-view="paragraph"]) .tt-head{visibility:hidden}
 .practice-page[data-reading] :is(.tt-stage,#tt-results,.tt-font-notice,#tt-live-keyboard,.practice-page__bottom){display:none}
 
 /* High contrast mode: the system's colors; the way out of Zen reading
    always shown, as a hover is not to be counted on. */
 @media (forced-colors:active){
-  .reader__single-all{color:LinkText}
+  .reader__single-line{background:GrayText}
+  .reader__single-fill{background:CanvasText}
   html[data-zen] .reader__zen-exit{opacity:1;pointer-events:auto}
   .reader__here{text-decoration-color:Highlight;outline:1px solid Highlight}
-}
-
-/* ── On paper: only the text ── */
-@media print{
-  .reader__tools,.reader__single,.reader__zen-exit,.reader__pager,.reader__done,.reader-page__back,
-  .practice-page[data-reading] :is(.test-bar,.tt-head),
-  body[data-page="read"] :is(.site-header,.site-footer,.tab-bar,.breadcrumbs){display:none !important}
-  .reader,.reader-page,.tt-read{max-width:none !important;margin:0 !important;padding:0 !important}
-  .reader__text{max-width:none !important;font-size:12pt !important;line-height:1.5 !important;color:#000 !important}
-  .reader__para{break-inside:avoid;margin:0 0 .8em}
-  .reader__title,.reader__chapter{color:#000 !important;break-after:avoid}
-  .reader__here{text-decoration:none !important;box-shadow:none !important}
 }
 
 /* ── A Wikipedia article (pages/read-boot.js; the owner's answers of 7
@@ -270,7 +268,3 @@ html[data-backdrop] .practice-page[data-reading] > .test-bar{background:color-mi
 /* The practice page's caption: the attribution under an article's page. */
 .tt-wiki-credit a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 html[data-zen] .reader__wiki :is(.reader__wiki-acts,.reader__wiki-newer){display:none}
-@media print{
-  .reader__wiki-acts,.reader__wiki-newer{display:none !important}
-  .reader__wiki-credit,.reader__wiki-picture figcaption{color:#000 !important}
-}

@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Pause and End test on a computer, a quieter reader, and one press per paragraph (2026-11-08)
+
+- On a computer, while a run goes, the bar above the text shows Pause and End test beside Restart, where the mode choices were, as a phone's header already did. Move the mouse to bring the bar back. Each has a tip with the key that does the same: a key resumes a paused run, Esc ends it, Tab then Enter restarts. The mode choices come back when the run ends, and nothing moves as the run starts.
+- Reading one paragraph alone, each press of the left or right arrow (or K and J) moves one paragraph, the first press too, and none is lost while the next chapter loads. Escape goes back to the whole chapter; on the practice page a second Escape goes back to typing.
+- One paragraph alone shows only the paragraph, with a thin line above it for how far through the chapter you are, Previous and Next either side of it, and the open book for the whole chapter. The title, author, chapter name, source and counts are left out of that view; a screen reader still hears which paragraph it is.
+- The reader has no text size buttons and no Print, and on a phone no More. The text size is one setting, in Settings, Reading. The highlights page has no Print the list, and the reader no longer asks how to print.
+- In the highlight bar, the arrow keys move between its buttons again; with a paragraph read alone, they used to move to another paragraph instead.
+
 ## Book pages and quotes no longer move as they load (2026-11-08)
 
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.

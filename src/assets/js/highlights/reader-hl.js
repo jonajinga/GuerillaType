@@ -11,7 +11,6 @@
      the note on the whole text, then every highlight in reading order,
      each a button that goes to it; the ones not found in the current
      text, with Find it again; and Export.
-   - Print asks whether to print the highlights and notes too.
    - A paragraph with highlights says so to a screen reader. */
 
 import { mountHighlights, STYLE_LABELS } from "./controller.js";
@@ -286,56 +285,6 @@ export function attachReader(R) {
   });
   panel.addEventListener("close", () => { if (panelFocus && panelFocus.isConnected) panelFocus.focus({ preventScroll: true }); panelFocus = null; });
 
-  /* ── Print ── */
-  const printDlg = document.createElement("dialog");
-  printDlg.className = "info-modal info-modal--confirm hl-print";
-  printDlg.setAttribute("aria-labelledby", "hl-print-title");
-  printDlg.innerHTML = `<div class="info-modal__head"><h2 class="info-modal__title" id="hl-print-title">Print</h2><button type="button" class="info-modal__close" aria-label="Close" data-close>×</button></div><div class="info-modal__body"><p class="info-modal__message">Print the text alone, or with your highlights underlined and your notes after it.</p><div class="info-modal__actions"><button type="button" class="btn" data-plain>The text alone</button><button type="button" class="btn btn--primary" data-with>With my highlights and notes</button></div></div>`;
-  document.body.appendChild(printDlg);
-  const html = document.documentElement;
-  let printNotes = null;
-  function printWith(withHl) {
-    if (printDlg.open) printDlg.close();
-    if (withHl) {
-      html.setAttribute("data-print-hl", "");
-      const pm = ctl.painted();
-      const noted = ctl.records().filter((r) => r.note && pm.has(r.id)).sort((a, b) => pm.get(a.id).start - pm.get(b.id).start);
-      noted.forEach((r, k) => { const m = R.body.querySelector(`.hl-note-mark[data-hl-id="${CSS.escape(r.id)}"]`); if (m) m.dataset.n = String(k + 1); });
-      const tn = ctl.records().find((r) => r.id === noteId(text));
-      if (noted.length || tn) {
-        printNotes = document.createElement("section");
-        printNotes.className = "reader__print-notes";
-        printNotes.dataset.hlUi = "";
-        printNotes.innerHTML = `<h2>Notes</h2>${tn ? `<div class="note-md">${renderNote(tn.note)}</div>` : ""}${noted.length ? `<ol>${noted.map((r) => `<li><p class="reader__print-quote">“${esc(short(r.exact, 200))}”</p><div class="note-md">${renderNote(r.note)}</div></li>`).join("")}</ol>` : ""}`;
-        R.body.after(printNotes);
-      }
-    } else {
-      html.setAttribute("data-print-plain", "");
-      ctl.setSurface(null);
-    }
-    setTimeout(() => window.print(), 30);
-  }
-  const afterPrint = () => {
-    const wasPlain = html.hasAttribute("data-print-plain");
-    html.removeAttribute("data-print-hl");
-    html.removeAttribute("data-print-plain");
-    if (printNotes) { printNotes.remove(); printNotes = null; }
-    R.body.querySelectorAll(".hl-note-mark[data-n]").forEach((m) => delete m.dataset.n);
-    if (wasPlain) ctl.setSurface(buildSurface());
-  };
-  addEventListener("afterprint", afterPrint);
-  printDlg.addEventListener("click", (e) => {
-    if (e.target === printDlg || e.target.closest("[data-close]")) { printDlg.close(); return; }
-    if (e.target.closest("[data-plain]")) printWith(false);
-    else if (e.target.closest("[data-with]")) printWith(true);
-  });
-  function print() {
-    const has = ctl.records().length > 0;
-    if (!has) { window.print(); return; }
-    printDlg.showModal();
-    setTimeout(() => printDlg.querySelector("[data-with]").focus(), 20);
-  }
-
   void ctl.loaded().then(paintButton);
   painted();
 
@@ -344,14 +293,11 @@ export function attachReader(R) {
     tap: (e) => (selecting ? false : ctl.tapAt(e)),
     busy: () => selecting || ctl.busy(),
     key,
-    print,
     controller: ctl,
     goToHighlight,
     destroy() {
       ctl.destroy();
       panel.remove();
-      printDlg.remove();
-      removeEventListener("afterprint", afterPrint);
       if (attachNote) attachNote.remove();
       R.root.removeAttribute("data-hl-selecting");
     },
