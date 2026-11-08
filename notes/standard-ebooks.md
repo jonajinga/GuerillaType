@@ -98,6 +98,34 @@ On branch task/standard-ebooks after merging task/wave6 (now main, with the shor
 - **Books:** 1,580 in the library, 1,560 on the site: 1,552 from Standard Ebooks (155,046,830 words of source, 8 not in the books) and 28 from Project Gutenberg, 20 of them still drafts.
 - **Two slugs** the short stories already had were given to books: the-alchemist-jonson and the-red-room-strindberg; the gate refuses a clash now.
 
+## Wave 8: the file count, covers and bare titles
+
+Merged into task/wave8 with wave 7 (8 November 2026), which brought cover pictures for books, stories and parables (1,152 files) and the rest of that wave.
+
+**The file count.** With every book and wave 7's covers, the full build came to 19,649 files: 300 from the 20,000 Cloudflare Pages allows on the free plan, too close. The ways to win files back, and what each costs a reader:
+
+- Larger parts. `PART_BYTES` at 384 KB would save about 1,150 files, at 512 KB about 1,750, at 1 MB about 2,400 (computed from the books' chapters, as the build then stood). Every long book's chapter would then wait on up to 1.5, 2 or 4 times the bytes before its first page shows.
+- Dropping the covers' JPEG fallback (384 files) or the backgrounds' (231): a browser without AVIF would lose the pictures.
+- One part in the outline. 998 of the 2,157 books and stories have a single part, and every reader fetches the outline and then a part. Carrying that part in the outline (`text`, scripts/lib/book-parts.mjs) saves those 998 files and costs nothing: a short book or story now loads with one request instead of two, and a long book is as it was.
+
+The third was taken (commit 2ed3ab0). The full build is now **18,651 files**, 5,544 of them link-preview cards: 1,349 under Cloudflare's 20,000, 849 under the gate. `npm run standard-ebooks` fails at 19,500, 500 under the limit, so it fails while there is still room to act, and counts the cards a build made with `OG_SKIP=1` would draw, so either build gives the true count. Standard Ebooks releases about 15 books a month; a new book costs about four files (its page, its outline, a part or two, its card), so about 60 a month, and the gate has about 14 months of room. When it fills, 384 KB parts are the next step: with single parts in the outline they would save about 1,480 files (512 KB about 2,380, 1 MB about 3,360), at the smallest cost to a long book's first page.
+
+**Build time.** A full build from nothing, every card drawn and every page minified, as Cloudflare runs it: 550 seconds (9 minutes 10 seconds) by the clock, 1,616 seconds of processor time, at a load of 6.8 on four processors (`npm run standard-ebooks -- --build`). Cloudflare allows 20 minutes.
+
+**Covers for the new books: none yet.** Wave 7's covers (scripts/fetch-covers.mjs, notes in its header) are keyed by the Standard Ebooks repository a book is typed from, so a book shares the cover of the edition it came from. The 246 books of phase 1 and the collections the short stories come from have one: 282 of the 1,560 books on the site. The other 1,278 have none, 1,270 of them Standard Ebooks editions.
+
+- Their licence allows it. Each repository's own `LICENSE.md` says "The source text and artwork in this ebook are believed to be in the United States public domain" and that its makers "dedicate their contributions to the worldwide public domain via the terms in the CC0 1.0 Universal Public Domain Dedication"; its Uncopyright page says the same of "the writing and artwork in this ebook" (read again on 8 November 2026 in a-a-milne_the-red-house-mystery at commit 361197b, from raw.githubusercontent.com, two requests). fetch-covers.mjs checks both files for every repository before it uses a picture.
+- The file count does not allow it as things are. The same method writes three files a cover (an AVIF and a JPEG for the page, a WebP thumbnail): 3,810 files for 1,270 books, which with today's 18,651 is 22,461, over the limit. With 512 KB parts it would be about 20,080, still over; only 1 MB parts would make room (about 19,100, 400 under the gate), at four times the bytes before a long book's chapter shows.
+- The fetch is large: 1,270 sparse clones, each bringing a 1400 by 2100 cover.jpg, about an hour at the polite pace and a gigabyte or so on disk while the pictures are cut.
+
+So the new books show no cover, as the 28 Project Gutenberg books always have: on the book page the details start where the picture would be, and in the list and in search results the thumbnail's space stays empty, so the titles still line up. What remains, for the owner to choose:
+
+1. One file a cover instead of three: the page picture as AVIF only (browsers without AVIF see no picture), and the list's thumbnail drawn from the same file. 1,270 files: with 384 KB parts as well, about 18,440 in all.
+2. Thumbnails as one sheet per list page instead of a file each.
+3. Covers on a paid Cloudflare plan (100,000 files) or in R2, outside the deployment.
+
+**Bare titles.** Standard Ebooks names many collections by their kind: 67 books are "Short Fiction", 31 "Poetry", 4 "Essays". The title stays as they give it, and where it stands without its author it is "Poetry, by John Keats" (lib/book-title.js): the practice page's way back, heading and tab, the reader's way back and tab, and the title over the excerpt on a shared run's card. The reader's heading has the author under it and the practice page's caption has the author beside it, so both keep the bare title. Which titles is computed: any title two authors in the library share (this catches The Duel and Suspense as well), and a short list of names of a kind of writing (Fables, Short Works, Essays ...). The build writes `alone` into those books' outlines only; `npm run standard-ebooks` holds every outline to the rule.
+
 ## Phase 2, the plan: the other 1,302 books
 
 Held until the coordinator says to start. Everything here was measured or sourced in the sections above; the order matters, because the build has to change before the books arrive.
