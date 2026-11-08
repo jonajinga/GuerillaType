@@ -174,7 +174,7 @@ const STRICT = { difficulty: "master", minWpm: 400 };
 const RESET = ["difficulty", "minWpm", "minAcc", "minBurst", "failRulesAlso", "spaceSkipsWords", "forgiveErrors", "stopOnError", "ignoreCapitalization", "skipPunctuation"];
 /* The active profile's preferences: the keys above cleared, then these. */
 async function prefs(p) {
-  if (!page.url().startsWith(B)) await page.goto(B + "/about/");
+  if (!page.url().startsWith(B)) await page.goto(B + "/privacy/");
   await page.evaluate(async ([pr, keys]) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((q) => { q.preferences = q.preferences || {}; for (const k of keys) delete q.preferences[k]; Object.assign(q.preferences, pr); return q; });
@@ -410,7 +410,7 @@ chk(recL.u === "master", "a visit to a lesson leaves the test's rule word in the
 {
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
   const p2 = await ctx2.newPage();
-  await p2.goto(B + "/about/");
+  await p2.goto(B + "/privacy/");
   await p2.evaluate(async (r) => { localStorage.setItem("tt:first-test", JSON.stringify(r)); }, recL);
   await p2.route("**/assets/js/**", (r) => r.abort());
   const early = async (url) => { await p2.goto(B + url, { waitUntil: "load" }); return p2.evaluate(() => ({ word: document.getElementById("tt-rules-word").textContent.trim(), name: document.getElementById("tt-rules").getAttribute("aria-label") })); };
@@ -431,7 +431,7 @@ chk(recZ.u === "master" && recZ.uz === "master", "with zen added, the record kee
 /* ── J. it persists, syncs and travels ─────────────────────────────── */
 console.log("\nJ. the field persists, survives a sync fold, and travels");
 await prefs({ failRulesAlso: {} });
-await page.goto(B + "/about/");
+await page.goto(B + "/privacy/");
 await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.setFailRulesFor("lessons", true); m.setFailRulesFor("texts", true); });
 await page.reload({ waitUntil: "load" });
 {
@@ -481,7 +481,7 @@ if (shared) {
     const c = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push(String(e.message || e).slice(0, 200)));
-    await p.goto(B + "/about/");
+    await p.goto(B + "/privacy/");
     await p.evaluate(async (a) => { const m = await import("/assets/js/profiles.js"); m.updateActive((q) => { Object.assign(q.preferences, { difficulty: "master", minWpm: 400, failRulesAlso: a }); return q; }); }, also);
     await p.goto(shared.startsWith("http") ? shared.replace(/^https?:\/\/[^/]+/, B) : B + shared, { waitUntil: "load" });
     await p.waitForSelector("#tt-type-this", { timeout: 10000 });

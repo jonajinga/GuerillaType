@@ -160,7 +160,7 @@ async function open(pg, { viewport = DESK, mobile = false, reducedMotion = "no-p
   const p = await ctx.newPage();
   if (!block) p.on("pageerror", (e) => errors.push(`${pg.name} ${viewport.width}: ${String(e.message || e).slice(0, 160)}`));
   if (pg.seed) {
-    await p.goto(B + "/about/", { waitUntil: "load" });
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(async (rows) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((x) => { x.sessions = rows; x.lifetime = Object.assign(x.lifetime || {}, { sessions: rows.length, bestWpm: 99 }); return x; });

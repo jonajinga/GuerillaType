@@ -32,7 +32,8 @@
         owner's decision of 8 November 2026, which keeps both Personal
         bests and Highlights and notes in You and Wikipedia in Library),
         a link that is a header button of its own, Settings, being in
-        none; and at most 11 in the footer;
+        none; and the footer is exactly Guide, Contact, Privacy, Terms,
+        License and Site map (the owner's decisions of 8 November 2026);
         at most 8 in a section's panel (Settings, a header button, is not
         in You's), or 12 in one of four groups (Learn, since
         the owner moved Games there on 1 November: Lessons, Drills,
@@ -92,7 +93,11 @@ const EXEMPT = {
 };
 /* Taken off the public site (owner decision, 2026-10-08), and the blog
    with its feed (owner decision, 31 October 2026). */
-const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml"];
+const REMOVED = ["/analytics/", "/community-stats/", "/cost/", "/tech-stack/", "/style-guide/", "/roadmap/", "/changelog/", "/blog/", "/feed.xml",
+  /* The owner's decisions of 8 November 2026: about and the FAQ joined
+     the guide, the support pages went with donations, the inbox with its
+     announcements. */
+  "/about/", "/faq/", "/support/", "/supporters/", "/inbox/"];
 
 // ---------------------------------------------------------------- server
 const TYPES = {
@@ -158,7 +163,7 @@ for (const w of WIDTHS) {
   const ctx = await browser.newContext({ viewport: w.viewport, hasTouch: !!w.touch, isMobile: !!w.touch, serviceWorkers: "block" });
   await ctx.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
   const page = await ctx.newPage();
-  await page.goto(B + "/about/", { waitUntil: "load" });
+  await page.goto(B + "/privacy/", { waitUntil: "load" });
   const got = { menu: [], tabs: [], footer: [], logo: [], search: [], header: [] };
   got.logo = await page.$$eval(".site-brand", (els) => els.filter((e) => e.offsetParent !== null).map((a) => a.getAttribute("href")));
   got.footer = await page.$$eval(".site-footer a[href]", (els) => els.map((a) => a.getAttribute("href")));
@@ -309,7 +314,9 @@ chk(perSection.every(([, c, g, most]) => (g === 4 ? c <= 12 && most <= 4 : g < 4
    panel, so it is not one of the panels' 30 (32 with accounts on). */
 const inPanels = total - panelItems.filter((i) => i.headerButton).length;
 chk(inPanels <= PANEL_MAX && desk.menu.length === inPanels && desk.menu.length + desk.header.length === total, `G. at most ${PANEL_MAX} in all the panels together, and the panels and the header's buttons show every link`, `${total} in the data, ${desk.menu.length} in panels, ${desk.header.length} as buttons`);
-chk(nav.footer.length <= 11 && desk.footer.length === nav.footer.length, "G. at most 11 in the footer", `${nav.footer.length}`);
+const FOOTER = [["Guide", "/guide/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ["Terms", "/terms/"], ["License", "/license/"], ["Site map", "/sitemap/"]];
+chk(JSON.stringify(nav.footer.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER) && desk.footer.length === nav.footer.length,
+  "G. the footer is Guide, Contact, Privacy, Terms, License and Site map", nav.footer.map((i) => i.label).join(", "));
 
 // ------------------------------------- H. the phone menu and every width
 const phoneSet = new Set(phoneSurf.menu.map((u) => norm(u)));

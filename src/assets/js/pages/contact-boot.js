@@ -15,7 +15,7 @@
      on a small screen (the owner's request of 1 November 2026). The
      arrow keys only move between the types, as a radio group should,
      so a keyboard user can look through them without being carried off;
-   - a question shows the three FAQ answers most like it;
+   - a question shows the three parts of the guide most like it;
    - the form is sent in place and the answer appears on this page. */
 
 const form = document.getElementById("contact-form");
@@ -141,7 +141,7 @@ if (form) {
     if (first && !first.value) first.focus({ preventScroll: true });
   }
 
-  /* ---- A question: the FAQ answers most like it ---- */
+  /* ---- A question: the parts of the guide most like it ---- */
   const faq = (() => { try { return JSON.parse(document.getElementById("c-faq-index").textContent); } catch { return []; } })();
   const faqBox = document.getElementById("c-faq");
   const faqList = document.getElementById("c-faq-list");
@@ -158,7 +158,7 @@ if (form) {
       for (const { f } of best) {
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = `/faq/#${f.anchor}`;
+        a.href = `/guide/#${f.anchor}`;
         a.textContent = f.q;
         li.append(a);
         faqList.append(li);

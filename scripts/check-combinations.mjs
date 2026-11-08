@@ -190,7 +190,7 @@ const POS = () => {
 };
 
 async function setUp(page, combo, theme) {
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   await page.evaluate(async ([prefs, speed, theme, runs]) => {
     localStorage.removeItem("tt:first-test");
     localStorage.setItem("tt:theme", theme);

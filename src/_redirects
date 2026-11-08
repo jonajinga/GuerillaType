@@ -6,9 +6,10 @@
 /stats /stats/ 301
 /settings /settings/ 301
 
-# The features page folded into the about page and the guide (phase 3 of the copy plan, 2026-10-17).
-/features /about/ 301
-/features/ /about/ 301
+# The features page folded into the about page and the guide (phase 3 of the copy plan, 2026-10-17),
+# and the about page into the guide (the owner's decision of 8 November 2026).
+/features /guide/#about 301
+/features/ /guide/#about 301
 
 # Pages taken off the public site (owner decision, 2026-10-08). A rule
 # here is read before Pages looks for a file, which also gets past the
@@ -17,14 +18,14 @@
 /roadmap/ / 301
 /changelog / 301
 /changelog/ / 301
-/cost /support/ 301
-/cost/ /support/ 301
+/cost /contact/ 301
+/cost/ /contact/ 301
 /analytics /privacy/ 301
 /analytics/ /privacy/ 301
 /community-stats / 301
 /community-stats/ / 301
-/tech-stack /about/ 301
-/tech-stack/ /about/ 301
+/tech-stack /guide/#about 301
+/tech-stack/ /guide/#about 301
 /style-guide / 301
 /style-guide/ / 301
 
@@ -556,3 +557,18 @@
 /practice/bigrams/ /drills/ 301
 /practice/story /library/ 301
 /practice/story/ /library/ 301
+
+# The owner's decisions of 8 November 2026: the about page and the FAQ
+# are sections of the guide now; there are no donations, so the support
+# page and the supporters wall are gone; and the inbox is gone with its
+# announcements.
+/about /guide/#about 301
+/about/ /guide/#about 301
+/faq /guide/#faq 301
+/faq/ /guide/#faq 301
+/support /contact/ 301
+/support/ /contact/ 301
+/supporters /contact/ 301
+/supporters/ /contact/ 301
+/inbox / 301
+/inbox/ / 301

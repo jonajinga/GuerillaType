@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Open and free: the public domain, no payments, and a guide that holds it all (2026-11-08)
+
+- The site's own code and words (the guide, the lessons and drills it wrote, and the rest of its copy) are dedicated to the public domain under CC0 1.0, as Standard Ebooks does for its website. Copy, change and use them for anything. The books, word lists, fonts, recordings, pictures and covers keep their own licenses, listed on the license page as before. The license and terms pages say so plainly, and the copyright line is gone from the foot of every page.
+- No payments of any kind. The support page, the supporters wall and every way to donate are gone, and so is the copy that asked. The contact page says the best support is feedback. /support/ and /supporters/ lead to the contact page.
+- The about page and the FAQ are sections of the user guide now: About this site (who it is for, why it exists, free and open, accessibility) near the top, and Questions and answers near the end. Answers the guide already gave were folded into its sections instead of repeated: sharing has a section of its own, Sharing a run, and data and privacy, sync, friends, public profiles, the size of your texts and the adaptive model joined theirs. /about/ and /faq/ lead to the two sections.
+- The guide now covers every part of the site, with the settings' Reading, Modifiers, and Text and cursor groups named in it, and a section for getting in touch. The site map lists every public page and section: every book, short story, poem, fable, quote, idiom and word list, every part of Stats and Settings, and the guide's sections, read from the guide itself.
+- Ask a question, on the contact page, offers the parts of the guide most like your question.
+- The inbox is gone: its page, the dot and the count on You and on Menu, the line at the top of the phone menu, and the menu entry. A read mark kept for it in a profile is removed quietly. /inbox/ leads to the home page.
+- The footer is one line of text links: Guide, Contact, Privacy, Terms, License and Site map. It wraps to two lines only on the narrowest phones.
+- The site no longer names the person who makes it, or any business of theirs, anywhere.
+
 ## Book pages and quotes no longer move as they load (2026-11-08)
 
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
@@ -25,7 +36,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## No other typing site is named (2026-11-08)
 
 - The course's Stage 3 says what its lessons are, "Micro-drills, one key at a time, both hands.", without naming another typing site.
-- The Top right drill types "join" where it typed a short name.
 - Search no longer answers to another site's word for test modifiers. "modifiers" and "mods" still find them.
 
 ## Wikipedia links work when an article is opened again (2026-11-08)

@@ -246,7 +246,7 @@ async function open(path, { viewport = { width: 1280, height: 800 }, reducedMoti
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${path}: ${String(e.message || e).slice(0, 200)}`));
   if (prefs || settings) {
-    await p.goto(B + "/about/", { waitUntil: "load" });
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(async ([pr, se]) => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((q) => { Object.assign(q.preferences, pr || {}); Object.assign(q.settings, se || {}); return q; });
@@ -364,7 +364,7 @@ try {
   /* ── K ── */
   console.log("\nK. no speed achievement");
   {
-    const { ctx, p } = await open("/about/");
+    const { ctx, p } = await open("/privacy/");
     const r = await p.evaluate(async () => {
       const rec = await import("/assets/js/engine/session-recorder.js");
       const base = { mode: "time", duration: 60, wpm: 130, raw: 131, accuracy: 99, consistency: 80, chars: 3300, correctChars: 3290, errors: 3, ms: 60000, rule: "standard", target: "a b c", lang: "en-1k", layout: "qwerty" };

@@ -55,11 +55,11 @@ const tmp = mkdtempSync(join(tmpdir(), "gt-small-settings-"));
 
 /* A fresh browser: no profile at all, so every default is the site's. */
 async function fresh() {
-  await page.goto(BASE + "/about/");
+  await page.goto(BASE + "/privacy/");
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
 }
 async function setPrefs(prefs = {}, settings = {}, extra = null) {
-  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/about/");
+  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/privacy/");
   await page.evaluate(async ([p, s, x]) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((prof) => {

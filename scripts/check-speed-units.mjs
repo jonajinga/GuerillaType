@@ -163,7 +163,7 @@ async function typeRun(p) {
 console.log("\nC. Settings");
 {
   const { ctx, p } = await context();
-  await p.goto(B + "/about/");
+  await p.goto(B + "/privacy/");
   await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await settingsReady(p);
   const row = await p.evaluate(() => {
@@ -228,7 +228,7 @@ console.log("\nC. Settings");
 console.log("\nD. Quick settings");
 {
   const { ctx, p } = await context();
-  await p.goto(B + "/about/");
+  await p.goto(B + "/privacy/");
   await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await practiceReady(p);
   await p.click("#tt-more");
@@ -251,7 +251,7 @@ console.log("\nE, F. a run in cps");
 let sharedQuery = "";
 {
   const { ctx, p } = await context();
-  await p.goto(B + "/about/");
+  await p.goto(B + "/privacy/");
   await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await p.reload();
   await setUnit(p, "cps");
@@ -370,7 +370,7 @@ console.log("\nG. a new visitor");
 console.log("\nE. the first paint's copy of the rounding");
 {
   const { ctx, p } = await context();
-  await p.goto(B + "/about/");
+  await p.goto(B + "/privacy/");
   for (const u of ["cpm", "wps", "cps", "wph"]) {
     await p.evaluate((u) => localStorage.setItem("tt:speed-unit", u), u);
     await p.reload({ waitUntil: "load" });
