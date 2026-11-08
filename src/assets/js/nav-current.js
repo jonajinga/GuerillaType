@@ -15,7 +15,7 @@
    and the rest). */
 
 const LEARN = /^\/(lessons|drills|challenges|games)\//;
-const LIBRARY = /^\/(library|stories|quotes|poetry|idioms|parables|wikipedia|wordlists)\//;
+const LIBRARY = /^\/(library|stories|speeches|quotes|poetry|idioms|parables|wikipedia|wordlists)\//;
 const YOU = /^\/(stats|settings|inbox|leaderboards)\//;
 
 export function sectionOf(pathname, search) {

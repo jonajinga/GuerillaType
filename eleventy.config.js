@@ -233,10 +233,10 @@ const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
   [/^\/practice\/(game|race|boss|storm)\/$/, "game"],
   [/^\/games\/$/, "games"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories)\/$/, "corpus"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches)\/$/, "corpus"],
   // The library's further pages of books (src/library.njk), a hundred to a page.
   [/^\/library\/page\/\d+\/$/, "corpus"],
-  [/^\/(library|quotes|poetry|idioms|parables|stories)\/[^/]+\/$/, "item"],
+  [/^\/(library|quotes|poetry|idioms|parables|stories|speeches)\/[^/]+\/$/, "item"],
   [/^\/wordlists\//, "wordlists"],
   [/^\/wikipedia\/$/, "wikipedia"],
   [/^\/stats\/$/, "stats"],
@@ -330,6 +330,7 @@ export default function (eleventyConfig) {
          not as itself too. */
       const bookFile = path.join(src, "books") + path.sep;
       const storiesSrc = path.join(src, "stories");
+      const speechesSrc = path.join(src, "speeches");
       fs.cpSync(src, dest, {
         recursive: true,
         force: true,
@@ -338,7 +339,7 @@ export default function (eleventyConfig) {
            writeBookParts writes below, and a second whole copy of every
            book would cost a file each under Cloudflare Pages' 20,000.
            The stories are written below, the same way. */
-        filter: (from) => from !== storiesSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
+        filter: (from) => from !== storiesSrc && from !== speechesSrc && !(from.startsWith(bookFile) && from.endsWith(".json")),
       });
       const index = JSON.parse(fs.readFileSync(path.join(src, "library.json"), "utf8"));
       fs.writeFileSync(path.join(dest, "library.json"), JSON.stringify(index.filter((b) => !DRAFT_SLUGS.has(b.slug))));
@@ -392,6 +393,34 @@ export default function (eleventyConfig) {
       }
     } catch (e) {
       console.warn("[stories] failed:", e.message);
+    }
+    /* A speech is typed as a book too (src/_data/speeches.js): its
+       outline and parts at /data/books/<slug>/, no whole file, and the
+       pages of a speech taken off the list removed, as for a story.
+       Speeches share one link-preview card, so none is drawn per speech. */
+    try {
+      const speechesDir = path.resolve("src/data/speeches");
+      const booksOut = path.resolve("_site/data/books");
+      if (fs.existsSync(speechesDir)) {
+        fs.mkdirSync(booksOut, { recursive: true });
+        for (const f of fs.readdirSync(speechesDir)) {
+          if (f.endsWith(".json")) fs.rmSync(path.join(booksOut, f), { force: true });
+        }
+        writeBookParts(speechesDir, booksOut, new Set(), libraryGenericTitles());
+        const live = new Set(fs.readdirSync(speechesDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)));
+        const pagesOut = path.resolve("_site/speeches");
+        if (fs.existsSync(pagesOut)) {
+          for (const d of fs.readdirSync(pagesOut, { withFileTypes: true })) {
+            if (!d.isDirectory() || live.has(d.name)) continue;
+            fs.rmSync(path.join(pagesOut, d.name), { recursive: true, force: true });
+            if (!fs.existsSync(path.resolve("src/data/books", `${d.name}.json`)) && !fs.existsSync(path.resolve("src/data/stories", `${d.name}.json`))) {
+              fs.rmSync(path.join(booksOut, d.name), { recursive: true, force: true });
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("[speeches] failed:", e.message);
     }
     /* Each book's outline and its text in parts, so a book page on the
        practice page fetches one chapter's part, not the whole book
@@ -849,6 +878,13 @@ export default function (eleventyConfig) {
     const end = c && c.pages.length > 1 ? c.pages[1] : book.first.length;
     return book.first.slice(0, end).map((text) => ({ text }));
   });
+  /* Each speech's words, once each, folded to lower case and plain
+     letters, for the search on /speeches/ (src/speeches-words.njk). */
+  eleventyConfig.addFilter("speechWords", (speeches) => Object.fromEntries((speeches || []).map((s) => {
+    const text = s.chapters.flatMap((c) => c.paragraphs.map((p) => p.text)).join(" ");
+    const words = new Set((text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length > 2));
+    return [s.slug, [...words].join(" ")];
+  })));
   eleventyConfig.addFilter("bookFirstPageCount", (book) => (book.chapters[0] ? book.chapters[0].pages.length : 1));
   eleventyConfig.addFilter("bookShellJson", (book) => JSON.stringify({
     slug: book.slug,

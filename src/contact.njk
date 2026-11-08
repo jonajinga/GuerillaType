@@ -38,7 +38,7 @@ pageSlug: contact
       ["problem", "Report a problem", "Something broke or looks wrong."],
       ["idea", "Suggest an idea", "A feature or a change you would like."],
       ["test", "Give feedback on a test", "How a test went, and what to change."],
-      ["type", "Suggest something to type", "A quote, poem, idiom, parable, short story, book or drill."],
+      ["type", "Suggest something to type", "A quote, poem, idiom, parable, short story, speech, book or drill."],
       ["game", "Suggest a game", "A typing game you would play."],
       ["review", "Leave a review", "What you think of the site."],
       ["thanks", "Say thank you", "A short note."],
@@ -115,6 +115,7 @@ pageSlug: contact
         <option value="idiom">An idiom</option>
         <option value="parable">A parable or fable</option>
         <option value="story">A short story</option>
+        <option value="speech">A speech</option>
         <option value="book">A book</option>
         <option value="drill">A drill</option>
       </select>
@@ -164,6 +165,14 @@ pageSlug: contact
       <div class="field"><label for="c-story-year">Year first published</label><input type="text" id="c-story-year" name="story_year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" data-required></div>
       <div class="field"><label for="c-story-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-story-url" name="story_url" maxlength="400"></div>
       <div class="field"><label for="c-story-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-story-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
+    </div>
+
+    <div class="contact__kind" data-kind="speech">
+      <div class="field"><label for="c-speech-title">The speech</label><input type="text" id="c-speech-title" name="speech_title" maxlength="200" data-required></div>
+      <div class="field"><label for="c-speech-speaker">Who gave it</label><input type="text" id="c-speech-speaker" name="speech_speaker" maxlength="160" data-required></div>
+      <div class="field"><label for="c-speech-year">Year given</label><input type="text" id="c-speech-year" name="speech_year" maxlength="4" inputmode="numeric" pattern="[0-9]{1,4}" data-required></div>
+      <div class="field"><label for="c-speech-url">A link to the text <span class="field__opt">Optional</span></label><input type="url" id="c-speech-url" name="speech_url" maxlength="400"></div>
+      <div class="field"><label for="c-speech-why">Why it belongs here <span class="field__opt">Optional</span></label><textarea id="c-speech-why" name="why_it_belongs" rows="3" maxlength="600"></textarea></div>
     </div>
 
     <div class="contact__kind" data-kind="drill">

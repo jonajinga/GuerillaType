@@ -82,10 +82,11 @@ async function openBook(slug) {
      carries its author (`alone`, lib/book-title.js). */
   const alone = index.alone || index.title;
   if (backLabel && index.title) backLabel.textContent = `Back to ${alone}`;
-  /* A short story's outline names its page (src/_data/stories.js); the
-     link the page drew before this loaded points at /library/. */
+  /* A short story's or a speech's outline names its page
+     (src/_data/stories.js, speeches.js); the link the page drew before
+     this loaded points at /library/. */
   const backA = document.getElementById("reader-back");
-  if (backA && typeof index.home === "string" && /^\/stories\/[a-z0-9-]+\/$/.test(index.home)) backA.href = index.home;
+  if (backA && typeof index.home === "string" && /^\/(stories|speeches)\/[a-z0-9-]+\/$/.test(index.home)) backA.href = index.home;
   document.title = `${alone} (reader) | ${SITE}`;
   const sig = bookStructureSig(chapters.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
   const ch = whole(q.get("ch"));

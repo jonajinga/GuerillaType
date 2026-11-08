@@ -78,8 +78,12 @@ export async function loadData(name) {
     if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
     /* A short story is a one-chapter book in src/data/stories/, served
        at /data/books/<slug>.json like any book (eleventy.config.js). */
+    /* A speech likewise, in src/data/speeches/. */
     try { value = JSON.parse(await readFile(join(DATA_DIR, "books", `${slug}.json`), "utf8")); }
-    catch { value = JSON.parse(await readFile(join(DATA_DIR, "stories", `${slug}.json`), "utf8")); }
+    catch {
+      try { value = JSON.parse(await readFile(join(DATA_DIR, "stories", `${slug}.json`), "utf8")); }
+      catch { value = JSON.parse(await readFile(join(DATA_DIR, "speeches", `${slug}.json`), "utf8")); }
+    }
   } else if (name === "lessons" || name === "challenges" || name === "drills") {
     const mod = await import(new URL(`../../src/_data/${name}.js`, import.meta.url).href);
     value = typeof mod.default === "function" ? await mod.default() : mod.default;

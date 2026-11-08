@@ -355,6 +355,11 @@ const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : (state._b
 /* A short story is typed as a book (src/_data/stories.js); what the
    page calls it is the one difference. */
 const isStory = () => !!(state._book && state._book.kind === "story");
+/* A speech likewise (src/_data/speeches.js), and its runs are their own
+   mode in history and on the stats page, as Wikipedia's are. */
+const isSpeech = () => !!(state._book && state._book.kind === "speech");
+/* What a text typed as a book is called on this page. */
+const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : "book");
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -2766,6 +2771,7 @@ function handleFinish(result) {
      totals, the streak and XP, and, like a book page, sets no personal
      best and earns no library badge. */
   if (isWiki()) result.mode = "wikipedia";
+  if (isSpeech()) result.mode = "speech";
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome));
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -2963,7 +2969,7 @@ window.ttToggleAutoAdvance = () => {
   setAutoAdvance(next);
   syncAutoAdvanceButton();
   Analytics.prefToggled({ key: `autoAdvance.${key}`, value: next });
-  const what = key === "book" && isStory() ? "this story" : (AUTO_ADVANCE_LABELS[key] || key);
+  const what = key === "book" && (isStory() || isSpeech()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
   if (engine && engine.capture && !isMobileLike()) engine.capture.focus();
@@ -3955,10 +3961,10 @@ function renderResults(r) {
     // A book: the next page or paragraph, the same passage again, and
     // the chapter list in Details.
     const paraMode = state.bookPage == null;
-    const whole = isStory() ? "story" : "book";
-    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isStory() ? "story" : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
+    const whole = bookNoun();
+    row.push(wrap(ICONS.next, paraMode ? "Next paragraph" : "Next page", { tag: "a", attrs: `id="tt-next-page" href="${nextBookUrl()}"` }, paraMode ? `Move on to the next paragraph in this ${isStory() || isSpeech() ? whole : "chapter"}.` : `Move on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
-    if (isStory()) more.push(moreBtn("Back to the story", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the story's page."));
+    if (isStory() || isSpeech()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
   } else if (segmented) {
@@ -4256,7 +4262,7 @@ function setupLinePlain(r) {
   else if (state._wordPractice) what = `Practice · ${lengthWords("words", state.words)}`;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
-  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : "Book";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : "Book";
   else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
   else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
   else if (state.mode === "custom") {

@@ -9,7 +9,7 @@
 import { getActiveId } from "../profiles.js";
 import * as store from "../highlights/store.js";
 import { renderNote, noteText } from "../highlights/markdown.js";
-import { sourceOf, readerHref } from "../highlights/sources.js";
+import { sourceOf, readerHref, registerBookGroup } from "../highlights/sources.js";
 import { quoteOf, exportEverything } from "../highlights/export.js";
 import { STYLE_LABELS } from "../highlights/controller.js";
 import { icon } from "../util/icons.js";
@@ -35,6 +35,13 @@ async function load() {
   } catch {
     status.textContent = "Your highlights could not be read from this browser. Reload the page to try again.";
     return;
+  }
+  /* A speech is a book to the reader; it is listed under Speeches. */
+  if (recs.some((r) => /^book:/.test(r.text))) {
+    try {
+      const res = await fetch("/data/speeches.json");
+      if (res.ok) registerBookGroup((await res.json()).map((x) => x.slug), "Speeches", 1.5);
+    } catch {}
   }
   /* The kinds there are, for the filter. */
   const kinds = new Map();

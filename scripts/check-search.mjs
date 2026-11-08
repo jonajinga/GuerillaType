@@ -382,14 +382,16 @@ console.log("\nE. every kind of result, each opening its own page");
   const idiom = pick(json("idioms.json"), (x) => x.text.split(" ").length >= 3);
   const fable = pick(json("parables.json"), (x) => x.title.length > 12);
   const story = pick(json("stories.json"), (x) => /magi/i.test(x.title));
+  const speech = pick(json("speeches.json"), (x) => /gettysburg/i.test(x.title));
   const CASES = [
-    ["Page", "word lists", "/wordlists/"],
+    ["Page", "short stories", "/stories/"],
     ["Quote", quote.text.split(" ").slice(0, 5).join(" "), `/quotes/${quote.id}/`],
     ["Book", book.title, `/library/${book.slug}/`],
     ["Poem", poem.title, `/poetry/${poem.id}/`],
     ["Idiom", idiom.text, `/idioms/${idiom.id}/`],
     ["Fable", fable.title, `/parables/${fable.id}/`],
     ["Story", story.title, `/stories/${story.slug}/`],
+    ["Speech", speech.title, `/speeches/${speech.slug}/`],
   ];
   const ctx = await desk();
   const p = await ctx.newPage(); watch(p, "E");
@@ -487,7 +489,7 @@ console.log("\nI. the search page");
     chk(r.value === "frost" && r.focus, `${label}: a query in the address fills the field, with focus in it`, JSON.stringify({ value: r.value, focus: r.focus }));
     chk(r.field.fill !== "rgba(0, 0, 0, 0)" && r.field.border === "0px" && r.field.inputBorder === "0px" && r.field.outline === "none" && r.field.shadow === "none", `${label}: the field is a fill with no border, outline or ring`, JSON.stringify(r.field));
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
-    chk(r.groups.length >= 2 && r.groups.every((g) => g.count === g.n && g.n > 0) && r.groups.map((g) => g.title).every((t) => ["Pages", "Quotes", "Books", "Stories", "Poems", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
+    chk(r.groups.length >= 2 && r.groups.every((g) => g.count === g.n && g.n > 0) && r.groups.map((g) => g.title).every((t) => ["Pages", "Quotes", "Books", "Stories", "Speeches", "Poems", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
     chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words and its author`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));

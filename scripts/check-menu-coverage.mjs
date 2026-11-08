@@ -48,7 +48,7 @@
         header's Menu button.
      I. Breadcrumbs (plans/navigation.md, section 12), read from every
         built page: an item page (an address one level under a page the
-        menus link: a book, a quote, a poem, an idiom, a fable, a word
+        menus or the footer link: a book, a quote, a poem, an idiom, a fable, a word
         list) has one link back, to that page, named as the menu names
         it; no other page has a breadcrumb at all. Each item page's
         BreadcrumbList is Home, that page and the item, the same trail,
@@ -340,8 +340,10 @@ for (const w of WIDTHS) {
 
 // --------------------------------------------------- I. breadcrumbs
 {
-  /* The pages the menus link that hold item pages, with the menu's name. */
-  const index = new Map(panelItems.filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+  /* The pages the menus and the footer link that hold item pages, with
+     the menu's name (Word lists is in the footer since speeches took its
+     place in the Library menu, and its lists keep their breadcrumb). */
+  const index = new Map([...panelItems, ...nav.footer].filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
   const pages = [];
   const walk = async (dir, url) => {
     const { readdir } = await import("node:fs/promises");

@@ -1,0 +1,44 @@
+{
+ "slug": "inaugural-address-1793",
+ "kind": "speech",
+ "title": "Second Inaugural Address",
+ "author": "George Washington",
+ "year": "1793",
+ "yearNum": 1793,
+ "dateText": "March 4, 1793",
+ "place": "Congress Hall, Philadelphia",
+ "occasion": "His second inauguration as President of the United States",
+ "speechKind": "inaugural",
+ "country": "United States",
+ "era": "early-modern",
+ "rights": "pre-1930",
+ "rightsReason": "Published in 1793, before 1930.",
+ "source": "United States Presidents' Inaugural Speeches: From Washington to George W. Bush (Project Gutenberg ebook 925)",
+ "sourceRef": "Project Gutenberg ebook 925, line 175, \"GEORGE WASHINGTON, SECOND INAUGURAL ADDRESS\"",
+ "sourceUrl": "https://www.gutenberg.org/ebooks/925",
+ "sourceName": "Project Gutenberg",
+ "home": "/speeches/inaugural-address-1793/",
+ "wordCount": 135,
+ "chapterCount": 1,
+ "paragraphCount": 3,
+ "charCount": 784,
+ "chapters": [
+  {
+   "title": "",
+   "paragraphs": [
+    {
+     "id": "p0",
+     "text": "Fellow Citizens:"
+    },
+    {
+     "id": "p1",
+     "text": "I am again called upon by the voice of my country to execute the functions of its Chief Magistrate. When the occasion proper for it shall arrive, I shall endeavor to express the high sense I entertain of this distinguished honor, and of the confidence which has been reposed in me by the people of united America."
+    },
+    {
+     "id": "p2",
+     "text": "Previous to the execution of any official act of the President the Constitution requires an oath of office. This oath I am now about to take, and in your presence: That if it shall be found during my administration of the Government I have in any instance violated willingly or knowingly the injunctions thereof, I may (besides incurring constitutional punishment) be subject to the upbraidings of all who are now witnesses of the present solemn ceremony."
+    }
+   ]
+  }
+ ]
+}

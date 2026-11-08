@@ -313,6 +313,18 @@ if (existsSync(BOOKS)) {
   }
 }
 chk(bookCount > 200, "the book corpus was censused", `${bookCount} books, ${tier2.scanned.toLocaleString()} characters`);
+/* The speeches are typed in book mode too (src/_data/speeches.js). */
+const SPEECHES = R("src/data/speeches");
+let speechCount = 0;
+if (existsSync(SPEECHES)) {
+  for (const f of readdirSync(SPEECHES)) {
+    if (!f.endsWith(".json")) continue;
+    speechCount++;
+    const sp = readJson(SPEECHES + "/" + f);
+    for (const c of sp.chapters || []) for (const p of c.paragraphs || []) count(tier2, "speeches/" + f.replace(/\.json$/, ""), normalizeTypeable(p.text));
+  }
+}
+chk(speechCount > 100, "the speeches were censused", `${speechCount} speeches`);
 
 const unknown = [...tier2.chars.entries()].filter(([ch]) => !(ch in PINNED));
 chk(unknown.length === 0,

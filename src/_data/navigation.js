@@ -148,12 +148,15 @@ const sections = [
         items: [
           { label: "Books", href: "/library/", keywords: "public domain books project gutenberg classics novels" },
           { label: "Short stories", href: "/stories/", keywords: "short stories tales poe chekhov o henry maupassant standard ebooks" },
+          /* Speeches (8 November 2026). The panels hold at most 32 links
+             with accounts on (scripts/check-menu-coverage.mjs), so Word
+             lists moved to the footer to make room. */
+          { label: "Speeches", href: "/speeches/", keywords: "speeches orations addresses inaugural state of the union lincoln gettysburg sermons" },
           { label: "Quotes", href: "/quotes/", keywords: "quotes collection browse" },
           { label: "Poetry", href: "/poetry/", keywords: "poems frost dickinson whitman shakespeare blake" },
           { label: "Idioms", href: "/idioms/", keywords: "idioms sayings meanings phrases" },
           { label: "Fables and parables", href: "/parables/", keywords: "aesop fables parables moral stories" },
           { label: "Wikipedia", href: "/wikipedia/", keywords: "wikipedia articles encyclopedia featured article random vital articles search" },
-          { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
         ],
       },
     ],
@@ -206,6 +209,9 @@ const footer = [
   { label: "Terms", href: "/terms/", keywords: "terms of use plain-english" },
   { label: "License", href: "/license/", keywords: "license proprietary copyright code public domain content third party credits" },
   { label: "Site map", href: "/sitemap/", keywords: "sitemap full index pages every page one list" },
+  /* In the Library menu until speeches took its place there (see above);
+     its pages still sit in the Library section (nav-current.js). */
+  { label: "Word lists", href: "/wordlists/", keywords: "word lists languages code vocabulary english 1k 5k 10k" },
 ];
 
 /* What a tab's sheet lists (see `sheet` above). A group's own page is
@@ -232,7 +238,7 @@ const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.m
    /library/ or a word list under /wordlists/; its parent is named as the
    menu names it ("Books", "Word lists"). Every other page has none: the
    four menus, the bottom bar and the footer already say where it sits. */
-const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
+const indexPages = new Map([...allItems(), ...footer].filter((i) => /^\/[a-z-]+\/$/.test(i.href)).map((i) => [i.href, i.label]));
 function parentOf(url) {
   const m = /^(\/[a-z-]+\/)[^/]+\/$/.exec(String(url || ""));
   if (!m || !indexPages.has(m[1])) return null;
