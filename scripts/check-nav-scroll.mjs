@@ -140,6 +140,10 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       await p.goto(B + url, { waitUntil: "load" });
       if (where === "a run") {
         await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
+        /* The page's own engine on its text, not only the early script's
+           drawing of it: on a busy machine keys typed before the module
+           is up are kept only for the very same text. */
+        await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
         await p.waitForTimeout(300);
         await p.keyboard.type("the ", { delay: 50 });
       }

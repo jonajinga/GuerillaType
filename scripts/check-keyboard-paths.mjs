@@ -404,6 +404,8 @@ console.log("\nL. during a run, Escape closes an open panel first");
   const p = await ctx.newPage();
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
+  /* The page's own engine, not only the early script's drawing. */
+  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(400);
   await p.keyboard.type("the", { delay: 60 });
   const running = await p.evaluate(() => document.getElementById("tt-stage").dataset.state);
