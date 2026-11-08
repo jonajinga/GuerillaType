@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Space pictures behind the page (2026-11-08)
+
+- Settings, Look, Background has a Space group after the museum's pictures: nebulae, galaxies, star clusters, planets and the Earth, from the James Webb and Hubble space telescopes (as released by ESA/Webb and ESA/Hubble under CC BY 4.0) and from NASA's own image library. Each is a wide and a tall picture made for a full window, and only the one you choose is downloaded, from this site; the small pictures in the grid come from a few combined sheets.
+- The credit line of the chosen picture shows under the grid, exactly as its source gives it, with links to its page and its license. The license page lists every one, and says that no space agency endorses the site.
+- Searching the grid finds a Space picture by its name, by what it shows (NGC 3324, Carina Nebula) or by its telescope. The Light pictures and Dark pictures filters, the dimming, blur, brightness, saturation and opacity work on them as on any picture, and at Strong, Medium and Light dimming the text keeps its contrast over them.
+- Random picture after each run has a new choice, A space picture. Any picture still means the museum's pictures, so nothing changes for anyone who chose it before.
+
 ## Swipe to turn the page (2026-11-08)
 
 - On a phone or a tablet, swipe left to go on and right to go back wherever you read: in the reader, one paragraph when you read one alone and a chapter (a page of a Wikipedia article, a part of a song) when you read a whole one; on a book's, story's or speech's own page, its pages; and on the page of a quote, idiom, parable or poem, the one either side. Read on the practice page and Zen swipe the same way.

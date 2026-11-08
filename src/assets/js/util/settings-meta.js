@@ -253,7 +253,7 @@ export const KEYWORDS = {
   "settings-theme-row": "color colour palette dark light mode appearance preset favorite star",
   "pref-themeFollowSystem": "system dark mode light mode automatic os appearance",
   "pref-randomTheme": "random shuffle surprise",
-  "pref-background": "wallpaper background picture image painting art museum print textile pattern photo gallery cover book story fable",
+  "pref-background": "wallpaper background picture image painting art museum print textile pattern photo gallery cover book story fable space nasa webb hubble telescope nebula galaxy planet star",
   "pref-randomBackground": "wallpaper background picture random shuffle surprise change after each run",
   "pref-backgroundDim": "wallpaper background dim darken none full strength no dimming",
   "pref-backgroundBlur": "wallpaper background blur soften",
