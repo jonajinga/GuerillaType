@@ -67,6 +67,13 @@ export function readSet(kind) {
   return { set, sources: m.sources, items: m[set.key] };
 }
 export const pgUrl = (n) => `https://www.gutenberg.org/ebooks/${n}`;
+/* A source is a Project Gutenberg ebook (`ebook`) or an Internet Archive
+   scan (`ia`, its identifier). An item from a scan has no ebook line to
+   cut at: its `text` is the printed lines as read on the page image
+   (`page`, the printed number, and `leaf`, the scan's page), word for
+   word, and the gate holds its words to the scan's own text. */
+export const sourceUrl = (s, it) => (s.ia ? `https://archive.org/details/${s.ia}/page/n${it.leaf}/mode/1up` : pgUrl(s.ebook));
+export const sourceHost = (s) => (s.ia ? "Internet Archive" : "Project Gutenberg");
 export const sourceFile = (kind, it) => path.join(SETS[kind].texts, `${it.id}.txt`);
 
 export async function getPg(n, { fetchIt = true } = {}) {
@@ -96,8 +103,12 @@ export function excerpt(raw, it, ebook) {
 
 /* A footnote mark the songs' rule does not know, "[*]": not a word. */
 const STAR = /\[\*\]/g;
-export const verseText = (src) => songText(String(src).replace(STAR, ""));
-export const wordCheck = (src) => songWordCheck(String(src).replace(STAR, ""));
+/* A rhyme's number set in brackets, "(12.)" (Newell's), read as the
+   verse number the songs' rule leaves out. */
+const BRACKET_NO = /^(\s*)\((\d{1,3})\.\)(?=\s)/gm;
+const prep = (src) => String(src).replace(STAR, "").replace(BRACKET_NO, "$1$2.");
+export const verseText = (src) => songText(prep(src));
+export const wordCheck = (src) => songWordCheck(prep(src));
 
 /* What a riddle's answer is, as words, so the gate can hold it out of
    what is typed: the answer without a leading article. */
@@ -108,7 +119,9 @@ export function answerWords(a) {
 /* What the pages read of one item. */
 export function record(kind, it, sources, src) {
   const s = sources[it.src];
-  const { verses } = verseText(src);
+  /* An item the printing sets as prose (`prose: true`, a tongue twister
+     run on across its lines) is one paragraph of running text. */
+  const verses = verseText(src).verses.map((v) => (it.prose ? v.replace(/\n/g, " ") : v));
   return {
     id: it.id,
     title: it.title,
@@ -119,8 +132,9 @@ export function record(kind, it, sources, src) {
     source: s.book,
     printed: s.printed,
     rights: it.rights || s.rights,
-    sourceRef: `Project Gutenberg ebook ${s.ebook}, line ${it.line}`,
-    sourceUrl: pgUrl(s.ebook),
+    sourceRef: s.ia ? `Internet Archive scan ${s.ia}, page ${it.page}` : `Project Gutenberg ebook ${s.ebook}, line ${it.line}`,
+    sourceUrl: sourceUrl(s, it),
+    host: sourceHost(s),
     ...(it.answer ? { answer: it.answer.text } : {}),
     words: wordCount(verses),
     chapters: songChapters(verses),
@@ -149,8 +163,9 @@ async function main() {
       const keep = new Set(items.map((it) => `${it.id}.txt`));
       for (const f of fs.readdirSync(set.texts)) if (!keep.has(f)) fs.rmSync(path.join(set.texts, f));
       for (const it of items) {
-        const eb = sources[it.src].ebook;
-        fs.writeFileSync(sourceFile(kind, it), excerpt(await getPg(eb), it, eb));
+        const s = sources[it.src];
+        if (s.ia) { fs.writeFileSync(sourceFile(kind, it), `${it.text}\n`); continue; }
+        fs.writeFileSync(sourceFile(kind, it), excerpt(await getPg(s.ebook), it, s.ebook));
       }
       console.log(`Saved the sources of ${items.length} ${set.key} in ${set.texts}/.`);
       continue;

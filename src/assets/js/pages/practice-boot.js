@@ -4162,7 +4162,7 @@ function sourceCreditLines() {
   /* A rhyme's or a tongue twister's the same way (notes/rhymes.md). */
   if (isRhyme() && state._rhyme) {
     const rh = state._rhyme;
-    out.push(line(`From <cite class="work">${htmlEscape(rh.source)}</cite> (${htmlEscape(rh.printed || "")}), <a href="${htmlEscape(rh.sourceUrl)}" rel="noopener">Project Gutenberg</a>. ${htmlEscape(rh.rights || "")}`));
+    out.push(line(`From <cite class="work">${htmlEscape(rh.source)}</cite> (${htmlEscape(rh.printed || "")}), <a href="${htmlEscape(rh.sourceUrl)}" rel="noopener">${htmlEscape(rh.host || "Project Gutenberg")}</a>. ${htmlEscape(rh.rights || "")}`));
   }
   /* A parable's moral that is not its own edition's says whose it is
      here, out of the way of the words (the owner: credits off the
