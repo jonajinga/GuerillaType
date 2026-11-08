@@ -94,7 +94,7 @@ function rows() {
     { keys: ["K"], desc: off ? "The previous paragraph: turned off, so use the arrow" : "The previous paragraph, or the one above in the whole chapter" },
     { keys: ["J"], desc: off ? "The next paragraph: turned off, so use the arrow" : "The next paragraph, or the one below in the whole chapter" },
     { keys: ["Z"], desc: off ? "Zen: turned off, so use its button" : "Zen: only the text, full screen where the browser allows it" },
-    { keys: ["Esc"], desc: "Leave Zen" },
+    { keys: ["Esc"], desc: "Leave Zen, or go back to the whole chapter from one paragraph" },
     /* Highlights and notes (highlights/reader-hl.js). */
     { keys: ["H"], desc: off ? "Highlight: turned off, so select words and use the bar" : "Highlight the selected words, or the paragraph with focus" },
     { keys: ["N"], desc: off ? "Note: turned off, so use Note in the bar" : "Add a note to the selection or the paragraph with focus" },

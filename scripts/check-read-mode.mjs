@@ -48,13 +48,24 @@
         and marks are named.
      K. At 320 px: the reader page and Read on the practice page fit the
         width, and the bar's buttons fit, during a run too.
-     L. The text size control, kept and restored; the print stylesheet
-        shows only the text.
+     L. The text size is one setting (Settings, Reading), kept on the
+        device; the reader has no size buttons and no Print (the owner's
+        request of 8 November 2026).
      M. One paragraph alone: chosen by a click or Enter, with Previous
         and Next paragraph, the arrow keys, J and K, on into the chapters
         either side; Whole chapter back at that paragraph; the address,
         the place and the read mark follow; told to a screen reader;
-        printed alone; fits 320 px.
+        only a thin line of how far through the chapter above it, no
+        title, byline, chapter name or count (the owner's request of 8
+        November 2026), and Escape back to the whole chapter; fits 320 px.
+     M2. One press, one paragraph (the owner's report of 8 November
+        2026, the arrow keys pressed twice to move on): with smooth
+        scrolling on, on the reader page and in Read on the practice
+        page, the first press after opening, after a click on a
+        paragraph, after Enter, after Previous and Next pressed with the
+        mouse, after Whole chapter and back, in Zen, quick presses and
+        presses across a chapter's end each move exactly one paragraph,
+        and focus never stays on a hidden paragraph.
      N. Zen reading: its button and Z hide everything of the site but
         the text, keep the theme, the size and the background picture,
         say so to a screen reader, and Escape or the X in the corner
@@ -557,10 +568,10 @@ chk(await p.evaluate(() => document.getElementById("tt-stage").dataset.state ===
 await p.click("#tt-read-btn");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-/* The buttons shown: on a computer More is not (highlights.css); on a
-   phone the text size and Print are in it (notes/reading-features-plan.md, D1). */
+/* The buttons shown: no text size and no Print (the owner's request of
+   8 November 2026), so no More on a phone either. */
 const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
-chk(same(names, ["Highlights and notes", "Smaller text", "Larger text", "Print", "Zen"]), "the reader's tools are named", JSON.stringify(names));
+chk(same(names, ["Highlights and notes", "Zen"]), "the reader's tools are named", JSON.stringify(names));
 
 /* ---------------------------------------------------------------- K */
 console.log("\nK. at 320 px");
@@ -599,28 +610,22 @@ console.log("\nK. at 320 px");
 }
 
 /* ---------------------------------------------------------------- L */
-console.log("\nL. the text size and the print stylesheet");
+console.log("\nL. the text size, from Settings");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
 const fs0 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
-await p.click('[data-step="1"]');
-await p.waitForFunction((f) => document.querySelector(".reader").dataset.size === "4" && parseFloat(getComputedStyle(document.querySelector(".reader__text")).fontSize) > f, fs0, { timeout: 5000 }).catch(() => {});
-const fs1 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
-const sizeInfo = await p.evaluate(() => ({ readers: document.querySelectorAll(".reader").length, size: document.querySelector(".reader").dataset.size }));
-chk(fs1 > fs0 && (await prof()).preferences.readerSize === 4, "Larger text makes it larger and keeps the size", `${fs0} -> ${fs1} ${JSON.stringify(sizeInfo)}`);
+chk(await p.evaluate(() => !document.querySelector(".reader__size, .reader__print, .reader__more, [data-step]")), "the reader has no size buttons, no Print and no More");
+await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = x.preferences || {}; x.preferences.readerSize = 4; return x; }); });
 await p.reload({ waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-chk((await p.$eval(".reader", (e) => e.dataset.size)) === "4", "reloaded, the size is the one chosen");
+const fs1 = await p.$eval(".reader__text", (e) => parseFloat(getComputedStyle(e).fontSize));
+chk((await p.$eval(".reader", (e) => e.dataset.size)) === "4" && fs1 > fs0, "Settings, Reading, Large: the reader opens with larger text", `${fs0} -> ${fs1}`);
 const lineChars = await p.evaluate(() => {
   const el = document.querySelector(".reader__text");
   return Math.round(el.getBoundingClientRect().width / (parseFloat(getComputedStyle(el).fontSize) * 0.43));
 });
 chk(lineChars >= 55 && lineChars <= 80, "the column holds about 60 to 75 characters", String(lineChars));
-await p.click('[data-step="-1"]');
-await p.emulateMedia({ media: "print" });
-const pr = await p.evaluate(() => ({ tools: getComputedStyle(document.querySelector(".reader__tools")).display, header: getComputedStyle(document.querySelector(".site-header")).display, type: document.querySelector(".reader__type").getClientRects().length ? "shown" : "none", text: getComputedStyle(document.querySelector(".reader__text")).display }));
-chk(pr.tools === "none" && pr.header === "none" && pr.type === "none" && pr.text !== "none", "printed: only the text", JSON.stringify(pr));
-await p.emulateMedia({ media: "screen" });
+await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences.readerSize = 3; return x; }); });
 
 /* ---------------------------------------------------------------- M */
 console.log("\nM. one paragraph alone");
@@ -684,11 +689,23 @@ console.log("\nM. one paragraph alone");
   await settle();
   v = await view();
   chk(v.view === "paragraph" && v.para === "21" && await p.evaluate(() => document.activeElement && document.activeElement.classList.contains("is-current")), "with the keyboard: the down arrow to the next paragraph, Enter reads it alone, focus on it", JSON.stringify(v));
-  /* Printed: the one paragraph, no controls. */
-  await p.emulateMedia({ media: "print" });
-  const pr = await p.evaluate(() => ({ shown: [...document.querySelectorAll(".reader__para")].filter((e) => getComputedStyle(e).display !== "none").length, nav: getComputedStyle(document.querySelector(".reader__single")).display }));
-  await p.emulateMedia({ media: "screen" });
-  chk(pr.shown === 1 && pr.nav === "none", "printed, one paragraph alone shows alone", JSON.stringify(pr));
+  /* Above it only the thin line: no title, byline, chapter name or
+     count to the eye; the title and the chapter stay for a screen reader. */
+  const lean = await p.evaluate(() => {
+    const clipped = (e) => { for (let x = e; x; x = x.parentElement) { const r = x.getBoundingClientRect(); if (getComputedStyle(x).overflow === "hidden" && (r.width <= 2 || r.height <= 2)) return true; } return false; };
+    const seen = (sel) => [...document.querySelectorAll(sel)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== "hidden" && !clipped(e); });
+    const fill = document.querySelector(".reader__single-fill");
+    const line = document.querySelector(".reader__single-line");
+    return { title: seen(".reader__title"), byline: seen(".reader__byline"), chapter: seen(".reader__chapter"), count: seen(".reader__single-count"), h1: !!document.querySelector("h1"), share: Math.round(fill.getBoundingClientRect().width / line.getBoundingClientRect().width * 100), lineH: Math.round(line.getBoundingClientRect().height), n: document.querySelectorAll(".reader__para").length, cur: Number(document.querySelector(".reader__para.is-current").dataset.para) };
+  });
+  const want = Math.round((lean.cur + 1) / lean.n * 100);
+  chk(!lean.title && !lean.byline && !lean.chapter && !lean.count && lean.h1, "one paragraph alone: no title, byline, chapter name or count to see; the heading stays for a screen reader", JSON.stringify(lean));
+  chk(Math.abs(lean.share - want) <= 2 && lean.lineH > 0 && lean.lineH <= 4, "a thin line above it shows how far through the chapter it is", JSON.stringify({ ...lean, want }));
+  /* Escape: back to the whole chapter, at that paragraph. */
+  await p.keyboard.press("Escape");
+  await settle();
+  v = await view();
+  chk(v.view === "chapter" && v.shown === bindex.chapters[0].n && await p.evaluate(() => document.activeElement && document.activeElement.dataset.para === "21"), "Escape goes back to the whole chapter, at that paragraph, with focus", JSON.stringify(v));
   /* A poem read a stanza at a time is read at its last stanza only. */
   await p.evaluate(async (id) => { const r = await import("/assets/js/engine/reading.js"); r.clearRead("poem", id); }, longPoem.id);
   await p.goto(B + `/read/?poem=${longPoem.id}&p=0&view=paragraph`, { waitUntil: "load" });
@@ -706,6 +723,97 @@ console.log("\nM. one paragraph alone");
   const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, nav: [...document.querySelectorAll(".reader__single button, .reader__tools .reader__type")].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= 320; }) }));
   chk(w.sw <= 320 && w.nav, "at 320 px, one paragraph alone fits, its controls and Type this book too", JSON.stringify(w));
   await q.context().close();
+}
+
+/* --------------------------------------------------------------- M2 */
+console.log("\nM2. one press, one paragraph");
+{
+  /* Smooth scrolling on, as most people have it. */
+  const r = await newPage({ reducedMotion: "no-preference" });
+  const at = (pg = r, host = "") => pg.evaluate((h) => {
+    const c = document.querySelector(`${h} .reader__para.is-current`);
+    const a = document.activeElement;
+    const hiddenFocus = !!(a && a.closest && a.closest(".reader__para") && !a.getClientRects().length);
+    return { ch: (document.querySelector(`${h} .reader__chapter`) || {}).textContent || "", para: c ? Number(c.dataset.para) : -1, hiddenFocus };
+  }, host);
+  const settle = (pg = r) => pg.waitForTimeout(350);
+  const press = async (key, label, d, pg = r, host = "") => {
+    const a = await at(pg, host);
+    await pg.keyboard.press(key);
+    await settle(pg);
+    const b = await at(pg, host);
+    chk(b.ch === a.ch && b.para === a.para + d && !b.hiddenFocus, `${label}: one press of ${key === "ArrowRight" ? "→" : "←"} moves one paragraph`, JSON.stringify({ a, b }));
+  };
+  const n0 = bindex.chapters[0].n;
+  /* The first press after opening on one paragraph alone. */
+  await r.goto(B + `/read/?book=${slug}&ch=0&p=4&view=paragraph`, { waitUntil: "load" });
+  await r.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  await press("ArrowRight", "the first press after opening", 1);
+  await press("ArrowRight", "the second", 1);
+  await press("ArrowLeft", "back", -1);
+  /* After a click on a paragraph. */
+  await r.goto(B + `/read/?book=${slug}&ch=0&p=0`, { waitUntil: "load" });
+  await r.waitForSelector(".reader__para", { timeout: 10000 });
+  await r.waitForTimeout(500);
+  await r.click('.reader__para[data-para="3"]');
+  await settle();
+  chk((await at()).para === 3, "a click reads the third paragraph alone");
+  await press("ArrowRight", "the first press after a click", 1);
+  await press("ArrowRight", "the next", 1);
+  await press("ArrowLeft", "and back", -1);
+  /* After Previous and Next pressed with the mouse. */
+  await r.click(".reader__single-next");
+  await settle();
+  await press("ArrowRight", "after Next with the mouse", 1);
+  await r.click(".reader__single-prev");
+  await settle();
+  await press("ArrowLeft", "after Previous with the mouse", -1);
+  /* After Whole chapter, Enter on a paragraph. */
+  await r.click(".reader__single-all");
+  await settle();
+  await r.keyboard.press("ArrowDown");
+  await r.keyboard.press("Enter");
+  await settle();
+  await press("ArrowRight", "after Whole chapter, then Enter on a paragraph", 1);
+  /* In Zen. */
+  await r.keyboard.press("z");
+  await settle();
+  await press("ArrowRight", "in Zen", 1);
+  await r.keyboard.press("Escape");
+  await settle();
+  /* Quick presses, each one counted. */
+  const q0 = await at();
+  for (let i = 0; i < 5; i++) { await r.keyboard.press("ArrowRight"); await r.waitForTimeout(30); }
+  await r.waitForTimeout(600);
+  const q1 = await at();
+  chk(q1.para === q0.para + 5 && !q1.hiddenFocus, "five quick presses move five paragraphs", JSON.stringify({ q0, q1 }));
+  /* Across a chapter's end: on, and on again at once. */
+  await r.goto(B + `/read/?book=${slug}&ch=0&p=${n0 - 1}&view=paragraph`, { waitUntil: "load" });
+  await r.waitForFunction(() => document.querySelector(".reader__para.is-current"), null, { timeout: 10000 });
+  await r.keyboard.press("ArrowRight");
+  await r.keyboard.press("ArrowRight");
+  await r.waitForFunction((t) => document.querySelector(".reader__chapter").textContent === t && document.querySelector(".reader__para.is-current"), bindex.chapters[1].title, { timeout: 10000 }).catch(() => {});
+  await r.waitForTimeout(500);
+  const x = await at();
+  chk(x.ch === bindex.chapters[1].title && x.para === 1, "two presses at a chapter's end: the next chapter's second paragraph, none lost while it loaded", JSON.stringify(x));
+  /* Read on the practice page. */
+  await r.goto(B + `/practice/?mode=book&book=${slug}`, { waitUntil: "load" });
+  await ready(r);
+  await r.click("#tt-read-btn");
+  await r.waitForSelector("#tt-read .reader__para", { timeout: 10000 });
+  await r.waitForTimeout(400);
+  await r.click('#tt-read .reader__para[data-para="1"]');
+  await settle();
+  await press("ArrowRight", "Read on the practice page, after a click", 1, r, "#tt-read");
+  await press("ArrowRight", "and the next", 1, r, "#tt-read");
+  await press("ArrowLeft", "and back", -1, r, "#tt-read");
+  await r.keyboard.press("Escape");
+  await settle();
+  chk(await r.evaluate(() => document.querySelector("#tt-read .reader").dataset.view === "chapter" && !document.getElementById("tt-read").hidden), "Escape there goes back to the whole chapter first");
+  await r.keyboard.press("Escape");
+  await settle();
+  chk(await r.evaluate(() => document.getElementById("tt-read").hidden), "and a second Escape goes back to the typing");
+  await r.context().close();
 }
 
 /* ---------------------------------------------------------------- N */

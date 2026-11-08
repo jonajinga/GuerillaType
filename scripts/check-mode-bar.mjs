@@ -62,6 +62,16 @@
         sheet holds the button, and it opens the same dialog.
      P. With the rules button in it the bar is still one line at 1024
         px, and the sheet fits 320 px.
+     Q. Pause, End test and Restart in the bar on a computer while a run
+        goes (the owner's request of 8 November 2026), at 768, 800, 900,
+        1023, 1024, 1280 and 1440 px, on a timed test, a book page and a
+        lesson, with the mode bar shown and hidden: before a run there is
+        no Pause or End test; while it goes they take the mode controls'
+        place, named, with tips that give their keys, beside Restart,
+        inside the bar and over nothing; nothing in the bar, nor the
+        text, moves as the run starts; Pause pauses and says Resume, a
+        key goes on, End test shows the card, and the mode controls are
+        back.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
@@ -813,6 +823,84 @@ for (const path of ["/", "/practice/"]) {
   const sh = await p2.evaluate(() => { const s = document.getElementById("tt-mode-sheet"); return { open: s.open, scroll: s.scrollWidth, client: s.clientWidth, rules: !!document.querySelector("#tt-mode-sheet #tt-rules").offsetParent }; });
   chk(sh.open && sh.rules && sh.scroll <= sh.client + 1, "P. the sheet fits 320 px, rules included", JSON.stringify(sh));
   await c2.close();
+}
+
+/* ── Q: Pause, End test and Restart on a computer, during a run ── */
+{
+  console.log("\nQ. Pause, End test and Restart in the bar on a computer");
+  const cases = [];
+  for (const w of [768, 800, 900, 1023, 1024, 1280, 1440]) cases.push([w, "/practice/?mode=time&duration=60", "a timed test", false]);
+  for (const w of [768, 1024, 1440]) cases.push([w, "/practice/?book=pride-and-prejudice&ch=0&page=0", "a book page", false]);
+  for (const w of [768, 1280]) cases.push([w, "/practice/?lesson=1", "a lesson", false]);
+  for (const w of [800, 1280]) cases.push([w, "/practice/?mode=time&duration=60", "a timed test, mode bar hidden", true]);
+  for (const [w, url, label, hideBar] of cases) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
+    const p = await ctx.newPage();
+    if (hideBar) await p.addInitScript(() => { try { localStorage.setItem("tt:first-test", JSON.stringify({ ...(JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}), b: 1 })); } catch {} });
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready(p);
+    await p.waitForTimeout(400);
+    const look = () => p.evaluate(() => {
+      const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } : null; };
+      const shown = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0; };
+      const modes = document.getElementById("tt-mode-slot"), sum = document.getElementById("tt-mode-summary");
+      const modeSeen = [modes, sum].some((e) => e && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0);
+      const bar = document.getElementById("tt-bar");
+      const others = [...bar.querySelectorAll("a, button, select, input")].filter((e) => !e.closest(".test-bar__runs") && !e.closest("#tt-more-menu") && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && e.getBoundingClientRect().width > 0 && !e.closest("[hidden]"));
+      return {
+        pause: shown("tt-bar-pause"), stop: shown("tt-bar-stop"), restart: shown("tt-restart"), modeSeen,
+        bar: box(bar), text: box(document.getElementById("tt-text")), restartBox: box(document.getElementById("tt-restart")), more: box(document.getElementById("tt-more")),
+        pauseBox: box(document.getElementById("tt-bar-pause")), stopBox: box(document.getElementById("tt-bar-stop")),
+        others: others.map(box).filter(Boolean),
+        names: { pause: document.getElementById("tt-bar-pause").getAttribute("aria-label"), stop: document.getElementById("tt-bar-stop").getAttribute("aria-label"), restart: document.getElementById("tt-restart").getAttribute("aria-label") },
+        tips: { pause: document.getElementById("tt-bar-pause").dataset.tip || "", stop: document.getElementById("tt-bar-stop").dataset.tip || "", restart: document.getElementById("tt-restart").dataset.tip || "" },
+        keys: document.getElementById("tt-bar-stop").getAttribute("aria-keyshortcuts"),
+        sw: document.documentElement.scrollWidth, vw: innerWidth,
+      };
+    });
+    const before = await look();
+    const tag = `Q. ${label} at ${w} px`;
+    chk(!before.pause && !before.stop && before.restart && (before.modeSeen || hideBar || /book|lesson/.test(label)), `${tag}: before a run, no Pause or End test`, JSON.stringify({ pause: before.pause, stop: before.stop, modes: before.modeSeen }));
+    await p.focus("#tt-input").catch(() => {});
+    const t = await surfaceText(p);
+    await p.keyboard.type(t.slice(0, 6), { delay: 50 });
+    await p.mouse.move(w / 2, 200);
+    await p.mouse.move(w / 2 + 10, 210);
+    await p.waitForTimeout(450);
+    const during = await look();
+    const same = (a, b) => !!a && !!b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
+    const overlap = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+    const runs = [during.pauseBox, during.stopBox].filter(Boolean);
+    const clash = runs.some((r) => during.others.some((o) => overlap(r, o)));
+    const inside = runs.every((r) => r.l >= during.bar.l - 1 && r.r <= during.bar.r + 1 && r.l >= 0 && r.r <= w);
+    const beside = runs.length === 2 && during.stopBox.r <= during.restartBox.l + 1 && during.pauseBox.r <= during.stopBox.l + 1 && Math.abs(during.stopBox.t - during.restartBox.t) <= 6;
+    chk(during.pause && during.stop && during.restart && !during.modeSeen, `${tag}: while it goes, Pause and End test show and the mode controls give way`, JSON.stringify({ pause: during.pause, stop: during.stop, modes: during.modeSeen }));
+    chk(inside && !clash && beside && during.sw <= during.vw, `${tag}: they sit inside the bar, before Restart, over nothing`, JSON.stringify({ runs, restart: during.restartBox, bar: during.bar, clash, sw: during.sw }));
+    chk(same(before.bar, during.bar) && same(before.text, during.text) && same(before.restartBox, during.restartBox) && same(before.more, during.more), `${tag}: nothing moves as the run starts`, JSON.stringify({ b: [before.bar, before.text, before.restartBox], d: [during.bar, during.text, during.restartBox] }));
+    if (w === 1280 && label === "a timed test") {
+      chk(during.names.pause === "Pause the test" && during.names.stop === "End the test" && during.names.restart === "Restart the test", "Q. their names say what they do", JSON.stringify(during.names));
+      chk(/Pause/.test(during.tips.pause) && /press a key/.test(during.tips.pause) && /<kbd>Esc<\/kbd>/.test(during.tips.stop) && /<kbd>Tab<\/kbd>.*<kbd>Enter<\/kbd>/.test(during.tips.restart) && during.keys === "Escape", "Q. their tips give the keys that do the same", JSON.stringify(during.tips));
+      await p.click("#tt-bar-pause");
+      await p.waitForTimeout(250);
+      const paused = await p.evaluate(() => ({ user: !!(window.__tt && window.__tt._userPaused), name: document.getElementById("tt-bar-pause").getAttribute("aria-label"), focus: document.activeElement && document.activeElement.id }));
+      chk(paused.user && paused.name === "Resume the test" && paused.focus === "tt-input", "Q. Pause pauses, says Resume, and the typing keeps its focus", JSON.stringify(paused));
+      await p.waitForTimeout(500);
+      const pos = await p.evaluate(() => window.__tt.cursor);
+      await p.keyboard.type(t.slice(6, 7));
+      await p.waitForTimeout(250);
+      const resumed = await p.evaluate(() => ({ user: !!window.__tt._userPaused, cursor: window.__tt.cursor, name: document.getElementById("tt-bar-pause").getAttribute("aria-label") }));
+      chk(!resumed.user && resumed.cursor === pos + 1 && resumed.name === "Pause the test", "Q. a key typed goes on", JSON.stringify(resumed));
+      await p.mouse.move(w / 2, 200);
+      await p.mouse.move(w / 2 + 10, 215);
+      await p.waitForTimeout(300);
+      await p.click("#tt-bar-stop");
+      await p.waitForSelector("#tt-results:not([hidden])", { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(300);
+      const after = await look();
+      chk(await p.evaluate(() => !document.getElementById("tt-results").hidden) && !after.pause && !after.stop && after.modeSeen, "Q. End test shows the card, and the mode controls are back", JSON.stringify({ pause: after.pause, modes: after.modeSeen }));
+    }
+    await ctx.close();
+  }
 }
 
 await browser.close();

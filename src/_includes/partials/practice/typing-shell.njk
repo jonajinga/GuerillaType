@@ -224,13 +224,16 @@
     </div>
 
     <div class="test-bar__actions" role="group" aria-label="Test actions">
-      {#- Pause and End test, in a phone's header while a run is going
-          (plans/parity.md, section 11, item 3): the mode button gives way
-          to them, beside Restart, and they go again when the run ends
-          (test-bar.css shows them; nothing else in the row moves). They
-          call what Pause and End test in More call: window.ttPause, and
-          the stop wiring every [data-tt-stop] gets (practice-boot.js). -#}
-      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test"><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test">{% inlineSvg "square" %}</button></span>
+      {#- Pause and End test, while a run is going: in a phone's header
+          (plans/parity.md, section 11, item 3), where the mode button
+          gives way to them, beside Restart, and on a computer, where the
+          mode controls give way to them (the owner's request of 8
+          November 2026). They go again when the run ends (test-bar.css
+          shows them; nothing else in the row moves). They call what
+          Pause and End test in More call: window.ttPause, and the stop
+          wiring every [data-tt-stop] gets (practice-boot.js). Their tips
+          say what they do and which keys do the same. -#}
+      <span class="test-bar__runs"><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-pause" onclick="window.ttPause && window.ttPause()" aria-label="Pause the test" data-tip="<strong>Pause</strong><br>Stops the clock until you press a key or choose Resume. A paused test is saved and sets no best."><span class="test-bar__run-icon test-bar__run-icon--pause">{% inlineSvg "pause" %}</span><span class="test-bar__run-icon test-bar__run-icon--resume">{% inlineSvg "play" %}</span></button><button type="button" class="test-bar__btn test-bar__run" id="tt-bar-stop" data-tt-stop aria-label="End the test" aria-keyshortcuts="Escape" data-tip="<strong>End the test</strong><br>Shows your results, the same as pressing <kbd>Esc</kbd>. A test ended early is saved once it has 20 keystrokes and 5 seconds of typing, and sets no best.">{% inlineSvg "square" %}</button></span>
       {#- Read (the owner's request of 2 November 2026): for a text from
           the library, the text to read in its place, from where the
           cursor is; pressed again, typing goes on from there. A toggle

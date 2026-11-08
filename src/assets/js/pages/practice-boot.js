@@ -5599,6 +5599,10 @@ bindModeBar();
    sometimes prefers it), pointerup (Android Chrome edge cases). */
 (function wireStopButtons() {
   document.querySelectorAll("#tt-stop, [data-tt-stop]").forEach(wireStopButton);
+  /* The bar's Pause, on a computer: a press keeps the typing input's
+     focus, as End test does, so the next key typed resumes the run. */
+  const pause = document.getElementById("tt-bar-pause");
+  if (pause) pause.addEventListener("mousedown", (e) => e.preventDefault());
 })();
 function wireStopButton(stopBtn) {
   if (!stopBtn) return;

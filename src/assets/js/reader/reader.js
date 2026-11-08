@@ -5,9 +5,11 @@
 
    What it draws into its host:
    - one row of tools at the top: a book's chapters, Type this book (or
-     poem, parable, quote, idiom), the text size (one preference,
-     readerSize, kept on this device like the typing text's size),
-     Print, and Zen reading;
+     poem, parable, quote, idiom), Highlights and notes, and Zen
+     reading. The text size is one setting (readerSize, Settings,
+     Reading), kept on this device like the typing text's size; the
+     reader has no buttons for it, and no Print (the owner's request of
+     8 November 2026);
    - the text: its title (or, on the practice page, only the line under
      it, since the title is already above), a book's chapter as a
      heading, and one block per paragraph (a stanza of a poem);
@@ -16,10 +18,11 @@
 
    Two views. The whole chapter (or the whole poem or parable), and one
    paragraph alone: choosing a paragraph (a click or a tap on it, or
-   Enter on it) shows only that one, with Previous paragraph and Next
+   Enter on it) shows only that one, under a thin line of how far
+   through the chapter it is, with Previous paragraph and Next
    paragraph (the arrow keys, J and K), which go on into the chapters
-   either side, and Whole chapter, which goes back to the chapter at
-   that paragraph. Type this book types from the paragraph in view, or
+   either side, and Whole chapter (or Escape), which goes back to the
+   chapter at that paragraph. Type this book types from the paragraph in view, or
    the one chosen, through the practice page's &at= (practice-boot.js,
    resumeAt).
 
@@ -40,7 +43,7 @@
    small helpers they use. */
 
 import { icon } from "../util/icons.js";
-import { getActive, updateActive } from "../profiles.js";
+import { getActive } from "../profiles.js";
 import { readPlace, saveReadPlace, markRead, isRead } from "../engine/reading.js";
 import { chapterParas } from "./doc.js";
 
@@ -113,7 +116,7 @@ export function mountReader(host, opts) {
   let paras = [];
   let view = "chapter";
   let cur = 0;          // the paragraph shown alone, in the paragraph view
-  let size = readerSize();
+  const size = readerSize();
   let saveTimer = 0;
   let readTimer = 0;
   let pending = null;   // a place not yet saved
@@ -154,54 +157,6 @@ export function mountReader(host, opts) {
   hlBtn.innerHTML = icon("highlighter");
   hlBtn.disabled = o.highlights === false;
   if (o.highlights !== false) tools.appendChild(hlBtn);
-  /* On a phone the less used tools (the text size, Print) go into More
-     (notes/reading-features-plan.md, D1): the same controls, shown in a
-     small menu under it. On a wider screen More is not shown and they
-     sit in the row. */
-  const moreBtn = document.createElement("button");
-  moreBtn.type = "button";
-  moreBtn.className = "btn btn--icon reader__more";
-  moreBtn.id = `reader-more-${uid}`;
-  moreBtn.setAttribute("aria-label", "More");
-  moreBtn.setAttribute("aria-expanded", "false");
-  moreBtn.setAttribute("aria-controls", `reader-extra-${uid}`);
-  moreBtn.dataset.tip = "Text size and Print";
-  moreBtn.innerHTML = icon("ellipsis");
-  tools.appendChild(moreBtn);
-  const extra = document.createElement("div");
-  extra.className = "reader__extra";
-  extra.id = `reader-extra-${uid}`;
-  extra.setAttribute("role", "group");
-  extra.setAttribute("aria-label", "Text size and Print");
-  tools.appendChild(extra);
-  const sizeGroup = document.createElement("div");
-  sizeGroup.className = "reader__size";
-  sizeGroup.setAttribute("role", "group");
-  sizeGroup.setAttribute("aria-label", "Text size");
-  sizeGroup.innerHTML = `<button type="button" class="btn btn--icon" data-step="-1" aria-label="Smaller text" data-tip="Smaller text">${icon("a-arrow-down")}</button><button type="button" class="btn btn--icon" data-step="1" aria-label="Larger text" data-tip="Larger text">${icon("a-arrow-up")}</button>`;
-  extra.appendChild(sizeGroup);
-  const printBtn = document.createElement("button");
-  printBtn.type = "button";
-  printBtn.className = "btn btn--icon reader__print";
-  printBtn.setAttribute("aria-label", "Print");
-  printBtn.dataset.tip = "Print the text";
-  printBtn.innerHTML = icon("printer");
-  extra.appendChild(printBtn);
-  const closeMore = ({ focus = false } = {}) => {
-    if (moreBtn.getAttribute("aria-expanded") !== "true") return;
-    moreBtn.setAttribute("aria-expanded", "false");
-    tools.removeAttribute("data-more-open");
-    if (focus) moreBtn.focus({ preventScroll: true });
-  };
-  moreBtn.addEventListener("click", () => {
-    const on = moreBtn.getAttribute("aria-expanded") !== "true";
-    moreBtn.setAttribute("aria-expanded", on ? "true" : "false");
-    tools.toggleAttribute("data-more-open", on);
-    if (on) { const first = extra.querySelector("button:not(:disabled)"); if (first) first.focus({ preventScroll: true }); }
-  });
-  extra.addEventListener("keydown", (e) => { if (e.key === "Escape" && tools.hasAttribute("data-more-open")) { e.preventDefault(); e.stopPropagation(); closeMore({ focus: true }); } });
-  const outside = (e) => { if (tools.hasAttribute("data-more-open") && !extra.contains(e.target) && !moreBtn.contains(e.target)) closeMore(); };
-  document.addEventListener("pointerdown", outside, true);
   const zenBtn = document.createElement("button");
   zenBtn.type = "button";
   zenBtn.className = "btn btn--icon reader__zen";
@@ -253,25 +208,34 @@ export function mountReader(host, opts) {
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;
   head.innerHTML = headHtml;
   if (headHtml) article.appendChild(head);
-  if (o.lead) article.appendChild(o.lead);
+  if (o.lead) { o.lead.classList.add("reader__lead"); article.appendChild(o.lead); }
 
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
   if (isBook) article.appendChild(chapterHead);
 
-  /* One paragraph alone: the way back and forth, above it, so it stays
-     where it is whatever the length of the paragraph. */
+  /* One paragraph alone: above it only a thin line, how far through the
+     chapter (or the text) this paragraph is, between Previous and Next,
+     and the way back to the whole chapter (the owner's request of 8
+     November 2026: no title, author, source or count in this view; a
+     screen reader still hears which paragraph, of how many). It sits
+     above the paragraph, so it stays where it is whatever the
+     paragraph's length. */
+  const whole = `Whole ${isBook ? "chapter" : NOUN[kind] || "text"}`;
   const single = document.createElement("nav");
   single.className = "reader__single";
   single.setAttribute("aria-label", `${Unit}s`);
   single.hidden = true;
-  single.innerHTML = `<button type="button" class="btn btn--icon reader__single-prev" aria-label="Previous ${unit}" data-tip="Previous ${unit} (<kbd>&larr;</kbd> or <kbd>K</kbd>)">${icon("chevron-left")}</button>`
-    + `<span class="reader__single-where"><span class="reader__single-count"></span><button type="button" class="reader__single-all">Whole ${isBook ? "chapter" : NOUN[kind] || "text"}</button></span>`
-    + `<button type="button" class="btn btn--icon reader__single-next" aria-label="Next ${unit}" data-tip="Next ${unit} (<kbd>&rarr;</kbd> or <kbd>J</kbd>)">${icon("chevron-right")}</button>`;
+  single.innerHTML = `<button type="button" class="btn btn--icon reader__single-prev" aria-label="Previous ${unit}" aria-keyshortcuts="ArrowLeft K" data-tip="<strong>Previous ${unit}</strong><br>Or press <kbd>&larr;</kbd> or <kbd>K</kbd>.">${icon("chevron-left")}</button>`
+    + `<span class="reader__single-line" aria-hidden="true"><span class="reader__single-fill"></span></span>`
+    + `<span class="reader__single-count visually-hidden"></span>`
+    + `<button type="button" class="btn btn--icon reader__single-next" aria-label="Next ${unit}" aria-keyshortcuts="ArrowRight J" data-tip="<strong>Next ${unit}</strong><br>Or press <kbd>&rarr;</kbd> or <kbd>J</kbd>.">${icon("chevron-right")}</button>`
+    + `<button type="button" class="btn btn--icon reader__single-all" aria-label="${whole}" aria-keyshortcuts="Escape" data-tip="<strong>${whole}</strong><br>Or press <kbd>Esc</kbd>.">${icon("book-open")}</button>`;
   article.appendChild(single);
   const prevOne = single.querySelector(".reader__single-prev");
   const nextOne = single.querySelector(".reader__single-next");
   const countOne = single.querySelector(".reader__single-count");
+  const fillOne = single.querySelector(".reader__single-fill");
   const allBtn = single.querySelector(".reader__single-all");
 
   const body = document.createElement("div");
@@ -307,7 +271,7 @@ export function mountReader(host, opts) {
     end.appendChild(pager);
   }
   article.appendChild(end);
-  if (o.foot) article.appendChild(o.foot);
+  if (o.foot) { o.foot.classList.add("reader__foot"); article.appendChild(o.foot); }
   root.appendChild(article);
 
   host.replaceChildren(root);
@@ -516,6 +480,7 @@ export function mountReader(host, opts) {
     if (view !== "paragraph") return;
     const n = paras.length;
     countOne.textContent = `${Unit} ${cur + 1} of ${n}${isBook ? `, chapter ${ch + 1}` : ""}`;
+    fillOne.style.width = `${n ? ((cur + 1) / n) * 100 : 0}%`;
     prevOne.disabled = cur <= 0 && (!isBook || ch <= 0);
     nextOne.disabled = cur >= n - 1 && (!isBook || ch >= lastCh);
   }
@@ -541,13 +506,38 @@ export function mountReader(host, opts) {
     watchEnd();
   }
   function flushIfChapter() { if (view === "chapter") flush(); }
-  async function step(d) {
+  /* One press, one paragraph, every time (the owner's report of 8
+     November 2026: the arrow keys had to be pressed twice). Three
+     things could lose a press, and none does now:
+     - focus left on the paragraph just hidden, which a browser may move
+       to nothing in its own time; focus that was on the text, or on
+       nothing, follows the paragraph shown instead;
+     - a press while the next chapter loads, which found no paragraphs
+       and did nothing; presses now wait their turn and each one counts;
+     - a press while the reader is still opening on one paragraph alone
+       (&view=paragraph), before that view was drawn; it now counts once
+       the paragraph is there. */
+  function focusFollows() {
+    const a = document.activeElement;
+    if (!a || a === document.body || a === document.documentElement || !a.isConnected) return true;
+    if (body.contains(a)) return true;
+    return !a.getClientRects().length;
+  }
+  let steps = Promise.resolve();
+  function step(d) {
+    steps = steps.then(() => stepNow(d)).catch((err) => console.error(err));
+    return steps;
+  }
+  async function stepNow(d) {
+    if (destroyed) return;
+    if (view !== "paragraph" && openingOne) await opened;
     if (view !== "paragraph" || !paras.length) return;
+    const follow = focusFollows();
     const n = cur + d;
-    if (n >= 0 && n < paras.length) { showOne(n); return; }
+    if (n >= 0 && n < paras.length) { showOne(n, { focus: follow }); return; }
     if (!isBook) return;
-    if (d > 0 && ch < lastCh) { if (await showChapter(ch + 1, null)) showOne(0); }
-    else if (d < 0 && ch > 0) { if (await showChapter(ch - 1, null)) showOne(paras.length - 1); }
+    if (d > 0 && ch < lastCh) { if (await showChapter(ch + 1, null)) showOne(0, { focus: follow }); }
+    else if (d < 0 && ch > 0) { if (await showChapter(ch - 1, null)) showOne(paras.length - 1, { focus: follow }); }
   }
   /* Back to the whole chapter, at the paragraph that was alone. */
   function showAll({ focus = true } = {}) {
@@ -715,7 +705,9 @@ export function mountReader(host, opts) {
   const onKey = (e) => {
     if (destroyed || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
-    if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], input, textarea, select, [contenteditable='true']")) return;
+    /* A dialog, a menu, a field, and the highlight bar (a toolbar,
+       whose arrow keys move between its buttons) keep their own keys. */
+    if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], [role='toolbar'], input, textarea, select, [contenteditable='true']")) return;
     /* Highlights' keys first (H, N, S, and Escape while selecting). */
     if (hlApi && hlApi.key(e)) return;
     if (e.key === "Escape" && inZen()) { e.preventDefault(); e.stopImmediatePropagation(); leaveZen(); return; }
@@ -724,7 +716,10 @@ export function mountReader(host, opts) {
       if (inZen()) leaveZen(); else enterZen();
       return;
     }
-    if (view !== "paragraph") return;
+    if (view !== "paragraph" && !openingOne) return;
+    /* One paragraph alone is one Escape from the whole chapter (on the
+       practice page, a second Escape goes back to the typing). */
+    if (e.key === "Escape") { if (view !== "paragraph") return; e.preventDefault(); e.stopImmediatePropagation(); showAll(); return; }
     const next = e.key === "ArrowRight" || ((e.key === "j" || e.key === "J") && !singleKeyOff());
     const prev = e.key === "ArrowLeft" || ((e.key === "k" || e.key === "K") && !singleKeyOff());
     if (!next && !prev) return;
@@ -734,29 +729,6 @@ export function mountReader(host, opts) {
   addEventListener("keydown", onKey, true);
 
   /* ── Tools ── */
-  function setSize(next) {
-    const v = Math.max(1, Math.min(READER_SIZES, next));
-    if (v === size) return;
-    const keep = view === "chapter" && paras.length ? placeIndex() : -1;
-    size = v;
-    root.dataset.size = String(v);
-    sizeGroup.querySelector('[data-step="-1"]').disabled = v <= 1;
-    sizeGroup.querySelector('[data-step="1"]').disabled = v >= READER_SIZES;
-    updateActive((p) => {
-      p.preferences = p.preferences || {};
-      p.preferences.readerSize = v;
-      return p;
-    });
-    /* The paragraph that was at the top stays there. */
-    if (keep > 0) goTo(keep, false);
-  }
-  sizeGroup.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-step]");
-    if (b) setSize(size + Number(b.dataset.step));
-  });
-  sizeGroup.querySelector('[data-step="-1"]').disabled = size <= 1;
-  sizeGroup.querySelector('[data-step="1"]').disabled = size >= READER_SIZES;
-  printBtn.addEventListener("click", () => { flush(); closeMore(); if (hlApi) hlApi.print(); else window.print(); });
   async function changeChapter(c) {
     const wasOne = view === "paragraph";
     view = "chapter";
@@ -777,6 +749,8 @@ export function mountReader(host, opts) {
   /* ── Open ── */
   const saved = readPlace(null, kind, id, sig);
   const open = o.open || saved || { ch: 0, para: 0 };
+  /* Opening on one paragraph alone: true until it is drawn. */
+  let openingOne = o.view === "paragraph";
   const opened = (async () => {
     let i = 0;
     if (isBook) {
@@ -794,7 +768,7 @@ export function mountReader(host, opts) {
       else rove(0);
     }
     paintType();
-  })();
+  })().finally(() => { openingOne = false; });
 
   /* Highlights and notes: loaded once the text is drawn, so the first
      paint never waits for them. */
@@ -846,7 +820,6 @@ export function mountReader(host, opts) {
       removeEventListener("keydown", onKey, true);
       removeEventListener("scroll", zenScrolled);
       for (const t of MOVES) removeEventListener(t, moved, { capture: true });
-      document.removeEventListener("pointerdown", outside, true);
       if (hlApi) { hlApi.destroy(); hlApi = null; }
       document.removeEventListener("visibilitychange", hidden);
       document.removeEventListener("fullscreenchange", fsChange);

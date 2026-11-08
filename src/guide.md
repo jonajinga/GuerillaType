@@ -71,7 +71,7 @@ More also holds **Quick settings**: the theme, the background picture, the sound
 
 The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in the bar to keep that choice. Your last mode and length are kept for your next visit.
 
-While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
+While you type, the bar fades and only the time or the words left stay above the text; move the mouse and it comes back, with **Pause** and **End test** in place of the mode choices, beside Restart. Pause stops the clock until you press a key; End test shows your results, as `Esc` does; Restart starts again, as `Tab` then `Enter` does. The mode choices come back when the run ends. A lesson, drill, book, text of your own, challenge or ranked run has no mode choices, only Restart and More.
 
 ### Tests and practice
 
@@ -314,12 +314,11 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 Every book, quote, idiom, parable, and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
 
-- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes**, the text size, Print and **Zen**. On a phone the text size and Print are under **More**.
+- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes** and **Zen**. The text size is in Settings, Reading.
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
-- Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one; **Whole chapter** goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
+- Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone, with nothing above it but a thin line that shows how far through the chapter you are. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one, one paragraph for each press; **Whole chapter**, the open book, or `Escape` goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
 - **Zen**, or `Z`, leaves only the text: the site's header, menus and footer go, and the browser shows the page full screen where it allows it (an iPhone does not; there the site's own parts still go). Your theme, text size and background picture stay. `Escape`, or the X in the corner, leaves it. The X shows when Zen begins and whenever you scroll up, and goes while you scroll down, so it stays out of the way while you read; `Tab` reaches it too. It is kept on this device until you leave it.
-- The two letter buttons make the text smaller or larger, and the printer prints the text as you see it: the chapter, or the one paragraph. The size is kept on this device.
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
 - A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
 
@@ -332,7 +331,6 @@ Select words in the reader, or on the practice page before a run starts or after
 - A note can be as long as you like, in Markdown: **bold**, *italic*, lists, quotes and links. Links open in a new tab; nothing in a note can load a picture or run a script.
 - **Highlights and notes** in the reader's bar lists this text's highlights in reading order, each a button that goes to it, with one note on the whole text above them, and exports them as Markdown or plain text.
 - With the keyboard: `H` highlights the selected words, or the paragraph with focus; `N` adds a note; `S` selects by word: `←` and `→` move a word, with `Shift` they select, `Enter` opens the bar and `Escape` stops. They follow the switch for one-key shortcuts in Settings → Accessibility.
-- Print asks whether to print the text alone or with your highlights underlined and your notes after it.
 - On the practice page, highlights are hidden during a run, so they never mix with the colors of typed and untyped text. Settings → Reading can show them as a thin underline instead.
 - When a text changes (a book is corrected, say), each highlight is found again by its words. One that cannot be found is kept, listed under **Not found in the current text** with **Find it again**, which opens the text so you can select the passage it belongs to.
 - **Highlights and notes**, under You, lists every one in the profile, grouped by text, with a search over the words and the notes, filters by kind of text and by style, and export as Markdown or plain text.
@@ -493,7 +491,7 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 
 ### Reading
 
-- **Text size in the reader**, the same as the reader's two size buttons, kept on this device.
+- **Text size in the reader**, from Smallest to Largest, kept on this device.
 - **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
 - **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
 
