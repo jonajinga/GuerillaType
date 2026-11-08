@@ -11,8 +11,10 @@
         and a thumbnail) of the sizes fetch-covers.mjs writes, each under
         its byte limit, no file in the folder that no record names, and
         the whole set within its share of the deployment's 20,000 files.
-     C. Every book and story typed from a Standard Ebooks edition has
-        that edition's cover, and every parable's picture exists.
+     C. Every story typed from a Standard Ebooks edition has that
+        edition's cover (the books that came with every Standard Ebooks
+        edition have none yet, and are counted), and every parable's
+        picture exists.
      D. In the build: each item page with a picture shows it, with its
         alt text, width and height, lazy loading and an AVIF source, and
         an item without one shows no image; each list row carries its
@@ -115,8 +117,14 @@ const drafts = (await import(path.join(ROOT, "src/_data/bookDrafts.js"))).defaul
 const books = readDir(path.join(ROOT, "src/data/books")).filter((b) => !Object.hasOwn(drafts, b.slug));
 const stories = readDir(path.join(ROOT, "src/data/stories"));
 const parables = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/parables.json"), "utf8"));
-const bare = [...books, ...stories].filter((b) => repoOf(b) && !coverOf(b, covers));
-chk(bare.length === 0, "every book and story typed from a Standard Ebooks edition has its cover", bare.map((b) => b.slug).slice(0, 10).join(" "));
+const bare = stories.filter((b) => repoOf(b) && !coverOf(b, covers));
+chk(bare.length === 0, "every story typed from a Standard Ebooks edition has its cover", bare.map((b) => b.slug).slice(0, 10).join(" "));
+/* The books that came with every Standard Ebooks edition (wave 8) have
+   no cover yet: three files a cover would take the site past
+   Cloudflare Pages' 20,000 files. notes/standard-ebooks.md, "Wave 8",
+   has the choices. A book without one shows none (D below). */
+const bareBooks = books.filter((b) => repoOf(b) && !coverOf(b, covers));
+console.log(`        ${bareBooks.length} Standard Ebooks books have no cover yet (notes/standard-ebooks.md, Wave 8)`);
 const badPar = Object.entries(covers.parables).filter(([id, k]) => !covers.images[k] || !parables.some((p) => p.id === id));
 chk(badPar.length === 0, `${Object.keys(covers.parables).length} of ${parables.length} parables have a picture, each recorded`, badPar.map(([id]) => id).slice(0, 10).join(" "));
 const withCover = (list) => list.filter((x) => coverOf(x, covers)).length;
