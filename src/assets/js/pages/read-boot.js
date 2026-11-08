@@ -26,7 +26,6 @@ import { mountReader } from "../reader/reader.js";
 import { getActive } from "../profiles.js";
 import { itemDoc, practiceHref, KIND_INFO } from "../reader/doc.js";
 import { bookStructureSig } from "../engine/book-structure.js";
-import { getActive } from "../profiles.js";
 
 const q = new URLSearchParams(location.search);
 const host = document.getElementById("reader-host");
