@@ -548,8 +548,10 @@ chk(await p.evaluate(() => document.getElementById("tt-stage").dataset.state ===
 await p.click("#tt-read-btn");
 await p.goto(B + `/read/?poem=${longPoem.id}`, { waitUntil: "load" });
 await p.waitForSelector(".reader__para", { timeout: 10000 });
-const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
-chk(same(names, ["Smaller text", "Larger text", "Print", "Zen"]), "the reader's tools are named", JSON.stringify(names));
+/* The buttons shown: on a computer More is not (highlights.css); on a
+   phone the text size and Print are in it (notes/reading-features-plan.md, D1). */
+const names = await p.evaluate(() => [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
+chk(same(names, ["Highlights and notes", "Smaller text", "Larger text", "Print", "Zen"]), "the reader's tools are named", JSON.stringify(names));
 
 /* ---------------------------------------------------------------- K */
 console.log("\nK. at 320 px");
@@ -558,7 +560,7 @@ console.log("\nK. at 320 px");
   for (const url of [`/read/?book=${slug}`, `/read/?poem=${longPoem.id}`, "/read/?quote=q-do-love"]) {
     await q.goto(B + url, { waitUntil: "load" });
     await q.waitForSelector(".reader__para", { timeout: 10000 });
-    const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, tools: [...document.querySelectorAll(".reader__tools button")].every((b) => { const r = b.getBoundingClientRect(); return r.right <= 320 && r.left >= 0 && r.width >= 36; }) }));
+    const w = await q.evaluate(() => ({ sw: document.documentElement.scrollWidth, tools: [...document.querySelectorAll(".reader__tools button")].filter((b) => b.getClientRects().length).every((b) => { const r = b.getBoundingClientRect(); return r.right <= 320 && r.left >= 0 && r.width >= 36; }) }));
     chk(w.sw <= 320 && w.tools, `${url}: no sideways scroll, the tools fit`, JSON.stringify(w));
   }
   await q.goto(B + pUrl, { waitUntil: "load" });

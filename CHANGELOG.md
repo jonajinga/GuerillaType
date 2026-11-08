@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Highlights and notes (2026-11-08)
+
+- Select words in the reader, or on the practice page before a run or after it, and a small bar offers four highlight styles, a note, and Copy with the text's source. Each style is a tint of the theme's own colors with its own line under the words (solid, double, dotted, wavy), so all four read in every theme. On a phone the bar sits at the foot of the screen, clear of the selection.
+- A highlight can run across paragraphs within a chapter; selecting over part of one joins the two. Press one to restyle it, note it, copy it or delete it, with Undo.
+- Notes are as long as you like and take Markdown: bold, italics, lists, quotes and links. Nothing in a note can load a picture from another site or run a script. One note can go on a whole text too.
+- Highlights and notes, in the reader's bar, lists a text's highlights in reading order and goes to each; it exports them as Markdown or plain text. Print asks whether to print the highlights and notes with the text.
+- A new page under You, Highlights and notes, lists every one in the profile, grouped by text, with search, filters by kind and style, and export of everything. It takes the place of Personal bests in that menu, which is a part of Stats, one link above.
+- The keyboard: H highlights the selection or the paragraph with focus, N adds a note, S selects by word with the arrow keys. Screen readers hear when a highlight is made or deleted, and a paragraph says how many it holds.
+- When a text changes, each highlight is found again by its words, with the words around them, and then by its place, so a corrected book or the switch to curly quotes and real dashes moves none. One that cannot be found is kept and listed with Find it again.
+- During a run highlights are hidden, unless Settings asks for them as a thin underline.
+- Settings has a new Reading section, after Look: the reader's text size, Zen, highlights while typing, and the four styles as they look in your theme.
+- On a phone the reader's text size and Print are under More in its bar.
+- Kept in this browser, per profile, in the backup file, and deleted with the profile. With accounts on, highlights on library texts go to your own account with the profile; those on your own texts never leave the device. Nobody else can see them.
+
 ## A name box takes the first key (2026-11-08)
 
 - The box that asks for a name (a new or renamed profile, a quote collection, your Mastodon server) has the cursor the moment it opens. An Enter or a letter typed straight away used to go to its Close button, which closed it.

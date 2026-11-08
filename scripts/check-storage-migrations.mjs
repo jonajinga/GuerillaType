@@ -381,7 +381,8 @@ console.log("\n## E. Import merges; Export leaves bookkeeping out");
   URL.createObjectURL = (blob) => { exported = blob; return "blob:test"; };
   URL.revokeObjectURL = () => {};
   globalThis.document = { createElement: () => ({ click() {} }) };
-  profiles.exportJson();
+  /* Async since it reads the highlights too (highlights/store.js). */
+  await profiles.exportJson();
   URL.createObjectURL = realCreate; URL.revokeObjectURL = realRevoke;
   const file = JSON.parse(await exported.text());
   chk(file.version === SCHEMA_VERSION && file.profiles.length === 1 && file.profiles[0].sessions.length === 2, "the file holds the profile at the current schema");

@@ -169,7 +169,9 @@ function entry(e) {
   return e;
 }
 
-const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity"]);
+const NUMBER_PREFS = new Set(["liveFade", "backgroundBrightness", "backgroundSaturation", "backgroundOpacity",
+  /* The reader's text size, 1 to 5 (reader/reader.js). */
+  "readerSize"]);
 /* How each kind of setting is read and saved, by its id, as
    settings-boot.js saves it. A setting not described here is opened in
    Settings instead. */
@@ -227,6 +229,13 @@ function writerFor(row) {
     case "pref-stopOnError": return stop(() => testConfig().stopOnError === "letter", (on) => (on ? "letter" : "off"));
     case "pref-stopOnErrorMode": return stop(() => testConfig().stopOnError, (v) => v);
     case "pref-blindMode": return plain("blindMode", () => testConfig().blindMode);
+    /* Zen in the reader is this device's choice, which the reader keeps
+       (reader/reader.js, tt:reader-zen), not a preference. */
+    case "pref-readerZen": {
+      const zenOn = () => { try { return localStorage.getItem("tt:reader-zen") === "1"; } catch { return false; } };
+      const zenSet = (on) => { try { localStorage.setItem("tt:reader-zen", on ? "1" : "0"); return true; } catch { return false; } };
+      return { get: zenOn, set: (on) => { const had = zenOn(); return { key: "readerZen", ok: zenSet(on), undo: () => zenSet(had) }; } };
+    }
   }
   const auto = /^pref-autoAdvance-(.+)$/.exec(id);
   if (auto) return {

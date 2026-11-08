@@ -2168,6 +2168,7 @@ function startEngine(target) {
   syncLongTextItems();
   syncQuoteSteps();
   hideLastRun();
+  syncHighlights();
 
   // Live aids — driven by per-profile preferences. Re-read profile
   // fresh each start so toggles made in Settings (potentially in a
@@ -5672,6 +5673,60 @@ async function typeFromSpot(spec) {
   }
   resultsEl.hidden = true;
   await boot();
+}
+
+/* ── Highlights and notes on the text (highlights/practice-hl.js) ──
+   A library piece, a book's page or one of your texts takes highlights
+   before and after a run; the module loads with the first such text. */
+let hlModule = null;
+function highlightText() {
+  if (ranked || activeChallenge || state.lessonId != null || state.drillId) return null;
+  const full = state._spotFull != null ? state._spotFull : state._lastTarget;
+  if (state.mode === "book" && state.bookSlug && state._book) {
+    const book = state._book;
+    const c = state.bookCh != null && book.chapters[state.bookCh] ? state.bookCh : 0;
+    const ch = book.chapters[c];
+    if (!ch || !Array.isArray(ch.paragraphs)) return null;
+    const ids = ch.paragraphs.map((p) => p.id);
+    /* The page as drawn: from its first paragraph (before a saved spot
+       cut it), as many as the page holds. */
+    let start = -1, count = 0;
+    if (state.bookPage != null) {
+      const starts = chapterPageStarts(ch);
+      start = starts[state.bookPage] != null ? starts[state.bookPage] : -1;
+      count = start >= 0 ? (state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length) - start : 0;
+    } else {
+      start = ids.indexOf(state.bookParaId || ids[0]);
+      count = start >= 0 ? 1 : 0;
+    }
+    if (start < 0 || !count) return null;
+    const custom = isCustomBook(state.bookSlug);
+    return {
+      text: custom ? `own:${customBookId(state.bookSlug)}` : `book:${state.bookSlug}`,
+      ch: c, title: book.title || "", by: book.author || "", where: readingForm(ch.title || ""),
+      chapter: ch.paragraphs.map((p) => p.text), first: start, count, canonical: true,
+    };
+  }
+  if (full == null) return null;
+  const blocks = Array.isArray(full) ? full.map(String) : [String(full)];
+  const meta = state._customMeta || {};
+  if (READ_MODES.has(state.mode) && meta.sourceId) return { text: `${state.mode}:${meta.sourceId}`, ch: 0, title: state._customTitle || meta.title || "", by: meta.author || "", blocks };
+  if (state.mode === "custom" && meta.kind && meta.sourceId && READ_MODES.has(meta.kind)) return { text: `${meta.kind}:${meta.sourceId}`, ch: 0, title: state._customTitle || meta.title || "", by: meta.author || "", blocks };
+  if (state.mode === "custom" && state.customId) return { text: `own-seg:${state.customId}`, ch: state.customSeg || 0, title: state._customTitle || "", by: meta.author || "", blocks, canonical: true };
+  return null;
+}
+function syncHighlights() {
+  const next = highlightText();
+  if (!next && !hlModule) return;
+  const host = {
+    textEl,
+    getChars: () => (engine && engine.renderer ? engine.renderer.chars : null),
+    resumeFrom: () => state._resumeFrom || 0,
+    focusInput: () => { if (engine && engine.capture) engine.capture.focus(); },
+  };
+  (hlModule ? Promise.resolve(hlModule) : import("../highlights/practice-hl.js").then((m) => (hlModule = m)))
+    .then((m) => m.setText(next, host))
+    .catch((err) => console.error(err));
 }
 
 /* Show the reader in the text's place. */

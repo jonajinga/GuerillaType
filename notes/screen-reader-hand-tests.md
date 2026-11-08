@@ -119,6 +119,23 @@ Before each test, open Settings, find Screen reader, and choose the level the te
 1. Open a book, such as `/library/a-christmas-carol/`, and list the landmarks.
    You should find a navigation named Breadcrumb holding one link, "Books", before the main content; the skip link should pass it.
 
+## 13. Highlights and notes (NVDA, JAWS, VoiceOver on a Mac; VoiceOver on an iPhone, TalkBack)
+
+1. Open a poem in the reader, such as `/read/?poem=p-dickinson-hope-is-thing-with-feathers`. Press Tab until you reach a stanza, then press H.
+   You should hear "Highlighted" and how many words, and land on a toolbar named for the highlight, on its first style button ("Highlight, solid line, toggle button, pressed").
+2. Press Right Arrow along the toolbar, then Escape.
+   You should hear each button's name (the other styles, Note, Copy with its source, Delete highlight, Close), and then be back on the stanza, which now ends with "1 highlight."
+3. Press N, type a few words with `**bold**` in them, then Tab to Save note and press it.
+   You should hear a dialog named Add a note, a text box named Your note with its hint about Markdown, and "Note saved." The stanza should now offer a button named "Note on" and its first words.
+4. Press S on another stanza, then Shift with Right Arrow twice, then Enter, then Enter again.
+   You should hear the words as they are selected, land on the toolbar named "Highlight the selection", and hear "Highlighted 3 words" (or however many).
+5. Tab to Highlights and notes in the reader's row and press it.
+   You should hear a dialog named Highlights and notes, then each highlight as a button with its style and words. Pressing one should close the dialog and put you on its stanza.
+6. On `/highlights/`, type a word in the search box.
+   You should hear how many highlights match, and in how many texts.
+7. On a phone, select a few words with a long press and the handles.
+   The bar should sit at the foot of the screen; swiping from the selection should reach its buttons, each with a name.
+
 ## What to send back
 
 For each screen reader: the browser and version, any step where what you heard was different from what is written here, and anything you would change. A short line per step is enough.

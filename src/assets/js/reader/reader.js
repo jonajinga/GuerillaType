@@ -113,6 +113,7 @@ export function mountReader(host, opts) {
   let pending = null;   // a place not yet saved
   let destroyed = false;
   let loadingCh = -1;
+  let hlApi = null;     // highlights/reader-hl.js, once it has loaded
 
   const root = document.createElement("div");
   root.className = "reader";
@@ -136,19 +137,64 @@ export function mountReader(host, opts) {
   typeBtn.textContent = `Type this ${NOUN[kind] || "text"}`;
   typeBtn.href = "#";
   tools.appendChild(typeBtn);
+  /* Highlights and notes (highlights/reader-hl.js): this text's list. */
+  const hlBtn = document.createElement("button");
+  hlBtn.type = "button";
+  hlBtn.className = "btn btn--icon reader__hl";
+  hlBtn.setAttribute("aria-label", "Highlights and notes");
+  hlBtn.setAttribute("aria-haspopup", "dialog");
+  hlBtn.dataset.tip = "<strong>Highlights and notes</strong><br>Select words to highlight them. <kbd>H</kbd> highlights a paragraph, <kbd>N</kbd> adds a note, <kbd>S</kbd> selects by word.";
+  hlBtn.innerHTML = icon("highlighter");
+  hlBtn.disabled = o.highlights === false;
+  if (o.highlights !== false) tools.appendChild(hlBtn);
+  /* On a phone the less used tools (the text size, Print) go into More
+     (notes/reading-features-plan.md, D1): the same controls, shown in a
+     small menu under it. On a wider screen More is not shown and they
+     sit in the row. */
+  const moreBtn = document.createElement("button");
+  moreBtn.type = "button";
+  moreBtn.className = "btn btn--icon reader__more";
+  moreBtn.id = `reader-more-${uid}`;
+  moreBtn.setAttribute("aria-label", "More");
+  moreBtn.setAttribute("aria-expanded", "false");
+  moreBtn.setAttribute("aria-controls", `reader-extra-${uid}`);
+  moreBtn.dataset.tip = "Text size and Print";
+  moreBtn.innerHTML = icon("ellipsis");
+  tools.appendChild(moreBtn);
+  const extra = document.createElement("div");
+  extra.className = "reader__extra";
+  extra.id = `reader-extra-${uid}`;
+  extra.setAttribute("role", "group");
+  extra.setAttribute("aria-label", "Text size and Print");
+  tools.appendChild(extra);
   const sizeGroup = document.createElement("div");
   sizeGroup.className = "reader__size";
   sizeGroup.setAttribute("role", "group");
   sizeGroup.setAttribute("aria-label", "Text size");
   sizeGroup.innerHTML = `<button type="button" class="btn btn--icon" data-step="-1" aria-label="Smaller text" data-tip="Smaller text">${icon("a-arrow-down")}</button><button type="button" class="btn btn--icon" data-step="1" aria-label="Larger text" data-tip="Larger text">${icon("a-arrow-up")}</button>`;
-  tools.appendChild(sizeGroup);
+  extra.appendChild(sizeGroup);
   const printBtn = document.createElement("button");
   printBtn.type = "button";
   printBtn.className = "btn btn--icon reader__print";
   printBtn.setAttribute("aria-label", "Print");
   printBtn.dataset.tip = "Print the text";
   printBtn.innerHTML = icon("printer");
-  tools.appendChild(printBtn);
+  extra.appendChild(printBtn);
+  const closeMore = ({ focus = false } = {}) => {
+    if (moreBtn.getAttribute("aria-expanded") !== "true") return;
+    moreBtn.setAttribute("aria-expanded", "false");
+    tools.removeAttribute("data-more-open");
+    if (focus) moreBtn.focus({ preventScroll: true });
+  };
+  moreBtn.addEventListener("click", () => {
+    const on = moreBtn.getAttribute("aria-expanded") !== "true";
+    moreBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    tools.toggleAttribute("data-more-open", on);
+    if (on) { const first = extra.querySelector("button:not(:disabled)"); if (first) first.focus({ preventScroll: true }); }
+  });
+  extra.addEventListener("keydown", (e) => { if (e.key === "Escape" && tools.hasAttribute("data-more-open")) { e.preventDefault(); e.stopPropagation(); closeMore({ focus: true }); } });
+  const outside = (e) => { if (tools.hasAttribute("data-more-open") && !extra.contains(e.target) && !moreBtn.contains(e.target)) closeMore(); };
+  document.addEventListener("pointerdown", outside, true);
   const zenBtn = document.createElement("button");
   zenBtn.type = "button";
   zenBtn.className = "btn btn--icon reader__zen";
@@ -262,7 +308,7 @@ export function mountReader(host, opts) {
       let e = c;
       while (e < raw.length && !/\s/.test(raw[e])) e++;
       if (e === c && c < raw.length) e = c + 1;
-      t = `${esc(raw.slice(0, c))}<span class="reader__here"><span class="visually-hidden">Your place: </span>${esc(raw.slice(c, e))}</span>${esc(raw.slice(e))}`;
+      t = `${esc(raw.slice(0, c))}<span class="reader__here"><span class="visually-hidden" data-hl-ui>Your place: </span>${esc(raw.slice(c, e))}</span>${esc(raw.slice(e))}`;
     }
     return t;
   }
@@ -280,6 +326,7 @@ export function mountReader(host, opts) {
     rove(0);
     paintDone();
     watchEnd();
+    if (hlApi) hlApi.painted();
   }
   /* One paragraph is in the Tab order, the place; the arrow keys and J
      and K move between them, Enter reads the one with focus alone. */
@@ -506,12 +553,22 @@ export function mountReader(host, opts) {
   allBtn.addEventListener("click", () => showAll());
   /* Choosing a paragraph: a click or a tap on it (not the end of a
      selection), or Enter on it. */
+  /* A tap that ends a selection, or that only takes one away, is not a
+     choice of paragraph (notes/reading-features-plan.md, D1): nor is a
+     tap on a highlight, which opens it (highlights/reader-hl.js). */
+  let hadSelection = false;
+  body.addEventListener("pointerdown", () => {
+    const sel = typeof getSelection === "function" ? getSelection() : null;
+    hadSelection = !!(sel && !sel.isCollapsed && String(sel).trim());
+  });
   body.addEventListener("click", (e) => {
+    if (hlApi && hlApi.tap(e)) return;
     if (view !== "chapter" || !choosable()) return;
     const el = e.target.closest && e.target.closest(".reader__para");
     if (!el || e.target.closest("a, button")) return;
     const sel = typeof getSelection === "function" ? getSelection() : null;
     if (sel && !sel.isCollapsed && String(sel).trim()) return;
+    if (hadSelection || (hlApi && hlApi.busy())) { hadSelection = false; return; }
     showOne(Number(el.dataset.para), { focus: true });
   });
   body.addEventListener("keydown", (e) => {
@@ -627,6 +684,8 @@ export function mountReader(host, opts) {
     if (destroyed || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target;
     if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], input, textarea, select, [contenteditable='true']")) return;
+    /* Highlights' keys first (H, N, S, and Escape while selecting). */
+    if (hlApi && hlApi.key(e)) return;
     if (e.key === "Escape" && inZen()) { e.preventDefault(); e.stopImmediatePropagation(); leaveZen(); return; }
     if ((e.key === "z" || e.key === "Z") && !singleKeyOff() && !e.repeat) {
       e.preventDefault(); e.stopImmediatePropagation();
@@ -665,7 +724,7 @@ export function mountReader(host, opts) {
   });
   sizeGroup.querySelector('[data-step="-1"]').disabled = size <= 1;
   sizeGroup.querySelector('[data-step="1"]').disabled = size >= READER_SIZES;
-  printBtn.addEventListener("click", () => { flush(); window.print(); });
+  printBtn.addEventListener("click", () => { flush(); closeMore(); if (hlApi) hlApi.print(); else window.print(); });
   async function changeChapter(c) {
     const wasOne = view === "paragraph";
     view = "chapter";
@@ -705,6 +764,35 @@ export function mountReader(host, opts) {
     paintType();
   })();
 
+  /* Highlights and notes: loaded once the text is drawn, so the first
+     paint never waits for them. */
+  const hlHost = {
+    root, body, tools, hlBtn, kind, id, isBook, unit,
+    book: o.book || null, doc: o.doc || null, title, byline,
+    findHighlight: o.findHighlight || null,
+    say: (msg) => { say.textContent = ""; setTimeout(() => { say.textContent = msg; }, 30); },
+    chapter: () => ch,
+    paras: () => paras,
+    view: () => view,
+    current: () => cur,
+    focusedPara: () => {
+      const a = document.activeElement;
+      const el = a && a.closest ? a.closest(".reader__para") : null;
+      if (el && body.contains(el)) return Number(el.dataset.para);
+      const roving = body.querySelector('.reader__para[tabindex="0"]');
+      return view === "paragraph" ? cur : roving ? Number(roving.dataset.para) : placeIndex();
+    },
+    goTo: (i, focus) => { if (view === "paragraph") showOne(i, { focus, announce: false }); else goTo(i, focus); },
+    showChapter: async (c) => { if (!isBook || c === ch) return true; const wasOne = view === "paragraph"; view = "chapter"; const ok = await showChapter(c, null); if (ok) { paintSingle(); if (wasOne) showOne(0, { announce: false }); placeChanged(); } return ok; },
+    flush,
+  };
+  if (o.highlights !== false) {
+    opened.then(() => import("../highlights/reader-hl.js")).then((m) => {
+      if (destroyed) return;
+      hlApi = m.attachReader(hlHost);
+    }).catch((err) => { console.error(err); hlBtn.disabled = true; });
+  }
+
   return {
     el: root,
     opened,
@@ -726,6 +814,8 @@ export function mountReader(host, opts) {
       removeEventListener("keydown", onKey, true);
       removeEventListener("pointermove", wake);
       removeEventListener("touchstart", wake);
+      document.removeEventListener("pointerdown", outside, true);
+      if (hlApi) { hlApi.destroy(); hlApi = null; }
       document.removeEventListener("visibilitychange", hidden);
       document.removeEventListener("fullscreenchange", fsChange);
       host.replaceChildren();

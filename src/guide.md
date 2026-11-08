@@ -304,7 +304,7 @@ The [quotes](/quotes/), [idioms](/idioms/), [parables](/parables/) and [poetry](
 
 Every book, quote, idiom, parable, and poem can be read as well as typed. **Read**, the open book beside Type this on its page (and beside Continue typing on a book's page), opens the reader: the text as plain prose, in your theme, about 65 characters to a line.
 
-- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), the text size, Print and **Zen**.
+- The bar at the top holds a book's chapters, **Type this book** (or poem, parable, quote or idiom), **Highlights and notes**, the text size, Print and **Zen**. On a phone the text size and Print are under **More**.
 - **Type this book** opens the practice page typing from the paragraph you are reading: the one at the top of the window, or the one you are reading alone. Restart there begins the text from the top.
 - A book is read a chapter at a time. Choose a chapter in the list at the top, or use Previous chapter and Next chapter at the end.
 - Click or tap a paragraph (a stanza of a poem), or press `Enter` on it, to read it alone. **Previous paragraph** and **Next paragraph**, or `←` and `→` (`K` and `J` too), go on through the chapter and into the next one; **Whole chapter** goes back to the chapter at that paragraph. With the keyboard, `Tab` reaches the paragraph you are at, and `↑` and `↓` move between paragraphs.
@@ -312,6 +312,23 @@ Every book, quote, idiom, parable, and poem can be read as well as typed. **Read
 - The two letter buttons make the text smaller or larger, and the printer prints the text as you see it: the chapter, or the one paragraph. The size is kept on this device.
 - The reader keeps your place: the paragraph at the top of the window, or the one you read alone, in each text you read, and in a book its chapter too. Open the reader again and it is where you left it; the page's address keeps the paragraph too.
 - A text you read to the end is marked read, with an open book and a tick, apart from the typed mark. Reading never counts as typing: it sets no best, earns no XP and counts toward no achievement.
+
+### Highlights and notes
+
+Select words in the reader, or on the practice page before a run starts or after it ends, and a small bar offers four styles, **Note** and **Copy**. Each style is a soft tint of your theme's colors with a line of its own (solid, double, dotted or wavy), so they are told apart in any theme. On a phone the bar sits at the foot of the screen, clear of the selection and its handles.
+
+- A highlight can run across paragraphs, within one chapter. Selecting over part of one makes one highlight of the two.
+- Press a highlight to change its style, write or read its note, copy it with its source, or delete it. Delete has Undo for a few seconds. In the reader, a highlight with a note has a small mark at its end: point at it to see the note, or press it to open it.
+- A note can be as long as you like, in Markdown: **bold**, *italic*, lists, quotes and links. Links open in a new tab; nothing in a note can load a picture or run a script.
+- **Highlights and notes** in the reader's bar lists this text's highlights in reading order, each a button that goes to it, with one note on the whole text above them, and exports them as Markdown or plain text.
+- With the keyboard: `H` highlights the selected words, or the paragraph with focus; `N` adds a note; `S` selects by word: `←` and `→` move a word, with `Shift` they select, `Enter` opens the bar and `Escape` stops. They follow the switch for one-key shortcuts in Settings → Accessibility.
+- Print asks whether to print the text alone or with your highlights underlined and your notes after it.
+- On the practice page, highlights are hidden during a run, so they never mix with the colors of typed and untyped text. Settings → Reading can show them as a thin underline instead.
+- When a text changes (a book is corrected, say), each highlight is found again by its words. One that cannot be found is kept, listed under **Not found in the current text** with **Find it again**, which opens the text so you can select the passage it belongs to.
+- **Highlights and notes**, under You, lists every one in the profile, grouped by text, with a search over the words and the notes, filters by kind of text and by style, and export as Markdown or plain text.
+- They are kept in this browser, with the profile, and in its backup file.{% if site.accounts.enabled %} Signed in, those on texts from the library go to your account with the profile; those on your own texts stay on the device they were made on.{% endif %} Nobody else can see them.
+
+### Read on the practice page
 
 On the practice page, a text from the library has **Read** in the bar above it. Press it before you start, or after a run ends, and the text shows to read, from where the cursor is, with your place marked. Press Read again, or Escape, and you type on from that same place; Type this poem (or book, and so on) at the top types from the paragraph you are reading. Read waits while a test is going: end the test (Esc, or End test), and Read opens where you stopped.
 
@@ -464,6 +481,12 @@ A **preview** shows a few words in your typing font and size, with your cursor, 
 - Under **More settings**: **Cursor thickness**, from 1 to 6 pixels, for the bars, the I-beam, the outline, the box, the brackets, and the underline; **Cursor height**, the text's height, the full line or a capital letter's height, for the bars and the shapes around the character; **Color the next character**, which gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read, with any style, None included; **Show a mistake in the cursor**, the error color while the word you are typing holds a mistake; **Cursor trail**, a faint copy of the cursor left behind at each move, which fades away (none with reduced motion); and **Cursor place on the tape**, where the cursor stays on the tape, from 10 to 90 percent of the width; the words start there and slide past it.
 - The cursor keeps its shape in a high contrast mode, drawn in your system's highlight color, and a filled shape becomes an outline so the character in it stays readable.
 
+### Reading
+
+- **Text size in the reader**, the same as the reader's two size buttons, kept on this device.
+- **Open the reader in Zen**, the same as the reader's Zen button and `Z`, kept on this device.
+- **Highlights and notes**: the four styles as they look in your theme, and **Highlights while typing**, hidden during a run unless you choose a thin underline.
+
 ### Sound
 
 - **Sound theme** and **Error sound** set what a correct key and a wrong key sound like. Sound starts off. {{ soundThemes.synthCount }} of the themes are made in your browser and download nothing. The other {{ soundThemes.recordedCount }} are recordings: real keyboards, a typewriter, switches, buttons, clicks, poker chips, and a light tap on wood, a plate or glass. Each downloads one small file from this site the first time you choose it, and Settings names who made the recording. Press **Play a sample**, or type in the box under the picker, to hear a theme before you keep it.
@@ -607,7 +630,7 @@ To move profiles between devices: Export JSON on device A, then Import JSON on d
 
 ### Backups
 
-Your profiles are kept in this browser's storage, so clearing your browser data deletes them. Export JSON, under Settings → Profile and data, saves every profile in one file: make one now and then, and before you change browsers or computers. The file does not hold your texts or keystroke replays, which stay in the browser they were made in. Importing never throws runs away: a profile this browser does not have is added, and one it already has is merged with the file, keeping the runs and bests of both.{% if site.accounts.enabled %} A profile you add to your account is kept the same on every device you sign in on. That is a convenience, not a backup: delete the profile and it is deleted everywhere. Keep making the file.{% endif %}
+Your profiles are kept in this browser's storage, so clearing your browser data deletes them. Export JSON, under Settings → Profile and data, saves every profile in one file: make one now and then, and before you change browsers or computers. The file holds your highlights and notes too. It does not hold your texts or keystroke replays, which stay in the browser they were made in. Importing never throws runs away: a profile this browser does not have is added, and one it already has is merged with the file, keeping the runs and bests of both.{% if site.accounts.enabled %} A profile you add to your account is kept the same on every device you sign in on. That is a convenience, not a backup: delete the profile and it is deleted everywhere. Keep making the file.{% endif %}
 
 ## Search
 

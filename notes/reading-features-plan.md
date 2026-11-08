@@ -1,6 +1,6 @@
 # Reading features: a plan (Wikipedia, highlights and notes, background sound)
 
-Status: a plan only. Nothing here is built. Written on 7 November 2026, for the owner's requests of the same day:
+Status: part B is built (B8); parts A and C are plans. Written on 7 November 2026, for the owner's requests of the same day:
 
 - "TypersGuild allows users to type pretty much all of Wikipedia. I'd like that feature as well, create a plan and present it to me but don't enact anything yet."
 - "TypersGuild also allows users to highlight and take notes on texts; our users should be able to do this cleanly as well."
@@ -236,6 +236,36 @@ A highlight found by steps 2 to 4 is saved again with its new position and `sig`
 About 13.5 days.
 
 ---
+
+## B8. Built (8 November 2026, `task/highlights-notes`)
+
+All of part B, H1 to H5, with the owner's answers of 7 November, the shared Settings > Reading section (D1, D2 step 3) and the reader bar's More on a phone (D1).
+
+**What was built**
+
+- `src/assets/js/highlights/`: `anchor.js` (the matching form, describe, find, findIn: steps 1 to 4 of B4), `fold.js` (records, the per-highlight fold with deletion records, what syncs), `store.js` (IndexedDB `gt-highlights`, one store keyed by profile and id), `markdown.js` (notes), `surface.js` (a chapter as drawn: offsets to ranges and back, drawing with the CSS Custom Highlight API or `<mark>`), `controller.js` (the bar, the note dialog, making, restyling, deleting with Undo, Copy, taps), `reader-hl.js` (the reader: H, N, S, the per-text list, print, Find it again), `practice-hl.js` (the practice page), `export.js` (Markdown and plain text), `sources.js` (the kinds of text, and `registerSource()` for any other).
+- The reader (`reader/reader.js`): a Highlights and notes button with a count; More on a phone with the text size and Print; the tap that reads a paragraph alone ignores a tap that ends or clears a selection and a tap on a highlight; H, N and S; the rest loads after the first paint.
+- The practice page (`pages/practice-boot.js`, one hook, `syncHighlights()`): highlights on a library piece, a book's page or one of your texts before and after a run; selecting with the mouse or a finger while no run is going; hidden during a run, or a thin line with the setting.
+- `/highlights/` (`src/highlights.njk`, `pages/highlights-boot.js`) under You: grouped by kind and text, search over quotes, notes and titles, filters by kind, style and "with a note", newest first or reading order, Delete with Undo, export of everything, a print style. Not-found highlights have their own group with Find it again.
+- Settings > Reading after Look (`pages/settings-reading.js`): the reader's text size, Zen, highlights while typing, and a preview of the four styles. The command line finds and sets all three.
+- Sync (`sync/engine.js`): each upload carries the profile's highlights as `highlights`; each download folds them in, per profile, in one IndexedDB transaction, before the upload. Your own texts' highlights are never sent and are refused from another device. The backup file (`profiles.js`) carries every profile's highlights and Import folds them in. Deleting a profile, and Delete everything, delete them.
+- The privacy page (one pass, both builds), the guide (Reading > Highlights and notes, Settings > Reading, Backups), the shortcuts list (H, N, S), the CHANGELOG, screen reader hand test 13.
+- Gates: `check-highlights` (node: anchoring, a real chapter edited as a release would, the fold's laws, hostile Markdown, export, the four tints in all themes, sync and backup wiring; browser: the reader, keys, taps, the list, re-anchoring and Find it again, `/highlights/`, the practice page, print, a phone, Settings, the backup file) and a new section D2 in `check-sync-e2e` (two browsers, the local Worker: a library highlight and its note travel; one on your own text is in no blob; a restyle and a delete travel; more syncs bring nothing back).
+
+**Where it differs from the plan, and why**
+
+- *Limits.* None set (answer 8). A note and a text's note are capped only at sizes no real note reaches (100,000 and 200,000 characters), so a damaged record cannot fill a device.
+- *Notes* are Markdown (answer 4), drawn by a renderer written for the site: no HTML, no pictures, links only to http, https and mailto, each opened apart with `rel="noopener noreferrer nofollow ugc"`.
+- *Styles.* Four tints from the theme's accent, good, warn and secondary colors, each with its own line: solid, double, dotted, wavy (answer 2). Some themes have barely 4.5:1 between ink and paper, so any tint at all fell under it; the words over a tint are drawn half way from the ink to black (white in a dark theme), and every tint of every theme then reaches 4.5:1.
+- *Positions* count UTF-16 units of the matching form, not code points: every part of the site and the browser counts that way, and positions are only the fourth thing looked at (the fingerprint, then the words, then their context come first).
+- *`sig`* is a fingerprint of the chapter's own text, not the book's structure fingerprint: it says whether the very text changed, and it works the same for a book, a poem or an article. `rev` is kept when a text source gives one.
+- *Which page saves a found-again place.* The reader and your own texts on the practice page save it; the practice page does not for a quote it may type tidied, so the two pages never take turns moving a highlight.
+- *A book split again.* When a highlight is not in its chapter, the reader looks in the others (loading them), then marks it not found. Not found ones are tried again in every chapter shown.
+- *The practice page's keyboard way in* is Read, where H, N and S work: on the practice page every key starts the run.
+- *Print* is a choice when the text has any highlight or note; a text without them prints at once as before.
+- *Zen* hides the reader's row, so the per-text list is not reachable in Zen; selecting, the bar, H, N and S all work there.
+- *The You menu.* With accounts on the panels already held 30 links and You 8, the most `check-menu-coverage` G allows. Highlights and notes took the place of Personal bests, a part of Stats that Stats' own list of sections reaches. The owner may prefer another trade.
+- *Wikipedia.* `sources.js` registers a `wiki` kind and the reader takes highlights on any kind it is mounted with; the privacy page says "texts from the library" until Wikipedia ships and its own pass names it.
 
 # Part C. Background sound
 

@@ -41,6 +41,9 @@ function follow({ ch, para, view }) {
   try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
 }
 const VIEW = q.get("view") === "paragraph" ? "paragraph" : "chapter";
+/* &hl= names a highlight to show (the highlights page's Go to and Find
+   it again; highlights/reader-hl.js). */
+const HL = /^h_[a-z0-9]{6,24}$/.test(q.get("hl") || "") ? q.get("hl") : null;
 const whole = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n >= 0 ? n : null; };
 const SLUG = /^[a-z0-9-]{1,120}$/;
 const ID = /^[A-Za-z0-9._-]{1,120}$/;
@@ -93,6 +96,7 @@ async function openBook(slug) {
       try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
     },
     onPlace: follow,
+    findHighlight: HL,
   });
 }
 
@@ -124,6 +128,7 @@ async function openItem(kind, id) {
     view: VIEW,
     hrefFor: (s) => practiceHref(kind, id, s.at),
     onPlace: follow,
+    findHighlight: HL,
   });
 }
 
