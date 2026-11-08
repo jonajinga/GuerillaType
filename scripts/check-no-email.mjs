@@ -3,7 +3,10 @@
    link that invites people to email the owner (the owner's rule of
    November 7, 2026: the contact form is the only way in). A share link
    that opens the reader's own mail app with no address (mailto:?subject=)
-   is the reader's choice and is allowed.
+   is the reader's choice and is allowed. So is code that only names
+   the scheme, such as the notes' Markdown, which lets a person's own
+   note link to an address they write (highlights/markdown.js): a link
+   to an address has an "@" after "mailto:".
 
    Node only; reads _site after a build:  node scripts/check-no-email.mjs */
 import { readdir, readFile } from "node:fs/promises";
@@ -13,7 +16,7 @@ const ROOT = "_site";
 const SKIP = new Set(["og", "assets/vendor"]);
 const EXT = new Set([".html", ".js", ".json", ".txt", ".xml", ".webmanifest"]);
 const ADDRESS = /[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)*guerillatype\.com/g;
-const MAILTO = /mailto:(?!\?)[^"'\s>]+/g;
+const MAILTO = /mailto:(?!\?)[^"'\s>@]*@[^"'\s>]*/g;
 let passed = 0, failed = 0;
 const hits = [];
 
