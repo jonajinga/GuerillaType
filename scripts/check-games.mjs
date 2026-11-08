@@ -392,6 +392,12 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const g o
   await waitState(p, "play");
   await p.waitForFunction(([sel, need]) => document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel).length >= need, [sel, need], { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(150);
+  /* Hold the round still (its loop runs on requestAnimationFrame), so a
+     falling target is where it was measured when its box is captured:
+     on a busy machine the capture comes a moment later, and a moving
+     word had left its box. */
+  await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
+  await p.waitForTimeout(100);
   const items = await p.evaluate(([sel]) => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
