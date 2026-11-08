@@ -691,10 +691,12 @@ for (const [label, file] of SWEEP) {
   eq(bare, 0, `F. ${label}: no filename fallback still strips the extension by hand`);
   wiredTotal += (src.match(/cleanFilenameTitle\(/g) || []).length;
 }
-/* Four call sites and the declaration: .txt/.md, the EPUB with no
-   usable <dc:title>, the PDF, parseFile's own guarantee, and
+/* Three call sites and the declaration: titleOf(), the one guarantee
+   every format's title now goes through (parseBytes and parseFile, for
+   plain text, Markdown, Word, OpenDocument, RTF, web pages and PDF;
+   November 2026), the EPUB with no usable <dc:title>, and
    custom-boot's fallback. */
-chk(wiredTotal >= 5, "F. every fallback in both files calls the helper", `${wiredTotal} calls`);
+chk(wiredTotal >= 4, "F. every fallback in both files calls the helper", `${wiredTotal} calls`);
 
 /* Real imports, through the real file input and the real save button.
    The names are the shapes the FIRST version of this fix got wrong: a

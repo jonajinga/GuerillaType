@@ -111,7 +111,7 @@ Use this for warm-ups, recovery runs, or just typing for its own sake. Zen is pr
 
 ### Custom
 
-Type your own text. Drop a `.txt`, `.md`, `.epub` or `.pdf`, or paste a chapter into the textarea. Sanitized, split by chapter where headings can be found, and otherwise chunked into ~500-character segments at sentence boundaries. Up to 12 million characters per text and 60 million in total.
+Type your own text. Paste a chapter, or add a plain-text, Markdown, Word, OpenDocument, RTF, web page, EPUB or PDF file. It is split by chapter where headings can be found, and into segments of about 500 characters at the ends of sentences. Up to 12 million characters per text and 60 million in total.
 
 Use this when you want to practice on something you actually want to read.
 
@@ -241,27 +241,24 @@ Open the [challenges page](/challenges/) to see goals and your current bests.
 
 ## Your texts
 
-The [your texts page](/custom/) is where you upload, paste, or save text to type. Three input methods:
+The [your texts page](/custom/) is where you add a text to type. One box takes it in three ways:
 
-- **Drop a file:** a `.txt`, `.md`, `.epub` or `.pdf`. Drag it onto the dashed box, or press Choose a file.
-- **Paste:** copy text from anywhere, paste into the textarea, click Save.
-- **Title:** give it a name so you can find it later.
+- **Paste:** copy a text from anywhere and paste it into the box. A paste from Word or Google Docs keeps its paragraphs, and so does text copied out of a PDF viewer: its lines are joined back into paragraphs and words broken at the end of a line are joined up.
+- **Choose a file**, or drop one on the box: plain text, Markdown, Word (`.docx`), OpenDocument (`.odt`), RTF, a saved web page, EPUB or PDF. A whole book is fine, and the page says how far it has got while it reads one.
+- **Title:** taken from the file, or from the first line of a paste. Change it if you like.
 
-What happens to your text:
+Before you save, the page shows what you will type, exactly as the practice page will ask for it, by chapter or by segment, and lists everything it changed on the way and why: special spaces and tabs made into ordinary spaces, invisible characters taken out, emoji taken out (no key types them), and, in a scan, the marks a text-recognition app left behind. Under Chapters you can join a chapter to the one before it, rename one, read the whole text as one, or leave out what comes before the first chapter, such as a contents list.
 
-1. **Sanitized:** `<script>` and `<style>` blocks removed. HTML tags stripped. Entities decoded. Control characters removed.
-2. **Normalized:** line endings unified. Runs of three or more blank lines collapsed to two.
-3. **Chunked:** split into roughly 500-character segments at sentence boundaries (`.`, `!`, `?` plus optional closing quote or bracket). You'll never split mid-word.
-4. **Saved:** in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. Whole books are fine: nothing is trimmed.
+Saved texts stay in this browser. One text can hold up to 12 million characters, and all your texts together up to 60 million. Whole books are fine: nothing is trimmed. If a new text would not fit, the page asks before it deletes your oldest texts to make room.
 
 Each saved text can be typed two ways, and its card always offers both:
 
 - **Segments:** one segment per run. Press Type, or Choose segment to start somewhere else.
-- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. An EPUB brings its own chapters. In a plain file, lines such as `CHAPTER I`, `Part 2` or a `#` heading start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
+- **Chapters:** the text split at its own headings and shown six paragraphs to a page, with your place kept paragraph by paragraph, as in a [library](/library/) book. An EPUB, a Word or OpenDocument file, a web page and a Markdown file bring their own chapters. In a plain text, lines such as `CHAPTER I`, `Part 2` or `Chapter One` start a chapter. A text with no headings is read as one long chapter. When you add a text, the page says how many chapters it found.
 
 **Save as lesson** pins a text to the bottom of the [lessons page](/lessons/), so you can work through it over many days.
 
-A PDF dropped in as a file loses its running heads and page numbers; text copied out of a PDF keeps them, so take them out before you paste. A scanned PDF with no text in it cannot be read: run it through OCR first and drop in the result.
+A PDF added as a file loses its running heads and page numbers. Text copied out of a PDF loses the page numbers between its lines, but a running head stays, so take it out of the box before you save. A scanned PDF with no text in it cannot be read: run it through a text-recognition (OCR) app first and add the result.
 
 The text stays on your device unless you share a run of it. There is no upload, no sync, no telemetry. The one way the words travel is a share link you build yourself: the words ride in the part of the link after the #, which browsers never send to this site. The link carries them wherever you send it, and anyone with the link can read them, so share a text only if you would publish it.
 

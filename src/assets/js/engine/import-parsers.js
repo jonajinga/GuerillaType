@@ -8,7 +8,10 @@
    The imports are deferred via dynamic import() so the cost is
    only paid when the user actually drops a file of that type. */
 
-import { detectChapters } from "./chapter-detect.js";
+import {
+  decodeText, decodeEntities, sniffFormat, htmlToText, parseHtmlDoc, parseMarkdown, parseDocx, parseOdt, parseRtf,
+  notTextMessage, UNREADABLE,
+} from "./import-formats.js";
 
 // Served from this site (src/assets/vendor, built by scripts/vendor-libs.mjs).
 const FFLATE_CDN = "/assets/vendor/fflate-0.8.2/fflate.js";
@@ -17,7 +20,15 @@ const PDFJS_WORKER = "/assets/vendor/pdfjs-4.5.136/pdf.worker.min.mjs";
 
 let _fflate = null;
 async function fflate() {
-  if (!_fflate) _fflate = await import(/* @vite-ignore */ FFLATE_CDN);
+  if (!_fflate) {
+    /* The site's own copy. Under Node (the gates run these readers
+       there) that path means nothing, and the package is used instead. */
+    try { _fflate = await import(/* @vite-ignore */ FFLATE_CDN); }
+    catch (e) {
+      if (typeof process === "object" && process.versions && process.versions.node) _fflate = await import("fflate");
+      else throw new Error("The file reader did not load. Check your connection, reload the page and try again.");
+    }
+  }
   return _fflate;
 }
 let _pdfjs = null;
@@ -156,45 +167,86 @@ export function cleanFilenameTitle(filename) {
   return base.trim();
 }
 
-/* parseFile(file, onProgress): { title, text, chapters } — works for
-   .txt, .md, .epub, .pdf. Throws on parse failure; caller renders the
-   message.
+/* parseBytes(name, bytes, onProgress) -> { format, title, text, chapters, notes, encoding }
 
-   `text` is the whole document as one string and is exactly what it
-   always was: it is what gets sanitized and cut into ~500-character
-   segments, and scripts/check-import-extraction.mjs holds it to a
-   word-for-word round trip. Nothing below changes it.
+   Every format but PDF, from the file's bytes. Pure and free of the DOM,
+   so it runs in the import worker (workers/import-worker.js); PDF needs
+   pdf.js, which runs on the page with a worker of its own -- see
+   readPdfPages() and pdfPagesToText() below.
 
-   `chapters` is new, and is the same document divided: [{title, body}].
-   Where the format knows its own divisions -- an EPUB's spine items ARE
-   its chapters -- they are taken from the file. Otherwise they are
-   detected from the text (engine/chapter-detect.js). A format that
-   knows better than the detector but only found one section falls back
-   to detection too, because a single-file EPUB is a book in one blob
-   and its headings are still in the prose.
+   `text` is the whole document; `chapters` is the same document divided
+   [{ title, body, headInText }] when the format marks its own divisions
+   (an EPUB's spine, Word's heading styles, Markdown's #, a web page's
+   h1 or h2), else []. Detection from the text is the caller's, once the
+   text has its paragraphs back (engine/import-prep.js).
 
-   onProgress(done, total, unit) is optional and fires while a long
-   document is being walked. A 600-page PDF takes a while, and "Parsing
-   PDF…" sitting still for a minute is indistinguishable from a hang. */
+   What the file IS is read from its first bytes before its name is
+   believed: a Word file, a picture or a zip dropped on the page used to
+   be read as text and saved as its bytes. Anything that is not a text
+   this page can read throws an Error whose message says what it is and
+   what to do. */
+export async function parseBytes(name, bytes, onProgress) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
+  let format = sniffFormat(name, b);
+  let unzipped = null;
+  if (format === "zip" || format === "epub" || format === "docx" || format === "odt") {
+    const { unzipSync } = await fflate();
+    try { unzipped = unzipSync(b); } catch { throw new Error(UNREADABLE(format === "zip" ? "file" : format.toUpperCase() + " file")); }
+    if (format === "zip") {
+      if (unzipped["META-INF/container.xml"]) format = "epub";
+      else if (unzipped["word/document.xml"]) format = "docx";
+      else if (unzipped["content.xml"]) format = "odt";
+      else throw new Error(notTextMessage("zip"));
+    }
+  }
+  let r;
+  let encoding = null;
+  if (format === "epub") r = await parseEpub(unzipped, name, onProgress);
+  else if (format === "docx") r = parseDocx(unzipped, (await fflate()).strFromU8, name);
+  else if (format === "odt") r = parseOdt(unzipped, (await fflate()).strFromU8, name);
+  else if (format === "pdf") throw new Error("A PDF is read on the page, with pdf.js. Use readPdfPages().");
+  else if (format === "txt" || format === "md" || format === "html" || format === "rtf") {
+    const d = decodeText(b);
+    encoding = d.encoding;
+    if (format === "md") r = parseMarkdown(d.text, name);
+    else if (format === "html") r = parseHtmlDoc(d.text, name);
+    else if (format === "rtf") r = parseRtf(d.text, name);
+    else r = { title: "", text: d.text, chapters: [], notes: [] };
+  } else {
+    throw new Error(notTextMessage(format));
+  }
+  const notes = (r.notes || []).slice();
+  if (encoding === "windows-1252") notes.push({ id: "encoding", label: "Read as Windows-1252, the encoding older Windows programs save in", count: 0 });
+  if (!String(r.text || "").trim()) throw new Error(`This ${FORMAT_NAME[format] || "file"} has no text in it that can be read. Choose another file, or paste the text instead.`);
+  return { format, title: titleOf(r.title, name), text: r.text, chapters: r.chapters || [], notes, encoding };
+}
+
+export const FORMAT_NAME = {
+  txt: "text file", md: "Markdown file", html: "web page", rtf: "RTF file", docx: "Word document",
+  odt: "OpenDocument file", epub: "EPUB", pdf: "PDF",
+};
+
+/* Whatever the format handed back, a blank is not a title. An EPUB can
+   carry `<dc:title>   </dc:title>` and a PDF carries none at all, and a
+   caller that gets "" has to invent one -- which is how
+   pages/custom-boot.js came to hold a fourth copy of the
+   strip-the-extension rule. Answer it here instead, once. */
+function titleOf(own, filename) {
+  const t = asciify(own).replace(/\s+/g, " ").trim().slice(0, 80);
+  return t || cleanFilenameTitle(filename);
+}
+
+/* parseFile(file, onProgress): { format, title, text, chapters, notes }
+   for every format this page reads, on the page's own thread. The page
+   normally reads files in its worker (pages/custom-boot.js); this is the
+   same work for a browser that cannot start one, and for gates. */
 export async function parseFile(file, onProgress) {
-  const name = (file.name || "").toLowerCase();
-  let result;
-  if (name.endsWith(".epub")) result = await parseEpub(file, onProgress);
-  else if (name.endsWith(".pdf")) result = await parsePdf(file, onProgress);
-  else result = { title: cleanFilenameTitle(file.name), text: await file.text() };
-  const text = asciify(result.text);
-  const supplied = Array.isArray(result.chapters) ? result.chapters : [];
-  const chapters = supplied.length >= 2
-    ? supplied.map((c) => ({ title: asciify(c.title), body: asciify(c.body) }))
-    : detectChapters(text);
-  /* Whatever the format handed back, a blank is not a title. An EPUB
-     can carry `<dc:title>   </dc:title>` and a PDF carries none at
-     all, and a caller that gets "" has to invent one -- which is how
-     pages/custom-boot.js came to hold a fourth copy of the
-     strip-the-extension rule. Answer it here instead, once, so no
-     caller ever needs its own. */
-  const ownTitle = asciify(result.title).trim();
-  return { title: ownTitle || cleanFilenameTitle(file.name), text, chapters };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (sniffFormat(file.name, bytes) === "pdf") {
+    const { pages, title } = await readPdfPages(bytes, onProgress);
+    return { format: "pdf", title: titleOf(title, file.name), text: pdfPagesToText(pages), chapters: [], notes: [] };
+  }
+  return parseBytes(file.name, bytes, onProgress);
 }
 
 /* An EPUB chapter's own name. The <head><title> is the one the
@@ -238,15 +290,24 @@ function dropLeadingTitle(body, title) {
   return body;
 }
 
+/* An EPUB's manifest gives hrefs relative to the package file, and
+   percent-encoded ("Chapter%201.xhtml"); the zip's names are neither. */
+function resolveHref(dir, href) {
+  let h = href.split("#")[0];
+  try { h = decodeURIComponent(h); } catch {}
+  const parts = (dir + h).split("/");
+  const out = [];
+  for (const p of parts) { if (p === "..") out.pop(); else if (p !== ".") out.push(p); }
+  return out.join("/");
+}
+
 /* Hand the main thread back so a progress message can actually paint.
    Without this the whole parse runs in one task and the UI is frozen
    until it finishes. */
 const breathe = () => new Promise((r) => setTimeout(r, 0));
 
-async function parseEpub(file, onProgress) {
-  const buf = new Uint8Array(await file.arrayBuffer());
-  const { unzipSync, strFromU8 } = await fflate();
-  const files = unzipSync(buf);
+async function parseEpub(files, filename, onProgress) {
+  const { strFromU8 } = await fflate();
   // Locate the OPF (package) file via container.xml.
   const containerBytes = files["META-INF/container.xml"];
   if (!containerBytes) throw new Error(EPUB_UNREADABLE);
@@ -261,12 +322,12 @@ async function parseEpub(file, onProgress) {
   const titleMatch = opf.match(/<dc:title[^>]*>([^<]+)<\/dc:title>/i);
   // `(titleMatch ? ... : ...)` is not enough: a package can carry
   // `<dc:title>   </dc:title>`, which matches and trims to nothing.
-  const title = (titleMatch && titleMatch[1].trim()) || cleanFilenameTitle(file.name);
+  const title = (titleMatch && decodeEntities(titleMatch[1]).trim()) || cleanFilenameTitle(filename);
 
   // Build manifest id → { href, props }. `properties` is how EPUB 3
   // marks the navigation document, which is apparatus, not a chapter.
   const manifest = new Map();
-  const itemRe = /<item\b[^>]*\/>/g;
+  const itemRe = /<item\b[^>]*>/g;   // "<item .../>" or "<item ...></item>"
   let im;
   while ((im = itemRe.exec(opf))) {
     const tag = im[0];
@@ -274,7 +335,7 @@ async function parseEpub(file, onProgress) {
     const href = (tag.match(/\bhref="([^"]+)"/) || [])[1];
     const type = (tag.match(/\bmedia-type="([^"]+)"/) || [])[1] || "";
     const props = (tag.match(/\bproperties="([^"]*)"/) || [])[1] || "";
-    if (id && href && /xhtml|html/.test(type)) manifest.set(id, { href: opfDir + href, props });
+    if (id && href && /xhtml|html/.test(type)) manifest.set(id, { href: resolveHref(opfDir, href), props });
   }
 
   // Spine order.
@@ -288,9 +349,8 @@ async function parseEpub(file, onProgress) {
 
   /* Walk the spine once, keeping BOTH readings.
 
-     `chunks` is what it always was and is joined into the text the
-     segments are cut from -- every spine item, in order, nothing
-     dropped. `chapters` is the same walk with the file's own divisions
+     `chunks` is joined into the text the segments are cut from: every
+     spine item, in order, but the cover and contents pages. `chapters` is the same walk with the file's own divisions
      kept: one entry per spine item, titled from its <head><title> or
      its first heading, with the navigation document and the short
      cover/contents files left out.
@@ -301,17 +361,26 @@ async function parseEpub(file, onProgress) {
      away until now: by the time anything looked, they were gone. */
   const chunks = [];
   const chapters = [];
+  const leftOut = [];
   for (let i = 0; i < spine.length; i++) {
     const bytes = files[spine[i].href];
     if (bytes) {
       const html = strFromU8(bytes);
       const body = htmlToText(html);
-      chunks.push(body);
-      if (!isApparatusItem(spine[i], body)) {
+      /* The cover, the contents page and the navigation document are
+         left out of the text as well as the chapter list. They used to
+         stay in the text, so the first segment of every EPUB was its
+         own table of contents. The preview names what was left out. */
+      if (isApparatusItem(spine[i], body)) {
+        if (body.trim()) leftOut.push(epubItemTitle(html) || "a short page");
+      } else {
+        chunks.push(body);
         const t = epubItemTitle(html);
+        const kept = dropLeadingTitle(body, t);
         chapters.push({
           title: t || `Section ${chapters.length + 1}`,
-          body: dropLeadingTitle(body, t),
+          body: kept,
+          headInText: kept !== body,
         });
       }
     }
@@ -322,7 +391,10 @@ async function parseEpub(file, onProgress) {
   }
   const text = chunks.filter(Boolean).join("\n\n");
   if (!text.trim()) throw new Error("This EPUB has no text in it that can be read. If it holds only pictures, there is nothing to type.");
-  return { title, text, chapters };
+  const notes = leftOut.length
+    ? [{ id: "epub-apparatus", label: `Left out: ${leftOut.slice(0, 3).join(", ")}${leftOut.length > 3 ? " and more" : ""} (the book's cover and contents pages)`, count: leftOut.length }]
+    : [];
+  return { title, text, chapters: chapters.length >= 2 ? chapters : [], notes };
 }
 
 /* Join a page's text items into a line of text.
@@ -661,20 +733,108 @@ export function stripRunningLines(pages) {
   });
 }
 
-async function parsePdf(file, onProgress) {
-  const buf = new Uint8Array(await file.arrayBuffer());
+/* One page of pdf.js text items as lines, each with where it starts.
+
+   joinTextItems() above decides the spacing inside a line; this decides
+   where lines begin and end, using the same rule (a drop of more than
+   half the font size is a new line), and keeps each line's left edge
+   and baseline, which are what tell a paragraph's first line from the
+   rest: it is indented, or there is more space above it. */
+export function pageLines(items) {
+  const lines = [];
+  let cur = null;
+  for (const raw of items || []) {
+    const it = raw || {};
+    const s = typeof it.str === "string" ? it.str : "";
+    const tr = it.transform || [];
+    const x = typeof tr[4] === "number" ? tr[4] : 0;
+    const y = typeof tr[5] === "number" ? tr[5] : 0;
+    const em = Math.abs(tr[3] || tr[0] || 0) || Math.abs(it.height || 0) || 10;
+    if (s && (!cur || Math.abs(y - cur.y) > em * 0.5)) {
+      cur = { items: [], x, y, em };
+      lines.push(cur);
+    }
+    if (cur) cur.items.push(it);
+    if (it.hasEOL) cur = null;
+  }
+  return lines
+    .map((l) => ({ text: joinTextItems(l.items).replace(/\s*\n\s*/g, " ").trim(), x: l.x, y: l.y, em: l.em }))
+    .filter((l) => l.text);
+}
+
+const median = (a) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+
+/* Which lines open a paragraph, from the geometry of every page.
+
+   Two signals, either enough: the line is indented from the page's
+   usual left edge (by more than about a letter, and less than eight,
+   which would be a centred heading -- that opens one too), or the space
+   above it is half as large again as the page's usual line spacing.
+   Indents count only when the document uses them -- some lines but
+   not most -- or a book set ragged-left would be all first lines.
+
+   A page's first line is never opened by the space above it, which is
+   the page margin: a paragraph that runs over a page continues, where
+   it used to be cut in two at every page break. */
+export function markParagraphStarts(pages) {
+  const flags = pages.map((lines) => {
+    if (!lines.length) return [];
+    const counts = new Map();
+    for (const l of lines) { const k = Math.round(l.x); counts.set(k, (counts.get(k) || 0) + 1); }
+    let margin = Infinity, best = 0;
+    for (const [k, n] of counts) if (n > best || (n === best && k < margin)) { margin = k; best = n; }
+    const em = median(lines.map((l) => l.em)) || 10;
+    const pitch = median(lines.slice(1).map((l, i) => Math.abs(lines[i].y - l.y)).filter((g) => g > 0)) || em * 1.2;
+    return lines.map((l, i) => ({
+      indent: l.x > margin + em * 0.8,
+      centred: l.x > margin + em * 8,
+      gap: i > 0 && Math.abs(lines[i - 1].y - l.y) > pitch * 1.45,
+    }));
+  });
+  const all = flags.flat();
+  const share = all.length ? all.filter((f) => f.indent && !f.centred).length / all.length : 0;
+  const useIndent = share >= 0.02 && share <= 0.45;
+  return pages.map((lines, p) => lines.map((l, i) => ({
+    text: l.text,
+    start: (useIndent && flags[p][i].indent) || flags[p][i].centred || flags[p][i].gap,
+  })));
+}
+
+/* A PDF's pages, read with pdf.js on the page (pdf.js parses in a
+   worker of its own; what is left here is joining each page's
+   fragments, which is quick). Returns { pages, title }: each page is
+   [{ text, start }], start meaning the line opens a paragraph.
+
+   The work after this -- running heads, paragraphs, broken words --
+   is pdfPagesToText(), which needs no pdf.js and runs in the import
+   worker. */
+export async function readPdfPages(bytes, onProgress) {
+  const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let lib;
   try {
     lib = await pdfjs();
   } catch (e) {
     throw new Error("The PDF reader did not load. Check your connection and try again.");
   }
-  const doc = await lib.getDocument({ data: buf }).promise;
-  const pages = [];
+  let doc;
+  try {
+    doc = await lib.getDocument({ data: buf }).promise;
+  } catch (e) {
+    if (e && e.name === "PasswordException") throw new Error("This PDF is locked with a password. Open it, save a copy without the password, then add that.");
+    throw new Error(UNREADABLE("PDF"));
+  }
+  let title = "";
+  try {
+    const meta = await doc.getMetadata();
+    title = String((meta && meta.info && meta.info.Title) || "").trim();
+    // Many PDFs carry the program's placeholder, or the source file's name.
+    if (/^(untitled|microsoft word - .*|.*\.(docx?|pdf|txt|indd|tex))$/i.test(title)) title = "";
+  } catch {}
+  const raw = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const p = await doc.getPage(i);
     const tc = await p.getTextContent();
-    pages.push(joinTextItems(tc.items));
+    raw.push(pageLines(tc.items));
     // Release the page's operator list and font data. Holding all 600
     // pages of a large PDF resident is how the tab runs out of memory
     // partway through and the import comes back short.
@@ -684,54 +844,47 @@ async function parsePdf(file, onProgress) {
       await breathe();
     }
   }
-  /* De-hyphenate soft line breaks. A PDF text layer wraps by
-     typesetting the page, so a hyphen at the end of a line is almost
-     always a word broken in two -- "short-\nened" -- not a compound.
-     Rejoin those. The test is lowercase-to-lowercase -- \p{Ll}, not
-     [a-z], because [a-z] does not contain e-acute: French "pre-\ncis"
-     and German "Pru-\nfer" were left with a stray hyphen in the middle
-     of the word while the English case beside them was rejoined
-     correctly. Found in a real French scan. It leaves
-     "Anglo-\nSaxon" and "post-\nOffice" alone; anything this misses is
-     closed up by normalizeTypeable() with the hyphen KEPT, so the word
-     never gains a space either way -- it just keeps a hyphen that the
-     typesetter meant as a line break. The break may be an ASCII
-     hyphen, the Unicode hyphen U+2010 (Chromium's printed PDFs and many
-     typesetters use it) or a soft hyphen U+00AD; all three are rejoined. */
-  const text = stripRunningLines(pages).join("\n\n").replace(/\s+\n/g, "\n")
-    .replace(/(\p{Ll})[-\u2010\u00AD]\n(\p{Ll})/gu, "$1$2")
-    .trim();
-  if (!text) {
+  if (typeof doc.destroy === "function") doc.destroy();
+  if (!raw.some((p) => p.length)) {
     throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");
   }
-  return { title: cleanFilenameTitle(file.name), text };
+  return { pages: markParagraphStarts(raw), title };
 }
 
-function htmlToText(html) {
-  let s = String(html || "");
-  s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
-  s = s.replace(/<style[\s\S]*?<\/style>/gi, "");
-  /* An EPUB chapter is an XHTML document: it opens with an XML prolog
-     and a DOCTYPE, and its <head> carries a <title> that is the chapter
-     name rather than prose. Stripping tags alone leaves the prolog
-     (which starts "<?", so the tag pattern below never matched it) and
-     the title TEXT, both of which landed in the text the user was asked
-     to type -- every chapter began with `<?xml version="1.0" ...?>`. */
-  s = s.replace(/<\?[\s\S]*?\?>/g, "");
-  s = s.replace(/<!DOCTYPE[^>]*>/gi, "");
-  s = s.replace(/<!--[\s\S]*?-->/g, "");
-  s = s.replace(/<head\b[\s\S]*?<\/head>/gi, "");
-  // Treat block tags as paragraph breaks.
-  s = s.replace(/<\/?(p|div|section|article|h[1-6]|li|blockquote|br)\b[^>]*>/gi, "\n");
-  s = s.replace(/<\/?[a-z][^>]*>/gi, "");
-  // Decode entities — limited but covers the common cases.
-  s = s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
-       .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-       .replace(/&mdash;/g, "—").replace(/&ndash;/g, "–")
-       .replace(/&ldquo;/g, "“").replace(/&rdquo;/g, "”")
-       .replace(/&lsquo;/g, "‘").replace(/&rsquo;/g, "’")
-       .replace(/&hellip;/g, "…");
-  // Collapse blank-line runs.
-  s = s.replace(/\r\n?/g, "\n").replace(/[\t ]+/g, " ").replace(/\n{3,}/g, "\n\n");
-  return s.trim();
+/* A PDF's pages to one text.
+
+   Pages given as plain strings (one line per line) are the old shape,
+   kept for scripts/check-running-heads.mjs, which records real pages
+   that way: running heads stripped, pages joined, words broken across a
+   line closed up -- exactly as before.
+
+   Pages given as [{ text, start }] (readPdfPages) are joined so that a
+   line opening a paragraph follows a blank line and every other line
+   follows a single line break; a page break is not a paragraph break.
+   engine/reflow.js then joins the wrapped lines and the broken words,
+   with the test that keeps "twenty-five" whole. */
+export function pdfPagesToText(pages) {
+  if (pages.every((p) => typeof p === "string")) {
+    return stripRunningLines(pages).join("\n\n").replace(/\s+\n/g, "\n")
+      .replace(/(\p{Ll})[-\u2010\u00AD]\n(\p{Ll})/gu, "$1$2")
+      .trim();
+  }
+  const kept = stripRunningLines(pages.map((lines) => lines.map((l) => l.text).join("\n")));
+  let out = "";
+  pages.forEach((lines, p) => {
+    // stripRunningLines only ever removes whole lines, in order, so the
+    // lines it kept are matched back to their flags by walking both.
+    const left = kept[p].split("\n");
+    let k = 0;
+    for (const l of lines) {
+      if (k < left.length && left[k] === l.text) {
+        out += (out ? (l.start ? "\n\n" : "\n") : "") + l.text;
+        k++;
+      }
+    }
+  });
+  if (!out.trim()) {
+    throw new Error("This PDF holds pictures of pages, not text, so there is nothing to type. Turn it into text with a text-recognition (OCR) app, then add the .txt here.");
+  }
+  return out.replace(/[ \t]+\n/g, "\n").trim();
 }
