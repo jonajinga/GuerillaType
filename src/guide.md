@@ -323,6 +323,14 @@ The [short stories](/stories/) are {{ stories.length }} public-domain stories, e
 
 Each story's page says where it first appeared and which edition its text is typed from, with a link. Stories are typed as their authors wrote them.
 
+## Songs
+
+The [songs](/songs/) are {{ songs.length | num }} songs to read and type, every one published in 1930 or earlier: ballads, folk songs, sea songs and shanties, popular songs from Robert Burns to the Elizabethan song-books, Gilbert and Sullivan, and patriotic songs. Search them by title, writer, first line or their words, or keep one kind, time, country, writer or length.
+
+- A song has no page of its own. Its title opens it in the reader, and **Type** types it on the practice page, a page at a time, verse by verse. Your place is kept to the character, as in a book, and a song you typed or read to its end is marked on the list.
+- What you type is the song's words as a dated printing gives them. Verse numbers, the word "Chorus" and directions to the singer are left out, and a chorus is typed as often as the printing gives its words. The [license page](/license/#songs) names the collections.
+- A run of a song is its own mode, Song, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
+
 ## Wikipedia
 
 The [Wikipedia](/wikipedia/) page reads and types articles from English Wikipedia. Search for one (press Enter or Search), open today's featured article, or press **Random article** for one of Wikipedia's vital articles, the topics its editors count most important. The articles you open are listed under **Recent articles**, newest first, with **Delete** beside each.
@@ -484,7 +492,7 @@ The pool the engine pulls from in **time**, **words**, and **adaptive** modes. E
 
 Quote, your-text, lesson, drill, and challenge modes ignore this setting: they use their own source.
 
-Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, and games. The books, short stories, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
+Every word list leaves out swearing, slurs and words you would not want on a classroom screen, in every language, and so do the lessons, drills, and games. The books, short stories, songs, quotes, poems, idioms, and parables are typed as their authors wrote them, and so are your own texts. The [word lists page](/wordlists/) shows every list and every word in it.
 
 **Allow forward typing past errors** (under More settings, beside Stop on error): when off, you must correct mistakes before advancing.
 
@@ -699,7 +707,7 @@ Your profiles are kept in this browser's storage, so clearing your browser data 
 
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
+The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, songs, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page, and so does `/` whenever no test or game is going. On a computer, Search is also in the header, at the right beside the light and dark switch, Settings, and You. On a phone it is in the Menu at the bottom of the screen, and on the typing test it is in More. A page, a quote, a book, or a poem opens its own page, where you can read it and type it; a song opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
 
 Search is also a command line. Type a setting's name or one of its values, and the result says what Enter will do: "dark" offers **Theme: Dark**, "dvorak" offers **Keyboard layout: Dvorak**, "blind" offers **Turn on blind mode**, "60" starts a 60-second test and "words 50" a 50-word test. Enter makes the change at once, as Settings would, and a note at the foot of the page says what changed, with **Undo**; "undo" in Search does the same. Type a setting's name alone, such as "theme" or "keyboard layout", to list its choices, or "open" and its name to go to it in Settings. On the typing test it also restarts or repeats the test and opens Test rules and Modifiers. During a run, Search pauses nothing, and a setting you change there waits until the run ends.
 

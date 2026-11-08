@@ -6,7 +6,7 @@ export const MODE_NAMES = {
   time: "Time", words: "Words", quote: "Quote", zen: "Zen", adaptive: "Adaptive",
   lesson: "Lesson", drill: "Drill", challenge: "Challenge", book: "Book", custom: "Your text",
   idiom: "Idiom", poem: "Poem", parable: "Parable", tape: "Tape", "tape-zen": "Tape zen",
-  wikipedia: "Wikipedia",
+  wikipedia: "Wikipedia", song: "Song",
 };
 
 /* A mode this map does not know yet is shown with a capital letter

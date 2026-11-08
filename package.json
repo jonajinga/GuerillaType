@@ -45,6 +45,7 @@
     "poetry": "node scripts/check-poetry.mjs",
     "quotes": "node scripts/check-quotes.mjs",
     "parables": "node scripts/check-parables.mjs",
+    "songs": "node scripts/check-songs.mjs",
     "short-stories": "node scripts/check-short-stories.mjs",
     "caret-proportional": "node scripts/check-caret-proportional.mjs",
     "import-whitespace": "node scripts/check-import-whitespace.mjs",

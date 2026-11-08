@@ -103,5 +103,16 @@ export const customBookId = (slug) => String(slug || "").slice(CUSTOM_BOOK_PREFI
 export const WIKI_BOOK_PREFIX = "wiki:";
 export const isWikiBookSlug = (slug) =>
   typeof slug === "string" && /^wiki:[a-z]{2,3}:[1-9]\d{0,11}$/.test(slug);
-/* Not a library book: a text of your own, or a Wikipedia article. */
-export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug);
+/* A song (the owner's decisions of 8 November 2026): ?book=song:<id>,
+   typed as a book whose one chapter (or few parts) holds its verses, its
+   typed marks under that slug in bookProgress. It has no page of its own:
+   the reader (/read/?song=<id>) and the practice page open it by its
+   address, and its words come from the songs' files (songs/data.js). Like
+   a Wikipedia article it is not the library of books: it earns no library
+   badge, and its runs are their own mode ("song"). */
+export const SONG_BOOK_PREFIX = "song:";
+export const SONG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const isSongBookSlug = (slug) =>
+  typeof slug === "string" && slug.startsWith(SONG_BOOK_PREFIX) && slug.length <= 85 && SONG_ID.test(slug.slice(SONG_BOOK_PREFIX.length));
+/* Not a library book: a text of your own, a Wikipedia article or a song. */
+export const isOutsideLibrarySlug = (slug) => isCustomBookSlug(slug) || isWikiBookSlug(slug) || isSongBookSlug(slug);

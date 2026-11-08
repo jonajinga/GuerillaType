@@ -140,6 +140,13 @@ for (const f of storyFiles) {
   if (want(out, mtime(join(storyDir, f)))) jobs.push({ t: "content", src: `bk:${slug}`, out });
 }
 
+/* songs: one card for them all, at /og/songs.png (notes/songs.md: no
+   song has a page of its own, so none has a card of its own). It shows
+   the first page of one well-known song, drawn as a song's card. */
+const SONG_CARD = "auld-lang-syne";
+counts.songs = 1;
+if (want("og/songs.png", mtime(join(DATA, "songs")))) jobs.push({ t: "content", src: `sg:${SONG_CARD}:0:0`, out: "og/songs.png" });
+
 /* lessons / challenges / drills live in src/_data as ESM */
 for (const [name, prefix, dir] of [["lessons", "ls", "lesson"], ["challenges", "ch", "challenge"], ["drills", "dr", "drill"]]) {
   const mod = await import(new URL(`../src/_data/${name}.js`, import.meta.url).href);

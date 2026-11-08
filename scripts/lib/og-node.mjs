@@ -80,6 +80,8 @@ export async function loadData(name) {
        at /data/books/<slug>.json like any book (eleventy.config.js). */
     try { value = JSON.parse(await readFile(join(DATA_DIR, "books", `${slug}.json`), "utf8")); }
     catch { value = JSON.parse(await readFile(join(DATA_DIR, "stories", `${slug}.json`), "utf8")); }
+  } else if (/^songs\/\d{1,2}$/.test(name)) {
+    value = JSON.parse(await readFile(join(DATA_DIR, `${name}.json`), "utf8"));
   } else if (name === "lessons" || name === "challenges" || name === "drills") {
     const mod = await import(new URL(`../../src/_data/${name}.js`, import.meta.url).href);
     value = typeof mod.default === "function" ? await mod.default() : mod.default;

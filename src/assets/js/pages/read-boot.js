@@ -50,7 +50,7 @@ async function json(url) {
 /* The address follows the reader's place and view. */
 function follow({ ch, para, view }) {
   const u = new URL(location.href);
-  if (u.searchParams.has("book") || u.searchParams.has("wiki")) u.searchParams.set("ch", String(ch || 0));
+  if (u.searchParams.has("book") || u.searchParams.has("wiki") || u.searchParams.has("song")) u.searchParams.set("ch", String(ch || 0));
   u.searchParams.set("p", String(para || 0));
   if (view === "paragraph") u.searchParams.set("view", "paragraph"); else u.searchParams.delete("view");
   try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
@@ -315,6 +315,62 @@ async function openWiki(lang, id) {
   }
 }
 
+/* ── A song (notes/songs.md) ──
+   It has no page of its own: its words come from the songs' files
+   (songs/data.js), and it is read as a book of one chapter, or of a few
+   parts for a long ballad. Its source is not shown where it is read (the
+   owner's rule: no credit where people read or type); the results card's
+   Details names it after a run, and /license/ lists every collection. */
+async function openSong(id) {
+  const backA = document.getElementById("reader-back");
+  if (backA) backA.href = "/songs/";
+  if (backLabel) backLabel.textContent = "Back to songs";
+  say("Loading the song.");
+  const m = await import("../songs/data.js");
+  let s;
+  try { s = await m.loadSong(id); } catch {
+    say(`This song did not load. Check your connection and reload the page, or choose another from the <a href="/songs/">songs</a>.`);
+    return;
+  }
+  if (!s) {
+    say(`There is no song at this address. Choose one from the <a href="/songs/">songs</a>.`);
+    return;
+  }
+  document.title = `${s.title} (reader) | ${SITE}`;
+  const slug = `song:${id}`;
+  const chapters = s.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs }));
+  const sig = bookStructureSig(chapters);
+  const ch = whole(q.get("ch"));
+  const para = whole(q.get("p"));
+  mountReader(host, {
+    kind: "song",
+    id,
+    heading: 1,
+    book: {
+      slug,
+      title: s.title,
+      author: m.songByline(s),
+      unit: "part",
+      single: chapters.length === 1,
+      chapters: chapters.map((c) => ({ title: chapters.length > 1 ? c.title : "", n: c.paragraphs.length })),
+      sig,
+      load: async (n) => (chapters[n] ? chapters[n].paragraphs.map((p) => p.text) : []),
+    },
+    findHighlight: HL,
+    open: ch != null || para != null ? { ch: Math.min(ch || 0, chapters.length - 1), para } : null,
+    view: VIEW,
+    typing: true,
+    hrefFor: (spec) => practiceHref("book", slug, spec.at, { ch: spec.ch, page: spec.page }),
+    onChapter: (n) => {
+      const u = new URL(location.href);
+      u.searchParams.set("ch", String(n));
+      try { history.replaceState(history.state, "", u.pathname + u.search); } catch {}
+    },
+    onPlace: follow,
+  });
+  soundButton();
+}
+
 /* The person's own average speed, over their last twenty runs (three
    at least), or null: a time is left out rather than guessed. */
 function averageWpm() {
@@ -334,7 +390,9 @@ function duration(min) {
 const slug = q.get("book");
 const want = Object.keys(KIND_INFO).map((k) => [k, q.get(k)]).find(([, v]) => v);
 const wiki = WIKI.exec(q.get("wiki") || "");
+const song = q.get("song");
 if (wiki) openWiki(wiki[1], Number(wiki[2]));
+else if (song && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(song) && song.length <= 80) openSong(song);
 else if (slug && SLUG.test(slug)) openBook(slug);
 else if (want && ID.test(want[1])) openItem(want[0], want[1]);
-else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);
+else say(`This address names no text to read. Choose one in the <a href="/library/">library</a>, <a href="/quotes/">quotes</a>, <a href="/poetry/">poetry</a>, <a href="/songs/">songs</a>, <a href="/idioms/">idioms</a> or <a href="/parables/">parables</a>.`);

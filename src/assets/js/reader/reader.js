@@ -69,7 +69,7 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article" };
+const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song" };
 
 /* The one-key shortcuts (J, K, Z) can be turned off in Settings
    (WCAG 2.1.4), as ? and / can (shortcuts.js). */
@@ -109,7 +109,10 @@ function singleKeyOff() {
                        there when it is newer than the place read; a
                        book's typed paragraphs are marked
      book.unit         what a chapter is called: "chapter", or "page" for
-                       a Wikipedia article, whose pages are its sections */
+                       a Wikipedia article, whose pages are its sections,
+                       or "part" for a long song
+     book.single       a text in one chapter (a song): no chapter list,
+                       heading or pager */
 export function mountReader(host, opts) {
   const o = opts || {};
   const isBook = !!o.book;
@@ -186,7 +189,8 @@ export function mountReader(host, opts) {
   const tools = document.createElement("div");
   tools.className = "reader__tools";
   let picker = null;
-  if (isBook) {
+  const several = isBook && !o.book.single;
+  if (several) {
     const wrap = document.createElement("label");
     wrap.className = "reader__chapter-pick";
     wrap.innerHTML = `<span class="visually-hidden">${Chap}</span><select id="reader-chapter-${uid}" class="reader__select">${o.book.chapters.map((c, i) => `<option value="${i}">${i + 1}${c.title ? ". " + esc(c.title) : ""}${typing && chapterTyped(i) ? ", typed" : ""}</option>`).join("")}</select>`;
@@ -263,7 +267,7 @@ export function mountReader(host, opts) {
 
   const chapterHead = document.createElement("h2");
   chapterHead.className = "reader__chapter";
-  if (isBook) article.appendChild(chapterHead);
+  if (several) article.appendChild(chapterHead);
 
   /* One paragraph alone: above it only a thin line, how far through the
      chapter (or the text) this paragraph is, between Previous and Next,
@@ -314,7 +318,7 @@ export function mountReader(host, opts) {
   doneNote.setAttribute("role", "status");
   end.appendChild(doneNote);
   let pager = null;
-  if (isBook) {
+  if (several) {
     pager = document.createElement("nav");
     pager.className = "reader__pager";
     pager.setAttribute("aria-label", `${Chap}s`);

@@ -32,7 +32,7 @@ import { buildFragment, prefsMask } from "./codec.js";
    the file, not a copy of it: a mode id added in one place cannot go
    missing in the other. */
 import { MODES, LANGS, LAYOUTS } from "../og/labels.js";
-import { isCustomBookSlug, isWikiBookSlug } from "../engine/book-structure.js";
+import { isCustomBookSlug, isWikiBookSlug, isSongBookSlug } from "../engine/book-structure.js";
 /* Which runs may have a short link: one rule, shared with the Pages
    Function that keeps them (functions/s/index.js). */
 import { splitRunLink } from "../og/short-run.js";
@@ -114,6 +114,16 @@ export function srcFor(ctx) {
     return `wk:${lang}-${id}-${rev}:${ch}:${state.bookPage}`;
   }
 
+  /* A song: its id with the chapter and page, never its words
+     (lib/og/resolve.js, "sg"). A run that did not start at the top of
+     its page keeps its words in the fragment instead. */
+  if (isSongBookSlug(state.bookSlug)) {
+    const id = String(state.bookSlug).slice(5);
+    if (state.bookPage == null || state._resumeFrom || !okId(id)) return null;
+    const ch = state.bookCh != null ? state.bookCh : 0;
+    return `sg:${id}:${ch}:${state.bookPage}`;
+  }
+
   if (state.bookSlug) {
     const slug = String(state.bookSlug);
     if (!okId(slug)) return null;
@@ -142,6 +152,7 @@ export function modeFor(ctx) {
   const { result = {}, state = {} } = ctx || {};
   if (isCustomBookSlug(state.bookSlug)) return "custom";
   if (isWikiBookSlug(state.bookSlug)) return "wikipedia";
+  if (isSongBookSlug(state.bookSlug)) return "song";
   const cm = state._customMeta || {};
   const candidates = [cm.kind, state.mode, result.mode];
   for (const m of candidates) {
@@ -220,6 +231,7 @@ export function shareText(ctx) {
     : state.mode === "words" ? `${state.words || 25}-word test`
     : state.lessonId != null ? `lesson ${state.lessonId}`
     : isWikiBookSlug(state.bookSlug) ? "Wikipedia article"
+    : isSongBookSlug(state.bookSlug) ? "song"
     : state.bookSlug ? "book page"
     : mode ? MODES[mode].toLowerCase()
     : "test";
