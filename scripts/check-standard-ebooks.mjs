@@ -101,7 +101,11 @@ for (const s of slugs) {
   if (!b) continue;
   const c = b.source && b.source.check;
   if (!c) { noCheck.push(s); continue; }
-  if (wordHash(b) !== c.hash || bookWords(b).length !== c.bookWords) badHash.push(s);
+  /* Each book's words read once, for the count and the hash: reading
+     155 million words twice took this gate past the release check's
+     15 minutes on a busy machine. */
+  const words = bookWords(b);
+  if (wordHash(b, words) !== c.hash || words.length !== c.bookWords) badHash.push(s);
   const limit = Math.max(3, Math.round(c.sourceWords * 0.0005));
   if (c.missingWords > limit || c.extraWords > limit) overLimit.push(`${s} (${c.missingWords} missing, ${c.extraWords} extra)`);
 }

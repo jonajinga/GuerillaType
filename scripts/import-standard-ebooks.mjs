@@ -702,8 +702,8 @@ export function auditBook(dir, book, { only } = {}) {
 
 /* A fingerprint of the book's words, so a gate can tell the words are
    still the ones that were checked against the source. */
-export function wordHash(book) {
-  return crypto.createHash("sha256").update(bookWords(book).join(" ")).digest("hex").slice(0, 16);
+export function wordHash(book, words = bookWords(book)) {
+  return crypto.createHash("sha256").update(words.join(" ")).digest("hex").slice(0, 16);
 }
 
 /* Import, check and stamp one book. The audit goes into the book's source
