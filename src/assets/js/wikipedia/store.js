@@ -38,6 +38,19 @@ export function parseWikiSlug(slug) {
 }
 export const parseArticleKey = (k) => parseWikiSlug(WIKI_PREFIX + String(k || ""));
 
+/* An article's title as Wikipedia's addresses spell it ("Fox_terrier").
+   Copies kept on this device before 8 November 2026 had it overwritten
+   with their storage label, "en:1286721688", which Wikipedia reads as a
+   language prefix and a page that does not exist; links built from it
+   led there. No title can look like that (a language code before a colon
+   is reserved), so such a key is replaced by the title's own spelling. */
+const STORAGE_LABEL = /^[a-z]{2,3}:\d+$/;
+export function titleKey(key, title) {
+  const k = String(key || "");
+  if (k && !STORAGE_LABEL.test(k)) return k;
+  return String(title || "").trim().replace(/ /g, "_");
+}
+
 /* The articles opened, newest first: [{ lang, id, title, key, rev, at }]. */
 export function recentArticles(profile) {
   const map = obj((profile || getActive() || {}).wikipedia);
@@ -45,7 +58,7 @@ export function recentArticles(profile) {
   for (const [k, r] of Object.entries(map)) {
     const a = parseArticleKey(k);
     if (!a || !r || typeof r.at !== "string") continue;
-    out.push({ ...a, title: String(r.title || ""), key: String(r.key || ""), rev: Number(r.rev) || null, at: r.at });
+    out.push({ ...a, title: String(r.title || ""), key: titleKey(r.key, r.title), rev: Number(r.rev) || null, at: r.at });
   }
   return out.sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
 }
@@ -59,7 +72,7 @@ export function noteOpened({ lang, id, title, key, rev }) {
   if (!lang || !id || !rev) return;
   updateActive((p) => {
     const map = { ...obj(p.wikipedia) };
-    map[articleKey(lang, id)] = { at: new Date().toISOString(), title: String(title || "").slice(0, 200), key: String(key || "").slice(0, 300), rev: Number(rev) };
+    map[articleKey(lang, id)] = { at: new Date().toISOString(), title: String(title || "").slice(0, 200), key: titleKey(key, title).slice(0, 300), rev: Number(rev) };
     const keys = Object.keys(map).sort((a, b) => (String(map[b].at) > String(map[a].at) ? 1 : -1));
     for (const k of keys.slice(RECENT_KEPT)) delete map[k];
     p.wikipedia = map;
@@ -130,11 +143,18 @@ function tx(mode, fn) {
 export function getCopy(lang, rev) {
   return tx("readonly", (s) => {
     const req = s.get(`${lang}:${rev}`);
-    return () => req.result || null;
+    return () => fromStored(req.result);
   }).catch(() => null);
 }
+/* The store's keyPath is "key", so the record's key is its storage
+   label; the article's own title key is kept beside it as titleKey. */
 export function putCopy(article) {
-  return tx("readwrite", (s) => { s.put({ ...article, key: `${article.lang}:${article.rev}`, savedAt: new Date().toISOString() }); return true; });
+  return tx("readwrite", (s) => { s.put({ ...article, titleKey: titleKey(article.key, article.title), key: `${article.lang}:${article.rev}`, savedAt: new Date().toISOString() }); return true; });
+}
+function fromStored(r) {
+  if (!r) return null;
+  const { titleKey: tk, ...rest } = r;
+  return { ...rest, key: titleKey(tk, r.title) };
 }
 export function deleteCopy(lang, rev) {
   return tx("readwrite", (s) => { s.delete(`${lang}:${rev}`); return true; });
