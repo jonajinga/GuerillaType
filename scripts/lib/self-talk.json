@@ -62,6 +62,30 @@
    "printing": "New York: Thomas Y. Crowell, 1899"
   },
   {
+   "id": "marden-va",
+   "writer": "Orison Swett Marden",
+   "work": "The Victorious Attitude",
+   "year": 1916,
+   "ebook": 41901,
+   "printing": "New York: Thomas Y. Crowell, 1916"
+  },
+  {
+   "id": "marden-pf",
+   "writer": "Orison Swett Marden",
+   "work": "Pushing to the Front",
+   "year": 1894,
+   "ebook": 21291,
+   "printing": "Revised edition, Petersburg, New York: The Success Company, 1911"
+  },
+  {
+   "id": "marden-iw",
+   "writer": "Orison Swett Marden",
+   "work": "An Iron Will",
+   "year": 1901,
+   "ebook": 13160,
+   "printing": "New York: Thomas Y. Crowell, 1901"
+  },
+  {
    "id": "coue",
    "writer": "Émile Coué",
    "work": "Self Mastery Through Conscious Autosuggestion",
@@ -555,6 +579,146 @@
    "text": "To her who gives and takes back all, to nature, the man who is instructed and modest says, Give what thou wilt; take back what thou wilt."
   },
   {
+   "id": "marcus-46",
+   "source": "marcus",
+   "chapter": "Book XII",
+   "theme": "persistence",
+   "text": "Practise thyself even in the things which thou despairest of accomplishing."
+  },
+  {
+   "id": "marcus-47",
+   "source": "marcus",
+   "chapter": "Book V",
+   "theme": "calm",
+   "text": "How easy it is to repel and to wipe away every impression which is troublesome or unsuitable, and immediately to be in all tranquillity."
+  },
+  {
+   "id": "marcus-48",
+   "source": "marcus",
+   "chapter": "Book VI",
+   "theme": "courage",
+   "text": "If a thing is difficult to be accomplished by thyself, do not think that it is impossible for man: but if anything is possible for man and conformable to his nature, think that this can be attained by thyself too."
+  },
+  {
+   "id": "marcus-49",
+   "source": "marcus",
+   "chapter": "Book VI",
+   "theme": "kindness",
+   "text": "Accustom thyself to attend carefully to what is said by another, and as much as it is possible, be in the speaker's mind."
+  },
+  {
+   "id": "marcus-50",
+   "source": "marcus",
+   "chapter": "Book VII",
+   "theme": "growth",
+   "text": "To recover thy life is in thy power."
+  },
+  {
+   "id": "marcus-51",
+   "source": "marcus",
+   "chapter": "Book VII",
+   "theme": "calm",
+   "text": "Always bear this in mind; and another thing too, that very little indeed is necessary for living a happy life."
+  },
+  {
+   "id": "marcus-52",
+   "source": "marcus",
+   "chapter": "Book VIII",
+   "theme": "calm",
+   "text": "In the next place remember that neither the future nor the past pains thee, but only the present."
+  },
+  {
+   "id": "marcus-53",
+   "source": "marcus",
+   "chapter": "Book IX",
+   "theme": "calm",
+   "text": "To-day I have got out of all trouble, or rather I have cast out all trouble, for it was not outside, but within and in my opinions."
+  },
+  {
+   "id": "marcus-54",
+   "source": "marcus",
+   "chapter": "Book X",
+   "theme": "calm",
+   "text": "What need is there of suspicious fear, since it is in thy power to inquire what ought to be done?"
+  },
+  {
+   "id": "marcus-55",
+   "source": "marcus",
+   "chapter": "Book VI",
+   "theme": "growth",
+   "text": "If any man is able to convince me and show me that I do not think or act right, I will gladly change; for I seek the truth, by which no man was ever injured."
+  },
+  {
+   "id": "marcus-56",
+   "source": "marcus",
+   "chapter": "Book VI",
+   "theme": "kindness",
+   "text": "One thing here is worth a great deal, to pass thy life in truth and justice, with a benevolent disposition even to liars and unjust men."
+  },
+  {
+   "id": "marcus-57",
+   "source": "marcus",
+   "chapter": "Book VII",
+   "theme": "calm",
+   "text": "The rational principle which rules has this nature, that it is content with itself when it does what is just, and so secures tranquillity."
+  },
+  {
+   "id": "marcus-58",
+   "source": "marcus",
+   "chapter": "Book VII",
+   "theme": "growth",
+   "text": "Adorn thyself with simplicity and modesty, and with indifference towards the things which lie between virtue and vice."
+  },
+  {
+   "id": "marcus-59",
+   "source": "marcus",
+   "chapter": "Book VIII",
+   "theme": "focus",
+   "text": "Attend to the matter which is before thee, whether it is an opinion or an act or a word."
+  },
+  {
+   "id": "marcus-60",
+   "source": "marcus",
+   "chapter": "Book X",
+   "theme": "kindness",
+   "text": "If a man is mistaken, instruct him kindly and show him his error."
+  },
+  {
+   "id": "marcus-61",
+   "source": "marcus",
+   "chapter": "Book XII",
+   "theme": "focus",
+   "text": "First, do nothing inconsiderately, nor without a purpose."
+  },
+  {
+   "id": "marcus-62",
+   "source": "marcus",
+   "chapter": "Book XII",
+   "theme": "calm",
+   "text": "Consider that everything is opinion, and opinion is in thy power."
+  },
+  {
+   "id": "marcus-63",
+   "source": "marcus",
+   "chapter": "Book IV",
+   "theme": "calm",
+   "text": "One is that things do not touch the soul, for they are external and remain immovable; but our perturbations come only from the opinion which is within."
+  },
+  {
+   "id": "marcus-64",
+   "source": "marcus",
+   "chapter": "Book IV",
+   "theme": "calm",
+   "text": "Neither worse then nor better is a thing made by being praised."
+  },
+  {
+   "id": "marcus-65",
+   "source": "marcus",
+   "chapter": "Book VII",
+   "theme": "focus",
+   "text": "The perfection of moral character consists in this, in passing every day as the last, and in being neither violently excited nor torpid nor playing the hypocrite."
+  },
+  {
    "id": "epictetus-1",
    "source": "epictetus",
    "chapter": "Chapter XXXIII",
@@ -975,6 +1139,167 @@
    "text": "Whatever subject he undertook, he worked at with all his might."
   },
   {
+   "id": "smiles-22",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "growth",
+   "text": "We learn wisdom from failure much more than from success."
+  },
+  {
+   "id": "smiles-23",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "growth",
+   "text": "We often discover what will do, by finding out what will not do; and probably he who never made a mistake never made a discovery."
+  },
+  {
+   "id": "smiles-24",
+   "source": "smiles",
+   "chapter": "Chapter IV",
+   "theme": "persistence",
+   "text": "We must repeat and again repeat; facility will come with labour."
+  },
+  {
+   "id": "smiles-25",
+   "source": "smiles",
+   "chapter": "Chapter XIII",
+   "theme": "kindness",
+   "text": "The brave man is generous and forbearant, never unforgiving and cruel."
+  },
+  {
+   "id": "smiles-26",
+   "source": "smiles",
+   "chapter": "Chapter IV",
+   "theme": "calm",
+   "text": "Cheerfulness is an excellent working quality, imparting great elasticity to the character."
+  },
+  {
+   "id": "smiles-27",
+   "source": "smiles",
+   "chapter": "Chapter VIII",
+   "theme": "persistence",
+   "text": "The habit of application becomes easy in time, like every other habit."
+  },
+  {
+   "id": "smiles-28",
+   "source": "smiles",
+   "chapter": "Chapter V",
+   "theme": "persistence",
+   "text": "Application and perseverance, and the diligent improvement of opportunities, will do the rest."
+  },
+  {
+   "id": "smiles-29",
+   "source": "smiles",
+   "chapter": "Chapter XIII",
+   "theme": "kindness",
+   "text": "The cheapest of all things is kindness, its exercise requiring the least possible trouble and self-sacrifice."
+  },
+  {
+   "id": "smiles-30",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "focus",
+   "text": "The desire must ripen into purpose and effort; and one energetic attempt is worth a thousand aspirations."
+  },
+  {
+   "id": "smiles-31",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "focus",
+   "text": "By thoroughly mastering any given branch of knowledge we render it more available for use at any moment."
+  },
+  {
+   "id": "smiles-32",
+   "source": "smiles",
+   "chapter": "Chapter VIII",
+   "theme": "persistence",
+   "text": "In most conditions of life, drudgery and toil are to be cheerfully endured as the best and most wholesome discipline."
+  },
+  {
+   "id": "smiles-33",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "growth",
+   "text": "If there be real worth in the character, like sweet herbs, it will give forth its finest fragrance when pressed."
+  },
+  {
+   "id": "smiles-34",
+   "source": "smiles",
+   "chapter": "Chapter II",
+   "theme": "persistence",
+   "text": "Labour is not only a necessity and a duty, but a blessing: only the idler feels it to be a curse."
+  },
+  {
+   "id": "smiles-35",
+   "source": "smiles",
+   "chapter": "Chapter XIII",
+   "theme": "courage",
+   "text": "True courage and gentleness go hand in hand."
+  },
+  {
+   "id": "smiles-36",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "persistence",
+   "text": "The danseuse who turns a pirouette, the violinist who plays a sonata, have acquired their dexterity by patient repetition and after many failures."
+  },
+  {
+   "id": "smiles-37",
+   "source": "smiles",
+   "chapter": "Chapter IV",
+   "theme": "persistence",
+   "text": "Progress, however, of the best kind, is comparatively slow."
+  },
+  {
+   "id": "smiles-38",
+   "source": "smiles",
+   "chapter": "Chapter XII",
+   "theme": "focus",
+   "text": "The most effective work, also, is usually the full-hearted work—that which passes through the hands or the head of him whose heart is glad."
+  },
+  {
+   "id": "smiles-39",
+   "source": "smiles",
+   "chapter": "Chapter V",
+   "theme": "focus",
+   "text": "Sedulous attention and painstaking industry always mark the true worker."
+  },
+  {
+   "id": "smiles-40",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "growth",
+   "text": "Knowledge conquered by labour becomes a possession—a property entirely our own."
+  },
+  {
+   "id": "smiles-41",
+   "source": "smiles",
+   "chapter": "Chapter XIII",
+   "theme": "growth",
+   "text": "The habit at first may seem to have no more strength than a spider’s web; but, once formed, it binds as with a chain of iron."
+  },
+  {
+   "id": "smiles-42",
+   "source": "smiles",
+   "chapter": "Chapter XIII",
+   "theme": "kindness",
+   "text": "Manners are the ornament of action; and there is a way of speaking a kind word, or of doing a kind thing, which greatly enhances their value."
+  },
+  {
+   "id": "smiles-43",
+   "source": "smiles",
+   "chapter": "Chapter XI",
+   "theme": "focus",
+   "text": "The tortoise in the right road will beat a racer in the wrong."
+  },
+  {
+   "id": "smiles-44",
+   "source": "smiles",
+   "chapter": "Chapter XIII",
+   "theme": "kindness",
+   "text": "What opportunities we miss of doing an angel’s work!"
+  },
+  {
    "id": "trine-1",
    "source": "trine",
    "chapter": "Fullness of Life, Bodily Health and Vigor",
@@ -1106,6 +1431,328 @@
    "chapter": "His Head in a Hole",
    "theme": "kindness",
    "text": "Write your name in kindness, love, and mercy, on the hearts of those who come in contact with you, and you will never be forgotten."
+  },
+  {
+   "id": "marden-va-1",
+   "source": "marden-va",
+   "chapter": "The Suggestion of Inferiority",
+   "theme": "courage",
+   "text": "Never allow yourself to doubt your ability to do what you undertake."
+  },
+  {
+   "id": "marden-va-2",
+   "source": "marden-va",
+   "chapter": "The Victorious Attitude",
+   "theme": "courage",
+   "text": "Remember it is not other people's faith in you but your faith in yourself that counts most."
+  },
+  {
+   "id": "marden-va-3",
+   "source": "marden-va",
+   "chapter": "A New Rosary",
+   "theme": "courage",
+   "text": "Begin what you fear to undertake, and half its difficulties will vanish."
+  },
+  {
+   "id": "marden-va-4",
+   "source": "marden-va",
+   "chapter": "You Are Headed Toward Your Ideal",
+   "theme": "growth",
+   "text": "Keep constantly in mind the grand characters whose achievements aroused you to noble thoughts and endeavor in the springtime of life and your standards will never drop."
+  },
+  {
+   "id": "marden-va-5",
+   "source": "marden-va",
+   "chapter": "Making Dreams Come True",
+   "theme": "persistence",
+   "text": "In your struggle you will develop strength, you will find sunshine and air, growth and life."
+  },
+  {
+   "id": "marden-va-6",
+   "source": "marden-va",
+   "chapter": "The Suggestion of Inferiority",
+   "theme": "courage",
+   "text": "You can only do what you think you can."
+  },
+  {
+   "id": "marden-va-7",
+   "source": "marden-va",
+   "chapter": "Making Dreams Come True",
+   "theme": "persistence",
+   "text": "If you have the grit and stamina to stick, to persevere to the end, if you persistently maintain the victorious attitude toward your vision victory will crown your efforts."
+  },
+  {
+   "id": "marden-va-8",
+   "source": "marden-va",
+   "chapter": "A New Rosary",
+   "theme": "focus",
+   "text": "Resolve every morning that you will, during that day, decide things without possibility of recall or reconsideration."
+  },
+  {
+   "id": "marden-va-9",
+   "source": "marden-va",
+   "chapter": "The Victorious Attitude",
+   "theme": "courage",
+   "text": "Let no one shake your faith in yourself."
+  },
+  {
+   "id": "marden-va-10",
+   "source": "marden-va",
+   "chapter": "Making Dreams Come True",
+   "theme": "persistence",
+   "text": "You must keep on struggling toward your ideal."
+  },
+  {
+   "id": "marden-va-11",
+   "source": "marden-va",
+   "chapter": "Making Dreams Come True",
+   "theme": "courage",
+   "text": "No matter who may oppose you or how much others may abuse and condemn you, cling to your vision, because it is sacred."
+  },
+  {
+   "id": "marden-va-12",
+   "source": "marden-va",
+   "chapter": "The Suggestion of Inferiority",
+   "theme": "growth",
+   "text": "No matter what others say or think of you, always hold in mind a lofty ideal of yourself, a picture of your own efficiency."
+  },
+  {
+   "id": "marden-va-13",
+   "source": "marden-va",
+   "chapter": "The Victorious Attitude",
+   "theme": "persistence",
+   "text": "No matter how many obstacles may block your path, or how dark the way, if you look up, think up, and struggle up, you can't help succeeding."
+  },
+  {
+   "id": "marden-va-14",
+   "source": "marden-va",
+   "chapter": "A New Rosary",
+   "theme": "courage",
+   "text": "Never again allow yourself to harbor thoughts of your inferiority or deficiency."
+  },
+  {
+   "id": "marden-va-15",
+   "source": "marden-va",
+   "chapter": "James Allen",
+   "theme": "focus",
+   "text": "If you would succeed, you must avoid rashness as well as over-caution."
+  },
+  {
+   "id": "marden-va-16",
+   "source": "marden-va",
+   "chapter": "The Suggestion of Inferiority",
+   "theme": "kindness",
+   "text": "Give sympathy and kindness instead of scolding and nagging and you will work a revolution in your household."
+  },
+  {
+   "id": "marden-pf-1",
+   "source": "marden-pf",
+   "chapter": "Chapter Xlii",
+   "theme": "courage",
+   "text": "You may still succeed when others have lost confidence in you, but never when you have lost confidence in yourself."
+  },
+  {
+   "id": "marden-pf-2",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliii",
+   "theme": "courage",
+   "text": "You forsake yourself when you lose your confidence."
+  },
+  {
+   "id": "marden-pf-3",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliv",
+   "theme": "courage",
+   "text": "No matter what other people may think about your ability, never allow yourself to doubt that you can do or become what you long to."
+  },
+  {
+   "id": "marden-pf-4",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliv",
+   "theme": "calm",
+   "text": "Resolve that no matter what happens you are going to be happy; that you are going to enjoy yourself."
+  },
+  {
+   "id": "marden-pf-5",
+   "source": "marden-pf",
+   "chapter": "Chapter Xlii",
+   "theme": "courage",
+   "text": "Nothing will ever compensate you for the loss of faith in yourself."
+  },
+  {
+   "id": "marden-pf-6",
+   "source": "marden-pf",
+   "chapter": "Chapter L",
+   "theme": "kindness",
+   "text": "Do not flatter yourself that you can be really happy unless you are useful."
+  },
+  {
+   "id": "marden-pf-7",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliii",
+   "theme": "persistence",
+   "text": "If you never lose that, but keep pushing on, the world will, sooner or later, make way for you."
+  },
+  {
+   "id": "marden-pf-8",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliv",
+   "theme": "calm",
+   "text": "Resolve that you will close the door on everything in the past that pains and can not help you."
+  },
+  {
+   "id": "marden-pf-9",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliv",
+   "theme": "calm",
+   "text": "Whatever you do, do not brood over your troubles or dwell upon the things which happen to annoy you at the time."
+  },
+  {
+   "id": "marden-pf-10",
+   "source": "marden-pf",
+   "chapter": "Chapter Xxxiv",
+   "theme": "persistence",
+   "text": "You will find no royal road to your triumph."
+  },
+  {
+   "id": "marden-pf-11",
+   "source": "marden-pf",
+   "chapter": "Chapter Lvi",
+   "theme": "focus",
+   "text": "You will go in the direction in which you face."
+  },
+  {
+   "id": "marden-pf-12",
+   "source": "marden-pf",
+   "chapter": "Chapter Viii",
+   "theme": "growth",
+   "text": "Whatever you do, be larger than your vocation; never let it be said of you that you succeeded in your vocation, but failed as a man."
+  },
+  {
+   "id": "marden-pf-13",
+   "source": "marden-pf",
+   "chapter": "Chapter Xxxv",
+   "theme": "kindness",
+   "text": "Keep close to people who understand you, who believe in you, who will help you to discover yourself and encourage you to make the most of yourself."
+  },
+  {
+   "id": "marden-pf-14",
+   "source": "marden-pf",
+   "chapter": "Chapter Liv",
+   "theme": "calm",
+   "text": "If you never accomplish anything else in life, get rid of worry."
+  },
+  {
+   "id": "marden-pf-15",
+   "source": "marden-pf",
+   "chapter": "Chapter Lii",
+   "theme": "growth",
+   "text": "You will find the whole world will change to you when you change your attitude toward it."
+  },
+  {
+   "id": "marden-pf-16",
+   "source": "marden-pf",
+   "chapter": "Chapter Xlii",
+   "theme": "kindness",
+   "text": "You may not be able to make him do what is right, but you can do right yourself."
+  },
+  {
+   "id": "marden-pf-17",
+   "source": "marden-pf",
+   "chapter": "Chapter Xliii",
+   "theme": "courage",
+   "text": "No matter if they call you a visionary, a crank, or a dreamer; you must believe in yourself."
+  },
+  {
+   "id": "marden-pf-18",
+   "source": "marden-pf",
+   "chapter": "Chapter Xxii",
+   "theme": "focus",
+   "text": "You cannot afford to do a poor job, to let botched work or anything that is inferior go out of your hands."
+  },
+  {
+   "id": "marden-pf-19",
+   "source": "marden-pf",
+   "chapter": "Chapter X",
+   "theme": "growth",
+   "text": "You cannot long fight successfully against your aspirations."
+  },
+  {
+   "id": "marden-pf-20",
+   "source": "marden-pf",
+   "chapter": "Chapter Xiii",
+   "theme": "persistence",
+   "text": "All the genius in the world will not help you along with any art, unless you become a hard student."
+  },
+  {
+   "id": "marden-iw-1",
+   "source": "marden-iw",
+   "chapter": "Chapter Ii",
+   "theme": "courage",
+   "text": "No one will insist upon your rights while you yourself doubt that you have any."
+  },
+  {
+   "id": "marden-iw-2",
+   "source": "marden-iw",
+   "chapter": "Chapter Ii",
+   "theme": "courage",
+   "text": "Believe you were made for the place you fill."
+  },
+  {
+   "id": "marden-iw-3",
+   "source": "marden-iw",
+   "chapter": "Chapter Vi",
+   "theme": "persistence",
+   "text": "The difficulties you meet with will resolve themselves as you advance."
+  },
+  {
+   "id": "marden-iw-4",
+   "source": "marden-iw",
+   "chapter": "Chapter Ii",
+   "theme": "focus",
+   "text": "Be awake, electrify yourself; go forth to the task."
+  },
+  {
+   "id": "marden-iw-5",
+   "source": "marden-iw",
+   "chapter": "Chapter I",
+   "theme": "persistence",
+   "text": "To stick to a thing till you are master, is a test of intellectual discipline and power."
+  },
+  {
+   "id": "marden-iw-6",
+   "source": "marden-iw",
+   "chapter": "Chapter I",
+   "theme": "growth",
+   "text": "The way to learn to develop will-power is by the actual exercise of will-power in the business of life."
+  },
+  {
+   "id": "marden-iw-7",
+   "source": "marden-iw",
+   "chapter": "Chapter I",
+   "theme": "persistence",
+   "text": "The forth-putting of will-power is a means of strengthening will-power."
+  },
+  {
+   "id": "marden-iw-8",
+   "source": "marden-iw",
+   "chapter": "Chapter I",
+   "theme": "growth",
+   "text": "The way to learn to run is to run, the way to learn to swim is to swim."
+  },
+  {
+   "id": "marden-iw-9",
+   "source": "marden-iw",
+   "chapter": "Chapter Vi",
+   "theme": "persistence",
+   "text": "The persistent man never stops to consider whether he is succeeding or not."
+  },
+  {
+   "id": "marden-iw-10",
+   "source": "marden-iw",
+   "chapter": "Chapter Iii",
+   "theme": "calm",
+   "text": "The man of iron will is cool in the hour of danger."
   },
   {
    "id": "coue-1",
