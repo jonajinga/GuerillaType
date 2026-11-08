@@ -27,7 +27,7 @@ import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/p
 import { getActive, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, NO_ROOM_MESSAGE, markRunning, liveSpeedOn, setFailRulesFor } from "../profiles.js";
 import { spotKey, sliceTarget, readSpot, saveSpot, targetLength, bookPlace, typedShare } from "../engine/resume-spot.js";
 import { chapterParas, placeInChapter } from "../reader/doc.js";
-import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket } from "../engine/quotes.js";
+import { loadQuotes, pickQuote, dailyQuote, normalize as normalizeQuote, bucket as quoteBucket, loadQuoteSources, quoteSourceNow, DICTIONARIES as QUOTE_DICTIONARIES } from "../engine/quotes.js";
 import { goneQuoteIds } from "../engine/gone-quotes.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
 import { getLessonById, lessonText, loadCourseOrder } from "../engine/lesson-text.js";
@@ -1404,7 +1404,7 @@ async function buildText() {
       const pool = all.filter((x) => ids.has(x.id));
       const lastId = (state._lastCorpusId && state._lastCorpusId.quote) || null;
       q = pool.length ? pickQuote(pool, "random", "", lastId) : null;
-      if (!pool.length) toast("You have no favorite quotes yet, so this one is picked at random. Add favorites from a quote's page or its results card.");
+      if (!pool.length) toast("You have no favorite quotes yet, so this one is picked at random. Add favorites in the reader, under a quote, or on its results card.");
     } else {
       // Non-daily quote mode (length bucket / tag): re-pick on every
       // restart and ALSO skip the previously-served quote so Next
@@ -1445,6 +1445,9 @@ async function buildText() {
         sourceKind: q.sourceKind || null,
       };
     }
+    /* Where it was found, for the results card's Source row: the file
+       comes while the quote is typed. */
+    if (q) loadQuoteSources();
     /* A quote from verse keeps its lines (plans/copy.md, Typography):
        typed as a poem is, one block per line, a space between lines. */
     const qt = q ? (/\n/.test(q.text) ? quoteToTarget(q.text) : q.text) : "the quick brown fox jumps over the lazy dog";
@@ -4026,6 +4029,23 @@ function sourceCreditLines() {
        written as one string, that string. */
     const full = meta.credit ? sourceLine(meta, true).replace(/^from /, "From ") : htmlEscape(meta.source);
     out.push(line(`${full.replace(/\.?$/, ".")}${more}`));
+  }
+  /* A quote's source (notes/quotes.md): the place in its work, the text
+     on this site or the early printing its words are checked against,
+     the dictionary it was found in, and why it may be here. Out of the
+     way of the words, as a song's is. */
+  if (meta && meta.kind === "quote" && state.mode === "quote" && meta.sourceId) {
+    const qs = quoteSourceNow(meta.sourceId);
+    if (qs) {
+      const work = meta.source ? (meta.sourceKind === "part" ? `\u201C${htmlEscape(meta.source)}\u201D` : `<cite class="work">${htmlEscape(meta.source)}</cite>`) : "";
+      const where = [work, qs.where ? htmlEscape(qs.where) : ""].filter(Boolean).join(", ");
+      const link = typeof qs.link === "string" && /^\/[a-z]/.test(qs.link) ? ` <a href="${htmlEscape(qs.link)}" data-credit-more>Read it on this site</a>` : "";
+      const print = qs.print && qs.print.title ? `, as printed in <cite class="work">${htmlEscape(qs.print.title)}</cite>${qs.print.url ? ` (<a href="${htmlEscape(qs.print.url)}" rel="noopener">Project Gutenberg</a>)` : ""}` : "";
+      if (where) out.push(line(`From ${where}${print}.${link}`));
+      const d = qs.found && QUOTE_DICTIONARIES[qs.found.in];
+      const found = d ? `Found in ${htmlEscape(d.name)} (${htmlEscape(d.edition)})${qs.found.page ? `, ${/-/.test(String(qs.found.page)) ? `pages ${htmlEscape(String(qs.found.page).replace("-", " to "))}` : `page ${htmlEscape(String(qs.found.page))}`}` : ""}. ` : "";
+      if (found || qs.pd) out.push(line(`${found}${htmlEscape(qs.pd || "")}`));
+    }
   }
   /* A song's source and why it may be here (notes/songs.md), out of the
      way of the words, as a poem's edition is. */

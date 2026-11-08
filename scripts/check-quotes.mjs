@@ -49,9 +49,8 @@ const untypeable = a.filter((q) => !typedOk(q.text));
 chk(untypeable.length === 0, "every quote is typed with plain keys (verse keeps its lines; scripts/lib/typeset.mjs)",
   untypeable.length ? untypeable.slice(0, 3).map((q) => q.id).join(", ") : "");
 
-const missing = a.filter((q) => !q.id || !String(q.text || "").trim()
-  || !String(q.author || "").trim() || !Array.isArray(q.tags) || !q.tags.length);
-chk(missing.length === 0, "every quote has text, an author and tags",
+const missing = a.filter((q) => !q.id || !String(q.text || "").trim() || !String(q.author || "").trim());
+chk(missing.length === 0, "every quote has text and an author",
   missing.length ? missing.slice(0, 3).map((q) => q.id).join(", ") : "");
 
 /* An attribution nobody can check is not an attribution. */
@@ -62,9 +61,15 @@ chk(vague.length === 0, "no quote is filed as anonymous",
 /* Brief quotation is ordinary practice, but a long extract from a
    modern work is a different proposition. This is a tripwire on length,
    not a copyright judgement -- it flags entries worth a human look. */
-const longest = a.filter((q) => String(q.text || "").length > 260);
-chk(longest.length === 0, "no quote has grown into a long extract",
-  longest.length ? longest.map((q) => `${q.id} (${q.text.length} chars)`).join(", ") : "longest is under 260 chars");
+/* Since 8 November 2026 (notes/quotes.md): a quote added since is 10 to
+   60 words, a little over for a famous line, and none is longer than 70. */
+const words = (t) => (String(t).match(/[\p{L}\p{N}’']+/gu) || []).length;
+const pagesFile = JSON.parse(readFileSync(resolve("scripts/lib/quote-pages.json"), "utf8"));
+const older = new Set(pagesFile.ids);
+const longest = a.filter((q) => words(q.text) > 70);
+chk(longest.length === 0, "no quote has grown into a long extract", longest.length ? longest.map((q) => `${q.id} (${words(q.text)} words)`).join(", ") : "none over 70 words");
+const offLength = a.filter((q) => !older.has(q.id) && (words(q.text) < 10 || words(q.text) > 66));
+chk(offLength.length === 0, "every quote added since 8 November 2026 is 10 to 66 words", offLength.slice(0, 3).map((q) => `${q.id} (${words(q.text)})`).join(", "));
 
 /* Nothing that failed the attribution audit may come back. This is the
    check that matters most: the corpus was assembled from quote
@@ -98,6 +103,81 @@ chk(reverted.length === 0, "reattributed quotations kept their true author",
                   : `${wanted.length - absent.length} verified`);
 
 chk(a.length + gone.size >= 441, "corpus has not shrunk unexpectedly: every quote that left is on the removed list", `${a.length} here, ${gone.size} removed`);
+
+console.log("\n## Where each quote is from (notes/quotes.md)");
+const sources = JSON.parse(readFileSync(resolve("src/data/quote-sources.json"), "utf8"));
+const FROM = new Set(["library", "dictionary", "checked"]);
+const DICTS = new Set(["bartlett"]);
+const noSource = a.filter((q) => { const s = sources[q.id]; return !s || !FROM.has(s.from) || !String(s.pd || "").trim() || typeof s.y !== "number" || (s.from === "checked" && !String(s.where || "").trim()); });
+chk(noSource.length === 0, "every quote records where it is from, why it may be here and its year", noSource.slice(0, 3).map((q) => q.id).join(", "));
+chk(Object.keys(sources).every((id) => a.some((q) => q.id === id)), "the sources file names no quote that is not on the site");
+const gov = (s) => /United States government/.test(s.pd || "");
+const late = a.filter((q) => { const s = sources[q.id] || {}; return !(s.y <= 1930 || gov(s)) || (typeof q.year === "number" && q.year > 1930 && !gov(s)); });
+chk(late.length === 0, "every quote was published in 1930 or earlier, or is a work of the United States government", late.slice(0, 3).map((q) => q.id).join(", "));
+const checkedNew = a.filter((q) => (sources[q.id] || {}).from === "checked" && !older.has(q.id));
+chk(checkedNew.length === 0, "only the quotes from before 8 November 2026 are filed as checked by hand; every new one is from a text on the site or a dictionary", checkedNew.slice(0, 3).map((q) => q.id).join(", "));
+const badFound = a.filter((q) => { const f = (sources[q.id] || {}).found; return f && (!DICTS.has(f.in)); });
+chk(badFound.length === 0, "every dictionary a quote was found in is one the site credits", badFound.slice(0, 3).map((q) => q.id).join(", "));
+const dictNoPrint = a.filter((q) => { const s = sources[q.id] || {}; return s.from === "dictionary" && !(s.found && s.print && /^https:\/\/www\.gutenberg\.org\/ebooks\/\d+$/.test(s.print.url || "") && s.print.title); });
+chk(dictNoPrint.length === 0, "every quote from a dictionary names the dictionary and the early printing of its work its words are checked against", dictNoPrint.slice(0, 3).map((q) => q.id).join(", "));
+
+/* The words of a quote from a text on this site are that text's words,
+   in order, from the paragraph its link names: the quote is typed as the
+   site prints it. Punctuation may differ at the end only. */
+const flat = (t) => String(t).toLowerCase().replace(/[’']/g, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]+/g) || [];
+const textCache = new Map();
+function chapterWords(slug, ch, p) {
+  let book = textCache.get(slug);
+  if (book === undefined) {
+    book = null;
+    for (const dir of ["books", "stories", "speeches"]) {
+      try { book = JSON.parse(readFileSync(resolve(`src/data/${dir}/${slug}.json`), "utf8")); break; } catch {}
+    }
+    if (textCache.size > 40) textCache.clear();
+    textCache.set(slug, book);
+  }
+  const c = book && book.chapters && book.chapters[ch];
+  if (!c) return null;
+  /* A stage direction in square brackets is not spoken, and a quote
+     leaves it out. */
+  const plain = (xs) => xs.map((x) => x.text).join(" ").replace(/\[[^\]]*\]/g, " ");
+  return { from: flat(plain(c.paragraphs.slice(0, p))).length, to: flat(plain(c.paragraphs.slice(0, p + 1))).length, words: flat(plain(c.paragraphs)) };
+}
+const lib = a.filter((q) => (sources[q.id] || {}).from === "library");
+const wrong = [];
+for (const q of lib) {
+  const m = /^\/read\/\?book=([a-z0-9-]+)&ch=(\d+)&p=(\d+)$/.exec(sources[q.id].link || "");
+  if (!m) { wrong.push(`${q.id} (link)`); continue; }
+  const cw = chapterWords(m[1], Number(m[2]), Number(m[3]));
+  const qw = flat(q.text);
+  if (!cw) { wrong.push(`${q.id} (no such chapter)`); continue; }
+  let ok = false;
+  for (let i = cw.from; i <= Math.min(cw.words.length - qw.length, cw.to) && !ok; i++) {
+    let k = 0;
+    while (k < qw.length && cw.words[i + k] === qw[k]) k++;
+    ok = k === qw.length;
+  }
+  if (!ok) wrong.push(q.id);
+}
+chk(lib.length > 0 && wrong.length === 0, "the words of every quote from a text on this site are that text's words, from the paragraph its link names", wrong.length ? wrong.slice(0, 3).join(", ") : `${lib.length} checked`);
+
+/* No quote repeats another: none is inside another, word for word. */
+const flatText = a.map((q) => ` ${flat(q.text).join(" ")} `);
+const inside = [];
+/* The audit of 1 November 2026 noted a few near duplicates among the
+   older quotes; they keep their ids, and nothing new may join them. */
+for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length; j++) if (i !== j && !(older.has(a[i].id) && older.has(a[j].id)) && flatText[j].length > flatText[i].length && flatText[j].includes(flatText[i])) inside.push(`${a[i].id} in ${a[j].id}`);
+chk(inside.length === 0, "no quote is a part of another", inside.slice(0, 3).join("; "));
+
+console.log("\n## The quotes that had a page of their own until 8 November 2026");
+const redirects = readFileSync(resolve("src/_redirects"), "utf8");
+chk(pagesFile.ids.length === 199, "199 quotes had a page of their own", String(pagesFile.ids.length));
+const lost = pagesFile.ids.filter((id) => !a.some((q) => q.id === id) && !gone.has(id));
+chk(lost.length === 0, "every one is still on the site, by the same id", lost.slice(0, 3).join(", "));
+const unsent = pagesFile.ids.filter((id) => !redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`));
+chk(unsent.length === 0, "each old page, with and without its slash, is sent to the quote in the reader (301)", unsent.slice(0, 3).join(", "));
+const newSent = a.filter((q) => !older.has(q.id) && redirects.includes(`/quotes/${q.id}`));
+chk(newSent.length === 0, "no quote added since has a rule of its own: it never had a page", newSent.slice(0, 3).map((q) => q.id).join(", "));
 
 console.log("\n## Quotes taken off the site (8 November 2026)");
 /* The owner: "Remove the 204, check the 40." Every quote the audit puts

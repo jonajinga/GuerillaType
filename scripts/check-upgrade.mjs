@@ -37,6 +37,12 @@
         run typed after the switch has fed.
      H. No page error or console error on the new site (Cloudflare's
         refused link prefetches, 503s, are not errors).
+     I. Marks kept on a quote by its id before the quotes moved to one
+        list (notes/quotes.md, 8 November 2026): its typed mark, read
+        mark, favorite, rating and place in a collection, made on the old
+        site, are all still there after the quotes list, the reader and
+        the practice page have been opened on this build, and the quote
+        opens in the reader and on the practice page by the same id.
 
    Needs the network (it reads the live site). Usage:
      npm run build            # or OG_SKIP=1 npm run build
@@ -255,6 +261,21 @@ await ev(() => {
   localStorage.setItem("tt:profiles", JSON.stringify(ps));
 });
 const oldSwCaches = await ev(async () => (await caches.keys()).join(" ")).catch(() => "");
+/* I. Marks on a quote by its id, as any build keeps them. */
+const QID = "q-paine-times";
+await ev((id) => {
+  const ps = JSON.parse(localStorage.getItem("tt:profiles") || "[]");
+  const at = new Date().toISOString();
+  for (const p of ps) {
+    if (!p || typeof p !== "object") continue;
+    p.corpusProgress = { ...(p.corpusProgress || {}), quote: { ...((p.corpusProgress || {}).quote || {}), [id]: { wpm: 61, acc: 98, at } } };
+    p.favorites = [...(Array.isArray(p.favorites) ? p.favorites : []), { id, at }];
+    p.ratings = { ...(p.ratings || {}), [id]: { r: 4, at } };
+    p.reading = { ...(p.reading || {}), [`quote:${id}`]: { at, done: at } };
+    p.collections = [...(Array.isArray(p.collections) ? p.collections : []), { id: "c_upgrd1", name: "Kept", ids: [id], createdAt: at }];
+  }
+  localStorage.setItem("tt:profiles", JSON.stringify(ps));
+}, QID);
 
 // ----------------------------------------------------- phase new: this build
 phase = "new";
@@ -333,6 +354,33 @@ const moved = await ev(() => {
 });
 chk(moved.meta === SCHEMA_VERSION && (SCHEMA_VERSION < 7 || (!moved.oldBests && moved.testBests)) && (SCHEMA_VERSION < 8 || (!moved.oldXp && moved.skill)),
   "G. and the profile is at this build's schema: the old site's personal bests and XP are removed, and the new XP has its place", JSON.stringify({ ...moved, want: SCHEMA_VERSION }));
+
+/* I. The quote marks made on the old site, after the quotes list, the
+   reader and the practice page have run on this build. */
+await page.goto(B + "/quotes/", { waitUntil: "load" });
+const row = await page.waitForFunction((id) => {
+  const r = document.querySelector(`#quotes-list .lib-item[data-id="${id}"]`);
+  return r && r.querySelector(".lib-item__mark--done") ? { done: !!r.querySelector(".lib-item__mark--done"), fav: !!r.querySelector(".lib-item__mark--fav"), read: !!r.querySelector(".lib-item__mark--read"), href: r.querySelector(".lib-item__title").getAttribute("href") } : null;
+}, QID, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+chk(!!row && row.done && row.fav && row.read && row.href === `/read/?quote=${QID}`, "I. the quotes list shows the old typed, read and favorite marks on the quote, which opens in the reader", JSON.stringify(row));
+await page.goto(B + `/read/?quote=${QID}`, { waitUntil: "load" });
+const inReader = await page.waitForFunction(() => { const f = document.querySelector(".reader__quote-marks [data-quote-fav]"); return f ? { fav: f.getAttribute("aria-pressed"), lit: document.querySelectorAll(".reader__quote-marks .quote-marks__star.is-lit").length } : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+chk(!!inReader && inReader.fav === "true" && inReader.lit === 4, "I. the reader shows the quote with its favorite and its rating", JSON.stringify(inReader));
+await page.goto(B + `/practice/?mode=quote&quote=id&qid=${QID}&from=quote`, { waitUntil: "load" });
+const typedText = await page.waitForFunction(() => (window.__tt && window.__tt.target ? String(window.__tt.target) : null), null, { timeout: 20000 }).then((h) => h.jsonValue()).catch(() => "");
+const want = JSON.parse(await readFile(join(ROOT, "data", "quotes.json"), "utf8")).find((q) => q.id === QID);
+chk(!!want && typedText.replace(/\s+/g, " ").startsWith(want.text.replace(/\s+/g, " ").slice(0, 30)), "I. the practice page types the quote by its id", typedText.slice(0, 50));
+const kept = await ev((id) => {
+  const p = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {};
+  return {
+    typed: !!((p.corpusProgress || {}).quote || {})[id],
+    fav: (p.favorites || []).some((f) => f && f.id === id),
+    rating: ((p.ratings || {})[id] || {}).r || 0,
+    read: !!(p.reading || {})[`quote:${id}`],
+    collection: (p.collections || []).some((c) => c && Array.isArray(c.ids) && c.ids.includes(id)),
+  };
+}, QID);
+chk(kept.typed && kept.fav && kept.rating === 4 && kept.read && kept.collection, "I. the profile keeps every mark on it: typed, favorite, rating, read and its collection", JSON.stringify(kept));
 
 chk(errors.length === 0, "H. no page errors or console errors on the new site", errors.slice(0, 4).join(" || "));
 

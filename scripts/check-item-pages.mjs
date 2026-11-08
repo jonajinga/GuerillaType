@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Per-item corpus pages: /quotes/<id>/, /idioms/<id>/,
+/* Per-item corpus pages: /idioms/<id>/,
    /parables/<id>/, /poetry/<id>/.
  *
- * 1,547 pages exist so that a poem, an idiom, a parable or a quote has
+ * 1,547 pages exist so that a poem, an idiom or a parable has (a quote has none since 8 November 2026: notes/quotes.md)
  * a public address of its own -- one a share card can point at, one a
  * search engine can index, and one that opens the exact piece in the
  * typing engine. All three of those depend on things that are easy to
@@ -100,7 +100,6 @@ process.on("unhandledRejection", (err) => {
    parameter the practice page takes for it. One table, used by the
    file checks and the browser checks alike, so the two cannot drift. */
 const CORPORA = [
-  { kind: "quote",   json: "quotes.json",   dir: "quotes",   param: "qid", mode: "quote" },
   { kind: "idiom",   json: "idioms.json",   dir: "idioms",   param: "iid", mode: "idiom" },
   { kind: "parable", json: "parables.json", dir: "parables", param: "pid", mode: "parable" },
   { kind: "poem",    json: "poetry.json",   dir: "poetry",   param: "pid", mode: "poem" },
@@ -119,7 +118,7 @@ if (!existsSync(join(ROOT, "index.html"))) abort("_site/index.html is missing �
    this check the whole gate would pass against a build of the change
    it is supposed to be testing. */
 const SOURCES = [
-  "quote-detail.njk", "idiom-detail.njk", "parable-detail.njk", "poem-detail.njk",
+  "idiom-detail.njk", "parable-detail.njk", "poem-detail.njk",
   "_data/quotes.js", "_data/idioms.js", "_data/parables.js", "_data/poems.js",
   "_includes/partials/corpus/detail-actions.njk",
   "assets/js/pages/practice-boot.js", "assets/js/pages/corpus-boot.js",
@@ -167,8 +166,29 @@ chk(goneCards.length === 0, "and no link-preview card", goneCards.slice(0, 3).jo
 const redirects = readFileSync(join(SRC, "_redirects"), "utf8");
 const unsent = goneIds.filter((id) => !redirects.includes(`\n/quotes/${id} /quotes/?gone=1 301\n`) || !redirects.includes(`\n/quotes/${id}/ /quotes/?gone=1 301\n`));
 chk(unsent.length === 0, "src/_redirects sends each one's page to the quotes list", unsent.slice(0, 3).join(", "));
-const liveSent = items.quote.filter((q) => redirects.includes(`/quotes/${q.id} `) || redirects.includes(`/quotes/${q.id}/ `));
-chk(liveSent.length === 0, "and no quote still on the site is sent away", liveSent.slice(0, 3).map((q) => q.id).join(", "));
+
+/* No quote has a page of its own since 8 November 2026 (notes/quotes.md):
+   none is built and none has a card; the 199 that had one send their old
+   address to the quote in the reader. The list at /quotes/ holds every
+   quote, its words opening the reader and Type the practice page. */
+const quotes = readJson(join(SRC, "data", "quotes.json"));
+const quotePages = quotes.filter((q) => existsSync(join(ROOT, "quotes", q.id, "index.html")));
+chk(quotePages.length === 0, `no page is built for any of the ${quotes.length} quotes`, quotePages.slice(0, 3).map((q) => q.id).join(", "));
+chk(!existsSync(join(ROOT, "og", "quote")), "and no quote has a link-preview card of its own");
+const retired = readJson(join(process.cwd(), "scripts", "lib", "quote-pages.json")).ids;
+const unmoved = retired.filter((id) => !goneIds.includes(id) && (!redirects.includes(`\n/quotes/${id} /read/?quote=${id} 301\n`) || !redirects.includes(`\n/quotes/${id}/ /read/?quote=${id} 301\n`)));
+chk(unmoved.length === 0, `src/_redirects sends each of the ${retired.length} old quote pages to the quote in the reader`, unmoved.slice(0, 3).join(", "));
+{
+  const html = readFileSync(join(ROOT, "quotes", "index.html"), "utf8");
+  const rows = (html.match(/<li class="?[^">]*\blc-row\b[^>]*data-id="?q-/g) || []).length;
+  chk(rows === quotes.length, "/quotes/ has one row per quote", `${rows} rows, ${quotes.length} quotes`);
+  const noRead = quotes.filter((q) => !html.includes(`/read/?quote=${q.id}`)).map((q) => q.id);
+  chk(noRead.length === 0, "each row's words open the quote in the reader", noRead.slice(0, 3).join(", "));
+  const noType = quotes.filter((q) => !new RegExp(`qid=${q.id}(&|&amp;)from=quote`).test(html)).map((q) => q.id);
+  chk(noType.length === 0, "and its Type opens it on the practice page by its id", noType.slice(0, 3).join(", "));
+  const partQuote = quotes.find((q) => q.sourceKind === "part" && q.source);
+  chk(!partQuote || /work--part/.test(html), "a quote from part of a larger work names it in quotation marks", partQuote ? partQuote.id : "");
+}
 
 // ── C. every page's card, link and metadata ─────────────────────────
 console.log("\nC. og:image, its PNG, and the Type this link — on every page");
@@ -344,8 +364,8 @@ else {
     chk(missing.length === 0, `sitemap lists all ${data.length} ${c.kind} pages`,
       missing.length ? `${missing.length} missing, e.g. ${missing.slice(0, 3).map((x) => x.id).join(", ")}` : "");
   }
-  const goneListed = goneIds.filter((id) => locs.has(`${ORIGIN}/quotes/${id}/`));
-  chk(goneListed.length === 0, "sitemap lists no quote taken off the site", goneListed.slice(0, 3).join(", "));
+  const quoteListed = [...locs].filter((u) => /\/quotes\/[^/]+\/$/.test(u));
+  chk(quoteListed.length === 0, "sitemap lists no page of a single quote", quoteListed.slice(0, 3).join(", "));
 }
 
 // ── K. the same five attributes on every /library/<slug>/ page ──────
@@ -475,14 +495,12 @@ console.log("\nM. each page names its source the way the copy guide says");
     const b = byline(page(c.dir, it.id));
     read++;
     if (/public domain/i.test(b)) rights.push(it.id);
-    if ((c.kind === "poem" || c.kind === "parable" || c.kind === "quote") && it.source && !/<cite class="?work/.test(b)) noCite.push(it.id);
-    if (c.kind === "quote" && it.sourceKind === "part" && !/work--part/.test(b)) parts.push(it.id);
+    if ((c.kind === "poem" || c.kind === "parable") && it.source && !/<cite class="?work/.test(b)) noCite.push(it.id);
     if (c.kind === "idiom" && /\b[a-z]+-[a-z]+\b/.test(b.replace(/<[^>]+>/g, ""))) slugs.push(it.id);
   }
   chk(read === CORPORA.reduce((n, c) => n + items[c.kind].length, 0), `every item page's source line is read (${read})`);
   chk(rights.length === 0, "no source line states rights", rights.slice(0, 3).join(", "));
   chk(noCite.length === 0, "every named source is set as the title of a work", noCite.slice(0, 3).join(", "));
-  chk(parts.length === 0, "a quote from part of a larger work names it in quotation marks", parts.slice(0, 3).join(", "));
   chk(slugs.length === 0, "an idiom's tags read as words", slugs.slice(0, 3).join(", "));
   const fable = items.parable.find((p) => p.credit);
   const fb = fable ? byline(page("parables", fable.id)) : "";

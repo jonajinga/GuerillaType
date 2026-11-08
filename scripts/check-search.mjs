@@ -385,7 +385,7 @@ console.log("\nE. every kind of result, each opening its own page");
   const speech = pick(json("speeches.json"), (x) => /gettysburg/i.test(x.title));
   const CASES = [
     ["Page", "short stories", "/stories/"],
-    ["Quote", quote.text.split(" ").slice(0, 5).join(" "), `/quotes/${quote.id}/`],
+    ["Quote", quote.text.split(" ").slice(0, 5).join(" "), `/read/?quote=${quote.id}`],
     ["Book", book.title, `/library/${book.slug}/`],
     ["Poem", poem.title, `/poetry/${poem.id}/`],
     ["Idiom", idiom.text, `/idioms/${idiom.id}/`],
@@ -491,7 +491,7 @@ console.log("\nI. the search page");
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
     chk(r.groups.length >= 2 && r.groups.every((g) => g.count === g.n && g.n > 0) && r.groups.map((g) => g.title).every((t) => ["Pages", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
-    chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words and its author`, JSON.stringify(r.quoteRow));
+    chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words, then its author and work`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));
     chk(r.summary === `${r.total} ${r.total === 1 ? "result" : "results"} for "frost"`, `${label}: the summary counts what is listed`, JSON.stringify(r.summary));
     await ctx.close();

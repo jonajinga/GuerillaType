@@ -1,0 +1,21 @@
+/* What the quotes list's filters offer, and how many quotes come from
+   each place (the license page): worked out from src/_data/quotes.js.
+   Kept apart from it because Eleventy hands a template a copy of an
+   array, without any property set on it. A DEFAULT EXPORT ONLY. */
+
+import quotes from "./quotes.js";
+
+const ERAS = [["before-1500", "Before 1500"], ["1500-1699", "1500 to 1699"], ["1700s", "1700 to 1799"], ["1800-1849", "1800 to 1849"], ["1850-1899", "1850 to 1899"], ["1900-1930", "1900 to 1930"], ["after-1930", "After 1930 (US government)"]];
+const FROM = [["library", "Texts on this site"], ["dictionary", "Quotation dictionaries"], ["checked", "Earlier picks, checked by hand"]];
+
+export default {
+  eras: ERAS.filter(([k]) => quotes.some((q) => q.era === k)),
+  froms: FROM.filter(([k]) => quotes.some((q) => q.from === k)),
+  authors: [...new Map([...quotes].sort((a, b) => a.sortAuthor.localeCompare(b.sortAuthor)).map((q) => [q.author, q.author])).keys()],
+  counts: {
+    library: quotes.filter((q) => q.from === "library").length,
+    dictionary: quotes.filter((q) => q.from === "dictionary").length,
+    checked: quotes.filter((q) => q.from === "checked").length,
+    bartlett: quotes.filter((q) => q.found && q.found.in === "bartlett").length,
+  },
+};

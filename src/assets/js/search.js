@@ -152,9 +152,11 @@ function textEntries({ quotes, library, stories, speeches, idioms, parables, poe
   const by = (...parts) => parts.filter(Boolean).join(" · ");
   /* sub: what it is beyond its kind (an author and a year, a source, a
      meaning); the dialog puts the kind in front, the page's groups say it. */
+  /* A quote has no page of its own (notes/quotes.md): it opens in the
+     reader, by its id. Its work is searched with its author. */
   for (const q of quotes) out.push({
-    kind: "Quote", title: q.text, sub: q.author || "", url: `/quotes/${encodeURIComponent(q.id)}/`,
-    f: [[low(q.text), 1, false], [low(q.author), 1, true]], mult: 0.7,
+    kind: "Quote", title: q.text, sub: by(q.author, q.source), url: `/read/?quote=${encodeURIComponent(q.id)}`,
+    f: [[low(q.text), 1, false], [low(q.author), 1, true], [low(q.source), 0.6, true]], mult: 0.7,
   });
   /* A book's author alone: the index's "year" is often the date Project
      Gutenberg released the e-text, not when the book came out (the book

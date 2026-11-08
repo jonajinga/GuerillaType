@@ -148,8 +148,20 @@ async function openItem(kind, id) {
     hrefFor: (s) => practiceHref(kind, id, s.at),
     onPlace: follow,
     findHighlight: HL,
+    foot: quoteFoot(kind, id),
   });
   soundButton();
+}
+
+/* A quote's favorite and rating, under it (marks-ui.js). No quote has a
+   page of its own (notes/quotes.md), so the reader is where they are
+   kept, as well as on a quote's results card. */
+function quoteFoot(kind, id) {
+  if (kind !== "quote") return null;
+  const el = document.createElement("div");
+  el.className = "reader__quote-marks";
+  import("../marks-ui.js").then((m) => m.mountQuoteMarks(el, id)).catch(() => el.remove());
+  return el;
 }
 
 /* The background sound's button in the reader's bar, before Zen

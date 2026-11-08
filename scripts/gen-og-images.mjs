@@ -97,7 +97,6 @@ function readJson(p) { return JSON.parse(readFileSync(p, "utf8")); }
 
 /* content cards from the four corpus JSONs */
 const CORPUS = [
-  { file: "quotes.json", prefix: "q", dir: "quote" },
   { file: "idioms.json", prefix: "id", dir: "idiom" },
   { file: "parables.json", prefix: "pa", dir: "parable" },
   { file: "poetry.json", prefix: "po", dir: "poem" },
@@ -139,6 +138,15 @@ for (const f of storyFiles) {
   const out = `og/story/${slug}.png`;
   if (want(out, mtime(join(storyDir, f)))) jobs.push({ t: "content", src: `bk:${slug}`, out });
 }
+
+/* quotes: one card for them all, at /og/quotes.png (notes/quotes.md: no
+   quote has a page of its own since 8 November 2026, so none has a card
+   of its own). It shows one well-known quote, drawn as a quote's card.
+   The cards an earlier build drew for each quote are removed. */
+const QUOTE_CARD = "q-thousand-miles";
+rmSync(join(OG, "quote"), { recursive: true, force: true });
+counts.quotes = 1;
+if (want("og/quotes.png", mtime(join(DATA, "quotes.json")))) jobs.push({ t: "content", src: `q:${QUOTE_CARD}`, out: "og/quotes.png" });
 
 /* songs: one card for them all, at /og/songs.png (notes/songs.md: no
    song has a page of its own, so none has a card of its own). It shows
@@ -182,7 +190,7 @@ const DEFAULT_PNG = join(ROOT, "src", "assets", "img", "og-default.png");
 jobs.push({ t: "default", out: null });
 
 /* ── output directories, once, on this thread ────────────────────── */
-for (const d of ["quote", "idiom", "parable", "poem", "book", "story", "lesson", "challenge", "drill", "result"]) {
+for (const d of ["idiom", "parable", "poem", "book", "story", "lesson", "challenge", "drill", "result"]) {
   mkdirSync(join(OG, d), { recursive: true });
 }
 
@@ -320,7 +328,7 @@ console.log(
   `(${n} PNGs, ${(bytes / 1048576).toFixed(1)} MB in _site/og)  ${ms} ms, ${poolSize} threads`,
 );
 console.log(
-  "[og] " + ["quote", "idiom", "parable", "poem", "book", "lesson", "challenge", "drill", "result"]
+  "[og] " + ["quotes", "idiom", "parable", "poem", "book", "lesson", "challenge", "drill", "result"]
     .map((k) => `${k} ${counts[k]}`).join(" · "),
 );
 if (failed) {

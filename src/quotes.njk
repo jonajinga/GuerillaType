@@ -1,28 +1,35 @@
 ---
 layout: layouts/base.njk
 title: "Quotes"
-description: "Browse every quote in the library. Pick the one you want to type, or build a collection of favorites."
+description: "Thousands of quotes from books, poems, plays and speeches published before 1931. Search them, read one or type it, and keep collections of your favorites."
+ogImage: "/og/quotes.png"
+ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches to type"
 ---
 <header class="page__head">
   <h1>Quotes</h1>
 </header>
 
-{# A calm list (the owner's request of 1 November 2026): the list
-   controls every list page shares (partials/list-controls.njk, 8
-   November 2026: a search, the length and your marks, a sort), a
-   random pick, and one row per quote, in the HTML so
-   it shows with the page. A row is the quote, linked to its own page,
-   its author, a space kept for its marks, and Type. The rest of what a
-   quote offers (favorite, rating, Save to my texts, Share) is on its
-   page. quotes-boot.js adds the marks, runs the filters and keeps the
-   collections. #}
+{# The quotes (notes/quotes.md; the owner's decisions of 8 November
+   2026). No quote has a page of its own: each row opens the quote in the
+   reader (/read/?quote=<id>), and Type opens it on the practice page, by
+   its id. One row per quote, in the HTML so the list shows before any
+   script runs: the quote, a quiet line with its author, work and year, a
+   space kept for its marks, and Type. Above it the list controls every
+   list page shares (partials/list-controls.njk): a search over the
+   words, authors, works and years; the time, the author, where it was
+   found, the length and your marks; and a sort. quotes-boot.js adds the
+   marks, runs the filters and keeps the collections. #}
 {% import "partials/list-controls.njk" as lc %}
-{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search quotes", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length,
+{%- set authorOpts = [] %}{% for a in quoteFacets.authors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
+{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search quotes", placeholder: "Search words, authors, works and years", searchId: "quote-search", countId: "quotes-count", total: quotes.length,
   filters: [
+    { key: "era", label: "Published", all: "Any time", options: quoteFacets.eras },
+    { key: "by", label: "Author", all: "Every author", options: authorOpts },
+    { key: "from", label: "Found in", all: "Anywhere", options: quoteFacets.froms },
     { key: "length", label: "Length", all: "Any length", options: [["short", "Short"], ["medium", "Medium"], ["long", "Long"]] },
     { key: "status", label: "Your marks", all: "All quotes", options: [["fav", "Favorites"], ["done", "Typed"], ["todo", "Not typed yet"], ["read", "Read in the reader"]] }
   ],
-  sorts: [["", "Default order", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
+  sorts: [["", "Author, A to Z", 1], ["year", "Oldest first", 1], ["newest", "Newest first", -1], ["length", "Shortest first", 1], ["recent", "Recently typed", -1]],
   random: { id: "quote-random", label: "Random quote", tip: "Type a quote picked at random from the ones shown" } } %}
 {% call lc.bar(cfg) %}<a class="lib-summary__link" id="quote-favorites" href="/practice/?mode=quote&amp;quote=favorites" hidden>Type my favorites</a>
   <button type="button" class="lib-summary__link" id="quotes-clear-marks" hidden>Clear all marks</button>{% endcall %}
@@ -43,10 +50,10 @@ description: "Browse every quote in the library. Pick the one you want to type, 
     {%- for q in quotes %}
     {#- The practice page's own lengths (engine/quotes.js, bucket). #}
     {%- set n = q.text | length %}
-    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}" data-s-length="{{ n }}" data-s-author="{{ q.author or '' }}"{% if q.tags and q.tags.length %} data-more="{{ q.tags | join(' ') }}"{% endif %}>
+    <li class="lib-item lc-row" data-id="{{ q.id }}" data-f-era="{{ q.era }}" data-f-by="{{ q.author | slugify }}" data-f-from="{{ q.from }}" data-f-length="{{ 'short' if n < 80 else ('medium' if n < 200 else 'long') }}" data-s-length="{{ n }}"{% if q.y != null %} data-s-year="{{ q.y }}" data-s-newest="{{ q.y }}"{% endif %} data-more="{{ q.source or '' }}{% if q.year %} {{ q.year }}{% endif %}">
       <div class="lib-item__main">
-        <a class="lib-item__title" id="t-{{ q.id }}" href="/quotes/{{ q.id }}/">{{ q.text | verseInline }}</a>
-        {%- if q.author %}<p class="lib-item__line">{{ q.author }}</p>{% endif %}
+        <a class="lib-item__title" id="t-{{ q.id }}" href="/read/?quote={{ q.id }}">{{ q.text | verseInline }}</a>
+        <p class="lib-item__line">{{ q.author }}{% if q.source %} · {{ q.source | workTitle(q.sourceKind) | safe }}{% endif %}{% if q.year %} · {{ q.year }}{% endif %}</p>
       </div>
       <span class="lib-item__marks"></span>
       <a class="btn btn--small lib-item__type" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ q.id }}&amp;from=quote" aria-describedby="t-{{ q.id }}">Type</a>
@@ -56,7 +63,7 @@ description: "Browse every quote in the library. Pick the one you want to type, 
   {{ lc.tail(cfg) }}
 </div>
 
-<p class="lib-suggest">Know a public-domain quote that belongs here? <a href="/contact/?about=type&amp;kind=quote">Suggest a quote</a>.</p>
+<p class="lib-suggest">Every quote here was published in 1930 or earlier, or is the work of a United States official in office. Most are typed from the books, poems, plays, speeches and songs on this site; the rest from early printings, found through the quotation dictionaries named on the <a href="/license/#quotes">license page</a>. Know a public-domain quote that belongs here? <a href="/contact/?about=type&amp;kind=quote">Suggest a quote</a>.</p>
 
 <section class="lib-collections" id="collections-section" aria-labelledby="collections-title">
   <div class="lib-collections__head">

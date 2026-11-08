@@ -282,7 +282,8 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
 }
 
 // ── L. An item page: its text once, one primary action, quiet icons ─
-/* The owner's request of 1 November 2026. A quote's page printed the
+/* (No quote has a page of its own since 8 November 2026: notes/quotes.md.)
+   The owner's request of 1 November 2026. A quote's page printed the
    first 60 characters as its title and the whole quote again under it,
    between three rules, with three buttons in a row and glyphs for the
    heart and the stars. Now: the text once (a quote and an idiom are
@@ -292,7 +293,6 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open("/");
   const pick = async (url) => p.evaluate(async (u) => ((await (await fetch(u)).json())[0] || {}).id, url);
   const pages = [
-    ["quote", `/quotes/${await pick("/data/quotes.json")}/`],
     ["idiom", `/idioms/${await pick("/data/idioms.json")}/`],
     ["poem", `/poetry/${await pick("/data/poetry.json")}/`],
     ["parable", `/parables/${await pick("/data/parables.json")}/`],
