@@ -70,7 +70,7 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 const behavior = () => (reduced() ? "auto" : "smooth");
 const SAVE_AFTER_MS = 700;
 const READ_AFTER_MS = 1000;
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song" };
+const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song", rhyme: "rhyme", twister: "tongue twister" };
 
 /* The one-key shortcuts (J, K, Z) can be turned off in Settings
    (WCAG 2.1.4), as ? and / can (shortcuts.js). */
@@ -809,7 +809,7 @@ export function mountReader(host, opts) {
     const t = e.target;
     /* A dialog, a menu, a field, and the highlight bar (a toolbar,
        whose arrow keys move between its buttons) keep their own keys. */
-    if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], [role='toolbar'], input, textarea, select, [contenteditable='true']")) return;
+    if (t && t.closest && t.closest("dialog, [role='dialog'], [role='menu'], [role='toolbar'], [role='radiogroup'], input, textarea, select, [contenteditable='true']")) return;
     /* Highlights' keys first (H, N, S, and Escape while selecting). */
     if (hlApi && hlApi.key(e)) return;
     if (e.key === "Escape" && inZen()) { e.preventDefault(); e.stopImmediatePropagation(); leaveZen(); return; }

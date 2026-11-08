@@ -262,34 +262,32 @@ try {
   /* ---- F. favourites and ratings ---- */
   console.log("\n## F. Favourite quotes and ratings");
   const [q1, q2, q3] = SHORT;
-  await page.goto(`${B}/quotes/${q1}/`, { waitUntil: "load" });
-  await page.waitForSelector("#corpus-quote-marks [data-quote-fav]", { timeout: 10000 });
-  chk((await page.getAttribute("#corpus-quote-marks [data-quote-fav]", "aria-pressed")) === "false", "a quote's page offers Add to favourites");
-  /* Since 1 November 2026 the heart and the stars are in the page's own
-     HTML, Lucide icons in named buttons, so nothing moves when the
-     script arrives, and no text glyph stands in for an icon. */
+  await page.goto(`${B}/read/?quote=${q1}`, { waitUntil: "load" });
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { timeout: 10000 });
+  chk((await page.getAttribute(".reader__quote-marks [data-quote-fav]", "aria-pressed")) === "false", "a quote in the reader offers Add to favourites");
+  /* No quote has a page of its own since 8 November 2026
+     (notes/quotes.md): the heart and the stars are under the quote in
+     the reader, Lucide icons in named buttons, and no text glyph stands
+     in for an icon. */
   {
-    const raw = await (await page.request.get(`${B}/quotes/${q1}/`)).text();
-    const box = (raw.match(/id="?corpus-quote-marks"?[\s\S]*?<\/div>/) || [""])[0];
-    chk(/data-quote-fav/.test(box) && (box.match(/data-rate=/g) || []).length === 5, "the quote page's heart and five stars are in its HTML");
     const marks = await page.evaluate(() => {
-      const el = document.getElementById("corpus-quote-marks");
+      const el = document.querySelector(".reader__quote-marks");
       const fav = el.querySelector("[data-quote-fav]");
-      return { text: el.textContent, favName: fav.getAttribute("aria-label"), svgs: el.querySelectorAll("svg.icon").length };
+      return { text: el.textContent, favText: fav.textContent.trim(), svgs: el.querySelectorAll("svg.icon").length, stars: el.querySelectorAll("[data-rate]").length };
     });
-    chk(!/[★☆♥♡]/.test(marks.text) && marks.svgs === 6 && marks.favName === "Favorite", "they are icons, and the heart is named Favorite", JSON.stringify(marks));
+    chk(!/[★☆♥♡]/.test(marks.text) && marks.svgs === 6 && marks.stars === 5 && marks.favText === "Add to favorites", "the reader's heart and five stars are icons, and the heart says Add to favorites", JSON.stringify(marks));
   }
-  await page.click("#corpus-quote-marks [data-quote-fav]");
-  chk((await page.getAttribute("#corpus-quote-marks [data-quote-fav]", "aria-pressed")) === "true", "pressing it makes the quote a favourite");
-  await page.click('#corpus-quote-marks [data-rate="4"]');
+  await page.click(".reader__quote-marks [data-quote-fav]");
+  chk((await page.getAttribute(".reader__quote-marks [data-quote-fav]", "aria-pressed")) === "true", "pressing it makes the quote a favourite");
+  await page.click('.reader__quote-marks [data-rate="4"]');
   let pF = await profileOf(page);
   chk(pF.favorites && pF.favorites.length === 1 && pF.favorites[0].id === q1 && /^\d{4}-/.test(pF.favorites[0].at), "profile.favorites holds the quote id and a time", JSON.stringify(pF.favorites));
   chk(pF.ratings && pF.ratings[q1] && pF.ratings[q1].r === 4, "a rating is stored as a number per quote", JSON.stringify(pF.ratings));
-  chk(await page.$$eval("#corpus-quote-marks .quote-marks__star.is-lit", (els) => els.length) === 4, "four stars are lit");
-  await page.click('#corpus-quote-marks [data-rate="4"]');
+  chk(await page.$$eval(".reader__quote-marks .quote-marks__star.is-lit", (els) => els.length) === 4, "four stars are lit");
+  await page.click('.reader__quote-marks [data-rate="4"]');
   pF = await profileOf(page);
   chk(pF.ratings[q1].r === 0, "pressing the same star again clears it, as a stamped 0", JSON.stringify(pF.ratings[q1]));
-  await page.click('#corpus-quote-marks [data-rate="5"]');
+  await page.click('.reader__quote-marks [data-rate="5"]');
   // The idiom pages share the partial and must not grow the controls.
   const idiom = await page.evaluate(async () => {
     const r = await fetch("/data/idioms.json");
@@ -299,7 +297,7 @@ try {
   if (idiom) {
     const ip = await ctx.newPage();
     await ip.goto(`${B}/idioms/${idiom}/`, { waitUntil: "load" });
-    chk(!(await ip.$("#corpus-quote-marks")), "an idiom's page has no favourite or rating");
+    chk(!(await ip.$(".reader__quote-marks")), "an idiom's page has no favourite or rating");
     await ip.close();
   }
 
@@ -342,9 +340,9 @@ try {
   }
   chk(allFav, "My favourite quotes serves only favourites");
 
-  await page.goto(`${B}/quotes/${q1}/`, { waitUntil: "load" });
-  await page.waitForSelector("#corpus-quote-marks [data-quote-fav]", { timeout: 10000 });
-  await page.click("#corpus-quote-marks [data-quote-fav]");
+  await page.goto(`${B}/read/?quote=${q1}`, { waitUntil: "load" });
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { timeout: 10000 });
+  await page.click(".reader__quote-marks [data-quote-fav]");
   pF = await profileOf(page);
   chk(pF.favorites.map((f) => f.id).join() === q2, "un-favouriting takes it off the list", JSON.stringify(pF.favorites));
   chk(pF.resets && /^\d{4}-/.test(pF.resets["fav:" + q1] || ""), "and leaves a reset note, so it stays off on other devices", JSON.stringify(pF.resets));
@@ -352,9 +350,9 @@ try {
   void q3;
 
   // With no favourites at all, the source says so and still serves a quote.
-  await page.goto(`${B}/quotes/${q2}/`, { waitUntil: "load" });
-  await page.waitForSelector("#corpus-quote-marks [data-quote-fav]", { timeout: 10000 });
-  await page.click("#corpus-quote-marks [data-quote-fav]");
+  await page.goto(`${B}/read/?quote=${q2}`, { waitUntil: "load" });
+  await page.waitForSelector(".reader__quote-marks [data-quote-fav]", { timeout: 10000 });
+  await page.click(".reader__quote-marks [data-quote-fav]");
   await page.goto(B + "/practice/?mode=quote&quote=favorites", { waitUntil: "networkidle" });
   await page.waitForSelector(".tt-char", { timeout: 15000 });
   const toastText = await page.evaluate(() => (document.getElementById("toast") || {}).textContent || "");

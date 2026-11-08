@@ -1,31 +1,71 @@
-/* Quotes data — reads src/data/quotes.json at build time and feeds the
-   paginated /quotes/<id>/ detail pages.
+/* The quotes (notes/quotes.md; the owner's decisions of 8 November
+   2026): one list at /quotes/, and no page of its own for any quote. A
+   quote opens in the reader (/read/?quote=<id>) and on the practice page
+   (/practice/?mode=quote&quote=id&qid=<id>), by its id.
 
-   Mirrors books.js deliberately: a DEFAULT EXPORT ONLY. A named export
-   alongside it turns the template variable into the module namespace
-   object, and `pagination: { data: quotes }` then paginates over
-   nothing -- silently, with no error and no pages. That failure mode
-   has already cost this fleet a debugging session on another repo.
+   Two files hold them, both served as they are:
+     src/data/quotes.json          what is typed and shown: { id, text,
+                                   author, year?, source? (the work's
+                                   title), sourceKind? ("part": a poem,
+                                   an essay or a speech, set in quotation
+                                   marks) }, in the list's order
+     src/data/quote-sources.json   where each was found and why it may be
+                                   here: { <id>: { from, where?, link?,
+                                   print?, pd, found? } }
+   This joins them for the list page, the sitemap and the search's list.
 
-   The same JSON is also served verbatim to the browser at
-   /data/quotes.json (eleventy.config.js copies src/data wholesale), so
-   the practice page's ?qid= lookup and these pages always agree. */
+   A DEFAULT EXPORT ONLY. A named export alongside it turns the template
+   variable into the module namespace object, and a loop over it then
+   sees nothing, with no error. */
 
 import fs from "node:fs";
 import path from "node:path";
 
-const FILE = path.resolve("src/data/quotes.json");
-
-function load() {
-  if (!fs.existsSync(FILE)) return [];
-  try {
-    const items = JSON.parse(fs.readFileSync(FILE, "utf8"));
-    return Array.isArray(items) ? items : [];
-  } catch {
-    return [];
-  }
+function read(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(path.resolve(file), "utf8")); } catch { return fallback; }
 }
 
-export default load()
-  .filter((q) => q && q.id && q.text)
-  .map((q) => ({ ...q, permalink: `/quotes/${q.id}/` }));
+/* The years the list's era filter offers, and the one a year falls in. */
+function eraOf(year) {
+  if (typeof year !== "number") return "";
+  if (year < 1500) return "before-1500";
+  if (year < 1700) return "1500-1699";
+  if (year < 1800) return "1700s";
+  if (year < 1850) return "1800-1849";
+  if (year < 1900) return "1850-1899";
+  if (year <= 1930) return "1900-1930";
+  return "after-1930";
+}
+
+/* "Shakespeare" from "William Shakespeare", for the sort by author. */
+const surname = (a) => {
+  const w = String(a || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/,? (Jr\.|Sr\.|the Younger|the Elder)$/, "").trim().split(/\s+/);
+  return w.length ? w[w.length - 1] : "";
+};
+
+function load() {
+  const list = read("src/data/quotes.json", []);
+  const src = read("src/data/quote-sources.json", {});
+  return (Array.isArray(list) ? list : [])
+    .filter((q) => q && q.id && q.text)
+    .map((q) => {
+      const s = src[q.id] || {};
+      /* The year to sort and filter by: the work's own, or for a work
+         from before the common era, the one its record keeps. */
+      const y = typeof q.year === "number" ? q.year : typeof s.y === "number" ? s.y : null;
+      return {
+        ...q,
+        from: s.from || "",
+        where: s.where || "",
+        link: s.link || "",
+        print: s.print || "",
+        pd: s.pd || "",
+        found: s.found || null,
+        y,
+        era: eraOf(y),
+        sortAuthor: `${surname(q.author)} ${q.author || ""}`,
+      };
+    });
+}
+
+export default load();

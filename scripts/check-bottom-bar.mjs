@@ -155,7 +155,6 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
 console.log("\nB. the current tab");
 {
   const books = readdirSync(resolve("_site/library"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-  const quotes = readdirSync(resolve("_site/quotes"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const stories = readdirSync(resolve("_site/stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const SAMPLE = [
     ["/", "practice", "page"], ["/practice/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
@@ -166,7 +165,7 @@ console.log("\nB. the current tab");
     ["/idioms/", "library", "true"], ["/parables/", "library", "true"], ["/wikipedia/", "library", "true"], ["/wordlists/", "library", "true"],
     ["/stories/", "library", "true"], [`/stories/${stories[0]}/`, "library", "true"],
     ["/speeches/", "library", "true"], ["/speeches/gettysburg-address/", "library", "true"],
-    [`/quotes/${quotes[0]}/`, "library", "true"], ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
+    ["/poetry/", "library", "true"], ["/wordlists/en-1k/", "library", "true"],
     ["/stats/", "you", "page"], ["/settings/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
