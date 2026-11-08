@@ -20,7 +20,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Book pages and quotes no longer move as they load (2026-11-08)
 
 - On a book page, a quote, a poem, a parable or an idiom, the text no longer jumps a moment after the page appears. It was drawn first in a stand-in font and drawn again when the site's own font arrived, and a word could move to the next line and take the rest of the paragraph with it.
-- The text is now drawn once. On the first page you open on the site, it stays in the stand-in font, a close match for Inter; from the next page on, it is in Inter from the start.
+- The text is now drawn once. On your first visit it stays in the stand-in font, a close match for Inter; once the site has been opened before in this browser, it is in Inter from the start.
 
 ## Search, filters and sort on every list (2026-11-08)
 

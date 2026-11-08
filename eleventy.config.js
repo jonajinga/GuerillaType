@@ -74,7 +74,7 @@ const FONTS_ORDER = ["fonts-site.css"];
    font-display: optional, for the typing test's reading box (tokens.css,
    --font-box). It is in global.css so that it exists when the box first
    draws, which is the only time an optional face can be used. Only a
-   visit with Inter already cached names it (base.njk), so a first visit
+   return visit names it (base.njk), so a first visit
    asks for no font before it paints. Read from fonts-site.css, so it has
    the same files and subsets. */
 const textFaces = () => {

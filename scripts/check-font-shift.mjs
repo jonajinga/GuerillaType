@@ -7,9 +7,9 @@
    monospace typing text is as wide in either font, but the reading box
    of a book page or a quote is set in Inter, a proportional font, and
    no fallback breaks a paragraph where Inter does. So the box never
-   swaps: it has Inter from its first frame on a visit with Inter cached,
-   and the fallback for the whole of a first visit (tokens.css,
-   --font-box).
+   swaps: it has Inter from its first frame on a return visit (a page the
+   site's service worker controls), and the fallback for the whole of a
+   first visit (tokens.css, --font-box).
 
      A. A first visit, with every font file 1.5 s late: the practice page
         in book, quote and words modes, on a phone (the CPU four times
@@ -17,7 +17,8 @@
         up to less than 0.005, measured until the fonts are in. The page
         asks for no font for the reading box (its optional face stays
         unrequested), so nothing loads early to slow the first paint.
-     B. The next visit, with the fonts cached: again less than 0.005,
+     B. The next visit, once the service worker is running and the fonts
+        are cached: again less than 0.005,
         and the reading box is drawn in Inter ("Inter GT Text") from the
         start, so a returning visitor still reads the text in Inter.
 
@@ -126,6 +127,9 @@ for (const size of SIZES) {
     if (reader) chk(a.reader && a.textFace.length > 0 && a.textFace.every((s) => s === "unloaded"),
       `A. ${name}: the reading box asks for no font on a first visit`, JSON.stringify({ stack: a.boxFont, textFace: a.textFace }));
     await hold.send("Fetch.disable").catch(() => {});
+    /* A return visit: the service worker is running, as it is after any
+       visit that lasted a few seconds. */
+    await p.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready).catch(() => {});
     if (cpu) await cpu.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await p.close();
 

@@ -195,8 +195,9 @@
      Inter swapped in, a word left a line's end and the rest of the
      paragraph moved (a book page at 1220 to 1920 px, layout shift 0.03
      to 0.08; a quote at 320 px, 0.01). So the box never swaps. On a
-     visit with Inter already in the browser's cache (base.njk sets
-     data-fonts-cached), the box asks for "Inter GT Text", Inter's
+     return visit, a page the site's service worker controls, with the
+     fonts already fetched (base.njk sets data-fonts-cached), the box
+     asks for "Inter GT Text", Inter's
      regular face with font-display: optional (written into global.css
      from fonts-site.css by eleventy.config.js): used if it is ready
      before the box first draws, which a cached file is, and otherwise
@@ -293,7 +294,7 @@
     --fs-display: 3.625rem;/* 58 px */
   }
 }
-/* The reading box in Inter, on a visit with Inter cached (--font-box). */
+/* The reading box in Inter, on a return visit (--font-box). */
 :root[data-fonts-cached]{--font-box: "Inter GT Text", "Inter FB Segoe", "Inter FB Helvetica", "Inter FB Arial", "Inter FB Roboto", "Inter FB DejaVu", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif}
 
 /* Paper / ink -- DARK: generated at build from src/_data/themes.js and
