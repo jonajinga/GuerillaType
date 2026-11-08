@@ -303,6 +303,10 @@ console.log("\n## G. Census: who reads the raw storage key");
   /* Kept deliberately small and exact. Anything new in this list is a
      reader that getProfiles() cannot protect, and has to guard itself. */
   const EXPECTED = [
+    /* Since 8 November: search's early key keeper reads the one-key
+       shortcuts switch before main.js runs, so "/" is not kept when it
+       is off. */
+    "src/_includes/layouts/base.njk",
     "src/_includes/partials/practice/typing-shell.njk",
     /* Since 31 October: the line beside Stats and the unread count,
        which moved here from main.js with the old menu's profile card. */
@@ -321,6 +325,9 @@ console.log("\n## G. Census: who reads the raw storage key");
     "typing-shell.njk's pre-paint reader skips a null element itself");
   chk(njk.includes("if (active && active.preferences"),
     "and null-checks the profile it settles on");
+  const base = readFileSync(join(ROOT, "src/_includes/layouts/base.njk"), "utf8");
+  chk(base.includes("if (ps[i] && ps[i].id === id) p = ps[i];"), "base.njk's early search reader skips a null element itself");
+  chk(base.includes("return !!(p && p.preferences && p.preferences.singleKeyShortcutsOff);"), "and null-checks the profile it settles on");
   const stats = readFileSync(join(ROOT, "src/stats.njk"), "utf8");
   chk(stats.includes("if(ps[i]&&ps[i].id===id)"), "stats.njk's pre-paint reader skips a null element itself");
   chk(stats.includes("if(!(p&&p.lifetime&&p.lifetime.sessions>0))"), "and null-checks the profile it settles on");
